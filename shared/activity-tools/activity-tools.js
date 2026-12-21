@@ -8,7 +8,12 @@
 //   - Drawing and notes save on this device only, under the key the page gives. Recordings are never saved.
 import { el } from "./dom.js";
 import { levelInfo } from "./level.js";
-import { createPlan, supportPicture, supportPictures } from "./receptive-support.js";
+import {
+  createPlan,
+  createStrategies,
+  supportPicture,
+  supportPictures,
+} from "./receptive-support.js";
 import { createRecorder } from "./recorder.js";
 import { cleanSketch, createSketchPad, sketchEmpty, sketchPicture } from "./sketch-pad.js";
 
@@ -48,6 +53,7 @@ function load(key) {
     sketch: cleanSketch(raw?.sketch),
     notes: typeof raw?.notes === "string" ? raw.notes.slice(0, NOTE_MAX) : "",
     plan: raw?.plan,
+    strategies: raw?.strategies,
   };
 }
 
@@ -83,6 +89,7 @@ export function createActivityTools(opts) {
   const extra = [
     ...(pictures ? [{ id: "pictures", icon: "🖼️", name: ["Pictures", "Imágenes"] }] : []),
     ...(receptive ? [{ id: "plan", icon: "▦", name: ["Plan", "Organizar"] }] : []),
+    ...(receptive ? [{ id: "strategies", icon: "◎", name: ["Strategies", "Estrategias"] }] : []),
   ];
   const tools = [...extra, ...TOOLS].filter(
     (x) => !omit.includes(x.id) && (x.id !== "words" || words.length),
@@ -103,6 +110,9 @@ export function createActivityTools(opts) {
         !state.notes.trim() &&
         !Object.values(state.plan?.drafts || {}).some(
           (rows) => Array.isArray(rows) && rows.some((s) => typeof s === "string" && s.trim()),
+        ) &&
+        !Object.values(state.strategies?.checks || {}).some(
+          (rows) => Array.isArray(rows) && rows.some((checked) => checked === true),
         )
       )
         localStorage.removeItem(key);
@@ -165,6 +175,18 @@ export function createActivityTools(opts) {
         tx,
         onChange: (plan) => {
           state.plan = plan;
+          save();
+        },
+      }),
+    strategies: () =>
+      createStrategies({
+        value: state.strategies,
+        domain,
+        tx,
+        availableTools: tools.map((tool) => tool.id),
+        openTool: (id) => open(id),
+        onChange: (strategies) => {
+          state.strategies = strategies;
           save();
         },
       }),
@@ -408,6 +430,14 @@ export function createActivityTools(opts) {
     panel.hidden = false;
     document.body.classList.add("at-open");
     paint();
+    const tabs = panel.querySelector(".at-panel__tabs");
+    const active = tabs.querySelector('[aria-pressed="true"]');
+    if (active) {
+      const bounds = tabs.getBoundingClientRect();
+      const button = active.getBoundingClientRect();
+      if (button.left < bounds.left) tabs.scrollLeft -= bounds.left - button.left;
+      else if (button.right > bounds.right) tabs.scrollLeft += button.right - bounds.right;
+    }
     title.focus({ preventScroll: true });
     // On a small screen the panel takes the lower half, so bring the activity into the upper half.
     if (from?.dataset.where === "bar" && panel.getBoundingClientRect().top > 1)

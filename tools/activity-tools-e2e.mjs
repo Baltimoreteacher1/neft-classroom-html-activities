@@ -249,6 +249,10 @@ for (const width of [390, 1366]) {
       .fill("My cause note");
     await page.getByLabel("Choose a plan").selectOption("evidence");
     await page.getByRole("textbox", { name: "My idea", exact: true }).fill("My idea note");
+    await page.getByLabel("Choose a plan").selectOption("compare");
+    await page
+      .getByRole("textbox", { name: "What they share", exact: true })
+      .fill("A shared detail");
     await page.getByLabel("Choose a plan").selectOption("sequence");
     assert.equal(
       await page.getByRole("textbox", { name: "First", exact: true }).inputValue(),
@@ -276,6 +280,11 @@ for (const width of [390, 1366]) {
       await page.getByRole("textbox", { name: "My idea", exact: true }).inputValue(),
       "My idea note",
     );
+    await page.getByLabel("Choose a plan").selectOption("compare");
+    assert.equal(
+      await page.getByRole("textbox", { name: "What they share", exact: true }).inputValue(),
+      "A shared detail",
+    );
     await page.getByLabel("Choose a plan").selectOption("sequence");
     await page.getByRole("textbox", { name: "First", exact: true }).fill("");
     await page.getByRole("button", { name: "Close my tools", exact: true }).click();
@@ -294,7 +303,11 @@ for (const width of [390, 1366]) {
     assert.equal(await page.locator('.at-bar [data-tool="pictures"]').count(), 0);
     await mount({ receptive: false });
     assert.equal(
-      await page.locator('.at-bar [data-tool="plan"], .at-bar [data-tool="pictures"]').count(),
+      await page
+        .locator(
+          '.at-bar [data-tool="plan"], .at-bar [data-tool="pictures"], .at-bar [data-tool="strategies"]',
+        )
+        .count(),
       0,
     );
     const rejected = await page.evaluate(async () => {
@@ -306,6 +319,30 @@ for (const width of [390, 1366]) {
       ].map((src) => supportPicture({ src, alt: "No" }));
     });
     assert.deepEqual(rejected, [null, null, null]);
+  });
+  await step(`${width}: strategies keep separate checks and can be reset`, async () => {
+    await mount({ domain: "Reading" });
+    await page.locator('.at-bar [data-tool="strategies"]').click();
+    const choice = page.getByLabel("What would help?");
+    await page.locator(".at-strategy-step input").first().check();
+    await choice.selectOption("main");
+    assert.equal(await page.locator(".at-strategy-step input:checked").count(), 0);
+    await page.locator(".at-strategy-step input").nth(1).check();
+    await choice.selectOption("word");
+    assert.equal(await page.locator(".at-strategy-step input:checked").count(), 1);
+    await axe(page, "strategy panel");
+    await fits(page, "strategy panel");
+    await page.getByRole("button", { name: "Open plan" }).click();
+    await page.getByLabel("Choose a plan").selectOption("sequence");
+    assert.equal(await page.locator(".at-plan-fields textarea").count(), 3);
+    await page.getByRole("button", { name: "Close my tools" }).click();
+    await mount({ domain: "Reading" });
+    await page.locator('.at-bar [data-tool="strategies"]').click();
+    await choice.selectOption("main");
+    assert.equal(await page.locator(".at-strategy-step input:checked").count(), 1);
+    await page.getByRole("button", { name: "Uncheck these steps" }).click();
+    assert.equal(await page.locator(".at-strategy-step input:checked").count(), 0);
+    await page.getByRole("button", { name: "Close my tools" }).click();
   });
   await page.close();
 }

@@ -347,6 +347,8 @@ body.at-open {
   font-size: 2.25rem;
   line-height: 1.25;
 }
+.at-support .at-pics li { align-content: start; text-align: center; }
+.at-support .at-pics small { color: var(--at-soft); font-size: .95rem; font-weight: 500; }
 @media (min-width: 1180px) {
   .at-drawer {
     inset: 0 0 0 auto;
@@ -388,7 +390,14 @@ body.at-open {
 .act-tools-row .at-bar__hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Optional pictures and blank organizers; independent of activity answer controls. */
-.at-panel__tabs { flex-wrap: wrap; }
+.at-panel__tabs {
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 3px;
+}
+.at-panel__tabs .at-btn { flex: 0 0 auto; }
 .at-support { display: grid; gap: 1rem; width: 100%; }
 .at-context-picture { margin: 0; }
 .at-context-picture img { display: block; width: 100%; height: auto; max-height: 20rem; object-fit: contain; }
@@ -396,4 +405,24 @@ body.at-open {
 .at-plan-box { display: grid; gap: .4rem; width: 100%; }
 .at-plan-box textarea, .at-plan-select { width: 100%; max-width: 100%; min-height: 44px; padding: .6rem; border: 1.5px solid var(--at-line); border-radius: 8px; background: #fff; color: var(--at-ink); font: inherit; }
 .at-plan-box textarea:focus-visible, .at-plan-select:focus-visible { outline: 3px solid #0b63ce; outline-offset: 2px; }
-.at-plan-box + .at-plan-box::before { content: "↓"; text-align: center; color: var(--at-main); font-size: 1.5rem; }
+.at-plan-fields[data-kind="sequence"] .at-plan-box + .at-plan-box::before,
+.at-plan-fields[data-kind="cause"] .at-plan-box + .at-plan-box::before {
+  content: "↓";
+  text-align: center;
+  color: var(--at-main);
+  font-size: 1.5rem;
+}
+.at-strategy-steps { display: grid; gap: .5rem; }
+.at-strategy-step {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  min-height: 44px;
+  padding: .65rem;
+  border: 1px solid var(--at-line);
+  border-radius: 8px;
+  background: #f7f4ec;
+  cursor: pointer;
+}
+.at-strategy-step input { flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; accent-color: var(--at-main); }
+.at-strategy-step:focus-within { outline: 3px solid #0b63ce; outline-offset: 2px; }
