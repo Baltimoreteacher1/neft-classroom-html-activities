@@ -25,8 +25,8 @@ const esc = (s) =>
 const bi = (en, es) =>
   `<span class="lang-en">${esc(en)}</span><span class="lang-es" lang="es">${esc(es || en)}</span>`;
 
-const MAX_TIPS = 4;
-const MAX_FIXES = 2;
+const MAX_TIPS = 3;
+const MAX_FIXES = 1;
 const SKIPPED_UNITS = /^(1|10)-/;
 
 /** Stems with markup or math delimiters are not safe to show as plain text; leave those out. */
@@ -78,6 +78,30 @@ export function tradeFixes(notes) {
   return out;
 }
 
+const MSG = {
+  yesHelp: bi(
+    "Yes. A good tip asks a question. Say what you would ask next.",
+    "Sí. Una buena pista hace una pregunta. Digan qué preguntarían después.",
+  ),
+  yesNo: bi(
+    "Yes. This tip skips the thinking. Say a question to ask instead.",
+    "Sí. Esta pista se salta el razonamiento. Digan una pregunta para hacer en su lugar.",
+  ),
+  tip: bi(
+    "Not quite. Does it help someone think, or think for them?",
+    "Todavía no. ¿Ayuda a pensar o piensa por la persona?",
+  ),
+  fix: bi(
+    "That reason fits a different answer. Try again.",
+    "Esa razón es de otra respuesta. Intenten otra vez.",
+  ),
+};
+/** Feedback lines are written once per page; the page script copies the one a card needs. */
+const messages = () =>
+  `<div class="hw-trade__msgs" hidden>${Object.entries(MSG)
+    .map(([k, v]) => `<p data-msg="${k}">${v}</p>`)
+    .join("")}</div>`;
+
 const speak = (id) =>
   `<button type="button" class="hw-trade__listen" ${act("hwSpeakById", id)}><span aria-hidden="true">🔊</span> ${bi("Listen", "Escuchar")}</button>`;
 
@@ -88,25 +112,11 @@ function tipCard(tip, n) {
       <li class="hw-trade__card" data-trade-card data-answer="${yes}">
         <p class="hw-trade__say" id="${id}">${bi(tip.en, tip.es)}</p>
         ${speak(id)}
-        <div class="hw-trade__row" role="group" aria-label="${esc("Does this tip help? / ¿Ayuda esta pista?")}">
-          <button type="button" data-trade-pick="help" aria-pressed="false">👍 ${bi("It helps", "Ayuda")}</button>
-          <button type="button" data-trade-pick="no" aria-pressed="false">🛑 ${bi("It doesn't help", "No ayuda")}</button>
+        <div class="hw-trade__row" role="group" aria-labelledby="${id}">
+          <button type="button" data-trade-pick="help" aria-pressed="false">${bi("It helps", "Ayuda")}</button>
+          <button type="button" data-trade-pick="no" aria-pressed="false">${bi("It doesn't help", "No ayuda")}</button>
         </div>
-        <p class="hw-trade__out" role="status" aria-live="polite" data-ok hidden>${
-          tip.helps
-            ? bi(
-                "Yes. A good tip asks a question and lets the thinker find the answer. Say what you would ask next.",
-                "Sí. Una buena pista hace una pregunta y deja que la persona encuentre la respuesta. Digan qué preguntarían después.",
-              )
-            : bi(
-                "Yes. This tip gives a rule or the answer and skips the thinking. Say a question you could ask instead.",
-                "Sí. Esta pista da una regla o la respuesta y se salta el razonamiento. Digan una pregunta que podrían hacer en su lugar.",
-              )
-        }</p>
-        <p class="hw-trade__out" role="status" aria-live="polite" data-miss hidden>${bi(
-          "Not quite. Read it again out loud. Does it help someone think, or does it do the thinking for them?",
-          "Todavía no. Léanla otra vez en voz alta. ¿Ayuda a pensar o piensa por la persona?",
-        )}</p>
+        <p class="hw-trade__out" role="status" aria-live="polite"></p>
       </li>`;
 }
 
@@ -115,7 +125,7 @@ function fixCard(fix, n) {
   return `
       <li class="hw-trade__card" data-trade-fix>
         <p class="hw-trade__say" id="${id}">${bi(fix.stem, fix.stemEs)}</p>
-        <p class="hw-trade__said"><strong>${bi("A student answered:", "Un estudiante respondió:")}</strong> ${bi(fix.said.choice, fix.said.choiceEs)}</p>
+        <p class="hw-trade__said"><strong>${bi("A student said:", "Un estudiante dijo:")}</strong> ${bi(fix.said.choice, fix.said.choiceEs)}</p>
         <p class="hw-trade__q" id="${id}_q">${bi("Which reason explains this mistake?", "¿Qué razón explica este error?")}</p>
         <div class="hw-trade__col" role="group" aria-labelledby="${id}_q">
           ${fix.reasons
@@ -125,11 +135,8 @@ function fixCard(fix, n) {
             )
             .join("")}
         </div>
-        <p class="hw-trade__out" role="status" aria-live="polite" data-ok hidden>${bi("Yes, that is the mistake. The correct answer is", "Sí, ese es el error. La respuesta correcta es")} <strong>${bi(fix.answer, fix.answerEs)}</strong>. ${bi("Tell a grown-up how to avoid it.", "Cuéntale a un adulto cómo evitarlo.")}</p>
-        <p class="hw-trade__out" role="status" aria-live="polite" data-miss hidden>${bi(
-          "That reason fits a different answer. Look at what the student answered and try again.",
-          "Esa razón corresponde a otra respuesta. Miren lo que respondió el estudiante e intenten otra vez.",
-        )}</p>
+        <p class="hw-trade__out" role="status" aria-live="polite" hidden data-fix-ok>${bi("Yes, that is the mistake. The correct answer is", "Sí, ese es el error. La respuesta correcta es")} <strong>${bi(fix.answer, fix.answerEs)}</strong>. ${bi("Tell a grown-up how to avoid it.", "Cuéntale a un adulto cómo evitarlo.")}</p>
+        <p class="hw-trade__out" role="status" aria-live="polite"></p>
       </li>`;
 }
 
@@ -142,14 +149,15 @@ export function renderTradePlaces(config) {
   if (!tips.length && !fixes.length) return "";
   return `
     <section class="mission-block hw-trade" id="hw_trade" aria-labelledby="hw_trade_title" data-no-vocab>
-      <h2 class="hw-trade__title" id="hw_trade_title"><span aria-hidden="true">🔄</span> ${bi("Trade places: you are the coach", "Cambien de lugar: ustedes son el entrenador")}</h2>
+      <h2 class="hw-trade__title" id="hw_trade_title">${bi("Trade places: be the coach", "Cambien de lugar: sean el entrenador")}</h2>
       <p class="hw-trade__intro">${bi(
-        "Now the student checks the grown-up's thinking. No Grade 6 math needed. Just read the card out loud.",
-        "Ahora el estudiante revisa el razonamiento del adulto. No se necesita saber matemáticas de sexto grado. Solo lean la tarjeta en voz alta.",
+        "No Grade 6 math needed. Read each card out loud.",
+        "No hace falta saber matemáticas de sexto grado. Lean cada tarjeta en voz alta.",
       )}</p>
+      ${messages()}
       ${
         tips.length
-          ? `<h3 class="hw-trade__h">${bi("Grown-up: read each tip. Student: does it help?", "Adulto: lea cada pista. Estudiante: ¿ayuda?")}</h3>
+          ? `<h3 class="hw-trade__h">${bi("Grown-up reads. Student: does it help?", "Adulto lee. Estudiante: ¿ayuda?")}</h3>
       <ol class="hw-trade__list">${tips.map((t, i) => tipCard(t, i + 1)).join("")}
       </ol>`
           : ""

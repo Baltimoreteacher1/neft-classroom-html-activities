@@ -447,8 +447,19 @@ function tradeAnswer(btn) {
     b.setAttribute("aria-pressed", String(b === btn));
   });
   card.setAttribute("data-state", right ? "right" : "try");
-  card.querySelector("[data-ok]").hidden = !right;
-  card.querySelector("[data-miss]").hidden = right;
+  var key = tip
+    ? right
+      ? card.getAttribute("data-answer") === "help"
+        ? "yesHelp"
+        : "yesNo"
+      : "tip"
+    : right
+      ? ""
+      : "fix";
+  var fixOk = card.querySelector("[data-fix-ok]");
+  if (fixOk) fixOk.hidden = !right;
+  var src = key && document.querySelector('#hw_trade [data-msg="' + key + '"]');
+  card.querySelector(".hw-trade__out:not([data-fix-ok])").innerHTML = src ? src.innerHTML : "";
 }
 
 function practiceClick(e) {
