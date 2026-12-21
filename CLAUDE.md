@@ -242,6 +242,13 @@ evaluate these first (skill `educational-interactive-engine`; rules and examples
 - Math in pure tested modules; keyboard and touch paths; text readout; works without WebGL or Rive.
 - Never rewrite working pages to adopt a library. Scoring, save/resume, SCORM, auth and URL contracts stay.
 
+## Shared helpers: math input, speaking playback, graphs, performance
+
+- **Math answer entry:** `engine/components/math-input.js` (`enhanceMathInput`) upgrades a plain text input to a MathLive field (`assets/vendor/mathlive-0.111.4`, lazy, English and Spanish). `engine/core/mathlive-to-line.js` spells its output the way the answer checker reads it. Use it where the answer is a mathematical line (Step Lab uses it). The plain input stays the source of truth: grading, saved work, save codes and SCORM read `input.value`. Do not use it for words, names or multiple choice, and do not read the LaTeX anywhere else. Inequalities convert, but the Step Lab reader still refuses `< > ≤ ≥`; add that to the reader first, in `engine/core/step-diagnosis-engine.js`.
+- **Speaking playback:** wavesurfer.js is not installed on purpose. `access-practice-lab/src/waveform.js` already draws each recorded take from its on-device loudness envelope, with native audio controls and the compare view. Reuse it. Model clips are browser speech, so there is no file to draw. Add wavesurfer only for a feature that needs a scrubbing cursor on a real audio file, and keep recordings on the device with no scoring.
+- **Interactive graphs:** JSXGraph is not vendored. Use `coordinate-plane.js`, `coordinate-grid.js` and the chart code first. Add JSXGraph only for a named page they cannot draw: `node ~/creative-lab/scripts/vendor-jsxgraph.mjs assets/vendor`.
+- **Performance check:** Lighthouse CI (`lighthouserc.json`, `npx lhci autorun` after `npm run build`) scores home, curriculum, lessons/6-4, lessons/6-4-group1 and the ACCESS Practice Lab. It warns only and never blocks a deploy. Baseline: `docs/performance/lighthouse-baseline-2026-12-21.md`. Do not turn a warning into a gate or loosen a threshold to hide a drop.
+
 ## Rive
 
 Animated and interactive graphics on labs and practice pages use Rive (`.riv`), not CSS keyframe art, Lottie, GIFs or

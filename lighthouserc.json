@@ -1,0 +1,32 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "npx vite preview --host 127.0.0.1 --port 4179 --strictPort",
+      "startServerReadyPattern": "4179",
+      "url": [
+        "http://127.0.0.1:4179/",
+        "http://127.0.0.1:4179/curriculum/",
+        "http://127.0.0.1:4179/lessons/6-4/",
+        "http://127.0.0.1:4179/lessons/6-4-group1/",
+        "http://127.0.0.1:4179/access-practice-lab/"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "preset": "desktop",
+        "chromeFlags": "--no-sandbox --disable-gpu"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["warn", { "minScore": 0.8 }],
+        "categories:accessibility": ["warn", { "minScore": 0.9 }],
+        "categories:best-practices": ["warn", { "minScore": 0.9 }],
+        "total-byte-weight": ["warn", { "maxNumericValue": 2500000 }]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "node_modules/.cache/lhci-report"
+    }
+  }
+}

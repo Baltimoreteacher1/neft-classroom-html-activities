@@ -17,7 +17,7 @@
 //     cfg.intro   : optional one-line coaching sentence under the title
 //     ctx.state   : optional lesson state; its recordMisconception(tag) is called
 
-import { stackContent } from "../core/i18n.js";
+import { getPreferredLang, stackContent } from "../core/i18n.js";
 import { misconceptionLabel } from "../core/misconceptions.js";
 import { diagnoseStep } from "../core/step-diagnosis.js";
 import {
@@ -27,6 +27,7 @@ import {
   parseLine,
 } from "../core/step-diagnosis-engine.js";
 import { stepNudge } from "../core/step-diagnosis-nudges.js";
+import { enhanceMathInput } from "./math-input.js";
 
 const C = {
   navy: "#12355b",
@@ -153,6 +154,13 @@ export function renderStepSolver(container, cfg = {}, ctx = {}) {
   const el = (name) => /** @type {HTMLElement} */ (root.querySelector(`[data-el="${name}"]`));
   const inp = /** @type {HTMLInputElement} */ (el("inp"));
   const feed = el("feed");
+  // MathLive upgrade (lazy, optional). The plain input above stays the source of truth.
+  let mathIn = null;
+  const clearInput = () => {
+    inp.value = "";
+    mathIn?.clear();
+  };
+  const focusInput = () => (mathIn ? mathIn.focus() : inp.focus());
 
   function setProblem(p) {
     problem = { start: p.start, answer: p.answer || "" };
@@ -165,7 +173,7 @@ export function renderStepSolver(container, cfg = {}, ctx = {}) {
       /* authored start should always parse; leave list empty if not */
     }
     el("prob").textContent = problem.start;
-    inp.value = "";
+    clearInput();
     feed.innerHTML = "";
     const rev = el("reveal");
     if (rev) rev.hidden = true;
@@ -261,7 +269,7 @@ export function renderStepSolver(container, cfg = {}, ctx = {}) {
       return;
     }
     lines.push({ text, parsed });
-    inp.value = "";
+    clearInput();
     renderLines();
     animateReveal(lines.length - 1);
     let answerTokens = 0;
@@ -294,7 +302,7 @@ export function renderStepSolver(container, cfg = {}, ctx = {}) {
       const rev = el("reveal");
       if (rev && attempts >= 3 && problem.answer) rev.hidden = false;
     }
-    inp.focus();
+    focusInput();
   }
 
   el("check").addEventListener("click", checkStep);
@@ -314,6 +322,7 @@ export function renderStepSolver(container, cfg = {}, ctx = {}) {
   el("reset").addEventListener("click", () => setProblem(problem));
   root.querySelectorAll("[data-key]").forEach((/** @type {HTMLElement} */ btn) =>
     btn.addEventListener("click", () => {
+      if (mathIn) return mathIn.insert(btn.dataset.key);
       const at = inp.selectionStart ?? inp.value.length;
       inp.value =
         inp.value.slice(0, at) + btn.dataset.key + inp.value.slice(inp.selectionEnd ?? at);
@@ -337,9 +346,16 @@ export function renderStepSolver(container, cfg = {}, ctx = {}) {
     });
 
   setProblem(problem);
+  enhanceMathInput(inp, {
+    label: getPreferredLang() === "es" ? "Escribe tu siguiente paso" : "Type your next step",
+    onEnter: checkStep,
+  }).then((h) => {
+    mathIn = h;
+  });
 
   return {
     destroy() {
+      mathIn?.destroy();
       cancelAnimationFrame(typeRaf);
       root.remove();
     },

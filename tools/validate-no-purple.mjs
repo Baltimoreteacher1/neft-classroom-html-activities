@@ -393,11 +393,16 @@ export function collectChangedSurfaces(root = ROOT) {
     .sort();
 }
 
+// Third-party libraries vendored byte-for-byte (assets/vendor/<name>-<version>/) are not edited, so the
+// palette rule cannot govern their internals (MathLive ships a full colour-token table). What they draw on
+// our pages is set by our own CSS, which is still scanned.
+const VENDORED_THIRD_PARTY = /^assets[\\/]vendor[\\/]/;
+
 export function scanChangedText(root, files) {
   const findings = [];
-  const textFiles = files.filter((file) =>
-    [...TEXT_EXT, ".md"].includes(extname(file).toLowerCase()),
-  );
+  const textFiles = files
+    .filter((file) => [...TEXT_EXT, ".md"].includes(extname(file).toLowerCase()))
+    .filter((file) => !VENDORED_THIRD_PARTY.test(file.replace(root + sep, "")));
   for (const file of textFiles) {
     for (const hit of findForbiddenPaints(readFileSync(file, "utf8"))) {
       findings.push({ file: file.replace(root + sep, ""), ...hit });

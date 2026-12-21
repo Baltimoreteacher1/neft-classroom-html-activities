@@ -97,6 +97,20 @@ assert.equal(
   0,
   "changed production surfaces pass on the locked navy palette",
 );
+// Vendored third-party code is exempt; the same paint in our own file is not.
+put("assets/vendor/lib-1.0.0/lib.min.js", "const t={a:'#7c3aed'}");
+assert.equal(
+  scanChangedText(root, [join(root, "assets/vendor/lib-1.0.0/lib.min.js")]).findings.length,
+  0,
+  "byte-for-byte vendored libraries are not scanned for palette tokens",
+);
+put("assets/own-lib.js", "const t={a:'#7c3aed'}");
+assert.equal(
+  scanChangedText(root, [join(root, "assets/own-lib.js")]).findings.length,
+  1,
+  "our own files under assets/ still fail on purple",
+);
+
 assert.ok(
   findForbiddenPaints(".x{color:#505}").some((x) => x.text === "#505"),
   "numeric shorthand purple colors remain forbidden in paint declarations",

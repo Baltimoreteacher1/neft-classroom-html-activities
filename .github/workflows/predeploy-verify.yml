@@ -197,6 +197,16 @@ jobs:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:4178
         run: npm run e2e:pr
 
+      # Lighthouse CI: five representative built pages, warnings only (lighthouserc.json).
+      # Never blocks a deploy: continue-on-error, and every assertion is level "warn".
+      # Serves its own copy of dist/ on :4179. Scores are in the step log and the
+      # uploaded lhci-report artifact.
+      - name: Lighthouse CI (warnings only)
+        id: lhci
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        continue-on-error: true
+        run: npx lhci autorun
+
       # Runs last on purpose. It used to run FIRST, and when new advisories
       # landed against an unchanged lockfile it failed in ~20s and skipped
       # everything below — so for as long as that lasted, no PR was getting
@@ -224,7 +234,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: predeploy-playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            node_modules/.cache/lhci-report/
           retention-days: 7
 
       # One table beats reading seven collapsed step logs to find which failed.
