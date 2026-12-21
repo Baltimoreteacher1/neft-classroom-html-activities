@@ -361,6 +361,19 @@ var TURN_FIXED = [
   "Noticing a step they fixed.",
   "Notar un paso que corrigieron.",
 ];
+/* A card belongs to the state it was made for: reset or a changed answer takes it away again. */
+function sweepCards(s) {
+  var good = s.classList.contains("correct");
+  var bad = s.classList.contains("incorrect");
+  var turn = s.querySelector(".hw-turn");
+  if (turn && !problemDone(s)) turn.parentNode.removeChild(turn);
+  var next = s.querySelector(".hw-sure-next");
+  if (next && (next.querySelector("[data-why]") ? !good : !bad)) {
+    next.parentNode.removeChild(next);
+    var line = s.querySelector(".hw-sure-reply");
+    if (line && !good && !bad) line.innerHTML = "";
+  }
+}
 function addTurn(s, at) {
   if (s.querySelector(".hw-turn") || s.getAttribute("data-problem-type") === "open-response")
     return;
@@ -415,6 +428,7 @@ function practiceDraw() {
       addSure(s);
       tidyProblem(s);
     });
+    Array.prototype.forEach.call(document.querySelectorAll(".problem-section"), sweepCards);
     practiceList().forEach(function (s, i) {
       if (problemDone(s)) addTurn(s, i);
     });

@@ -42,3 +42,8 @@ test("the next step and the grown-up's turn ship in the bundle, bilingual, with 
   assert.equal(why.length, 4);
   assert.ok(why.every((r) => r.length === 4 && r[0] !== r[1]));
 });
+
+test("cards made for one state are swept when the problem changes state", () => {
+  assert.match(src, /function sweepCards/);
+  assert.match(src, /querySelectorAll\("\.problem-section"\), sweepCards/);
+});
