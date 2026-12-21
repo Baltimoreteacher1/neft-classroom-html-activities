@@ -69,7 +69,7 @@ export function renderCaregiverCopilot(config, ask) {
         </button>
       </div>
       ${drawer("hw_copilot_learning", "What your student is learning", "Lo que su estudiante aprende", pair(learning), true)}
-      ${drawer("hw_copilot_ask", "Ask this", "Pregunten esto", pair(question), true)}
+      ${drawer("hw_copilot_ask", "Ask this", "Pregunten esto", pair(question))}
       ${drawer("hw_copilot_look", "Look for", "Observen", list(lookFor))}
       ${drawer("hw_copilot_stuck", "If your student gets stuck", "Si se atoran", stuckHtml)}
       ${bridge ? `<div class="hw-copilot-item" id="hw_copilot_bridge">${renderBridgeCard(bridge)}</div>` : ""}
