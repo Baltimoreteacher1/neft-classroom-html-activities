@@ -518,6 +518,36 @@ export const THEMES = {
       },
     },
   },
+  // Fathom.
+  fathom: {
+    // A slow waltz under the sea: the line swells like a winch turning.
+    tonic: 62, scale: [0, 2, 4, 6, 7, 9, 11], bpm: 84, beats: 3, swing: 0, trim: 0.9,
+    lead: "flute", alt: "vibes", arp: "marimba", pad: "warm", bass: "round", counter: "reed",
+    home: "5:1 1':1 3':4", homeChord: "D^7", open: "Asus4",
+    form: "A B A2 C B A",
+    sections: {
+      A: {
+        chords: "D^7 | E | D^7 | E | Bm7 | E | Asus4 | A",
+        melody: "3:2 5:2 1':2 | 7:4 4:2 | 3:2 5:2 7:2 | 2':6 | 1':2 6:2 3:2 | 4:4 2:2 | 5:3 4:1 2:2 | 5:4 -:2",
+        arp: "0 2 3 4 3 2", bass: "R . . . 5 .", drums: "k . m . m .",
+      },
+      A2: {
+        chords: "D^7 | E | F#m7 | Bm7 | Gsus4 | A | D^7 | D^7",
+        melody: "1':2 7:2 5:2 | 4:4 6:2 | 5:2 7:2 3':2 | 2':4 1':2 | 7:2 1':2 4:2 | 5:4 2:2 | 3:3 2:1 1:2 | 1:4 -:2",
+        arp: "0 2 4 3 2 1", bass: "R . . . 5 .", drums: "k . m . m .",
+      },
+      B: {
+        chords: "Bm7 | F#m7 | G^7 | D/F# | Em7 | A | D^7 | E",
+        melody: "6:4 1':2 | 7:4 5:2 | 6:2 1':2 3':2 | 5':6 | 4':2 2':2 6:2 | 7:4 5:2 | 1':2 3':2 5':2 | 4':4 -:2",
+        arp: "0 . 2 . 3 .", bass: "R . . . . .", drums: "k . h . h .",
+      },
+      C: {
+        chords: "D^7 | E | D^7 | E | Bm7 | A | Gsus4 | Asus4",
+        melody: "-:6 | 2':3 7:3 | -:6 | 4:3 6:3 | -:6 | 5:6 | 4:6 | 5:6",
+        arp: "4 3 2 1 0 2", bass: "R . . . . .", drums: ". . m . . .",
+      },
+    },
+  },
 };
 
 /** Names a game or a slug may use for a theme besides its own key. */
