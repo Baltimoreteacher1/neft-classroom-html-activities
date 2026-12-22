@@ -23,12 +23,34 @@ export function completion(levels, completed) {
   return { done: core.filter((l) => completed.includes(l.id)).length, total: core.length };
 }
 
+/**
+ * True only when every level, extras too, has been finished. Opening the last level from a
+ * lesson link and finishing it is not finishing the game.
+ * @param {{ id: string }[]} levels @param {string[]} completed
+ */
+export const finishedAll = (levels, completed) => levels.every((l) => completed.includes(l.id));
+
+/** How long the ending has the screen to itself. Pressing any button on it brings the code at once. */
+const ENDING_MS = 7000;
+/** The card on its way, if any. @type {{ delay: number } | null} */
+let waiting = null;
+
+/** The student is moving on: a code card still waiting opens now, not in the middle of the next level. */
+export function showCodeNow() {
+  if (waiting) waiting.delay = 0; // the card's script may still be loading
+  waiting = null;
+  window.dispatchEvent(new Event("nt-code-now"));
+}
+
 /** @param {import("./shell.js").UniverseGame} game */
 export function report(game) {
   const s = game.evidence.summary();
   const level = game.level;
   const lesson = s.byLesson[level.lesson] || { decisions: 0, accepted: 0 };
   const { done, total } = completion(game.def.levels, game.save.completed);
+  // How a completion-code card appears: in the game's language, once the ending has been seen.
+  const card = { lang: game.lang, delay: ENDING_MS, askName: true };
+  waiting = card;
   const payload = {
     activityId: `universe-${game.def.id}`,
     score: lesson.accepted,
@@ -39,6 +61,7 @@ export function report(game) {
     standard: level.standard || "",
     misconceptions: Object.keys(s.misconceptions),
     timestamp: Date.now(),
+    card,
   };
   const w = /** @type {any} */ (window);
   try {
@@ -69,7 +92,7 @@ export function report(game) {
     // Only extras finished so far: nothing to report, and never a zero for playing them.
     if (bridge && done > 0) {
       const percent = Math.round((done / total) * 100);
-      if (done >= total) bridge.complete?.(100);
+      if (done >= total) bridge.complete?.(100, { card });
       else bridge.reportScore?.(percent);
     }
   } catch {

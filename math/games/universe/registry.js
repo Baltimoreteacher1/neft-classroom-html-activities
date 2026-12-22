@@ -122,6 +122,20 @@ export const GAMES = [
     features: ["time-machine"],
   },
   {
+    id: "the-long-nap",
+    href: "/math/games/universe/games/the-long-nap/",
+    title: { en: "The Long Nap", es: "La gran siesta" },
+    genre: { en: "Forest clockwork", es: "Mecánica del bosque" },
+    tagline: {
+      en: "Turn the years and find when sleepers wake together. Share out a feast, hide from the owl and take numbers apart, shell by shell.",
+      es: "Haz girar los años y descubre cuándo despiertan juntos los dormilones. Reparte un banquete, escóndete del búho y separa los números, cáscara por cáscara.",
+    },
+    unit: 6,
+    lessons: ["6-7", "6-12", "6-13"],
+    standards: ["6.NOS.4"],
+    features: ["time-machine"],
+  },
+  {
     id: "data-chase",
     href: "/math/games/universe/games/data-chase/",
     title: { en: "The Data Chase", es: "La Caza de Datos" },

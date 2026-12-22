@@ -93,7 +93,73 @@
     }
   }
 
-  var api = { encode: encode, decode: decode, PREFIX: PREFIX };
+  /* ---- a place to type a name, for pages that have none of their own (card.askName) ----
+   * The name goes into the code and nowhere else. It is kept for this tab only and never
+   * joins the shared identity: that would send it to the gradebook with every later score,
+   * and on a shared Chromebook hand it to the next student. */
+  var NAME_KEY = "nt_code_name";
+  var NAME_WORDS = {
+    en: { label: "Your name", hint: "Type your name. It goes inside your code." },
+    es: { label: "Tu nombre", hint: "Escribe tu nombre. Va dentro de tu código." },
+  };
+  function savedName() {
+    try {
+      return global.sessionStorage.getItem(NAME_KEY) || "";
+    } catch (_e) {
+      return "";
+    }
+  }
+  /** A labelled field. onName(name) runs on every keystroke and returns the new code, onDone() on Enter. */
+  function nameBox(lang, onName, onDone) {
+    var W = NAME_WORDS[lang] || NAME_WORDS.en;
+    var label = global.document.createElement("label");
+    label.style.cssText =
+      "display:block;margin:0 0 14px;color:#24323f;font-weight:700;font-size:15px;";
+    label.textContent = W.label;
+    var field = global.document.createElement("input");
+    field.id = "nt-code-name";
+    field.type = "text";
+    field.maxLength = 40;
+    field.autocomplete = "off";
+    field.spellcheck = false;
+    field.value = savedName();
+    field.style.cssText =
+      "display:block;box-sizing:border-box;width:100%;min-height:44px;margin:6px 0 4px;" +
+      "padding:10px 12px;border:2px solid #1fa6a2;border-radius:10px;color:#24323f;" +
+      "background:#fff;font:600 16px system-ui,Segoe UI,sans-serif;";
+    var hint = global.document.createElement("span");
+    hint.textContent = W.hint;
+    hint.style.cssText = "font-weight:400;font-size:14px;color:#475569;";
+    label.appendChild(field);
+    label.appendChild(hint);
+    field.addEventListener("input", function () {
+      var name = field.value.trim();
+      try {
+        global.sessionStorage.setItem(NAME_KEY, name);
+      } catch (_e) {
+        /* storage blocked: the code still carries the name */
+      }
+      var code = onName(name);
+      // Keep the clipboard current without the select() fallback, which would steal the cursor.
+      try {
+        global.navigator.clipboard.writeText(code).catch(function () {});
+      } catch (_e) {
+        /* no clipboard here: the Copy button still works */
+      }
+    });
+    field.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") onDone();
+    });
+    return label;
+  }
+
+  var api = {
+    encode: encode,
+    decode: decode,
+    PREFIX: PREFIX,
+    savedName: savedName,
+    nameBox: nameBox,
+  };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.NeftCanvasCodec = api;

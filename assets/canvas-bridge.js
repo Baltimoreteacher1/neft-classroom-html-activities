@@ -497,43 +497,79 @@
     });
   }
 
-  /** Minimal styled popup with the completion code + copy button. */
-  function renderCode(code, needName) {
+  /** The popup's words. English is the default and reads exactly as it always has. */
+  var WORDS = {
+    en: {
+      label: "Canvas completion code",
+      name: "⚠ Add your name first so your teacher can match this to you, then copy the code.",
+      title: "🎉 You finished!",
+      intro: "Paste this completion code into the matching Canvas assignment.",
+      copy: "Copy",
+      copied: "Copied ✓",
+      close: "Close",
+    },
+    es: {
+      label: "Código de finalización para Canvas",
+      name: "⚠ Primero escribe tu nombre para que tu docente sepa que es tuyo y luego copia el código.",
+      title: "🎉 ¡Terminaste!",
+      intro: "Pega este código de finalización en la tarea de Canvas de esta actividad.",
+      copy: "Copiar",
+      copied: "Copiado ✓",
+      close: "Cerrar",
+    },
+  };
+
+  /** Minimal styled popup with the completion code + copy button. remake(name), when given,
+   *  is the same code carrying a name typed on the card. */
+  function renderCode(code, needName, lang, remake) {
+    var T = WORDS[lang] || WORDS.en;
     if (document.getElementById("nt-canvas-bridge-code")) return;
     var card = document.createElement("div");
     card.id = "nt-canvas-bridge-code";
     card.setAttribute("role", "dialog");
-    card.setAttribute("aria-label", "Canvas completion code");
+    card.setAttribute("aria-label", T.label);
+    if (T !== WORDS.en) card.lang = lang;
     card.style.cssText =
       "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;" +
       "justify-content:center;background:rgba(18,53,91,0.55);backdrop-filter:blur(4px);" +
       "padding:20px;font-family:system-ui,Segoe UI,sans-serif;";
-    var warn = needName
-      ? '<p style="margin:0 0 12px;color:#b54708;font-weight:600;font-size:14px;">' +
-        "⚠ Add your name first so your teacher can match this to you, then copy the code.</p>"
-      : "";
+    var warn =
+      needName && !remake
+        ? '<p style="margin:0 0 12px;color:#b54708;font-weight:600;font-size:14px;">' +
+          T.name +
+          "</p>"
+        : "";
     card.innerHTML =
       '<div style="background:#fff;border-radius:18px;max-width:440px;width:100%;padding:26px 24px;box-shadow:0 20px 60px rgba(15,23,42,.35);">' +
-      '<h2 style="margin:0 0 6px;font-size:20px;color:#12355b;">🎉 You finished!</h2>' +
-      '<p style="margin:0 0 14px;color:#475569;font-size:14px;">Paste this completion code into the matching Canvas assignment.</p>' +
+      '<h2 style="margin:0 0 6px;font-size:20px;color:#12355b;">' +
+      T.title +
+      "</h2>" +
+      '<p style="margin:0 0 14px;color:#475569;font-size:14px;">' +
+      T.intro +
+      "</p>" +
       warn +
+      (remake ? '<div id="nt-cb-name"></div>' : "") +
       '<div style="display:flex;gap:8px;">' +
       '<input id="nt-cb-input" readonly value="' +
       String(code).replace(/"/g, "&quot;") +
       '" ' +
       'style="flex:1;font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;" />' +
-      '<button id="nt-cb-copy" style="background:#12355b;color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer;">Copy</button>' +
+      '<button id="nt-cb-copy" style="background:#12355b;color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer;">' +
+      T.copy +
+      "</button>" +
       "</div>" +
-      '<button id="nt-cb-close" style="margin-top:16px;background:none;border:0;color:#64748b;font-size:13px;cursor:pointer;text-decoration:underline;">Close</button>' +
+      '<button id="nt-cb-close" style="margin-top:16px;background:none;border:0;color:#64748b;font-size:13px;cursor:pointer;text-decoration:underline;">' +
+      T.close +
+      "</button>" +
       "</div>";
     (document.body || document.documentElement).appendChild(card);
 
     var input = card.querySelector("#nt-cb-input");
     var copyBtn = card.querySelector("#nt-cb-copy");
     function flag() {
-      copyBtn.textContent = "Copied ✓";
+      copyBtn.textContent = T.copied;
       setTimeout(function () {
-        copyBtn.textContent = "Copy";
+        copyBtn.textContent = T.copy;
       }, 1600);
     }
     function doCopy() {
@@ -546,6 +582,21 @@
             flag();
           });
         },
+      );
+    }
+    if (remake) {
+      card.querySelector("#nt-cb-name").appendChild(
+        global.NeftCanvasCodec.nameBox(
+          lang,
+          function (name) {
+            code = remake(name);
+            input.value = code;
+            return code;
+          },
+          function () {
+            copyBtn.focus();
+          },
+        ),
       );
     }
     copyBtn.addEventListener("click", doCopy);
@@ -564,7 +615,9 @@
    * Idempotent per page load unless reset() (or opts.force) is used.
    *
    * @param {number} [percent]  0–100; falls back to save/resume progress, then 100.
-   * @param {object} [opts]     { studentName, classPeriod, force }. studentName /
+   * @param {object} [opts]     { studentName, classPeriod, force, card }. card is how the
+   *                            code popup appears, { lang: "es", delay: 2200, askName: true }:
+   *                            the score is always reported at once. studentName /
    *                            classPeriod override what save/resume reports, so an
    *                            activity with its own name field can pass it directly.
    */
@@ -594,11 +647,16 @@
     setFinishedUI();
     if (isScormLaunch()) return; // SCORM relays the score; no popup needed
 
+    var look = (opts && opts.card) || {};
+    if (look.delay > 0) global.__ntBridgeCard = true; // the other code card stands aside
     ensureCodec().then(function (codec) {
-      if (!codec) return;
-      var code = safe(function () {
+      if (!codec) {
+        global.__ntBridgeCard = false;
+        return;
+      }
+      var make = function (name) {
         return codec.encode({
-          studentName: studentName,
+          studentName: name,
           classPeriod: classPeriod,
           activityId: activityId(),
           activityTitle: activityTitle(),
@@ -607,8 +665,27 @@
           percent: pct,
           stars: 0,
         });
+      };
+      // A page with no name field of its own can ask on the card. Never when the name is known.
+      var ask = !!(look.askName && codec.nameBox && !String(studentName || "").trim());
+      var code = safe(function () {
+        return make(ask ? codec.savedName() : studentName);
       }, null);
-      if (code) renderCode(code, !String(studentName || "").trim());
+      if (!code) {
+        global.__ntBridgeCard = false;
+        return;
+      }
+      var drawn = false;
+      var draw = function () {
+        if (drawn) return;
+        drawn = true;
+        global.removeEventListener("nt-code-now", draw);
+        global.__ntBridgeCard = false;
+        renderCode(code, !String(studentName || "").trim(), look.lang, ask ? make : null);
+      };
+      if (!(look.delay > 0)) return draw();
+      global.addEventListener("nt-code-now", draw);
+      setTimeout(draw, look.delay);
     });
   }
 

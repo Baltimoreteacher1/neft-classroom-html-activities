@@ -1,4 +1,4 @@
-// Eleven original themes for the Math Universe, written as plain data.
+// Fourteen original themes for the Math Universe, written as plain data.
 //
 // Notation, one bar between each "|":
 //   chords   names, one per bar: "Dm7", "F^7" (major seventh), "Bbsus4", "G/B"
@@ -380,6 +380,86 @@ export const THEMES = {
       },
     },
   },
+
+  // The Long Nap: a harp counts the years in threes while a reed hums to the moon.
+  dusk: {
+    tonic: 66, scale: DORIAN, bpm: 92, beats: 3, swing: 0, trim: 0.8,
+    lead: "reed", alt: "musicbox", arp: "harp", pad: "air", bass: "cellobass", counter: "flute",
+    home: "1:1 3:1 5:1 1':3", homeChord: "F#5", open: "Bsus4",
+    form: "A B A C B A C",
+    sections: {
+      A: {
+        chords: "F#m7 | B | F#m7 | E | A | B | C#m7 | F#m7",
+        melody: "5:3 4:1 3:2 | 4:4 6:2 | 5:2 3:2 1:2 | 2:5 -:1 | 3:3 5:1 7:2 | 6:4 4:2 | 5:2 7:2 2:2 | 1:5 -:1",
+        arp: "0 2 3 4 3 2", bass: "R . . . . .", drums: "k . . w . w",
+      },
+      B: {
+        chords: "A | E/G# | F#m7 | B | A | E | B | C#m7",
+        melody: "5:2 7:2 3':2 | 2':4 7:2 | 1':3 7:1 5:2 | 6:5 -:1 | 3':3 2':1 7:2 | 7:2 4:2 2:2 | 4:2 6:2 1':2 | 7:5 -:1",
+        arp: "0 1 2 4 3 1", bass: "R . . 5 . .", drums: "k . h w . h",
+      },
+      C: {
+        chords: "F#m7 | A | E | B | F#m7 | A | E | F#m7",
+        melody: "-:6 | 3':4 7:2 | -:6 | 6:4 4:2 | -:6 | 5:4 3:2 | 4:4 2:2 | 1:6",
+        arp: "4 . 3 2 . 1", bass: "R . . . . .", drums: ". . . w . .",
+      },
+    },
+  },
+
+  // Skywritten: a long bowed breath under open harp, and a fiddle that climbs with the kite.
+  sky: {
+    tonic: 62, scale: MAJOR, bpm: 84, beats: 4, swing: 0, trim: 0.82,
+    lead: "fiddle", alt: "flute", arp: "harp", pad: "strings", bass: "round", counter: "cello",
+    home: "1:1 3:1 5:2 1':4", homeChord: "Dadd9", open: "Asus4",
+    form: "A B A C B A",
+    sections: {
+      A: {
+        chords: "D | G | Bm7 | A | D/F# | G | Em7 | A",
+        melody: "1:2 2:1 3:1 5:4 | 6:3 5:1 4:4 | 5:2 6:1 7:1 1':4 | 7:3 5:1 2:4 | 3:2 5:2 1':4 | 6:3 1':1 2':4 | 4:2 5:1 6:1 2':4 | 5:6 -:2",
+        arp: "0 2 1 3 2 4 3 2", bass: "R . . . 5 . . .", drums: "k . h . h . h . k . h . h . h h",
+      },
+      B: {
+        chords: "Bm7 | G | D | A | Em7 | Bm7 | G | A",
+        melody: "3':3 2':1 1':4 | 2':3 1':1 6:4 | 1':2 5:2 3:4 | 2:2 5:2 7:4 | 2':3 7:1 4:4 | 1':3 7:1 5:4 | 4:2 6:2 1':2 2':2 | 2':6 -:2",
+        arp: "0 1 2 4 3 4 2 1", bass: "R . . R . . 5 .", drums: "k . h . s . h . k . h h s . h .",
+      },
+      C: {
+        chords: "G | D/F# | Em7 | D | G | A | Bm7 | Asus4",
+        melody: "-:8 | 5:4 1':4 | -:8 | 3:4 5:4 | -:8 | 7:4 5:4 | 1':8 | -:8",
+        arp: "4 . 3 . 2 . 1 .", bass: "R . . . . . . .", drums: ". . h . . . h . . . h . . . h .",
+      },
+    },
+  },
+
+  // The Opposite of Falling: the last week of the season, accordion, brushed drum and tuba.
+  circus: {
+    tonic: 65, scale: [0, 2, 4, 5, 7, 9, 11], bpm: 132, beats: 3, swing: 0, trim: 0.8, altOctave: 0,
+    lead: "reed", alt: "musicbox", arp: "pizz", pad: "warm", bass: "reedbass", counter: "felt",
+    home: "5:1 6:1 7:1 1':3", homeChord: "Fadd9", open: "Csus4",
+    form: "A B A2 C B A A2 C B A2",
+    sections: {
+      A: {
+        chords: "F | F | Gm7 | C7 | Gm7 | C7 | F | C7",
+        melody: "3:2 5:2 1':2 | 7:1 1':1 6:4 | 4:2 6:2 2':2 | 1':1 2':1 7:4 | 2':2 7:2 4:2 | 5:1 4:1 2:4 | 3:2 5:2 3:2 | 2:4 -:2",
+        arp: "- 2 . 3 . 2", bass: "R . . . . .", drums: "k . s . s .",
+      },
+      A2: {
+        chords: "F | F/A | Bb | Bbm | F/C | C7 | F | F",
+        melody: "3:2 5:2 1':2 | 3':3 2':1 1':2 | 6:2 4:2 6:2 | 2':3 1':1 b6:2 | 5:2 1':2 3':2 | 2':2 7:2 5:2 | 1':3 5:1 3:2 | 1:4 -:2",
+        arp: "- 2 . 3 . 2", bass: "R . . . 5 .", drums: "k . s . s h",
+      },
+      B: {
+        chords: "Dm | Dm | Am | Am | Bb | F/A | Gm7 | C7",
+        melody: "6:3 5:1 6:2 | 1':4 6:2 | 5:3 3:1 5:2 | 7:4 5:2 | 4:2 6:2 2':2 | 1':3 6:1 5:2 | 4:2 2:2 4:2 | 5:4 -:2",
+        arp: "- 1 . 3 . 1", bass: "R . . . . .", drums: "k . s . s .",
+      },
+      C: {
+        chords: "Bb | C | Am | Dm | Gm7 | C7 | F | F",
+        melody: "-:6 | 5:2 4:2 2:2 | -:6 | 1':4 6:2 | -:6 | 7:2 2':2 4':2 | 3':6 | -:6",
+        arp: "0 1 2 3 2 1", bass: "R . . . . .", drums: ". . h . h .",
+      },
+    },
+  },
 };
 
 /** Names a game or a slug may use for a theme besides its own key. */
@@ -388,6 +468,7 @@ export const ALIASES = {
   "coordinate-couriers": "city", "expression-factory": "factory", "inequality-invasion": "shield",
   "fraction-food-truck": "kitchen", "data-chase": "news", "netfold-engineer": "workshop",
   "final-reality": "final", "small-as-a-giant": "giant", house: "giant", night: "giant",
+  "the-long-nap": "dusk", skywritten: "sky", "opposite-of-falling": "circus",
 };
 
 export const themeKey = (bed) => (bed in THEMES ? bed : ALIASES[bed] || "plant");

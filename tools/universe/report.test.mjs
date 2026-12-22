@@ -1,7 +1,7 @@
 // What Canvas is told: extra levels never count, for or against.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { report } from "../../math/games/universe/runtime/report.js";
+import { finishedAll, report, showCodeNow } from "../../math/games/universe/runtime/report.js";
 
 const core = ["a", "b", "c"];
 const levels = [
@@ -45,4 +45,42 @@ test("finishing only an extra sends no score", () => {
 });
 test("a level id no longer in the game is not counted", () => {
   assert.deepEqual(sent(["a", "retired", "gone"]), [["score", 33]]);
+});
+test("the game is finished only when every level is, not when the last one is", () => {
+  assert.equal(finishedAll(levels, ["x8"]), false, "last level opened from a lesson link");
+  assert.equal(finishedAll(levels, core), false, "extras are still there to play");
+  assert.equal(
+    finishedAll(
+      levels,
+      levels.map((l) => l.id),
+    ),
+    true,
+  );
+});
+test("moving on brings the code card at once, even if its script is still loading", () => {
+  let card;
+  globalThis.window = /** @type {any} */ ({
+    NeftCanvasBridge: {
+      complete: (_p, o) => {
+        card = o.card;
+      },
+    },
+    dispatchEvent() {},
+  });
+  const evidence = {
+    summary: () => ({ byLesson: {}, misconceptions: {}, decisions: 0, accepted: 0 }),
+  };
+  report(
+    /** @type {any} */ ({
+      evidence,
+      level: levels[0],
+      levelIndex: 0,
+      save: { completed: core },
+      def: { id: "test", levels },
+    }),
+  );
+  assert.ok(card.delay >= 5000, "the ending is seen first");
+  showCodeNow();
+  assert.equal(card.delay, 0);
+  delete globalThis.window;
 });

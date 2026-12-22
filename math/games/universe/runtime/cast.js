@@ -402,7 +402,8 @@ export function drawWren(ctx, p) {
   if (!Number.isFinite(R.travel)) R.travel = 0;
 
   const ground = !!p.ground;
-  const speed = Math.abs(p.vx);
+  // The world waits while a console is open: she stands at it, not frozen in mid-stride.
+  const speed = p.acting && p.ground ? 0 : Math.abs(p.vx);
   const moving = ground && speed > 0.35;
   const k = (rate) => (jumped ? 1 : ease(rate, dt));
   R.run += ((moving ? Math.min(1, 0.35 + speed / 3.2) : 0) - R.run) * k(moving ? 14 : 11);

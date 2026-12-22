@@ -212,7 +212,7 @@ export const STYLE = `
   display:block;color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-.frame{position:relative;width:min(100vw,calc(100dvh*16/9));margin:0 auto;aspect-ratio:16/9;background:#04141c;overflow:hidden;container-type:inline-size}
+.frame{position:relative;width:min(100vw,calc(100dvh*16/9));margin:0 auto;aspect-ratio:16/9;background:#04141c;overflow:hidden;overflow:clip;container-type:inline-size}
 canvas{display:block;width:100%;height:100%;outline:none}
 canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 /* Buttons are enamel keys: a lit top edge, a thick bottom one, and they go down when pressed. */
@@ -230,10 +230,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hud{position:absolute;inset:0;pointer-events:none;display:grid;grid-template:auto 1fr auto/1fr auto;padding:1.2cqw;gap:1cqw}
 .hud>*{pointer-events:auto}
 .objective{grid-area:1/1;justify-self:start;max-width:62cqw;background:linear-gradient(90deg,rgba(7,27,38,.92),rgba(7,27,38,.8));border:1px solid rgba(47,102,127,.6);border-left:4px solid var(--gold);border-radius:4px 14px 14px 4px;padding:.7cqw 1.5cqw;font-size:clamp(14px,1.75cqw,19px);font-weight:700;box-shadow:0 4px 16px rgba(2,13,18,.35)}
-.objective small{display:block;color:var(--muted);font-weight:400;font-size:max(12.5px,.76em)}
+.objective small{display:block;color:var(--muted);font-weight:400;font-size:max(14px,.76em)}
 .tools{grid-area:1/2;display:flex;gap:.8cqw;align-items:flex-start}
-.tools button{padding:6px 12px;font-size:clamp(13px,1.5cqw,15px)}
-.reality{grid-area:2/1;align-self:start;justify-self:start;background:rgba(7,27,38,.82);border:1px solid var(--terra);border-radius:999px;padding:.3cqw 1.2cqw;font-size:clamp(13px,1.4cqw,15px);font-weight:700;color:var(--gold)}
+.tools button{padding:6px 12px;font-size:clamp(14px,1.5cqw,15px)}
+.reality{grid-area:2/1;align-self:start;justify-self:start;background:rgba(7,27,38,.82);border:1px solid var(--terra);border-radius:999px;padding:.3cqw 1.2cqw;font-size:clamp(14px,1.4cqw,15px);font-weight:700;color:var(--gold)}
 .caption{grid-area:3/1/4/3;justify-self:center;max-width:78cqw;display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,rgba(18,52,74,.95),rgba(7,27,38,.95));border:1px solid rgba(47,102,127,.8);border-radius:22px 22px 22px 6px;padding:.6cqw 1.6cqw .6cqw .7cqw;font-size:clamp(15px,1.75cqw,20px);line-height:1.35;box-shadow:inset 0 1px 0 rgba(255,248,224,.16),0 8px 26px rgba(2,13,18,.45);animation:say .26s cubic-bezier(.2,1.5,.5,1)}
 @keyframes say{from{transform:translateY(14px) scale(.96)}to{transform:none}}
 .caption svg{flex:0 0 auto;width:clamp(38px,3.8cqw,52px);height:clamp(38px,3.8cqw,52px);display:none}
@@ -241,7 +241,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .caption:not(.ori):not(.wren){padding-left:1.6cqw}
 .caption b{color:var(--gold);white-space:nowrap}
 .caption.ori b{color:var(--glow)}
-.prompt{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);background:linear-gradient(180deg,#1d4a61,#0b2a3a);border:2px solid var(--gold);border-radius:999px;padding:6px 20px;font-weight:700;font-size:clamp(13px,1.6cqw,16px);pointer-events:auto;cursor:pointer;color:var(--ink)}
+.prompt{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);background:linear-gradient(180deg,#1d4a61,#0b2a3a);border:2px solid var(--gold);border-radius:999px;padding:6px 20px;font-weight:700;font-size:clamp(14px,1.6cqw,16px);pointer-events:auto;cursor:pointer;color:var(--ink)}
 .toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(7,27,38,.92);border:1px solid var(--gold);border-radius:12px;padding:8px 18px;font-weight:700;color:var(--gold)}
 /* Touch controls */
 .touch{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:2cqw;pointer-events:none}
@@ -339,7 +339,7 @@ th{color:var(--muted);font-weight:700;font-size:.9em}
 .frame[data-view=stack]{background:var(--navy)}
 .frame[data-view=stack] canvas,.frame[data-view=side] canvas{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh)}
 .frame[data-view=side] .hud{display:block;padding:0}
-.frame[data-view=side] .objective{position:absolute;left:4px;top:4px;width:calc(var(--sx) - 10px);max-width:none;padding:6px 8px;font-size:13px;line-height:1.25}
+.frame[data-view=side] .objective{position:absolute;left:4px;top:4px;width:calc(var(--sx) - 10px);max-width:none;padding:6px 8px;font-size:14px;line-height:1.25}
 .frame[data-view=side] .tools{position:absolute;right:0;top:6px;width:calc(100% - var(--sx) - var(--sw));flex-direction:column;align-items:center;gap:4px}
 .frame[data-view=side] .tools button{padding:4px 8px}
 .frame[data-view=side] .reality{position:absolute;left:calc(var(--sx) + 8px);top:8px}
@@ -395,7 +395,7 @@ th{color:var(--muted);font-weight:700;font-size:.9em}
 .frame[data-view=side] .titleblock{width:50cqw}
 .frame[data-view=side] .titleblock h1{font-size:30px}
 .frame[data-view=side] .titleblock p{margin:.4em 0 .6em;font-size:14px;line-height:1.3}
-.frame[data-view=side] .titleblock .muted{margin:.3em 0 0;font-size:13px}
+.frame[data-view=side] .titleblock .muted{margin:.3em 0 0;font-size:14px}
 .frame[data-view=side] .titleblock #start{min-height:44px;padding:6px 24px;font-size:1.1em}
 .frame[data-view=side] .titleblock .levels{margin-top:6px}
 :host([data-contrast]) .frame .panel{background:#000}
@@ -404,6 +404,10 @@ th{color:var(--muted);font-weight:700;font-size:.9em}
 .frame[data-view=stack] .panel>.row:first-child,.frame[data-view=side] .panel>.row:first-child{min-height:44px;padding-right:96px}
 .frame[data-view=stack] .panel>.row:last-child,.frame[data-view=side] .panel>.row:last-child{position:absolute;top:8px;right:10px}
 .frame[data-view=stack] .panel .stack>.primary,.frame[data-view=side] .panel .stack>.primary{position:sticky;bottom:-2px;z-index:1;box-shadow:0 5px 0 2px var(--navy2)}
+/* Number keys marked data-keys, placed just before the main button, stay in reach with it. */
+.panel:has([data-keys]){scroll-padding-bottom:170px}
+.panel .stack>[data-keys]{position:sticky;bottom:50px;z-index:1;background:var(--navy2);box-shadow:0 0 0 6px var(--navy2),0 -14px 12px 4px var(--navy2)}
+.panel .stack:has(>[data-keys])>.primary{position:sticky;bottom:-2px;z-index:2;box-shadow:0 5px 0 2px var(--navy2)}
 `;
 
 export const TEMPLATE = `

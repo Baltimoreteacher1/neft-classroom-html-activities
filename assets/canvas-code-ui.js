@@ -11,9 +11,11 @@
  * Keeping a single UI guarantees every graded math activity shows the SAME
  * completion-code experience — no drift, no double-display.
  *
- *   window.NeftCanvasCodeUI.show(payload)
+ *   window.NeftCanvasCodeUI.show(payload, look)
  *     payload = { studentName, classPeriod, activityId, activityTitle,
  *                 score, maxScore, percent, stars }
+ *     look    = { lang: "es", delay: 2200 }, optional. How the card appears, never
+ *               what it holds: the score reaches the parent frame at once either way.
  *
  * Guarantees:
  *   - Idempotent: at most one modal (#nt-canvas-code) per page completion.
@@ -99,7 +101,49 @@
     return String(v == null ? "" : v).replace(/"/g, "&quot;");
   }
 
-  function render(code, payload) {
+  /** The card's words. English is the default and reads exactly as it always has. */
+  var WORDS = {
+    en: {
+      label: "Canvas completion code",
+      eyebrow: "CANVAS SUBMISSION",
+      title: "Your completion code 🎉",
+      name: "⚠ Add your name first (so your teacher can match this to you), then copy the code.",
+      intro:
+        "Your code is <strong>copied</strong> — just paste it into the " +
+        "<strong>Canvas assignment</strong> for this activity. (Tap Copy if you need it again.)",
+      steps: [
+        "Go back to the <strong>Canvas assignment</strong> for this activity.",
+        "<strong>Paste</strong> the code into the text box (it's already copied).",
+        "Click <strong>Submit Assignment</strong>.",
+      ],
+      score: "Score recorded: ",
+      copy: "Copy",
+      copied: "Copied ✓",
+      close: "Close",
+    },
+    es: {
+      label: "Código de finalización para Canvas",
+      eyebrow: "ENTREGA EN CANVAS",
+      title: "Tu código de finalización 🎉",
+      name: "⚠ Primero escribe tu nombre (así tu docente sabe que es tuyo) y luego copia el código.",
+      intro:
+        "Tu código ya está <strong>copiado</strong>. Pégalo en la " +
+        "<strong>tarea de Canvas</strong> de esta actividad. (Toca Copiar si lo necesitas otra vez.)",
+      steps: [
+        "Vuelve a la <strong>tarea de Canvas</strong> de esta actividad.",
+        "<strong>Pega</strong> el código en el cuadro de texto (ya está copiado).",
+        "Haz clic en <strong>Entregar tarea</strong> (Submit Assignment).",
+      ],
+      score: "Puntaje registrado: ",
+      copy: "Copiar",
+      copied: "Copiado ✓",
+      close: "Cerrar",
+    },
+  };
+
+  /** @param {(name: string) => string} [remake] the same code with a name typed on the card */
+  function render(code, payload, lang, remake) {
+    var T = WORDS[lang] || WORDS.en;
     if (document.getElementById(MODAL_ID)) return; // once per completion
 
     var previouslyFocused =
@@ -109,49 +153,60 @@
     card.id = MODAL_ID;
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-modal", "true");
-    card.setAttribute("aria-label", "Canvas completion code");
+    card.setAttribute("aria-label", T.label);
+    if (T !== WORDS.en) card.lang = lang;
     card.style.cssText =
       "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;" +
       "justify-content:center;background:rgba(18,53,91,0.55);backdrop-filter:blur(4px);" +
       "padding:20px;font-family:system-ui,Segoe UI,sans-serif;";
 
     var needName = !String(payload.n || "").trim();
-    var nameNote = needName
-      ? '<p style="margin:0 0 12px;color:#b54708;font-weight:600;font-size:14px;">' +
-        "⚠ Add your name first (so your teacher can match this to you), then copy the code." +
-        "</p>"
-      : "";
+    var nameNote =
+      needName && !remake
+        ? '<p style="margin:0 0 12px;color:#b54708;font-weight:600;font-size:14px;">' +
+          T.name +
+          "</p>"
+        : "";
 
     card.innerHTML =
       '<div style="background:#fff;border-radius:18px;max-width:440px;width:100%;' +
       'box-shadow:0 24px 60px rgba(0,0,0,0.35);overflow:hidden;">' +
       '<div style="background:#387F84;color:#fff;padding:18px 22px;">' +
-      '<div style="font-size:13px;letter-spacing:.5px;opacity:.9;">CANVAS SUBMISSION</div>' +
-      '<div style="font-size:20px;font-weight:800;">Your completion code 🎉</div>' +
+      '<div style="font-size:13px;letter-spacing:.5px;opacity:.9;">' +
+      T.eyebrow +
+      "</div>" +
+      '<div style="font-size:20px;font-weight:800;">' +
+      T.title +
+      "</div>" +
       "</div>" +
       '<div style="padding:22px;">' +
       nameNote +
+      (remake ? '<div id="nt-cc-name"></div>' : "") +
       '<p style="margin:0 0 14px;color:#334155;font-size:15px;line-height:1.5;">' +
-      "Your code is <strong>copied</strong> — just paste it into the " +
-      "<strong>Canvas assignment</strong> for this activity. (Tap Copy if you need it again.)" +
+      T.intro +
       "</p>" +
       '<div style="display:flex;gap:8px;align-items:stretch;">' +
-      '<input id="nt-cc-input" readonly aria-label="Canvas completion code" value="' +
+      '<input id="nt-cc-input" readonly aria-label="' +
+      T.label +
+      '" value="' +
       escapeAttr(code) +
       '" style="flex:1;font:600 14px ui-monospace,Menlo,monospace;padding:12px;' +
       "border:2px solid #cbd5e1;border-radius:10px;color:#0f172a;" +
       'background:#f8fafc;overflow-x:auto;" />' +
       '<button id="nt-cc-copy" type="button"' +
       ' style="background:#F2A93B;color:#12355b;font-weight:800;border:0;' +
-      'border-radius:10px;padding:0 16px;cursor:pointer;font-size:14px;">Copy</button>' +
+      'border-radius:10px;padding:0 16px;cursor:pointer;font-size:14px;">' +
+      T.copy +
+      "</button>" +
       "</div>" +
       '<ol style="margin:14px 0 0;padding-left:20px;color:#334155;font-size:13px;line-height:1.7;">' +
-      "<li>Go back to the <strong>Canvas assignment</strong> for this activity.</li>" +
-      "<li><strong>Paste</strong> the code into the text box (it's already copied).</li>" +
-      "<li>Click <strong>Submit Assignment</strong>.</li>" +
+      "<li>" +
+      T.steps.join("</li><li>") +
+      "</li>" +
       "</ol>" +
       '<p style="margin:10px 0 0;color:#64748b;font-size:13px;">' +
-      "Score recorded: <strong>" +
+      T.score +
+      "<strong>" +
       payload.s +
       (typeof payload.m === "number" ? "/" + payload.m : "") +
       "</strong>" +
@@ -161,7 +216,9 @@
       '<div style="text-align:right;margin-top:18px;">' +
       '<button id="nt-cc-close" type="button"' +
       ' style="background:transparent;color:#475569;border:0;cursor:pointer;' +
-      'font-size:14px;font-weight:600;">Close</button>' +
+      'font-size:14px;font-weight:600;">' +
+      T.close +
+      "</button>" +
       "</div></div></div>";
 
     document.body.appendChild(card);
@@ -170,10 +227,27 @@
     var copyBtn = card.querySelector("#nt-cc-copy");
     var closeBtn = card.querySelector("#nt-cc-close");
 
+    var nameField = null;
+    if (remake) {
+      var box = global.NeftCanvasCodec.nameBox(
+        lang,
+        function (name) {
+          code = remake(name);
+          input.value = code;
+          return code;
+        },
+        function () {
+          copyBtn.focus();
+        },
+      );
+      card.querySelector("#nt-cc-name").appendChild(box);
+      nameField = box.querySelector("input");
+    }
+
     var flagCopied = function () {
-      copyBtn.textContent = "Copied ✓";
+      copyBtn.textContent = T.copied;
       setTimeout(function () {
-        copyBtn.textContent = "Copy";
+        copyBtn.textContent = T.copy;
       }, 1600);
     };
     var doCopy = function () {
@@ -211,7 +285,7 @@
     };
 
     function focusables() {
-      return [copyBtn, input, closeBtn].filter(Boolean);
+      return nameField ? [nameField, input, copyBtn, closeBtn] : [copyBtn, input, closeBtn];
     }
     function onKeydown(e) {
       if (e.key === "Escape") {
@@ -263,7 +337,7 @@
    * Show the completion code for a graded result. Safe to call more than once
    * (idempotent) and from either the engine or the bridge.
    */
-  function show(payload) {
+  function show(payload, look) {
     try {
       payload = payload || {};
       // Normalize to the codec's input shape.
@@ -293,8 +367,33 @@
       if (document.getElementById("nt-canvas-bridge-code")) return;
       ensureCodec().then(function (codec) {
         if (!codec) return;
-        var code = codec.encode(norm);
-        render(code, codec.decode(code).payload || {});
+        // A page with no name field of its own can ask here. Never when the name is known.
+        var remake = null;
+        if (look && look.askName && codec.nameBox && !String(norm.studentName).trim()) {
+          remake = function (name) {
+            norm.studentName = name;
+            return codec.encode(norm);
+          };
+        }
+        var code = remake ? remake(codec.savedName()) : codec.encode(norm);
+        var card = codec.decode(code).payload || {};
+        var wait = Number(look && look.delay) || 0;
+        var draw = function () {
+          // The bridge's own card holds the finished-everything code; it always wins.
+          if (global.__ntBridgeCard || document.getElementById("nt-canvas-bridge-code")) return;
+          render(code, card, look && look.lang, remake);
+        };
+        if (!(wait > 0)) return draw();
+        // Wait for the ending to be seen, or for "nt-code-now": the student is moving on.
+        var drawn = false;
+        var once = function () {
+          if (drawn) return;
+          drawn = true;
+          global.removeEventListener("nt-code-now", once);
+          draw();
+        };
+        global.addEventListener("nt-code-now", once);
+        setTimeout(once, wait);
       });
     } catch (_e) {
       /* never break the activity */

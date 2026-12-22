@@ -45,7 +45,7 @@ import { grade } from "./light.js";
 import { setBakeScale, setLevelView } from "./materials.js";
 import { Multiverse } from "./multiverse.js";
 import * as panels from "./panels.js";
-import { report } from "./report.js";
+import { report, showCodeNow } from "./report.js";
 import {
   loadCompanion,
   loadGame,
@@ -381,6 +381,7 @@ export class UniverseGame extends HTMLElement {
     this.refreshHud();
     this.onLevelStart?.(index, !!checkpoint);
     this.canvas.focus({ preventScroll: true });
+    showCodeNow();
   }
 
   persist() {
