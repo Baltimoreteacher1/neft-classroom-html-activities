@@ -42,6 +42,12 @@ export function numberField(label, value = null) {
   return { row, input, read: () => parseNumber(input.value) };
 }
 
+/**
+ * The line held just above the panel's main button, so on a phone it is never
+ * behind it (the runtime keeps a `data-keys` block in reach).
+ */
+export const beside = (line) => el("div.say", { "data-keys": "" }, line);
+
 /** A line for problems with what was typed (not a wrong answer, so not a miss). */
 export function notice() {
   const line = el("p.note", { role: "alert" });

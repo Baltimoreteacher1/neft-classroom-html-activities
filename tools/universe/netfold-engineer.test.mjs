@@ -4,8 +4,10 @@
 import assert from "node:assert/strict";
 import { ABOUT } from "../../math/games/universe/games/netfold-engineer/about.js";
 import { parseNumber } from "../../math/games/universe/games/netfold-engineer/field.js";
+import { ENDING_SECONDS } from "../../math/games/universe/games/netfold-engineer/finale.js";
 import {
   closes,
+  crateNet,
   fold,
   prismSA,
   prismV,
@@ -35,6 +37,7 @@ import {
   refusal,
   rules,
 } from "../../math/games/universe/games/netfold-engineer/rules.js";
+import { faceShown, View } from "../../math/games/universe/games/netfold-engineer/solid.js";
 import { STRINGS } from "../../math/games/universe/games/netfold-engineer/strings.js";
 import { Simulation } from "../../math/games/universe/runtime/sim.js";
 import { Timeline } from "../../math/games/universe/runtime/timeline.js";
@@ -145,6 +148,46 @@ const netBuild = (cells, floor) => ({
     ? namesFor(cells, floor)
     : anyNames(cells, floor)),
 });
+
+// ---------- the crate on screen: ★ underneath, ▲ on top, hidden marks hidden ----------
+{
+  const view = new View();
+  view.set(0.6, 0.58); // the finished crate's resting view
+  let checked = 0;
+  for (const shape of valid)
+    for (let turn = 0; turn < 4; turn++) {
+      let base = JSON.parse(shape);
+      for (let t = 0; t < turn; t++) base = base.map(([x, y]) => [y, -x]);
+      // Every square in turn as the ★ bottom.
+      for (let f = 0; f < 6; f++) {
+        const cells = [base[f], ...base.filter((_, i) => i !== f)];
+        const faces = fold(crateNet(cells), 1).map((x) => ({ q: x.p3.flat() }));
+        const mid = faces.map((x) => [0, 1, 2].map((k) => (x.q[k] + x.q[6 + k]) / 2));
+        const c = [0, 1, 2].map(
+          (k) => (Math.min(...mid.map((p) => p[k])) + Math.max(...mid.map((p) => p[k]))) / 2,
+        );
+        const { lid, pair } = namesFor(cells, cells[0]);
+        const at = (cell) => cells.findIndex((x) => x.join() === cell.join());
+        const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+        near(mid[0][2], c[2] - 0.5); // bottom
+        near(mid[at(lid)][2], c[2] + 0.5); // top
+        const [a, b] = pair.map(at);
+        for (let k = 0; k < 3; k++) near(mid[a][k] + mid[b][k], 2 * c[k]); // facing
+        assert.ok(faceShown(view, faces[at(lid)].q, c), "the lid's mark is seen");
+        assert.ok(!faceShown(view, faces[0].q, c), "the bottom's mark is hidden");
+        assert.equal(
+          faceShown(view, faces[a].q, c) + faceShown(view, faces[b].q, c),
+          1,
+          "one of a facing pair",
+        );
+        assert.equal(faces.filter((x) => faceShown(view, x.q, c)).length, 3);
+        checked++;
+      }
+    }
+  assert.ok(checked >= 250, `${checked} crates checked`);
+}
+// The ending is over before the runtime's card opens.
+assert.ok(ENDING_SECONDS <= 6.5);
 
 // ---------- formulas ----------
 assert.equal(prismSA(4, 3, 2), 52);

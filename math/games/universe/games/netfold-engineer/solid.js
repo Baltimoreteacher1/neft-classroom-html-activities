@@ -347,3 +347,7 @@ export function voxels(ctx, view, grid, nx, ny, nz, s, shown, paint) {
     }
   }
 }
+
+/** Can the student see this side of a crate? `q`: its four corners; `c`: the crate's centre. */
+export const faceShown = (view, q, c) =>
+  view.facing((q[0] + q[6]) / 2 - c[0], (q[1] + q[7]) / 2 - c[1], (q[2] + q[8]) / 2 - c[2]) > 0.02;

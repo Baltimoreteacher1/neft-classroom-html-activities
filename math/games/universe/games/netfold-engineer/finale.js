@@ -7,7 +7,8 @@ import { clamp01, inOut, outBounce } from "../../runtime/feel.js";
 import { put } from "../../runtime/materials.js";
 import * as art from "./workshop.js";
 
-export const ENDING_SECONDS = 7.5;
+/** Over before the runtime's completion card opens (ENDING_MS, 7 s). */
+export const ENDING_SECONDS = 6;
 
 const KINDS = ["net", "wrap", "tent", "fill", "net", "tent", "wrap", "fill", "net"];
 const wren = { x: -330, y: 150, face: 1, vx: 0, vy: 0, ground: 1, dash: 0, landed: 99, t: 0, acting: false, scale: 1.5 };
@@ -32,7 +33,9 @@ function wheel(ctx, x, y, turn) {
 }
 
 /** `s` seconds since the ending began; `still` (reduced motion) holds one picture. */
-export function drawEnding(ctx, s, still) {
+export function drawEnding(ctx, seconds, still) {
+  // The story is paced in 7.5 beats and played a quarter faster.
+  const s = still ? seconds : seconds * 1.25;
   const { width, height } = ctx.canvas;
   const scale = Math.min(width / 920, height / 600);
   ctx.save();

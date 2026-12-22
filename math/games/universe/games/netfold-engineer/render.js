@@ -16,11 +16,11 @@ import { clamp01, inOut, outBounce, Spring } from "../../runtime/feel.js";
 import { tag } from "../../runtime/labels.js";
 import { glow } from "../../runtime/light.js";
 import { contact, put, slab } from "../../runtime/materials.js";
-import { fold, squareNet } from "./geo3d.js";
+import { crateNet, fold } from "./geo3d.js";
 import { FLOOR, ROOM } from "./levels.js";
 import { drawEnding } from "./finale.js";
 import { hasBlock, sheetOf } from "./math.js";
-import { CUBE_PAINT, cube as block, drawFace, face, tint, View, voxels } from "./solid.js";
+import { CUBE_PAINT, cube as block, drawFace, face, faceShown, tint, View, voxels } from "./solid.js";
 import * as art from "./workshop.js";
 
 const SOLID_Y = 278;
@@ -274,7 +274,7 @@ const flatTent = ([b, s]) => [
 function makeMesh(game, r, job, cells) {
   const mesh = { dims: [], lines: null, ticket: null };
   if (r.kind === "net") {
-    mesh.net = squareNet(cells);
+    mesh.net = crateNet(cells);
     mesh.steps = [];
     const why = job && !job.result.ok ? job.result.why : null;
     mesh.flaw = why === "overlap" ? flaw(mesh) : null;
@@ -561,7 +561,7 @@ function drawNet(ctx, view, bay, r, mesh, job, tick, age, game, x) {
     drawFace(ctx, view, f, start ? "kraftStart" : "kraft", 1, "rgba(52,28,8,.85)", 2.2, 1, inside && k > 0.5);
   }
   if (mesh.tear && tick >= 40) torn(ctx, view, faces, mesh.tear);
-  if (mesh.marks) badges(ctx, view, m, mesh.marks);
+  if (mesh.marks) badges(ctx, view, m, mesh.marks, k > 0.5);
   if (bad) {
     // Each doubled face slides out of its twin, so all of them are plain to see.
     const slide = 0.34 * outBounce(clamp01(age / 0.8));
@@ -599,7 +599,7 @@ function drawNet(ctx, view, bay, r, mesh, job, tick, age, game, x) {
     ctx.setLineDash(NO_DASH);
     if (mesh.flaw.open.length) marbles(ctx, view, m.c, mesh.flaw.open[0], age);
   }
-  if (job?.result.ok && tick >= 120) seal(ctx, view, m.c[0], m.c[1], m.c[2] + 0.5, age);
+  if (job?.result.ok && tick >= 120) seal(ctx, view, m.c[0], m.c[1], m.c[2] + 0.5, age, 112);
 }
 
 /** A jagged rip along each edge that came apart. */
@@ -622,13 +622,15 @@ function torn(ctx, view, faces, list) {
   }
 }
 
-/** ★ floor, ▲ lid, ● the other pair: pinned to the faces, faint when a face is turned away. */
-function badges(ctx, view, m, marks) {
+/** ★ floor, ▲ lid, ● the other pair: pinned to the faces we can see. */
+function badges(ctx, view, m, marks, folded) {
   ctx.font = FONT_DIM;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   for (const { i, mark } of marks) {
     const q = m.faces[i].q;
+    // A mark on a side turned away is not drawn: it would read as a mark on this side.
+    if (folded && !faceShown(view, q, m.c)) continue;
     view.at((q[0] + q[6]) / 2, (q[1] + q[7]) / 2, (q[2] + q[8]) / 2);
     ctx.fillStyle = "rgba(7,27,38,.85)";
     ctx.beginPath();
@@ -672,12 +674,13 @@ function marbles(ctx, view, c, n, age) {
 }
 
 /** The inspector's stamp comes down on a good job. */
-function seal(ctx, view, x, y, z, age) {
+function seal(ctx, view, x, y, z, age, dx = 0) {
   view.at(x, y, z);
   const k = clamp01((age - 0.15) / 0.25);
   if (k <= 0) return;
   const s = 1 + (1 - k) * 1.6;
-  const px = view.px;
+  // `dx` sets it beside the work, so it never covers a mark on the lid.
+  const px = view.px + dx;
   // Never up under the order slip.
   const py = Math.max(218, view.py - 34 - (1 - k) * 60);
   glow(ctx, px, py, 70 * s, "rgba(160,226,160,.55)", k);

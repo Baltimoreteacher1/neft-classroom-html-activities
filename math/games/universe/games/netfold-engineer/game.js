@@ -12,7 +12,7 @@ import { action } from "../../runtime/controls.js";
 import * as panels from "../../runtime/panels.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
 import { ABOUT } from "./about.js";
-import { notice, numberField } from "./field.js";
+import { beside, notice, numberField } from "./field.js";
 import { createWorld, FACES, FLOOR, LEVELS, startOf } from "./levels.js";
 import { coreOf, longestRow, manyAnswers, netAnswers, sheetOf } from "./math.js";
 import { ENDING_SECONDS } from "./finale.js";
@@ -34,6 +34,8 @@ const PATH = LESSONS.flatMap((lesson) =>
 const SHEET_CSS = `
 .row.lessons button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
 .row.lessons{margin-top:12px}
+.panel .stack>.say:has(>p:empty){display:none}
+.say>p{margin:0}
 .row.marks button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
 .veil.ending{background:transparent;place-items:end center;padding-bottom:20px}
 .veil.ending h2{margin:0 0 10px;padding:8px 16px;border-radius:12px;background:rgba(7,27,38,.9);color:var(--cream);text-align:center;font-size:20px}
@@ -245,7 +247,7 @@ class NetfoldEngineer extends UniverseGame {
     ];
     this.cues.play(
       this.show.t,
-      beats.map(([at, name]) => [at, () => this.ending === ending && this.audio.sfx(name, 0.8)]),
+      beats.map(([at, name]) => [at / 1.25, () => this.ending === ending && this.audio.sfx(name, 0.8)]),
     );
     this.later(ENDING_SECONDS, skip);
   }
@@ -659,7 +661,7 @@ class NetfoldEngineer extends UniverseGame {
         this.hint(r),
         el("div.row.center.marks", { role: "group", "aria-label": this.t("markGroup") }, modes),
         grid,
-        line,
+        beside(line),
         action(
           this.t("netFold"),
           () => {
@@ -713,7 +715,7 @@ class NetfoldEngineer extends UniverseGame {
         this.hint(r),
         ...(count ? [count.row] : []),
         field.row,
-        line,
+        beside(line),
         action(
           this.t(go),
           () => {
@@ -739,7 +741,7 @@ class NetfoldEngineer extends UniverseGame {
         el("p.note", null, this.t(note, words(r))),
         this.hint(r),
         ...fields.map((f) => f.row),
-        line,
+        beside(line),
         action(
           this.t("boxGo"),
           () => {
