@@ -8,7 +8,7 @@
 
 import { setView } from "../../runtime/chrome.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { BENCH, layout } from "./benches.js";
+import { BENCH, layout, padArea } from "./benches.js";
 import { DESKCSS, Hotspots } from "./hotspots.js";
 import { createWorld, dataFor, FLOOR, LEVELS, streetValues } from "./levels.js";
 import { fiveNumbers } from "./math.js";
@@ -358,6 +358,7 @@ class DataChase extends UniverseGame {
     if (!d.done) out.push({ id: "back", cls: "wood", ...L.back, text: this.t("stepBack"), tap: () => this.closeDesk() });
     const wide = L.narrow ? { ...L.back, w: L.act.x + L.act.w - L.back.x } : L.back;
     out.push({ id: "act", ...(d.done ? wide : L.act), text: this.t(main), tap: () => this.press() });
+    this.spots.padArea = { ...padArea(L), narrow: L.narrow };
     this.spots.words = { done: this.t("padDone"), del: this.t("padDelete") };
     this.spots.sync(out);
   }

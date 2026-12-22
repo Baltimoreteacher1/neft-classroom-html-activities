@@ -43,6 +43,15 @@ export function layout(view) {
   };
 }
 
+/**
+ * Room for the number keys, clear of everything the student reads: over the instructions
+ * on a tall screen, else in the side column above its button.
+ */
+export function padArea(L) {
+  if (L.narrow) return { x: 0, y: 0, w: L.W, h: L.art.y };
+  return { x: L.act.x, y: 0, w: L.act.w, h: L.act.y - 6 };
+}
+
 /* ---------- shared objects ---------- */
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");

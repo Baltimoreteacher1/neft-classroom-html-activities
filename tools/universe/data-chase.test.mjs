@@ -2,6 +2,7 @@
 // seeds, every desk judged both ways, every miss line proven true, and the levels played
 // through the real rules. `--rates` also prints what guessing and shortcuts would win.
 import assert from "node:assert/strict";
+import { layout, padArea } from "../../math/games/universe/games/data-chase/benches.js";
 import { deal, QUESTIONS } from "../../math/games/universe/games/data-chase/deal.js";
 import {
   BOX_MAX,
@@ -218,13 +219,36 @@ for (const max of [30, 40, 100])
   for (let was = 0; was <= max; was++)
     for (let now = 0; now <= max; now++) {
       const v = typed(String(now), max, typed(String(was), max)).value;
-      // Never a digit that was not just typed: the dial reads the end of what was typed,
-      // and all of the latest number is in it.
+      // The new number (or its own end), or all the digits read as one number that fits.
+      // Never a number cut out of the old one and the new one together.
+      const joined = Number(`${was}${now}`);
       assert.ok(
-        `${v}`.endsWith(`${now}`) && `${was}${now}`.endsWith(`${v}`),
+        `${now}`.endsWith(`${v}`) || (joined <= max && v === joined),
         `${was} then ${now} on ${max}: ${v}`,
       );
     }
+
+for (const max of [30, 40, 100])
+  assert.equal(typed("7", max, typed("12", max)).value, 7, `12 then 7 on ${max}`);
+
+// ---------- the number keys cover nothing the student reads ----------
+for (const [w, h, scale] of [
+  [360, 582, 0.72],
+  [390, 786, 0.78],
+  [730, 390, 390 / 540],
+  [844, 390, 390 / 540],
+  [1366, 768, 768 / 540],
+]) {
+  const L = layout({ W: Math.round(w / scale), H: Math.round(h / scale), scale });
+  const p = padArea(L);
+  const [a, b] = [p, L.art];
+  const apart = a.y + a.h <= b.y || a.x >= b.x + b.w || a.x + a.w <= b.x;
+  assert.ok(apart, `${w}x${h}: keys over the desk`);
+  assert.ok(p.y + p.h <= L.act.y, `${w}x${h}: keys over the button`);
+  // And the keys fit the room: 2 rows of 7 on a tall screen, 4 of 4 beside the desk.
+  const need = L.narrow ? [334, 99] : [193, 195];
+  assert.ok(p.w * scale >= need[0] && p.h * scale >= need[1], `${w}x${h}: room for the keys`);
+}
 
 // ---------- Steady Shots: balance point, distances, mean absolute deviation ----------
 each(3, "games", (data) => {
