@@ -187,10 +187,16 @@ Folder `math/games/universe/games/borrowed-wind/`. 15 levels, 31 acts, three lev
   Cross: haul exactly the chain a sewn sail lifts, then fly. The flight cannot be lost.
 - **New numbers after every miss.** They are saved when the sail is let go, so a reload, a restart and the
   Time Machine all bring other numbers (`seen.js`). First-visit numbers are the designed ones, the same for everyone.
-- **Regular polygons (5-9).** Printed heights are rounded and marked "about". Either the printed or the
-  true height is accepted (within one link). The screen never shows what one triangle lifts.
+- **Regular polygons (5-9).** Printed heights are rounded and marked "about". A wheel lifts by its printed
+  height, exactly; the cloth is drawn at its true size, less than one square foot away. The screen never shows what one triangle lifts.
 - **Trapezoid slot (level 8).** Either parallel edge may go into the slot: the sail is turned over.
-- **Speed.** Scenery that stands still is painted once on one plate and copied (`Stage.still`).
+- **Build acts.** Levels 3, 7, 10, 12, 13 and 15 each hold an act with several right answers: a sail under a flat
+  roof, a slanted cut, a patch, a roof against a window, a wheel with a skirt, and a star for a given chain.
+- **After a miss** the picture and Bruma's line wait for "Go on". The last six settings let go in an act are kept,
+  and new numbers are never solved by one of them. Every answer in an act is equally likely.
+- **Miss lines** are tested against the drawn corners. The way around a sail counts its lean.
+- **Speed.** The far world is painted once and copied; so are the stones while a sail is being set (`Stage.still`).
+  The plate is kept through a run even if the runtime lowers the sharpness, which used to cost 200 ms.
 
 To do when the game is registered: the registry entry; move `theme.js` into `runtime/music-themes.js` as
 `wind` (and the theme count in `audio.test.mjs` from 14 to 15); add the folder to `GAME_DIRS` in
