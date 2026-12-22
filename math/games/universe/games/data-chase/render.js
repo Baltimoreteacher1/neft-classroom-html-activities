@@ -1,312 +1,307 @@
-// The Data Chase — drawing. Reads the world, never writes it.
-// Meridian at dusk: people to interview along the street (a "?" until you ask,
-// their value after), the newsroom desks, and boards that draw the student's
-// own counts and numbers, so a wrong one is a picture that disagrees with the
-// dots underneath it.
+// The Data Chase — drawing the street and the newsroom. Reads the world, never writes it.
+// Meridian at dusk: brick fronts and lit windows, lamps over wet cobbles, people to
+// interview, and a machine on the pavement for every kind of story.
 
-import {
-  drawOri,
-  drawWren,
-  glow,
-  label,
-  PAL,
-  plate,
-  rr,
-  shadow,
-  silhouette,
-  sky,
-  tile,
-} from "../../runtime/art.js";
+import { drawOri, drawWren, glow, label, layer, PAL, rr, shadow, sky, tile } from "../../runtime/art.js";
+import { Person } from "../../runtime/cast.js";
 import { H, W } from "../../runtime/chrome.js";
-import { BOX_BOARD, BOX_MAX, dataFor, FLOOR } from "./levels.js";
-import { histogram, num } from "./math.js";
-import { deskOpen, sourceX } from "./rules.js";
+import { haze, pool, skyline } from "../../runtime/light.js";
+import { Baker, paint, put, rivet, slab } from "../../runtime/materials.js";
+import { FLOOR } from "./levels.js";
+import { sourceX } from "./rules.js";
 
-let skyline;
+const bake = new Baker();
+let far;
 let near;
 
 export function drawBackdrop(ctx, cam, w, t, lowfx) {
-  if (!skyline) {
-    skyline = silhouette(
-      640,
-      260,
-      "#1d2c4c",
-      16,
-      (i) => 0.3 + ((i * 41) % 13) / 20,
-      "rgba(242,184,75,0.35)",
-    );
-    near = silhouette(
-      520,
-      200,
-      "#24375e",
-      12,
-      (i) => 0.25 + ((i * 29) % 9) / 14,
-      "rgba(111,227,216,0.25)",
-    );
+  if (!far) {
+    const strip = (width, height, tone, seed, unit, fog) => {
+      const c = layer(width, height, (g) => {
+        skyline(g, width, height, { tone, seed, width: unit, lights: "#ffd98a" });
+        haze(g, width, height, fog, 0.05, 0.6);
+      });
+      c.worldW = width;
+      c.worldH = height;
+      c.k = 1;
+      return c;
+    };
+    far = strip(960, 280, "#2c5560", 11, 54, "#c98a5c");
+    near = strip(820, 230, "#173a47", 29, 96, "#3f7f7c");
   }
-  sky(ctx, W, H, "#16213e", "#a3586a", "rgba(242,184,75,0.3)");
+  sky(ctx, W, H, "#12263f", "#e0925a", "rgba(255,206,130,0.45)");
   if (lowfx) return;
-  tile(ctx, skyline, cam.parallax(0.2), 180, W);
-  tile(ctx, near, cam.parallax(0.45), 260, W);
+  tile(ctx, far, cam.parallax(0.18), 165, W);
+  tile(ctx, near, cam.parallax(0.4), 265, W);
 }
 
-const HUE = {
-  student: "#5f8368",
-  worker: "#34507e",
-  driver: "#a85a3c",
-  okafor: "#3f7f8c",
-  bus: "#8a6a3c",
-  north: "#2f6f6a",
-  south: "#a85a3c",
-};
+/* ---------- the pavement ---------- */
+const front = (k) =>
+  bake.get(`front${k}`, 320, 236, (g) => {
+    const tone = ["#8a4b3a", "#2f6f6a", "#9a7146"][k];
+    paint(g, "plaster", (c) => rr(c, 6, 26, 308, 210, 4), 6, 26, 308, 210, { tone, seed: k + 3 });
+    g.strokeStyle = "rgba(4,20,28,.22)";
+    for (let y = 40; y < 170; y += 12) {
+      g.beginPath();
+      g.moveTo(6, y);
+      g.lineTo(314, y);
+      for (let x = 14 + ((y / 12) % 2) * 14; x < 314; x += 28) {
+        g.moveTo(x, y);
+        g.lineTo(x, y + 12);
+      }
+      g.stroke();
+    }
+    paint(g, "stone", (c) => rr(c, 0, 14, 320, 18, 3), 0, 14, 320, 18, { tone: "#6d8078" });
+    for (const x of [30, 128, 226]) {
+      paint(g, "wood", (c) => rr(c, x, 50, 64, 70, 3), x, 50, 64, 70, { tone: "#4a2f1e" });
+      const lit = (x + k * 40) % 3 !== 0;
+      g.fillStyle = lit ? "#ffcf7a" : "#143a48";
+      g.fillRect(x + 6, 56, 52, 58);
+      g.fillStyle = "rgba(20,12,6,.6)";
+      g.fillRect(x + 30, 56, 4, 58);
+      g.fillRect(x + 6, 82, 52, 4);
+    }
+    paint(g, "cloth", (c) => rr(c, 30, 136, 260, 30, 4), 30, 136, 260, 30, { tone: ["#1f8f8c", "#c7643f", "#2f5f62"][k], fold: 26, drop: 4 });
+    paint(g, "wood", (c) => rr(c, 136, 170, 48, 66, 3), 136, 170, 48, 66, { tone: "#4a2f1e" });
+    rivet(g, 176, 204, 3, "#e0a93f");
+  });
 
-function person(ctx, s, x, y, t) {
-  const bob = Math.sin(t * 2.4 + s.phase) * 1.5;
-  shadow(ctx, x, y, 14, 0.3);
-  ctx.fillStyle = HUE[s.who] || "#5f8368";
-  rr(ctx, x - 12, y - 40 + bob, 24, 30, 8);
-  ctx.fill();
-  ctx.fillStyle = PAL.cream;
-  ctx.beginPath();
-  ctx.arc(x, y - 50 + bob, 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#2a2f45";
-  ctx.fillRect(x - 6, y - 10 + bob, 4, 10);
-  ctx.fillRect(x + 2, y - 10 + bob, 4, 10);
-  // Speech bubble: "?" until asked, then the value.
-  const text = s.got ? s.show || String(s.v) : "?";
+const cobble = () =>
+  bake.get("cobble", 240, 110, (g) => {
+    paint(g, "stone", (c) => rr(c, 0, 0, 240, 110, 0), 0, 0, 240, 110, { tone: "#41565a", rim: 0 });
+    g.strokeStyle = "rgba(4,20,28,.5)";
+    g.lineWidth = 1.5;
+    for (let row = 0; row < 5; row++)
+      for (let i = -1; i < 7; i++) {
+        rr(g, i * 40 + (row % 2) * 20 + 2, 12 + row * 20, 36, 16, 6);
+        g.stroke();
+      }
+    g.fillStyle = "#9fb0a8";
+    g.fillRect(0, 0, 240, 5);
+    g.fillStyle = "#e9c67a";
+    g.fillRect(0, 0, 240, 1.5);
+  });
+
+const lamp = () =>
+  bake.get("lamp", 40, 190, (g) => {
+    paint(g, "metal", (c) => rr(c, 16, 30, 8, 158, 3), 16, 30, 8, 158, { tone: "#2d4a52", round: "x" });
+    paint(g, "brass", (c) => rr(c, 8, 10, 24, 24, 8), 8, 10, 24, 24);
+    g.fillStyle = "#fff1c4";
+    g.fillRect(13, 16, 14, 13);
+  });
+
+/** What stands on each desk, so a student knows it from across the street. */
+function emblem(g, kind) {
+  if (kind === "sort") {
+    paint(g, "wood", (c) => rr(c, 12, 6, 96, 58, 4), 12, 6, 96, 58, { tone: "#b98a52" });
+    for (const [x, y, tone] of [[20, 14, "#fffaee"], [50, 20, "#bfe6e0"], [78, 12, "#ffe0a8"], [34, 40, "#ffd0bd"]]) {
+      g.fillStyle = tone;
+      g.fillRect(x, y, 24, 17);
+      rivet(g, x + 12, y + 3, 2.4, "#c7643f");
+    }
+  } else if (kind === "hist") {
+    paint(g, "wood", (c) => rr(c, 14, 14, 92, 50, 3), 14, 14, 92, 50, { tone: "#6c4222" });
+    g.fillStyle = "#e9c67a";
+    for (let i = 0; i < 5; i++)
+      for (let j = 0; j < [2, 4, 5, 3, 1][i]; j++) g.fillRect(20 + i * 17, 55 - j * 9, 14, 7);
+  } else if (kind === "headline") {
+    paint(g, "metal", (c) => rr(c, 18, 26, 84, 38, 6), 18, 26, 84, 38, { tone: "#54717a" });
+    paint(g, "brass", (c) => rr(c, 30, 14, 60, 16, 8), 30, 14, 60, 16, { round: "y" });
+    g.fillStyle = "#fffaee";
+    g.fillRect(34, 2, 52, 16);
+    g.fillStyle = "#24323f";
+    g.fillRect(40, 6, 40, 3);
+    g.fillRect(40, 12, 28, 2);
+  } else if (kind === "mean") {
+    for (let i = 0; i < 3; i++) {
+      paint(g, "glass", (c) => rr(c, 18 + i * 30, 18, 24, 44, 6), 18 + i * 30, 18, 24, 44);
+      g.fillStyle = "#e0a93f";
+      g.fillRect(21 + i * 30, 40, 18, 19);
+    }
+  } else if (kind === "boxplot" || kind === "compare") {
+    paint(g, "enamel", (c) => rr(c, 10, 10, 100, 54, 6), 10, 10, 100, 54, { tone: "#1b5f5c" });
+    g.strokeStyle = "#ffe3a0";
+    g.lineWidth = 3;
+    for (const y of kind === "compare" ? [24, 48] : [36]) {
+      g.strokeRect(44, y - 8, 34, 16);
+      g.beginPath();
+      g.moveTo(20, y);
+      g.lineTo(44, y);
+      g.moveTo(78, y);
+      g.lineTo(100, y);
+      g.moveTo(58, y - 8);
+      g.lineTo(58, y + 8);
+      g.stroke();
+    }
+  } else if (kind === "beam") {
+    paint(g, "wood", (c) => rr(c, 8, 30, 104, 10, 3), 8, 30, 104, 10);
+    paint(g, "brass", (c) => {
+      c.beginPath();
+      c.moveTo(60, 40);
+      c.lineTo(42, 64);
+      c.lineTo(78, 64);
+      c.closePath();
+    }, 42, 40, 36, 24);
+    paint(g, "copper", (c) => rr(c, 18, 12, 20, 18, 3), 18, 12, 20, 18);
+    paint(g, "copper", (c) => rr(c, 82, 12, 20, 18, 3), 82, 12, 20, 18);
+  } else if (kind === "ribbons") {
+    paint(g, "wood", (c) => rr(c, 12, 8, 96, 56, 4), 12, 8, 96, 56, { tone: "#8b5b36" });
+    g.fillStyle = "#e0704a";
+    [70, 40, 56, 24, 62].forEach((w, i) => g.fillRect(24, 15 + i * 9.5, w, 5));
+  } else {
+    paint(g, "cloth", (c) => rr(c, 14, 40, 92, 24, 4), 14, 40, 92, 24, { tone: "#2f6f6a" });
+    paint(g, "copper", (c) => {
+      c.beginPath();
+      c.arc(60, 24, 20, 0, Math.PI * 2);
+    }, 40, 4, 40, 40, { tone: "#e07b3f" });
+    g.strokeStyle = "#4a2410";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(40, 24);
+    g.lineTo(80, 24);
+    g.moveTo(60, 4);
+    g.lineTo(60, 44);
+    g.stroke();
+  }
+}
+
+const desk = (kind) =>
+  bake.get(`desk-${kind}`, 120, 122, (g) => {
+    paint(g, "wood", (c) => rr(c, 8, 64, 104, 16, 4), 8, 64, 104, 16, { tone: "#a06a3c", drop: 4 });
+    paint(g, "wood", (c) => rr(c, 14, 80, 14, 42, 3), 14, 80, 14, 42, { tone: "#6c4222" });
+    paint(g, "wood", (c) => rr(c, 92, 80, 14, 42, 3), 92, 80, 14, 42, { tone: "#6c4222" });
+    paint(g, "wood", (c) => rr(c, 28, 82, 64, 22, 3), 28, 82, 64, 22, { tone: "#8b5b36" });
+    rivet(g, 60, 93, 3, "#e0a93f");
+    emblem(g, kind);
+  });
+
+/* ---------- people ---------- */
+const COATS = { student: ["#5f8368", "#c7643f", "#2f6f8a"], worker: ["#34507e", "#7a5a34", "#2f6f6a"], driver: ["#a85a3c"], north: ["#2f6f6a", "#3f7f9c"], south: ["#a85a3c", "#9a7146"], player: ["#c7643f", "#1f8f8c"] };
+const SKIN = ["#8d5a3a", "#c68a62", "#5f3b28", "#e0ac83", "#a86f4a"];
+const HAIR = ["curls", "cap", "scarf", "long", "bun", "beanie"];
+const people = new Map();
+function person(s) {
+  const key = `${s.who}${s.id}`;
+  let p = people.get(key);
+  if (!p) {
+    const coats = COATS[s.who] || COATS.student;
+    p = new Person({ skin: SKIN[(s.id * 3) % SKIN.length], coat: coats[s.id % coats.length], hair: HAIR[(s.id * 5) % HAIR.length], hairTone: s.id % 3 ? "#2a1a14" : "#1f9c98", glasses: s.id % 4 === 1, build: s.who === "driver" ? 1.2 : 0.9 + (s.id % 3) * 0.08, seed: s.id + 1, habit: ["sway", "tap", "peek"][s.id % 3] });
+    people.set(key, p);
+  }
+  return p;
+}
+const pose = { x: 0, y: 0, t: 0, scale: 1.05, mood: "wait", look: { x: 0, y: 0 } };
+
+function source(ctx, w, s, t, view) {
+  const x = sourceX(s, w.tick);
+  shadow(ctx, x, s.y, 17, 0.35);
+  pose.x = x;
+  pose.y = s.y;
+  pose.t = t;
+  pose.mood = s.got ? "glad" : "wait";
+  pose.look.x = Math.max(-1, Math.min(1, (w.p.x - x) / 120));
+  person(s).draw(ctx, pose);
+  const y = s.y - 104;
   ctx.fillStyle = s.got ? PAL.gold : PAL.cream;
-  rr(ctx, x - 18, y - 92 + bob, 36, 26, 8);
+  rr(ctx, x - 20, y, 40, 28, 9);
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(x - 4, y - 66 + bob);
-  ctx.lineTo(x + 4, y - 66 + bob);
-  ctx.lineTo(x, y - 60 + bob);
+  ctx.moveTo(x - 5, y + 27);
+  ctx.lineTo(x + 5, y + 27);
+  ctx.lineTo(x, y + 35);
   ctx.fill();
-  label(ctx, text, x, y - 79 + bob, 14, "#0d1b2e");
+  label(ctx, s.got ? String(view.value(s)) : "?", x, y + 15, view.type, "#0d1b2e");
 }
 
-function desk(ctx, d, x, open) {
-  ctx.fillStyle = "#3a2c22";
-  rr(ctx, x - 50, FLOOR - 50, 100, 50, 6);
-  ctx.fill();
-  ctx.fillStyle = "#0d1b2e";
-  rr(ctx, x - 26, FLOOR - 92, 52, 38, 4);
-  ctx.fill();
-  ctx.fillStyle = d.done ? PAL.ok : open ? PAL.tealGlow : "#3a4565";
-  ctx.fillRect(x - 22, FLOOR - 88, 44, 30);
-}
+const wren = { x: 0, y: 0, face: 1, vx: 0, vy: 0, ground: 1, dash: 0, landed: 99, t: 0, scale: 1.05 };
 
-/** A number line from lo to hi, `x` to `x + w` at height y. Returns value -> x. */
-function numberLine(ctx, x, y, w, lo, hi, every) {
-  const ax = (v) => x + ((v - lo) / (hi - lo)) * w;
-  ctx.fillStyle = PAL.muted;
-  ctx.fillRect(x, y, w, 2);
-  for (let v = Math.ceil(lo / every) * every; v <= hi; v += every) {
-    ctx.fillRect(ax(v) - 1, y - 3, 2, 8);
-    label(ctx, String(v), ax(v), y + 15, 11, PAL.cream, 400);
-  }
-  return ax;
-}
-
-/** The student's bars over a number line, with the real values as dots under it. */
-function histogramBoard(ctx, w, d) {
-  const data = dataFor(w, d);
-  const { width, counts, peak } = d.answer;
-  const bins = histogram(data, width);
-  const x = d.x - 190;
-  plate(ctx, x, 110, 380, 285, d.done ? PAL.ok : PAL.terra);
-  const ax = numberLine(ctx, x + 24, 290, 332, bins[0].from, bins.at(-1).to, width);
-  const max = Math.max(4, ...counts);
-  bins.forEach((b, i) => {
-    const h = (counts[i] / max) * 135;
-    ctx.fillStyle = b.from === peak ? PAL.gold : PAL.teal;
-    ctx.fillRect(ax(b.from) + 1, 290 - h, ax(b.to) - ax(b.from) - 2, h);
-    label(ctx, String(counts[i]), (ax(b.from) + ax(b.to)) / 2, 281 - h, 12, PAL.cream);
-  });
-  dots(ctx, data, ax, 375, PAL.cream);
-}
-
-/** Both districts on one number line, so their spreads can be compared by eye. */
-function boxBoard(ctx, w, view) {
-  const x = BOX_BOARD - 240;
-  plate(ctx, x, 110, 480, 285, PAL.navy3);
-  const ax = numberLine(ctx, x + 20, 362, 440, 0, BOX_MAX, 5);
-  const compare = w.desks.find((d) => d.kind === "compare");
-  for (const d of w.desks) {
-    if (d.kind !== "boxplot") continue;
-    const y = d.set === "north" ? 150 : 268;
-    label(ctx, view.setName(d.set), ax(37), y - 22, 13, PAL.cream);
-    if (!d.answer) continue;
-    boxPlot(ctx, d.answer, ax, y, d.done ? PAL.ok : PAL.terra);
-    dots(ctx, dataFor(w, d), ax, y + 78, PAL.cream);
-    if (compare?.answer) {
-      // The student's IQR, laid along the box from its left side.
-      const n = compare.answer.iqr[d.set];
-      ctx.fillStyle = PAL.gold;
-      ctx.fillRect(ax(d.answer.q1), y + 20, ax(n) - ax(0), 6);
-      label(ctx, num(n), ax(d.answer.q1) + (ax(n) - ax(0)) / 2, y + 37, 12, PAL.gold);
+export function drawStreet(ctx, w, t, view) {
+  const from = ctx.getTransform().e;
+  const left = -from / ctx.getTransform().a - 340;
+  const right = left + W / 0.9 + 680;
+  for (let i = 0, x = 40; x < w.w; x += 372, i++) if (x > left - 320 && x < right) put(ctx, front(i % 3), x, FLOOR - 236);
+  for (let x = 0; x < w.w; x += 240) if (x > left - 240 && x < right) slab(ctx, cobble(), x, FLOOR - 2);
+  for (let x = 290; x < w.w; x += 520) {
+    if (x < left || x > right) continue;
+    put(ctx, lamp(), x - 20, FLOOR - 188);
+    if (!view.low) {
+      glow(ctx, x, FLOOR - 166, 46, "rgba(255,214,130,.8)", 0.8);
+      pool(ctx, x, FLOOR, 130, "rgba(255,190,110,.35)", 0.8, 0.18);
     }
   }
-}
-
-/** Fair share: the tips poured into one jar each, filled to the student's line in turn. */
-function shareBoard(ctx, w, d, view) {
-  const data = dataFor(w, d);
-  const { value } = d.answer;
-  const x = d.x - 185;
-  plate(ctx, x, 200, 370, 150, d.done ? PAL.ok : PAL.terra);
-  let rest = data.reduce((s, v) => s + v, 0);
-  data.forEach((_, i) => {
-    const jx = x + 16 + i * 48;
-    const got = Math.min(value, rest);
-    rest -= got;
-    const h = 70 * (got / value);
-    ctx.fillStyle = PAL.gold;
-    ctx.fillRect(jx, 310 - h, 36, h);
-    ctx.strokeStyle = got < value ? PAL.terra : PAL.cream;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(jx, 240, 36, 70);
-    label(ctx, num(value), jx + 18, 326, 12, PAL.cream);
-  });
-  if (rest > 1e-9) {
-    // One pile, whatever is left: its size is not the answer to read off.
-    ctx.fillStyle = PAL.gold;
-    for (const [dx, dy] of [
-      [-10, 0],
-      [0, 0],
-      [10, 0],
-      [-5, -9],
-      [5, -9],
-    ]) {
-      ctx.beginPath();
-      ctx.arc(x + 336 + dx, 304 + dy, 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    label(ctx, view.leftOver, x + 334, 326, 11, PAL.cream);
-  }
-}
-
-function dots(ctx, values, ax, base, color) {
-  const seen = new Map();
-  for (const v of values) {
-    const k = seen.get(v) || 0;
-    seen.set(v, k + 1);
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(ax(v), base - 6 - k * 9, 4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-function boxPlot(ctx, five, ax, y, color) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(ax(five.min), y);
-  ctx.lineTo(ax(five.q1), y);
-  ctx.moveTo(ax(five.q3), y);
-  ctx.lineTo(ax(five.max), y);
-  ctx.stroke();
-  ctx.strokeRect(ax(five.q1), y - 12, ax(five.q3) - ax(five.q1), 24);
-  ctx.beginPath();
-  ctx.moveTo(ax(five.median), y - 12);
-  ctx.lineTo(ax(five.median), y + 12);
-  for (const v of [five.min, five.max]) {
-    ctx.moveTo(ax(v), y - 7);
-    ctx.lineTo(ax(v), y + 7);
-  }
-  ctx.stroke();
-}
-
-export function draw(ctx, w, t, view) {
-  ctx.fillStyle = "#2a3048";
-  ctx.fillRect(0, FLOOR, w.w, 200);
-  ctx.fillStyle = PAL.gold;
-  ctx.fillRect(0, FLOOR, w.w, 3);
   for (const s of w.solids)
     if (s.kind === "ledge") {
-      ctx.fillStyle = "#3a4565";
-      rr(ctx, s.x, s.y, s.w, s.h, 4);
-      ctx.fill();
-      ctx.fillStyle = PAL.gold;
-      ctx.fillRect(s.x + 6, s.y, s.w - 12, 3);
+      const art = bake.get(`ledge${s.w}`, s.w + 8, 40, (g) => {
+        paint(g, "wood", (c) => rr(c, 4, 2, s.w, 16, 3), 4, 2, s.w, 16, { tone: "#a06a3c", drop: 4 });
+        for (const x of [14, s.w - 16]) paint(g, "metal", (c) => rr(c, x, 18, 7, 18, 2), x, 18, 7, 18, { tone: "#2d4a52" });
+      });
+      put(ctx, art, s.x - 4, s.y - 2);
     }
-  for (const s of w.sources) person(ctx, s, sourceX(s, w.tick), s.y, t);
-  if (w.desks.some((d) => d.kind === "boxplot")) boxBoard(ctx, w, view);
+  const next = w.desks.find((d) => !d.done);
   for (const d of w.desks) {
-    if (d.kind === "start") continue;
-    desk(ctx, d, d.x, deskOpen(w, d));
-    label(ctx, view.deskName(d), d.x, FLOOR - 106, 12, PAL.cream);
-    // The student's own chart, drawn above the desk once they have made one.
-    if (d.kind === "histogram" && d.answer) histogramBoard(ctx, w, d);
-    if (d.kind === "mean" && d.answer) shareBoard(ctx, w, d, view);
-    if (d.kind === "headline" && d.answer) {
-      plate(ctx, d.x - 170, 180, 340, 150, d.done ? PAL.ok : PAL.terra);
-      label(ctx, view.factcheck(d.answer), d.x, 206, 14, PAL.cream);
-      const ax = numberLine(ctx, d.x - 150, 296, 300, 0, 100, 20);
-      dots(ctx, dataFor(w, d), ax, 294, PAL.cream);
-      ctx.fillStyle = PAL.gold;
-      ctx.fillRect(ax(d.answer.value) - 1.5, 228, 3, 68);
-    }
+    if (d.x < left || d.x > right) continue;
+    shadow(ctx, d.x, FLOOR, 58, 0.4);
+    const open = view.open(d);
+    if (d === next && open && !view.low) glow(ctx, d.x, FLOOR - 76, 92, "rgba(255,222,140,.7)", 0.75);
+    put(ctx, desk(d.kind), d.x - 60, FLOOR - 122);
+    const name = view.deskName(d);
+    ctx.font = `700 ${view.type}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+    const nw = ctx.measureText(name).width + 18;
+    const ny = FLOOR - 152 - (d.id % 2) * (view.type + 10);
+    ctx.fillStyle = "rgba(7,27,38,.9)";
+    rr(ctx, d.x - nw / 2, ny, nw, view.type + 10, 6);
+    ctx.fill();
+    ctx.strokeStyle = d.done ? PAL.ok : open ? "#e9c67a" : "#56707a";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    label(ctx, `${d.done ? "✓ " : ""}${name}`, d.x, ny + view.type / 2 + 5, view.type, PAL.cream);
+  }
+  for (const s of w.sources) {
+    const x = sourceX(s, w.tick);
+    if (x > left && x < right) source(ctx, w, s, t, view);
   }
   const p = w.p;
-  shadow(ctx, p.x + p.w / 2, p.y + p.h, 16, p.ground ? 0.35 : 0.15);
-  drawWren(ctx, {
-    x: p.x + p.w / 2,
-    y: p.y + p.h,
-    face: p.face,
-    vx: p.vx,
-    vy: p.vy,
-    ground: p.ground,
-    dash: p.dashT,
-    landed: p.landed,
-    t,
-    acting: view.acting,
-  });
-  drawOri(ctx, {
-    x: p.x - 30 * p.face + 10,
-    y: p.y - 30,
-    face: p.face,
-    mood: view.oriMood,
-    t,
-    talk: view.talk ? 1 : 0,
-  });
+  shadow(ctx, p.x + p.w / 2, p.y + p.h, 18, p.ground ? 0.4 : 0.15);
+  wren.x = p.x + p.w / 2;
+  wren.y = p.y + p.h;
+  wren.face = p.face;
+  wren.vx = p.vx;
+  wren.vy = p.vy;
+  wren.ground = p.ground;
+  wren.dash = p.dashT;
+  wren.landed = p.landed;
+  wren.t = t;
+  drawWren(ctx, wren);
+  drawOri(ctx, { x: p.x - 34 * p.face + 10, y: p.y - 34, face: p.face, mood: view.mood, t, talk: view.talk ? 1 : 0, scale: 1.1 });
   if (w.done) glow(ctx, p.x, p.y, 120, PAL.gold, 0.2);
 }
 
-/** Screen space: the reporter's notebook, a live dot plot of everything collected. */
-export function drawOverlay(ctx, w, words) {
-  if (!w.notebook.length && !w.sources.length) return;
-  const x = W - 300;
-  const y = 70;
-  plate(ctx, x, y, 286, 96, PAL.gold);
-  label(
-    ctx,
-    `${words.notebook}: ${w.notebook.length} / ${w.sources.length}`,
-    x + 143,
-    y + 14,
-    12,
-    PAL.muted,
-  );
-  if (!w.notebook.length) return;
-  const vals = w.notebook.map((n) => n.v);
-  const lo = Math.min(...vals) - 1;
-  const hi = Math.max(...vals) + 1;
-  const ax = (v) => x + 16 + ((v - lo) / Math.max(1, hi - lo)) * 254;
-  ctx.fillStyle = PAL.muted;
-  ctx.fillRect(x + 16, y + 78, 254, 2);
-  if (w.notebook.length > 1) {
-    label(ctx, num(lo + 1), ax(lo + 1), y + 88, 9, PAL.muted, 400);
-    label(ctx, num(hi - 1), ax(hi - 1), y + 88, 9, PAL.muted, 400);
-  } else label(ctx, w.notebook[0].show || num(vals[0]), ax(vals[0]), y + 88, 9, PAL.muted, 400);
-  const seen = new Map();
-  for (const n of w.notebook) {
-    const k = seen.get(n.v) || 0;
-    seen.set(n.v, k + 1);
-    ctx.fillStyle = HUE[n.who] ? (n.who === "south" ? PAL.terra : PAL.tealGlow) : PAL.tealGlow;
-    ctx.beginPath();
-    ctx.arc(ax(n.v), y + 72 - k * 8, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
+/* ---------- the newsroom ---------- */
+export function drawDeskRoom(ctx, L, t, low) {
+  if (!L) return;
+  const { art } = L;
+  const room = bake.get(`room${L.W}x${L.H}`, L.W, L.H, (g) => {
+    paint(g, "plaster", (c) => rr(c, 0, 0, L.W, L.H, 0), 0, 0, L.W, L.H, { tone: "#1d4a52", rim: 0, seed: 5 });
+    paint(g, "wood", (c) => rr(c, 0, L.H - 96, L.W, 96, 0), 0, L.H - 96, L.W, 96, { tone: "#5a371f", plank: 32, seed: 9 });
+    // The board the work sits on, in a brass frame.
+    paint(g, "wood", (c) => rr(c, art.x - 9, art.y - 8, art.w + 18, art.h + 16, 12), art.x - 9, art.y - 8, art.w + 18, art.h + 16, { tone: "#7a4f2c", drop: 7, seed: 2 });
+    paint(g, "cloth", (c) => rr(c, art.x - 3, art.y - 2, art.w + 6, art.h + 4, 7), art.x - 3, art.y - 2, art.w + 6, art.h + 4, { tone: "#153c44", fold: 420, seed: 4 });
+    for (const x of [art.x - 3, art.x + art.w + 3]) for (const y of [art.y - 2, art.y + art.h + 2]) rivet(g, x, y, 4, "#e0a93f");
+  });
+  slab(ctx, room, 0, 0);
+  if (!low) pool(ctx, art.x + art.w * 0.3, art.y, art.w * 0.62, "rgba(255,206,130,.22)", 0.9, 0.8);
+  if (L.narrow) return;
+  // Beside the board there is room for Wren to watch.
+  const y = L.act.y - 12;
+  if (L.head.y + L.head.h > y - 120) return;
+  wren.x = L.head.x + L.head.w / 2;
+  wren.y = y;
+  wren.face = -1;
+  wren.vx = wren.vy = 0;
+  wren.ground = 1;
+  wren.landed = 99;
+  wren.dash = 0;
+  wren.t = t;
+  wren.scale = 1.15;
+  drawWren(ctx, wren);
 }

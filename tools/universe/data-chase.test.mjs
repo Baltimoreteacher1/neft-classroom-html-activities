@@ -1,8 +1,8 @@
-// The Data Chase — statistics against first principles, every case's data
-// designed so the right measure matters, and every level investigated through
-// the real rules.
+// The Data Chase — statistics against first principles, every dealt case checked over many
+// seeds, every desk judged both ways, every miss line proven true, and the levels played
+// through the real rules. `--rates` also prints what guessing and shortcuts would win.
 import assert from "node:assert/strict";
-import { parseNumber } from "../../math/games/universe/games/data-chase/field.js";
+import { deal, QUESTIONS } from "../../math/games/universe/games/data-chase/deal.js";
 import {
   BOX_MAX,
   createWorld,
@@ -10,21 +10,30 @@ import {
   LEVELS,
 } from "../../math/games/universe/games/data-chase/levels.js";
 import {
+  binsOf,
   fiveNumbers,
-  histogram,
   iqr,
+  mad,
   mean,
   median,
-  outliers,
   range,
-  tallest,
 } from "../../math/games/universe/games/data-chase/math.js";
-import { deskOpen, rules } from "../../math/games/universe/games/data-chase/rules.js";
+import {
+  deskOpen,
+  FIVE,
+  judge,
+  manyAnswers,
+  refusal,
+  rules,
+} from "../../math/games/universe/games/data-chase/rules.js";
 import { STRINGS } from "../../math/games/universe/games/data-chase/strings.js";
 import { Simulation } from "../../math/games/universe/runtime/sim.js";
 import { Timeline } from "../../math/games/universe/runtime/timeline.js";
 
-// ---------- statistics, recomputed by hand ----------
+const SEEDS = 1500;
+const DEALS = 3;
+
+// ---------- the statistics, against hand work ----------
 assert.equal(median([3, 1, 2]), 2);
 assert.equal(median([4, 1, 3, 2]), 2.5);
 assert.deepEqual(fiveNumbers([10, 12, 13, 15, 16, 18, 19, 21, 24]), {
@@ -34,304 +43,337 @@ assert.deepEqual(fiveNumbers([10, 12, 13, 15, 16, 18, 19, 21, 24]), {
   q3: 20,
   max: 24,
 });
-assert.deepEqual(fiveNumbers([8, 14, 15, 15, 16, 16, 17, 18, 30]), {
-  min: 8,
-  q1: 14.5,
-  median: 16,
-  q3: 17.5,
-  max: 30,
-});
+assert.equal(mad([2, 4, 6, 8, 10]), 2.4);
+assert.deepEqual(binsOf([12, 20, 34], 10), [
+  { from: 10, to: 20 },
+  { from: 20, to: 30 },
+  { from: 30, to: 40 },
+]);
+
+// ---------- saved games, links and reports keep their ids ----------
 assert.deepEqual(
-  histogram([12, 15, 18, 20, 21, 22, 25, 28, 30, 34], 5).map((b) => b.n),
-  [1, 2, 3, 2, 2],
+  LEVELS.map((l) => l.id),
+  ["the-tip", "the-outlier", "two-districts", "steady-shots"],
 );
-assert.equal(tallest(histogram([12, 15, 18, 20, 21, 22, 25, 28, 30, 34], 10))[0].from, 20);
+assert.equal(LEVELS[3].lesson, "2-9");
 
-// ---------- the data is designed so the mathematics matters ----------
-{
-  const L = LEVELS[1];
-  const work = L.sources.map((s) => s.v);
-  assert.deepEqual(outliers(work), [95], "level 2 has exactly one outlier");
-  const m = mean(work);
-  assert.ok(m - median(work) > 5, "the outlier drags the mean well above the median");
-  assert.ok(
-    work.filter((v) => v < m).length >= work.length - 1,
-    "almost everyone is below the mean",
-  );
-  assert.ok(Number.isInteger(median(work)));
-  assert.ok(Number.isInteger(mean(L.tips)), "the tip-jar mean is a whole number");
-  // Regression: mean and median were both 7, so finding the median passed the mean desk.
-  assert.notEqual(mean(L.tips), median(L.tips), "the tip jar tells the mean from the median");
+// ---------- both languages say the same things ----------
+const names = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+assert.deepEqual(Object.keys(STRINGS.en).sort(), Object.keys(STRINGS.es).sort());
+for (const [k, v] of Object.entries(STRINGS.en)) {
+  assert.deepEqual(names(v), names(STRINGS.es[k]), `placeholders of ${k}`);
+  if (/^(i_|d_|hint)/.test(k))
+    for (const s of [v, STRINGS.es[k]])
+      assert.ok(s.split(/(?<=[.?!])\s+/).length <= 2, `${k}: two short sentences`);
 }
-{
-  const L = LEVELS[2];
-  const north = L.sources.filter((s) => s.who === "north").map((s) => s.v);
-  const south = L.sources.filter((s) => s.who === "south").map((s) => s.v);
-  assert.ok(iqr(south) < iqr(north), "south is more consistent by IQR");
-  assert.ok(range(south) > range(north), "...but has the larger range: the trap is real");
-  assert.equal(median(north), median(south), "same center, so only spread decides");
-  const sorted = (a) => a.every((x, i) => !i || a[i - 1] <= x);
-  assert.ok(!sorted(north) && !sorted(south), "putting the values in order is the student's work");
-  assert.ok(Math.max(...north, ...south) <= BOX_MAX, "every value fits the shared number line");
-}
+for (const [id] of QUESTIONS) assert.ok(STRINGS.en[`q_${id}`] && STRINGS.es[`q_${id}`], id);
 
-// ---------- play through the rules ----------
-/** Every line an outcome can say exists in both languages and has all its values. */
-function speaks(o, w) {
-  const lines = [
-    [o.key, o.vars],
-    ...w.desks.filter((d) => d.hint).map((d) => [d.hint.key, d.hint.vars]),
-  ];
-  for (const lang of ["en", "es"])
-    for (const [key, vars] of lines) {
+/** Every line a verdict can say exists, with all its values. */
+function speaks(r) {
+  for (const key of [r.key, ...(r.hint || [])])
+    for (const lang of ["en", "es"]) {
       assert.ok(STRINGS[lang][key], `${lang}: ${key}`);
-      for (const [, name] of STRINGS[lang][key].matchAll(/\{(\w+)\}/g))
-        assert.ok(name in vars, `${lang} ${key}: {${name}}`);
+      for (const n of names(STRINGS[lang][key])) assert.ok(n in r.vars, `${lang} ${key}: {${n}}`);
     }
 }
-function play(index) {
-  const sim = new Simulation(rules, createWorld(index, 4));
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const sorted = (a) => a.every((v, i) => !i || a[i - 1] <= v);
+
+/** Every dealt set, over many seeds and new deals, has the property its desk needs. */
+function each(level, set, check) {
+  for (let seed = 1; seed <= SEEDS; seed++)
+    for (let n = 0; n < DEALS; n++) check(deal(seed, level, set, n), seed, n);
+}
+function right(data, claim) {
+  const r = judge(data, claim);
+  speaks(r);
+  assert.equal(r.ok, true, `refused a right answer: ${JSON.stringify([data, claim])}`);
+  return r;
+}
+function wrong(data, claim) {
+  const r = judge(data, claim);
+  speaks(r);
+  assert.equal(r.ok, false, `accepted a wrong answer: ${JSON.stringify([data, claim])}`);
+  return r;
+}
+
+// ---------- the question cards ----------
+each(0, "cards", (ids) => {
+  const piles = ids.map(manyAnswers);
+  assert.equal(new Set(ids).size, 4);
+  assert.ok(sum(piles) >= 1 && sum(piles) <= 3, "both trays are needed");
+  right(ids, { type: "sort", piles });
+  for (let mask = 0; mask < 16; mask++) {
+    const p = [0, 1, 2, 3].map((i) => (mask >> i) & 1);
+    if (p.join() === piles.join()) continue;
+    const r = wrong(ids, { type: "sort", piles: p });
+    // The miss line names a card that really is in the wrong tray.
+    const lonely = p.some((v, i) => v && !piles[i]);
+    assert.equal(r.key, lonely ? "sortLonely" : "sortFiled");
+  }
+});
+
+// ---------- the histogram ----------
+each(0, "class", (data) => {
+  assert.equal(data.length, 10);
+  assert.ok(data.filter((v) => v % 5 === 0).length >= 2, "some commutes sit on an edge");
+  for (const width of [5, 10]) {
+    const bins = binsOf(data, width);
+    const assign = data.map((v) => bins.findIndex((b) => v >= b.from && v < b.to));
+    right(data, { type: "histogram", width, assign });
+    for (let i = 0; i < data.length; i++)
+      for (let b = 0; b < bins.length; b++)
+        if (b !== assign[i]) wrong(data, { type: "histogram", width, assign: assign.with(i, b) });
+  }
+});
+
+// ---------- the headline ----------
+each(1, "work", (data) => {
+  const med = median(data);
+  const m = mean(data);
+  assert.ok(m - med > 6, "the outlier drags the mean away");
+  assert.ok(Number.isInteger(med) && Math.max(...data) <= 100);
+  assert.notEqual(data[4], med, "the middle of the unsorted list is not the median");
+  right(data, { type: "headline", measure: "median", value: med });
+  for (const d of [-1, -0.5, 0.5, 1])
+    wrong(data, { type: "headline", measure: "median", value: med + d });
+  const misled = wrong(data, { type: "headline", measure: "mean", value: Math.round(m) });
+  assert.equal(misled.key, "headlineMisleads");
+  assert.equal(misled.vars.below, data.filter((v) => v < Number(misled.vars.value)).length);
+  assert.ok(misled.vars.below > 1, "the plural line stays true");
+  wrong(data, { type: "headline", measure: "mean", value: med });
+});
+
+// ---------- the tip jars ----------
+each(1, "tips", (data) => {
+  const m = mean(data);
+  assert.ok(Number.isInteger(m) && m >= 4 && Math.abs(m - median(data)) >= 1);
+  right(data, { type: "mean", value: m });
+  for (let v = 1; v <= 30; v++)
+    if (v !== m)
+      assert.equal(wrong(data, { type: "mean", value: v }).key, v > m ? "meanOver" : "meanUnder");
+});
+
+// ---------- the box rigs and the front page ----------
+for (const set of ["north", "south"])
+  each(2, set, (data) => {
+    const five = fiveNumbers(data);
+    assert.ok(data.length === 9 && !sorted(data) && Math.max(...data) <= BOX_MAX);
+    right(data, { type: "boxplot", five });
+    for (const k of FIVE)
+      for (const d of [-0.5, 0.5])
+        wrong(data, { type: "boxplot", five: { ...five, [k]: five[k] + d } });
+  });
+each(2, "front", (data) => {
+  const [n, s] = [iqr(data.north), iqr(data.south)];
+  const tight = n < s ? "north" : "south";
+  const loose = n < s ? "south" : "north";
+  assert.ok(Math.abs(n - s) >= 3);
+  assert.ok(range(data[tight]) > range(data[loose]), "the range trap is real");
+  const claim = { type: "compare", iqr: { north: n, south: s }, pick: tight };
+  const ok = right(data, claim);
+  assert.ok(Number(ok.vars.a) < Number(ok.vars.b));
+  assert.equal(wrong(data, { ...claim, pick: loose }).key, "compareNo");
+  for (const k of ["north", "south"])
+    assert.equal(
+      wrong(data, { ...claim, iqr: { ...claim.iqr, [k]: claim.iqr[k] + 0.5 } }).key,
+      "compareIqrNo",
+    );
+});
+
+// ---------- Steady Shots: balance point, distances, mean absolute deviation ----------
+each(3, "games", (data) => {
+  const m = mean(data);
+  assert.ok(Number.isInteger(m) && m !== median(data));
+  right(data, { type: "beam", value: m });
+  for (let v = 0; v <= BOX_MAX; v += 0.5) {
+    if (v === m) continue;
+    const r = wrong(data, { type: "beam", value: v });
+    // "The left end drops": more turning weight lies left of the fulcrum.
+    const turn = sum(data.map((x) => x - v));
+    assert.equal(r.key, turn < 0 ? "beamLeft" : "beamRight");
+  }
+});
+each(3, "rival", (data) => {
+  const m = mean(data);
+  const lengths = data.map((v) => Math.abs(v - m));
+  const spread = sum(lengths) / 5;
+  const cut = Math.round(spread * 10) / 10;
+  assert.ok(Math.abs(cut - spread) < 1e-9, "the share is exact in tenths");
+  right(data, { type: "ribbons", lengths, cut });
+  for (const d of [-0.2, 0.2]) {
+    const r = wrong(data, { type: "ribbons", lengths, cut: Math.round((cut + d) * 10) / 10 });
+    assert.equal(r.key, d > 0 ? "cutShort" : "cutSpare");
+  }
+  for (let i = 0; i < 5; i++)
+    assert.equal(
+      wrong(data, { type: "ribbons", lengths: lengths.with(i, lengths[i] + 1), cut }).key,
+      "ribbonMiss",
+    );
+});
+each(3, "target", (t) => {
+  const half = Math.round(t.mad * 5) / 2;
+  const points = [t.mean - half, t.mean + half, t.mean, t.mean, t.mean];
+  assert.ok(points.every((p) => p >= 0 && p <= BOX_MAX && Number.isInteger(p * 2)));
+  right(t, { type: "build", points });
+  assert.equal(wrong(t, { type: "build", points: points.with(4, t.mean + 2) }).key, "buildMean");
+  const wider = [t.mean - half - 1, t.mean + half + 1, t.mean, t.mean, t.mean];
+  assert.equal(wrong(t, { type: "build", points: wider }).key, "buildWide");
+  assert.equal(wrong(t, { type: "build", points: Array(5).fill(t.mean) }).key, "buildTight");
+});
+
+// ---------- a new deal is new numbers ----------
+for (const [level, set] of [
+  [0, "class"],
+  [1, "work"],
+  [1, "tips"],
+  [2, "north"],
+  [2, "front"],
+  [3, "games"],
+  [3, "rival"],
+])
+  for (let seed = 1; seed <= 300; seed++)
+    assert.notDeepEqual(deal(seed, level, set, 0), deal(seed, level, set, 1), `${set} ${seed}`);
+
+// ---------- the levels, played through the real rules ----------
+/** The right claim for a desk. */
+function answer(w, d) {
+  const data = dataFor(w, d);
+  if (d.kind === "sort") return { type: "sort", piles: data.map(manyAnswers) };
+  if (d.kind === "hist") {
+    const bins = binsOf(data, 5);
+    const assign = data.map((v) => bins.findIndex((b) => v >= b.from && v < b.to));
+    return { type: "histogram", width: 5, assign };
+  }
+  if (d.kind === "headline") return { type: "headline", measure: "median", value: median(data) };
+  if (d.kind === "mean") return { type: "mean", value: mean(data) };
+  if (d.kind === "beam") return { type: "beam", value: mean(data) };
+  if (d.kind === "boxplot") return { type: "boxplot", five: fiveNumbers(data) };
+  if (d.kind === "compare") {
+    const [n, s] = [iqr(data.north), iqr(data.south)];
+    return { type: "compare", iqr: { north: n, south: s }, pick: n < s ? "north" : "south" };
+  }
+  if (d.kind === "ribbons") {
+    const lengths = data.map((v) => Math.abs(v - mean(data)));
+    return { type: "ribbons", lengths, cut: Math.round(mad(data) * 10) / 10 };
+  }
+  const half = Math.round(data.mad * 5) / 2;
+  return {
+    type: "build",
+    points: [data.mean - half, data.mean + half, data.mean, data.mean, data.mean],
+  };
+}
+/** A complete but wrong claim. */
+function slipUp(w, d) {
+  const a = JSON.parse(JSON.stringify(answer(w, d)));
+  if (a.piles) a.piles[0] ^= 1;
+  else if (a.assign) a.assign[0] = a.assign[0] ? 0 : 1;
+  else if (a.value !== undefined) a.value += 1;
+  else if (a.five) a.five.max += 0.5;
+  else if (a.iqr) a.iqr.north += 0.5;
+  else if (a.lengths) a.lengths[0] += 1;
+  else a.points[4] += 2;
+  return a;
+}
+
+for (let level = 0; level < LEVELS.length; level++) {
+  const sim = new Simulation(rules, createWorld(level, 77));
   const tl = new Timeline(sim);
   const log = [];
   const act = (a) => {
     tl.mark("x", { en: a.type, es: a.type }, a);
     sim.drain(log);
-    const o = log.filter((e) => e.type === "outcome").at(-1);
-    if (o) speaks(o, sim.world);
-    return o;
   };
-  /** Sent back without being judged: no outcome, no try. */
-  const refused = (a) => {
-    const n = log.filter((e) => e.type === "outcome").length;
-    const tries = sim.world.desks[a.desk].tries;
-    act(a);
-    assert.equal(log.filter((e) => e.type === "outcome").length, n, "a refusal is not a miss");
-    assert.equal(sim.world.desks[a.desk].tries, tries);
-    return log.filter((e) => e.type === "refuse").at(-1).key;
-  };
+  const w = () => sim.world;
+  const last = (type) => log.filter((e) => e.type === type).at(-1);
   const collect = () => {
-    for (const s of sim.world.sources) if (!s.got) act({ type: "ask", source: s.id });
+    for (const s of w().sources) if (!s.got) act({ type: "ask", source: s.id });
   };
-  return { sim, tl, log, act, refused, collect, w: () => sim.world };
-}
-
-{
-  const g = play(0);
-  let o;
-  for (const [q, shown] of [
-    ["okafor", 17],
-    ["bus", 7],
-  ]) {
-    const before = g.log.filter((e) => e.type === "outcome").length;
-    g.act({ type: "question", desk: 0, q });
-    assert.equal(g.w().sources.length, 1, "one source can answer");
-    assert.equal(
-      g.log.filter((e) => e.type === "outcome").length,
-      before,
-      "the question is not marked before it is asked",
-    );
-    g.collect();
-    o = g.log.filter((e) => e.type === "outcome").at(-1);
-    assert.deepEqual(
-      [o.ok, o.key, o.misconception],
-      [false, `lonely_${q}`, "stat-question-no-variability"],
-    );
-    assert.deepEqual(
-      g.w().notebook.map((n) => n.v),
-      [shown],
-      "one dot, and it answers the question that was asked",
-    );
-    assert.equal(g.w().desks[0].done, 0);
+  for (let i = 0; i < w().desks.length; i++) {
+    collect();
+    const later = w().desks[i + 1];
+    if (later) {
+      assert.equal(deskOpen(w(), later), false, "desks open in order");
+      act({ ...answer(w(), later), desk: later.id });
+      assert.equal(last("refuse").key, "deskLocked");
+    }
+    const d = () => w().desks[i];
+    const outcomes = () => log.filter((e) => e.type === "outcome").length;
+    const before = outcomes();
+    act({ type: answer(w(), d()).type, desk: i });
+    assert.equal(outcomes(), before, "an empty claim is not a miss");
+    assert.equal(d().tries, 0);
+    act({ ...slipUp(w(), d()), desk: i });
+    assert.equal(last("outcome").ok, false);
+    assert.ok(d().miss && d().tries === 1);
+    // The same numbers cannot be answered again.
+    assert.equal(refusal(w(), d(), answer(w(), d())), "dealFirst");
+    act({ ...answer(w(), d()), desk: i });
+    assert.equal(d().done, 0);
+    const set = d().set;
+    const old = JSON.stringify(w().data[set]);
+    act({ type: "deal", set, n: w().deals[set] + 1 });
+    assert.equal(d().miss, null);
+    if (set !== "cards" && set !== "target") assert.notEqual(JSON.stringify(w().data[set]), old);
+    act({ type: "deal", set, n: 0 });
+    assert.equal(w().deals[set], 1, "a deal never goes back");
+    // A restart or reload hands the saved deal back to the world.
+    assert.deepEqual(createWorld(level, 77, w().deals).data[set], w().data[set]);
+    if (level === 0 && i === 0) assert.equal(w().sources.length, 0, "no data, nobody to ask");
+    collect();
+    act({ ...answer(w(), d()), desk: i });
+    assert.equal(d().done, 1, `${LEVELS[level].id} desk ${i}`);
   }
-  o = g.act({ type: "question", desk: 0, q: "class" });
-  assert.equal(o.ok, true);
-  assert.equal(g.w().sources.length, 10);
-  assert.equal(deskOpen(g.w(), g.w().desks[1]), false, "the histogram desk waits for the data");
-  g.collect();
-  assert.ok(deskOpen(g.w(), g.w().desks[1]));
-  const hist = (counts, peak, width = 5) => ({ type: "histogram", desk: 1, width, counts, peak });
-  assert.equal(g.refused(hist([1, 2, null, 2, 2], 20)), "needCounts");
-  assert.equal(g.refused(hist([1, 2, 3], 20)), "needCounts");
-  // Edge values counted in the bar that ends there.
-  o = g.act(hist([2, 2, 3, 2, 1], 20));
-  assert.deepEqual([o.ok, o.key, o.misconception], [false, "histNo", "stat-histogram-bin-misread"]);
-  assert.equal(g.w().desks[1].hint.key, "hintHist", "the first help is the method");
-  // Regression: a miss used to draw the true histogram with its counts.
-  assert.deepEqual(g.w().desks[1].answer.counts, [2, 2, 3, 2, 1], "the board holds only my counts");
-  assert.deepEqual(o.vars, {}, "and the message holds no counts");
-  o = g.act(hist([1, 1, 3, 2, 2], 20));
-  assert.deepEqual(
-    g.w().desks[1].hint,
-    { key: "hintHistStep", vars: { a: 15, b: 19 } },
-    "then one bar to recount, without its count",
-  );
-  o = g.act(hist([1, 2, 3, 2, 2], 3));
-  assert.deepEqual(
-    [o.ok, o.key, o.misconception],
-    [false, "histPeakNo", "stat-frequency-vs-value"],
-  );
-  o = g.act(hist([1, 2, 3, 2, 2], 20));
-  assert.equal(o.ok, true);
-  assert.ok(g.w().done || g.w().desks.every((d) => d.done));
-}
-{
-  const g = play(1);
-  g.collect();
-  const data = dataFor(g.w(), g.w().desks[1]);
-  let o = g.act({
-    type: "headline",
-    desk: 1,
-    measure: "mean",
-    value: Math.round(mean(data) * 2) / 2,
-  });
-  assert.deepEqual(
-    [o.ok, o.misconception, o.vars.below],
-    [false, "stat-mean-skewed-by-outlier", 8],
-    "8 of 9 are below the mean",
-  );
-  // A typed mean is recognised however it is rounded.
-  for (const value of [26.44, 26.4, 26]) {
-    o = g.act({ type: "headline", desk: 1, measure: "mean", value });
-    assert.equal(o.key, "headlineMisleads", String(value));
-  }
-  assert.equal(g.refused({ type: "headline", desk: 1, measure: null, value: 18 }), "needMeasure");
-  assert.equal(
-    g.refused({ type: "headline", desk: 1, measure: "mean", value: null }),
-    "needHeadline",
-  );
-  o = g.act({ type: "headline", desk: 1, measure: "median", value: 19 });
-  assert.deepEqual([o.ok, o.key], [false, "headlineNotMedian"]);
-  o = g.act({ type: "headline", desk: 1, measure: "median", value: 18 });
-  assert.equal(o.ok, true);
-  o = g.act({ type: "mean", desk: 2, value: 36 });
-  assert.deepEqual(
-    [o.ok, o.key, o.misconception],
-    [false, "meanOver", "stat-summed-instead-of-averaged"],
-  );
-  o = g.act({ type: "mean", desk: 2, value: 4.5 });
-  assert.deepEqual([o.ok, o.key, o.misconception], [false, "meanUnder", "stat-mean-vs-median"]);
-  o = g.act({ type: "mean", desk: 2, value: 6 });
-  assert.equal(o.ok, true);
-}
-{
-  const g = play(2);
-  const compare = (north, south, pick) => ({
-    type: "compare",
-    desk: 3,
-    iqr: { north, south },
-    pick,
-  });
-  assert.equal(g.refused(compare(7.5, 3, "south")), "deskLocked", "compare needs the box plots");
-  g.collect();
-  let o = g.act({
-    type: "boxplot",
-    desk: 1,
-    five: { min: 10, q1: 13, median: 16, q3: 19, max: 24 },
-  });
-  assert.equal(o.ok, false, "inclusive-style quartiles are not the lesson's");
-  // Regression: a miss used to list the wrong numbers by their internal names.
-  assert.deepEqual([o.vars, g.w().desks[1].hint.key], [{}, "hintBox"]);
-  const five = { min: 10, q1: 13, median: 16, q3: 20, max: 24 };
-  assert.equal(g.refused({ type: "boxplot", desk: 1, five: { ...five, q3: 12 } }), "needOrder");
-  assert.equal(g.refused({ type: "boxplot", desk: 1, five: { ...five, max: 90 } }), "needFive");
-  g.act({ type: "boxplot", desk: 1, five });
-  assert.equal(g.w().desks[1].hint.key, "hintBox_q1");
-  o = g.act({ type: "boxplot", desk: 1, five: { min: 10, q1: 12.5, median: 16, q3: 20, max: 24 } });
-  assert.equal(o.ok, true);
-  o = g.act({
-    type: "boxplot",
-    desk: 2,
-    five: { min: 8, q1: 14.5, median: 16, q3: 17.5, max: 30 },
-  });
-  assert.equal(o.ok, true);
-  assert.equal(g.refused(compare(7.5, null, "south")), "needIqr");
-  assert.equal(g.refused(compare(7.5, 3, null)), "needPick");
-  o = g.act(compare(14, 22, "north"));
-  assert.deepEqual([o.ok, o.key, o.misconception], [false, "compareIqrNo", "stat-range-for-iqr"]);
-  assert.deepEqual(o.vars, {}, "a miss does not state the IQRs");
-  o = g.act(compare(7.5, 3, "north"));
-  assert.deepEqual([o.ok, o.key, o.misconception], [false, "compareNo", "stat-range-for-iqr"]);
-  o = g.act(compare(7.5, 3.5, "south"));
-  assert.equal(o.ok, false, "the right district with a wrong IQR is not enough");
-  o = g.act(compare(7.5, 3, "south"));
-  assert.equal(o.ok, true);
-  for (let i = 0; i < 3; i++) g.tl.step(0);
-  g.sim.drain(g.log);
-  assert.ok(g.log.some((e) => e.type === "complete"));
-  const r = g.tl.replay(g.tl.head);
+  for (let i = 0; i < 3; i++) tl.step(0);
+  sim.drain(log);
+  assert.ok(last("complete"));
+  const r = tl.replay(tl.head);
   while (r.pump());
   assert.ok(r.verify());
   r.end();
 }
 
-// Every bin width can be published, each with its own counts.
-for (const width of LEVELS[0].desks[1].widths) {
-  const g = play(0);
-  g.act({ type: "question", desk: 0, q: "class" });
-  g.collect();
-  const bins = histogram(dataFor(g.w(), g.w().desks[1]), width);
-  const o = g.act({
-    type: "histogram",
-    desk: 1,
-    width,
-    counts: bins.map((b) => b.n),
-    peak: tallest(bins)[0].from,
-  });
-  assert.equal(o.ok, true, `width ${width}`);
+// ---------- what guessing wins ----------
+/** The best single guess, repeated on every seed. */
+function constant(level, set, key) {
+  const seen = new Map();
+  for (let seed = 1; seed <= 4000; seed++) {
+    const k = String(key(deal(seed, level, set, 0)));
+    seen.set(k, (seen.get(k) || 0) + 1);
+  }
+  return Math.max(...seen.values()) / 4000;
 }
-assert.equal(parseNumber("12 1/2"), 12.5);
-assert.equal(parseNumber("12,5"), 12.5);
-assert.equal(parseNumber(""), null);
-
-// ---------- regression: the boards themselves, drawn on a recording canvas ----------
-// North and South used to sit on separate boards with different scales, one over the other;
-// and a wrong bin drew the true counts.
-{
-  const texts = [];
-  const rects = [];
-  const grad = { addColorStop() {} };
-  const ctx = new Proxy(
-    {
-      fillText: (t, x, y) => texts.push({ t, x, y }),
-      strokeRect: (x, y, w, h) => rects.push({ x, y, w, h }),
-      createLinearGradient: () => grad,
-      createRadialGradient: () => grad,
-      measureText: () => ({ width: 10 }),
-    },
-    { get: (o, k) => (k in o ? o[k] : () => {}), set: () => true },
-  );
-  const { draw } = await import("../../math/games/universe/games/data-chase/render.js");
-  const view = { deskName: () => "", factcheck: () => "", setName: (s) => s, leftOver: "" };
-
-  const g = play(2);
-  g.collect();
-  const five = {
-    north: { min: 10, q1: 12.5, median: 16, q3: 20, max: 24 },
-    south: { min: 8, q1: 14.5, median: 16, q3: 17.5, max: 30 },
-  };
-  g.act({ type: "boxplot", desk: 1, five: five.north });
-  g.act({ type: "boxplot", desk: 2, five: five.south });
-  draw(ctx, g.w(), 0, view);
-  const boxes = rects.filter((r) => r.h === 24);
-  assert.equal(boxes.length, 2);
-  const [n, s] = boxes;
-  assert.ok(Math.abs(n.w / 7.5 - s.w / 3) < 1e-9, "one scale: box widths compare as the IQRs do");
-  assert.ok(
-    Math.abs(s.x - n.x - 2 * (n.w / 7.5)) < 1e-9,
-    "one number line: 14.5 is 2 units right of 12.5",
-  );
-  assert.ok(Math.abs(n.y - s.y) > 60, "neither box covers the other");
-
-  const h = play(0);
-  h.act({ type: "question", desk: 0, q: "class" });
-  h.collect();
-  h.act({ type: "histogram", desk: 1, width: 5, counts: [9, 9, 9, 9, 9], peak: 10 });
-  texts.length = 0;
-  draw(ctx, h.w(), 0, view);
-  const board = texts.filter((x) => x.y > 110 && x.y < 395 && x.x > 2050).map((x) => x.t);
-  assert.equal(board.filter((t) => t === "9").length, 5, "the bars carry my counts");
-  for (const t of ["1", "2", "3"])
-    assert.ok(!board.includes(t), `the true count ${t} is not shown`);
+function share(level, set, test) {
+  let n = 0;
+  for (let seed = 1; seed <= 4000; seed++) n += test(deal(seed, level, set, 0)) ? 1 : 0;
+  return n / 4000;
+}
+const rates = {
+  "stamps, best fixed pattern": constant(0, "cards", (ids) => ids.map(manyAnswers)),
+  "typical commute, best fixed value": constant(1, "work", median),
+  "typical commute, 5th as heard": share(1, "work", (d) => d[4] === median(d)),
+  "tip line, best fixed value": constant(1, "tips", mean),
+  "tip line, middle tip": share(1, "tips", (d) => mean(d) === median(d)),
+  "box plot, read unsorted": share(2, "north", (d) => {
+    const five = fiveNumbers(d);
+    return five.median === d[4] && five.min === d[0] && five.max === d[8];
+  }),
+  "steadier district, fixed pick": constant(2, "front", (d) =>
+    iqr(d.north) < iqr(d.south) ? "north" : "south",
+  ),
+  "both IQRs, best fixed pair": constant(2, "front", (d) => [iqr(d.north), iqr(d.south)]),
+  "balance point, best fixed value": constant(3, "games", mean),
+  "balance point, midrange": share(
+    3,
+    "games",
+    (d) => (Math.min(...d) + Math.max(...d)) / 2 === mean(d),
+  ),
+  "MAD, best fixed value": constant(3, "rival", mad),
+};
+for (const [what, rate] of Object.entries(rates)) {
+  // A pick between two districts is one part of a claim that also needs both IQRs.
+  if (what !== "steadier district, fixed pick") assert.ok(rate <= 0.2, `${what}: ${rate}`);
+  if (process.argv.includes("--rates")) console.log(`${what}: ${(rate * 100).toFixed(1)}%`);
 }
 
-console.log("PASS data chase: statistics, designed data, three investigations played");
+console.log("PASS data chase: dealt cases, both-way judging, four levels played");
