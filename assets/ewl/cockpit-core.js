@@ -3,6 +3,7 @@
  * The cockpit (cockpit.js) and the diagnostic screen (cockpit-check.js) call these; tools/ewl-cockpit.test.mjs proves them.
  *
  *   C.taughtLessons(manifest)            -> lessons of Units 1-9 (Unit 10 is not taught), in book order
+ *   C.novelsFor(library, id)             -> [{title, from, path}] graphic novels for a lesson, best match first
  *   C.pacingLesson(plan, todayIso)       -> the lesson the district pacing plan puts on or after today (same rule the hub's
  *                                           "This week in class" card uses), or null
  *   C.defaultLesson({lessons, stored, plan, today}) -> lesson id
@@ -28,6 +29,22 @@
   var MAX_UNIT = 9;
 
   /* ---------- lessons ---------- */
+  /** The lesson's shelf from /graphic-novels/_shared/library.json; [] when the library or the lesson is missing. */
+  function novelsFor(library, id) {
+    var list = (library && library.byLesson && library.byLesson[id]) || [];
+    var books = {};
+    ((library && library.units) || []).forEach(function (u) {
+      u.books.forEach(function (b) {
+        books[b.slug] = b;
+      });
+    });
+    return list
+      .map(function (entry) {
+        var b = typeof entry === "string" ? books[entry] : entry;
+        return b && { title: b.title, from: b.from || b.world + ", " + b.label, path: b.path };
+      })
+      .filter(Boolean);
+  }
   function taughtLessons(manifest) {
     var all = (manifest && manifest.lessons) || [];
     return all
@@ -461,6 +478,7 @@
 
   C.STAGES = STAGES;
   C.taughtLessons = taughtLessons;
+  C.novelsFor = novelsFor;
   C.unitsOf = unitsOf;
   C.pacingLesson = pacingLesson;
   C.defaultLesson = defaultLesson;
