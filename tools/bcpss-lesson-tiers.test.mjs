@@ -37,7 +37,8 @@ test("a built lesson's new word with no earlier teaching still starts at tier 3"
 test("a lesson's own word takes its tier from the shared term bank; a word the bank lacks starts at tier 3", async () => {
   const { TERMS } = await import("../db/seeds/bcpss/v2/terms.mjs");
   const { resolveWord, bankTierOf } = await import("../functions/_lib/bcpss/lesson-generator.js");
-  const own = (term) => resolveWord({ vocab: [] }, [term, "noun", "d", "e", "es", "none", "", "c"]);
+  const own = (term) =>
+    resolveWord("gk-ela-u1", { vocab: [] }, [term, "noun", "d", "e", "es", "none", "", "c"]);
   for (const tier of [1, 2, 3]) {
     const banked = TERMS.find((t) => t.tier === tier && /^[a-z]+$/.test(t.term));
     if (!banked) continue;
@@ -50,4 +51,28 @@ test("a lesson's own word takes its tier from the shared term bank; a word the b
   );
   assert.equal(bankTierOf("zzqx not a real term"), undefined);
   assert.equal(own("zzqx").tier, 3);
+});
+
+test("an authored per-unit tier wins over the bank, and applies only in its own unit", async () => {
+  const { LESSON_WORD_TIERS } = await import("../db/seeds/bcpss/v2/lesson-word-tiers.mjs");
+  const { resolveWord, bankTierOf } = await import("../functions/_lib/bcpss/lesson-generator.js");
+  const own = (unit, term) =>
+    resolveWord(unit, { vocab: [] }, [term, "noun", "d", "e", "es", "none", "", "c"]).tier;
+  const [unit, byTier] = Object.entries(LESSON_WORD_TIERS)[0];
+  for (const [tier, words] of Object.entries(byTier))
+    for (const word of words) assert.equal(own(unit, word), Number(tier), `${unit} "${word}"`);
+  // The same word in a unit with no entry falls back to the bank, then tier 3.
+  const word = Object.values(byTier).flat()[0];
+  assert.equal(own("no-such-unit", word), bankTierOf(word) ?? 3);
+});
+
+test("every authored tier is 1, 2 or 3 and differs from what the bank or the default would give", async () => {
+  const { LESSON_WORD_TIERS } = await import("../db/seeds/bcpss/v2/lesson-word-tiers.mjs");
+  const { bankTierOf } = await import("../functions/_lib/bcpss/lesson-generator.js");
+  for (const [unit, byTier] of Object.entries(LESSON_WORD_TIERS))
+    for (const [tier, words] of Object.entries(byTier)) {
+      assert.ok([1, 2, 3].includes(Number(tier)), `${unit} tier ${tier}`);
+      for (const w of words)
+        assert.notEqual(bankTierOf(w) ?? 3, Number(tier), `${unit} "${w}" repeats its fallback`);
+    }
 });
