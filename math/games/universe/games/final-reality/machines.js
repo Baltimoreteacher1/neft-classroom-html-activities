@@ -83,7 +83,8 @@ const go = () => ({ id: "go", type: "button", x: 426, y: 356, w: 136, h: 64 });
 
 // ---------- ring 1: the housing ----------
 const U = 30;
-const BASE = { x: 205, y: 348 };
+// Far enough left that the longest housing's grip stops short of the lever.
+const BASE = { x: 168, y: 348 };
 const grip = (s, h) => ({ x: BASE.x + s.l * U + 34, y: BASE.y - h * U });
 
 const structure = {
@@ -213,7 +214,7 @@ const structure = {
     }
     // Left of the grip, which sits past the box's front corner.
     sign(ctx, L, v.t("length", { n: num(s.l) }), Math.min((x0 + x1) / 2, x1 - 62), BASE.y + 24, 110, 28, 15);
-    sign(ctx, L, v.t("width", { n: num(s.w) }), x0 - 62, BASE.y - 20, 104, 28, 15);
+    sign(ctx, L, v.t("width", { n: num(s.w) }), x0 - 60, BASE.y - 46, 104, 28, 15);
     const g = grip(s, h);
     ctx.strokeStyle = "#f2b84b";
     ctx.lineWidth = 6;
@@ -303,7 +304,7 @@ const transport = {
   controls() {
     return [
       { id: "r", type: "wheel", x: 125, y: 318, w: 86, h: 106, labelW: 170, step: 0.5 },
-      { id: "T", type: "wheel", x: 318, y: 318, w: 86, h: 106, labelW: 200 },
+      { id: "T", type: "wheel", x: 312, y: 318, w: 86, h: 106, labelW: 200 },
       go(),
       HINT,
     ];

@@ -3,6 +3,69 @@
 // are dragged, wheels are chosen and typed, levers are clicked. One wrong release is tried
 // (new numbers must follow) and one one-sided move on the balance.
 
+/**
+ * No button may lie over something that is dragged (the lid's grip, a post, a wheel): at every
+ * screen size, on every machine, for every length a housing is dealt and wherever it is dragged.
+ */
+async function handles({ page, u, fail }) {
+  const was = page.viewportSize();
+  for (const [width, height] of [
+    [1366, 768],
+    [390, 844],
+    [360, 640],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    const bad = await u(() => {
+      const g = window.__universe;
+      const found = new Set();
+      const look = (what) => {
+        g.stepFrames(0);
+        const list = g.on.list;
+        for (const a of list)
+          for (const b of list)
+            if (a.type !== "button" && b.type === "button") {
+              const x = Math.abs(a.x - b.x) < (a.w + b.w) / 2;
+              if (x && Math.abs(a.y - b.y) < (a.h + b.h) / 2)
+                found.add(`${what}: ${b.id} over ${a.id}`);
+            }
+      };
+      const { stages } = g.world;
+      const length = stages[0].l;
+      for (let i = 0; i < stages.length; i++) {
+        g.world.stage = i;
+        g.desk = null;
+        g.load();
+        if (stages[i].kind === "structure")
+          for (const l of [1.5, 2, 2.5, 3, 4]) {
+            stages[i].l = l;
+            for (let h = 0; h <= 9; h += 0.5) {
+              g.desk.h = h;
+              look(`length ${l}, height ${h}`);
+            }
+            stages[i].l = length;
+          }
+        else if (stages[i].kind === "barrier") {
+          const [lo, hi] = stages[i].line;
+          for (let k = lo; k <= hi; k++) {
+            for (const p of g.desk.posts) p.k = k;
+            look(`posts at ${k}`);
+          }
+        } else look(stages[i].kind);
+      }
+      g.world.stage = 0;
+      g.desk = null;
+      g.load();
+      g.stepFrames(0);
+      return [...found].slice(0, 4);
+    });
+    for (const b of bad) fail(`${width}x${height} ${b}`);
+  }
+  await page.setViewportSize(was);
+  await page.waitForTimeout(150);
+}
+
 export async function drive({ page, u, fail, axe }) {
   const stage = () => u(() => window.__universe.world.stage);
   const ring = () => u(() => window.__universe.world.stages[window.__universe.world.stage]);
@@ -34,6 +97,7 @@ export async function drive({ page, u, fail, axe }) {
     await page.waitForTimeout(80);
   };
   await page.waitForTimeout(150);
+  await handles({ page, u, fail });
 
   // Ring 1: a wrong height first, which must cost new numbers, then the right one by dragging.
   const first = await ring();
