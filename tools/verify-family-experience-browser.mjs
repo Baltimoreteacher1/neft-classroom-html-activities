@@ -15,6 +15,7 @@ import { extname, join, resolve } from "node:path";
 import { chromium } from "playwright";
 import { MISSION_PRACTICE_COUNT as N, ROUTE_TIMES } from "../scripts/lib/homework-mission.mjs";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
+import { openAllTools } from "./lib/family-table-page.mjs";
 import { skipExit } from "./lib/skip-exit.mjs";
 
 const SAMPLE = ["1-1", "2-1", "3-3", "4-3", "4-3-part2", "6-5", "8-2", "9-1"];
@@ -101,6 +102,16 @@ const SMALL_TEXT = `() => {
 const TARGETS =
   ".hw-conf-btn:visible, .hw-mystery-open:visible, .hw-share-win:visible, .hw-route-option:visible, .lang-toggle-btn:visible, .homework-tab-btn:visible, .hw-grownup > summary:visible";
 
+/** The Start a family can see: the table's on a "Math at the table" page, the lesson's own everywhere else. */
+const startBox = (page) =>
+  page.evaluate(() => {
+    const starts = document.querySelectorAll("#family_table [data-ft-start], [data-lab=start]");
+    const shown = [...starts].find((b) => b.getClientRects().length);
+    if (!shown) return null;
+    const box = shown.getBoundingClientRect();
+    return { top: box.top + scrollY, bottom: box.bottom + scrollY };
+  });
+
 async function openPage(context, lesson, query = "") {
   const page = await context.newPage();
   const errors = [];
@@ -110,6 +121,7 @@ async function openPage(context, lesson, query = "") {
   await page.waitForFunction(
     "typeof hwRenderGoal === 'function' && document.body.dataset.homeworkRoute",
   );
+  await openAllTools(page);
   return { page, errors };
 }
 
@@ -167,6 +179,7 @@ async function sweepPhone(browser, lesson) {
   await page.waitForFunction(
     "typeof hwRenderGoal === 'function' && document.body.dataset.homeworkRoute",
   );
+  await openAllTools(page);
   if ((await page.locator('[data-family-time="3"]').getAttribute("aria-pressed")) !== "true")
     fail(where, "3-minute choice did not restore after reload");
   visiblePractice = await page
@@ -246,10 +259,8 @@ async function sweepPhone(browser, lesson) {
     );
   if (start.banner) fail(where, "goal banner is showing before any work");
   if (!start.mystery) fail(where, "no mystery challenge card");
-  const startTop = await page.evaluate(
-    () => document.querySelector("[data-lab=start]").getBoundingClientRect().top + scrollY,
-  );
-  if (startTop > 1500)
+  const startTop = (await startBox(page))?.top;
+  if (!(startTop <= 1500))
     fail(where, `the Start button is ${Math.round(startTop)}px down; keep it within two screens`);
   // The default route is today's mission (15–20 min). Extended practice is 25–35 min.
   if (start.time !== ROUTE_TIMES.quick) fail(where, `default route time reads ${start.time}`);
@@ -314,6 +325,8 @@ async function sweepPhone(browser, lesson) {
     wrong.click();
     window.checkProblem(idx(sections[0]));
     await new Promise((resolve) => setTimeout(resolve, 150));
+    // The card arrives folded (calmer mistakes): open it the way a family does before reading what it says.
+    document.querySelector("#problem_intelligence_" + idx(sections[0]) + " > .hw-fold")?.click();
     const afterWrong = {
       goal: window.hwGoalSnapshot().goal,
       text: document.getElementById("progress_text").textContent,
@@ -391,6 +404,7 @@ async function sweepPhone(browser, lesson) {
     // It survives a reload and does not celebrate twice.
     await page.reload({ waitUntil: "load" });
     await page.waitForFunction("typeof hwRenderGoal === 'function'");
+    await openAllTools(page);
     await page.waitForTimeout(900);
     const again = await page.evaluate(() => ({
       text: document.getElementById("progress_text").textContent,
@@ -506,10 +520,8 @@ async function sweepDesktop(browser, lesson) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const { page } = await openPage(context, lesson);
   // Laptops and Chromebooks: the route choice and Start are on the first screen (button bottom <= 700px).
-  const startBottom = await page.evaluate(
-    () => document.querySelector("[data-lab=start]").getBoundingClientRect().bottom + scrollY,
-  );
-  if (startBottom > 700)
+  const startBottom = (await startBox(page))?.bottom;
+  if (!(startBottom <= 700))
     fail(
       `${lesson} @1280`,
       `the Start button ends ${Math.round(startBottom)}px down; keep it within 700px`,

@@ -16,7 +16,8 @@ function walk(group, node) {
   else for (const child of Object.values(node)) walk(group, child);
 }
 walk("common", read("common.json"));
-for (const file of readdirSync(new URL("lessons/", DIR)))
+// Written out in full: these are the table's own deals, not the curriculum lessons folder.
+for (const file of readdirSync(new URL("../../assets/family-table/lessons/", import.meta.url)))
   walk(file.replace(".json", ""), read(`lessons/${file}`));
 const mural = read("mural.json");
 walk("mural", [mural.ui, mural.math]);

@@ -9,6 +9,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { buildScene, LESSON_TEMPLATE } from "../assets/casefile/scenes.mjs";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
+import { openAllTools } from "./lib/family-table-page.mjs";
 
 const types = {
   ".html": "text/html",
@@ -49,6 +50,20 @@ const browser = await chromium.launch();
 const problems = [];
 const fail = (m) => problems.push(m);
 
+/** Stages are shown a step at a time: walk to the step holding the explainer card, the way a family does. */
+async function openCardStep(page) {
+  if (!(await page.locator("[data-cf-slot]").count())) return;
+  await page.locator("html[data-hw-lab] .cf-card").first().waitFor({ state: "attached" });
+  const panel = await page.evaluate(
+    () => document.querySelector(".cf-card").closest("[id^=hw_panel_]")?.id,
+  );
+  if (!panel) return;
+  await page.evaluate((s) => window.switchHomeworkTab(s), panel.replace("hw_panel_", ""));
+  const card = page.locator(".cf-card").first();
+  for (let i = 0; i < 8 && !(await card.isVisible()); i++)
+    await page.locator(`#${panel} [data-lab="next"]`).click();
+}
+
 async function open(lesson, { lang = "en", reduced = false, width = 1100 } = {}) {
   const ctx = await browser.newContext({
     viewport: { width, height: 900 },
@@ -80,6 +95,8 @@ async function open(lesson, { lang = "en", reduced = false, width = 1100 } = {})
   await page.goto(`${base}/lessons/${lesson}/homework.html${lang === "es" ? "?lang=es" : ""}`, {
     waitUntil: "domcontentloaded",
   });
+  await openAllTools(page);
+  await openCardStep(page);
   return { page, ctx, errors };
 }
 

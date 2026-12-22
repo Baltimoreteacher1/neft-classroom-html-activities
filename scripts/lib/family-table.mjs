@@ -63,7 +63,7 @@ function house([beat], i) {
   return `<g data-beat="${beat}"><rect x="${x}" y="${top}" width="82" height="${158 - top}" fill="${BRICK[i]}"/><path d="M${x - 2} ${top}h86v6h-86z" fill="#e9dcc3"/><path d="M${x + 4} ${top + 6}v5m12-5v5m12-5v5m12-5v5m12-5v5m12-5v5m12-5v5" stroke="#e9dcc3" stroke-width="3"/>${win(x + 12, top + 20, 18, 27)}${win(x + 50, top + 20, 18, 27)}<path d="M${x + 10} ${top + 49}h22m16 0h22" stroke="#e9dcc3" stroke-width="3"/>${win(x + 8, 101, 38, 36)}<g class="ft-room"><path d="M${x + 27} 101v8m-7 6q7-10 14 0z" stroke="#7a3c12" stroke-width="1.6" fill="#7a3c12"/><path d="M${x + 14} 130h26" stroke="#7a3c12" stroke-width="3"/><circle cx="${x + 18}" cy="121" r="3.6" fill="#7a3c12"/><circle cx="${x + 36}" cy="123" r="3" fill="#7a3c12"/><path d="M${x + 13} 130q5-8 10 0m8 0q5-7 10 0" fill="#7a3c12"/></g><path d="M${x + 6} 139h42" stroke="#e9dcc3" stroke-width="3"/><rect x="${x + 56}" y="108" width="16" height="38" fill="#1b2c40"/>${win(x + 56, 101, 16, 6)}${steps}</g>`;
 }
 const scene = () =>
-  `<svg class="ft-scene" viewBox="0 0 364 166" aria-hidden="true" focusable="false"><rect width="364" height="166" fill="#14263e"/><circle cx="322" cy="17" r="8" fill="#f6e7bd"/><g fill="#cfdcec"><circle cx="40" cy="14" r="1.2"/><circle cx="112" cy="20" r="1"/><circle cx="196" cy="12" r="1.3"/><circle cx="262" cy="22" r="1"/></g>${BEATS.map(house).join("")}<rect y="158" width="364" height="8" fill="#2c3f58"/></svg>`;
+  `<svg class="ft-scene" viewBox="0 0 364 166" aria-hidden="true" focusable="false"><rect width="364" height="166" fill="#14263e"/><circle cx="322" cy="17" r="8" fill="#f6e7bd"/><g fill="#cfdcec"><circle cx="40" cy="14" r="1.2"/><circle cx="112" cy="20" r="1"/><circle cx="196" cy="12" r="1.3"/><circle cx="262" cy="22" r="1"/></g>${BEATS.map(house).join("")}<rect x="-200" y="158" width="764" height="8" fill="#2c3f58"/></svg>`;
 
 const CSS = `
 #family_table{display:none}
@@ -74,6 +74,7 @@ html[data-ft]:not([data-ft-more]):not([data-ft-live="solve"]) .homework-tabs-she
 html[data-ft-live]:not([data-ft-live="solve"]) :is(.homework-tabs-shell,[id="mathpad_fab"]){display:none!important}
 .ft-home{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px #17324d1f,0 10px 28px #17324d14}
 .ft-scene{display:block;width:100%;height:auto}
+@media (min-width:700px){.ft-home>.ft-scene{height:clamp(130px,100vh - 510px,200px);background:#14263e}}
 .ft-w{fill:#22364f;transition:fill .6s}.ft-room{opacity:0;transition:opacity .6s}
 [data-next]>.ft-w{fill:#53647c}[data-done]>.ft-w{fill:#ffd977}[data-done]>.ft-room{opacity:1}
 .ft-home__in{padding:20px 20px 12px}
