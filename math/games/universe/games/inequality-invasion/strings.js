@@ -25,11 +25,10 @@ export const STRINGS = {
     moreThan: "more than {c} {u}",
     exactly: "exactly {c} {u}",
     bridge: "The bridge holds {limit}. {b} {u} are on it already.",
-    door: "The flower door opens for {limit}. {b} {u} are on its step already.",
+    door: "The flower door needs {limit} to open. {b} {u} are on its step already.",
     scale: "The scale balances at {limit}. {b} {u} are on it already.",
     share: "{n} equal glimmers step on the scale together. It balances at {limit}.",
     pollen: "Each glimmer picks up {n} kg of pollen on the way.",
-    wholeNote: "x counts whole lanterns.",
     solveMission: "Only glimmers that make {p} true can cross.",
     signMission: "This garden is for every x that makes {p} true.",
     sortMission: "{keep} live in this garden. {leave} do not.",
@@ -38,14 +37,16 @@ export const STRINGS = {
     doGate: "Set the gate.",
     doGates: "Set both gates.",
     doRelease: "Release the wave.",
-    doChange: "Change the gate and try again.",
     objRunning: "Watch each glimmer at the gate, then past it.",
+    objStale: "See where the glimmers went. New numbers come when you walk on.",
     objNext: "The garden is lit. Walk on.",
     objExit: "Every garden is lit. Head for the bright door.",
     // use prompts
     useGate: "Set gate {n}",
     usePost: "Set the gate here",
     useLever: "Release lever",
+    useHurry: "Hurry the wave",
+    renewed: "New numbers on the sign",
     whatNext: "the next gate",
     whatLever: "the release lever",
     // consoles
@@ -67,12 +68,12 @@ export const STRINGS = {
     right: "Right ▶",
     needBoth: "Choose a symbol and a whole number first.",
     needGraph: "Place the circle, open or close it, and shade a side first.",
-    needRule: "A gate here has no rule yet.",
     gateSet: "Set the gate",
     gateGo: "Set it and release",
     leverTitle: "Release the wave",
-    leverNote: "Your gates: {rules}.",
-    leverWave: "The wave carries {wave}.",
+    leverNote: "You set {rules}.",
+    leverNear: "Most of the wave will carry numbers close to yours.",
+    leverNames: "The glimmers named on the sign are coming, and a few more.",
     leverGraph: "Your gate is set. Its graph is over the arch.",
     leverGo: "Release",
     predict: "Before you release: will the glimmer carrying {v} reach the garden?",
@@ -89,45 +90,41 @@ export const STRINGS = {
     wRight: "right",
     // right waves: what this right answer looks like next to another one
     sorted: "Every glimmer ended where it belongs. The garden wakes up.",
-    sortedEarly:
-      "Right. You stopped the others at the first post, before anything happened to them. A gate at the second post can do it too, with another number.",
-    sortedLate:
-      "Right. The others went part of the way before you stopped them. A gate at the first post can do it too, with another number.",
-    sortedWhole:
-      "Right. Lanterns come whole, so an open circle and a closed circle one step over let in the same glimmers.",
-    sortedTwin: "Right. Every glimmer in the garden passed both gates. The gates could trade places.",
-    sortedMeet: "Right. The two limits meet at one number. What single symbol says that?",
+    sortedEarly: "Right. The second post works too, with another number.",
+    sortedLate: "Right. The first post works too, with another number.",
+    sortedWhole: "Right. Lanterns come whole, so one step over with the other circle lets in the same glimmers.",
+    sortedTwin: "Right. Every glimmer in the garden passed both gates, and the gates could trade places.",
+    sortedMeet: "Right. The two limits meet at one number: what single symbol says that?",
     sortedMeetEq: "Right. Two limits that meet leave one number, so an equals sign can do it.",
-    sortedSort: "Right. Your graph also welcomed {v}. A different graph could leave them out and still be right.",
-    sortedSortNone:
-      "Right. Your graph kept every other number out. A different graph could welcome some and still be right.",
+    sortedSort: "Right. Your graph also welcomes {v}. Another right graph turns {v} away.",
+    sortedSortMore: "Right. Your graph turns {v} away. Another right graph welcomes {v}.",
+    sortedSortOnly: "Right. Every other whole-number graph puts someone in the wrong place.",
+    sortedOnePost: "Right. The second post needs a bigger number than this dial has.",
     // misses: a method first
-    missStory:
-      "You set {rules}. Think of a glimmer right at your number. Add what is there already. Does the machine still work? What about just above, just below?",
-    missSolve:
-      "You set {rules}. Undo what happens on the path, last thing first. Do the same to both sides each time.",
-    missGraph:
-      "Check two things. Circle: does that number itself make the sign true? Shading: pick a number on your shaded side and try it in the sign.",
-    missSort:
-      "Every number that lives here must be on your shading. Every number that does not must be off it. Check each one.",
-    missModel:
-      "You set {rules}. Ask first: does the machine work for only one number, or for many? One number: use =. A limit: use an inequality.",
-    // then one concrete step
-    stepStory:
-      "You set {rules}. Take the glimmer carrying {v}. Put it with everything else on the machine, then read the machine's limit. Should your gate let it in?",
-    stepSolve:
-      "You set {rules}. The last thing on the path is {op}. Undo only that on both sides. What is left to undo?",
-    stepGraph:
-      "Put {v} in place of x on the sign. Is it true? Now find {v} on your graph. Is it shaded?",
-    stepSort: "Find {v} on your graph. Should it be shaded? Is it?",
-    stepModel:
-      "You set {rules}. Take the glimmer carrying {v}. Would the machine work for it? What did your gate do with it?",
+    missStory: "You set {rules}. Test your own number: add what is there already, then read the limit.",
+    missSolve: "You set {rules}. Undo the path from the last thing to the first, on both sides.",
+    missGraph: "Test the circle's number in the sign. Then test one number you shaded.",
+    missSort: "Every number that lives here must be shaded. Every number that does not must be left out.",
+    missModel: "You set {rules}. Does the machine work for one number, or for many?",
+    // then one glimmer to look back at; the console adds how to begin (start…)
+    stepStory: "{v} went the wrong way. Add what was there already: did it fit the limit?",
+    stepSolve: "{v} went the wrong way. Take it along the path one step at a time: is the sign true?",
+    stepGraph: "{v} went the wrong way. Put {v} in place of x: is the sign true?",
+    stepSort: "{v} went the wrong way. Find it on your graph: should it be shaded?",
+    stepModel: "{v} went the wrong way. Would the machine work for {v}?",
+    missNobody: "You set {rules}. Your gate let nobody in, and someone belongs in this garden.",
+    startStory: "First step: {b} of those {c} {u} are there already.",
+    startShare: "First step: {n} equal parts make {c} {u}.",
+    startSolve: "First step: undo {op} on both sides.",
+    startSign: "First step: is {k} itself a solution?",
+    startFlip: "First step: read the sign out loud, starting from x.",
+    startSort: "First step: find the two numbers your circle has to part.",
     // story
     "hello:first-light":
       "Lantern Valley. My glimmers follow your gate. But the machine past it obeys only its own limit.",
     "hello:pollen-path":
       "New here: the gate can move. Set it before the pollen or after it. The number you need changes.",
-    "hello:the-edge": "One glimmer in each wave sits right on the limit. Read the words with care.",
+    "hello:the-edge": "The last glimmer of each wave carries the very number you set. Read the words with care.",
     "hello:open-closed": "Here your gate is a graph. Put the circle on the line and shade one side.",
     "hello:who-belongs": "No rule on these signs, only names. More than one graph can be right.",
     "hello:mirror-signs": "These signs were painted from the other side. Read what they say about x.",
@@ -177,11 +174,10 @@ export const STRINGS = {
     moreThan: "más de {c} {u}",
     exactly: "exactamente {c} {u}",
     bridge: "El puente aguanta {limit}. Ya tiene {b} {u} encima.",
-    door: "La puerta de flor se abre con {limit}. Ya hay {b} {u} en su escalón.",
+    door: "La puerta de flor necesita {limit} para abrirse. Ya hay {b} {u} en su escalón.",
     scale: "La balanza se equilibra con {limit}. Ya tiene {b} {u} encima.",
     share: "{n} destellos iguales suben juntos a la balanza. Se equilibra con {limit}.",
     pollen: "Cada destello recoge {n} kg de polen en el camino.",
-    wholeNote: "x cuenta faroles enteros.",
     solveMission: "Solo cruzan los destellos que hacen verdadera {p}.",
     signMission: "Este jardín es para toda x que hace verdadera {p}.",
     sortMission: "{keep} viven en este jardín. {leave} no.",
@@ -189,13 +185,15 @@ export const STRINGS = {
     doGate: "Ajusta la puerta.",
     doGates: "Ajusta las dos puertas.",
     doRelease: "Suelta la ola.",
-    doChange: "Cambia la puerta y prueba otra vez.",
     objRunning: "Mira cada destello en la puerta y después de ella.",
+    objStale: "Mira a dónde fueron los destellos. Al caminar llegan números nuevos.",
     objNext: "El jardín está encendido. Sigue caminando.",
     objExit: "Todos los jardines están encendidos. Ve a la salida brillante.",
     useGate: "Ajustar la puerta {n}",
     usePost: "Poner la puerta aquí",
     useLever: "Palanca para soltar",
+    useHurry: "Apurar la ola",
+    renewed: "Números nuevos en el letrero",
     whatNext: "la próxima puerta",
     whatLever: "la palanca para soltar",
     gateTitle: "Puerta {n}",
@@ -216,12 +214,12 @@ export const STRINGS = {
     right: "Derecha ▶",
     needBoth: "Primero elige un símbolo y un número entero.",
     needGraph: "Primero pon el círculo, ábrelo o ciérralo, y sombrea un lado.",
-    needRule: "Aquí hay una puerta sin regla.",
     gateSet: "Poner la puerta",
     gateGo: "Ponerla y soltar",
     leverTitle: "Soltar la ola",
-    leverNote: "Tus puertas: {rules}.",
-    leverWave: "La ola lleva {wave}.",
+    leverNote: "Pusiste {rules}.",
+    leverNear: "Casi toda la ola llevará números cercanos a los tuyos.",
+    leverNames: "Vienen los destellos que nombra el letrero y algunos más.",
     leverGraph: "Tu puerta está lista. Su gráfica está sobre el arco.",
     leverGo: "Soltar",
     predict: "Antes de soltar: ¿llegará al jardín el destello que lleva {v}?",
@@ -237,45 +235,38 @@ export const STRINGS = {
     wLeft: "izquierda",
     wRight: "derecha",
     sorted: "Todos los destellos están donde deben. El jardín despierta.",
-    sortedEarly:
-      "Correcto. Detuviste a los demás en el primer poste, antes de que les pasara nada. Una puerta en el segundo poste también sirve, con otro número.",
-    sortedLate:
-      "Correcto. Los demás hicieron parte del camino antes de que los detuvieras. Una puerta en el primer poste también sirve, con otro número.",
-    sortedWhole:
-      "Correcto. Los faroles van enteros: un círculo abierto y uno cerrado, un paso más allá, dejan entrar a los mismos destellos.",
-    sortedTwin:
-      "Correcto. Cada destello del jardín pasó las dos puertas. Las puertas podrían cambiar de lugar.",
-    sortedMeet: "Correcto. Los dos límites se juntan en un número. ¿Qué símbolo solo dice eso?",
+    sortedEarly: "Correcto. El segundo poste también sirve, con otro número.",
+    sortedLate: "Correcto. El primer poste también sirve, con otro número.",
+    sortedWhole: "Correcto. Los faroles van enteros: un paso más allá, el otro círculo deja entrar a los mismos.",
+    sortedTwin: "Correcto. Cada destello del jardín pasó las dos puertas, y las puertas podrían cambiar de lugar.",
+    sortedMeet: "Correcto. Los dos límites se juntan en un número: ¿qué símbolo lo dice solo?",
     sortedMeetEq: "Correcto. Dos límites que se juntan dejan un número, así que sirve un signo igual.",
-    sortedSort:
-      "Correcto. Tu gráfica también recibió a {v}. Otra gráfica podría dejarlos fuera y también estar bien.",
-    sortedSortNone:
-      "Correcto. Tu gráfica dejó fuera a todos los demás números. Otra gráfica podría recibir a algunos y también estar bien.",
-    missStory:
-      "Pusiste {rules}. Piensa en un destello justo con tu número. Suma lo que ya está ahí. ¿La máquina todavía funciona? ¿Y con un poco más o un poco menos?",
-    missSolve:
-      "Pusiste {rules}. Deshaz lo que pasa en el camino, empezando por lo último. Haz lo mismo en los dos lados cada vez.",
-    missGraph:
-      "Revisa dos cosas. Círculo: ¿ese mismo número hace verdadero el letrero? Sombra: elige un número de tu lado sombreado y pruébalo en el letrero.",
-    missSort:
-      "Cada número que vive aquí debe estar en tu parte sombreada. Cada número que no vive aquí debe estar fuera. Revisa uno por uno.",
-    missModel:
-      "Pusiste {rules}. Pregunta primero: ¿la máquina funciona con un solo número o con muchos? Un número: usa =. Un límite: usa una desigualdad.",
-    stepStory:
-      "Pusiste {rules}. Toma el destello que lleva {v}. Ponlo con todo lo demás en la máquina y lee su límite. ¿Tu puerta debe dejarlo entrar?",
-    stepSolve:
-      "Pusiste {rules}. Lo último del camino es {op}. Deshaz solo eso en los dos lados. ¿Qué falta por deshacer?",
-    stepGraph:
-      "Pon {v} en lugar de x en el letrero. ¿Es verdadero? Ahora busca {v} en tu gráfica. ¿Está sombreado?",
-    stepSort: "Busca {v} en tu gráfica. ¿Debe estar sombreado? ¿Lo está?",
-    stepModel:
-      "Pusiste {rules}. Toma el destello que lleva {v}. ¿La máquina funcionaría con él? ¿Qué hizo tu puerta con él?",
+    sortedSort: "Correcto. Tu gráfica también recibe a {v}. Otra gráfica correcta deja fuera a {v}.",
+    sortedSortMore: "Correcto. Tu gráfica deja fuera a {v}. Otra gráfica correcta recibe a {v}.",
+    sortedSortOnly: "Correcto. Cualquier otra gráfica con número entero deja a alguien donde no debe.",
+    sortedOnePost: "Correcto. El segundo poste necesita un número más grande que los de esta perilla.",
+    missStory: "Pusiste {rules}. Prueba tu propio número: súmale lo que ya está ahí y lee el límite.",
+    missSolve: "Pusiste {rules}. Deshaz el camino de lo último a lo primero, en los dos lados.",
+    missGraph: "Prueba el número del círculo en el letrero. Luego prueba un número que sombreaste.",
+    missSort: "Cada número que vive aquí debe estar sombreado. Cada número que no vive aquí debe quedar fuera.",
+    missModel: "Pusiste {rules}. ¿La máquina funciona con un solo número o con muchos?",
+    stepStory: "{v} se fue por donde no debía. Súmale lo que ya estaba ahí: ¿cumplía el límite?",
+    stepSolve: "{v} se fue por donde no debía. Llévalo por el camino paso a paso: ¿el letrero es verdadero?",
+    stepGraph: "{v} se fue por donde no debía. Pon {v} en lugar de x: ¿el letrero es verdadero?",
+    stepSort: "{v} se fue por donde no debía. Búscalo en tu gráfica: ¿debe estar sombreado?",
+    stepModel: "{v} se fue por donde no debía. ¿La máquina funciona con {v}?",
+    missNobody: "Pusiste {rules}. Tu puerta no dejó entrar a nadie, y alguien vive en este jardín.",
+    startStory: "Primer paso: {b} de esos {c} {u} ya están ahí.",
+    startShare: "Primer paso: {n} partes iguales forman {c} {u}.",
+    startSolve: "Primer paso: deshaz {op} en los dos lados.",
+    startSign: "Primer paso: ¿el mismo {k} es solución?",
+    startFlip: "Primer paso: lee el letrero en voz alta empezando por x.",
+    startSort: "Primer paso: busca los dos números que tu círculo tiene que separar.",
     "hello:first-light":
       "El Valle de los Faroles. Mis destellos siguen tu puerta. Pero la máquina que sigue solo obedece a su propio límite.",
     "hello:pollen-path":
       "Algo nuevo: la puerta se mueve. Ponla antes del polen o después. El número que necesitas cambia.",
-    "hello:the-edge":
-      "En cada ola hay un destello justo en el límite. Lee las palabras con cuidado.",
+    "hello:the-edge": "El último destello de cada ola lleva justo el número que pusiste. Lee las palabras con cuidado.",
     "hello:open-closed":
       "Aquí tu puerta es una gráfica. Pon el círculo en la recta y sombrea un lado.",
     "hello:who-belongs":

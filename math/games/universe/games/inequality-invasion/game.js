@@ -8,16 +8,45 @@
 // tips. Nothing is harmed: a glimmer that cannot cross floats off downstream.
 
 import { el } from "../../runtime/chrome.js";
-import { action, chips } from "../../runtime/controls.js";
+import { action } from "../../runtime/controls.js";
 import * as panels from "../../runtime/panels.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
+import { IN } from "../../runtime/sim.js";
 import { AT, createWorld, FLOOR, LEVELS, machinesOf, migrateSave, PATH_Y } from "./levels.js";
-import { closed, exprAt, gatesPass, linearText, ruleText, upward } from "./math.js";
-import { draw, drawBackdrop } from "./render.js";
+import { closed, exprAt, gatesPass, linearText, ruleText, truth, upward, waveFor } from "./math.js";
+import { draw, drawBackdrop, slotX } from "./render.js";
 import { currentRoom, mechanicOf, rules, rulesText } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
 const LESSONS = ["8-4", "8-5", "8-6", "8-7"];
+
+/**
+ * A row of toggle buttons that keep their place: a choice only changes which one is
+ * pressed, so the keyboard stays on the button just used.
+ */
+function chips(options, isOn, pick) {
+  const paint = () =>
+    buttons.forEach((b, i) => {
+      b.setAttribute("aria-pressed", String(isOn(options[i])));
+    });
+  const buttons = options.map((o) =>
+    el(
+      "button",
+      {
+        type: "button",
+        on: {
+          click: () => {
+            pick(o);
+            paint();
+          },
+        },
+      },
+      o.label,
+    ),
+  );
+  paint();
+  return el("div.chips", null, buttons);
+}
 
 const SHEET = `
 .lessons{margin:.4em 0}
@@ -30,7 +59,10 @@ const SHEET = `
 .need{color:var(--gold);font-weight:700;min-height:1.4em}
 .frame[data-view=stack] .objective{font-size:14px}
 .frame[data-view=stack] .objective small,.frame[data-view=stack] .panel .muted{font-size:14px}
-.titleblock .muted{font-size:14px}
+.frame[data-view=side] .hud .objective,.frame[data-view=side] .veil .titleblock .muted{font-size:14px}
+.titleblock .muted.muted,.objective.objective,.objective.objective small,.prompt.prompt,.tools button,.muted{font-size:max(14px,.9em)}
+.prompt.prompt{font-size:clamp(14px,1.6cqw,16px)}
+.frame[data-view=wide] .prompt[data-show]{left:auto;right:1.2cqw;top:calc(1.6cqw + 56px);bottom:auto;transform:none}
 `;
 
 class InequalityInvasion extends UniverseGame {
@@ -236,6 +268,8 @@ class InequalityInvasion extends UniverseGame {
   said = {};
   asked = {};
   predicted = new Set();
+  /** Glimmers of a missed wave on their way out, by room: { list, at }. Only seen, never simulated. */
+  gone_ = [];
 
   connectedCallback() {
     if (!this.started) {
@@ -258,11 +292,50 @@ class InequalityInvasion extends UniverseGame {
     this.save.objects.runs ||= {};
     const id = this.level.id;
     this.save.objects.runs[id] = (this.save.objects.runs[id] | 0) + 1;
+    if (this.save.objects.misses) delete this.save.objects.misses[id];
     this.startLevel(this.levelIndex);
   }
 
   createWorld(index, seed) {
-    return createWorld(index, seed, this.runOf(index));
+    return createWorld(index, seed, this.runOf(index), this.missesOf(index));
+  }
+
+  /** How often each garden of a level has been missed. Saved, so numbers a wave was tried on never return. */
+  missesOf(index) {
+    this.save.objects.misses ||= {};
+    return (this.save.objects.misses[LEVELS[index].id] ||= []);
+  }
+
+  /** Change a garden's numbers now, as a recorded step that rewinds and replays like any other. */
+  renew(i, n) {
+    this.timeline.mark(
+      "travel",
+      { en: "New numbers", es: "Números nuevos" },
+      { type: "renew", room: i, n },
+    );
+    this.timeline.resolve({ ok: true, key: "" });
+    this.subject.drain(this.events);
+    for (const e of this.events) this.handle(e);
+    this.events.length = 0;
+  }
+
+  /** A rewind or an old checkpoint may bring back numbers that were already missed: move them on. */
+  moveOn() {
+    const misses = this.missesOf(this.levelIndex);
+    this.world.rooms.forEach((r, i) => {
+      if (!r.done && !r.run && (r.stale || (r.n | 0) < (misses[i] | 0)))
+        this.renew(i, Math.max((r.n | 0) + 1, misses[i] | 0));
+    });
+  }
+
+  onRewind() {
+    this.moveOn();
+  }
+
+  /** Put the level's place in the save now, not at the next garden. */
+  keep(id) {
+    this.save.checkpoint = { level: this.levelIndex, id, snapshot: this.subject.snapshot() };
+    this.persist();
   }
 
   // ---------- level select: lessons first, then that lesson's three levels ----------
@@ -332,7 +405,15 @@ class InequalityInvasion extends UniverseGame {
         return this.leadX || r.x0 + 200;
       }
     this.leadX = 0;
-    return w.show >= 0 ? w.rooms[w.show].x0 + AT.garden - 20 : 0;
+    if (w.show < 0) return 0;
+    const r = w.rooms[w.show];
+    const garden = r.x0 + AT.garden - 20;
+    if (!r.stale) return garden;
+    // After a miss, look at the glimmer that went the wrong way: alone on a phone, with the garden on a wide screen.
+    const g = r.last?.find((x) => x.proved) || r.last?.find((x) => x.by < 0 && x.state === "side");
+    if (!g) return garden;
+    const x = slotX(r, g);
+    return this.view.mode === "wide" ? (x + garden) / 2 : x + 60;
   }
 
   focus(w) {
@@ -401,7 +482,8 @@ class InequalityInvasion extends UniverseGame {
 
   /** The short words painted on each machine, built once per language and world. */
   signs(w) {
-    const key = `${this.lang}:${w.level}:${w.run}`;
+    let key = `${this.lang}:${w.level}:${w.run}`;
+    for (const r of w.rooms) key += `:${r.n | 0}`;
     if (this.signsKey !== key) {
       this.signsKey = key;
       this.words = { stream: this.t("stream"), release: this.t("release") };
@@ -428,19 +510,27 @@ class InequalityInvasion extends UniverseGame {
     v.words = this.words;
     v.hot = this.hot;
     v.acting = this.mode === "panel";
+    // The world waits behind a console or a menu: Wren stands, and does not hang in mid-stride.
+    v.still = this.mode === "panel" || this.mode === "pause";
+    v.gone = this.gone_;
+    // While there is something to see on the water, the prompt stands clear of it.
+    const show = w.rooms.some((r) => r.run || r.stale);
+    if (show !== this.showing) this.$("prompt").toggleAttribute("data-show", (this.showing = show));
     v.oriMood = this.oriMood;
     v.talk = this.caption?.who === "ori";
     v.calm = this.reduced;
     v.lowfx = this.lowfx;
     v.camera = this.camera;
     // The smallest world size that is still 14 px on this screen.
-    v.min = Math.min(19, 14 / (this.view?.scale || 1));
+    v.min = Math.min(24, 14 / (this.view?.scale || 1));
     draw(ctx, w, this.reduced ? 0 : t, v);
   }
 
   onLevelStart(index, resumed) {
     this.said = {};
     this.predicted.clear();
+    this.gone_ = [];
+    if (resumed) this.moveOn();
     this.audio.layers(this.world.rooms.filter((r) => r.done).length, this.world.rooms.length);
     if (!resumed) this.say("ori", this.t(`hello:${LEVELS[index].id}`), "curious");
   }
@@ -450,15 +540,10 @@ class InequalityInvasion extends UniverseGame {
     const r = currentRoom(w);
     if (r.done) return this.t("objNext");
     if (r.run) return this.t("objRunning");
+    if (r.stale) return this.t("objStale");
     // A phone has room for the situation alone; the prompt under Wren says what to do.
     if (this.view.mode !== "wide") return this.missionText(r);
-    const next = r.last
-      ? "doChange"
-      : r.rules.every(Boolean)
-        ? "doRelease"
-        : r.gates > 1
-          ? "doGates"
-          : "doGate";
+    const next = r.rules.every(Boolean) ? "doRelease" : r.gates > 1 ? "doGates" : "doGate";
     return `${this.missionText(r)} ${this.t(next)}`;
   }
 
@@ -507,7 +592,7 @@ class InequalityInvasion extends UniverseGame {
         x: r.x0 + AT.posts[i],
         what: r.posts > 1 ? this.t("usePost") : this.t("useGate", { n: i + 1 }),
       });
-    if (r.rules.every(Boolean))
+    if (r.rules.every(Boolean) && !r.stale)
       out.push({
         id: `lever${r.i}`,
         room: r.i,
@@ -520,6 +605,8 @@ class InequalityInvasion extends UniverseGame {
 
   interactable(w) {
     this.hot = null;
+    if (w.rooms.some((r) => r.run))
+      return w.fast ? null : { id: "hurry", type: "hurry", what: this.t("useHurry") };
     if (!w.p.ground) return null;
     const px = w.p.x + w.p.w / 2;
     let best = null;
@@ -536,7 +623,7 @@ class InequalityInvasion extends UniverseGame {
     if (w.rooms.every((r) => r.done))
       return { id: "exit", x: w.exit.x + 60, y: FLOOR, what: this.t("whatNext") };
     const r = w.rooms.find((x) => !x.done);
-    const unset = r.rules.findIndex((x) => !x);
+    const unset = r.stale ? 0 : r.rules.findIndex((x) => !x);
     if (unset < 0)
       return { id: `lever${r.i}`, x: r.x0 + AT.lever, y: FLOOR, what: this.t("whatLever") };
     return {
@@ -548,6 +635,12 @@ class InequalityInvasion extends UniverseGame {
   }
 
   interact(s) {
+    // The key itself hurries the wave (rules.js reads it, so a replay hurries too); a click presses it.
+    if (s.type === "hurry") {
+      this.input.press(IN.ACT);
+      return this.input.lift(IN.ACT);
+    }
+    this.moveOn();
     const r = this.world.rooms[s.room];
     if (r.run || r.done) return;
     if (s.type === "gate") this.gateConsole(r, s);
@@ -639,6 +732,19 @@ class InequalityInvasion extends UniverseGame {
     return { svg, paint };
   }
 
+  /** After two misses the console says how to begin on the numbers now on the sign. It never finishes. */
+  firstStep(r, gate) {
+    const last = r.ops[r.ops.length - 1];
+    if (r.kind === "sort") return this.t("startSort");
+    if (r.kind === "solve") return this.t("startSolve", { op: `${last.op} ${last.n}` });
+    if (r.kind === "sign") return this.t(r.p.flip ? "startFlip" : "startSign", { k: r.p.c });
+    const x = r.tests[gate];
+    const u = this.unit(r);
+    return x.load
+      ? this.t("startStory", { b: x.load, c: x.c, u })
+      : this.t("startShare", { n: r.ops[0].n, c: x.c, u });
+  }
+
   gateConsole(r, at) {
     const was = r.rules[at.gate];
     const e = exprAt(r.ops, at.post);
@@ -698,6 +804,7 @@ class InequalityInvasion extends UniverseGame {
               r.dial < 60 ? ` ${this.t("dialStops", { n: r.dial })}` : "",
             )
           : null,
+        r.runs > 1 ? el("p.note.first", null, this.firstStep(r, at.gate)) : null,
         graph ? view.svg : math,
       );
       const number = this.dial(
@@ -782,11 +889,12 @@ class InequalityInvasion extends UniverseGame {
           null,
           r.face === "graph" ? this.t("leverGraph") : this.t("leverNote", { rules: rulesText(r) }),
         ),
-        el("p", null, this.t("leverWave", { wave: r.wave.join(", ") })),
+        el("p", null, this.t(r.kind === "sort" ? "leverNames" : "leverNear")),
       );
       // Two gates in a row: predict one glimmer first, once per room.
       if (r.gates > 1 && !this.predicted.has(r.i)) {
-        const v = r.wave[0];
+        // A number beside the student's own rule: it shows nothing about the limit.
+        const v = waveFor(r, r.rules, r.runs + 1)[0];
         body.append(
           el("h3", null, this.t("predict", { v })),
           chips(
@@ -797,11 +905,11 @@ class InequalityInvasion extends UniverseGame {
             () => false,
             (o) => {
               this.predicted.add(r.i);
-              const truth = gatesPass(r, r.rules, v);
+              const gets = gatesPass(r, r.rules, v) && truth(r, v);
               this.prediction = {
                 mechanic: "compound-inequality",
                 choice: o.value,
-                judge: () => o.value === truth,
+                judge: () => o.value === gets,
               };
               go();
             },
@@ -824,6 +932,12 @@ class InequalityInvasion extends UniverseGame {
   onEvent(e) {
     const r = e.room !== undefined ? this.world.rooms[e.room] : null;
     switch (e.type) {
+      case "renew":
+        this.gone_[e.room] = { list: e.gone, at: this.show.t };
+        this.audio.sfx("whistle");
+        this.burst("spark", r.x0 + machinesOf(r)[0], PATH_Y - 124, { count: 14, speed: 150, spread: 6.3 });
+        if (this.mode === "play") this.toast(this.t("renewed"));
+        break;
       case "ruleSet":
         this.audio.sfx("lock");
         break;
@@ -881,7 +995,10 @@ class InequalityInvasion extends UniverseGame {
         break;
       }
       case "outcome":
-        if (!e.ok) this.followUp(e);
+        if (e.ok || this.mode === "replay") break;
+        this.missesOf(this.levelIndex)[e.room] = (r.n | 0) + 1;
+        this.persist();
+        this.followUp(e);
         break;
       case "solved": {
         const x = r.x0 + AT.tree;
@@ -895,6 +1012,9 @@ class InequalityInvasion extends UniverseGame {
             if (i === 4) this.burst("ring", x, 260, { count: 2, speed: 0 });
             this.tone(523 * 2 ** ([0, 4, 7, 11, 12][i] / 12), "sine", 0, 0.7, 0.08);
           });
+        if (this.mode === "replay") break;
+        // The garden is lit for good: closing the page now must not put it out.
+        this.keep(`lit${r.i}`);
         this.reflect(r);
         break;
       }
@@ -917,7 +1037,8 @@ class InequalityInvasion extends UniverseGame {
     if (!key || this.said[key]) return;
     this.said[key] = 1;
     this.later(9, () => {
-      if (this.mode === "play" && !currentRoom(this.world).run)
+      // Only while that wave is still on show: with new numbers the line would be about nothing.
+      if (this.mode === "play" && currentRoom(this.world).stale)
         this.say("ori", this.t(key), "thinking");
     });
   }

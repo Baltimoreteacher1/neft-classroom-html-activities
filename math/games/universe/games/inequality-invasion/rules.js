@@ -6,20 +6,27 @@
 //   gives way by the situation's own arithmetic -> one that was turned away but
 //   belonged goes back and crosses safely, so a rule that is too strict is seen
 //   to be wrong as clearly as one that is too loose.
+//   After a miss -> the student walks on (or opens the gate) and the garden asks
+//   again with new numbers, so the idea has to be put right, not the number.
 
 import { stepBody } from "../../runtime/physics.js";
 import { IN, q } from "../../runtime/sim.js";
-import { AT, FLOOR, machinesOf } from "./levels.js";
+import { AT, FLOOR, LEVELS, machinesOf, renewRoom } from "./levels.js";
 import {
+  EDGE_LAST,
   exprAt,
-  gatesPass,
+  missorts,
+  otherGraph,
+  otherPostWorks,
   passesTest,
   ruleText,
   satisfies,
   slipOf,
+  sortsRight,
   truth,
   valueAt,
   wantAt,
+  waveFor,
 } from "./math.js";
 
 const SPEED = 3.4;
@@ -32,6 +39,8 @@ const LET_GO = 44; // the tick a glimmer that is too much (or too little) leaves
 export const FALL = 46;
 export const FLY = 40;
 export const WAVE = 34;
+/** Ticks of the show in one tick when the student hurries it: the same show, only sooner. */
+export const HURRY = 4;
 
 export function currentRoom(w) {
   const px = w.p.x + w.p.w / 2;
@@ -183,17 +192,25 @@ function stepRun(w, r, ev) {
 }
 
 /** What the student sees named after a right wave: how this right answer differs from another one. */
-function goodKey(r) {
-  if (r.keep) return "sortedSort";
-  if (r.gates > 1 && r.rules.some((x) => x.sym === "=")) return "sortedMeetEq";
-  if (r.gates > 1 && r.syms.includes("=")) return "sortedMeet";
-  if (r.gates > 1) return "sortedTwin";
-  if (r.whole) return "sortedWhole";
-  if (r.posts > 1) return r.rules[0].post ? "sortedLate" : "sortedEarly";
-  return "sorted";
+function praise(r) {
+  if (r.keep) {
+    const o = otherGraph(r, r.rules[0]);
+    if (!o) return ["sortedSortOnly", {}];
+    return [o.welcome ? "sortedSort" : "sortedSortMore", { v: o.v }];
+  }
+  if (r.gates > 1 && r.rules.some((x) => x.sym === "=")) return ["sortedMeetEq", {}];
+  if (r.gates > 1 && r.syms.includes("=")) return ["sortedMeet", {}];
+  if (r.gates > 1) return ["sortedTwin", {}];
+  if (r.whole) return ["sortedWhole", {}];
+  if (r.posts > 1) {
+    const { post } = r.rules[0];
+    if (!otherPostWorks(r, post)) return ["sortedOnePost", {}];
+    return [post ? "sortedLate" : "sortedEarly", {}];
+  }
+  return ["sorted", {}];
 }
 
-/** First miss: how to check. Next misses: one step to take or one glimmer to test, never the answer. */
+/** First miss: how to check. Next misses: one glimmer to look back at, never the answer. */
 function missKey(r) {
   const how = r.syms.includes("=")
     ? "Model"
@@ -220,24 +237,25 @@ function slipIn(r) {
 }
 
 function finish(w, r, ev) {
-  const wrong = r.run.glimmers.filter((g) => {
-    // What the gate did, not where the glimmer ended: one the bridge dropped was let through wrongly.
-    const should = truth(r, g.v);
-    return should !== null && g.by < 0 !== should;
-  });
-  const ok = wrong.length === 0;
-  const last = r.ops[r.ops.length - 1];
-  const free = r.keep
-    ? r.wave.filter((v) => truth(r, v) === null && gatesPass(r, r.rules, v)).sort((a, b) => a - b)
-    : [];
-  const vars = ok ? {} : { v: (wrong.find((g) => g.proved) || wrong[0]).v, rules: rulesText(r) };
-  if (!ok && r.kind === "solve") vars.op = `${last.op} ${last.n}`;
-  if (ok && free.length) vars.v = free.join(", ");
+  // What the gate did, not where the glimmer ended: one the bridge dropped was let through wrongly.
+  const wrong = r.run.glimmers.filter((g) => missorts(r, r.rules, g.v));
+  const ok = sortsRight(r, r.rules);
+  let key;
+  let vars;
+  if (ok) [key, vars] = praise(r);
+  else if (wrong.length) {
+    key = missKey(r);
+    vars = { v: (wrong.find((g) => g.proved) || wrong[0]).v, rules: rulesText(r) };
+  } else {
+    // Nobody got in and nobody near the rule should have: the garden is simply empty.
+    key = "missNobody";
+    vars = { rules: rulesText(r) };
+  }
   ev.push({
     type: "outcome",
     ok,
     room: r.i,
-    key: ok ? (r.keep && !free.length ? "sortedSortNone" : goodKey(r)) : missKey(r),
+    key,
     vars,
     mechanic: mechanicOf(r),
     misconception: ok ? undefined : slipIn(r),
@@ -246,18 +264,37 @@ function finish(w, r, ev) {
   r.last = r.run.glimmers;
   r.run = null;
   w.show = r.i;
+  w.fast = 0;
   if (ok) {
     r.done = 1;
     r.doneAt = w.tick;
     w.solids[r.gate].open = 1;
     ev.push({ type: "solved", room: r.i });
-  }
+  } else r.stale = 1;
+}
+
+/** A missed garden changes its numbers. `n`: how many misses it has had in all. */
+function renew(w, r, n, ev) {
+  if (r.done || r.run) return;
+  ev.push({ type: "renew", room: r.i, gone: r.last });
+  renewRoom(w, r.i, n);
+}
+function renewStale(w, ev) {
+  for (const r of w.rooms) if (r.stale) renew(w, r, (r.n | 0) + 1, ev);
 }
 
 function step(w, mask, prevMask, ev) {
-  for (const r of w.rooms) if (r.run) stepRun(w, r, ev);
+  const tap = mask & ~prevMask;
+  const busy = w.rooms.some((r) => r.run);
+  if (busy && tap & IN.ACT) w.fast = 1;
+  if (busy)
+    for (let n = w.fast ? HURRY : 1; n > 0; n--)
+      for (const r of w.rooms) if (r.run) stepRun(w, r, ev);
   const p = w.p;
-  if (mask & (IN.LEFT | IN.RIGHT)) w.show = -1;
+  // A step taken after the wave turns the page. A key still held from before does not:
+  // the student sees what happened first, for as long as they like.
+  if (tap & (IN.LEFT | IN.RIGHT) && !busy) renewStale(w, ev);
+  if (mask & (IN.LEFT | IN.RIGHT) && !w.rooms[w.show]?.stale) w.show = -1;
   stepBody(p, w.solids, mask, prevMask, ev);
   if (p.x < 0) p.x = 0;
   if (p.x > w.w - p.w) p.x = w.w - p.w;
@@ -278,22 +315,25 @@ function apply(w, a, ev) {
   switch (a.type) {
     case "rule": {
       const post = a.post | 0;
-      if (r.run || r.done || !r.syms.includes(a.sym)) return;
+      if (r.run || r.done || r.stale || !r.syms.includes(a.sym)) return;
       if (!Number.isInteger(a.k) || a.k < 0 || a.k > r.dial || post >= r.posts) return;
       r.rules[a.gate] = { sym: a.sym, k: a.k, post };
       r.last = null;
       ev.push({ type: "ruleSet", room: r.i, gate: a.gate });
       return;
     }
-    case "release":
-      if (r.run || r.done || r.rules.some((x) => !x)) return;
+    case "release": {
+      if (r.run || r.done || r.stale || r.rules.some((x) => !x)) return;
       r.runs++;
       r.last = null;
       w.show = -1;
+      w.fast = 0;
+      const { id } = LEVELS[w.level];
+      const wave = waveFor(r, r.rules, w.run * 31 + r.i * 7 + r.runs, EDGE_LAST.includes(id));
       r.run = {
         route: route(r),
         proved: 0,
-        glimmers: r.wave.map((v, i) => ({
+        glimmers: wave.map((v, i) => ({
           v,
           x: r.x0 + AT.start - 20 - i * SPACING,
           n: 0,
@@ -309,7 +349,12 @@ function apply(w, a, ev) {
       };
       ev.push({ type: "release", room: r.i });
       return;
+    }
+    case "renew":
+      renew(w, r, a.n, ev);
+      return;
     case "travel":
+      renewStale(w, ev);
       w.p.x = a.x - w.p.w / 2;
       w.p.y = FLOOR - w.p.h;
       w.p.vx = w.p.vy = 0;

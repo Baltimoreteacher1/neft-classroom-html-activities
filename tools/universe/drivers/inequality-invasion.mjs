@@ -3,10 +3,13 @@
 // console click. The bridge holds at most 20 kg with 12 kg on it already, so the
 // boundary, 8, has to be worked out. It is first set as x < 8: the glimmer
 // carrying 8 must be turned away, cross safely afterwards to prove it belonged,
-// and the boundary slip be tagged. Then x < 9 must let 8.5 through and the bridge
-// must drop it; then x ≤ 8 lights the garden.
+// and the boundary slip be tagged. Then the sign must change its numbers, also
+// after a rewind; the new garden is missed by one, then lit, and stays lit over
+// a reload. On the way: the lever may not list the wave, a choice keeps the
+// keyboard's place, and Wren stands while a console is open.
 
 import { AT, PATH_Y } from "../../../math/games/universe/games/inequality-invasion/levels.js";
+import { answerKey, wantAt } from "../../../math/games/universe/games/inequality-invasion/math.js";
 
 const WALK = `(tx) => {
   const g = window.__universe;
@@ -28,7 +31,10 @@ export async function drive({ host, u, fail, axe }) {
     await u(`window.walkTo(${r.x0 + AT.posts[0]})`);
     await u(() => window.__universe.tryInteract());
     if ((await mode()) !== "panel") return fail("gate 1 did not open");
-    await panel.getByRole("button", { name: sym, exact: true }).click();
+    const choice = panel.getByRole("button", { name: sym, exact: true });
+    await choice.click();
+    if (!(await choice.evaluate((b) => b.getRootNode().activeElement === b)))
+      fail(`choosing ${sym} lost the keyboard's place`);
     // A few presses of the steppers, then the number typed: both must work.
     const box = panel.getByRole("textbox", { name: "Number" });
     await box.fill(String(k - 1));
@@ -48,6 +54,10 @@ export async function drive({ host, u, fail, axe }) {
     await u(`window.walkTo(${r.x0 + AT.lever})`);
     await u(() => window.__universe.tryInteract());
     if ((await mode()) !== "panel") return fail("the release lever did not open");
+    const words = await panel.innerText();
+    for (const near of [k - 0.5, k + 0.5])
+      if (words.includes(String(near)))
+        fail(`the lever lists the wave before it is released: ${near}`);
     await panel.getByRole("button", { name: "Release", exact: true }).click();
     await watch();
   };
@@ -84,14 +94,56 @@ export async function drive({ host, u, fail, axe }) {
     () => window.__universe.evidence.events.filter((e) => e.misconception).at(-1)?.misconception,
   );
   if (tag !== "inequality-boundary-inclusion") fail(`x < 8 was tagged "${tag}"`);
-  await fromGate(r, "<", 9);
+  // The hint is on screen and the numbers are spent. A step to the side changes them.
+  const spent = answerKey(r);
+  if (!r.stale) fail("a missed garden kept its numbers");
+  await u(() => {
+    window.__universe.stepFrames(3, 1);
+    window.__universe.stepFrames(2, 0);
+  });
   r = await room(0);
-  if (r.done) return fail("x < 9 lit the garden for 'at most 8'");
-  const over = r.last.find((g) => g.v === 8.5);
-  if (!(over?.by < 0)) fail("x < 9 did not let 8.5 in");
-  if (over?.state !== "side") fail("the bridge held 8.5 on top of 12 kg");
-  await fromGate(r, "≤", 8);
-  if (!(await room(0)).done) return fail("x ≤ 8 did not light the garden");
+  if (answerKey(r) === spent) fail("walking on after a miss did not change the numbers");
+  // Rewinding to before the wave does not bring them back.
+  await u(() => {
+    const g = window.__universe;
+    const wave = g.timeline.nodes.find((n) => n.kind === "wave");
+    g.timeline.rewindTo(wave.id);
+    g.onRewind(wave);
+  });
+  r = await room(0);
+  if (answerKey(r) === spent) fail("a rewind brought back numbers a wave had been tried on");
+  let want = wantAt(r, 0);
+  await fromGate(r, want.sym, want.k + 1);
+  if ((await room(0)).done) return fail(`x ${want.sym} ${want.k + 1} lit the garden`);
+  // Straight to the gate without a step: the console must open on new numbers.
+  const old = answerKey(await room(0));
+  await u(() => window.__universe.tryInteract());
+  r = await room(0);
+  if (answerKey(r) === old) fail("the gate opened on numbers that were already missed");
+  if (!(await panel.innerText()).includes(`${r.tests[0].c}`))
+    fail("the console does not show the new numbers");
+  await u(() => window.__universe.closePanel());
+  want = wantAt(r, 0);
+  await fromGate(r, want.sym, want.k);
+  if (!(await room(0)).done) return fail(`x ${want.sym} ${want.k} did not light the garden`);
+  // Lit is lit: the save already holds it, before the next garden is reached.
+  const kept = await u(() => {
+    const raw = localStorage.getItem("ewl-universe:v1:game:inequality-invasion");
+    const at = JSON.parse(raw).checkpoint;
+    return at ? JSON.parse(at.snapshot).rooms.map((x) => x.done) : [];
+  });
+  if (kept.join() !== "1,0,0") fail(`closing the page now would lose the first garden (${kept})`);
+  // A console opened in mid-stride: the world waits, and Wren is drawn standing.
+  const stride = await u(() => {
+    const g = window.__universe;
+    g.stepFrames(20, 2);
+    g.openPanel("test", () => {});
+    g.render(0);
+    const { still } = g.drawing;
+    g.closePanel();
+    return [Math.abs(g.world.p.vx) > 1, still];
+  });
+  if (!stride[0] || !stride[1]) fail("Wren freezes in mid-stride when a console opens");
   await byLever(await room(1), ">", 4);
   if (!(await room(1)).done) return fail("x > 4 did not light the second garden");
   await fromGate(await room(2), "≥", 10);

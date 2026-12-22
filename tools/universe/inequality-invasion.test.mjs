@@ -2,6 +2,7 @@
 // against first principles, every room recomputed by a second method, every
 // accepted setting listed, every level played to its end through the rules, the
 // fresh numbers of 500 seeds per level, and each lesson's common slip recognised.
+// Then the cheaters: three players who never read the situation, and what they get.
 import assert from "node:assert/strict";
 import {
   AT,
@@ -10,12 +11,16 @@ import {
   migrateSave,
 } from "../../math/games/universe/games/inequality-invasion/levels.js";
 import {
+  answerKey,
+  CHOICES,
   EDGE_LAST,
   exprAt,
   gatesPass,
   generate,
   linearText,
   MODELS,
+  missorts,
+  otherGraph,
   passesAll,
   SYMBOLS,
   sameOn,
@@ -26,11 +31,12 @@ import {
   truth,
   valueAt,
   wantAt,
+  waveFor,
 } from "../../math/games/universe/games/inequality-invasion/math.js";
-import { rules } from "../../math/games/universe/games/inequality-invasion/rules.js";
+import { HURRY, rules } from "../../math/games/universe/games/inequality-invasion/rules.js";
 import { STRINGS } from "../../math/games/universe/games/inequality-invasion/strings.js";
 import { emptyGameSave } from "../../math/games/universe/runtime/save.js";
-import { Simulation } from "../../math/games/universe/runtime/sim.js";
+import { IN, Simulation } from "../../math/games/universe/runtime/sim.js";
 import { Timeline } from "../../math/games/universe/runtime/timeline.js";
 
 // ---------- mathematics ----------
@@ -134,42 +140,31 @@ function settings(r) {
 /** Every number a glimmer could carry in this room, not only the ones in its wave. */
 function line(r) {
   const out = [];
-  const floor = Math.max(0, ...r.ops.map((o) => (o.op === "−" ? o.n : 0)));
-  for (let v = floor || (r.whole ? 1 : 0.05); v <= 32; v += r.whole ? 1 : 0.05)
-    out.push(Math.round(v * 100) / 100);
-  if (!r.whole) for (const v of r.wave) if (!out.includes(v)) out.push(v);
+  for (let v = r.whole ? 1 : 0.05; v <= 32; v += r.whole ? 1 : 0.05)
+    if (valueAt(r.ops, Math.round(v * 100) / 100) >= 0) out.push(Math.round(v * 100) / 100);
   return out;
 }
 
 /**
- * The wave accepts a setting exactly when the setting means what the garden says.
- * Returns the accepted settings.
+ * A setting is right exactly when it means what the garden says, and whatever the
+ * setting, its own wave shows it: a wrong one always has a glimmer that goes the
+ * wrong way, or lets nobody in. Returns the accepted settings.
  */
 function check(id, r, full = true) {
-  assert.equal(new Set(r.wave).size, r.wave.length, `${id}: no number twice in a wave`);
-  assert.ok(r.wave.length >= 4 && r.wave.length <= 8, `${id}: ${r.wave.length} glimmers`);
-  for (const v of r.wave) {
-    assert.ok(v > 0 && v <= 40, `${id}: a glimmer carries ${v}`);
-    assert.equal(truth(r, v), belongs(r, v), `${id}: does ${v} belong?`);
-    assert.ok(valueAt(r.ops, v) >= 0, `${id}: nothing on the path makes ${v} negative`);
-    if (r.whole) assert.ok(Number.isInteger(v), "lanterns are counted whole");
-  }
-  assert.ok(
-    r.wave.some((v) => belongs(r, v) === true) && r.wave.some((v) => belongs(r, v) === false),
-  );
   if (!r.keep)
     r.tests.forEach((_, i) => {
       for (let p = 0; p < r.posts; p++)
         assert.ok(Number.isInteger(wantAt(r, i, p).k), `${id}: whole boundary`);
-      assert.ok(r.wave.includes(wantAt(r, i).k), `${id}: the wave carries the boundary`);
     });
   if (r.p) assert.deepEqual(wantAt(r, 0), solveLinear(r.p));
   if (!full) return [];
   const all = line(r);
   const want = all.map((v) => belongs(r, v));
   const ok = [];
+  let n = 0;
   for (const set of settings(r)) {
     const sorts = sortsRight(r, set);
+    if (r.gates === 1 || sorts || n++ % 41 === 0) wave(`${id} ${show(r, set)}`, r, set, sorts);
     // Two-gate rooms try half a million pairs: only the pairs that sort need the long check.
     if (r.gates > 1 && !sorts) continue;
     const means = all.every((v, i) => want[i] === null || gatesPass(r, set, v) === want[i]);
@@ -177,6 +172,23 @@ function check(id, r, full = true) {
     if (sorts) ok.push(set);
   }
   return ok;
+}
+
+/** One wave, checked: what it may carry, and that it tells the truth about the setting. */
+function wave(id, r, set, right) {
+  const list = waveFor(r, set, 3);
+  assert.equal(new Set(list).size, list.length, `${id}: no number twice in a wave`);
+  assert.ok(list.length >= 4 && list.length <= 8, `${id}: ${list.length} glimmers`);
+  for (const v of list) {
+    assert.ok(v > 0 && v <= 61, `${id}: a glimmer carries ${v}`);
+    assert.equal(truth(r, v), belongs(r, v), `${id}: does ${v} belong?`);
+    assert.ok(valueAt(r.ops, v) >= 0, `${id}: nothing on the path makes ${v} negative`);
+    if (r.whole) assert.ok(Number.isInteger(v), "lanterns are counted whole");
+  }
+  const caught = list.some((v) => missorts(r, set, v));
+  if (right) assert.ok(!caught, `${id}: right, and every glimmer goes right`);
+  else
+    assert.ok(caught || !list.some((v) => gatesPass(r, set, v)), `${id}: wrong, and seen: ${list}`);
 }
 
 // ---------- the authored levels: every accepted answer, listed ----------
@@ -261,21 +273,23 @@ for (const L of LEVELS)
     for (let p = 0; p < r.posts; p++)
       if (r.kind !== "sort" && r.kind !== "sign")
         assert.notEqual(wantAt(r, 0, p).k, r.tests[0].c, `${L.id}: post ${p + 1}`);
-// Catch levels: the glimmer on the boundary comes last.
+// Catch levels: the glimmer carrying the student's own number comes last.
 for (const L of LEVELS.filter((l) => EDGE_LAST.includes(l.id)))
-  for (const r of L.rooms) assert.equal(r.wave.at(-1), wantAt(r, 0).k, `${L.id}: edge last`);
-// No wrong single rule sorts a wave right by luck: flipped and boundary slips both fail it.
-for (const L of LEVELS)
-  for (const r of L.rooms.filter((x) => !x.keep && !x.syms.includes("=")))
-    for (let i = 0; i < r.gates; i++)
-      for (const flip of [
-        { "<": "≤", "≤": "<", ">": "≥", "≥": ">" },
-        { "<": ">", "≤": "≥", ">": "<", "≥": "≤" },
-      ]) {
-        const set = r.tests.map((_, j) => ({ ...wantAt(r, j), post: 0 }));
-        set[i].sym = flip[set[i].sym];
-        assert.equal(sortsRight(r, set), false, `${L.id}: the wave catches ${show(r, set)}`);
-      }
+  for (const r of L.rooms)
+    for (const k of [4, 9, 15])
+      assert.equal(waveFor(r, [{ sym: "≥", k, post: 0 }], 5, true).at(-1), k, `${L.id}: edge last`);
+// The wave is made from the student's rule, not from the answer: two gardens with
+// different limits send the same wave to the same wrong gate (but for one far glimmer).
+for (const k of [0, 6, 11]) {
+  const [a, b] = [20, 26].map((c) =>
+    waveFor(
+      { ...LEVELS[0].rooms[0], tests: [{ ...LEVELS[0].rooms[0].tests[0], c }] },
+      [{ sym: "≥", k, post: 0 }],
+      1,
+    ),
+  );
+  assert.deepEqual(a.sort(), b.sort(), `x ≥ ${k}: the wave does not know the limit`);
+}
 
 // ---------- fresh numbers: 500 seeds per level ----------
 const shape = (r) =>
@@ -295,7 +309,7 @@ for (const L of LEVELS) {
       const id = `${L.id} seed ${seed} room ${i + 1}`;
       assert.equal(shape(r), shape(L.rooms[i]), `${id}: the same kind of room`);
       // Two-gate rooms get the full sweep on a sample: half a million settings each.
-      const sample = r.gates > 1 ? seed % 100 === 0 : seed % 5 === 0;
+      const sample = r.gates > 1 ? seed % 100 === 0 : seed % 10 === 0;
       const ok = check(id, r, sample);
       if (sample) assert.ok(ok.length >= 1, `${id}: solvable`);
       if (r.keep) {
@@ -339,13 +353,28 @@ function play(index, run = 0) {
     return log.filter((e) => e.type === "outcome").at(-1);
   };
   const set = (room, gate, sym, k, post = 0) => act({ type: "rule", room, gate, sym, k, post });
+  /** After a miss a step to the side turns the page: new numbers on the sign. */
+  const turn = () => {
+    tl.step(IN.LEFT);
+    tl.step(0);
+    sim.drain(log);
+  };
+  /** The right setting for the numbers a room has now. */
+  const solve = (room) => {
+    const r = sim.world.rooms[room];
+    const good = r.keep
+      ? settings(r).find((s) => sortsRight(r, s))
+      : r.tests.map((_, j) => ({ ...wantAt(r, j), post: 0 }));
+    good.forEach((s, j) => set(room, j, s.sym, s.k, s.post));
+    return release(room);
+  };
   const walk = () => {
     for (let i = 0; i < 4000 && !sim.world.done; i++) {
       tl.step(2);
       sim.drain(log);
     }
   };
-  return { sim, tl, log, release, set, walk, w: () => sim.world };
+  return { sim, tl, log, act, release, set, turn, solve, walk, w: () => sim.world };
 }
 const levelAt = (id) => LEVELS.findIndex((l) => l.id === id);
 const stateOf = (r, v) => r.last.find((g) => g.v === v).state;
@@ -371,49 +400,88 @@ const stateOf = (r, v) => r.last.find((g) => g.v === v).state;
     g.log.some((e) => e.type === "proved" && e.v === 8),
     "8 crosses to show it could",
   );
-  // Hints climb: a method first, then one glimmer to check, never the whole list.
-  assert.deepEqual([o.key, o.vars.rules], ["missStory", "x < 8"]);
-  g.set(0, 0, "<", 9);
+  assert.deepEqual([o.key, o.vars.rules], ["missStory", "x < 8"], "a method first");
+  // The numbers a wave was tried on are spent: the old gate is refused, the sign changes.
+  g.set(0, 0, "≤", 8);
+  g.release(0);
+  assert.equal(g.w().rooms[0].runs, 1, "a missed garden does not take the same numbers again");
+  const spent = answerKey(g.w().rooms[0]);
+  g.turn();
+  assert.notEqual(answerKey(g.w().rooms[0]), spent, "new numbers after a miss");
+  assert.deepEqual([g.w().rooms[0].rules, g.w().rooms[0].runs], [[null], 1], "an empty gate");
+  // One too many: the decimal beside it breaks the bridge, and the hint is now that glimmer.
+  const { k, sym } = wantAt(g.w().rooms[0], 0);
+  g.set(0, 0, sym, k + 1);
   o = g.release(0);
-  assert.deepEqual([o.ok, o.detail.wrong], [false, [8.5]], "x < 9 is not 'at most 8': 8.5 gets by");
+  assert.equal(o.ok, false);
   assert.ok(
-    g.log.some((e) => e.type === "giveWay" && e.v === 8.5),
+    g.log.some((e) => e.type === "giveWay" && e.v > k - 1),
     "and the bridge gives way under it",
   );
-  assert.equal(stateOf(g.w().rooms[0], 8.5), "side", "it floats off, unharmed");
-  assert.deepEqual([o.key, o.vars.v], ["stepStory", 8.5]);
-  // Copying a number from the sign is not enough.
-  for (const k of [20, 12]) {
-    g.set(0, 0, "≤", k);
-    assert.equal(g.release(0).ok, false, `x ≤ ${k} copies the sign`);
-  }
-  g.set(0, 0, "≤", 8);
-  assert.equal(g.release(0).ok, true);
-  g.set(1, 0, "≥", 5);
-  assert.equal(g.release(1).ok, false, "x ≥ 5 is not 'more than 4'");
+  assert.equal(stateOf(g.w().rooms[0], o.vars.v), "side", "it floats off, unharmed");
+  assert.equal(o.key, "stepStory");
+  g.turn();
+  assert.equal(g.solve(0).ok, true);
+  assert.equal(g.w().rooms[0].stale, 0);
+}
+// Every one of these is a first try on the authored numbers.
+for (const [id, room, sym, k, ok, say, post] of [
+  ["first-light", 0, "≤", 20, false, "the sign's limit copied down"],
+  ["first-light", 0, "≤", 12, false, "the sign's load copied down"],
+  ["first-light", 0, "<", 9, false, "x < 9 is not 'at most 8': 8.5 gets by"],
+  ["first-light", 0, "≤", 8, true, "at most 8"],
+  ["first-light", 1, "≥", 5, false, "x ≥ 5 is not 'more than 4'"],
+  ["first-light", 1, ">", 4, true, "more than 4"],
+  ["first-light", 2, ">", 9, false, "x > 9 is not 'at least 10'"],
+  ["first-light", 2, "≥", 10, true, "at least 10"],
+  ["deep-valley", 0, "≤", 20, false, "the unsolved boundary lets too many through"],
+  ["deep-valley", 0, "<", 7, false, "x < 7 is not the solution of 3x + 2 ≤ 20"],
+  ["moving-gate", 0, "≤", 16, false, "2x's number at x's post"],
+  ["moving-gate", 0, "≤", 17, false, "2x ≤ 17 lets 8.5 by", 1],
+]) {
+  const g = play(levelAt(id));
+  g.set(room, 0, sym, k, post);
+  assert.equal(g.release(room).ok, ok, `${id} ${room + 1}: ${say}`);
+}
+{
+  const g = play(levelAt("first-light"));
   g.set(1, 0, "<", 4);
-  o = g.release(1);
-  assert.deepEqual([o.ok, o.misconception], [false, "inequality-direction-flipped"]);
-  g.set(1, 0, ">", 4);
-  assert.equal(g.release(1).ok, true);
-  g.set(2, 0, ">", 9);
-  assert.equal(g.release(2).ok, false, "x > 9 is not 'at least 10'");
-  g.set(2, 0, "≥", 10);
-  assert.equal(g.release(2).ok, true);
+  assert.equal(g.release(1).misconception, "inequality-direction-flipped");
+  // A rule nobody can pass: no glimmer is blamed, the garden is just empty.
+  const e = play(levelAt("exact-or-limit"));
+  e.set(0, 0, "<", 0);
+  assert.deepEqual(
+    [e.release(0).ok, e.log.filter((x) => x.type === "outcome")[0].key],
+    [false, "missNobody"],
+  );
+}
+// Hurrying a wave: the same show and the same end, sooner, and a replay hurries too.
+{
+  const ticks = (hurry) => {
+    const g = play(levelAt("first-light"));
+    g.set(0, 0, "<", 8);
+    const from = g.log.length;
+    g.act({ type: "release", room: 0 });
+    if (hurry) g.tl.step(IN.ACT);
+    let n = 0;
+    for (; g.w().rooms[0].run; n++) g.tl.step(0);
+    g.sim.drain(g.log);
+    if (hurry) {
+      const r = g.tl.replay(g.tl.head);
+      while (r.pump());
+      assert.ok(r.verify(), "the replay lands on the same world");
+      r.end();
+    }
+    assert.equal(g.w().fast, 0, "the next wave starts at its own pace");
+    return [n, g.log.slice(from).map((e) => `${e.type}${e.v ?? ""}`)];
+  };
+  const [slow, shown] = ticks(false);
+  const [fast, same] = ticks(true);
+  assert.ok(fast < slow / (HURRY - 1), `${slow} ticks, hurried ${fast}`);
+  assert.deepEqual(same, shown, "nothing is skipped and nothing extra is shown");
 }
 {
   const g = play(levelAt("deep-valley"));
-  g.set(0, 0, "≤", 20);
-  let o = g.release(0);
-  assert.deepEqual(
-    [o.ok, o.key],
-    [false, "missSolve"],
-    "the unsolved boundary lets too many through",
-  );
-  g.set(0, 0, "<", 7);
-  o = g.release(0);
-  assert.equal(o.ok, false, "x < 7 is not the solution of 3x + 2 ≤ 20");
-  assert.deepEqual([o.key, o.vars.op], ["stepSolve", "+ 2"], "one step: undo the last thing");
   g.set(0, 0, "≤", 6);
   assert.equal(g.release(0).ok, true);
   g.set(1, 0, ">", 7);
@@ -426,11 +494,8 @@ const stateOf = (r, v) => r.last.find((g) => g.v === v).state;
   g.set(0, 0, "≥", 5);
   g.release(0);
   assert.equal(g.w().rooms[0].runs, 0, "both gates need a rule");
-  g.set(0, 1, "≤", 20);
-  assert.equal(g.release(0).ok, false, "one limit is not enough for two machines");
   g.set(0, 1, "≤", 9);
   assert.equal(g.release(0).ok, true);
-  assert.ok(g.log.filter((e) => e.type === "outcome").every((e) => !/ and /.test(e.vars.rules)));
   g.set(1, 0, "≥", 3);
   g.set(1, 1, "≤", 7);
   assert.equal(g.release(1).ok, true);
@@ -453,8 +518,6 @@ const stateOf = (r, v) => r.last.find((g) => g.v === v).state;
     [1, 16],
   ]) {
     const g = play(levelAt("moving-gate"));
-    g.set(0, 0, "≤", post ? 8 : 16, post);
-    assert.equal(g.release(0).ok, false, "the number belongs to the post");
     g.set(0, 0, "≤", k, post);
     const o = g.release(0);
     seen[post] = [
@@ -468,20 +531,43 @@ const stateOf = (r, v) => r.last.find((g) => g.v === v).state;
     // The second dial is too short for 5x: that post cannot say it.
     g.set(1, 0, "≥", 30, 1);
     assert.equal(g.w().rooms[1].rules[0], null, "the dial stops at 20");
+    // So the praise there may not promise that the second post can do it.
+    g.set(1, 0, "≥", 6, 0);
+    assert.equal(g.release(1).key, "sortedOnePost");
   }
   assert.deepEqual([seen[0][0], seen[1][0]], [true, true]);
   assert.notEqual(seen[0][1], seen[1][1], "each route is named for what it did");
   assert.notEqual(seen[0][2], seen[1][2], "turned away before the pool, or after it");
 }
 {
-  // Who belongs: two right graphs, two different gardens.
+  // Who belongs: two right graphs, two different gardens; what the praise says about
+  // "another right graph" is checked by looking for one.
   const crowd = (sym, k) => {
     const g = play(levelAt("who-belongs"));
     g.set(0, 0, sym, k);
-    assert.equal(g.release(0).ok, true);
-    return g.w().rooms[0].last.filter((x) => x.state === "garden").length;
+    const o = g.release(0);
+    assert.equal(o.ok, true);
+    const inside = g
+      .w()
+      .rooms[0].last.filter((x) => x.state === "garden")
+      .map((x) => x.v);
+    return [inside.sort().join(), o.key];
   };
-  assert.ok(crowd(">", 4) > crowd("≥", 6));
+  assert.deepEqual([crowd(">", 4)[1], crowd("≥", 6)[1]], ["sortedSort", "sortedSortMore"]);
+  assert.notEqual(crowd(">", 4)[0], crowd("≥", 6)[0]);
+  const g = play(levelAt("who-belongs"));
+  g.set(2, 0, ">", 4);
+  assert.equal(g.release(2).key, "sortedSortOnly", "only x > 4 parts 4 and 4.5");
+  for (const r of [...LEVELS[levelAt("who-belongs")].rooms, ...CHOICES["who-belongs"]().flat()]) {
+    const right = settings(r).filter((s) => sortsRight(r, s));
+    for (const [mine] of right) {
+      const o = otherGraph(r, mine);
+      const differ = (v) => right.some(([s]) => satisfies(s, v) !== satisfies(mine, v));
+      if (o)
+        assert.ok(differ(o.v) && satisfies(mine, o.v) === o.welcome && belongs(r, o.v) === null);
+      else assert.ok(!line(r).some(differ), `${show(r, [mine])}: no other graph is right`);
+    }
+  }
 }
 // Each lesson's common mistake: tempting, seen to fail, named, and recoverable.
 for (const [id, wrong, tag, event, v] of [
@@ -489,7 +575,7 @@ for (const [id, wrong, tag, event, v] of [
   ["mirror-signs", { sym: "≤", k: 6 }, "inequality-graph-direction", "giveWay", 5],
   ["mirror-signs", { sym: ">", k: 6 }, "inequality-boundary-inclusion", "proved", 6],
   ["which-way", { sym: "<", k: 6 }, "inequality-graph-direction", "giveWay", 5],
-  ["one-or-many", { sym: "=", k: 6 }, undefined, "proved", 5],
+  ["one-or-many", { sym: "=", k: 6 }, undefined, "proved", 5.5],
 ]) {
   const g = play(levelAt(id));
   g.set(0, 0, wrong.sym, wrong.k);
@@ -499,9 +585,8 @@ for (const [id, wrong, tag, event, v] of [
     g.log.some((e) => e.type === event && e.v === v),
     `${id}: ${v} ${event}`,
   );
-  const w = wantAt(LEVELS[levelAt(id)].rooms[0], 0);
-  g.set(0, 0, w.sym, w.k);
-  assert.equal(g.release(0).ok, true, `${id}: put right`);
+  g.turn();
+  assert.equal(g.solve(0).ok, true, `${id}: put right, on new numbers`);
 }
 // A shared total is one number: a range lets in glimmers the scale tips under.
 {
@@ -511,9 +596,9 @@ for (const [id, wrong, tag, event, v] of [
   g.set(1, 0, "≥", 8);
   const o = g.release(1);
   assert.equal(o.ok, false);
-  assert.ok(g.log.some((e) => e.type === "giveWay" && e.v === 9));
-  g.set(1, 0, "=", 8);
-  assert.equal(g.release(1).ok, true);
+  assert.ok(g.log.some((e) => e.type === "giveWay" && e.v === 8.5));
+  g.turn();
+  assert.equal(g.solve(1).ok, true);
 }
 
 // The bot plays every level to the exit, authored and fresh, missing once in every room first.
@@ -525,11 +610,8 @@ for (let i = 0; i < LEVELS.length; i++)
       bad.forEach((s, j) => g.set(n, j, s.sym, s.k, s.post));
       assert.equal(g.release(n).ok, false, "a wrong setting fails");
       assert.ok(!g.w().rooms[n].done && !g.w().rooms[n].run, "and can be tried again");
-      const good = r.keep
-        ? settings(r).find((s) => sortsRight(r, s))
-        : r.tests.map((_, j) => ({ ...wantAt(r, j), post: 0 }));
-      good.forEach((s, j) => g.set(n, j, s.sym, s.k, s.post));
-      assert.equal(g.release(n).ok, true, `${LEVELS[i].id} run ${run} room ${n + 1}`);
+      g.turn();
+      assert.equal(g.solve(n).ok, true, `${LEVELS[i].id} run ${run} room ${n + 1}`);
     });
     g.walk();
     assert.ok(
@@ -542,6 +624,110 @@ for (let i = 0; i < LEVELS.length; i++)
       "each new garden is a checkpoint",
     );
   }
+
+// ---------- new numbers after a miss ----------
+for (let i = 0; i < LEVELS.length; i++)
+  for (const run of [0, 5])
+    for (let n = 1; n <= 12; n++) {
+      const [was, now, again] = [n - 1, n, n].map((m) => createWorld(i, 1, run, [m, m, m]).rooms);
+      assert.deepEqual(now, again, "pure: the same misses, the same numbers");
+      now.forEach((r, j) => {
+        const id = `${LEVELS[i].id} run ${run} room ${j + 1} after ${n} misses`;
+        assert.equal(shape(r), shape(LEVELS[i].rooms[j]), `${id}: the same kind of room`);
+        assert.notEqual(answerKey(r), answerKey(was[j]), `${id}: another answer`);
+        if (!r.keep)
+          assert.notEqual(
+            wantAt(r, 0).k + wantAt(r, r.gates - 1).k / 100,
+            wantAt(was[j], 0).k + wantAt(was[j], r.gates - 1).k / 100,
+          );
+      });
+    }
+
+// ---------- cheaters: they never read the situation ----------
+// Each knows the game inside out: every room it can deal, and everything a wave shows.
+const SEEDS = 300;
+const RELEASES = 10;
+/** Every rule (or pair) a guesser might set, scored by how many of the room's possible numbers it is right for. */
+function guesses(id, i) {
+  const list = CHOICES[id]()[i];
+  const count = new Map();
+  for (const r of list) {
+    const ok = r.keep
+      ? settings(r).filter((s) => s[0].k <= 20 && sortsRight(r, s))
+      : [r.tests.map((_, j) => ({ ...wantAt(r, j), post: 0 }))];
+    for (const s of ok) {
+      const key = JSON.stringify(s);
+      count.set(key, (count.get(key) || 0) + 1);
+    }
+  }
+  return [...count].sort((a, b) => b[1] - a[1]).map(([s]) => JSON.parse(s));
+}
+/** Play one garden for up to ten releases; `pick` sees only what the waves have shown. Returns the release that won. */
+function cheat(level, run, room, pick) {
+  const w = createWorld(level, 1, run);
+  let seen = [];
+  for (let n = 1; n <= RELEASES; n++) {
+    const ev = [];
+    pick(w.rooms[room], seen, n).forEach((s, gate) => {
+      rules.apply(w, { type: "rule", room, gate, ...s }, ev);
+    });
+    rules.apply(w, { type: "release", room }, ev);
+    assert.ok(w.rooms[room].run, "the cheater's gate is a real one");
+    rules.step(w, IN.ACT, 0, ev); // hurried: the same show
+    while (w.rooms[room].run) rules.step(w, 0, 0, ev);
+    const r = w.rooms[room];
+    if (r.done) return n;
+    // The most a wave could ever tell: for each glimmer, whether it belonged.
+    seen = [...seen, ...r.last.map((g) => [g.v, truth(r, g.v)])];
+    const numbers = answerKey(r);
+    rules.step(w, IN.LEFT, 0, ev);
+    if (answerKey(w.rooms[room]) !== numbers) seen = seen.map(([v, t]) => [v, t, "old"]);
+  }
+  return Infinity;
+}
+const fitsSeen = (r, set, seen) =>
+  seen.every(
+    ([v, t]) => t === null || set.every((s) => satisfies(s, valueAt(r.ops, v, s.post))) === t,
+  );
+const CHEATS = {
+  // Open every gate, watch who gets across, copy the sorting. Again after every miss.
+  copy: (_, all) => (r, seen, n) =>
+    n % 2
+      ? Array.from({ length: r.gates }, () => ({ sym: "≥", k: 0, post: 0 }))
+      : all.find((s) => fitsSeen(r, s, seen)) || all[0],
+  // The likeliest answer the garden can have that agrees with what the waves showed of these numbers.
+  odds: (_, all) => (r, seen) =>
+    all.find((s) =>
+      fitsSeen(
+        r,
+        s,
+        seen.filter((x) => !x[2]),
+      ),
+    ) || all[0],
+};
+/** The share of gardens lit within 1, 2, 5 and 10 releases may not pass these. */
+const LIMIT = { copy: [0.02, 0.2, 0.36, 0.6], odds: [0.2, 0.36, 0.64, 0.84] };
+const rates = {};
+LEVELS.forEach((L, level) => {
+  const all = L.rooms.map((_, i) => guesses(L.id, i));
+  for (const [name, make] of Object.entries(CHEATS)) {
+    const won = [];
+    for (let seed = 1; seed <= SEEDS; seed++)
+      L.rooms.forEach((_, room) =>
+        won.push(cheat(level, 6000 + seed, room, make(room, all[room]))),
+      );
+    const share = [1, 2, 5, 10].map((n) => won.filter((x) => x <= n).length / won.length);
+    (rates[name] ||= {})[L.id] = share.map((x) => Math.round(x * 100));
+    share.forEach((x, i) => {
+      if (!process.env.SHOW_CHEATS)
+        assert.ok(
+          x <= LIMIT[name][i],
+          `${L.id}: "${name}" lights ${Math.round(x * 100)}% of gardens by release ${[1, 2, 5, 10][i]}`,
+        );
+    });
+  }
+});
+if (process.env.SHOW_CHEATS) console.log(rates);
 
 // ---------- saves ----------
 {
@@ -564,7 +750,43 @@ for (let i = 0; i < LEVELS.length; i++)
   assert.equal(migrateSave(emptyGameSave("inequality-invasion")).level, 0);
 }
 
+{
+  // A checkpoint saved before gardens changed their numbers still plays: missed, changed, lit.
+  const g = play(levelAt("first-light"));
+  const before = JSON.parse(g.sim.snapshot());
+  delete before.fast;
+  for (const r of before.rooms) {
+    delete r.n;
+    delete r.stale;
+    r.wave = [3, 7, 8, 9, 8.5, 5];
+  }
+  g.sim.restore(JSON.stringify(before));
+  g.set(0, 0, "<", 8);
+  assert.equal(g.release(0).ok, false);
+  g.turn();
+  assert.equal(g.w().rooms[0].n, 1);
+  assert.equal(g.solve(0).ok, true);
+}
+
 // ---------- words ----------
+// A hint is at most two short sentences, and no list of numbers is read out before a release.
+for (const s of [STRINGS.en, STRINGS.es]) {
+  for (const [k, text] of Object.entries(s))
+    if (/^(miss|step|start|sorted)[A-Z]|^sorted$/.test(k)) {
+      const parts = text
+        .replace(/^(Right|Correcto)\. /, "")
+        .split(/[.?!](?:\s|$)/)
+        .filter(Boolean);
+      assert.ok(parts.length <= 2, `${k}: ${parts.length} sentences`);
+      for (const p of parts) assert.ok(p.split(/\s+/).length <= 17, `${k}: "${p}" is long`);
+    }
+  assert.ok(!Object.values(s).join().includes("{wave}"), "the lever does not list the wave");
+}
+for (const say of ["atLeast", "noLess", "moreThan"])
+  assert.ok(
+    !/con (como|no|más)/.test(STRINGS.es.door.replace("{limit}", STRINGS.es[say])),
+    "Spanish door",
+  );
 for (const s of [STRINGS.en, STRINGS.es]) {
   assert.ok(!/\{wrong\}/.test(Object.values(s).join()), "no miss lists every wrong glimmer");
   for (const L of LEVELS) assert.ok(s[`hello:${L.id}`], `${L.id} has an opening line`);

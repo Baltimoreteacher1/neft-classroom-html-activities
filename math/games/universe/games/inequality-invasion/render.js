@@ -816,7 +816,7 @@ function gate(ctx, a, r, x, i, s, hot, t, min) {
 
 // ---------- glimmers ----------
 const P = { x: 0, y: 0, k: 0 };
-const slotX = (r, g) => r.x0 + 322 + g.seed * 76;
+export const slotX = (r, g) => r.x0 + 322 + g.seed * 76;
 
 function place(r, g, t) {
   const bob = t ? Math.sin(t * 2.6 + g.seed * 1.7) : 0;
@@ -940,6 +940,21 @@ function glimmer(ctx, a, r, g, t, min) {
   const trail = trailWords(r, g);
   if (trail && !away && g.state !== "garden")
     board(ctx, trail, x, y - 44, Math.max(15, min), PAL.navy3, PAL.gold);
+}
+
+/** When a garden changes its numbers the last wave makes way: some dip under the walk, some float up. */
+function leaving(ctx, a, r, gone, t, min) {
+  const k = gone?.list && t ? (t - gone.at) / 0.8 : 1;
+  if (!(k >= 0 && k < 1)) return;
+  // The sign that has just been painted over glows for a moment.
+  for (const x of machinesOf(r)) halo(ctx, a.gold, r.x0 + x, signY(r.x0 + x), 120, 0.9 * (1 - k));
+  for (let i = 0; i < gone.list.length; i++) {
+    const g = gone.list[i];
+    ctx.save();
+    ctx.translate(0, (g.state === "garden" ? -420 : 90) * k * k);
+    glimmer(ctx, a, r, g, t, min);
+    ctx.restore();
+  }
 }
 
 const names = new Map();
@@ -1126,6 +1141,7 @@ function room(ctx, a, w, r, t, v) {
       scale(ctx, a, mx, test, b.loads[i], b.block[i], b.tests[i], s, v.min);
     else arch(ctx, a, mx, b.tests[i], b.under, s, v.min);
   }
+  leaving(ctx, a, r, v.gone[r.i], t, v.min);
   if (list)
     for (let i = 0; i < list.length; i++) {
       const g = list[i];
@@ -1224,7 +1240,7 @@ export function draw(ctx, w, t, v) {
     x: p.x + p.w / 2,
     y: p.y + p.h,
     face: p.face,
-    vx: p.vx,
+    vx: v.still ? 0 : p.vx,
     vy: p.vy,
     ground: p.ground,
     dash: p.dashT,

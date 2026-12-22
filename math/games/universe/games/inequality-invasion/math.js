@@ -115,9 +115,51 @@ export function wantAt(r, i, p = 0) {
 export const gatesPass = (r, set, v) =>
   set.every((s) => satisfies(s, valueAt(r.ops, v, s.post || 0)));
 
-/** A setting is right exactly when every glimmer of the wave ends where it belongs. */
-export const sortsRight = (r, set) =>
-  r.wave.every((v) => truth(r, v) === null || gatesPass(r, set, v) === truth(r, v));
+/** Did this gate do the wrong thing with `v`? A garden that does not mind is never wrong. */
+export const missorts = (r, set, v) => {
+  const belongs = truth(r, v);
+  return belongs !== null && gatesPass(r, set, v) !== belongs;
+};
+
+/** The smallest number a glimmer can carry here without the path making it negative. */
+function lowest(r) {
+  let v = r.whole ? 1 : 0.5;
+  while (valueAt(r.ops, v) < 0) v += 0.5;
+  return v;
+}
+const TOP = 61;
+
+/**
+ * A setting is right exactly when it MEANS what the garden says: every number a
+ * glimmer could carry goes where it belongs, not only the few in one wave.
+ */
+export function sortsRight(r, set) {
+  if (r.keep) return [...r.keep, ...r.leave].every((v) => !missorts(r, set, v));
+  const step = r.whole ? 10 : 1;
+  for (let i = lowest(r) * 10; i <= TOP * 10; i += step) if (missorts(r, set, i / 10)) return false;
+  return true;
+}
+
+/** Could the gate stand at the other post too? Its number must be whole and on the dial. */
+export function otherPostWorks(r, post) {
+  const { k } = wantAt(r, 0, post ? 0 : 1);
+  return Number.isInteger(k) && k >= 0 && k <= r.dial;
+}
+
+/**
+ * A "who belongs" garden: how another right graph would differ from this one.
+ * { v, welcome }: one unnamed number, and whether THIS graph lets it in. null: no other graph is right.
+ */
+export function otherGraph(r, rule) {
+  const others = [];
+  for (const sym of r.syms)
+    for (let k = 0; k <= r.dial; k++) if (sortsRight(r, [{ sym, k, post: 0 }])) others.push({ sym, k });
+  for (const welcome of [true, false])
+    for (let v = 0.5; v <= TOP; v += 0.5)
+      if (satisfies(rule, v) === welcome && others.some((o) => satisfies(o, v) !== welcome))
+        return { v, welcome };
+  return null;
+}
 
 // ---------- waves and fresh numbers ----------
 function prng(seed) {
@@ -131,49 +173,58 @@ function prng(seed) {
   };
 }
 
-/** How close to the boundary a wave must look so that no nearby whole-number dial setting fits by luck. */
+/** How finely a wave must look so that no nearby whole-number dial setting is right by luck. */
 function near(r) {
+  if (r.whole) return 1;
   const first = r.posts > 1 && r.ops[0].op === "×" ? r.ops[0].n : 1;
   return first === 1 ? 0.5 : first <= 3 ? 0.25 : first <= 4 ? 0.2 : 0.1;
 }
 
+/** Heavier than any limit in the valley allows, and lighter than any that must be reached. */
+const FAR = 25;
+
 /**
- * The numbers a room's wave carries: for every machine the boundary itself, its
- * whole neighbours and a decimal right beside it; then a few plain ones.
+ * The numbers a wave carries. They gather round the number the STUDENT put on the
+ * gate (that number, and the ones just beside it), never round the answer: a wave
+ * shows what the student's own rule does and says nothing about the numbers it did
+ * not mention. When everything beside it goes the right way and the rule is still
+ * wrong ("x ≥ 0" for "at most 8"), one glimmer from far away shows that it is.
  */
-export function waveFor(r, seed, edgeLast = false) {
+export function waveFor(r, set, seed, edgeLast = false) {
   const rnd = prng(seed);
+  const low = lowest(r);
   const out = [];
   const add = (v) => {
     v = snap(v);
-    if (v > 0 && valueAt(r.ops, v) >= 0 && (!r.whole || Number.isInteger(v)) && !out.includes(v)) out.push(v);
+    if (v >= low && v <= TOP && !out.includes(v)) out.push(v);
   };
-  let edge;
   if (r.keep) {
-    for (const v of [...r.keep, ...r.leave]) add(v);
-    const right = Math.min(...r.keep) > Math.max(...r.leave);
-    const lo = right ? Math.max(...r.leave) : Math.max(...r.keep);
-    const hi = right ? Math.min(...r.keep) : Math.min(...r.leave);
-    for (let v = lo + 0.5; v < hi; v += 0.5) add(v);
+    const { k } = set[0];
+    for (const v of [...r.keep, ...r.leave, k, k - 0.5, k + 0.5]) add(v);
   } else {
     const d = near(r);
-    r.tests.forEach((t, i) => {
-      const { sym, k } = wantAt(r, i);
-      edge = k;
-      add(k);
-      add(k - 1);
-      add(k + 1);
-      if (sym !== "≤" && sym !== ">") add(k - d);
-      if (sym !== "≥" && sym !== "<") add(k + d);
-    });
-    for (let i = 0; i < 40 && out.length < 6; i++) add(edge + Math.floor(rnd() * 11) - 5);
+    for (const s of set) {
+      let x = s.k;
+      for (let j = (s.post || 0) - 1; j >= 0; j--) x = undoOp(r.ops[j], x);
+      // 3x ≤ 16 turns between two numbers a glimmer can carry: take the one on each side.
+      const lo = snap(Math.floor(snap(x / d)) * d);
+      const hi = snap(Math.ceil(snap(x / d)) * d);
+      for (const v of [lo, hi, lo - d, hi + d]) add(v);
+      if (set.length > 1) continue;
+      add(r.whole ? lo - 2 : Math.ceil(snap(x)) - 1);
+      add(r.whole ? hi + 2 : Math.floor(snap(x)) + 1);
+    }
+    for (let i = 0; out.length < 4; i++) add(low + i * Math.max(d, 0.5));
+    if (!sortsRight(r, set) && !out.some((v) => missorts(r, set, v)))
+      add([FAR, low].find((v) => missorts(r, set, v)) ?? FAR);
   }
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rnd() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
   }
-  // Catch levels: the boundary glimmer comes last, so the whole wave turns on it.
-  if (edgeLast) out.push(out.splice(out.indexOf(edge), 1)[0]);
+  // Catch levels: the glimmer carrying the student's own number comes last, so the wave turns on it.
+  const edge = out.indexOf(set[0].k);
+  if (edgeLast && edge >= 0) out.push(out.splice(edge, 1)[0]);
   return out;
 }
 
@@ -234,20 +285,20 @@ const every = (lists, make) =>
     .map((a) => make(...a))
     .filter(Boolean);
 /** Room `i` of a level only uses boundaries with k % 3 === i, so no two rooms share one. */
-const ks = (i, lo = 4, hi = 18) => span(lo, hi).filter((k) => k % 3 === i);
+const ks = (i, lo = 3, hi = 20) => span(lo, hi).filter((k) => k % 3 === i);
 
 const story = (i, says, extra) =>
   every([says, ks(i), span(3, 12)], (say, k, load) => storyRoom([[say, k + load, load]], extra));
 const storyOp = (i, says) =>
-  every([says, ks(i, 6), span(2, 5), span(3, 9)], (say, k, n, load) =>
+  every([says, ks(i, 6, 18), span(2, 5), span(3, 9)], (say, k, n, load) =>
     storyRoom([[say, k + n + load, load]], { ops: [{ op: "+", n }], posts: 2 }),
   );
 const share = (i) =>
-  every([ks(i, 3, 12), span(2, 6)], (k, n) =>
-    n * k > 50 ? null : storyRoom([["exactly", n * k, 0]], { ops: [{ op: "×", n }], syms: MODELS }),
+  every([ks(i), span(2, 6)], (k, n) =>
+    n * k > 60 ? null : storyRoom([["exactly", n * k, 0]], { ops: [{ op: "×", n }], syms: MODELS }),
   );
 const sign = (i, syms, as, bs, extra = {}) =>
-  every([syms, ks(i, 3), as, bs], (sym, k, a, b) => {
+  every([syms, ks(i), as, bs], (sym, k, a, b) => {
     const c = a * k + b;
     if (c < 1 || c > 60 || (extra.tall ? a * k <= extra.dial : extra.dial && a * k > extra.dial))
       return null;
@@ -270,8 +321,8 @@ export const CHOICES = {
     story(2, ["lessThan", "moreThan"], { whole: 1 }),
   ],
   "the-edge": () => [
-    story(0, ["atLeast", "noLess"]),
-    story(1, ["noMore", "atMost"]),
+    story(0, ["atLeast", "noLess", "moreThan"]),
+    story(1, ["noMore", "atMost", "lessThan"]),
     story(2, ["lessThan", "moreThan"]),
   ],
   "open-closed": () => [
@@ -340,14 +391,18 @@ export const CHOICES = {
     ),
   ],
   "one-or-many": () => [
-    story(0, ["noMore", "atMost"], EQ),
+    story(0, ["noMore", "atMost", "lessThan"], EQ),
     share(1),
-    story(2, ["atLeast", "noLess"], EQ),
+    story(2, ["atLeast", "noLess", "moreThan"], EQ),
   ],
 };
 
 export const EDGE_LAST = ["the-edge", "mirror-signs", "one-or-many"];
 const STRIDE = 7368787; // a prime larger than any list, so it shares no factor with their product
+
+/** The room choices never change, so each level's lists are built once. */
+const built = new Map();
+const listsOf = (id) => built.get(id) || built.set(id, CHOICES[id]()).get(id);
 
 /**
  * Fresh numbers for one level: pure, and one-to-one. The seed walks through the
@@ -355,12 +410,35 @@ const STRIDE = 7368787; // a prime larger than any list, so it shares no factor 
  * two seeds inside one lap (thousands of seeds) give the same three rooms.
  */
 export function generate(levelId, seed) {
-  const lists = CHOICES[levelId]();
+  const lists = listsOf(levelId);
   const total = lists.reduce((n, l) => n * l.length, 1);
   let at = (((seed >>> 0) % total) * (STRIDE % total)) % total;
-  return lists.map((list, i) => {
+  return lists.map((list) => {
     const r = list[at % list.length];
     at = Math.floor(at / list.length);
-    return { ...r, wave: waveFor(r, seed * 3 + i, EDGE_LAST.includes(levelId)) };
+    return r;
   });
+}
+
+/** What a gate has to say in this room, as one string: two rooms with the same key have the same answer. */
+export const answerKey = (r) =>
+  r.keep
+    ? `${r.keep}|${r.leave}`
+    : r.tests.map((_, i) => `${wantAt(r, i).sym}${wantAt(r, i).k}`).join();
+const edges = (r) => (r.keep ? answerKey(r) : r.tests.map((_, i) => wantAt(r, i).k).join());
+
+/**
+ * After a miss the garden asks again with other numbers. `n` counts the misses:
+ * the same level, room, run and n always give the same room (rewind and replay
+ * agree), and no room has the boundary of the one it replaces.
+ */
+export function variant(levelId, i, run, n, first) {
+  const list = listsOf(levelId)[i];
+  let r = first;
+  for (let m = 1; m <= n; m++) {
+    let at = Math.floor(prng((run + 1) * 7919 + i * 101 + m * 15485863)() * list.length);
+    while (edges(list[at]) === edges(r)) at = (at + 1) % list.length;
+    r = list[at];
+  }
+  return r;
 }

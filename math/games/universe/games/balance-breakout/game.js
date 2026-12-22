@@ -12,13 +12,25 @@
 
 import { el } from "../../runtime/chrome.js";
 import * as panels from "../../runtime/panels.js";
-import { action, chips } from "../../runtime/controls.js";
+import { action } from "../../runtime/controls.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { notice, wholeField } from "./field.js";
+import { choice, hotBar, notice, wholeField } from "./field.js";
 import { createWorld, DOOR_DX, FLOOR, LEVELS, PAN_DX, TOOL_DX } from "./levels.js";
-import { isolated, known, nextMove } from "./math.js";
+import { isolated, known, nextMove, readEquation, units } from "./math.js";
 import { draw, drawBackdrop, Stage } from "./render.js";
-import { CRANE_MAX, currentRoom, isLevel, panOf, roomShows, roomText, rules, TIMES_MAX } from "./rules.js";
+import {
+  CRANE_MAX,
+  currentRoom,
+  isLevel,
+  laterTally,
+  panOf,
+  roomShows,
+  roomText,
+  rules,
+  tallyOf,
+  TIMES_MAX,
+  upgradeWorld,
+} from "./rules.js";
 import { STRINGS } from "./strings.js";
 
 const WORDS = ["level", "tipped"];
@@ -30,6 +42,16 @@ const SHEET = `
 .frame[data-view=wide] .toast{left:auto;right:16px;top:76px;transform:none;animation:none}
 .frame[data-view=wide] .objective{max-width:37cqw}
 .frame[data-view=stack] .toast{top:calc(var(--sy) + var(--sh) * .76)}
+.frame:has(.panel:not([hidden])) .toast{display:none}
+/* Nothing under 14 px. */
+.objective small,.node small,small{font-size:14px}
+.tools button,.prompt{font-size:clamp(14px,1.6cqw,16px)}
+.frame[data-view=side] .objective,.frame[data-view=side] .titleblock .muted{font-size:14px}
+/* The Clue Forge: a bar of iron that glows as pieces are struck onto it. */
+.bar{--heat:0;width:100%;min-height:60px;padding:6px 12px;font:inherit;font-size:28px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:#fff6e0;text-shadow:0 2px 3px #2a0d02;border:2px solid #c9932f;border-radius:10px;background:linear-gradient(180deg,rgba(255,196,92,calc(var(--heat)*.75)),rgba(226,92,34,calc(.25 + var(--heat)*.6)) 45%,rgba(120,34,12,.9)),#26343a;box-shadow:inset 0 2px 0 rgba(255,236,190,.45),0 0 calc(var(--heat)*26px) rgba(255,130,50,.7)}
+.tray{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.tray button{padding:4px;font-size:20px}
+:host([data-contrast]) .bar{background:#000;border-color:#fff;color:#fff;text-shadow:none;box-shadow:none}
 `;
 const OPS = { "+": "opPlus", "-": "opMinus", "*": "opTimes", "/": "opShare" };
 /** How long the camera stays on the balance after something happens to it. */
@@ -43,8 +65,8 @@ class BalanceBreakout extends UniverseGame {
     id: "balance-breakout",
     title: { en: "BALANCE BREAKOUT", es: "FUGA DEL EQUILIBRIO" },
     tagline: {
-      en: "Every door in the Equilibrium Vault is locked by a balance. The balance is the equation. Keep it level and get x alone.",
-      es: "Cada puerta de la Bóveda del Equilibrio está cerrada con una balanza. La balanza es la ecuación. Mantenla nivelada y deja x sola.",
+      en: "Every door in the vault is locked by a balance, and the balance is an equation. Keep it level and get x alone.",
+      es: "Cada puerta de la bóveda está cerrada con una balanza, y la balanza es una ecuación. Mantenla nivelada y deja x sola.",
     },
     bed: "vault",
     lessons: ["8-1", "8-2", "8-3"],
@@ -99,8 +121,8 @@ class BalanceBreakout extends UniverseGame {
         extra: true,
         title: { en: "Clue Forge", es: "La forja de pistas" },
         discovery: {
-          en: "Order matters: “a number decreased by 8” is x − 8, not 8 − x. Start with the number that changes.",
-          es: "El orden importa: «un número disminuido en 8» es x − 8, no 8 − x. Empieza por el número que cambia.",
+          en: "Order matters: “8 less than a number” is x − 8, but “8 decreased by a number” is 8 − x. Start with the amount that changes.",
+          es: "El orden importa: «8 menos que un número» es x − 8, pero «8 disminuido en un número» es 8 − x. Empieza por la cantidad que cambia.",
         },
       },
       {
@@ -214,6 +236,63 @@ class BalanceBreakout extends UniverseGame {
     this.startLevel(this.levelIndex);
   }
 
+  /** An equation is never broken over two lines. */
+  t(key, vars) {
+    return super.t(key, vars?.eq ? { ...vars, eq: vars.eq.replaceAll(" ", "\u00a0") } : vars);
+  }
+
+  // ---------- progress and spent tries ----------
+  /** A checkpoint from an older build is brought up to date before it is used. */
+  startLevel(index, checkpoint = null) {
+    if (checkpoint) {
+      const snapshot = JSON.stringify(upgradeWorld(JSON.parse(checkpoint.snapshot)));
+      checkpoint = { ...checkpoint, snapshot };
+    }
+    super.startLevel(index, checkpoint);
+  }
+
+  /** Save where the student is now: a solved room or a forged clue is never lost to a reload. */
+  keepRoom(id) {
+    this.save.checkpoint = { level: this.levelIndex, id, snapshot: this.subject.snapshot() };
+    this.persist();
+  }
+
+  /**
+   * The wrong numbers tried in this level so far. They are kept beside the world,
+   * because the Time Machine and a restart turn the world back, and tries that
+   * came back with it would make guessing free.
+   */
+  get tries() {
+    const all = ((this.save.objects ||= {}).tries ||= {});
+    const run = this.world.run | 0;
+    const mine = all[this.level.id];
+    return mine?.run === run ? mine : (all[this.level.id] = { run, rooms: [] });
+  }
+
+  noteTries() {
+    const { rooms } = this.tries;
+    for (const r of this.world.rooms) rooms[r.i] = laterTally(rooms[r.i], tallyOf(r));
+    this.persist();
+  }
+
+  recallTries() {
+    const { rooms } = this.tries;
+    for (const r of this.world.rooms) {
+      const tally = rooms[r.i];
+      if (!tally || r.solved || JSON.stringify(laterTally(tallyOf(r), tally)) === JSON.stringify(tallyOf(r))) continue;
+      // Recorded like travel: it replays exactly, and it is not a decision to rewind to.
+      this.timeline.mark("travel", { en: "Came back", es: "Volvió" }, { type: "recall", room: r.i, tally });
+      this.timeline.resolve({ ok: true, key: "" });
+    }
+    this.subject.drain(this.events);
+    this.events.length = 0;
+  }
+
+  onRewind() {
+    this.recallTries();
+    this.refreshHud();
+  }
+
   createWorld(index, seed) {
     return createWorld(index, seed, this.runOf(index));
   }
@@ -277,12 +356,32 @@ class BalanceBreakout extends UniverseGame {
     return { x: near ? px + (r.bx - px) * 0.7 : px, y: w.p.y - 160, face: near ? 0 : w.p.face };
   }
 
-  /** On a phone the shell pulls the view back to Wren; while the balance moves it stays on the balance. */
+  /** How much of the stage an open console covers on the right, in world units. */
+  covered() {
+    return this.view.mode === "wide" ? this.$("panel").offsetWidth / this.view.scale : 0;
+  }
+
+  /**
+   * The equation is the subject. Beside a console the whole balance and its sign stay
+   * in view; on a phone both pans do, for as long as Wren can share the frame.
+   */
   aim() {
     const f = super.aim();
     const w = this.world;
-    if (this.mode === "panel" || this.show.t < this.watchUntil) return { x: currentRoom(w).bx, y: f.y, face: 0 };
-    return f;
+    const r = currentRoom(w);
+    const { viewW, viewH } = this.camera;
+    if (this.mode === "panel") {
+      const top = this.view.mode === "stack" ? 97 : 0;
+      const slack = this.camera.cover.b ? 0 : 28;
+      return { x: r.bx + this.covered() / 2, y: top + viewH * 0.56 - slack, face: 0 };
+    }
+    if (this.show.t < this.watchUntil) return { x: r.bx, y: f.y, face: 0 };
+    if (viewW > 900) return f;
+    const px = w.p.x + w.p.w / 2;
+    const half = viewW / 2 - 20;
+    const shared = Math.max(px - half, Math.min(px + half, r.bx));
+    const away = Math.max(0, Math.min(1, (Math.abs(px - r.bx) - 330) / 100));
+    return { x: shared + (px - shared) * away, y: f.y, face: 0 };
   }
 
   titleShot(w, wide) {
@@ -325,7 +424,10 @@ class BalanceBreakout extends UniverseGame {
   onLevelStart() {
     this.said = {};
     const r = this.world.rooms[0];
-    this.say("ori", this.t(r.mode === "make" ? "helloMake" : r.mode === "forge" ? "helloForge" : r.balloons ? "helloBalloons" : "hello"), "curious");
+    const hello = r.mode === "make" ? "helloMake" : r.mode === "forge" ? "helloForge" : r.balloons ? "helloBalloons" : r.racks.length ? "hello" : "helloSolve";
+    this.recallTries();
+    this.refreshHud();
+    this.say("ori", this.t(hello), "curious");
   }
 
   // ---------- objective and description ----------
@@ -334,7 +436,7 @@ class BalanceBreakout extends UniverseGame {
     const r = currentRoom(w);
     if (r.solved) return this.t("objNext");
     const level = isLevel(r);
-    if (r.mode === "make") return this.t("objMake", { x: r.x });
+    if (r.mode === "make") return this.t("objMake", { x: r.x, bolt: this.boltText(r) });
     if (r.mode === "forge") return r.built ? this.t("objKeypadLevel", { eq: roomText(r) }) : this.t("objForge", { clue: this.clueText(r) });
     if (r.mode === "keypad")
       return level && r.right.length
@@ -354,6 +456,12 @@ class BalanceBreakout extends UniverseGame {
     ];
     if (w.carry) parts.push(this.t("carrying", { v: itemText(w.carry) }));
     return parts.filter(Boolean).join(". ");
+  }
+
+  /** What the bolt being worked on asks of the known pan. */
+  boltText(r) {
+    const b = r.bolts?.[r.drawn];
+    return b ? this.t(b.k === "more" ? "boltMore" : "boltLess", { v: b.v }) : "";
   }
 
   clueText(r) {
@@ -458,17 +566,20 @@ class BalanceBreakout extends UniverseGame {
 
   /** The hint ladder: the method after one miss, one step (never its result) after two. */
   hints(r) {
-    if (r.mode === "keypad" || r.solved || !r.misses) return null;
+    if (r.solved || !r.misses) return null;
     const out = el("div.stack", { "aria-live": "polite" });
     const show = (name, text) => () => {
       this.support(name);
       out.textContent = "";
       out.append(el("p.note", null, text()));
     };
-    const method = () => this.t(r.mode === "make" ? "makeMethod" : r.mode === "forge" ? "forgeMethod" : "isolateMethod");
+    const ways = { keypad: "balanceMethod", make: "makeMethod", forge: r.built ? "balanceMethod" : "forgeMethod", isolate: "isolateMethod" };
+    const method = () => this.t(ways[r.mode]);
     const step = () => {
       if (r.mode === "make") return this.t("makeStep", { x: r.x });
-      if (r.mode === "forge") return this.t("forgeStep");
+      if (r.mode === "forge" && !r.built) return this.t("forgeStep");
+      if (r.mode === "keypad" && !isLevel(r)) return this.t("objKeypad");
+      if (r.mode !== "isolate") return this.t("balanceStep");
       if (!isLevel(r)) return this.t("stepTipped");
       const { key, vars } = nextMove(r.left, r.right);
       return this.t(key, vars);
@@ -487,12 +598,27 @@ class BalanceBreakout extends UniverseGame {
   }
 
   // ---------- consoles ----------
+  /** Enter in a box runs the console, when there is only one thing it can do. */
+  openPanel(title, build) {
+    // The objective is read beside the console, so it must fit the beam as it is now.
+    this.refreshHud();
+    super.openPanel(title, (body) => {
+      build(body);
+      body.addEventListener("keydown", (e) => {
+        const go = body.querySelectorAll(".primary");
+        if (e.key !== "Enter" || e.target.tagName !== "INPUT" || go.length !== 1) return;
+        e.preventDefault();
+        go[0].click();
+      });
+    });
+  }
+
   panConsole(r, pan) {
     const w = this.world;
     const items = panOf(r, pan);
     this.openPanel(this.t(pan === "left" ? "panTitleLeft" : "panTitleRight"), (body) => {
       body.append(
-        el("div.math", null, roomText(r)),
+        el("div.math", null, roomShows(r)),
         el(
           "p.note",
           null,
@@ -602,7 +728,7 @@ class BalanceBreakout extends UniverseGame {
           cls,
         );
       body.append(
-        el("div.math", null, roomText(r)),
+        el("div.math", null, roomShows(r)),
         el("p.note", null, this.t("craneNote")),
         amount.row,
         note,
@@ -620,10 +746,9 @@ class BalanceBreakout extends UniverseGame {
       panOf(r, pan).forEach(
         (it, index) => it.k === "w" && it.v > 1 && blocks.push({ pan, index, v: it.v }),
       );
-    let pick = 0;
     this.openPanel(this.t("changerTitle"), (body) => {
       body.append(
-        el("div.math", null, roomText(r)),
+        el("div.math", null, roomShows(r)),
         el("p.note", null, this.t("changerNote")),
       );
       if (!blocks.length) {
@@ -633,25 +758,27 @@ class BalanceBreakout extends UniverseGame {
       const one = wholeField(this.t("partOne"));
       const two = wholeField(this.t("partTwo"));
       const note = notice();
+      const block = choice(
+        blocks.map((b, i) => ({
+          label: `${b.v} (${this.t(b.pan === "left" ? "usePanLeft" : "usePanRight")})`,
+          value: i,
+        })),
+      );
+      if (blocks.length === 1) block.row.firstChild.click();
       body.append(
         el("p.muted", null, this.t("changerPick")),
-        chips(
-          blocks.map((b, i) => ({
-            label: `${b.v} (${this.t(b.pan === "left" ? "usePanLeft" : "usePanRight")})`,
-            value: i,
-          })),
-          (o) => o.value === pick,
-          (o) => {
-            pick = o.value;
-          },
-        ),
+        block.row,
         one.row,
         two.row,
         note,
         action(
           this.t("changerGo"),
           () => {
-            const b = blocks[pick];
+            const b = blocks[block.read()];
+            if (!b) {
+              note.textContent = this.t("needBlock");
+              return;
+            }
             const [x, y] = [one.read(), two.read()];
             if (!x || !y) {
               note.textContent = this.t("needWhole");
@@ -680,7 +807,7 @@ class BalanceBreakout extends UniverseGame {
         .map((pan) => ({ pan, field: wholeField(this.t(o[pan])) }));
       const note = notice();
       body.append(
-        el("div.math", null, roomText(r)),
+        el("div.math", null, roomShows(r)),
         el("p.note", null, this.t(o.note)),
         k.row,
         ...parts.map((p) => p.field.row),
@@ -735,10 +862,23 @@ class BalanceBreakout extends UniverseGame {
 
   keypadConsole(r) {
     this.openPanel(this.t("keypadTitle"), (body) => {
+      // The keypad says what the beam says, and only takes a number when the door can hear it.
+      const deaf =
+        r.mode === "forge"
+          ? r.built ? "" : "keypadNotBuilt"
+          : !isLevel(r)
+            ? "keypadNoteTipped"
+            : r.mode === "isolate" && !isolated(r.left, r.right)
+              ? "keypadNoteCrowded"
+              : "";
+      if (deaf) {
+        body.append(el("p.note", null, this.t(deaf, { eq: roomShows(r) })), this.hints(r));
+        return;
+      }
       const x = wholeField(this.t("keypadValue"));
       const note = notice();
       body.append(
-        el("p.note", null, r.mode === "forge" && !r.built ? this.t("keypadNotBuilt") : this.t("keypadNote", { eq: roomText(r) })),
+        el("p.note", null, this.t("keypadNote", { eq: roomShows(r) })),
         x.row,
         note,
         action(
@@ -765,29 +905,32 @@ class BalanceBreakout extends UniverseGame {
   /** The Lockmaker: the crate's weight is known; the student builds a sentence it makes true. */
   makerConsole(r) {
     if (r.solved) return;
-    let op = r.ops[0];
     this.openPanel(this.t("makerTitle"), (body) => {
       const n = wholeField(this.t("makerNumber"));
       const total = wholeField(this.t("makerTotal"));
       const note = notice();
+      const ops = r.ops.filter((o) => !r.used?.includes(o));
+      const pick = choice(ops.map((o) => ({ label: this.t(OPS[o]), value: o })));
+      if (ops.length === 1) pick.row.firstChild.click();
+      const count = r.bolts ? `${this.t("boltCount", { n: r.drawn + 1, total: r.bolts.length })}. ` : "";
       body.append(
         el("p.note", null, this.t("makerNote", { x: r.x })),
+        r.bolts ? el("p.note", null, el("b", null, count), this.boltText(r)) : null,
         el("p.muted", null, this.t("makerPick")),
-        chips(
-          r.ops.map((o) => ({ label: this.t(OPS[o]), value: o })),
-          (o) => o.value === op,
-          (o) => {
-            op = o.value;
-          },
-        ),
+        pick.row,
         n.row,
         total.row,
         note,
         action(
           this.t("makerGo"),
           () => {
+            const op = pick.read();
             const k = n.read();
             const t = total.read();
+            if (!op) {
+              note.textContent = this.t("needOp");
+              return;
+            }
             if (k === null || t === null) {
               note.textContent = this.t("needWhole");
               return;
@@ -815,65 +958,36 @@ class BalanceBreakout extends UniverseGame {
     });
   }
 
-  /** The Clue Forge: the words, built into an equation in the student's own order. */
+  /** The Clue Forge: the student writes the words as an equation, piece by piece, on a hot bar. */
   forgeConsole(r) {
     if (r.solved) return;
     if (r.built) return this.toast(this.t("forgeDone"));
-    let op = "+";
-    let first = "x";
     this.openPanel(this.t("forgeTitle"), (body) => {
-      const n = wholeField(this.t("forgeNumber"));
-      const total = wholeField(this.t("forgeTotal"));
+      const bar = hotBar({
+        label: this.t("forgeBar"),
+        erase: this.t("forgeErase"),
+        strike: () => {
+          this.audio.sfx("tick");
+          note.textContent = "";
+        },
+      });
       const note = notice();
       body.append(
-        el("p.note", null, this.clueText(r)),
-        el("p.muted", null, this.t("forgeOpPick")),
-        chips(
-          Object.keys(OPS).map((o) => ({ label: this.t(OPS[o]), value: o })),
-          (o) => o.value === op,
-          (o) => {
-            op = o.value;
-          },
-        ),
-        el("p.muted", null, this.t("forgeFirstPick")),
-        chips(
-          [
-            { label: this.t("forgeFirstX"), value: "x" },
-            { label: this.t("forgeFirstN"), value: "n" },
-          ],
-          (o) => o.value === first,
-          (o) => {
-            first = o.value;
-          },
-        ),
-        n.row,
-        total.row,
+        el("p.note", null, el("b", null, this.clueText(r))),
+        el("p.muted", null, this.t("forgeNote")),
+        bar.input,
+        bar.tray,
         note,
         action(
           this.t("forgeGo"),
           () => {
-            const k = n.read();
-            const t = total.read();
-            if (k === null || t === null) {
-              note.textContent = this.t("needWhole");
+            const said = readEquation(bar.read());
+            if (said.error) {
+              note.textContent = this.t({ shape: "needEquation", size: "needSmaller", big: "needSize" }[said.error]);
               return;
             }
-            const times = op === "*" || op === "/";
-            if (k < (times ? 2 : 1) || k > (times ? TIMES_MAX : CRANE_MAX)) {
-              note.textContent = this.t(times ? "needTimes" : "needCrane", { max: times ? TIMES_MAX : CRANE_MAX });
-              return;
-            }
-            if (t > 200) {
-              note.textContent = this.t("needCrane", { max: 200 });
-              return;
-            }
-            const sign = { "+": "+", "-": "−", "*": "×", "/": "÷" }[op];
-            const eq = first === "x" ? `x ${sign} ${k} = ${t}` : `${k} ${sign} x = ${t}`;
-            this.act(
-              { en: `Forged ${eq}`, es: `Forjó ${eq}` },
-              { type: "forge", room: r.i, op, first, n: k, total: t },
-              "equation-solution",
-            );
+            const text = said.text.join(" = ");
+            this.act({ en: `Forged ${text}`, es: `Forjó ${text}` }, { type: "forge", room: r.i, text }, "equation-solution");
           },
           ".primary",
         ),
@@ -887,7 +1001,19 @@ class BalanceBreakout extends UniverseGame {
     const w = this.world;
     this.stage.event(e, w, this.show.t);
     if (e.type === "outcome" || e.type === "tilt" || e.type === "solved" || e.type === "swap" || e.type === "crane") this.watchUntil = this.show.t + WATCH;
+    const live = this.mode !== "replay";
     switch (e.type) {
+      case "outcome":
+        if (!live) break;
+        if (!e.ok) this.noteTries();
+        else if (e.key === "forgeOk") this.keepRoom("forged");
+        break;
+      case "complete":
+        // A level played to its end starts with a clean slate next time.
+        if (!live) break;
+        delete this.save.objects?.tries?.[this.level.id];
+        this.persist();
+        break;
       case "pickup":
         this.audio.sfx("pickup");
         break;
@@ -924,7 +1050,11 @@ class BalanceBreakout extends UniverseGame {
         this.cues.play(this.show.t, [[0.45, () => this.audio.sfx("lock")]]);
         break;
       case "build":
-        this.audio.sfx("open");
+        this.audio.sfx(w.rooms[e.room].mode === "forge" ? "heavy" : "open");
+        this.cues.play(this.show.t, [
+          [0.36, () => this.audio.sfx("lock")],
+          [0.36, () => this.fx.burst("spark", w.rooms[e.room].bx + TOOL_DX.forge + 26, FLOOR - 56, { count: 14, speed: 210, color: 4, angle: -Math.PI / 2, spread: 2.2 })],
+        ]);
         break;
       case "change":
       case "divide":
@@ -943,23 +1073,27 @@ class BalanceBreakout extends UniverseGame {
         const i = Number(e.id.slice(2));
         const r = w.rooms[i];
         if (!r) break;
-        const line = r.mode !== "isolate" || r.balloons || r.fine ? null : r.left.some((it) => it.k === "b")
+        const pan = units(r.left) ? r.left : r.right;
+        const many = pan.filter((it) => it.k === "x").length;
+        const balloon = pan.find((it) => it.k === "b");
+        const line = r.mode !== "isolate" || r.balloons || r.fine || r.solved ? null : balloon
           ? "balloon0"
-          : r.left.some((it) => it.k === "half")
+          : pan.some((it) => it.k === "half")
             ? "half0"
-            : r.tools.includes("divider") && r.left.filter((it) => it.k === "x").length > 1
-              ? "split0"
-              : r.tools.includes("crane") && !this.said.crane
+            : many > 1
+              ? known(pan) ? "mixed0" : "split0"
+              : !this.said.crane
                 ? "crane0"
                 : null;
         if (line) {
           if (line === "crane0") this.said.crane = 1;
-          this.later(0.6, () => this.say("ori", this.t(line), "curious"));
+          this.later(0.6, () => this.say("ori", this.t(line, { n: many, v: balloon?.v }), "curious"));
         }
         break;
       }
       case "solved": {
         const r = w.rooms[e.room];
+        if (live) this.keepRoom(`solved${r.i}`);
         this.watchUntil = 0;
         this.audio.sfx("discover");
         // Bolts draw, the wheel turns, then the gate hauls itself up.
@@ -970,9 +1104,10 @@ class BalanceBreakout extends UniverseGame {
           [1.5, () => this.camera.kick(3)],
           [1.5, () => this.fx.burst("spark", r.bx + DOOR_DX + 13, 140, { count: 16, speed: 170, color: 4, angle: Math.PI / 2, spread: 2.4 })],
         ]);
-        if (this.level.lesson === "8-2" && !this.asked.crane)
+        const did = (sign) => r.mode === "isolate" && r.trail?.some((m) => sign.includes(m[0]));
+        if (this.level.lesson === "8-2" && !this.asked.crane && did("+−"))
           this.later(3, () => this.askOnce("crane"));
-        if (this.level.lesson === "8-3" && !this.asked.divide && r.tools.includes("divider"))
+        if (this.level.lesson === "8-3" && !this.asked.divide && did("÷"))
           this.later(3, () => this.askOnce("divide"));
         break;
       }

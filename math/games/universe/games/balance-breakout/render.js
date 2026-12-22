@@ -42,6 +42,8 @@ export function tiltFor(r) {
 /** A cheap fingerprint of a room's pans, so text is rewritten only when they change. */
 function print(r) {
   let h = r.x * 31 + r.right.length;
+  // A forged sentence keeps its own order, which the pans alone do not show.
+  if (r.text) h = h * 33 + r.text.length * 7 + r.text.charCodeAt(0);
   for (let p = 0; p < 2; p++) {
     const items = p ? r.right : r.left;
     h = (h * 33 + 7) | 0;
@@ -358,7 +360,7 @@ function plaqueFor(ctx, r, s, view) {
   // On a narrow screen the plaque slides along with the view, so it is never cut off.
   const cam = view.cam;
   const slid = Math.max(cam.x + s.reach, Math.min(cam.x + cam.viewW - s.reach, r.bx));
-  const bx = view.title || Math.abs(slid - r.bx) > 170 ? r.bx : slid;
+  const bx = view.title ? r.bx : Math.max(r.bx - 170, Math.min(r.bx + 170, slid));
   const y = PIVOT - 138;
   const level = isLevel(r);
   const w = s.wide;
@@ -530,12 +532,13 @@ function door(ctx, w, r, s, t, dt, view) {
     put(ctx, V.reader(), rx - 30, FLOOR - 208);
     if (!motion.low) glow(ctx, rx, FLOOR - 184, 34, r.solved ? "rgba(123,220,143,.9)" : "rgba(255,206,110,.7)", 0.6);
   }
+  if (r.mode === "make" && r.bolts) boltPlate(ctx, r, t);
   // The way this door was opened stays on it: the student's own moves.
   if (r.solved && r.trail?.length) {
     if (s.trailN !== r.trail.length || s.trailOf !== r.trail) {
       s.trailOf = r.trail;
       s.trailN = r.trail.length;
-      s.trail = r.trail.join("  ");
+      s.trail = r.trail.join(",  ");
       ctx.font = WORD_FONT;
       s.trailW = ctx.measureText(s.trail).width + 28;
     }
@@ -547,6 +550,24 @@ function door(ctx, w, r, s, t, dt, view) {
     ctx.textBaseline = "middle";
     ctx.fillText(s.trail, tx, 177);
   }
+}
+
+/** What the lock still asks of the known pan, and a bolt for each one, drawn back once it is met. */
+function boltPlate(ctx, r, t) {
+  const cx = r.bx + DOOR_DX - 40;
+  r.bolts.forEach((b, i) => {
+    const y = FLOOR - 236 + i * 40;
+    const met = i < r.drawn;
+    tag(ctx, cx, y, 92, 34, met ? PAL.ok : i === r.drawn ? PAL.gold : PAL.muted);
+    ctx.font = WORD_FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = met ? PAL.ok : "#fff6e0";
+    ctx.fillText(met ? "✓" : `${b.k === "more" ? ">" : "<"} ${b.v}`, cx, y + 1);
+    ctx.fillStyle = "#c9932f";
+    ctx.fillRect(cx + 46, y - 6, met ? 6 : 26, 12);
+  });
+  if (r.drawn < r.bolts.length && !motion.low) glow(ctx, cx, FLOOR - 236 + r.drawn * 40, 60, "rgba(255,206,110,.6)", motion.calm ? 0.4 : 0.35 + Math.sin(t * 2) * 0.12);
 }
 
 /** Lamps and a gear that come alive once a room is solved, and stay so. */
@@ -656,7 +677,9 @@ export function draw(ctx, w, t, view) {
   wren.landed = p.landed;
   wren.t = t;
   wren.acting = view.acting;
-  const busy = Math.abs(p.vx) > 0.4 || !p.ground;
+  // The world waits while a console is open, so Wren comes to a stop instead of freezing mid-stride.
+  if (view.acting && p.ground) wren.vx = 0;
+  const busy = Math.abs(wren.vx) > 0.4 || !p.ground;
   wren.pose = busy ? (w.carry ? "carry" : "") : t - S.glad < 2.2 ? "celebrate" : t - S.sorry < 2 ? "worry" : w.carry ? "carry" : view.acting ? "operate" : "";
   if (wren.pose === "operate") {
     handAt.x = px + p.face * 30;

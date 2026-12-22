@@ -6,16 +6,17 @@
 //
 //   mode "keypad"   (8-1) make the beam level with blocks from the racks,
 //                   then key in the value of x that makes the equation true.
-//                   `xs` lists the crate's weight and its replacements: three
-//                   wrong keys and the vault swaps the crate, so running
-//                   through the numbers does not open the door
 //   mode "isolate"  (8-2, 8-3) the door only listens when the crate stands
 //                   ALONE on a level beam: transform the equation with the
 //                   room's tools until x is by itself, then key in x
 //   mode "make"     the Lockmaker twist: the crate's weight is stamped on it,
-//                   and the student builds an equation that weight solves
-//   mode "forge"    (8-1) the words of a clue, built into an equation on the
+//                   and the student builds equations that weight solves. Each of
+//                   the two `bolts` asks something of the known pan, and an
+//                   operation works for one bolt only
+//   mode "forge"    (8-1) the words of a clue, written as an equation on the
 //                   Clue Forge; the hidden crate tests whether it says the clue
+// Two wrong numbers of one kind (at a machine, or at the door) and the room takes
+// other numbers (math.js freshRoom), so counting 1, 2, 3 does not open a door.
 //
 // Tools (machines in the room, each with a console):
 //   crane    the Twin Crane: lifts a block of the typed weight off BOTH pans,
@@ -58,9 +59,11 @@ function room(i, o) {
 const SOLVE_8_2 = ["crane", "changer"];
 const SOLVE_8_3 = ["crane", "changer", "divider", "doubler"];
 const iso = (i, x, left, right, tools, more) => room(i, { mode: "isolate", x, left, right, racks: [], tools, ...more });
-const lock = (i, xs, ops) => room(i, { mode: "make", x: xs[0], xs, ops, left: [], right: [], racks: [], tools: ["maker"] });
-const forge = (i, clues, x) => room(i, { mode: "forge", x, clues, left: [], right: [], racks: [], tools: ["forge"] });
-const clue = (say, op, n, total) => ({ say, op, n, total });
+const lock = (i, x, bolts, ops) => room(i, { mode: "make", x, bolts, ops, left: [], right: [], racks: [], tools: ["maker"] });
+const more = (v) => ({ k: "more", v });
+const less = (v) => ({ k: "less", v });
+const forge = (i, x, clue) => room(i, { mode: "forge", x, clue, left: [], right: [], racks: [], tools: ["forge"] });
+const clue = (say, op, first, n, total) => ({ say, op, first, n, total });
 
 // Saved games store a level by its place in this list: new levels go at the END.
 export const LEVELS = [
@@ -71,7 +74,6 @@ export const LEVELS = [
       room(0, {
         mode: "keypad",
         x: 6,
-        xs: [6, 8, 4, 7],
         left: [X()],
         right: [],
         racks: [
@@ -84,7 +86,6 @@ export const LEVELS = [
       room(1, {
         mode: "keypad",
         x: 5,
-        xs: [5, 8, 3, 9],
         left: [X(), W(2)],
         right: [],
         racks: [
@@ -122,16 +123,16 @@ export const LEVELS = [
     id: "lockmaker",
     lesson: "8-1",
     extra: true,
-    rooms: [lock(0, [6, 9, 4], ["+", "-", "*", "/"]), lock(1, [8, 12, 10], ["+", "-", "*", "/"])],
+    rooms: [lock(0, 6, [more(10), less(5)], ["+", "-", "*", "/"]), lock(1, 8, [less(5), more(15)], ["+", "-", "*", "/"])],
   },
   {
     id: "clue-forge",
     lesson: "8-1",
     extra: true,
     rooms: [
-      forge(0, [clue("clueDecreased", "-", 8, 5), clue("clueLess", "-", 6, 7), clue("clueTaken", "-", 9, 2)], 13),
-      forge(1, [clue("clueDivided", "/", 4, 6), clue("clueDivided", "/", 3, 5), clue("clueDivided", "/", 2, 9)], 24),
-      forge(2, [clue("clueLess", "-", 5, 9), clue("clueDecreased", "-", 7, 4), clue("clueTaken", "-", 4, 8)], 14),
+      forge(0, 13, clue("clueLess", "-", "x", 8, 5)),
+      forge(1, 24, clue("clueDividedT", "/", "x", 4, 6)),
+      forge(2, 6, clue("clueFrom", "-", "n", 15, 9)),
     ],
   },
   {
@@ -140,7 +141,7 @@ export const LEVELS = [
     extra: true,
     rooms: [
       iso(0, 8, [W(14)], [X(), W(6)], SOLVE_8_2, { balloons: 1 }),
-      lock(1, [9, 7, 11], ["+", "-"]),
+      lock(1, 9, [more(16), less(5)], ["+", "-"]),
       iso(2, 6, [X(), W(7)], [W(4), W(9)], SOLVE_8_2, { balloons: 1 }),
     ],
   },
@@ -160,7 +161,7 @@ export const LEVELS = [
     extra: true,
     rooms: [
       iso(0, 5, [X(), X(), X(), X()], [W(20)], SOLVE_8_3, { fine: 1 }),
-      lock(1, [6, 8, 10], ["*", "/"]),
+      lock(1, 6, [less(3), more(15)], ["*", "/"]),
       iso(2, 12, [{ k: "part", n: 1, d: 4 }], [W(3)], SOLVE_8_3, { fine: 1 }),
     ],
   },
@@ -224,13 +225,16 @@ export function createWorld(index, seed, run = 0) {
         left: copy(r.left),
         right: copy(r.right),
         racks: copyRacks(r.racks),
-        xs: r.xs ? r.xs.slice() : null,
-        clues: r.clues ? r.clues.map((c) => ({ ...c })) : null,
       },
       ops: r.ops || null,
-      clue: r.clues ? { ...r.clues[0] } : null,
-      /** the sentence the student forged, when the pans cannot write it themselves */
+      clue: r.clue ? { ...r.clue } : null,
+      /** a lock's two demands, how many are met, and the operations spent on them */
+      bolts: r.bolts ? r.bolts.map((b) => ({ ...b })) : null,
+      drawn: 0,
+      used: [],
+      /** the two sides the student forged, when the pans cannot write them themselves */
       text: "",
+      tail: "",
       built: 0,
       /** the machine moves made here, stamped over the door once it opens */
       trail: [],
@@ -241,8 +245,8 @@ export function createWorld(index, seed, run = 0) {
       solved: 0,
       alone: 0, // 1 while the crate stands alone on a level beam
       misses: 0, // opens the hints
-      wrong: 0, // wrong tries since the crate was last swapped
-      crate: 0, // index into the authored xs or clues
+      slips: {}, // wrong numbers with these numbers, by kind of move
+      crate: 0, // how many times the room has changed its numbers
       angle: 0,
       av: 0,
     };

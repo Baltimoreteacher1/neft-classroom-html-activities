@@ -208,30 +208,104 @@ export function cancelPairs(items) {
   return out;
 }
 
-/* ---------- building an equation: the Clue Forge and the Lockmaker ---------- */
+/** How whole and how few the crates are: n and d of the n/d crates on the pans. */
+export function crateFraction(left, right) {
+  const u = units(left) + units(right);
+  const g = gcd(u, UNIT);
+  return { n: u / g, d: UNIT / g };
+}
 
 /**
- * The left pan for "first op second", where one of the two is the unknown:
+ * The pan with x on it: once its blocks and balloons weigh nothing together they
+ * all cancel, whether that took one move or several smaller ones.
+ */
+export function cancelAll(items) {
+  const loose = (it) => it.k === "w" || it.k === "b";
+  return units(items) && items.some((it) => it.k === "b") && known(items) === 0
+    ? items.filter((it) => !loose(it))
+    : cancelPairs(items);
+}
+
+/* ---------- building an equation: the Clue Forge and the Lockmaker ---------- */
+
+/** The most crates (or parts of one) a written equation may put on a pan. */
+export const FORGE_MAX = 24;
+
+/**
+ * A pan for "first op second", where one of the two is the unknown:
  * `first` is "x" (x − n) or "n" (n − x).
  */
 export function exprItems(op, first, n) {
   const x = { k: "x" };
-  if (op === "+") return [x, { k: "w", v: n }];
-  if (op === "-") return first === "x" ? [x, { k: "b", v: n }] : [{ k: "w", v: n }, { k: "nx" }];
+  const w = { k: "w", v: n };
+  if (op === "+") return first === "x" ? [x, w] : [w, x];
+  if (op === "-") return first === "x" ? [x, { k: "b", v: n }] : [w, { k: "nx" }];
   if (op === "*") return Array.from({ length: n }, () => ({ k: "x" }));
   if (first === "n") return [{ k: "inv", v: n }];
   return n === 1 ? [x] : n === 2 ? [{ k: "half" }] : [{ k: "part", n: 1, d: n }];
 }
 
-/** Whether a built sentence says the clue. Addition and multiplication may be turned round. */
-export function saysClue(clue, op, first, n, total) {
-  return op === clue.op && n === clue.n && total === clue.total && (op === "+" || op === "*" || first === "x");
+const OP_OF = { "+": "+", "−": "-", "×": "*", "÷": "/" };
+
+/** What the student typed, spaced and with real signs: "x-8=5" becomes "x − 8 = 5". */
+export const tidy = (text) =>
+  String(text)
+    .replace(/\s+/g, "")
+    .replace(/X/g, "x")
+    .replace(/[-–]/g, "−")
+    .replace(/[*·]/g, "×")
+    .replace(/\//g, "÷")
+    .replace(/[^\dx+−×÷=]/g, "")
+    .replace(/[+−×÷=]/g, " $& ")
+    .replace(/ {2,}/g, " ")
+    .trim();
+
+function readSide(text) {
+  const s = text.replace(/ /g, "");
+  let m;
+  if (/^\d+$/.test(s)) return { items: [{ k: "w", v: +s }], total: +s, nums: [+s] };
+  if (s === "x") return { items: [{ k: "x" }], x: 1, nums: [] };
+  if ((m = /^(\d+)x$/.exec(s))) return { x: 1, op: "*", first: "n", n: +m[1] };
+  if ((m = /^x([+−×÷])(\d+)$/.exec(s))) return { x: 1, op: OP_OF[m[1]], first: "x", n: +m[2] };
+  if ((m = /^(\d+)([+−×÷])x$/.exec(s))) return { x: 1, op: OP_OF[m[2]], first: "n", n: +m[1] };
+  if ((m = /^(\d+)([+−])(\d+)$/.exec(s)))
+    return { items: [{ k: "w", v: +m[1] }, { k: m[2] === "+" ? "w" : "b", v: +m[3] }], nums: [+m[1], +m[3]] };
+  return null;
+}
+
+/**
+ * Read a written equation: two sides, one x, whole numbers.
+ * @returns {{left: any, right: any, text: string[]} | {error: "shape" | "size" | "big"}}
+ */
+export function readEquation(typed) {
+  const text = tidy(typed).split(" = ");
+  const sides = text.map(readSide);
+  if (sides.length !== 2 || !sides[0] || !sides[1] || !sides[0].x === !sides[1].x) return { error: "shape" };
+  for (const s of sides) {
+    const nums = s.nums || [s.n];
+    if (nums.some((n) => n < 1 || n > 200)) return { error: "big" };
+    if ((s.op === "*" || (s.op === "/" && s.first === "x")) && s.n > FORGE_MAX) return { error: "size" };
+    s.items ||= exprItems(s.op, s.first, s.n);
+  }
+  return { left: sides[0], right: sides[1], text };
+}
+
+const commutes = (op) => op === "+" || op === "*";
+/** Whether a written equation says the clue. Sides may trade places; so may the parts of a sum or product. */
+export function saysClue(clue, eq) {
+  const [a, b] = eq.left.x ? [eq.left, eq.right] : [eq.right, eq.left];
+  return a.op === clue.op && a.n === clue.n && b.total === clue.total && (commutes(a.op) || a.first === (clue.first || "x"));
 }
 
 /** The number a clue describes. */
-export function clueValue({ op, n, total }) {
+export function clueValue({ op, first, n, total }) {
+  if (first === "n" && op === "-") return n - total;
+  if (first === "n" && op === "/") return n / total;
   return op === "+" ? total - n : op === "-" ? total + n : op === "*" ? total / n : total * n;
 }
+
+/** Whether a lock's known pan is what this bolt asks for. */
+export const boltFits = (bolt, total) => (bolt.k === "more" ? total > bolt.v : total > 1 && total < bolt.v);
 
 /* ---------- fresh numbers ---------- */
 
@@ -255,41 +329,56 @@ export function subsetSums(blocks) {
   return sums;
 }
 
-/** Four different crate weights the racks can balance, the first being the room's own. */
-function crateRun(g, racks, offset) {
+function keypadRoom(g, offset, racks) {
   const sums = subsetSums(racks.flat());
   const ok = [];
-  for (let x = 3; x <= 12; x++) if (sums.has(x + offset)) ok.push(x);
-  return shuffle(g, ok).slice(0, 4);
+  for (let x = 3; x <= 18; x++) if (sums.has(x + offset)) ok.push(x);
+  return { x: pick(g, ok), left: offset ? [X, W(offset)] : [X], right: [], rackItems: racks.map((r) => r.map(W)) };
 }
 
-function keypadRoom(g, offset, racks) {
-  const xs = crateRun(g, racks, offset);
-  return { x: xs[0], xs, left: offset ? [X, W(offset)] : [X], right: [], rackItems: racks.map((r) => r.map(W)) };
+/**
+ * What the two bolts of a lock ask of the known pan. Neither can be met by the
+ * laziest lock (x + 1, or x ÷ x), and each leaves more than one way to do it.
+ */
+function boltsFor(g, x, ops) {
+  const less = ops.includes("-") ? randInt(g, 4, Math.max(4, Math.floor(x / 2) + 1)) : x % 2 ? x / 3 + 1 : x / 2;
+  const more = ops.includes("+") ? x + randInt(g, 4, 9) : 2 * x + randInt(g, 1, x - 1);
+  return shuffle(g, [
+    { k: "more", v: more },
+    { k: "less", v: less },
+  ]);
 }
-
 /** A lock the student builds: the crate's weight is stamped on it. */
-function lockRoom(g, pool) {
-  const xs = shuffle(g, pool).slice(0, 3);
-  return { x: xs[0], xs, left: [], right: [] };
+function lockRoom(g, pool, ops = ["+", "-", "*", "/"]) {
+  const x = pick(g, pool);
+  return { x, bolts: boltsFor(g, x, ops), left: [], right: [] };
 }
+
+/** Blocks for the two racks (the first is up on its ledge): each set makes a dozen different weights. */
+const RACKS = [
+  [[1, 2], [5, 9]],
+  [[2, 3], [6, 8]],
+  [[1, 4], [7, 6]],
+  [[3, 1], [8, 5]],
+  [[2, 4], [5, 7]],
+];
 
 const isolate = (x, left, right) => ({ x, left, right });
 
 /** x + a = b */
 function plusRoom(g) {
-  const x = randInt(g, 3, 12);
-  const a = randInt(g, 2, 9);
+  const x = randInt(g, 4, 24);
+  const a = randInt(g, 3, 12);
   return isolate(x, [X, W(a)], [W(x + a)]);
 }
 /** x − a = b */
 function minusRoom(g, lo = 2) {
-  const a = randInt(g, lo, 7);
-  const x = randInt(g, a + 3, 16);
+  const a = randInt(g, lo, 9);
+  const x = randInt(g, a + 3, 28);
   return isolate(x, [X, B(a)], [W(x - a)]);
 }
 /** kx = t */
-function timesRoom(g, factors, lo = 3, hi = 9) {
+function timesRoom(g, factors, lo = 3, hi = 12) {
   const k = pick(g, factors);
   const x = randInt(g, lo, hi);
   return isolate(x, Array.from({ length: k }, () => X), [W(k * x)]);
@@ -297,73 +386,101 @@ function timesRoom(g, factors, lo = 3, hi = 9) {
 /** x ÷ d = q */
 function shareRoom(g, divisors) {
   const d = pick(g, divisors);
-  const q = randInt(g, 2, Math.min(9, Math.floor(36 / d)));
+  const q = randInt(g, 2, Math.min(12, Math.floor(40 / d)));
   return isolate(d * q, d === 2 ? [{ k: "half" }] : [{ k: "part", n: 1, d }], [W(q)]);
 }
 
-function clueRoom(g, op) {
-  const clue = () => {
-    if (op === "-") {
-      const n = randInt(g, 3, 9);
-      return { op, n, total: randInt(g, 2, 12), say: pick(g, ["clueDecreased", "clueLess", "clueTaken"]) };
-    }
-    if (op === "/") return { op, n: randInt(g, 2, 6), total: randInt(g, 2, 6), say: "clueDivided" };
-    if (op === "*") return { op, n: randInt(g, 2, 6), total: 0, say: "clueTimes" };
-    const n = randInt(g, 3, 9);
-    return { op, n, total: n + randInt(g, 3, 12), say: "clueAdded" };
-  };
-  const clues = [];
-  while (clues.length < 3) {
-    const c = clue();
-    if (c.op === "*") c.total = c.n * randInt(g, 3, 9);
-    if (!clues.some((o) => clueValue(o) === clueValue(c))) clues.push(c);
+/** Ways to say each kind of clue: the numbers in equation order, or the total first. */
+const SAY = {
+  "+x": [["clueAdded"], ["clueMoreT"]],
+  "-x": [["clueDecreased", "clueLess", "clueTaken"], ["clueLessT"]],
+  "-n": [["clueFrom"], ["clueFromT"]],
+  "*x": [["clueTimes"], ["clueTimesT"]],
+  "/x": [["clueDivided"], ["clueDividedT"]],
+  "/n": [["clueInto"], ["clueIntoT"]],
+};
+/** Any number of a clue can be drawn as crates or parts, so a wrong equation is weighed truthfully too. */
+const CLUE = {
+  "+x": (g) => {
+    const n = randInt(g, 3, 12);
+    return { n, total: n + randInt(g, 3, 12) };
+  },
+  "-x": (g) => ({ n: randInt(g, 3, 12), total: randInt(g, 2, 12) }),
+  "-n": (g) => {
+    const total = randInt(g, 3, 12);
+    return { n: total + randInt(g, 3, 12), total };
+  },
+  "*x": (g) => {
+    const n = randInt(g, 2, 6);
+    return { n, total: n * randInt(g, 3, Math.min(9, Math.floor(FORGE_MAX / n))) };
+  },
+  "/x": (g) => ({ n: randInt(g, 2, 6), total: randInt(g, 2, 6) }),
+  "/n": (g) => {
+    const total = randInt(g, 2, 6);
+    return { n: total * randInt(g, 3, Math.min(9, Math.floor(FORGE_MAX / total))), total };
+  },
+};
+function clueRoom(g, kind) {
+  for (;;) {
+    const { n, total } = CLUE[kind](g);
+    // Two equal numbers would hide which goes where.
+    if (n === total) continue;
+    const clue = { say: pick(g, pick(g, SAY[kind])), op: kind[0], first: kind[1], n, total };
+    return { x: clueValue(clue), clue, left: [], right: [] };
   }
-  return { x: clueValue(clues[0]), clues, left: [], right: [] };
 }
 
 const MAKERS = {
   counterweight: (g) => [
-    keypadRoom(g, 0, [[1, 2], shuffle(g, [3, 5])]),
-    keypadRoom(g, randInt(g, 1, 3), [[3, 4], shuffle(g, [1, 6])]),
+    keypadRoom(g, 0, pick(g, RACKS)),
+    keypadRoom(g, randInt(g, 1, 4), pick(g, RACKS)),
   ],
   "twin-crane": (g) => {
-    const x = randInt(g, 6, 11);
-    const a = randInt(g, 3, 6);
+    const x = randInt(g, 9, 24);
+    const a = randInt(g, 3, 9);
     const p = randInt(g, 1, a - 1);
     return [plusRoom(g), isolate(x, [X, W(a)], [W(p), W(x + a - p)]), minusRoom(g)];
   },
   splitter: (g) => {
-    const c = randInt(g, 1, 3);
-    const x = randInt(g, 3, 8);
-    return [timesRoom(g, [3, 4], 3, 8), shareRoom(g, [2]), isolate(x, [X, X, W(c)], [W(2 * x + c)])];
+    const c = randInt(g, 1, 5);
+    const x = randInt(g, 3, 12);
+    return [timesRoom(g, [3, 4]), shareRoom(g, [2]), isolate(x, [X, X, W(c)], [W(2 * x + c)])];
   },
   lockmaker: (g) => [lockRoom(g, [4, 5, 6, 7, 8, 9]), lockRoom(g, [6, 8, 9, 10, 12])],
-  "clue-forge": (g) => [clueRoom(g, "-"), clueRoom(g, "/"), clueRoom(g, pick(g, ["-", "+", "*"]))],
+  // Three kinds of clue out of six, in any order: one never tells you the next.
+  "clue-forge": (g) =>
+    shuffle(g, Object.keys(SAY))
+      .slice(0, 3)
+      .map((kind) => clueRoom(g, kind)),
   "far-side": (g) => {
-    const x = randInt(g, 4, 11);
-    const a = randInt(g, 3, 7);
-    const y = randInt(g, 3, 8);
-    const b = randInt(g, y + 1, y + 3);
-    const c = randInt(g, 2, y);
+    const x = randInt(g, 4, 24);
+    const a = randInt(g, 3, 12);
+    const y = randInt(g, 4, 20);
+    const b = randInt(g, 4, 12);
+    const c = randInt(g, 2, Math.min(y, b) - 1);
     return [
       isolate(x, [W(x + a)], [X, W(a)]),
-      lockRoom(g, [6, 7, 8, 9, 10, 11]),
+      lockRoom(g, [6, 7, 8, 9, 10, 11], ["+", "-"]),
       isolate(y, [X, W(b)], [W(c), W(y + b - c)]),
     ];
   },
   backfire: (g) => {
-    const x = randInt(g, 8, 14);
-    const a = randInt(g, 3, 6);
+    const x = randInt(g, 11, 28);
+    const a = randInt(g, 3, 7);
     const p = randInt(g, 2, x - a - 2);
     return [minusRoom(g, 3), plusRoom(g), isolate(x, [X, B(a)], [W(p), W(x - a - p)])];
   },
-  "press-room": (g) => [timesRoom(g, [4]), lockRoom(g, [6, 8, 9, 10, 12]), shareRoom(g, [4])],
-  overload: (g) => [shareRoom(g, [3, 4]), timesRoom(g, [4, 5], 3, 8), shareRoom(g, [2, 5, 6])],
+  "press-room": (g) => [timesRoom(g, [4]), lockRoom(g, [6, 8, 9, 10, 12], ["*", "/"]), shareRoom(g, [4])],
+  overload: (g) => [shareRoom(g, [3, 4]), timesRoom(g, [4, 5]), shareRoom(g, [2, 5, 6])],
 };
 
 /** What two sets of rooms must differ in to count as new numbers. */
 export const roomSignature = (r) =>
-  r.clues ? `${r.clues[0].op}${r.clues[0].n}=${r.clues[0].total}` : r.xs && !r.left.length ? `lock${r.xs}` : `${equationText(r.left, r.right)}@${r.x}`;
+  r.clue
+    ? `${r.clue.first}${r.clue.op}${r.clue.n}=${r.clue.total}`
+    : r.bolts
+      ? `lock${r.x}${r.bolts.map((b) => b.k + b.v)}`
+      : `${equationText(r.left, r.right)}@${r.x}`;
 
 /**
  * Fresh numbers for one level: the same idea, a new decision. Pure: the same
@@ -376,8 +493,20 @@ export function generate(id, run) {
   const g = { rng: (salt ^ Math.imul(run | 0, 2654435761)) >>> 0 || 1 };
   for (;;) {
     const rooms = MAKERS[id](g);
-    const locks = rooms.filter((r) => r.xs && !r.left.length);
+    const locks = rooms.filter((r) => r.bolts);
     if (new Set(rooms.map(roomSignature)).size === rooms.length && new Set(locks.map((r) => r.x)).size === locks.length)
       return rooms;
+  }
+}
+
+/**
+ * The numbers a room takes after two wrong ones: the same idea, another crate.
+ * Pure, so a rewind or a replay meets the same ones.
+ * @param {string} id @param {number} run @param {number} i room @param {number} crate how many changes @param {number} x the crate to avoid
+ */
+export function freshRoom(id, run, i, crate, x) {
+  for (let s = 0; ; s++) {
+    const r = generate(id, Math.imul(run + 17, 7919) ^ Math.imul(crate * 64 + s, 104729) ^ 0x5bd1e995)[i];
+    if (r.x !== x) return r;
   }
 }

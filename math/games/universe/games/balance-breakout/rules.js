@@ -12,17 +12,21 @@ import { q } from "../../runtime/sim.js";
 import {
   balanced,
   beamText,
+  boltFits,
+  cancelAll,
   cancelPairs,
   compare,
   copies,
+  crateFraction,
   equationText,
   exprItems,
+  freshRoom,
   groupProblem,
   isolated,
   known,
   oneGroup,
+  readEquation,
   saysClue,
-  clueValue,
   units,
   weight,
 } from "./math.js";
@@ -37,9 +41,8 @@ const CRATES_MAX = 6;
 /** A room built to be overloaded takes this many before the machine refuses. */
 const CRATES_BIG = 24;
 const WEIGHT_MAX = 200;
-const KEYS_PER_CRATE = 3;
-/** A clue has only a few ways to be built, so it is changed sooner. */
-const BUILDS_PER_CLUE = 2;
+/** Wrong numbers of one kind before the room takes new ones: working it out pays, counting does not. */
+const SLIPS = 2;
 const TILT_PER_UNIT = 0.035;
 const TILT_MAX = 0.32;
 
@@ -47,9 +50,9 @@ export const roomAt = (w, i) => w.rooms[i];
 export const isLevel = (r) => balanced(r.left, r.right, r.x);
 export const panOf = (r, pan) => (pan === "left" ? r.left : r.right);
 
-/** The equation as the room writes it (a forged one keeps the student's own order). */
+/** The equation as the room writes it (a forged one keeps the student's own words and order). */
 export const roomText = (r, sign = "=") =>
-  r.text ? `${r.text} ${sign} ${r.right[0]?.v ?? 0}` : equationText(r.left, r.right, sign);
+  r.text ? `${r.text} ${sign} ${r.tail || (r.right[0]?.v ?? 0)}` : equationText(r.left, r.right, sign);
 /** What the beam is showing right now: the same sentence with =, < or >. */
 export const roomShows = (r) => roomText(r, "<=>"[compare(r.left, r.right, r.x) + 1]);
 
@@ -89,7 +92,7 @@ function settleRoom(w, r, ev, before) {
   // A balloon and a block of the same size on one pan cancel out: they pop together.
   for (const pan of ["left", "right"]) {
     const items = panOf(r, pan);
-    const kept = cancelPairs(items);
+    const kept = r.mode === "isolate" ? cancelAll(items) : cancelPairs(items);
     if (kept.length !== items.length) {
       items.length = 0;
       items.push(...kept);
@@ -124,8 +127,8 @@ function resetRoom(w, r) {
   r.tools = LEVELS[w.level].rooms[r.i].tools.slice();
   r.alone = 0;
   r.built = 0;
-  r.text = "";
-  r.trail = [];
+  r.text = r.tail = "";
+  if (r.mode !== "make") r.trail = [];
   w.carry = null;
 }
 
@@ -199,6 +202,8 @@ function stamp(d) {
 
 /** A legal move on both pans: `useful` when it brings x closer to standing alone. */
 function moved(w, r, ev, useful, key, away, vars, detail) {
+  // On a tipped beam nothing is "still level": the same change twice keeps it tipped.
+  if (!isLevel(r)) return miss(w, r, ev, "stillTipped", { eq: beamText(r.left, r.right, r.x) }, detail);
   if (!useful)
     return miss(w, r, ev, away, vars, detail, { misconception: "equation-not-inverse-operation" });
   if (r.trail) r.trail.push(stamp(detail));
@@ -217,27 +222,81 @@ function moved(w, r, ev, useful, key, away, vars, detail) {
 const whole = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
 /** Crates on both pans, counted in halves. */
 const crates = (r) => (units(r.left) + units(r.right)) / 360;
-/** Every whole crate is whole: nothing is sawn. */
-const uncut = (r) => units(r.left) % 720 === 0 && units(r.right) % 720 === 0;
-
 function solveRoom(w, r, ev) {
   r.solved = 1;
   w.solids[r.gate].open = 1;
   ev.push({ type: "solved", room: r.i });
 }
 
-/** A built sentence was wrong: after a few, the vault brings another so trying them all does not work. */
-function swap(w, r, ev, list) {
-  r.crate = ((r.crate || 0) + 1) % list.length;
-  r.wrong = 0;
+/** Count a wrong number of this kind. True when it is one too many for these numbers. */
+function slip(r, kind) {
+  r.slips ||= {};
+  r.slips[kind] = (r.slips[kind] || 0) + 1;
+  return r.slips[kind] >= SLIPS;
+}
+
+/** Give a room its next numbers: the same idea with another crate. */
+function renumber(w, r) {
+  const plan = LEVELS[w.level].rooms[r.i];
+  const f = freshRoom(LEVELS[w.level].id, w.run | 0, r.i, r.crate, r.x);
+  r.x = f.x;
+  r.init = {
+    left: f.left,
+    right: f.right,
+    racks: f.rackItems ? plan.racks.map((k, j) => ({ x: k.x, y: k.y, items: f.rackItems[j] })) : plan.racks,
+  };
+  if (f.clue) r.clue = f.clue;
+  // The bolts already drawn stay drawn: only what the next one asks for moves with the crate.
+  if (f.bolts) r.bolts = r.bolts ? r.bolts.map((b) => f.bolts.find((o) => o.k === b.k)) : f.bolts;
+  r.slips = {};
   resetRoom(w, r);
+}
+
+function swap(w, r, ev) {
+  r.crate = (r.crate || 0) + 1;
+  renumber(w, r);
   ev.push({ type: "swap", room: r.i });
+}
+
+/** The wrong numbers tried in a room, as something that can be kept when time runs back. */
+export const tallyOf = (r) => ({ crate: r.crate || 0, slips: { ...r.slips } });
+/** The larger of two tallies: more changes of numbers, or more slips with the same ones. */
+export function laterTally(a, b) {
+  if (!a || !b) return a || b;
+  if (a.crate !== b.crate) return a.crate > b.crate ? a : b;
+  const slips = { ...a.slips };
+  for (const [k, n] of Object.entries(b.slips)) slips[k] = Math.max(slips[k] || 0, n);
+  return { crate: a.crate, slips };
+}
+
+/** A checkpoint saved by an older build: give its rooms what this one expects. */
+export function upgradeWorld(w) {
+  for (const r of w.rooms) {
+    r.slips ||= {};
+    r.crate ||= 0;
+    r.used ||= [];
+    r.drawn ||= 0;
+    if (r.mode === "make" && !r.solved && !r.bolts) renumber(w, r);
+  }
+  return w;
 }
 
 function apply(w, a, ev) {
   const r = a.room !== undefined ? roomAt(w, a.room) : null;
   const before = r ? isLevel(r) : false;
   switch (a.type) {
+    // After a rewind or a restart: the tries already spent in this room stay spent.
+    case "recall": {
+      const now = tallyOf(r);
+      const t = laterTally(now, a.tally);
+      if (r.solved) return;
+      if (t.crate > now.crate) {
+        r.crate = t.crate;
+        renumber(w, r);
+      }
+      r.slips = { ...t.slips };
+      return;
+    }
     case "rackTake": {
       const rack = r.racks[a.rack];
       if (w.carry || !rack.items[a.index]) return;
@@ -291,11 +350,13 @@ function apply(w, a, ev) {
         return;
       }
       // Adding moves toward x alone only when it cancels a balloon on x's side.
-      const useful = [...r.left, ...r.right].some((it) => it.k === "b" && it.v === a.v);
+      // Several small blocks do as well as one: each takes part of its pull away.
+      const pull = -known(units(r.left) ? r.left : r.right);
+      const useful = a.v <= pull;
       r.left.push({ k: "w", v: a.v });
       r.right.push({ k: "w", v: a.v });
       ev.push({ type: "crane", room: r.i, v: a.v, dir: 1 });
-      moved(w, r, ev, useful, "craneAdded", "craneAddedAway", { v: a.v }, { add: a.v });
+      moved(w, r, ev, useful, a.v === pull ? "craneAdded" : "craneAddedPart", "craneAddedAway", { v: a.v }, { add: a.v });
       break;
     }
     case "craneBalloon": {
@@ -305,8 +366,7 @@ function apply(w, a, ev) {
         return;
       }
       // Taking away moves toward x alone only when it cancels a block beside x.
-      const xPan = units(r.left) ? r.left : r.right;
-      const useful = xPan.some((it) => it.k === "w" && it.v === a.v);
+      const useful = a.v <= known(units(r.left) ? r.left : r.right);
       r.left.push({ k: "b", v: a.v });
       r.right.push({ k: "b", v: a.v });
       ev.push({ type: "crane", room: r.i, v: a.v, dir: 1, balloon: 1 });
@@ -314,56 +374,61 @@ function apply(w, a, ev) {
       break;
     }
     case "make": {
-      if (r.mode !== "make" || r.solved || !r.ops.includes(a.op)) return;
+      if (r.mode !== "make" || r.solved || !r.ops.includes(a.op) || r.used?.includes(a.op)) return;
       const times = a.op === "*" || a.op === "/";
       if (!whole(a.n, times ? 2 : 1, times ? TIMES_MAX : CRANE_MAX) || !whole(a.total, 1, WEIGHT_MAX)) return;
       r.left = exprItems(a.op, "x", a.n);
       r.right = [{ k: "w", v: a.total }];
       r.alone = 0;
-      const ok = isLevel(r);
+      const truth = isLevel(r);
+      const bolt = r.bolts?.[r.drawn];
+      const ok = truth && (!bolt || boltFits(bolt, a.total));
       const eq = roomShows(r);
       ev.push({ type: "build", room: r.i });
-      if (!ok) r.misses = (r.misses || 0) + 1;
-      if (!ok) r.wrong = (r.wrong || 0) + 1;
-      const swapped = !ok && r.wrong >= KEYS_PER_CRATE;
+      let key = "makeOk";
+      if (ok) {
+        r.drawn = (r.drawn || 0) + 1;
+        (r.used ||= []).push(a.op);
+        (r.trail ||= []).push(eq);
+        if (r.bolts && r.drawn < r.bolts.length) key = "makeNext";
+      } else {
+        r.misses = (r.misses || 0) + 1;
+        // A true lock that does not suit the bolt is not a wrong number.
+        key = truth ? "makeOther" : slip(r, "make") ? "makeSwap" : "makeWrong";
+      }
       ev.push({
         type: "outcome",
         ok,
-        key: ok ? "makeOk" : swapped ? "makeSwap" : "makeWrong",
+        key,
         vars: { eq, x: r.x },
         mechanic: "equation-solution",
         lesson: lesson(w),
         detail: { op: a.op, n: a.n, total: a.total, eq },
       });
-      if (swapped) {
-        swap(w, r, ev, r.init.xs);
-        r.x = r.init.xs[r.crate];
-      }
-      if (ok) solveRoom(w, r, ev);
+      if (key === "makeSwap") swap(w, r, ev);
+      if (key === "makeOk") solveRoom(w, r, ev);
       return;
     }
     case "forge": {
       if (r.mode !== "forge" || r.solved || r.built) return;
-      if (!["+", "-", "*", "/"].includes(a.op) || (a.first !== "x" && a.first !== "n")) return;
-      const times = a.op === "*" || a.op === "/";
-      if (!whole(a.n, times ? 2 : 1, times ? TIMES_MAX : CRANE_MAX) || !whole(a.total, 0, WEIGHT_MAX)) return;
-      const sign = { "+": "+", "-": "−", "*": "×", "/": "÷" }[a.op];
+      const said = readEquation(a.text);
+      if (said.error) return;
       const clue = r.clue;
-      r.left = exprItems(a.op, a.first, a.n);
-      r.right = [{ k: "w", v: a.total }];
-      // Times is written the sixth grade way; the rest keeps the order it was built in.
-      r.text = a.op === "*" ? `${a.n}x` : a.first === "x" ? `x ${sign} ${a.n}` : `${a.n} ${sign} x`;
-      const ok = saysClue(clue, a.op, a.first, a.n, a.total);
+      r.left = said.left.items;
+      r.right = said.right.items;
+      [r.text, r.tail] = said.text;
+      const ok = saysClue(clue, said);
       const eq = roomShows(r);
       ev.push({ type: "build", room: r.i });
       let key = "forgeOk";
       let misconception;
       if (!ok) {
         r.misses = (r.misses || 0) + 1;
-        r.wrong = (r.wrong || 0) + 1;
-        const turned = a.op === clue.op && a.n === clue.n && a.total === clue.total;
-        if (turned) misconception = a.op === "/" ? "op-reversed-division" : "op-reversed-subtraction";
-        key = r.wrong >= BUILDS_PER_CLUE ? "forgeSwap" : turned ? "forgeOrder" : a.n !== clue.n || a.total !== clue.total ? "forgeNumbers" : "forgeOp";
+        const [side, plain] = said.left.x ? [said.left, said.right] : [said.right, said.left];
+        const placed = side.n === clue.n && plain.total === clue.total;
+        const turned = placed && side.op === clue.op;
+        if (turned) misconception = side.op === "/" ? "op-reversed-division" : "op-reversed-subtraction";
+        key = slip(r, "forge") ? "forgeSwap" : turned ? "forgeOrder" : placed ? "forgeOp" : "forgeNumbers";
       }
       ev.push({
         type: "outcome",
@@ -373,14 +438,10 @@ function apply(w, a, ev) {
         mechanic: "equation-solution",
         lesson: lesson(w),
         misconception,
-        detail: { op: a.op, first: a.first, n: a.n, total: a.total, eq },
+        detail: { eq },
       });
       if (ok) r.built = 1;
-      else if (key === "forgeSwap") {
-        swap(w, r, ev, r.init.clues);
-        r.clue = { ...r.init.clues[r.crate] };
-        r.x = clueValue(r.clue);
-      }
+      else if (key === "forgeSwap") swap(w, r, ev);
       // A wrong sentence may weigh the same by chance: the words still do not say it.
       return;
     }
@@ -390,7 +451,9 @@ function apply(w, a, ev) {
       if (!it || it.k !== "w" || !whole(a.a, 1, WEIGHT_MAX) || !whole(a.b, 1, WEIGHT_MAX)) return;
       if (a.a + a.b !== it.v) {
         const vars = { a: a.a, b: a.b, sum: a.a + a.b, v: it.v };
-        miss(w, r, ev, "splitWrong", vars, { split: it.v, into: [a.a, a.b] });
+        const again = slip(r, "split");
+        miss(w, r, ev, again ? "splitSwap" : "splitWrong", vars, { split: it.v, into: [a.a, a.b] });
+        if (again) swap(w, r, ev);
         return;
       }
       items.splice(a.index, 1, { k: "w", v: a.a }, { k: "w", v: a.b });
@@ -429,20 +492,23 @@ function apply(w, a, ev) {
         const n = a[pan] | 0;
         if (divide ? n * a.k === c : n === c * a.k) continue;
         const vars = { k: a.k, n, c, total: n * a.k };
-        miss(w, r, ev, divide ? "groupsWrong" : "copiesWrong", vars, detail);
+        const again = slip(r, a.type);
+        miss(w, r, ev, (divide ? "groups" : "copies") + (again ? "Swap" : "Wrong"), vars, detail);
+        if (again) swap(w, r, ev);
         return;
       }
-      const was = uncut(r);
-      const before2 = crates(r);
+      const was = crateFraction(r.left, r.right);
       const make = divide ? oneGroup : copies;
       r.left = make(r.left, a.k);
       r.right = make(r.right, a.k);
       ev.push({ type: a.type, room: r.i, k: a.k });
-      // Whole crates, fewer of them: closer. Cut crates or more of them: further away.
-      const useful = divide ? uncut(r) : !was && uncut(r) && (r.fine || before2 % 2 === 1);
-      const key = divide ? "divided" : "multiplied";
+      // Fewer crates or bigger pieces, and nothing traded for it: closer, in one press or in several.
+      const now = crateFraction(r.left, r.right);
+      const useful = now.n <= was.n && now.d <= was.d && now.n + now.d < was.n + was.d;
+      const key = divide ? "divided" : now.d > 1 ? "multipliedPart" : "multiplied";
+      const away = divide ? "dividedAway" : "multipliedAway";
       const vars = { k: a.k, eq: equationText(r.left, r.right) };
-      moved(w, r, ev, useful, key, `${key}Away`, vars, detail);
+      moved(w, r, ev, useful, key, away, vars, detail);
       break;
     }
     case "reset":
@@ -461,20 +527,17 @@ function apply(w, a, ev) {
       const vars = { value: a.value, eq };
       let key = ok ? "keypadOk" : forge && !r.built ? "keypadNotBuilt" : !level ? "keypadTilted" : !ready ? "keypadNotAlone" : "keypadWrong";
       let misconception;
+      let again = false;
       if (!ok && ready) {
         const given = [...r.left, ...r.right]
           .filter((it) => it.k === "w")
           .reduce((s, it) => s + it.v, 0);
-        if (a.value === weight(r.right, r.x) || a.value === given)
+        const plain = units(r.left) || r.left.some((it) => it.k === "nx" || it.k === "inv") ? r.right : r.left;
+        if (a.value === weight(plain, r.x) || a.value === given)
           misconception = "equation-answered-with-given-number";
-        // First the method, then the student's own number worked through, then a new crate.
-        r.wrong = (r.wrong || 0) + 1;
-        if (r.wrong > 1) {
-          key = "keypadCheck";
-          vars.l = weight(r.left, a.value);
-          vars.r = weight(r.right, a.value);
-        }
-        if ((r.mode === "keypad" || forge) && r.wrong >= KEYS_PER_CRATE) key = forge ? "forgeSwap" : "keypadSwap";
+        // First the method, then other numbers. What a side comes to is never said: it can be x itself.
+        again = slip(r, "door");
+        if (again) key = forge ? "keypadSwapClue" : "keypadSwap";
       }
       if (!ok) r.misses = (r.misses || 0) + 1;
       ev.push({
@@ -487,15 +550,7 @@ function apply(w, a, ev) {
         misconception,
         detail: { value: a.value, eq },
       });
-      if (key === "keypadSwap") {
-        const xs = r.init?.xs || LEVELS[w.level].rooms[r.i].xs;
-        swap(w, r, ev, xs);
-        r.x = xs[r.crate];
-      } else if (key === "forgeSwap") {
-        swap(w, r, ev, r.init.clues);
-        r.clue = { ...r.init.clues[r.crate] };
-        r.x = clueValue(r.clue);
-      }
+      if (again) swap(w, r, ev);
       if (ok) solveRoom(w, r, ev);
       return;
     }
