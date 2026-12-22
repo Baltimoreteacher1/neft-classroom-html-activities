@@ -162,6 +162,8 @@ function pick(el) {
   return hit && hit.img ? hit : concept;
 }
 function addPicture(card) {
+  // Finish has its own trophy; a stray equation beside it explains nothing.
+  if (card.closest(".fp-finish")) return;
   if (card.closest(".hw-vis") || card.textContent.trim().length < 80) return;
   if (card.querySelector(".hw-vis") || hasPicture(card)) return;
   var e = pick(card);
@@ -184,9 +186,16 @@ function addPicture(card) {
   cap.className = "hw-vis-cap";
   cap.innerHTML =
     '<span class="lang-en">Picture clue: </span><span class="lang-es" lang="es">Pista visual: </span>';
-  var w = document.createElement("strong");
-  w.textContent = e.en;
-  cap.appendChild(w);
+  [
+    ["en", e.en],
+    ["es", e.es || e.en],
+  ].forEach(function (pair) {
+    var w = document.createElement("strong");
+    w.className = "lang-" + pair[0];
+    w.lang = pair[0] === "es" && !e.es ? "en" : pair[0];
+    w.textContent = pair[1];
+    cap.appendChild(w);
+  });
   b.appendChild(img);
   b.appendChild(cap);
   fig.appendChild(b);

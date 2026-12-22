@@ -1,4 +1,16 @@
 import { readWeek, setNight, weekStartFor } from "./family-state.js";
+import { readLanguageMode, resolveHubLanguage } from "./hub-language.js";
+import { mountFinder, UNIT_NAMES } from "./lesson-finder.js";
+import { fetchNotes, mountRefresher } from "./refresher.js";
+import {
+  baseLesson,
+  hasSessionTwo,
+  lessonCatalog,
+  lessonPage,
+  lessonProgress,
+  planTonight,
+  unfinishedLesson,
+} from "./tonight-plan.js";
 
 const root = document.getElementById("tonight-hub");
 const replay = document.getElementById("hub-replay-days");
@@ -6,9 +18,21 @@ let storage = null;
 try {
   storage = localStorage;
 } catch {}
-const language =
-  new URLSearchParams(location.search).get("lang") || storage?.getItem("hw_lang_mode") || "en";
-const es = language === "es";
+const savedPreferences = () => {
+  try {
+    return JSON.parse(storage?.getItem("eduwonder.familyConnections.preferences.v1") || "{}") || {};
+  } catch {
+    return {};
+  }
+};
+// The same rule the rest of the hub uses, so a phone set to Spanish gets one Spanish page, not half of one.
+let es =
+  resolveHubLanguage({
+    queryLang: new URLSearchParams(location.search).get("lang") || "",
+    storedMode: readLanguageMode(storage),
+    saved: savedPreferences(),
+    browserLanguages: globalThis.navigator?.languages || [globalThis.navigator?.language || ""],
+  }).language === "es";
 document.documentElement.lang = es ? "es" : "en";
 const t = (en, spanish) => (es ? spanish : en);
 const iso = (date) =>
@@ -19,7 +43,7 @@ const addDays = (start, count) => {
   return iso(date);
 };
 const monday = weekStartFor();
-const dayLabels = es ? ["Lun", "Mar", "Mié", "Jue", "Vie"] : ["Mon", "Tue", "Wed", "Thu", "Fri"];
+const DAY_LABELS = { en: ["Mon", "Tue", "Wed", "Thu", "Fri"], es: ["Lun", "Mar", "Mié", "Jue", "Vie"] };
 const displayDay = (date) =>
   new Intl.DateTimeFormat(es ? "es-US" : "en-US", {
     weekday: "long",
@@ -81,7 +105,7 @@ function paintProgress() {
       paintProgress();
       paintReplay();
     });
-    label.append(input, document.createTextNode(dayLabels[i]));
+    label.append(input, document.createTextNode(DAY_LABELS[es ? "es" : "en"][i]));
     progress.append(label);
   }
   const badge = root.querySelector(".tonight-rhythm-badge");
@@ -126,15 +150,9 @@ async function mountVocabPeek(card, lessonId) {
     const cfg = await res.json();
     const vocab = Array.isArray(cfg?.vocabulary) ? cfg.vocabulary.slice(0, 6) : [];
     if (!vocab.length) return;
-    const box = document.createElement("div");
-    box.className = "tonight-vocab";
-    box.append(
-      safeText(
-        "p",
-        t("Words to know tonight (tap a word)", "Palabras clave de hoy (toca una palabra)"),
-        "tonight-vocab-head",
-      ),
-    );
+    const box = document.createElement("details");
+    box.className = "tonight-more tonight-vocab";
+    box.append(safeText("summary", t("Words to know", "Palabras clave")));
     const chips = document.createElement("div");
     chips.className = "tonight-vocab-chips";
     const defBox = safeText("p", "", "tonight-vocab-def");
@@ -165,17 +183,18 @@ async function mountVocabPeek(card, lessonId) {
 
     if (chips.children.length) {
       box.append(chips, defBox);
-      const rhythmHead = card.querySelector(".tonight-rhythm-head");
-      if (rhythmHead) card.insertBefore(box, rhythmHead);
-      else card.append(box);
+      card.querySelector(".tonight-more").after(box);
     }
   } catch {
     /* optional enrichment: stay silent when offline or in minimal test harness */
   }
 }
 
-function buildSparkCard() {
-  let idx = new Date().getDay() % TABLE_SPARKS.length;
+/** The lesson's own question first, when its notes have one; the general ones follow behind "Next question". */
+function buildSparkCard(lessonId) {
+  let sparks = TABLE_SPARKS;
+  let idx = new Date().getDay() % sparks.length;
+  let touched = false;
   const wrap = document.createElement("div");
   wrap.className = "tonight-spark";
   const copy = document.createElement("div");
@@ -185,15 +204,27 @@ function buildSparkCard() {
     t("1-minute table talk", "Conversación de 1 minuto en la mesa"),
     "tonight-spark-label",
   );
-  const q = safeText("p", es ? TABLE_SPARKS[idx].es : TABLE_SPARKS[idx].en, "tonight-spark-q");
+  const q = safeText("p", es ? sparks[idx].es : sparks[idx].en, "tonight-spark-q");
   q.setAttribute("aria-live", "polite");
   copy.append(lbl, q);
   const btn = safeText("button", t("Next question", "Otra pregunta"), "tonight-spark-btn");
   btn.type = "button";
   btn.addEventListener("click", () => {
-    idx = (idx + 1) % TABLE_SPARKS.length;
-    q.textContent = es ? TABLE_SPARKS[idx].es : TABLE_SPARKS[idx].en;
+    touched = true;
+    idx = (idx + 1) % sparks.length;
+    q.textContent = es ? sparks[idx].es : sparks[idx].en;
   });
+  if (lessonId)
+    fetchNotes(lessonId).then(
+      (notes) => {
+        const own = notes?.corner?.question;
+        if (touched || !own?.en || !own?.es) return;
+        sparks = [own, ...TABLE_SPARKS];
+        idx = 0;
+        q.textContent = es ? own.es : own.en;
+      },
+      () => {},
+    );
   wrap.append(copy, btn);
   return wrap;
 }
@@ -269,66 +300,176 @@ if (!week) {
   } catch {
     /* the pacing week remains available offline */
   }
-  const idx = Math.max(
-    0,
-    Math.min(4, Math.floor((new Date(`${today}T12:00:00`) - new Date(`${monday}T12:00:00`)) / 86400000)),
-  );
-  const tonight = week.days[idx] || week.days.find((day) => day.status === "lesson") || week.days[0];
-  const title = tonight.title?.[es ? "es" : "en"] || t("Family Math Practice", "Práctica familiar de matemáticas");
-  const card = document.createElement("article");
-  card.className = "tonight-practice";
-  card.append(
-    safeText("p", `${t("Tonight’s Practice", "Práctica de hoy")} · ${displayDay(tonight.date)}`, "tonight-kicker"),
-    safeText("h2", title),
-    safeText(
-      "p",
-      t(
-        "Optional and ungraded. A few minutes together is enough.",
-        "Opcional y sin calificación. Unos minutos juntos son suficientes.",
+  const plan = planTonight(weeks, today);
+  const catalog = lessonCatalog(weeks);
+  const finder = document.getElementById("find-lesson");
+  let picked = null;
+
+  const WHY = {
+    weekend: ["It is the weekend. If you have a few minutes, look back at a recent lesson.", "Es fin de semana. Si tienen unos minutos, repasen una lección reciente."],
+    "no-class": ["No school today. If you have a few minutes, look back at a recent lesson.", "Hoy no hay clases. Si tienen unos minutos, repasen una lección reciente."],
+    review: ["Review day. Looking back at a recent lesson is a good fit tonight.", "Día de repaso. Hoy conviene repasar una lección reciente."],
+    assessment: ["Test day. Rest is fine. If you want to, look back at a recent lesson.", "Día de examen. Está bien descansar. Si quieren, repasen una lección reciente."],
+    ahead: ["Class has not started yet. Here is the first lesson, for a look ahead.", "Las clases aún no empiezan. Esta es la primera lección, para dar un vistazo."],
+  };
+  const words = (pair) => t(pair[0], pair[1]);
+  const titleOf = (choice) => t(choice.title?.en, choice.title?.es || choice.title?.en) || t("Family Math Practice", "Práctica familiar de matemáticas");
+
+  const textLink = (href, text) => {
+    const node = safeText("a", text, "secondary");
+    node.href = href;
+    return node;
+  };
+
+  /** The one card at the top: tonight's lesson, or the lesson the family picked below. */
+  function paintCard({ focus = false } = {}) {
+    globalThis.speechSynthesis?.cancel?.();
+    const choice = picked || plan;
+    const card = document.createElement("article");
+    card.className = "tonight-practice";
+    if (!choice) {
+      card.append(safeText("h2", t("Family Math Practice", "Práctica familiar de matemáticas")), safeText("p", t("Find any lesson below.", "Busquen cualquier lección abajo."), "tonight-sub"));
+    } else {
+      const lang = es ? "es" : "en";
+      const number = `${t("Lesson", "Lección")} ${choice.lessonId}`;
+      const kicker = picked
+        ? t(`You picked · ${number}`, `Ustedes eligieron · ${number}`)
+        : `${choice.kind === "lesson" ? t("Tonight’s Practice", "Práctica de hoy") : choice.kind === "ahead" ? t("Coming up", "Próximamente") : t("Look back", "Para repasar")} · ${displayDay(choice.date)}`;
+      const heading = safeText("h2", titleOf(choice));
+      heading.tabIndex = -1;
+      card.append(
+        safeText("p", kicker, "tonight-kicker"),
+        heading,
+        safeText(
+          "p",
+          !picked && choice.kind !== "lesson"
+            ? words(WHY[choice.kind === "ahead" ? "ahead" : choice.reason] || WHY["no-class"])
+            : t("Optional and ungraded. A few minutes together is enough.", "Opcional y sin calificación. Unos minutos juntos son suficientes."),
+          "tonight-sub",
+        ),
+      );
+
+      const session = choice.session || 1;
+      const page = session === 2 ? `${baseLesson(choice.lessonId)}-part2` : choice.lessonId;
+      const { solved, done } = lessonProgress(page, storage);
+      const actions = document.createElement("div");
+      actions.className = "tonight-actions";
+      const start = document.createElement("a");
+      start.href = lessonPage(choice.lessonId, { session, lang });
+      start.textContent = done
+        ? t("Open it again", "Abrirla otra vez")
+        : solved
+          ? t(`Continue · ${solved} solved`, `Continuar · ${solved} ${solved === 1 ? "resuelto" : "resueltos"}`)
+          : t("Start here", "Empezar aquí");
+      actions.append(start);
+      card.append(actions);
+
+      const help = document.createElement("div");
+      help.className = "tonight-help";
+      mountRefresher(help, { lessonId: choice.lessonId, lang, startHref: start.href, startLabel: t("Start the lesson", "Empezar la lección") });
+      card.append(help);
+
+      // One button and one way to get help; every other route waits behind one line.
+      const more = document.createElement("details");
+      more.className = "tonight-more";
+      const links = document.createElement("div");
+      links.className = "tonight-more-links";
+      if (hasSessionTwo(choice.lessonId))
+        links.append(
+          textLink(
+            lessonPage(choice.lessonId, { session: session === 2 ? 1 : 2, lang }),
+            session === 2 ? t("Session 1 of this lesson", "Sesión 1 de esta lección") : t("Session 2 of this lesson", "Sesión 2 de esta lección"),
+          ),
+        );
+      links.append(
+        textLink(
+          `/curriculum/family-connections/math-studio/?lesson=${encodeURIComponent(choice.lessonId)}${es ? "&lang=es" : ""}`,
+          t("Explore in Math Studio", "Explorar en el estudio matemático"),
+        ),
+      );
+      if (!picked) {
+        const print = textLink(`./weekly-sheet/downloads/week-${week.start}${es ? "-es" : ""}.pdf`, t("Print this week’s sheet", "Imprimir la hoja de la semana"));
+        print.download = "";
+        links.append(print, textLink(`./weekly-sheet/${es ? "?lang=es" : ""}`, t("Full weekly sheet", "Hoja semanal completa")));
+      }
+      more.append(safeText("summary", t("More ways to use this lesson", "Más formas de usar esta lección")), links);
+      card.append(more);
+
+      const others = picked ? (plan ? [plan] : []) : choice.others;
+      if (others.length) {
+        const row = document.createElement("div");
+        row.className = "tonight-others";
+        row.append(safeText("p", picked ? t("Or go back to", "O vuelvan a") : t("Or look back at", "O repasen"), "tonight-others-label"));
+        for (const other of others) {
+          const button = safeText("button", `${other.lessonId} · ${titleOf(other)}`);
+          button.type = "button";
+          button.addEventListener("click", () => pickLesson(picked ? null : { lessonId: other.lessonId, title: other.title }));
+          row.append(button);
+        }
+        card.append(row);
+      }
+    }
+
+    if (!picked) {
+      const rhythmHead = document.createElement("div");
+      rhythmHead.className = "tonight-rhythm-head";
+      rhythmHead.append(safeText("h3", t("This week", "Esta semana")), safeText("span", "", "tonight-rhythm-badge"));
+      const strip = document.createElement("div");
+      strip.className = "tonight-progress";
+      card.append(rhythmHead, strip, buildSparkCard(choice?.lessonId));
+    }
+    const resume = picked ? null : resumeBar(choice);
+    root.replaceChildren(...(resume ? [resume] : []), card);
+    paintProgress();
+    paintReplay();
+    if (choice) mountVocabPeek(card, choice.lessonId);
+    if (focus) {
+      root.scrollIntoView({ block: "start" });
+      card.querySelector("h2").focus({ preventScroll: true });
+    }
+  }
+
+  /** A lesson this device started and did not finish, unless it is the one already on the card. */
+  function resumeBar(choice) {
+    const open = unfinishedLesson(storage);
+    if (!open || (choice && open.id === (choice.session === 2 ? `${choice.lessonId}-part2` : choice.lessonId))) return null;
+    const lesson = [...catalog.values()].flat().find((item) => item.id === baseLesson(open.id));
+    const link = document.createElement("a");
+    link.className = "tonight-resume";
+    link.href = lessonPage(open.id, { session: open.id.endsWith("-part2") ? 2 : 1, lang: es ? "es" : "en" });
+    link.append(
+      safeText("strong", t("Pick up where you left off", "Sigan donde se quedaron")),
+      safeText(
+        "span",
+        `${baseLesson(open.id)}${lesson ? ` · ${t(lesson.title.en, lesson.title.es || lesson.title.en)}` : ""} · ${t(`${open.solved} solved`, `${open.solved} ${open.solved === 1 ? "resuelto" : "resueltos"}`)}`,
       ),
-      "tonight-sub",
-    ),
-  );
-  const actions = document.createElement("div");
-  actions.className = "tonight-actions";
-  const start = document.createElement("a");
-  start.href = tonight.lessonId
-    ? `/lessons/${encodeURIComponent(tonight.lessonId)}/homework.html${es ? "?lang=es" : ""}`
-    : "/curriculum/units/";
-  start.textContent = t("Start here", "Empezar aquí");
-  actions.append(start);
-  const studio = document.createElement("a");
-  studio.href = `/curriculum/family-connections/math-studio/?lesson=${encodeURIComponent(tonight.lessonId || "")}${es ? "&lang=es" : ""}`;
-  studio.className = "secondary";
-  studio.textContent = t("Explore in Math Studio", "Explorar en el estudio matemático");
-  actions.append(studio);
-  const print = document.createElement("a");
-  print.href = `./weekly-sheet/downloads/week-${week.start}${es ? "-es" : ""}.pdf`;
-  print.download = "";
-  print.className = "secondary";
-  print.textContent = t("Print / Save PDF", "Imprimir / Guardar PDF");
-  actions.append(print);
-  const sheet = document.createElement("a");
-  sheet.href = `./weekly-sheet/${es ? "?lang=es" : ""}`;
-  sheet.className = "secondary";
-  sheet.textContent = t("Full weekly sheet", "Hoja semanal completa");
-  actions.append(sheet);
-  card.append(actions);
+    );
+    return link;
+  }
 
-  const rhythmHead = document.createElement("div");
-  rhythmHead.className = "tonight-rhythm-head";
-  rhythmHead.append(
-    safeText("h3", t("This week", "Esta semana")),
-    safeText("span", "", "tonight-rhythm-badge"),
-  );
-  card.append(rhythmHead);
+  function pickLesson(choice) {
+    picked = choice;
+    paintCard({ focus: true });
+  }
+  function paintFinder() {
+    if (!finder) return;
+    mountFinder(finder, {
+      units: catalog,
+      unitNames: UNIT_NAMES,
+      lang: es ? "es" : "en",
+      storage,
+      onPick: (lesson) => pickLesson({ lessonId: lesson.id, title: lesson.title }),
+    });
+  }
+  paintCard();
+  paintFinder();
 
-  const strip = document.createElement("div");
-  strip.className = "tonight-progress";
-  card.append(strip);
-  card.append(buildSparkCard());
-  root.replaceChildren(card);
-  paintProgress();
-  paintReplay();
-  mountVocabPeek(card, tonight.lessonId);
+  // The language switch repaints the posted week in place; the card and the finder change with it.
+  document.getElementById("language-switch")?.addEventListener("click", (event) => {
+    const code = event.target.closest?.("[data-lang]")?.dataset.lang;
+    if (!code || (code === "es") === es) return;
+    es = code === "es";
+    paintCard();
+    paintFinder();
+  });
 }
