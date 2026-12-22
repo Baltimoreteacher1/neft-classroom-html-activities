@@ -178,6 +178,20 @@ export const GAMES = [
     features: ["time-machine"],
   },
   {
+    id: "skywritten",
+    href: "/math/games/universe/games/skywritten/",
+    title: { en: "Skywritten", es: "Escrito en el cielo" },
+    genre: { en: "Kite adventure", es: "Aventura de cometas" },
+    tagline: {
+      en: "Every step Nela takes, the kite above answers. Write the rule on its ribbon, and the flight draws the graph across the sky.",
+      es: "A cada paso de Nela, la cometa responde. Escribe la regla en su cinta y el vuelo dibuja la gráfica en el cielo.",
+    },
+    unit: 9,
+    lessons: ["9-1", "9-2", "9-3", "9-4"],
+    standards: ["6.AT.11"],
+    features: ["time-machine"],
+  },
+  {
     id: "final-reality",
     href: "/math/games/universe/games/final-reality/",
     title: { en: "The Final Reality", es: "La Realidad Final" },
