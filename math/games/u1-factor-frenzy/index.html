@@ -1257,7 +1257,7 @@
             n === 1
               ? node.value +
                   " is not prime — it has factors other than 1 and itself. Try dividing it by a small prime like 2, 3, or 5."
-              : "Try " + node.value + " ÷ " + p + " = " + node.value / p + ". So " + node.value + " can be split into " + p + " × " + node.value / p + ".",
+              : "Try this step: divide " + node.value + " by " + p + ". The number you get is its partner in a factor pair.",
             "bad",
           );
         }
@@ -1293,10 +1293,10 @@
           const n = noteMiss(node, "split");
           let msg = a + " × " + b + " = " + a * b + ", which does NOT equal " + node.value + ".";
           if (isPrime(node.value))
-            msg += n === 1 ? " Can " + node.value + " be split at all?" : " " + node.value + " has only 1 and " + node.value + " as factors — that makes it prime.";
+            msg += n === 1 ? " Can " + node.value + " be split at all?" : " " + node.value + " did not split that way. Try dividing it by 2, 3, 5 and 7. What do you find?";
           else if (n >= 2) {
             const p = primeListOf(node.value)[0];
-            msg += " Hint: " + node.value + " ÷ " + p + " = " + node.value / p + ".";
+            msg += " Try this step: divide " + node.value + " by " + p + ". What is the other factor?";
           } else msg += " Multiply your pair to check it before you choose.";
           flash(msg, "bad");
         }

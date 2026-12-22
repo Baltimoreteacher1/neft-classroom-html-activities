@@ -247,6 +247,135 @@ for (const lang of ["en", "es"]) {
   assert.equal(note({ correct: true, step: false }), true);
 }
 
+/* 6. A third miss that still printed the answer. */
+{
+  const area = read("math/unit-5/games/unit5-area-architect.html");
+  const pure = area.slice(area.indexOf("// ── AA_PURE_BEGIN"), area.indexOf("// ── AA_PURE_END"));
+  for (const es of [false, true]) {
+    const aa = run(pure + " this.make = makeRound; this.diagnose = lockDiagnosis;", {
+      lang: () => (es ? "es" : "en"),
+      tr: (value, vars) => {
+        let s = typeof value === "string" ? value : value[es ? "es" : "en"];
+        if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+        return s;
+      },
+    });
+    for (const type of [
+      "rectangle",
+      "parallelogram",
+      "triangle",
+      "trapezoid",
+      "composite",
+      "polygon",
+    ])
+      for (let i = 0; i < 200; i++) {
+        const round = aa.make(type);
+        if (type === "composite") Object.assign(round, { phase: "total", total: 1 });
+        // What the student is asked for: the missing side, or the total area.
+        const answer =
+          round.freeKey && type !== "polygon" ? round.target[round.freeKey] : round.area;
+        for (const tier of [1, 2, 3]) {
+          const { ok, teach } = aa.diagnose(round, tier);
+          if (ok) continue;
+          assert.doesNotMatch(
+            teach,
+            new RegExp(`(=|→) ${answer}(?![\\d.])|\\b[bh₂] = ${answer}(?![\\d.])`),
+            `${type} tier ${tier}: ${teach}`,
+          );
+          if (tier === 3) assert.match(teach, /\?/, "the last step is left to the student");
+        }
+      }
+  }
+  const lock = method(area, "GameScene", "onLock", {
+    lockDiagnosis: () => ({ ok: false, teach: "" }),
+    SFX: { init() {} },
+  });
+  for (const [type, meter] of [
+    ["rectangle", true],
+    ["composite", false],
+    ["polygon", false],
+  ]) {
+    const round = { type, phase: "total", meter: false };
+    lock.call({ round, attempts: 5, redrawShape() {}, updateReadout() {}, resolveWrong() {} });
+    assert.equal(round.meter, meter, `${type}: the meter computes the asked total`);
+  }
+
+  const velocity = read("math/unit-9/games/unit9-variable-velocity.html");
+  const worked = slice(velocity, "workedStep(q) {", "\n        }");
+  const { workedStep } = run(`this.o = { ${worked} };`, {
+    tr: (en) => en,
+    evalText: (k, b, x) => `${k} × ${x} + ${b}`,
+  }).o;
+  const scene = { level: { k: 4, b: 3 }, methodHint: () => "method" };
+  for (const q of [
+    { kind: "plot", plotX: 5 },
+    { kind: "reverse", plotY: 23 },
+    { kind: "predict", explain: "y = 4x + 3 → 4 × 8 + 3 = 35." },
+    { kind: "rule" },
+    { kind: "id" },
+  ])
+    assert.doesNotMatch(workedStep.call(scene, q), /= (23|35|5)\b/, q.kind);
+
+  const u4 = read("math/games/u4-percent-power/index.html");
+  const { concreteHint } = run(
+    slice(u4, "function concreteHint", "\n      }") + " this.concreteHint = concreteHint;",
+  );
+  const tenPercent = { targetPct: 10, tenth: 8, whole: 80, part: 8, money: false };
+  for (const [kind, phase] of [
+    ["part", "value"],
+    ["percent", "shade"],
+  ])
+    assert.doesNotMatch(concreteHint({ ...tenPercent, kind }, phase), /worth 8/);
+  const labels = Array.from({ length: 10 }, textStub);
+  labels.forEach((t) => (t.setVisible = (v) => ((t.visible = v), t)));
+  const show = method(u4, "GameScene", "showTickLabels");
+  show.call({ problem: { tenth: 4 }, phase: "value", tickLabels: labels });
+  assert.deepEqual(
+    labels.filter((t) => t.visible).map((t) => t.text),
+    ["4"],
+    "one block is labelled, not the amount asked for",
+  );
+
+  const factor = read("math/games/u1-factor-frenzy/index.html");
+  assert.doesNotMatch(factor, /" ÷ " \+ p \+ " = "|that makes it prime/);
+
+  const review = read("math/review-arcade/index.html");
+  assert.doesNotMatch(review, /\(6\/10\) to see|\(12, 24, 36/);
+}
+
+/* 7. Typing stopped after a button under the board was used. */
+{
+  const dom = new JSDOM(
+    '<!doctype html><body><canvas></canvas><div class="cabinet-controls"><button>+1</button></div><input>',
+    { runScripts: "outside-only", url: "https://example.test/math/games/u10-volume-blast/" },
+  );
+  const { window } = dom;
+  const canvas = window.document.querySelector("canvas");
+  window.eval(read("math/games/shared/phaser-studio.js"));
+  window.PhaserStudio.mount({
+    id: "u10-volume-blast",
+    GameScene: { prototype: {} },
+    ResultScene: { prototype: {} },
+    game: { canvas: null, scene: { getScenes: () => [] } },
+  });
+  const heard = [];
+  window.addEventListener("keydown", (e) => heard.push(e.key));
+  const press = (target, key) => {
+    heard.length = 0;
+    target.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true }));
+    return heard.length === 1;
+  };
+  const button = window.document.querySelector("button");
+  const body = window.document.body;
+  for (const key of ["1", "4", "6", "Backspace"]) {
+    assert.ok(press(button, key), `${key} from a deck button`);
+    assert.ok(press(body, key), `${key} after the deck was redrawn`);
+  }
+  assert.ok(!press(button, "Enter"), "Enter belongs to the button, not the game too");
+  assert.ok(!press(window.document.querySelector("input"), "1"), "typing in a field stays there");
+  assert.ok(!press(canvas, "1"), "a game with no canvas yet takes no typing");
+}
+
 console.log(
-  "cabinet-play-bugs: map titles, launch focus, review pictures, miss help and solve counting pass",
+  "cabinet-play-bugs: map titles, launch focus, review pictures, miss help, deck typing and solve counting pass",
 );

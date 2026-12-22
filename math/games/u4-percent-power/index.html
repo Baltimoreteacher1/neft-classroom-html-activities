@@ -503,6 +503,11 @@
         return "The bar is 100%. Each tick mark is another 10%.";
       }
       function concreteHint(p, phase) {
+        // When the answer IS one 10% block, the block's worth may not be named.
+        if (p.targetPct === 10 && (phase === "value" || p.kind === "percent"))
+          return phase === "value"
+            ? "Split " + (p.money ? "$" : "") + p.whole + " into 10 equal blocks. Work out the size of one block."
+            : "Split " + p.whole + " into 10 equal blocks. Work out one block, then compare it with " + p.part + ".";
         if (phase === "value")
           return (
             "Each 10% block is worth " +
@@ -1081,7 +1086,9 @@
       };
       GameScene.prototype.showTickLabels = function () {
         const p = this.problem;
-        this.tickLabels.forEach((t, i) => t.setText((p.money ? "$" : "") + (p.tenth * (i + 1))).setVisible(true));
+        // Label one block only: a label on every tick would print the amount.
+        const hide = p.targetPct === 10 && (this.phase === "value" || p.kind === "percent");
+        this.tickLabels.forEach((t, i) => t.setText((p.money ? "$" : "") + (p.tenth * (i + 1))).setVisible(!hide && i === 0));
       };
 
       GameScene.prototype.updateCoach = function () {
@@ -1180,6 +1187,10 @@
         this.lockLabel.setVisible(false);
         // A Tier-1 hint from Step 1 is about shading — swap it for this step.
         if (this.scaffoldTier === 1) this.hintText.setText("💡 " + scaffoldHint(p, "value"));
+        else if (this.scaffoldTier >= 2) {
+          this.hintText.setText("🔎 " + concreteHint(p, "value"));
+          this.showTickLabels();
+        }
         this.showConstruction();
         this.updateCoach();
         srSay(p.ask.q + " Construct the amount in the labeled answer box below the game. Fractions and decimals are accepted.");
@@ -1233,7 +1244,7 @@
           this.streak = 0;
           SFX.bad();
           const match = this.problem.ask.options.find(o => !o.correct && Math.abs(o.value - value) < 1e-9);
-          const message = match?.why || (value < 0 ? "The shaded part is nonnegative. Compare it with zero and the whole." : "Compare your amount with the shaded share of the whole. How many 10% blocks and half-blocks does your bar contain?");
+          const message = (this.problem.targetPct !== 10 && match?.why) || (value < 0 ? "The shaded part is nonnegative. Compare it with zero and the whole." : "Compare your amount with the shaded share of the whole. How many 10% blocks and half-blocks does your bar contain?");
           this.feedback.setText(message + " Revise your amount.").setColor("#ffd24a").setAlpha(1);
           if (status) status.textContent = message + " Your model stays in place. Revise and test again.";
           srSay(message);
