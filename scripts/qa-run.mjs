@@ -2319,8 +2319,31 @@ const COVERAGE = [
   // rule here every commit touching it escalated to the FULL gate, which takes the
   // machine-wide gate lock and queues every other session's commit behind it.
   [/^family-app\//, ["test", "validate:static", "validate:js-syntax", "check"]],
+  // Unit tests outside tools/ (engine components, scripts, the legacy test/ folder). Each is a plain
+  // node script that `test` discovers by name and scopes by what it reads, so editing one needs the
+  // test check, not the whole gate. Fixtures sit beside their tests and are covered the same way.
+  [
+    /^(engine\/(?:[^/]+\/)*[^/]+\.test\.mjs|engine\/components\/living\/(?:_fixtures\.mjs|authored-fixtures\.json)|scripts\/[^/]+\.test\.mjs|test\/(?:[^/]+\/)*[^/]+\.test\.mjs)$/,
+    ["test", "validate:gate-coverage", "validate:js-syntax"],
+  ],
   [/^docs\/|\.md$/, []],
 ];
+
+/* Read-only verifier scripts (browser e2e, audits, sweeps) are covered by exactly the npm scripts
+ * that name them on their command line. A gate member that runs the file is the check that proves
+ * it still works; a file only a hand-run script names has no gate check, so `test` (which traces
+ * reads) and the syntax check are all that can see it. Generators and anything else stay
+ * default-deny: their outputs are read by other checks. Returns null when no npm script names the
+ * file, so an orphan still takes the full gate. */
+const VERIFIER_FILE =
+  /^(?:tools|scripts)\/(?:[^/]+\/)*(?:[^/]*-(?:e2e|browser)|(?:audit|verify|sweep|diagnose)-[^/]*)\.(?:mjs|js|cjs)$/;
+function checksRunningFile(path) {
+  if (!VERIFIER_FILE.test(path)) return null;
+  const named = Object.keys(SCRIPTS).filter((k) => SCRIPTS[k].split(/\s+/).includes(path));
+  if (named.length === 0) return null;
+  const gate = new Set(resolveSet(GATE));
+  return [...named.filter((k) => gate.has(k)), "test", "validate:js-syntax"];
+}
 
 /* -------------------------------------------------------------------------- */
 
@@ -2484,6 +2507,11 @@ function scopeFor(paths, ctx = {}) {
   if (paths.some((p) => LP_CORE_DESIGN.test(p))) picked.add("validate:lp-core-design");
   for (const p of paths) {
     const rule = COVERAGE.find(([re]) => re.test(p));
+    const verifier = rule ? null : checksRunningFile(p);
+    if (verifier) {
+      for (const c of verifier) picked.add(c);
+      continue;
+    }
     if (!rule) {
       if (p === "package.json" && ctx.packageDelta?.safe) {
         // `test` covers ci-scripts-exist / documented-gates-wired; gate-coverage
