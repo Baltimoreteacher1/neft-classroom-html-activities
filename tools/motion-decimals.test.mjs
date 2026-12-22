@@ -294,7 +294,7 @@ test("shipments: shown digits and headline agree with the lab at every setting",
       const m = divisionModel(values);
       const r = lab("division", "shipments", values);
       assert.equal(
-        `${m.aText} ÷ ${m.bText} = ${m.quotientText}`,
+        `${m.aText} ÷ ${m.bText} ${m.ld.terminates ? "=" : "≈"} ${m.quotientText}`,
         r.equation,
         JSON.stringify(values),
       );
@@ -442,7 +442,7 @@ test("shipments headline() is the lab's quotient (approx when it does not end); 
         Math.abs(asNumber(h.value) - r.value) < (h.approx ? 0.00005 + 1e-9 : 1e-9),
         JSON.stringify(values),
       );
-      assert.equal(h.value, String(r.equation.split("= ")[1]).replace(/,/g, ""));
+      assert.equal(h.value, String(r.equation.split(/[=≈] /)[1]).replace(/,/g, ""));
       assert.equal(
         w === null,
         m.ld.p === 0,
