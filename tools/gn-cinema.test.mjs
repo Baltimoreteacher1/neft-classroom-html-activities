@@ -103,7 +103,9 @@ for (const [book, boards] of Object.entries(BOARDS)) {
 for (const [key, who] of Object.entries(SPEAKERS)) {
   const [book, id] = key.split("/");
   assert.ok(frames[book]?.[id], `SPEAKERS: no frame ${key}`);
-  for (const [x, y] of Object.values(who)) assert.ok(x > 0 && x < 100 && y > 0 && y < 100, key);
+  // null: the speaker is not in the picture, so the balloon has no tail
+  for (const [x, y] of Object.values(who).filter(Boolean))
+    assert.ok(x > 0 && x < 100 && y > 0 && y < 100, key);
 }
 
 // ---- signs find their board, or none

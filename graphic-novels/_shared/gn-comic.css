@@ -281,8 +281,8 @@
   color: inherit !important; /* !important (documented: beats inline colours drawn for another board) */
   font-family: inherit !important; /* !important (documented: beats inline font stacks) */
 }
-.gn-sign:is(.is-set, .is-plaque, .is-card) small {
-  font-size: 0.82em;
+.gn-sign:is(.is-set, .is-plaque, .is-card) :is(small, i) {
+  font-size: max(13px, 0.82em) !important; /* !important (documented: beats inline sizes meant for bigger art) */
 }
 .is-light > .gn-sign.is-set {
   color: #17212b;
@@ -308,6 +308,15 @@
 
 /* ---- phone: corner captions and signs that would sit on a face move into the flow ---- */
 @container (max-width: 380px) {
+  /* small art: a tighter balloon keeps long lines inside the panel */
+  .gn-panel > .balloon {
+    padding: 3px 9px 4px;
+    line-height: 1.2;
+  }
+  .gn-panel > .balloon.vex {
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+  }
   .gn-panel > .caption {
     grid-area: auto;
     position: static;
