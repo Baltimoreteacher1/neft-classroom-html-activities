@@ -1,4 +1,5 @@
 /** Pure math engine shared by the studio and its independent verification. No eval or network. */
+import { voiceFor } from "./mission-voice.mjs";
 export const format = (n) => (Number.isInteger(n) ? String(n) : Number(n.toFixed(3)).toString());
 export function number(value) {
   const s = String(value ?? "").trim();
@@ -977,24 +978,24 @@ export function model(project, raw) {
   }
   if (project.family === "ratio" && project.id === "unit-3-b")
     rule += "; performance comparisons use points per game";
+  // The authored story words. Answers, ids, hints and order are untouched.
+  const voice = voiceFor(project);
+  if (voice) {
+    for (const item of checks) {
+      const said = voice.checks[item.id];
+      if (said?.ask) item.prompt = said.ask(v);
+      if (said?.unit !== undefined) item.unit = said.unit;
+    }
+    if (voice.rule) rule = voice.rule(v);
+    if (voice.labels) visual.labels = voice.labels;
+  }
   return { errors, checks, visual, rule, decision, values: v };
 }
 export function fieldsFor(project) {
   const fields = FAMILY[project.family].fields.map((f) => ({ ...f }));
   if (project.id === "unit-6-b") return APP_FIELDS;
-  if (project.id === "unit-3-b")
-    for (const f of fields) {
-      const names = {
-        a: "Base points scored",
-        b: "Base games played",
-        c: "Number of equal game blocks",
-        d: "Player A: total points",
-        e: "Player A: games",
-        f: "Player B: total points",
-        g: "Player B: games",
-      };
-      f.label = names[f.key];
-    }
+  const labels = voiceFor(project)?.fields;
+  if (labels) for (const f of fields) f.label = labels[f.key] ?? f.label;
   return fields;
 }
 

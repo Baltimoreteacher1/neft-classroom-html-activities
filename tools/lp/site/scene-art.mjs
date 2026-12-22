@@ -184,6 +184,62 @@ const ART = {
             : E(x, y, 3.5, 2.2, "#7d6b4f");
       })
       .join("")}${P("M10 58 h80 a40 30 0 0 1 -80 0 z", C.coral, line(C.brickDark, 1.5))}`,
+  // A plate in full sun: the light wins, only a puddle is left.
+  "ice-sun": () =>
+    `${Ci(74, 22, 12, C.amber)}${[0, 1, 2, 3, 4, 5, 6, 7]
+      .map((i) => {
+        const a = (i * Math.PI) / 4;
+        return L(
+          74 + Math.cos(a) * 16,
+          22 + Math.sin(a) * 16,
+          74 + Math.cos(a) * 21,
+          22 + Math.sin(a) * 21,
+          C.amber,
+          2.5,
+        );
+      })
+      .join(
+        "",
+      )}${shadow(46, 36)}${E(46, 78, 36, 10, C.white, line(C.gray, 1.5))}${P("M24 78 q8 -6 18 -3 q10 -5 18 1 q8 0 8 4 q-10 5 -22 3 q-14 2 -22 -5 z", C.water, ' opacity=".85"')}${E(40, 76, 6, 1.6, C.white, ' opacity=".7"')}`,
+  // The same plate under a tree: cool shade, the cubes are still there.
+  "ice-shade": () =>
+    `${tree(76, 70, 16, true)}${E(56, 80, 46, 13, "#1c2f4a", ' opacity=".12"')}${shadow(42, 34)}${E(42, 80, 34, 9, C.white, line(C.gray, 1.5))}${[
+      [26, 64],
+      [40, 60],
+      [52, 66],
+      [34, 70],
+    ]
+      .map(
+        ([x, y]) =>
+          `${R(x, y, 13, 12, "#e4f4fb", ` rx="2.5"${line("#9fc8da", 1.2)}`)}${R(x + 2, y + 2, 4, 3, C.white, ' rx="1" opacity=".9"')}`,
+      )
+      .join("")}`,
+  "plant-helper": () =>
+    `${shadow(50, 40)}${P("M34 60 V38 M34 46 q-10 -2 -12 -10 q9 0 12 10 M34 44 q9 -3 11 -11 q-9 2 -11 11", C.green, ` stroke="${C.green}" stroke-width="2.5"`)}${pot(34, 86, 22)}${P("M56 60 h26 l-3 26 h-20 z", C.teal, line(C.tealDark, 1.5))}${P("M82 66 q10 -2 12 -10", "none", ` stroke="${C.tealDark}" stroke-width="4" stroke-linecap="round"`)}${P("M56 64 l-14 -10 l3 -4 l14 8 z", C.teal, line(C.tealDark, 1.2))}${[
+      [40, 54],
+      [38, 60],
+      [43, 63],
+    ]
+      .map(([x, y]) => E(x, y, 1.6, 2.6, C.water))
+      .join("")}`,
+  "paper-helper": () =>
+    `${shadow(50, 40)}${[0, 1, 2, 3].map((i) => `<g transform="rotate(${-8 + i * 5} 50 60)">${R(26, 30 + i * 3, 46, 54, C.white, ` rx="2"${line(C.gray, 1.2)}`)}</g>`).join("")}${[44, 52, 60, 68].map((y) => L(34, y + 6, 66, y + 6, "#c9d2db", 2)).join("")}${R(34, 42, 20, 4, C.coral, ' rx="2"')}${P("M72 20 l6 14 l-4 2 l-6 -14 z", C.amber, line("#c99a35", 1))}${P("M68 18 l4 -2 l2 4 l-4 2 z", C.coral)}`,
+  "fish-helper": () =>
+    `${shadow(50, 34)}${P("M22 40 q-6 22 6 40 h44 q12 -18 6 -40 z", C.glass, line(C.gray, 2))}${P("M24 52 q26 -4 52 0 q2 14 -6 28 h-40 q-8 -14 -6 -28 z", C.water, ' opacity=".75"')}${E(38, 82, 18, 3, C.sand)}${P("M44 64 q8 -8 16 0 q-8 8 -16 0 z M60 64 l7 -5 v10 z", C.amber, line("#c99a35", 1))}${Ci(48, 63, 1.3, C.navy)}${Ci(68, 54, 2, C.white, ' opacity=".8"')}${Ci(72, 48, 1.4, C.white, ' opacity=".8"')}${[34, 50, 64].map((x) => Ci(x, 26, 2.2, "#b9814a")).join("")}`,
+  "calendar-year": () =>
+    `${shadow(50, 36)}${R(18, 22, 64, 66, C.white, ` rx="6"${line(C.navy, 1.5)}`)}${R(18, 22, 64, 16, C.coral, ' rx="6"')}${R(18, 32, 64, 6, C.coral)}${L(32, 16, 32, 28, C.navy, 3)}${L(68, 16, 68, 28, C.navy, 3)}${Array.from({ length: 12 }, (_, i) => R(24 + (i % 4) * 14, 44 + Math.floor(i / 4) * 14, 10, 10, i === 4 ? C.amber : "#eef1f4", ' rx="2"')).join("")}`,
+  "calendar-month": () =>
+    `${shadow(50, 36)}${R(18, 22, 64, 66, C.white, ` rx="6"${line(C.navy, 1.5)}`)}${R(18, 22, 64, 16, C.teal, ' rx="6"')}${R(18, 32, 64, 6, C.teal)}${L(32, 16, 32, 28, C.navy, 3)}${L(68, 16, 68, 28, C.navy, 3)}${Array.from({ length: 20 }, (_, i) => R(23 + (i % 5) * 11.4, 44 + Math.floor(i / 5) * 10.5, 8, 7, i % 5 === 1 ? C.amber : "#eef1f4", ' rx="1.5"')).join("")}`,
+  // A slope held by roots and grass.
+  "plan-plants": () =>
+    `${P("M0 90 L0 56 Q40 44 100 30 L100 90 Z", C.mud)}${P("M0 58 Q40 46 100 32 L100 38 Q40 52 0 64 Z", C.green2)}${tree(30, 56, 9, true)}${tree(68, 44, 8)}${[14, 46, 84].map((x) => P(`M${x} ${x < 50 ? 58 : 40} q-3 -8 -1 -12 M${x + 3} ${x < 50 ? 58 : 40} q2 -8 4 -10`, "none", ` stroke="${C.green}" stroke-width="2"`)).join("")}${P("M30 62 q-6 10 -12 14 M30 62 q4 12 10 16 M68 50 q-6 12 -10 18 M68 50 q6 10 12 14", "none", ' stroke="#f0dcb4" stroke-width="1.6"')}`,
+  // The same slope held by a stone wall.
+  "plan-wall": () =>
+    `${P("M0 90 L0 56 Q40 44 100 30 L100 90 Z", C.mud)}${P("M0 58 Q40 46 100 32 L100 38 Q40 52 0 64 Z", "#a7b56a")}${Array.from({ length: 4 }, (_, r) => Array.from({ length: 5 }, (_, c) => R(8 + c * 18 + (r % 2) * 9, 58 + r * 8, 16, 7, r % 2 ? C.gray : "#b6bfc8", ` rx="2"${line(C.grayDark, 0.8)}`)).join("")).join("")}`,
+  walk: () =>
+    `${shadow(50, 30)}${Ci(50, 22, 9, "#c98e62")}${P("M41 18 q9 -10 18 0 q-4 -4 -18 0 z", "#2a1d17")}${P("M42 32 h16 l4 26 h-24 z", C.teal)}${R(56, 34, 10, 16, C.coral, ' rx="3"')}${P("M44 58 l-8 28 h6 l8 -22 z M56 58 l8 28 h-6 l-8 -22 z", C.navy)}${P("M42 34 l-8 18 M58 34 l6 16", "none", ` stroke="#c98e62" stroke-width="5" stroke-linecap="round"`)}`,
+  bike: () =>
+    `${shadow(50, 40)}${Ci(26, 72, 16, "none", line(C.navy, 4))}${Ci(74, 72, 16, "none", line(C.navy, 4))}${P("M26 72 L42 48 H66 L74 72 M42 48 L52 72 L66 48 M52 72 H26", "none", ` stroke="${C.coral}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`)}${P("M38 44 h10", "none", ` stroke="${C.navy}" stroke-width="5" stroke-linecap="round"`)}${P("M66 48 l-2 -10 h8", "none", ` stroke="${C.navy}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"`)}${Ci(52, 72, 3, C.navy)}`,
 };
 
 export const ART_NAMES = Object.keys(ART);

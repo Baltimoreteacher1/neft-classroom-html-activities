@@ -1,0 +1,475 @@
+/* Future Language: the mission player. Loaded last. Two calm halves: the scene stays in view on one side, and one task
+   sits on the other as a conversation (talk.js) with the answer box under it. One surface, one accent, one main button.
+   Navy, teal, amber and off-white only. */
+
+.fl-page.is-mission { max-width: 84rem; gap: 1rem; padding-block-start: 0; }
+
+.fl-mission-shell {
+  --pl-line: #dbe4e6;
+  --pl-ink: #24323f;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--pl-ink);
+}
+.fl-mission-shell > .fl-immersion--shell { display: none; }
+
+/* ── Title and progress: one line ─────────────────────────────────────────────────────────────── */
+.fl-mission-shell .fl-mission-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.fl-mission-shell .fl-mission-header h1 {
+  font-size: clamp(1.4rem, 1.1rem + 1.1vw, 1.95rem);
+  text-wrap: balance;
+}
+.fl-mission-shell .fl-steps { display: flex; flex-wrap: nowrap; gap: 0; margin: 0; }
+.fl-mission-shell .fl-step {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #4d6070;
+}
+.fl-mission-shell .fl-step:hover { border: 0; color: var(--fl-navy); }
+.fl-mission-shell .fl-step-btn {
+  flex-direction: column;
+  gap: 0.2rem;
+  min-inline-size: 5.6rem;
+  padding: 0.15rem 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.fl-mission-shell .fl-step-dot {
+  position: relative;
+  z-index: 1;
+  border: 2px solid #b9c8ce;
+  background: #fff;
+  font-weight: 700;
+}
+.fl-mission-shell .fl-step + .fl-step::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(0.15rem + 0.8rem);
+  inset-inline: calc(-50% + 1rem) calc(50% + 1rem);
+  block-size: 2px;
+  background: #cbd7db;
+}
+.fl-mission-shell .fl-step.is-done::before { background: #1fa6a2; }
+.fl-mission-shell .fl-step.is-done .fl-step-dot { border-color: #0d7a74; background: #0d7a74; color: #fff; }
+.fl-mission-shell .fl-step.is-now { background: none; color: var(--fl-navy); }
+.fl-mission-shell .fl-step.is-now .fl-step-btn { font-weight: 800; }
+.fl-mission-shell .fl-step.is-now .fl-step-dot {
+  border-color: var(--fl-navy);
+  background: #f2c15b;
+  color: var(--fl-navy);
+  box-shadow: 0 0 0 4px rgb(242 193 91 / 0.35);
+}
+
+/* ── The two halves ───────────────────────────────────────────────────────────────────────────── */
+.fl-mission-shell .fl-mission-layout { display: block; }
+.fl-mission-shell .fl-mission-main { gap: 0; }
+@media screen and (min-width: 62rem) {
+  .fl-mission-shell { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; gap: 1rem 1.5rem; }
+  .fl-mission-shell > :is(.fl-mission-header, .fl-teacher-meta, .fl-immersion) { grid-column: 1 / -1; }
+  .fl-mission-shell > .fl-stage-row { grid-column: 1; grid-row: 2 / span 2; align-self: start; }
+  .fl-mission-shell > .fl-mission-layout { grid-column: 2; grid-row: 2; }
+  .fl-mission-shell > .fl-nextstep { grid-column: 2; grid-row: 3; }
+  .fl-mission-shell:is([data-fl-system="worlds"], [data-fl-system="encounters"], [data-fl-system="simulations"]) > .fl-stage-row {
+    position: sticky;
+    inset-block-start: 7.25rem;
+  }
+}
+
+/* The task side is one sheet of paper, with a rule between its parts. */
+.fl-mission-shell .fl-mission-layout {
+  border: 1px solid var(--pl-line);
+  border-radius: 1.1rem;
+  background: #fff;
+}
+.fl-mission-shell .fl-mission-main > * { padding: 1.1rem 1.25rem; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.fl-mission-shell .fl-mission-main > * + * { border-block-start: 1px solid var(--pl-line); }
+.fl-mission-shell .fl-stage-card {
+  padding: 0.75rem;
+  gap: 0.75rem;
+  border-color: var(--pl-line);
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: none;
+}
+.fl-mission-shell .fl-stage-card::after,
+.fl-mission-shell .fl-live::after { content: none; }
+.fl-mission-shell :is(.fl-stage-card, .fl-live) { transform: none; }
+.fl-mission-shell .fl-stage-svg { filter: none; transform: none; }
+.fl-mission-shell .fl-stage-visual { max-inline-size: none; }
+
+/* ── Brief (Look step) ────────────────────────────────────────────────────────────────────────── */
+.fl-brief { display: grid; gap: 0.7rem; }
+.fl-mission-shell .fl-brief .fl-mission-intro { font-size: 1.15rem; line-height: 1.55; }
+.fl-mission-shell .fl-brief .fl-mission-goal {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: #fff6dc;
+  max-inline-size: none;
+}
+.fl-brief .fl-recall { margin: 0; padding: 0; border: 0; background: none; }
+
+/* ── The talk ─────────────────────────────────────────────────────────────────────────────────── */
+.fl-talk { display: grid; gap: 0.7rem; }
+.fl-mission-shell .fl-talk-head { display: flex; align-items: center; gap: 0.7rem; margin: 0; padding: 0; border: 0; background: none; }
+.fl-talk-head :is(.fl-char, .fl-char-svg) { flex: none; inline-size: 3.5rem; block-size: 3.5rem; border-radius: 50%; overflow: hidden; }
+.fl-talk-head > :is(.fl-char, .fl-char-svg) { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1fa6a2; }
+.fl-mission-shell .fl-talk-head .fl-char-bubble { padding: 0; border: 0; background: none; box-shadow: none; }
+.fl-mission-shell .fl-talk-head .fl-char-bubble::before { content: none; }
+.fl-talk-head h2 { margin: 0; color: var(--fl-navy); font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
+.fl-talk-head p { margin: 0; color: var(--fl-muted); font-size: 1rem; line-height: 1.3; }
+.fl-turns { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.fl-turn { display: grid; max-inline-size: 92%; }
+.fl-turn p { margin: 0; }
+.fl-turn.is-them {
+  justify-self: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.25rem;
+  padding: 0.6rem 0.35rem 0.6rem 0.95rem;
+  border-radius: 0.3rem 1.1rem 1.1rem 1.1rem;
+  background: #e6f3f1;
+  color: #16303f;
+  font-size: 1.12rem;
+  line-height: 1.5;
+}
+.fl-turn.is-them > :is(p, .fl-live-say) { padding-block: 0.35rem; }
+.fl-turn.is-me {
+  justify-self: end;
+  gap: 0.15rem;
+  padding: 0.7rem 0.95rem;
+  border: 1.5px solid var(--fl-navy);
+  border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
+  background: #fff;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.fl-turn-who { color: var(--fl-muted); font-size: 1rem; font-weight: 700; line-height: 1.2; }
+.fl-lit {
+  padding: 0.05em 0.2em;
+  border-radius: 0.3em;
+  background: #fbe3a6;
+  color: inherit;
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.fl-mission-shell .fl-live-say { margin: 0; padding-inline: 0; border: 0; background: none; font: inherit; color: inherit; }
+.fl-mission-shell .fl-live-say p { font: inherit; }
+.fl-say--ask, .fl-say--more { font-weight: 700; }
+.fl-say--done { font-weight: 700; color: #0a5f5a; }
+.fl-turn-hear {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fl-teal);
+  cursor: pointer;
+}
+.fl-turn-hear:hover { background: rgb(13 122 116 / 0.12); }
+.fl-turn-hear .ico { inline-size: 1.3rem; block-size: 1.3rem; }
+.fl-brief .fl-turn-hear { display: inline-grid; vertical-align: middle; margin-block: -0.6rem; }
+.fl-turn-older summary { display: flex; align-items: center; min-block-size: 44px; color: var(--fl-teal); font-weight: 700; cursor: pointer; }
+.fl-turn-older[open] .fl-turns { padding-block-end: 0.5rem; }
+.fl-turn-older .fl-turn.is-me { border-color: #b9c8ce; }
+.fl-known { display: grid; gap: 0.4rem; }
+.fl-known p { margin: 0; color: var(--fl-navy); font-weight: 700; }
+.fl-known ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.fl-known li { padding: 0.2rem 0.75rem; border: 1.5px solid #0d7a74; border-radius: 999px; background: #e6f3f1; color: #0b4a47; font-weight: 700; }
+.fl-known li.is-missing { min-inline-size: 3rem; border-style: dashed; border-color: #9fb1b8; background: #fff; color: #5a6c78; text-align: center; }
+.fl-talk-note { margin: 0; color: #5a6c78; font-size: 1rem; line-height: 1.4; }
+.fl-mission-shell:not([data-fl-view="look"]) .fl-talk-note { display: none; }
+
+/* ── The answer ───────────────────────────────────────────────────────────────────────────────── */
+.fl-mission-shell .fl-response-box { display: grid; gap: 0.8rem; }
+.fl-resp-title { margin: 0; color: var(--fl-navy); font-size: 1.2rem; font-weight: 800; }
+.fl-mission-shell .fl-goals { margin: 0; padding: 0; border: 0; background: none; }
+.fl-mission-shell .fl-goals-all { margin: 0; }
+.fl-mission-shell .fl-goals-all > summary { min-block-size: 44px; }
+.fl-mission-shell[data-fl-view="revise"] .fl-goal-next { visibility: hidden; }
+.fl-mission-shell .fl-mode-switch { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-radius: 0.8rem; background: #edf2f3; }
+.fl-mission-shell .fl-mode-btn { justify-content: center; border-radius: 0.6rem; background-image: none; box-shadow: none; }
+.fl-mission-shell .fl-mode-btn.is-on { background: #fff; box-shadow: 0 1px 3px rgb(23 50 77 / 0.25); color: var(--fl-navy); }
+.fl-mission-shell .fl-forge { padding: 0; border: 0; background: none; }
+.fl-mission-shell .fl-forge-line { font-size: 1.25rem; line-height: 2.7; }
+.fl-mission-shell .fl-forge .fl-forge-blank {
+  inline-size: auto;
+  field-sizing: content;
+  min-inline-size: 6.5rem;
+  max-inline-size: 100%;
+  margin-inline: 0.1rem;
+  padding: 0.1rem 0.6rem;
+  border: 0;
+  border-block-end: 3px solid #1fa6a2;
+  border-radius: 0.45rem 0.45rem 0 0;
+  background: #eef6f5;
+  font-size: inherit;
+  line-height: 1.3;
+}
+.fl-mission-shell .fl-forge .fl-forge-blank.is-filled { background: #fbe9bf; border-block-end-color: #b9821a; }
+.fl-mission-shell .fl-textarea { inline-size: 100%; border-radius: 0.8rem; font-size: 1.15rem; line-height: 1.55; }
+.fl-mission-shell .fl-answer-tools { gap: 0.5rem; margin: 0; align-items: center; }
+.fl-mission-shell .fl-voice-note { display: none; }
+.fl-mission-shell .fl-voice-btn.is-live + .fl-voice-note { display: block; }
+.fl-mission-shell .fl-answer-tools .fl-quiet-btn { margin-inline-start: auto; }
+.fl-mission-shell .fl-sure { margin: 0; gap: 0.4rem; }
+.fl-mission-shell .fl-sure-btn { background-image: none; box-shadow: none; }
+.fl-mission-shell .fl-side { position: static; display: block; padding: 0; }
+.fl-mission-shell .fl-side > * { box-shadow: none; }
+.fl-mission-shell .fl-workspace { padding: 0.35rem 1.25rem; border: 0; background: none; box-shadow: none; }
+
+/* ── What changed, and how the language is doing ─────────────────────────────────────────────── */
+.fl-mission-shell .fl-live { display: block; }
+.fl-mission-shell .fl-live-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.fl-mission-shell :is(.fl-live-head h3, .fl-feedback h3) { margin: 0; color: var(--fl-navy); font-size: 1.15rem; font-weight: 800; }
+.fl-mission-shell .fl-fb-head { display: grid; gap: 0.6rem; }
+.fl-mission-shell .fl-fb-meters { min-inline-size: 0; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.5rem 1.25rem; }
+.fl-mission-shell :is(.fl-meter-bar, .fl-meter-bar:has(.fl-meter-delta)) { grid-template-columns: 5.6rem minmax(0, 1fr) 3.4rem 4.2rem; }
+.fl-mission-shell .fl-meter-val { min-inline-size: 3.4rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fl-mission-shell .fl-fb-next { padding: 0.75rem 0.95rem; border: 0; border-radius: 0.8rem; background: #fff6dc; }
+
+/* ── The bar: in reach on a phone, in its place after the answer everywhere else ──────────────────────────────────────────── */
+.fl-mission-shell > .fl-nextstep {
+  position: sticky;
+  inset-block-end: 0.5rem;
+  flex-wrap: nowrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.55rem;
+  border: 1px solid var(--pl-line);
+  border-radius: 1.1rem;
+  background: rgb(255 255 255 / 0.97);
+  box-shadow: 0 6px 20px rgb(23 50 77 / 0.16);
+}
+.fl-nextstep-gap { flex: 1; }
+.fl-mission-shell .fl-nextstep .fl-primary-btn { min-block-size: 48px; padding-inline: 1.4rem; font-size: 1.1rem; background-image: none; box-shadow: none; }
+.fl-mission-shell .fl-nextstep .fl-primary-btn:hover { background: #0d4f63; }
+.fl-mission-shell .fl-test-btn[hidden] { display: none; }
+.fl-mission-shell > .fl-teacher-meta { margin: 0; padding: 0; border: 0; }
+
+/* ── One step at a time ───────────────────────────────────────────────────────────────────────── */
+@media screen {
+  .fl-mission-shell:not([data-fl-view="look"]) .fl-brief,
+  .fl-mission-shell[data-fl-view="look"] .fl-mission-main > :not(.fl-brief, .fl-talk),
+  .fl-mission-shell[data-fl-view="transfer"] .fl-talk { display: none; }
+  .fl-mission-shell[data-fl-view="look"] .fl-mission-layout { display: block; }
+  .fl-mission-shell .fl-mission-main { display: flex; flex-direction: column; }
+  .fl-mission-shell[data-fl-view="revise"] .fl-feedback { order: 0; }
+  .fl-mission-shell[data-fl-view="revise"] :is(.fl-response-box, .fl-side) { order: 1; }
+  .fl-mission-shell[data-fl-view="revise"] .fl-response-box { border-block-start: 1px solid var(--pl-line); }
+}
+
+/* ── The person, full size (encounters) ───────────────────────────────────────────────────────── */
+.fl-mission-shell .fl-encounter-stage { padding: 0; overflow: hidden; }
+.fl-mission-shell .fl-enc-scene { display: grid; position: relative; min-block-size: 0; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: 0; overflow: hidden; }
+.fl-mission-shell .fl-enc-backdrop { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.fl-mission-shell .fl-enc-portrait { position: absolute; inset-block-end: 0; inset-inline: 0; margin-inline: auto; inline-size: min(62%, 23rem); aspect-ratio: 1; }
+.fl-mission-shell .fl-enc-portrait :is(.fl-char, svg) { display: block; inline-size: 100%; block-size: 100%; max-inline-size: none; background: none; }
+.fl-mission-shell .fl-enc-portrait svg > rect:first-child { opacity: 0; }
+.fl-enc-plate {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-start: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.6rem;
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.8rem;
+  background: var(--fl-navy);
+  color: #fff;
+}
+[data-fl-enc-state="resolved"] .fl-enc-plate { background: #0a5f5a; }
+.fl-enc-dots { display: inline-flex; gap: 0.35rem; }
+.fl-enc-dots i { inline-size: 0.8rem; block-size: 0.8rem; border: 2px solid #f2c15b; border-radius: 50%; transition: background 0.25s; }
+.fl-enc-dots i.is-on { background: #f2c15b; }
+
+/* ── Phones ───────────────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 40rem) {
+  .fl-page.is-mission { padding-inline: 0; }
+  .fl-mission-shell .fl-mission-header { gap: 0.4rem; }
+  .fl-mission-shell .fl-steps { inline-size: 100%; }
+  .fl-mission-shell .fl-step { flex: 1; justify-content: center; }
+  .fl-mission-shell .fl-step:not(.is-now) { padding: 0; }
+  .fl-mission-shell .fl-step-btn { min-inline-size: 44px; justify-content: flex-start; padding-inline: 0; }
+  .fl-mission-shell .fl-step .fl-step-name { white-space: nowrap; }
+  .fl-mission-shell .fl-mission-main > * { padding: 0.95rem; }
+  .fl-mission-shell .fl-side { padding: 0; }
+  .fl-mission-shell .fl-workspace { padding: 0.25rem 0.95rem; }
+  .fl-turn { max-inline-size: 97%; }
+  .fl-mission-shell .fl-enc-scene { aspect-ratio: 16 / 10; }
+  /* While writing, the scene steps back to a strip so the answer is on the first screen. */
+  .fl-mission-shell:is([data-fl-view="write"], [data-fl-view="revise"], [data-fl-view="transfer"]) :is(.fl-world-progress, .fl-field-note-hint) { display: none; }
+  .fl-mission-shell .fl-mode-switch { grid-template-columns: 1fr 1fr; }
+  .fl-mission-shell .fl-mode-btn { padding-inline: 0.5rem; }
+  .fl-mission-shell .fl-nextstep .fl-primary-btn { padding-inline: 1rem; }
+}
+@media print {
+  .fl-nextstep, .fl-turn-hear { display: none; }
+}
+
+/* ── Details ──────────────────────────────────────────────────────────────────────────────────── */
+.fl-mission-shell > .fl-nextstep { background: #fff; z-index: 20; }
+.fl-mission-shell .fl-nextstep .fl-secondary-btn { min-block-size: 48px; white-space: nowrap; }
+.fl-mission-shell .fl-nextstep .fl-primary-btn { white-space: nowrap; }
+.fl-mission-shell .fl-meter-delta { grid-column: 4; justify-self: start; margin: 0; white-space: nowrap; }
+.fl-mission-shell .fl-fb-meters { grid-template-columns: minmax(0, 1fr); }
+.fl-mission-shell .fl-fb-strengths { margin: 0; padding: 0; list-style: none; }
+.fl-mission-shell .fl-fb-next .fl-fb-list { padding: 0; list-style: none; }
+.fl-mission-shell[data-fl-system="encounters"] .fl-live { display: none; }
+.fl-mission-shell .fl-forge-how .ico { display: none; }
+.fl-enc-plate { z-index: 3; }
+.fl-mission-shell .fl-sure { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fl-mission-shell .fl-sure-label { grid-column: 1 / -1; }
+.fl-mission-shell .fl-sure-btn { justify-content: center; padding-inline: 0.4rem; border-width: 1.5px; border-color: #b9c8ce; }
+.fl-mission-shell .fl-sure-btn.is-on { border-color: var(--fl-navy); }
+.fl-mission-shell .fl-art-toggle { border-color: transparent; background: none; }
+
+/* The clues a student has found stay under the picture, so the evidence is there while they write. */
+.fl-mission-shell .fl-field-note-wrap { display: grid; gap: 0.5rem; }
+.fl-mission-shell .fl-field-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--pl-line);
+  border-radius: 0.8rem;
+  background: #fafcfc;
+  box-shadow: none;
+}
+.fl-mission-shell .fl-field-note.is-new { border-color: #e0a93c; background: #fff9ea; }
+.fl-mission-shell .fl-field-note-icon { display: none; }
+.fl-mission-shell .fl-field-note-body p { margin: 0; }
+.fl-mission-shell .fl-field-note-acts { display: flex; flex-wrap: nowrap; gap: 0.35rem; margin: 0; }
+@media (max-width: 40rem) {
+  .fl-mission-shell .fl-field-note { grid-template-columns: minmax(0, 1fr); }
+}
+.fl-mission-shell .fl-field-note-wrap { min-block-size: 0; }
+.fl-mission-shell .fl-field-note-wrap:empty { display: none; }
+.fl-mission-shell .fl-field-note-body strong { font-family: inherit; }
+@media (max-width: 40rem) {
+  .fl-mission-shell :is(.fl-meter-bar, .fl-meter-bar:has(.fl-meter-delta)) { grid-template-columns: 5.4rem minmax(0, 1fr) 3.4rem; }
+  .fl-mission-shell .fl-meter-delta { display: none; }
+  .fl-mission-shell:is([data-fl-view="write"], [data-fl-view="revise"], [data-fl-view="transfer"]) .fl-stage-card:has(.fl-field-note-hint) { gap: 0; }
+}
+.fl-mission-shell .fl-mini-btn { min-block-size: 44px; min-inline-size: 44px; }
+.fl-mission-shell .fl-listener-body :is(p, blockquote, q) { font-family: inherit; }
+.fl-say { border-radius: 0.3em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* The bar follows the reader only while there is something to do at the end of a long phone page. */
+@media screen and (min-width: 40rem) { .fl-mission-shell > .fl-nextstep { position: static; } }
+.fl-mission-shell[data-fl-view="test"] > .fl-nextstep { position: static; }
+
+/* ── The painted scene ────────────────────────────────────────────────────────────────────────────
+   One picture-book painting opens every mission (mission-art.js). On Look it is the page. On Write the working model takes
+   its place, so there is always one picture to look at. */
+.fl-mission-shell .fl-scene,
+.fl-mission-shell .fl-enc-scene,
+.fl-mission-shell .is-painted .fl-stage-visual {
+  aspect-ratio: 16 / 9;
+  min-block-size: 0;
+  max-block-size: none;
+  overflow: hidden;
+  background: #dcebea;
+}
+.fl-mission-shell .fl-scene { border-radius: 1.1rem; }
+.fl-mission-shell .is-painted .fl-stage-visual { padding: 0; border: 0; border-radius: 0.8rem; }
+.fl-mission-shell .fl-scene-img { display: block; inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; }
+.fl-mission-shell .fl-world-stage.is-painted { padding: 0; overflow: hidden; }
+.fl-mission-shell .fl-world-stage.is-painted > :not(.fl-world-frame) { margin-inline: 0.9rem; }
+.fl-mission-shell .fl-world-stage.is-painted > :last-child { margin-block-end: 0.9rem; }
+.fl-mission-shell .is-painted :is(.fl-world-frame, .fl-stage-visual) { border-radius: 0; }
+.fl-face {
+  position: relative;
+  display: block;
+  flex: none;
+  inline-size: 4.25rem;
+  block-size: 4.25rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #dcebea;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #1fa6a2;
+}
+.fl-face img { position: absolute; display: block; max-inline-size: none; block-size: auto; }
+.fl-talk[data-state="resolved"] .fl-face { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #f2c15b; }
+@media screen {
+  .fl-mission-shell[data-fl-view="look"] .fl-scene + .fl-stage-card:not(:has(.fl-hotspots)) { display: none; }
+  .fl-mission-shell[data-fl-view="look"] .fl-scene + .fl-stage-card { margin-block-start: 0.9rem; }
+  .fl-mission-shell:not([data-fl-view="look"]) .fl-scene { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-a11y-motion="reduce"]) [data-fl-enc-state="resolved"] .fl-scene-img,
+  html:not([data-a11y-motion="reduce"]) .fl-world-stage.is-painted .fl-scene-img { animation: fl-scene-in 0.7s ease-out; }
+}
+@keyframes fl-scene-in { from { opacity: 0.35; } }
+
+/* Cards and the cover use the same painting. */
+.fl-card-paint { display: block; inline-size: 100%; block-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #dcebea; }
+.fl-mission-shell .fl-enc-scene .fl-scene-img { position: absolute; inset: 0; }
+@media screen and (min-width: 62rem) {
+  .fl-mission-shell[data-fl-view="look"] { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}
+.fl-mcard .fl-mcard-art { aspect-ratio: 16 / 9; block-size: auto; min-block-size: 0; overflow: hidden; }
+.fl-mcard .fl-mcard-art::before,
+.fl-mcard .fl-mcard-art::after { content: none; }
+.fl-mcard .fl-mcard-body { padding-block-start: 0.9rem; }
+.fl-mcard .fl-mcard-body > :is(.fl-mcard-verb, h3) { margin-block: 0; padding-block: 0; }
+.fl-mcard .fl-mcard-open { min-block-size: 44px; }
+/* The painted listener, with a small badge for how they took the message. Their words say the same thing. */
+.fl-talk-head > .fl-char--painted { position: relative; flex: none; inline-size: 4.25rem; block-size: 4.25rem; overflow: visible; border: 0; background: none; }
+.fl-char--painted::after {
+  position: absolute;
+  inset-block-end: -0.2rem;
+  inset-inline-end: -0.35rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #17324d;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.fl-char--painted[data-mood="clarifying"]::after { content: "?"; }
+.fl-char--painted[data-mood="thinking"]::after { content: "…"; }
+.fl-char--painted[data-mood="encouraging"]::after { content: "+"; background: #0d7a74; }
+.fl-char--painted[data-mood="celebrating"]::after { content: "★"; background: #f2c15b; color: #17324d; }
+.fl-talk > .fl-turns > .fl-turn { scroll-margin-block-start: -1rem; } /* the page already keeps room for the header */
+.fl-enc-plate .bi-pair { display: inline-flex; flex-wrap: wrap; column-gap: 0.4rem; }
+.fl-enc-plate .bi-es { color: #fff; }
+@media (max-width: 40rem) {
+  .fl-mission-shell .fl-enc-plate { inset-block-end: 0.5rem; inset-inline-start: 0.5rem; max-inline-size: calc(100% - 1rem); padding: 0.3rem 0.7rem; line-height: 1.25; }
+  .fl-cover-art { aspect-ratio: 16 / 9; }
+  /* On the lab's front page the Back button is enough; the trail repeats it. */
+  .crumbs:has(+ .fl-page:not(.is-mission)) ol { display: none; }
+}

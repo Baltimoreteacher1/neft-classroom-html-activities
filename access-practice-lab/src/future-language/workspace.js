@@ -8,40 +8,16 @@
 import { html, icon } from "../util.js";
 import { bindEvidenceCheck, evidenceCheckHTML } from "./evidence-check.js";
 
-export function workspaceHTML(mission, { I, open = false, warmup = "", supportTier = 2, activeVocab = "", brainstorm = "", canRecord = false, isRecording = false, takes = [], modality = "written", usedVocab = [] }) {
-  const tierKey = supportTier === 1 ? "tier1" : supportTier === 3 ? "tier3" : "tier2";
-  const frame = mission.scaffolds[tierKey];
+export function workspaceHTML(mission, { I, open = false, levels = "", warmup = "", supportTier = 2, activeVocab = "", brainstorm = "", canRecord = false, isRecording = false, takes = [], modality = "written", usedVocab = [] }) {
   const selectedWord = mission.vocabulary.find((v) => v.word === activeVocab) || mission.vocabulary[0];
   const used = new Set(usedVocab.map((w) => String(w).toLowerCase()));
 
   return html`<aside class="fl-workspace" id="flWorkspace" tabindex="-1" aria-label="${I.S("Help with words and sentences", "Ayuda con palabras y oraciones")}">
-    <details class="fl-ws-fold"${open || supportTier === 1 ? " open" : ""}>
-    <summary data-fl-ws-fold>${icon("language")} ${I.T("Need help with words? Tap here", "¿Necesitas ayuda con palabras? Toca aquí")}</summary>
-    <div class="fl-ws-head">
-      <h3>${icon("language")} ${I.T("Word and sentence help", "Ayuda con palabras y oraciones")}</h3>
-      <div class="fl-tier-switch" role="group" aria-label="${I.S("How much help do you want?", "¿Cuánta ayuda quieres?")}">
-        ${[
-          [1, I.S("Fill in the blanks", "Completar espacios")],
-          [2, I.S("Some hints", "Algunas pistas")],
-          [3, I.S("On my own", "Por mi cuenta")],
-        ].map(
-          ([n, lbl]) =>
-            html`<button type="button" class="fl-tier-btn${supportTier === n ? " is-active" : ""}" data-fl-tier="${n}" aria-pressed="${supportTier === n ? "true" : "false"}">${lbl}</button>`,
-        )}
-      </div>
-    </div>
-
+    <details class="fl-ws-fold"${open ? " open" : ""}>
+    <summary data-fl-ws-fold>${icon("language")} ${I.T("Help with words and sentences", "Ayuda con palabras y oraciones")}</summary>
+    ${levels}
     ${warmup}
     ${evidenceCheckHTML(mission, I)}
-    <div class="fl-frame-box">
-      <div class="fl-frame-top">
-        <span class="fl-frame-tag">${I.T(supportTier === 1 ? "Fill in the blanks" : supportTier === 2 ? "What to put in your answer" : "Write it your own way", supportTier === 1 ? "Completa los espacios" : supportTier === 2 ? "Qué poner en tu respuesta" : "Escríbelo a tu manera")}</span>
-        <button type="button" class="fl-mini-btn" data-fl-speak="${frame.en}">${icon("volume")} ${I.T("Listen", "Escuchar")}</button>
-        ${supportTier === 1 ? html`<button type="button" class="fl-mini-btn" data-fl-insert-frame="${frame.en}">${I.T("Use this sentence", "Usar esta oración")}</button>` : ""}
-      </div>
-      <p class="fl-frame-text">${I.T(frame.en, frame.es)}</p>
-    </div>
-
     <div class="fl-vocab-strip">
       <p class="fl-ws-label">${I.T("Tap a word. You can hear it, see what it means or add it.", "Toca una palabra. Puedes oírla, ver qué significa o agregarla.")}</p>
       <div class="fl-vocab-pills">

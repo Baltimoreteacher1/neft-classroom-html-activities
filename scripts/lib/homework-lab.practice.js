@@ -436,6 +436,19 @@ function practiceDraw() {
   });
 }
 /* ---- 6. trade places (finish page): the student judges a tip or explains a mistake; nothing is stored ---- */
+/* Feedback lines, kept here once instead of in every page. */
+var TRADE_MSG = {
+  yesHelp:
+    '<span class="lang-en">Yes. A good tip asks a question. Say what you would ask next.</span><span class="lang-es" lang="es">Sí. Una buena pista hace una pregunta. Digan qué preguntarían después.</span>',
+  yesNo:
+    '<span class="lang-en">Yes. This tip skips the thinking. Say a question to ask instead.</span><span class="lang-es" lang="es">Sí. Esta pista se salta el razonamiento. Digan una pregunta para hacer en su lugar.</span>',
+  tip: '<span class="lang-en">Not quite. Does it help someone think, or think for them?</span><span class="lang-es" lang="es">Todavía no. ¿Ayuda a pensar o piensa por la persona?</span>',
+  fix: '<span class="lang-en">That reason fits a different answer. Try again.</span><span class="lang-es" lang="es">Esa razón es de otra respuesta. Intenten otra vez.</span>',
+};
+var TRADE_FIX_OK = [
+  '<span class="lang-en">Yes, that is the mistake. The correct answer is </span><span class="lang-es" lang="es">Sí, ese es el error. La respuesta correcta es </span>',
+  '. <span class="lang-en">Tell a grown-up how to avoid it.</span><span class="lang-es" lang="es">Cuéntale a un adulto cómo evitarlo.</span>',
+];
 function tradeAnswer(btn) {
   var card = btn.closest(".hw-trade__card");
   if (!card) return;
@@ -457,9 +470,14 @@ function tradeAnswer(btn) {
       ? ""
       : "fix";
   var fixOk = card.querySelector("[data-fix-ok]");
-  if (fixOk) fixOk.hidden = !right;
-  var src = key && document.querySelector('#hw_trade [data-msg="' + key + '"]');
-  card.querySelector(".hw-trade__out:not([data-fix-ok])").innerHTML = src ? src.innerHTML : "";
+  if (fixOk) {
+    if (right && !fixOk.hasAttribute("data-shown")) {
+      fixOk.innerHTML = TRADE_FIX_OK[0] + fixOk.innerHTML + TRADE_FIX_OK[1];
+      fixOk.setAttribute("data-shown", "");
+    }
+    fixOk.hidden = !right;
+  }
+  card.querySelector(".hw-trade__out:not([data-fix-ok])").innerHTML = key ? TRADE_MSG[key] : "";
 }
 
 function practiceClick(e) {

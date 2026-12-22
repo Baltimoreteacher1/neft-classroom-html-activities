@@ -534,6 +534,15 @@ console.log("✓ Challenge Quests & Interactive Math Universe Hub verified.");
     "formatVerticalFractions formats second fraction vertically",
   );
 
+  // A spaced minus is subtraction; it once moved into the numerator and read as "negative 1 over 3".
+  const minus = formatVerticalFractions("2/3 − 1/3");
+  assert.ok(minus.includes("− <span"), "a spaced minus stays between the fractions");
+  assert.ok(!minus.includes("negative"), "subtraction is not read as a negative fraction");
+  assert.ok(
+    formatVerticalFractions("−1/3 + 2/3").includes('aria-label="negative 1 over 3"'),
+    "a minus touching the number is still a negative fraction",
+  );
+
   const kcfHtml = renderKCFStudio({ a: 2, b: 3, c: 4, d: 5 });
   assert.ok(kcfHtml.includes("Dividing Fractions: Keep · Change · Flip"), "Renders KCF title");
   assert.ok(kcfHtml.includes("card-keep"), "Has KEEP step card");

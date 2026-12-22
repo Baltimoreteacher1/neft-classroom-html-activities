@@ -577,8 +577,8 @@
           es: "Tu figura cubre {now} unidades cuadradas; el plano necesita {need}. Son {diff} {dir}. Mueve {d} {ud}.",
         },
         m2comp: {
-          en: "Piece areas: {l1} = {a1}, {l2} = {a2}. Your total of {t} is too {hl}.",
-          es: "Áreas de las partes: {l1} = {a1}, {l2} = {a2}. Tu total de {t} es demasiado {hl}.",
+          en: "Start with one piece: {l1} = {w1} × {h1} = {a1}. Find the other piece, then add. Your total of {t} is too {hl}.",
+          es: "Empieza con una parte: {l1} = {w1} × {h1} = {a1}. Halla la otra parte y luego suma. Tu total de {t} es demasiado {hl}.",
         },
         m2polyN: {
           en: "Count the sides: a {name} has {sides} sides, so it splits into {sides} equal triangles.",
@@ -588,18 +588,26 @@
           en: "One triangle: ½ × {s} × {a} = {tri}. Your total of {t} is too {hl}.",
           es: "Un triángulo: ½ × {s} × {a} = {tri}. Tu total de {t} es demasiado {hl}.",
         },
-        // Tier 3 — the meter switches on and the result is shown.
+        // Tier 3 — the calculation is set up; the student still finishes it.
         m3shape: {
-          en: "Area meter on: {d} = {v}, because {f} = {need}.",
-          es: "Medidor de área encendido: {d} = {v}, porque {f} = {need}.",
+          en: "Area meter on: it shows the area of your build. To find {d}, work out {need} ÷ {given} = ?",
+          es: "Medidor de área encendido: muestra el área de tu figura. Para hallar {d}, calcula {need} ÷ {given} = ?",
+        },
+        m3tri: {
+          en: "Area meter on: it shows the area of your build. To find {d}, work out {need} × 2 ÷ {given} = ?",
+          es: "Medidor de área encendido: muestra el área de tu figura. Para hallar {d}, calcula {need} × 2 ÷ {given} = ?",
+        },
+        m3trap: {
+          en: "Area meter on: it shows the area of your build. {need} × 2 ÷ {h} = {sum}, which is b₁ + b₂. Now {sum} − {b1} = ?",
+          es: "Medidor de área encendido: muestra el área de tu figura. {need} × 2 ÷ {h} = {sum}, que es b₁ + b₂. Ahora {sum} − {b1} = ?",
         },
         m3comp: {
-          en: "Area meter on: {a1} + {a2} = {need}.",
-          es: "Medidor de área encendido: {a1} + {a2} = {need}.",
+          en: "Now the other piece: {l2} = {w2} × {h2} = ? Add it to {a1}.",
+          es: "Ahora la otra parte: {l2} = {w2} × {h2} = ? Súmala a {a1}.",
         },
         m3poly: {
-          en: "Area meter on: {sides} triangles × {tri} = {need}.",
-          es: "Medidor de área encendido: {sides} triángulos × {tri} = {need}.",
+          en: "Multiply the number of triangles by the area of one: {sides} × {tri} = ?",
+          es: "Multiplica el número de triángulos por el área de uno: {sides} × {tri} = ?",
         },
         // Misconceptions spotted from the exact wrong build.
         triHalf: {
@@ -891,13 +899,13 @@
               : tier === 2
                 ? tr(AT.m2comp, {
                     l1: o.l1,
+                    w1: o.w1,
+                    h1: o.h1,
                     a1: o.a1,
-                    l2: o.l2,
-                    a2: o.a2,
                     t: round.total,
                     hl: hl(round.total - round.area),
                   })
-                : tr(AT.m3comp, { a1: o.a1, a2: o.a2, need: round.area });
+                : tr(AT.m3comp, { l2: o.l2, w2: o.w2, h2: o.h2, a1: o.a1 });
           return { ok: false, teach: [misconceptionFor(round), step].filter(Boolean).join(" ") };
         }
         if (round.type === "polygon") {
@@ -918,7 +926,7 @@
                     t: d.A,
                     hl: hl(d.A - round.area),
                   });
-          else step = tr(AT.m3poly, { sides: round.sides, tri, need: round.area });
+          else step = tr(AT.m3poly, { sides: round.sides, tri });
           return { ok: false, teach: [misconceptionFor(round), step].filter(Boolean).join(" ") };
         }
         const a = currentArea(round);
@@ -936,13 +944,22 @@
             ud: tr(diff > 0 ? AT.down : AT.up),
           });
         else {
-          const solved = Object.assign({}, round, { dims: round.target, meter: true });
-          step = tr(AT.m3shape, {
-            d: dimShort(round.freeKey),
-            v: round.target[round.freeKey],
-            f: formulaFor(solved).split(" = ")[0],
-            need: fmtNum(round.area),
-          });
+          const need = fmtNum(round.area);
+          if (round.type === "trapezoid") {
+            const h = round.dims.h;
+            step = tr(AT.m3trap, {
+              need,
+              h,
+              sum: fmtNum((2 * round.area) / h),
+              b1: round.dims.b1,
+            });
+          } else {
+            step = tr(round.type === "triangle" ? AT.m3tri : AT.m3shape, {
+              d: dimShort(round.freeKey),
+              need,
+              given: Object.values(round.given)[0],
+            });
+          }
         }
         return { ok: false, teach: [misconceptionFor(round), step].filter(Boolean).join(" ") };
       }
@@ -2318,9 +2335,10 @@
             if (opt.dir === "vertical") g.lineBetween(ux(w - nw), uy(0), ux(w - nw), uy(h));
             else g.lineBetween(ux(0), uy(h - nh), ux(w), uy(h - nh));
             // Label each rectangle piece with its dimensions; the counted
-            // areas appear only once help tier 2 is earned.
+            // area appears only once help tier 2 is earned.
+            // Only one piece is counted for the student; both would leave one addition.
             const p1 = r.pieceAreas ? opt.a1 + " u²" : opt.w1 + " × " + opt.h1;
-            const p2 = r.pieceAreas ? opt.a2 + " u²" : opt.w2 + " × " + opt.h2;
+            const p2 = opt.w2 + " × " + opt.h2;
             if (opt.dir === "vertical") {
               this.addDimLabel(ux((w - nw) / 2), uy(h / 2), p1, 0.5, 0.5);
               this.addDimLabel(ux(w - nw / 2), uy((h - nh) / 2), p2, 0.5, 0.5);
@@ -2432,7 +2450,8 @@
           return;
         }
         if (tier >= 2) r.pieceAreas = true;
-        if (tier >= 3) r.meter = true;
+        // The meter would compute the asked total for these two, so it stays off.
+        if (tier >= 3 && r.type !== "composite" && r.type !== "polygon") r.meter = true;
         this.redrawShape();
         this.updateReadout();
         this.resolveWrong(diag.teach);

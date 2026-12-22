@@ -720,7 +720,7 @@ for (const [li, L] of LEVELS.entries()) {
   g.act({ type: "forge", room: 0, op: "-", first: "n", n: 8, total: 5 });
   assert.deepEqual(
     [g.last().ok, g.last().key, g.last().misconception],
-    [false, "forgeOrder", "equation-operand-order"],
+    [false, "forgeOrder", "op-reversed-subtraction"],
   );
   assert.equal(roomShows(r()), "8 − x < 5");
   assert.ok(!truly(r()), "8 − x does not weigh 5 with this crate");
@@ -737,6 +737,7 @@ for (const [li, L] of LEVELS.entries()) {
   // Division: 4 ÷ x is a wafer and the pan flies up.
   g.act({ type: "forge", room: 1, op: "/", first: "n", n: 4, total: 6 });
   assert.equal(roomShows(g.w().rooms[1]), "4 ÷ x < 6");
+  assert.equal(g.last().misconception, "op-reversed-division");
   g.act({ type: "forge", room: 2, op: "*", first: "x", n: 4, total: 6 });
   assert.equal(roomShows(g.w().rooms[2]), "4x > 6");
 }

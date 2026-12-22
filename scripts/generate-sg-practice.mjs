@@ -205,10 +205,21 @@ function mcTask(n, item, opts) {
   const stem = String(item.stem ?? "")
     .replace(/(?:\n\s*[A-H][).]\s+[^\n]*){2,}\s*$/, "")
     .trim();
-  return task(n, `${tagHtml}${esc(stem)}`, `<ol class="sp-opts">${choices}</ol>${tail}`, {
-    key,
-    isExcluded,
-  });
+  return task(
+    n,
+    `${tagHtml}${esc(stem)}`,
+    `${opts.story || ""}<ol class="sp-opts">${choices}</ol>${tail}`,
+    {
+      key,
+      isExcluded,
+    },
+  );
+}
+
+/** The lesson's own Connect story. Its check questions ("What is the volume of the tank?") cannot be answered without it. */
+function storyBox(cfg, isExcluded) {
+  const story = String(cfg.connect?.scenario ?? "").trim();
+  return story && !isExcluded ? `<div class="sp-story"><b>The story:</b> ${esc(story)}</div>` : "";
 }
 
 /** One written task: a prompt, an optional frame, then ruled lines or the key. */
@@ -419,7 +430,7 @@ function pageTwo(ctx, counter, key) {
 
   return `<section class="sp-page">
   ${pageHead(ctx, { kicker: "Practice Set · Part 2", sub: "Keep going", key })}
-  ${sectionH("Try these on your own", "Choose an answer. Then explain how you know.")}
+  ${sectionH("Try these on your own", "Choose an answer. Then explain how you know.")}${checks.length ? storyBox(cfg, ctx.isExcluded) : ""}
   <ol class="sp-tasks">${items.join("")}</ol>
   ${sort}
   ${pageFoot(ctx, 2, 4)}
@@ -527,6 +538,7 @@ function pageFour(ctx, counter, key) {
       mcTask(counter(), carry.item, {
         key,
         tag: carry.tag,
+        story: carry.story,
         justify: level.supported ? "" : "How do you know?",
         isExcluded: ctx.isExcluded,
       }),
@@ -560,7 +572,7 @@ function pageFour(ctx, counter, key) {
 
   const reteach = key ? reteachTable(ctx) : "";
   const carryNote = previous
-    ? `These two come from ${previous.label}. If they are shaky, that is the lesson to revisit — not this one.`
+    ? `${ctx.isExcluded ? "These" : "The last"} two come from ${previous.label}. If they are shaky, that is the lesson to revisit — not this one.`
     : "";
 
   return `<section class="sp-page">
@@ -589,7 +601,8 @@ function carryForward(ctx) {
     const exit = prev.reflect?.exitTicket;
     if (exit && (exit.choices || []).length) out.push({ tag, item: exit });
     const checks = (prev.connect?.check || []).filter((c) => (c.choices || []).length);
-    if (checks.length) out.push({ tag, item: checks[checks.length - 1] });
+    if (checks.length)
+      out.push({ tag, item: checks[checks.length - 1], story: storyBox(prev, ctx.isExcluded) });
   }
   // First lesson of a track: there is no previous lesson to carry, so the
   // retrieval comes from what this lesson itself did not spend — the warm-ups
@@ -601,13 +614,14 @@ function carryForward(ctx) {
     },
     {
       tag: "One more from this lesson",
+      story: storyBox(ctx.cfg, ctx.isExcluded),
       pool: (ctx.cfg.connect?.check || []).filter((c) => (c.choices || []).length).slice(3),
     },
   ];
-  for (const { tag, pool } of spares) {
+  for (const { tag, pool, story } of spares) {
     for (const item of pool) {
       if (out.length >= 2) break;
-      out.push({ tag, item });
+      out.push({ tag, item, story });
     }
   }
   return out.slice(0, 2);

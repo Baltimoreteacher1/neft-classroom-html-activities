@@ -25,6 +25,7 @@ import {
   wordsToText,
 } from "./model.js";
 import { printHTML, projectorSlides } from "./parts.js";
+import { studentHTML, studentLinks } from "./student.js";
 import {
   bindUi,
   countText,
@@ -53,6 +54,7 @@ const state = {
   slide: 0,
   matchKey: "",
   timer: 0,
+  student: null, // { student, board } links for the lesson on screen
 };
 let I = makeI18n("en");
 
@@ -152,6 +154,7 @@ export async function render(ctx) {
     }
   }
   const lesson = rebuild();
+  state.student = await studentLinks(lesson, state.input);
   const title = I.S("Topic Studio", "Estudio de temas");
   return {
     title,
@@ -230,6 +233,11 @@ function refresh({ announce = false } = {}) {
     r.checked = r.value === lesson.klu;
   const share = $("[data-ts-share]");
   if (share) share.value = shareUrl();
+  void studentLinks(lesson, state.input).then((links) => {
+    if (state.lesson !== lesson || links?.student === state.student?.student) return;
+    state.student = links;
+    set("[data-ts-student]", studentHTML(I, links));
+  });
   writeStore({ ...readStore(), last: { input: state.input, edits: edits() } });
   const key = `${lesson.match.via}:${lesson.subject}:${lesson.klu}`;
   if (announce && key !== state.matchKey && ready()) {
@@ -379,6 +387,16 @@ function saveLesson() {
   );
 }
 
+async function copyStudent() {
+  const url = `${location.origin}${state.student?.student || ""}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    setStatus(I.S("Student link copied. Post it where your students get their work.", "Enlace para estudiantes copiado. Publíquelo donde sus estudiantes reciben su trabajo."));
+  } catch {
+    setStatus(I.S("Copy is blocked in this browser. Open the student lesson and copy its address.", "Este navegador no permite copiar. Abra la lección para estudiantes y copie su dirección."));
+  }
+}
+
 async function copyShare() {
   try {
     await navigator.clipboard.writeText(shareUrl());
@@ -477,6 +495,10 @@ export async function onClick(e, ctx) {
   }
   if (action === "print") {
     printLesson();
+    return true;
+  }
+  if (action === "copy-student") {
+    copyStudent();
     return true;
   }
   if (action === "copy") {

@@ -543,7 +543,7 @@ class KineticSlicer extends EduWonderEngine {
     this.drawPlates(ctx);
     this.drawRibbon(ctx);
     if (this.tier >= 2) this.drawPaving(ctx);
-    if (this.tier >= 1) this.drawGhosts(ctx);
+    if (this.tier >= 2 || (this.tier === 1 && this.misses > 0)) this.drawGhosts(ctx);
     this.drawPieces(ctx);
     this.drawCutter(ctx);
     this.drawVernier(ctx);

@@ -2,9 +2,9 @@
 import { fmt, isWhole, trap, usd } from "./feedback-util.mjs";
 export const WORDS = {
   "pre-unit-a": { who: "guests", group: "seating group", stuff: "banner roll", piece: "banner strip" },
-  "unit-1-a": { who: "guests", group: "table", stuff: "streamer roll", piece: "streamer" },
-  "unit-1-b": { who: "crew members", group: "build crew", stuff: "wire", piece: "wire segment" },
-  "unit-1-c": { who: "crew members", group: "shuttle", stuff: "cable", piece: "cable segment" },
+  "unit-1-a": { who: "guests", group: "table", stuff: "ribbon", piece: "ribbon piece" },
+  "unit-1-b": { who: "hardware parts", group: "bin", stuff: "wire", piece: "wire piece" },
+  "unit-1-c": { who: "crew members", group: "escape pod", stuff: "cable", piece: "tether" },
 };
 export function spec(project, v) {
   const { a, b, c, d, e, f } = v;
@@ -19,7 +19,7 @@ export function spec(project, v) {
         trap("floor-quotient", rem ? full : [], (s) =>
           `${s} ${W.group}${s === 1 ? "" : "s"} of ${b} hold ${s * b} of the ${a} ${W.who}, so some ${W.who} would have no place. A partly filled ${W.group} still has to exist.`),
         trap("fraction-of-group", isWhole(a / b) ? [] : a / b, () =>
-          `A fraction of a ${W.group} cannot seat anyone. ${W.group[0].toUpperCase()}${W.group.slice(1)}s are counted as whole numbers.`),
+          `You cannot set up a fraction of a ${W.group}. ${W.group[0].toUpperCase()}${W.group.slice(1)}s are counted as whole numbers.`),
         trap("gave-remainder", rem ? rem : [], () =>
           `That number is how many ${W.who} are left after the full ${W.group}s are filled. The question asks how many ${W.group}s are needed.`),
       ],
@@ -29,7 +29,7 @@ export function spec(project, v) {
           : s * b < a
             ? `${s} ${W.group}${s === 1 ? "" : "s"} of ${b} hold ${s * b}, but there are ${a} ${W.who}. That is not enough room.`
             : `${s} ${W.group}s hold ${s * b}, and ${s - 1} would already hold ${(s - 1) * b}, which is at least ${a}. You have more ${W.group}s than needed.`,
-      next: `Divide ${a} by ${b}, then decide what the remainder means for seating.`,
+      next: `Divide ${a} by ${b}, then decide what the remainder means.`,
     },
     remainder: {
       traps: [

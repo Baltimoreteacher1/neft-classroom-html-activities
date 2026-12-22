@@ -5,6 +5,7 @@
  * No free HTML, no eval: every student string goes through esc(); data lives in workbench.rules.app.
  * Pure logic is in app-lab.mjs; the Bundle, Packs and Orders worlds are in app-lab-math-view.js.
  */
+import { carryChecks } from "./easy-finish.mjs";
 import { esc } from "./models-kit.mjs";
 import {
   CONCEPTS,
@@ -53,7 +54,7 @@ const WORLDS = [
   ["packs", "📦", "Gifts", "Regalos"],
 ];
 
-export function createAppLab({ getState, save }) {
+export function createAppLab({ project, getState, save }) {
   let host = null;
   let world = "design";
   let ptab = 0;
@@ -103,7 +104,7 @@ function syncDesign() {
     const same = Object.keys(next).every((k) => String(st.design[k]) === String(next[k]));
     if (same) return;
     st.design = { ...st.design, ...next };
-    st.checked = {};
+    st.checked = carryChecks(project, st);
   }
   function mutate(fn, scope = "all") {
     const r = rules();

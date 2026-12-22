@@ -584,7 +584,7 @@ test("round numbers typed without thought rarely open anything", () => {
   LEVELS.forEach((L, level) => {
     let n = 0;
     let hit = 0;
-    L.rooms[0].things.forEach((t, j) => {
+    L.rooms[0].things.forEach((_t, j) => {
       for (const v of round) {
         const s = sim(level);
         n++;

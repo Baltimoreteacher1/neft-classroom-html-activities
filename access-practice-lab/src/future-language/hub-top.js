@@ -5,6 +5,7 @@
 import { html, icon, BASE } from "../util.js";
 import { STUDIO_APP_PAGES } from "../studio-app.js";
 import { labHref } from "./lab-bar.js";
+import { cardSrc } from "./mission-art.js";
 import { PHOTO_CREDITS } from "./photo-credits.js";
 
 const STUDIO_HOME = STUDIO_APP_PAGES.find((page) => page.id === "studio-app");
@@ -28,10 +29,10 @@ const STUDIO_PHOTO = {
 
 /** The four doors, then the adults' page (a footer link, not a door). `id` is the ?door= value. */
 export const DOORS = [
-  { id: "missions", photo: `${PHOTOS}/missions.webp`, icon: "worlds", name: ["Missions", "Misiones"], line: ["Use your words to change what happens.", "Usa tus palabras para cambiar lo que pasa."] },
+  { id: "missions", photo: cardSrc("w35-ocean-station"), icon: "worlds", name: ["Missions", "Misiones"], line: ["Use your words to change what happens.", "Usa tus palabras para cambiar lo que pasa."] },
   { id: "museums", photo: `${TILE_IMG}/art-museum.webp`, icon: "sparkle", name: ["Art", "Arte"], line: ["Look at art. Talk, write and draw about it.", "Mira arte. Habla, escribe y dibuja sobre él."] },
-  { id: "practice", photo: `${PHOTOS}/reading.webp`, icon: "language", name: ["Practice a skill", "Practica una destreza"], line: ["Pick a skill. Plan, try, listen back and get better.", "Elige una destreza. Planifica, prueba, escucha y mejora."] },
-  { id: "play", photo: `${PHOTOS}/play.webp`, icon: "writing", name: ["Make and play", "Crea y juega"], line: ["Travel the world, solve a case, or make a story or a game.", "Viaja por el mundo, resuelve un caso o crea un cuento o un juego."] },
+  { id: "practice", photo: cardSrc("c1-read-aloud"), icon: "language", name: ["Practice a skill", "Practica una destreza"], line: ["Pick a skill. Plan, try, listen back and get better.", "Elige una destreza. Planifica, prueba, escucha y mejora."] },
+  { id: "play", photo: cardSrc("d1-lost-kite"), icon: "writing", name: ["Make and play", "Crea y juega"], line: ["Travel the world, solve a case, or make a story or a game.", "Viaja por el mundo, resuelve un caso o crea un cuento o un juego."] },
 ];
 export const GUIDES = { id: "guides", name: ["Guides for teachers and families", "Guías para docentes y familias"], line: ["Notes for adults: goals, WIDA alignment and privacy.", "Notas para adultos: metas, alineación WIDA y privacidad."] };
 export const doorById = (id) => [...DOORS, GUIDES].find((d) => d.id === id) || null;
@@ -52,7 +53,7 @@ export function doorsHTML(I, band) {
       </ul>
     </nav>
     <p class="fl-foot">
-      <a href="${labHref(band)}&tab=passport">${I.T("My Passport", "Mi Pasaporte")}</a>
+      <a href="${labHref(band)}&tab=passport" data-scroll-top>${I.T("My Passport", "Mi Pasaporte")}</a>
       <a href="${labHref(band, GUIDES.id)}" data-fl-door="${GUIDES.id}">${I.T(...GUIDES.name)}</a>
     </p>`;
 }
@@ -179,7 +180,8 @@ const studioTiles = (I, pages) =>
 /** Who took the photos, for the adults' page. */
 export const photoCreditsHTML = (I) =>
   html`<details class="fl-educator-fold">
-    <summary>${I.T("Photo credits", "Créditos de las fotos")}</summary>
+    <summary>${I.T("Picture credits", "Créditos de las imágenes")}</summary>
+    <p>${I.T("The painted mission scenes and portraits were made with an AI image tool. The people and places in them are invented.", "Las escenas y los retratos pintados de las misiones se hicieron con una herramienta de imágenes con IA. Las personas y los lugares son inventados.")}</p>
     <ul>
       ${Object.entries(PHOTO_CREDITS).map(([id, c]) => html`<li>${id}: <a href="${c.source}">${c.credit}</a>, ${c.licenseUrl ? html`<a href="${c.licenseUrl}" rel="license">${c.license}</a>` : c.license}</li>`)}
     </ul>

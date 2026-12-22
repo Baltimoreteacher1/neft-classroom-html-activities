@@ -362,7 +362,7 @@ function apply(w, a, ev) {
         r.misses = (r.misses || 0) + 1;
         r.wrong = (r.wrong || 0) + 1;
         const turned = a.op === clue.op && a.n === clue.n && a.total === clue.total;
-        if (turned) misconception = "equation-operand-order";
+        if (turned) misconception = a.op === "/" ? "op-reversed-division" : "op-reversed-subtraction";
         key = r.wrong >= BUILDS_PER_CLUE ? "forgeSwap" : turned ? "forgeOrder" : a.n !== clue.n || a.total !== clue.total ? "forgeNumbers" : "forgeOp";
       }
       ev.push({

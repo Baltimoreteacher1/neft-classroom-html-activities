@@ -95,7 +95,7 @@ test("the page escapes what a teacher types and offers the card from the Hub", (
   );
   assert.match(page, /const esc = /);
   for (const field of ["card.topic", "w)", "f)"]) assert.ok(page.includes(field), field);
-  assert.doesNotMatch(page, /innerHTML = [^`]*state\.topic/);
+  assert.doesNotMatch(page, /innerHTML = [^`;]*state\.topic/);
   const hub = readFileSync(new URL("../access-teacher/index.html", import.meta.url), "utf8");
   assert.match(
     hub,

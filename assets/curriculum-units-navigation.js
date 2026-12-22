@@ -151,6 +151,30 @@
       toolbar.appendChild(details);
     }
 
+    // The lesson's own game, beside Open lesson / Practice / Homework. The list
+    // comes from the game registry itself, so a lesson gains or loses its button
+    // when the registry changes and at no other time. No game, no button.
+    let gameRegistry = null;
+    const hubLang = () => (document.documentElement.lang === "es" ? "es" : "en");
+    function lessonGame(actions, lesson) {
+      const baseId = /^(\d+-\d+)/.exec(lesson.lessonId || "")?.[1];
+      const game = gameRegistry && baseId ? gameRegistry.gameForLesson(baseId) : null;
+      const old = actions.querySelector(".units-play-game");
+      if (!game) {
+        old?.remove();
+        return;
+      }
+      const lang = hubLang();
+      const link = /** @type {HTMLAnchorElement} */ (old || document.createElement("a"));
+      link.className = "units-play-game";
+      // The game remembers its own language; only a Spanish hub needs to say so.
+      link.href = gameRegistry.launchHref(game, baseId) + (lang === "es" ? "&lang=es" : "");
+      link.lang = lang;
+      link.textContent = (lang === "es" ? "Jugar: " : "Play: ") + game.title[lang];
+      if (!old) actions.appendChild(link);
+      actions.hidden = false;
+    }
+
     function compactLessonActions(card) {
       const unit = unitOf(card);
       const select = getSelect(card);
@@ -207,6 +231,7 @@
         });
         actions.hidden = !actions.children.length;
       }
+      lessonGame(actions, lesson);
       const phases = card.querySelector(".phase-selectors");
       if (phases && !phases.closest(".units-lesson-options")) {
         const details = document.createElement("details");
@@ -927,6 +952,21 @@
       attributes: true,
       attributeFilter: ["class"],
     });
+    const refreshGameButtons = () =>
+      cards().forEach((card) => {
+        const lesson = unitOf(card)?.lessons[getSelect(card)?.selectedIndex];
+        const actions = card.querySelector(".units-lesson-actions");
+        if (lesson && actions) lessonGame(actions, lesson);
+      });
+    // A failed load leaves the page exactly as it was without the button.
+    import("/math/games/universe/registry.js").then(
+      (registry) => {
+        gameRegistry = registry;
+        refreshGameButtons();
+      },
+      () => {},
+    );
+    window.addEventListener("curriculum:state-change", refreshGameButtons);
     orderUnitPills();
     renderTodayStrip();
     compactControls();

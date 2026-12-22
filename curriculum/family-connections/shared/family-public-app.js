@@ -70,5 +70,12 @@ try {
   lessons = normalizeLessons([...(manifest.lessons || []), ...(manifest.familyHomework || [])]);
   render();
 } catch {
-  $("family-status").textContent = language === "es" ? "No se pudo cargar la semana. Vuelve a cargar la página." : "This week could not load. Reload the page.";
+  // Tonight's practice and the lesson finder come from the calendar and still work, so do not send the family away.
+  // With no class list there is nothing to choose, so the empty picker goes too.
+  if (!snapshot) $("section-select").closest("label").hidden = true;
+  const failed = () => {
+    $("family-status").textContent = language === "es" ? "Las notas de la clase no cargaron. La práctica de arriba funciona sin ellas." : "Class notes did not load. The practice above works without them.";
+  };
+  failed();
+  for (const button of document.querySelectorAll("#language-switch [data-lang]")) button.addEventListener("click", failed);
 }

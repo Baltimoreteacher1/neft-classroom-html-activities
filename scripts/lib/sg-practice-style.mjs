@@ -154,6 +154,11 @@ body{margin:0;background:#e9eef5;color:var(--ink);
 // paper print geometry — fixed pages, Hanken body, Fraunces headings — is byte-for-byte
 // what it was. The only print-visible change is the shared token palette above it.
 export const SG_PRACTICE_PREMIUM_CSS = `
+/* ---- the story a set of questions is about ---- */
+.sp-story{background:var(--soft);border:1.5px solid var(--line);border-left:5px solid var(--teal);
+  border-radius:0 10px 10px 0;padding:8px 12px;margin:4px 0 8px;font-size:12.5px;
+  break-inside:avoid;page-break-inside:avoid;}
+.sp-story b{color:var(--navy);}
 @media screen{
   :root{--navy:#0b2540;--blue:#1f5fd6;--teal:#1fa6a2;--coral:#dd8560;--amber:#e5a63f;
     --soft:#eef3fb;--model:#e8f1ff;--model-line:#c9dcf3;}

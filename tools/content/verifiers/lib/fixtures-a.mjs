@@ -261,7 +261,27 @@ const VOCAB_BAD = [
     expect: ["VOCAB_TIER_INCONSISTENT"],
   },
 ];
+const VOCAB_BAD_EXTRA = [
+  {
+    name: "a plain everyday word authored as Tier 3 is not exempt",
+    target: vocab([{ term: "water", tier: 3 }]),
+    expect: ["VOCAB_TIER_DISAGREE"],
+  },
+  {
+    name: "a listed technical word authored below Tier 3 is still scored",
+    target: vocab([{ term: "round", tier: 2 }]),
+    expect: ["VOCAB_TIER_DISAGREE"],
+  },
+];
 const VOCAB_GOOD = [
+  {
+    name: "listed technical-sense words authored as Tier 3 are not scored",
+    target: vocab([
+      { term: "ones", tier: 3 },
+      { term: "slope", tier: 3 },
+      { term: "rights", tier: 3 },
+    ]),
+  },
   {
     name: "domain-specific terms authored as Tier 3",
     target: vocab([
@@ -274,5 +294,5 @@ const VOCAB_GOOD = [
 export const FIXTURES = {
   arithmetic: { bad: ARITH_BAD, good: ARITH_GOOD },
   readability: { bad: READ_BAD, good: READ_GOOD },
-  "vocab-tier": { bad: VOCAB_BAD, good: VOCAB_GOOD },
+  "vocab-tier": { bad: [...VOCAB_BAD, ...VOCAB_BAD_EXTRA], good: VOCAB_GOOD },
 };

@@ -1,5 +1,6 @@
 import { fieldsFor, model, matches } from "./math.mjs";
 import { analyzeEvidence } from "../../../engine/core/instructional-intelligence.js";
+import { isWritten } from "./blanks.mjs";
 import { OPEN_CHOICE_PROJECTS } from "./brainstorm.mjs";
 export const VERSION = 1;
 export const keyFor = (id) => `ewl-project-studio:v${VERSION}:${id}`;
@@ -120,12 +121,12 @@ export function progress(project, state) {
       passed === m.checks.length &&
       m.checks.length > 0 &&
       !!state.choice &&
-      state.vision.trim().length > 0 &&
-      state.evidence.every((s) => s.trim().length > 0) &&
+      isWritten(state.vision) &&
+      state.evidence.every(isWritten) &&
       (open || !!changed) &&
-      (open || state.critique.trim().length > 0) &&
-      (open || state.revision.trim().length > 0) &&
-      state.claim.trim().length > 0 &&
+      (open || isWritten(state.critique)) &&
+      (open || isWritten(state.revision)) &&
+      isWritten(state.claim) &&
       state.review.slice(0, open ? 3 : 4).every(Boolean),
   };
 }

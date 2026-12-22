@@ -1,3 +1,5 @@
+import { readLanguageMode, resolveHubLanguage } from "./hub-language.js";
+
 const root = "/curriculum/family-connections/";
 const path = location.pathname;
 // Production serves /lessons/<id>/homework (Cloudflare drops ".html"); match both forms.
@@ -5,7 +7,11 @@ const isHomework = /\/homework(?:\.html)?$/.test(path);
 const active = path.includes("/weekly-sheet/") ? "week" : path.includes("/math-studio/") ? "studio" : isHomework ? "tonight" : "tonight";
 let storage = null;
 try { storage = localStorage; } catch {}
-let language = new URLSearchParams(location.search).get("lang") || storage?.getItem("hw_lang_mode") || "en";
+let language = resolveHubLanguage({
+  queryLang: new URLSearchParams(location.search).get("lang") || "",
+  storedMode: readLanguageMode(storage),
+  browserLanguages: navigator.languages || [navigator.language || ""],
+}).language;
 const links = [
   ["tonight", "Tonight", "Hoy", root],
   ["week", "This Week", "Esta semana", `${root}weekly-sheet/`],
@@ -93,6 +99,8 @@ if (isHomework) {
     document.querySelector("#hw_motion [data-motion-stage]") || (acted && document.querySelector("#hw_v4_card .hw-v4-stage"));
   const act = () => {
     acted = true;
+    // So the hub can offer "Pick up where you left off" (tonight-plan.js). A lesson id and a time, on this device only.
+    import("./tonight-plan.js").then((m) => m.rememberLesson(path.split("/")[2], storage)).catch(() => {});
     removeEventListener("pointerdown", act, true);
     removeEventListener("keydown", act, true);
     if (ready()) boot();

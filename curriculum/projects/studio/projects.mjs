@@ -1,5 +1,6 @@
 /** Authored mission catalogue. Unit means the CURRENT course, never the legacy folder number. */
 import { fieldsFor, model } from "./math.mjs";
+import { briefFor } from "./mission-voice.mjs";
 const mission = (
   id,
   unit,
@@ -575,8 +576,8 @@ const discourseByFamily = {
   ratio: ["The unit rate is ___ per ___. Multiplying both quantities by ___ preserves the ratio because ___.", "La tasa unitaria es ___ por ___. Multiplicar ambas cantidades por ___ conserva la razón porque ___."],
   percent: ["The discount is ___% of ___, so the subtotal is ___. Tax applies to ___, giving a final total of ___.", "El descuento es ___% de ___, así que el subtotal es ___. El impuesto se aplica a ___ y da un total de ___."],
   area: ["The non-overlapping regions have areas ___ and ___ square units. Their total is ___ because the triangle uses one-half of ___.", "Las regiones sin superposición tienen áreas de ___ y ___ unidades cuadradas. El total es ___ porque el triángulo usa la mitad de ___."],
-  solids: ["Capacity is ___ × ___ × ___ = ___ cubic units. Five-face area is ___ square units because the ___ face is open.", "La capacidad es ___ × ___ × ___ = ___ unidades cúbicas. El área de cinco caras es ___ unidades cuadradas porque la cara ___ queda abierta."],
-  relationships: ["Option A is ___ + ___h and option B is ___ + ___h. They are equal at h = ___; the graph shows ___.", "La opción A es ___ + ___h y la opción B es ___ + ___h. Son iguales en h = ___; la gráfica muestra ___."],
+  solids: ["Capacity is ___ × ___ × ___ = ___ cubic units. The surface area is ___ square units because the net has ___ faces.", "La capacidad es ___ × ___ × ___ = ___ unidades cúbicas. El área de superficie es ___ unidades cuadradas porque el desarrollo plano tiene ___ caras."],
+  relationships: ["The rule starts at ___ and grows by ___ each time. At x = ___, y is ___. The graph shows ___.", "La regla empieza en ___ y crece ___ cada vez. En x = ___, y es ___. La gráfica muestra ___."],
 };
 const numericContextDesigns = {
   discovery: [{ a: 4, b: 3, c: 4 }, { a: 2, b: 6, c: 5 }, { a: 5, b: 2, c: 6 }],
@@ -603,14 +604,14 @@ for (const p of PROJECTS) {
     return model(p, design).errors.length ? { ...p.defaults } : design;
   });
   p.contextDetails = p.choices.map((choice, i) => {
-    const design = p.contextDesigns[i], nums = Object.values(design).filter((v) => typeof v === "number").slice(0, 4);
-    const data = typeof design.data === "string" ? `Simulated observations ${design.data}.` : `Selected quantities ${nums.join(", ")}; units and meaning are shown in the model.`;
-    const goal = p.family === "solids" ? "Meet the capacity constraint and compare five-face material area." : p.family === "percent" ? "Calculate discount, subtotal, then tax on the subtotal." : p.family === "area" ? "Decompose the floor without overlap and account for the storage prism." : p.family === "relationships" ? "Compare both equations at four inputs including zero." : p.family === "statistics" ? "Use the data display to compare center, spread and a limitation." : p.family === "ratio" ? "Scale both quantities by the same factor and compare unit rates." : p.family === "discovery" ? "Show four stages and explain the growth rule." : `Use the selected quantities to answer: ${p.question}`;
-    return [choice, `${data} ${p.question}`, goal];
+    const design = p.contextDesigns[i];
+    const data = typeof design.data === "string" ? `Simulated observations ${design.data}.` : "";
+    const goal = p.family === "solids" ? "Meet the capacity constraint and compare material area." : p.family === "percent" ? "Calculate discount, subtotal, then tax on the subtotal." : p.family === "area" ? "Decompose the floor without overlap and account for the storage prism." : p.family === "relationships" ? "Compare both equations at four inputs including zero." : p.family === "statistics" ? "Use the data display to compare center, spread and a limitation." : p.family === "ratio" ? "Scale both quantities by the same factor and compare unit rates." : p.family === "discovery" ? "Show four stages and explain the growth rule." : `Use the selected quantities to answer: ${p.question}`;
+    return [choice, `${data} ${p.question}`.trim(), goal];
   });
   if (numericContextDesigns[p.id]) p.contextDesigns = numericContextDesigns[p.id];
   const familyFrames = discourseByFamily[p.family] || [`For ${p.title}, ___ represents ___. The calculation ___ shows ___, so I conclude ___.`, `En ${p.title}, ___ representa ___. El cálculo ___ muestra ___, así que concluyo ___.`];
-  p.discourse = [`${familyFrames[0]} For this mission, ${p.question} Use ___ as evidence.`, `${familyFrames[1]} En esta misión, usa ___ para responder la pregunta y sustentar la conclusión.`];
+  p.discourse = [...familyFrames];
   p.crosswalk = { ccss: nationalForFamily[p.family] || ["6.NS.B.3", "6.EE.A.2"], smp: ["SMP 1", "SMP 2", "SMP 3", "SMP 4", "SMP 6"] };
   p.misconceptions = p.family === "solids" ? ["Subtract the open top once; do not subtract the bottom.", "Use cubic units for volume and square units for surface area."] : p.family === "percent" ? ["Apply tax to the discounted subtotal.", "Convert a percent to a decimal before multiplying."] : p.family === "area" ? ["Use one-half in the triangle area formula.", "Keep component regions from overlapping."] : p.family === "relationships" ? ["At zero usage, the ordered pair is (0, base fee).", "Compare both rules at the same input."] : ["Keep units attached to quantities.", "Match the representation to the calculation."];
 }
@@ -636,6 +637,12 @@ for (const p of PROJECTS) {
   p.choices = specialContexts["unit-9-b"].map((c) => c[0]);
   p.contextDetails = specialContexts["unit-9-b"];
 }
+// Authored setting briefs. They read the same numbers the setting loads, so words and model always agree.
+for (const p of PROJECTS)
+  p.contextDetails = p.contextDetails.map((detail, i) => {
+    const values = model(p, { ...p.defaults, ...p.contextDesigns[i] }).values;
+    return briefFor(p, i, values) || detail;
+  });
 export const UNIT_NAMES = [
   "Pre-Unit · Division",
   "Math Is Discovery",
