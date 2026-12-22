@@ -15,7 +15,7 @@ import { createWorld, LEVELS, TOWN } from "./levels.js";
 import { face, kindOf, parseWhole, show, sup } from "./math.js";
 import { along, axisX, axisY, cellAt, countAt, gapAt, place, targets, winX, winY } from "./place.js";
 import { drawScene, Stage } from "./render.js";
-import { holes, isLast, mechanicOf, partsFor, plan, refuse, ringTo, round, rules, written } from "./rules.js";
+import { holes, isLast, mechanicOf, partsFor, passes, plan, refuse, ringTo, round, rules, written } from "./rules.js";
 import { STRINGS } from "./strings.js";
 import { CSS, FACE } from "./style.js";
 
@@ -131,8 +131,30 @@ class PowerPlant extends UniverseGame {
     runs[LEVELS[index].id] = (runs[LEVELS[index].id] | 0) + 1;
     this.save.objects.used = { ...this.save.objects.used, [LEVELS[index].id]: 0 };
   }
+  /** How many deals of each round a miss has used up. Kept apart from the world: a rewind cannot undo it. */
+  missed(index) {
+    return LEVELS[index].slots.map((_, i) => this.save.objects?.deals?.[`${LEVELS[index].id}/${i}`] | 0);
+  }
+  spend() {
+    const w = this.world;
+    const deals = ((this.save.objects ||= {}).deals ||= {});
+    const key = `${this.level.id}/${w.at}`;
+    deals[key] = Math.max(deals[key] | 0, (w.go?.[w.at] | 0) + 1);
+  }
   createWorld(index, seed) {
-    return createWorld(index, seed, this.dealsOf(index));
+    return createWorld(index, seed, this.dealsOf(index), this.missed(index));
+  }
+  /** A saved or rewound spot may hold numbers already missed: they are dealt again. */
+  freshen() {
+    const w = this.world;
+    const go = this.missed(this.levelIndex);
+    if (w.over || w.phase !== "set" || !go.some((n, i) => i >= w.at && n > (w.go?.[i] | 0))) return;
+    this.timeline.mark("travel", { en: STRINGS.en.newNumbers, es: STRINGS.es.newNumbers }, { type: "redeal", go });
+    this.timeline.resolve({ ok: true, key: "" });
+    this.subject.drain(this.events);
+    for (let i = 0; i < this.events.length; i++) this.handle(this.events[i]);
+    this.events.length = 0;
+    this.keep();
   }
   previewLevel(index) {
     super.previewLevel(index);
@@ -159,13 +181,14 @@ class PowerPlant extends UniverseGame {
   onLevelStart() {
     this.v.boats = this.save.completed.length;
     this.greet();
+    this.freshen();
     this.refreshBar();
   }
   greet() {
     const w = this.world;
     const k = round(w);
     const key = {
-      build: k.way ? (k.way > 1 ? "hWay2" : "hWay") : k.live ? (w.at ? "hBuild2" : "hBuild") : "hPlate",
+      build: k.way ? (k.way > 1 ? "hWay2" : "hWay") : k.plate ? "hPlate" : w.at ? "hBuild2" : "hBuild",
       write: k.row ? (k.row.length > 1 ? "hWrite" : "hOne") : "hFree",
       fill: "hFill",
       ring: "hRing",
@@ -177,6 +200,7 @@ class PowerPlant extends UniverseGame {
   onRewind() {
     this.letGo();
     this.stage.reset();
+    this.freshen();
     this.keep();
     this.refreshBar();
   }
@@ -230,8 +254,7 @@ class PowerPlant extends UniverseGame {
     const w = this.world;
     if (w.phase === "run") return this.act({ type: "fast" });
     if (w.phase === "judged" && w.ok) return this.act({ type: "next" });
-    if (w.phase === "judged" && round(w).k === "guess") return this.act({ type: "again" });
-    if (w.phase === "judged") this.act({ type: "again" }, true);
+    if (w.phase === "judged") return this.act({ type: "again" });
     const no = refuse(this.world);
     if (no) {
       this.note = this.t(no);
@@ -241,6 +264,8 @@ class PowerPlant extends UniverseGame {
     }
     this.note = "";
     const text = written(this.world);
+    // Written down before anything is seen, so no reload or rewind brings these numbers back.
+    if (!passes(this.world)) this.spend();
     this.decide("lever", { en: `Lever: ${text}`, es: `Palanca: ${text}` }, { type: "commit" }, { mechanic: mechanicOf(round(this.world)), lesson: this.level.lesson, support: this.world.misses ? "retry" : undefined });
     this.keep();
     this.refreshBar();
@@ -249,10 +274,7 @@ class PowerPlant extends UniverseGame {
   // ---------- hands ----------
   grab(id, p) {
     const w = this.world;
-    if (w.phase === "judged") {
-      this.act({ type: "again" });
-      if (this.world.phase !== "set" || id === "town") return;
-    }
+    if (w.phase === "judged") return;
     this.note = "";
     const h = (this.v.held = { id, v: null, x: p.x, y: p.y, x0: p.x, y0: p.y, from: -1, b: this.world.b, e: this.world.e });
     if (id.startsWith("part")) h.v = this.at(this.world).shelf[+id.slice(4)].v;
@@ -362,14 +384,14 @@ class PowerPlant extends UniverseGame {
     };
     if (this.note) add(el("p.bad", { role: "status" }, this.note));
     const done = w.phase === "judged";
-    if (done) add(this.trail(w));
+    if (done && !w.hid) add(this.trail(w));
     if (w.phase === "run") add(btn("go", this.t("skip"), () => this.main()));
-    else if (done && w.ok) add(btn("go", this.t(w.at + 1 < w.rounds.length ? "goNext" : "goLast"), () => this.main(), ".gold"));
+    else if (done && w.ok) add(btn("go", this.t(w.owe > 1 ? "goRail" : w.at + 1 < w.rounds.length ? "goNext" : "goLast"), () => this.main(), ".gold"));
     else {
-      if (!(done && k.k === "guess")) this.controls(add, btn, w, k);
-      if (w.misses && !this.tip) add(btn("hint", this.t("hint"), () => this.openTip()));
-      if (this.tip) add(el("p.tip", { role: "status" }, this.tipText(w, k)));
-      add(btn("go", this.t(done && k.k === "guess" ? "goAgain" : "lever"), () => this.main(), ".gold.go"));
+      if (!done) this.controls(add, btn, w, k);
+      if (w.misses && this.tip < 2) add(btn("hint", this.t(this.tip ? "stepHint" : "hint"), () => this.openTip()));
+      if (this.tip) add(el("p.tip", { role: "status" }, this.tipText(k)));
+      add(btn("go", this.t(done ? "goAgain" : "lever"), () => this.main(), ".gold.go"));
     }
     if (inBar) (bar.querySelector(`[data-k="${held}"]`) || bar.querySelector('[data-k="go"]'))?.focus({ preventScroll: true });
   }
@@ -381,8 +403,9 @@ class PowerPlant extends UniverseGame {
         input: (e) => {
           e.target.value = e.target.value.replace(/\D/g, "").slice(0, max);
           this.note = "";
-          this.act({ type: "again" }, true);
           this.act(put(parseWhole(e.target.value, 0)), true);
+          // The town has only so many windows: the box shows what was opened.
+          if (key === "n" && Number(e.target.value) > TOWN) e.target.value = String(TOWN);
         },
         keydown: (e) => {
           if (e.key !== "Enter") return;
@@ -445,17 +468,17 @@ class PowerPlant extends UniverseGame {
     } else text = [show(w.cells, w.ring), ...res.steps.map((s) => s.after)].filter(Boolean).join(" = ");
     return el("p.trail", null, text);
   }
+  /** The method first, then one worked step on numbers no town can ask for. */
   openTip() {
-    this.tip = 1;
-    this.support("hint-method");
+    this.tip++;
+    this.support(this.tip > 1 ? "hint-step" : "hint-method");
     this.audio.sfx("open");
     this.refreshBar();
   }
-  tipText(w, k) {
-    if (k.k === "build" && k.plate) return this.t("tipPlate", { p: power(k.plate), b: k.plate[0] });
-    if (k.k === "build") return this.t("tipBuild", { b: w.row[0] || k.sup[0] });
-    if (k.k === "write") return this.t(k.row ? "tipWrite" : "tipFree", k);
-    return this.t({ fill: "tipFill", ring: "tipRing", order: "tipOrder", guess: "tipGuess" }[k.k], k);
+  tipText(k) {
+    const kind = k.k === "build" ? (k.plate ? "plate" : "build") : k.k === "write" && !k.row ? "free" : k.k;
+    const keys = { build: ["tipBuild", "stepBuild"], plate: ["tipPlate", "stepPlate"], write: ["tipWrite", "stepWrite"], free: ["tipFree", "stepFree"], fill: ["tipFill", "stepFill"], ring: ["tipRing", "stepRing"], order: ["tipOrder", "stepOrder"], guess: ["tipGuess", "stepGuess"] };
+    return this.t(keys[kind][this.tip - 1]);
   }
 
   // ---------- events ----------
@@ -469,7 +492,6 @@ class PowerPlant extends UniverseGame {
         this.note = "";
         s.placed(e, t);
         a.sfx(e.what === "take" || e.v === null ? "tick" : e.what === "add" ? "glass" : "metal", 0.6);
-        if (e.what === "add" && round(w).live) a.sfx("power", 0.3);
         this.announce();
         this.follow();
         break;
@@ -492,25 +514,22 @@ class PowerPlant extends UniverseGame {
         if (e.last) this.cues.play(t, [[0.42, () => a.sfx("whoosh", 0.8)]]);
         break;
       }
-      case "again":
-        s.again(t);
-        this.caption = null;
-        this.$("caption").hidden = true;
-        break;
       case "round":
         this.letGo();
         s.reset(t);
         if (!this.reduced) this.wipe.open(0.35, 0.5);
         if (e.fresh) this.say("wren", this.t("fresh"), "curious");
         else this.greet();
+        if (e.again) this.keep();
         this.refreshHud();
         this.refreshBar();
         break;
       case "outcome":
+        if (!e.ok) this.spend();
         s.judged(e, w, t);
         if (e.ok) {
           this.cheer(w);
-          if (w.at === w.rounds.length - 1) (this.save.objects ||= {}).used = { ...this.save.objects?.used, [this.level.id]: 1 };
+          if (w.at === w.rounds.length - 1 && !(w.owe > 1)) (this.save.objects ||= {}).used = { ...this.save.objects?.used, [this.level.id]: 1 };
         } else if (e.key === "many" || e.key === "openFew") a.sfx("whoosh", 1, { size: "large" });
         this.refreshBar();
         break;
@@ -535,7 +554,7 @@ class PowerPlant extends UniverseGame {
     if (k.k === "write") return this.t(k.row ? "oWrite" : "oFree", k);
     if (k.k === "order") return this.t(k.story, { a: k.v.a, p: power([k.v.b, k.v.e]), c: k.v.c });
     if (k.k === "guess") return this.t("oGuess", { x: show(k.cells, k.ring) });
-    return this.t(k.k === "fill" ? "oFill" : "oRing", k);
+    return this.t(k.k === "fill" ? "oFill" : w.owe > 1 ? "oRingTwice" : "oRing", k);
   }
   describe(w) {
     const k = round(w);
@@ -549,7 +568,7 @@ class PowerPlant extends UniverseGame {
       out.push(this.t("dRail", { x: w.cells.map((c, i) => `${w.ring?.[0] === i ? "(" : ""}${c === null ? gap : face(c)}${w.ring?.[1] === i ? ")" : ""}`).join(" ") }));
     }
     if (k.k === "guess") out.push(this.t("dOpen", { n: w.n }));
-    if (w.phase === "judged" && !plan(w).err) out.push(this.t("dMade", { l: w.light }));
+    if (w.phase === "judged" && !w.hid && !plan(w).err) out.push(this.t("dMade", { l: w.light }));
     return out.join(" ");
   }
 

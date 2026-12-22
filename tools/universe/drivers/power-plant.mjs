@@ -1,6 +1,8 @@
 // Browser driver for Power Plant: level 1 through the real interface. The first prism is
 // dragged into the beam with a real mouse, the rest go in with the buttons and with the
-// arrow keys, and 3⁴ is first built one prism short, so the town stays mostly dark.
+// arrow keys, and 3⁴ is first built one prism short, so the town stays mostly dark. That
+// miss must bring other numbers, also through a reload and the Time Machine; a missed
+// guess must show no working.
 
 export async function drive({ page, host, u, fail, axe }) {
   const bar = host.locator("#bar");
@@ -19,6 +21,16 @@ export async function drive({ page, host, u, fail, axe }) {
     for (let i = 0; i < times; i++) await press(`Add prism ${n}`);
   };
 
+  await u(() => window.__universe.startLevel(7));
+  await bar.getByRole("textbox", { name: "Open windows" }).fill("131");
+  if ((await bar.getByRole("textbox", { name: "Open windows" }).inputValue()) !== "130")
+    fail("the box shows more windows than opened");
+  await bar.getByRole("textbox", { name: "Open windows" }).fill("1");
+  await lever();
+  if ((await bar.innerText()).includes("=") || /\d/.test(await host.locator("#line").innerText()))
+    fail("a missed guess showed its value");
+  await axe("missed guess");
+  await u(() => window.__universe.startLevel(0));
   await axe("prisms");
   await press("Pull the lever");
   if ((await world()).phase !== "set") fail("the lever moved with no prism in the beam");
@@ -40,6 +52,7 @@ export async function drive({ page, host, u, fail, axe }) {
   if (String((await world()).row) !== "3")
     fail("dragging a prism into the beam did not stand it there");
   await add(3, 1);
+  if ((await world()).light) fail("light showed before the lever was pulled");
   await lever();
   if (!(await world()).ok) fail("3 × 3 did not light 9 windows");
   await axe("lit town");
@@ -55,18 +68,35 @@ export async function drive({ page, host, u, fail, axe }) {
   await lever();
   if ((await world()).ok) fail("27 lights were enough for 81 windows");
   await press("Hint");
+  await press("Show a step");
   await axe("hint");
-  // A reload in the middle keeps the same town and its number.
-  const target = (await world()).rounds[3].t;
+  const missed = (await world()).rounds[3].t;
+  const dealt = async (how) => {
+    const w = await world();
+    if (w.phase !== "set" || w.at !== 3 || w.rounds[3].t === missed)
+      fail(`${how} brought the missed numbers back`);
+  };
+  // A reload in the middle cannot bring the old town back.
   await page.reload({ waitUntil: "load" });
   await page.waitForFunction(() => window.__universe?.mode === "title");
   await host.getByRole("button", { name: "Continue", exact: true }).click();
   await page.waitForFunction(() => window.__universe.mode === "play");
-  const w = await world();
-  if (w.at !== 3 || w.rounds[3].t !== target) fail("a reload lost the place");
-  await add(3, 4 - w.row.length);
+  await press("Try new numbers");
+  await dealt("a reload");
+  // Miss again, then rewind to before that lever.
+  const [b] = (await world()).rounds[3].plate;
+  await add(b, 1);
   await lever();
-  if (!(await world()).ok) fail("3⁴ did not light 81 windows");
+  const again = (await world()).rounds[3].t;
+  await host.locator("#btnTime").click();
+  await host.getByRole("button", { name: `Rewind to before “Lever: ${b}”` }).click();
+  const after = await world();
+  if (after.phase !== "set" || after.rounds[3].t === again || after.misses < 1)
+    fail("the Time Machine brought the missed numbers back");
+  const [base, n] = after.rounds[3].plate;
+  await add(base, n);
+  await lever();
+  if (!(await world()).ok) fail(`${base}^${n} did not light its windows`);
   await press("Finish");
   await u(() => {
     const g = window.__universe;

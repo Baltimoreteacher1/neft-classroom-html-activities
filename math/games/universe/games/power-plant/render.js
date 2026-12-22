@@ -6,7 +6,7 @@ import { glow } from "../../runtime/light.js";
 import { Baker, paint, put, rr, setLevelView, slab } from "../../runtime/materials.js";
 import { fan, line, measure, medal, part, signOf } from "./beams.js";
 import { TOWN } from "./levels.js";
-import { face, kindOf, runRow } from "./math.js";
+import { face, kindOf, runRow, show } from "./math.js";
 import { along, axisX, axisY, gapAt, isRail, pitch, shelfOf, spread } from "./place.js";
 import { FLY, holes, PART, plan, round, waiting } from "./rules.js";
 import { backdrop, boat, brassTrack, townLayer } from "./scenery.js";
@@ -42,10 +42,6 @@ export class Stage {
   }
   lever(t) {
     this.leverAt = t;
-    this.mood = "wait";
-  }
-  again(t) {
-    this.backAt = t;
     this.mood = "wait";
   }
   judged(e, _w, t) {
@@ -95,8 +91,10 @@ export function drawScene(ctx, w, t, l, v) {
   const want = cover ? TOWN : waiting(w);
   const fine = res && !res.err;
   const flown = cover ? 1 : !run ? 0 : w.phase === "judged" ? 1 : span(w.t, w.end - FLY * 0.42, w.end - 4);
-  const lit = cover ? 81 : fine ? Math.round(Math.min(w.light, want) * flown) : 0;
+  // A wrong guess: windows light only when there were beams for all of them and more.
+  const lit = cover ? 81 : w.hid ? (w.light > w.n ? Math.round(w.n * flown) : 0) : fine ? Math.round(Math.min(w.light, want) * flown) : 0;
   if (lit) windows(ctx, l, 2, lit);
+  if (run && w.hid && w.light < w.n) fog(ctx, l, t, still, span(w.t, 0, 40));
   gulls(ctx, l, t, still, !cover && s.mood === "gasp" ? t - s.endAt : -1);
   lanterns(ctx, l, w, cover);
   if (cover) {
@@ -110,7 +108,8 @@ export function drawScene(ctx, w, t, l, v) {
     lampGlow(ctx, l, t, still);
     if (k.k === "build") {
       const chain = w.row.length ? res.steps[0].chain : NONE;
-      optics(ctx, l, s.m, chain, k.live || !w.row.length ? chain.length : 1, 1, false, 0, true, `set${s.key}`);
+      // No light before the lever: only the lamp and the prisms standing.
+      optics(ctx, l, s.m, chain, w.row.length ? 1 : chain.length, 1, false, 0, true, `set${s.key}`);
       row(ctx, l, s.m, chain, t, s, v);
     } else if (k.k === "write" && k.row) {
       ctx.globalAlpha = 0.8;
@@ -122,8 +121,7 @@ export function drawScene(ctx, w, t, l, v) {
     shelf(ctx, l, w, k, v);
   }
   if (run && k.k === "write") plate(ctx, l, w, v);
-  if (w.phase === "judged" && k.k === "build" && !w.ok) shelf(ctx, l, w, k, v);
-  sign(ctx, l, w, k, run, flown, fine, v.n);
+  sign(ctx, l, w, k, run, flown, fine && !w.hid, v.n);
   keeper(ctx, l, t, s, w, v, false);
   if (v.held) carried(ctx, l, w, k, v);
   setLevelView(false);
@@ -187,6 +185,16 @@ function gulls(ctx, l, t, still, since) {
     ctx.strokeStyle = "#fffdf3";
     ctx.lineWidth = z * 0.22;
     ctx.stroke();
+  }
+}
+/** Sea fog over the town: some windows stayed dark, and it does not say how many. */
+function fog(ctx, l, t, still, k) {
+  const t0 = l.town;
+  ctx.fillStyle = `rgba(214,232,232,${0.34 * k})`;
+  for (let i = 0; i < 9; i++) {
+    ctx.beginPath();
+    ctx.ellipse(t0.x + t0.w * ((i * 0.37 + 0.08) % 1) + (still ? 0 : Math.sin(t * 0.4 + i) * 12), t0.y + t0.h * ((i * 0.23 + 0.2) % 1), t0.w * 0.24, t0.h * 0.2 + 12, 0, 0, 7);
+    ctx.fill();
   }
 }
 /** One lantern on the terrace wall for every town of this level. */
@@ -275,6 +283,7 @@ function running(ctx, l, w, k, t, s, res, v, still) {
   const now = s.flat[Math.max(0, p - 1)];
   const step = res.steps[now?.si ?? 0];
   lampGlow(ctx, l, t, still);
+  if (w.hid) return void board(ctx, l, show(k.cells, k.ring), w.phase === "judged" ? l.rail.down : l.rail.up);
   if (p && step) {
     const { chain } = step;
     const shown = now.at + 1;
