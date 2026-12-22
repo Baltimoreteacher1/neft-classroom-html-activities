@@ -431,32 +431,32 @@ export const THEMES = {
     },
   },
 
-  // The Opposite of Falling: the last week of the season, a small tent band playing a slow turn.
+  // The Opposite of Falling: the last week of the season, accordion, brushed drum and tuba.
   circus: {
-    tonic: 57, scale: MINOR, bpm: 132, beats: 3, swing: 0, trim: 0.85,
-    lead: "reed", alt: "fiddle", arp: "pizz", pad: "warm", bass: "upright", counter: "vibes",
-    home: "1:1 3:1 5:1 1':3", homeChord: "A5", open: "Esus4",
-    form: "A B A C B A D C B A",
+    tonic: 65, scale: [0, 2, 4, 5, 7, 9, 11], bpm: 132, beats: 3, swing: 0, trim: 0.8, altOctave: 0,
+    lead: "reed", alt: "musicbox", arp: "pizz", pad: "warm", bass: "reedbass", counter: "felt",
+    home: "5:1 6:1 7:1 1':3", homeChord: "Fadd9", open: "Csus4",
+    form: "A B A2 C B A A2 C B A2",
     sections: {
       A: {
-        chords: "Am | Dm | G | C | F | Dm | Esus4 | Am",
-        melody: "1':4 7:2 | 1':3 6:1 4:2 | 7:4 4:2 | 5:5 -:1 | 6:4 3:2 | 4:2 6:2 1':2 | 7:2 5:2 4:2 | 1:5 -:1",
-        arp: "0 . 2 3 2 3", bass: "R . . . 5 .", drums: "k . s . s .",
+        chords: "F | F | Gm7 | C7 | Gm7 | C7 | F | C7",
+        melody: "3:2 5:2 1':2 | 7:1 1':1 6:4 | 4:2 6:2 2':2 | 1':1 2':1 7:4 | 2':2 7:2 4:2 | 5:1 4:1 2:4 | 3:2 5:2 3:2 | 2:4 -:2",
+        arp: "- 2 . 3 . 2", bass: "R . . . . .", drums: "k . s . s .",
+      },
+      A2: {
+        chords: "F | F/A | Bb | Bbm | F/C | C7 | F | F",
+        melody: "3:2 5:2 1':2 | 3':3 2':1 1':2 | 6:2 4:2 6:2 | 2':3 1':1 b6:2 | 5:2 1':2 3':2 | 2':2 7:2 5:2 | 1':3 5:1 3:2 | 1:4 -:2",
+        arp: "- 2 . 3 . 2", bass: "R . . . 5 .", drums: "k . s . s h",
       },
       B: {
-        chords: "C | G/B | Am | Em | F | C/E | Dm | E",
-        melody: "3':4 1':2 | 2':4 7:2 | 1':2 7:2 5:2 | 5:5 -:1 | 1':2 3':2 6:2 | 5:4 3:2 | 4:2 6:2 1':2 | #7:5 -:1",
-        arp: "0 . 3 2 4 2", bass: "R . . . 5 .", drums: "k . s h s h",
+        chords: "Dm | Dm | Am | Am | Bb | F/A | Gm7 | C7",
+        melody: "6:3 5:1 6:2 | 1':4 6:2 | 5:3 3:1 5:2 | 7:4 5:2 | 4:2 6:2 2':2 | 1':3 6:1 5:2 | 4:2 2:2 4:2 | 5:4 -:2",
+        arp: "- 1 . 3 . 1", bass: "R . . . . .", drums: "k . s . s .",
       },
       C: {
-        chords: "Dm | Am | F | C | Dm | Am | Esus4 | E",
-        melody: "-:6 | 5:4 1':2 | -:6 | 3':4 5:2 | -:6 | 3':4 1':2 | 5:6 | -:6",
-        arp: "0 2 3 4 3 2", bass: "R . . . . .", drums: "k . . h . .",
-      },
-      D: {
-        chords: "F | G | Am | Am | F | G | C | Esus4",
-        melody: "1':4 6:2 | 2':4 7:2 | 3':5 -:1 | -:6 | 1':2 6:2 3:2 | 4:2 7:2 2':2 | 1':5 -:1 | 5:6",
-        arp: "4 3 2 3 2 0", bass: "R . . R . .", drums: "k . s . s h",
+        chords: "Bb | C | Am | Dm | Gm7 | C7 | F | F",
+        melody: "-:6 | 5:2 4:2 2:2 | -:6 | 1':4 6:2 | -:6 | 7:2 2':2 4':2 | 3':6 | -:6",
+        arp: "0 1 2 3 2 1", bass: "R . . . . .", drums: ". . h . h .",
       },
     },
   },

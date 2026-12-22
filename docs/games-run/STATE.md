@@ -14,14 +14,14 @@ If Joel types "continue": read this, then carry on with **Next**. Joel makes onl
 registry.js entry; GAME_DIRS in tools/validate-game-rules.mjs; card in math/games/index.html; tools/scorm/activity-catalog.json; `node tools/inject-uifr.js`; labs generator; then `node scripts/generate-universe-links.mjs`; picture from tools/universe/capture-shots.mjs; `npm run build` (refreshes the download manifest).
 
 ## Rebuilt here, not live, waiting on independent play-tests
-Food Truck, NetFold, Balance Breakout, Inequality Invasion. Restore the truck part of tools/universe/art-kit.test.mjs when Food Truck ships.
+Food Truck (failed its play-test: winnable by guessing; being fixed and grown to 15 levels), Balance Breakout and Inequality Invasion (in play-test), NetFold (not tested yet). Restore the truck part of tools/universe/art-kit.test.mjs when Food Truck ships.
 
 ## New games
 | Design | Game | Lessons | Status |
 | --- | --- | --- | --- |
-| TWOVARIABLES.md | skywritten | 9-1..9-4 | building |
-| FACTORS.md | the-long-nap | 6-7, 6-12, 6-13 | building |
-| NUMBERLINE.md | opposite-of-falling | 7-1..7-4 | building |
+| TWOVARIABLES.md | skywritten | 9-1..9-4 | built, in independent play-test |
+| FACTORS.md | the-long-nap | 6-7, 6-12, 6-13 | built, in independent play-test |
+| NUMBERLINE.md | opposite-of-falling | 7-1..7-4 | built, in independent play-test |
 | AREA.md | borrowed-wind | 5-1..5-4, 5-9 | designed |
 | DECIMALS.md | legs-for-the-wind | 2-6, 2-7, 2-11, 2-12 | designed |
 | CONVERSION.md | fathom | 3-6, 3-7, 3-10 | designed |
@@ -35,3 +35,6 @@ Three designs use wind. Skywritten keeps it; Borrowed Wind keeps sails as its la
 
 ## Next
 Finish the three builds, test each independently, ship one game at a time, then start the other three designs.
+
+## Committing here
+Agents leave half-written files in `/home/user/games-wave2`, and the commit hook checks the whole tree. Commit from `/home/user/commit-wt` (detached at the branch head), push `HEAD:claude/games-wave2`, then fast-forward the shared folder.
