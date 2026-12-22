@@ -7,7 +7,8 @@ If Joel types "continue": read this, then carry on with **Next**. Joel makes onl
 - **Percents, "Small as a Giant"** (4-1 to 4-5), shipped 2026-12-22 as main 695900231 with the shared art, light, motion and sound kit. 43 of 84 lessons.
 - **The Long Nap** (6-7, 6-12, 6-13), shipped 2026-12-22 as main 7837e0aee, with the shared Canvas code window changes (name box, game language, waits for the ending). 46 of 84 lessons.
 - **The Opposite of Falling** (7-1 to 7-4) with rebuilt Balance Breakout and Inequality Invasion, shipped 2026-12-22 as main dfadeee3a. 50 of 84 lessons.
-- **Skywritten** (9-1 to 9-4), pushed 2026-12-22 from 9cde17587; confirm the live stamp. 54 of 84 lessons.
+- **Skywritten** (9-1 to 9-4), shipped 2026-12-22 as main a03f1b80d. 54 of 84 lessons.
+- Code window fix (opens before the next level, asks for a name first) and Skywritten label fix, shipped as main c09ba2a6d.
 
 ## Worktrees
 - `/home/user/games-wave2`, branch `claude/games-wave2`: second-round work. Old base; never ship from it directly. Copy a finished game into a clean worktree at origin/main, wire it, check it, ship that commit.
@@ -17,8 +18,8 @@ If Joel types "continue": read this, then carry on with **Next**. Joel makes onl
 registry.js entry; GAME_DIRS in tools/validate-game-rules.mjs; card in math/games/index.html; tools/scorm/activity-catalog.json; `node tools/inject-uifr.js`; labs generator; then `node scripts/generate-universe-links.mjs`; picture from tools/universe/capture-shots.mjs; `npm run build` (refreshes the download manifest).
 
 ## Rebuilt here, not live
-- Food Truck (15 levels): third fixes done, in retest. Restore the truck part of tools/universe/art-kit.test.mjs when it ships.
-- NetFold: rebuilt, in its first independent play-test.
+- Food Truck (15 levels): one false message on level 9 being fixed, then ship. Restore the truck part of tools/universe/art-kit.test.mjs when it ships.
+- NetFold: failed its first play-test (hidden holes, a wrong hint, a false line, countable answers); being fixed, then retest.
 
 ## New games
 | Design | Game | Lessons | Status |
