@@ -99,12 +99,12 @@ export const GAMES = [
     title: { en: "Coordinate Couriers", es: "Mensajeros de Coordenadas" },
     genre: { en: "Top-down delivery adventure", es: "Aventura de reparto vista desde arriba" },
     tagline: {
-      en: "Meridia is built on the coordinate plane. Read the streets from the axes, cross the river by cable car, reflect into walled districts.",
-      es: "Meridia está construida sobre el plano de coordenadas. Lee las calles desde los ejes, cruza el río en teleférico y refléjate en los distritos amurallados.",
+      en: "Meridia is one big coordinate plane. Deliver to addresses, run cable cars, flash mirrors and fence new parks.",
+      es: "Meridia es un gran plano de coordenadas. Entrega en cada dirección, mueve teleféricos, usa espejos y cerca parques nuevos.",
     },
     unit: 7,
-    lessons: ["7-5", "7-6", "7-8", "7-9"],
-    standards: ["6.NOS.6", "6.NOS.7", "6.NOS.9"],
+    lessons: ["7-5", "7-6", "7-7", "7-8", "7-9"],
+    standards: ["6.NOS.6", "6.NOS.7", "6.NOS.9", "6.GR.3"],
     features: ["time-machine"],
   },
   {
