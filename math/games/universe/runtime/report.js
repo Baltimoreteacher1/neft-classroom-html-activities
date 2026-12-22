@@ -73,7 +73,11 @@ export function afterCode(next) {
 export function report(game) {
   const s = game.evidence.summary();
   const level = game.level;
-  const lesson = s.byLesson[level.lesson] || { decisions: 0, accepted: 0 };
+  // A review level is no single lesson: its answers are filed under the lessons they practise,
+  // so it reports the game's totals.
+  const lesson = /^\d+-\d+$/.test(level.lesson || "")
+    ? s.byLesson[level.lesson] || { decisions: 0, accepted: 0 }
+    : s;
   const { done, total } = completion(game.def.levels, game.save.completed);
   // How a completion-code card appears: in the game's language, once the ending has been seen.
   const card = { lang: game.lang, delay: ENDING_MS, askName: true };

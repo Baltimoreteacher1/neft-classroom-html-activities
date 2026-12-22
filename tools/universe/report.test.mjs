@@ -125,3 +125,28 @@ test("a code card on its way is seen and closed before the next level starts", a
   delete globalThis.window;
   delete globalThis.document;
 });
+
+/** Run the real report() for one level and return what the gradebook tool is told. */
+function score(lesson, byLesson) {
+  globalThis.window = /** @type {any} */ ({});
+  const payload = report(
+    /** @type {any} */ ({
+      evidence: { summary: () => ({ byLesson, misconceptions: {}, decisions: 5, accepted: 4 }) },
+      level: { id: "a", lesson },
+      levelIndex: 0,
+      save: { completed: [] },
+      def: { id: "test", levels },
+    }),
+  );
+  showCodeNow();
+  delete globalThis.window;
+  return [payload.score, payload.maxScore];
+}
+
+test("a review level reports the answers given, not 0 of 1", () => {
+  assert.deepEqual(score("review", { "5-5": { decisions: 5, accepted: 4 } }), [4, 5]);
+});
+test("a lesson level still reports only its own lesson", () => {
+  assert.deepEqual(score("5-5", { "5-5": { decisions: 3, accepted: 2 } }), [2, 3]);
+  assert.deepEqual(score("8-3", { "5-5": { decisions: 3, accepted: 2 } }), [0, 1]);
+});
