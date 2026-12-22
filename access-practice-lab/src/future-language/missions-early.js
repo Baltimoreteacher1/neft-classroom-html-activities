@@ -737,7 +737,7 @@ export const MISSIONS_EARLY = [
     languageObjective: { en: "Expand story beats using Because, But, and So.", es: "Ampliar escenas usando Because, But y So." },
     settings: ["School Garden", "Backyard Fence", "Sunny Greenhouse"],
     moods: ["bright", "sunset", "stormy"],
-    twrFocus: { en: "TWR Move: Expand your scenes with BECAUSE, BUT, and SO!", es: "Amplía tus escenas con BECAUSE, BUT y SO." },
+    twrFocus: { en: "Story Move: Expand your scenes with BECAUSE, BUT, and SO!", es: "Amplía tus escenas con BECAUSE, BUT y SO." },
     starterBeats: ["First, our class noticed red footprints near the strawberries.", "Next, we looked closely, but...", "Finally, we saw a tiny bunny so..."],
     vocabulary: [
       { word: "clue", aliases: ["footprint", "tracks", "noticed"], def: { en: "A hint that helps solve a mystery.", es: "Una pista que ayuda a resolver un misterio." }, example: { en: "Tiny footprints were our first clue.", es: "Las huellas fueron nuestra primera pista." }, cognate: "pista" },

@@ -344,7 +344,7 @@ export const MISSIONS_EARLY_B = [
     languageObjective: { en: "Expand story beats using Because, But, and So.", es: "Ampliar escenas usando Because, But y So." },
     settings: ["Playground", "Lunchroom", "Classroom Door"],
     moods: ["bright", "sunset", "stormy"],
-    twrFocus: { en: "TWR Move: Expand your scenes with BECAUSE, BUT, and SO!", es: "Amplía tus escenas con BECAUSE, BUT y SO." },
+    twrFocus: { en: "Story Move: Expand your scenes with BECAUSE, BUT, and SO!", es: "Amplía tus escenas con BECAUSE, BUT y SO." },
     starterBeats: ["First, Omar walked onto the playground because he was new at school.", "Next, he wanted to play, but...", "Finally, a classmate smiled so..."],
     vocabulary: [
       { word: "shy", aliases: ["nervous", "alone", "new", "worried", "quiet", "scared"], def: { en: "Feeling nervous around people you do not know.", es: "Sentirse nervioso con personas que no conoces." }, example: { en: "Omar felt shy because he was new.", es: "Omar se sintió tímido porque era nuevo." }, cognate: "tímido" },

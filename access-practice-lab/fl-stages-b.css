@@ -223,6 +223,36 @@
   transform-box: view-box;
   transform-origin: 160px 90px;
 }
+.fl-th-paint {
+  transform-box: view-box;
+  transition: transform 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.fl-sticker circle {
+  filter: drop-shadow(0 1px 1.5px rgb(21 50 74 / 45%));
+}
+.fl-film-thumb .fl-stickers {
+  transform-box: view-box;
+  transform-origin: 100% 100%;
+  transform: scale(1.5);
+}
+.fl-response-box .fl-beats-list {
+  margin-block: 0.75rem;
+}
+.fl-response-box .fl-beat-row {
+  padding: 0.7rem 0.8rem 0.8rem;
+}
+.fl-beat-row.is-on {
+  border-color: #1fa6a2;
+  box-shadow: inset 4px 0 0 #1fa6a2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-th-paint {
+    transition: none;
+  }
+}
+html[data-a11y-motion="reduce"] .fl-th-paint {
+  transition: none;
+}
 .fl-clap-stick {
   transform-box: view-box;
   transform-origin: 12px 18px;
@@ -285,43 +315,76 @@
 }
 
 /* ── Council ───────────────────────────────────────────────────────────────── */
-.fl-arena {
+.fl-council-stage .fl-stakeholders,
+.fl-council-stage .fl-council-options {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.fl-stakeholder-card {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+}
+.fl-seat {
+  position: relative;
   display: block;
-  width: 100%;
-  max-width: 560px;
-  height: auto;
-  margin: 0 auto;
+  inline-size: 5rem;
+  block-size: 5rem;
+}
+.fl-seat > svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.fl-seat > .fl-char--painted {
+  position: absolute;
+  inset: 0.45rem;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+.fl-seat > .fl-char--painted::after {
+  display: none;
 }
 .fl-gauge {
   transition:
     stroke-dasharray 0.7s ease,
     stroke 0.4s ease;
 }
-.fl-seat-name {
-  font:
-    700 13px "Atkinson Hyperlegible",
-    system-ui,
-    sans-serif;
-  fill: #15324a;
-}
-.fl-option-card {
+.fl-council-stage .fl-option-card {
   position: relative;
+  grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
 }
-.fl-option-icon {
-  width: 32px;
-  height: 32px;
+.fl-option-paint {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 7.5rem;
+  object-fit: cover;
+  background: #dfeeea;
+}
+.fl-option-words {
+  display: grid;
+  align-content: center;
+  gap: 0.3rem;
+  padding: 0.85rem 1rem;
+  line-height: 1.45;
 }
 .fl-option-stamp {
   justify-self: start;
-  margin-top: 0.3rem;
-  padding: 0.1rem 0.55rem;
-  border: 2px solid #0d7a74;
-  border-radius: 0.35rem;
-  color: #0d7a74;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #0d7a74;
+  color: #fff;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  transform: rotate(-4deg);
 }
 .fl-stakeholder-card {
   position: relative;
@@ -492,5 +555,44 @@ html[data-a11y-motion="reduce"] .fl-amb {
 @media (max-width: 560px) {
   .fl-seat-name {
     display: none;
+  }
+}
+
+/* Story film on a phone: a full-width picture and one line for each scene name. */
+@media (max-width: 480px) {
+  .fl-filmstrip {
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+  .fl-film-thumb {
+    padding: 0.2rem 0.2rem 0.35rem;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
+
+/* Council on a phone: a person's words get the full line, and a plan's picture sits on top of its words. */
+@media (max-width: 560px) {
+  .fl-stakeholder-card .fl-st-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .fl-stakeholder-card .fl-st-meter {
+    text-align: start;
+  }
+  .fl-stakeholder-card .fl-st-words {
+    display: contents;
+  }
+  .fl-stakeholder-card .fl-st-words > p {
+    grid-column: 1 / -1;
+  }
+  .fl-council-stage .fl-option-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fl-council-stage .fl-option-paint {
+    block-size: auto;
+    min-block-size: 0;
+    aspect-ratio: 16 / 9;
   }
 }
