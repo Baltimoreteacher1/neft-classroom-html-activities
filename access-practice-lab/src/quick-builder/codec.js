@@ -30,19 +30,28 @@ async function run(bytes, stream, max) {
   return new Uint8Array(await new Blob(parts).arrayBuffer());
 }
 
-/** "z…" is deflated, "p…" is plain (a browser with no CompressionStream). */
-export async function encodeSet(set) {
-  const bytes = new TextEncoder().encode(JSON.stringify(pack(set)));
+/** Any JSON value as link code. "z…" is deflated, "p…" is plain (a browser with no CompressionStream). */
+export async function packCode(value, max = LIMITS.chars * 4) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
   if (typeof CompressionStream !== "function") return `p${toCode(bytes)}`;
-  return `z${toCode(await run(bytes, new CompressionStream("deflate-raw"), LIMITS.chars * 4))}`;
+  return `z${toCode(await run(bytes, new CompressionStream("deflate-raw"), max))}`;
 }
-export async function decodeSet(code) {
+/** The value inside link code, or null. The caller must still check its shape: a link is text anyone can write. */
+export async function unpackCode(code, max = LIMITS.chars * 4) {
   const text = String(code || "");
   if (text.length > MAX_CODE || !/^[zp][\w-]+$/.test(text)) return null;
   try {
     const bytes = fromCode(text.slice(1));
-    const out = text[0] === "z" ? await run(bytes, new DecompressionStream("deflate-raw"), LIMITS.chars * 4) : bytes;
-    return readSet(unpack(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(out))));
+    const out = text[0] === "z" ? await run(bytes, new DecompressionStream("deflate-raw"), max) : bytes;
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(out));
+  } catch {
+    return null;
+  }
+}
+export const encodeSet = (set) => packCode(pack(set));
+export async function decodeSet(code) {
+  try {
+    return readSet(unpack(await unpackCode(code)));
   } catch {
     return null;
   }

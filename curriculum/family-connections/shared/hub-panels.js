@@ -18,7 +18,6 @@ import {
 } from "./hub-routes.js";
 
 export const DAILY_BOOST_PATH = "/math/practice-studio/boost/";
-export const BROWSE_LESSONS_PATH = "/curriculum/units/";
 
 const pick = (lang, en, es) => (lang === "es" ? es : en);
 
@@ -30,15 +29,15 @@ export function tonightAnywayPanel(lang, catchUpHref) {
   const t = (en, es) => pick(lang, en, es);
   const panel = el("section", undefined, "tonight-anyway");
   panel.setAttribute("aria-labelledby", "tonight-anyway-title");
-  const heading = el("h3", t("Tonight anyway", "Aun así, para esta noche"));
+  const heading = el("h3", t("More to try, if you like", "Más para probar, si quieren"));
   heading.id = "tonight-anyway-title";
   panel.append(
     heading,
     el(
       "p",
       t(
-        "No homework is posted yet. Everything here is optional.",
-        "Todavía no hay tarea publicada. Todo lo que ves aquí es opcional.",
+        "No extra homework is posted. Everything here is optional.",
+        "No hay tarea adicional publicada. Todo lo que ven aquí es opcional.",
       ),
       "empty-state",
     ),
@@ -54,14 +53,6 @@ export function tonightAnywayPanel(lang, catchUpHref) {
       DAILY_BOOST_PATH,
       t("5-minute Daily Boost", "Impulso diario de 5 minutos"),
       t("A few quick questions. Nothing is graded.", "Unas preguntas rápidas. Nada se califica."),
-    ),
-    tile(
-      BROWSE_LESSONS_PATH,
-      t("Practice any lesson", "Practica cualquier lección"),
-      t(
-        "Every lesson’s homework page is open all year.",
-        "La página de tarea de cada lección está abierta todo el año.",
-      ),
     ),
   );
   if (catchUpHref)

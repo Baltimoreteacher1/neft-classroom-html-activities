@@ -869,7 +869,7 @@
           0x4fd18b,
           "LEVEL 1",
           "Support",
-          "Target the MEAN\nNumbers 1–6\nA step coach names your\nnext dot every time",
+          "Target the MEAN\nNumbers 1–6\nA step coach helps you\nbalance the dots",
           1,
         );
         const chooseL2 = mkCard(
@@ -1317,49 +1317,13 @@
         }
         const steps = (k) => k + (k === 1 ? " step" : " steps");
         const line1 = "Balance check: " + steps(below) + " below " + t + " · " + steps(above) + " above";
-        const need = below - above;
-        if (need === 0)
-          return {
-            text: line1 + "\n✓ Balanced! The mean is " + t + ". Press LOCK IN.",
-            col: -1,
-            ok: true,
-          };
-        if (this.totalDots() >= DOT_CAP)
-          return {
-            text: line1 + "\nThe plot is full. Tap one of YOUR dots on the heavy side to remove it.",
-            col: -1,
-            ok: false,
-          };
-        if (need > 0) {
-          const step = Math.min(need, this.hi - t);
-          return {
-            text:
-              line1 +
-              "\nNext: add a dot ABOVE " +
-              t +
-              ". Tap " +
-              (t + step) +
-              " (it adds " +
-              steps(step) +
-              " above).",
-            col: t + step - this.lo,
-            ok: false,
-          };
-        }
-        const step = Math.min(-need, t - this.lo);
-        return {
-          text:
-            line1 +
-            "\nNext: add a dot BELOW " +
-            t +
-            ". Tap " +
-            (t - step) +
-            " (it adds " +
-            steps(step) +
-            " below).",
-          col: t - step - this.lo,
-          ok: false,
-        };
+        // The coach shows the balance and the method. It names a side only after
+        // a miss, never the column to tap, and does not grade before LOCK IN.
+        let next = "The mean is " + t + " when both sides have the same number of steps.";
+        if (this.totalDots() >= DOT_CAP) next = "The plot is full. Remove one of YOUR dots to make room.";
+        else if (this.misses > 0 && below !== above)
+          next = "Try one dot " + (below > above ? "ABOVE " : "BELOW ") + t + ", then count the steps again.";
+        return { text: line1 + "\n" + next + " Press LOCK IN when ready." };
       };
 
       GameScene.prototype.updateReadout = function () {
@@ -1380,13 +1344,12 @@
           this.bigReadout.setText(STAT[stat].name + " = " + (cur === null ? "—" : numStr(cur)));
         }
         if (ddLevel === 1) {
-          // Support tier: a LIVE step coach that always names the next move.
+          // Support tier: a LIVE step coach that shows the balance.
           const c = this.showingSample ? null : this.coachStep();
           if (c) {
-            this.hintText.setText(c.text).setColor(c.ok ? "#4fd18b" : "#ffe08a");
-            this.suggest.setVisible(c.col >= 0);
-            if (c.col >= 0) this.suggest.x = this.colX(c.col);
-          } else this.suggest.setVisible(false);
+            this.hintText.setText(c.text).setColor("#ffe08a");
+          }
+          this.suggest.setVisible(false);
         } else {
           // Enrichment: show all four live stats, fewer words.
           const mean = statOf(this.counts, this.lo, "mean");
@@ -1660,9 +1623,6 @@
         if (stat === "range") {
           const least = vals[0],
             most = vals[n - 1];
-          const opts = [];
-          if (least + t <= this.hi) opts.push("a greatest value of " + (least + t));
-          if (most - t >= this.lo) opts.push("a least value of " + (most - t));
           return (
             "Least = " +
             least +
@@ -1670,10 +1630,8 @@
             most +
             ", so range = " +
             (most - least) +
-            ". For a range of " +
+            ". Keep one end dot and move the other one a single step toward a range of " +
             t +
-            " try " +
-            (opts.length ? opts.join(" or ") : "moving both ends") +
             "."
           );
         }
@@ -1968,7 +1926,7 @@
           "Goal: add dots to the line plot until the statistic matches the target, then press Lock In.",
           "Tap a number column to add a dot. Tap one of your teal dots to remove it. Keyboard: \u2190 \u2192 choose a column, \u2191 add, \u2193 remove, Enter = Lock In.",
           "Gold dots are given data. They stay on the plot and count in every statistic.",
-          "Level 1: the mean is the balance point. The coach counts steps below and above the target and tells you the next dot to add.",
+          "Level 1: the mean is the balance point. The coach counts steps below and above the target so you can balance them.",
           "Level 2: mean, median, range, or MAD. A miss unlocks Hint 1 (the method), then Hint 2 (a step with your numbers). Your plot stays editable: use each hint to revise and test your own construction.",
           "There is no timer. First-try builds earn the most points. 10 rounds, then you see your summary.",
         ],

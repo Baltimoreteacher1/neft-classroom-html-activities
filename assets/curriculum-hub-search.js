@@ -3231,6 +3231,10 @@
       keywords: ["interactive learning lab"],
     },
     {
+      title: "Graphic novels",
+      keywords: ["graphic novel"],
+    },
+    {
       title: "At home",
       keywords: ["homework", "family", "forms"],
     },
@@ -3251,12 +3255,20 @@
   }
   window.NeftCleanLabel = cleanLabel;
 
+  // A graphic novel, wherever its link was written; several older links do not say so in their name.
+  function isNovel(act) {
+    return /^\/(?:graphic-novels|lumen-harbor)\//.test(
+      (act.getAttribute ? act.getAttribute("href") : act.href) || "",
+    );
+  }
+
   // What a row opens, as a short tag beside its name. Order matters: a
   // "Practice Arcade Game" is a game before it is practice; a PDF is a
   // printable whatever it is called.
   function outlineItemKind(act, isProject) {
     var name = cleanLabel(act.text).toLowerCase();
     var href = (act.href || "").toLowerCase();
+    if (isNovel(act)) return "Novel";
     if (isProject) return "Project";
     if (/\.(pdf)([?#]|$)/.test(href)) return "PDF";
     if (/\.(docx?)([?#]|$)/.test(href)) return "Word";
@@ -3280,7 +3292,7 @@
 
   function outlineCategoryIndex(act) {
     if (act.isRevealDocument) return OUTLINE_GROUPS.length;
-    var name = (act.text || "").toLowerCase();
+    var name = isNovel(act) ? "graphic novel" : (act.text || "").toLowerCase();
     for (var g = 0; g < OUTLINE_GROUPS.length; g++) {
       var kw = OUTLINE_GROUPS[g].keywords;
       for (var k = 0; k < kw.length; k++) {
@@ -3572,18 +3584,21 @@
       listEl.appendChild(groupEl);
     });
   }
-  // Sort an activity into one of three lesson phases for the
-  // Pre-Lesson / Lesson / Post-Lesson dropdowns:
+  // Sort an activity into its lesson dropdown:
   //   0 = Pre-Lesson  — readiness warm-up / vocabulary (before the lesson)
   //   1 = Lesson      — the lesson work: interactive HTML, slides, notes
   //   2 = Post-Lesson — homework, family homework, forms, games,
   //                     bonus activities, printables, projects
+  //   3 = Games
+  //   4 = Graphic Novels — every book for the lesson, best match first
   function lessonPhaseIndex(act, isProject) {
     // Explicit override wins (e.g. the Interactive Tools activity pins to
     // the Lesson phase regardless of its label).
     if (typeof act.phaseIndex === "number") return act.phaseIndex;
     var name = (act.text || "").toLowerCase();
     var href = (act.href || "").toLowerCase();
+
+    if (isNovel(act)) return 4;
 
     // Separate games bucket (index 3)
     if (
@@ -3731,7 +3746,10 @@
       var actLinks = Array.prototype.slice.call(l.querySelectorAll(".lesson-body .res"));
       actLinks.forEach(function (a) {
         activities.push({
-          text: a.textContent.trim(),
+          text: (isNovel(a) && a.querySelector(".res-sub")
+            ? a.textContent.replace(a.querySelector(".res-sub").textContent, "— $&")
+            : a.textContent
+          ).trim(),
           href: a.getAttribute("href"),
           download: a.getAttribute("download"),
           isRevealDocument: a.hasAttribute("data-reveal-document"),
@@ -4140,10 +4158,9 @@
       selectorGroup.appendChild(lessonField);
       card.appendChild(selectorGroup);
 
-      // Phase Selectors — three horizontally-aligned dropdowns
-      // (Pre-Lesson / Lesson / Post-Lesson). Each holds the resources
-      // for that phase of the selected lesson.
-      var PHASE_LABELS = ["Pre-Lesson", "Lesson", "Post-Lesson", "Games"];
+      // Phase Selectors — one dropdown per phase of the selected lesson,
+      // then its games and its graphic novels (see lessonPhaseIndex).
+      var PHASE_LABELS = ["Pre-Lesson", "Lesson", "Post-Lesson", "Games", "Graphic Novels"];
       var phaseGroup = document.createElement("div");
       phaseGroup.className = "phase-selectors";
       var phaseSelects = [];
@@ -4265,15 +4282,43 @@
           });
         }
 
-        // Sort each activity into a phase bucket:
-        // 0 = Pre-Lesson, 1 = Lesson, 2 = Post-Lesson.
-        var phaseBuckets = [[], [], [], []];
+        // Graphic novels: a small group reads the same books as its lesson,
+        // the illustrated library comes before the earlier novels, and a
+        // book linked from two sources is listed once.
+        var baseId = String(lesson.lessonId || "").replace(/-group[12]$/, "");
+        var baseLesson = u.lessons.find(function (l) {
+          return baseId && l.lessonId === baseId;
+        });
+        var shelf = (baseLesson ? baseLesson.activities : []).concat(allActs).filter(isNovel);
+        var illustrated = function (act) {
+          return act.href.indexOf("/graphic-novels/axiom-city/") === 0;
+        };
+        var novels = [];
+        shelf
+          .filter(illustrated)
+          .concat(shelf)
+          .forEach(function (act) {
+            var listed = novels.some(function (n) {
+              return n.href === act.href;
+            });
+            if (!listed) novels.push(act);
+          });
+        allActs = allActs
+          .filter(function (act) {
+            return !isNovel(act);
+          })
+          .concat(novels);
+
+        // Sort each activity into its dropdown (see lessonPhaseIndex).
+        var phaseBuckets = PHASE_LABELS.map(function () {
+          return [];
+        });
         allActs.forEach(function (act) {
           var isProject = (lesson.projects || []).indexOf(act) > -1;
           phaseBuckets[lessonPhaseIndex(act, isProject)].push(act);
         });
 
-        // Populate the three phase dropdowns. Each starts on a blank
+        // Populate the phase dropdowns. Each starts on a blank
         // placeholder so choosing ANY activity fires a change event and
         // opens it. Empty phases are disabled with a "— None —" label.
         phaseSelects.forEach(function (sel, pIdx) {
@@ -4289,7 +4334,10 @@
           items.forEach(function (act) {
             var opt = document.createElement("option");
             opt.value = act.href;
-            opt.textContent = act.text;
+            // the field's own label already says "Graphic Novels"
+            opt.textContent = isNovel(act)
+              ? cleanLabel(act.text).replace(/^Graphic Novel:\s*/, "")
+              : act.text;
             sel.appendChild(opt);
           });
         });

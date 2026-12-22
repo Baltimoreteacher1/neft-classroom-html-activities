@@ -65,3 +65,7 @@ test("the four interface strings exist in English and Spanish", () => {
     assert.ok(s[k].en && s[k].es, k);
   }
 });
+
+test("the generated stylesheet carries the ESOL chip styles (source: styles/23-esol-supports.css)", () => {
+  assert.ok(read("lp/assets/site.css").includes(".esol-chip"));
+});

@@ -19,21 +19,30 @@
 //   drawBackdrop(ctx, cam, world, t)   screen space, parallax
 //   draw(ctx, world, t)                world space
 //   drawOverlay(ctx, world, t)         screen space, optional
+//   aim()                              optional: refine the camera's target on a phone
+//                                      (this.view.mode "stack" | "side"; call super.aim())
+// Screen space is W x H from chrome.js. They are live bindings that change with the
+// shape of the screen (layout.js), so read them while drawing and never cache them.
 //   onEvent(event)                     presentation for a SimulationEvent
 //   interactable(world) -> { id, what } | null    the machine in reach
+//   progress(world)                    [problems solved, problems in this level], for the music
 //   interact(target)                   open its instrument (this.openPanel)
 //   objective(world) -> string         one line for the HUD
 //   describe(world)  -> string         scene description for the canvas label
 //   autopilot(world) -> mask           "Guide me there": travel without motor demand
 
-import { ParticlePool } from "../../engines/core/particles.js";
 import { Apprentice, newCompanionState } from "./apprentice.js";
-import { PAL } from "./art.js";
 import { AudioBus } from "./audio.js";
 import { Camera } from "./camera.js";
-import { CHROME, el, fill, H, STYLE, TEMPLATE, W } from "./chrome.js";
+import { feeling, HERO, motion, steps } from "./cast.js";
+import { CHROME, el, fill, H, setView, STYLE, TEMPLATE, W } from "./chrome.js";
 import { EvidenceLog } from "./evidence.js";
+import { Sequencer, ShowClock, Wipe } from "./feel.js";
+import { FX_COLORS, Fx } from "./fx.js";
 import { Input, keyName } from "./input.js";
+import { BASE_H, fitFocus, stageLayout } from "./layout.js";
+import { grade } from "./light.js";
+import { setBakeScale, setLevelView } from "./materials.js";
 import { Multiverse } from "./multiverse.js";
 import * as panels from "./panels.js";
 import { report } from "./report.js";
@@ -41,17 +50,20 @@ import {
   loadCompanion,
   loadGame,
   loadSettings,
+  pickLang,
   saveCompanion,
   saveGame,
   saveSettings,
   saveStatus,
+  siteLang,
 } from "./save.js";
-import { IN, Simulation, STEP } from "./sim.js";
+import { IN, Simulation, STEP, usesInput } from "./sim.js";
 import { Timeline } from "./timeline.js";
 
 export { el, H, W };
 const MAX_FRAME = 0.25;
-const FX_COLORS = [PAL.gold, PAL.tealGlow, PAL.cream, PAL.terra, PAL.ok, PAL.sage];
+/** The stage's drawing size is capped: past this, more pixels cost time and show nothing. */
+const MAX_PIXELS = 2.4e6;
 
 export class UniverseGame extends HTMLElement {
   constructor() {
@@ -61,12 +73,7 @@ export class UniverseGame extends HTMLElement {
     this.strings = ctor.strings;
     const params = new URLSearchParams(location.search);
     this.settings = loadSettings();
-    this.lang =
-      params.get("lang") === "es"
-        ? "es"
-        : params.get("lang") === "en"
-          ? "en"
-          : this.settings.lang || "en";
+    this.lang = pickLang(params.get("lang"), this.settings.lang, siteLang());
     /** Lesson the student launched from, e.g. "6-3"; picks the starting level. */
     this.lesson = params.get("lesson") || "";
     this.seed = Number(params.get("seed")) || 20261116;
@@ -79,6 +86,14 @@ export class UniverseGame extends HTMLElement {
     this.acc = 0;
     this.last = 0;
     this.frames = 0;
+    /** Frame pace, watched so a slow machine can be given a lighter picture (see watchPace). */
+    this.plain = false;
+    this.paceN = -20;
+    this.paceT = 0;
+    /** The show's clock (hit-stop holds it) and its cues. The simulation has its own. */
+    this.show = new ShowClock();
+    this.cues = new Sequencer();
+    this.wipe = new Wipe();
     this.events = [];
     /** Follow-up lines and prompts, run in order once their time comes (see later()). */
     this.queue = [];
@@ -98,7 +113,8 @@ export class UniverseGame extends HTMLElement {
     this.camera = new Camera(W, H);
     this.input = new Input(this.canvas, this.settings.keys);
     this.audio = new AudioBus(this.settings);
-    this.fx = new ParticlePool(256, FX_COLORS);
+    this.fx = new Fx(420, FX_COLORS);
+    this.coarse = matchMedia("(pointer: coarse)");
     this.applySettings();
   }
 
@@ -108,7 +124,16 @@ export class UniverseGame extends HTMLElement {
     const own = this.strings[this.lang];
     const s = own && key in own ? own[key] : CHROME[this.lang][key];
     if (s === undefined) throw new Error(`${this.def.id}: missing string "${key}" (${this.lang})`);
+    // {use} and {jump} name the control this student has: the touch button or the key.
+    if (s.includes("{use}") || s.includes("{jump}"))
+      return fill(s, { ...vars, use: this.controlName("ACT"), jump: this.controlName("JUMP") });
     return fill(s, vars);
+  }
+
+  controlName(action) {
+    if (this.coarse?.matches) return action === "ACT" ? "●" : "⤒";
+    const name = keyName(this.input?.keys[action][0] ?? { ACT: "KeyE", JUMP: "Space" }[action]);
+    return name === "Space" && this.lang === "es" ? "Espacio" : name;
   }
 
   /** Pick the current language from an { en, es } pair. */
@@ -125,24 +150,114 @@ export class UniverseGame extends HTMLElement {
     this.toggleAttribute("data-contrast", s.contrast);
     this.toggleAttribute("data-reduced", this.reduced);
     this.camera.reducedMotion = this.reduced;
+    motion.calm = this.reduced;
+    motion.low = this.lowfx;
+    this.show.enabled = !this.reduced;
+    this.fx.calm = this.reduced;
+    this.fx.scale = this.lowfx ? 0 : 1;
     this.audio.setVolume("sfx", s.sfx);
     this.audio.setVolume("music", s.music);
     this.audio.vol.voice = s.voice;
-    const dpr = s.lowfx ? 1 : Math.min(2, window.devicePixelRatio || 1);
-    if (this.canvas.width !== Math.round(W * dpr)) {
-      this.canvas.width = Math.round(W * dpr);
-      this.canvas.height = Math.round(H * dpr);
+    this.relayout();
+    document.documentElement.lang = this.lang;
+  }
+
+  /** Fit the stage, HUD and controls to the screen (layout.js decides, this applies). */
+  relayout() {
+    const touch = this.coarse.matches;
+    const v = stageLayout({ vw: window.innerWidth, vh: window.innerHeight, touch });
+    this.view = v;
+    setView(v.W, v.H);
+    this.camera.resize(v.W, v.H);
+    const frame = this.$("frame");
+    frame.dataset.view = v.mode;
+    frame.dataset.title = this.def.titleSide || "right";
+    frame.dataset.strip = v.strip ? "1" : "0";
+    const px = {
+      vh: window.innerHeight,
+      sx: v.x,
+      sy: v.y,
+      sw: v.w,
+      sh: v.h,
+      bar: v.bar,
+      strip: v.strip,
+      pads: v.pads,
+    };
+    for (const [k, n] of Object.entries(px)) frame.style.setProperty(`--${k}`, `${n}px`);
+    this.$("touch").hidden = !touch;
+    this.labelTouch();
+    // Drawing pixels per world unit: the stage is drawn at the screen's own resolution.
+    const device = window.devicePixelRatio || 1;
+    const dpr = this.settings.lowfx || this.plain
+      ? 1
+      : Math.max(1, Math.min(2, device * v.scale, Math.sqrt(MAX_PIXELS / (v.W * v.H))));
+    setBakeScale(dpr);
+    this.camera.px = dpr;
+    const [cw, ch] = [Math.round(v.W * dpr), Math.round(v.H * dpr)];
+    if (this.canvas.width !== cw || this.canvas.height !== ch) {
+      this.canvas.width = cw;
+      this.canvas.height = ch;
     }
     this.ctx = /** @type {CanvasRenderingContext2D} */ (
       this.canvas.getContext("2d", { alpha: false })
     );
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    document.documentElement.lang = this.lang;
+    this.measureCover();
+  }
+
+  /** How much of the stage an open console hides, so the camera can frame the rest. */
+  measureCover() {
+    const { mode, x, y, w, h, scale } = this.view;
+    const panel = this.$("panel");
+    const open = !panel.hidden;
+    this.camera.cover.b =
+      open && mode === "stack" ? Math.max(0, y + h - panel.offsetTop) / scale : 0;
+    this.camera.cover.r =
+      open && mode === "side" ? Math.max(0, x + w - panel.offsetLeft) / scale : 0;
+    // At the level's end the card stands on one side: the hero keeps the other.
+    if (this.mode === "done")
+      if (mode === "stack") this.camera.cover.b = this.view.H * 0.42;
+      else this.camera.cover.r = this.view.W * 0.42;
+    this.$("frame").style.setProperty("--cover", `${this.camera.cover.r * scale}px`);
+  }
+
+  /** Name the touch buttons, and offer only the ones this game answers to. */
+  labelTouch() {
+    for (const b of this.$("touch").querySelectorAll("button")) {
+      const bit = Number(b.dataset.bit);
+      const name = Object.keys(IN).find((k) => IN[k] === bit);
+      b.setAttribute("aria-label", this.t(`a${name}`));
+      b.hidden = !!this.unused?.includes(bit);
+    }
+  }
+
+  /** The focus point, fitted to the part of the world on screen. */
+  aim() {
+    return fitFocus(this.focus(this.world), this.world.p, this.camera.viewW, this.camera.viewH);
+  }
+
+  snapCamera() {
+    if (this.mode === "title") return this.poseCamera();
+    const f = this.aim();
+    this.camera.snap(f.x, f.y);
+  }
+
+  /**
+   * The title and the level's end are the living scene, close on the hero, with the
+   * words beside it. A game can choose its own shot: titleShot() -> { x, y, zoom, fx, fy }.
+   */
+  poseCamera() {
+    const wide = this.view.mode !== "stack";
+    const b = this.world.p;
+    const shot = this.titleShot?.(this.world, wide);
+    if (shot) return this.camera.frame(shot.x, shot.y, shot.zoom, shot.fx, shot.fy);
+    const f = b?.w ? { x: b.x + b.w / 2, y: b.y + b.h - 40 * HERO } : this.focus(this.world);
+    this.camera.frame(f.x, f.y, wide ? 1.34 : 1.2, wide ? 0.31 : 0.5, wide ? 0.66 : 0.6);
   }
 
   setSetting(key, value) {
     this.settings[key] = value;
-    if (key === "lang") this.lang = value;
+    if (key === "lang") this.lang = value; // the student's own choice: outranks the site's from now on
     saveSettings(this.settings);
     this.applySettings();
     this.refreshHud();
@@ -179,7 +294,14 @@ export class UniverseGame extends HTMLElement {
       for (const ev of ["pointerup", "pointercancel", "pointerleave"])
         b.addEventListener(ev, () => this.input.lift(bit));
     }
-    this.$("touch").hidden = !matchMedia("(pointer: coarse)").matches;
+    this.onResize = () => {
+      this.relayout();
+      if (this.subject) this.snapCamera();
+    };
+    window.addEventListener("resize", this.onResize);
+    this.coarse.addEventListener("change", this.onResize);
+    this.panelSize = new ResizeObserver(() => this.measureCover());
+    this.panelSize.observe(this.$("panel"));
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && this.mode === "play") this.pause();
     });
@@ -194,6 +316,9 @@ export class UniverseGame extends HTMLElement {
 
   disconnectedCallback() {
     this.gone = true;
+    window.removeEventListener("resize", this.onResize);
+    this.coarse.removeEventListener("change", this.onResize);
+    this.panelSize?.disconnect();
     this.audio.stopMusic();
     this.audio.hush();
   }
@@ -207,8 +332,11 @@ export class UniverseGame extends HTMLElement {
     this.timeline = new Timeline(this.subject);
     const b = this.bounds(this.world);
     this.camera.setBounds(b.x, b.y, b.w, b.h);
-    const f = this.focus(this.world);
-    this.camera.snap(f.x, f.y);
+    this.snapCamera();
+    const answers = (bit, held) => usesInput(this.rules, this.world, bit, held);
+    this.unused = answers(IN.UP, 0) ? [IN.JUMP] : [IN.UP, IN.DOWN];
+    if (!answers(IN.DASH, IN.RIGHT)) this.unused.push(IN.DASH);
+    this.labelTouch();
     this.canvas.setAttribute("aria-label", this.tx(this.def.title));
   }
 
@@ -227,13 +355,14 @@ export class UniverseGame extends HTMLElement {
     if (checkpoint) {
       this.subject.restore(checkpoint.snapshot);
       this.timeline = new Timeline(this.subject);
-      const f = this.focus(this.world);
-      this.camera.snap(f.x, f.y);
+      this.snapCamera();
     }
     this.save.level = index;
     this.save.unlocked = Math.max(this.save.unlocked, index);
     this.persist();
     this.fx.clear();
+    this.cues.clear();
+    feeling.until = -1;
     this.queue.length = 0;
     this.prediction = null;
     this.closeVeil();
@@ -242,7 +371,13 @@ export class UniverseGame extends HTMLElement {
     this.$("btnTime").hidden = false;
     this.$("btnShift").hidden = !this.def.uses?.shift;
     this.mode = "play";
+    this.measureCover();
+    // Cut into play: the iris opens on the hero and the camera settles back.
+    if (this.reduced) this.camera.zoom = this.camera.targetZoom;
+    else this.wipe.open(0.5, 0.6);
+    this.snapCamera();
     this.audio.startMusic(this.def.bed);
+    this.warmMusic();
     this.refreshHud();
     this.onLevelStart?.(index, !!checkpoint);
     this.canvas.focus({ preventScroll: true });
@@ -322,7 +457,13 @@ export class UniverseGame extends HTMLElement {
           },
         );
         this.audio.sfx(e.ok ? "success" : "strain");
-        if (!e.ok) this.camera.kick(3);
+        this.warmMusic();
+        // Impact: a few hundredths of a second held, a lean in, and Wren's face.
+        this.show.hit(e.ok ? 0.05 : 0.09);
+        this.camera.push(e.ok ? 0.035 : 0.05);
+        if (!e.ok) this.camera.kick(4);
+        feeling.mood = e.ok ? "glad" : "worried";
+        feeling.until = this.show.t + 3;
         if (e.key) this.say(e.who || "wren", this.t(e.key, e.vars), e.ok ? "celebrate" : "worried");
         if (this.prediction && e.settles !== false) {
           const p = this.prediction;
@@ -352,16 +493,19 @@ export class UniverseGame extends HTMLElement {
         break;
       case "jump":
         this.audio.sfx("jump");
-        this.fx.emit(e.x, e.y, 5, 60, 2, -Math.PI / 2, 2.4, 0.3);
+        this.fx.burst("dust", e.x, e.y, { count: 4, speed: 50, spread: 2.6, size: 5 });
         break;
       case "land":
         this.audio.sfx("land", Math.min(1, e.speed / 9));
-        if (e.speed > 5) this.fx.emit(e.x, e.y, 8, 80, 2, -Math.PI / 2, 2.8, 0.35);
+        if (e.speed > 4) {
+          this.fx.burst("dust", e.x - 8, e.y, { count: 4, speed: 90, angle: Math.PI, spread: 0.7, size: 6 });
+          this.fx.burst("dust", e.x + 8, e.y, { count: 4, speed: 90, angle: 0, spread: 0.7, size: 6 });
+        }
         if (e.speed > 9) this.camera.kick(2);
         break;
       case "dash":
         this.audio.sfx("dash");
-        this.fx.emit(e.x, e.y + 20, 10, 90, 1, e.face > 0 ? Math.PI : 0, 0.8, 0.3);
+        this.fx.burst("dust", e.x, e.y + 36, { count: 7, speed: 130, angle: e.face > 0 ? Math.PI : 0, spread: 0.6 });
         break;
       case "shift":
         this.audio.sfx("shift");
@@ -398,6 +542,12 @@ export class UniverseGame extends HTMLElement {
     this.persist();
     report(this);
     this.audio.sfx("discover");
+    feeling.mood = "glad";
+    feeling.until = this.show.t + 3600;
+    this.caption = null;
+    this.$("caption").hidden = true;
+    this.$("hud").hidden = true;
+    this.measureCover();
     panels.openComplete(this);
   }
 
@@ -479,6 +629,7 @@ export class UniverseGame extends HTMLElement {
     this.$("line").textContent = text;
     this.$("caption").hidden = false;
     this.$("caption").classList.toggle("ori", who === "ori");
+    this.$("caption").classList.toggle("wren", who === "wren");
     this.$("polite").textContent = `${this.t_name(who)}: ${text}`;
     if (who === "ori") this.audio.sfx("talk", 1);
     if (this.settings.voice > 0) this.audio.speak(text, this.lang);
@@ -499,8 +650,7 @@ export class UniverseGame extends HTMLElement {
   }
 
   sweep() {
-    const f = this.focus(this.world);
-    this.camera.snap(f.x, f.y);
+    this.snapCamera();
     if (this.reduced) return;
     const s = el("div.sweep");
     this.$("frame").append(s);
@@ -541,6 +691,12 @@ export class UniverseGame extends HTMLElement {
     this.announce();
   }
 
+  /** The music fills out as the level is solved. A game reports it with progress(world) -> [solved, total]. */
+  warmMusic() {
+    const p = this.progress?.(this.world);
+    if (p) this.audio.layers(p[0], p[1]);
+  }
+
   // ---------- panels ----------
   /** Open the instrument panel. The simulation waits while it is open: no time pressure. */
   openPanel(title, build) {
@@ -566,12 +722,17 @@ export class UniverseGame extends HTMLElement {
     body.append = (...kids) => append(...kids.filter((k) => k != null));
     build(body);
     panel.hidden = false;
+    this.input.release();
+    // On a phone the scene beside a console is small: the last line makes way for it.
+    if (this.view.mode !== "wide" && this.caption) this.caption.until = 0;
     if (this.mode === "play") this.mode = "panel";
+    this.audio.think(true);
     (panel.querySelector("button, input, textarea") || panel).focus?.();
   }
 
   closePanel() {
     this.$("panel").hidden = true;
+    this.audio.think(false);
     if (this.mode === "panel") {
       this.mode = "play";
       this.last = performance.now();
@@ -585,6 +746,7 @@ export class UniverseGame extends HTMLElement {
     veil.textContent = "";
     veil.append(node);
     veil.hidden = false;
+    this.input.release();
     (veil.querySelector("button, input") || veil).focus?.();
   }
 
@@ -620,8 +782,7 @@ export class UniverseGame extends HTMLElement {
     });
     this.timeline.resolve({ ok: true, key: "" });
     this.support("guided-travel");
-    const f = this.focus(this.world);
-    this.camera.snap(f.x, f.y);
+    this.snapCamera();
   }
 
   onShiftKey() {
@@ -634,6 +795,7 @@ export class UniverseGame extends HTMLElement {
     let dt = (now - this.last) / 1000;
     this.last = now;
     if (!(dt > 0)) dt = 0;
+    this.watchPace(dt);
     if (dt > MAX_FRAME) dt = MAX_FRAME;
     this.now += dt;
     this.frames++;
@@ -663,9 +825,30 @@ export class UniverseGame extends HTMLElement {
       for (const e of this.events) this.onEvent?.(e);
       this.events.length = 0;
     }
-    this.fx.update(dt);
-    this.render(dt);
+    // The show may be held by an impact; the simulation above never is.
+    const shown = this.show.step(dt);
+    this.fx.update(shown);
+    this.wipe.step(dt);
+    this.cues.step(this.show.t);
+    this.render(shown);
     requestAnimationFrame(this.frame);
+  }
+
+  /**
+   * A slow computer gets a smooth game before a sharp one: if two dozen frames in a
+   * row average under about 38 a second, the stage is drawn at one pixel per unit from then on.
+   */
+  watchPace(dt) {
+    if (this.plain || dt > 0.25) return;
+    this.paceN++;
+    if (this.paceN <= 0) return;
+    this.paceT += dt;
+    if (this.paceN < 24) return;
+    if (this.paceT / this.paceN > 0.026 && this.camera.px > 1) {
+      this.plain = motion.plain = true;
+      this.relayout();
+    }
+    this.paceN = this.paceT = 0;
   }
 
   /** One fixed simulation tick. */
@@ -695,14 +878,25 @@ export class UniverseGame extends HTMLElement {
     while (this.queue.length && this.queue[0].at <= this.now) this.queue.shift().run();
     const ctx = this.ctx;
     const world = this.world;
-    const f = this.focus(world);
-    this.camera.follow(f.x, f.y, f.face || 0, dt);
-    this.drawBackdrop(ctx, this.camera, world, this.now);
+    const t = this.show.t;
+    if (this.mode === "title") this.poseCamera();
+    else {
+      const f = this.aim();
+      this.camera.follow(f.x, f.y, f.face || 0, dt);
+    }
+    this.backdrop(ctx, world);
     this.camera.begin(ctx);
-    this.draw(ctx, world, this.now);
+    this.draw(ctx, world, t);
+    if (steps.n !== this.steps) {
+      this.steps = steps.n;
+      if (this.mode === "play") this.audio.step(this.def.floor || "stone", this.audio.at(world.p.x, this.camera));
+    }
     if (!this.lowfx) this.fx.render(ctx);
     ctx.restore();
-    this.drawOverlay?.(ctx, world, this.now);
+    setLevelView(true);
+    if (!this.lowfx && !this.plain && !this.settings.contrast) grade(ctx, this.view.W, this.view.H);
+    if (this.mode !== "title" && this.mode !== "done") this.drawOverlay?.(ctx, world, t);
+    this.wipe.draw(ctx, this.view.W, this.view.H);
 
     // Event-time DOM only: captions and toasts expire, the use-prompt follows reach.
     if (this.caption && this.now > this.caption.until) {
@@ -722,7 +916,7 @@ export class UniverseGame extends HTMLElement {
         p.hidden = !target;
         if (target)
           p.textContent = this.t("usePrompt", {
-            key: keyName(this.input.keys.ACT[0]),
+            key: this.controlName("ACT"),
             what: target.what,
           });
       }
@@ -734,6 +928,20 @@ export class UniverseGame extends HTMLElement {
         }
       }
     }
+  }
+
+  /** Backdrops are painted for a 540-unit-high sky; a taller stage scales them up to fill it. */
+  backdrop(ctx, world) {
+    const { W: w, H: h } = this.view;
+    const k = h / BASE_H;
+    setLevelView(k === 1);
+    if (k === 1) return this.drawBackdrop(ctx, this.camera, world, this.show.t);
+    setView(w / k, BASE_H);
+    ctx.save();
+    ctx.scale(k, k);
+    this.drawBackdrop(ctx, this.camera, world, this.show.t);
+    ctx.restore();
+    setView(w, h);
   }
 
   get storageNote() {

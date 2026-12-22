@@ -1,7 +1,8 @@
 // Story beats for the mission moments (mission-moments.mjs). Each entry: [who sends the new request],
 // three unlock lines (earned at 2, 4 and 6 passed checks), and the poster stamp. Every pair is [English, Español].
 // No line states a number or an answer, so a reveal can never give away a check.
-// Units 1 and 10 have no entry on purpose: a mission with no entry renders exactly as before.
+// Course Units 1 and 10 (the missions "discovery" and "synthesis") have no entry on purpose: a mission with no entry
+// renders exactly as before. The ids unit-1-* and unit-10-* are old folder names; those missions belong to Units 6 and 5.
 const S = (crew, unlocks, stamp) => ({ crew, unlocks, stamp });
 
 export const MISSION_STORY = {
@@ -13,6 +14,60 @@ export const MISSION_STORY = {
       ["Doors open! Your plan is ready for the crowd.", "¡Se abren las puertas! Tu plan está listo para la multitud."],
     ],
     ["Doors open", "Puertas abiertas"],
+  ),
+  "unit-1-a": S(
+    ["Block party host", "Anfitrión de la fiesta"],
+    [
+      ["Every guest has a seat.", "Cada invitado tiene un asiento."],
+      ["The supply order fits the budget.", "El pedido de materiales cabe en el presupuesto."],
+      ["The decorations are cut. Let the party begin!", "Las decoraciones están cortadas. ¡Que empiece la fiesta!"],
+    ],
+    ["Party approved", "Fiesta aprobada"],
+  ),
+  "unit-1-b": S(
+    ["Robotics crew chief", "Jefe del equipo de robótica"],
+    [
+      ["Every part has a bin.", "Cada pieza tiene su caja."],
+      ["The parts order fits the budget.", "El pedido de piezas cabe en el presupuesto."],
+      ["The material is cut. Your crew can start building.", "El material está cortado. Tu equipo puede empezar a construir."],
+    ],
+    ["Build approved", "Construcción aprobada"],
+  ),
+  "unit-1-c": S(
+    ["Mission control", "Control de la misión"],
+    [
+      ["Every crew member has a seat.", "Cada tripulante tiene un asiento."],
+      ["The supply packs are paid for.", "Los paquetes de suministros están pagados."],
+      ["The lines are cut. You are cleared for launch.", "Las líneas están cortadas. Tienes permiso para despegar."],
+    ],
+    ["Cleared for launch", "Listos para despegar"],
+  ),
+  "unit-10-a": S(
+    ["Kit maker", "Creador del kit"],
+    [
+      ["The box has been measured.", "La caja ya está medida."],
+      ["You know how the faces make the box.", "Sabes cómo las caras forman la caja."],
+      ["Your box is ready to defend.", "Tu caja está lista para defenderla."],
+    ],
+    ["Package approved", "Empaque aprobado"],
+  ),
+  "unit-10-b": S(
+    ["Aquarium keeper", "Cuidador del acuario"],
+    [
+      ["The tank has been measured.", "El acuario ya está medido."],
+      ["You counted only the faces that need glass.", "Contaste solo las caras que necesitan vidrio."],
+      ["The tank plan is ready to build.", "El plan del acuario está listo para construir."],
+    ],
+    ["Tank approved", "Acuario aprobado"],
+  ),
+  "unit-10-c": S(
+    ["Research team", "Equipo de investigación"],
+    [
+      ["The building has been measured.", "El edificio ya está medido."],
+      ["The panels are planned face by face.", "Los paneles están planeados cara por cara."],
+      ["Your design review is ready.", "Tu revisión del diseño está lista."],
+    ],
+    ["Design approved", "Diseño aprobado"],
   ),
   "unit-2-a": S(
     ["Lab captain", "Capitana del laboratorio"],

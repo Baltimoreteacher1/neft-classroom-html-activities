@@ -126,3 +126,8 @@
     background: none;
   }
 }
+
+/* One message at a time: the trophy card has buttons, so the passing toast must not cover it (it is still announced). */
+body:has(.hw-v4-reward) .hw-toast {
+  visibility: hidden;
+}

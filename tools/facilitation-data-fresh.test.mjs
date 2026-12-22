@@ -28,6 +28,7 @@ import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { listLessonDirs } from "./lib/curriculum-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -58,9 +59,11 @@ assert.match(
   `--check did not report a comparison at all — it may have stopped comparing:\n${output}`,
 );
 const counted = Number(/facilitation freshness: (\d+)/.exec(output)?.[1] || 0);
+// The floor is the number of small-group lesson folders, so a new lesson raises it by itself.
+const expected = listLessonDirs({ filter: /-group[12]$/ }).length;
 assert.ok(
-  counted >= 168,
-  `--check compared only ${counted} lessons; a sweep that small has verified almost nothing`,
+  expected > 0 && counted >= expected,
+  `--check compared ${counted} of ${expected} small-group lessons; a sweep that small has verified almost nothing`,
 );
 
 console.log(`facilitation data fresh: ${counted} small-group lessons match their generator.`);

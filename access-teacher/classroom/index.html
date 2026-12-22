@@ -7,15 +7,15 @@
     <title>Classroom teachers — Teacher Hub</title>
     <meta
       name="description"
-      content="For classroom teachers: say what you are teaching today and get sentence frames at three levels, word cards, a practice link for students and teaching moves for English learners."
+      content="For classroom teachers: say what you are teaching today and get a student lesson with your own words, sentence frames at three levels, word cards and teaching moves for English learners."
     />
     <meta name="robots" content="noindex" />
     <link rel="stylesheet" href="/access-practice-lab/ds.css" />
     <link rel="stylesheet" href="/access-teacher/teacher.css?v=d416a1d96498" />
     <link rel="stylesheet" href="/access-practice-lab/acc.css" />
     <link rel="stylesheet" href="/access-teacher/hub.css?v=2026.12.13" />
-    <link rel="stylesheet" href="/access-teacher/classroom/card.css?v=2026.12.16" />
-    <link rel="stylesheet" href="/access-teacher/classroom/unit-kit.css?v=2026.12.16" />
+    <link rel="stylesheet" href="/access-teacher/classroom/card.css?v=2026.12.21" />
+    <link rel="stylesheet" href="/access-teacher/classroom/unit-kit.css?v=2026.12.21" />
     <link rel="stylesheet" href="/bcpss-teachers/assign.css" />
     <script type="module" src="/access-practice-lab/src/acc/shell.js"></script>
   </head>
@@ -58,7 +58,10 @@
       <!-- Lesson kit for any topic. units.js shows it inside a unit's "Make your own" tab, or from the link under the picker. -->
       <section id="customKitSection" class="lc-make" aria-label="Lesson kit" hidden>
       <form class="lc-form no-print" id="lcForm" aria-labelledby="lcFormTitle" novalidate>
-        <h2 id="lcFormTitle"><span class="lc-step" aria-hidden="true">1</span> Your lesson</h2>
+        <div class="lc-form-head">
+          <h2 id="lcFormTitle"><span class="lc-step" aria-hidden="true">1</span> Your lesson</h2>
+          <div class="lc-saved" id="lcSaved"></div>
+        </div>
         <div class="lc-form-row">
           <label class="lc-field lc-grade" for="lcGrade"
             ><span>Grade</span><select id="lcGrade" name="grade"></select
@@ -67,28 +70,65 @@
             ><span>Topic</span
             ><input id="lcTopic" name="topic" type="text" maxlength="80" autocomplete="off" placeholder="e.g. the water cycle"
           /></label>
-          <label class="lc-field" for="lcWords"
-            ><span>Key words <small>(up to 10, commas between)</small></span
-            ><input id="lcWords" name="words" type="text" autocomplete="off" placeholder="e.g. evaporation, condensation, precipitation"
-          /></label>
         </div>
+        <label class="lc-field" for="lcQuestion"
+          ><span>Question students will answer <small>(optional)</small></span
+          ><input id="lcQuestion" name="question" type="text" maxlength="140" autocomplete="off" placeholder="e.g. Where does rain come from, and where does it go?"
+        /></label>
         <fieldset class="lc-field lc-uses">
           <legend>What will students do with language?</legend>
           <div class="lc-use-row" id="lcUses"></div>
         </fieldset>
-        <label class="lc-check"><input type="checkbox" id="lcSpanish" name="spanish" /> Add Spanish directions to cards</label>
-        <p class="fine" id="lcSpanishNote" hidden>
-          Spanish directions are drafts a native speaker has not reviewed yet. The frames stay in English: they are the
-          language students are learning.
-        </p>
+        <div class="lc-field">
+          <label for="lcWords"><strong>Key words</strong> <small>(3 to 10, commas between)</small></label>
+          <input id="lcWords" name="words" type="text" autocomplete="off" placeholder="e.g. evaporation, condensation, precipitation" />
+          <div class="lc-suggest" id="lcSuggest" role="group" aria-label="Words to add" hidden></div>
+        </div>
+        <div class="lc-means" id="lcMeans" hidden>
+          <p class="lc-means-head">
+            <strong>What students will see</strong>
+            <span class="fine">Change anything. Meanings and Spanish come from the site or your unit until you type your own.</span>
+          </p>
+          <div id="lcMeanRows"></div>
+        </div>
+        <div class="lc-form-foot">
+          <button type="button" class="btn" data-lc-save>Save this lesson</button>
+          <button type="button" class="uf-link" data-lc-new>Start a new lesson</button>
+          <span class="fine" id="lcSaveNote" role="status"></span>
+        </div>
       </form>
 
-      <div class="lc-kit" id="lcKit" data-show="kitFrames" role="group" aria-labelledby="lcKitTitle">
-        <h2 id="lcKitTitle" class="no-print"><span class="lc-step" aria-hidden="true">2</span> Pick what to use</h2>
+      <div class="lc-kit" id="lcKit" data-show="kitPractice" role="group" aria-labelledby="lcKitTitle">
+        <h2 id="lcKitTitle" class="no-print"><span class="lc-step" aria-hidden="true">2</span> Use it in class</h2>
         <nav class="lc-jump no-print" aria-label="Lesson kit">
-          <a href="#kitFrames" aria-current="true">Sentence frames</a><a href="#kitWords">Word cards</a
-          ><a href="#kitMoves">Teaching moves</a><a href="#kitStart">Start cards</a><a href="#kitPractice">Student link</a>
+          <a href="#kitPractice" aria-current="true">Student lesson</a><a href="#kitFrames">Sentence frames</a
+          ><a href="#kitWords">Word cards</a><a href="#kitStart">Start cards</a><a href="#kitMoves">Teaching moves</a>
         </nav>
+        <p class="fine lc-status no-print" id="lcStatus" role="status" aria-live="polite"></p>
+
+        <section class="lc-sec no-print" id="kitPractice" aria-labelledby="kitPracticeTitle">
+          <div class="lc-sec-head">
+            <h3 id="kitPracticeTitle">Student lesson</h3>
+            <p class="fine" id="lcPracticeLine"></p>
+          </div>
+          <div id="lcReady" role="status"></div>
+          <div class="lc-share" id="lcShare">
+            <div class="lc-share-main">
+              <div class="lc-sec-actions">
+                <button type="button" class="btn btn-primary" data-lc-copy-link>Copy link for students</button>
+                <a class="btn" id="lcOpen" href="/access-practice-lab/students" target="_blank" rel="noopener">Try it as a student</a>
+                <a class="btn" id="lcBoard" href="/access-practice-lab/my-lesson" target="_blank" rel="noopener">Show on the board</a>
+              </div>
+              <div id="lcSteps"></div>
+            </div>
+            <figure class="lc-share-qr" id="lcShareQr" hidden></figure>
+          </div>
+          <code class="lc-link" id="lcLink"></code>
+          <p class="fine">
+            No accounts and no timers. The lesson travels inside the link, so nothing is uploaded, and each student's
+            work saves on their own device. <span id="lcExtra"></span>
+          </p>
+        </section>
 
         <section class="lc-sec no-print" id="kitMoves" aria-labelledby="kitMovesTitle">
           <div class="lc-sec-head">
@@ -105,7 +145,12 @@
             <div class="lc-sec-actions">
               <button type="button" class="btn btn-primary" data-lc-print="frames">Print card</button>
               <button type="button" class="btn" data-lc-copy>Copy as text</button>
+              <label class="lc-check"><input type="checkbox" name="spanish" /> Spanish directions</label>
             </div>
+            <p class="fine" data-lc-es-note hidden>
+              Spanish directions are drafts a native speaker has not reviewed yet. The frames stay in English: they are the
+              language students are learning.
+            </p>
           </div>
           <article class="lc-card" id="lcCard"></article>
         </section>
@@ -116,6 +161,7 @@
             <p class="fine">One card per key word: students draw it, say what it means and use it in a sentence.</p>
             <div class="lc-sec-actions">
               <button type="button" class="btn btn-primary" data-lc-print="words">Print word cards</button>
+              <label class="lc-check"><input type="checkbox" id="lcPrintMeanings" name="meanings" /> Print the meanings</label>
             </div>
           </div>
           <div class="lc-words" id="lcWordCards"></div>
@@ -125,35 +171,22 @@
           <div class="lc-sec-head no-print">
             <h3 id="kitStartTitle">Student start cards</h3>
             <p class="fine">
-              One printed page makes four cards. Each says what the link opens, how to start, the web address and a QR
-              code that opens the same address. The QR code is drawn in this browser: nothing is sent anywhere.
+              One printed page makes four cards to cut apart. Students scan the square and the lesson opens.
             </p>
             <div class="lc-sec-actions">
               <button type="button" class="btn btn-primary" data-lc-print="start">Print start cards</button>
+              <label class="lc-check"><input type="checkbox" id="lcSpanish" name="spanish" /> Spanish directions</label>
             </div>
+            <p class="fine" id="lcSpanishNote" data-lc-es-note hidden>
+              Spanish directions are drafts a native speaker has not reviewed yet.
+            </p>
             <p class="fine" id="lcStartNote" role="status"></p>
           </div>
           <div class="lc-start-sheet" id="lcStartSheet"></div>
         </section>
 
-        <section class="lc-sec no-print" id="kitPractice" aria-labelledby="kitPracticeTitle">
-          <div class="lc-sec-head">
-            <h3 id="kitPracticeTitle">Student practice</h3>
-            <p class="fine" id="lcPracticeLine"></p>
-          </div>
-          <div class="lc-practice">
-            <code class="lc-link" id="lcLink"></code>
-            <div class="lc-sec-actions">
-              <button type="button" class="btn btn-primary" data-lc-copy-link>Copy link for students</button>
-              <a class="btn" id="lcOpen" href="/access-practice-lab/students" target="_blank" rel="noopener">Preview</a>
-            </div>
-          </div>
-          <p class="fine">No accounts and no timers. Work saves on each student's device.</p>
-        </section>
-
-        <p class="fine no-print" id="lcStatus" role="status" aria-live="polite"></p>
       </div>
-        <p class="fine no-print">Nothing you type here leaves this browser. Your last lesson is kept on this device.</p>
+        <p class="fine no-print">Nothing you type here leaves this browser. Your lessons are kept on this device.</p>
       </section>
 
       <nav class="lc-more no-print" aria-label="Other teacher pages">
@@ -165,7 +198,7 @@
     </main>
     <div id="ukPrint" class="uk-print" aria-hidden="true"></div>
     <noscript><p class="lc-wrap">This page needs JavaScript.</p></noscript>
-    <script type="module" src="/access-teacher/classroom/units.js?v=2026.12.16"></script>
-    <script type="module" src="/access-teacher/classroom/card.js?v=2026.12.16"></script>
+    <script type="module" src="/access-teacher/classroom/units.js?v=2026.12.21"></script>
+    <script type="module" src="/access-teacher/classroom/card.js?v=2026.12.21"></script>
   </body>
 </html>

@@ -6,8 +6,16 @@
 import assert from "node:assert/strict";
 import { Apprentice, STATUS, TELL } from "../../math/games/universe/runtime/apprentice.js";
 import { EvidenceLog } from "../../math/games/universe/runtime/evidence.js";
+import { fitFocus, stageLayout } from "../../math/games/universe/runtime/layout.js";
 import { Multiverse, PRIME, SHIFTED } from "../../math/games/universe/runtime/multiverse.js";
-import { IN, q, rand, Simulation } from "../../math/games/universe/runtime/sim.js";
+import {
+  loadSettings,
+  migrate,
+  pickLang,
+  saveSettings,
+  siteLang,
+} from "../../math/games/universe/runtime/save.js";
+import { IN, q, rand, Simulation, usesInput } from "../../math/games/universe/runtime/sim.js";
 import { Timeline } from "../../math/games/universe/runtime/timeline.js";
 
 // A cart on a line: input moves it, `gain` (the mathematical condition) scales
@@ -283,4 +291,123 @@ const run = (tl, mask, n) => {
   assert.deepEqual(back.summary(), s);
 }
 
-console.log("PASS universe runtime: timeline, multiverse, apprentice, evidence");
+// ---- Language: ?lang, the student's own choice, the site's, English ----
+{
+  const store = new Map();
+  globalThis.localStorage = /** @type {any} */ ({
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+  });
+  const lang = (url = null) => pickLang(url, loadSettings().lang, siteLang());
+  assert.equal(lang(), "en", "nothing chosen anywhere: English");
+  store.set("nt-lang", "es");
+  assert.equal(lang(), "es", "the lesson tools' saved language is honoured");
+  store.set("edu_lang", "en");
+  assert.equal(lang(), "en", "the curriculum shell's choice comes before the lesson tools'");
+  store.set("edu_lang", "es");
+  store.delete("nt-lang");
+  assert.equal(lang(), "es", "the curriculum shell's saved language is honoured");
+  // A save made by changing a volume holds the default lang (""): not a choice.
+  saveSettings({ ...loadSettings(), sfx: 0.3 });
+  assert.equal(loadSettings().sfx, 0.3);
+  assert.equal(lang(), "es", "changing a volume does not count as choosing English");
+  saveSettings({ ...loadSettings(), lang: "en" });
+  assert.equal(lang(), "en", "the student's own choice outranks the site's");
+  assert.equal(lang("es"), "es", "?lang outranks everything");
+  assert.equal(lang("fr"), "en", "an unknown ?lang is ignored");
+  // A settings record written before this change still loads whole.
+  assert.ok(migrate({ v: 1, lang: "", sfx: 0.5 }), "existing saves need no migration");
+  store.set("edu_lang", "fr");
+  saveSettings({ ...loadSettings(), lang: "" });
+  assert.equal(lang(), "en", "an unknown site language is ignored");
+  globalThis.localStorage = /** @type {any} */ ({
+    getItem() {
+      throw new Error("blocked");
+    },
+  });
+  assert.equal(siteLang(), "", "blocked storage falls back quietly");
+  delete globalThis.localStorage;
+}
+
+// ---- Layout: every screen shape gets a stage that fits and a world that reads ----
+{
+  const desk = stageLayout({ vw: 1366, vh: 768, touch: false });
+  assert.deepEqual([desk.mode, desk.W, desk.H], ["wide", 960, 540], "a Chromebook keeps 16:9");
+
+  const phone = stageLayout({ vw: 390, vh: 844, touch: true });
+  assert.equal(phone.mode, "stack");
+  assert.ok(phone.h >= 844 * 0.55, `the portrait stage takes over half the height (${phone.h})`);
+  assert.ok(phone.scale >= 0.75, "world text is drawn at three quarters size or more");
+  assert.equal(stageLayout({ vw: 844, vh: 390, touch: true }).mode, "side");
+  assert.equal(stageLayout({ vw: 1024, vh: 768, touch: true }).mode, "stack", "a tablet");
+
+  for (const touch of [true, false])
+    for (const [vw, vh] of [
+      [320, 568],
+      [360, 640],
+      [375, 553],
+      [390, 664],
+      [390, 844],
+      [430, 932],
+      [568, 320],
+      [667, 375],
+      [844, 390],
+      [932, 430],
+      [768, 1024],
+      [1024, 768],
+      [1280, 800],
+      [1366, 768],
+    ]) {
+      const v = stageLayout({ vw, vh, touch });
+      const at = `${vw}x${vh} touch=${touch} ${v.mode}`;
+      assert.ok(v.w <= vw + 1 && v.h <= vh + 1, `the stage fits the screen at ${at}`);
+      assert.ok(v.W >= 480 && v.H >= 540 && v.H <= 620, `a whole scene is framed at ${at}`);
+      if (v.mode === "stack")
+        assert.ok(
+          v.y >= v.bar && v.y + v.h + v.strip + v.pads <= vh + 1,
+          `bar, stage, captions and touch controls do not overlap at ${at}`,
+        );
+      if (v.mode === "side")
+        assert.ok(v.x >= 128 && vw - v.x - v.w >= 64, `touch controls clear the stage at ${at}`);
+    }
+
+  // A game that frames 220 units ahead of the player still shows the player on a phone.
+  const p = { x: 287, y: 480, w: 26, h: 40 };
+  const f = { x: 520, y: 320, face: 0 };
+  assert.equal(fitFocus(f, p, 960, 540), f, "the authored framing is untouched at 960x540");
+  const near = fitFocus(f, p, 500, 280);
+  assert.ok(near.x - 250 < p.x && near.x > p.x, "the player stays in a narrow view");
+  assert.ok(near.y + 280 * 0.44 >= p.y + p.h, "the player's feet stay above an open console");
+}
+
+// ---- Touch: a button is offered only where the game answers to it ----
+assert.equal(usesInput(rules, fresh(), IN.RIGHT), true);
+assert.equal(usesInput(rules, fresh(), IN.UP), false);
+{
+  const w = fresh();
+  usesInput(rules, w, IN.RIGHT);
+  assert.deepEqual(w, fresh(), "trying an input never touches the real world");
+}
+
+// Input: a tap that starts and ends between two frames is still one press, once.
+{
+  const { Input } = await import("../../math/games/universe/runtime/input.js");
+  const { IN } = await import("../../math/games/universe/runtime/sim.js");
+  const hadWindow = "window" in globalThis;
+  if (!hadWindow) globalThis.window = new EventTarget();
+  const input = new Input(new EventTarget());
+  const key = (code) => ({ code, preventDefault() {} });
+  input.onKeyDown(key("KeyE"));
+  input.onKeyUp(key("KeyE"));
+  assert.equal(input.mask() & IN.ACT, IN.ACT, "a quick key tap is not lost");
+  assert.equal(input.mask(), 0, "and it counts for one tick only");
+  input.press(IN.JUMP);
+  input.lift(IN.JUMP);
+  assert.equal(input.mask(), IN.JUMP, "a quick touch is not lost");
+  input.press(IN.ACT);
+  input.release();
+  assert.equal(input.mask(), 0, "letting go of everything also forgets taps");
+  if (!hadWindow) delete globalThis.window;
+}
+
+console.log("PASS universe runtime: timeline, multiverse, apprentice, evidence, language, layout");

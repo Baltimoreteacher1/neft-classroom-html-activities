@@ -8,16 +8,23 @@ import {
   SLOT_X,
   SPRING,
 } from "../../math/games/universe/games/expression-factory/arena.js";
-import { createWorld, LEVELS } from "../../math/games/universe/games/expression-factory/levels.js";
 import {
+  createWorld,
+  LEVELS,
+  lessonOf,
+} from "../../math/games/universe/games/expression-factory/levels.js";
+import {
+  asLine,
   equivalent,
   evaluate,
   linear,
+  readExpr,
   sameChain,
   simplest,
   write,
 } from "../../math/games/universe/games/expression-factory/math.js";
 import { rules } from "../../math/games/universe/games/expression-factory/rules.js";
+import { STRINGS } from "../../math/games/universe/games/expression-factory/strings.js";
 import { IN, Simulation } from "../../math/games/universe/runtime/sim.js";
 import { Timeline } from "../../math/games/universe/runtime/timeline.js";
 
@@ -81,18 +88,61 @@ for (const L of LEVELS)
       assert.ok(r.target.length > r.slots, "streamline rooms start with too many machines");
   }
 
-// ---------- identify and match rooms: one right card, and no grouped (distributive) forms in 6-5 ----------
+// ---------- identify and match rooms: nothing to pick from, and no grouped forms in 6-5 ----------
+const PHRASES = {
+  "2 less than x": (x) => x - 2,
+  "3 less than the product of 4 and x": (x) => 4 * x - 3,
+};
 for (const r of LEVELS[1].rooms) {
   assert.ok(!write(r.target).includes("("), `6-5 stays simple: ${write(r.target)}`);
-  if (r.kind !== "identify" && r.kind !== "match") continue;
-  for (const o of r.options) assert.ok(!write(o).includes("("), `6-5 stays simple: ${write(o)}`);
-  assert.equal(
-    r.options.filter((o) => equivalent(o, r.target)).length,
-    1,
-    `${write(r.target)}: exactly one card is right`,
-  );
-  assert.equal(new Set(r.options.map(write)).size, r.options.length, "no two cards read the same");
+  assert.equal(r.options, undefined, "no room hands over a list of answers");
+  if (r.kind !== "match") continue;
+  assert.ok(r.phrase.es && r.phrase.es !== r.phrase.en);
+  for (let x = -3; x <= 9; x++)
+    assert.equal(ref(r.target, x), PHRASES[r.phrase.en](x), `"${r.phrase.en}" means its line`);
 }
+
+// ---------- reading a typed expression: every equivalent form counts, nonsense is refused ----------
+for (const [text, f] of [
+  ["2x + 5", (x) => 2 * x + 5],
+  ["5+2x", (x) => 2 * x + 5],
+  ["2·x+5", (x) => 2 * x + 5],
+  ["x × 2 + 5", (x) => 2 * x + 5],
+  ["x + x + 5", (x) => 2 * x + 5],
+  ["2(x + 5)", (x) => 2 * (x + 5)],
+  ["(x+5)*2", (x) => 2 * (x + 5)],
+  ["3X", (x) => 3 * x],
+  ["x − 2", (x) => x - 2],
+  ["-2 + x", (x) => x - 2],
+  ["10 - 3(x - 1) - x", (x) => 10 - 3 * (x - 1) - x],
+  ["7", () => 7],
+]) {
+  const v = readExpr(text);
+  assert.ok(v, `reads ${text}`);
+  for (let x = -4; x <= 6; x++) {
+    assert.equal(v.a * x + v.b, f(x), `${text} at x = ${x}`);
+    const c = evaluate(asLine(v), x);
+    assert.equal(c.n / c.d, f(x), `${text} as machines at x = ${x}`);
+  }
+}
+for (const text of [
+  "",
+  "  ",
+  "2y",
+  "2x +",
+  "+2x",
+  "(x + 1",
+  "x + 1)",
+  "x3",
+  "2 3",
+  "x*x",
+  "x^2",
+  "1.5x",
+  "2x = 5",
+  "()",
+  "3 -- x",
+])
+  assert.equal(readExpr(text), null, `does not guess at "${text}"`);
 
 // ---------- Word Crates (6-5): every card set has one right answer, recomputed independently ----------
 const num = (text, vars) =>
@@ -173,8 +223,8 @@ for (const r of LEVELS[0].rooms)
   }
 
 // ---------- play through the rules ----------
-function play(index) {
-  const sim = new Simulation(rules, createWorld(index, 9));
+function play(index, launched) {
+  const sim = new Simulation(rules, createWorld(index, 9, launched));
   const tl = new Timeline(sim);
   const log = [];
   const act = (a) => {
@@ -323,54 +373,71 @@ function play(index) {
   assert.equal(g.run(6).ok, true);
 }
 
-// Level 2, identify and match rooms: wrong cards show the crates they fail, the right one fills the order.
+// Level 2, identify and match rooms: the student writes the expression, or builds the line from words.
 {
   const g = play(1);
-  const pick = (room, i) => {
-    g.act({ type: "pick", room, i });
+  const say = (room, text) => {
+    g.act({ type: "write", room, ...readExpr(text) });
     for (let k = 0; k < 1200 && g.w().rooms[room].run; k++) {
       g.tl.step(0);
       g.sim.drain(g.log);
     }
     return g.log.filter((e) => e.type === "outcome").at(-1);
   };
-  const right = (room) =>
-    g.w().rooms[room].options.findIndex((o) => equivalent(o, g.w().rooms[room].target));
-  assert.equal(
+  const line = (room) =>
     g
       .w()
-      .rooms[5].line.map((m) => `${m.op}${m.k}`)
-      .join(),
-    "*2,+5",
-    "an identify line is pre-built",
-  );
-  let o = pick(5, 0);
-  assert.deepEqual([o.ok, o.key], [false, "cratesRejected"], "5x + 2 is not 2x + 5");
+      .rooms[room].line.map((m) => m && `${m.op}${m.k}`)
+      .join();
+  assert.equal(line(5), "*2,+5", "an identify line is pre-built");
+  let o = say(5, "5x + 2");
+  assert.deepEqual([o.ok, o.key, o.misconception], [false, "cratesRejected", undefined]);
   assert.equal(g.w().rooms[5].done, 0);
-  o = pick(5, right(5));
-  assert.deepEqual([o.ok, o.key], [true, "identifyOk"]);
-  assert.equal(g.w().solids[g.w().rooms[5].gate].open, 1);
-  o = pick(7, 1);
-  assert.equal(o.ok, false, "4x + 3 is not 4x − 3");
-  assert.equal(
-    g
-      .w()
-      .rooms[7].line.map((m) => `${m.op}${m.k}`)
-      .join(),
-    "*4,+3",
-    "a match card is installed on the belt",
+  o = say(5, "2(x + 5)");
+  assert.deepEqual(
+    [o.ok, o.misconception],
+    [false, "order-of-operations-left-to-right"],
+    "adding first is the line read in the wrong order",
   );
-  o = pick(7, right(7));
-  assert.deepEqual([o.ok, o.key, o.mechanic], [true, "matchOk", "match-expression"]);
-  o = pick(1, right(1));
-  assert.equal(o.ok, true);
-  assert.equal(pick(3, right(3)).ok, true);
+  g.act({ type: "run", room: 5 });
+  assert.equal(g.w().rooms[5].run, null, "an identify room cannot be run with no expression");
+  o = say(5, "5 + x + x");
+  assert.deepEqual([o.ok, o.key], [true, "identifyOk"], "an equivalent form is right");
+  assert.equal(g.w().solids[g.w().rooms[5].gate].open, 1);
+  assert.equal(say(1, "3x").ok, true);
   g.act({ type: "set", room: 1, slot: 0, m: { op: "+", k: 1 } });
   assert.deepEqual(
     g.w().rooms[1].line[0],
     { op: "*", k: 3 },
     "a built identify line cannot be edited",
   );
+
+  // Match: the order is in words and the boxes start empty.
+  assert.equal(line(7), ",");
+  g.set(7, [M("-", 3), M("*", 4)]);
+  o = g.run(7);
+  assert.deepEqual([o.ok, o.misconception], [false, "order-of-operations-left-to-right"]);
+  g.set(7, [M("*", 4), M("-", 3)]);
+  o = g.run(7);
+  assert.deepEqual([o.ok, o.key, o.mechanic], [true, "matchOk", "match-expression"]);
+  g.set(3, [M("-", 2)]);
+  assert.equal(g.run(3).ok, true);
+}
+
+// Levels that serve two lessons file evidence under the one the student came from.
+for (const [index, launched, want] of [
+  [2, "6-6", "6-6"],
+  [2, "6-8", "6-8"],
+  [2, "", "6-6"],
+  [3, "6-14", "6-14"],
+  [3, "6-15", "6-15"],
+  [3, "", "6-14"],
+  [3, "6-8", "6-14"],
+]) {
+  assert.equal(lessonOf(LEVELS[index], launched), want);
+  const g = play(index, launched);
+  g.set(0, [M("*", 7)]);
+  assert.equal(g.run(0).lesson, want, `level ${index + 1} from ${launched || "the menu"}`);
 }
 
 // Level 3: twin lines must differ from the reference and still match every crate.
@@ -415,6 +482,19 @@ function play(index) {
   assert.ok(r.verify());
   r.end();
 }
+
+// Captions name the control as {use} or {jump}, so a phone shows its button and a remapped key its key.
+for (const [lang, table] of Object.entries(STRINGS))
+  for (const [k, v] of Object.entries(table))
+    assert.ok(
+      !/\b(press|presiona) e\b|\bspace\b|\bespacio\b/i.test(v),
+      `${lang}.${k} names a key: ${v}`,
+    );
+assert.deepEqual(
+  Object.keys(STRINGS.es).sort(),
+  Object.keys(STRINGS.en).sort(),
+  "both languages, same strings",
+);
 
 console.log(
   "PASS expression factory: mathematics, every order solvable, four levels played (Word Crates first), slips recognised",

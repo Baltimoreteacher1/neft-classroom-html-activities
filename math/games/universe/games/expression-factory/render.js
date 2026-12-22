@@ -156,7 +156,7 @@ function room(ctx, w, r, t, words, view) {
   // Order board, with the student's own line written under the order.
   const order = {
     build: write(r.target),
-    match: write(r.target),
+    match: r.phrase ? r.phrase[view.lang] || r.phrase.en : write(r.target),
     identify: words.identifyOrder,
     twin: words.twinOrder,
     streamline: words.streamOrder,

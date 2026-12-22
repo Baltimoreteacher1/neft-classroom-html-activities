@@ -86,14 +86,10 @@ async function stage(page, n) {
   const heading = await page.locator("#stage-heading").boundingBox();
   const rail = await page.locator(".journey").boundingBox();
   assert.ok(heading.y >= rail.y + rail.height - 1, "Focused heading is clear of sticky navigation");
-  if (n === 1) {
-    // Optional Build parts start folded so the first screen is short; the flows below use them, so open them.
+  if (n === 1 || n === 2 || n === 3) {
+    // Optional parts of Build, Test and Revise start folded so each screen is short; the flows below use them, so open them.
     const folded = page.locator("details.mission-numbers, details.wb-extras");
-    assert.equal(
-      await folded.locator(":scope[open]").count(),
-      0,
-      "optional Build parts start folded",
-    );
+    assert.equal(await folded.locator(":scope[open]").count(), 0, "optional parts start folded");
     await folded.evaluateAll((list) => list.forEach((d) => (d.open = true)));
   }
 }
@@ -503,7 +499,7 @@ async function v2Flow(flow) {
   if (flow.id === "unit-3-a") {
     await page.locator("#challenge-input").fill("7");
     await page.locator('[data-wb-form="challenge-create"] button').click();
-    assert.match(await page.locator("#challenge-preview").innerText(), /14 parts of B/);
+    assert.match(await page.locator("#challenge-preview").innerText(), /14 cups of yogurt/);
     await page.locator("#challenge-answer").fill("14");
     await page.locator('[data-wb-form="challenge-play"] button').click();
     assert.match(await page.locator("#challenge-result").innerText(), /does not match yet/);
@@ -618,7 +614,10 @@ async function v2Flow(flow) {
   );
 }
 try {
-  for (const project of process.env.STUDIO_V2_ONLY === "1" ? [] : PROJECTS) {
+  // STUDIO_PART=1/3 runs one third of the missions, so parts can run side by side.
+  const [part, parts] = (process.env.STUDIO_PART || "1/1").split("/").map(Number);
+  const missionsHere = PROJECTS.filter((_, i) => i % parts === part - 1);
+  for (const project of process.env.STUDIO_V2_ONLY === "1" ? [] : missionsHere) {
     // unit-6-b is the open App Studio flow (no design form, no Revise stage); it needs its own browser flow.
     if (project.id === "unit-6-b") continue;
     const page = await newPage({ viewport: { width: 1366, height: 900 } });
@@ -679,7 +678,7 @@ try {
     await page.reload();
     await page.locator(".checkpoint-meter").waitFor();
     assert.match(await page.locator(".checkpoint-meter").innerText(), /6 of 6/);
-    // Mission moments: present on every mission with a story, absent (and Studio unchanged) on Units 1 and 10.
+    // Mission moments: present on every mission with a story, absent (and Studio unchanged) on course Units 1 and 10.
     const story = MISSION_STORY[project.id];
     assert.equal(
       await page.locator("#mission-reel li.on").count(),
@@ -775,7 +774,8 @@ try {
   assert.match(await page.locator("#mission-update").innerText(), /next order is bigger/);
   await page.locator("#trial-input").fill("7");
   await page.locator("#field-trial button[type=submit]").click();
-  assert.match(await page.locator(".checkpoint-meter").innerText(), /0 of 6/);
+  // Changing the batch size changes two of the six answers. The four that are still right stay matched.
+  assert.match(await page.locator(".checkpoint-meter").innerText(), /4 of 6/);
   await checkAll(page, p, { ...p.defaults, c: 7 });
   await stage(page, 3);
   await verifyWritingHelp(["es", "en"], "Revise after the update");

@@ -4,8 +4,8 @@
 // Every order on the ticket rail is a batch to portion: 3 cups of soup in
 // 3/4-cup bowls, 3/4 of a pan shared on 3 plates. Walk the truck, set the
 // serving station, and the ladle portions the batch one serving at a time, so
-// the division is something you watch: every bowl full and the pot empty, or a
-// bowl that comes up short, or soup still in the pot. No clock: customers wait.
+// the division is something you watch: every bowl full and the pot empty, or
+// every bowl under its line, or soup still in the pot. No clock: customers wait.
 
 import { el } from "../../runtime/chrome.js";
 import { action, stepper } from "../../runtime/controls.js";
@@ -13,7 +13,7 @@ import { define, UniverseGame } from "../../runtime/shell.js";
 import { createWorld, FLOOR, LEVELS, STATIONS } from "./levels.js";
 import { text } from "./math.js";
 import { draw, drawBackdrop } from "./render.js";
-import { order, rules } from "./rules.js";
+import { missesOn, order, rules } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
 const UNIT = { soup: "bowl", pizza: "plate", cake: "tin" };
@@ -70,7 +70,7 @@ class FractionFoodTruck extends UniverseGame {
         action: "set how many servings a batch makes",
         relationship: "servings = batch ÷ portion",
         stateChange: "the ladle takes one portion per serving from the batch",
-        visible: "every bowl full and the pot empty; a bowl short; or soup left in the pot",
+        visible: "every bowl full and the pot empty; every bowl under its line; or soup left",
         evidence: "accuracy decision; tags fraction-no-reciprocal and op-reversed-division",
       },
       {
@@ -106,6 +106,14 @@ class FractionFoodTruck extends UniverseGame {
   focus(w) {
     // The camera clamps to the truck; the focus is the cook.
     return { x: w.p.x + w.p.w / 2, y: 300, face: w.p.face };
+  }
+
+  /** On a phone the stage is narrow: at the serving station, keep the pot in view with the bowls. */
+  aim() {
+    const f = super.aim();
+    const p = this.world.p;
+    if (this.view.mode === "wide" || Math.abs(p.x + p.w / 2 - STATIONS.serve) > 70) return f;
+    return { x: STATIONS.serve - 110, y: f.y, face: 0 };
   }
 
   bounds(w) {
@@ -160,14 +168,14 @@ class FractionFoodTruck extends UniverseGame {
   objective(w) {
     if (!order(w)) return this.t("objDone");
     if (w.serving) return this.t("objServing");
-    return this.t("objOrder");
+    // The HUD can cover the ticket on a small screen, so it carries the order itself.
+    return this.ticketLines(order(w)).join(": ");
   }
 
   describe(w) {
     const o = order(w);
-    return [this.tx(this.level.title), this.objective(w), ...(o ? this.ticketLines(o) : [])].join(
-      ". ",
-    );
+    const now = o && !w.serving ? this.t("objOrder") : this.objective(w);
+    return [this.tx(this.level.title), now, ...(o ? this.ticketLines(o) : [])].join(". ");
   }
 
   interactable(w) {
@@ -175,7 +183,8 @@ class FractionFoodTruck extends UniverseGame {
     const px = w.p.x + w.p.w / 2;
     if (Math.abs(px - STATIONS.serve) < 70)
       return { id: "serve", type: "serve", what: this.t("useServe") };
-    if (Math.abs(px - STATIONS.pantry) < 70 && order(w).kind !== "share")
+    // The measuring board is help, so it opens only after a miss.
+    if (Math.abs(px - STATIONS.pantry) < 70 && order(w).kind !== "share" && missesOn(w) > 0)
       return { id: "pantry", type: "pantry", what: this.t("usePantry") };
     return null;
   }
@@ -211,11 +220,32 @@ class FractionFoodTruck extends UniverseGame {
     });
   }
 
+  /** Help on a retry: the method after one miss, one concrete step after more. */
+  hint(o) {
+    const misses = missesOn(this.world);
+    if (!misses) return null;
+    this.support("hint");
+    const step = misses > 1 ? "Step" : "";
+    return el(
+      "p.note",
+      null,
+      o.kind === "share"
+        ? this.t(`hintShare${step}`, { total: text(o.total, false), plates: o.plates })
+        : this.t(`hintCount${step}`, {
+            total: text(o.total),
+            portion: text(o.portion),
+            n: o.portion.n,
+            d: o.portion.d,
+          }),
+    );
+  }
+
   countConsole(o) {
     let count = 1;
     this.openPanel(this.t("serveTitle"), (body) => {
       body.append(
         ...this.ticketLines(o).map((l) => el("p.note", null, l)),
+        this.hint(o),
         stepper(
           this,
           this.t("serveCount"),
@@ -257,6 +287,7 @@ class FractionFoodTruck extends UniverseGame {
       };
       body.append(
         ...this.ticketLines(o).map((l) => el("p.note", null, l)),
+        this.hint(o),
         el("p.muted", null, this.t("serveEach")),
         math,
         stepper(
@@ -309,13 +340,11 @@ class FractionFoodTruck extends UniverseGame {
         break;
       case "outcome":
         if (!e.ok) {
-          this.misses = (this.misses || 0) + 1;
-          if (this.misses >= 2 && !this.said.groups && order(this.world)?.kind !== "share") {
+          if (!this.said.groups && order(this.world)?.kind !== "share") {
             this.said.groups = 1;
             this.later(2.5, () => this.say("ori", this.t("groupsHint"), "thinking"));
           }
         } else {
-          this.misses = 0;
           this.fx.emit(STATIONS.counter, 260, 26, 160, 4, -Math.PI / 2, Math.PI * 2, 0.9);
           if (e.mechanic === "measurement-division" && !this.asked.count)
             this.later(2.5, () => this.askOnce("count"));

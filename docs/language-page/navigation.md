@@ -23,11 +23,13 @@ A content teacher is not an ESOL specialist, and the full Teacher Hub (ACCESS pr
 first screen for them (Joel, 2026-11-27: "overwhelming, disjointed"). `access-teacher/classroom/` asks one question,
 "what are you teaching today?", and answers it on the same page, in the order a teacher uses it:
 
-1. **Teaching moves**: three for the chosen language use, three for any lesson. No prep.
-2. **Sentence frames**: one printable card, three support levels (more support, some support, on my own), key words,
-   connecting words and a partner-talk routine. Optional Spanish directions, marked as unreviewed drafts.
-3. **Word cards**: one per key word (draw it, it means, my sentence), printed two to a row.
-4. **Student practice**: a copyable link to the Student Hub for that grade, opened at the skill that fits the language use.
+1. **Student lesson** (opens first): a link, a QR code and board slides for the five-step lesson (`my-lesson.md`).
+2. **Sentence frames**: one printable card, three support levels, key words, connecting words and a partner-talk
+   routine. Optional Spanish directions, marked as unreviewed drafts.
+3. **Word cards** and **Start cards**: printed, with or without meanings; start cards carry the lesson's QR code.
+4. **Teaching moves**: three for the chosen language use, three for any lesson. No prep.
+
+Finished lessons can be saved in that browser and reopened.
 
 Everything comes from `access-teacher/classroom/frames.js` (authored, original; tested by
 `tools/access-classroom-kit.test.mjs`). The BCPSS curriculum bridges and the full Teacher Hub sit under "More when you

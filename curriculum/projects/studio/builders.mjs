@@ -162,7 +162,7 @@ export function substitution(v, raw, shown = {}) {
 
 /* ------------------------------------------------------- table consistency */
 export const ROLES = {
-  "unit-9-a": { x: "weeks", y: "channel audience (subscribers)" },
+  "unit-9-a": { x: "weeks", y: "subscribers" },
   "unit-9-b": { x: "lab hours", y: "total cost ($)" },
 };
 /** A, B, C = the student's y for x = 3, 4, 5. */

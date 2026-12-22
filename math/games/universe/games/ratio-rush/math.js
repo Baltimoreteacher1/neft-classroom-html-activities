@@ -71,3 +71,35 @@ export function fracText(f, mixed = false) {
 
 /** Value of an exact fraction. */
 export const val = (f) => f.n / f.d;
+
+/**
+ * What a student typed, as an exact fraction { n, d } in lowest terms: "4.5",
+ * "4,5", "9/2" and "4 1/2" are all 9/2. Null when it is not a number.
+ */
+export function parseAmount(raw) {
+  const s = String(raw).trim().replace(",", ".");
+  let n;
+  let d = 1;
+  if (/^(\d+\.?\d*|\.\d+)$/.test(s)) {
+    d = 10 ** (s.split(".")[1] || "").length;
+    n = Math.round(Number(s) * d);
+  } else {
+    const m = /^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(s);
+    if (!m || Number(m[3]) === 0) return null;
+    d = Number(m[3]);
+    n = Number(m[1] || 0) * d + Number(m[2]);
+  }
+  const g = gcd(n, d);
+  return { n: n / g, d: d / g };
+}
+
+/** -1, 0, 1: is fraction a less than, equal to, more than b. */
+export function compareAmounts(a, b) {
+  return Math.sign(a.n * b.d - b.n * a.d);
+}
+
+/** A fraction as a student would write it: "4.5" when that is exact, else "5 1/7". */
+export function amountText(f) {
+  const hundredths = (f.n * 100) / f.d;
+  return Number.isInteger(hundredths) ? String(hundredths / 100) : fracText(f, true);
+}

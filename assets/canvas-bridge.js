@@ -637,7 +637,7 @@
     b.setAttribute("aria-label", "Mark this activity finished and send my completion to Canvas");
     b.style.cssText =
       "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483646;" +
-      "background:#1c8c8c;color:#fff;border:0;border-radius:999px;padding:14px 22px;" +
+      "background:#0f6f6c;color:#fff;border:0;border-radius:999px;padding:14px 22px;" +
       "font:700 16px system-ui,Segoe UI,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.32);" +
       "cursor:pointer;min-height:48px;";
     b.addEventListener("click", function () {

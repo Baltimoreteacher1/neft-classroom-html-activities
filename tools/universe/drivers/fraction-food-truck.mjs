@@ -1,7 +1,7 @@
 // Browser driver for Fraction Food Truck: level 1 "Soup Station" through the
 // real interface. Walking is real ticks; every serving is a real console click.
-// The first order is served with one bowl too many (the fifth comes up empty),
-// then correctly; the share order is first answered with the reciprocal slip
+// The measuring board is shut before a miss. The first order is served with one
+// bowl too many (every bowl is under its line), then correctly; the share order is first answered with the reciprocal slip
 // (3/4 × 3 = 9/4), then with 1/4.
 
 const WALK = `(tx) => {
@@ -66,10 +66,18 @@ export async function drive({ host, u, fail, axe }) {
   };
   const current = () => u(() => window.__universe.world.current);
 
+  await u("window.walkTo(360)");
+  if (await u(() => window.__universe.interactable(window.__universe.world)))
+    fail("the measuring board is open before any miss");
   await serveCount(5);
   const short = await u(() => window.__universe.world.served.at(-1));
-  if (short.ok || short.got.at(-1).n !== 0)
-    fail("five bowls of 3/4 from 3 cups did not leave the fifth bowl empty");
+  if (short.ok || short.got.some((g) => g.n !== 3 || g.d !== 5))
+    fail("five bowls from 3 cups did not get 3/5 of a cup each");
+  await u("window.walkTo(360)");
+  await u(() => window.__universe.tryInteract());
+  if ((await u(() => window.__universe.mode)) !== "panel")
+    fail("the measuring board did not open after a miss");
+  await host.getByRole("button", { name: "Show one serving" }).click();
   await axe("kitchen");
   await serveCount(4);
   if ((await current()) !== 1) return fail("4 bowls did not fill the first order");

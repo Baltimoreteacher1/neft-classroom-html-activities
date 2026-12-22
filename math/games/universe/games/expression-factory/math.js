@@ -126,6 +126,77 @@ export function simplest(line) {
   return `${ax} ${b.n < 0 ? "−" : "+"} ${B}`;
 }
 
+/**
+ * Read an expression the student typed: whole numbers, x, + − × and parentheses,
+ * with a number beside x or a parenthesis meaning multiply (2x + 5, 5 + 2x,
+ * 2(x + 1), x + x). Returns { a, b } for a·x + b, or null when it cannot be read.
+ */
+export function readExpr(text) {
+  const s = text
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/[−–—]/g, "-")
+    .replace(/[×·*]/g, "*")
+    .trim();
+  // "2 3" is not a number: refuse it rather than read 23.
+  if (!s || s.length > 40 || /\d \d/.test(s) || !/^[\dx+\-*() ]+$/.test(s)) return null;
+  const t = s.replaceAll(" ", "").match(/\d+|./g);
+  let i = 0;
+  let bad = false;
+  const times = (p, q) => {
+    if (p.a && q.a) bad = true; // x × x is not a line of this factory's order
+    return { a: p.a * q.b + p.b * q.a, b: p.b * q.b };
+  };
+  const atom = () => {
+    const c = t[i++];
+    if (c === "x") return { a: 1, b: 0 };
+    if (c === "(") {
+      const v = sum();
+      if (t[i++] !== ")") bad = true;
+      return v;
+    }
+    if (c === undefined || !/^\d{1,4}$/.test(c)) {
+      bad = true;
+      return { a: 0, b: 0 };
+    }
+    return { a: 0, b: Number(c) };
+  };
+  const product = () => {
+    let sign = 1;
+    if (t[i] === "-") {
+      sign = -1;
+      i++;
+    }
+    let v = atom();
+    while (!bad && i < t.length && (t[i] === "*" || t[i] === "x" || t[i] === "(" || /\d/.test(t[i]))) {
+      const beside = t[i] !== "*";
+      if (!beside) i++;
+      // A number written after x or a parenthesis (x3) is not how anyone writes a product.
+      if (beside && /\d/.test(t[i])) bad = true;
+      v = times(v, atom());
+    }
+    return { a: sign * v.a + 0, b: sign * v.b + 0 };
+  };
+  const sum = () => {
+    let v = product();
+    while (!bad && (t[i] === "+" || t[i] === "-")) {
+      const k = t[i++] === "+" ? 1 : -1;
+      if (t[i] === "-") bad = true;
+      const p = product();
+      v = { a: v.a + k * p.a, b: v.b + k * p.b };
+    }
+    return v;
+  };
+  const v = sum();
+  return bad || i !== t.length ? null : v;
+}
+
+/** a·x + b as a line of machines, so the crates can be checked against it. */
+export const asLine = ({ a, b }) => [
+  { op: "*", k: a },
+  { op: b < 0 ? "-" : "+", k: Math.abs(b) },
+];
+
 export const sameChain = (a, b) =>
   a.length === b.length && a.every((m, i) => m.op === b[i].op && (m.k ?? 0) === (b[i].k ?? 0));
 

@@ -128,6 +128,10 @@ function prop(st, K, id) {
           [x - 0.05 + i * 0.04, 0.06, 0],
         );
       }),
+    stations: () =>
+      [P.teal, P.amber, P.coral, P.navy2].forEach((c, i) =>
+        on(K.g.cone, K.mat(c), [0.3, 0.5, 0.3], [-0.6 + i * 0.4, 0.31, i % 2 ? 0.2 : -0.2]),
+      ),
     cups: () => {
       on(K.g.cyl, K.mat(P.tealDeep), [0.36, 0.5, 0.36], [-0.35, 0.28, 0]);
       on(K.g.cyl, K.mat(P.stone), [0.36, 0.5, 0.36], [0.35, 0.28, 0]);

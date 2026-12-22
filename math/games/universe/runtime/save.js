@@ -107,6 +107,30 @@ export function saveSettings(settings) {
   write("settings", { ...settings, v: SAVE_VERSION });
 }
 
+const isLang = (v) => v === "en" || v === "es";
+
+/** The language chosen elsewhere on the site: the curriculum shell's, then the lesson tools'. */
+export function siteLang() {
+  const get = (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null; // storage blocked: no site choice to honour
+    }
+  };
+  return [get("edu_lang"), get("nt-lang")].find(isLang) || "";
+}
+
+/**
+ * ?lang, then the student's own choice in a game, then the site's, then English.
+ * `settings.lang` is "" until the student uses the language button (DEFAULT_SETTINGS),
+ * in every save ever written, so changing a volume never counts as choosing English.
+ * @param {string | null} url @param {string} own @param {string} site
+ */
+export function pickLang(url, own, site) {
+  return [url, own, site].find(isLang) || "en";
+}
+
 /** Every game's progress, for the arcade map. */
 export function loadAll(gameIds) {
   return gameIds.map((id) => loadGame(id));

@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 50. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 53. Log fields: 1.
 
 ## D1 (server)
 
@@ -620,6 +620,8 @@ Source: `migrations/0005_web_vitals.sql`
 | `edupulse_student_name` | Student name copy kept by the EduPulse bridge. | until site data is cleared | clear site data |
 | `ewl_anon_token` | Random per-browser token (16 random bytes as hex, made with crypto.getRandomValues). Sent as the X-Anon-Token header on BCPSS write requests (telemetry, plans, deconstruct, export) so the server can rate limit per browser instead of per school IP. Never derived from a name, alias, class code or any student data; identifies no person. | until site data is cleared | clear site data; a new token is made on the next visit |
 | `ewl_arcade_*` | Best score and star count for one arcade game (also posted to the parent frame as a message on the same device). | until site data is cleared | clear site data |
+| `ewl_axiom_*_gates` | Which math gates are solved in one graphic novel; the library's Keep reading shelf reads it. | until site data is cleared | clear site data |
+| `ewl_axiom_*_page` | Page last read in one graphic novel; the library's Keep reading shelf reads it. | until site data is cleared | clear site data |
 | `ewl_axiom_*_prefs` | Easy-read preference for one graphic novel volume. | until site data is cleared | clear site data |
 | `ewl_boost_v1` | Studio daily boost state (today's date and which boosts were used). | until site data is cleared | clear site data |
 | `ewl_comfort_v1` | Reading comfort settings: text size, font, spacing, contrast, motion. | until site data is cleared | clear site data |
@@ -663,6 +665,7 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl.review.teacherKey` | The site teacher key a reviewer typed into the reviewer queue, kept in sessionStorage so a reload does not ask again. Sent only as the x-teacher-key header. | until the tab closes | close the tab, or clear site data |
 | `ewl.signals.off` | The viewer's choice to turn anonymous activity counts off ('1'). A single on/off setting; it identifies no one and is never sent. | until site data is cleared | clear site data, or turn counts back on |
 | `ewl.studio.best.*` | Best score for one flagship studio game. | until site data is cleared | clear site data |
+| `hw_family_last_v1` | Family hub: the last lesson page this device worked on, as a lesson id and a time, so the hub can offer to continue it. No name, no answers. Never sent anywhere. | ignored after 14 days, replaced by the next lesson, or until the browser clears site data | clear site data |
 | `nsr:identity` | Save/Resume identity (name and section the student typed). | until site data is cleared | clear site data |
 | `nt_student_ref` | Student name or alias written by the EduPulse bridge and read by lesson sync. Save/Resume invites a first and last name (docs/privacy/data-map.md F2). | until site data is cleared | clear site data |
 | `nt-lang` | Site-wide English or Spanish choice. | until site data is cleared | clear site data |

@@ -32,7 +32,49 @@ export async function installWalker(u) {
   });
 }
 
+/** Lesson 6-4 on a second page: the clamp is placed by hand, anywhere. */
+async function sequencer({ page, fail }) {
+  const p = await page.context().newPage();
+  try {
+    const url = new URL(page.url());
+    await p.goto(`${url.origin}${url.pathname}?seed=4242&lesson=6-4`);
+    await p.waitForFunction(() => window.__universe?.mode === "title");
+    const host = p.locator("ewl-power-plant");
+    // In memory only: saves are shared with the first page.
+    await p.evaluate(() => (window.__universe.persist = () => {}));
+    await host.locator("#start").click();
+    await p.evaluate(() => {
+      const g = window.__universe;
+      g.rules.apply(g.world, { type: "travel", x: 650, y: 520 }, []);
+      g.tryInteract();
+    });
+    const panel = host.locator("#panel");
+    if (/\([^)]*[+×]/.test(await panel.innerText()))
+      fail("the sequencer lists a grouped expression");
+    const run = panel.getByRole("button", { name: "Run the sequencer" });
+    const shown = () => panel.locator(".math").innerText();
+    const wrap = async (a, b) => {
+      await panel.getByRole("button", { name: a }).click();
+      if (await run.isEnabled()) fail("the sequencer runs with half a clamp");
+      await panel.getByRole("button", { name: b }).click();
+    };
+    await wrap("Number 1: 2", "Number 3: 4");
+    if ((await shown()) !== "(2 + 3 × 4)") fail(`whole clamp shows ${await shown()}`);
+    await wrap("Number 3: 4", "Number 2: 3");
+    if ((await shown()) !== "2 + (3 × 4)") fail(`clamp shows ${await shown()}`);
+    await wrap("Number 1: 2", "Number 2: 3");
+    await run.click();
+    await p.evaluate(() => window.__universe.stepFrames(520, 0));
+    const phase = await p.evaluate(() => window.__universe.world.devices[0].phase);
+    if (phase !== "dock") fail(`(2 + 3) × 4 left the lift in "${phase}"`);
+  } finally {
+    await p.close();
+    await page.bringToFront();
+  }
+}
+
 export async function drive({ page, host, u, fail, axe }) {
+  await sequencer({ page, fail });
   await installWalker(u);
   const world = (fn) => u(fn);
   const use = () => u(() => window.__universe.tryInteract());
@@ -54,10 +96,29 @@ export async function drive({ page, host, u, fail, axe }) {
   if ((await world(() => window.__universe.world.devices[0].phase)) !== "idle")
     fail("an overshoot did not trip the lift back down");
 
+  // Stepping to the next setting is not open yet: the student works out what 2^4 made.
+  await use();
+  if (await host.getByRole("button", { name: "Run the reactor" }).count())
+    fail("a reactor that missed can be rerun without working out the miss");
+  await axe("work out the miss");
+  const boxes = host.locator("#panel input");
+  if ((await boxes.count()) !== 4) fail(`2^4 asks for ${await boxes.count()} products, not 4`);
+  const fillWork = async (v) => {
+    for (let i = 0; i < v.length; i++) await boxes.nth(i).fill(String(v[i]));
+    await host.getByRole("button", { name: "Unlock", exact: true }).click();
+  };
+  await fillWork([2, 4, 6, 8]);
+  if (/\b16\b/.test(await host.locator("#panel").innerText()))
+    fail("the hint gives the product away");
+  await fillWork([2, 4, 8, 16]);
+  if (!(await host.getByRole("button", { name: "Run the reactor" }).count()))
+    fail("right work did not unlock the reactor");
+  await host.locator("#panel").getByRole("button", { name: "Close" }).click();
+
   // Time Machine: rewind to before that decision.
   await host.locator("#btnTime").click();
   const marks = host.getByRole("button", { name: /Rewind to before/ });
-  if ((await marks.count()) !== 1) fail("the Time Machine does not list the decision");
+  if ((await marks.count()) !== 3) fail("the Time Machine does not list the decision and the work");
   if (!(await host.getByText("This is the step that changed the result.").count()))
     fail("the failing step is not identified");
   await marks.first().click();

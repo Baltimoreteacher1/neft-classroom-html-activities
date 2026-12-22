@@ -24,222 +24,7 @@
       name="twitter:description"
       content="Ten chained Grade 6 math graphic novels — one per unit. Solve the math to turn the page."
     />
-    <style>
-      :root {
-        --bg: #0a1228;
-        --bg2: #0f1c3d;
-        --ink: #f4f7ff;
-        --muted: #9fb0d6;
-        --accent: #ff8a3d;
-        --accent2: #3da5ff;
-        --card: #13234d;
-        --line: #27406f;
-        --ok: #39d98a;
-        --font:
-          "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
-      }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-      html,
-      body {
-        background: radial-gradient(
-          1200px 700px at 70% -10%,
-          #1b2e63 0%,
-          var(--bg) 60%
-        );
-        color: var(--ink);
-        font-family: var(--font);
-        min-height: 100%;
-      }
-      body {
-        padding: clamp(16px, 4vw, 48px);
-        line-height: 1.5;
-      }
-      .wrap {
-        max-width: 1100px;
-        margin: 0 auto;
-      }
-      a.back {
-        display: inline-block;
-        color: var(--muted);
-        text-decoration: none;
-        font-size: 0.9rem;
-        margin-bottom: 18px;
-      }
-      a.back:hover {
-        color: var(--ink);
-      }
-      header {
-        text-align: center;
-        margin-bottom: clamp(20px, 4vw, 40px);
-      }
-      .badge {
-        display: inline-block;
-        font-size: 0.8rem;
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-        color: var(--accent);
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        padding: 6px 14px;
-        margin-bottom: 14px;
-      }
-      h1 {
-        font-size: clamp(1.8rem, 5vw, 3rem);
-        line-height: 1.1;
-        margin-bottom: 10px;
-      }
-      h1 .star {
-        color: var(--accent);
-      }
-      .sub {
-        color: var(--muted);
-        font-size: clamp(1rem, 2.5vw, 1.2rem);
-        max-width: 680px;
-        margin: 0 auto;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 24px;
-        margin-top: 32px;
-      }
-      .card {
-        background: linear-gradient(180deg, var(--card), #0e1c40);
-        border: 1px solid var(--line);
-        border-radius: 20px;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.7);
-      }
-      .card-art {
-        position: relative;
-        aspect-ratio: 16/9;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: radial-gradient(
-          120% 120% at 20% 0%,
-          #21407f 0%,
-          #0b1530 70%
-        );
-        overflow: hidden;
-      }
-      .card-art .vol {
-        font-size: clamp(2.4rem, 7vw, 3.4rem);
-        font-weight: 800;
-        color: var(--ink);
-        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-        letter-spacing: 0.04em;
-      }
-      .card-art .vol small {
-        display: block;
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: var(--accent);
-      }
-      .card-art .tag {
-        position: absolute;
-        top: 12px;
-        left: 12px;
-        background: rgba(10, 18, 40, 0.85);
-        border: 1px solid var(--line);
-        color: var(--ink);
-        font-size: 0.72rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        padding: 5px 10px;
-        border-radius: 8px;
-      }
-      .card-body {
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        flex: 1;
-      }
-      .card-body h2 {
-        font-size: 1.3rem;
-      }
-      .card-body p {
-        color: var(--muted);
-        font-size: 0.95rem;
-      }
-      .vocab {
-        font-size: 0.82rem;
-        color: #c5d2f0;
-        background: #0c1838;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 8px 10px;
-        margin-top: 4px;
-      }
-      .vocab b {
-        color: var(--accent2);
-      }
-      .btns {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-top: auto;
-        padding-top: 14px;
-      }
-      .btn {
-        flex: 1 1 140px;
-        min-height: 48px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        gap: 6px;
-        text-decoration: none;
-        font-weight: 700;
-        border-radius: 12px;
-        padding: 12px 14px;
-        border: 2px solid transparent;
-        transition:
-          transform 0.12s ease,
-          box-shadow 0.12s ease;
-        font-size: 1rem;
-      }
-      .btn:focus-visible {
-        outline: 3px solid #fff;
-        outline-offset: 2px;
-      }
-      .btn1 {
-        background: linear-gradient(135deg, #ff8a3d, #ff6a3d);
-        color: #1a0d02;
-        width: 100%;
-      }
-      .btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.6);
-      }
-      footer {
-        text-align: center;
-        color: var(--muted);
-        font-size: 0.8rem;
-        margin-top: 40px;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        html {
-          scroll-behavior: auto;
-        }
-        *,
-        *::before,
-        *::after {
-          animation-duration: 0.001ms !important;
-          animation-iteration-count: 1 !important;
-          transition-duration: 0.001ms !important;
-        }
-      }
-    </style>
+    <!-- gn-library-head --><link rel="stylesheet" href="/graphic-novels/_shared/gn-library.css?v=06778a4d"><script src="/graphic-novels/_shared/gn-library.js?v=ed7e196f" defer></script>
     <!-- mobile-access-injected:begin (shared mobile a11y — tools/inject-mobile-access.js) -->
   <link rel="stylesheet" href="/assets/mobile-access.css">
   <!-- mobile-access-injected:end -->
@@ -248,230 +33,318 @@
   <!-- nsr-injected:end -->
 </head>
   <body>
-    <div class="wrap">
-      <a class="back" href="/graphic-novels/">&larr; All Graphic Novels</a>
-      <header>
-        <span class="badge">Neft Teacher · Grade 6 Math</span>
-        <h1>Axiom City <span class="star">&#128302;</span></h1>
-        <p class="sub">
-          Four sixth graders and VEX — a fragment of a century-old Pattern
-          Engine — solve city mysteries that run on grade-level math. Ten
-          chained volumes, one per unit. Solve the math to turn the page. Each
-          volume also works on its own.
-        </p>
-      </header>
-
-      <main class="grid">
-        <!-- VOL 1 -->
-        <article class="card">
-          <div class="card-art">
-            <span class="vol"><small><span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></small>1</span>
-            <span class="tag">Unit 1 · Math Is…</span>
-          </div>
-          <div class="card-body">
-            <h2>The Pattern Engine</h2>
-            <p>The launch mystery — spot the patterns that wake the city.</p>
-            <div class="vocab">
-              <b>Covers:</b> 5th&rarr;6th review bridge · MP1 / MP7
-            </div>
-            <div class="btns">
-              <a
-                class="btn btn1"
-                href="axiom-city-vol-01-the-pattern-engine.html"
-                >Read Volume 1</a
-              >
-            </div>
-          </div>
-        </article>
-
-        <!-- VOL 2 -->
-        <article class="card">
-          <div class="card-art">
-            <span class="vol"><small><span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></small>2</span>
-            <span class="tag">Unit 2 · Statistics</span>
-          </div>
-          <div class="card-body">
-            <h2>The Crooked Census</h2>
-            <p>A rigged headcount — use data and spread to expose the fraud.</p>
-            <div class="vocab">
-              <b>Covers:</b> 6.DS.A.1–3 · 6.DS.B.5–5 · 6.NOS.B.2–3
-            </div>
-            <div class="btns">
-              <a
-                class="btn btn1"
-                href="axiom-city-vol-02-the-crooked-census.html"
-                >Read Volume 2</a
-              >
-            </div>
-          </div>
-        </article>
-
-        <!-- VOL 3 -->
-        <article class="card">
-          <div class="card-art">
-            <span class="vol"><small><span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></small>3</span>
-            <span class="tag">Unit 3 · Ratios &amp; Rates</span>
-          </div>
-          <div class="card-body">
-            <h2>Full Velocity</h2>
-            <p>A transit race won with ratios, rates, and <span class="vocab-word" data-vocab="ratio" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('ratio')">ratio</span> tables.</p>
-            <div class="vocab"><b>Covers:</b> 6.AT.A.1–3</div>
-            <div class="btns">
-              <a class="btn btn1" href="axiom-city-vol-03-full-velocity.html"
-                >Read Volume 3</a
-              >
-            </div>
-          </div>
-        </article>
-
-        <!-- VOL 4 -->
-        <article class="card">
-          <div class="card-art">
-            <span class="vol"><small><span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></small>4</span>
-            <span class="tag">Unit 4 · Percentages</span>
-          </div>
-          <div class="card-body">
-            <h2>The Hundred Market</h2>
-            <p>Beat the market's tricks by mastering <span class="vocab-word" data-vocab="percent" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('percent')">percent</span>.</p>
-            <div class="vocab"><b>Covers:</b> 6.AT.A.3c</div>
-            <div class="btns">
-              <a
-                class="btn btn1"
-                href="axiom-city-vol-04-the-hundred-market.html"
-                >Read Volume 4</a
-              >
-            </div>
-          </div>
-        </article>
-
-        <!-- VOL 5 -->
-        <article class="card">
-          <div class="card-art">
-            <span class="vol"><small><span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></small>5</span>
-            <span class="tag">Unit 5 · <span class="vocab-word" data-vocab="area" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('area')">Area</span>, SA &amp; <span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></span>
-          </div>
-          <div class="card-body">
-            <h2>Blueprint for Brightside</h2>
-            <p>Rebuild a district using <span class="vocab-word" data-vocab="area" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('area')">area</span>, surface <span class="vocab-word" data-vocab="area" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('area')">area</span>, and <span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">volume</span>.</p>
-            <div class="vocab"><b>Covers:</b> 6.GR.A.1 · 6.GR.A.2 · 6.GR.A.4</div>
-            <div class="btns">
-              <a
-                class="btn btn1"
-                href="axiom-city-vol-05-blueprint-for-brightside.html"
-                >Read Volume 5</a
-              >
-            </div>
-          </div>
-        </article>
-
-        <!-- VOL 6 -->
-        <article class="card">
-          <div class="card-art">
-            <span class="vol"><small><span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></small>6</span>
-            <span class="tag">Unit 6 · Expressions</span>
-          </div>
-          <div class="card-body">
-            <h2>The <span class="vocab-word" data-vocab="expression" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('expression')">Expression</span> Engine</h2>
-            <p>Power the engine with exponents and algebraic expressions.</p>
-            <div class="vocab">
-              <b>Covers:</b> 6.NOS.A.1 · 6.AT.B.5–4 · 6.NOS.B.4
-            </div>
-            <div class="btns">
-              <a
-                class="btn btn1"
-                href="axiom-city-vol-06-the-expression-engine.html"
-                >Read Volume 6</a
-              >
-            </div>
-          </div>
-        </article>
-
-        <!-- VOL 7 -->
-        <article class="card">
-          <div class="card-art">
-            <span class="vol"><small><span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></small>7</span>
-            <span class="tag">Unit 7 · Rational # &amp; Coord. Plane</span>
-          </div>
-          <div class="card-body">
-            <h2>Below Zero</h2>
-            <p>
-              Go negative — integers, absolute value, and the coordinate plane.
-            </p>
-            <div class="vocab"><b>Covers:</b> 6.NOS.C.5–8 · 6.GR.A.3</div>
-            <div class="btns">
-              <a class="btn btn1" href="axiom-city-vol-07-below-zero.html"
-                >Read Volume 7</a
-              >
-            </div>
-          </div>
-        </article>
-
-        <!-- VOL 8 -->
-        <article class="card">
-          <div class="card-art">
-            <span class="vol"><small><span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></small>8</span>
-            <span class="tag">Unit 8 · Equations &amp; Inequalities</span>
-          </div>
-          <div class="card-body">
-            <h2>The Balance Vault</h2>
-            <p>
-              Crack the vault by writing and solving equations and inequalities.
-            </p>
-            <div class="vocab"><b>Covers:</b> 6.AT.C.8–8</div>
-            <div class="btns">
-              <a
-                class="btn btn1"
-                href="axiom-city-vol-08-the-balance-vault.html"
-                >Read Volume 8</a
-              >
-            </div>
-          </div>
-        </article>
-
-        <!-- VOL 9 -->
-        <article class="card">
-          <div class="card-art">
-            <span class="vol"><small><span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></small>9</span>
-            <span class="tag">Unit 9 · Two-<span class="vocab-word" data-vocab="variable" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('variable')">Variable</span></span>
-          </div>
-          <div class="card-body">
-            <h2>Cause &amp; Effect</h2>
-            <p>
-              Link dependent and independent variables to predict the outcome.
-            </p>
-            <div class="vocab"><b>Covers:</b> 6.AT.D.11</div>
-            <div class="btns">
-              <a class="btn btn1" href="axiom-city-vol-09-cause-and-effect.html"
-                >Read Volume 9</a
-              >
-            </div>
-          </div>
-        </article>
-
-        <!-- VOL 10 -->
-        <article class="card">
-          <div class="card-art">
-            <span class="vol"><small><span class="vocab-word" data-vocab="volume" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('volume')">Volume</span></small>10</span>
-            <span class="tag">Unit 10 · Math Is… (capstone)</span>
-          </div>
-          <div class="card-body">
-            <h2>Boundless</h2>
-            <p>The finale — remix every unit and reflect on the year.</p>
-            <div class="vocab"><b>Covers:</b> All-units remix + reflection</div>
-            <div class="btns">
-              <a class="btn btn1" href="axiom-city-vol-10-boundless.html"
-                >Read Volume 10</a
-              >
-            </div>
-          </div>
-        </article>
-      </main>
-
-      <footer>
-        Neft Teacher &mdash; Grade 6 Math &middot; Axiom City Interactive
-        Graphic Novel Series
-      </footer>
-    </div>
+    <!-- gn-library:begin (tools/build-gn-library.mjs) -->
+<div class="gnl">
+<header class="gnl-hero"><div class="gnl-wide">
+  <div class="gnl-lead"><a class="gnl-back" href="/graphic-novels/">All graphic novels</a>
+  <h1>Axiom <em>City</em></h1><p>Four sixth graders and VEX, a fragment of a century-old Pattern Engine, solve city mysteries that run on grade-level math. Read the ten volumes in order, or start with any one of them.</p><p class="gnl-links"><a class="gnl-go" href="/graphic-novels/axiom-city/axiom-city-vol-01-the-pattern-engine.html">Read Volume 1</a></p></div>
+  <div class="gnl-fan" aria-hidden="true"><span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="eager" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE BALANCE <em>VAULT</em></b></span></span><span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-4.webp?v=4ee453a4" alt="" width="400" height="560" loading="eager" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE HUNDRED <em>MARKET</em></b></span></span><span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-1.webp?v=bb889e7f" alt="" width="400" height="560" loading="eager" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE PATTERN <em>ENGINE</em></b></span></span><span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="eager" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>BELOW <em>ZERO</em></b></span></span><span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-10.webp?v=994d4be5" alt="" width="400" height="560" loading="eager" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>BOUND<em>LESS</em></b></span></span></div>
+</div></header>
+<main class="gnl-wide">
+<section class="gnl-resume" id="gnlResume" aria-labelledby="gnlResumeT" hidden><h2 id="gnlResumeT">Keep reading</h2><div class="gnl-shelf"></div></section>
+<section class="gnl-unit" aria-labelledby="volumes-t"><h2 id="volumes-t">The ten volumes</h2>
+<div class="gnl-shelf gnl-volumes"><div class="gnl-step" id="unit-1"><a class="gnl-book" href="/graphic-novels/axiom-city/axiom-city-vol-01-the-pattern-engine.html" data-key="v1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-1.webp?v=bb889e7f" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE PATTERN <em>ENGINE</em></b></span></span>
+  <span class="gnl-meta"><strong>Volume 1</strong><span class="gnl-title">The Pattern Engine</span><span class="gnl-topic">Math Is…</span></span>
+</a><p>The launch mystery. Spot the patterns that wake the city.</p></div>
+<div class="gnl-step" id="unit-2"><a class="gnl-book" href="/graphic-novels/axiom-city/axiom-city-vol-02-the-crooked-census.html" data-key="v2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-2.webp?v=866d0770" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE CROOKED <em>CENSUS</em></b></span></span>
+  <span class="gnl-meta"><strong>Volume 2</strong><span class="gnl-title">The Crooked Census</span><span class="gnl-topic">Data &amp; Statistics</span></span>
+</a><p>A rigged headcount. Use data and spread to expose the fraud.</p></div>
+<div class="gnl-step" id="unit-3"><a class="gnl-book" href="/graphic-novels/axiom-city/axiom-city-vol-03-full-velocity.html" data-key="v3">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-3.webp?v=b485e532" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>FULL <em>VELOCITY</em></b></span></span>
+  <span class="gnl-meta"><strong>Volume 3</strong><span class="gnl-title">Full Velocity</span><span class="gnl-topic">Ratios &amp; Rates</span></span>
+</a><p>A transit race won with ratios, rates, and ratio tables.</p></div>
+<div class="gnl-step" id="unit-4"><a class="gnl-book" href="/graphic-novels/axiom-city/axiom-city-vol-04-the-hundred-market.html" data-key="v4">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-4.webp?v=4ee453a4" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE HUNDRED <em>MARKET</em></b></span></span>
+  <span class="gnl-meta"><strong>Volume 4</strong><span class="gnl-title">The Hundred Market</span><span class="gnl-topic">Percentages</span></span>
+</a><p>Beat the market's tricks by mastering percent.</p></div>
+<div class="gnl-step" id="unit-5"><a class="gnl-book" href="/graphic-novels/axiom-city/axiom-city-vol-05-blueprint-for-brightside.html" data-key="v5">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-5.webp?v=b237a8a2" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>BLUEPRINT FOR <em>BRIGHTSIDE</em></b></span></span>
+  <span class="gnl-meta"><strong>Volume 5</strong><span class="gnl-title">Blueprint for Brightside</span><span class="gnl-topic">Area, Surface Area &amp; Volume</span></span>
+</a><p>Rebuild a district using area, surface area, and volume.</p></div>
+<div class="gnl-step" id="unit-6"><a class="gnl-book" href="/graphic-novels/axiom-city/axiom-city-vol-06-the-expression-engine.html" data-key="v6">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE EXPRESSION <em>ENGINE</em></b></span></span>
+  <span class="gnl-meta"><strong>Volume 6</strong><span class="gnl-title">The Expression Engine</span><span class="gnl-topic">Numerical &amp; Algebraic Expressions</span></span>
+</a><p>Power the engine with exponents and algebraic expressions.</p></div>
+<div class="gnl-step" id="unit-7"><a class="gnl-book" href="/graphic-novels/axiom-city/axiom-city-vol-07-below-zero.html" data-key="v7">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>BELOW <em>ZERO</em></b></span></span>
+  <span class="gnl-meta"><strong>Volume 7</strong><span class="gnl-title">Below Zero</span><span class="gnl-topic">Integers, Rational Numbers &amp; the Coordinate Plane</span></span>
+</a><p>Go negative with integers, absolute value, and the coordinate plane.</p></div>
+<div class="gnl-step" id="unit-8"><a class="gnl-book" href="/graphic-novels/axiom-city/axiom-city-vol-08-the-balance-vault.html" data-key="v8">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE BALANCE <em>VAULT</em></b></span></span>
+  <span class="gnl-meta"><strong>Volume 8</strong><span class="gnl-title">The Balance Vault</span><span class="gnl-topic">Equations &amp; Inequalities</span></span>
+</a><p>Crack the vault by writing and solving equations and inequalities.</p></div>
+<div class="gnl-step" id="unit-9"><a class="gnl-book" href="/graphic-novels/axiom-city/axiom-city-vol-09-cause-and-effect.html" data-key="v9">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-9.webp?v=b9c88e39" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>CAUSE <em>&amp; EFFECT</em></b></span></span>
+  <span class="gnl-meta"><strong>Volume 9</strong><span class="gnl-title">Cause &amp; Effect</span><span class="gnl-topic">Two-Variable Relationships</span></span>
+</a><p>Link dependent and independent variables to predict the outcome.</p></div>
+<div class="gnl-step" id="unit-10"><a class="gnl-book" href="/graphic-novels/axiom-city/axiom-city-vol-10-boundless.html" data-key="v10">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-10.webp?v=994d4be5" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:0% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>BOUND<em>LESS</em></b></span></span>
+  <span class="gnl-meta"><strong>Volume 10</strong><span class="gnl-title">Boundless</span><span class="gnl-topic">Math Is… (Series Finale)</span></span>
+</a><p>The finale. Remix every unit and look back on the year.</p></div></div></section>
+<section class="gnl-unit" aria-labelledby="episodes-t"><h2 id="episodes-t">Episodes and lesson stories</h2>
+<p class="gnl-note">Shorter cases from the same city. Each one covers a lesson or two.</p>
+<div class="gnl-shelf"><a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u1-e1-benchmark-and-brass.html" data-key="u1e1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-1.webp?v=bb889e7f" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:25% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>Benchmark &amp; <em>Brass</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 1, Episode 1</strong><span class="gnl-title">Benchmark &amp; Brass</span><span class="gnl-topic">Review · Fractions &amp; Decimals</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u1-e2-sequences-and-cubes.html" data-key="u1e2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-1.webp?v=bb889e7f" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:50% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>Sequences &amp; <em>Cubes</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 1, Episode 2</strong><span class="gnl-title">Sequences &amp; Cubes</span><span class="gnl-topic">Patterns &amp; Volume</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u1-e3-the-pattern-engine.html" data-key="u1e3">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-1.webp?v=bb889e7f" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:75% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE PATTERN <em>ENGINE</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 1, Episode 3</strong><span class="gnl-title">The Pattern Engine</span><span class="gnl-topic">Prime Factorization, GCF &amp; LCM</span><span class="gnl-topic">Lessons <span class="gnl-nb">6-7,</span> <span class="gnl-nb">6-12,</span> <span class="gnl-nb">6-13</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u1-e4-exact-change.html" data-key="u1e4">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-1.webp?v=bb889e7f" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:100% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>EXACT <em>CHANGE</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 1, Episode 4</strong><span class="gnl-title">Exact Change</span><span class="gnl-topic">Multi-Digit Division &amp; Decimal Operations</span><span class="gnl-topic">Lessons <span class="gnl-nb">2-6,</span> <span class="gnl-nb">2-7,</span> <span class="gnl-nb">2-12</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u2-e1-the-question-machine.html" data-key="u2e1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-2.webp?v=866d0770" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:25% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE QUESTION <em>MACHINE</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 2, Episode 1</strong><span class="gnl-title">The Question Machine</span><span class="gnl-topic">Statistical Questions &amp; Histograms</span><span class="gnl-topic">Lessons <span class="gnl-nb">2-1,</span> <span class="gnl-nb">2-2</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u2-e2-the-middle-of-everything.html" data-key="u2e2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-2.webp?v=866d0770" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:50% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE MIDDLE OF <em>EVERYTHING</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 2, Episode 2</strong><span class="gnl-title">The Middle of Everything</span><span class="gnl-topic">Median, Box Plots, IQR</span><span class="gnl-topic">Lessons <span class="gnl-nb">2-3,</span> <span class="gnl-nb">2-4,</span> <span class="gnl-nb">2-5</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u2-e3-fair-shares.html" data-key="u2e3">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-2.webp?v=866d0770" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:75% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>FAIR <em>SHARES</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 2, Episode 3</strong><span class="gnl-title">Fair Shares</span><span class="gnl-topic">Division, Decimals, Mean</span><span class="gnl-topic">Lessons <span class="gnl-nb">2-6,</span> <span class="gnl-nb">2-7,</span> <span class="gnl-nb">2-8</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u2-e4-the-honest-number.html" data-key="u2e4">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-2.webp?v=866d0770" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:100% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE HONEST <em>NUMBER</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 2, Episode 4</strong><span class="gnl-title">The Honest Number</span><span class="gnl-topic">MAD &amp; Choosing Measures</span><span class="gnl-topic">Lessons <span class="gnl-nb">2-9,</span> <span class="gnl-nb">2-10</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u3-e1-mix-and-measure.html" data-key="u3e1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-3.webp?v=b485e532" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:33.3333% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>MIX &amp; <em>MEASURE</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 3, Episode 1</strong><span class="gnl-title">Mix &amp; Measure</span><span class="gnl-topic">Ratios &amp; Unit Rates</span><span class="gnl-topic">Lessons <span class="gnl-nb">3-1,</span> <span class="gnl-nb">3-2</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u3-e2-the-scaling-stage.html" data-key="u3e2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-3.webp?v=b485e532" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:66.6667% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE SCALING <em>STAGE</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 3, Episode 2</strong><span class="gnl-title">The Scaling Stage</span><span class="gnl-topic">Equivalent Ratios</span><span class="gnl-topic">Lessons <span class="gnl-nb">3-3,</span> <span class="gnl-nb">3-4,</span> <span class="gnl-nb">3-5</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u3-e3-across-the-line.html" data-key="u3e3">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-3.webp?v=b485e532" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:100% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>ACROSS THE <em>LINE</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 3, Episode 3</strong><span class="gnl-title">Across the Line</span><span class="gnl-topic">Converting Measurement Units</span><span class="gnl-topic">Lessons <span class="gnl-nb">3-6,</span> <span class="gnl-nb">3-7</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u4-e1-per-hundred.html" data-key="u4e1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-4.webp?v=4ee453a4" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:50% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>PER <em>HUNDRED</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 4, Episode 1</strong><span class="gnl-title">Per Hundred</span><span class="gnl-topic">Percents &amp; Fraction-Decimal-Percent</span><span class="gnl-topic">Lessons <span class="gnl-nb">4-1,</span> <span class="gnl-nb">4-2</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u4-e2-find-the-whole.html" data-key="u4e2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-4.webp?v=4ee453a4" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:100% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>FIND THE <em>WHOLE</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 4, Episode 2</strong><span class="gnl-title">Find the Whole</span><span class="gnl-topic">Percent of a Number &amp; Finding the Whole</span><span class="gnl-topic">Lessons <span class="gnl-nb">4-3,</span> <span class="gnl-nb">4-4,</span> <span class="gnl-nb">4-5</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u5-e1-floor-plans.html" data-key="u5e1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-5.webp?v=b237a8a2" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:33.3333% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>FLOOR <em>PLANS</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 5, Episode 1</strong><span class="gnl-title">Floor Plans</span><span class="gnl-topic">Area of Parallelograms, Triangles &amp; Trapezoids</span><span class="gnl-topic">Lessons <span class="gnl-nb">5-1,</span> <span class="gnl-nb">5-2,</span> <span class="gnl-nb">5-3</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u5-e2-solid-ground.html" data-key="u5e2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-5.webp?v=b237a8a2" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:66.6667% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>SOLID <em>GROUND</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 5, Episode 2</strong><span class="gnl-title">Solid Ground</span><span class="gnl-topic">Compound Area &amp; Volume</span><span class="gnl-topic">Lessons <span class="gnl-nb">5-4,</span> <span class="gnl-nb">5-5</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u5-e3-wrap-it-up.html" data-key="u5e3">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-5.webp?v=b237a8a2" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:100% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>WRAP IT <em>UP</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 5, Episode 3</strong><span class="gnl-title">Wrap It Up</span><span class="gnl-topic">Nets &amp; Surface Area</span><span class="gnl-topic">Lessons <span class="gnl-nb">5-6,</span> <span class="gnl-nb">5-7,</span> <span class="gnl-nb">5-8</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u6-e1-split-the-glitch.html" data-key="u6e1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:5.5556% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>SPLIT THE <em>GLITCH</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 6, Episode 1</strong><span class="gnl-title">Split the Glitch</span><span class="gnl-topic">Dividing Fractions &amp; Mixed Numbers</span><span class="gnl-topic">Lessons <span class="gnl-nb">6-1,</span> <span class="gnl-nb">6-2</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u6-e2-the-power-ring.html" data-key="u6e2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:11.1111% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE POWER <em>RING</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 6, Episode 2</strong><span class="gnl-title">The Power Ring</span><span class="gnl-topic">Exponents, Order of Operations &amp; Expressions</span><span class="gnl-topic">Lessons <span class="gnl-nb">6-3,</span> <span class="gnl-nb">6-4,</span> <span class="gnl-nb">6-5</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u6-e3-the-twin-doors.html" data-key="u6e3">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:16.6667% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE TWIN <em>DOORS</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 6, Episode 3</strong><span class="gnl-title">The Twin Doors</span><span class="gnl-topic">Equivalent Expressions, GCF &amp; LCM, Distributive Property</span><span class="gnl-topic">Lessons <span class="gnl-nb">6-6,</span> <span class="gnl-nb">6-7,</span> <span class="gnl-nb">6-8</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-l6-3-the-power-dial.html" data-key="l63">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:33.3333% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE POWER <em>DIAL</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-3</strong><span class="gnl-title">The Power Dial</span><span class="gnl-topic">Exponents: Base, Exponent and Powers</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-l6-4-the-order-lock.html" data-key="l64">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:38.8889% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>THE ORDER <em>LOCK</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-4</strong><span class="gnl-title">The Order Lock</span><span class="gnl-topic">Write and Evaluate Expressions with Exponents</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u7-e1-lights-out.html" data-key="u7e1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:10% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>Lights <em>Out</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 7, Episode 1</strong><span class="gnl-title">Lights Out</span><span class="gnl-topic">Integers · Ordering</span><span class="gnl-topic">Lessons <span class="gnl-nb">7-1,</span> <span class="gnl-nb">7-2,</span> <span class="gnl-nb">7-4</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u7-e2-signal-in-the-snow.html" data-key="u7e2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:20% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>Signal in the <em>Snow</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 7, Episode 2</strong><span class="gnl-title">Signal in the Snow</span><span class="gnl-topic">Absolute Value</span><span class="gnl-topic">Lesson <span class="gnl-nb">7-3</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u7-e3-the-grid-map.html" data-key="u7e3">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:30% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>The Grid <em>Map</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 7, Episode 3</strong><span class="gnl-title">The Grid Map</span><span class="gnl-topic">Coordinate Plane</span><span class="gnl-topic">Lessons <span class="gnl-nb">7-4,</span> <span class="gnl-nb">7-5,</span> <span class="gnl-nb">7-6</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u8-e1-the-antechamber.html" data-key="u8e1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:10% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>The <em>Antechamber</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 8, Episode 1</strong><span class="gnl-title">The Antechamber</span><span class="gnl-topic">Solutions · One-Step + / −</span><span class="gnl-topic">Lessons <span class="gnl-nb">8-1,</span> <span class="gnl-nb">8-2</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u8-e2-the-gear-locks.html" data-key="u8e2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:20% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>The Gear <em>Locks</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 8, Episode 2</strong><span class="gnl-title">The Gear Locks</span><span class="gnl-topic">One-Step × / ÷</span><span class="gnl-topic">Lesson <span class="gnl-nb">8-3</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u8-e3-the-fog-gallery.html" data-key="u8e3">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:30% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>The Fog <em>Gallery</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 8, Episode 3</strong><span class="gnl-title">The Fog Gallery</span><span class="gnl-topic">Inequalities</span><span class="gnl-topic">Lessons <span class="gnl-nb">8-4,</span> <span class="gnl-nb">8-5,</span> <span class="gnl-nb">8-6</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u9-e1-lines-that-talk.html" data-key="u9e1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-9.webp?v=b9c88e39" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:16.6667% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>Lines That <em>Talk</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 9, Episode 1</strong><span class="gnl-title">Lines That Talk</span><span class="gnl-topic">Variables · Graphs</span><span class="gnl-topic">Lessons <span class="gnl-nb">9-1,</span> <span class="gnl-nb">9-2</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u9-e2-the-rule-in-the-table.html" data-key="u9e2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-9.webp?v=b9c88e39" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:33.3333% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>The Rule in the <em>Table</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 9, Episode 2</strong><span class="gnl-title">The Rule in the Table</span><span class="gnl-topic">Tables → Equations</span><span class="gnl-topic">Lessons <span class="gnl-nb">9-3,</span> <span class="gnl-nb">9-4</span></span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u10-e1-festival-to-night-market.html" data-key="u10e1">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-10.webp?v=994d4be5" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:50% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>Festival to Night <em>Market</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 10, Episode 1</strong><span class="gnl-title">Festival to Night Market</span><span class="gnl-topic">Stats · Ratios · Percent</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/axiom-city-u10-e2-brightside-to-boundless.html" data-key="u10e2">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-10.webp?v=994d4be5" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:100% 0"><span class="gnl-name" aria-hidden="true"><small>Axiom City</small><b>Brightside to <em>Boundless</em></b></span></span>
+  <span class="gnl-meta"><strong>Unit 10, Episode 2</strong><span class="gnl-title">Brightside to Boundless</span><span class="gnl-topic">Geometry · Expressions · Finale</span></span>
+</a></div></section>
+<section class="gnl-unit" aria-labelledby="world-0"><h2 id="world-0">Agent Academy</h2>
+<p class="gnl-note">A secret school for junior agents: codes, safes, gadgets, rival cadets and a mole somewhere in the class.</p>
+<div class="gnl-shelf"><a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-1-snack-ops.html" data-key="l61age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:22.2222% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>SNACK <em>OPS</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-1</strong><span class="gnl-title">Snack Ops</span><span class="gnl-topic">Division with Whole Numbers and Unit Fractions</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-2-duel-of-the-decoders.html" data-key="l62age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:27.7778% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>DECODER <em>DUEL</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-2</strong><span class="gnl-title">Duel of the Decoders</span><span class="gnl-topic">Division Expressions with Fractions and Mixed Numbers</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-5-the-cipher-writer.html" data-key="l65age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:44.4444% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>CIPHER <em>WRITER</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-5</strong><span class="gnl-title">The Cipher Writer</span><span class="gnl-topic">Write and Evaluate Algebraic Expressions</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-6-the-twin-messages.html" data-key="l66age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:50% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>TWIN <em>MESSAGES</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-6</strong><span class="gnl-title">The Twin Messages</span><span class="gnl-topic">Identify Equivalent Algebraic Expressions</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-7-the-two-key-safe.html" data-key="l67age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:55.5556% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b><span class="gnl-nb">TWO-KEY</span> <em>SAFE</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-7</strong><span class="gnl-title">The Two-Key Safe</span><span class="gnl-topic">Find Factors and Multiples</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-8-the-broken-code-machine.html" data-key="l68age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:61.1111% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>BROKEN <em>CODE MACHINE</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-8</strong><span class="gnl-title">The Broken Code Machine</span><span class="gnl-topic">Generate Equivalent Expressions</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-9-bigger-than-you-think.html" data-key="l69age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:66.6667% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>BIGGER THAN <em>YOU THINK</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-9</strong><span class="gnl-title">Bigger Than You Think</span><span class="gnl-topic">Divide Whole Numbers by Fractions</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-10-the-case-of-the-mixed-up-mix.html" data-key="l610age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:72.2222% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>THE <span class="gnl-nb">MIXED-UP</span> <em>MIX</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-10</strong><span class="gnl-title">The Case of the Mixed-Up Mix</span><span class="gnl-topic">Divide Mixed Numbers</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-11-mission-planner.html" data-key="l611age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:77.7778% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>MISSION <em>PLANNER</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-11</strong><span class="gnl-title">Mission Planner</span><span class="gnl-topic">Fraction Division Problem Solving</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-12-meet-on-the-rooftop.html" data-key="l612age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:83.3333% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>ROOFTOP <em>RESCUE</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-12</strong><span class="gnl-title">Meet on the Rooftop</span><span class="gnl-topic">Least Common Multiple</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-13-the-academy-gazette-scoop.html" data-key="l613age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:88.8889% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>GAZETTE <em>SCOOP</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-13</strong><span class="gnl-title">The Academy Gazette Scoop</span><span class="gnl-topic">Prime Factorization</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-14-the-gadget-blueprint.html" data-key="l614age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:94.4444% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>GADGET <em>BLUEPRINT</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-14</strong><span class="gnl-title">The Gadget Blueprint</span><span class="gnl-topic">The Distributive Property</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/agent-academy-l6-15-the-spy-swap-meet.html" data-key="l615age">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-6.webp?v=49711b5c" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:100% 0"><span class="gnl-name" aria-hidden="true"><small>Agent Academy</small><b>SWAP <em>MEET</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 6-15</strong><span class="gnl-title">The Spy Swap Meet</span><span class="gnl-topic">Simplify Algebraic Expressions</span></span>
+</a></div></section>
+<section class="gnl-unit" aria-labelledby="world-1"><h2 id="world-1">Dungeon Delvers</h2>
+<p class="gnl-note">Four kids dive an endless dungeon whose floors go below zero: loot, traps, bosses, portals and mirror rooms.</p>
+<div class="gnl-shelf"><a class="gnl-book" href="/graphic-novels/axiom-city/episodes/dungeon-delvers-l7-1-floor-minus-three.html" data-key="l71dun">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:40% 0"><span class="gnl-name" aria-hidden="true"><small>Dungeon Delvers</small><b>FLOOR <em>MINUS THREE</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 7-1</strong><span class="gnl-title">Floor Minus Three</span><span class="gnl-topic">Explore Integers and Their Opposites</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/dungeon-delvers-l7-2-the-loot-ledger.html" data-key="l72dun">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:50% 0"><span class="gnl-name" aria-hidden="true"><small>Dungeon Delvers</small><b>THE LOOT <em>LEDGER</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 7-2</strong><span class="gnl-title">The Loot Ledger</span><span class="gnl-topic">Represent Rational Numbers and Their Opposites on the Number Line</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/dungeon-delvers-l7-3-the-closest-exit.html" data-key="l73dun">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:60% 0"><span class="gnl-name" aria-hidden="true"><small>Dungeon Delvers</small><b>THE CLOSEST <em>EXIT</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 7-3</strong><span class="gnl-title">The Closest Exit</span><span class="gnl-topic">Understand Absolute Value of Rational Numbers</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/dungeon-delvers-l7-6-the-rope-bridge.html" data-key="l76dun">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:70% 0"><span class="gnl-name" aria-hidden="true"><small>Dungeon Delvers</small><b>ROPE <em>BRIDGE</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 7-6</strong><span class="gnl-title">The Rope Bridge</span><span class="gnl-topic">Determine Distance on the Coordinate Plane</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/dungeon-delvers-l7-7-design-your-dungeon-room.html" data-key="l77dun">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:80% 0"><span class="gnl-name" aria-hidden="true"><small>Dungeon Delvers</small><b>DUNGEON <em>ROOM</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 7-7</strong><span class="gnl-title">Design Your Dungeon Room</span><span class="gnl-topic">Represent Polygons on the Coordinate Plane</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/dungeon-delvers-l7-8-portal-jump.html" data-key="l78dun">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:90% 0"><span class="gnl-name" aria-hidden="true"><small>Dungeon Delvers</small><b>PORTAL <em>JUMP</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 7-8</strong><span class="gnl-title">Portal Jump</span><span class="gnl-topic">Ordered Pairs in All Four Quadrants</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/dungeon-delvers-l7-9-mirror-world-escape.html" data-key="l79dun">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-7.webp?v=bb74a9fd" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:100% 0"><span class="gnl-name" aria-hidden="true"><small>Dungeon Delvers</small><b>MIRROR <em>WORLD</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 7-9</strong><span class="gnl-title">Mirror World Escape</span><span class="gnl-topic">Reflect Points Across Axes</span></span>
+</a></div></section>
+<section class="gnl-unit" aria-labelledby="world-2"><h2 id="world-2">Screamline Park</h2>
+<p class="gnl-note">Summer interns keep a chaotic theme park running: broken rides, ride-height rules, prize booths and a raccoon who steals funnel cake.</p>
+<div class="gnl-shelf"><a class="gnl-book" href="/graphic-novels/axiom-city/episodes/screamline-park-l8-1-the-is-it-true-booth.html" data-key="l81scr">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:40% 0"><span class="gnl-name" aria-hidden="true"><small>Screamline Park</small><b><span class="gnl-nb">IS-IT-TRUE</span> <em>BOOTH</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 8-1</strong><span class="gnl-title">The Is-It-True Booth</span><span class="gnl-topic">Understand Equations and Their Solutions</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/screamline-park-l8-2-the-wobbly-balance-ride.html" data-key="l82scr">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:50% 0"><span class="gnl-name" aria-hidden="true"><small>Screamline Park</small><b>WOBBLY <em>BALANCE</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 8-2</strong><span class="gnl-title">The Wobbly Balance Ride</span><span class="gnl-topic">Write and Solve Equations Using Addition or Subtraction</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/screamline-park-l8-3-the-prize-machine-hack.html" data-key="l83scr">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:60% 0"><span class="gnl-name" aria-hidden="true"><small>Screamline Park</small><b>PRIZE MACHINE <em>HACK</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 8-3</strong><span class="gnl-title">The Prize Machine Hack</span><span class="gnl-topic">Write and Solve Equations Using Multiplication or Division</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/screamline-park-l8-4-the-height-rule-hall.html" data-key="l84scr">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:70% 0"><span class="gnl-name" aria-hidden="true"><small>Screamline Park</small><b>HEIGHT RULE <em>HALL</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 8-4</strong><span class="gnl-title">The Height Rule Hall</span><span class="gnl-topic">Write and Represent Inequalities</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/screamline-park-l8-5-the-sign-shop.html" data-key="l85scr">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:80% 0"><span class="gnl-name" aria-hidden="true"><small>Screamline Park</small><b>THE SIGN <em>SHOP</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 8-5</strong><span class="gnl-title">The Sign Shop</span><span class="gnl-topic">Understand Inequalities and Their Solutions</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/screamline-park-l8-6-the-coaster-queue.html" data-key="l86scr">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:90% 0"><span class="gnl-name" aria-hidden="true"><small>Screamline Park</small><b>THE COASTER <em>QUEUE</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 8-6</strong><span class="gnl-title">The Coaster Queue</span><span class="gnl-topic">Solve and Graph Inequalities</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/screamline-park-l8-7-the-park-report.html" data-key="l87scr">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-8.webp?v=6a280c75" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:100% 0"><span class="gnl-name" aria-hidden="true"><small>Screamline Park</small><b>THE PARK <em>REPORT</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 8-7</strong><span class="gnl-title">The Park Report</span><span class="gnl-topic">Equations and Inequalities Problem Solving</span></span>
+</a></div></section>
+<section class="gnl-unit" aria-labelledby="world-3"><h2 id="world-3">Mars Colony Alpha</h2>
+<p class="gnl-note">The first kid crew at a Mars colony keeps the oxygen, rovers, greenhouse and radio running through dust storms and a mystery signal.</p>
+<div class="gnl-shelf"><a class="gnl-book" href="/graphic-novels/axiom-city/episodes/mars-colony-alpha-l9-1-who-depends-on-whom.html" data-key="l91mar">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-9.webp?v=b9c88e39" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:50% 0"><span class="gnl-name" aria-hidden="true"><small>Mars Colony Alpha</small><b>WHO DEPENDS <em>ON WHOM?</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 9-1</strong><span class="gnl-title">Who Depends on Whom?</span><span class="gnl-topic">Explore Relationships Between Two Variables</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/mars-colony-alpha-l9-2-the-rover-trail.html" data-key="l92mar">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-9.webp?v=b9c88e39" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:66.6667% 0"><span class="gnl-name" aria-hidden="true"><small>Mars Colony Alpha</small><b>THE ROVER <em>TRAIL</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 9-2</strong><span class="gnl-title">The Rover Trail</span><span class="gnl-topic">Analyze Graphs of Relationships Between Two Variables</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/mars-colony-alpha-l9-3-hack-the-habitat-door.html" data-key="l93mar">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-9.webp?v=b9c88e39" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:83.3333% 0"><span class="gnl-name" aria-hidden="true"><small>Mars Colony Alpha</small><b>HACK THE <em>HABITAT DOOR</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 9-3</strong><span class="gnl-title">Hack the Habitat Door</span><span class="gnl-topic">Write Equations to Represent Relationships Between Two Variables</span></span>
+</a>
+<a class="gnl-book" href="/graphic-novels/axiom-city/episodes/mars-colony-alpha-l9-4-the-last-supply-drop.html" data-key="l94mar">
+  <span class="gnl-cover"><img src="/graphic-novels/_shared/covers/unit-9.webp?v=b9c88e39" alt="" width="400" height="560" loading="lazy" decoding="async" style="object-position:100% 0"><span class="gnl-name" aria-hidden="true"><small>Mars Colony Alpha</small><b>THE LAST <em>SUPPLY DROP</em></b></span></span>
+  <span class="gnl-meta"><strong>Lesson 9-4</strong><span class="gnl-title">The Last Supply Drop</span><span class="gnl-topic">Apply Two-Variable Relationships to Solve Problems</span></span>
+</a></div></section>
+</main>
+<footer class="gnl-foot">Neft Teacher · Grade 6 Math · Interactive Graphic Novels</footer>
+</div>
+<!-- gn-library:end -->
     <script src="/assets/nt-page-enhance.js" defer></script>
     <script src="/assets/nt-chrome.js" defer></script>
   <!-- mwb-injected:begin (Math Workbench launcher — tools/inject-math-workbench.js) -->

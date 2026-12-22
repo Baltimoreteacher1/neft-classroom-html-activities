@@ -34,16 +34,50 @@ const cleanTopic = (t) =>
     .trim()
     .slice(0, MAX_TITLE);
 
+/** The student link of a teacher-made lesson (access-practice-lab/src/my-lesson/lesson.js), and nothing else. */
+const LESSON_LINK = /^\/access-practice-lab\/my-lesson#(?:l=[zp][\w-]+|n=\d+)$/;
+
+/** The card for the teacher's own lesson. Its address is the whole lesson, too long to type, so it is never printed. */
+function lessonCard({ grade, topic, question, url, fits }) {
+  const label = cleanTopic(topic) || "Today's lesson";
+  const q = String(question || "").trim();
+  const qrFits = fits(url);
+  return {
+    ok: true,
+    lesson: true,
+    grade: gradeInfo(grade).grade,
+    skill: "",
+    url,
+    qrFits,
+    title: [label, label],
+    opens: q ? [q, ""] : ["Learn the words. Then explain it.", "Aprende las palabras. Luego explícalo."],
+    steps: [
+      qrFits
+        ? ["Point your camera at the square.", "Apunta la cámara al cuadrado."]
+        : ["Open the link your teacher shared.", "Abre el enlace que te dio tu maestro."],
+      ["Do the five steps. Start with the words.", "Haz los cinco pasos. Empieza con las palabras."],
+      ["Print or copy your page at the end.", "Al final, imprime o copia tu página."],
+    ],
+    note: [
+      "Your work saves on this device. No account needed.",
+      "Tu trabajo se guarda en este dispositivo. No necesitas cuenta.",
+    ],
+  };
+}
+
 /**
  * The card's content for a grade and language use. Returns { ok: true, ... } or { ok: false, error } where error is a
- * short code ("grade", "use", "origin"). `maxBytes` is the QR payload limit (MAX_BYTES from shared/qr/qr-code.mjs);
+ * short code ("grade", "use", "origin", "lesson"). With `lesson` (a my-lesson link) the card opens that lesson, and
+ * `fits(url)` says whether a large QR code can hold it (fitsLarge from the same module). `maxBytes` is the QR payload limit (MAX_BYTES from shared/qr/qr-code.mjs);
  * when the address is longer, `qrFits` is false and the card prints the typed address only.
  */
-export function startCardModel({ grade, use, topic = "", origin, maxBytes = 106 }) {
+export function startCardModel({ grade, use, topic = "", question = "", lesson = "", origin, maxBytes = 106, fits = () => true }) {
   if (!GRADES.includes(String(grade))) return { ok: false, error: "grade" };
   if (!USES.some((u) => u.id === use)) return { ok: false, error: "use" };
   const base = cleanOrigin(origin);
   if (!base) return { ok: false, error: "origin" };
+  if (lesson && !LESSON_LINK.test(lesson)) return { ok: false, error: "lesson" };
+  if (lesson) return lessonCard({ grade, topic, question, url: `${base}${lesson}`, fits });
   const info = gradeInfo(grade);
   const skill = SKILL_FOR_USE[use];
   const url = `${base}${studentLink(grade, use)}`;
@@ -92,19 +126,24 @@ const esc = (s) =>
 
 /** One card. `qr` is an SVG string from qrSvg() or "" (no QR). Spanish lines only when `spanish` is true. */
 export function startCardHTML(model, { qr = "", spanish = false } = {}) {
-  const es = (t) => (spanish ? ` <span lang="es" class="lc-es">${esc(t)}</span>` : "");
+  const es = (t) => (spanish && t ? ` <span lang="es" class="lc-es">${esc(t)}</span>` : "");
   const steps = model.steps.map((s) => `<li>${esc(s[0])}${es(s[1])}</li>`).join("");
   const qrBlock =
     model.qrFits && qr
       ? `<div class="lc-start-qr">${qr}</div>`
-      : `<p class="lc-start-noqr">${esc("Type the address above. A QR code does not fit this long address.")}</p>`;
-  return `<article class="lc-start-card">
+      : model.lesson
+        ? ""
+        : `<p class="lc-start-noqr">${esc("Type the address above. A QR code does not fit this long address.")}</p>`;
+  const address = model.lesson
+    ? ""
+    : `<div class="lc-start-link"><p class="lc-start-label">${esc("Web address")}</p><p class="lc-start-url">${esc(model.url)}</p></div>`;
+  return `<article class="lc-start-card${model.lesson ? " is-lesson" : ""}">
     <p class="lc-start-kicker">${esc("Start here")}${es("Empieza aquí")}</p>
     <h4 class="lc-start-title">${esc(model.title[0])}</h4>
     <p class="lc-start-opens">${esc(model.opens[0])}${es(model.opens[1])}</p>
     <ol class="lc-start-steps">${steps}</ol>
     <div class="lc-start-go">
-      <div class="lc-start-link"><p class="lc-start-label">${esc("Web address")}</p><p class="lc-start-url">${esc(model.url)}</p></div>
+      ${address}
       ${qrBlock}
     </div>
     <p class="lc-start-note">${esc(model.note[0])}${es(model.note[1])}</p>

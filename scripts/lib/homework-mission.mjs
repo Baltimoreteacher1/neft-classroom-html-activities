@@ -220,7 +220,7 @@ export function renderMissionModelHost(config) {
       <p class="hw-mm-status" role="status" aria-live="polite" data-mission-status></p>
       <div class="hw-mm-transition">
         <p class="hw-mm-predict">${bi("Before you go on: say one thing the model showed you.", "Antes de seguir: digan una cosa que les mostró el modelo.")}</p>
-        <button type="button" class="fm-btn fm-btn--primary" ${act("switchHomeworkTab", "check")}>${bi("Ready for Your Turn →", "Listo para Tu turno →")}</button>
+        <button type="button" class="fm-btn fm-btn--primary" ${act("switchHomeworkTab", "check")}>${/^(1|10)-/.test(config.lessonId || "") ? bi("Ready for Your Turn →", "Listo para Tu turno →") : bi("Go to Practice →", "Ir a Practicar →")}</button>
       </div>
     </section>`;
 }
@@ -248,7 +248,7 @@ export function renderReflect({ lessonId, next, prereq, question, studio = "" })
         <div id="hw_mission_summary" class="hw-mission-summary" role="status" aria-live="polite"></div>
         <p class="hw-saved-note">${bi("Saved only on this device. Your teacher has not received it.", "Se guarda solo en este dispositivo. Su maestro o maestra no lo ha recibido.")}</p>
       </div>
-      <div class="hw-math-win fp-card" id="hw_math_win" data-math-win hidden></div>
+      ${/^(1|10)-/.test(lessonId) ? `<div class="hw-math-win fp-card" id="hw_math_win" data-math-win hidden></div>` : "" /* "What happened today" already says this in plain words, from what was recorded */}
       ${question?.en ? `<aside class="fp-family" aria-label="${esc("Family question")}"><p class="fp-label">${bi("Talk about it (optional)", "Conversen (opcional)")}</p><p>${pairText(question)}</p></aside>` : ""}
       <div class="hw-next-actions fp-actions">
         <button type="button" class="fm-btn fm-btn--block fm-btn--primary" data-celebrate-mission ${act("openOptionalStop", "apply")}><span aria-hidden="true">🌎</span> <span class="lang-en">Launch Family Math Mission (3-stage challenge)</span><span class="lang-es" lang="es">Iniciar Misión Matemática Familiar (reto de 3 etapas)</span></button>

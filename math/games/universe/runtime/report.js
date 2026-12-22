@@ -12,13 +12,23 @@
 // What is sent is mathematical accuracy and completion. No duration is sent:
 // the runtime does not record how fast anyone was (see evidence.js).
 
+/**
+ * What counts toward Canvas: the levels of the original game. A level marked
+ * `extra: true` is more to play, never more to owe, so a student who had finished
+ * stays finished when extras are added.
+ * @param {{ id: string, extra?: boolean }[]} levels @param {string[]} completed
+ */
+export function completion(levels, completed) {
+  const core = levels.filter((l) => !l.extra);
+  return { done: core.filter((l) => completed.includes(l.id)).length, total: core.length };
+}
+
 /** @param {import("./shell.js").UniverseGame} game */
 export function report(game) {
   const s = game.evidence.summary();
   const level = game.level;
   const lesson = s.byLesson[level.lesson] || { decisions: 0, accepted: 0 };
-  const done = game.save.completed.length;
-  const total = game.def.levels.length;
+  const { done, total } = completion(game.def.levels, game.save.completed);
   const payload = {
     activityId: `universe-${game.def.id}`,
     score: lesson.accepted,
@@ -56,7 +66,8 @@ export function report(game) {
   }
   try {
     const bridge = w.NeftCanvasBridge;
-    if (bridge) {
+    // Only extras finished so far: nothing to report, and never a zero for playing them.
+    if (bridge && done > 0) {
       const percent = Math.round((done / total) * 100);
       if (done >= total) bridge.complete?.(100);
       else bridge.reportScore?.(percent);

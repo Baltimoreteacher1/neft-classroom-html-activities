@@ -116,6 +116,15 @@ const ENDING = [
   "later",
   "by the time",
 ];
+/** Reflective closings ("Looking back, I realize...") end a story even without a time word or a feeling word. */
+const REFLECT = [
+  "looking back",
+  "i realize",
+  "i realized",
+  "i learned",
+  "never forget",
+  "i will remember",
+];
 /** Words that give a reason (a pillar under the bridge), beside Lens's own evidence words. */
 const REASON = [
   "the first reason",
@@ -406,7 +415,11 @@ function trail(S) {
   const signs = stones.filter((s) => s.sign);
   const lanterns = stones.filter((s) => s.lantern);
   const last = S[n - 1];
-  const endAt = n >= 2 && (found(norm(last.text), ENDING).length || last.feeling) ? n - 1 : -1;
+  const reflects = (s) => found(norm(s.text), REFLECT).length > 0;
+  const closes = (s) => found(norm(s.text), ENDING).length > 0 || s.feeling || reflects(s);
+  // A reflection can sit one sentence before the last ("Looking back, I realize ... It took a dark night.").
+  let endAt = -1;
+  if (n >= 2) endAt = closes(last) ? n - 1 : reflects(S[n - 2]) ? n - 2 : -1;
   return {
     stones,
     home: endAt >= 0 ? { sentence: endAt } : null,

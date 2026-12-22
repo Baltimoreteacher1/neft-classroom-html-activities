@@ -1,7 +1,10 @@
 // Browser driver for Coordinate Couriers: level 1 "Four Quadrants". The bot
 // steers the scooter through the streets with real input ticks, corner by
 // corner (x first, then y), and delivers with the real Use action. It swaps
-// the coordinates on the first parcel, then delivers all six.
+// the coordinates on the first parcel, then delivers all six. Traffic can knock
+// the scooter off its corner, so the bot drives back before it delivers. On a
+// second page it plays "Guide me there" (the student gives the directions) and
+// checks that a walled district's own pad also takes the delivery.
 
 const DRIVE = `(path) => {
   const g = window.__universe;
@@ -42,13 +45,17 @@ function route(a, b) {
   return pts;
 }
 
-export async function drive({ u, fail, axe }) {
+export async function drive({ page, u, fail, axe }) {
+  await guided({ page, fail });
   await u(`window.driveRoute = ${DRIVE}`);
   let at = { x: 0, y: 0 };
   const go = async (p) => {
     // A row avoids the cars' avenue (y = −1) where possible: go via y first when starting on it.
     const path = route(at, p);
-    await u(`window.driveRoute(${JSON.stringify(path)})`);
+    for (let tries = 0; tries < 6; tries++) {
+      const h = await u(`window.driveRoute(${JSON.stringify(tries ? path.slice(-2) : path)})`);
+      if (Math.abs(h.x - p.x) < 0.24 && Math.abs(h.y - p.y) < 0.24) break;
+    }
     at = p;
   };
   const deliver = async () => {
@@ -62,6 +69,8 @@ export async function drive({ u, fail, axe }) {
     () => window.__universe.evidence.events.filter((e) => e.misconception).at(-1)?.misconception,
   );
   if (tag !== "coord-xy-swapped") fail(`delivering at (2, 3) for (3, 2) was tagged "${tag}"`);
+  const said = await u(() => window.__universe.caption?.text || "");
+  if (/\(2, 3\)/.test(said)) fail(`a miss states where the scooter is: "${said}"`);
   const parcels = [
     { x: 3, y: 2 },
     { x: -4, y: 1 },
@@ -80,5 +89,68 @@ export async function drive({ u, fail, axe }) {
       return fail(`the scooter did not reach (${p.x}, ${p.y}): at ${JSON.stringify(s)}`);
     await deliver();
     if (p.x === 3) await axe("city");
+  }
+}
+
+/** A second page with "Guide me there" on, in Spanish, then the Mirror District. */
+async function guided({ page, fail }) {
+  const p = await page.context().newPage();
+  try {
+    const url = new URL(page.url());
+    await p.goto(`${url.origin}${url.pathname}?seed=4242&lang=es&lesson=7-8`);
+    await p.waitForFunction(() => window.__universe?.mode === "title");
+    const host = p.locator("ewl-coordinate-couriers");
+    const u = (fn, a) => p.evaluate(fn, a);
+    // In memory only: the first page's settings and save are shared through localStorage.
+    await u(() => {
+      window.__universe.persist = () => {};
+      window.__universe.settings.guide = true;
+    });
+    await host.locator("#start").click();
+    const label = await host.locator("canvas#stage").getAttribute("aria-label");
+    if (/\bAt \(/.test(label) || !label.includes("Estás en (0, 0)"))
+      fail(`the Spanish canvas label reads "${label}"`);
+    const click = (name) =>
+      host.locator("#panel").getByRole("button", { name, exact: true }).click();
+    const ride = async (across, dx, along, dy) => {
+      await u(() => window.__universe.tryInteract());
+      if ((await host.locator("#panel").getByRole("button", { name: "Ir allí" }).count()) === 0)
+        return fail("Guide me there did not open the directions");
+      if (across) await click(across);
+      for (let i = 0; i < dx * 2; i++)
+        await host.getByRole("button", { name: "Uno más" }).first().click();
+      if (along) await click(along);
+      for (let i = 0; i < dy * 2; i++)
+        await host.getByRole("button", { name: "Uno más" }).last().click();
+      await click("Ir allí");
+    };
+    const deliver = async () => {
+      await u(() => window.__universe.tryInteract());
+      await click("Entregar aquí");
+      return u(() =>
+        window.__universe.evidence.events
+          .filter((e) => e.mechanic === "ordered-pairs" && e.strand === "accuracy")
+          .at(-1),
+      );
+    };
+    await ride("Derecha →", 2, "↑ Arriba", 3);
+    let e = await deliver();
+    if (e.ok || e.misconception !== "coord-xy-swapped")
+      fail("guided: swapped directions were not followed as given");
+    await ride("Derecha →", 3, "↑ Arriba", 2);
+    e = await deliver();
+    if (!e.ok) fail("guided: right directions did not reach the address");
+    // Mirror District: reflect in, then deliver from the pad itself.
+    await u(() => window.__universe.startLevel(2));
+    await ride("Derecha →", 4, "↓ Abajo", 3);
+    await u(() => window.__universe.tryInteract());
+    await click("Reflejar sobre el eje y");
+    await click("Reflejar");
+    await u(() => window.__universe.stepFrames(60, 0));
+    e = await deliver();
+    if (!e.ok || e.detail.at.x !== -4) fail("the walled district's pad does not take the delivery");
+  } finally {
+    await p.close();
+    await page.bringToFront();
   }
 }

@@ -1,8 +1,8 @@
 // Coordinate Couriers — drawing. Reads the world, never writes it.
 // Meridia from above: the two avenues through the plaza are the axes, with
 // their numbers painted on the asphalt; every other street is a grid line.
-// The address you are driving to is never marked on the map (reading the grid
-// is the skill) unless the student asks for the street sign support.
+// The address you are driving to is never marked on the map: reading the grid
+// is the skill. The "first step" support lights only the walk along the x-axis.
 
 import { drawOri, glow, label, PAL, rr } from "../../runtime/art.js";
 import { H, W } from "../../runtime/chrome.js";
@@ -216,7 +216,7 @@ export function draw(ctx, w, t, view) {
       if (s.w > s.h) ctx.fillRect(s.x + i, s.y, 8, s.h);
       else ctx.fillRect(s.x, s.y + i, s.w, 8);
   }
-  // Done deliveries get a lit doorstep; the next one shows only when the support is on.
+  // Done deliveries get a lit doorstep; the next one is never marked.
   for (const d of w.deliveries) {
     const c = toPx(d);
     if (d.done) {
@@ -226,15 +226,21 @@ export function draw(ctx, w, t, view) {
       ctx.fill();
     }
   }
-  if (view.showTarget) {
+  if (view.showStep) {
+    // The first number only: from (0, 0) along the x-axis. The second is still the student's.
     const d = w.deliveries.find((x) => !x.done);
     if (d) {
-      const c = toPx(d);
-      ctx.strokeStyle = PAL.gold;
-      ctx.lineWidth = 4;
+      const o = toPx({ x: 0, y: 0 });
+      const c = toPx({ x: d.x, y: 0 });
+      ctx.strokeStyle = ctx.fillStyle = PAL.gold;
+      ctx.lineWidth = 7;
       ctx.beginPath();
-      ctx.arc(c.X, c.Y, 24 + Math.sin(t * 5) * 4, 0, Math.PI * 2);
+      ctx.moveTo(o.X, o.Y);
+      ctx.lineTo(c.X, c.Y);
       ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(c.X, c.Y, 11 + Math.sin(t * 5) * 2, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
   for (const c of w.cars) {

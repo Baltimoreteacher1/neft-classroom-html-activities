@@ -34,7 +34,17 @@ export const KLU_WORDS = {
     condition: ["if", "when", "which"],
   },
   Argue: {
-    claim: ["i believe", "i think", "in my opinion", "we should", "should", "the best"],
+    claim: [
+      "i believe",
+      "i think",
+      "in my opinion",
+      "i would like to suggest",
+      "i suggest",
+      "urge you",
+      "we should",
+      "should",
+      "the best",
+    ],
     evidence: ["for example", "according to", "the data shows", "shows that", "because"],
     counter: ["even though", "on the other hand", "some people", "although", "however", "but"],
     close: ["for these reasons", "in conclusion", "therefore", "that is why"],

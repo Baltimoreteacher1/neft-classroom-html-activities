@@ -4,52 +4,33 @@
 // carried out in 3D by the simulation, tick by tick (so the Time Machine can
 // rewind a fold halfway):
 //
-//   net     (5-6) pick the net that folds into the crate; it folds on its own
-//           hinges and closes, or collides, or leaves a gap
+//   net     (5-6) add squares to finish a net; it folds on its own hinges and
+//           closes, or two faces land on the same side
 //   wrap    (5-7, 5-8) cut wrapping paper of a given area; the box is wrapped:
 //           too little leaves a face bare, too much leaves a flap
 //   fill    (5-5, 5-10) say the volume; that many unit (or half-unit) cubes
 //           are packed: too few leave holes, too many pile over the top
-//   design  (5-5, 5-7) choose box dimensions that hold the cubes with the
-//           least cardboard
+//   design  (5-5, 5-7) give the dimensions of a box that holds the cubes with
+//           the least cardboard
 
 import { makeBody } from "../../runtime/physics.js";
 
 export const FLOOR = 520;
 const ROOM = 1000;
 
-const C = (...cells) => cells;
+/** The net bench's grid is GRID × GRID squares; a crate has FACES of them. */
+export const GRID = 5;
+export const FACES = 6;
 
 export const LEVELS = [
   {
     id: "net-lab",
     lesson: "5-6",
-    // The closing net sits in a different position on each bench (2, 1, 3).
+    // Each bench starts a net; the student adds the last squares. Any net that closes counts.
     rooms: [
-      {
-        kind: "net",
-        choices: [
-          C([0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]),
-          C([1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]),
-          C([0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]),
-        ],
-      },
-      {
-        kind: "net",
-        choices: [
-          C([0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2]),
-          C([0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [0, 2]),
-          C([0, 0], [1, 0], [2, 0], [3, 0], [1, 1], [2, 1]),
-        ],
-      },
-      {
-        kind: "net",
-        choices: [
-          C([1, 0], [1, 1], [0, 1], [2, 1], [1, 2], [2, 2]),
-          C([0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 1]),
-          C([0, 0], [1, 0], [2, 0], [1, 1], [1, 2], [1, 3]),
-        ],
-      },
+      { kind: "net", start: [[0, 2], [1, 2], [2, 2], [3, 2]] },
+      { kind: "net", start: [[1, 1], [2, 1], [3, 1], [2, 2]] },
+      { kind: "net", start: [[1, 1], [2, 1], [2, 2], [3, 2]] },
     ],
   },
   {
@@ -69,19 +50,13 @@ export const LEVELS = [
     rooms: [
       { kind: "fill", l: 4, w: 3, h: 2, cube: 1 },
       { kind: "fill", l: 1.5, w: 2, h: 3, cube: 0.5 },
-      {
-        kind: "design",
-        cubes: 24,
-        options: [
-          [1, 4, 6],
-          [2, 2, 6],
-          [2, 3, 4],
-          [1, 2, 12],
-        ],
-      },
+      { kind: "design", cubes: 24 },
     ],
   },
 ];
+
+/** The squares a net bench starts with. Read from the level, so older saves have it too. */
+export const startOf = (w, r) => LEVELS[w.level].rooms[r.i].start;
 
 export function createWorld(index, seed) {
   const L = LEVELS[index];

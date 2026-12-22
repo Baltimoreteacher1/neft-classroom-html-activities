@@ -522,8 +522,8 @@
             h = p.h;
           ds.push({ value: b + h, why: "You added the base and height. Area multiplies: base × height." });
           ds.push({ value: 2 * (b + h), why: "That is the distance AROUND (perimeter). Area counts the squares inside." });
-          ds.push({ value: b * h + b, why: "Close. Recount the rows: there are " + h + " rows of " + b + "." });
-          ds.push({ value: b * h - b, why: "Close. Recount the rows: there are " + h + " rows of " + b + "." });
+          ds.push({ value: b * h + b, why: "Close. Count the rows, then the squares in one row." });
+          ds.push({ value: b * h - b, why: "Close. Count the rows, then the squares in one row." });
         }
         const seen = new Set([p.area]);
         const opts = [{ value: p.area, correct: true, why: "" }];
@@ -1655,24 +1655,17 @@
           this.drawCursor();
           return;
         }
-        // Second miss: show the exact cover, then go on to the area step
-        // (no-fail: the student still works out the area).
-        this.locked = true;
-        this.feedback.setText("Not quite. " + diag + ". Here is the exact cover. Now find the area.").setColor("#ffcf4d").setAlpha(1);
-        srSay("Not quite. " + diag + ". Here is the exact cover. Now find the area.");
-        this.time.delayedCall(this.reduceMotion ? 200 : 900, () => {
-          this.placed = [];
-          this.covered = [];
-          for (let r = 0; r < ROWS; r++) this.covered.push(new Array(COLS).fill(false));
-          p.cells.forEach((k) => {
-            const [c, r] = k.split(",").map(Number);
-            this.covered[r][c] = true;
-          });
-          this.gFlash.clear();
-          this.drawCover();
-          this.locked = false;
-          this.enterAreaPhase();
-        });
+        // Later misses: one concrete step. The student still builds the cover.
+        const step =
+          p.kind === "tri"
+            ? "Drag one rectangle from a corner of the outlined rectangle to the opposite corner."
+            : p.kind === "ell"
+              ? "First cover just one part of the L with one rectangle. Then add a second rectangle for the rest."
+              : "Start on a corner square of the outline and drag to the opposite corner.";
+        this.feedback.setText("Not quite. " + diag + ". Try this step: " + step).setColor("#ffcf4d").setAlpha(1);
+        srSay("Not quite. " + diag + ". Try this step: " + step);
+        this.updateHUD();
+        this.drawCursor();
       };
 
       // ── Step 2: state the area ──────────────────────────────────────────
@@ -1796,8 +1789,8 @@
         this.usedHelp = true;
         this.streak = 0;
         c.used = true;
-        // Tier 2 help: label each row's tile count on the grid.
-        this.showRowCounts();
+        // Method first; the row counts (a concrete step) come on the next miss.
+        if (this.areaTries > 1) this.showRowCounts();
         this.moveChoice(1);
         this.feedback.setText("Not quite. " + c.opt.why + " Try another.").setColor("#ffcf4d").setAlpha(1);
         srSay("Not quite. " + c.opt.why + " Try another.");

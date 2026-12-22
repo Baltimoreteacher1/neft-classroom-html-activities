@@ -122,7 +122,7 @@ test("actual family view renders selected homework, due date and Spanish action,
       now: new Date("2026-10-01T12:00:00Z"),
     });
     assert.equal(root.querySelector(".homework-card"), null);
-    assert.match(root.querySelector("#family-week h2").textContent, /Waiting for this week/);
+    assert.match(root.querySelector("#family-week h2").textContent, /Nothing extra from Mr. Neft this week/);
     assert.match(root.textContent, /Last posted: Sep 21, 2026 – Sep 25, 2026/);
     // Between weeks the last plan stays one tap away (audit 2026-10-04: the
     // waiting card had no homework link at all).
@@ -347,17 +347,16 @@ test("homeworkHref refuses a route it does not know and only ever carries en or 
   assert.equal(homeworkHref("/lessons/3-2/homework.html", { route: "quick", lang: "fr", sectionId: "602" }), "/lessons/3-2/homework.html?route=quick&section=602");
 });
 
-test("the empty state is a Tonight anyway panel with three large optional tiles and keeps the ClassDojo block", () => {
+test("the empty state is a short optional panel that keeps the ClassDojo block", () => {
   withHub((root) => {
     const snapshot = week([["Monday", "3-2"]]);
     renderHomeworkHub(root, snapshot, lessonList, "all-families", "en", { now: new Date("2026-10-07T12:00:00Z") });
     const panel = root.querySelector(".tonight-anyway");
     assert.ok(panel, "past week with nothing newer -> panel");
-    assert.equal(panel.querySelector("h3").textContent, "Tonight anyway");
-    assert.equal(panel.querySelector(".empty-state").textContent, "No homework is posted yet. Everything here is optional.");
+    assert.equal(panel.querySelector("h3").textContent, "More to try, if you like");
+    assert.equal(panel.querySelector(".empty-state").textContent, "No extra homework is posted. Everything here is optional.");
     assert.deepEqual([...panel.querySelectorAll("a")].map((a) => a.getAttribute("href")), [
       "/math/practice-studio/boost/",
-      "/curriculum/units/",
       "?section=all-families&week=2026-09-21",
     ]);
     assert.match(panel.textContent, /Last posted|Catch up on last week/);
@@ -367,9 +366,8 @@ test("the empty state is a Tonight anyway panel with three large optional tiles 
     renderHomeworkHub(root, createDefaultSnapshot(), lessonList, "all-families", "es", NOW);
     assert.deepEqual([...root.querySelectorAll(".tonight-anyway a")].map((a) => a.getAttribute("href")), [
       "/math/practice-studio/boost/",
-      "/curriculum/units/",
     ]);
-    assert.match(root.textContent, /Todavía no hay tarea publicada/);
+    assert.match(root.textContent, /No hay tarea adicional publicada/);
     assert.match(root.querySelector(".message-panel").textContent, /ClassDojo/);
   });
 });

@@ -5,7 +5,10 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GAMES, gameForLesson, launchHref } from "../../math/games/universe/registry.js";
-import { spliceUniverseLinks } from "../../scripts/generate-universe-links.mjs";
+import {
+  spliceUniverseArcade,
+  spliceUniverseLinks,
+} from "../../scripts/generate-universe-links.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -19,6 +22,7 @@ const labs = JSON.parse(read("data/learning-labs.json")).labs;
 const scorm = JSON.parse(read("tools/scorm/activity-catalog.json")).activities.map((a) => a.path);
 const arcade = read("math/games/index.html");
 const hub = read("curriculum/units/index.html");
+const arcadeHome = read("curriculum/arcade/index.html");
 const tags = Object.keys(JSON.parse(read("data/misconception-labels.json")).tags);
 
 const dirs = readdirSync(join(ROOT, "math/games/universe/games"));
@@ -67,6 +71,10 @@ for (const g of GAMES) {
     `${g.id}: is assignable in Canvas (tools/scorm/activity-catalog.json)`,
   );
   assert.ok(arcade.includes(`href="${g.href}"`), `${g.id}: has a card on /math/games/`);
+  assert.ok(
+    existsSync(join(ROOT, `assets/universe-shots/${g.id}.webp`)),
+    `${g.id}: has a real screenshot (node tools/universe/capture-shots.mjs --only=${g.id})`,
+  );
   const html = read(`${dir}/index.html`);
   assert.ok(html.includes("canvas-bridge-injected:begin"), `${g.id}: carries the Canvas bridge`);
   assert.ok(
@@ -85,6 +93,16 @@ for (const g of GAMES) {
 // The hub splice is current and idempotent.
 assert.equal(spliceUniverseLinks(hub), hub, "run node scripts/generate-universe-links.mjs");
 assert.equal(spliceUniverseLinks(spliceUniverseLinks(hub)), hub);
+
+assert.equal(
+  spliceUniverseArcade(arcadeHome),
+  arcadeHome,
+  "arcade page is stale: run node scripts/generate-universe-links.mjs",
+);
+assert.ok(
+  arcadeHome.indexOf('id="lesson-games"') < arcadeHome.indexOf('id="by-unit"'),
+  "the arcade page leads with the lesson games",
+);
 
 console.log(
   `PASS universe registry: ${GAMES.length} game(s) wired into hub, labs, arcade and Canvas`,

@@ -6,7 +6,7 @@
  * "This week in class" card), every stage links to an existing lesson page, and the full playlist stays one click away at
  * /curriculum/student-launch/. Steps are marked done only when the student says so. Nothing renders in teacher mode.
  *
- *   EWL.Cockpit.mount(host, {store, manifest, integ, plan, today, search}) -> {destroy, state()}
+ *   EWL.Cockpit.mount(host, {store, manifest, integ, plan, library, today, search}) -> {destroy, state()}
  *   boots itself on #ewl-cockpit when the page loads.
  */
 (function (root) {
@@ -176,6 +176,41 @@
         h("div", null, h("label", { for: "ewlc-unit" }, t("Unit", "Unidad")), unitSel),
         h("div", null, h("label", { for: "ewlc-lesson" }, t("Lesson", "Lección")), lessonSel),
         week,
+      );
+    }
+
+    /** The lesson's graphic novels: choosing one only points the link at it, so arrow keys never leave the page. */
+    function novels(e) {
+      var books = C.novelsFor(o.library, e.id);
+      if (!books.length) return null;
+      var link = a("", "ewl-btn ewlc-novel-go", t("Read it", "Léela"));
+      function show(b) {
+        link.href = b.path;
+        link.setAttribute("aria-label", "Read " + b.title);
+      }
+      show(books[0]);
+      return h(
+        "div",
+        { class: "ewlc-pick ewlc-novel" },
+        h(
+          "div",
+          null,
+          h("label", { for: "ewlc-novel" }, t("Graphic novel", "Novela gráfica")),
+          h(
+            "select",
+            {
+              id: "ewlc-novel",
+              class: "ewlc-select ewlc-select--wide",
+              onchange: function (ev) {
+                show(books[ev.target.selectedIndex]);
+              },
+            },
+            books.map(function (b) {
+              return h("option", { value: b.path }, b.title + " — " + b.from);
+            }),
+          ),
+        ),
+        link,
       );
     }
 
@@ -440,6 +475,7 @@
             h("strong", null, "Lesson " + e.id + ": " + e.title + ". "),
             e.objective,
           ),
+          novels(e),
           hud(),
           mentorBar(e),
           stepper(states),
@@ -514,6 +550,9 @@
       json("/data/ewl/integration-map.json").catch(function () {
         return null;
       }),
+      json("/graphic-novels/_shared/library.json").catch(function () {
+        return null;
+      }),
     ])
       .then(function (r) {
         EWL.integration = r[1];
@@ -525,6 +564,7 @@
           manifest: r[0],
           integ: r[1],
           plan: root.__NT_PACING_DAYS,
+          library: r[2],
           refReady: refReady,
         });
       })
