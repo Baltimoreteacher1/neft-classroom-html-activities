@@ -100,6 +100,12 @@ files.set(
           pictureSvg(src, x.scene, x.visual?.alt),
         );
       }
+  // Set covers (practice.mjs setHero): the illustration at the top of each set page.
+  for (const set of data.practice)
+    if (set.cover) {
+      const src = fs.readFileSync(path.join(ROOT, PICTURE_SRC_DIR, set.cover.src), "utf8");
+      files.set(`assets/pictures/${set.cover.src}`, pictureSvg(src, {}, set.cover.alt));
+    }
 }
 // The Practice Lab home (thelanguagepage.com/) draws the same flow charts from this file.
 // `v` versions the chart's script and styles: they are cached for hours, this file is not.

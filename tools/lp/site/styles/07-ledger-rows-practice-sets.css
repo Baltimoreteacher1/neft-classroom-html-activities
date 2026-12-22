@@ -348,3 +348,130 @@
   }
 }
 
+
+/* Practice rounds on a grade-band page: one set of each skill per round (tools/lp/site/practice.mjs roundsSection). */
+.at-rounds {
+  margin-top: var(--s5);
+}
+.at-round-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.at-round {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--harbor-800);
+  border-radius: var(--radius-md);
+  box-shadow: var(--paper-step);
+}
+.at-round:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.at-round h3 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.at-round-sets {
+  display: grid;
+  gap: 0.45rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.at-round-sets > li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.6rem;
+  border-inline-start: 6px solid var(--room);
+  border-radius: 6px;
+  background: var(--bg);
+  line-height: 1.35;
+}
+.at-round-skill {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--muted);
+}
+.at-round-sets > li.is-done .at-round-skill::after {
+  content: " ✓";
+  color: var(--success);
+}
+.at-round-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: auto 0 0;
+  color: var(--muted);
+}
+.at-round-foot .at-go {
+  margin: 0 0 0 auto;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* A set card leads with its cover: a small window onto the set's picture, the list number on its corner. */
+.at-row-thumb {
+  position: relative;
+  display: block;
+  inline-size: 8.5rem;
+  min-inline-size: 0;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm, 10px);
+  overflow: hidden;
+  background: var(--room-soft, var(--paper));
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 3px 8px rgba(23, 50, 77, 0.14);
+}
+.at-row-thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.at-row:hover .at-row-thumb img {
+  transform: scale(1.04);
+}
+.at-row-thumb b {
+  position: absolute;
+  inset-block-end: 5px;
+  inset-inline-end: 5px;
+  box-shadow: 0 0 0 2px #fff;
+  min-inline-size: 1.9rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--harbor-900, #10243a);
+  color: #fff;
+  font-size: var(--fs-sm);
+  text-align: center;
+  line-height: 1.5;
+}
+@media (max-width: 40rem) {
+  .at-row-thumb {
+    inline-size: 5.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .at-row-thumb img,
+  .at-row:hover .at-row-thumb img {
+    transition: none;
+    transform: none;
+  }
+}
+@media print {
+  .at-row-thumb {
+    display: none;
+  }
+}

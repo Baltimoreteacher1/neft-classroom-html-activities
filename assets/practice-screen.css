@@ -109,20 +109,21 @@
   /* ---- Interactive Multiple Choice Options ---- */
   html[data-practice-work-mounted] .sp-opt {
     padding: 0;
-    border-radius: 6px;
+    border-radius: 10px;
     margin: 3px 0;
     transition:
       background-color 0.15s ease,
       border-color 0.15s ease;
-    border: 1.5px solid transparent;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
   }
   .sp-choice-label {
     display: flex;
     width: 100%;
     align-items: flex-start;
-    gap: 7px;
-    min-height: 44px;
-    padding: 8px 10px;
+    gap: 9px;
+    min-height: 48px;
+    padding: 11px 12px;
     cursor: pointer;
     position: relative;
   }
@@ -140,11 +141,11 @@
     cursor: pointer;
     opacity: 0;
   }
-  .sp-opt:hover {
+  html[data-practice-work-mounted] .sp-opt:hover {
     background-color: #f1f5f9;
-    border-color: #cbd5e1;
+    border-color: #64748b;
   }
-  .sp-opt.is-selected {
+  html[data-practice-work-mounted] .sp-opt.is-selected {
     background-color: #e0f2fe;
     border-color: #0284c7;
     font-weight: 600;
@@ -236,16 +237,137 @@
     border: 1px solid #cbd5e1;
     border-radius: 8px;
   }
-  .sp-sort-select {
-    min-width: 0;
-    width: 100%;
-    min-height: 44px;
-    font: inherit;
+  .sp-sort-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sp-sort-choice {
+    position: relative;
+    flex: 1 1 8em;
+    min-block-size: 44px;
+    padding: 6px 10px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #24323f;
+    background: #f8fafc;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .sp-sort-choice:hover {
+    background: #eef4f8;
+  }
+  .sp-sort-choice:has(input:checked) {
+    background: #17324d;
+    border-color: #17324d;
+    color: #fff;
+  }
+  .sp-sort-choice:focus-within {
+    outline: 3px solid #075985;
+    outline-offset: 2px;
+  }
+  .sp-sort-choice input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* The group buttons name each group, so the lettered legend is only needed on paper. */
+  html[data-practice-work-mounted] .sp-bankwords:has(+ .sp-sort-enhanced) {
+    display: none;
+  }
+
+  /* ---- Guided steps: try first, then check ---- */
+  html[data-practice-work-mounted] :is(.sp-westart, .sp-story, .sp-model-steps, .sp-mistake) {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  html[data-practice-work-mounted] .sp-westart li + li {
+    margin-top: 8px;
+  }
+  .sp-step-btn {
+    appearance: none;
+    min-block-size: 36px;
+    padding: 4px 12px;
+    border: 1.5px solid #1a7f7c;
+    border-radius: 999px;
     background: #fff;
-    color: #19262f;
-    border: 1px solid #64748b;
-    border-radius: 5px;
-    padding-inline: 6px;
+    color: #11605e;
+    font: 700 0.875rem/1.2 system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+  }
+  .sp-step-btn:hover {
+    background: #e3f4f3;
+  }
+  .sp-step-answer {
+    display: none;
+  }
+  .sp-step-answer.is-open {
+    display: inline;
+    font-weight: 700;
+    color: #17324d;
+  }
+
+  /* ---- Word bank buttons ---- */
+  .sp-word-btn {
+    appearance: none;
+    min-block-size: 44px;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    color: #24323f;
+    cursor: pointer;
+  }
+  .sp-word-btn:hover {
+    background: #fff3d6;
+  }
+  .sp-word-btn.is-used {
+    background: #e3f4f3;
+    border-color: #1a7f7c;
+  }
+  .sp-word-btn.is-used::before {
+    content: "✓ ";
+    color: #11605e;
+  }
+  .sp-cloze-input.is-next {
+    background: #fff7e3;
+    border-bottom-color: #b45309;
+  }
+  .sp-page .sp-print-note {
+    display: none;
+  }
+  .sp-sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---- Parts 2 to 4: the tab names the Part, so the big banner shrinks to one line ---- */
+  html[data-practice-work-mounted] .sp-page ~ .sp-page > .sp-head {
+    padding-block: 14px;
+  }
+  html[data-practice-work-mounted] .sp-page ~ .sp-page > .sp-head :is(.sp-eyebrow, .sp-kicker) {
+    display: none;
+  }
+  html[data-practice-work-mounted] .sp-page ~ .sp-page > .sp-head .sp-title {
+    font-size: 1.125rem;
+    margin: 0;
+  }
+  html[data-practice-work-mounted] .sp-page ~ .sp-page > .sp-head .sp-sub {
+    margin: 2px 0 0;
+    font-size: 0.9375rem;
   }
 
   /* ---- Interactive Self-Check Rating Buttons ---- */
@@ -263,8 +385,8 @@
     border: 1.5px solid #cbd5e1;
     background: #fff;
     border-radius: 4px;
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -528,7 +650,7 @@
     outline: 3px solid #075985;
     outline-offset: 2px;
   }
-  html[data-practice-work-mounted] .sp-part-tabs + .sp-page {
+  html[data-practice-work-mounted] .sp-part-tabs ~ .sp-page {
     margin-top: 0;
     border-start-start-radius: 0;
   }
@@ -671,7 +793,7 @@
       border-radius: 0;
     }
     .sp-rating-check-btn {
-      width: 28px;
+      width: 36px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -693,7 +815,10 @@
   .sp-reference-modal,
   .sp-choice-input,
   .sp-cloze-input,
-  .sp-sort-select,
+  .sp-sort-group,
+  .sp-step-btn,
+  .sp-screen-note,
+  .sp-sr-only,
   .sp-sort-heading {
     display: none !important;
   }

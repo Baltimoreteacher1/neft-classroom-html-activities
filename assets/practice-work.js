@@ -503,6 +503,109 @@
     });
   }
 
+  /* ---- 5b. Guided steps: try the step first, then tap to see its answer (paper still prints it) ---- */
+  // Each step ends with its answer in parentheses: "Find the IQR. (87 − 74 = 13)".
+  function splitStepAnswer(text) {
+    const line = text.trim();
+    if (!line.endsWith(")")) return null;
+    let depth = 0;
+    for (let i = line.length - 1; i >= 0; i--) {
+      if (line[i] === ")") depth++;
+      else if (line[i] === "(" && --depth === 0) {
+        const ask = line.slice(0, i).trim();
+        return ask ? { ask, answer: line.slice(i + 1, -1).trim() } : null;
+      }
+    }
+    return null;
+  }
+
+  function setupGuidedSteps() {
+    document.querySelectorAll(".sp-westart li").forEach((step, index) => {
+      const parts = splitStepAnswer(step.textContent);
+      if (!parts) return;
+      const answer = document.createElement("span");
+      answer.className = "sp-step-answer";
+      answer.id = `sp-step-answer-${index + 1}`;
+      answer.textContent = `(${parts.answer})`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sp-step-btn";
+      btn.setAttribute("aria-controls", answer.id);
+      const show = (open) => {
+        answer.classList.toggle("is-open", open);
+        btn.textContent = open ? "Hide" : "Check this step";
+        btn.setAttribute("aria-expanded", String(open));
+        btn.setAttribute("aria-label", `${btn.textContent}: ${parts.ask}`);
+      };
+      show(false);
+      btn.addEventListener("click", () => show(!answer.classList.contains("is-open")));
+      step.replaceChildren(`${parts.ask} `, btn, " ", answer);
+    });
+  }
+
+  /* ---- 5c. Word bank: tap a word to put it in the blank you are on, or the next empty one ---- */
+  function setupWordBank() {
+    const bank = document.querySelector(".sp-bank .sp-bankwords");
+    const blanks = Array.from(document.querySelectorAll(".sp-cloze-input"));
+    if (!bank || !blanks.length) return;
+    const said = document.createElement("p");
+    said.className = "sp-sr-only";
+    said.setAttribute("role", "status");
+    bank.after(said);
+
+    let current = null;
+    const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    const chips = Array.from(bank.querySelectorAll(".sp-word"), (chip) => {
+      const label = chip.cloneNode(true);
+      label.querySelector(".sp-word-es")?.remove();
+      const word = label.textContent.trim();
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sp-word sp-word-btn";
+      btn.append(...chip.childNodes);
+      btn.addEventListener("click", () => {
+        const blank = current || blanks.find((input) => !input.value.trim());
+        if (!blank) {
+          said.textContent = "Every blank is full. Pick a blank to change it.";
+          return;
+        }
+        blank.value = word;
+        blank.dispatchEvent(new Event("input", { bubbles: true }));
+        said.textContent = `${word} is in blank ${blanks.indexOf(blank) + 1}.`;
+        current = null;
+        mark();
+      });
+      chip.replaceWith(btn);
+      return { btn, word };
+    });
+    function mark() {
+      const target = current || blanks.find((input) => !input.value.trim());
+      for (const input of blanks) input.classList.toggle("is-next", input === target);
+      for (const { btn, word } of chips) {
+        btn.classList.toggle(
+          "is-used",
+          blanks.some((input) => same(input.value, word)),
+        );
+      }
+    }
+    for (const input of blanks) {
+      input.addEventListener("focus", () => {
+        current = input;
+        mark();
+      });
+      input.addEventListener("input", mark);
+    }
+    const note = document.querySelector(".sp-cloze")?.previousElementSibling;
+    if (note?.classList.contains("sp-sec-note")) {
+      const tip = document.createElement("p");
+      tip.className = "sp-sec-note sp-screen-note";
+      tip.textContent = "Tap a word in the bank to put it in a blank, or type it.";
+      note.classList.add("sp-print-note");
+      note.after(tip);
+    }
+    mark();
+  }
+
   function setupSorting() {
     document.querySelectorAll(".sp-sort").forEach((list) => {
       const legend = list.previousElementSibling;
@@ -526,19 +629,30 @@
       list.querySelectorAll("li").forEach((row, index) => {
         const blank = row.querySelector(".sp-blank");
         if (!blank) return;
-        const select = document.createElement("select");
-        select.className = "sp-sort-select";
-        select.setAttribute("aria-label", `Choose a group for: ${row.textContent.trim()}`);
-        select.add(new Option("Choose a group", ""));
-        for (const { letter, title } of categories) select.add(new Option(title, letter));
-        select.value = store.sort[index] || "";
-        blank.textContent = select.value;
-        row.append(select);
-        select.addEventListener("change", () => {
-          store.sort[index] = select.value;
-          blank.textContent = select.value;
-          saveStore();
-        });
+        const group = document.createElement("div");
+        group.className = "sp-sort-group";
+        group.setAttribute("role", "radiogroup");
+        group.setAttribute("aria-label", `Choose a group for: ${row.textContent.trim()}`);
+        blank.textContent = store.sort[index] || "";
+        for (const { letter, title } of categories) {
+          const label = document.createElement("label");
+          label.className = "sp-sort-choice";
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = `sp-sort-${index}`;
+          input.value = letter;
+          input.checked = store.sort[index] === letter;
+          input.addEventListener("change", () => {
+            store.sort[index] = letter;
+            blank.textContent = letter;
+            saveStore();
+          });
+          const name = document.createElement("span");
+          name.textContent = title.replace(/^\S+\s+—\s+/, "");
+          label.append(input, name);
+          group.append(label);
+        }
+        row.append(group);
       });
       list.classList.add("sp-sort-enhanced");
     });
@@ -632,7 +746,9 @@
       const number = task.querySelector(".sp-num")?.textContent.trim();
       configureReadButton(
         btn,
-        [promptText(stem), ...options].join(". "),
+        [task.querySelector(".sp-story")?.textContent.trim(), promptText(stem), ...options]
+          .filter(Boolean)
+          .join(". "),
         `Listen to problem ${number}`,
       );
       stem.append(btn);
@@ -884,7 +1000,9 @@
     updateStatus(initialSaveStatus);
     setupMultipleChoice();
     setupWrittenInputs();
+    setupGuidedSteps();
     setupCloze();
+    setupWordBank();
     setupSorting();
     setupSelfCheckTable();
     setupTtsButtons();

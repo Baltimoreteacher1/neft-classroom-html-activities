@@ -128,6 +128,22 @@ for (const card of $$("[data-set-card]")) {
   card.querySelector(".meta")?.prepend(chip);
 }
 
+/* ---------- practice rounds: how many of a round's four sets are done on this device ---------- */
+for (const round of $$("[data-round-sets]")) {
+  const ids = round.dataset.roundSets.split(" ").filter(Boolean);
+  const n = ids.filter((id) => store.get(`done:${id}`)).length;
+  const out = round.querySelector("[data-round-done]");
+  for (const li of round.querySelectorAll("[data-round-set]"))
+    li.classList.toggle("is-done", Boolean(store.get(`done:${li.dataset.roundSet}`)));
+  if (!n || !out) continue;
+  out.hidden = false;
+  out.className = `chip ${n === ids.length ? "done-chip" : "amber"} at-round-done`;
+  out.textContent =
+    n === ids.length
+      ? `${tr("practice.doneChip", "Done")} ✓`
+      : tr("rounds.progress", "{n} of {total} done").replace("{n}", n).replace("{total}", ids.length);
+}
+
 /* ---------- print buttons and tabs (shared components) ---------- */
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-print]")) window.print();

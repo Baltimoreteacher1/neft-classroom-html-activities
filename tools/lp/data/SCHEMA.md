@@ -22,14 +22,15 @@ closely paraphrase or reconstruct WIDA test items, WIDA sample items, Can Do des
 { "cluster": "grades-6-8", "domain": "reading", "sets": [ SET, SET, SET ] }
 ```
 
-Exactly 3 sets per file. Across the 3 sets of one file, use at least 2 different `eld` values, and across the 9 sets of a
-domain (3 clusters) cover all 5 ELD Standards with ELD-MA, ELD-SC and ELD-SS each used at least twice.
+6 sets per file (at least 3). Across the sets of one file, use at least 2 different `eld` values, and across the sets of a
+domain (3 clusters) cover all 5 ELD Standards with ELD-MA, ELD-SC and ELD-SS each used at least twice. Sets 1-3 are the
+original sets; sets 4-6 add a second round on new topics, so no two sets in one file share a topic or a setting.
 
 ### SET (all domains)
 
 | field | type | rule |
 | --- | --- | --- |
-| `id` | string | `<cluster>-<domain>-<n>`, n = 1..3, e.g. `grades-6-8-reading-2` |
+| `id` | string | `<cluster>-<domain>-<n>`, n = 1..6, e.g. `grades-6-8-reading-2` |
 | `slug` | string | kebab-case, unique within the file, 2-5 words, e.g. `city-garden-data` |
 | `title` | string | student-facing, 2-7 words, sentence case |
 | `summary` | string | one sentence for teachers: what students do and the language focus |
@@ -38,6 +39,7 @@ domain (3 clusters) cover all 5 ELD Standards with ELD-MA, ELD-SC and ELD-SS eac
 | `klu` | KLU | the set's main Key Language Use |
 | `contentArea` | string | `"Math"`, `"Science"`, `"Social Studies"`, `"Language Arts"` or `"School life"` |
 | `minutes` | integer | realistic time to finish, 8-25 |
+| `cover` | object | `{ "src": "cov-<slug>.svg", "alt": "<30-320 characters>" }`: the illustration at the top of the set page, on its card and behind the Listening Room. Drawn by `tools/lp-art/scenes/cov-<slug>.mjs` (`node tools/lp-art/build.mjs --only=cov-<slug>`). Shows the setup, never an answer. Optional only when a task already shows an uncropped library picture (that picture becomes the cover). |
 
 ### Listening and Reading SETs add
 

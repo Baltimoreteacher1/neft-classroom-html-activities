@@ -245,3 +245,52 @@
   border-color: var(--room, var(--teal-ink));
 }
 
+
+/* A writing task's data scene (two routes, a card): drawn the same way as speaking scenes, under the prompt. */
+.w-task-pic {
+  margin: var(--s2) 0;
+  max-width: 44rem;
+}
+
+/* The set cover in the page header: the whole picture, never cropped, at every width. On a phone it sits under the
+   title at a modest height so the activity still starts near the top. */
+.at-hero--mini.has-cover .at-hero-scene {
+  display: block;
+}
+.at-hero-cover .at-cover {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  background: var(--paper, #f7f4ec);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+}
+@media (min-width: 56rem) {
+  .at-hero--mini.has-cover .at-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .at-hero--mini.has-cover .at-hero-scene img {
+    block-size: auto;
+    object-fit: contain;
+  }
+}
+@media (max-width: 55.99rem) {
+  .at-hero-cover {
+    max-inline-size: 30rem;
+  }
+}
+@media print {
+  .at-hero-cover {
+    display: none;
+  }
+}
+/* The cover stays still: it sits beside the reading and questions, where motion pulls the eye. */
+.at-hero-scene.at-hero-cover .at-art {
+  animation: none;
+}
+@media (max-width: 40rem) {
+  .at-hero-cover {
+    max-inline-size: 19rem;
+  }
+}

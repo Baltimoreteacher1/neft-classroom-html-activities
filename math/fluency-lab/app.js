@@ -1310,11 +1310,11 @@ function nextProblem(restoredItem = null, publisherSnapshot = null) {
   renderStrategyTagPicker();
   updateSessionHeader();
   state.isFixing = false;
-  state.confidence = "certain";
+  // No feeling is picked for the student; leaving it blank is fine.
+  state.confidence = null;
   document.querySelectorAll(".conf-chip").forEach((c) => {
-    const isCertain = c.dataset.conf === "certain";
-    c.classList.toggle("active", isCertain);
-    c.setAttribute("aria-pressed", isCertain ? "true" : "false");
+    c.classList.remove("active");
+    c.setAttribute("aria-pressed", "false");
   });
   if (els.fixAnswerBtn) els.fixAnswerBtn.hidden = true;
   if (els.checkButton) {
@@ -7721,7 +7721,7 @@ function finalizeProblem(correct, { unsure = false } = {}) {
       session.bestStreak = Math.max(session.bestStreak, session.streak);
       if (session.streak > 0 && session.streak % 5 === 0) chime("streak");
     }
-    const conf = state.confidence || "certain";
+    const conf = state.confidence;
     const assisted = isRevision || state.initialSupport || state.hintBeforeFirst || !firstCorrect;
     let title = isRevision ? t("Answer revised") : assisted ? t("Good strategy work") : "Correct";
     let copy = state.item.explanation;
@@ -7735,7 +7735,7 @@ function finalizeProblem(correct, { unsure = false } = {}) {
     } else if (conf === "thinking") {
       title = "Strategy Success! 🦊💡";
       copy = `${state.item.explanation} — Working through the steps paid off!`;
-    } else {
+    } else if (conf === "certain") {
       title = "Lightning Recall! 🦁⚡";
     }
     (session.outcomes ||= []).push(isRevision ? "revised" : assisted ? "help" : "own");
@@ -7748,7 +7748,7 @@ function finalizeProblem(correct, { unsure = false } = {}) {
     (session.outcomes ||= []).push("missed");
     session.streak = 0;
     session.missed.push({ skill: state.item.skill, item: state.item });
-    const conf = state.confidence || "certain";
+    const conf = state.confidence;
     let title = lostStreak ? "Incorrect — new streak starts now" : "Incorrect";
     let copy = `${state.item.hint} ${state.item.explanation}`;
     if (conf === "curious") {
@@ -10204,36 +10204,8 @@ const FluencyTelemetryHUD = {
   },
   render() {
     if (!els.drillPanel) return;
-    let bar = document.querySelector("#fluency-micro-hud");
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.id = "fluency-micro-hud";
-      bar.className = "fluency-micro-hud";
-      els.drillPanel.insertBefore(bar, els.drillPanel.firstChild);
-    }
+    // Teacher diagnostics only (Shift + F). Students see the skill name and the session trail, not these measures.
     const stats = this.getStats();
-    const streak = state.session?.streak || 0;
-    const domainTitle = state.item?.skill
-      ? `${state.item.skill.strand}: ${state.item.skill.title}`
-      : `Grade ${state.grade} Fluency`;
-    const activeBadge = stats.badges.at(-1) || "Anchor 5 Explorer";
-    bar.innerHTML = `
-      <div class="fluency-hud-domain">
-        <span class="focus-orbit-wrap">
-          <svg class="focus-orbit-svg" width="32" height="32" viewBox="0 0 36 36" style="background:#FFFFFF" role="img" aria-label="Calm 68 BPM Focus Orbit">
-            <circle cx="18" cy="18" r="14" fill="#f0fdfa" stroke="#99f6e4" stroke-width="2"/>
-            <circle class="focus-orbit-ring" cx="18" cy="18" r="8" fill="#0f766e"/>
-          </svg>
-          <span>Focus Orbit</span>
-        </span>
-        <span>· ${escapeHtml(domainTitle)}</span>
-      </div>
-      <div class="fluency-hud-metrics">
-        <span class="fluency-hud-pill ${streak >= 3 ? "is-flow-glow" : ""}">Focus Level: ${streak >= 5 ? "Deep Flow" : streak >= 2 ? "Steady" : "Building"}</span>
-        <span class="fluency-hud-pill">Strategy Badge: ${escapeHtml(activeBadge)}</span>
-        <span class="fluency-hud-pill">ARR: ${stats.arr}%</span>
-      </div>
-    `;
     let drawer = document.querySelector("#fluency-telemetry-hud-drawer");
     if (!drawer) {
       drawer = document.createElement("section");
@@ -10241,7 +10213,7 @@ const FluencyTelemetryHUD = {
       drawer.className = "fluency-telemetry-drawer";
       drawer.setAttribute("aria-label", "Fluency Strategy Diagnostic Telemetry");
       drawer.hidden = !fluencyNextGenState.telemetryOpen;
-      bar.insertAdjacentElement("afterend", drawer);
+      els.drillPanel.prepend(drawer);
     }
     drawer.hidden = !fluencyNextGenState.telemetryOpen;
     const zpdStore = SpacedZPDEngine.load();
