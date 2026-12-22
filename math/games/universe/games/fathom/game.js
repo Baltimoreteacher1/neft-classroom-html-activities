@@ -35,12 +35,13 @@ const ICON = {
   chain: '<g fill="none" stroke="#e6b455" stroke-width="4"><rect x="3" y="13" width="20" height="13" rx="6"/><rect x="17" y="15" width="20" height="13" rx="6"/></g>',
   trim: '<path d="M4 14h32M20 6v28" stroke="#e6b455" stroke-width="4"/><rect x="3" y="18" width="10" height="12" fill="#c98a1f"/><rect x="27" y="18" width="10" height="12" fill="#41545c"/>',
   raft: '<rect x="4" y="24" width="32" height="7" rx="3" fill="#8a5a34"/><rect x="8" y="10" width="11" height="13" fill="#c98a1f"/><rect x="22" y="14" width="10" height="9" fill="#a84f31"/>',
+  reel: '<circle cx="20" cy="20" r="14" fill="#41545c" stroke="#e6b455" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="none" stroke="#c9a46a" stroke-width="5"/><path d="M27 30q4 6 9 4" stroke="#c9a46a" stroke-width="3" fill="none"/>',
   glass: '<circle cx="20" cy="20" r="15" fill="#2a8a8c" stroke="#e6b455" stroke-width="4"/><path d="M12 16q4-6 11-6" stroke="#f4ecd8" stroke-width="3" fill="none"/>',
   lift: '<path d="M20 4v10" stroke="#e6b455" stroke-width="3"/><path d="M10 14h20l4 22H6z" fill="#41545c" stroke="#f4ecd8" stroke-width="2"/>',
 };
 
 /** Where on the deck each fitting lives, in the picture's own units. */
-const SPOT = { wheel: [-130, -84], drum: [-130, -152], glass: [-372, -92], flask: [4, -122], rack: [4, -122], hook: [46, 6], lift: [46, 6], trim: [-40, 16], raft: [-210, 22], chain: [-210, 22] };
+const SPOT = { reel: [-300, -150], wheel: [-130, -84], drum: [-130, -152], glass: [-372, -92], flask: [4, -122], rack: [4, -122], hook: [46, 6], lift: [46, 6], trim: [-40, 16], raft: [-210, 22], chain: [-210, 22] };
 const kindOf = (f) => (f.side === "lift" ? "lift" : f.kind);
 
 /** The shell's camera only carries the frame's size: Fathom's picture frames itself. */
@@ -69,6 +70,7 @@ class Fathom extends UniverseGame {
       mech("wind-cable", "wind an amount onto a drum marked in another unit", "the same length in the drum's unit", "the bell goes exactly that far", "short of the ledge, on it, or a pile of spare cable", "accuracy decision with the amounts"),
       mech("load-ballast", "load an amount in the stock's unit to match a tag in another", "equal weights in different units", "the bell sinks level or rolls", "which side drops", "accuracy decision with the load"),
       mech("fill-air", "pack gallon and quart flasks, or set litres", "one amount made from two units", "the bell breathes what was filled", "fog, a cork, or a clear window; spare slots carry lamps", "accuracy decision with the flasks"),
+      mech("choose-reel", "pick a cable reel marked in another unit", "compare lengths in one unit", "a short reel runs out; a long one will not lift", "where the bell stops", "accuracy decision with the reels"),
       mech("choose-raft", "choose two chests marked in different units", "compare in one unit before adding", "the raft rises or sinks", "the chests settle back or come up", "accuracy decision with the chests"),
       mech("chain-ratios", "shackle unit ratios and set both numbers on each", "units cancel; each ratio equals one", "a lamp hangs where the ratios say, the bell where the number says", "lamp and bell together or apart", "accuracy decision with chain and drum; tag for an inverted ratio"),
       mech("close-joint", "close a fitting with a rigid pin or a spring", "rounded factors give an approximate amount", "a pin will not seat on a rounded plate", "pin seats or grinds", "first choice recorded as reasoning"),
@@ -187,21 +189,39 @@ class Fathom extends UniverseGame {
     if (!this.bench || this.bench.hidden || w?.phase !== "deck") return;
     const c = this.stage.cam;
     const v = this.view;
-    const at = `${v.x},${v.y},${v.scale},${c.x.toFixed(1)},${c.y.toFixed(1)},${c.s.toFixed(3)},${this.canvas.offsetLeft}`;
+    const tags = this.stage.tagged;
+    const at = `${v.x},${v.y},${v.scale},${c.x.toFixed(1)},${c.y.toFixed(1)},${c.s.toFixed(3)},${this.canvas.offsetLeft},${tags.map((t) => `${t.x.toFixed(0)}:${t.y.toFixed(0)}:${t.w.toFixed(0)}`)}`;
     if (at === this.pinned) return;
     this.pinned = at;
     const frame = this.$("frame");
     const to = ([x, y]) => [this.canvas.offsetLeft + (v.W / 2 + (x - c.x) * c.s) * v.scale, this.canvas.offsetTop + (y - c.y) * c.s * v.scale];
-    let prev = null;
+    // The numbers on the tags are never covered: a mark steps aside from them and from each other.
+    const taken = tags.map((t) => {
+      const [x, y] = to([t.x, t.y]);
+      return { x, y, w: t.w * c.s * v.scale, h: t.h * c.s * v.scale };
+    });
+    const hits = (a) => taken.some((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 2);
+    // Marks stay in the picture: under the top bar, and left of the controls on a short screen.
+    const roof = this.canvas.offsetTop;
+    const wall = v.mode === "side" ? this.bench.querySelector(".rig").offsetLeft : frame.clientWidth;
     for (const node of this.bench.querySelectorAll("[data-spot]")) {
       const [x, y] = to(SPOT[node.dataset.spot]);
-      const half = node.offsetWidth / 2;
-      const left = Math.max(half + 4, Math.min(frame.clientWidth - half - 4, x));
-      // Marks that would sit on one another step down.
-      const top = prev && Math.abs(prev.x - left) < half + prev.half && Math.abs(prev.y - y) < 46 ? prev.y + 48 : y;
-      node.style.left = `${left}px`;
-      node.style.top = `${top}px`;
-      if (node.classList.contains("tab")) prev = { x: left, y: top, half };
+      const w = node.offsetWidth;
+      const h = node.offsetHeight;
+      const place = (dx, dy) => ({ x: Math.max(w / 2 + 4, Math.min(wall - w / 2 - 4, x + dx * (w / 2 + 8))), y: Math.max(roof + h / 2 + 2, y + dy * 24), w, h });
+      let best = place(0, 0);
+      if (node.classList.contains("tab")) {
+        const tries = [[0, 0], [0, -2], [0, 2], [2, 0], [-2, 0], [2, -2], [-2, -2], [0, -4], [2, 2], [-2, 2], [4, 0], [-4, 0], [0, 4], [4, -2], [-4, -2]];
+        for (const [dx, dy] of tries) {
+          const spot = place(dx, dy);
+          if (hits(spot)) continue;
+          best = spot;
+          break;
+        }
+        taken.push(best);
+      }
+      node.style.left = `${best.x}px`;
+      node.style.top = `${best.y}px`;
     }
     const wheel = this.bench.querySelector(".wheel.on-drum");
     if (wheel) wheel.style.setProperty("--d", `${Math.max(96, 92 * c.s * v.scale)}px`);
@@ -280,8 +300,8 @@ class Fathom extends UniverseGame {
   }
   /** Set something on a fitting. */
   set(a) {
-    this.act(a);
     this.line = "";
+    this.act(a);
     this.paint();
   }
 
@@ -327,6 +347,8 @@ class Fathom extends UniverseGame {
         return say("job_trim", { amt });
       case "raft":
         return say("job_raft", { cap: f.cap });
+      case "reel":
+        return say("job_reel", { amt });
       case "chain": {
         const to = fitting(this.world, f.to);
         return say("job_chain", { from: unitName(to.tag.u, lang), to: unitName(to.unit, lang) });
@@ -361,6 +383,7 @@ class Fathom extends UniverseGame {
   deck(b) {
     const w = this.world;
     if (!w.d.fits.some((f) => f.id === this.tab)) this.tab = w.d.fits[0].id;
+    this.$("frame").toggleAttribute("data-chain", this.tab === "chain");
     const marks = el("div.marks", { role: "group", "aria-label": this.t("tabs") });
     for (const f of w.d.fits) {
       const kind = kindOf(f);
@@ -399,6 +422,8 @@ class Fathom extends UniverseGame {
     if (!this.note) return;
     this.note.textContent = this.line;
     this.note.hidden = !this.line;
+    // On a small screen the controls scroll: what was just said is brought into sight.
+    if (this.line) this.note.scrollIntoView({ block: "nearest" });
   }
 
   plate(text) {
@@ -562,9 +587,20 @@ class Fathom extends UniverseGame {
       this.plate(plateLine("kg", "lb", this.lang)),
       this.stepper(this.t("kgBlock"), () => this.world.set.trim.blocks, (by) => this.set({ type: "blocks", by: Math.max(-BLOCKS, by) })),
       el("p.sub", null, this.t("discs", { max: DISC_MAX })),
-      el("div.amount", null, el("label", null, input, el("b", null, "lb"))),
-      this.joint(f) || "",
+      el("div.winder", null, el("div.amount", null, el("label", null, input, el("b", null, "lb"))), this.joint(f) || ""),
     );
+    return true;
+  }
+
+  fit_reel(body, f) {
+    const row = el("div.reels", { role: "group", "aria-label": this.t("tab_reel") });
+    f.reels.forEach((r, i) => {
+      const btn = el("button", { type: "button", "aria-label": this.t("reel", { amt: amount(r.v, r.u, this.lang) }), on: { click: () => this.set({ type: "reel", i }) } },
+        svg(ICON.reel), el("b", null, `${this.n(r.v)} ${sym(r.u, this.lang)}`));
+      this.painters.push(() => btn.setAttribute("aria-pressed", String(this.world.set.reel.pick === i)));
+      row.append(btn);
+    });
+    body.append(row);
     return true;
   }
 
@@ -613,7 +649,7 @@ class Fathom extends UniverseGame {
         turn.dataset.k = "flip";
         const off = tool("unlink", "linkOff", "✕");
         off.dataset.k = "unlink";
-        const node = el(`div.link${l.holds ? ".holds" : ""}`, null, half(l, i, "top", l.top), half(l, i, "bot", l.bottom), el("div.tools2", null, turn, off));
+        const node = el("div.link", null, half(l, i, "top", l.top), half(l, i, "bot", l.bottom), el("div.tools2", null, turn, off));
         node.addEventListener("keydown", (e) => {
           if (e.code === "KeyR") {
             e.preventDefault();
@@ -636,10 +672,9 @@ class Fathom extends UniverseGame {
     });
     this.painters.push(() => {
       const c = chainState(this.world);
-      // Cancelled units are struck through; the chain never shows what it comes to.
-      rail.querySelectorAll(".link").forEach((node, i) => node.classList.toggle("holds", !!c.links[i]?.holds));
-      status.textContent = !c.links.length ? this.t("noLinks") : c.closed ? this.t("shackled", { unit: unitName(to.unit, lang) }) : this.t("hanging");
-      status.classList.toggle("good", c.closed);
+      // Nothing here says whether the units cancel: the lamp does, after the lever.
+      status.textContent = c.links.length ? "" : this.t("noLinks");
+      status.hidden = c.links.length > 0;
     });
     rows();
     body.append(tray, rail, status);
@@ -666,6 +701,7 @@ class Fathom extends UniverseGame {
       w.d.fits.map((f) => {
         const s = w.set[f.id];
         if (f.kind === "rack") return `${s.g} gal + ${s.q} qt`;
+        if (f.kind === "reel") return `${show(f.reels[s.pick].v, lang)} ${f.reels[s.pick].u}`;
         if (f.kind === "raft") return s.pick.map((i) => `${show(f.chests[i].v, lang)} ${f.chests[i].u}`).join(" + ");
         if (f.kind === "chain") return chainState(w).links.map((l) => `${show(l.t, lang)} ${l.top}/${show(l.b, lang)} ${l.bottom}`).join(" × ");
         if (f.kind === "trim") return `${s.blocks} × 5 kg + ${s.text} lb`;
@@ -716,10 +752,8 @@ class Fathom extends UniverseGame {
       this.act({ type: "take", i: 0 }, "Came back up", "Subió");
       this.graded = null;
       this.tab = "";
-      if (this.world.phase !== "done") {
-        this.build();
-        this.bench.querySelector(".tab")?.focus();
-      }
+      this.build();
+      if (this.world.phase !== "done") this.bench.querySelector(".tab")?.focus();
     }, ".lever.ready");
     b.append(el("div.ribbon", null, this.note, el("p.story", null, this.t(`s_${scene}`)), el("div.row.takes", null, up)));
   }

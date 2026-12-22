@@ -54,10 +54,11 @@ export function fair(v, from, to) {
 }
 const fairList = (list, from, to) => list.filter((v) => fair(v, from, to));
 
-const MILES = fairList(range(20, 95, 5), "km", "mi");
+const DEEP_FT = fairList(range(40, 200, 10), "ft", "m");
 const PORT_KG = fairList(range(8, 45), "kg", "lb");
 const PORT_LB = fairList(range(30, 95, 5), "lb", "kg");
-const AIR_L = fairList(range(8, 40), "L", "qt");
+const AIR_QT = fairList(range(8, 40), "qt", "L");
+const CHEST_LB = fairList(range(30, 90, 5), "lb", "kg");
 const CHEST_KG = fairList(range(12, 45), "kg", "lb");
 const LENS_LB = fairList(range(30, 90, 2), "lb", "kg");
 const TRIM_KG = range(17, 24).filter((t) => trimWays(t).length > 1);
@@ -98,6 +99,34 @@ export function raftFair(f) {
   return floats.length === 2 && loads.some(([a, , bare]) => bare <= f.cap && a > f.cap);
 }
 
+// ---------- reels ----------
+const INCHES = { in: 1, ft: 12, yd: 36, m: 100 / 2.54 };
+/**
+ * Three reels for a depth of `n` in `from`, each marked in one of `units`: one falls short,
+ * one reaches, one is far longer than needed. Which mark goes where turns with the number.
+ */
+export function reel(n, from, units) {
+  const need = n * INCHES[from];
+  const h = hashString(`reel/${n}/${from}`);
+  const r = seeded(h);
+  const marked = (factorOf, u) => {
+    const step = u === "yd" || u === "m" ? 0.5 : 1;
+    const x = (need * factorOf) / INCHES[u] / step;
+    return { v: of((factorOf < 1 ? Math.floor(x) : Math.ceil(x)) * step), u };
+  };
+  const order = units.length > 2 ? [...units] : [...units, units[Math.floor(r() * units.length)]];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const reels = [marked(0.9, order[0]), marked(1.05, order[1]), marked(1.45, order[2])];
+  for (let i = reels.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [reels[i], reels[j]] = [reels[j], reels[i]];
+  }
+  return { id: "reel", kind: "reel", tag: tag(n, from), reels };
+}
+
 // ---------- the links of 3-10 ----------
 const FT_IN = ["ft", "in"];
 const YD_FT = ["yd", "ft"];
@@ -115,7 +144,7 @@ const one = (scene, first, from, make) => dive(scene, first, from, make);
 export const LEVELS = [
   { id: "3-6-meet", dives: [
     one("steps", 10, range(3, 25), (n) => ({ fits: [drum(n, "ft", "in")] })),
-    one("window", 96, range(48, 300, 6), (n) => ({ fits: [drum(n, "in", "ft")] })),
+    one("window", 96, range(48, 300, 12), (n) => ({ fits: [reel(n, "in", ["in", "ft", "yd"]), drum(n, "in", "ft")] })),
   ] },
   { id: "3-6-stretch", dives: [
     dive("gate", [14, 144, 26], null, ([a, b, c]) => ({ fits: [drum(a, "yd", "ft"), value("hook", "hook", b, "oz", "lb"), rack(c, 8)] }),
@@ -127,17 +156,17 @@ export const LEVELS = [
       (r) => [12 * pick(r, range(6, 25)), pick(r, range(3, 20)), 100 * pick(r, range(12, 95))]),
   ] },
   { id: "3-7-meet", dives: [
-    one("buoy", 50, MILES, (n) => ({ fits: [sprung(drum(n, "km", "mi"))] })),
+    one("buoy", 100, DEEP_FT, (n) => ({ fits: [reel(n, "ft", ["m", "ft"]), sprung(drum(n, "ft", "m"))] })),
     one("statue", 10, PORT_KG, (n) => ({ fits: [{ ...sprung(value("hook", "hook", n, "kg", "lb")), side: "star" }] })),
     one("bench", 40, PORT_LB, (n) => ({ fits: [{ ...sprung(value("hook", "hook", n, "lb", "kg")), side: "port" }] })),
   ] },
   { id: "3-7-stretch", dives: [
-    dive("porthole", [8, 12], null, ([a, b]) => ({ fits: [sprung({ ...drum(a, "in", "cm"), id: "glass", kind: "glass" }), sprung(value("flask", "flask", b, "L", "qt"))] }),
-      (r) => [pick(r, range(4, 30)), pick(r, AIR_L)]),
+    dive("porthole", [8, 12], null, ([a, b]) => ({ fits: [sprung({ ...drum(a, "in", "cm"), id: "glass", kind: "glass" }), sprung(value("flask", "flask", b, "qt", "L"))] }),
+      (r) => [pick(r, range(4, 30)), pick(r, AIR_QT)]),
     one("keel", 20, TRIM_KG, (n) => ({ fits: [trim(n)] })),
   ] },
   { id: "3-7-catch", dives: [
-    one("chest", 25, CHEST_KG, (n) => ({ fits: [{ ...sprung(value("hook", "hook", n, "kg", "lb")), side: "lift" }] })),
+    one("chest", 55, CHEST_LB, (n) => ({ fits: [{ ...sprung(value("hook", "hook", n, "lb", "kg")), side: "lift" }] })),
     dive("raft", null, null, ({ lift, ...f }) => ({ fits: [sprung({ ...value("flask", "hook", lift, "kg", "lb"), id: "lift", side: "lift" }), f] }), raftAndLift),
   ] },
   { id: "3-10-meet", dives: [
@@ -149,7 +178,7 @@ export const LEVELS = [
     one("glasshouse", 10, range(4, 25), (n) => ({ fits: [chain("drum", [IN_CM, YD_FT, FT_IN]), sprung(drum(n, "ft", "cm"))] })),
   ] },
   { id: "3-10-catch", dives: [
-    one("shaft", 96, range(15, 99, 3), (n) => ({ fits: [chain("drum", [FT_IN, YD_FT]), drum(n, "ft", "yd")] })),
+    one("shaft", 32, range(12, 44), (n) => ({ fits: [chain("drum", [FT_IN, YD_FT]), drum(n, "yd", "ft")] })),
     one("cradle", 80, range(48, 192, 16), (n) => ({ fits: [chain("hook", [LB_OZ]), value("hook", "hook", n, "oz", "lb")] })),
     dive("dome", [20, 26, 44], null, ([a, b, c]) => ({ fits: [
       chain("drum", [M_CM, YD_FT, IN_CM, FT_IN]), sprung(drum(a, "yd", "m")), rack(b, 8), { ...sprung(value("hook", "hook", c, "lb", "kg")), side: "lens" },
@@ -173,7 +202,7 @@ function pick(r, list) {
 
 /** What a fitting has to come to, as a key: two deals with the same key would repeat an answer. */
 export function answers(spec) {
-  return spec.fits.map((f) => (f.kind === "chain" ? "" : f.kind === "raft" ? JSON.stringify([f.cap, f.chests]) : f.kind === "trim" || f.kind === "rack" ? String(f.tag.v) : String(target(f.tag.v, f.tag.u, f.unit).need)));
+  return spec.fits.map((f) => (f.kind === "chain" || f.kind === "reel" ? "" : f.kind === "raft" ? JSON.stringify([f.cap, f.chests]) : f.kind === "trim" || f.kind === "rack" ? String(f.tag.v) : String(target(f.tag.v, f.tag.u, f.unit).need)));
 }
 
 /** The numbers of one dive for one salt. Pure: the same salt always deals the same dive. */
@@ -183,6 +212,7 @@ export function deal(level, index, salt, seed = 0) {
   if (!salt) return out(d.first ?? AUTHORED_RAFT);
   const h = hashString(`${LEVELS[level].id}/${index}/${seed}`);
   const before = answers(deal(level, index, salt - 1, seed));
+  const authored = answers(out(d.first ?? AUTHORED_RAFT));
   for (let k = 0; k < 40; k++) {
     let v;
     if (d.from) {
@@ -196,7 +226,7 @@ export function deal(level, index, salt, seed = 0) {
     } else v = d.key(seeded(h + salt * 7919 + k * 104729));
     const spec = out(v);
     // No single amount may be the same as the one just shown.
-    if (answers(spec).every((a, i) => !a || a !== before[i])) return spec;
+    if (answers(spec).every((a, i) => !a || (a !== before[i] && a !== authored[i]))) return spec;
   }
-  return out(d.first ?? AUTHORED_RAFT);
+  throw new Error(`no fresh numbers for ${LEVELS[level].id}/${index}/${salt}`);
 }

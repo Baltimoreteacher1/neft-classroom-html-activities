@@ -15,11 +15,23 @@ export async function drive({ host, u, fail, axe }) {
   const bench = host.locator("#bench");
   const need = () =>
     u(() => {
-      const f = window.__universe.world.d.fits[0];
+      const fits = window.__universe.world.d.fits;
+      const f = fits.find((x) => x.kind === "drum");
       const v = f.tag.v[0] / f.tag.v[1];
-      return { n: v, unit: f.unit, answer: f.unit === "in" ? v * 12 : v / 12 };
+      const reel = fits.find((x) => x.kind === "reel");
+      const inches = { in: 1, ft: 12, yd: 36 };
+      const long = reel?.reels.map((r) => (r.v[0] / r.v[1]) * inches[r.u]);
+      const pick = reel
+        ? long.indexOf(Math.min(...long.filter((x) => x >= v * inches[f.tag.u])))
+        : -1;
+      return { n: v, unit: f.unit, pick, answer: f.unit === "in" ? v * 12 : v / 12 };
     });
-  const wind = async (value) => {
+  const wind = async (value, pick = -1) => {
+    if (pick >= 0) {
+      await bench.locator('.tab[data-spot="reel"]').click();
+      await bench.locator(".reels button").nth(pick).click();
+      await bench.locator('.tab[data-spot="drum"]').click();
+    }
     await bench.getByRole("textbox").fill(String(value));
     await bench.getByRole("button", { name: "Pull the lever" }).click();
     return u("window.payOut()");
@@ -36,8 +48,26 @@ export async function drive({ host, u, fail, axe }) {
 
   for (let dive = 0; dive < 2; dive++) {
     const d = await need();
-    if ((await wind(d.answer)) !== "ledge")
+    if ((await wind(d.answer, d.pick)) !== "ledge")
       return fail(`${d.answer} ${d.unit} did not reach the ledge`);
     await bench.locator(".takes button").first().click({ timeout: 8000 });
   }
+
+  // On a phone the end card must be reachable: nothing of ours may lie over Next or Replay.
+  const page = host.page();
+  const wide = page.viewportSize();
+  for (const [width, height] of [
+    [390, 844],
+    [360, 640],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(400);
+    for (const name of ["Next level", "Replay this path"])
+      await host
+        .getByRole("button", { name })
+        .click({ trial: true, timeout: 3000 })
+        .catch(() => fail(`"${name}" is covered at ${width}x${height}`));
+  }
+  await page.setViewportSize(wide);
 }

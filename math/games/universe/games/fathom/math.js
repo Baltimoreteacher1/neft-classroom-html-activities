@@ -100,13 +100,19 @@ export const unitName = (u, lang, plural = true) => UNITS[u][lang][plural ? 1 : 
 /** How many `to` in 1 `from`, exactly (same kind of measure). */
 export const factor = (from, to) => div(UNITS[from].size, UNITS[to].size);
 
-// The rounded plates of 3-7: what is engraved, and every other route the lesson shows.
-const P = (a, b, plate, ...others) => ({ from: a, to: b, plate, routes: [plate, ...others] });
+// The rounded plates of 3-7. `mark` is what is engraved: one plate for both directions, so
+// whether to multiply or divide comes from the units. `plate` is that fact applied this way.
+const P = (a, b, mark, plate, ...others) => ({ from: a, to: b, mark, plate, routes: [plate, ...others] });
+const KG_LB = ["kg", 2.2, "lb"];
+const M_FT = ["m", 3.3, "ft"];
+const L_QT = ["L", 1.06, "qt"];
 export const PLATES = {
-  "km-mi": P("km", "mi", ["*", 0.6], ["/", 1.6], ["/", 1.609], ["*", 0.621371]),
-  "kg-lb": P("kg", "lb", ["*", 2.2], ["/", 0.45], ["/", 0.454], ["*", 2.204623]),
-  "lb-kg": P("lb", "kg", ["*", 0.45], ["/", 2.2], ["*", 0.454], ["*", 0.453592]),
-  "L-qt": P("L", "qt", ["*", 1.06], ["/", 0.946], ["*", 1.056688]),
+  "m-ft": P("m", "ft", M_FT, ["*", 3.3], ["*", 3.28], ["*", 3.28084], ["/", 0.3048], ["/", 0.3]),
+  "ft-m": P("ft", "m", M_FT, ["/", 3.3], ["/", 3.28], ["/", 3.28084], ["*", 0.3048], ["*", 0.3]),
+  "kg-lb": P("kg", "lb", KG_LB, ["*", 2.2], ["/", 0.45], ["/", 0.454], ["*", 2.204623]),
+  "lb-kg": P("lb", "kg", KG_LB, ["/", 2.2], ["*", 0.45], ["*", 0.454], ["*", 0.453592]),
+  "L-qt": P("L", "qt", L_QT, ["*", 1.06], ["/", 0.946], ["*", 1.056688]),
+  "qt-L": P("qt", "L", L_QT, ["/", 1.06], ["*", 0.946], ["/", 1.056688]),
 };
 const by = (v, [op, k]) => (op === "*" ? mul(v, of(k)) : div(v, of(k)));
 
@@ -123,7 +129,8 @@ export function target(tag, from, to) {
   if (p) {
     const all = p.routes.flatMap((r) => {
       const x = by(v, r);
-      return [x, round(x, 0), round(x, 1), round(x, 2)];
+      // Cut off after two places counts too: 23 ÷ 1.06 typed as 21.69 is the same work.
+      return [x, round(x, 0), round(x, 1), round(x, 2), frac(Math.floor((100 * x[0]) / x[1]), 100)];
     });
     all.sort(cmp);
     return { exact: false, cross, need: by(v, p.plate), lo: all[0], hi: all[all.length - 1], plate: key };

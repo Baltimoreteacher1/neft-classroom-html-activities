@@ -40,7 +40,7 @@ const SIZE = {
   mL: 1,
   L: 1000,
 };
-const PLATE = { "km-mi": 0.6, "kg-lb": 2.2, "lb-kg": 0.45, "L-qt": 1.06 };
+const PLATE = { "ft-m": 1 / 3.3, "kg-lb": 2.2, "lb-kg": 1 / 2.2, "L-qt": 1.06, "qt-L": 1 / 1.06 };
 const val = (f) => f[0] / f[1];
 const num = (f) => val(f.tag.v);
 function answer(x, from, to) {
@@ -66,7 +66,12 @@ const apply = (w, a) => {
 function solve(w, way = 0) {
   const acts = [];
   for (const f of w.d.fits) {
-    if (f.kind === "rack") {
+    if (f.kind === "reel") {
+      const long = f.reels.map((r) => (r.v[0] / r.v[1]) * SIZE[r.u]);
+      const need = num(f) * SIZE[f.tag.u];
+      const pick = long.indexOf(Math.min(...long.filter((x) => x >= need - 1e-9)));
+      acts.push({ type: "reel", i: pick });
+    } else if (f.kind === "rack") {
       const ways = L.rackWays(f.need, f.slots);
       const [g, q] = ways[way % ways.length];
       assert.equal(g * 4 + q, f.need);
@@ -158,14 +163,16 @@ test("the design's table of accepted roundings comes out of the rule", () => {
   const band = (v, a, b) => [M.target(v, a, b).lo, M.target(v, a, b).hi].map(M.val);
   const near = (got, want) =>
     got.forEach((x, i) => assert.ok(Math.abs(x - want[i]) < 0.006, `${got} vs ${want}`));
-  near(band(50, "km", "mi"), [30, 31.3]);
+  near(band(100, "ft", "m"), [30, 30.5]);
   near(band(10, "kg", "lb"), [22, 22.22]);
   near(band(40, "lb", "kg"), [18, 18.2]);
+  near(band(12, "qt", "L"), [11, 11.4]);
   near(band(12, "L", "qt"), [12.68, 13]);
   near(band(25, "kg", "lb"), [55, 56]);
   near(band(30, "kg", "lb"), [66, 67]);
   for (const [v, a, b, wrong] of [
-    [50, "km", "mi", [50, 83.3]],
+    [100, "ft", "m", [100, 330]],
+    [12, "qt", "L", [12, 12.72]],
     [10, "kg", "lb", [10, 4.5, 12.2]],
     [40, "lb", "kg", [40, 88]],
     [12, "L", "qt", [12, 11.32]],
@@ -234,8 +241,27 @@ function truth(w) {
   if (r.key === "missAirLess" || r.key === "missAirMore") {
     const f = fit(["rack", "flask"])[0];
     const d = f.kind === "rack" ? Math.sign(w.set.rack.g * 4 + w.set.rack.q - f.need) : off(f);
-    return d === (r.key === "missAirLess" ? -1 : 1);
+    const share =
+      f.kind === "rack" ? (w.set.rack.g * 4 + w.set.rack.q) / f.need : set(f) / right(f);
+    // "Far more" is kept for amounts that are far more.
+    return d === (r.key === "missAirLess" ? -1 : 1) && (r.key !== "missAirMore" || share > 1.2);
   }
+  if (r.key === "missAirBit") {
+    const f = fit(["rack", "flask"])[0];
+    const share =
+      f.kind === "rack" ? (w.set.rack.g * 4 + w.set.rack.q) / f.need : set(f) / right(f);
+    return share > 1 && share < 1.3;
+  }
+  if (r.key === "missReelShort" || r.key === "missReelLong") {
+    const f = fit(["reel"])[0];
+    const long = f.reels.map((x) => (x.v[0] / x.v[1]) * SIZE[x.u]);
+    const need = num(f) * SIZE[f.tag.u];
+    const mine = long[w.set.reel.pick];
+    return r.key === "missReelShort"
+      ? mine < need
+      : mine >= need && long.some((x) => x >= need && x < mine);
+  }
+  if (r.key === "missOpen") return !R.chainState(w).closed && r.lamp === null;
   const m = r.key.match(/^miss_(\w+?)_(less|more)$/);
   if (m) {
     const [, side, way] = m;
@@ -291,6 +317,16 @@ const IDEAS = {
   galAsQt: (f, _s) => f.kind === "rack" && { g: 0, q: Math.min(f.need, f.slots) },
   extraFlask: (f, s) =>
     f.kind === "rack" && (s.g + s.q < f.slots ? { g: s.g, q: s.q + 1 } : { g: s.g, q: s.q - 1 }),
+  shortReel: (f) =>
+    f.kind === "reel" && {
+      pick: f.reels.map((_, i) => i).find((i) => M.val(R.reelLength(f, i)) < num(f)),
+    },
+  longReel: (f) => {
+    if (f.kind !== "reel") return false;
+    const long = f.reels.map((_, i) => M.val(R.reelLength(f, i)));
+    return { pick: long.indexOf(Math.max(...long)) };
+  },
+  aDrop: (f, s) => f.kind === "flask" && { text: text(M.val(M.parse(s.text)) * 1.08) },
   sinkers: (f) => {
     if (f.kind !== "raft") return false;
     const p = L.PAIRS.find((pair) => pair.reduce((t, k) => t + L.pounds(f.chests[k]), 0) > f.cap);
@@ -399,13 +435,24 @@ test("a miss deals new numbers, and reload, restart and rewind cannot bring the 
     for (let salt = 0; salt < SALTS; salt++) {
       const a = L.answers(L.deal(l, i, salt, 7));
       const b = L.answers(L.deal(l, i, salt + 1, 7));
+      const authored = L.answers(L.deal(l, i, 0, 7));
+      b.forEach(
+        (x, k) =>
+          x &&
+          assert.notEqual(
+            x,
+            authored[k],
+            `${L.LEVELS[l].id}/${i}/${salt + 1} re-deals the first numbers`,
+          ),
+      );
       a.forEach((x, k) => x && assert.notEqual(x, b[k], `${L.LEVELS[l].id}/${i}/${salt}`));
     }
     const w = world(l, i, 0);
     const before = JSON.stringify(w.d);
     for (const act of solve(w)) apply(w, act);
     const t = w.d.fits[0];
-    if (t.kind === "rack" || t.kind === "chain")
+    if (t.kind === "reel") w.set.reel.pick = (R.reelFor(t) + 1) % 3;
+    else if (t.kind === "rack" || t.kind === "chain")
       apply(
         w,
         t.kind === "rack"
@@ -506,25 +553,97 @@ test("no shortcut and no constant guess wins often", (t) => {
   assert.equal(rate["3-6-catch/0"].multiply + rate["3-6-catch/0"].divide, 0);
 });
 
-test("neither always-multiply nor always-divide gets through any level", () => {
-  const big = (f) => Math.max(M.val(M.factor(f.tag.u, f.unit)), M.val(M.factor(f.unit, f.tag.u)));
-  const habits = { multiply: (f) => num(f) * big(f), divide: (f) => num(f) / big(f) };
+// The number engraved on the plate a student is looking at.
+const engraved = (f) =>
+  M.PLATES[`${f.tag.u}-${f.unit}`]?.mark[1] ??
+  Math.max(SIZE[f.tag.u] / SIZE[f.unit], SIZE[f.unit] / SIZE[f.tag.u]);
+
+test("neither always-multiply nor always-divide by the plate gets through any level", () => {
+  const habits = { multiply: (f) => num(f) * engraved(f), divide: (f) => num(f) / engraved(f) };
   L.LEVELS.forEach((lv, l) => {
     for (const [name, make] of Object.entries(habits))
       for (let salt = 0; salt < 60; salt++) {
-        // A habit gets a dive only if it sets every amount; rack, raft and trim are not amounts.
+        // Grant the habit every choice that is not an amount; it still has to set each amount.
         const passes = lv.dives.every((_, i) =>
           world(l, i, salt)
-            .d.fits.filter((f) => f.kind !== "chain")
-            .every(
-              (f) =>
-                !["rack", "raft", "trim"].includes(f.kind) &&
-                R.judgeValue(f, { text: text(make(f)), joint: f.joint ? "spring" : "" }).ok,
+            .d.fits.filter((f) => !["chain", "reel", "raft", "rack"].includes(f.kind))
+            .every((f) =>
+              f.kind === "trim"
+                ? L.trimWays(num(f)).some(
+                    (b) =>
+                      Math.abs(
+                        text((num(f) - 5 * b) * 2.2) -
+                          (name === "multiply" ? (num(f) - 5 * b) * 2.2 : -1),
+                      ) < 1e-6,
+                  )
+                : R.judgeValue(f, {
+                    text: text(Math.round(make(f) * 100) / 100),
+                    joint: f.joint ? "spring" : "",
+                  }).ok,
             ),
         );
         assert.ok(!passes, `${name} gets through ${lv.id} on deal ${salt}`);
       }
   });
+});
+
+test("one plate serves both directions, so it does not say which way to work", () => {
+  for (const [a, b] of [
+    ["kg", "lb"],
+    ["ft", "m"],
+    ["qt", "L"],
+  ])
+    assert.equal(M.PLATES[`${a}-${b}`].mark, M.PLATES[`${b}-${a}`].mark);
+});
+
+test("reels: one falls short, one is the shortest that reaches, and it moves about", () => {
+  const where = new Set();
+  const marks = new Set();
+  each((l, i) => {
+    for (let salt = 0; salt < 60; salt++) {
+      const f = world(l, i, salt).d.fits.find((x) => x.kind === "reel");
+      if (!f) return;
+      const long = f.reels.map((_, k) => M.val(R.reelLength(f, k)));
+      assert.equal(long.filter((x) => x < num(f) * 0.99).length, 1, JSON.stringify(f));
+      assert.equal(long.filter((x) => x > num(f) * 1.01).length, 2, JSON.stringify(f));
+      assert.equal(new Set(long).size, 3);
+      where.add(R.reelFor(f));
+      marks.add(f.reels[R.reelFor(f)].u);
+    }
+  });
+  assert.equal(where.size, 3);
+  assert.ok(marks.size >= 3);
+});
+
+test("the words about air match how much too much there is", () => {
+  const w = world(1, 1, 0);
+  for (const a of solve(w)) apply(w, a);
+  const need = w.d.fits.find((f) => f.kind === "rack").need;
+  w.set.rack = { g: Math.floor(need / 4), q: (need % 4) + 1 };
+  assert.equal(R.judge(w).key, "missAirBit");
+});
+
+test("the chain may be pulled open, and only then says so", () => {
+  const w = world(6, 0, 0);
+  for (const a of solve(w)) apply(w, a);
+  apply(w, { type: "flip", i: 0 });
+  assert.equal(R.unready(w), null);
+  const { w: end, out } = dive(w);
+  assert.equal(out.key, "missOpen");
+  assert.equal(end.result.lamp, null);
+  const game = readFileSync(at("games/fathom/game.js"), "utf8");
+  assert.doesNotMatch(game, /shackled|\.holds/, "nothing on deck may say whether units cancel");
+});
+
+test("a message raised by an act on deck is not wiped by that act, and the ledge card leaves at the end", () => {
+  const game = readFileSync(at("games/fathom/game.js"), "utf8");
+  const set = game.slice(game.indexOf("  set(a) {"), game.indexOf("  // ---------- words"));
+  assert.ok(
+    set.indexOf('this.line = ""') < set.indexOf("this.act(a)"),
+    "the grind message is cleared after it is set",
+  );
+  const card = game.slice(game.indexOf("  ledgeCard(b) {"), game.indexOf("  // ---------- reach"));
+  assert.match(card, /this\.act\([^\n]*\);[\s\S]*?\n      this\.build\(\);\n      if/);
 });
 
 test("the raft: two pairs in six float, and going by bare numbers sinks", () => {

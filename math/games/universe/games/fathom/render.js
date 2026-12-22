@@ -40,7 +40,12 @@ function rope(g, pts, w = 4) {
   line(g, pts, w - 1, "#8a6a3e");
   g.setLineDash([]);
 }
-function label(g, text, x, y, size = 15, tone = "#f4ecd8", ink = "#17324d") {
+/** Tags are kept and drawn last, over every rope: a number is never crossed out. */
+const tags = [];
+function label(g, text, x, y, size = 15) {
+  tags.push({ m: g.getTransform(), text, x, y, size });
+}
+function drawTag(g, { text, x, y, size }, tone = "#f4ecd8", ink = "#17324d") {
   g.font = `700 ${size}px system-ui, sans-serif`;
   const w = g.measureText(text).width + 14;
   g.fillStyle = ink;
@@ -53,6 +58,7 @@ function label(g, text, x, y, size = 15, tone = "#f4ecd8", ink = "#17324d") {
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.fillText(text, x, y + 1);
+  return w + 4;
 }
 
 const DEEP = [[0, "#66bdae"], [130, "#2f8a8c"], [380, "#17606f"], [700, "#0e4256"], [1000, "#0a3040"], [1600, "#061e2b"], [3000, "#041520"]];
@@ -67,6 +73,7 @@ export class Stage {
     this.spin = 0;
     this.since = 0;
     this.slack = new Float64Array(120);
+    this.tagged = [];
     this.phase = "";
     this.sway = 0;
     this.ready = false;
@@ -162,6 +169,8 @@ export class Stage {
     ctx.save();
     ctx.translate(vw / 2 - c.x * s, -c.y * s);
     ctx.scale(s, s);
+    const base = ctx.getTransform().inverse();
+    tags.length = 0;
     const view = { x0: c.x - vw / 2 / s, x1: c.x + (W - vw / 2) / s, y0: c.y, y1: c.y + H / s };
     const calmT = calm ? 0 : t;
     if (view.y1 > 40) this.water(ctx, view, calmT, low);
@@ -174,6 +183,15 @@ export class Stage {
     this.lamp(ctx, w, calmT, s);
     this.lens(ctx, w);
     if (view.y0 < 30) this.surface(ctx, view, calmT);
+    this.tagged = tags.map((t) => {
+      ctx.setTransform(t.m);
+      const width = drawTag(ctx, t);
+      // Where it sits in the picture's own units, for whatever must keep off it.
+      const to = base.multiply(t.m);
+      const at = to.transformPoint({ x: t.x, y: t.y });
+      const k = Math.hypot(to.a, to.b);
+      return { x: at.x, y: at.y, w: width * k, h: t.size * 1.9 * k };
+    });
     ctx.restore();
   }
 

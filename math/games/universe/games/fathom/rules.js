@@ -14,7 +14,7 @@ export const LINKS = 5;
 export const TAKES = 3;
 
 const blank = (f) =>
-  f.kind === "rack" ? { g: 0, q: 0 } : f.kind === "raft" ? { pick: [] } : f.kind === "chain" ? { links: [] } : f.kind === "trim" ? { blocks: 0, text: "", joint: "" } : { text: "", joint: "" };
+  f.kind === "rack" ? { g: 0, q: 0 } : f.kind === "reel" ? { pick: null } : f.kind === "raft" ? { pick: [] } : f.kind === "chain" ? { links: [] } : f.kind === "trim" ? { blocks: 0, text: "", joint: "" } : { text: "", joint: "" };
 
 export function createWorld(level, seed, salts) {
   const lv = LEVELS[level];
@@ -67,10 +67,12 @@ export function missing(w, f) {
       return s.g + s.q ? "" : "needRack";
     case "raft":
       return s.pick.length === 2 ? "" : "needRaft";
+    case "reel":
+      return s.pick === null ? "needReel" : "";
     case "chain": {
       const c = chainState(w);
       if (!s.links.length) return "needLink";
-      return !c.closed ? "needShackle" : !c.numbered ? "needNumbers" : "";
+      return c.numbered ? "" : "needNumbers";
     }
     case "trim":
       return !parse(s.text)?.[0] ? "needDiscs" : !s.joint ? "needJoint" : "";
@@ -146,26 +148,37 @@ function judgeTrim(f, s) {
   };
 }
 
+/** A reel's length in the unit the ledge is given in. */
+export const reelLength = (f, i) => mul(f.reels[i].v, factor(f.reels[i].u, f.tag.u));
+/** The shortest reel that reaches. */
+export function reelFor(f) {
+  const reach = f.reels.map((_, i) => i).filter((i) => cmp(reelLength(f, i), f.tag.v) >= 0);
+  return reach.sort((a, b) => cmp(reelLength(f, a), reelLength(f, b)))[0];
+}
+
 const loadOf = (f, pick) => pick.reduce((s, i) => s + pounds(f.chests[i]), 0);
 
 function judgeChain(w) {
   const c = chainState(w);
   const to = c.to;
   const need = target(to.tag.v, to.tag.u, to.unit).need;
-  const lampOk = same(c.lamp, need) && c.links.every((l) => l.true);
+  const lampOk = c.closed && same(c.lamp, need) && c.links.every((l) => l.true);
   const drumR = judgeValue(to, w.set[to.id]);
   const v = parse(w.set[to.id].text);
-  const lampRatio = ratioOf(c.lamp, need);
+  const lampRatio = c.lamp ? ratioOf(c.lamp, need) : null;
   const inverted = c.links.some((l) => !l.true && l.t && l.b && same(mul(l.b, UNITS[l.top].size), mul(l.t, UNITS[l.bottom].size)));
   // A chain whose wrong links happen to cancel is still wrong.
   const ok = drumR.ok && lampOk;
   let key = "";
   if (!ok) {
-    const together = same(v, c.lamp);
-    key = lampOk ? (to.kind === "hook" ? "missHookArith" : "missArith") : same(c.lamp, need) ? "missLinks" : drumR.ok ? "missChainOnly" : together ? "missRatio" : "missBoth";
+    const together = !!c.lamp && same(v, c.lamp);
+    key = !c.closed ? "missOpen" : lampOk ? (to.kind === "hook" ? "missHookArith" : "missArith") : same(c.lamp, need) ? "missLinks" : drumR.ok ? "missChainOnly" : together ? "missRatio" : "missBoth";
   }
   return { ok, key, loaded: drumR.ok, ratio: drumR.ratio, lamp: lampRatio, lampOk, weeps: drumR.weeps, tag: ok ? undefined : inverted ? "ratio-inverted" : drumR.tag };
 }
+
+/** How much too much: the words and the picture match the size. */
+const airMore = (ratio) => (ratio <= 1.25 ? "missAirBit" : "missAirMore");
 
 /** What the dive will show, from the deck alone. Pure: the tests recompute it. */
 export function judge(w) {
@@ -175,7 +188,7 @@ export function judge(w) {
   };
   const chainFit = w.d.fits.find((f) => f.kind === "chain");
   // Ballast is felt first (it leaves the deck), then air, then how far the cable goes.
-  const order = { hook: 0, trim: 0, raft: 1, rack: 2, flask: 2, chain: 3, drum: 3, glass: 3 };
+  const order = { reel: -1, hook: 0, trim: 0, raft: 1, rack: 2, flask: 2, chain: 3, drum: 3, glass: 3 };
   for (const f of [...w.d.fits].sort((a, b) => order[a.kind] - order[b.kind])) {
     const s = w.set[f.id];
     if (chainFit && f.id === chainFit.to) continue;
@@ -191,7 +204,17 @@ export function judge(w) {
     } else if (f.kind === "rack") {
       const q4 = s.g * 4 + s.q;
       out.air = q4 / f.need;
-      if (q4 !== f.need) miss("air", q4 < f.need ? "missAirLess" : "missAirMore", s.q === f.need || s.g === f.need ? "ratio-compared-without-common-basis" : undefined);
+      if (q4 !== f.need) miss("air", q4 < f.need ? "missAirLess" : airMore(out.air), s.q === f.need || s.g === f.need ? "ratio-compared-without-common-basis" : undefined);
+    } else if (f.kind === "reel") {
+      if (s.pick !== reelFor(f)) {
+        const have = reelLength(f, s.pick);
+        const short = cmp(have, f.tag.v) < 0;
+        // A short reel simply runs out; a needlessly long one is too heavy to lift.
+        if (short) out.reach = ratioOf(have, f.tag.v);
+        else out.stuck = true;
+        const bare = short && cmp(f.reels[s.pick].v, f.tag.v) >= 0;
+        miss("reel", short ? "missReelShort" : "missReelLong", bare ? "ratio-compared-without-common-basis" : undefined);
+      }
     } else if (f.kind === "raft") {
       const load = loadOf(f, s.pick);
       if (load > f.cap) {
@@ -216,7 +239,7 @@ export function judge(w) {
         if (!r.ok) miss("glass", r.ratio < 1 ? "missGlassSmall" : "missGlassBig", r.tag);
       } else if (f.kind === "flask") {
         out.air = r.ratio;
-        if (!r.ok) miss("air", r.ratio < 1 ? "missAirLess" : "missAirMore", r.tag);
+        if (!r.ok) miss("air", r.ratio < 1 ? "missAirLess" : airMore(r.ratio), r.tag);
       } else {
         const side = f.side || "one";
         // Positive rolls to starboard. Too much on the side being loaded drops that side.
@@ -226,6 +249,7 @@ export function judge(w) {
       }
     }
   }
+  if (out.reach !== undefined) out.ratio = Math.min(out.ratio, out.reach);
   return out;
 }
 
@@ -267,6 +291,9 @@ const edit = {
   blocks(w, a) {
     const s = w.set.trim;
     s.blocks = Math.max(0, Math.min(BLOCKS, s.blocks + a.by));
+  },
+  reel(w, a) {
+    if (fitting(w, "reel")?.reels[a.i]) w.set.reel.pick = a.i;
   },
   chest(w, a) {
     const s = w.set.raft;
@@ -328,7 +355,7 @@ export const rules = {
         w.result = judge(w);
         w.bell = q(depthOf(w.result) * LEDGE);
         const chain = chainState(w);
-        w.lampGo = chain ? q(Math.min(3.1, val(chain.lamp) / val(target(chain.to.tag.v, chain.to.tag.u, chain.to.unit).need)) * LEDGE) : 0;
+        w.lampGo = chain?.lamp ? q(Math.min(3.1, val(chain.lamp) / val(target(chain.to.tag.v, chain.to.tag.u, chain.to.unit).need)) * LEDGE) : 0;
         w.stop = Math.max(w.bell, w.lampGo);
         w.carried = lamps(w);
         w.go = 0;

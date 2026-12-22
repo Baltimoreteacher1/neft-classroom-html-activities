@@ -44,16 +44,16 @@ export const CSS = `canvas{touch-action:none}
 .slots .gal{height:36px;background:#7fa283;border:2px solid #f4ecd8}.slots .qt{height:22px;background:#1fa6a2;border:2px solid #f4ecd8}.slots .free{height:10px;border:2px dashed #6f95a3}
 .used{font-size:14px;color:#cfe0d0;background:rgba(7,27,38,.86);border-radius:8px;padding:2px 10px}.used.good{color:#7bdc8f;font-weight:700}
 .sub{font-size:15px;font-weight:700;background:rgba(7,27,38,.86);border-radius:8px;padding:2px 10px}
+.reels{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.reels button{display:flex;align-items:center;gap:8px;min-height:60px;font-size:20px}.reels svg{width:36px;height:36px}
 .chests{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,640px)}.chests button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;font-size:20px}.chests svg{width:40px;height:40px}
 .rail{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:#0b2636;border-radius:12px}
 .tagend{display:flex;align-items:center;gap:6px;font-size:19px}.tagend b{color:#2a1a12;background:#f4ecd8;border-radius:6px;padding:4px 8px}
-.link{display:flex;flex-direction:column;gap:2px;width:112px;padding:4px 6px;border:4px solid #7d8d92;border-radius:22px;background:#123449}
-.link.holds{border-color:#e6b455}
+.link{display:flex;flex-direction:column;gap:2px;width:124px;padding:4px 6px;border:4px solid #e6b455;border-radius:22px;background:#123449}
 .link label{display:flex;align-items:center;gap:4px;font-size:16px}
 .link label.top{border-bottom:3px solid #f4ecd8;padding-bottom:3px}
 .link input{font-size:19px;min-height:44px}
-.link b{flex:0 0 auto;min-width:2.1em}
-.link.holds label.bot b{text-decoration:line-through;text-decoration-thickness:2px;color:#a9c2cd}
+.link b{flex:0 0 auto;min-width:2.1em;font-size:14px}
+.link input{flex:1 0 56px}
 .tools2{display:flex;gap:4px;justify-content:center}.tools2 button{flex:1;padding:0}
 .tray{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
 .tray button{flex:0 1 150px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;background:linear-gradient(180deg,#8a6a3e,#5a4028);border-color:#e6b455}
@@ -102,6 +102,15 @@ export const CSS = `canvas{touch-action:none}
 .frame[data-view=stack] .chests{grid-template-columns:1fr 1fr}
 .frame[data-view=stack] .winder .joint{flex-direction:row}
 .frame[data-view=stack] .amount{width:min(100%,300px)}
+.frame[data-view=stack] .of-trim .winder{flex-wrap:nowrap;gap:6px}
+.frame[data-view=stack] .of-trim .amount{width:108px}
+.frame[data-view=stack] .of-trim .joint button{flex:0 1 92px;font-size:14px;padding:4px}
 .frame[data-diving] .caption{display:flex}
+.frame[data-view=stack][data-chain] .rig,.frame[data-view=side][data-chain] .rig{gap:4px}
+.frame[data-view=stack] .of-chain .tray,.frame[data-view=side] .of-chain .tray{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}
+.frame[data-view=stack] .of-chain .tray button,.frame[data-view=side] .of-chain .tray button{flex:0 0 112px}
+.frame[data-view=stack] .of-chain .rail,.frame[data-view=side] .of-chain .rail{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;max-width:100%;padding:4px;gap:4px}
+.frame[data-view=stack] .of-chain .link,.frame[data-view=side] .of-chain .link{flex:0 0 auto}
+.frame[data-view=stack] .of-chain,.frame[data-view=side] .of-chain{gap:4px;width:100%}
 :host([data-contrast]) .job,:host([data-contrast]) .ribbon,:host([data-contrast]) .bench button,:host([data-contrast]) .link,:host([data-contrast]) .rail{background:#000;border-color:#fff;color:#fff}
 :host([data-contrast]) .bench button[aria-pressed=true],:host([data-contrast]) .plate{background:#fff;color:#000}`;
