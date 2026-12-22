@@ -17,17 +17,19 @@ export function starsFor(d) {
   const goal = Math.max(1, d.goal || 1);
   const done = Math.max(0, d.done || 0);
   const missionDone = done >= goal;
-  const accurate = d.firstTry >= Math.ceil(goal * 0.7);
+  const sharp = Math.ceil(goal * 0.7);
+  const accurate = d.firstTry >= sharp;
+  const start = Math.min(5, goal);
   return [
-    { id: "show", earned: done >= Math.min(5, goal), en: "Got going", es: "Empezaron", hintEn: "Solve 5 problems", hintEs: "Resuelvan 5 problemas" },
+    { id: "show", earned: done >= start, en: "Got going", es: "Empezaron", hintEn: `Solve ${start} ${start === 1 ? "problem" : "problems"}`, hintEs: `Resuelvan ${start} ${start === 1 ? "problema" : "problemas"}` },
     { id: "finish", earned: missionDone, en: "Finished the mission", es: "Terminaron la misión", hintEn: `Solve all ${goal}`, hintEs: `Resuelvan los ${goal}` },
     {
       id: "sharp",
       earned: missionDone && (accurate || d.bonus > 0 || d.fixed >= 1),
       en: "Sharp thinking",
       es: "Pensamiento agudo",
-      hintEn: "Finish with 7 first tries, fix a mistake, or try the challenge",
-      hintEs: "Terminen con 7 aciertos a la primera, corrijan un error o prueben el reto",
+      hintEn: `Finish with ${sharp} first ${sharp === 1 ? "try" : "tries"}, fix a mistake, or try the challenge`,
+      hintEs: `Terminen con ${sharp} ${sharp === 1 ? "acierto" : "aciertos"} a la primera, corrijan un error o prueben el reto`,
     },
   ];
 }
@@ -106,6 +108,17 @@ const TROPHY = `<svg class="fm-ce-trophy-svg" viewBox="0 0 160 170" role="img" a
   <path class="fm-ce-starmark" d="M80 44l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L80 72.6l-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z"/>
 </svg>`;
 
+const badgeList = (badges) => `<ul class="fm-ce-badges">
+  ${badges
+    .map(
+      (b, i) => `<li class="fm-ce-badge${b.earned ? " is-on" : ""}" style="--d:${i * 90}ms">
+    <span class="fm-ce-badge-ico" aria-hidden="true">${b.earned ? b.icon : "🔒"}</span>
+    <span class="fm-ce-badge-name">${bi(b.en, b.es)}</span>
+    <span class="fm-ce-badge-hint">${b.earned ? bi("Earned", "Ganada") : bi(b.hintEn, b.hintEs)}</span></li>`,
+    )
+    .join("")}
+</ul>`;
+
 export function mountCelebration(host, data, hooks = {}) {
   if (!host) return null;
   const motion = !reduced();
@@ -119,6 +132,9 @@ export function mountCelebration(host, data, hooks = {}) {
     const stars = starsFor(d);
     const earned = stars.filter((s) => s.earned).length;
     const badges = achievements(d);
+    // Earned badges are shown; the locked ones wait behind one line, so a first night does not end on a wall of padlocks.
+    const won = badges.filter((b) => b.earned);
+    const toEarn = badges.filter((b) => !b.earned);
     const missionDone = d.done >= d.goal;
     const trophy = recordTrophy(d.lessonId, earned, missionDone);
     const newBest = trophy.improved && earned > 0;
@@ -135,7 +151,7 @@ export function mountCelebration(host, data, hooks = {}) {
         ? [`You solved ${d.done} of ${d.goal} problems${d.bonus ? ` and ${d.bonus} challenge` : ""}.`, `Resolvieron ${d.done} de ${d.goal} problemas${d.bonus ? ` y ${d.bonus} de reto` : ""}.`]
         : earned === 1
           ? [`${d.done} of ${d.goal} done. Finish the mission to earn more stars.`, `${d.done} de ${d.goal} listos. Terminen la misión para ganar más estrellas.`]
-          : ["Solve a few problems in Your Turn and the stars light up.", "Resuelvan algunos problemas en Tu turno y las estrellas se encienden."];
+          : ["Solve a few problems in Practice and the stars light up.", "Resuelvan algunos problemas en Practicar y las estrellas se encienden."];
     host.hidden = false;
     host.classList.toggle("is-motion", motion);
     host.innerHTML = `
@@ -151,13 +167,14 @@ export function mountCelebration(host, data, hooks = {}) {
                 (s, i) => `<li class="fm-ce-star${s.earned ? " is-on" : ""}" style="--d:${i * 260}ms">
               <span class="fm-ce-star-ico" aria-hidden="true">${s.earned ? "★" : "☆"}</span>
               <span class="fm-ce-star-cap">${bi(s.earned ? s.en : s.hintEn, s.earned ? s.es : s.hintEs)}</span>
-              <span class="fm-sr">${s.earned ? "earned" : "not yet"}</span></li>`,
+              <span class="fm-sr">${s.earned ? bi("earned", "ganada") : bi("not yet", "todavía no")}</span></li>`,
               )
               .join("")}
           </ol>
           ${newBest ? `<p class="fm-ce-best" role="status">${bi("New personal best on this lesson!", "¡Nuevo récord personal en esta lección!")}</p>` : ""}
         </div>
 
+        ${d.done > 0 ? "" : `<p class="fm-ce-go"><button type="button" class="fm-btn fm-btn--primary fm-btn--lg" data-ce-go>${bi("Go to the problems", "Ir a los problemas")}</button></p>`}
         <ul class="fm-ce-stats" aria-label="${esc("Tonight in numbers")}">
           <li><strong>${d.done}/${d.goal}</strong><span>${bi("solved", "resueltos")}</span></li>
           <li><strong>${d.firstTry}</strong><span>${bi("first try", "a la primera")}</span></li>
@@ -166,7 +183,7 @@ export function mountCelebration(host, data, hooks = {}) {
         </ul>
 
         <div class="fm-ce-actions">
-          <button type="button" class="fm-btn fm-btn--primary fm-btn--lg" data-ce="photo"><span aria-hidden="true">📸</span> ${bi("Take your victory photo", "Tomen su foto de victoria")}</button>
+          <button type="button" class="fm-btn${d.done > 0 ? " fm-btn--primary" : ""} fm-btn--lg" data-ce="photo"><span aria-hidden="true">📸</span> ${bi("Take your victory photo", "Tomen su foto de victoria")}</button>
           <button type="button" class="fm-btn fm-btn--lg" data-ce="five"><span aria-hidden="true">✋</span> ${bi("High five!", "¡Choca esos cinco!")}</button>
           <button type="button" class="fm-btn fm-btn--lg" data-ce="cert-toggle" aria-expanded="false" aria-controls="fm_ce_cert"><span aria-hidden="true">🏅</span> ${bi("Certificate", "Certificado")}</button>
           <button type="button" class="fm-btn fm-btn--lg" data-ce="card"><span aria-hidden="true">🖼️</span> ${bi("Download win card", "Descargar tarjeta de victoria")}</button>
@@ -187,17 +204,12 @@ export function mountCelebration(host, data, hooks = {}) {
           <button type="button" class="fm-btn" data-ce="print"><span aria-hidden="true">🖨️</span> ${bi("Print certificate", "Imprimir certificado")}</button>
         </div>
 
-        <h4 class="fm-ce-h">${bi("Badges", "Insignias")}</h4>
-        <ul class="fm-ce-badges">
-          ${badges
-            .map(
-              (b, i) => `<li class="fm-ce-badge${b.earned ? " is-on" : ""}" style="--d:${i * 90}ms">
-            <span class="fm-ce-badge-ico" aria-hidden="true">${b.earned ? b.icon : "🔒"}</span>
-            <span class="fm-ce-badge-name">${bi(b.en, b.es)}</span>
-            <span class="fm-ce-badge-hint">${b.earned ? bi("Earned", "Ganada") : bi(b.hintEn, b.hintEs)}</span></li>`,
-            )
-            .join("")}
-        </ul>
+        ${won.length ? `<h4 class="fm-ce-h">${bi("Badges", "Insignias")}</h4>${badgeList(won)}` : ""}
+        ${
+          toEarn.length
+            ? `<details class="fm-ce-more"><summary>${bi(`Badges to earn (${toEarn.length})`, `Insignias por ganar (${toEarn.length})`)}</summary>${badgeList(toEarn)}</details>`
+            : ""
+        }
 
         <div class="fm-ce-case">
           <h4 class="fm-ce-h">${bi("Your trophy case", "Su vitrina de trofeos")}</h4>
@@ -219,6 +231,7 @@ export function mountCelebration(host, data, hooks = {}) {
   }
 
   function wire() {
+    host.querySelector("[data-ce-go]")?.addEventListener("click", () => window.switchHomeworkTab?.("check"));
     host.querySelector(".fm-ce-actions")?.addEventListener("click", (e) => {
       const b = e.target.closest("[data-ce]");
       if (!b) return;

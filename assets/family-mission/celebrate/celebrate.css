@@ -408,3 +408,23 @@
 .fm-ce-case-row li {
   padding: var(--fm-space-2);
 }
+
+/* Nothing solved yet: one way back to the problems. Locked badges wait behind one line. */
+.fm-ce-go {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+.fm-ce-more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fm-ce-more > summary::before {
+  content: "+";
+  margin-right: 0.5rem;
+}
+.fm-ce-more[open] > summary::before {
+  content: "−";
+}

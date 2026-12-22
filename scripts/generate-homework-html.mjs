@@ -1466,7 +1466,7 @@ function generateHtml(lessonId, config, vocabDataUrl = "", vocabPanelUrl = "") {
       basicHtml,
       Boolean(mystery),
     ),
-    renderImprove(),
+    renderImprove(lessonId),
     renderDoneTab(config, lessonId),
     mission.talk,
     mission.apply,

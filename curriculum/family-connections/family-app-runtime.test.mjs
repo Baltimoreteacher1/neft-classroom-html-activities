@@ -250,29 +250,28 @@ test("when nothing is posted the family gets a Tonight anyway panel, not a dead 
   const past = await boot("family", lastWeek, "", { weeks: [lastWeek] });
   try {
     const { document: d, window: w } = past;
-    assert.match(d.querySelector("#family-week h2").textContent, /Waiting for this week/);
+    assert.match(d.querySelector("#family-week h2").textContent, /Nothing extra from Mr. Neft this week/);
     const panel = d.querySelector(".tonight-anyway");
-    assert.equal(panel.querySelector("h3").textContent, "Tonight anyway");
-    assert.match(panel.textContent, /No homework is posted yet\. Everything here is optional\./);
+    assert.equal(panel.querySelector("h3").textContent, "More to try, if you like");
+    assert.match(panel.textContent, /No extra homework is posted\. Everything here is optional\./);
     const tiles = [...panel.querySelectorAll("a.tonight-tile")];
     assert.deepEqual(tiles.map((a) => a.getAttribute("href")), [
       "/math/practice-studio/boost/",
-      "/curriculum/units/",
       `?section=all-families&week=${hub.addDays(monday, -14)}`,
     ]);
     assert.match(tiles[0].textContent, /5-minute Daily Boost/);
-    assert.match(tiles[2].textContent, /Catch up on last week/);
+    assert.match(tiles[1].textContent, /Catch up on last week/);
     assert.match(d.querySelector(".message-panel").textContent, /ClassDojo/, "the contact block stays");
     assert.equal(d.querySelector(".homework-card"), null);
     d.querySelector('#language-switch [data-lang="es"]').click();
-    assert.match(d.querySelector(".tonight-anyway").textContent, /Todavía no hay tarea publicada\. Todo lo que ves aquí es opcional\./);
+    assert.match(d.querySelector(".tonight-anyway").textContent, /No hay tarea adicional publicada\. Todo lo que ven aquí es opcional\./);
     assert.equal(d.querySelector(".catch-up-link").getAttribute("href"), `?section=all-families&week=${hub.addDays(monday, -14)}&lang=es`);
     assert.equal(past.requested.filter((url) => !/manifest|published|family-welcome|weeks\.json/.test(url)).length, 0, "the panel makes no network calls of its own");
   } finally { past.close(); }
   const nothing = await boot("family", model.createDefaultSnapshot(), "", { weeks: [] });
   try {
     const tiles = [...nothing.document.querySelectorAll("a.tonight-tile")];
-    assert.deepEqual(tiles.map((a) => a.getAttribute("href")), ["/math/practice-studio/boost/", "/curriculum/units/"], "no earlier plan, no catch-up tile");
+    assert.deepEqual(tiles.map((a) => a.getAttribute("href")), ["/math/practice-studio/boost/"], "no earlier plan, no catch-up tile");
     assert.match(nothing.document.querySelector(".message-panel").textContent, /ClassDojo/);
   } finally { nothing.close(); }
 });

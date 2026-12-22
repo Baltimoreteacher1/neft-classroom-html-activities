@@ -138,11 +138,18 @@ export function renderYourTurnHead() {
 }
 
 /** Step 4: filled by the runtime from what the family did. Empty until there is something to review. */
-export function renderImprove() {
+export function renderImprove(lessonId = "") {
+  // Units 1 and 10 keep the pages they have; everywhere else the empty state names the real step and leads back to it.
+  const empty = /^(1|10)-/.test(lessonId)
+    ? bi(
+        "Finish Your Turn first. Then this page shows what each answer tells us.",
+        "Primero terminen Tu turno. Luego esta página muestra qué nos dice cada respuesta.",
+      )
+    : `${bi("Nothing here yet. Try a problem first.", "Todavía no hay nada aquí. Primero prueben un problema.")} <button type="button" class="hw-lab-btn hw-lab-btn--go" ${act("switchHomeworkTab", "check")}>${bi("Go to Practice", "Ir a Practicar")}</button>`;
   return `
     <div class="tab-panel-inner" data-tab-panel="improve" id="hw_panel_improve" role="tabpanel" hidden>
       ${stepHead(4, "Improve", "Mejorar", "See what each answer shows, fix mistakes, and try a fresh problem.", "Mira qué muestra cada respuesta, corrige errores y prueba uno nuevo.")}
-      <p class="fp-empty" data-improve-empty>${bi("Finish Your Turn first. Then this page shows what each answer tells us.", "Primero terminen Tu turno. Luego esta página muestra qué nos dice cada respuesta.")}</p>
+      <p class="fp-empty" data-improve-empty>${empty}</p>
       <div class="fp-improve" id="hw_improve" data-improve-body aria-live="polite"></div>
     </div>`;
 }
