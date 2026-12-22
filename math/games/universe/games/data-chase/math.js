@@ -41,8 +41,8 @@ export const num = (x) => String(Math.round(x * 100) / 100);
 export const TYPE_PAUSE = 2000;
 
 /**
- * The number being typed after one more key. When the digits are too big
- * to be one number, the latest ones that fit are kept, so typing 11 then 12 reads 12.
+ * The number being typed after one more key. A digit that would make
+ * the number too big starts a new one, so typing 12 then 7 reads 7.
  * `buffer` is "" for a fresh entry; `value` is what the dial shows now.
  */
 export function typeKey(buffer, key, { max, value = null, idle = false }) {
@@ -50,10 +50,8 @@ export function typeKey(buffer, key, { max, value = null, idle = false }) {
   const now = stale ? "" : buffer;
   if (key === "Backspace") return (stale ? String(value ?? "") : now).slice(0, -1);
   if (key === "." || key === ",") return (now || String(value ?? "0")).split(".")[0] + ".";
-  // Too big to be one number: keep the latest digits that fit, never reaching back over a point.
-  let next = now + key;
+  // Too big to be one number with what came before: it is a new number. Never a mix.
   const fits = (t) => Number(t) <= max && !/\.\d\d/.test(t);
-  if (!fits(next) && now.includes(".")) next = key;
-  while (next && !fits(next)) next = next.slice(1);
-  return next;
+  if (fits(now + key)) return now + key;
+  return fits(key) ? key : "";
 }

@@ -31,17 +31,20 @@ export const DESKCSS = `
 .desk .slip{pointer-events:auto;overflow:auto;background:#fffaee;color:#24323f;border-radius:6px;border-left:8px solid var(--c,#c7643f);padding:4px 10px;box-shadow:0 8px 20px rgba(2,13,18,.55);display:flex;flex-direction:column;justify-content:center}
 .desk .slip.ok{--c:#1fa6a2}
 .desk .slip p{margin:0}
-.desk .keys{pointer-events:auto;left:50%;bottom:4px;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:repeat(3,64px);grid-auto-rows:minmax(46px,auto);gap:6px;padding:10px;background:#0b2233;border:2px solid #c9932f;border-radius:14px;box-shadow:0 10px 30px rgba(2,13,18,.7);font-size:20px}
-.desk .keys p{grid-column:1/-1;margin:0;max-width:204px;color:#f7f4ec;font-size:14px;line-height:1.25;text-align:center;align-self:center}
-.desk .keys output{grid-column:1/3;grid-row:2;display:flex;align-items:center;justify-content:center;color:#ffe9b8;background:#02090d;border-radius:8px;font-size:24px}
-.desk .keys [data-key=OK]{grid-column:3;grid-row:2}
-@media (max-height:460px){.desk .keys{grid-template-columns:repeat(4,60px);grid-auto-rows:46px}.desk .keys output{grid-column:1/4}.desk .keys [data-key=OK]{grid-column:4}}
+.desk .keys{pointer-events:none;z-index:3;display:flex;justify-content:center;align-items:flex-end}
+.desk .keys[data-narrow]{align-items:flex-start}
+.desk .keys>div{pointer-events:auto;display:grid;grid-template-columns:repeat(4,44px);grid-auto-rows:44px;gap:3px;padding:3px;background:#0b2233;border:1px solid #c9932f;border-radius:12px;box-shadow:0 8px 24px rgba(2,13,18,.7);font-size:20px}
+.desk .keys button{box-shadow:none}
+.desk .keys [data-key=OK]{grid-column:1/-1}
+.desk .keys[data-narrow]>div{grid-template-columns:repeat(7,44px)}
+.desk .keys[data-narrow] [data-key=OK]{grid-column:span 2}
+.desk [data-editing]{outline:4px solid #7fd4cf;outline-offset:1px}
 @media (max-width:1000px){.frame[data-desk] .tools button span{display:none}}
 .frame[data-desk] .objective,.frame[data-desk] .caption,.frame[data-desk] .prompt,.frame[data-desk] .touch,.frame[data-desk] .toast{display:none!important}
 .desk .paper.tag{color:#24323f;text-shadow:none}
 .desk .wood.tag{color:#fff2dc}
 :host([data-contrast]) .desk .paper,:host([data-contrast]) .desk .slip{background:#fff;color:#000;border:2px solid #000}
-:host([data-contrast]) .desk .keys,:host([data-contrast]) .desk .brass,:host([data-contrast]) .desk .wood,:host([data-contrast]) .desk .ink,:host([data-contrast]) .desk .dial{background:#000;color:#fff;border:2px solid #fff}
+:host([data-contrast]) .desk .keys>div,:host([data-contrast]) .desk .brass,:host([data-contrast]) .desk .wood,:host([data-contrast]) .desk .ink,:host([data-contrast]) .desk .dial{background:#000;color:#fff;border:2px solid #fff}
 :host([data-contrast]) .desk [aria-pressed=true]{background:#ff0;color:#000}
 `;
 
@@ -55,6 +58,7 @@ export class Hotspots {
     this.typedAt = 0;
     this.pad = null;
     this.words = {};
+    this.padArea = null;
   }
 
   clear() {
@@ -106,16 +110,23 @@ export class Hotspots {
       // Kept in list order, so Tab walks the desk the way it reads.
       if (this.root.children[seen.size - 1] !== e) this.root.insertBefore(e, this.root.children[seen.size - 1] || null);
     }
-    if (this.pad) {
-      const s = list.find((x) => x.id === this.pad.id);
-      if (!s || s.disabled) this.closePad();
-      else this.pad.out.textContent = this.typed || (s.value === null ? "—" : String(s.value));
-    }
     for (const [id, node] of this.nodes)
       if (!seen.has(id)) {
         node.el.remove();
         this.nodes.delete(id);
       }
+    if (this.pad) {
+      const node = this.nodes.get(this.pad.id);
+      if (!node || node.spec.disabled) this.closePad();
+      else {
+        this.layPad();
+        // A point just typed has no value of its own yet: the dial still shows it.
+        if (this.typed.endsWith(".")) {
+          node.el.textContent = this.typed;
+          node.html = null;
+        }
+      }
+    }
   }
 
   make(s) {
@@ -151,15 +162,13 @@ export class Hotspots {
     s.set(Number.isNaN(v) ? null : v);
   }
 
-  /** Number keys over the desk, writing straight onto one dial. */
+  /** Number keys beside the desk, writing straight onto one dial. */
   openPad(node) {
     this.closePad();
     const s = node.spec;
-    const box = el("div.keys", { role: "group" });
-    box.setAttribute("aria-label", s.label);
-    const out = el("output");
-    out.textContent = s.value === null ? "—" : String(s.value);
-    box.append(el("p", {}, s.label), out);
+    const box = el("div.keys");
+    const keys = el("div", { role: "group" });
+    keys.setAttribute("aria-label", s.label);
     this.typed = "";
     let fresh = true;
     for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "Backspace", "OK"]) {
@@ -176,13 +185,29 @@ export class Hotspots {
       b.addEventListener("pointerdown", () => {
         if (fresh) this.typed = "";
       });
-      box.append(b);
+      keys.append(b);
     }
+    box.append(keys);
     this.root.append(box);
-    this.pad = { id: s.id, box, out };
+    node.el.dataset.editing = "";
+    this.pad = { id: s.id, box };
+    this.layPad();
+  }
+
+  layPad() {
+    const a = this.padArea;
+    const box = this.pad.box;
+    box.toggleAttribute("data-narrow", !!a.narrow);
+    Object.assign(box.style, {
+      left: `${(a.x / this.W) * 100}%`,
+      top: `${(a.y / this.H) * 100}%`,
+      width: `${(a.w / this.W) * 100}%`,
+      height: `${(a.h / this.H) * 100}%`,
+    });
   }
 
   closePad() {
+    if (this.pad) delete this.nodes.get(this.pad.id)?.el.dataset.editing;
     this.pad?.box.remove();
     this.pad = null;
     this.typed = "";
