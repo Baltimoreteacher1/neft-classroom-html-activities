@@ -1,12 +1,11 @@
-// Browser driver for The Data Chase: level 1 "The Tip" through the real
-// interface. Movement is real ticks (run, and jump up to rooftop sources);
-// every interview and every desk choice is a real Use or a real click. The
-// one-person question goes first (one source, one dot, tagged), then the class
-// question, all ten interviews, and the histogram, whose bars are typed in.
+// Browser driver for The Data Chase: level 1 "The Tip" through the real interface.
+// Wren walks by real ticks; every interview is a real Use; every desk is worked with
+// real clicks. One card is stamped wrongly first and one slip is dropped in the wrong
+// column first: each must miss, deal new numbers, and then be solved.
 
-const MOVE = `(tx, ty) => {
+export const MOVE = `(tx, ty) => {
   const g = window.__universe;
-  for (let i = 0; i < 2400 && g.mode === "play"; i++) {
+  for (let i = 0; i < 3000 && g.mode === "play"; i++) {
     const p = g.world.p;
     const cx = p.x + p.w / 2;
     const feet = p.y + p.h;
@@ -20,72 +19,105 @@ const MOVE = `(tx, ty) => {
   return false;
 }`;
 
-export async function drive({ host, u, fail, axe }) {
-  await u(`window.moveTo = ${MOVE}`);
-  const desk = async (i) => {
-    const d = await u(`window.__universe.world.desks[${i}]`);
-    await u(`window.moveTo(${d.x}, 520)`);
-    await u(() => window.__universe.tryInteract());
-    if ((await u(() => window.__universe.mode)) !== "panel")
-      return fail(`desk ${i} did not open`) || false;
-    return true;
-  };
-  const interviewAll = async () => {
-    for (let n = 0; n < 30; n++) {
-      const s = await u(() => {
-        const g = window.__universe;
-        const t = g.world.sources.find((x) => !x.got);
-        return (
-          t && {
-            id: t.id,
-            x: t.x + Math.round(Math.sin((g.world.tick + t.phase) / 90) * 28),
-            y: t.y,
-          }
-        );
-      });
-      if (!s) return true;
-      await u(`window.moveTo(${s.x}, ${s.y})`);
-      const target = await u(() => window.__universe.interactable(window.__universe.world));
-      if (target?.type !== "ask") continue; // the source walked on; catch up next pass
-      await u(() => window.__universe.tryInteract());
-    }
-    return fail("could not interview every source");
-  };
+const QUESTIONS_MANY = ["class", "sleep", "pets", "shoes", "reading", "heights", "waits"];
 
-  if (!(await desk(0))) return;
-  await host.getByRole("button", { name: "How long was Mr. Okafor's commute today?" }).click();
-  const one = await u(() => window.__universe.world.sources.length);
-  if (one !== 1) fail(`a one-person question opened ${one} sources`);
-  if (!(await interviewAll())) return;
-  const tag = await u(
-    () => window.__universe.evidence.events.filter((e) => e.misconception).at(-1)?.misconception,
-  );
-  if (tag !== "stat-question-no-variability") fail(`the one-person question was tagged "${tag}"`);
-  if (!(await desk(0))) return;
-  await axe("assignment desk");
-  await host
-    .getByRole("button", { name: "How long are the commutes of the students in our class?" })
-    .click();
-  if ((await u(() => window.__universe.world.sources.length)) !== 10)
-    return fail("the class question did not open ten sources");
-  if (!(await interviewAll())) return;
-  if ((await u(() => window.__universe.world.notebook.length)) !== 10)
-    return fail("the notebook does not hold ten values");
-  if (!(await desk(1))) return;
-  const publish = async (counts, peak) => {
-    await host.locator("#panel").getByRole("button", { name: "5", exact: true }).click();
-    const boxes = host.locator("#panel input");
-    for (const [i, v] of [...counts, peak].entries()) await boxes.nth(i).fill(String(v));
-    await host.locator("#panel").getByRole("button", { name: "Publish" }).click();
+/** Helpers over a page: walk, interview, open a desk, and work the objects on it. */
+export function hands({ host, u, fail }) {
+  const desk = () => host.locator(".desk");
+  const press = (id) => desk().locator(`[data-id="${id}"]`).click();
+  const world = () => u(() => window.__universe.world);
+  return {
+    press,
+    world,
+    async walk(x, y = 520) {
+      await u(`window.wrenTo = ${MOVE}; 0`);
+      if (!(await u(`window.wrenTo(${x}, ${y})`))) fail(`Wren could not reach ${x},${y}`);
+    },
+    async open(i) {
+      const d = await u(`window.__universe.world.desks[${i}]`);
+      await this.walk(d.x);
+      await u(() => window.__universe.tryInteract());
+      if (!(await u(() => !!window.__universe.bench))) fail(`desk ${i} did not open`);
+    },
+    async interview() {
+      for (let n = 0; n < 60; n++) {
+        const s = await u(() => {
+          const g = window.__universe;
+          const t = g.world.sources.find((x) => !x.got);
+          return t && { x: t.x + Math.round(Math.sin((g.world.tick + t.phase) / 90) * 28), y: t.y };
+        });
+        if (!s) return;
+        await this.walk(s.x, s.y);
+        if (
+          (await u(() => window.__universe.interactable(window.__universe.world)?.type)) === "ask"
+        )
+          await u(() => window.__universe.tryInteract());
+      }
+      fail("could not interview every source");
+    },
+    /** Type a value into a dial or slide a post to it, with the keyboard. */
+    async set(id, v) {
+      const node = desk().locator(`[data-id="${id}"]`);
+      await node.focus();
+      for (const c of String(v)) await node.press(c);
+    },
+    async act() {
+      await press("act");
+    },
+    async stamp(piles) {
+      for (const [i, pile] of piles.entries())
+        for (let k = 0; k < (pile ? 1 : 2); k++) await press(`card${i}`);
+    },
+    async columns(data, width, spoil = -1) {
+      await press(`w${width}`);
+      const start = Math.floor(Math.min(...data) / width) * width;
+      const bins = Math.floor((Math.max(...data) - start) / width) + 1;
+      for (const [i, v] of data.entries()) {
+        await press(`slip${i}`);
+        const right = Math.floor((v - start) / width);
+        await press(`bin${i === spoil ? (right + 1) % bins : right}`);
+      }
+    },
+    answers: (ids) => ids.map((id) => (QUESTIONS_MANY.includes(id) ? 1 : 0)),
   };
-  const done = () => u(() => window.__universe.world.desks[1].done);
-  await publish([1, 2, "", 2, 2], 20);
-  if ((await u(() => window.__universe.mode)) !== "panel") fail("a blank bar was published");
-  await axe("graphics desk");
-  await publish([2, 2, 3, 2, 1], 20);
-  if (await done()) fail("a histogram that miscounts was accepted");
-  if (!(await desk(1))) return;
-  await publish([1, 2, 3, 2, 2], 20);
-  if (!(await done())) return fail("the right histogram with bins of 5 was not accepted");
+}
+
+export async function drive(ctx) {
+  const { u, fail, axe } = ctx;
+  const h = hands(ctx);
+  const done = (i) => u(`window.__universe.world.desks[${i}].done`);
+
+  await h.open(0);
+  let cards = (await h.world()).data.cards;
+  const wrong = h.answers(cards);
+  wrong[0] ^= 1;
+  await h.stamp(wrong);
+  await h.act();
+  if (await done(0)) fail("a wrongly stamped card was accepted");
+  await h.act(); // new numbers
+  const next = (await h.world()).data.cards;
+  if (next.join() === cards.join()) fail("the same cards came back after a miss");
+  cards = next;
+  await h.stamp(h.answers(cards));
+  await h.act();
+  if (!(await done(0))) return fail("the rightly stamped cards were not accepted");
+  await h.act(); // back to the street
+  if ((await h.world()).sources.length !== 10) return fail("the street did not fill");
+  await h.interview();
+
+  await h.open(1);
+  let data = (await h.world()).data.class;
+  await h.columns(data, 5, 0);
+  await axe("type case");
+  await h.act();
+  if (await done(1)) fail("a slip in the wrong column was accepted");
+  await h.act();
+  const fresh = (await h.world()).data.class;
+  if (fresh.join() === data.join()) fail("the same commutes came back after a miss");
+  data = fresh;
+  await h.columns(data, 5);
+  await h.act();
+  if (!(await done(1))) return fail("the right columns were not accepted");
+  await h.act(); // back to the street: the story is filed
   await u(() => window.__universe.stepFrames(10, 0));
 }

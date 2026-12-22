@@ -173,8 +173,8 @@ export const GAMES = [
       es: "Reporta para el Meridian Ledger: persigue los datos y publica solo lo que los números de verdad dicen.",
     },
     unit: 2,
-    lessons: ["2-1", "2-2", "2-3", "2-4", "2-5", "2-8", "2-10"],
-    standards: ["6.DS.1", "6.DS.3", "6.DS.4", "6.DS.5", "6.DS.6d"],
+    lessons: ["2-1", "2-2", "2-3", "2-4", "2-5", "2-8", "2-10", "2-9"],
+    standards: ["6.DS.1", "6.DS.3", "6.DS.4", "6.DS.5", "6.DS.6d", "6.DS.6c"],
     features: ["time-machine"],
   },
   {
