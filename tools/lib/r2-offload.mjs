@@ -43,6 +43,14 @@ export const sha256 = (file) => createHash("sha256").update(readFileSync(file)).
  * @param {{rel:string, hash:string}[]} files
  * @param {Record<string,{sha256:string}>} uploaded
  */
+// Pages may keep serving a removed file's previous copy for a week in some data centers, before the fallback gets a
+// turn. So an edited file stays static (which replaces that copy) until the hold has passed.
+export const HOLD_DAYS = 14;
+export const holdDate = (now = new Date()) =>
+  new Date(now.getTime() + HOLD_DAYS * 864e5).toISOString().slice(0, 10);
+export const isHeld = (entry, now = new Date()) =>
+  Boolean(entry?.holdUntil) && now.toISOString().slice(0, 10) < entry.holdUntil;
+
 export function planOffload(files, uploaded) {
   const drop = [];
   const stale = [];
@@ -50,7 +58,8 @@ export function planOffload(files, uploaded) {
     if (!isOffloadable(f.rel)) continue;
     const entry = uploaded[f.rel];
     if (!entry) continue;
-    (entry.sha256 === f.hash ? drop : stale).push(f.rel);
+    if (entry.sha256 !== f.hash) stale.push(f.rel);
+    else if (!isHeld(entry)) drop.push(f.rel);
   }
   return { drop, stale };
 }

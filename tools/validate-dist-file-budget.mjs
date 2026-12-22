@@ -26,6 +26,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   dropsMedia,
+  isHeld,
   isLessonDownload,
   isOffloadable,
   MANIFEST,
@@ -59,6 +60,7 @@ export function mediaInR2(dist) {
     return (
       isOffloadable(rel) &&
       !isLessonDownload(rel) &&
+      !isHeld(entry) &&
       existsSync(file) &&
       sha256(file) === entry.sha256
     );
