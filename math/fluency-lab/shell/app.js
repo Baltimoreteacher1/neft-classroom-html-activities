@@ -95,7 +95,7 @@ function nav(active) {
   const items = [
     ["home", "Today", viewPath("home", grade)],
     ["library", "Skills", viewPath("library", grade)],
-    ["games", "Games", "lab.html?view=games"],
+    ["games", "Games", "arcade/"],
     ["progress", "My Progress", viewPath("progress", grade)],
   ];
   document.getElementById("nav").innerHTML = items
@@ -229,6 +229,12 @@ function home() {
         <button type="button" class="btn btn-secondary" data-go="library">${esc(resume ? tr("Choose another skill") : tr("Choose a different skill"))}</button></div>
       </article>
       ${recStripHtml(recs, { meters })}
+      <article class="feature arcade-feature">
+        <p class="feature-kicker">${esc(lang() === "es" ? "Nuevo: mundos 3D" : "New: 3D worlds")}</p>
+        <h2 class="feature-title">${esc(lang() === "es" ? "Sala de juegos" : "Fluency Arcade")}</h2>
+        <p class="feature-text">${esc(lang() === "es" ? "Vuela, construye, salta y explora con las matemáticas. Sin límite de tiempo." : "Fly, build, hop and explore with math. No timers.")}</p>
+        <div class="actions"><a class="btn btn-secondary" href="arcade/?grade=${grade}">${esc(lang() === "es" ? "Jugar" : "Play")}</a></div>
+      </article>
       <p class="quiet-progress"><a href="manipulatives/">${esc(tr("Hands-on Math Models"))}</a> · ${esc(tr("Build it, check it, explain it"))}</p>
       ${elsewhere ? `<p class="quiet-progress">${esc(tr("Continue where you left off"))}: <a href="?grade=${elsewhere.grade}&skill=${esc(elsewhere.skillId)}${elsewhere.stage && elsewhere.stage !== "learn" ? `&stage=${esc(elsewhere.stage)}` : ""}">${esc(titleOf({ ...elsewhere.skill, grade: elsewhere.grade }))} · ${esc(gradeName(elsewhere.grade))}</a></p>` : ""}
       ${summary.practiced.length ? `<p class="quiet-progress"><a href="${viewPath("progress", grade)}" data-go="progress">${esc(tr("My Progress"))}</a> · ${summary.remembered.length} ${esc(tr("Remembered on my own").toLowerCase())} · ${summary.improving.length} ${esc(tr("What I am getting stronger at").toLowerCase())}</p>` : ""}

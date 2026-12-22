@@ -11868,6 +11868,8 @@ initStepModelLink([els.learnPanel, document.querySelector("#drill-panel")]);
 initStepLens();
 const initialSkill = initialParams.get("skill");
 if (initialSkill && initialParams.get("view") !== "write") openSkill(initialSkill);
+// The arcade hub links straight to one game: ?view=games&game=<id>.
+if (initialParams.get("view") === "games") state.autoGame = initialParams.get("game");
 if (initialSkill && state.skill && isStage(initialParams.get("stage"))) enterStage(initialParams.get("stage"));
 if (initialSkill && state.skill && miniLessonRequested(initialParams.toString())) openMiniLesson(); // fl4:lessons
 renderProfiles();
