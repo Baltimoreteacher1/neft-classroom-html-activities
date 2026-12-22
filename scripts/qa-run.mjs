@@ -2290,7 +2290,7 @@ const COVERAGE = [
   // tools/gn-layer.test.mjs (jsdom, all 39 books, in `npm test`); the browser sweep is
   // `node tools/verify-gn-layer-browser.mjs` and needs a real Chromium, so it is run by hand.
   [
-    /^tools\/(?:lib\/)?(?:gn-|inject-gn-layer|verify-gn-layer)/,
+    /^tools\/(?:lib\/)?(?:gn-|build-gn-library|inject-gn-layer|verify-gn-layer)/,
     ["test", "validate:js-syntax", "check"],
   ],
   // Family app (family-app/**): a static PWA shell. Its behaviour is pinned by

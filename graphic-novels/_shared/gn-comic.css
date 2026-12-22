@@ -6,6 +6,24 @@
  * Faces are marked with .gn-face boxes; the shared layer (gn-layer.js) moves a balloon under the art
  * when it would cover one.
  */
+@font-face {
+  font-family: "Comic Neue";
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/comic-neue-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Comic Neue";
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  src: url("fonts/comic-neue-latin-700-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: Bangers;
+  font-display: swap;
+  src: url("fonts/bangers-latin-400-normal.woff2") format("woff2");
+}
 .gn-comic {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -69,10 +87,22 @@
   pointer-events: none;
 }
 
-/* ---- speech balloons: comic lettering size, tails aimed at the speaker ---- */
+/* ---- speech balloons: comic lettering, tails aimed at the speaker ---- */
+.gn-panel > .balloon,
+.gnc-talk > .balloon {
+  font-family: "Comic Neue", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  color: #0b0f14;
+}
+.gn-panel > .balloon.vex,
+.gnc-talk > .balloon.vex {
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: 600;
+  color: #d8f8f5;
+}
 .gn-panel > .balloon {
-  font-size: max(13px, 0.88rem);
-  line-height: 1.3;
+  font-size: max(13.5px, 0.94rem);
+  line-height: 1.25;
   padding: 6px 10px;
   border-width: 2.5px;
   border-color: #0b0f14;
@@ -80,53 +110,52 @@
   box-shadow: none;
 }
 .gn-panel > .balloon.vex {
+  font-size: max(13px, 0.86rem);
   border-color: var(--teal);
   border-radius: 10px;
 }
+/* one drawn shape per tail: its fill covers the balloon's border, so balloon and tail read as one outline */
+.gn-panel > .balloon::before {
+  display: none;
+}
 .gn-panel > .balloon::after {
   left: var(--tx, 28px);
-  border-top-color: #0b0f14;
-}
-.gn-panel > .balloon::before {
-  left: calc(var(--tx, 28px) + 2px);
+  bottom: -16px;
+  width: 22px;
+  height: 19px;
+  border: 0;
+  background: no-repeat center / 100% 100%
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 19'%3E%3Cpath d='M2 1C4 8 4 13 3 17 10 14 16 9 19 1' fill='%23fff' stroke='%230b0f14' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 .gn-panel > .balloon.tail-r::after {
   left: auto;
   right: var(--tx, 28px);
-}
-.gn-panel > .balloon.tail-r::before {
-  left: auto;
-  right: calc(var(--tx, 28px) + 2px);
+  transform: scaleX(-1);
 }
 .gn-panel > .balloon.vex::after {
-  border-top-color: var(--teal);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 19'%3E%3Cpath d='M2 1C4 8 4 13 3 17 10 14 16 9 19 1' fill='%23062e33' stroke='%231fa6a2' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 /* tail out of the right side (speaker to the right of the balloon, e.g. VEX at the panel edge) */
-.gn-panel > .balloon.gn-side::after,
-.gn-panel > .balloon.gn-side::before {
-  left: auto;
-  bottom: auto;
-  border: 9px solid transparent;
-}
 .gn-panel > .balloon.gn-side::after {
-  right: -18px;
+  left: auto;
+  right: -17px;
+  bottom: auto;
   top: var(--ty, 16px);
-  border-left: 16px solid #0b0f14;
-}
-.gn-panel > .balloon.gn-side::before {
-  right: -12px;
-  top: calc(var(--ty, 16px) + 1px);
-  border-width: 8px;
-  border-left: 14px solid #fff;
-}
-.gn-panel > .balloon.vex.gn-side::after {
-  border-left-color: var(--teal);
-}
-.gn-panel > .balloon.vex.gn-side::before {
-  border-left-color: #062e33;
+  transform: rotate(-90deg);
 }
 
 /* ---- captions: square narration boxes in a panel corner, or a strip between panels ---- */
+.gn-panel > .caption,
+.gn-comic > .caption,
+.gnc-talk > .caption {
+  background: #fff3d8;
+  color: #0b0f14;
+  font-family: "Comic Neue", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+}
 .gn-panel > .caption {
   position: absolute;
   z-index: 3;
@@ -138,7 +167,7 @@
   border-top: 0;
   border-left: 0;
   box-shadow: none;
-  font-size: max(13px, 0.82rem);
+  font-size: max(13.5px, 0.92rem);
 }
 .gn-panel > .caption.gn-br {
   top: auto;
@@ -158,7 +187,17 @@
 /* ---- sound effects and signs drawn on the scene (live text, sized to the panel) ---- */
 .gn-panel > .sfx {
   max-width: 46%;
-  font-size: clamp(1.3rem, 7cqi, 2.4rem);
+  font: 400 clamp(1.7rem, 9cqi, 3.1rem) / 0.95 Bangers, "Arial Black", Arial, sans-serif;
+  letter-spacing: 0.03em;
+  -webkit-text-stroke: 0;
+  color: #f2c15b;
+  text-shadow:
+    -2px -2px 0 #0b0f14,
+    2px -2px 0 #0b0f14,
+    -2px 2px 0 #0b0f14,
+    2px 2px 0 #0b0f14,
+    0 3px 0 #0b0f14,
+    5px 6px 0 #e2674a;
 }
 .gn-sign {
   position: absolute;
@@ -176,7 +215,7 @@
 }
 .gn-sign.gn-chalk {
   color: #fffdf4;
-  font-family: "Comic Sans MS", "Chalkboard SE", "Segoe Print", system-ui, sans-serif;
+  font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
   text-shadow: 0 0 2px rgba(255, 255, 255, 0.5);
 }
 .gn-sign.gn-scrawl {
@@ -190,17 +229,81 @@
 .gn-sign.gn-plate {
   color: #3a2a0a;
   font:
-    italic 700 clamp(13px, 3.6cqi, 22px) / 1.25 Georgia,
-    "Times New Roman",
-    serif;
-  text-shadow: 0 1px 0 rgba(255, 243, 216, 0.6);
+    700 clamp(13px, 3.6cqi, 22px) / 1.2 "Comic Neue",
+    "Comic Sans MS",
+    system-ui,
+    sans-serif;
+  /* a halo of the plate's own light keeps dark ink readable where the drawing is dark */
+  text-shadow:
+    0 0 3px rgba(255, 236, 190, 0.9),
+    0 0 9px rgba(255, 236, 190, 0.8);
 }
 .gn-sign.gn-plate small {
   display: block;
   font:
-    600 max(13px, 0.7em) Consolas,
-    monospace;
+    700 max(13px, 0.74em) "Comic Neue",
+    "Comic Sans MS",
+    sans-serif;
   font-style: normal;
+}
+
+/* ---- signs lettered by gn-cinema.js: set on the drawn board, or on a plaque of their own ---- */
+.gn-board {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18em;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gn-comic .gn-sign.is-set,
+.gnc .gn-sign.is-set,
+.gn-comic .gn-sign.is-plaque,
+.gnc .gn-sign.is-plaque,
+.gnc .gn-sign.is-card {
+  width: auto;
+  max-width: 100%;
+  font: 700 1em / 1.2 "Comic Neue", "Comic Sans MS", system-ui, sans-serif;
+  text-shadow: none;
+}
+.gn-comic .gn-sign.is-set,
+.gnc .gn-sign.is-set {
+  position: static;
+  transform: none;
+}
+/* the board decides the ink; colours chosen for another background are not kept */
+.gn-sign.is-set :not([style*="background"]),
+.gn-sign.is-plaque :not([style*="background"]),
+.gn-sign.is-card :not([style*="background"]) {
+  color: inherit !important; /* !important (documented: beats inline colours drawn for another board) */
+  font-family: inherit !important; /* !important (documented: beats inline font stacks) */
+}
+.gn-sign:is(.is-set, .is-plaque, .is-card) small {
+  font-size: 0.82em;
+}
+.is-light > .gn-sign.is-set {
+  color: #17212b;
+}
+.is-dark > .gn-sign.is-set {
+  color: #fffdf4;
+}
+.is-light > .gn-sign.gn-scrawl.is-set {
+  color: #a8321a;
+}
+.is-dark > .gn-sign.gn-scrawl.is-set {
+  color: #ffb39e;
+}
+.gn-comic .gn-sign.is-plaque,
+.gnc .gn-sign.is-plaque {
+  transform: none;
+  max-width: 48%;
+  padding: 0.3em 0.7em;
+  border: 2.5px solid #0b0f14;
+  background: #17324d;
+  color: #ffe2a6;
 }
 
 /* ---- phone: corner captions and signs that would sit on a face move into the flow ---- */
@@ -213,10 +316,11 @@
     border-top: 2.5px solid #0b0f14;
   }
   /* a sign too long for the drawn plaque at this width reads under the art instead */
-  .gn-panel > .gn-sign.gn-flow {
+  .gn-panel > .gn-sign.gn-flow:not(.is-set) {
     grid-area: auto;
     position: static;
     transform: none;
+    translate: none !important; /* !important (documented: beats the inline plaque anchor) */
     width: auto !important; /* !important (documented: beats the inline width that fits the drawn plaque) */
     max-width: none;
     padding: 8px 10px;
@@ -259,6 +363,12 @@
   box-shadow: 4px 4px 0 #0b0f14;
 }
 
+/* the gate's machine is a sign of its state, not the main thing on the page: keep the question in view */
+.gn-comic ~ .gn-machine {
+  width: 132px;
+  margin-bottom: 0;
+}
+
 /* ---- cover: the hero image fills the card; the title block stays HTML on its scrim ---- */
 #coverCard .cov-layer .gn-art {
   position: absolute;
@@ -266,4 +376,17 @@
   width: 100%;
   height: 100%;
   aspect-ratio: auto !important; /* !important (documented: the card's 5:7 box wins over the frame's inline ratio, which is the same 5:7) */
+}
+
+/* A plate a gate paints pale once it is stamped keeps dark words (the pressed style alone makes them white). */
+.choicebtn[aria-pressed="true"][style*="background"] {
+  color: #17324d;
+}
+.choicebtn[aria-pressed="true"][style*="background"] .stampword {
+  color: #17324d !important;
+}
+
+/* A lettered plaque breaks its lines evenly, so no word is left alone on the last one. */
+.gn-sign.is-plaque {
+  text-wrap: balance;
 }
