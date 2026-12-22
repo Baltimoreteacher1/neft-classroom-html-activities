@@ -114,6 +114,28 @@ function makeDom({ search = "", percent = 100, name = "Alex K", section = "Perio
   ok("complete() accepts explicit identity (works without save/resume wiring)");
 }
 
+/* ---- 4b. an activity may ask for its language and a short wait ---- */
+{
+  const w = makeDom().window;
+  w.eval(bridgeSrc);
+  const find = () => w.document.getElementById("nt-canvas-bridge-code");
+  w.NeftCanvasBridge.complete(100, { card: { lang: "es", delay: 60000 } });
+  await tick();
+  assert.equal(find(), null, "the popup waits for the ending to be seen");
+  assert.equal(w.__ntBridgeCard, true, "the other code card is told to stand aside");
+  w.dispatchEvent(new w.Event("nt-code-now"));
+  assert.ok(find(), "moving on shows it at once");
+  assert.equal(w.__ntBridgeCard, false);
+  assert.equal(find().lang, "es");
+  assert.match(find().textContent, /Terminaste/);
+  assert.ok(!/You finished|Paste|Copy|Close/.test(find().textContent), "no English left");
+  assert.equal(
+    w.NeftCanvasCodec.decode(find().querySelector("#nt-cb-input").value).payload.pc,
+    100,
+  );
+  ok("the popup can wait and speak Spanish; the code is the same");
+}
+
 /* ---- 5. auto-watch fires once when progress reaches the threshold ---- */
 await new Promise((done) => {
   const dom = makeDom({ percent: 100 });
@@ -128,4 +150,4 @@ await new Promise((done) => {
   }, 1800);
 });
 
-console.log(`\n✅ canvas-bridge behavior: ${passed}/5 checks passed`);
+console.log(`\n✅ canvas-bridge behavior: ${passed}/6 checks passed`);

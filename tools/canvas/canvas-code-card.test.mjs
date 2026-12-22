@@ -27,7 +27,10 @@ globalThis.document = {
   body: { appendChild: (c) => cards.push(c) },
 };
 const parent = { postMessage: (m) => sent.push(m) };
+const waiting = new Set();
 globalThis.window = {
+  addEventListener: (type, fn) => type === "nt-code-now" && waiting.add(fn),
+  removeEventListener: (_type, fn) => waiting.delete(fn),
   parent,
   location: { search: "", pathname: "/math/" },
   document: globalThis.document,
@@ -77,5 +80,23 @@ assert.match(
   /Your completion code/,
   "an unknown language falls back to English",
 );
+
+// The student clicks Next before the wait is over: the card opens now, and only once.
+timers.length = 0;
+ui.show(result, { lang: "es", delay: 2200 });
+await settle();
+const before = cards.length;
+for (const fn of [...waiting]) fn();
+timers.find((t) => t.ms === 2200).fn();
+assert.equal(cards.length, before + 1, "moving on shows the card once, not again mid-level");
+assert.equal(waiting.size, 0);
+
+// The finished-everything card is on its way: this one stands aside.
+timers.length = 0;
+window.__ntBridgeCard = true;
+ui.show(result, { lang: "es", delay: 2200 });
+await settle();
+timers.find((t) => t.ms === 2200).fn();
+assert.equal(cards.length, before + 1, "two code cards never stack");
 globalThis.setTimeout = realTimeout;
 console.log("PASS canvas code card: English unchanged, Spanish complete, score never waits");

@@ -30,12 +30,17 @@ export function completion(levels, completed) {
  */
 export const finishedAll = (levels, completed) => levels.every((l) => completed.includes(l.id));
 
+/** The student is moving on: a code card still waiting opens now, not in the middle of the next level. */
+export const showCodeNow = () => window.dispatchEvent(new Event("nt-code-now"));
+
 /** @param {import("./shell.js").UniverseGame} game */
 export function report(game) {
   const s = game.evidence.summary();
   const level = game.level;
   const lesson = s.byLesson[level.lesson] || { decisions: 0, accepted: 0 };
   const { done, total } = completion(game.def.levels, game.save.completed);
+  // How a completion-code card appears: in the game's language, once the ending has been seen.
+  const card = { lang: game.lang, delay: 2200 };
   const payload = {
     activityId: `universe-${game.def.id}`,
     score: lesson.accepted,
@@ -46,8 +51,7 @@ export function report(game) {
     standard: level.standard || "",
     misconceptions: Object.keys(s.misconceptions),
     timestamp: Date.now(),
-    // How the completion-code card appears: in the game's language, once the ending has been seen.
-    card: { lang: game.lang, delay: 2200 },
+    card,
   };
   const w = /** @type {any} */ (window);
   try {
@@ -78,7 +82,7 @@ export function report(game) {
     // Only extras finished so far: nothing to report, and never a zero for playing them.
     if (bridge && done > 0) {
       const percent = Math.round((done / total) * 100);
-      if (done >= total) bridge.complete?.(100);
+      if (done >= total) bridge.complete?.(100, { card });
       else bridge.reportScore?.(percent);
     }
   } catch {

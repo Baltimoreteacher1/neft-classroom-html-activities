@@ -353,8 +353,19 @@
         var draw = function () {
           render(code, card, look && look.lang);
         };
-        if (wait > 0) setTimeout(draw, wait);
-        else draw();
+        if (!(wait > 0)) return draw();
+        // Wait for the ending to be seen, or for "nt-code-now": the student is moving on.
+        var drawn = false;
+        var once = function () {
+          if (drawn) return;
+          drawn = true;
+          global.removeEventListener("nt-code-now", once);
+          // The bridge's own card holds the finished-everything code; it always wins.
+          if (global.__ntBridgeCard || document.getElementById("nt-canvas-bridge-code")) return;
+          draw();
+        };
+        global.addEventListener("nt-code-now", once);
+        setTimeout(once, wait);
       });
     } catch (_e) {
       /* never break the activity */
