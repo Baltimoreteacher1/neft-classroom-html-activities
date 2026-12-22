@@ -13,10 +13,11 @@ import { LabelField, tag } from "../../runtime/labels.js";
 import { glow } from "../../runtime/light.js";
 import { sheet } from "../../runtime/surface.js";
 import { contact, put, slab } from "../../runtime/materials.js";
-import { Arm, drawCase, drawTank, flying, gauge, inBowl, LAND, NOW, RAIL_Y, readServing, serving, settle, slicePie, SPOT, spot, val } from "./food.js";
+import { Arm, drawCase, drawTank, flying, gauge, inBowl, LAND, partMarks, readServing, serving, settle, SPOT, spot, val } from "./food.js";
 import { FLOOR, STATIONS } from "./levels.js";
 import { eq, text } from "./math.js";
-import { missesOn, order } from "./rules.js";
+import { inVessel, setOut } from "./orders.js";
+import { BOW, FILL, missesOn, order } from "./rules.js";
 import { board, broth, counter, COUNTER_Y, hanging, interior, lamp, nearCrate, sketch, slip, street, TANK, WINDOW, windowLight } from "./truck.js";
 
 export const TALL = 1.42;
@@ -48,8 +49,8 @@ export class Stage {
     this.pull = -99;
     this.level = -1;
     this.key = "";
-    this.count = w ? w.served.length : 0;
-    this.current = w ? w.current : 0;
+    this.no = w ? w.slip : 0;
+    this.paper = w ? order(w) : null;
     this.slipY.set(0);
     this.slosh.set(0);
   }
@@ -93,31 +94,39 @@ export function draw(ctx, w, t, view) {
   const dt = Math.max(0, Math.min(0.05, t - S.t));
   S.t = t;
   // A rewind or a restored save changes the order book without an event: settle to it.
-  if (w.served.length < S.count || w.current < S.current) S.reset(w);
-  S.count = w.served.length;
+  if (w.slip < S.no) S.reset(w);
 
   const food = w.food;
   const o = order(w);
-  const last = w.served.length ? w.served[w.served.length - 1] : null;
+  const last = w.last;
   const s = readServing(w, food);
   const since = t - S.at;
   const good = !s.active && last?.ok && since < CLEAR;
-  const bad = !s.active && last && !last.ok && last.order === w.current;
+  const bad = !s.active && last && !last.ok;
   const shown = s.active ? w.serving : good || bad ? last : null;
-  const left = bad && last.rest.n > 0;
-  const thin = bad && !eq(last.got[last.got.length - 1], last.full);
+  const fill = shown?.fill;
+  const left = bad && !fill && last.rest.n > 0;
+  const tail = bad && last.got.length ? last.got[last.got.length - 1] : null;
+  const thin = !!tail && tail.n * last.fulls[last.fulls.length - 1].d < last.fulls[last.fulls.length - 1].n * tail.d;
+  const spill = fill && fill.to.n > fill.to.d;
 
   // How much is in the batch: exact while serving; after an order the next one is poured in.
-  const book = good ? w.orders[last.order] : o || (last && w.orders[last.order]);
-  const total = val(book.total);
+  // The student says how much for a drawing or a story, so there the vessel starts empty.
+  const book = shown ? (s.active ? o : last.o) : o || last?.o || w.orders[0];
+  const cooler = book.kind === "whole";
+  const total = cooler ? 1 : Math.max(val(book.total), shown ? val(shown.total) : 0);
   let level;
-  if (s.active) {
-    level = total;
+  if (fill) {
+    const u = s.active ? inOut(clamp01(w.serving.t / FILL)) : 1;
+    level = Math.min(1.015, val(fill.from) + (val(fill.to) - val(fill.from)) * u);
+  } else if (s.active) {
+    level = val(w.serving.total);
     for (let i = 0; i < Math.min(s.i, s.n); i++) level -= val(w.serving.got[i]);
     if (s.i < s.n) level -= val(w.serving.got[s.i]) * s.poured;
-  } else if (good || bad) level = val(last.rest);
-  else level = o ? total : 0;
-  if (s.active || good || bad || S.level < 0) S.level = level;
+  } else if (shown) level = val(last.rest);
+  else if (!o || o.kind === "model" || o.kind === "setup") level = 0;
+  else level = cooler ? val(o.portion) : val(inVessel(o));
+  if (shown || S.level < 0) S.level = level;
   else S.level += (level - S.level) * (calm ? 1 : ease(3.4, dt));
   if (Math.abs(S.level - level) < 0.004) S.level = level;
 
@@ -147,7 +156,10 @@ export function draw(ctx, w, t, view) {
       seat.t = t;
       seat.mood = mood === "watch" ? "wait" : good && since > 1.7 ? "eat" : mood;
       // Everyone watches the bowl being filled; otherwise they watch the cook.
-      if (s.active && s.i < s.n) {
+      if (fill) {
+        look.x = TANK.x;
+        look.y = TANK.y;
+      } else if (s.active && s.i < s.n) {
         spot(s.i, s.n);
         look.x = SPOT.x;
         look.y = SPOT.y - 10;
@@ -174,51 +186,70 @@ export function draw(ctx, w, t, view) {
   burner(ctx, t, low);
   slab(ctx, board(), 174, 148);
   if (!view.title) ticket(ctx, S, w, o, t, dt, view);
-  if (view.groups && o && o.kind !== "share") measure(ctx, w, o, food, view.board());
-  else put(ctx, sketch(food), 188, 160);
+  chalk(ctx, w, view.title ? null : bad ? last.o : o, food, view);
 
   /* ---------- the batch ---------- */
-  S.slosh.step(s.active && s.u > 0.3 ? 0.9 : 0, dt);
+  S.slosh.step(s.active && (fill || s.u > 0.3) ? 0.9 : 0, dt);
   tankLook.slosh = Math.min(3.4, Math.abs(S.slosh.x) + Math.abs(S.slosh.v) * 0.05);
-  tankLook.rattle = left ? (since < 2.6 ? 1 : 0.45) : 0;
+  tankLook.rattle = left || (bad && spill) ? (since < 2.6 ? 1 : 0.45) : 0;
   if (food === "pizza") drawCase(ctx, S.level, t, tankLook);
   else {
     drawTank(ctx, food, S.level, total, t, tankLook);
-    if (!view.title) gauge(ctx, total, TANK.x, TANK.y, TANK.h, GAUGE);
+    if (view.title) {
+      // The title is a scene, not a problem: no numbers on it.
+    } else if (cooler) partMarks(ctx, book.portion.d, TANK);
+    else gauge(ctx, total, TANK.x, TANK.y, TANK.h, GAUGE);
+    if (fill && bad) coolerMiss(ctx, S.level, spill, since, t);
   }
   // The number is on the vessel only while it holds the whole batch the ticket names.
-  if (o && !shown && !view.title && Math.abs(S.level - total) < 0.004) {
-    tag(ctx, TANK.x + 56, TANK.y - 34, 74, 34, PAL.gold);
-    label(ctx, text(o.total), TANK.x + 56, TANK.y - 33, 22, PAL.cream);
+  if (o && !shown && !view.title && o.kind !== "model" && o.kind !== "setup" && S.level === (cooler ? val(o.portion) : total)) {
+    const words = view.amount(o.total);
+    const y = cooler ? TANK.y + TANK.h * (1 - S.level) + 22 : TANK.y - 34;
+    tag(ctx, TANK.x + 56, y, view.wide(words, 20), 32, PAL.gold);
+    label(ctx, words, TANK.x + 56, y + 1, 20, PAL.cream);
   }
 
   /* ---------- the servings ---------- */
   if (shown) {
     const n = shown.got.length;
-    const full = val(shown.full);
     const carry = good ? inOut(span(since, 1.5, 2.3)) : 0;
-    const fade = good ? 1 - span(since, 2.7, 3.3) : 1;
+    const fade = good && w.bow === 0 && !w.done ? 1 - span(since, 2.7, 3.3) : 1;
+    let first = 0;
     for (let i = 0; i < n; i++) {
       spot(i, n);
       const x = SPOT.x;
-      const amount = inBowl(shown, i, food);
+      const full = val(shown.fulls[i]);
+      const amount = i < (shown.had || 0) ? full : inBowl(shown, i, food);
       // Set down with a bump when the order is rung in, one behind another.
-      const drop = s.active ? settle((w.serving.t - i * 1.6) / 60) : 1;
+      const drop = s.active ? settle((w.serving.t - (shown.had || 0) * w.serving.tk - i * 1.6) / 60) : 1;
       const jolt = s.active && food === "pizza" && i === s.i && s.u > LAND.pizza ? Math.sin(span(s.u, LAND.pizza, 1) * Math.PI) * 3 : 0;
       const jump = good && !calm ? Math.abs(Math.sin(clamp01((since - i * 0.05) / 0.34) * Math.PI)) * 13 : 0;
       if (fade < 1) ctx.globalAlpha = fade;
       if (drop > 0.02)
         serving(ctx, food, x, SPOT.y - (1 - drop) * 46 - jump - carry * 12 + jolt, SPOT.k * lerp(1, 0.9, carry), amount, full, bad && amount < full - 1e-9, t);
-      // Only a full serving is labelled: it is the student's own number or the ticket's.
-      if (amount > full - 1e-9 && n <= 8) {
-        tag(ctx, x, COUNTER_Y + 42, Math.max(38, view.wide(text(shown.full))), 27, PAL.gold);
-        label(ctx, text(shown.full), x, COUNTER_Y + 43, 18, PAL.cream);
+      if (!low && !calm && amount > full * 0.5 && (food === "soup" || food === "pizza")) steam(ctx, x, SPOT.y - 40 * SPOT.k, t + i * 1.3, SPOT.k);
+      // One tag under each run of equal, full servings: the ticket's number or the student's own.
+      if (i === n - 1 || !eq(shown.fulls[i + 1], shown.fulls[i])) {
+        if (amount > full - 1e-9 && amount < full + 1e-9) {
+          const words = view.amount(shown.fulls[i]);
+          const x0 = spot(first, n).x;
+          const cx = n > 6 && first === 0 && i === n - 1 ? 920 : (x0 + x) / 2;
+          tag(ctx, cx, COUNTER_Y + 45, view.wide(words, 19), 29, PAL.gold);
+          label(ctx, words, cx, COUNTER_Y + 46, 19, PAL.cream);
+        }
+        first = i + 1;
       }
-      if (!low && !calm && amount > full * 0.5 && food !== "cake") steam(ctx, x, SPOT.y - 40 * SPOT.k, t + i * 1.3, SPOT.k);
       ctx.globalAlpha = 1;
     }
-    if (thin) lens(ctx, S, w, last, food, since, t);
-    if (bad && last.got[last.got.length - 1].n === 0) moth(ctx, n, since, t);
+    if (thin && tail.n > 0) lens(ctx, last, food, since, t);
+    if (tail && tail.n === 0) moth(ctx, n, since, t);
+  } else if (o && !view.title) {
+    // What already stands on the counter: empty for the people waiting, or what the cook did.
+    const out = setOut(o);
+    for (let i = 0; out && i < out.n; i++) {
+      spot(i, out.n);
+      serving(ctx, food, SPOT.x, SPOT.y, SPOT.k, out.filled ? 1 : 0, 1, false, t);
+    }
   }
 
   /* ---------- the arm ---------- */
@@ -226,14 +257,14 @@ export function draw(ctx, w, t, view) {
     let target = 768;
     armLook.pour = 0;
     armLook.cough = 0;
-    if (s.active) {
+    if (s.active && s.n) {
       const i = Math.min(s.i, s.n - 1);
       spot(i, s.n);
       target = SPOT.x;
       const has = s.i < s.n && w.serving.got[s.i].n > 0;
       if (has && s.u > 0.26 && s.u < 0.94) armLook.pour = span(s.u, 0.26, 0.34) || 0.01;
       if (s.i >= s.n || (s.i < s.n && !has)) armLook.cough = w.serving.rest.n === 0 && !w.serving.ok ? 1 : 0;
-      armLook.surface = SPOT.y - 3 - 32 * SPOT.k * (inBowl(shown, i, food) / val(shown.full));
+      armLook.surface = SPOT.y - 3 - 32 * SPOT.k * (inBowl(shown, i, food) / val(shown.fulls[i]));
       armLook.width = has ? Math.min(1.25, 0.5 + 0.7 * Math.min(1, val(w.serving.got[Math.min(s.i, s.n - 1)]))) : 1;
     } else if (thin) {
       spot(last.got.length - 1, last.got.length);
@@ -250,9 +281,8 @@ export function draw(ctx, w, t, view) {
   lever(ctx, t - S.pull, s.active);
   lamps(ctx, t, low);
   S.labels.begin(cam ? cam.x + 8 : 0, cam ? cam.y + 60 : 0, cam ? cam.x + cam.viewW - 8 : 1200, 520);
-  if (left && since > 0.5) {
-    S.labels.add(ctx, view.words.left, TANK.x + 56, TANK.y + TANK.h + 54, 18, "#ffd9c4", "#e0603a");
-  }
+  if (left && since > 0.5) S.labels.add(ctx, view.words.left, TANK.x + 56, TANK.y + TANK.h + 54, 19, "#ffd9c4", "#e0603a");
+  else if (good && !fill && last.rest.n > 0 && since > 0.4) S.labels.add(ctx, view.rest(last.rest), TANK.x + 56, TANK.y + TANK.h + 54, 19, PAL.cream, PAL.gold);
 
   /* ---------- the crew ---------- */
   const p = w.p;
@@ -282,11 +312,11 @@ export function draw(ctx, w, t, view) {
     wren.hand = hand;
   }
   if (s.active || shown) {
-    if (s.active) spot(Math.min(s.i, s.n - 1), s.n);
-    else SPOT.x = 954;
+    if (s.active && s.n) spot(Math.min(s.i, s.n - 1), s.n);
+    else SPOT.x = 920;
     look.x = SPOT.x;
     look.y = COUNTER_Y - 10;
-    wren.look = left ? TANKEYE : look;
+    wren.look = left || fill ? TANKEYE : look;
   }
   drawWren(ctx, wren);
   if (view.title) {
@@ -304,7 +334,7 @@ export function draw(ctx, w, t, view) {
 
   /* ---------- nearest to us ---------- */
   if (!motion.low && cam) {
-    slab(ctx, hanging(), 6 - cam.x * 0.22, cam.y - 34);
+    slab(ctx, hanging(), -118 - cam.x * 0.22, cam.y - 34);
     slab(ctx, nearCrate(), 1010 - (cam.x - 200) * 0.3, 532);
   }
 }
@@ -313,28 +343,35 @@ const GAUGE = '700 19px "Atkinson Hyperlegible", system-ui, sans-serif';
 
 /* ---------- the ticket ---------- */
 function ticket(ctx, S, w, o, t, dt, view) {
-  if (w.current !== S.current) {
+  if (w.slip !== S.no) {
     // The next order drops onto the clip and swings.
-    if (t - S.at < CLEAR && S.at > 0) {
+    if (t - S.at < CLEAR && S.at > 0 && S.paper) {
       const out = span(t - S.at, 0.6, 1.1);
-      slipAt(ctx, S, w.orders[S.current], out * -240, out * -0.5, view);
+      slipAt(ctx, S.paper, out * -300, out * -0.5, view);
       if (out < 1) return;
     }
-    S.current = w.current;
+    S.no = w.slip;
     S.slipY.set(motion.calm ? 0 : -190);
   }
+  S.paper = o;
   S.slipY.step(0, dt);
-  if (o) slipAt(ctx, S, o, S.slipY.x, motion.calm ? 0 : S.slipY.v * 0.00018 + (motion.plain ? 0 : Math.sin(t * 1.1) * 0.008), view);
+  if (!o) return;
+  // A missed order hangs by one corner until the next customer steps up.
+  const slack = w.lost ? 0.09 : 0;
+  slipAt(ctx, o, S.slipY.x, slack + (motion.calm ? 0 : S.slipY.v * 0.00018 + (motion.plain ? 0 : Math.sin(t * 1.1) * 0.008)), view);
 }
-function slipAt(ctx, S, o, dy, rot, view) {
-  ctx.save();
-  ctx.translate(505, 138 + dy);
-  ctx.rotate(rot);
-  put(ctx, slip(), -83, -8);
-  label(ctx, view.words.ticket, 0, 20, 19, "#8f3f24");
+function slipAt(ctx, o, dy, rot, view) {
   const lines = view.lines(ctx, o);
-  const gap = Math.min(23, 122 / Math.max(1, lines.length - 1));
-  for (let i = 0; i < lines.length; i++) label(ctx, lines[i], 0, 56 + i * gap, 19, "#24323f", i < view.lead(o) ? 700 : 600);
+  const gap = 21.5;
+  const h = lines.length > 9 ? 276 : lines.length > 6 ? 236 : 186;
+  ctx.save();
+  ctx.translate(505, 118 + dy);
+  ctx.rotate(rot);
+  put(ctx, slip(h), -83, -8);
+  label(ctx, view.words.ticket, 0, 19, 19, "#8f3f24");
+  const y0 = 38 + (h - 40 - (lines.length - 1) * gap) / 2;
+  const bold = view.lead(o);
+  for (let i = 0; i < lines.length; i++) label(ctx, lines[i], 0, y0 + i * gap, 19, "#24323f", i < bold ? 700 : 600);
   ctx.fillStyle = "#c9932f";
   rr(ctx, -20, -9, 40, 14, 4);
   ctx.fill();
@@ -343,8 +380,104 @@ function slipAt(ctx, S, o, dy, rot, view) {
   ctx.restore();
 }
 
+/* ---------- the chalkboard: what the cook wrote, what a customer drew, or the ladles ---------- */
+function chalk(ctx, w, o, food, view) {
+  if (!o) return put(ctx, sketch(food), 188, 160);
+  if (o.kind === "ladle") return ladles(ctx, o, view);
+  if (o.kind === "model") return drawing(ctx, o, food, view);
+  const note = view.note(o);
+  if (note) {
+    label(ctx, view.words.noteTitle, 308, 190, 19, "#f2b84b");
+    for (let i = 0; i < note.length; i++) label(ctx, note[i], 308, 226 + i * 31, 23, "#f4ecd8");
+    return;
+  }
+  if (view.groups && !w.lost && (o.kind === "count" || o.kind === "full" || o.kind === "top")) return measure(ctx, w, o, food, view);
+  put(ctx, sketch(food), 188, 160);
+}
+function ladles(ctx, o, view) {
+  for (let i = 0; i < o.rack.length; i++) {
+    const x = 210 + (i % 2) * 106;
+    const y = 200 + (i >> 1) * 62;
+    const r = 9 + 11 * val(o.rack[i]);
+    ctx.strokeStyle = "#04141c";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 26);
+    ctx.lineTo(x, y + 6);
+    ctx.stroke();
+    ctx.strokeStyle = "#c98a5a";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = "#8a4a2a";
+    ctx.beginPath();
+    ctx.arc(x, y + 6, r, 0, Math.PI);
+    ctx.fill();
+    ctx.fillStyle = "#e9a56e";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 6, r, 3.4, 0, 0, 7);
+    ctx.fill();
+const words = view.amount(o.rack[i]);
+    const cut = words.indexOf(" ");
+    // "1/4 de taza" is too long for one line beside its ladle.
+    if (view.wide(words, 19) < 90) label(ctx, words, x + 53, y + 4, 19, "#f4ecd8");
+    else {
+      label(ctx, words.slice(0, cut), x + 53, y - 6, 20, "#f4ecd8");
+      label(ctx, words.slice(cut + 1), x + 53, y + 15, 18, "#f4ecd8");
+    }
+  }
+}
+/** The customer's drawing: all of it on top, marked in wholes and equal pieces, then the equal servings. */
+export function drawing(ctx, o, food, view) {
+  const total = val(o.total);
+  const top = Math.ceil(total);
+  const x0 = 208;
+  const one = 200 / top;
+  label(ctx, view.words.drawing, 308, 184, 18.5, "#f2b84b");
+  ctx.drawImage(broth(food).img, x0, 206, one * total, 26);
+  ctx.strokeStyle = "#f4ecd8";
+  ctx.lineWidth = 2.4;
+  ctx.strokeRect(x0, 206, one * total, 26);
+  const d = o.total.d;
+  for (let k = 0; k <= top * d; k++) {
+    const x = x0 + (one * k) / d;
+    ctx.fillStyle = "#f4ecd8";
+    ctx.fillRect(x - 1, 236, 2, k % d ? 6 : 12);
+    if (k % d === 0) label(ctx, WHOLE[k / d], x, 258, 18.5, "#f4ecd8");
+  }
+  for (let i = 0; i < o.plates; i++) {
+    const wide = (one * total) / o.plates;
+    ctx.fillStyle = i % 2 ? "#2f8f88" : "#3fb0a6";
+    ctx.fillRect(x0 + i * wide, 276, wide, 24);
+    ctx.strokeRect(x0 + i * wide, 276, wide, 24);
+  }
+}
+const WHOLE = ["0", "1", "2", "3", "4", "5", "6"];
+
+/** The cooler after a wrong amount: the gap under its full line, or the spill over it. */
+function coolerMiss(ctx, level, spill, since, t) {
+  const T = TANK;
+  if (!spill) {
+    const h = T.h * (1 - Math.min(1, level));
+    ctx.globalAlpha = 0.26 + (motion.calm ? 0 : Math.sin(t * 5) * 0.08);
+    ctx.fillStyle = "#ff7a4e";
+    ctx.fillRect(T.x + 2, T.y, T.w - 4, h);
+    ctx.globalAlpha = 1;
+    return;
+  }
+  for (let i = 0; i < 6; i++) {
+    const u = motion.calm ? 0.3 + i * 0.1 : (t * 0.9 + i * 0.17) % 1;
+    const x = i % 2 ? T.x + T.w + 10 : T.x - 10;
+    ctx.fillStyle = "#f7d451";
+    ctx.beginPath();
+    ctx.ellipse(x + (i % 2 ? 1 : -1) * u * 5, T.y - 4 + u * 170, 3.4, 6 + u * 5, 0, 0, 7);
+    ctx.fill();
+  }
+}
+
 /* ---------- the measuring board: help, after a miss ---------- */
-function measure(ctx, w, o, food, title) {
+function measure(ctx, w, o, food, view) {
+  const title = view.board();
   // The batch as a bar marked in wholes, with one serving laid under it. After a
   // second miss the first whole is cut into the portion's pieces. It never cuts the
   // whole batch: that would count the servings.
@@ -368,7 +501,8 @@ function measure(ctx, w, o, food, title) {
   ctx.fillRect(x0, y + 36, part, 12);
   ctx.fillRect(x0, y + 32, 2, 20);
   ctx.fillRect(x0 + part - 2, y + 32, 2, 20);
-  label(ctx, text(o.portion), Math.max(x0 + 18, x0 + part / 2), y + 65, 20, "#9ff0e6");
+  const words = view.amount(o.portion);
+  label(ctx, words, Math.max(x0 + view.wide(words, 20) / 2 - 8, x0 + part / 2), y + 65, 20, "#9ff0e6");
   ctx.fillStyle = "#0b2a30";
   for (let m = 1; m < total; m++) ctx.fillRect(x0 + m * one - 2, y - 4, 4, 38);
   if (missesOn(w) > 1) for (let m = 1; m < o.portion.d; m++) ctx.fillRect(x0 + (m * one) / o.portion.d - 0.8, y, 1.6, 30);
@@ -556,12 +690,12 @@ function lever(ctx, age, busy) {
 
 /* ---------- when it is not enough ---------- */
 /** Too thin to see: a magnifying glass comes out, and it truly is that thin. */
-function lens(ctx, S, w, last, food, since, t) {
+function lens(ctx, last, food, since, t) {
   const k = motion.calm ? 1 : outBack(span(since, 0.9, 1.35));
   if (k <= 0) return;
   const n = last.got.length;
-  spot(n > 8 ? Math.ceil(n / 2) + 1 : Math.min(1, n - 1), n);
-  const x = SPOT.x + (motion.calm ? 0 : Math.sin(t * 1.4) * 5);
+  spot(n - 1, n);
+  const x = Math.min(SPOT.x, 1018) + (motion.calm ? 0 : Math.sin(t * 1.4) * 5);
   const y = SPOT.y - 96;
   const r = 54 * k;
   ctx.lineCap = "round";
@@ -577,7 +711,7 @@ function lens(ctx, S, w, last, food, since, t) {
   ctx.fillStyle = "#17464c";
   ctx.fill();
   ctx.clip();
-  serving(ctx, food, x, y + 36 * k, 1.9 * k, val(last.got[1] ?? last.got[0]), val(last.full), true, t);
+  serving(ctx, food, x, y + 36 * k, 1.9 * k, val(last.got[n - 1]), val(last.fulls[n - 1]), true, t);
   ctx.fillStyle = "rgba(255,255,255,.13)";
   ctx.beginPath();
   ctx.ellipse(x - r * 0.3, y - r * 0.45, r * 0.5, r * 0.24, -0.6, 0, 7);
@@ -685,4 +819,4 @@ function moth(ctx, n, since, t) {
   ctx.fill();
 }
 const outRise = (u) => 1 - Math.exp(-u * 0.9);
-export { RAIL_Y, slicePie };
+export { BOW };

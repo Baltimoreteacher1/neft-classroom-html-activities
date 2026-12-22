@@ -144,9 +144,12 @@ test("drawing the food truck leaves its world, and its replay, exactly as they w
     const view = {
       stage,
       cam: { x: 200, y: 40, viewW: 960 },
-      words: { ticket: "", groups: "", left: "" },
+      words: { ticket: "", groups: "", left: "", noteTitle: "", drawing: "" },
       lines: () => ["a"],
       lead: () => 1,
+      note: () => null,
+      amount: () => "3/4 cup",
+      rest: () => "1/3 cup left",
       wide: () => 40,
       board: () => ["b"],
       groups: true,
@@ -171,10 +174,16 @@ test("drawing the food truck leaves its world, and its replay, exactly as they w
       }
       hashes.push(JSON.stringify(w));
     };
-    for (const count of [5, 3, 4, 6]) tick(400, { type: "serve", count });
+    for (const n of [5, 4, 3]) {
+      tick(400, { type: "serve", answer: { count: { n, d: 1 } } });
+      tick(20, { type: "next" });
+    }
     return hashes;
   };
   const drawn = run(true);
   assert.deepEqual(drawn, run(false));
-  assert.equal(JSON.parse(drawn.at(-1)).current, 2, "the orders were really served");
+  assert.ok(
+    JSON.parse(drawn.at(-1)).slip >= 1 && JSON.parse(drawn.at(-1)).misses >= 1,
+    "the orders were really served",
+  );
 });

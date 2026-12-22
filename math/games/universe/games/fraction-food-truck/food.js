@@ -6,30 +6,31 @@ import { ease, inCubic, inOut, outBack, span } from "../../runtime/feel.js";
 import { glow } from "../../runtime/light.js";
 import { put } from "../../runtime/materials.js";
 import { motion } from "../../runtime/cast.js";
-import { eq } from "./math.js";
-import { LADLE_TICKS } from "./rules.js";
 import { BOWL, bowlFront, broth, COUNTER_Y, hotCase, pie, plateDish, TANK, tankBack, tankFront } from "./truck.js";
 
 const val = (f) => f.n / f.d;
-const SURF = { soup: "#ffb06a", cake: "#fff0cc" };
-const STREAM = { soup: "#e8763c", cake: "#f3d8a4" };
-export const LAND = { soup: 0, cake: 0, pizza: 0.72 };
+const SURF = { soup: "#ffb06a", cake: "#fff0cc", lemon: "#fff3a6", sauce: "#c4dc8c" };
+const STREAM = { soup: "#e8763c", cake: "#f3d8a4", lemon: "#f7d451", sauce: "#7fa648" };
+export const LAND = { pizza: 0.72 };
 export const RAIL_Y = 196;
 
-/** Where serving i of n stands: one row up to eight, two rows past that. */
+/**
+ * Where serving i of n stands: one row up to six, two checkered rows up to sixteen. The
+ * whole set is 256 units wide, so a phone shows every serving and the vessel at once.
+ */
 export const SPOT = { x: 0, y: 0, k: 1 };
+const MID = 920;
+const SPAN = 256;
 export function spot(i, n) {
-  const two = n > 8;
+  const two = n > 6;
   const back = two ? Math.ceil(n / 2) : 0;
   const row = two && i < back;
-  const count = two ? (row ? back : n - back) : n;
+  const count = two ? back : n;
   const at = two && !row ? i - back : i;
-  // Two rows stand checkered, so every serving can be seen and counted.
-  const per = two ? 352 / back : count > 1 ? Math.min(74, 352 / (count - 1)) : 0;
-  const mid = 954;
-  SPOT.x = two ? mid - 176 + (at + (row ? 0 : 0.5)) * per : mid + (at - (count - 1) / 2) * per;
+  const per = count > 1 ? Math.min(74, SPAN / (count - (two ? 0.5 : 1))) : 0;
+  SPOT.x = MID - ((count - (two ? 0.5 : 1)) / 2) * per + (at + (two && !row ? 0.5 : 0)) * per;
   SPOT.y = COUNTER_Y + (two ? (row ? -4 : 14) : 11);
-  SPOT.k = Math.min(1, count > 1 ? per / 56 : 1) * (two ? (row ? 0.74 : 0.84) : 1);
+  SPOT.k = Math.min(1, count > 1 ? per / 56 : 1) * (two ? (row ? 0.82 : 0.92) : 1);
   return SPOT;
 }
 
@@ -43,10 +44,10 @@ export function readServing(w, food) {
   NOW.active = !!s;
   if (!s) return NOW;
   const n = s.got.length;
-  const i = Math.floor(s.t / LADLE_TICKS);
+  const i = Math.floor(s.t / s.tk);
   NOW.n = n;
   NOW.i = i;
-  NOW.u = (s.t % LADLE_TICKS) / LADLE_TICKS;
+  NOW.u = (s.t % s.tk) / s.tk;
   NOW.poured = i < n ? (food === "pizza" ? inOut(span(NOW.u, 0.2, 0.3)) : inOut(span(NOW.u, 0.3, 0.92))) : 1;
   return NOW;
 }
@@ -117,7 +118,8 @@ export function gauge(ctx, total, x, y, h, fonts) {
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   ctx.font = fonts;
-  for (let m = 0; m <= total + 1e-9; m++) {
+  const by = total > 6 ? 2 : 1;
+  for (let m = 0; m <= total + 1e-9; m += by) {
     const yy = y + h - (h * m) / total;
     ctx.fillStyle = "rgba(4,20,28,.7)";
     ctx.fillRect(x - 11, yy - 0.4, 13, 3);
@@ -129,7 +131,18 @@ export function gauge(ctx, total, x, y, h, fonts) {
     ctx.fillText(DIGIT[m], x - 15, yy + 0.6);
   }
 }
-const DIGIT = ["0", "1", "2", "3", "4", "5", "6", "7", "8"];
+const DIGIT = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+
+/** The cooler's own marks: its equal parts, and the line it is full to. Never a number of cups. */
+export function partMarks(ctx, d, T) {
+  for (let m = 0; m <= d; m++) {
+    const y = T.y + T.h - (T.h * m) / d;
+    ctx.fillStyle = "rgba(4,20,28,.6)";
+    ctx.fillRect(T.x - 14, y - 0.4, T.w * 0.34 + 14, 3.4);
+    ctx.fillStyle = m === d ? "#6fe3d8" : "#ffd98a";
+    ctx.fillRect(T.x - 14, y - 1.4, T.w * 0.34 + 14, 2.6);
+  }
+}
 
 /** A sector of a pan: `amount` pans, any size (more than one pan stacks). */
 export function slicePie(ctx, cx, cy, r, amount, sy = 1, rot = 0) {
@@ -224,7 +237,7 @@ export function serving(ctx, food, x, y, k, amount, full, short, t) {
       ctx.ellipse(0, -1.5 - h, 21, 2.6, 0, 0, 7);
       ctx.fill();
     }
-    put(ctx, bowlFront(food === "cake"), -32, -46);
+    put(ctx, bowlFront(food), -32, -46);
     // The portion line, etched on the glass.
     const ly = -1.5 - BOWL.h * 0.84;
     ctx.fillStyle = short ? "#ff7a4e" : "#ffd98a";
@@ -362,4 +375,4 @@ export function flying(ctx, amount, u, x1, y1) {
   slicePie(ctx, x, y, 28, amount, 0.5 + Math.abs(Math.cos(k * Math.PI * 2)) * 0.45, motion.calm ? 0 : k * Math.PI * 4);
 }
 export const settle = (age) => (motion.calm ? 1 : outBack(span(age, 0, 0.32), 2.6));
-export { eq, val };
+export { val };

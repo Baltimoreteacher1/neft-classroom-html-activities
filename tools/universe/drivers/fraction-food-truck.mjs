@@ -1,10 +1,12 @@
 // Browser driver for Fraction Food Truck: level 1 "Soup Station" through the
-// real interface. Walking is real ticks; every serving is a real console click.
-// The measuring board is shut before a miss. The first order is served with one
-// bowl too many (every bowl is under its line), then correctly; the share order is first answered with the reciprocal slip
-// (3/4 × 3 = 9/4), then with 1/4.
+// real interface. Walking is real ticks; every number is typed into a blank box.
+// The measuring board is shut before a miss. The first order is served with one bowl too
+// many, so it is lost: the next customers bring new numbers, and two right orders in a
+// row close it. Every later answer is worked out from the order that is on the ticket.
 
 import { PNG } from "pngjs";
+import { text } from "../../../math/games/universe/games/fraction-food-truck/math.js";
+import { ASKS, answers } from "../../../math/games/universe/games/fraction-food-truck/orders.js";
 import { hasForbiddenPixels } from "../../validate-no-purple.mjs";
 
 const WALK = `(tx) => {
@@ -43,70 +45,69 @@ export async function drive({ page, host, u, fail, axe }) {
     }
     return true;
   };
-  const setStep = async (index, value) => {
-    const out = host.locator("#panel .stepper output").nth(index);
-    let now = Number(await out.innerText());
-    while (now < value) {
-      await host
-        .locator("#panel .stepper")
-        .nth(index)
-        .getByRole("button", { name: "One more" })
-        .click();
-      now++;
-    }
-    while (now > value) {
-      await host
-        .locator("#panel .stepper")
-        .nth(index)
-        .getByRole("button", { name: "One fewer" })
-        .click();
-      now--;
-    }
-  };
-  const serveCount = async (n) => {
+  const order = () => u(() => window.__universe.world.orders[window.__universe.world.current]);
+  const serve = async (make = (o) => answers(o)[0]) => {
     if (!(await open())) return;
-    await setStep(0, n);
+    const o = await order();
+    const answer = make(o);
+    const boxes = host.locator("#panel .entry input");
+    for (const [i, [key]] of ASKS[o.kind].entries()) {
+      if ((await boxes.nth(i).inputValue()) !== "") fail("a number was already filled in");
+      await boxes.nth(i).fill(text(answer[key]));
+    }
     await host.getByRole("button", { name: "Serve", exact: true }).click();
     await settle();
   };
-  const serveShare = async (n, d) => {
-    if (!(await open())) return;
-    await setStep(0, n);
-    await setStep(1, d);
-    await host.getByRole("button", { name: "Serve", exact: true }).click();
-    await settle();
+  const at = () => u(() => [window.__universe.world.current, window.__universe.world.lost]);
+  const is = async (current, lost, what) => {
+    const [c, l] = await at();
+    if (c !== current || l !== lost) fail(`${what}: order ${c + 1}, lost ${l}`);
   };
-  const current = () => u(() => window.__universe.world.current);
 
   await noPurple("the truck before the first order");
   await u("window.walkTo(360)");
   if (await u(() => window.__universe.interactable(window.__universe.world)))
     fail("the measuring board is open before any miss");
-  await serveCount(5);
-  const short = await u(() => window.__universe.world.served.at(-1));
-  if (short.ok || short.got.some((g) => g.n !== 3 || g.d !== 5))
-    fail("five bowls from 3 cups did not get 3/5 of a cup each");
+  await serve((o) => ({ count: { n: answers(o)[0].count.n + 1, d: 1 } }));
+  const short = await u(() => window.__universe.world.last);
+  const line = short.o.portion.n / short.o.portion.d;
+  if (
+    short.ok ||
+    short.rest.n ||
+    !short.got.every((g) => g.n / g.d < line && g.n === short.got[0].n)
+  )
+    fail("with one bowl too many, not every bowl was under its line");
+  await is(0, 1, "after a miss");
   await noPurple("too many bowls");
+  await serve();
+  await is(0, 0, "one right order after a miss");
   await u("window.walkTo(360)");
   await u(() => window.__universe.tryInteract());
   if ((await u(() => window.__universe.mode)) !== "panel")
     fail("the measuring board did not open after a miss");
   await host.getByRole("button", { name: "Show one serving" }).click();
   await axe("kitchen");
-  await serveCount(4);
-  if ((await current()) !== 1) return fail("4 bowls did not fill the first order");
+  await serve();
+  await is(1, 0, "two right orders in a row");
   await noPurple("a good order");
-  await serveCount(6);
-  if ((await current()) !== 2)
-    return fail("6 servings of 1/3 from 2 did not fill the second order");
-  await serveShare(9, 4);
+  await serve();
+  await is(2, 0, "the second order");
+  // The reciprocal slip on the share order: multiplied where it should be divided.
+  await serve((o) => ({ each: { n: o.total.n * o.plates, d: o.total.d } }));
   const tag = await u(
     () => window.__universe.evidence.events.filter((e) => e.misconception).at(-1)?.misconception,
   );
-  if (tag !== "fraction-no-reciprocal") fail(`9/4 for 3/4 ÷ 3 was tagged "${tag}"`);
-  await noPurple("plates left empty");
-  await serveShare(1, 4);
-  if ((await current()) !== 3) return fail("1/4 each did not fill the share order");
-  await serveCount(6);
-  if ((await current()) !== 4) return fail("6 servings of 2/3 from 4 did not fill the last order");
+  if (tag !== "fraction-no-reciprocal") fail(`t × n for t ÷ n was tagged "${tag}"`);
+  await noPurple("bowls under their lines");
+  await serve();
+  await serve();
+  await is(3, 0, "the share order");
+  await serve();
+  if ((await at())[0] !== 4) return fail("the last order was not filled");
+  // The last serve is seen before the level ends.
+  if ((await u(() => window.__universe.mode)) !== "play") fail("the ending covered the last serve");
+  await u(() => {
+    const g = window.__universe;
+    for (let i = 0; i < 400 && g.mode === "play"; i++) g.stepFrames(1, 0);
+  });
 }

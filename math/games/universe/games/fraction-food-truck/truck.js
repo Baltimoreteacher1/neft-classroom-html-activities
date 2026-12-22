@@ -453,15 +453,19 @@ export function pie() {
   }, 1.2);
 }
 
+const BROTH = {
+  soup: [[0, "#8f3a1d"], [0.16, "#e0703a"], [0.34, "#f08c4a"], [0.7, "#cf5a2e"], [1, "#7a2f18"]],
+  cake: [[0, "#b07a48"], [0.16, "#ecc48c"], [0.34, "#fae0b0"], [0.7, "#dfb074"], [1, "#a06c3e"]],
+  lemon: [[0, "#b98a1f"], [0.16, "#f3cf4a"], [0.34, "#fbe684"], [0.7, "#e8b93a"], [1, "#a8781c"]],
+  sauce: [[0, "#3f5f2a"], [0.16, "#7fa648"], [0.34, "#a2c266"], [0.7, "#6d9140"], [1, "#37531f"]],
+};
 /** The food that fills a vessel or a bowl: soup with things in it, or batter. */
 export function broth(food) {
-  return bake.get(food === "cake" ? "batter" : "soup", TANK.w, TANK.h, (g, w, h) => {
+  return bake.get(`broth${food}`, TANK.w, TANK.h, (g, w, h) => {
     const r = dice(23);
-    const soup = food !== "cake";
+    const soup = food === "soup";
     const c = g.createLinearGradient(0, 0, w, 0);
-    for (const [at, col] of soup
-      ? [[0, "#8f3a1d"], [0.16, "#e0703a"], [0.34, "#f08c4a"], [0.7, "#cf5a2e"], [1, "#7a2f18"]]
-      : [[0, "#b07a48"], [0.16, "#ecc48c"], [0.34, "#fae0b0"], [0.7, "#dfb074"], [1, "#a06c3e"]])
+    for (const [at, col] of BROTH[food] || BROTH.soup)
       c.addColorStop(at, col);
     g.fillStyle = c;
     g.fillRect(0, 0, w, h);
@@ -479,7 +483,7 @@ export function broth(food) {
         g.fillStyle = "rgba(255,248,224,.35)";
         g.fillRect(x, y, 2, 1);
       } else {
-        g.fillStyle = k < 0.3 ? "#7a4422" : "rgba(255,250,232,.5)";
+        g.fillStyle = k < 0.3 ? SPECK[food] : "rgba(255,250,232,.5)";
         g.beginPath();
         g.arc(x, y, k < 0.3 ? 1.4 : 1 + r() * 3, 0, 7);
         g.fill();
@@ -492,6 +496,8 @@ export function broth(food) {
     g.fillRect(0, 0, w, h);
   });
 }
+
+const SPECK = { cake: "#7a4422", lemon: "#fff8d6", sauce: "#2f4a1c" };
 
 /** The glass case the pizzas wait in. */
 export function hotCase() {
@@ -514,14 +520,16 @@ export function hotCase() {
 
 /** A plain straight-sided glass bowl: the level in it is proportional to the food in it. */
 export const BOWL = { w: 44, h: 38 };
-export function bowlFront(tin) {
-  return bake.get(tin ? "tin" : "bowl", 64, 54, (g) => {
+export function bowlFront(food) {
+  const tin = food === "cake";
+  return bake.get(`bowl${food}`, 64, 54, (g) => {
     const x = 10;
     const y = 8;
     if (tin) {
       paint(g, "metal", (c) => rr(c, x - 6, y - 3, 56, 6, 3), x - 6, y - 3, 56, 6, { round: "y" });
       g.globalAlpha = 0.9;
-    } else {
+    } else if (food === "sauce") paint(g, "brass", (c) => rr(c, x - 2, y - 4, 48, 6, 2), x - 2, y - 4, 48, 6, { round: "x" });
+    else if (food === "soup") {
       g.strokeStyle = "#c9763f";
       g.lineWidth = 3.4;
       for (const [hx, d] of [[x, -1], [x + 44, 1]]) {
@@ -563,25 +571,25 @@ export function plateDish() {
   });
 }
 
-/** Paper order slip, 146 x 190. */
-export function slip() {
-  return bake.get("slip", 166, 214, (g) => {
+/** Paper order slip, 146 wide, as long as the order needs. */
+export function slip(h) {
+  return bake.get(`slip${h}`, 166, h + 24, (g) => {
     const trace = (c) => {
       c.beginPath();
       c.moveTo(10, 10);
       c.lineTo(156, 10);
-      c.lineTo(156, 196);
-      for (let i = 0; i < 12; i++) c.lineTo(156 - (i + 0.5) * 12.16, i % 2 ? 196 : 204);
-      c.lineTo(10, 196);
+      c.lineTo(156, h + 6);
+      for (let i = 0; i < 12; i++) c.lineTo(156 - (i + 0.5) * 12.16, i % 2 ? h + 6 : h + 14);
+      c.lineTo(10, h + 6);
       c.closePath();
     };
-    paint(g, "plaster", trace, 10, 10, 146, 196, { tone: "#f7eed6", drop: 6, rim: 0.4, edge: 1 });
+    paint(g, "plaster", trace, 10, 10, 146, h + 6, { tone: "#f7eed6", drop: 6, rim: 0.4, edge: 1 });
     g.strokeStyle = "rgba(168,79,49,.7)";
     g.lineWidth = 1.6;
     g.setLineDash([5, 4]);
     g.beginPath();
-    g.moveTo(22, 46);
-    g.lineTo(144, 46);
+    g.moveTo(22, 42);
+    g.lineTo(144, 42);
     g.stroke();
     g.setLineDash([]);
   });
@@ -660,6 +668,38 @@ export function sketch(food) {
           g.arc(x, y, 6, 0, 7);
         }
       });
+    } else if (food === "lemon") {
+      pass("#f4ecd8", 2.6, () => {
+        g.moveTo(84, 34);
+        g.lineTo(92, 112);
+        g.lineTo(134, 112);
+        g.lineTo(142, 34);
+        g.moveTo(87, 58);
+        g.lineTo(139, 58);
+      });
+      pass("#f2b84b", 2.4, () => {
+        g.arc(146, 34, 17, 0, 7);
+        for (let a = 0; a < 6; a++) {
+          g.moveTo(146, 34);
+          g.lineTo(146 + Math.cos(a * 1.05) * 17, 34 + Math.sin(a * 1.05) * 17);
+        }
+      });
+      pass("#6fe3d8", 2, () => {
+        g.moveTo(104, 100);
+        g.lineTo(96, 14);
+        g.lineTo(80, 8);
+      });
+    } else if (food === "sauce") {
+      pass("#f4ecd8", 2.6, () => {
+        g.roundRect(82, 42, 62, 72, 9);
+        g.roundRect(86, 28, 54, 14, 4);
+      });
+      pass("#8fd08a", 2.4, () => {
+        for (const [x, y, a] of [[104, 74, 0.6], [122, 74, -0.6], [113, 92, 1.57]]) {
+          g.moveTo(x + 12, y);
+          g.ellipse(x, y, 13, 6, a, 0, 7);
+        }
+      });
     } else {
       pass("#f4ecd8", 2.6, () => {
         g.moveTo(66, 108);
@@ -725,12 +765,6 @@ export function hanging() {
         c.beginPath();
         c.arc(x, len + 20, 23, 2.4, 4.4);
         c.stroke();
-      }
-      for (let i = 0; i < 9; i++) {
-        c.fillStyle = i % 2 ? "#b0492c" : "#c9632f";
-        c.beginPath();
-        c.ellipse(244 + (i % 2) * 20, 16 + i * 17, 9, 17, i % 2 ? -0.5 : 0.5, 0, 7);
-        c.fill();
       }
     }),
   );
