@@ -15,7 +15,7 @@ test("an old hashed bundle goes; the one a page links stays", () => {
   const { drop, used } = plan({
     [OLD]: "",
     [NOW]: "",
-    "lessons/1-1/homework.html": `src="/${NOW}"`,
+    "curriculum/homework.html": `src="/${NOW}"`,
   });
   assert.deepEqual(drop, [OLD]);
   assert.deepEqual(used, [NOW]);
@@ -27,7 +27,7 @@ test("a file naming only itself is still unused", () => {
 
 test("an unlisted file is never dropped, even when nothing names it", () => {
   assert.deepEqual(
-    plan({ "lessons/1-1/index.html": "", "math/word-problems/unit-2.json": "" }).drop,
+    plan({ "curriculum/index.html": "", "math/word-problems/unit-2.json": "" }).drop,
     [],
   );
 });
