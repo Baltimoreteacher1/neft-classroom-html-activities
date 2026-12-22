@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 53. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 56. Log fields: 1.
 
 ## D1 (server)
 
@@ -625,6 +625,8 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_axiom_*_prefs` | Easy-read preference for one graphic novel volume. | until site data is cleared | clear site data |
 | `ewl_boost_v1` | Studio daily boost state (today's date and which boosts were used). | until site data is cleared | clear site data |
 | `ewl_comfort_v1` | Reading comfort settings: text size, font, spacing, contrast, motion. | until site data is cleared | clear site data |
+| `ewl_family_mural_v1` | The Singing Mural: up to four sentences picked from fixed word lists and the lines a family drew on the picture. No name and no typed text. The picture leaves the device only if the family saves or shares it. | until the family starts a new mural or the browser clears site data | Start a new mural, or clear site data |
+| `ewl_family_table_*` | Math at the table on one family homework page: which of the four parts are done and the numbers a family measured for the Send step. No name and no typed text. The numbers leave the device only if the family enters a class code and sends them. | until the browser clears site data | clear site data |
 | `ewl_fs4_v1` | Family Math Studio 4.0 on homework pages: the chosen buddy picture and an optional buddy nickname the family types (free text, 14 characters at most, so it could hold a name), trophies for finished lessons (lesson id, unit, title, up to three vocabulary words, date), a count of problems answered per day, per-lesson progress (problems done, goal, completion date), which matching games were opened, and the reminder days and time. Never sent anywhere. | until the family presses Forget everything on this device (Family tab) or the browser clears site data | Forget everything on this device on the Family tab, then confirm; or clear site data |
 | `ewl_lab_drafts_v1` | Drafts of the student's own written claims in the Investigate lab (free text the student types). | until browser site data is cleared | clear site data |
 | `ewl_lab_steps_*` | Learning Lab layout on family homework pages: which step each stage (Discover, Build, Celebrate) is on for one lesson, as numbers only. No name, no answers, no typed text. Never sent anywhere. | until the browser clears site data | clear site data |
@@ -658,6 +660,7 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_word_problems_v2` | Word-problem studio progress. | until site data is cleared | clear site data |
 | `ewl.ci.teacherKey` | Teacher key typed into Class Investigation, kept in sessionStorage only. | until the browser tab session ends | close the tab, or clear site data |
 | `ewl.classInvestigation.home.v1` | Class Investigation home mission state. | until site data is cleared | clear site data |
+| `ewl.classInvestigation.table.v1` | Contributions from the Send step for a class code: a random browser id, the class code, and the measurements waiting to send or already sent. | until the browser clears site data | clear site data; see docs/privacy/class-investigation.md |
 | `ewl.classInvestigation.v1` | Class Investigation device memory: joined class code, random browser id (never a name), queued contributions, solo dataset, last class data copy. | until site data is cleared | clear site data; see docs/privacy/class-investigation.md |
 | `ewl.flagship.expedition.v1.*` | Progress in one flagship expedition world. | until site data is cleared | clear site data |
 | `ewl.raid-campaign.v1.*` | Class Boss raid campaign progress for one week. | until site data is cleared | clear site data |

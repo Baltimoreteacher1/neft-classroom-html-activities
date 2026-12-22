@@ -1,0 +1,289 @@
+/* the singing mural */
+.ft-mural {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+.ft-mural--draw {
+  touch-action: none;
+  cursor: crosshair;
+}
+.ft-hit {
+  cursor: pointer;
+}
+.ft-hit:focus-visible {
+  outline: 3px solid #12507a;
+}
+.ft-art {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ft-art[data-on][data-verb="jumps"] {
+  animation: ft-jump 0.43s ease-in-out infinite alternate;
+}
+.ft-art[data-on][data-verb="spins"] {
+  animation: ft-spin 1.6s linear infinite;
+}
+.ft-art[data-on][data-verb="dances"] {
+  animation: ft-dance 0.43s ease-in-out infinite alternate;
+}
+.ft-art[data-on][data-verb="sleeps"] {
+  animation: ft-sleep 1.3s ease-in-out infinite alternate;
+}
+.ft-art[data-on][data-verb="flies"] {
+  animation: ft-fly 0.9s ease-in-out infinite alternate;
+}
+.ft-art[data-on][data-verb="shines"] {
+  animation: ft-shine 0.43s ease-in-out infinite alternate;
+}
+@keyframes ft-jump {
+  to {
+    transform: translateY(-20px);
+  }
+}
+@keyframes ft-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ft-dance {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+@keyframes ft-sleep {
+  to {
+    transform: rotate(-24deg) translateY(8px);
+  }
+}
+@keyframes ft-fly {
+  to {
+    transform: translate(18px, -22px);
+  }
+}
+@keyframes ft-shine {
+  to {
+    transform: scale(1.22);
+  }
+}
+.ft-picks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ft-picks--thing {
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+}
+.ft-pick {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 8px 4px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: 800 1.0625rem/1.2 Nunito, sans-serif;
+  cursor: pointer;
+}
+.ft-pick[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: #fff3d6;
+}
+.ft-pick svg {
+  width: 52px;
+  height: 52px;
+}
+.ft-swatch {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--night);
+  border-radius: 50%;
+}
+.ft-lines {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+}
+.ft-sylline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font: 700 1.5rem/1.5 "Baloo 2", Nunito, sans-serif;
+}
+.ft-word {
+  display: inline-flex;
+  border-bottom: 4px solid transparent;
+}
+.ft-word[data-role="color"] {
+  border-color: #8a5bb5;
+}
+.ft-word[data-role="thing"] {
+  border-color: #0f6f6c;
+}
+.ft-word[data-role="verb"] {
+  border-color: #b3470c;
+}
+.ft-syl {
+  padding: 0 1px;
+  border-radius: 6px;
+}
+.ft-syl + .ft-syl::before {
+  content: "·";
+  padding: 0 1px;
+  color: #6d8496;
+}
+.ft-syl[data-on] {
+  background: var(--gold);
+  color: var(--night);
+}
+.ft-verses {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.ft-drum {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  justify-self: center;
+  width: 160px;
+  height: 160px;
+  border: 10px solid var(--mix);
+  border-radius: 50%;
+  background: #f7efe0;
+  color: var(--night);
+  font: 800 1.0625rem/1.2 Nunito, sans-serif;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.ft-drum:active {
+  transform: scale(0.95);
+}
+.ft-drum__n {
+  font: 700 2.25rem/1 "Baloo 2", Nunito, sans-serif;
+}
+.ft-inks {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.ft-inkb {
+  width: 52px;
+  height: 52px;
+  border: 3px solid #6d8496;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.ft-inkb[aria-pressed="true"] {
+  box-shadow: 0 0 0 4px var(--gold);
+}
+
+/* send and finish */
+.ft-do {
+  list-style: decimal;
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px 16px 40px;
+  border-radius: 16px;
+  background: #fff;
+}
+.ft-do li {
+  display: list-item;
+  padding-left: 4px;
+}
+.ft-do li::marker {
+  color: var(--teal);
+  font-weight: 800;
+}
+.ft-fields {
+  display: grid;
+  gap: 14px;
+}
+.ft-fields > div {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.ft-fields .ft-num {
+  width: 7ch;
+}
+.ft-unit {
+  padding-bottom: 14px;
+  font-weight: 700;
+}
+.ft-code {
+  padding: 4px 16px;
+  border-radius: 14px;
+  background: #fff;
+}
+.ft-code summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: #12507a;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ft-code > * + * {
+  margin: 8px 0 12px;
+}
+.ft-code label {
+  display: block;
+  font-weight: 700;
+}
+.ft-num--code {
+  flex: 1 1 150px;
+  width: auto;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ft-end .ft-scene {
+  border-radius: 20px;
+}
+
+@media (min-width: 700px) {
+  .ft-top {
+    flex-wrap: nowrap;
+  }
+  .ft-prog {
+    order: 0;
+    max-width: 440px;
+  }
+}
+@media (max-width: 420px) {
+  .ft-dots[data-p="4"] i {
+    width: 11px;
+    height: 11px;
+  }
+  .ft-dots[data-p="4"],
+  .ft-dots[data-p="4"] .ft-dots[data-p="3"] {
+    gap: 8px;
+  }
+  .ft-ask,
+  .ft-asks li {
+    padding-left: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-app *,
+  .ft-app *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  .ft-app,
+  .ft-foot {
+    display: none;
+  }
+}

@@ -194,7 +194,7 @@ test("the endpoint never logs and never reads identifying request headers", () =
 
 async function runBeacon({ url = "https://eduwonderlab.com/lessons/3-1/homework.html?code=RATIOS-4K7M", mutate } = {}) {
   const dom = new JSDOM(
-    `<!doctype html><html lang="es"><body data-homework-route="core" data-active-tab="learn">
+    `<!doctype html><html lang="es"><body data-homework-route="core" data-active-tab="connect">
        <p id="name">Marisol Vega</p>
        <button data-route-mode="quick">Quick</button>
      </body></html>`,
@@ -221,7 +221,7 @@ async function payloads(sent) {
 test("the beacon sends the five fields only, from a page full of personal data", async () => {
   const { dom, sent } = await runBeacon();
   const body = dom.window.document.body;
-  body.dataset.activeTab = "words";
+  body.dataset.activeTab = "explore";
   await new Promise((r) => setTimeout(r, 20));
   dom.window.document.querySelector("[data-route-mode]").click();
   body.dataset.activeTab = "done";
@@ -240,7 +240,7 @@ test("the beacon sends the five fields only, from a page full of personal data",
     assert.equal(wire.includes(secret), false, `"${secret}" reached the beacon`);
   }
   assert.ok(sent.every((s) => s.target === "/api/family-engagement"));
-  assert.ok(all.some((p) => p.event === "tab" && p.tab === "learn"), "leaving Learn for Words completes Learn");
+  assert.ok(all.some((p) => p.event === "tab" && p.tab === "connect"), "leaving Connect for Explore completes Connect");
   assert.ok(all.some((p) => p.event === "tab" && p.tab === "done"), "reaching Done is recorded once");
   assert.ok(all.some((p) => p.event === "route" && p.route === "quick"));
 });
@@ -248,12 +248,36 @@ test("the beacon sends the five fields only, from a page full of personal data",
 test("going back a tab, or revisiting one, never counts a tab twice", async () => {
   const { dom, sent } = await runBeacon();
   const body = dom.window.document.body;
-  for (const tab of ["words", "learn", "words", "check"]) {
+  for (const tab of ["explore", "connect", "explore", "check"]) {
     body.dataset.activeTab = tab;
     await new Promise((r) => setTimeout(r, 15));
   }
   const tabs = (await payloads(sent)).filter((p) => p.event === "tab").map((p) => p.tab);
-  assert.deepEqual(tabs, ["learn", "words"]);
+  assert.deepEqual(tabs, ["connect", "explore"]);
+});
+
+test("the beacon's stages are the page's own stages, so a renamed stage cannot stop the count again", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
+  const page = read("../../lessons/3-1/homework.html").match(/data-tab="([a-z]+)" data-stop="\d+"/g).map((m) => m.split('"')[1]);
+  const beacon = read("../../assets/family-engagement/engagement-beacon.js").match(/MISSION = (\[[^\]]+\])/)[1];
+  assert.deepEqual(JSON.parse(beacon), page);
+  for (const tab of page) assert.ok(TABS.includes(tab), `${tab} is counted`);
+});
+
+test("finished parts of Math at the table are counted once each, and an unknown part never", async () => {
+  const { dom, sent } = await runBeacon();
+  const say = (detail) => dom.window.document.dispatchEvent(new dom.window.CustomEvent("family-table:beat", { detail }));
+  for (const part of ["play", "play", "send", "Marisol"]) say(part);
+  const tabs = (await payloads(sent)).filter((p) => p.event === "tab").map((p) => p.tab);
+  assert.deepEqual(tabs, ["table-play", "table-send"]);
+});
+
+test("no beacon from an automated browser", async () => {
+  const bot = await runBeacon({
+    mutate: (w) => Object.defineProperty(w.navigator, "webdriver", { value: true, configurable: true }),
+  });
+  assert.equal(bot.sent.length, 0);
 });
 
 test("no beacon on localhost, in Teacher Mode, or under Do Not Track", async () => {

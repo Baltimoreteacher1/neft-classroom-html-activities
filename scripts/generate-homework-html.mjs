@@ -53,6 +53,7 @@ import { STUDIO_SKIN_JS } from "./homework-studio-skin.mjs";
 import { renderVisualMathLab, SAME_VALUE_LAB_JS, VISUAL_LABS_JS } from "./homework-visual-labs.mjs";
 import { renderIconSprite } from "./lib/family-icons.mjs";
 import { vocabKey, withPlainDefinitions } from "./lib/family-plain-definitions.mjs";
+import { familyTable, familyTableHead, familyTableTag } from "./lib/family-table.mjs";
 import { WEB_PRINT_CSS } from "./lib/family-takehome-css.mjs";
 import { stampForUnit, WORKSPACE_JS, workspaceHtml } from "./lib/family-workspace.mjs";
 import { A11Y_CSS, a11yMarkup } from "./lib/homework-a11y.mjs";
@@ -1540,7 +1541,7 @@ ${WEB_PRINT_CSS}
   <meta property="og:url" content="https://eduwonderlab.com/lessons/${esc(lessonId)}/homework.html">
   <meta property="og:image" content="https://eduwonderlab.com/assets/og-curriculum.png">
   <!-- enthead-injected:end -->
-${labHold()}
+${labHold()}${familyTableHead(lessonId)}
 </head>
 <body${familyStyle === "standard" ? "" : ` data-family-style="${familyStyle}"`}>
 ${renderIconSprite()}
@@ -1618,7 +1619,7 @@ ${renderIconSprite()}
 <div class="container" role="main">
 
   ${welcomeHtml}
-
+${familyTable(lessonId)}
   ${tabsHtml}
   ${refrigeratorSheetHtml}
   ${printSocraticFooterHtml}
@@ -4570,7 +4571,7 @@ if (document.readyState === "loading") {
 <script type="module" src="/curriculum/family-connections/shared/family-shell.js"></script>
 ${v4Tags({ id: lessonId, unit: unitNum, title, titleEs: V4_TITLES_ES[lessonId] || title, vocabUrl: vocabDataUrl })}${popTag(unitNum)}${sparkTag(unitNum)}
 ${labTag()}
-<!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+${familyTableTag(lessonId)}<!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
   <!-- nsr-injected:end -->
     <!-- canvas-bridge-injected:begin (Canvas grade bridge — tools/inject-canvas-bridge.js) -->

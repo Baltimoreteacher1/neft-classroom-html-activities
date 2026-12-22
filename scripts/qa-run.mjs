@@ -1897,7 +1897,7 @@ const COVERAGE = [
   ],
   [/^algebra-balance-scale\//, ["validate:game-rules", "test"]],
   [
-    /^(assets\/(my-progress|learning-supports|class-investigation|family-share|family-engagement)\/|functions\/api\/(class-data|family-engagement))/,
+    /^(assets\/(my-progress|learning-supports|class-investigation|family-share|family-engagement|family-table)\/|functions\/api\/(class-data|family-engagement))/,
     ["test"],
   ],
   // The class platform (docs/class-platform.md): its endpoint tests run the real

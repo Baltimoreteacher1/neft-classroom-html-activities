@@ -30,7 +30,21 @@
 import { createRateLimiter, handler, json } from "../_lib/http.js";
 
 export const ROUTES = Object.freeze(["quick", "core", "full"]);
-export const TABS = Object.freeze(["learn", "words", "check", "play", "done"]);
+export const TABS = Object.freeze([
+  "learn",
+  "words",
+  "connect",
+  "explore",
+  "check",
+  "improve",
+  "play",
+  "done",
+  // The four parts of "Math at the table" (assets/family-table).
+  "table-play",
+  "table-prove",
+  "table-solve",
+  "table-send",
+]);
 export const LANGS = Object.freeze(["en", "es"]);
 export const DEVICES = Object.freeze(["mobile", "tablet", "desktop"]);
 /** open = the practice page opened on this route; route = a family chose it; tab = a tab was completed. */

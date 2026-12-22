@@ -1,0 +1,71 @@
+{
+  "lesson": "6-review",
+  "game": "vault",
+  "launch": {
+    "title": { "en": "The Two-Person Vault", "es": "La caja fuerte para dos" },
+    "play": { "en": "One of you has the numbers. The other has the lock.", "es": "Una persona tiene los números. La otra tiene la cerradura." },
+    "prove": { "en": "The grown-up says 3⁴ is 12. Change their mind.", "es": "La persona adulta dice que 3⁴ es 12. Hagan que cambie de opinión." },
+    "solve": { "en": "Three problems, or five if you like.", "es": "Tres problemas, o cinco si quieren." },
+    "send": { "en": "How many times can you fold a sheet of paper?", "es": "¿Cuántas veces pueden doblar una hoja de papel?" }
+  },
+  "play": {
+    "guideJob": { "say": 1, "en": "The Guide has the secret numbers. Only answer the question you are asked.", "es": "La persona guía tiene los números secretos. Responda solo lo que le pregunten." },
+    "builderJob": { "say": 1, "en": "The Builder has the lock. Ask for each number by its math name. Then open the vault.", "es": "Quien construye tiene la cerradura. Pida cada número por su nombre matemático. Luego abran la caja fuerte." },
+    "intro": [
+      { "en": "Fill in the power.", "es": "Completen la potencia." },
+      { "en": "More parts. Ask for them one at a time.", "es": "Más partes. Pídanlas una por una." },
+      { "en": "Now there is a letter in the lock.", "es": "Ahora hay una letra en la cerradura." }
+    ],
+    "slots": {
+      "base": { "name": { "en": "base", "es": "base" }, "ask": { "say": 1, "en": "What is the base?", "es": "¿Cuál es la base?" } },
+      "exponent": { "name": { "en": "exponent", "es": "exponente" }, "ask": { "say": 1, "en": "What is the exponent?", "es": "¿Cuál es el exponente?" } },
+      "factor": { "name": { "en": "number outside the parentheses", "es": "número fuera de los paréntesis" }, "ask": { "say": 1, "en": "What number is outside the parentheses?", "es": "¿Qué número está fuera de los paréntesis?" } },
+      "first": { "name": { "en": "first number inside the parentheses", "es": "primer número dentro de los paréntesis" }, "ask": { "say": 1, "en": "What is the first number inside the parentheses?", "es": "¿Cuál es el primer número dentro de los paréntesis?" } },
+      "second": { "name": { "en": "second number inside the parentheses", "es": "segundo número dentro de los paréntesis" }, "ask": { "say": 1, "en": "What is the second number inside the parentheses?", "es": "¿Cuál es el segundo número dentro de los paréntesis?" } },
+      "coefficient": { "name": { "en": "coefficient", "es": "coeficiente" }, "ask": { "say": 1, "en": "What is the coefficient?", "es": "¿Cuál es el coeficiente?" } },
+      "constant": { "name": { "en": "constant", "es": "constante" }, "ask": { "say": 1, "en": "What is the constant?", "es": "¿Cuál es la constante?" } },
+      "x": { "name": { "en": "value of x", "es": "valor de x" }, "ask": { "say": 1, "en": "What is the value of x?", "es": "¿Cuál es el valor de x?" } }
+    },
+    "slotWrong": { "en": "One number does not match the card. Ask again: {q}", "es": "Un número no coincide con la tarjeta. Pregunten otra vez: {q}" },
+    "slotEmpty": { "en": "Fill every space first. Ask: {q}", "es": "Primero llenen todos los espacios. Pregunten: {q}" },
+    "set": { "en": "Set the numbers", "es": "Fijar los números" },
+    "code": { "en": "What does it equal?", "es": "¿A cuánto es igual?" },
+    "codeNote": { "en": "That number is the code. Work it out on paper together.", "es": "Ese número es el código. Calcúlenlo en papel, en equipo." },
+    "open": { "en": "Open the vault", "es": "Abrir la caja fuerte" },
+    "wrong": {
+      "multiplied": { "en": "That is the base times the exponent. The exponent counts how many times the base is a factor.", "es": "Eso es la base por el exponente. El exponente cuenta cuántas veces se usa la base como factor." },
+      "leftToRight": { "en": "You added before you multiplied. After the parentheses and the power, what comes next?", "es": "Sumaron antes de multiplicar. Después de los paréntesis y la potencia, ¿qué sigue?" },
+      "skippedParens": { "en": "Work inside the parentheses first. Then multiply.", "es": "Primero resuelvan lo que está dentro de los paréntesis. Luego multipliquen." },
+      "digits": { "en": "A number next to x means multiply, not two digits side by side.", "es": "Un número junto a la x significa multiplicar, no dos dígitos juntos." },
+      "joined": { "en": "The constant has no x. Multiply by x first. Then add the constant.", "es": "La constante no tiene x. Primero multipliquen por x. Luego sumen la constante." },
+      "added": { "en": "A number next to x means multiply by x, not add x.", "es": "Un número junto a la x significa multiplicar por x, no sumar x." },
+      "again": { "en": "Not yet. Do one step at a time and write each line.", "es": "Todavía no. Hagan un paso a la vez y escriban cada línea." }
+    }
+  },
+  "prove": {
+    "model": "grow",
+    "claim": { "say": 1, "en": "3⁴ is 12. Easy! 3 times 4.", "spoken": "Three to the fourth power is twelve. Easy! Three times four.", "es": "3⁴ es 12. ¡Fácil! 3 por 4.", "spokenEs": "Tres a la cuarta potencia es doce. ¡Fácil! Tres por cuatro." },
+    "task": { "en": "Build 3⁴ with dots. Start with one 3. Multiply by 3 until the exponent says stop.", "es": "Construye 3⁴ con puntos. Empieza con un 3. Multiplica por 3 hasta que el exponente diga basta." },
+    "push": { "say": 1, "en": "Hmm. But I see a 3 and a 4. Why can't I just multiply them?", "es": "Mmm. Pero veo un 3 y un 4. ¿Por qué no puedo simplemente multiplicarlos?" },
+    "replies": [
+      { "text": { "en": "Because the answer has to be bigger.", "es": "Porque la respuesta tiene que ser más grande." }, "back": { "say": 1, "en": "Bigger? That does not tell me why.", "es": "¿Más grande? Eso no me dice por qué." } },
+      { "good": true, "text": { "en": "The 4 counts how many 3s we multiply: 3 × 3 × 3 × 3.", "es": "El 4 cuenta cuántos 3 multiplicamos: 3 × 3 × 3 × 3." } },
+      { "text": { "en": "The 4 tells you to add 3 four times.", "es": "El 4 te dice que sumes 3 cuatro veces." }, "back": { "say": 1, "en": "3 plus 3 plus 3 plus 3 is 12. So I was right!", "es": "3 más 3 más 3 más 3 es 12. ¡Entonces yo tenía razón!" } }
+    ],
+    "won": { "say": 1, "en": "Oh! The 4 counts the 3s that I multiply. So it is 81. You changed my mind.", "es": "¡Ah! El 4 cuenta los 3 que multiplico. Entonces es 81. Me hiciste cambiar de opinión." },
+    "frame": { "en": "3⁴ is not 12 because the exponent tells you ___.", "es": "3⁴ no es 12 porque el exponente te dice ___." }
+  },
+  "send": {
+    "template": "paper-folds",
+    "steps": [
+      { "en": "Take one sheet of paper. Any paper is fine.", "es": "Tomen una hoja de papel. Puede ser cualquiera." },
+      { "en": "Fold it in half. Fold that in half. Keep going.", "es": "Dóblenla por la mitad. Otra vez por la mitad. Sigan." },
+      { "en": "Count every fold until you cannot fold it again.", "es": "Cuenten cada doblez hasta que ya no se pueda doblar." }
+    ],
+    "result": { "en": "Folds: {n}. Layers: {v}. Every fold doubles the paper: {p} = {v}.", "es": "Dobleces: {n}. Capas: {v}. Cada doblez duplica el papel: {p} = {v}." },
+    "wonder": { "en": "Guess: will anyone in class get one more fold than you?", "es": "Adivinen: ¿alguien de la clase logrará un doblez más que ustedes?" }
+  },
+  "end": {
+    "praise": { "say": 1, "en": "I liked how you explained what the exponent counts.", "es": "Me gustó cómo explicaste lo que cuenta el exponente." }
+  }
+}

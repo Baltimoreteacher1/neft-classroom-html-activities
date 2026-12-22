@@ -1,0 +1,542 @@
+/* The three games, Prove and Solve. */
+/* the vault */
+.ft-vault {
+  position: relative;
+  max-width: 340px;
+  width: 100%;
+  justify-self: center;
+  perspective: 900px;
+}
+.ft-vault__door {
+  display: block;
+  width: 100%;
+  transform-origin: 2% 50%;
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.ft-vault__plate {
+  fill: #33506e;
+}
+.ft-vault__inset {
+  fill: #41617f;
+}
+.ft-vault__bolt {
+  fill: #22384f;
+}
+.ft-vault__ring {
+  fill: #dfe7ee;
+  stroke: #22384f;
+  stroke-width: 4;
+}
+.ft-vault__tick {
+  stroke: #22384f;
+  stroke-width: 2;
+}
+.ft-vault__wheel {
+  fill: #22384f;
+  transition: transform 0.7s;
+}
+.ft-vault__hub {
+  fill: var(--gold);
+}
+.ft-vault[data-state="set"] .ft-vault__wheel {
+  transform: rotate(120deg);
+}
+.ft-vault[data-state="open"] .ft-vault__door {
+  transform: rotateY(-104deg);
+}
+.ft-vault[data-shake] .ft-vault__wheel {
+  animation: ft-stick 0.4s;
+}
+@keyframes ft-stick {
+  30% {
+    transform: rotate(134deg);
+  }
+  60% {
+    transform: rotate(112deg);
+  }
+}
+.ft-vault__inside {
+  position: absolute;
+  inset: 3%;
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--night);
+  box-shadow: inset 0 0 0 6px #22384f;
+}
+.ft-vault__proof {
+  color: #ffd977;
+  font: 700 1.375rem/1.35 "Baloo 2", Nunito, sans-serif;
+  text-align: center;
+}
+.ft-expr {
+  display: flex;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: 700 1.625rem/1 "Baloo 2", Nunito, sans-serif;
+}
+.ft-expr__sup {
+  align-self: flex-start;
+  margin: -14px 2px 0 -2px;
+}
+.ft-expr__sup .ft-num {
+  width: 44px;
+  min-height: 44px;
+  font-size: 1.1875rem;
+}
+.ft-expr__slot .ft-num {
+  width: 46px;
+}
+.ft-expr__op.is-gap {
+  margin-left: 18px;
+}
+
+/* the pitcher */
+.ft-counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px 20px;
+  padding: 14px 12px 0;
+  border-bottom: 10px solid #b7c7d4;
+  border-radius: 18px 18px 6px 6px;
+  background: #fff;
+}
+.ft-pitcher {
+  width: 190px;
+  height: auto;
+}
+.ft-glass {
+  fill: #eef4f8;
+}
+.ft-glass-line {
+  fill: none;
+  stroke: #5b7387;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.ft-glass-line--handle {
+  stroke-width: 9;
+}
+.ft-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.ft-drink {
+  transition:
+    y 0.35s,
+    height 0.35s,
+    fill 0.35s;
+}
+.ft-drink--top {
+  filter: brightness(1.12);
+}
+.ft-compare {
+  display: flex;
+  gap: 12px;
+}
+.ft-glassbox {
+  width: 84px;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-align: center;
+}
+.ft-glassbox figcaption > * {
+  display: block;
+  white-space: nowrap;
+}
+.ft-glassbox svg {
+  width: 66px;
+}
+.ft-steps {
+  display: grid;
+  gap: 8px;
+}
+.ft-step {
+  display: grid;
+  grid-template-columns: 1fr 52px 2.4ch 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+  border-left: 8px solid var(--mix);
+  border-radius: 14px;
+  background: #fff;
+}
+.ft-step[data-tint="milk"] {
+  border-left-color: #d9c39a;
+}
+.ft-step__l {
+  font-weight: 700;
+}
+.ft-step__v {
+  font: 700 1.625rem/1 "Baloo 2", Nunito, sans-serif;
+  text-align: center;
+}
+.ft-step__b {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: #e2ebf2;
+  color: var(--ink);
+  font: 700 1.75rem/1 Nunito, sans-serif;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.ft-ratio {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  text-align: center;
+}
+.ft-ratio :is(th, td) {
+  padding: 10px 6px;
+  border: 1px solid var(--line);
+}
+.ft-ratio td {
+  font: 700 1.375rem/1 "Baloo 2", Nunito, sans-serif;
+}
+.ft-cups {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ft-cups i {
+  width: 20px;
+  height: 24px;
+  border: 2px solid #5b7387;
+  border-top: 0;
+  border-radius: 2px 2px 7px 7px;
+  box-sizing: border-box;
+  background: var(--milk);
+  transition: background 0.3s;
+}
+.ft-cups [data-kind="mix"] {
+  background: var(--mix);
+}
+.ft-cups [data-gone] {
+  visibility: hidden;
+}
+.ft-cups [data-empty] {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* the blueprint */
+.ft-plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: #1d4a73;
+}
+.ft-plan__grid {
+  stroke: #4c7aa3;
+  stroke-width: 1;
+}
+.ft-plan__rect {
+  fill: none;
+  stroke: #cfe3f3;
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.ft-plan__tri {
+  fill: #ffffffd9;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.ft-plan__corner {
+  fill: transparent;
+}
+.ft-plan[data-state="reveal"] .ft-plan__corner {
+  fill: #f4b942b8;
+}
+.ft-plan__ghost {
+  fill: none;
+  stroke: #ffd977;
+  stroke-width: 3;
+  stroke-dasharray: 8 5;
+}
+.ft-plan__h {
+  stroke: #b3470c;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+.ft-plan__tip {
+  fill: var(--gold);
+  stroke: var(--night);
+  stroke-width: 2;
+  touch-action: none;
+  cursor: grab;
+}
+.ft-slides {
+  display: grid;
+  gap: 4px;
+}
+.ft-slide {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-weight: 700;
+}
+.ft-slide output {
+  font: 700 1.375rem/1.2 "Baloo 2", Nunito, sans-serif;
+}
+.ft-range {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.ft-plan--proof text {
+  fill: #fff;
+  font: 700 18px Nunito, sans-serif;
+}
+.ft-corner {
+  fill: #f4b942cc;
+  stroke: #7d5200;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+
+/* prove */
+.ft-lead {
+  font-size: 1.125rem;
+}
+.ft-meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--soft);
+  font-weight: 800;
+}
+.ft-meter__b {
+  display: flex;
+  gap: 4px;
+}
+.ft-meter i {
+  width: 30px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--line);
+}
+.ft-meter [data-on] {
+  background: var(--teal);
+}
+.ft-say {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 4px 20px 20px;
+  background: var(--night);
+  color: #fff;
+}
+.ft-say__who {
+  color: var(--gold);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.ft-say__line {
+  font: 700 1.4375rem/1.35 "Baloo 2", Nunito, sans-serif;
+}
+.ft-say .ft-listen {
+  background: #2a4160;
+  color: #fff;
+}
+.ft-choices {
+  display: grid;
+  gap: 10px;
+}
+.ft-choice {
+  min-height: 56px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 20px 4px 20px 20px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #6d8496;
+  color: var(--ink);
+  font: 700 1.125rem/1.4 Nunito, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.ft-choice:disabled {
+  opacity: 0.55;
+}
+.ft-frame {
+  padding: 16px 18px;
+  border-left: 6px solid var(--gold);
+  border-radius: 4px 16px 16px 4px;
+  background: #fff;
+  font: 700 1.375rem/1.4 "Baloo 2", Nunito, sans-serif;
+}
+.ft-versus {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  gap: 12px;
+}
+.ft-versus > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.ft-versus h3 {
+  font-size: 1rem;
+}
+.ft-grow {
+  display: grid;
+  place-items: center;
+  min-height: 236px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+.ft-dots {
+  display: grid;
+  width: max-content;
+}
+.ft-dots i,
+.ft-twelve i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.ft-dots[data-p="1"] {
+  grid-template-columns: repeat(3, auto);
+  gap: 4px;
+}
+.ft-dots[data-p="2"] {
+  gap: 4px;
+}
+.ft-dots[data-p="3"] {
+  grid-template-columns: repeat(3, auto);
+  gap: 11px;
+}
+.ft-dots[data-p="4"] {
+  gap: 11px;
+}
+.ft-dots[data-p="5"] {
+  grid-template-columns: repeat(3, auto);
+  gap: 8px;
+}
+.ft-dots[data-p="4"] i {
+  width: 14px;
+  height: 14px;
+}
+.ft-dots[data-p="5"] i {
+  width: 5px;
+  height: 5px;
+}
+.ft-dots[data-p="5"] .ft-dots {
+  gap: 3px;
+}
+.ft-twelve {
+  display: grid;
+  grid-template-columns: repeat(3, 14px);
+  gap: 4px;
+  justify-content: center;
+  padding: 14px 0;
+  border-radius: 16px;
+  background: #fff;
+}
+.ft-twelve i {
+  background: #b3470c;
+}
+.ft-eq {
+  font: 700 1.375rem/1.2 "Baloo 2", Nunito, sans-serif;
+}
+.ft-pool,
+.ft-tray {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff;
+}
+.ft-pool p {
+  font-weight: 700;
+}
+.ft-trays {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ft-tray {
+  background: #e2ebf2;
+}
+.ft-tray[data-short] {
+  box-shadow: inset 0 0 0 3px #b3470c;
+}
+.ft-won {
+  justify-items: center;
+  padding: 32px 16px;
+  text-align: center;
+}
+.ft-won__i {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+}
+.ft-won__i .ft-icon {
+  width: 46px;
+  height: 46px;
+  stroke-width: 3;
+}
+
+/* solve */
+.ft-foot {
+  display: grid;
+  gap: 10px;
+  max-width: 720px;
+  margin: 16px auto 32px;
+  color: #17324d;
+  font: 400 1.0625rem/1.4 Nunito, sans-serif;
+}
+.ft-foot p {
+  margin: 0;
+}
+.ft-foot__at {
+  font-weight: 800;
+}
+.ft-foot {
+  --ink: #17324d;
+  --gold: #f4b942;
+  --night: #14263e;
+}
+.ft-foot [hidden] {
+  display: none !important;
+}
+
+/* Solve shows the page's own practice panel. Its stage tabs, time picker and "continue" buttons lead out of this
+   part, so they stay in the full lesson; help, saving and learning supports stay here. */
+html[data-ft-live="solve"]
+  :is(.homework-tab-bar, .fp-head, .hw-mission-start, .fp-nav-arrow, .fma-agency-bar, .hw-lab-nav) {
+  display: none !important;
+}
+
+/* The practice panel has its own "Next problem" under each explanation. One such button shows at a time, and once
+   every problem is done the panel's "Finish" (which leaves this part) gives way to "Next: Send" below. */
+html[data-ft-live="solve"]:has(#hw_panel_check .is-active-problem .hw-next-cta) .ft-foot .ft-foot__next,
+html[data-ft-live="solve"] .hw-next-cta:has(+ .hw-next-left[data-v="0"]),
+html[data-ft-live="solve"] .hw-next-left[data-v="0"] {
+  display: none;
+}
