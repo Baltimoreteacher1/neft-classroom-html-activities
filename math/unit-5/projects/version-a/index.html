@@ -351,6 +351,11 @@
     <!-- projects-mode-pill-head:begin (Teacher/Student mode chip — tools/inject-projects-mode-pill.mjs) -->
     <link rel="stylesheet" href="/shared/projects/projects-mode-pill.css?v=20260810" />
     <!-- projects-mode-pill-head:end -->
+  <script src="/shared/projects/projects-notify.js?v=20261004" defer></script>
+<link rel="stylesheet" href="/curriculum/projects/studio/entry.css?v=20261007">
+    <!-- projects-interactive-hero-injected:begin (interactive centerpiece — tools/inject-projects-interactive-hero.mjs) -->
+    <link rel="stylesheet" href="/shared/projects/projects-interactive-hero.css" />
+    <!-- projects-interactive-hero-injected:end -->
     <!-- projects-meta-injected:begin (standards + ES parity + Level 0 — tools/inject-projects-meta.mjs) -->
     <meta name="nt-project-id" content="unit-5-a" />
     <meta name="standard" content="6.GR.1 · Unit 5" data-standard="6.GR.1" data-standard-legacy="6.G.1" data-unit="5" />
@@ -358,11 +363,6 @@
     <meta name="nt-project-reveal-unit" content="5" />
     <link rel="stylesheet" href="/shared/projects/projects-meta.css?v=20260727-v2" />
     <!-- projects-meta-injected:end -->
-  <script src="/shared/projects/projects-notify.js?v=20261004" defer></script>
-<link rel="stylesheet" href="/curriculum/projects/studio/entry.css?v=20261007">
-    <!-- projects-interactive-hero-injected:begin (interactive centerpiece — tools/inject-projects-interactive-hero.mjs) -->
-    <link rel="stylesheet" href="/shared/projects/projects-interactive-hero.css" />
-    <!-- projects-interactive-hero-injected:end -->
     <!-- projects-identity-injected:begin (tools/inject-projects-identity.mjs) -->
     <link rel="stylesheet" href="/assets/fonts/project-identity.css" />
     <link rel="stylesheet" href="/shared/projects/identity/projects-identity-tokens.css?v=afff3017c0" />
@@ -1453,7 +1453,7 @@
           container.style.zIndex = '9999';
           document.body.appendChild(container);
           
-          const colors = ['#f43f5e', '#3b82f6', '#10b981', '#eab308', '#a855f7', '#f97316'];
+          const colors = ['#f43f5e', '#3b82f6', '#10b981', '#eab308', '#f2c15b', '#f97316'];
           for (let i = 0; i < 80; i++) {
             const el = document.createElement('div');
             el.style.position = 'absolute';
@@ -2329,6 +2329,7 @@
   <!-- projects-declutter-injected:end -->
 <!-- projects-complete-injected:begin (completion record + rubric self-scoring + reflection + submit — tools/inject-projects-complete.mjs) -->
   <script src="/shared/projects/projects-complete.js" defer></script>
+  <script src="/shared/projects/projects-draft.js" defer></script>
   <!-- projects-complete-injected:end -->
 <!-- projects-check-injected:begin (step answer checking + hint ladder — tools/inject-projects-check.mjs) -->
   <script src="/shared/projects/projects-check.js" defer></script>
@@ -2353,11 +2354,11 @@
   <!-- projects-mode-pill-body:begin (Teacher/Student mode chip — tools/inject-projects-mode-pill.mjs) -->
   <script src="/shared/projects/projects-mode-pill.js?v=20260810" defer></script>
   <!-- projects-mode-pill-body:end -->
-  <!-- projects-meta-injected:begin (standards + ES parity + Level 0 — tools/inject-projects-meta.mjs) -->
-  <script src="/shared/projects/projects-meta.js?v=20260727-v2" defer></script>
-  <!-- projects-meta-injected:end -->
   <!-- projects-interactive-hero-injected:begin (interactive centerpiece — tools/inject-projects-interactive-hero.mjs) -->
   <script src="/shared/projects/manip-blueprint-studio.js" defer></script>
   <!-- projects-interactive-hero-injected:end -->
+  <!-- projects-meta-injected:begin (standards + ES parity + Level 0 — tools/inject-projects-meta.mjs) -->
+  <script src="/shared/projects/projects-meta.js?v=20260727-v2" defer></script>
+  <!-- projects-meta-injected:end -->
 </body>
 </html>

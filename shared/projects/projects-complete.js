@@ -838,7 +838,7 @@
     b.className = "ntc-finish-btn";
     b.style.cssText =
       "min-height:48px;padding:12px 24px;font:700 16px system-ui,Segoe UI,sans-serif;" +
-      "color:#fff;background:#1c8c8c;border:0;border-radius:999px;cursor:pointer;";
+      "color:#fff;background:#0f6f6c;border:0;border-radius:999px;cursor:pointer;";
     // BOTH languages, always — via the page's own sibling-span convention, not
     // t(). t() keys on body.es, which a ?lang=es support link does not set, so
     // the control rendered English-only for exactly the students the Spanish

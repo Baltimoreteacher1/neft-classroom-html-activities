@@ -268,7 +268,30 @@ const seen = new Set();
  */
 const NEVER_INDEX = /(^|\/|-)(answer-keys?|answers|solutions|_incoming-decks|_template)(\/|$)/i;
 
-function add(e) {
+/**
+ * Project pages keep their old folder number (/math/unit-1/projects/ is Unit 6),
+ * so their unit comes from data/project-registry.json, never from the path. A
+ * wrong unit here files the page under that unit's standards in the teacher
+ * Resource Finder as well.
+ */
+const PROJECT_HUBS = JSON.parse(
+  readFileSync(resolve(ROOT, "data", "project-registry.json"), "utf8"),
+).hubs;
+
+function withCurrentProjectUnit(e) {
+  const hub = PROJECT_HUBS.find((h) => e.path.startsWith(h.route));
+  if (!hub || hub.currentUnit < 1) return e;
+  const keywords = (e.keywords || "").replace(/^unit \d+/, `unit ${hub.currentUnit}`);
+  if (e.path !== hub.route) return { ...e, unit: hub.currentUnit, keywords };
+  // Two folders can hold one unit's projects; the page's own heading tells them apart.
+  const file = resolve(ROOT, e.path.slice(1), "index.html");
+  const heading = (readFileSync(file, "utf8").match(/<h1[^>]*>([^<]+)<\/h1>/) || [])[1];
+  const title = heading ? `${e.title} · ${decodeEntities(heading).trim()}` : e.title;
+  return { ...e, title, unit: hub.currentUnit, keywords };
+}
+
+function add(entry) {
+  const e = withCurrentProjectUnit(entry);
   if (NEVER_INDEX.test(e.path)) return;
   if (seen.has(e.path)) return;
   if (e.path.endsWith("/")) {

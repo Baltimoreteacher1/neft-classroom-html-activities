@@ -52,7 +52,7 @@
       ".pki-cb-prev em{color:#8a97a6;font-style:italic}" +
       ".pki-cb-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}" +
       ".pki-cb-btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid #e4ebf2;background:#fff;color:#12355b;font-weight:800;cursor:pointer}" +
-      ".pki-cb-btn.go{background:#1fa6a2;border-color:#1fa6a2;color:#fff}" +
+      ".pki-cb-btn.go{background:#0f6f6c;border-color:#0f6f6c;color:#fff}" +
       ".pki-cb-btn:focus-visible{outline:3px solid #12355b;outline-offset:2px}" +
       ".pki-cb-said{font-size:.88rem;color:#17a05f;font-weight:700;margin-top:8px;min-height:1.2em}";
     var s = document.createElement("style");
@@ -111,18 +111,18 @@
     root.className = "pki-cb";
     root.innerHTML =
       "<h4>Claim Builder — say why your answer works</h4>" +
-      '<p class="pki-cb-sub">Build a defence of ' +
+      '<p class="pki-cb-sub">Build a defense of ' +
       esc(topic) +
       " out of your own numbers. Pick a frame, tap your evidence, then copy it into your answer box.</p>" +
       '<div class="pki-cb-row"><span class="pki-cb-lab">1 · Claim</span>' +
-      '<select class="pki-cb-sel" data-k="claim"></select>' +
-      '<input class="pki-cb-in" data-k="claimFill" placeholder="Fill in the blank…"></div>' +
+      '<select class="pki-cb-sel" data-k="claim" aria-label="Claim frame"></select>' +
+      '<input class="pki-cb-in" data-k="claimFill" aria-label="Finish your claim" placeholder="Fill in the blank…"></div>' +
       '<div class="pki-cb-row"><span class="pki-cb-lab">2 · Evidence from your work</span>' +
-      '<input class="pki-cb-in" data-k="evid" placeholder="Tap a number below, or type your own…">' +
+      '<input class="pki-cb-in" data-k="evid" aria-label="Evidence from your work" placeholder="Tap a number below, or type your own…">' +
       '<div class="pki-cb-chips"></div><p class="pki-cb-none" hidden>Fill in some numbers on the earlier steps and they will show up here to tap.</p></div>' +
       '<div class="pki-cb-row"><span class="pki-cb-lab">3 · Reasoning</span>' +
-      '<select class="pki-cb-sel" data-k="reason"></select>' +
-      '<input class="pki-cb-in" data-k="reasonFill" placeholder="Fill in the blank…"></div>' +
+      '<select class="pki-cb-sel" data-k="reason" aria-label="Reasoning frame"></select>' +
+      '<input class="pki-cb-in" data-k="reasonFill" aria-label="Finish your reasoning" placeholder="Fill in the blank…"></div>' +
       '<span class="pki-cb-lab">Your justification</span>' +
       '<div class="pki-cb-prev" aria-live="polite"></div>' +
       '<div class="pki-cb-acts">' +
