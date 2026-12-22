@@ -18,8 +18,9 @@ import { glow } from "../../runtime/light.js";
 import { contact, put, slab } from "../../runtime/materials.js";
 import { fold, squareNet } from "./geo3d.js";
 import { FLOOR, ROOM } from "./levels.js";
-import { sheetOf } from "./math.js";
-import { CUBE_PAINT, cube as block, drawFace, face, stack, tint, View } from "./solid.js";
+import { drawEnding } from "./finale.js";
+import { hasBlock, sheetOf } from "./math.js";
+import { CUBE_PAINT, cube as block, drawFace, face, tint, View, voxels } from "./solid.js";
 import * as art from "./workshop.js";
 
 const SOLID_Y = 278;
@@ -199,27 +200,60 @@ function foldAt(mesh, step) {
   return m;
 }
 
-/** What a finished (failed) cube net looks like: which face doubles up and which side is open. */
+const SIDES = [[0, 1, 0], [1, 0, 0], [0, -1, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
+
+/** What a failed cube net looks like: every face that doubles up, and every side left open. */
 function flaw(mesh) {
   const m = foldAt(mesh, 48);
   const mid = (f, k) => (f.q[k] + f.q[3 + k] + f.q[6 + k] + f.q[9 + k]) / 4;
   const centres = m.faces.map((f) => [mid(f, 0), mid(f, 1), mid(f, 2)]);
-  let twice = -1;
-  for (let i = 0; i < 6 && twice < 0; i++)
-    for (let j = 0; j < i; j++)
-      if (Math.hypot(...centres[i].map((v, k) => v - centres[j][k])) < 0.01) twice = i;
-  const c = m.c;
-  let open = null;
-  for (const n of [[0, 1, 0], [1, 0, 0], [0, -1, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) {
-    const at = [c[0] + n[0] / 2, c[1] + n[1] / 2, c[2] + n[2] / 2];
-    if (!centres.some((p) => Math.hypot(p[0] - at[0], p[1] - at[1], p[2] - at[2]) < 0.01)) {
-      open = n;
-      break;
-    }
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.01;
+  const extra = [];
+  for (let i = 0; i < 6; i++) {
+    let under = 0;
+    for (let j = 0; j < i; j++) if (near(centres[i], centres[j])) under++;
+    if (under) extra.push({ i, up: under });
   }
-  return { twice, open: open ?? [0, 0, 1] };
+  const c = m.c;
+  const open = SIDES.filter((n) => !centres.some((p) => near(p, [c[0] + n[0] / 2, c[1] + n[1] / 2, c[2] + n[2] / 2])));
+  // The four corners of each open side, to ring it.
+  const holes = open.map((n) => {
+    const axis = n.findIndex((v) => v);
+    const [a, b] = [0, 1, 2].filter((k) => k !== axis);
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+      const p = [c[0] + n[0] / 2, c[1] + n[1] / 2, c[2] + n[2] / 2];
+      p[a] += (i * 0.5);
+      p[b] += (j * 0.5);
+      return p;
+    });
+  });
+  return { extra, open, holes };
 }
 
+/** The edges cardboard would split along: squares of a 2 × 2 block that no hinge holds together. */
+function tears(net, cells) {
+  const out = [];
+  const EDGE = { "1,0": [1, 2], "-1,0": [3, 0], "0,1": [2, 3], "0,-1": [0, 1] };
+  cells.forEach((a, i) =>
+    cells.forEach((b, j) => {
+      const side = EDGE[`${b[0] - a[0]},${b[1] - a[1]}`];
+      if (side && net[i].parent !== j && net[j].parent !== i) out.push({ i, side });
+    }),
+  );
+  return out;
+}
+
+/** The squares of a failed or finished crate that the student named. */
+function marksOf(game, r, job, cells) {
+  const picks = job ?? game.netPicks(r);
+  const floor = game.startOf(r)[0];
+  const at = (p) => (p ? cells.findIndex((c) => c[0] === p[0] && c[1] === p[1]) : -1);
+  return [
+    { i: at(floor), mark: "★" },
+    { i: at(picks.lid), mark: "▲" },
+    ...(picks.pair ?? []).map((p) => ({ i: at(p), mark: "●" })),
+  ].filter((m) => m.i >= 0);
+}
 /** A flat net of an a × b × c box as rectangles [x, y, w, h], for the comparison strip. */
 const flatBox = ([a, b, c]) => [
   [c, 0, a, c],
@@ -242,7 +276,9 @@ function makeMesh(game, r, job, cells) {
   if (r.kind === "net") {
     mesh.net = squareNet(cells);
     mesh.steps = [];
-    mesh.flaw = job && !job.result.ok ? flaw(mesh) : null;
+    const why = job && !job.result.ok ? job.result.why : null;
+    mesh.flaw = why === "overlap" ? flaw(mesh) : null;
+    mesh.tear = why === "tear" && hasBlock(cells) ? tears(mesh.net, cells) : null;
   } else if (r.kind === "netarea") {
     mesh.net = boxNet(r.l, r.w, r.h);
     mesh.steps = [];
@@ -265,49 +301,49 @@ function makeMesh(game, r, job, cells) {
   } else if (r.kind === "fill" || r.kind === "edge") {
     const s = r.cube;
     mesh.s = s;
-    const h = r.kind === "fill" ? r.h : (job?.value ?? Math.max(2, Math.ceil(r.vol / (r.l * r.w) / 2)));
+    // Before a height is named the walls stand at 2: they say nothing about the order.
+    const h = r.kind === "fill" ? r.h : (job?.value ?? 2);
     mesh.size = [r.l, r.w, h];
     mesh.faces = boxFaces(r.l, r.w, h);
-    mesh.nx = Math.round(r.l / s);
-    mesh.ny = Math.round(r.w / s);
-    mesh.nz = Math.round(h / s);
-    mesh.want = 0;
-    if (job) {
-      const want = Math.round((r.kind === "fill" ? job.value : r.vol) / s ** 3);
-      mesh.want = Math.min(want, Math.ceil(mesh.nx * mesh.ny * mesh.nz * 1.5));
+    let nx = Math.round(r.l / s);
+    let ny = Math.round(r.w / s);
+    const nz = Math.round(h / s);
+    if (job && r.kind === "fill" && !r.block && !r.core) {
       // Rounding the edges down packs a smaller box, and leaves the part edges bare.
       const floor = [r.l, r.w, h].map(Math.floor);
-      if (
-        r.kind === "fill" &&
-        Math.abs(job.value - floor[0] * floor[1] * floor[2]) < 1e-9 &&
-        job.value < r.l * r.w * r.h
-      ) {
-        mesh.nx = floor[0] / s;
-        mesh.ny = floor[1] / s;
+      if (Math.abs(job.value - floor[0] * floor[1] * floor[2]) < 1e-9 && job.value < r.l * r.w * r.h) {
+        nx = floor[0] / s;
+        ny = floor[1] / s;
       }
     }
+    // What already stands in the crate: a post, or the part packed by rounding down.
+    const stands = r.block ? r.block.map((e) => Math.round(e / s)) : r.core ? [r.l, r.w, h].map((e) => Math.floor(e) / s) : null;
+    fillGrid(mesh, nx, ny, nz, (x, y, z) =>
+      stands && x < stands[0] && y < stands[1] && z < stands[2] ? (r.block ? -1 : -2) : 0,
+    );
+    let want = 0;
+    if (job) want = r.kind === "edge" ? mesh.free : r.count ? job.cubes : Math.round(job.value / s ** 3);
+    mesh.want = want;
+    mesh.units = r.count && job ? job.value : null;
     mesh.dims = [String(r.l), String(r.w), r.kind === "fill" ? String(r.h) : job ? String(job.value) : "?"];
-    const layers = Math.ceil(mesh.want / Math.max(1, mesh.nx * mesh.ny));
-    mesh.top = layers * s;
-    mesh.c = [r.l / 2, r.w / 2, Math.max(h, mesh.top) / 2];
-    mesh.r = Math.hypot(r.l, r.w, Math.max(h, mesh.top) + s) / 2;
+    mesh.c = [r.l / 2, r.w / 2, h / 2];
+    mesh.r = Math.hypot(r.l, r.w, h + s) / 2;
   } else {
     // design, shelf: the box the student named, holding the order's cubes.
     const s = r.kind === "design" ? 1 : r.step;
     const count = Math.round((r.kind === "design" ? r.cubes : r.vol) / s ** 3);
     mesh.s = s;
-    mesh.count = count;
+    mesh.want = count;
     const dims = job?.dims;
     if (dims) {
       mesh.size = dims;
       mesh.faces = boxFaces(...dims);
-      mesh.nx = Math.round(dims[0] / s);
-      mesh.ny = Math.round(dims[1] / s);
-      mesh.nz = Math.round(dims[2] / s);
-      const top = Math.max(dims[2], Math.min(Math.ceil(count / (mesh.nx * mesh.ny)) * s, 14));
+      fillGrid(mesh, Math.round(dims[0] / s), Math.round(dims[1] / s), Math.round(dims[2] / s), () => 0);
       const big = r.kind === "shelf" ? r.max : 0;
-      mesh.c = [dims[0] / 2, dims[1] / 2, top / 2];
-      mesh.r = Math.hypot(Math.max(dims[0], big), Math.max(dims[1], big), Math.max(top, big)) / 2;
+      mesh.c = [dims[0] / 2, dims[1] / 2, dims[2] / 2];
+      mesh.r = Math.hypot(Math.max(dims[0], big), Math.max(dims[1], big), Math.max(dims[2], big)) / 2;
+      // Room beside a small box for the cubes that will not go in.
+      if (count > mesh.free) mesh.r = Math.max(mesh.r, s * 4.2);
       mesh.dims = dims.map(String);
     } else {
       mesh.nx = Math.min(count, 12);
@@ -316,12 +352,110 @@ function makeMesh(game, r, job, cells) {
     }
     if (r.kind === "shelf") mesh.shelf = boxFaces(r.max, r.max, r.max);
   }
-  mesh.ticket = art.ticket(
-    `${game.lang}-${r.i}-${JSON.stringify([r.kind, r.solid, r.l, r.w, r.h, r.b, r.s, r.a, r.len, r.cube, r.cubes, r.vol, r.max, r.area])}`,
-    game.ticket(r),
-    356,
-  );
+  // The slip is kept under its own words, so two benches can never share one by mistake.
+  const lines = game.ticket(r);
+  mesh.ticket = art.ticket(lines.join("|"), lines, 356);
   return mesh;
+}
+
+/** Cubes arrive layer by layer into every cell that is not already taken. */
+function fillGrid(mesh, nx, ny, nz, taken) {
+  const grid = new Int32Array(nx * ny * nz);
+  let free = 0;
+  for (let z = 0; z < nz; z++)
+    for (let y = 0; y < ny; y++)
+      for (let x = 0; x < nx; x++) grid[z * nx * ny + y * nx + x] = taken(x, y, z) || ++free;
+  Object.assign(mesh, { grid, nx, ny, nz, free });
+}
+
+/** The highest layer the first `shown` cubes (or anything standing) reach. */
+function reach(mesh, shown) {
+  const { grid, nx, ny } = mesh;
+  for (let i = grid.length - 1; i >= 0; i--)
+    if (grid[i] === -1 || (grid[i] !== 0 && grid[i] <= shown)) return Math.floor(i / (nx * ny)) + 1;
+  return 0;
+}
+
+const HEAP = 24;
+/** Cubes that will not go in: heaped on the bench beside the box, and still falling if there are more. */
+function leftovers(ctx, view, mesh, l, w, n, age, game) {
+  if (n <= 0) return;
+  const s = mesh.s;
+  const right = view.sy > 0;
+  const rows = Math.max(3, Math.min(6, Math.round(w / s)));
+  for (let i = Math.min(n, HEAP) - 1; i >= 0; i--) {
+    const col = Math.floor(i / rows) % 3;
+    const up = Math.floor(i / (rows * 3));
+    const x = right ? l + s * (0.5 + col * 1.15) : -s * (1.5 + col * 1.15);
+    block(ctx, view, x, (i % rows) * s * 1.1, up * s, s, CUBE_PAINT.over);
+  }
+  if (n <= HEAP) return;
+  // Too many to draw: they keep coming down.
+  for (let i = 0; i < 6; i++) {
+    const k = motion.calm ? i / 6 : (game.now * 0.9 + i / 6) % 1;
+    const x = right ? l + s * 1.6 : -s * 2.6;
+    block(ctx, view, x, ((i * 2) % rows) * s, s * (2 + (1 - k) * 7), s, CUBE_PAINT.over);
+  }
+}
+
+/** The volume the student named, as unit cubes set out beside the crate. */
+function unitBlocks(ctx, x, value) {
+  const n = Math.min(24, Math.ceil(value - 1e-9));
+  for (let i = 0; i < n; i++) {
+    const px = x - 216 + (i % 3) * 27;
+    const py = 200 + Math.floor(i / 3) * 27;
+    const part = Math.min(1, value - i);
+    ctx.fillStyle = "#8fb076";
+    ctx.fillRect(px, py + 22 * (1 - part), 22, 22 * part);
+    ctx.strokeStyle = "#f6e3b8";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px, py, 22, 22);
+  }
+}
+
+/** A balance: the walls you built on one pan, the order on the other. It tips, and shows no number. */
+function balance(ctx, x, heavy, k) {
+  // Low on the board, clear of the height label of a tall crate.
+  const cx = x - 168;
+  const cy = 312;
+  const tilt = (heavy ? 0.3 : -0.3) * outBounce(k);
+  const dx = 52 * Math.cos(tilt);
+  const dy = 52 * Math.sin(tilt);
+  ctx.strokeStyle = "#f6e3b8";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx, cy + 92);
+  ctx.moveTo(cx - 28, cy + 92);
+  ctx.lineTo(cx + 28, cy + 92);
+  // Your crate is the right-hand pan, nearest the crate on the board.
+  ctx.moveTo(cx - dx, cy - dy);
+  ctx.lineTo(cx + dx, cy + dy);
+  ctx.stroke();
+  for (let side = -1; side <= 1; side += 2) {
+    const px = cx + side * dx;
+    const py = cy + side * dy;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px - 20, py + 34);
+    ctx.moveTo(px, py);
+    ctx.lineTo(px + 20, py + 34);
+    ctx.stroke();
+    ctx.fillStyle = "#c99a5f";
+    rr(ctx, px - 24, py + 34, 48, 7, 3);
+    ctx.fill();
+    if (side > 0) {
+      ctx.fillStyle = "#d9a441";
+      ctx.fillRect(px - 14, py + 14, 28, 20);
+    } else {
+      // The order slip.
+      ctx.fillStyle = "#efe3c2";
+      ctx.fillRect(px - 11, py + 10, 22, 24);
+      ctx.fillStyle = PAL.navy;
+      for (let i = 0; i < 3; i++) ctx.fillRect(px - 7, py + 15 + i * 6, 14, 2);
+    }
+  }
 }
 
 /* ---------- labels ---------- */
@@ -344,8 +478,14 @@ function measure(ctx, view, text, x, y, z, dx = 0, dy = 0) {
 function boxMeasures(ctx, view, d, l, w, h) {
   const y = view.cyaw > 0 ? w : 0;
   const x = view.sy > 0 ? l : 0;
-  measure(ctx, view, d[0], l / 2, y, 0, 0, 20);
-  measure(ctx, view, d[1], x, w / 2, 0, view.sy > 0 ? 18 : -18, 16);
+  // A very thin box puts its two floor labels on top of each other: part them.
+  view.at(l / 2, y, 0);
+  const ax = view.px;
+  view.at(x, w / 2, 0);
+  const side = view.sy > 0 ? 1 : -1;
+  const part = Math.max(0, 52 - Math.abs(view.px + side * 18 - ax)) / 2;
+  measure(ctx, view, d[0], l / 2, y, 0, -side * part, 20);
+  measure(ctx, view, d[1], x, w / 2, 0, side * (18 + part), 16);
   measure(ctx, view, d[2], view.sy > 0 ? 0 : l, y, h / 2, -26, 0);
 }
 
@@ -354,7 +494,9 @@ function boxMeasures(ctx, view, d, l, w, h) {
 const EDGE_BAD = "#ffd166";
 
 function drawNet(ctx, view, bay, r, mesh, job, tick, age, game, x) {
-  const k = job ? inOut(clamp01(tick / 120)) : 0;
+  let k = job ? inOut(clamp01(tick / 120)) : 0;
+  // Cardboard with four squares round a corner only gets this far.
+  if (mesh.tear) k = Math.min(k, 0.34);
   const m = foldAt(mesh, Math.round(k * 48));
   const [cols, rows] = sheetOf(r);
   const flat = [cols / 2, rows / 2, 0];
@@ -418,26 +560,83 @@ function drawNet(ctx, view, bay, r, mesh, job, tick, age, game, x) {
     const inside = view.facing(f.n[0], f.n[1], f.n[2]) > 0 && k > 0.05;
     drawFace(ctx, view, f, start ? "kraftStart" : "kraft", 1, "rgba(52,28,8,.85)", 2.2, 1, inside && k > 0.5);
   }
-  if (bad && mesh.flaw.twice >= 0) {
-    // The doubled face slides out of its twin, so both are plain to see.
-    const f = faces[mesh.flaw.twice];
-    const out = 0.34 * outBounce(clamp01(age / 0.8));
-    const dx = (f.q[0] + f.q[6]) / 2 - m.c[0];
-    const dy = (f.q[1] + f.q[7]) / 2 - m.c[1];
-    const dz = (f.q[2] + f.q[8]) / 2 - m.c[2];
-    const len = Math.hypot(dx, dy, dz) || 1;
-    view.cx -= (dx / len) * out;
-    view.cy -= (dy / len) * out;
-    view.cz -= (dz / len) * out;
-    ctx.globalAlpha = 0.9;
-    drawFace(ctx, view, f, "paper", 1, EDGE_BAD, 4);
-    ctx.globalAlpha = 1;
-    view.cx += (dx / len) * out;
-    view.cy += (dy / len) * out;
-    view.cz += (dz / len) * out;
-    marbles(ctx, view, m.c, mesh.flaw.open, age);
+  if (mesh.tear && tick >= 40) torn(ctx, view, faces, mesh.tear);
+  if (mesh.marks) badges(ctx, view, m, mesh.marks);
+  if (bad) {
+    // Each doubled face slides out of its twin, so all of them are plain to see.
+    const slide = 0.34 * outBounce(clamp01(age / 0.8));
+    for (const { i: n, up } of mesh.flaw.extra) {
+      const f = faces[n];
+      const dx = (f.q[0] + f.q[6]) / 2 - m.c[0];
+      const dy = (f.q[1] + f.q[7]) / 2 - m.c[1];
+      const dz = (f.q[2] + f.q[8]) / 2 - m.c[2];
+      const len = Math.hypot(dx, dy, dz) || 1;
+      const out = slide * up;
+      view.cx -= (dx / len) * out;
+      view.cy -= (dy / len) * out;
+      view.cz -= (dz / len) * out;
+      ctx.globalAlpha = 0.9;
+      drawFace(ctx, view, f, "paper", 1, EDGE_BAD, 4);
+      ctx.globalAlpha = 1;
+      view.cx += (dx / len) * out;
+      view.cy += (dy / len) * out;
+      view.cz += (dz / len) * out;
+    }
+    // Every open side is ringed.
+    ctx.setLineDash(DASH);
+    ctx.strokeStyle = EDGE_BAD;
+    ctx.lineWidth = 4;
+    for (const hole of mesh.flaw.holes) {
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        view.at(hole[i][0], hole[i][1], hole[i][2]);
+        if (i) ctx.lineTo(view.px, view.py);
+        else ctx.moveTo(view.px, view.py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.setLineDash(NO_DASH);
+    if (mesh.flaw.open.length) marbles(ctx, view, m.c, mesh.flaw.open[0], age);
   }
   if (job?.result.ok && tick >= 120) seal(ctx, view, m.c[0], m.c[1], m.c[2] + 0.5, age);
+}
+
+/** A jagged rip along each edge that came apart. */
+function torn(ctx, view, faces, list) {
+  ctx.strokeStyle = "#ff8a5c";
+  ctx.lineWidth = 4;
+  for (const { i, side } of list) {
+    const q = faces[i].q;
+    const a = side[0] * 3;
+    const b = side[1] * 3;
+    ctx.beginPath();
+    for (let n = 0; n <= 8; n++) {
+      const t = n / 8;
+      view.at(q[a] + (q[b] - q[a]) * t, q[a + 1] + (q[b + 1] - q[a + 1]) * t, q[a + 2] + (q[b + 2] - q[a + 2]) * t);
+      const jag = n > 0 && n < 8 ? (n % 2 ? 5 : -5) : 0;
+      if (n) ctx.lineTo(view.px + jag, view.py + jag);
+      else ctx.moveTo(view.px, view.py);
+    }
+    ctx.stroke();
+  }
+}
+
+/** ★ floor, ▲ lid, ● the other pair: pinned to the faces, faint when a face is turned away. */
+function badges(ctx, view, m, marks) {
+  ctx.font = FONT_DIM;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const { i, mark } of marks) {
+    const q = m.faces[i].q;
+    view.at((q[0] + q[6]) / 2, (q[1] + q[7]) / 2, (q[2] + q[8]) / 2);
+    ctx.fillStyle = "rgba(7,27,38,.85)";
+    ctx.beginPath();
+    ctx.arc(view.px, view.py, 14, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = PAL.gold;
+    ctx.fillText(mark, view.px, view.py + 1);
+  }
 }
 
 /** The test load pours out of the open side and rolls away. */
@@ -694,7 +893,7 @@ function drawFill(ctx, view, bay, r, mesh, job, tick, age, game, x) {
     if (view.facing(f.n[0], f.n[1], f.n[2]) <= 0) tint(ctx, view, f, "rgba(167,220,216,.16)", "rgba(246,227,184,.55)", 2);
   }
   const shown = job ? Math.round(mesh.want * clamp01(tick / 112)) : 0;
-  stack(ctx, view, shown, mesh.nx, mesh.ny, Math.round(h / s), s, CUBE_PAINT.gold);
+  voxels(ctx, view, mesh.grid, mesh.nx, mesh.ny, mesh.nz, s, Math.min(shown, mesh.free), CUBE_PAINT.gold);
   // The near walls are glass in a timber frame.
   for (let i = 1; i < 5; i++) {
     const f = faces[i];
@@ -703,33 +902,36 @@ function drawFill(ctx, view, bay, r, mesh, job, tick, age, game, x) {
       tint(ctx, view, f, "", "rgba(255,230,180,.55)", 1.4);
     }
   }
+  leftovers(ctx, view, mesh, l, w, shown - mesh.free, age, game);
   if (job && tick >= 112) lid(ctx, view, mesh, l, w, h, shown, tick, age, job.result.ok);
   boxMeasures(ctx, view, mesh.dims, l, w, h);
+  if (mesh.units !== null && mesh.units !== undefined && tick >= 60) unitBlocks(ctx, x, mesh.units);
+  if (r.kind === "edge" && job && !job.result.ok && tick >= 112)
+    balance(ctx, x, h * l * w > r.vol, motion.calm ? 1 : clamp01((tick - 112) / 36));
 }
 
-/** The lid comes down: flush on a full crate, through to the cubes of a short one, rocking on a pile. */
+/** The lid comes down: flush on a full crate, through to the cubes of a short one, tipped on a pile. */
 function lid(ctx, view, mesh, l, w, h, shown, tick, age, ok) {
-  const top = Math.ceil(shown / Math.max(1, mesh.nx * mesh.ny)) * mesh.s;
-  const full = mesh.nx * mesh.ny * Math.round(h / mesh.s);
-  const rest = ok ? h : shown === full ? h : top;
+  const over = shown > mesh.free;
+  const rest = ok || shown >= mesh.free ? h : reach(mesh, shown) * mesh.s;
   const fall = outBounce(clamp01((tick - 112) / 36));
   const z = h + 1.7 + (rest - h - 1.7) * fall;
-  const rock = !ok && rest > h && !motion.calm ? Math.sin(age * 9) * Math.exp(-age * 2) * 0.25 : 0;
-  const over = !ok && rest > h ? 0.14 * Math.min(1, l) : 0;
+  const rock = over && !motion.calm ? Math.sin(age * 9) * Math.exp(-age * 2) * 0.25 : 0;
+  const tip = over ? 0.14 * Math.min(1, l) : 0;
   const t = mesh.lidFace || (mesh.lidFace = face([0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]));
   const q = t.q;
   q[0] = 0;
   q[1] = 0;
-  q[2] = z - over - rock;
+  q[2] = z - tip - rock + (over ? tip : 0);
   q[3] = l;
   q[4] = 0;
-  q[5] = z + over + rock;
+  q[5] = z + tip + rock + (over ? tip : 0);
   q[6] = l;
   q[7] = w;
-  q[8] = z + over + rock;
+  q[8] = z + tip + rock + (over ? tip : 0);
   q[9] = 0;
   q[10] = w;
-  q[11] = z - over - rock;
+  q[11] = z - tip - rock + (over ? tip : 0);
   t.w = l;
   t.h = w;
   t.n[2] = 1;
@@ -737,21 +939,6 @@ function lid(ctx, view, mesh, l, w, h, shown, tick, age, ok) {
   drawFace(ctx, view, t, "pine", 1, ok ? "#8a5a34" : EDGE_BAD, ok ? 2.5 : 3.5);
   ctx.globalAlpha = 1;
   if (ok) seal(ctx, view, l / 2, w / 2, h, age);
-  else if (rest > h && tick >= 140)
-    for (let i = 0; i < 5; i++) {
-      // Loose ones tumble off the sides onto the bench.
-      const go = clamp01((age - i * 0.12) / 0.9);
-      const dir = i % 2 ? 1 : -1;
-      block(
-        ctx,
-        view,
-        dir > 0 ? l + go * (0.5 + i * 0.3) : -mesh.s - go * (0.4 + i * 0.25),
-        (w * (i + 0.5)) / 5,
-        rest * (1 - go * go),
-        mesh.s,
-        CUBE_PAINT.over,
-      );
-    }
 }
 
 function drawDesign(ctx, view, bay, r, mesh, job, tick, age, game, x) {
@@ -767,12 +954,12 @@ function drawDesign(ctx, view, bay, r, mesh, job, tick, age, game, x) {
     view.set(0.6 + game.drag + bay.turn.x, 0.75);
     view.oy = SOLID_Y + 10;
     view.scale = 130 / mesh.r;
-    const rows = Math.ceil(mesh.count / mesh.nx);
+    const rows = Math.ceil(mesh.want / mesh.nx);
     for (let j = 0; j < rows; j++) {
       const y = view.cyaw > 0 ? j : rows - 1 - j;
       for (let i = 0; i < mesh.nx; i++) {
         const a = view.sy > 0 ? i : mesh.nx - 1 - i;
-        if (y * mesh.nx + a < mesh.count) block(ctx, view, a * s * 1.35, y * s * 1.35, 0, s, CUBE_PAINT.gold);
+        if (y * mesh.nx + a < mesh.want) block(ctx, view, a * s * 1.35, y * s * 1.35, 0, s, CUBE_PAINT.gold);
       }
     }
     return;
@@ -788,14 +975,16 @@ function drawDesign(ctx, view, bay, r, mesh, job, tick, age, game, x) {
     const f = faces[i];
     if (view.facing(f.n[0], f.n[1], f.n[2]) <= 0) tint(ctx, view, f, "rgba(167,220,216,.14)", "rgba(246,227,184,.5)", 2);
   }
-  const shown = Math.round(mesh.count * clamp01(tick / 112));
-  stack(ctx, view, shown, mesh.nx, mesh.ny, mesh.nz, s, job.result.ok && tick > 120 ? CUBE_PAINT.sage : CUBE_PAINT.gold);
+  const shown = Math.round(mesh.want * clamp01(tick / 112));
+  const paint = job.result.ok && tick > 120 ? CUBE_PAINT.sage : CUBE_PAINT.gold;
+  voxels(ctx, view, mesh.grid, mesh.nx, mesh.ny, mesh.nz, s, Math.min(shown, mesh.free), paint);
   for (let i = 1; i < 6; i++) {
     const f = faces[i];
     if (view.facing(f.n[0], f.n[1], f.n[2]) > 0) {
       tint(ctx, view, f, "rgba(190,236,232,.07)", tick > 120 && !job.result.ok ? EDGE_BAD : "#c08c52", 4);
     }
   }
+  leftovers(ctx, view, mesh, l, w, shown - mesh.free, age, game);
   boxMeasures(ctx, view, mesh.dims, l, w, h);
   if (job.result.ok && tick >= 125) seal(ctx, view, l / 2, w / 2, h, age);
 }
@@ -903,7 +1092,7 @@ function aim(bay, r, mesh, job, tick, age, yaw, pitch) {
   bay.tipTo = 0;
   if (!job || job.result.ok || tick < 118 || age > LONG_AGO - 1) return;
   let n = null;
-  if (r.kind === "net") n = mesh.flaw?.open;
+  if (r.kind === "net") n = mesh.flaw?.open[0];
   else if (mesh.faces && (r.kind === "wrap" || r.kind === "paper" || r.kind === "tent")) {
     const given = r.kind === "wrap" ? job.value : r.area;
     let before = 0;
@@ -949,6 +1138,14 @@ function drawRoom(ctx, game, stage, r, g, t, dt) {
     bay.lang = game.lang;
   }
   const mesh = bay.mesh;
+  if (r.kind === "net") {
+    // Named squares are pinned to their faces; the list is remade only when a pick changes.
+    const picks = job ?? game.netPicks(r);
+    if (mesh.picked !== picks) {
+      mesh.picked = picks;
+      mesh.marks = marksOf(game, r, job, cells);
+    }
+  }
   const tick = job ? (motion.calm ? 150 : job.t) : 0;
   const age = motion.calm ? 9 : Math.min(LONG_AGO, t - bay.at);
 
@@ -1086,4 +1283,5 @@ export function draw(ctx, w, t, game) {
       if (x + near.w > left && x < right) put(ctx, near, x, Math.max(cam.y + cam.viewH - 92, FLOOR - 6));
     }
   }
+  if (game.ending) drawEnding(ctx, motion.calm ? 3.6 : t - game.ending.at, motion.calm);
 }

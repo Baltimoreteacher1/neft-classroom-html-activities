@@ -14,7 +14,8 @@ import { define, UniverseGame } from "../../runtime/shell.js";
 import { ABOUT } from "./about.js";
 import { notice, numberField } from "./field.js";
 import { createWorld, FACES, FLOOR, LEVELS, startOf } from "./levels.js";
-import { manyAnswers, sheetOf } from "./math.js";
+import { coreOf, longestRow, manyAnswers, netAnswers, sheetOf } from "./math.js";
+import { ENDING_SECONDS } from "./finale.js";
 import { draw, drawBackdrop, Stage } from "./render.js";
 import { canReorder, currentRoom, JOB_TICKS, oneSheet, refusal, rules } from "./rules.js";
 import { STRINGS } from "./strings.js";
@@ -33,6 +34,9 @@ const PATH = LESSONS.flatMap((lesson) =>
 const SHEET_CSS = `
 .row.lessons button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
 .row.lessons{margin-top:12px}
+.row.marks button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
+.veil.ending{background:transparent;place-items:end center;padding-bottom:20px}
+.veil.ending h2{margin:0 0 10px;padding:8px 16px;border-radius:12px;background:rgba(7,27,38,.9);color:var(--cream);text-align:center;font-size:20px}
 .frame[data-view=wide] .objective{max-width:37cqw}
 `;
 
@@ -47,10 +51,19 @@ const slipKey = (r) =>
           ? "sPyrH"
           : "sPyr"
         : `s${r.solid[0].toUpperCase()}${r.solid.slice(1)}`
-      : `s${r.kind[0].toUpperCase()}${r.kind.slice(1)}`;
+      : `s${r.kind === "fill" ? fillKind(r) : r.kind[0].toUpperCase() + r.kind.slice(1)}`;
+
+/** The packing benches' variants: a post in the way, a count to make, a part already packed. */
+const fillKind = (r) => (r.block ? "Block" : r.count ? "Count" : r.core ? "Core" : "Fill");
 
 /** A room's numbers as the student reads them. */
-const words = (r) => ({ ...r, cube: r.cube === 0.5 ? "½" : "1" });
+function words(r) {
+  const out = { ...r, cube: r.cube === 0.5 ? "½" : "1" };
+  if (r.block) [out.bl, out.bw, out.bh] = r.block;
+  if (r.core) [out.cl, out.cw, out.ch] = [r.l, r.w, r.h].map(Math.floor);
+  return out;
+}
+const MARKS = ["★", "▲", "●"];
 
 class NetfoldEngineer extends UniverseGame {
   static def = {
@@ -112,6 +125,9 @@ class NetfoldEngineer extends UniverseGame {
   asked = {};
   drag = 0;
   previews = new Map();
+  picks = new Map();
+  ending = null;
+  ended = false;
   stage = new Stage();
   // Poses are kept and reused: drawing allocates nothing.
   hero = { x: 0, y: 0, face: 1, vx: 0, vy: 0, ground: 1, dash: 0, landed: 99, t: 0, acting: false, scale: 1 };
@@ -154,15 +170,84 @@ class NetfoldEngineer extends UniverseGame {
     this.startLevel(this.levelIndex);
   }
 
+  /** Where the save counts the orders already missed, per level and run. */
+  spentKey(index) {
+    const id = LEVELS[index].id;
+    return `${id}:${this.save.objects.runs?.[id] | 0}`;
+  }
+
   createWorld(index, seed) {
-    return createWorld(index, seed, this.runOf(index));
+    return createWorld(index, seed, this.runOf(index), this.save.objects.spent?.[this.spentKey(index)]);
+  }
+
+  /** A missed order is used up the moment the student commits to it. */
+  spend(r) {
+    this.save.objects.spent ||= {};
+    const key = this.spentKey(this.levelIndex);
+    const list = (this.save.objects.spent[key] ||= []);
+    list[r.i] = Math.max(list[r.i] | 0, (r.order || 0) + 1);
+    this.persist();
+  }
+
+  /** A checkpoint or the Time Machine may bring back a used order: swap it out again. */
+  sync() {
+    const list = this.save.objects.spent?.[this.spentKey(this.levelIndex)];
+    if (!list) return false;
+    let changed = false;
+    for (const { i } of this.world.rooms) {
+      const r = this.world.rooms[i];
+      const n = list[i] | 0;
+      if (r.done || n <= (r.order || 0) || (r.job && r.job.t < JOB_TICKS)) continue;
+      this.reorder(r, n);
+      changed = true;
+    }
+    return changed;
   }
 
   // ---------- level select and level end ----------
   openVeil(node, cls = "") {
+    if (cls === "done" && !this.ended && this.levelIndex === this.def.levels.length - 1)
+      return this.playEnding(() => this.openVeil(node, cls));
     if (cls === "title") node.querySelector('[role="group"]')?.replaceWith(this.levelPicker());
     if (this.mode === "done" && cls === "done") this.endButtons(node.querySelector(".row"));
     super.openVeil(node, cls);
+  }
+
+  /** After the very last level, the whole day's orders leave the workshop before the card. */
+  playEnding(then) {
+    this.ended = true;
+    const ending = { at: this.show.t, then };
+    this.ending = ending;
+    this.$("hud").hidden = true;
+    const skip = () => {
+      if (this.ending !== ending) return;
+      this.ending = null;
+      this.$("hud").hidden = false;
+      this.refreshHud();
+      then();
+    };
+    super.openVeil(
+      el(
+        "div",
+        { role: "dialog", "aria-label": this.t("endingTitle") },
+        el("h2", null, this.t("endingTitle")),
+        el("div.row.center", null, action(this.t("skip"), skip, ".primary")),
+      ),
+      "ending",
+    );
+    const beats = [
+      [0.4, "wood"],
+      [1.3, "wood"],
+      [2.2, "wood"],
+      [3.1, "wood"],
+      [4.6, "lock"],
+      [5.2, "open"],
+    ];
+    this.cues.play(
+      this.show.t,
+      beats.map(([at, name]) => [at, () => this.ending === ending && this.audio.sfx(name, 0.8)]),
+    );
+    this.later(ENDING_SECONDS, skip);
   }
 
   go(index) {
@@ -272,7 +357,8 @@ class NetfoldEngineer extends UniverseGame {
     const bench = w.rooms[0].bench;
     return wide
       ? { x: bench - 40, y: 300, zoom: 0.92, fx: 0, fy: 0.52 }
-      : { x: bench + 270, y: 200, zoom: 0.94, fx: 0.5, fy: 0.5 };
+      : // A phone's title fills the height: show the clear wall between two boards.
+        { x: bench + 590, y: 200, zoom: 0.94, fx: 0.5, fy: 0.5 };
   }
 
   progress(w) {
@@ -290,6 +376,12 @@ class NetfoldEngineer extends UniverseGame {
   /** The order slip's lines (asked for once per order and language). */
   ticket(r) {
     return this.t(slipKey(r), words(r)).split("|");
+  }
+
+  netPicks(r) {
+    let picks = this.picks.get(r.i);
+    if (!picks) this.picks.set(r.i, (picks = { lid: null, pair: [] }));
+    return picks;
   }
 
   editing(r) {
@@ -313,13 +405,19 @@ class NetfoldEngineer extends UniverseGame {
   onLevelStart(index) {
     this.said = {};
     this.previews.clear();
+    this.picks.clear();
+    this.ending = null;
+    this.ended = false;
     this.stage.reset(this.world);
     this.say("ori", this.tx(ABOUT[index].hello), "curious");
+    this.sync();
   }
 
   onRewind() {
     this.previews.clear();
+    this.picks.clear();
     this.stage.reset(this.world);
+    this.sync();
   }
 
   objective(w) {
@@ -335,7 +433,7 @@ class NetfoldEngineer extends UniverseGame {
         : {
             netarea: "objNetarea",
             wrap: "objWrap",
-            fill: "objFill",
+            fill: `obj${fillKind(r)}`,
             edge: "objEdge",
             design: "objDesign",
             shelf: "objShelf",
@@ -368,18 +466,22 @@ class NetfoldEngineer extends UniverseGame {
       : { id: `bench${r.i}`, x: r.bench, y: FLOOR, what: this.t("whatNext") };
   }
 
-  /** After many misses the order changes, so trying numbers one by one gets nowhere. */
-  reorder(r) {
-    this.timeline.mark("travel", { en: "New order", es: "Pedido nuevo" }, { type: "reorder", room: r.i });
+  /** A missed order is gone: the customer sends the next one, so guessing gets nowhere. */
+  reorder(r, n) {
+    this.timeline.mark("travel", { en: "New order", es: "Pedido nuevo" }, { type: "reorder", room: r.i, n });
     this.timeline.resolve({ ok: true, key: "" });
     this.stage.clear(r.i);
+    this.previews.delete(r.i);
+    this.picks.delete(r.i);
     this.say("ori", this.t("reorder"), "thinking");
   }
 
   interact(s) {
+    this.sync();
     let r = this.world.rooms[s.room];
     if (canReorder(r)) {
-      this.reorder(r);
+      this.spend(r);
+      this.sync();
       r = this.world.rooms[s.room];
     }
     if (r.kind === "net") this.netConsole(r);
@@ -391,6 +493,8 @@ class NetfoldEngineer extends UniverseGame {
   build(r, a, label, mechanic) {
     this.closePanel();
     this.decide("build", label, { type: "build", room: r.i, ...a }, { mechanic, detail: a });
+    const built = this.world.rooms[r.i];
+    if (built.job && !built.job.result.ok) this.spend(built);
   }
 
   turnRow() {
@@ -408,7 +512,9 @@ class NetfoldEngineer extends UniverseGame {
 
   /** Help on a retry: the method after one miss, one concrete step after more. */
   hint(r) {
-    if (!r.tries || r.done) return null;
+    // Orders missed before this one count too, so help survives the new numbers.
+    const misses = Math.max(r.order || 0, r.tries);
+    if (!misses || r.done) return null;
     this.support("hint");
     const kind =
       r.kind === "wrap"
@@ -416,9 +522,13 @@ class NetfoldEngineer extends UniverseGame {
           ? "Pyr"
           : r.solid[0].toUpperCase() + r.solid.slice(1)
         : r.kind[0].toUpperCase() + r.kind.slice(1);
-    const step = r.tries > 1 ? "Step" : "";
-    const key = r.holes && step ? "hintHolesStep" : `hint${kind}${step}`;
-    return el("p.note", null, this.t(key, words(r)));
+    const step = misses > 1 ? "Step" : "";
+    if (r.holes && step) {
+      // Read off the shapes that really fit this sheet, so it is never untrue.
+      const n = Math.min(...netAnswers(r).map((p) => longestRow(p.cells)));
+      return el("p.note", null, this.t("hintHolesStep", { n }));
+    }
+    return el("p.note", null, this.t(`hint${r.kind === "fill" ? fillKind(r) : kind}${step}`, words(r)));
   }
 
   /** Build only what can be built; anything else is said in the panel and is no miss. */
@@ -431,6 +541,7 @@ class NetfoldEngineer extends UniverseGame {
   netConsole(r) {
     this.openPanel(this.t("netTitle"), (body) => {
       const start = startOf(this.world, r);
+      const floor = start[0];
       const [cols, rows] = sheetOf(r);
       const line = notice();
       const grid = el("div", { role: "group", "aria-label": this.t("netTitle") });
@@ -441,67 +552,126 @@ class NetfoldEngineer extends UniverseGame {
         justifyContent: "center",
       });
       const at = (list, x, y) => list.findIndex((c) => c[0] === x && c[1] === y);
+      const is = (c, x, y) => !!c && c[0] === x && c[1] === y;
+      // What a tap does: place squares, name the lid, or name a second facing pair.
+      let mode = 0;
+      const modes = ["modePlace", "modeLid", "modePair"].map((key, m) =>
+        el(
+          "button",
+          {
+            type: "button",
+            on: {
+              click: () => {
+                mode = m;
+                line.textContent = "";
+                paint();
+              },
+            },
+          },
+          this.t(key),
+        ),
+      );
       const squares = [];
       const paint = () => {
         const cells = this.netCells(r);
+        const picks = this.netPicks(r);
+        modes.forEach((b, m) => b.setAttribute("aria-pressed", String(m === mode)));
         for (const s of squares) {
-          const on = at(cells, s.x, s.y) >= 0;
-          s.b.setAttribute("aria-pressed", String(on));
-          s.b.style.background = on ? (s.fixed ? "#2f7d77" : "#c99a5f") : "";
+          const { b, x, y } = s;
+          // A knot hole keeps its own look, whatever else is drawn.
+          if (s.hole) continue;
+          const on = at(cells, x, y) >= 0;
+          const mark = is(floor, x, y) ? 0 : is(picks.lid, x, y) ? 1 : picks.pair.some((p) => is(p, x, y)) ? 2 : -1;
+          b.setAttribute("aria-pressed", String(on));
+          b.style.background = on ? (s.fixed ? "#2f7d77" : "#c99a5f") : "";
+          b.style.color = s.fixed ? "#fff8e6" : "#10273a";
+          b.textContent = mark < 0 ? "" : MARKS[mark];
+          const name = this.t("netCell", { r: y + 1, c: x + 1 });
+          b.setAttribute("aria-label", mark < 0 ? name : `${name}, ${this.t(`mark${mark}`)}`);
         }
+      };
+      const tap = (x, y, fixed) => {
+        const cells = this.netCells(r);
+        const picks = this.netPicks(r);
+        const i = at(cells, x, y);
+        line.textContent = "";
+        if (mode === 0) {
+          let next = null;
+          if (fixed) return;
+          if (i >= 0) next = cells.filter((_, k) => k !== i);
+          else if (cells.length >= FACES) line.textContent = this.t("needSix");
+          else if (!oneSheet([...cells, [x, y]])) line.textContent = this.t("needJoined");
+          else next = [...cells, [x, y]];
+          if (!next) return;
+          this.previews.set(r.i, next);
+          // A square taken away takes its mark with it.
+          if (i >= 0)
+            this.picks.set(r.i, {
+              lid: is(picks.lid, x, y) ? null : picks.lid,
+              pair: picks.pair.filter((p) => !is(p, x, y)),
+            });
+        } else {
+          if (i < 0 || is(floor, x, y)) {
+            line.textContent = this.t("needSquare");
+            return;
+          }
+          const paired = picks.pair.some((p) => is(p, x, y));
+          let { lid, pair } = picks;
+          if (mode === 1) {
+            lid = is(lid, x, y) ? null : [x, y];
+            pair = pair.filter((p) => !is(p, x, y));
+          } else {
+            pair = paired ? pair.filter((p) => !is(p, x, y)) : [...pair, [x, y]].slice(-2);
+            if (is(lid, x, y)) lid = null;
+          }
+          this.picks.set(r.i, { lid, pair });
+        }
+        this.audio.sfx("wood", 0.5);
+        paint();
       };
       for (let y = 0; y < rows; y++)
         for (let x = 0; x < cols; x++) {
           const fixed = at(start, x, y) >= 0;
-          const hole = r.holes?.some((h) => h[0] === x && h[1] === y);
+          const hole = !!r.holes?.some((h) => h[0] === x && h[1] === y);
           const b = el("button", {
             type: "button",
             "aria-label": this.t(hole ? "holeCell" : "netCell", { r: y + 1, c: x + 1 }),
-            disabled: fixed || hole,
             on: {
               click: () => {
-                const cells = this.netCells(r);
-                const i = at(cells, x, y);
-                let next = null;
-                line.textContent = "";
-                if (i >= 0) next = cells.filter((_, k) => k !== i);
-                else if (cells.length >= FACES) line.textContent = this.t("needSix");
-                else if (!oneSheet([...cells, [x, y]])) line.textContent = this.t("needJoined");
-                else next = [...cells, [x, y]];
-                if (next) {
-                  this.previews.set(r.i, next);
-                  this.audio.sfx("wood", 0.5);
-                }
-                paint();
+                if (hole) line.textContent = this.t("needNoHole");
+                else tap(x, y, fixed);
               },
             },
           });
-          b.style.padding = "0";
-          if (fixed) b.style.opacity = "1";
+          Object.assign(b.style, { padding: "0", fontSize: "20px", fontWeight: "700" });
           if (hole) {
-            b.style.opacity = "1";
-            b.style.background = "radial-gradient(circle,#061b22 32%,#8a5a34 40%,#4a2c18 70%)";
+            b.style.background = "radial-gradient(circle,#02090d 0 38%,#c99a5f 40% 46%,#4a2c18 52%)";
+            b.style.border = "2px dashed #f2c15b";
+            b.textContent = "✕";
+            b.style.color = "#f6e3b8";
           }
-          squares.push({ b, x, y, fixed });
+          squares.push({ b, x, y, fixed, hole });
           grid.append(b);
         }
       paint();
       body.append(
         el("p.note", null, this.t(r.holes ? "holeNote" : "netNote")),
         this.hint(r),
+        el("div.row.center.marks", { role: "group", "aria-label": this.t("markGroup") }, modes),
         grid,
         line,
         action(
           this.t("netFold"),
           () => {
             const cells = this.netCells(r);
+            const { lid, pair } = this.netPicks(r);
             const own = cells
               .filter((c) => at(start, c[0], c[1]) < 0)
               .map((c) => `(${c[1] + 1}, ${c[0] + 1})`)
               .join(" ");
             this.tryBuild(
               r,
-              { cells },
+              { cells, lid, pair },
               { en: `Folded a net with ${own}`, es: `Dobló una plantilla con ${own}` },
               "net-topology",
               line,
@@ -530,23 +700,26 @@ class NetfoldEngineer extends UniverseGame {
     const o = {
       wrap: ["wrapTitle", solid, "area", "wrapGo", "Paper", "Papel", "surface-area"],
       netarea: ["netareaTitle", "netareaNote", "cardboard", "paintGo", "Cardboard", "Cartón", "surface-area"],
-      fill: ["fillTitle", "fillNote", "volume", "fillGo", "Volume", "Volumen", "volume"],
+      fill: ["fillTitle", `${fillKind(r).toLowerCase()}Note`, "volume", "fillGo", "Volume", "Volumen", "volume"],
       edge: ["edgeTitle", "edgeNote", "wallHeight", "edgeGo", "Height", "Altura", "volume"],
     }[r.kind];
     const [title, note, label, go, en, es, mechanic] = o;
     this.openPanel(this.t(title), (body) => {
       const line = notice();
       const field = numberField(this.t(label));
+      const count = r.count ? numberField(this.t("howMany")) : null;
       body.append(
         el("p.note", null, this.t(note, words(r))),
         this.hint(r),
+        ...(count ? [count.row] : []),
         field.row,
         line,
         action(
           this.t(go),
           () => {
             const value = field.read();
-            this.tryBuild(r, { value }, { en: `${en} ${value}`, es: `${es} ${value}` }, mechanic, line);
+            const a = count ? { value, cubes: count.read() } : { value };
+            this.tryBuild(r, a, { en: `${en} ${value}`, es: `${es} ${value}` }, mechanic, line);
           },
           ".primary",
         ),

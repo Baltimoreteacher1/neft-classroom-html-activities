@@ -8,13 +8,13 @@
 
 import { stepBody } from "../../runtime/physics.js";
 import { q } from "../../runtime/sim.js";
-import { closes, fold, prismSA, prismV, pyramidSA, squareNet } from "./geo3d.js";
-import { FACES, FLOOR, startOf } from "./levels.js";
-import { answerOf, manyAnswers, oneNumber, oneSheet, roll, sheetOf } from "./math.js";
+import { prismSA, prismV, pyramidSA } from "./geo3d.js";
+import { FACES, FLOOR, LEVELS, startOf } from "./levels.js";
+import { answerOf, foldVerdict, manyAnswers, oneSheet, opposite, orderFor, sheetOf } from "./math.js";
 
 const JOB_TICKS = 150;
-/** After this many misses on a one-number bench, the customer sends a new order. */
-export const REORDER_AFTER = 5;
+/** A miss shows something about the answer, so the customer sends a new order. */
+export const REORDER_AFTER = 1;
 
 export { answerOf, leastCardboard, oneSheet } from "./math.js";
 
@@ -48,7 +48,20 @@ export function refusal(w, r, a) {
       startOf(w, r).every((s) => c.some((p) => same(s, p)));
     if (!legal) return "needSix";
     if (c.some((p) => r.holes?.some((h) => same(h, p)))) return "needNoHole";
-    return oneSheet(c) ? null : "needJoined";
+    if (!oneSheet(c)) return "needJoined";
+    // Before the fold the student commits: which square is the lid, and one more facing pair.
+    const named = [a.lid, ...(a.pair ?? [])];
+    const floor = startOf(w, r)[0];
+    const fine =
+      named.length === 3 &&
+      named.every(
+        (p, i) =>
+          p &&
+          c.some((q) => same(q, p)) &&
+          !same(p, floor) &&
+          !named.slice(0, i).some((q) => same(q, p)),
+      );
+    return fine ? null : "needPairs";
   }
   if (r.kind === "design" || r.kind === "paper")
     return a.dims?.length === 3 && a.dims.every(whole) && a.dims.every((n) => n <= 24)
@@ -69,7 +82,9 @@ export function refusal(w, r, a) {
     return a.value > 0 && a.value <= 999 ? null : "needArea";
   if (r.kind === "edge")
     return inSteps(a.value, r.cube) && a.value <= 12 ? null : "needHeight";
+  if (r.count && !(whole(a.cubes) && a.cubes <= 999)) return "needCount";
   if (!(a.value > 0 && a.value <= 999)) return "needVolume";
+  if (r.count) return null;
   const cubes = a.value / r.cube ** 3;
   return Math.abs(cubes - Math.round(cubes)) < 1e-9 ? null : "needCubes";
 }
@@ -90,7 +105,7 @@ function slipOf(r, v) {
     if (near(v, ((r.a * r.b) / 2) * r.len)) return "geom-surface-area-as-volume";
   } else if (r.kind === "wrap" && r.solid === "open") {
     if (near(v, prismV(r.l, r.w, r.h))) return "geom-surface-area-as-volume";
-  } else if (r.kind === "fill") {
+  } else if (r.kind === "fill" && !r.block && !r.core) {
     if (near(v, prismSA(r.l, r.w, r.h))) return "geom-surface-area-as-volume";
     if (near(v, r.l + r.w + r.h)) return "geom-volume-added-dimensions";
   } else if (r.kind === "edge") {
@@ -99,15 +114,23 @@ function slipOf(r, v) {
   return undefined;
 }
 
-function judge(r, a) {
-  if (r.kind === "net") {
-    const res = closes(fold(squareNet(a.cells), 1));
-    return {
-      ok: res.ok,
-      why: res.why,
-      key: res.ok ? "netOk" : res.why === "gap" ? "netGap" : "netOverlap",
-    };
+/** A net: what the folding does first, then whether the named faces really face each other. */
+function judgeNet(w, r, a) {
+  const v = foldVerdict(a.cells);
+  if (!v.ok) {
+    if (v.why === "tear") return { ok: false, why: "tear", key: "netTear" };
+    if (v.why === "gap") return { ok: false, why: "gap", key: "netGap" };
+    return v.open > 1
+      ? { ok: false, why: "overlap", key: "netOverlapMany", open: v.open }
+      : { ok: false, why: "overlap", key: "netOverlap", open: 1 };
   }
+  if (!opposite(a.cells, v.centre, startOf(w, r)[0], a.lid)) return { ok: false, why: "lid", key: "netLid" };
+  if (!opposite(a.cells, v.centre, a.pair[0], a.pair[1])) return { ok: false, why: "pair", key: "netPair" };
+  return { ok: true, key: "netOk" };
+}
+
+function judge(w, r, a) {
+  if (r.kind === "net") return judgeNet(w, r, a);
   if (r.kind === "design" || r.kind === "shelf") {
     const want = r.kind === "design" ? r.cubes : r.vol;
     const holds = prismV(...a.dims);
@@ -130,6 +153,11 @@ function judge(r, a) {
   }
   const right = answerOf(r);
   const v = a.value;
+  if (r.count) {
+    const cubes = right / r.cube ** 3;
+    if (a.cubes !== cubes) return { ok: false, key: a.cubes < cubes ? "fillShort" : "fillOver" };
+    return { ok: near(v, right), key: near(v, right) ? "fillOk" : v < right ? "countLow" : "countHigh" };
+  }
   const ok = near(v, right);
   const misconception = ok ? undefined : slipOf(r, v);
   if (r.kind === "wrap" || r.kind === "netarea")
@@ -149,7 +177,7 @@ export const mechanicOf = (r) =>
         : "optimize-material";
 
 /** Saves from before rooms carried their lesson. */
-const lessonOf = (r) =>
+export const lessonOf = (r) =>
   r.lesson ??
   (r.kind === "net"
     ? "5-6"
@@ -190,11 +218,11 @@ function stepJobs(w, ev) {
       ok: res.ok,
       key: res.key,
       // Only what the student already knows: never the answer or how far off.
-      vars: r.kind === "design" ? { cubes: r.cubes } : {},
+      vars: r.kind === "design" ? { cubes: r.cubes } : res.open > 1 ? { n: res.open } : {},
       mechanic: mechanicOf(r),
       lesson: lessonOf(r),
       misconception: res.misconception,
-      detail: { cells: j.cells, dims: j.dims, value: j.value },
+      detail: { cells: j.cells, lid: j.lid, pair: j.pair, dims: j.dims, value: j.value, cubes: j.cubes },
     });
     if (!res.ok) {
       r.misses = (r.misses || 0) + 1;
@@ -232,9 +260,9 @@ function step(w, mask, prevMask, ev) {
   }
 }
 
-/** True when a bench's order can be swapped for a new one (no more guessing at this one). */
+/** True when a bench's order is used up: it was missed and the work has played out. */
 export const canReorder = (r) =>
-  oneNumber(r) && !r.done && (r.misses || 0) >= REORDER_AFTER && (!r.job || r.job.t >= JOB_TICKS);
+  !r.done && (r.misses || 0) >= REORDER_AFTER && (!r.job || r.job.t >= JOB_TICKS);
 
 function apply(w, a, ev) {
   const r = a.room !== undefined ? w.rooms[a.room] : null;
@@ -251,17 +279,27 @@ function apply(w, a, ev) {
         t: 0,
         k: 0,
         cells: a.cells ?? null,
+        lid: a.lid ?? null,
+        pair: a.pair ?? null,
         dims: a.dims ?? null,
         value: a.value ?? null,
-        result: judge(r, a),
+        cubes: a.cubes ?? null,
+        result: judge(w, r, a),
       };
       ev.push({ type: "build", room: r.i, kind: r.kind });
       return;
     }
     case "reorder": {
-      if (!canReorder(r)) return;
+      // With `n`, the save says how many orders were used; without it, a miss moves on by one.
+      const n = a.n ?? (canReorder(r) ? (r.order || 0) + 1 : 0);
+      if (r.done || (r.job && r.job.t < JOB_TICKS) || n <= (r.order || 0)) return;
       delete r.h;
-      Object.assign(r, roll(w, r), { job: null, misses: 0, tries: 0 });
+      Object.assign(r, orderFor(LEVELS[w.level].rooms, w.level, w.run || 0, r.i, n), {
+        job: null,
+        misses: 0,
+        order: n,
+        tries: 0,
+      });
       ev.push({ type: "reorder", room: r.i });
       return;
     }

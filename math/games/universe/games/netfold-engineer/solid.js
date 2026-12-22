@@ -270,6 +270,7 @@ export function tint(ctx, view, f, fill, stroke = "", width = 1.5) {
 
 /* ---------- cubes ---------- */
 export const CUBE_PAINT = {
+  timber: ["#8a5a34", "#5c3820", "#744a2a"],
   gold: ["#f0c46a", "#d9a441", "#a8762a"],
   sage: ["#b4d19a", "#8fb076", "#5f8368"],
   over: ["#f29a72", "#d9734e", "#a44d31"],
@@ -315,31 +316,33 @@ export function cube(ctx, view, x, y, z, s, paint, top = true, sideX = true, sid
   if (top) quad(ctx, view, x, y, view.sp > 0 ? z + s : z, s, 0, 0, 0, s, 0, paint[0]);
 }
 
+const paintOf = (v) => (v === -1 ? CUBE_PAINT.timber : v === -2 ? CUBE_PAINT.sage : null);
+
 /**
- * `count` blocks of side s packed into an nx × ny footprint, layer by layer from
- * the floor: drawn far to near, hidden faces skipped. Past `nz` layers they take
- * the `over` paint.
+ * A block of cubes, far to near. `grid[x + nx·(y + ny·z)]`: -1 a timber post,
+ * -2 packed before, 0 empty, k > 0 the k-th cube to arrive (drawn once k ≤ shown).
  */
-export function stack(ctx, view, count, nx, ny, nz, s, paint) {
-  if (count <= 0 || nx < 1 || ny < 1) return;
-  const layer = nx * ny;
-  const layers = Math.ceil(count / layer);
+export function voxels(ctx, view, grid, nx, ny, nz, s, shown, paint) {
   const fx = view.sy > 0;
   const fy = view.cyaw > 0;
-  for (let l = 0; l < layers; l++) {
-    const iz = view.sp > 0 ? l : layers - 1 - l;
-    const tone = iz >= nz ? CUBE_PAINT.over : paint;
+  const layer = nx * ny;
+  const there = (i) => {
+    const v = grid[i];
+    return v < 0 || (v > 0 && v <= shown);
+  };
+  for (let l = 0; l < nz; l++) {
+    const iz = view.sp > 0 ? l : nz - 1 - l;
     for (let b = 0; b < ny; b++) {
       const iy = fy ? b : ny - 1 - b;
       for (let a = 0; a < nx; a++) {
         const ix = fx ? a : nx - 1 - a;
         const i = iz * layer + iy * nx + ix;
-        if (i >= count) continue;
-        const nextX = fx ? ix + 1 < nx && i + 1 < count : ix > 0;
-        const j = fy ? i + nx : i - nx;
-        const nextY = (fy ? iy + 1 < ny : iy > 0) && j < count;
-        const above = view.sp > 0 ? i + layer < count : iz > 0;
-        cube(ctx, view, ix * s, iy * s, iz * s, s, tone, !above, !nextX, !nextY);
+        if (!there(i)) continue;
+        const top = !(view.sp > 0 ? iz + 1 < nz && there(i + layer) : iz > 0);
+        const sideX = !((fx ? ix + 1 < nx : ix > 0) && there(fx ? i + 1 : i - 1));
+        const sideY = !((fy ? iy + 1 < ny : iy > 0) && there(fy ? i + nx : i - nx));
+        if (top || sideX || sideY)
+          cube(ctx, view, ix * s, iy * s, iz * s, s, paintOf(grid[i]) ?? paint, top, sideX, sideY);
       }
     }
   }

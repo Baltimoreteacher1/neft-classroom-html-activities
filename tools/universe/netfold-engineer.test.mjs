@@ -17,7 +17,14 @@ import {
   FACES,
   GRID,
   LEVELS,
+  startOf,
 } from "../../math/games/universe/games/netfold-engineer/levels.js";
+import {
+  longestRow,
+  netAnswers,
+  orderFor,
+  signature,
+} from "../../math/games/universe/games/netfold-engineer/math.js";
 import {
   answerOf,
   canReorder,
@@ -75,6 +82,69 @@ for (const s of shapes)
     const [a, b] = f.p3;
     assert.ok(Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) - 1) < 1e-9);
   }
+
+// ---------- a second folder, sharing no code: roll a cube over the shape ----------
+/** The side of the cube each square covers, as outward normals. */
+function sidesOf(cells, floor = cells[0]) {
+  const at = new Map(cells.map((c) => [c.join(), c]));
+  const neg = (v) => v.map((x) => -x);
+  const out = new Map([[floor.join(), { n: [0, 0, -1], u: [1, 0, 0], v: [0, 1, 0] }]]);
+  const queue = [floor];
+  while (queue.length) {
+    const [x, y] = queue.shift();
+    const { n, u, v } = out.get([x, y].join());
+    for (const [dx, dy, next] of [
+      [1, 0, { n: u, u: neg(n), v }],
+      [-1, 0, { n: neg(u), u: n, v }],
+      [0, 1, { n: v, u, v: neg(n) }],
+      [0, -1, { n: neg(v), u, v: n }],
+    ]) {
+      const k = [x + dx, y + dy].join();
+      if (at.has(k) && !out.has(k)) {
+        out.set(k, next);
+        queue.push(at.get(k));
+      }
+    }
+  }
+  return cells.map((c) => String(out.get(c.join()).n.map((x) => x + 0)));
+}
+const hasBlockHere = (cells) => {
+  const all = new Set(cells.map((c) => c.join()));
+  return cells.some(([x, y]) =>
+    [
+      [x + 1, y],
+      [x, y + 1],
+      [x + 1, y + 1],
+    ].every((c) => all.has(c.join())),
+  );
+};
+const sidesOpen = (cells, floor) => 6 - new Set(sidesOf(cells, floor)).size;
+const facing = (a, b) =>
+  a
+    .split(",")
+    .map((x) => -Number(x) + 0)
+    .join() === b;
+/** The lid and one facing pair of a net that closes, read off the rolled cube. */
+function namesFor(cells, floor) {
+  const side = sidesOf(cells, floor);
+  const f = cells.findIndex((c) => c.join() === floor.join());
+  const lid = side.findIndex((n) => facing(side[f], n));
+  const rest = cells.map((_, i) => i).filter((i) => i !== f && i !== lid);
+  const a = rest[0];
+  const b = rest.find((i) => facing(side[a], side[i]));
+  return { lid: cells[lid], pair: [cells[a], cells[b]] };
+}
+/** Any three squares that are not the floor: what a net that cannot close is folded with. */
+const anyNames = (cells, floor) => {
+  const rest = cells.filter((c) => c.join() !== floor.join());
+  return { lid: rest[0], pair: [rest[1], rest[2]] };
+};
+const netBuild = (cells, floor) => ({
+  cells,
+  ...(!hasBlockHere(cells) && !sidesOpen(cells, floor)
+    ? namesFor(cells, floor)
+    : anyNames(cells, floor)),
+});
 
 // ---------- formulas ----------
 assert.equal(prismSA(4, 3, 2), 52);
@@ -170,7 +240,20 @@ const tellsNothing = (o) => {
   assert.equal(refused(g, 0, { cells: strip }), "needSix");
   assert.equal(refused(g, 0, { cells: [...strip, [0, 0]] }), "needJoined");
   assert.equal(refused(g, 0, { cells: [...strip, [4, 2]] }), "needSix", "no square twice");
-  const o = g.build(0, { cells: [...strip, [0, 1]] });
+  assert.equal(refused(g, 0, { cells: [...strip, [0, 1]] }), "needPairs", "commit before folding");
+  const floor = a.start[0];
+  const five = [...strip, [0, 1]];
+  const names = anyNames(five, floor);
+  assert.equal(
+    refused(g, 0, { cells: five, ...names, lid: floor }),
+    "needPairs",
+    "the floor is not the lid",
+  );
+  assert.equal(
+    refused(g, 0, { cells: five, lid: names.lid, pair: [names.lid, names.pair[0]] }),
+    "needPairs",
+  );
+  const o = g.build(0, netBuild(five, floor));
   assert.deepEqual([o.ok, o.key], [false, "netOverlap"], "five in a row overlaps itself");
   tellsNothing(o);
 }
@@ -178,12 +261,20 @@ const tellsNothing = (o) => {
 for (const [i, r] of LEVELS[0].rooms.entries())
   for (const cells of finishes(r.start)) {
     const g = play(0);
-    assert.equal(g.build(i, { cells }).ok, closing(cells), JSON.stringify(cells));
+    const floor = r.start[0];
+    assert.equal(g.build(i, netBuild(cells, floor)).ok, closing(cells), JSON.stringify(cells));
+    if (!closing(cells)) continue;
+    // Naming the wrong faces fails even though the crate closes.
+    const good = namesFor(cells, floor);
+    assert.equal(
+      play(0).build(i, { cells, lid: good.pair[0], pair: [good.lid, good.pair[1]] }).key,
+      "netLid",
+    );
   }
 {
   const g = play(0);
   for (const [i, r] of LEVELS[0].rooms.entries())
-    assert.equal(g.build(i, { cells: finishes(r.start).find(closing) }).ok, true);
+    assert.equal(g.build(i, netBuild(finishes(r.start).find(closing), r.start[0])).ok, true);
 }
 {
   const g = play(1);
@@ -325,7 +416,8 @@ const boxArea = (l, w, h, lid = true) =>
 const tentArea = (b, s, floor = true) => (floor ? rect(b, b) : 0) + 4 * (rect(b, s) / 2);
 /** Every answer a bench accepts, found by trying them all. */
 function solve(r) {
-  if (r.kind === "net") return netsFor(r).map((cells) => ({ cells }));
+  if (r.kind === "net")
+    return netsFor(r).map((cells) => ({ cells, ...namesFor(cells, r.start[0]) }));
   if (r.kind === "netarea") return [{ value: boxArea(r.l, r.w, r.h) }];
   if (r.kind === "wrap") {
     const value =
@@ -339,8 +431,19 @@ function solve(r) {
     return [{ value }];
   }
   // Volume by counting cubes.
-  if (r.kind === "fill")
-    return [{ value: (r.l / r.cube) * (r.w / r.cube) * (r.h / r.cube) * r.cube ** 3 }];
+  if (r.kind === "fill") {
+    // One little cube at a time: not the post, not what rounding down already packed.
+    let cubes = 0;
+    for (let x = 0; x < r.l; x += r.cube)
+      for (let y = 0; y < r.w; y += r.cube)
+        for (let z = 0; z < r.h; z += r.cube) {
+          const post = r.block && x < r.block[0] && y < r.block[1] && z < r.block[2];
+          const core = r.core && x < Math.floor(r.l) && y < Math.floor(r.w) && z < Math.floor(r.h);
+          if (!post && !core) cubes++;
+        }
+    const value = cubes * r.cube ** 3;
+    return [r.count ? { value, cubes } : { value }];
+  }
   if (r.kind === "edge") {
     let h = r.cube;
     while (h <= 12 && Math.abs(r.l * r.w * h - r.vol) > 1e-9) h += r.cube;
@@ -392,8 +495,18 @@ for (const [i, level] of LEVELS.entries()) {
       assert.ok(new Set(answers.map(shapeOf)).size >= 2, `${level.id} takes different answers`);
       two.add(level.lesson);
     } else if (r.value === undefined && answers[0].value !== undefined) {
-      const near = answers[0].value + (r.cube ?? 1);
-      assert.equal(accepts(w, r, { value: near }), false, `${level.id} one cube off`);
+      const near = answers[0].value + (r.cube ?? 1) ** (r.kind === "fill" ? 3 : 1);
+      assert.equal(
+        accepts(w, r, { ...answers[0], value: near }),
+        false,
+        `${level.id} one cube off`,
+      );
+      if (r.count)
+        assert.equal(
+          accepts(w, r, { ...answers[0], cubes: answers[0].cubes + 1 }),
+          false,
+          "one cube too many",
+        );
     }
   }
 }
@@ -448,6 +561,207 @@ for (const [i, level] of LEVELS.entries()) {
   assert.ok(again.verify());
   again.end();
 }
+
+// ---------- one miss spends the order: the next is new, as hard, and the same after a reload ----------
+assert.equal(REORDER_AFTER, 1);
+const size = (r) => {
+  if (r.kind === "net") return r.holes?.length ?? 0;
+  if (r.kind === "shelf") return r.vol;
+  if (r.kind === "design") return r.cubes;
+  if (r.kind === "paper" || r.kind === "tent") return r.area;
+  return solve(r)[0].value;
+};
+for (const [i, level] of LEVELS.entries())
+  for (const run of [0, 7])
+    for (let k = 0; k < level.rooms.length; k++) {
+      const first = createWorld(i, 6, run).rooms[k];
+      const seen = new Set([signature(first), signature(level.rooms[k])]);
+      let last = signature(first);
+      for (let n = 1; n <= 60; n++) {
+        const w = createWorld(
+          i,
+          6,
+          run,
+          level.rooms.map((_, j) => (j === k ? n : 0)),
+        );
+        const r = w.rooms[k];
+        const at = `${level.id} run ${run} bench ${k} order ${n}`;
+        assert.notEqual(signature(r), last, `${at}: the order just missed came back`);
+        assert.equal(
+          signature(r),
+          signature(orderFor(level.rooms, i, run, k, n)),
+          "a reload agrees",
+        );
+        if (n <= 4) assert.ok(!seen.has(signature(r)), `${at}: an old order came back`);
+        seen.add(signature(r));
+        last = signature(r);
+        const answers = solve(r);
+        assert.ok(answers.length && accepts(w, r, answers[0]), at);
+        if (r.kind !== "net" && r.kind !== "edge") {
+          const ratio = size(r) / size(level.rooms[k]);
+          assert.ok(ratio >= 0.35 && ratio <= 2.6, `${at}: ${ratio} times as big a job`);
+        }
+      }
+    }
+
+// ---------- every line after a miss is true of the real fold, in both languages ----------
+/** Every six squares of one piece, holding the given ones. */
+function sheetsOf(r) {
+  const [cols, rows] = r.sheet ?? [GRID, GRID];
+  const out = new Map();
+  const tried = new Set();
+  const grow = (cells) => {
+    const key = cells
+      .map((c) => c[1] * 10 + c[0])
+      .sort((a, b) => a - b)
+      .join();
+    if (tried.has(key)) return;
+    tried.add(key);
+    if (cells.length === FACES) return void out.set(key, cells);
+    for (const [x, y] of cells)
+      for (const [a, b] of [
+        [x + 1, y],
+        [x - 1, y],
+        [x, y + 1],
+        [x, y - 1],
+      ]) {
+        if (
+          a < 0 ||
+          b < 0 ||
+          a >= cols ||
+          b >= rows ||
+          has(cells, [a, b]) ||
+          has(r.holes ?? [], [a, b])
+        )
+          continue;
+        grow([...cells, [a, b]]);
+      }
+  };
+  grow(r.start);
+  return [...out.values()];
+}
+const line = (lang, o) => STRINGS[lang][o.key].replace(/\{(\w+)\}/g, (_, k) => o.vars[k]);
+let lines = 0;
+const netLevels = LEVELS.map((l, i) => [l, i]).filter(([l]) =>
+  l.rooms.some((r) => r.kind === "net"),
+);
+for (const [level, i] of netLevels)
+  for (let seed = 0; seed <= 12; seed++) {
+    const w = createWorld(i, 6, seed);
+    for (const r of w.rooms.filter((x) => x.kind === "net")) {
+      const floor = startOf(w, r)[0];
+      for (const cells of sheetsOf(r)) {
+        const flat = hasBlockHere(cells);
+        const open = flat ? 0 : sidesOpen(cells, floor);
+        const names = flat || open ? anyNames(cells, floor) : namesFor(cells, floor);
+        const tries = [{ cells, ...names }];
+        if (!flat && !open) {
+          const { lid, pair } = names;
+          tries.push({ cells, lid: pair[0], pair: [lid, pair[1]] });
+          const other = cells.find(
+            (c) => ![floor, lid, ...pair].some((p) => p.join() === c.join()),
+          );
+          tries.push({ cells, lid, pair: [pair[0], other] });
+        }
+        for (const [n, a] of tries.entries()) {
+          accepts(w, r, a);
+          const { result } = r.job;
+          const want = flat
+            ? "netTear"
+            : open
+              ? open > 1
+                ? "netOverlapMany"
+                : "netOverlap"
+              : ["netOk", "netLid", "netPair"][n];
+          assert.equal(result.key, want, `${level.id} ${seed} ${JSON.stringify(a)}`);
+          if (result.open > 1) {
+            assert.equal(result.open, open);
+            for (const lang of ["en", "es"])
+              assert.ok(
+                line(lang, { key: result.key, vars: { n: result.open } }).includes(` ${open} `),
+              );
+          }
+          if (result.open === 1)
+            assert.match(line("en", { key: result.key, vars: {} }), /one side stays open/);
+          lines++;
+        }
+      }
+    }
+  }
+assert.ok(lines > 5000, `${lines} net lines checked`);
+// The number benches: "more", "less", "bare" and "left over" agree with the sum.
+for (const [i, level] of LEVELS.entries())
+  for (let seed = 0; seed <= 120; seed++) {
+    const w = createWorld(i, 6, seed);
+    for (const r of w.rooms.filter((x) => ["netarea", "wrap", "fill", "edge"].includes(x.kind))) {
+      const right = solve(r)[0];
+      const step = r.kind === "edge" ? r.cube : r.kind === "fill" ? r.cube ** 3 : 1;
+      for (const d of [-3, -1, 1, 3]) {
+        const value = right.value + d * step;
+        if (value <= 0 || (r.kind === "edge" && value > 12)) continue;
+        accepts(w, r, { ...right, value });
+        const { key } = r.job.result;
+        const low = /Short|countLow/.test(key);
+        const high = /Over|Tall|countHigh/.test(key);
+        assert.ok(low !== high, `${level.id} ${key}`);
+        assert.equal(
+          low,
+          d < 0,
+          `${level.id} ${seed} said ${key} for ${value}, answer ${right.value}`,
+        );
+      }
+    }
+  }
+
+// The sheet hint says nothing that any shape which fits could contradict.
+for (const [level, i] of netLevels)
+  for (let seed = 0; seed <= 200; seed++)
+    for (const r of createWorld(i, 6, seed).rooms.filter((x) => x.holes)) {
+      const n = Math.min(...netAnswers(r).map((p) => longestRow(p.cells)));
+      for (const a of solve(r))
+        assert.ok(longestRow(a.cells) >= n && n >= 2, `${level.id} ${seed} hint`);
+    }
+
+// ---------- lucky bots: four folds each, a new sheet after every miss ----------
+let rng = 12345;
+const rnd = (n) => {
+  rng = (Math.imul(rng, 1103515245) + 12345) >>> 0;
+  return (rng >>> 8) % n;
+};
+const rates = [];
+for (const [level, i] of netLevels)
+  for (const [k, base] of level.rooms.entries()) {
+    if (base.kind !== "net") continue;
+    let wins = 0;
+    const PLAYERS = 1500;
+    const cache = new Map();
+    for (let p = 0; p < PLAYERS; p++) {
+      for (let t = 0; t < 4; t++) {
+        const spent = level.rooms.map((_, j) => (j === k ? t : 0));
+        const id = `${p % 50}.${t}`;
+        let at = cache.get(id);
+        if (!at) {
+          const w = createWorld(i, 6, p % 50, spent);
+          at = { w, r: w.rooms[k], sheets: sheetsOf(w.rooms[k]) };
+          cache.set(id, at);
+        }
+        const floor = startOf(at.w, at.r)[0];
+        const cells = at.sheets[rnd(at.sheets.length)];
+        const rest = cells.filter((c) => c.join() !== floor.join());
+        const take = () => rest.splice(rnd(rest.length), 1)[0];
+        const a = { cells, lid: take(), pair: [take(), take()] };
+        if (accepts(at.w, at.r, a)) {
+          wins++;
+          break;
+        }
+      }
+    }
+    rates.push(wins / PLAYERS);
+    assert.ok(wins / PLAYERS < 0.1, `${level.id} bench ${k}: lucky in ${(100 * wins) / PLAYERS}%`);
+  }
+console.log(
+  `net lines checked: ${lines}; lucky-bot win rates in 4 folds: ${rates.map((x) => (100 * x).toFixed(1) + "%").join(" ")}`,
+);
 
 console.log(
   "PASS netfold engineer: 11 of 35 hexominoes close, 15 levels re-solved, 500 fresh orders each",

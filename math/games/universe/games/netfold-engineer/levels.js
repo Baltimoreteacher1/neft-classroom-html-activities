@@ -19,7 +19,7 @@
 // grade); every other level is marked `extra` in the game's definition.
 
 import { makeBody } from "../../runtime/physics.js";
-import { generate, SHEET } from "./math.js";
+import { generate, orderFor, SHEET } from "./math.js";
 
 export const FLOOR = 520;
 export const ROOM = 1000;
@@ -146,14 +146,22 @@ export const LEVELS = [
   {
     id: "all-layers",
     lesson: "5-5",
-    rooms: [fill("5-5", 6, 4, 3), fill("5-5", 5, 3, 4)],
+    // The twist: a timber post already stands in the crate and takes room in every layer it reaches.
+    rooms: [
+      { ...fill("5-5", 6, 4, 3), block: [2, 2, 2] },
+      { ...fill("5-5", 5, 3, 4), block: [1, 2, 4] },
+    ],
   },
 
   // ---------- 5-10: volume with fractional edges ----------
   {
     id: "half-cubes",
     lesson: "5-10",
-    rooms: [fill("5-10", 2.5, 2, 1, 0.5), fill("5-10", 3, 1.5, 2, 0.5)],
+    // Two numbers: how many little cubes, and how much space they take.
+    rooms: [
+      { ...fill("5-10", 2.5, 2, 1, 0.5), count: true },
+      { ...fill("5-10", 3, 1.5, 2, 0.5), count: true },
+    ],
   },
   {
     id: "half-height",
@@ -166,19 +174,28 @@ export const LEVELS = [
   {
     id: "no-rounding",
     lesson: "5-10",
-    rooms: [fill("5-10", 2.5, 1.5, 2, 0.5), fill("5-10", 3.5, 2.5, 1.5, 0.5)],
+    // The crate is packed as if every edge were rounded down; the student says what is left to fill.
+    rooms: [
+      { ...fill("5-10", 2.5, 1.5, 2, 0.5), core: true },
+      { ...fill("5-10", 3.5, 2.5, 1.5, 0.5), core: true },
+    ],
   },
 ];
 
 /** The squares a net bench starts with. Older saves did not keep them in the world. */
 export const startOf = (w, r) => r.start ?? LEVELS[w.level].rooms[r.i].start;
 
-/** `run` 0 is the authored level; any other number seeds a fresh set of orders. */
-export function createWorld(index, seed, run = 0) {
+/**
+ * `run` 0 is the authored level; any other number seeds a fresh set of orders.
+ * `spent[k]` counts the orders missed at bench k: it opens on the next one.
+ */
+export function createWorld(index, seed, run = 0, spent = []) {
   const L = LEVELS[index];
   const data = run ? generate(L.rooms, run) : L.rooms;
   const solids = [{ x: 0, y: FLOOR, w: data.length * ROOM + 400, h: 200, kind: "floor" }];
-  const rooms = data.map((r, i) => {
+  const rooms = data.map((base, i) => {
+    const order = spent[i] | 0;
+    const r = order ? orderFor(L.rooms, index, run, i, order) : base;
     const x0 = i * ROOM;
     const gate = solids.length;
     solids.push({ x: x0 + 960, y: 120, w: 26, h: FLOOR - 120, kind: "gate", open: 0 });
@@ -192,6 +209,7 @@ export function createWorld(index, seed, run = 0) {
       done: 0,
       tries: 0,
       misses: 0,
+      order,
       found: [],
     };
   });
