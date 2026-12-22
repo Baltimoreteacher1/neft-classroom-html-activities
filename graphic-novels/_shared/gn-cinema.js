@@ -90,9 +90,9 @@ const hit = (a, b) =>
 
 /**
  * Keep a balloon where its author put it unless it would cover a face, a sign or another balloon; then
- * take the nearest free spot. Boxes are {x,y,w,h} in panel pixels. Returns null when nowhere is clean.
+ * take the nearest free spot. `loud` is the painted sound effects. Boxes are {x,y,w,h} in panel pixels. Returns null when nowhere is clean.
  */
-export function placeBalloon(box, { w, h, faces, taken, signs = [], floor = 0 }) {
+export function placeBalloon(box, { w, h, faces, taken, signs = [], loud = [], floor = 0 }) {
   const pad = 10;
   const fit = (v, max) => Math.min(Math.max(v, pad), Math.max(pad, max - pad));
   const cost = (b) => {
@@ -100,6 +100,7 @@ export function placeBalloon(box, { w, h, faces, taken, signs = [], floor = 0 })
     for (const f of faces) c += (hit(b, f) / (f.w * f.h)) * 12;
     for (const t of taken) c += hit(b, t) > 0 ? 40 : 0;
     for (const s of signs) c += (hit(b, s) / (s.w * s.h)) * 6;
+    for (const s of loud) c += hit(b, s) > 0 ? 3 + (hit(b, s) / (b.w * b.h)) * 6 : 0;
     // a later line above and left of an earlier one would be read first
     if (b.y + b.h / 2 < floor) c += 0.8;
     return c;
@@ -162,10 +163,22 @@ export function tailFor(b, to, reach = 44) {
   };
 }
 
+/** Does a tail's tip or shaft lie over a box? */
+export function crosses(t, box) {
+  const base = { x: (t.a.x + t.b.x) / 2, y: (t.a.y + t.b.y) / 2 };
+  for (let k = 0; k <= 8; k++) {
+    const x = base.x + ((t.tip.x - base.x) * k) / 8;
+    const y = base.y + ((t.tip.y - base.y) * k) / 8;
+    if (hit({ x: x - 3, y: y - 3, w: 6, h: 6 }, box) > 0) return true;
+  }
+  return false;
+}
+
 /**
  * Who is who in the panels that show several faces: "book file/frame" -> speaker -> [x%, y%] of the
  * mouth, read off the drawings. Everywhere else a lone face is the speaker's, or the author's own tail
- * direction is kept. A speaker who is not listed here gets no aimed tail, never a guess.
+ * direction is kept. A speaker who is not listed here gets no aimed tail, never a guess; one who is not
+ * in the picture (null) gets no tail.
  */
 export const SPEAKERS = {
   "axiom-city-vol-02-the-crooked-census/p2-stall": { MAYA: [57, 60] },
@@ -190,6 +203,104 @@ export const SPEAKERS = {
   "axiom-city-u6-e2-the-power-ring/p3-board": { ANDRE: [23, 57] },
   "axiom-city-u6-e2-the-power-ring/p10-align": { MATEO: [37, 74] },
   "axiom-city-u6-e3-the-twin-doors/p3-glitch": { MATEO: [88, 60] },
+  "agent-academy-l6-1-snack-ops/p1-briefing": { IVY: [25, 66], CHIP: [48, 70] },
+  "agent-academy-l6-1-snack-ops/p2-board": { IVY: [25, 65] },
+  "agent-academy-l6-1-snack-ops/p6-win": { CHIP: [57, 70] },
+  "agent-academy-l6-10-the-case-of-the-mixed-up-mix/p1-spill": { OZZIE: [57, 59], CHIP: [39, 50] },
+  "agent-academy-l6-10-the-case-of-the-mixed-up-mix/p2-board": { IVY: [22, 56] },
+  "agent-academy-l6-10-the-case-of-the-mixed-up-mix/p6-win": { CHIP: [47, 64] },
+  "agent-academy-l6-11-mission-planner/p1-map": { IVY: [36, 53], CHIP: [60, 75] },
+  "agent-academy-l6-11-mission-planner/p2-fork": { FARAH: [45, 50] },
+  "agent-academy-l6-11-mission-planner/p3-canteen": { FARAH: [49, 36] },
+  "agent-academy-l6-11-mission-planner/p6-win": { CHIP: [59, 27] },
+  "agent-academy-l6-12-meet-on-the-rooftop/p1-roof": { FARAH: [45, 57], CHIP: [76, 14] },
+  "agent-academy-l6-12-meet-on-the-rooftop/p3-loops": { IVY: null },
+  "agent-academy-l6-12-meet-on-the-rooftop/p2-screen": { IVY: [52, 61] },
+  "agent-academy-l6-12-meet-on-the-rooftop/p6-win": { CHIP: [30, 19] },
+  "agent-academy-l6-13-the-academy-gazette-scoop/p1-newsroom": { IVY: [50, 59] },
+  "agent-academy-l6-13-the-academy-gazette-scoop/p6-win": { CHIP: [70, 13] },
+  "agent-academy-l6-14-the-gadget-blueprint/p1-workshop": { OZZIE: [26, 54] },
+  "agent-academy-l6-14-the-gadget-blueprint/p6-win": { CHIP: [53, 65] },
+  "agent-academy-l6-15-the-spy-swap-meet/p1-market": { OZZIE: [80, 52] },
+  "agent-academy-l6-15-the-spy-swap-meet/p6-win": { CHIP: [73, 17] },
+  "agent-academy-l6-2-duel-of-the-decoders/p1-stage": { CHIP: [54, 68], VALE: [87, 49] },
+  "agent-academy-l6-2-duel-of-the-decoders/p2-board": { IVY: [58, 53] },
+  "agent-academy-l6-2-duel-of-the-decoders/p6-win": { CHIP: [56, 20] },
+  "agent-academy-l6-5-the-cipher-writer/p1-vault": { FARAH: [25, 49], CHIP: [62, 29] },
+  "agent-academy-l6-5-the-cipher-writer/p3-plug": { OZZIE: [40, 43] },
+  "agent-academy-l6-5-the-cipher-writer/p6-win": { CHIP: [65, 16] },
+  "agent-academy-l6-6-the-twin-messages/p1-court": { CHIP: [52, 43], VALE: [89, 53] },
+  "agent-academy-l6-6-the-twin-messages/p6-win": { CHIP: [32, 30] },
+  "agent-academy-l6-7-the-two-key-safe/p1-room": { IVY: [66, 66], CHIP: [75, 17], FARAH: [43, 66] },
+  "agent-academy-l6-7-the-two-key-safe/p6-win": { CHIP: [28, 69] },
+  "agent-academy-l6-8-the-broken-code-machine/p1-lab": { OZZIE: [36, 46], CHIP: [57, 37] },
+  "agent-academy-l6-8-the-broken-code-machine/p2-gears": { IVY: [63, 42] },
+  "agent-academy-l6-8-the-broken-code-machine/p6-win": { CHIP: [54, 32] },
+  "agent-academy-l6-9-bigger-than-you-think/p1-start": { IVY: [20, 61], CHIP: [73, 52] },
+  "agent-academy-l6-9-bigger-than-you-think/p2-cable": { FARAH: [32, 49] },
+  "agent-academy-l6-9-bigger-than-you-think/p6-win": { CHIP: [51, 59] },
+  "dungeon-delvers-l7-1-floor-minus-three/p1-lift": { SOL: [56, 62], PIP: [77, 40] },
+  "dungeon-delvers-l7-1-floor-minus-three/p2-drop": { ANYA: [61, 51] },
+  "dungeon-delvers-l7-1-floor-minus-three/p6-win": { PIP: [52, 48] },
+  "dungeon-delvers-l7-2-the-loot-ledger/p1-ledger": { BAO: [50, 62], PIP: [31, 70] },
+  "dungeon-delvers-l7-2-the-loot-ledger/p2-rod": { SOL: [25, 51] },
+  "dungeon-delvers-l7-2-the-loot-ledger/p6-win": { PIP: [52, 33] },
+  "dungeon-delvers-l7-3-the-closest-exit/p1-tunnel": { PIP: [52, 61], BAO: [61, 68] },
+  "dungeon-delvers-l7-3-the-closest-exit/p6-win": { KWAME: [66, 55] },
+  "dungeon-delvers-l7-6-the-rope-bridge/p1-chasm": { SOL: [65, 38], PIP: [52, 77] },
+  "dungeon-delvers-l7-6-the-rope-bridge/p1-slime": { KWAME: [62, 42] },
+  "dungeon-delvers-l7-6-the-rope-bridge/p2-map": { SOL: [27, 40] },
+  "dungeon-delvers-l7-6-the-rope-bridge/p6-win": { KWAME: [43, 38], PIP: [53, 19] },
+  "dungeon-delvers-l7-7-design-your-dungeon-room/p1-table": { SOL: [66, 45], PIP: [54, 58] },
+  "dungeon-delvers-l7-7-design-your-dungeon-room/p2-pins": { SOL: [59, 51] },
+  "dungeon-delvers-l7-7-design-your-dungeon-room/p4-rug": { KWAME: [52, 45] },
+  "dungeon-delvers-l7-7-design-your-dungeon-room/p6-win": { KWAME: [43, 44], PIP: [51, 22] },
+  "dungeon-delvers-l7-8-portal-jump/p1-hall": { SOL: [59, 69], PIP: [52, 54] },
+  "dungeon-delvers-l7-8-portal-jump/p2-slime": { BAO: [77, 46] },
+  "dungeon-delvers-l7-8-portal-jump/p6-win": { KWAME: [39, 44], PIP: [65, 21] },
+  "dungeon-delvers-l7-9-mirror-world-escape/p1-hall": { SOL: [84, 64], PIP: [83, 47] },
+  "dungeon-delvers-l7-9-mirror-world-escape/p3-chalk": { ANYA: null },
+  "dungeon-delvers-l7-9-mirror-world-escape/p6-win": { KWAME: [42, 48], PIP: [53, 24] },
+  "mars-colony-alpha-l9-1-who-depends-on-whom/p1-brief": { OKAFOR: [34, 38], PEBBLE: [86, 70] },
+  "mars-colony-alpha-l9-1-who-depends-on-whom/p2-takoda": { TAKODA: [50, 52] },
+  "mars-colony-alpha-l9-1-who-depends-on-whom/p4-radio": { IDRIS: [36, 56] },
+  "mars-colony-alpha-l9-1-who-depends-on-whom/p6-win": { PEBBLE: [49, 62] },
+  "mars-colony-alpha-l9-2-the-rover-trail/p1-tracks": { ESME: [26, 46] },
+  "mars-colony-alpha-l9-2-the-rover-trail/p6-win": { OKAFOR: [47, 23], PEBBLE: [32, 48] },
+  "mars-colony-alpha-l9-3-hack-the-habitat-door/p1-door": { ESME: [63, 47] },
+  "mars-colony-alpha-l9-3-hack-the-habitat-door/p1-takoda": { TAKODA: [66, 60] },
+  "mars-colony-alpha-l9-3-hack-the-habitat-door/p6-win": { TAKODA: [89, 44] },
+  "mars-colony-alpha-l9-4-the-last-supply-drop/p1-radio": { OKAFOR: [34, 47] },
+  "mars-colony-alpha-l9-4-the-last-supply-drop/p2-argue": { TAKODA: [26, 33] },
+  "mars-colony-alpha-l9-4-the-last-supply-drop/p4-water": { IDRIS: [63, 62] },
+  "mars-colony-alpha-l9-4-the-last-supply-drop/p6-win": { PEBBLE: [57, 10] },
+  "screamline-park-l8-1-the-is-it-true-booth/p1-booth": { "MR. KRANK": [44, 39], BANDIT: [86, 63] },
+  "screamline-park-l8-1-the-is-it-true-booth/p2-tokens": { HANA: [44, 40] },
+  "screamline-park-l8-1-the-is-it-true-booth/p4-bandit": { BANDIT: [63, 44] },
+  "screamline-park-l8-1-the-is-it-true-booth/p3-board": { ODALYS: [24, 41] },
+  "screamline-park-l8-1-the-is-it-true-booth/p6-win": { BANDIT: [92, 71] },
+  "screamline-park-l8-2-the-wobbly-balance-ride/p1-ride": { "MR. KRANK": [36, 48], RAFI: [70, 65] },
+  "screamline-park-l8-2-the-wobbly-balance-ride/p3-rafi": { RAFI: [50, 59] },
+  "screamline-park-l8-2-the-wobbly-balance-ride/p5-bandit": { BANDIT: [50, 43] },
+  "screamline-park-l8-2-the-wobbly-balance-ride/p6-hana": { HANA: [50, 55] },
+  "screamline-park-l8-2-the-wobbly-balance-ride/p8-win": { BANDIT: [52, 42] },
+  "screamline-park-l8-3-the-prize-machine-hack/p1-arcade": { "MR. KRANK": [89, 40], GUS: [51, 66] },
+  "screamline-park-l8-3-the-prize-machine-hack/p2-gears": { RAFI: [28, 45] },
+  "screamline-park-l8-3-the-prize-machine-hack/p4-bandit": { BANDIT: [70, 58] },
+  "screamline-park-l8-3-the-prize-machine-hack/p8-win": { BANDIT: [26, 16] },
+  "screamline-park-l8-4-the-height-rule-hall/p1-hall": { "MR. KRANK": [51, 45], BANDIT: [65, 7] },
+  "screamline-park-l8-4-the-height-rule-hall/p3-sign": { HANA: [67, 45] },
+  "screamline-park-l8-4-the-height-rule-hall/p5-bandit": { BANDIT: [51, 24] },
+  "screamline-park-l8-4-the-height-rule-hall/p7-win": { GUS: [67, 72] },
+  "screamline-park-l8-5-the-sign-shop/p1-gate": { "MR. KRANK": [28, 41], BANDIT: [51, 60] },
+  "screamline-park-l8-5-the-sign-shop/p3-shop": { HANA: [35, 49] },
+  "screamline-park-l8-5-the-sign-shop/p7-win": { BANDIT: [68, 15] },
+  "screamline-park-l8-6-the-coaster-queue/p1-coaster": { "MR. KRANK": [47, 43], HANA: [70, 58], BANDIT: [19, 57] },
+  "screamline-park-l8-6-the-coaster-queue/p2-race": { HANA: [55, 44] },
+  "screamline-park-l8-6-the-coaster-queue/p7-win": { BANDIT: [55, 70] },
+  "screamline-park-l8-7-the-park-report/p1-news": { "MR. KRANK": [43, 34], ODALYS: [76, 64], BANDIT: [18, 27] },
+  "screamline-park-l8-7-the-park-report/p2-stands": { GUS: [77, 46] },
+  "screamline-park-l8-7-the-park-report/p7-win": { BANDIT: [89, 66] },
 };
 
 /** Which board each sign belongs on: indexes into `boards`, or -1 for a plaque of its own. */
@@ -991,16 +1102,17 @@ export function start() {
     return { x: (n("left") + n("width") / 2) * w, y: (n("top") + n("height") * 0.8) * h };
   }
   function overlay(dim, talk, strips) {
-    const stripRoom = strips.length ? 74 : 0;
-    if (stripRoom) {
-      const k = Math.min(1, (frame.parentElement.clientHeight - stripRoom) / dim.h);
+    talk.append(...strips);
+    for (const el of strips) el.removeAttribute("style");
+    if (strips.length) {
+      // the caption under the art takes the room it needs, plus the gap and the frame's border and outline
+      const room = frame.parentElement.clientHeight - talk.offsetHeight - 30;
+      const k = Math.min(1, room / dim.h);
       dim = { w: Math.floor(dim.w * k), h: Math.floor(dim.h * k) };
     }
     frame.style.width = `${dim.w}px`;
     frame.style.setProperty("--gnc-w", `${dim.w}px`);
     frame.style.height = "";
-    talk.append(...strips);
-    for (const el of strips) el.removeAttribute("style");
     const o = frame.getBoundingClientRect();
     const inner = { left: o.left + frame.clientLeft, top: o.top + frame.clientTop };
     const w = frame.clientWidth;
@@ -1017,9 +1129,20 @@ export function start() {
       const n = (k) => parseFloat(f.style[k]) / 100;
       return { x: n("left") * w, y: n("top") * h, w: n("width") * w, h: n("height") * h };
     });
+    // people read off the drawing where the book has no face boxes: a head sits around and above its mouth
+    if (!faces.length)
+      for (const p of Object.values(SPEAKERS[`${book}/${frameOf($(".gn-art", frame))?.[0]}`] || {}).filter(Boolean))
+        faces.push({ x: (p[0] / 100 - 0.05) * w, y: (p[1] / 100 - 0.14) * h, w: 0.1 * w, h: 0.18 * h });
     letterSigns(frame);
+    const loud = [];
+    for (const b of beats.filter((x) => x.sfx)) {
+      b.el.setAttribute("style", b.style);
+      frame.append(b.el);
+      loud.push(place(b.el));
+    }
     const signs = [...frame.querySelectorAll(".gn-board, .is-plaque")].map(measure);
     const taken = [];
+    const placed = [];
     const tails = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
     tails.setAttribute("class", "gnc-tails");
     tails.setAttribute("aria-hidden", "true");
@@ -1054,12 +1177,16 @@ export function start() {
             x: el.classList.contains("tail-r") ? authored.x + authored.w - off : authored.x + off,
             y: authored.y + authored.h + 40,
           };
-      const spot = placeBalloon(authored, { w, h, faces, taken, signs, floor });
+      const spot = placeBalloon(authored, { w, h, faces, taken, signs, loud, floor });
       if (!spot) return false;
       taken.push(spot);
       floor = spot.y;
       el.style.cssText = `left:${(spot.x / w) * 100}%;top:${(spot.y / h) * 100}%;width:${Math.ceil(spot.w) + 1}px;max-width:none;right:auto;bottom:auto`;
-      let target = el.classList.contains("vex") ? null : speakerAt(b.who, w, h);
+      placed.push({ b, el, spot, tip, authored });
+    }
+    // tails last, once every balloon has its place: no tail runs over another balloon's words
+    for (const { b, el, spot, tip, authored } of placed) {
+      let target = b.who ? speakerAt(b.who, w, h) : null;
       // the balloon covers or touches the speaker's own mouth: point out over the nearer long edge instead
       const around = { ...spot, y: spot.y - 16, h: spot.h + 32 };
       if (target && hit({ ...target, w: 1, h: 1 }, around) > 0)
@@ -1070,7 +1197,10 @@ export function start() {
       if (!target && moved.y > h - 14) moved.y = spot.y - 40;
       const near = target && faces.find((f) => hit({ ...target, w: 1, h: 1 }, f) > 0);
       const reach = near ? Math.max(18, Math.min(56, faceGap(spot, near) - 6)) : target ? 48 : 28;
-      const t = tailFor(spot, target || moved, reach);
+      const away = SPEAKERS[`${book}/${frameOf($(".gn-art", frame))?.[0]}`]?.[b.who?.toUpperCase()] === null;
+      const others = taken.filter((o) => o !== spot);
+      let t = away ? null : tailFor(spot, target || moved, reach);
+      for (let k = reach; t && others.some((o) => crosses(t, o)); t = k >= 14 ? tailFor(spot, target || moved, k) : null) k -= 6;
       if (t) {
         const p = doc.createElementNS("http://www.w3.org/2000/svg", "path");
         p.setAttribute(
