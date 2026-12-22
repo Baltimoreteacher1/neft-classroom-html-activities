@@ -4,16 +4,17 @@ const SPORT = project => project.id === "unit-3-b";
 export function spec(project, v) {
   const { a, b, c, d, e, f, g } = v;
   const sport = SPORT(project);
-  const A = sport ? "points" : "parts of A";
-  const B = sport ? "games" : "parts of B";
+  const names = project.names || { a: "mango", b: "yogurt" };
+  const A = sport ? "points" : `cups of ${names.a}`;
+  const B = sport ? "games" : `cups of ${names.b}`;
   const money = (n) => (sport ? fmt(n) : usd(n));
-  const rateWord = sport ? "points per game" : "cost per unit";
+  const rateWord = sport ? "points per game" : "price per cup";
   const rA = d / e;
   const rB = f / g;
   const ownerA = sport ? "Player A" : "Offer A";
   const ownerB = sport ? "Player B" : "Offer B";
-  const totalA = sport ? `${fmt(d)} points in ${fmt(e)} games` : `${usd(d)} for ${fmt(e)} units`;
-  const totalB = sport ? `${fmt(f)} points in ${fmt(g)} games` : `${usd(f)} for ${fmt(g)} units`;
+  const totalA = sport ? `${fmt(d)} points in ${fmt(e)} games` : `${usd(d)} for ${fmt(e)} cups`;
+  const totalB = sport ? `${fmt(f)} points in ${fmt(g)} games` : `${usd(f)} for ${fmt(g)} cups`;
   return {
     "scale-a": {
       traps: [
@@ -35,27 +36,27 @@ export function spec(project, v) {
     },
     "base-rate": {
       traps: [
-        trap("inverted", b / a, () => `That is B per A. The question asks for how much A for ONE B, so divide A by B.`),
+        trap("inverted", b / a, () => `That is ${B} for one of the ${A}. Turn it around: divide the ${A} by the ${B}.`),
         trap("subtracted", a - b, () => `That is the difference of the parts. A rate compares them by division.`),
       ],
       verify: (s) =>
-        `If there are ${fmt(s)} of A for each 1 of B, then ${b} of B would have ${fmt(s * b)} of A, but the base ratio ${a} : ${b} has ${a}.`,
-      next: `Divide ${a} by ${b}, keeping the order A per B.`,
+        `If ${fmt(s)} ${A} go with each 1 of the ${B}, then ${b} ${B} would go with ${fmt(s * b)} ${A}. Your design has ${a}.`,
+      next: `Divide ${a} by ${b}, so you know how many ${A} go with one of the ${B}.`,
     },
     "rate-a": {
       traps: [
         trap("inverted", e / d, () => `That divides the quantity by the total. The ${rateWord} divides ${sport ? "points by games" : "cost by quantity"}.`),
-        trap("gave-total", d, () => `That is the ${sport ? "total points" : "total cost"}. A unit rate is for ONE ${sport ? "game" : "unit"}, so divide by the ${sport ? "games" : "quantity"}.`),
-        trap("subtracted", d - e, () => `Subtraction does not make a rate. Divide to find the amount for one ${sport ? "game" : "unit"}.`),
+        trap("gave-total", d, () => `That is the ${sport ? "total points" : "total cost"}. A unit rate is for ONE ${sport ? "game" : "cup"}, so divide by the ${sport ? "games" : "quantity"}.`),
+        trap("subtracted", d - e, () => `Subtraction does not make a rate. Divide to find the amount for one ${sport ? "game" : "cup"}.`),
       ],
       verify: (s) =>
-        `${fmt(s)} × ${fmt(e)} = ${fmt(s * e)}, but ${ownerA} is ${totalA}. At your rate, ${fmt(e)} ${sport ? "games" : "units"} would not match.`,
+        `${fmt(s)} × ${fmt(e)} = ${fmt(s * e)}, but ${ownerA} is ${totalA}. At your rate, ${fmt(e)} ${sport ? "games" : "cups"} would not match.`,
       next: `Divide ${sport ? fmt(d) : usd(d)} by ${fmt(e)}.`,
     },
     "rate-b": {
       traps: [
         trap("inverted", g / f, () => `That divides the quantity by the total. Use the same order as for ${ownerA}.`),
-        trap("gave-total", f, () => `That is the ${sport ? "total points" : "total cost"}. Divide by the ${sport ? "games" : "quantity"} to get one ${sport ? "game" : "unit"}.`),
+        trap("gave-total", f, () => `That is the ${sport ? "total points" : "total cost"}. Divide by the ${sport ? "games" : "quantity"} to get one ${sport ? "game" : "cup"}.`),
         trap("used-a", rA, () => `That is ${ownerA}'s rate. This question is about ${ownerB}: ${totalB}.`),
       ],
       verify: (s) =>

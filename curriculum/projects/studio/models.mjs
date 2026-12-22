@@ -40,7 +40,9 @@ export function controlsHTML(project, design, editable) {
 function ratioModels(project, v, ctx) {
   const { a, b, c, d, e, f, g } = v;
   const sport = project.id === "unit-3-b";
-  const nameA = sport ? "Points" : "Part A", nameB = sport ? "Games" : "Part B";
+  const cups = project.names || { a: "mango", b: "yogurt" };
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  const nameA = sport ? "Points" : cap(cups.a), nameB = sport ? "Games" : cap(cups.b);
   const rv = (id, value) => (ctx.reveal(id) ? f2(value) : unknown);
   const table = `<div class="table-scroll"><table class="wb-table"><caption>Ratio table: both rows use the same factor</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Base ratio</th><th scope="col">Times ${c}</th></tr></thead><tbody><tr><th scope="row">${nameA}</th><td>${f2(a)}</td><td>${rv("scale-a", a * c)}</td></tr><tr><th scope="row">${nameB}</th><td>${f2(b)}</td><td>${rv("scale-b", b * c)}</td></tr><tr><th scope="row">${nameA} for 1 ${sport ? "game" : "of B"}</th><td>${rv("base-rate", a / b)}</td><td>${rv("base-rate", a / b)}</td></tr></tbody></table></div>`;
   // double number line: c equal steps, tick k on both lines at the same x

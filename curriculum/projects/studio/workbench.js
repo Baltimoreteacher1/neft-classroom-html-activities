@@ -14,6 +14,7 @@ import { PLANE, planePoint } from "./models-space.mjs";
 import { graphPoint } from "./models-algebra.mjs";
 import { checkExpressionChallenge, expressionChallenge, ratioChallenge } from "./challenge-preview.mjs";
 import { MISSION_BRIEFS } from "./mission-briefs.mjs";
+import { carryChecks } from "./easy-finish.mjs";
 import { designerFor } from "./designers.mjs";
 import { DESIGNER_VIEWS } from "./designers-view.js";
 
@@ -150,7 +151,7 @@ export function createWorkbench({ project, getState, save, refreshSidebar }) {
   function applyDesign(patch, tag = null, message = "") {
     const s = ensure();
     s.design = { ...s.design, ...patch };
-    s.checked = {};
+    s.checked = carryChecks(project, s);
     s.review[0] = false;
     clearChallenge();
     history.record(s.design, tag);
@@ -161,7 +162,7 @@ export function createWorkbench({ project, getState, save, refreshSidebar }) {
   function setWholeDesign(design, message) {
     const s = ensure();
     s.design = design;
-    s.checked = {};
+    s.checked = carryChecks(project, s);
     s.review[0] = false;
     clearChallenge();
     save();
@@ -192,7 +193,8 @@ export function createWorkbench({ project, getState, save, refreshSidebar }) {
     return facts.length ? `<ul>${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : '<p class="muted">Confirmed facts appear here as your checks match.</p>';
   }
   function judgePanel() {
-    return `<section class="card wb-judge" aria-labelledby="wb-judge-h"><h3 id="wb-judge-h">What the Studio checks, and what your teacher judges</h3><div class="wb-two"><div><h4>Checked by the Studio</h4><p>Arithmetic and constraints, computed from your numbers. A match means the calculation fits this design. It is not a grade.</p><div id="wb-facts" aria-live="polite">${factsList()}</div></div><div><h4>Judged by your teacher</h4><ul>${JUDGED[project.family].map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div></div></section>`;
+    const inside = `<section class="card wb-judge" aria-labelledby="wb-judge-h"><h3 id="wb-judge-h">What the Studio checks, and what your teacher judges</h3><div class="wb-two"><div><h4>Checked by the Studio</h4><p>Arithmetic and constraints, computed from your numbers. A match means the calculation fits this design. It is not a grade.</p><div id="wb-facts" aria-live="polite">${factsList()}</div></div><div><h4>Judged by your teacher</h4><ul>${JUDGED[project.family].map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div></div></section>`;
+    return MISSION_BRIEFS[project.id] ? `<details class="wb-details wb-extras"><summary>What gets checked, and by whom</summary>${inside}</details>` : inside;
   }
   function html() {
     const s = ensure();
@@ -202,7 +204,8 @@ export function createWorkbench({ project, getState, save, refreshSidebar }) {
       return `${designer ? designer.html() : ""}<h3 id="wb-h">Live models: change a quantity and every picture updates</h3><p class="muted">Values you have not checked yet show as ?. They appear when your answer matches in Test.</p>${statsFamily ? `<div id="wb-editor" data-count="${dataValues().length}">${statisticsEditor(dataValues(), true)}</div>` : controlsHTML(project, s.design, true)}<div id="wb-models" class="wb-models">${modelsMarkup(true)}</div>${MISSION_BRIEFS[project.id] ? '<details class="wb-details wb-extras"><summary>Optional: save a version or challenge a partner</summary>' : ""}${["expressions", "ratio"].includes(project.family) ? `<section class="card" aria-labelledby="challenge-heading"><h3 id="challenge-heading">Make a challenge for a partner</h3><p>Choose a different ${project.family === "ratio" ? "scale factor for your ratio" : "input for your rule"}, then preview the challenge. Your partner can test an answer and revise it here.</p><form data-wb-form="challenge-create" novalidate><label for="challenge-input">${project.family === "ratio" ? "Scale factor (whole number from 2 to 20)" : "Input x (whole number from 1 to 30)"}</label><input id="challenge-input" inputmode="numeric" maxlength="2" autocomplete="off"><button type="submit">Prepare preview</button><p id="challenge-status" role="status"></p></form><div id="challenge-preview"></div></section>` : ""}${checkpointPanel()}${MISSION_BRIEFS[project.id] ? "</details>" : ""}`;
     if (stage === 2 && hasModels(project))
       return `<details class="wb-details wb-test-models"><summary>Show the live models for this design</summary><div id="wb-models" class="wb-models">${modelsMarkup(false)}</div></details>${hasV2(project) ? judgePanel() : ""}`;
-    if (stage === 3 && hasModels(project)) return checkpointPanel();
+    if (stage === 3 && hasModels(project))
+      return MISSION_BRIEFS[project.id] ? `<details class="wb-details wb-extras"><summary>Optional: undo a change or save a version</summary>${checkpointPanel()}</details>` : checkpointPanel();
     return "";
   }
 
@@ -292,7 +295,7 @@ export function createWorkbench({ project, getState, save, refreshSidebar }) {
     if (name === "undo" || name === "redo") {
       const next = name === "undo" ? history.undo() : history.redo();
       if (next) {
-        setWholeDesign(next, name === "undo" ? "Undid the last design change. Your math checks need to be run again." : "Redid the design change. Your math checks need to be run again.");
+        setWholeDesign(next, name === "undo" ? "Undid the last design change. Recheck any answers that changed." : "Redid the design change. Recheck any answers that changed.");
       }
     } else if (name === "add-value") {
       const values = dataValues();
@@ -308,7 +311,7 @@ export function createWorkbench({ project, getState, save, refreshSidebar }) {
       if (design) {
         if (designer && cp.extra !== undefined) designer.restored(structuredClone(cp.extra));
         history.record(design, null);
-        setWholeDesign(design, `Restored checkpoint ${cp.name}. You can undo this. Your math checks need to be run again.`);
+        setWholeDesign(design, `Restored checkpoint ${cp.name}. You can undo this. Recheck any answers that changed.`);
       }
     } else if (t.dataset.wbEditReason) {
       const cp = s.checkpoints.find((item) => item.id === t.dataset.wbEditReason);

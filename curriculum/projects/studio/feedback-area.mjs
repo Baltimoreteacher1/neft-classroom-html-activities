@@ -55,19 +55,19 @@ export function spec(project, v) {
     },
     volume: {
       traps: [
-        trap("surface", sa, () => `That is the area of the outside faces, in square units. Volume counts the unit cubes inside, in cubic units.`),
-        trap("base-only", f * g, () => `That is the area of the bottom face only. Volume also needs the height of ${fmt(h)} m.`),
-        trap("added", f + g + h, () => `Adding the edges gives a length. Volume multiplies the three edges.`),
+        trap("surface", sa, () => `That is the area of the outside faces of your ${fmt(f)} m by ${fmt(g)} m by ${fmt(h)} m box, in square units. Volume counts the unit cubes inside, in cubic units.`),
+        trap("base-only", f * g, () => `That is the area of the ${fmt(f)} m by ${fmt(g)} m bottom face only. Volume also needs the height of ${fmt(h)} m.`),
+        trap("added", f + g + h, () => `${fmt(f)} + ${fmt(g)} + ${fmt(h)} adds the edges, which gives a length. Volume multiplies the three edges.`),
       ],
       verify: (s) => `${fmt(s)} m³ ÷ ${fmt(h)} m is ${fmt(s / h)} m² for the bottom of the box, but ${fmt(f)} m × ${fmt(g)} m is the bottom.`,
       next: `Multiply the length ${fmt(f)}, the width ${fmt(g)} and the height ${fmt(h)}.`,
     },
     surface: {
       traps: [
-        trap("volume", vol, () => `That is the volume, in cubic units. Surface area adds up the flat faces, in square units.`),
-        trap("three-faces", f * g + f * h + g * h, () => `That counts one of each kind of face. A closed box has two of every kind: six faces.`),
-        trap("five-faces", sa - f * g, () => `That leaves out one face. A closed net has six faces.`),
-        trap("walls-only", 2 * (f * h + g * h), () => `That counts only the four walls. The closed box also has a top and a bottom.`),
+        trap("volume", vol, () => `That is the volume of your ${fmt(f)} m by ${fmt(g)} m by ${fmt(h)} m box, in cubic units. Surface area adds up the flat faces, in square units.`),
+        trap("three-faces", f * g + f * h + g * h, () => `That counts one of each kind of face. A closed ${fmt(f)} m by ${fmt(g)} m by ${fmt(h)} m box has two of every kind: six faces.`),
+        trap("five-faces", sa - f * g, () => `That leaves out one ${fmt(f)} m by ${fmt(g)} m face. A closed net has six faces.`),
+        trap("walls-only", 2 * (f * h + g * h), () => `That counts only the four walls. The closed box also has a top and a bottom, each ${fmt(f)} m by ${fmt(g)} m.`),
       ],
       verify: (s) => `Half of ${fmt(s)} m² is ${fmt(s / 2)} m² for one of each kind of face, but the three kinds for this box are ${fmt(f)} by ${fmt(g)}, ${fmt(f)} by ${fmt(h)} and ${fmt(g)} by ${fmt(h)}.`,
       next: `Find the three face areas, add them, then double the total.`,
