@@ -1,135 +1,128 @@
 // Browser driver for Ratio Rush: level 1 "Coupling Run" through the real
 // interface. Travel is simulated tick by tick through the game's own
-// stepFrames; every decision is a real click. It sets a wrong gear first, opens
-// a Reality Shift with an equivalent gear and checks both runs, rewinds with the
-// Time Machine, then couples all three partner trains.
-
-const STEP_TO = `(x) => {
-  const g = window.__universe;
-  for (let i = 0; i < 6000 && g.mode === "play"; i++) {
-    const tr = g.world.train;
-    if (tr.mode !== "drive") { g.stepFrames(1, 0); continue; }
-    if (tr.x >= x - 0.02 && Math.abs(tr.v) < 0.0004) return true;
-    // A cart patrols x0..x1: change track for its whole beat, not only when it is close by.
-    const cart = g.world.carts.find((c) => c.lane === 0 && c.x > tr.x && Math.min(c.x, c.x0) - tr.x < 2.4);
-    const xo = g.world.crossovers.find((c) => Math.abs(c - tr.x) < 0.3);
-    const clear = !g.world.carts.some((c) => c.lane === 0 && Math.abs(c.x - tr.x) < 0.9);
-    let m = tr.x < x - 0.9 ? 2 : tr.v > 0.006 ? 1 : tr.x < x - 0.02 ? 2 : 0;
-    if (tr.laneT) m = 0;
-    else if (tr.lane === 0 && cart && xo !== undefined) m = 4;
-    else if (tr.lane === 0 && cart && cart.x - tr.x < 1) m = tr.v > 0 ? 1 : 0;
-    else if (tr.lane === 1 && xo !== undefined && !g.world.carts.some((c) => c.lane === 0 && c.x > tr.x)) m = clear ? 8 : tr.v > 0 ? 1 : 0;
-    g.stepFrames(1, m);
-  }
-  return false;
-}`;
+// stepFrames; every decision is typed and clicked. It misses once (additive
+// gear), checks new numbers and the hint, opens a Reality Shift, rewinds with
+// the Time Machine, then couples all three partner trains.
 
 export async function drive({ host, u, fail, axe }) {
-  await u(`window.driveTo = ${STEP_TO}`);
-  const world = () => u(() => window.__universe.world);
+  const stop = () => u(() => window.__universe.world.stops.find((s) => !s.done));
   const settle = () =>
     u(() => {
       const g = window.__universe;
-      for (let i = 0; i < 3000 && g.subject.worlds.some((w) => w.train.mode !== "drive"); i++) {
-        // The explanation prompt pauses the world: answer it and let the run go on.
+      for (
+        let i = 0;
+        i < 4000 && g.subject.worlds.some((w) => w.run || w.train.mode !== "drive");
+        i++
+      ) {
         if (g.mode === "panel") g.closePanel();
         g.stepFrames(1, 0);
       }
     });
-  // "Why did that work?" opens a moment after a coupling, wherever the train is
-  // by then: close it and drive on until the stop's console is what opens.
-  const go = (x) =>
-    u((to) => {
+  const go = () =>
+    u(() => {
       const g = window.__universe;
-      for (let i = 0; i < 4 && g.mode !== "done"; i++) {
+      for (let i = 0; i < 4000 && g.mode !== "done"; i++) {
         if (g.mode === "panel") g.closePanel();
-        if (window.driveTo(to)) return;
+        const s = g.world.stops.find((x) => !x.done);
+        if (s && Math.abs(g.world.train.x - s.x) < 0.05 && g.world.train.mode === "drive") return;
+        g.stepFrames(1, g.world.train.mode === "drive" ? 2 : 0);
       }
-    }, x);
-  const gear = async (d, t) => {
+    });
+  const open = async () => {
     await u(() => window.__universe.mode === "panel" && window.__universe.closePanel());
     await u(() => window.__universe.tryInteract());
     if ((await u(() => window.__universe.mode)) !== "panel")
-      return fail("the gear console did not open at the signal");
-    await host
-      .locator("#panel")
-      .getByRole("button", { name: String(d), exact: true })
-      .click();
-    await host
-      .locator("#panel")
-      .getByLabel(/^Minutes/)
-      .fill(String(t));
-    await host.getByRole("button", { name: "Release the brake" }).click();
+      fail("the console did not open at the signal");
+  };
+  const gear = async (d, t) => {
+    await open();
+    const panel = host.locator("#panel");
+    await panel.getByLabel(/^Miles/).fill(String(d));
+    await panel.getByLabel(/^Minutes/).fill(String(t));
+    await panel.getByRole("button", { name: "Release the brake" }).click();
     await settle();
   };
+  /** A right gear for whatever the signal shows. */
+  const right = (s) => {
+    const { d, t } = s.form.partner;
+    for (let td = 1; td <= 60; td++)
+      for (let dd = 1; dd <= 60; dd++)
+        if (
+          dd * t === d * td &&
+          (s.form.variant === 0 ? dd > d : s.form.variant === 1 ? td >= s.form.minT : dd < d)
+        )
+          return [dd, td];
+    return null;
+  };
 
-  if (!(await u(() => window.driveTo(4)))) return fail("the train never reached the first signal");
-  await u(() => window.__universe.tryInteract());
+  await go();
+  await open();
   await axe("gear console");
   if (
-    await host
-      .locator("#panel")
-      .getByText(/you(?:'ll| will)? arrive|llegas/i)
-      .count()
+    (await host.locator("#panel input").evaluateAll((all) => all.map((i) => i.value))).some(Boolean)
   )
-    fail("the gear console predicts the arrival before the run");
+    fail("the console starts with a value filled in");
   await host.locator("#panel").getByRole("button", { name: "Close" }).click();
 
-  // Additive misconception: 4 : 3 is 3 : 2 with one added to each.
-  await gear(4, 3);
-  if ((await world()).stops[0].done) fail("4 : 3 coupled with 3 : 2");
+  const first = await stop();
+  await gear(first.form.partner.d + 1, first.form.partner.t + 1);
+  let s = await stop();
+  if (s.id !== "c1") return fail("adding 1 to both parts coupled");
+  if (s.n !== 1) fail("a miss did not deal new numbers");
   const tag = await u(
-    () =>
-      window.__universe.evidence.events.at(-1)?.misconception ||
-      window.__universe.evidence.events.find((e) => e.misconception)?.misconception,
+    () => window.__universe.evidence.events.find((e) => e.misconception)?.misconception,
   );
   if (tag !== "ratio-scaled-additively") fail(`the additive gear was tagged "${tag}"`);
+  await open();
+  if (
+    !(await host
+      .locator("#panel")
+      .getByRole("button", { name: /Hint: how to start/ })
+      .count())
+  )
+    fail("no hint after a miss");
+  await host.locator("#panel").getByRole("button", { name: "Close" }).click();
 
-  // Reality Shift: same run with 6 : 4 in a second reality.
+  // Reality Shift: the right minutes in a second reality, a wrong value typed in the first.
+  await open();
+  await host.locator("#panel").getByRole("button", { name: "Close" }).click();
+  const [d, t] = right(s);
   await host.locator("#btnShift").click();
-  await host.locator("#veil").getByRole("button", { name: "6", exact: true }).click();
-  await host.locator("#veil").getByRole("button", { name: "One more" }).click();
+  await host.locator("#veil").getByRole("button", { name: "Minutes", exact: true }).click();
+  await host
+    .locator("#veil")
+    .getByLabel(/^Minutes/)
+    .fill(String(t));
   await host.getByRole("button", { name: "Open it" }).click();
   if (!(await u(() => window.__universe.subject.shifted)))
     return fail("Reality Shift did not open a second reality");
-  await u(() => window.__universe.tryInteract());
-  await host.getByRole("button", { name: "Release the brake" }).click();
-  await u(() => window.__universe.stepFrames(90, 0));
-  const mid = await u(() =>
-    window.__universe.subject.worlds.map((w) => w.run && [w.run.you, w.run.them]),
-  );
-  if (!mid[1] || mid[1][0] !== mid[1][1])
-    fail("in the shifted reality 6 : 4 did not stay level with 3 : 2");
-  await settle();
+  await gear(d, t + 1);
   await host.locator("#btnShift").click();
-  const changed = await host.getByRole("row", { name: /Your rate/ }).innerText();
-  if (!/4 : 3[\s\S]*6 : 4/.test(changed))
-    fail(`the investigation table does not compare the two gears: ${changed}`);
-  if (!(await host.locator("#veil canvas").count()))
-    fail("no distance-time graph in the investigation view");
+  if (!(await host.getByRole("row", { name: /Minutes/ }).count()))
+    fail("the investigation table does not list the changed value");
+  if (!(await host.locator("#veil canvas").count())) fail("no picture of the two runs");
   await axe("reality shift");
   await host.getByRole("button", { name: "Switch reality" }).click();
-  const after = await u(() => [
-    window.__universe.subject.active,
-    window.__universe.world.stops[0].done,
-  ]);
-  if (after[0] !== 1 || after[1] !== 1) fail("switching reality did not show the coupled train");
+  if (!(await u(() => window.__universe.world.stops[0].done)))
+    fail("switching reality did not show the coupled train");
 
-  // Time Machine back to before the wrong gear: the second reality closes.
+  // Time Machine back to before the first gear: the second reality closes and the numbers move on.
   await host.locator("#btnTime").click();
   await host
-    .getByRole("button", { name: /Rewind to before “Gear 4:3/ })
+    .getByRole("button", { name: /Rewind to before “Gear console/ })
     .first()
     .click();
   if (await u(() => window.__universe.subject.shifted))
     fail("rewinding before the shift kept the second reality");
-  await gear(6, 4);
-  if (!(await world()).stops[0].done) return fail("6 : 4 did not couple");
-  await go(16);
-  await gear(15, 12);
-  if (!(await world()).stops[1].done) return fail("15 : 12 did not couple with 5 : 4");
-  await go(31);
-  await gear(9, 12);
-  if (!(await world()).stops[2].done) return fail("9 : 12 did not couple with 6 : 8");
-  await go(43.5);
+  s = await stop();
+  if (s.n < 1) fail("rewinding brought back numbers already answered");
+
+  for (let i = 0; i < 3; i++) {
+    await go();
+    s = await stop();
+    await gear(...right(s));
+    if (!(await u((id) => window.__universe.world.stops.find((x) => x.id === id).done, s.id)))
+      return fail(`a right gear did not couple at ${s.id}`);
+  }
+  await go();
 }

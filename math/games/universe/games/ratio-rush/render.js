@@ -1,561 +1,485 @@
-// Ratio Rush — drawing. Reads the world, never writes it.
-// The Meridian Line: a valley railway at dusk. Every track carries a mile
-// ruler, so a train's motion is a ratio you can read: a run draws the
-// distance it covered each minute as a tick on the rail.
+// Ratio Rush — the picture. Reads the world, never writes it. What never moves
+// is baked once; trains, lamps and crews are drawn each frame.
+//
+// Three planes: hazy ridges and forest behind, the lit line in the middle, dark
+// grass and telegraph poles close to the lens. One low light from the upper
+// left; every car has a lit roof, a shaded side and a contact shadow.
 
-import {
-  glow,
-  label,
-  layer,
-  PAL,
-  plate,
-  rr,
-  shadow,
-  silhouette,
-  sky,
-  tile,
-} from "../../runtime/art.js";
+import { label, PAL } from "../../runtime/art.js";
+import { drawOri, drawWren, motion, Person } from "../../runtime/cast.js";
 import { H, W } from "../../runtime/chrome.js";
-import { LANE_Y, MI, TICKS_PER_MIN } from "./levels.js";
-import { amountText, compareAmounts, timeFor } from "./math.js";
-import { focusStop, nextStop, stopAt } from "./rules.js";
+import { glow, pool, shaft } from "../../runtime/light.js";
+import { Baker, contact, paint, put, rivet, rr, slab } from "../../runtime/materials.js";
+import { MI, RAIL } from "./levels.js";
+import { minutesAt, nextStop } from "./rules.js";
+import { SCENES, stateOf } from "./scenes.js";
 
-let hills;
-let ridge;
-let trees;
+const bake = new Baker();
 
-function assets() {
-  if (hills) return;
-  hills = silhouette(
-    720,
-    220,
-    "#2b3f5c",
-    12,
-    (i) => 0.45 + 0.35 * Math.sin(i * 1.7) ** 2,
-  );
-  ridge = silhouette(
-    600,
-    170,
-    "#355a52",
-    15,
-    (i) => 0.3 + 0.3 * Math.abs(Math.sin(i * 0.9 + 1)),
-  );
-  trees = layer(240, 90, (g) => {
-    for (let i = 0; i < 6; i++) {
-      const x = 20 + i * 40 + (i % 2) * 8;
-      g.fillStyle = i % 2 ? "#2d5446" : "#3b6a52";
-      g.beginPath();
-      g.moveTo(x, 90);
-      g.lineTo(x + 14, 26 + (i % 3) * 10);
-      g.lineTo(x + 28, 90);
-      g.fill();
+/** Colour scripts: sky top, horizon, far ridge, near forest, ground, light. No violet. */
+export const SKIES = {
+  dusk: { top: "#0f2a3d", mid: "#2f6a72", low: "#f0a25c", sun: "#ffd590", far: "#3d6a70", near: "#173f3d", grass: "#3f5b3c", star: 0 },
+  noon: { top: "#2a7f95", mid: "#7fc4c2", low: "#f4ecd8", sun: "#fff4cc", far: "#6c9c93", near: "#2f6150", grass: "#6e8a4a", star: 0 },
+  night: { top: "#04121c", mid: "#0b2b3a", low: "#2c6467", sun: "#e8f4ee", far: "#143a44", near: "#0a2427", grass: "#1f3a2e", star: 1 },
+  dawn: { top: "#1c4a63", mid: "#c9896a", low: "#f7d9a0", sun: "#fff0c0", far: "#8a7a6a", near: "#35503f", grass: "#667a44", star: 0 },
+};
+
+function ridge(g, w, h, color, seed, lo, hi, pines) {
+  const at = (x) => h * (lo + hi * (0.5 + 0.3 * Math.sin((x / w) * Math.PI * 4 + seed) + 0.2 * Math.sin((x / w) * Math.PI * 10 + seed * 3)));
+  g.fillStyle = color;
+  g.beginPath();
+  g.moveTo(0, h);
+  for (let x = 0; x <= w; x += 8) g.lineTo(x, at(x));
+  g.lineTo(w, h);
+  g.fill();
+  if (!pines) return;
+  for (let x = 6, i = 0; x < w - 6; x += 17, i++) {
+    const y = at(x) + 6 + ((i * 13) % 11);
+    const tall = 30 + ((i * 29) % 34);
+    g.beginPath();
+    for (let k = 0; k < 3; k++) {
+      const top = y - tall + k * tall * 0.24;
+      const half = 6 + k * 4;
+      g.moveTo(x, top);
+      g.lineTo(x + half, top + tall * 0.42);
+      g.lineTo(x - half, top + tall * 0.42);
+      g.closePath();
     }
-  });
+    g.fill();
+  }
 }
 
 export function drawBackdrop(ctx, cam, w, t, lowfx) {
-  assets();
-  sky(ctx, W, H, "#1b2b4d", "#e0905a", "rgba(242,184,75,0.35)");
-  if (lowfx) return;
-  // Setting sun, slowly sinking as the line is restored.
-  const done = w.stops.filter((s) => s.done).length / w.stops.length;
-  glow(ctx, W * 0.72, 210 + done * 60, 150, "rgba(255,206,120,0.9)", 0.55);
-  ctx.fillStyle = "#ffd590";
-  ctx.beginPath();
-  ctx.arc(W * 0.72, 210 + done * 60, 42, 0, Math.PI * 2);
-  ctx.fill();
-  tile(ctx, hills, cam.parallax(0.15), 200, W);
-  tile(ctx, ridge, cam.parallax(0.35), 290, W);
-  tile(ctx, trees, cam.parallax(0.6), 330, W);
-}
-
-const px = (miles) => miles * MI;
-
-function track(ctx, x0, x1, y, sleepersEvery = 0.25) {
-  ctx.fillStyle = "#3a2a22";
-  for (
-    let m = Math.ceil(x0 / sleepersEvery) * sleepersEvery;
-    m <= x1;
-    m += sleepersEvery
-  )
-    ctx.fillRect(px(m) - 3, y - 2, 6, 10);
-  ctx.fillStyle = "#c9ced8";
-  ctx.fillRect(px(x0), y - 4, px(x1 - x0), 3);
-  ctx.fillRect(px(x0), y + 4, px(x1 - x0), 3);
-}
-
-/** Mile ruler under a track: the ratio is readable straight off the rail. */
-function ruler(ctx, x0, x1, y, from = 0) {
-  ctx.fillStyle = "rgba(244,236,216,0.65)";
-  for (let m = Math.ceil(x0); m <= x1; m++) {
-    ctx.fillRect(px(m) - 1, y + 12, 2, 8);
-    if ((m - from) % 2 === 0)
-      label(
-        ctx,
-        String(m - from),
-        px(m),
-        y + 28,
-        11,
-        "rgba(244,236,216,0.75)",
-        700,
-      );
-  }
-}
-
-/** Locomotive with two cars, drawn from the front coupler at (x, y). */
-export function drawTrain(ctx, x, y, o) {
-  const body = o.body || PAL.teal;
-  const trim = o.trim || PAL.gold;
-  const wheel = (cx) => {
-    ctx.fillStyle = "#1a2233";
-    ctx.beginPath();
-    ctx.arc(cx, y + 4, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#9aa3b5";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const a = o.spin;
-    ctx.moveTo(cx + Math.cos(a) * 7, y + 4 + Math.sin(a) * 7);
-    ctx.lineTo(cx - Math.cos(a) * 7, y + 4 - Math.sin(a) * 7);
-    ctx.stroke();
+  const c = SKIES[w.sky] || SKIES.dusk;
+  const sky = bake.get(`sky:${w.sky}:${W}x${H}`, W, H, (g) => {
+    const grad = g.createLinearGradient(0, 0, 0, H * 0.8);
+    grad.addColorStop(0, c.top);
+    grad.addColorStop(0.55, c.mid);
+    grad.addColorStop(1, c.low);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    if (c.star)
+      for (let i = 0; i < 90; i++) {
+        g.fillStyle = `rgba(232,244,238,${0.25 + ((i * 7) % 10) / 16})`;
+        g.fillRect((i * 137.5) % W, (i * 71.3) % (H * 0.5), 1.6, 1.6);
+      }
+    const sx = W * 0.7;
+    const sy = H * (c.star ? 0.16 : 0.36);
+    glow(g, sx, sy, 170, c.sun, 0.45);
+    g.fillStyle = c.sun;
+    g.beginPath();
+    g.arc(sx, sy, c.star ? 22 : 36, 0, Math.PI * 2);
+    g.fill();
+    if (c.star) {
+      g.fillStyle = c.top;
+      g.beginPath();
+      g.arc(sx + 10, sy - 6, 19, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (let i = 0; i < 9; i++) {
+      // long soft clouds, lit from below
+      const x = (i * 211) % W;
+      const y = 40 + ((i * 53) % 150);
+      g.fillStyle = "rgba(244,236,216,0.09)";
+      for (let k = 0; k < 4; k++) {
+        g.beginPath();
+        g.ellipse(x + k * 34, y + (k % 2) * 6, 60 - k * 6, 9, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  });
+  slab(ctx, sky, 0, 0);
+  const layer = (key, h, y, depth, draw) => {
+    const s = bake.get(`${key}:${w.sky}`, 960, h, draw);
+    let x = (cam.parallax(depth) % 960) - 960;
+    for (x = x <= -1920 ? x + 960 : x; x < W; x += 960) if (x + 960 > 0) slab(ctx, s, x, y);
   };
-  shadow(ctx, x - 70, y + 12, 80, 0.3);
-  // cars
-  for (let c = 1; c <= (o.cars ?? 2); c++) {
-    const cx = x - 70 - c * 70;
-    ctx.fillStyle = o.carColor || "#5f8368";
-    rr(ctx, cx, y - 38, 64, 36, 6);
-    ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.12)";
-    ctx.fillRect(cx + 6, y - 32, 52, 6);
-    wheel(cx + 14);
-    wheel(cx + 50);
-  }
-  // locomotive
-  ctx.fillStyle = body;
-  rr(ctx, x - 70, y - 48, 70, 46, 9);
-  ctx.fill();
-  ctx.fillStyle = "#0d1b2e";
-  rr(ctx, x - 62, y - 42, 24, 18, 4);
-  ctx.fill();
-  ctx.fillStyle = PAL.tealGlow;
-  ctx.fillRect(x - 58, y - 38, 16, 4);
-  ctx.fillStyle = trim;
-  ctx.fillRect(x - 70, y - 14, 70, 5);
-  ctx.beginPath();
-  ctx.moveTo(x, y - 40);
-  ctx.lineTo(x + 12, y - 4);
-  ctx.lineTo(x, y - 4);
-  ctx.fill();
-  // headlamp
-  ctx.fillStyle = "#fff4cc";
-  ctx.beginPath();
-  ctx.arc(x - 4, y - 30, 4, 0, Math.PI * 2);
-  ctx.fill();
-  if (o.lamp) glow(ctx, x + 30, y - 26, 60, "rgba(255,240,190,0.9)", 0.35);
-  wheel(x - 56);
-  wheel(x - 16);
-  if (o.plate) {
-    // Clear of the name under it.
-    plate(ctx, x - 112, y - 104, 112, 30, trim);
-    label(ctx, o.plate, x - 56, y - 89, 14, PAL.cream);
-  }
-  if (o.name) label(ctx, o.name, x - 35, y - 56, 12, PAL.cream);
+  const base = H - 540;
+  layer("far", 260, base + 140, 0.12, (g, ww, hh) => {
+    ridge(g, ww, hh, c.far, 1, 0.08, 0.55);
+    g.fillStyle = "rgba(244,236,216,0.14)";
+    g.fillRect(0, hh * 0.7, ww, hh * 0.3);
+  });
+  if (lowfx) return;
+  layer("mid", 220, base + 250, 0.3, (g, ww, hh) => ridge(g, ww, hh, c.near, 2.4, 0.3, 0.35, true));
+  layer("mist", 90, base + 350, 0.42, (g, ww, hh) => {
+    const m = g.createLinearGradient(0, 0, 0, hh);
+    m.addColorStop(0, "rgba(244,236,216,0)");
+    m.addColorStop(0.55, c.star ? "rgba(111,227,216,0.12)" : "rgba(244,236,216,0.24)");
+    m.addColorStop(1, "rgba(244,236,216,0)");
+    g.fillStyle = m;
+    g.fillRect(0, 0, ww, hh);
+  });
 }
 
-/** Short enough to stand under the upper track, where a partner or rival train waits. */
-function signal(ctx, x, y, open, t) {
-  ctx.fillStyle = "#2b3a52";
-  ctx.fillRect(x - 3, y - 70, 6, 70);
-  ctx.fillStyle = "#16294a";
-  rr(ctx, x - 14, y - 102, 28, 44, 7);
-  ctx.fill();
-  ctx.fillStyle = open
-    ? PAL.ok
-    : `rgba(217,115,78,${0.75 + 0.25 * Math.sin(t * 5)})`;
-  ctx.beginPath();
-  ctx.arc(x, open ? y - 68 : y - 90, 8, 0, Math.PI * 2);
-  ctx.fill();
+/** 320 units of line: ballast, wooden sleepers, two bright rails. */
+function trackTile() {
+  return bake.get("track", 320, 34, (g) => {
+    g.fillStyle = "#4a4038";
+    g.fillRect(0, 12, 320, 18);
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = ["#6b6055", "#35302c", "#84776a"][i % 3];
+      g.fillRect((i * 37) % 320, 13 + ((i * 11) % 16), 3, 2.4);
+    }
+    for (let x = 4; x < 320; x += 20) paint(g, "wood", (c) => rr(c, x, 7, 11, 17, 2), x, 7, 11, 17, { tone: "#6d4a30", seed: x });
+    for (const y of [5, 14]) {
+      g.fillStyle = "#3b4a52";
+      g.fillRect(0, y, 320, 5);
+      g.fillStyle = "#dfe9e6";
+      g.fillRect(0, y, 320, 1.8);
+    }
+  });
 }
 
-function crane(ctx, x, y, state, t) {
-  ctx.strokeStyle = "#7d8ca8";
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(x - 50, y + 4);
-  ctx.lineTo(x - 50, y - 210);
-  ctx.lineTo(x + 50, y - 210);
-  ctx.lineTo(x + 50, y + 4);
-  ctx.stroke();
-  const drop = state === "couple" ? 70 + Math.sin(t * 6) * 4 : 20;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(x, y - 210);
-  ctx.lineTo(x, y - 210 + drop);
-  ctx.stroke();
-  ctx.fillStyle = state === "done" ? PAL.ok : PAL.gold;
-  rr(ctx, x - 18, y - 210 + drop, 36, 16, 4);
-  ctx.fill();
+export function track(ctx, x0, x1, y) {
+  const s = trackTile();
+  for (let x = x0; x < x1; x += 320) {
+    const wide = Math.min(320, x1 - x);
+    ctx.drawImage(s.img, 0, 0, (s.img.width * wide) / 320, s.img.height, x, y - 8, wide, 34);
+  }
 }
+
+function bank(ctx, cam, w) {
+  const c = SKIES[w.sky] || SKIES.dusk;
+  const s = bake.get(`bank:${w.sky}`, 480, 520, (g) => {
+    const grad = g.createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, c.grass);
+    grad.addColorStop(1, "#0d241f");
+    g.fillStyle = grad;
+    g.fillRect(0, 12, 480, 508);
+    for (let i = 0; i < 260; i++) {
+      const x = (i * 97) % 478;
+      const y = 16 + ((i * 41) % 190);
+      g.strokeStyle = i % 4 ? "rgba(6,30,24,0.35)" : "rgba(236,222,150,0.28)";
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + 1, y - 7, x + 4 - (i % 3) * 3, y - 10);
+      g.stroke();
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = (i * 131) % 460;
+      const y = 70 + ((i * 67) % 130);
+      paint(g, "stone", (k) => rr(k, x, y, 14 + (i % 3) * 6, 9, 4), x, y, 26, 9, { tone: "#4f625a", seed: i + 1 });
+    }
+  });
+  for (let x = Math.floor(cam.x / 480) * 480; x < cam.x + cam.viewW + 480; x += 480) put(ctx, s, x, RAIL);
+}
+
+// ---------- rolling stock ----------
+function wheel(ctx, x, y, r, a) {
+  const s = bake.get(`wheel:${r}`, r * 2 + 6, r * 2 + 6, (g) => {
+    const c = r + 3;
+    g.fillStyle = "#10222b";
+    g.beginPath();
+    g.arc(c, c, r, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#c3d3d0";
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.arc(c, c, r - 1.6, 0, Math.PI * 2);
+    g.stroke();
+    g.strokeStyle = "#8ea4a6";
+    g.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      const k = (i * Math.PI) / 4;
+      g.beginPath();
+      g.moveTo(c - Math.cos(k) * (r - 3), c - Math.sin(k) * (r - 3));
+      g.lineTo(c + Math.cos(k) * (r - 3), c + Math.sin(k) * (r - 3));
+      g.stroke();
+    }
+    rivet(g, c, c, Math.max(2.4, r * 0.24), "#f2b84b");
+  });
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(a);
+  ctx.drawImage(s.img, -s.w / 2, -s.h / 2, s.w, s.h);
+  ctx.restore();
+}
+
+/** The body of a locomotive, 250 by 130, nose at the right, rail at its foot. */
+function engineBody(tone, trim) {
+  return bake.get(`engine:${tone}`, 262, 150, (g) => {
+    // footplate and cow catcher
+    paint(g, "metal", (c) => rr(c, 8, 110, 232, 14, 4), 8, 110, 232, 14, { tone: "#35505a" });
+    g.fillStyle = "#22343c";
+    g.beginPath();
+    g.moveTo(232, 112);
+    g.lineTo(258, 142);
+    g.lineTo(226, 142);
+    g.fill();
+    g.strokeStyle = trim;
+    g.lineWidth = 2.5;
+    for (let i = 0; i < 4; i++) {
+      g.beginPath();
+      g.moveTo(232 + i * 2, 116);
+      g.lineTo(232 + i * 7, 141);
+      g.stroke();
+    }
+    // boiler
+    paint(g, "enamel", (c) => rr(c, 98, 58, 130, 54, 24), 98, 58, 130, 54, { tone, round: "y", drop: 3 });
+    for (const x of [122, 156, 190]) paint(g, "brass", (c) => rr(c, x, 56, 7, 58, 3), x, 56, 7, 58, { round: "y" });
+    paint(g, "metal", (c) => rr(c, 216, 56, 18, 58, 8), 216, 56, 18, 58, { tone: "#2c424c", round: "y" });
+    for (let y = 64; y < 112; y += 11) rivet(g, 225, y, 1.8);
+    // chimney, dome, bell
+    paint(g, "metal", (c) => c.rect(196, 26, 20, 34), 196, 26, 20, 34, { tone: "#2c424c", round: "x" });
+    paint(g, "brass", (c) => rr(c, 190, 18, 32, 11, 4), 190, 18, 32, 11, {});
+    paint(g, "brass", (c) => c.ellipse(150, 58, 17, 15, 0, Math.PI, 0), 133, 43, 34, 15, {});
+    // headlamp
+    paint(g, "brass", (c) => rr(c, 230, 62, 16, 18, 4), 230, 62, 16, 18, {});
+    g.fillStyle = "#fff4cc";
+    g.beginPath();
+    g.arc(244, 71, 6, 0, Math.PI * 2);
+    g.fill();
+    // the open cab: back post, roof, low side door
+    paint(g, "wood", (c) => c.rect(10, 16, 8, 96), 10, 16, 8, 96, { tone: "#8a5a34" });
+    paint(g, "wood", (c) => c.rect(92, 16, 8, 96), 92, 16, 8, 96, { tone: "#8a5a34" });
+    paint(g, "enamel", (c) => rr(c, 2, 4, 108, 16, 7), 2, 4, 108, 16, { tone: "#c7643f", drop: 3 });
+    g.fillStyle = trim;
+    g.fillRect(6, 17, 100, 3);
+  }, 1.3);
+}
+
+/** The cab's side, drawn over whoever stands in it. */
+function cabSide(tone, trim) {
+  return bake.get(`cab:${tone}`, 100, 36, (g) => {
+    paint(g, "enamel", (c) => rr(c, 2, 2, 94, 32, 5), 2, 2, 94, 32, { tone });
+    g.strokeStyle = trim;
+    g.lineWidth = 2;
+    rr(g, 7, 7, 84, 22, 4);
+    g.stroke();
+    for (const x of [12, 86]) rivet(g, x, 12, 2);
+  }, 1.3);
+}
+
+const rider = { x: 0, y: 0, face: 1, vx: 0, vy: 0, ground: 1, dash: 0, landed: 99, t: 0, scale: 1.2, pose: "" };
+const mate = { x: 0, y: 0, face: 1, mood: "happy", t: 0, scale: 1 };
 
 /**
- * The gate at the end of a branch, with the minute the student posted for it.
- * It opens at that minute for a moment only, and turns green or red when its train arrives.
+ * A locomotive with its nose at x on a rail at y.
+ * @param {{ tone?: string, trim?: string, t: number, crew?: boolean, lamp?: boolean, pose?: string, scale?: number }} o
  */
-function branchGate(ctx, x, y, posted, minutes, arrived, b, words) {
-  const right = !!posted && compareAmounts(posted, timeFor(b.rate, b.len)) === 0;
-  const since = posted ? minutes - posted.n / posted.d : -1;
-  const open = (since >= 0 && since < 0.4) || (arrived && right);
-  const color = arrived ? (right ? PAL.ok : PAL.terra) : PAL.gold;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(x, y + 6);
-  ctx.lineTo(x, y - 40);
-  ctx.moveTo(x, y - 36);
-  if (open) ctx.lineTo(x + 8, y - 66);
-  else ctx.lineTo(x - 34, y - 36);
-  ctx.stroke();
-  plate(ctx, x + 14, y - 76, 140, 28, color);
-  const time = posted ? amountText(posted) : "?";
-  label(ctx, `${words.opensAt} ${time} ${words.min}`, x + 84, y - 62, 12, PAL.cream);
-}
-
-function clockDial(ctx, x, y, minutes, label1) {
-  plate(ctx, x - 52, y - 52, 104, 104, PAL.gold);
-  ctx.strokeStyle = "rgba(244,236,216,0.5)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(x, y - 6, 30, 0, Math.PI * 2);
-  ctx.stroke();
-  const a = -Math.PI / 2 + (minutes % 1) * Math.PI * 2;
-  ctx.strokeStyle = PAL.gold;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(x, y - 6);
-  ctx.lineTo(x + Math.cos(a) * 24, y - 6 + Math.sin(a) * 24);
-  ctx.stroke();
-  label(ctx, `${Math.floor(minutes)} ${label1}`, x, y + 36, 13, PAL.cream);
-}
-
-const cellText = (n, words) => `${n} ${n === 1 ? words.cell : words.cells}`;
-
-/** @param {{words: Record<string, string>, lowfx: boolean}} view */
-export function draw(ctx, w, t, view) {
-  const { words } = view;
-  const tr = w.train;
-  // Tracks: main line, side tracks, and each junction's two branches.
-  track(ctx, 0, w.len, LANE_Y[0]);
-  ruler(ctx, 0, w.len, LANE_Y[0]);
-  for (const s of w.side) track(ctx, s.x0, s.x1, LANE_Y[s.lane]);
-  for (const c of w.crossovers) {
-    ctx.strokeStyle = "rgba(201,206,216,0.6)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(px(c) - 30, LANE_Y[0]);
-    ctx.lineTo(px(c) + 30, LANE_Y[1]);
-    ctx.stroke();
-    label(ctx, "⇅", px(c), LANE_Y[0] - 60, 18, PAL.gold);
+export function engine(ctx, x, y, o) {
+  const k = o.scale || 1;
+  const tone = o.tone || "#1f8a86";
+  const trim = o.trim || "#f2b84b";
+  contact(ctx, x - 130 * k, y + 8, 135 * k, 0.45);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k);
+  put(ctx, engineBody(tone, trim), -250, -144);
+  if (o.crew) {
+    rider.x = -196;
+    rider.y = -30;
+    rider.t = o.t;
+    rider.pose = o.pose || "";
+    drawWren(ctx, rider);
   }
+  put(ctx, cabSide(tone, trim), -244, -68);
+  const spin = x / 22;
+  wheel(ctx, -208, -13, 21, spin);
+  wheel(ctx, -156, -13, 21, spin);
+  for (const wx of [-92, -44]) wheel(ctx, wx, -10, 18, (spin * 21) / 18);
+  wheel(ctx, -8, -5, 13, spin * 1.6);
+  const ry = -13 + Math.sin(spin) * 9;
+  const rx = Math.cos(spin) * 9;
+  ctx.strokeStyle = "#cfdcd8";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-208 + rx, ry);
+  ctx.lineTo(-156 + rx, ry);
+  ctx.stroke();
+  // smoke: three soft puffs from the chimney
+  if (!motion.low)
+    for (let i = 0; i < 4; i++) {
+      const p = motion.calm ? i / 4 : (o.t * 0.5 + i / 4) % 1;
+      ctx.fillStyle = `rgba(232,240,232,${0.34 * (1 - p)})`;
+      ctx.beginPath();
+      ctx.arc(-44 - p * 90, -134 - Math.sin(p * 3) * 22 - p * 20, 8 + p * 20, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  if (o.lamp && !motion.low) glow(ctx, 2, -73, 46, "rgba(255,240,190,0.9)", 0.45);
+  if (o.crew) {
+    mate.x = -90;
+    mate.y = -168;
+    mate.t = o.t;
+    drawOri(ctx, mate);
+  }
+  ctx.restore();
+}
 
+/** One freight car, 56 wide, its left edge at x. kind: timber | grain | tank | flat. */
+export function car(ctx, x, y, kind) {
+  const s = bake.get(`car:${kind}`, 58, 56, (g) => {
+    paint(g, "metal", (c) => rr(c, 2, 38, 52, 8, 2), 2, 38, 52, 8, { tone: "#2f454e" });
+    if (kind === "timber") {
+      for (const [lx, ly] of [[5, 28], [21, 28], [37, 28], [13, 15], [29, 15]]) {
+        paint(g, "wood", (c) => c.ellipse(lx + 8, ly + 5, 9, 7.5, 0, 0, Math.PI * 2), lx - 1, ly - 3, 18, 15, { tone: "#b4804a", seed: lx + ly });
+        g.strokeStyle = "#6d4a30";
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.arc(lx + 8, ly + 5, 3.5, 0, Math.PI * 2);
+        g.stroke();
+      }
+    } else if (kind === "grain") {
+      paint(g, "enamel", (c) => {
+        c.moveTo(3, 12);
+        c.lineTo(53, 12);
+        c.lineTo(44, 40);
+        c.lineTo(12, 40);
+        c.closePath();
+      }, 3, 12, 50, 28, { tone: "#c9932f" });
+      paint(g, "cloth", (c) => c.ellipse(28, 13, 23, 8, 0, Math.PI, 0), 5, 5, 46, 8, { tone: "#f0d38a" });
+    } else if (kind === "tank") {
+      paint(g, "enamel", (c) => rr(c, 3, 13, 50, 27, 13), 3, 13, 50, 27, { tone: "#c7643f", round: "y" });
+      paint(g, "brass", (c) => rr(c, 22, 7, 12, 8, 3), 22, 7, 12, 8, {});
+    } else {
+      paint(g, "wood", (c) => rr(c, 2, 30, 52, 9, 2), 2, 30, 52, 9, { tone: "#8a5a34" });
+      for (const px of [5, 48]) paint(g, "wood", (c) => c.rect(px, 18, 4, 13), px, 18, 4, 13, { tone: "#8a5a34" });
+    }
+  }, 1.3);
+  put(ctx, s, x, y - 52);
+  wheel(ctx, x + 14, y - 6, 7, x / 9);
+  wheel(ctx, x + 42, y - 6, 7, x / 9);
+}
+
+const crews = new Map();
+const LOOKS = [
+  { skin: "#8d5a3a", coat: "#c7643f", hair: "cap", hairTone: "#1f4e69", build: 1.1, habit: "sway" },
+  { skin: "#e0b08a", coat: "#1f8a86", hair: "scarf", hairTone: "#f2b84b", build: 1, habit: "peek" },
+  { skin: "#5f3b28", coat: "#5f8368", hair: "curls", hairTone: "#14222a", glasses: true, build: 1.05, habit: "tap" },
+  { skin: "#c48a63", coat: "#c9932f", hair: "bun", hairTone: "#3a241c", build: 0.95, habit: "sway" },
+];
+const pose = { x: 0, y: 0, t: 0, scale: 1, mood: "wait", look: { x: 0, y: 0 } };
+/** A station hand with a body and a habit; `id` keeps each one the same person. */
+export function hand(ctx, id, x, y, t, mood, scale = 1.05) {
+  let p = crews.get(id);
+  if (!p) {
+    p = new Person({ ...LOOKS[id % LOOKS.length], seed: id + 1 });
+    crews.set(id, p);
+  }
+  pose.x = x;
+  pose.y = y;
+  pose.t = t;
+  pose.mood = mood;
+  pose.scale = scale;
+  p.draw(ctx, pose);
+}
+
+function signal(ctx, x, y, open) {
+  const post = bake.get("signal", 34, 130, (g) => {
+    paint(g, "metal", (c) => c.rect(14, 40, 6, 88), 14, 40, 6, 88, { tone: "#4a6670", round: "x" });
+    paint(g, "metal", (c) => rr(c, 4, 2, 26, 46, 10), 4, 2, 26, 46, { tone: "#152f3d", drop: 2 });
+  });
+  put(ctx, post, x - 17, y - 122);
+  const ly = open ? y - 86 : y - 106;
+  ctx.fillStyle = open ? PAL.ok : "#ef7a52";
+  ctx.beginPath();
+  ctx.arc(x, ly, 7, 0, Math.PI * 2);
+  ctx.fill();
+  if (!motion.low) glow(ctx, x, ly, 26, open ? PAL.ok : "#ef7a52", 0.55);
+}
+
+function lamp(ctx, x, y) {
+  const s = bake.get("lamp", 40, 150, (g) => {
+    paint(g, "metal", (c) => c.rect(18, 24, 5, 124), 18, 24, 5, 124, { tone: "#22404a", round: "x" });
+    paint(g, "brass", (c) => rr(c, 9, 8, 23, 20, 6), 9, 8, 23, 20, {});
+    g.fillStyle = "#fff0c0";
+    g.fillRect(13, 13, 15, 11);
+  });
+  put(ctx, s, x - 20, y - 150);
+  if (!motion.low) {
+    shaft(ctx, x, y - 126, 54, 130, "#ffcf86", 0.16);
+    pool(ctx, x, y, 60, "rgba(255,200,120,.35)", 0.6, 0.25);
+  }
+}
+
+function tunnel(ctx, x, y, open) {
+  const s = bake.get("tunnel", 250, 230, (g) => {
+    paint(g, "stone", (c) => {
+      c.moveTo(0, 230);
+      c.quadraticCurveTo(20, 20, 140, 16);
+      c.quadraticCurveTo(245, 20, 250, 230);
+      c.closePath();
+    }, 0, 16, 250, 214, { tone: "#5d7672" });
+    paint(g, "plaster", (c) => {
+      c.moveTo(30, 230);
+      c.lineTo(30, 130);
+      c.arc(105, 130, 75, Math.PI, 0);
+      c.lineTo(180, 230);
+      c.closePath();
+    }, 30, 55, 150, 175, { tone: "#c9b79a" });
+    g.fillStyle = "#04121c";
+    g.beginPath();
+    g.moveTo(45, 230);
+    g.lineTo(45, 130);
+    g.arc(105, 130, 60, Math.PI, 0);
+    g.lineTo(165, 230);
+    g.fill();
+  });
+  put(ctx, s, x, y - 210);
+  if (open && !motion.low) glow(ctx, x + 105, y - 80, 70, "rgba(255,220,150,.8)", 0.5);
+}
+
+/** @param {{ words: Record<string, string>, lowfx: boolean, t: (k: string, v?: any) => string }} view */
+export function draw(ctx, w, t, view) {
+  const cam = view.cam;
+  const tr = w.train;
+  bank(ctx, cam, w);
+  track(ctx, -320, w.len * MI + 640, RAIL);
+  const left = cam.x - 700;
+  const right = cam.x + cam.viewW + 100;
+  for (let x = 200; x < w.len * MI; x += 440) if (x > left && x < right) lamp(ctx, x, RAIL);
   const active = nextStop(w);
   for (const s of w.stops) {
-    const y = LANE_Y[0];
-    signal(ctx, px(s.x) + 20, y, s.done || (w.run && w.run.stop === s.id), t);
-    if (s.kind === "couple") {
-      track(ctx, s.x - 1, s.x + s.span + 0.5, LANE_Y[1]);
-      crane(
-        ctx,
-        px(s.x + s.span),
-        y,
-        s.done ? "done" : w.run?.stop === s.id ? "couple" : "idle",
-        t,
-      );
-      // The partner waits on the upper track with its rate on its plate.
-      const r = w.run?.stop === s.id ? w.run : null;
-      if (!s.done)
-        drawTrain(ctx, px(s.x + (r ? r.them : 0)), LANE_Y[1], {
-          body: PAL.terra,
-          trim: PAL.cream,
-          carColor: "#a84f31",
-          cars: 1,
-          spin: r ? (r.them * MI) / 9 : 0,
-          plate: `${s.partner.d} ${words.mi} : ${s.partner.t} ${words.min}`,
-          name: s.name,
-        });
-      label(
-        ctx,
-        `${s.span} ${words.mi}`,
-        px(s.x + s.span / 2),
-        y - 172,
-        14,
-        PAL.cream,
-      );
-    } else if (s.kind === "junction") {
-      for (const [lane, b, tag] of [
-        [1, s.upper, words.upper],
-        [2, s.lower, words.lower],
-      ]) {
-        track(ctx, s.x, s.x + s.span, LANE_Y[lane], s.span / b.len / 4);
-        plate(
-          ctx,
-          px(s.x + s.span / 2) - 60,
-          LANE_Y[lane] - 78,
-          240,
-          32,
-          lane === 1 ? PAL.tealGlow : PAL.sage,
-        );
-        label(
-          ctx,
-          `${tag}: ${b.len} ${words.mi} · ${words.limit} ${b.rate.d} ${words.mi} : ${b.rate.t} ${words.min}`,
-          px(s.x + s.span / 2) + 60,
-          LANE_Y[lane] - 62,
-          13,
-          PAL.cream,
-        );
-        const run = w.run?.stop === s.id ? w.run : null;
-        const at = run && (run.branch === lane ? run.youAt : run.themAt) >= 0;
-        const posted = run ? run.posted : s.posted;
-        branchGate(
-          ctx,
-          px(s.x + s.span) - 6,
-          LANE_Y[lane],
-          posted && (lane === 1 ? posted.upper : posted.lower),
-          run ? (w.tick - run.t0) / TICKS_PER_MIN : 0,
-          at || !!s.done,
-          b,
-          words,
-        );
-      }
-      // Station with its gate.
-      const sx = px(s.x + s.span);
-      ctx.fillStyle = "#2b3a52";
-      rr(ctx, sx + 10, y - 120, 120, 120, 10);
-      ctx.fill();
-      ctx.fillStyle = s.done ? PAL.ok : PAL.terra;
-      ctx.fillRect(sx + 10, y - 128, 120, 10);
-      label(ctx, words.station, sx + 70, y - 94, 14, PAL.cream);
-      const r = w.run?.stop === s.id ? w.run : null;
-      if (r || !s.done) {
-        const rivalLane = (r ? r.branch : s.branch) === 1 ? 2 : 1;
-        drawTrain(
-          ctx,
-          px(s.x + (r ? r.them : 0) * s.span) - (r ? 0 : 0),
-          LANE_Y[rivalLane],
-          {
-            body: PAL.navy3,
-            trim: PAL.terra,
-            carColor: "#24406b",
-            cars: 1,
-            spin: r ? r.them * 40 : 0,
-            // Mid-run the train passes the signs: a name over it would print on them.
-            name: r ? "" : words.rival,
-          },
-        );
-      }
-    } else {
-      // Depot and its charger.
-      const cx = px(s.x + s.span);
-      ctx.fillStyle = "#24406b";
-      rr(ctx, cx - 20, y - 130, 40, 130, 8);
-      ctx.fill();
-      ctx.fillStyle = s.done ? PAL.ok : PAL.gold;
-      ctx.fillRect(cx - 12, y - 120, 24, 8);
-      if (!view.lowfx)
-        glow(ctx, cx, y - 116, 30, s.done ? PAL.ok : PAL.gold, 0.5);
-      label(ctx, words.charger, cx, y - 146, 13, PAL.cream);
-      label(
-        ctx,
-        `${s.span} ${words.mi}`,
-        px(s.x + s.span / 2),
-        y - 172,
-        14,
-        PAL.cream,
-      );
-      plate(ctx, px(s.x) - 10, y - 200, 190, 32, PAL.gold);
-      label(
-        ctx,
-        `${s.rate.d} ${words.mi} : ${cellText(s.rate.t, words)}`,
-        px(s.x) + 85,
-        y - 184,
-        14,
-        PAL.cream,
-      );
-    }
-    if (s === active && !w.run)
-      label(ctx, words.stopHere, px(s.x) + 82, y - 80, 13, PAL.gold);
+    const ox = s.x * MI;
+    if (ox > right || ox + (s.span + 1) * MI < cam.x - 100) continue;
+    const st = stateOf(w, s);
+    SCENES[s.kind](ctx, { w, s, st, ox, t, view, active: s === active });
+    signal(ctx, ox + 34, RAIL, !!s.done || st?.out === 1);
   }
+  const ex = w.exit * MI - 60;
+  tunnel(ctx, ex, RAIL, w.stops.every((s) => s.done));
 
-  // Exit tunnel.
-  ctx.fillStyle = "#16294a";
-  rr(ctx, px(w.exit) - 10, LANE_Y[0] - 150, 160, 158, 70);
-  ctx.fill();
-  ctx.strokeStyle = PAL.gold;
-  ctx.lineWidth = 4;
-  ctx.stroke();
-
-  for (const c of w.carts) {
-    const x = px(c.x);
-    const y = LANE_Y[c.lane];
-    shadow(ctx, x, y + 10, 26);
-    ctx.fillStyle = PAL.gold;
-    rr(ctx, x - 24, y - 26, 48, 24, 5);
-    ctx.fill();
-    ctx.fillStyle = "#2a1a02";
-    ctx.fillRect(x - 18, y - 20, 36, 4);
-    ctx.fillStyle = `rgba(242,180,90,${0.5 + 0.5 * Math.sin(t * 8)})`;
-    ctx.beginPath();
-    ctx.arc(x, y - 32, 5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // The player's train, sliding between lanes at a crossover.
-  let y = LANE_Y[tr.lane];
-  if (tr.laneT > 0) {
-    const k = tr.laneT / 24;
-    y = LANE_Y[tr.lane] + (LANE_Y[tr.from] - LANE_Y[tr.lane]) * k * k;
-  }
-  const s = w.run ? stopAt(w, w.run.stop) : null;
-  let plateText = "";
-  if (s?.kind === "couple")
-    plateText = `${s.gear.d} ${words.mi} : ${s.gear.t} ${words.min}`;
-  if (s?.kind === "depot") plateText = cellText(s.cells, words);
-  drawTrain(ctx, px(tr.x), y, {
-    spin: px(tr.x) / 9,
-    plate: plateText,
+  // The player's train: during a run it is wherever the mathematics put it.
+  let x = tr.x * MI;
+  const run = w.run;
+  if (run) x = SCENES.trainX(w, run, x);
+  const lane = run ? SCENES.trainY(run) : RAIL;
+  engine(ctx, x, lane, {
+    t,
+    scale: run?.kind === "junction" ? 0.8 : 1.12,
+    crew: true,
     lamp: true,
-    name: w.run?.kind === "junction" ? "" : words.you,
+    pose: run && run.out !== undefined ? (run.out ? "celebrate" : "worry") : "",
   });
-
-  // Minute ticks: where each train was at each whole minute of the run.
-  if (w.run && w.run.kind !== "junction") {
-    const r = w.run;
-    const el = w.tick - r.t0;
-    const mins = Math.floor(el / TICKS_PER_MIN);
-    for (let m = 1; m <= mins; m++) {
-      if (r.kind === "couple") {
-        const you = Math.min(stopAt(w, r.stop).span, (r.rate.d * m) / r.rate.t);
-        const them = Math.min(
-          stopAt(w, r.stop).span,
-          (r.partner.d * m) / r.partner.t,
-        );
-        ctx.fillStyle = PAL.tealGlow;
-        ctx.fillRect(px(r.x0 + you) - 2, LANE_Y[0] + 10, 4, 14);
-        ctx.fillStyle = PAL.terra;
-        ctx.fillRect(px(r.x0 + them) - 2, LANE_Y[1] + 10, 4, 14);
-      }
-    }
+  // Minute marks: where each train was at each whole minute of a paced run.
+  if (run?.kind === "couple") {
+    const whole = Math.floor(minutesAt(run, w.tick - run.t0));
+    for (let m = 1; m <= whole && m <= 60; m++) SCENES.minuteMarks(ctx, w, run, m, view);
   }
 }
 
-/** Screen space: the run's own clock (elapsed minutes, never a countdown) and the cell budget. */
+/** Screen space: the run's own clock — minutes gone by, never a countdown. */
 export function drawOverlay(ctx, w, words) {
-  if (w.run && w.train.mode === "run")
-    clockDial(ctx, 70, H - 90, (w.tick - w.run.t0) / TICKS_PER_MIN, words.min);
-  if (w.budget >= 0) {
-    // Under the tool buttons, clear of the captions along the bottom.
-    const text = `${words.cellsLeft}: ${w.budget}`;
-    const wide = text.length * 8 + 24;
-    plate(ctx, W - wide - 12, 66, wide, 34, PAL.gold);
-    label(ctx, text, W - 12 - wide / 2, 83, 15, PAL.cream);
-  }
-}
-
-/** Investigation view: distance-time graph of both realities (and the partner or rival). */
-export function drawInvestigation(ctx, mv, cw, ch, words) {
-  ctx.fillStyle = "#0d1b2e";
-  ctx.fillRect(0, 0, cw, ch);
-  const s0 = focusStop(mv.worlds[0]);
-  if (!s0) return;
-  const series = [];
-  const colors = [PAL.tealGlow, PAL.gold];
-  mv.worlds.forEach((w, i) => {
-    const s = stopAt(w, s0.id);
-    // Only a run that has happened is drawn: the graph records it, never predicts it.
-    if (!s.ran || (s.kind === "junction" && !s.branch)) return;
-    if (s.kind === "couple")
-      series.push({
-        rate: s.gear,
-        color: colors[i],
-        name: i ? words.realityB : words.realityA,
-        len: s.span,
-      });
-    if (s.kind === "junction") {
-      const b = s.branch === 1 ? s.upper : s.lower;
-      series.push({
-        rate: b.rate,
-        color: colors[i],
-        name: i ? words.realityB : words.realityA,
-        len: b.len,
-      });
-    }
-    if (s.kind === "depot")
-      series.push({
-        rate: { d: 2, t: 1 },
-        color: colors[i],
-        name: i ? words.realityB : words.realityA,
-        len: (s.cells * s.rate.d) / s.rate.t,
-      });
-  });
-  if (!series.length) {
-    label(ctx, words.runFirst, cw / 2, ch / 2, 15, PAL.cream);
-    return;
-  }
-  if (s0.kind === "couple")
-    series.push({
-      rate: s0.partner,
-      color: PAL.terra,
-      name: s0.name,
-      len: s0.span,
-    });
-  const maxT = Math.max(...series.map((x) => (x.len * x.rate.t) / x.rate.d), 1);
-  const maxD = Math.max(...series.map((x) => x.len), 1);
-  const L = 48;
-  const B = ch - 30;
-  const sx = (cw - L - 20) / Math.ceil(maxT);
-  const sy = (B - 16) / Math.ceil(maxD);
-  ctx.strokeStyle = "rgba(244,236,216,0.25)";
-  ctx.lineWidth = 1;
-  for (let m = 0; m <= Math.ceil(maxT); m++) {
-    ctx.beginPath();
-    ctx.moveTo(L + m * sx, 16);
-    ctx.lineTo(L + m * sx, B);
-    ctx.stroke();
-    label(ctx, String(m), L + m * sx, B + 12, 11, PAL.muted, 400);
-  }
-  for (let d = 0; d <= Math.ceil(maxD); d += Math.max(1, Math.ceil(maxD / 8))) {
-    ctx.beginPath();
-    ctx.moveTo(L, B - d * sy);
-    ctx.lineTo(cw - 20, B - d * sy);
-    ctx.stroke();
-    label(ctx, String(d), L - 16, B - d * sy, 11, PAL.muted, 400);
-  }
-  label(ctx, words.min, cw - 30, B + 12, 11, PAL.muted, 700);
-  label(ctx, words.mi, L - 18, 10, 11, PAL.muted, 700);
-  series.forEach((x, i) => {
-    ctx.strokeStyle = x.color;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(L, B);
-    const tEnd = (x.len * x.rate.t) / x.rate.d;
-    ctx.lineTo(L + tEnd * sx, B - x.len * sy);
-    ctx.stroke();
-    ctx.fillStyle = x.color;
-    for (let m = 1; m <= Math.floor(tEnd); m++) {
-      ctx.beginPath();
-      ctx.arc(
-        L + m * sx,
-        B - ((x.rate.d * m) / x.rate.t) * sy,
-        3.5,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fill();
-    }
-    // Legend at the top left, clear of the lines (which rise to the right).
-    ctx.font = '700 12px "Atkinson Hyperlegible", system-ui, sans-serif';
-    ctx.textAlign = "left";
-    ctx.fillStyle = x.color;
-    ctx.fillText(x.name, L + 10, 22 + i * 16);
-  });
+  if (!w.run || w.run.out !== undefined || !["couple", "junction", "bridge"].includes(w.run.kind)) return;
+  const m = minutesAt(w.run, w.tick - w.run.t0);
+  const x = 66;
+  const y = H - 70;
+  ctx.fillStyle = "rgba(6,27,39,0.92)";
+  ctx.beginPath();
+  ctx.arc(x, y, 46, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#c9932f";
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  const a = -Math.PI / 2 + (m % 1) * Math.PI * 2;
+  ctx.strokeStyle = PAL.tealGlow;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + Math.cos(a) * 30, y + Math.sin(a) * 30);
+  ctx.stroke();
+  label(ctx, `${Math.floor(m)} ${words.min}`, x, y + 22, 16, PAL.cream);
 }
