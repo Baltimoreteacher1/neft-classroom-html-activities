@@ -75,6 +75,7 @@ export async function drive({ host, u, fail, axe }) {
     return null;
   };
 
+  await consoles(host.page(), fail);
   await go();
   await uncovered("at the first signal");
   await open();
@@ -148,4 +149,80 @@ export async function drive({ host, u, fail, axe }) {
       return fail(`a right gear did not couple at ${s.id}`);
   }
   await go();
+}
+
+/**
+ * Every console at every phone size opens with its numbers in sight, and keeps
+ * a data table in sight while the last box is being filled in. A separate
+ * browser context: the save of the game being driven is not touched.
+ */
+async function consoles(main, fail) {
+  const sizes = [
+    [360, 640],
+    [390, 844],
+    [844, 390],
+  ];
+  const context = await main.context().browser().newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const base = main.url().split("?")[0];
+  const hidden = () =>
+    page.evaluate(() => {
+      const root = document.querySelector(window.__universe.localName).shadowRoot;
+      const panel = root.getElementById("panel");
+      const box = panel.getBoundingClientRect();
+      return [...panel.querySelectorAll("p.note, .facts:not(.sr) li")]
+        .filter((n) => !n.closest(".tip"))
+        .filter((n) => {
+          const r = n.getBoundingClientRect();
+          const top = root.elementFromPoint(r.left + 4, r.top + r.height / 2);
+          const under = root.elementFromPoint(r.left + 4, r.bottom - 3);
+          const inside =
+            r.top >= Math.max(0, box.top) - 1 && r.bottom <= Math.min(innerHeight, box.bottom) + 1;
+          return !inside || !n.contains(top) || !n.contains(under);
+        })
+        .map((n) => n.textContent.slice(0, 30));
+    });
+  for (const lang of ["en", "es"])
+    for (const lesson of ["3-3", "3-5", "3-8", "3-1", "3-2", "3-4", "3-9"]) {
+      await page.setViewportSize({ width: 360, height: 640 });
+      await page.goto(`${base}?lesson=${lesson}&lang=${lang}&seed=4`);
+      await page.waitForFunction(() => window.__universe);
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await page.waitForFunction(() => window.__universe);
+      await page.locator("#start").click();
+      for (let i = 0; i < 3; i++)
+        for (const [width, height] of sizes) {
+          await page.evaluate(() => window.__universe.closePanel());
+          await page.setViewportSize({ width, height });
+          await page.evaluate((i) => {
+            const g = window.__universe;
+            g.world.stops.forEach((s, k) => {
+              s.done = k < i ? 1 : 0;
+            });
+            g.world.train.x = g.world.stops[i].x;
+            g.world.train.v = 0;
+          }, i);
+          await page.waitForTimeout(120);
+          await page.evaluate(() => window.__universe.tryInteract());
+          await page.waitForTimeout(80);
+          const where = `${lang} ${lesson} signal ${i + 1} at ${width}x${height}`;
+          if ((await page.evaluate(() => window.__universe.mode)) !== "panel") {
+            fail(`no console: ${where}`);
+            continue;
+          }
+          const gone = await hidden();
+          if (gone.length)
+            fail(`console data out of sight on opening, ${where}: ${gone.join(" | ")}`);
+          const boxes = page.locator("#panel input");
+          if ((await page.locator("#panel .facts:not(.sr)").count()) && (await boxes.count())) {
+            await boxes.last().focus();
+            const lost = await hidden();
+            const facts = await page.locator("#panel .facts li").allTextContents();
+            const table = lost.filter((t) => facts.some((f) => f.startsWith(t)));
+            if (table.length) fail(`data table lost while typing, ${where}: ${table.join(" | ")}`);
+          }
+        }
+    }
+  await context.close();
 }

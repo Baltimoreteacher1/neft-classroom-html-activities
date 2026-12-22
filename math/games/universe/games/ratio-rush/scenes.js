@@ -54,12 +54,13 @@ export function flush(ctx) {
  * painted over the world, so the engine never stands on the student's work.
  */
 function thing(ctx, x, y, w, h, name, paint) {
-  if (writing) ink.push({ x, y, w, h, thing: true, name, paint });
-  else paint(ctx);
+  // Painted over the world even while its signal is being left, so the engine
+  // passes behind it; only the worked signal's pictures shape the framing.
+  ink.push({ x, y, w, h, thing: true, quiet: !writing, name, paint });
 }
 
 /** A line of text on its own dark chip. */
-function text(ctx, str, x, y, size = 16, color = PAL.cream, tick = false) {
+function text(ctx, str, x, y, size = 16, color = PAL.cream, tick = false, stay = false) {
   if (!writing) return;
   ctx.save();
   ctx.font = `700 ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;
@@ -73,6 +74,7 @@ function text(ctx, str, x, y, size = 16, color = PAL.cream, tick = false) {
     h,
     name: str,
     tick,
+    stay,
     paint(c) {
       c.fillStyle = "rgba(6,27,39,0.82)";
       rr(c, x - w / 2, y - h / 2, w, h, 4);
@@ -596,8 +598,8 @@ function graph(ctx, { s, st, ox, t, view }) {
     text(ctx, String(i), gx + i * cx, gy + PLOT.h + 13, 14, PAL.cream, true);
     if (i) text(ctx, String(i), gx - 14, gy + PLOT.h - i * cy, 14, PAL.cream, true);
   }
-  text(ctx, `x: ${words.min}`, gx + PLOT.w - 34, gy + PLOT.h + 54, 14, PAL.gold, true);
-  text(ctx, `y: ${words.mi}`, gx + 30, gy - 38, 14, PAL.gold, true);
+  text(ctx, `x: ${words.min}`, gx + PLOT.w - 34, gy + PLOT.h + 64, 14, PAL.gold, false, true);
+  text(ctx, `y: ${words.mi}`, gx + 30, gy - 38, 14, PAL.gold, false, true);
   // The table (or the one point) the signal gives.
   if (f.variant !== 1) {
     const flip = f.variant === 2;

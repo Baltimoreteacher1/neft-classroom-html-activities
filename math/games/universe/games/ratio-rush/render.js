@@ -489,24 +489,25 @@ export function drawOverlay(ctx, view) {
   setLevelView(true);
   view.waiting = 0;
   if (k >= min) {
-    view.boxes = [...things, ...signs].map(screen);
+    view.boxes = [...things.filter((i) => !i.quiet), ...signs].map(screen);
     return;
   }
   // Too small to read at the world's size: each sign keeps its own, and finds room.
-  const at = ink.map(screen);
+  const at = ink.filter((i) => !i.quiet).map(screen);
   const mid = (get, size) => (Math.min(...at.map(get)) + Math.max(...at.map((b) => get(b) + size(b)))) / 2;
   const cx = mid((b) => b.x, (b) => b.w);
   const cy = mid((b) => b.y, (b) => b.h);
   const grow = min / k;
   const wished = signs.map((i) => {
     const b = screen(i);
-    const spread = i.tick ? 1 : grow;
-    const x = i.tick ? b.x + b.w / 2 : cx + (b.x + b.w / 2 - cx) * spread;
-    const y = i.tick ? b.y + b.h / 2 : cy + (b.y + b.h / 2 - cy) * spread;
+    // An axis title stays by its axis; a board spreads out from the middle.
+    const spread = i.tick || i.stay ? 1 : grow;
+    const x = i.tick || i.stay ? b.x + b.w / 2 : cx + (b.x + b.w / 2 - cx) * spread;
+    const y = i.tick || i.stay ? b.y + b.h / 2 : cy + (b.y + b.h / 2 - cy) * spread;
     return { x: x - (i.w * min) / 2, y: y - (i.h * min) / 2, w: i.w * min, h: i.h * min, tick: i.tick };
   });
   const spots = place(wished, view.safe, things.map(screen));
-  view.boxes = things.map(screen);
+  view.boxes = things.filter((i) => !i.quiet).map(screen);
   // Signs still waiting for room; none once the picture has settled.
   view.waiting = spots.filter((spot, n) => !spot && !signs[n].tick).length;
   setLevelView(false);

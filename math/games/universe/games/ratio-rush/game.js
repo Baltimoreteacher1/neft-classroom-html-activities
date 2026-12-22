@@ -72,6 +72,7 @@ const SHEET = `
 .entries{display:grid;gap:8px}
 .entries.two{grid-template-columns:1fr 1fr}
 .entries.two .entry{grid-template-columns:minmax(0,1fr) 4.2em;gap:6px}
+.facts:not(.sr){position:sticky;top:-10px;z-index:2}
 .facts{margin:0;padding:6px 10px;list-style:none;font-weight:700;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#061b27,#0c2c3c);border:1px solid #2f667f;border-radius:10px}
 .frame .panel canvas.plotpad{position:static;display:block;width:100%;height:auto;flex:none;align-self:center;max-width:250px;aspect-ratio:1;margin:0 auto;border:3px solid #c9932f;border-radius:8px;background:#0e2f3b;touch-action:none;cursor:crosshair}
 .frame[data-view=stack] .panel canvas.plotpad,.frame[data-view=side] .panel canvas.plotpad{width:100%;height:auto;max-width:200px}
@@ -178,7 +179,7 @@ class RatioRush extends UniverseGame {
     const top = above / scale;
     const room = Math.max(60, clear - top - below / scale);
     const slack = cam.cover.b ? 4 : 30;
-    const written = signed(w) === this.inkStop ? ink : [];
+    const written = signed(w) === this.inkStop ? ink.filter((i) => !i.quiet) : [];
     const fit = (items, engine) => {
       let x0 = ox + 20;
       let x1 = ox + 420;
@@ -205,7 +206,7 @@ class RatioRush extends UniverseGame {
     const { x0, x1, y0, y1, zoom } = shot;
     cam.targetZoom = zoom;
     // Signs may stand higher than the picture is framed: up to the message strip.
-    Object.assign(this.picture, { hush, cssPerUnit: scale, safe: { x0: 2, x1: free - 2, y0: mode === "stack" ? 56 / scale : top, y1: top + room } });
+    Object.assign(this.picture, { hush, cssPerUnit: scale, safe: { x0: 2, x1: free - 2, y0: mode === "stack" ? 56 / scale : top, y1: mode === "side" && !cam.cover.r ? Math.max(top + room, clear - 112 / scale) : top + room } });
     const y = (y0 + y1) / 2 - (top + room / 2) / zoom;
     return { x: (x0 + x1) / 2 + (under - cam.cover.r) / 2 / zoom, y: y + (tall / zoom) * 0.56, face: 0 };
   }
@@ -527,6 +528,8 @@ class RatioRush extends UniverseGame {
         if (e.key === "Enter" && e.target.tagName === "INPUT") go();
       });
     });
+    // Opening focuses the first control, which can scroll the data out of sight.
+    this.$("panel").scrollTop = 0;
   }
 
   /** The grid to tap: each tap writes the next point into its two boxes. */

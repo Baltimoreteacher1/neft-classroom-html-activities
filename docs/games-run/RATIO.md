@@ -32,3 +32,5 @@ problems with unit rates · 3-9 find and check equivalent ratios by × and ÷.
 - The sample train is wrapped into rows that stop short of the crane.
 - Money is typed in dollars and cents and fractions in simplest form, so the dividing is the student's.
 - A Reality Shift never changes a choice between two; a miss message leaves with its numbers.
+- A console opens at its top and keeps its data table in view; the driver checks every console at phone sizes.
+- Countable pictures are painted over the engine, also while it drives off.
