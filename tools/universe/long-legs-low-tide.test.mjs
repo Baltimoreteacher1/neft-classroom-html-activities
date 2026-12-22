@@ -10,12 +10,25 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const DIR = "../../math/games/universe/games/long-legs-low-tide/";
-const { fits, LEVELS, longWay, pairs, patches, sides, sign } = await import(`${DIR}acts.js`);
+const {
+  coils,
+  duos,
+  fits,
+  LEVELS,
+  longWay,
+  measures,
+  patches,
+  settled,
+  sides,
+  sign,
+  suits,
+  treads,
+} = await import(`${DIR}acts.js`);
 const { judge } = await import(`${DIR}judge.js`);
 const { hintLines } = await import(`${DIR}hints.js`);
 const { parse, show, tens } = await import(`${DIR}math.js`);
-const { createWorld, place, rules, UP } = await import(`${DIR}rules.js`);
-const { STRINGS } = await import(`${DIR}strings.js`);
+const { createWorld, MOST, place, rules, UP } = await import(`${DIR}rules.js`);
+const { plural, STRINGS } = await import(`${DIR}strings.js`);
 const { CATALOG } = await import(`${DIR}catalog.js`);
 const { IN } = await import("../../math/games/universe/runtime/sim.js");
 
@@ -37,6 +50,19 @@ const draw = (spec, s) => (s ? spec.make(rng(s * 7919 + 13)) : spec.first);
 
 /** The set-up of a student who does everything right (one of the right ways). */
 function right(a, r = () => 0) {
+  const one = (list) => list[Math.floor(r() * list.length)];
+  if (a.pick) {
+    const [s, q] = one(treads(a));
+    return { S: s * 1000, Q: q * M };
+  }
+  if (a.from && !a.parts.length) {
+    const parts = one(duos(a));
+    return { ...right(settled(a, { parts }), r), parts };
+  }
+  if (a.frames && !a.a) {
+    const f = a.frames.indexOf(one(suits(a)));
+    return { ...right(settled(a, { f }), r), f };
+  }
   const set = { n: a.n || 0, deals: [], card: null, rest: null };
   if (a.k === "legs") {
     const ns = fits(a);
@@ -49,15 +75,14 @@ function right(a, r = () => 0) {
       left = have % set.n;
     }
     set.card = (a.N - left) / set.n;
-    if (a.depth) set.rest = left;
+    if (a.branch) set.rest = left;
     return set;
   }
   if (a.k === "strides") {
     set.Q = (a.C / a.S) * M;
     if (!a.only) {
-      const ps = a.room ? pairs(a) : [a.S, a.S / 10, a.S * 2].filter(Number.isInteger);
-      const p = ps[Math.floor(r() * ps.length)];
-      Object.assign(set, { P: p * M, T: ((p * a.C) / a.S) * M });
+      const e = one(measures(a));
+      Object.assign(set, { e, P: (a.S / e) * M, T: (a.C / e) * M });
     }
     return set;
   }
@@ -84,7 +109,8 @@ function right(a, r = () => 0) {
 }
 
 /** Is this set-up right? Written from the task's own words, not from judge.js. */
-function truth(a, s) {
+function truth(act, s) {
+  const a = settled(act, s);
   if (a.k === "legs") {
     if (s.deals.length < a.sizes.length || s.card === null) return false;
     let got = 0;
@@ -95,18 +121,24 @@ function truth(a, s) {
     }
     const q = Math.floor(a.N / s.n);
     if (got !== q || s.card !== q) return false;
-    return !a.depth || (q > a.depth && q < a.branch && s.rest === a.N % s.n);
+    if (a.depth && q <= a.depth) return false;
+    return !a.branch || (q < a.branch && s.rest === a.N % s.n);
   }
   if (a.k === "strides")
-    return B(s.Q) * B(a.S) === B(a.C) * B(M) && (!!a.only || B(s.T) * B(a.S) === B(a.C) * B(s.P));
+    return (
+      B(s.Q) * B(a.S) === B(a.C) * B(M) &&
+      (!!a.only || (B(s.T) * B(s.e) === B(a.C) * B(M) && B(s.P) * B(s.e) === B(a.S) * B(M)))
+    );
   if (a.k === "spine") {
     const w = B(a.need) * 10000n;
+    if (a.from && (a.need < a.lo || a.need > a.hi)) return false;
     if (a.way === "join")
       return B(s.K) === w && (!a.trays || B(s.c[0] * 100 + s.c[1] * 10 + s.c[2]) * 10000n === w);
     const from = a.way === "saw" ? a.pole : s.way === "mast" ? a.mast : a.spar;
     return (s.way === "spar" ? B(from) * 10000n + B(s.x) : B(from) * 10000n - B(s.x)) === w;
   }
   if (a.A) return B(s.a) * B(s.b) === B(a.A) * B(M) && s.a <= a.ga * 1000 && s.b <= a.gb * 1000;
+  if (a.frames && (a.a * a.b < a.lo || a.a * a.b > a.hi)) return false;
   const cut = (mm) =>
     String(mm / 1000)
       .replace(".", "")
@@ -115,9 +147,18 @@ function truth(a, s) {
 }
 
 /** Student slips and random changes, applied to a right set-up. */
-function spoil(a, r) {
-  const s = right(a, r);
+function spoil(act, r) {
   const pick = (...x) => x[Math.floor(r() * x.length)];
+  let a = act;
+  let chosen = {};
+  if (act.from) chosen = { parts: pick([0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]) };
+  else if (act.frames) chosen = { f: pick(0, 1, 2, 3) };
+  if (act.from || act.frames) {
+    a = settled(act, chosen);
+    // Half of the time everything is worked out well, for whatever was chosen.
+    if (r() < 0.5) return { ...right(a, r), ...chosen };
+  }
+  const s = { ...right(a, r), ...chosen };
   const near = (v) =>
     Math.max(
       1,
@@ -134,7 +175,7 @@ function spoil(a, r) {
       s.deals = s.deals.slice(0, i + 1);
       const d = s.deals[i];
       if (kind === "deal") {
-        d.each += 1 + Math.floor(r() * 3);
+        d.each = Math.min(MOST, d.each + 1 + Math.floor(r() * 3));
         if (d.load !== undefined) d.load = Math.min(d.have, d.each * s.n);
       } else if (d.have) d.load = Math.floor(r() * (d.have + 1));
       if (d.each * s.n <= d.have && (d.load === undefined || d.load === d.each * s.n))
@@ -147,22 +188,30 @@ function spoil(a, r) {
       let got = 0;
       s.deals = [...String(a.N)].map((c, j) => {
         const have = left * 10 + Number(c);
-        const each = Math.max(0, Math.floor(have / s.n) - (r() < 0.4 ? 1 : 0));
+        const each = Math.min(MOST, Math.max(0, Math.floor(have / s.n) - (r() < 0.4 ? 1 : 0)));
         left = have - each * s.n;
         got += each * a.sizes[j];
         return { each, have, ...(a.load ? { load: each * s.n } : {}) };
       });
       s.card = pick(got, Number(String(got).replaceAll("0", "")), Math.floor(a.N / s.n));
-      if (a.depth) s.rest = left;
+      if (a.branch) s.rest = left;
       return s;
     }
     if (kind === "zero") s.card = Number(String(s.card).replaceAll("0", ""));
-    else if (kind === "rest" && a.depth) s.rest = near(s.rest);
+    else if (kind === "rest" && a.branch) s.rest = near(s.rest);
     else s.card = near(s.card);
     return s;
   }
+  if (a.pick) {
+    if (r() < 0.5) s.Q = pick(1, 2, 3, 4, 5, 6, 7, 8, 9) * M;
+    else s.S = Math.min(a.hi, pick(100, 210, 1200, 1300, 500, a.C / 10)) * 1000;
+    return s;
+  }
   if (a.k === "strides") {
-    const kind = pick("Q", "T", "P", "swap", "one", "units");
+    const kind = pick("Q", "T", "P", "swap", "one", "units", "cord", "digits");
+    if (!a.only && kind === "cord") s.e = pick(...coils(a));
+    if (!a.only && kind === "digits") [s.P, s.T] = [1 * M, (a.C / a.S) * M];
+    if (kind === "cord" || kind === "digits") return s;
     if (kind === "swap" && !a.only) [s.P, s.T] = [s.T, s.P];
     else if (kind === "one") s.Q = Math.round((M * a.S) / a.C);
     else if (kind === "units" && !a.only) s.T = pick(s.T * 10, s.T / 10, s.T * 100);
@@ -260,7 +309,12 @@ const CLAIM = {
     v.leg === leg(a, s) && v.leg === s.card && v.leg <= a.depth && v.depth === a.depth,
   whyDryDrum: (a, s, v) =>
     v.leg === leg(a, s) && v.leg === s.card && v.leg >= a.branch && v.branch === a.branch,
-  whyOrder: (a, s) => s.T < s.P && eq(s.P / s.T, a.C / a.S),
+  whyOrder: (a, s) => s.T < s.P && s.P * s.e === a.C * M && s.T * s.e === a.S * M,
+  whyDrum: (a, s, v) =>
+    s.P * s.e !== a.S * M &&
+    v.S === show(a.S * 1000) &&
+    B(Number(v.P) * s.e) === B(Number(v.d) * 1000) &&
+    v.e === show(s.e * 1000),
   whyNoStep: (_a, s, v) => s.T < s.P && v.T === show(s.T) && v.P === show(s.P),
   whyCordShort: (a, s, v) => {
     const { need, cord, boards } = reach(a, s);
@@ -293,6 +347,20 @@ const CLAIM = {
     v.K === show(s.K) && s.K / 1e4 < 0.72 * a.need && spineLen(a, s) === a.need,
   whyCableShort: (a, s, v) => v.K === show(s.K) && s.K < a.need * 1e4 && spineLen(a, s) === a.need,
   whyCableLong: (a, s, v) => v.K === show(s.K) && s.K > a.need * 1e4 && spineLen(a, s) === a.need,
+  whySpineShort: (a, s, v) =>
+    v.R === show(s.K) &&
+    s.K === spineLen(a, s) * 1e4 &&
+    s.K < a.lo * 1e4 &&
+    v.lo === show(a.lo * 1e4),
+  whySpineLong: (a, s, v) =>
+    v.R === show(s.K) &&
+    s.K === spineLen(a, s) * 1e4 &&
+    s.K > a.hi * 1e4 &&
+    v.hi === show(a.hi * 1e4),
+  whyMatSmall: (a, s, v) =>
+    v.A === show(s.A) && s.A === a.a * a.b && s.A < a.lo && v.lo === show(a.lo),
+  whyMatLarge: (a, s, v) =>
+    v.A === show(s.A) && s.A === a.a * a.b && s.A > a.hi && v.hi === show(a.hi),
   whyAddLess: (a, s, v) => s.way === "spar" && v.x === show(s.x) && spineLen(a, s) < a.need,
   whyAddMore: (a, s, v) => s.way === "spar" && v.x === show(s.x) && spineLen(a, s) > a.need,
   whySawWhole: (a, s, v) => v.x === show(s.x) && s.x === a.need * 1e4,
@@ -328,7 +396,7 @@ const TAGGED = {
 };
 const fill = (lang, key, vars) => {
   assert.ok(STRINGS[lang][key], `${lang}.${key} is missing`);
-  const out = STRINGS[lang][key].replace(/\{(\w+)\}/g, (_, k) => {
+  const out = plural(STRINGS[lang][key], vars).replace(/\{(\w+)\}/g, (_, k) => {
     assert.notEqual(vars[k], undefined, `${key} needs {${k}}`);
     return vars[k];
   });
@@ -366,6 +434,7 @@ test("every right answer is accepted: 400 seeds an act", () => {
       const r = rng(s + 5);
       for (let k = 0; k < 4; k++) {
         const set = right(a, r);
+        assert.ok(!set.deals?.some((d) => d.each > MOST), "a right deal is never more than nine");
         assert.ok(truth(a, set), `${id} seed ${s}: the test's own answer is wrong ${sign(a)}`);
         assert.equal(judge(a, set).ok, true, `${id} seed ${s}: ${JSON.stringify(set)}`);
       }
@@ -386,14 +455,15 @@ test("no wrong answer is accepted, and every sentence after it is true: 350 seed
         const set = spoil(a, r);
         const ok = truth(a, set);
         const res = judge(a, set);
+        const as = settled(a, set);
         const where = `${id} ${sign(a)} ${JSON.stringify(set)} -> ${res.key}`;
         assert.equal(res.ok, ok, where);
         if (ok) continue;
         wrong++;
         seen.add(res.key);
         assert.ok(CLAIM[res.key], `no claim written for ${res.key}`);
-        assert.ok(CLAIM[res.key](a, set, res.vars), `not true: ${where}`);
-        if (res.tag) assert.ok(TAGGED[res.tag](a, set), `tag ${res.tag}: ${where}`);
+        assert.ok(CLAIM[res.key](as, set, res.vars), `not true: ${where}`);
+        if (res.tag) assert.ok(TAGGED[res.tag](as, set), `tag ${res.tag}: ${where}`);
         for (const lang of ["en", "es"]) fill(lang, res.key, res.vars);
       }
     }
@@ -406,64 +476,72 @@ test("no wrong answer is accepted, and every sentence after it is true: 350 seed
 test("hints name the method and one step, and never hold an answer", () => {
   for (const { spec, id } of ACTS)
     for (let s = 0; s < 400; s++) {
-      const a = draw(spec, s);
-      const full = right(a);
-      const stages = [];
-      if (a.k !== "legs")
-        stages.push([
-          full,
-          a.k === "strides"
-            ? [full.Q / M]
-            : a.k === "spine"
-              ? a.way === "join"
-                ? [a.need / 100]
-                : a.way === "saw"
-                  ? [(a.pole - a.need) / 100]
-                  : [(a.need - a.spar) / 100, (a.mast - a.need) / 100]
-              : a.A
-                ? []
-                : [patches(a), (a.a * a.b) / M],
-        ]);
-      else {
-        if (!a.n) stages.push([{ n: 0, deals: [], have: [] }, fits(a)]);
-        for (let i = 0; i <= a.sizes.length; i++) {
-          const have = full.deals.map((d) => d.have);
-          const each = full.deals[i]?.each;
-          stages.push([
-            { n: full.n, deals: full.deals.slice(0, i), have },
-            i < a.sizes.length
-              ? each === full.n || a.sizes[i] === each
-                ? []
-                : [each]
-              : [full.card],
-          ]);
-        }
-      }
-      for (const [set, answers] of stages)
-        for (const lang of ["en", "es"]) {
-          const lines = hintLines(a, set, (k, v) => fill(lang, k, v || {}));
-          assert.ok(lines.length >= 1 && lines.length <= 2);
-          for (const line of lines) {
-            // Numbers the task itself prints are not a leak.
-            const printed = fill(lang, "sTray", {
-              size: a.sizes?.[set.deals?.length] ?? 0,
-              n: set.n ?? 0,
-            });
-            const given = new Set((printed.match(/\d+(\.\d+)?/g) || []).map(Number));
-            for (const m of line.match(/\d+(\.\d+)?/g) || [])
-              assert.ok(
-                !answers.some((x) => eq(x, Number(m))) || (a.k === "legs" && given.has(Number(m))),
-                `${id} ${sign(a)}: "${line}" holds ${m}`,
-              );
-          }
-          if (a.A) {
-            // The trial length must not finish the job.
-            const t = Number(lines[1].match(/\d+(\.\d+)?/)[0]) * 1000;
-            assert.ok(!sides(a).some(([x]) => x === t), `${id}: length ${t} works`);
-          }
-        }
+      const act = draw(spec, s);
+      const full = right(act, rng(s));
+      // Once with nothing chosen yet, once with the student's choice on the bench.
+      for (const a of act.from || act.frames ? [act, settled(act, full)] : [act]) hold(a, full, id);
     }
 });
+function hold(a, full, id) {
+  const stages = [];
+  if (a.k !== "legs")
+    stages.push([
+      full,
+      a.k === "strides"
+        ? a.pick
+          ? treads(a).flatMap(([s, q]) => [s / 1000, q])
+          : [full.Q / M, ...measures(a).flatMap((e) => [a.S / e, a.C / e])]
+        : a.k === "spine"
+          ? a.way === "join"
+            ? a.from && !a.need
+              ? duos(a).map(([i, j]) => (a.from[i] + a.from[j]) / 100)
+              : [a.need / 100]
+            : a.way === "saw"
+              ? [(a.pole - a.need) / 100]
+              : [(a.need - a.spar) / 100, (a.mast - a.need) / 100]
+          : a.A || !a.a
+            ? []
+            : [patches(a), (a.a * a.b) / M],
+    ]);
+  else {
+    if (!a.n) stages.push([{ n: 0, deals: [], have: [] }, fits(a)]);
+    for (let i = 0; i <= a.sizes.length; i++) {
+      const have = full.deals.map((d) => d.have);
+      const each = full.deals[i]?.each;
+      stages.push([
+        { n: full.n, deals: full.deals.slice(0, i), have },
+        i < a.sizes.length ? (each === full.n || a.sizes[i] === each ? [] : [each]) : [full.card],
+      ]);
+    }
+  }
+  for (const [set, answers] of stages)
+    for (const lang of ["en", "es"]) {
+      const lines = hintLines(a, set, (k, v) => fill(lang, k, v || {}));
+      assert.ok(lines.length >= 1 && lines.length <= 2);
+      for (const line of lines) {
+        // Numbers the task itself prints are not a leak.
+        const printed = fill(lang, "sTray", {
+          size: a.sizes?.[set.deals?.length] ?? 0,
+          n: set.n ?? 0,
+        });
+        const given = new Set((printed.match(/\d+(\.\d+)?/g) || []).map(Number));
+        for (const m of line.match(/\d+(\.\d+)?/g) || [])
+          assert.ok(
+            !answers.some((x) => eq(x, Number(m))) || (a.k === "legs" && given.has(Number(m))),
+            `${id} ${sign(a)}: "${line}" holds ${m}`,
+          );
+      }
+      if (a.A) {
+        // The trial length must not finish the job.
+        const t = Number(lines[1].match(/\d+(\.\d+)?/)[0]) * 1000;
+        assert.ok(!sides(a).some(([x]) => x === t), `${id}: length ${t} works`);
+      }
+      if (a.frames && !a.a) {
+        const [x, y] = lines[1].match(/\d+(\.\d+)?/g).map(Number);
+        assert.ok(!suits(a).some(([p, q]) => eq(p, x * 1000) && eq(q, y * 1000)), id);
+      }
+    }
+}
 
 test("new numbers are as hard as the first ones", () => {
   for (const { spec, id } of ACTS) {
@@ -474,19 +552,26 @@ test("new numbers are as hard as the first ones", () => {
   const zeros = (a) => String(a.N / a.n).split("0").length - 1;
   for (let s = 0; s < 400; s++) {
     for (const [l, i] of [
-      [0, 0],
       [0, 1],
       [0, 2],
       [1, 0],
     ])
       assert.equal(zeros(draw(LEVELS[l][i], s)), 0);
     for (const i of [0, 1, 2]) assert.equal(zeros(draw(LEVELS[2][i], s)), 1);
+    const first = draw(LEVELS[0][0], s);
     assert.ok(
-      longWay(draw(LEVELS[0][0], s).N, draw(LEVELS[0][0], s).n).every((x) => x.left === 0),
-      "the first act never needs a snap",
+      longWay(first.N, 2).every((x) => x.left === 0),
+      "two legs never need a snap",
     );
+    assert.ok(fits(first).length >= 2 && fits(first)[0] === 2, "but more legs are possible");
+    assert.ok(treads(draw(LEVELS[3][0], s)).length >= 2, "more than one stride works");
+    assert.equal(duos(draw(LEVELS[6][0], s)).length, 2);
+    assert.equal(suits(draw(LEVELS[9][0], s)).length, 2);
     const room = draw(LEVELS[4][0], s);
-    assert.ok(room.S / 10 > 20 && pairs(room).length >= 1, "hundredths never fit the small drum");
+    assert.ok(
+      room.S / 10 > 20 && measures(room).length >= 1 && measures(room).length <= 2,
+      "hundredths never fit the small drum",
+    );
     const saw = draw(LEVELS[6][1], s);
     assert.ok(
       saw.pole % 10 < saw.need % 10 &&
@@ -516,6 +601,9 @@ const key = (set) =>
     set.A,
     set.a,
     set.b,
+    set.S,
+    set.parts,
+    set.f,
   ]);
 const wins = (l, i, bot) => {
   let n = 0;
@@ -531,21 +619,31 @@ const BOTS = {
   strides: {
     // With the same number of places this is the method itself, so only the other acts count.
     "printed digits, points dropped": (a) =>
+      !a.pick &&
       show(a.C * 1000).split(".")[1]?.length !== show(a.S * 1000).split(".")[1]?.length && {
         ...drive(a),
         Q: Math.round((cut(a.C) / cut(a.S)) * M),
       },
+    // One pin, and as many teeth as strides: the lengths are never measured.
+    "one pin": (a) => (a.only ? null : { ...right(a), P: M, T: right(a).Q }),
+    "ten boards of a tenth": (a) => (a.pick && a.max >= 10 ? { S: a.C * 100, Q: 10 * M } : null),
+    "longest stride": (a) => (a.pick ? { S: a.hi * 1000, Q: Math.round(a.C / a.hi) * M } : null),
+    "most boards, stride by eye": (a, r) =>
+      a.pick
+        ? { S: Math.round((a.C / a.max / 50) * (0.9 + r() * 0.2)) * 50000, Q: a.max * M }
+        : null,
     multiplied: (a) => ({ ...drive(a), Q: Math.round(((a.C * a.S) / M) * M) }),
     // The stride is not drawn before the ride, so a look at the picture is this rough at best.
-    "eyeball within a quarter": (a, r) => ({
-      ...drive(a),
-      Q: Math.round((a.C / a.S) * (0.75 + r() * 0.5)) * M,
-    }),
+    "eyeball within a quarter": (a, r) =>
+      !a.pick && {
+        ...drive(a),
+        Q: Math.round((a.C / a.S) * (0.75 + r() * 0.5)) * M,
+      },
     "the parent's number": (a) => (a.pC ? { Q: (a.pC / a.pS) * M } : null),
   },
   spine: {
     "right ends together": (a) =>
-      a.way === "join"
+      a.way === "join" && !a.from
         ? {
             K: a.parts.reduce((s, p) => s + Number(show(p * 1e4).replace(".", "")), 0) * 1e4,
             ...cs(a),
@@ -559,6 +657,12 @@ const BOTS = {
         x: Number([...p].map((c, i) => Math.abs(c - q[i])).join("")) * 1e4,
       };
     },
+    "any two parts, right ends together": (a, r) => {
+      if (!a.from) return null;
+      const parts = [Math.floor(r() * 2), 2 + Math.floor(r() * 2)];
+      const b = settled(a, { parts });
+      return { ...right(b), parts, K: b.parts.reduce((s, p) => s + cut(p * 10), 0) * 1e4 };
+    },
     "eyeball to 5 cm": (a, r) => {
       const v = right(a);
       const off = Math.round((r() - 0.5) * 10) * 1e4;
@@ -566,8 +670,9 @@ const BOTS = {
     },
   },
   mat: {
-    "always hundredths": (a) => (a.A ? null : { p: patches(a), A: patches(a) * 1e4 }),
-    "sides added": (a) => (a.A ? null : { p: cut(a.a) + cut(a.b), A: (a.a + a.b) * 1000 }),
+    "always hundredths": (a) => (a.A || a.frames ? null : { p: patches(a), A: patches(a) * 1e4 }),
+    "sides added": (a) =>
+      a.A || a.frames ? null : { p: cut(a.a) + cut(a.b), A: (a.a + a.b) * 1000 },
     "as wide as the rocks": (a) => (a.A ? { a: a.ga * 1000, b: a.gb * 1000 } : null),
     "longest side, half the width": (a) => (a.A ? { a: a.ga * 1000, b: a.gb * 500 } : null),
     "eyeball to 5 cm": (a, r) =>
@@ -592,7 +697,11 @@ const BOTS = {
     "always twelve legs": (a) => (a.n ? null : right({ ...a, n: 12 })),
   },
 };
-const drive = (a) => (a.only ? {} : { P: a.S * M, T: a.C * M });
+const drive = (a) => {
+  if (a.only) return {};
+  const { e, P, T } = right(a);
+  return { e, P, T };
+};
 const cs = (a) => (a.trays ? { c: right(a).c } : {});
 
 test("no fixed answer and no shortcut gets through", () => {
@@ -606,11 +715,13 @@ test("no fixed answer and no shortcut gets through", () => {
       const all =
         a.k === "legs" && !a.n
           ? fits(a).map((n) => right({ ...a, n }))
-          : a.A
-            ? sides(a).map(([x, y]) => ({ a: x * 1000, b: y * 1000 }))
-            : a.k === "strides" && !a.only
-              ? [{ Q: right(a).Q }]
-              : [right(a)];
+          : a.pick
+            ? treads(a).map(([s, q]) => ({ S: s * 1000, Q: q * M }))
+            : a.A
+              ? sides(a).map(([x, y]) => ({ a: x * 1000, b: y * 1000 }))
+              : a.k === "strides" && !a.only
+                ? [{ Q: right(a).Q }]
+                : [right(a)];
       for (const k of new Set(all.map(key))) count.set(k, (count.get(k) || 0) + 1);
     }
     const fixed = Math.max(...count.values()) / RUNS;
@@ -624,11 +735,7 @@ test("no fixed answer and no shortcut gets through", () => {
     table.push(
       `${id}: fixed ${(fixed * 100).toFixed(1)}%, best shortcut ${(top * 100).toFixed(1)}% (${who})`,
     );
-    // Tenths by tenths are hundredths: right in the first mat, which is there to show it. The level still stops it.
-    assert.ok(
-      top <= 0.25 || (id === "level 10 act 1" && who === "always hundredths"),
-      table.at(-1),
-    );
+    assert.ok(top <= 0.25, table.at(-1));
   }
   best.forEach((x, l) => assert.ok(x <= 0.05, `level ${l + 1}: ${(x * 100).toFixed(1)}%`));
   if (process.env.SHOW)
@@ -730,7 +837,7 @@ test("the same moves always give the same world", () => {
   const play = () => {
     const w = createWorld(3, 9);
     const ev = [];
-    commit(w, { Q: 3 * M }, ev);
+    commit(w, { S: 1.2 * M, Q: 3 * M }, ev);
     run(w, 700, IN.RIGHT, ev);
     rules.apply(w, { type: "again", salt: 4 }, ev);
     run(w, 200, IN.RIGHT, ev);
@@ -747,7 +854,7 @@ test("where the creature stops is where the boards or the cord end", () => {
     w.act = draw(LEVELS[3][1], s);
     const n = w.act.C / w.act.S;
     const ev = [];
-    commit(w, { Q: (n - 3) * M, P: w.act.S * M, T: w.act.C * M }, ev);
+    commit(w, { Q: (n - 3) * M, e: 100, P: (w.act.S / 100) * M, T: (w.act.C / 100) * M }, ev);
     run(w, 900, IN.RIGHT, ev);
     assert.ok(Math.abs(w.pos - ((n - 3) * w.act.S) / 1000) < 1e-3);
   }
@@ -763,10 +870,12 @@ test("words: both languages, two sentences at most, tags that exist", () => {
         [...new Set(holes(STRINGS.es[k]).split(","))],
         k,
       );
-    if (/^(aR|aL|aJ|aA|aU|aD|moveHint|sCount)/.test(k)) continue;
     for (const lang of ["en", "es"]) {
       const s = STRINGS[lang][k].replace(/\d\.\d/g, "0").replace(/…/g, "");
-      assert.ok((s.match(/[.!?](\s|$)/g) || []).length <= 3, `${lang}.${k}`);
+      assert.ok(
+        s.split(/[.!?]+(?:\s|$)/).filter((x) => x.trim()).length <= 2,
+        `${lang}.${k}: more than two sentences`,
+      );
       assert.ok(!/\d,\d/.test(STRINGS[lang][k]), `${lang}.${k}: decimals use a point`);
     }
   }
@@ -777,4 +886,115 @@ test("words: both languages, two sentences at most, tags that exist", () => {
   for (const tag of Object.keys(TAGGED)) assert.ok(labels.includes(`"${tag}"`), tag);
   assert.equal(CATALOG.length, LEVELS.length);
   assert.equal(new Set(CATALOG.map((c) => c.id)).size, 12);
+});
+
+test("one is one: words that count agree with their number in both languages", () => {
+  // Counts that can never be one, with the reason in the acts: legs (2 or more), room, pins for a whole stride, boards on the rack.
+  const many = {
+    n: /^(oLegs|hLegs|hZero|sTray|whyDry|whyLoad|whyMore|h2LegsRound)/,
+    any: /^(t|s|room|max|q)$/,
+  };
+  const nouns =
+    /(^|[^\d.])1 (canes|legs|front legs|strides|full strides|pins|teeth|boards|patches|bundles|loose canes|square meters|cañas|patas|pasos|clavijas|dientes|tablas|cuadros|atados|metros|décimas)\b/;
+  for (const lang of ["en", "es"])
+    for (const [k, s] of Object.entries(STRINGS[lang])) {
+      const vars = {};
+      for (const [, v] of s.matchAll(/\{(\w+)/g))
+        vars[v] =
+          many.any.test(v) ||
+          (v === "n" && many.n.test(k)) ||
+          (/^[PT]$/.test(v) && /^whyCord/.test(k)) ||
+          (v === "Q" && k === "whyBoardsMany") ||
+          (v === "p" && k === "whyAdded") ||
+          (v === "P" && k === "whyNoStep")
+            ? 5
+            : 1;
+      const one = fill(lang, k, vars);
+      assert.ok(!nouns.test(one), `${lang}.${k}: "${one}"`);
+      assert.ok(!/[|{}]/.test(one), one);
+    }
+  assert.match(fill("en", "whyBoardsFew", { n: 1 }), /1 full stride\./);
+  assert.match(fill("en", "whyBoardsFew", { n: 2 }), /2 full strides\./);
+  assert.match(fill("es", "whyLoadLow", { load: 1, n: 12, each: 1 }), /1 caña\./);
+  assert.match(fill("es", "whyBoardsFew", { n: 1 }), /1 paso completo\./);
+});
+
+test("a leg takes at most nine canes of one size", () => {
+  const w = createWorld(0, 5);
+  const ev = [];
+  rules.apply(w, { type: "legs", n: 2 }, ev);
+  rules.apply(w, { type: "deal", each: 0 }, ev);
+  rules.apply(w, { type: "deal", each: 0 }, ev);
+  assert.equal(w.set.have[2], 846);
+  rules.apply(w, { type: "deal", each: 423 }, ev);
+  assert.equal(w.set.deals.length, 2, "423 small canes a leg is not a deal");
+  assert.equal(w.phase, "walk", "and not a miss either");
+  rules.apply(w, { type: "gather" }, ev);
+  rules.apply(w, { type: "gather" }, ev);
+  assert.equal(w.set.deals.length, 0);
+  commit(w, right({ ...w.act, n: 2 }), ev);
+  assert.equal(w.res.ok, true, "the cane that was gathered back is all there");
+});
+
+test("pins and teeth have a length: the right ratio alone does not walk", () => {
+  for (const [l, i] of [
+    [3, 1],
+    [3, 2],
+    [4, 0],
+    [5, 0],
+    [5, 1],
+    [5, 2],
+  ])
+    for (let s = 0; s < 200; s++) {
+      const a = draw(LEVELS[l][i], s);
+      const n = a.C / a.S;
+      for (const e of coils(a))
+        for (let p = 1; p <= 30; p++) {
+          const res = judge(a, { e, P: p * M, T: p * n * M, Q: n * M });
+          assert.equal(res.ok, p * e === a.S, `${sign(a)} ${p} pins of ${e} mm`);
+        }
+    }
+});
+
+test("the picture of one square meter is true and has nothing to count", async () => {
+  const { matDesk, meter } = await import(`${DIR}desk.js`);
+  for (const [l, i] of [
+    [9, 0],
+    [9, 1],
+    [11, 0],
+    [11, 1],
+  ])
+    for (let s = 0; s < 60; s++) {
+      const act = draw(LEVELS[l][i], s);
+      const a = settled(act, right(act));
+      const one = meter(a, 150);
+      // Patches in a square meter, from the printed places: 100 for tenths by tenths, 1000 for 0.1 by 0.01.
+      const per = (mm) => 10 ** (String(mm / 1000).split(".")[1] || "").length;
+      assert.ok(eq((one.s / one.w) * (one.s / one.h), per(a.a) * per(a.b)), sign(a));
+      const rects = [];
+      const lines = [];
+      const ctx = new Proxy(
+        {},
+        {
+          get: (_, k) =>
+            k === "fillRect"
+              ? (...x) => rects.push(x)
+              : k === "moveTo" || k === "lineTo"
+                ? (...p) => lines.push(p)
+                : k === "measureText"
+                  ? () => ({ width: 10 })
+                  : () => {},
+          set: () => true,
+        },
+      );
+      matDesk(ctx, a, {}, { x: 0, y: 0, w: 500, h: 480 }, 0, {}, () => "");
+      const at = rects.findIndex(([, , w, h]) => w === h && w > 50);
+      assert.ok(at > 0, "the square is there");
+      const [x, y, side] = rects[at];
+      const inside = rects.slice(at + 1).filter((q) => q[0] >= x && q[1] >= y);
+      assert.equal(inside.length, 1, "one patch, alone");
+      const m = meter(a, side);
+      assert.deepEqual(inside[0], [x, y, m.w, m.h], "at its true size");
+      assert.ok(!lines.some(([p, v]) => v > y && p > x && p < x + side), "no grid over the square");
+    }
 });

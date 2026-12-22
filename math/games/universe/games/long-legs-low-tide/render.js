@@ -102,7 +102,7 @@ export class Stage {
     if (motion.calm) this.haul = rides ? 1 : 0;
     this.turn += (dt || 0) * this.haul * 5.5;
     this.bench(ctx, w, shot);
-    const o = { t, k: rise(w), deck: null };
+    const o = { t, k: rise(w), deck: null, say: (k) => g.t(k) };
     if (w.act.k === "legs") this.legsAct(ctx, w, shot, o);
     else if (w.act.k === "strides") this.stridesAct(ctx, w, shot, o);
     else if (w.act.k === "spine") this.spineAct(ctx, w, shot, o);
@@ -196,7 +196,7 @@ export class Stage {
       hr: afloat ? g.D - 0.12 : a.depth ? lerp(g.D - 0.12, (back || 0) * 0.97, up) : hr,
       front: w.phase === "walk" ? [] : front, back: w.phase === "walk" ? [] : Array(n).fill(back || 0),
       bob: afloat && !motion.calm ? Math.sin(o.t * 1.4) * 2 : 0,
-      drum: w.phase === "walk" ? null : { r: 0.17, wet: true, y: a.depth ? shot.Y(-g.D + (back + Math.max(...front)) / 2 - (a.branch - a.depth) / 100 + 0.17) : undefined },
+      drum: w.phase === "walk" ? null : { r: 0.17, wet: true, y: a.depth && !a.branch ? shot.Y(0.3 - 0.36 * this.haul) : a.depth ? shot.Y(-g.D + (back + Math.max(...front)) / 2 - (a.branch - a.depth) / 100 + 0.17) : undefined },
     });
     o.deck = deck;
     // The legs lashed so far lean on the rack beside the bench, at their true length.
@@ -214,10 +214,10 @@ export class Stage {
   stridesAct(ctx, w, shot, o) {
     const { act: a, set } = w;
     const g = shot.g;
-    const S = a.S / 1000;
+    const S = a.S / 1000 || 1;
     const k = g.u;
-    this.castle(ctx, w, shot, S);
-    if (a.calf) this.parentFoot(ctx, shot);
+    this.castle(ctx, w, shot, a.pick ? a.hi / 1000 : S);
+    if (a.calf) this.parentLegs(ctx, shot, a, o.say);
     const live = w.phase !== "walk";
     if (live) this.boards(ctx, w, shot, S);
     const at = live ? stop(a, set) : null;
@@ -241,7 +241,8 @@ export class Stage {
     const back = Math.max(0, i - 1) * S;
     const e = inOut(f);
     let swing = [back + ((i + 1) * S - back) * e, Math.sin(Math.PI * e) * Math.min(0.42 * k, 0.4 * S)];
-    if (over && at.why === "board") swing = [x + Math.min(S, 0.55 * k) * inOut(clamp01(over / 0.5)), -sink * 1.7];
+    if (over && at.why === "drum") swing = [lerp(swing[0], Math.min((set.P * set.e) / MICRO / 1000, x + 0.75 * k), clamp01(over / 0.4)), lerp(swing[1], -sink * 1.7, clamp01(over / 0.5))];
+    else if (over && at.why === "board") swing = [x + Math.min(S, 0.55 * k) * inOut(clamp01(over / 0.5)), -sink * 1.7];
     else if (over && at.why === "cord" && f > 0.02) swing = [swing[0], lerp(swing[1], -sink * 1.7, clamp01(over / 0.5))];
     if (!live || steps < 1e-6) swing = [0.12 * k, 0];
     const flip = i % 2;
@@ -314,19 +315,22 @@ export class Stage {
     ctx.fill();
     ctx.restore();
   }
-  /** Beside a calf its parent is a foot and a shin: ten times the size. */
-  parentFoot(ctx, shot) {
-    const x = shot.X(shot.g.x0 + 0.16 * (shot.g.x1 - shot.g.x0)) + 30;
+  /** Beside a calf its parent is two shins: ten times the size, lashed and padded like the calf's own. */
+  parentLegs(ctx, shot, a, say) {
+    const u = shot.u; // here one metre is ten calf metres
+    const len = Math.max(1.7, (1.28 * a.pS) / 1000) * u;
+    const x = shot.X(shot.g.x0) + 0.1 * (shot.g.x1 - shot.g.x0) * u;
     const y = shot.G - 34;
-    canes(ctx, [x + 10, -20, x, y - 12], 30, true);
-    ctx.fillStyle = "#5f4322";
+    const w = Math.max(16, 0.1 * u * 0.55);
+    ctx.fillStyle = alpha("#0e2b33", 0.22);
     ctx.beginPath();
-    ctx.ellipse(x, y - 4, 54, 17, 0, 0, TAU);
+    ctx.ellipse(x + 2.2 * w, y + 6, 6 * w, 7, 0, 0, TAU);
     ctx.fill();
-    ctx.fillStyle = alpha("#0e2b33", 0.25);
-    ctx.beginPath();
-    ctx.ellipse(x + 16, y + 12, 66, 7, 0, 0, TAU);
-    ctx.fill();
+    legs(ctx, [
+      { hx: x + 3.4 * w, hy: y - 8 - len * 0.97, fx: x + 4.6 * w, fy: y - 8, len, bend: -1, far: true },
+      { hx: x + 1.4 * w, hy: y - len * 0.97, fx: x, fy: y, len, bend: -1, far: false },
+    ], w, [0.62, 0.72, 0.82, 0.92]);
+    label(ctx, say("parent"), x + 2.4 * w, y - 6.2 * w);
   }
 
   // ---------- 2-11 ----------
@@ -335,10 +339,11 @@ export class Stage {
     const u = shot.u;
     const g = shot.g;
     const base = shot.G;
-    const N = a.need / 100;
+    // A coat that stretches fills up to its own limits, no further.
+    const N = (a.from ? Math.max(a.lo, Math.min(a.hi, a.need)) : a.need) / 100;
     if (w.phase === "walk") {
       // The parts wait on trestles, at true length. The coat is folded: it does not tell.
-      const parts = a.way === "join" ? a.parts : a.way === "saw" ? [a.pole] : [a.spar, a.mast];
+      const parts = a.way === "join" ? a.from || a.parts : a.way === "saw" ? [a.pole] : [a.spar, a.mast];
       const x0 = shot.X(g.from - 4.9);
       for (const f of [0.12, 0.5, 0.9]) trestle(ctx, x0 + f * 9 * u, base, 0.62 * u);
       parts.forEach((p, i) => pole(ctx, x0, base - (0.66 + i * 0.24) * u, (p / 100) * u, 0, u));
@@ -511,12 +516,12 @@ export class Stage {
       return;
     }
     const [L, B] = frame(a, set).map((x) => x / MICRO);
-    const real = a.A ? a.A / MICRO : L * B;
+    const real = a.A ? a.A / MICRO : a.frames ? Math.max(a.lo, Math.min(a.hi, L * MICRO * B)) / MICRO : L * B;
     const mine = L * B;
     const thick = 0.17 * m;
     // Load over area: twice the mat, half as deep. The right mat floats with half its side dry.
     const right = thick * 0.5;
-    const draft = a.A ? Math.min(g.D * 0.8, (right * real) / mine) : right;
+    const draft = a.A || a.frames ? Math.min(g.D * 0.8, (right * real) / mine) : right;
     const jam = w.res.key === "whyLong" || w.res.key === "whyWide";
     const hole = w.res.key === "whyReedLess" || w.res.key === "whyFewPatches" || w.res.key === "whyAdded";
     const k = o.k;
@@ -765,7 +770,7 @@ export class Stage {
       const x = s.X(s.g.C * 0.78);
       upright(ctx, x, s.G, s.Y(-s.g.D), `${a.depth} ${g.t("cm")}`);
     }
-    if (a.A) dim(ctx, s.X(s.g.C * 0.46), s.X(s.g.C * 0.46) + (a.ga / 1000) * s.u, s.Y(-s.g.D) + 20, `${metres(a.ga)} × ${metres(a.gb)} ${g.t("m")}`);
+    if (a.A) dim(ctx, s.X(s.g.C * 0.46), s.X(s.g.C * 0.46) + (a.ga / 1000) * s.u, s.Y(-s.g.D) + 20, g.t("gap", { ga: metres(a.ga), gb: metres(a.gb) }));
   }
 
   /** The tide creeps in over a miss, ready to take the cane. */

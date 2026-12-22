@@ -11,7 +11,7 @@
 //          end     the last scene of the last level
 
 import { IN, q, rand } from "../../runtime/sim.js";
-import { LEVELS, sign } from "./acts.js";
+import { LEVELS, settled, sign } from "./acts.js";
 import { judge, stop } from "./judge.js";
 import { MICRO } from "./math.js";
 
@@ -30,14 +30,14 @@ export function place(a) {
   }
   if (a.k === "legs") {
     // In deep water the creature is raised in the water itself; the bench stays on the bank.
-    if (a.depth) return { C: 8.4, D: a.depth / 100, body: 3.2, x0: -3.0, x1: 9.2, bench: -1.1, from: 3.0, to: 5.6, high: 2.9, u: 1 };
+    if (a.depth) return { C: 8.4, D: a.depth / 100, body: 3.2, x0: -3.0, x1: 9.2, bench: -1.1, from: 3.0, to: 5.6, high: a.branch ? 2.9 : 4.9, u: 1 };
     const body = 1.5 + a.n * 0.17;
     const long = a.rack > 300;
     return { C: 3.4, D: long ? 0.8 : 0.6, body, x0: -body - 3.1, x1: 4.9, bench: -body - 1.15, from: -body / 2 - 0.5, to: 3.4 + body / 2 + 0.5, high: long ? 5.7 : 3.8, u: 1 };
   }
   if (a.k === "spine") return { C: 2.6, D: 0.35, body: 9, leg: 1.55, x0: -13.4, x1: 4.4, bench: -12, from: -5.6, to: 5.4, high: 4.6, u: 1 };
   const u = a.calf ? 0.1 : 1;
-  const L = a.A ? 2.4 : a.a / 1000 / u;
+  const L = a.A || a.frames ? 2.4 : a.a / 1000 / u;
   const C = (L + 3.4) * u;
   return { C, D: 1.1 * u, body: Math.max(1.3, Math.min(2.3, L * 0.8)) * u, leg: 1.25 * u, L: L * u, x0: -4.7 * u, x1: C + 0.9 * u, bench: -3.5 * u, from: (0.35 + L / 2) * u, to: C - (0.35 + L / 2) * u, high: 3.1 * u, u };
 }
@@ -49,7 +49,7 @@ export function ground(g, x) {
   return -g.D * k * k * (3 - 2 * k);
 }
 
-const blank = (a) => ({ n: a.n || 0, have: a.start ? [...a.start] : [], deals: [], card: null, rest: null, P: 0, T: 0, Q: 0, c: null, K: null, way: "", x: null, p: null, A: null, a: 0, b: 0 });
+const blank = (a) => ({ n: a.n || 0, have: a.start ? [...a.start] : [], deals: [], card: null, rest: null, P: 0, T: 0, Q: 0, S: 0, e: 0, parts: [], f: null, c: null, K: null, way: "", x: null, p: null, A: null, a: 0, b: 0 });
 
 export function setAct(w, i, fresh) {
   const spec = LEVELS[w.level][i];
@@ -70,11 +70,15 @@ export function setAct(w, i, fresh) {
   w.res = null;
   w.neck = 0;
   w.v = 0;
+  w.pos = place(w.act).from;
+  w.floats = hang(w, 3);
+}
+/** n glass floats, evenly along the way of the head. */
+function hang(w, n) {
   const g = place(w.act);
-  w.pos = g.from;
   const h0 = headAt(w, g);
   const h1 = Math.min(h0 + g.to - g.from, g.x1 - 0.35 * g.u);
-  w.floats = [0.25, 0.55, 0.85].map((k, j) => ({ x: q(h0 + (h1 - h0) * k), y: (j * 7 + i * 3) % 3, got: 0 }));
+  return Array.from({ length: n }, (_, j) => ({ x: q(h0 + (h1 - h0) * (n < 2 ? 0.5 : 0.25 + (0.6 * j) / (n - 1))), y: (j * 7 + w.ai * 3) % 3, got: 0 }));
 }
 
 export function createWorld(level, seed) {
@@ -85,6 +89,8 @@ export function createWorld(level, seed) {
   return w;
 }
 
+/** Ten canes of one size are one of the next: a leg never takes more than nine. */
+export const MOST = 9;
 /** Would this deal end the work at the bench? The sled runs dry, or comes back wrong. */
 export function dealBreaks(w, d) {
   const have = w.set.have[w.set.deals.length];
@@ -94,7 +100,7 @@ export function dealBreaks(w, d) {
 function deal(w, d, events) {
   const { act: a, set } = w;
   const i = set.deals.length;
-  if (w.phase !== "walk" || i >= a.sizes.length || !set.n) return;
+  if (w.phase !== "walk" || i >= a.sizes.length || !set.n || d.each > MOST) return;
   const have = set.have[i];
   const breaks = dealBreaks(w, d);
   set.deals.push({ each: d.each, have, ...(d.load === undefined ? {} : { load: d.load }) });
@@ -104,12 +110,15 @@ function deal(w, d, events) {
 }
 
 function let_go(w, events) {
+  (w.old[w.ai] ||= []).push(sign(w.act));
+  w.act = settled(w.act, w.set);
   w.res = judge(w.act, w.set);
   w.auto = null;
   w.phase = w.act.k === "strides" ? "ride" : "stand";
   w.t = 0;
   w.v = 0;
-  (w.old[w.ai] ||= []).push(sign(w.act));
+  // The first creature carries a glass float for every front leg the student gave it.
+  if (w.act.k === "legs" && w.act.depth && !w.act.branch && w.res.ok) w.floats = hang(w, w.set.n);
   events.push({ type: "letgo" });
 }
 
@@ -128,9 +137,9 @@ const summary = (w) => {
   const s = w.set;
   switch (w.act.k) {
     case "legs": return { legs: s.n, each: s.deals.map((d) => d.each), card: s.card, left: s.rest };
-    case "strides": return { pins: s.P / MICRO, teeth: s.T / MICRO, boards: s.Q / MICRO };
-    case "spine": return { fetched: s.c, cable: s.K === null ? null : s.K / MICRO, way: s.way, cut: s.x === null ? null : s.x / MICRO };
-    default: return { patches: s.p, reed: s.A === null ? null : s.A / MICRO, sides: [s.a / MICRO, s.b / MICRO] };
+    case "strides": return { stride: w.act.S / 1000, tooth: s.e / 1000, pins: s.P / MICRO, teeth: s.T / MICRO, boards: s.Q / MICRO };
+    case "spine": return { parts: w.act.parts, fetched: s.c, cable: s.K === null ? null : s.K / MICRO, way: s.way, cut: s.x === null ? null : s.x / MICRO };
+    default: return { frame: s.f, patches: s.p, reed: s.A === null ? null : s.A / MICRO, sides: [s.a / MICRO, s.b / MICRO] };
   }
 };
 
@@ -244,7 +253,7 @@ function commit(w, v, events) {
   const { act: a, set } = w;
   if (w.phase !== "walk") return;
   if (a.k === "legs" && set.deals.length < a.sizes.length) return;
-  for (const k of ["card", "rest", "P", "T", "Q", "c", "K", "way", "x", "p", "A", "a", "b"]) if (v[k] !== undefined) set[k] = v[k];
+  for (const k of ["card", "rest", "P", "T", "Q", "S", "e", "parts", "f", "c", "K", "way", "x", "p", "A", "a", "b"]) if (v[k] !== undefined) set[k] = v[k];
   let_go(w, events);
 }
 

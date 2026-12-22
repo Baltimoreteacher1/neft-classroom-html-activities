@@ -5,9 +5,12 @@
 // New numbers after a miss are of the same difficulty (the unit test holds them to it).
 //
 //   legs     N cm of cane, n front legs (n = 0: the student decides); depth, branch in cm
-//   strides  C mm of soft mud, S mm in one stride; only: the cord is cut already; room: most pins that fit
-//   spine    way "join" (parts), "saw" (pole, need), "choose" (spar or mast, need) in cm; trays: fetch by size
-//   mat      a x b in mm (given), or A mm2 between rocks ga x gb (the student decides)
+//   strides  C mm of soft mud, S mm in one stride; only: the cord is cut already; room: most pins that fit;
+//            pick: the student decides the stride (up to hi mm, with at most max boards)
+//   spine    way "join" (parts), "saw" (pole, need), "choose" (spar or mast, need) in cm; trays: fetch by size;
+//            from: the student picks two of these parts, for a spine of lo to hi
+//   mat      a x b in mm (given), or A mm2 between rocks ga x gb (the student decides),
+//            or one of the frames, for a mat of lo to hi mm2
 
 import { digits, places } from "./math.js";
 
@@ -39,13 +42,14 @@ export function longWay(N, n) {
     return { have, each, left };
   });
 }
-const even = (r) => {
-  const n = int(r, 2, 3);
-  const top = n === 2 ? 4 : 3;
-  return legs(n * (int(r, 1, top) * 100 + int(r, 1, top) * 10 + int(r, 1, top)), n);
-};
-const evenOk = (a) => new Set(digitsOf(a.N / a.n)).size > 1;
 const noZero = (q) => !String(q).includes("0");
+/** The first creature: any number of legs that keeps the hull dry will do, and two is the easy way. */
+const first = (N, depth) => legs(N, 0, { depth });
+const firstOk = (a) => {
+  const ns = fits(a);
+  return ns.length >= 2 && ns.length <= 4 && ns.every((n) => noZero(Math.floor(a.N / n)) && Math.floor(a.N / n) - a.depth >= 3) && new Set(digitsOf(a.N)).size > 1;
+};
+const firstLegs = (r) => first(200 * int(r, 2, 4) + 20 * int(r, 1, 4) + 2 * int(r, 1, 4), 10 * int(r, 12, 17));
 const shared = (r) => {
   const n = int(r, 3, 6);
   return legs(n * int(r, 124, 299), n);
@@ -65,7 +69,7 @@ const wide = (r) => {
 };
 const wideOk = (a) => noZero(a.N / a.n) && a.N < 3200;
 /** How many front legs keep the hull dry and the drum wet. */
-export const fits = (a) => span(2, 30).filter((n) => Math.floor(a.N / n) > a.depth && Math.floor(a.N / n) < a.branch);
+export const fits = (a) => span(2, 30).filter((n) => Math.floor(a.N / n) > a.depth && (!a.branch || Math.floor(a.N / n) < a.branch));
 const suit = (r) => {
   // Aim at a number of legs first, so that no number of legs suits most creatures.
   const depth = 10 * int(r, 11, 16);
@@ -95,10 +99,13 @@ const run = (r, sizes, lo, hi, o) => {
 };
 const T1 = span(3, 9).map((x) => x * 100); // 0.3 .. 0.9
 const H2 = [12, 14, 15, 16, 18, 24, 25, 32, 35, 36, 45].map((x) => x * 10);
-/** Pins a drum of this room can take for a stride: every whole number of pins with a whole number of teeth. */
-export function pairs(a) {
-  return span(3, a.room || 20).filter((p) => Number.isInteger((need(a) * p)) && (a.S / p) % 1 === 0);
-}
+/** The cords on the rack: how far apart their teeth are, in mm. */
+export const coils = (a) => (a.only ? [] : a.room ? [30, 40, 50] : [100, 10]);
+/** The cords that measure the stride with a whole number of pins the drum has room for. */
+export const measures = (a) => coils(a).filter((e) => a.S % e === 0 && a.S / e >= (a.room ? 3 : 1) && a.S / e <= (a.room || 900));
+/** Boards and strides that fit a channel when the student decides the stride: [stride in mm, boards]. */
+export const treads = (a) => span(1, a.max).map((q) => [a.C / q, q]).filter(([s]) => s % 10 === 0 && s <= a.hi);
+const tread = (C, hi, max) => strides(C, 0, { only: 1, pick: 1, hi, max });
 /** Strides in hundredths that go evenly into whole metres. */
 const WHOLE = [12, 15, 16, 24, 25, 35, 36, 45, 55, 65, 75, 85, 95].map((x) => x * 10);
 const ROOMY = [24, 25, 28, 32, 35, 36, 42, 44, 45, 48, 52, 54, 55, 56, 63, 64, 65, 72, 75].map((x) => x * 10);
@@ -106,6 +113,19 @@ const ROOMY = [24, 25, 28, 32, 35, 36, 42, 44, 45, 48, 52, 54, 55, 56, 63, 64, 6
 // ---------- 2-11 spine ----------
 const spine = (o) => ({ k: "spine", trays: 0, ...o });
 const join = (parts, trays) => spine({ way: "join", parts, need: parts.reduce((s, x) => s + x, 0), trays });
+const among = (from, lo, hi) => spine({ way: "join", from, lo, hi, parts: [], need: 0, trays: 1 });
+const PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
+/** The pairs of parts that make a spine the coat can take. */
+export const duos = (a) => PAIRS.filter(([i, j]) => a.from[i] + a.from[j] >= a.lo && a.from[i] + a.from[j] <= a.hi);
+const amongOk = (a) => {
+  const ok = duos(a);
+  const sums = PAIRS.map(([i, j]) => a.from[i] + a.from[j]);
+  return ok.length === 2 && ok.every(([i, j]) => i < 2 && j > 1 && joinBig(join([a.from[i], a.from[j]], 1))) && sums.every((s) => (s >= a.lo && s <= a.hi) || s < a.lo - 15 || s > a.hi + 15) && new Set(a.from).size === 4;
+};
+const amongR = (r) => {
+  const lo = 50 * int(r, 14, 20);
+  return among([int(r, 32, 79) * 10, int(r, 32, 79) * 10, int(r, 131, 479), int(r, 131, 479)], lo, lo + 100);
+};
 const saw = (pole, need) => spine({ way: "saw", pole, need, x: pole - need });
 const either = (need, spar, mast) => spine({ way: "choose", need, spar, mast });
 export const digitsAt = (cm, p) => Math.floor(cm / p) % 10;
@@ -113,6 +133,17 @@ export const digitsAt = (cm, p) => Math.floor(cm / p) % 10;
 // ---------- 2-12 mat ----------
 const mat = (a, b, o = {}) => ({ k: "mat", a, b, calf: 0, ...o });
 const suited = (A, ga, gb) => ({ k: "mat", a: 0, b: 0, A, ga, gb, calf: 0 });
+const offer = (frames, lo, hi) => ({ k: "mat", a: 0, b: 0, frames, lo, hi, calf: 0 });
+/** The frames on offer that make a mat the creature can use. */
+export const suits = (a) => a.frames.filter(([x, y]) => x * y >= a.lo && x * y <= a.hi);
+const offers = (r) => {
+  const lo = int(r, 5, 11) * 5e4;
+  return offer(span(1, 4).map(() => [int(r, 11, 23) * 100, int(r, 2, 6) * 100]), lo, lo + 15e4);
+};
+const offersOk = (a) => {
+  const ps = a.frames.map(([x, y]) => x * y);
+  return suits(a).length === 2 && new Set(ps).size === 4 && ps.every((p) => p !== a.lo && p !== a.hi) && ps.some((p) => p < a.lo) && ps.some((p) => p > a.hi) && a.frames.every(([x, y]) => x % 1000 && (x * y) % 1e5 && x * y <= 99e4);
+};
 /** Exact sides in whole centimetres that pass between the rocks. */
 export function sides(a) {
   const out = [];
@@ -135,7 +166,7 @@ export const patches = (a) => digits(a.a) * digits(a.b);
 export const LEVELS = [
   // 2-6 First Legs
   [
-    { first: legs(846, 2), make: (r) => until(r, even, evenOk) },
+    { first: first(846, 150), make: (r) => until(r, firstLegs, firstOk) },
     { first: legs(936, 4), make: (r) => until(r, shared, sharedOk) },
     { first: legs(1375, 5), make: (r) => until(r, tooFew, tooFewOk) },
   ],
@@ -152,7 +183,7 @@ export const LEVELS = [
   ],
   // 2-7 One Board, One Stride
   [
-    { first: strides(8400, 2100, { only: 1 }), make: (r) => until(r, () => run(r, span(5, 17).map((x) => x * 100), 7, 18, { only: 1 }), (a) => a.C <= 11900 && a.C >= 4000 && a.S % 1000 && a.C % 1000 && need(a) !== a.S / 100) },
+    { first: tread(8400, 1300, 9), make: (r) => until(r, () => tread(100 * int(r, 41, 113), 100 * int(r, 10, 13), int(r, 7, 9)), (a) => a.C % 1000 && treads(a).filter(([s]) => s % 1000).length >= 2) },
     { first: strides(7200, 600), make: (r) => until(r, () => run(r, T1, 8, 19), (a) => a.C % 1000 && a.C >= 4000 && a.C <= 10800) },
     { first: strides(3250, 250), make: (r) => until(r, () => run(r, H2, 11, 26), (a) => places(a.C) === 2 && a.C >= 2800 && a.C <= 7000 && a.C >= 10 * a.S) },
   ],
@@ -160,7 +191,7 @@ export const LEVELS = [
   [
     {
       first: strides(7200, 450, { room: 20 }),
-      make: (r) => until(r, () => run(r, ROOMY, 11, 28, { room: 20 }), (a) => places(a.C) >= 1 && a.C <= 10800 && pairs(a).length >= 2 && a.S / 10 > 20 && need(a) !== a.S / 10),
+      make: (r) => until(r, () => run(r, ROOMY, 11, 28, { room: 20 }), (a) => places(a.C) >= 1 && a.C <= 10800 && measures(a).length >= 1 && measures(a).length <= 2 && a.S / 10 > 20 && need(a) !== a.S / 10),
     },
     {
       first: strides(1440, 45, { calf: 1, only: 1, pC: 7200, pS: 450 }),
@@ -175,12 +206,12 @@ export const LEVELS = [
   ],
   // 2-11 Neck and Back
   [
-    { first: join([640, 275], 1), make: (r) => until(r, () => join([int(r, 32, 79) * 10, int(r, 131, 479)], 1), joinBig) },
+    { first: among([640, 460, 275, 487], 900, 1000), make: (r) => until(r, amongR, amongOk) },
     { first: saw(1260, 835), make: (r) => until(r, () => saw(int(r, 91, 139) * 10, int(r, 611, 949)), sawOk) },
   ],
   // 2-11 Same Spine, Two Ways
   [
-    { first: either(982, 607, 1530), make: (r) => until(r, () => either(int(r, 811, 1190), int(r, 402, 709), int(r, 131, 179) * 10), eitherOk) },
+    { first: either(982, 607, 1430), make: (r) => until(r, () => either(int(r, 811, 1190), int(r, 402, 709), int(r, 121, 145) * 10), eitherOk) },
     { first: join([460, 85, 307], 0), make: (r) => until(r, () => join([int(r, 31, 59) * 10, int(r, 61, 98), int(r, 201, 409)], 0), threeOk) },
   ],
   // 2-11 Fingers for Arms
@@ -191,7 +222,7 @@ export const LEVELS = [
   ],
   // 2-12 Count the Patches
   [
-    { first: mat(1200, 300), make: (r) => until(r, () => mat(int(r, 11, 19) * 100, int(r, 2, 8) * 100), (a) => patches(a) >= 24 && patches(a) <= 99 && patches(a) % 10) },
+    { first: offer([[1300, 200], [1200, 300], [1800, 400], [1400, 300]], 3e5, 45e4), make: (r) => until(r, offers, offersOk) },
     { first: mat(1300, 250), make: (r) => until(r, () => mat(int(r, 11, 19) * 100, int(r, 12, 46) * 10), (a) => a.b % 100 && patches(a) >= 200 && patches(a) <= 640) },
   ],
   // 2-12 A Mat to Suit
@@ -240,5 +271,16 @@ function young(r) {
   return mat(pa / 10, pb / 10, { calf: 1, pa, pb });
 }
 
+/** The act with the student's own choice in it: the stride, the two parts or the frame. */
+export function settled(a, set) {
+  if (a.pick && set.S) return { ...a, S: set.S / 1000 };
+  if (a.from && set.parts?.length === 2) {
+    const parts = set.parts.map((i) => a.from[i]);
+    return { ...a, parts, need: parts[0] + parts[1] };
+  }
+  const f = a.frames?.[set.f];
+  return f ? { ...a, a: f[0], b: f[1] } : a;
+}
+
 /** One act in words that never repeat: used to keep numbers a student has watched from coming back. */
-export const sign = (a) => [a.k, a.N, a.n, a.depth, a.C, a.S, (a.parts || []).join("+"), a.pole, a.need, a.spar, a.mast, a.a, a.b, a.A].filter((x) => x !== undefined).join(":");
+export const sign = (a) => (a.pick ? [a.k, a.C, a.hi, a.max] : a.from ? [a.k, a.from.join("/"), a.lo] : a.frames ? [a.k, a.frames.join("/"), a.lo] : [a.k, a.N, a.n, a.depth, a.C, a.S, (a.parts || []).join("+"), a.pole, a.need, a.spar, a.mast, a.a, a.b, a.A]).filter((x) => x !== undefined).join(":");

@@ -34,16 +34,22 @@ export async function drive({ host, u, fail, axe }) {
     if ((await u("window.legs.bench()")) !== "panel") return fail("the bench did not open");
     if (look) await look();
     const { act } = await world();
+    // The first creature: the student decides how many front legs. Three, not the easy two.
+    const legs = act.n || 3;
+    if (!act.n) {
+      await type("n", legs);
+      await press("Set the legs");
+    }
     for (let i = 0; i < act.sizes.length; i++) {
       const { set } = await world();
-      const each = Math.floor(set.have[i] / act.n);
+      const each = Math.floor(set.have[i] / legs);
       if (!each && i < act.sizes.length - 1) await press("Snap them all");
       else {
         await type("each", each);
         await press("Send the sled");
       }
     }
-    const right = act.N / act.n;
+    const right = Math.floor(act.N / legs);
     await type("card", card ?? right);
     await press("Raise the creature");
     return act;

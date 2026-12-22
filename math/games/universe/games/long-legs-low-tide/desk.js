@@ -3,9 +3,10 @@
 
 import { motion } from "../../runtime/cast.js";
 import { clamp01, inOut } from "../../runtime/feel.js";
-import { alpha, mix } from "../../runtime/palette.js";
+import { alpha } from "../../runtime/palette.js";
 import { bake } from "./scenery.js";
 import { canes, CANE, DYES, Head } from "./creature.js";
+import { settled } from "./acts.js";
 import { digits, metres, places } from "./math.js";
 
 const TAU = Math.PI * 2;
@@ -31,7 +32,7 @@ export function room(view, cover) {
   return { x: 12, y: wide ? 78 : view.mode === "stack" ? 8 : 8, r: view.W - cover.r - 10, b: view.H - cover.b - 8 };
 }
 
-export function drawDesk(ctx, w, view, cover, t, draft) {
+export function drawDesk(ctx, w, view, cover, t, draft, say) {
   const q = room(view, cover);
   const [W, H] = [q.r - q.x, q.b - q.y];
   if (W < 120 || H < 80) return;
@@ -69,7 +70,7 @@ export function drawDesk(ctx, w, view, cover, t, draft) {
   ctx.roundRect(q.x, q.y, W, H, 14);
   ctx.clip();
   const box = { x: q.x + 16, y: q.y + 14, w: W - 32, h: H - 28 };
-  ({ legs: legsDesk, strides: stridesDesk, spine: spineDesk, mat: matDesk })[w.act.k](ctx, w.act, w.set, box, t, draft || {});
+  ({ legs: legsDesk, strides: stridesDesk, spine: spineDesk, mat: matDesk })[w.act.k](ctx, settled(w.act, draft || {}), w.set, box, t, draft || {}, say);
   ctx.restore();
 }
 
@@ -286,8 +287,8 @@ function stridesDesk(ctx, a, _set, b, t, draft) {
 function spineDesk(ctx, a, _set, b, t, draft) {
   if (!a.trays && b.h > 200) watch(ctx, b, t, draft.x > 0 || draft.K > 0);
   // The poles at one true scale; under them what the student fetched, or where the saw stands.
-  const list = a.way === "join" ? a.parts : a.way === "saw" ? [a.pole] : [a.spar, a.mast];
-  const most = a.way === "join" ? a.parts.reduce((s, x) => s + x, 0) : Math.max(...list);
+  const list = a.way === "join" ? (a.parts.length ? a.parts : a.from) : a.way === "saw" ? [a.pole] : [a.spar, a.mast];
+  const most = a.parts?.length ? a.parts.reduce((s, x) => s + x, 0) : Math.max(...list);
   const k = (b.w - 8) / most;
   const top = Math.min(34, b.h * 0.16);
   list.forEach((p, i) => {
@@ -314,7 +315,7 @@ function spineDesk(ctx, a, _set, b, t, draft) {
     }
     if (a.way === "choose" && draft.way === "spar" && i === 0 && draft.x > 0) canes(ctx, [x + p * k + 3, y, x + (p + draft.x / 1e4) * k, y], Math.min(11, top * 0.34), true);
   });
-  if (!a.trays) return;
+  if (!a.trays || !a.parts.length) return;
   const y = b.y + 24 + list.length * (top + 12);
   const h = b.b === undefined ? b.h - (y - b.y) : 0;
   if (h < 46) return;
@@ -328,7 +329,30 @@ function spineDesk(ctx, a, _set, b, t, draft) {
   });
 }
 
-function matDesk(ctx, a, _set, b, t, draft) {
+/** What one square meter shows: its side on the screen and one patch at true size in it. No lines to count. */
+export function meter(a, s) {
+  return { s, w: s / 10 ** places(a.a), h: s / 10 ** places(a.b) };
+}
+export function matDesk(ctx, a, _set, b, t, draft, say) {
+  if (a.frames && !a.a) {
+    // The frames on offer, all at one scale.
+    const rows = a.frames.length;
+    const long = Math.max(...a.frames.map((f) => f[0]));
+    const deep = a.frames.reduce((s, f) => s + f[1], 0);
+    const k = Math.min((b.w - 12) / long, Math.max(20, b.h - rows * 32) / deep, 0.3);
+    let y = b.y + 4;
+    for (const [x, d] of a.frames) {
+      words(ctx, say("frame", { a: metres(x), b: metres(d) }), b.x + 5, y + 8, { a: "left" });
+      y += 22;
+      ctx.fillStyle = "#0b2c36";
+      ctx.fillRect(b.x + 5, y, x * k, d * k);
+      ctx.strokeStyle = CANE.tone;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(b.x + 5, y, x * k, d * k);
+      y += d * k + 10;
+    }
+    return;
+  }
   if (a.A) {
     // Typed sides beside the opening between the rocks, at one scale.
     const k = Math.min((b.w - 12) / 3000, (b.h - 34) / 2100);
@@ -338,7 +362,7 @@ function matDesk(ctx, a, _set, b, t, draft) {
     ctx.lineWidth = 2.5;
     ctx.strokeRect(x, y, a.ga * k, a.gb * k);
     ctx.setLineDash([]);
-    words(ctx, `${metres(a.ga)} m × ${metres(a.gb)} m`, x, b.y + 9, { a: "left" });
+    words(ctx, say("gap", { ga: metres(a.ga), gb: metres(a.gb) }), x, b.y + 9, { a: "left", max: b.w - 8 });
     const [p, q] = [Math.min(9000, (draft.a || 0) / 1000), Math.min(9000, (draft.b || 0) / 1000)];
     if (p && q) weave(ctx, x, y, p * k, q * k, 100 * k);
     return;
@@ -385,25 +409,12 @@ function matDesk(ctx, a, _set, b, t, draft) {
     ctx.fillRect(x, sy, s, s);
     ctx.strokeStyle = "#f2c15b";
     ctx.lineWidth = 2.5;
-    ctx.strokeRect(x, sy, s, s);
+    ctx.strokeRect(x - 1.5, sy - 1.5, s + 3, s + 3); // around the square, not over its edge
     words(ctx, "1 m²", x + s / 2, sy - 12);
-    const [pw, ph] = [s / 10 ** places(a.a), s / 10 ** places(a.b)];
-    ctx.fillStyle = "#ffe3a0";
-    ctx.fillRect(x, sy, Math.max(1.6, pw), Math.max(1.6, ph));
-    ctx.strokeStyle = mix("#f2c15b", "#123d47", 0.5);
-    ctx.lineWidth = 0.8;
-    if (pw >= 3 && ph >= 1.4) {
-      ctx.beginPath();
-      for (let i = 1; i < s / pw - 0.5; i++) {
-        ctx.moveTo(x + i * pw, sy);
-        ctx.lineTo(x + i * pw, sy + s);
-      }
-      for (let i = 1; i < s / ph - 0.5 && ph > 3; i++) {
-        ctx.moveTo(x, sy + i * ph);
-        ctx.lineTo(x + s, sy + i * ph);
-      }
-      ctx.stroke();
-    }
+    // One patch at its true size, alone: how many of them there are is the student's to say.
+    const one = meter(a, s);
+    ctx.fillStyle = "#fff4d6";
+    ctx.fillRect(x, sy, one.w, one.h);
   }
 }
 function weave(ctx, x, y, w, h, s) {

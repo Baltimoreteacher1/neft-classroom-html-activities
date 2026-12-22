@@ -3,7 +3,7 @@
 // judge(a, set) is pure: the numbers of the act and what the student set. Every line after
 // a miss carries its own claim, and a line is only used when its claim holds.
 
-import { patches } from "./acts.js";
+import { patches, settled } from "./acts.js";
 import { digits, MICRO, metres, places, show, tens } from "./math.js";
 
 const ADDED = "op-added-instead-of-multiplied";
@@ -33,7 +33,7 @@ function legs(a, set) {
     if (oneGap(a, set, leg) && set.card === noZeros(leg)) return { key: "whyZero", vars: { card: set.card }, tag: "division-quotient-missing-zero" };
     return { key: set.card < leg ? "whyCardShort" : "whyCardLong", vars: { card: set.card } };
   }
-  if (a.depth && set.rest !== over) return { key: "whyRest", vars: { rest: set.rest } };
+  if (a.branch && set.rest !== over) return { key: "whyRest", vars: { rest: set.rest } };
   if (a.depth && leg <= a.depth) return { key: "whyFlood", vars: { leg, depth: a.depth } };
   if (a.branch && leg >= a.branch) return { key: "whyDryDrum", vars: { leg, branch: a.branch } };
   return null;
@@ -49,6 +49,8 @@ export function stop(a, set) {
   const n = need(a);
   const r = driven(a, set);
   const q = set.Q / MICRO;
+  // One turn of the drum is one step, as long as its pins reach: any other length misses the board.
+  if (!a.only && set.P * set.e !== a.S * MICRO) return { at: 0.5, why: "drum" };
   const cord = near(r, n) ? n : r;
   if (cord < n && cord <= q) return { at: cord, why: "cord" };
   if (q < n) return { at: q, why: "board" };
@@ -61,8 +63,12 @@ function strides(a, set) {
   const s = stop(a, set);
   const vars = { Q: show(set.Q), P: set.P ? show(set.P) : "", T: set.T ? show(set.T) : "", n: Math.floor(s.at + 1e-9) };
   if (!s.why) return null;
+  if (s.why === "drum") {
+    const [round, long] = [set.P * set.e, set.T * set.e];
+    if (round === a.C * MICRO && long === a.S * MICRO) return { key: "whyOrder", vars, tag: "op-reversed-division" };
+    return { key: "whyDrum", vars: { ...vars, e: metres(set.e), d: show(round / 1000), S: metres(a.S) }, tag: tens(round, a.S * MICRO) !== null ? PLACE : undefined };
+  }
   if (s.why === "cord" || s.why === "long") {
-    if (near(driven(a, set) * n, 1)) return { key: "whyOrder", vars, tag: "op-reversed-division" };
     const tag = tens(driven(a, set), n) !== null ? PLACE : undefined;
     if (s.why === "long") return { key: "whyCordLong", vars, tag };
     return { key: s.at < 1 ? "whyNoStep" : "whyCordShort", vars, tag };
@@ -120,6 +126,8 @@ function spine(a, set) {
     const tag = tens(set.K, want) !== null ? PLACE : undefined;
     return { key: set.K < want ? "whyCableShort" : "whyCableLong", vars, tag };
   }
+  if (a.from && a.need < a.lo) return { key: "whySpineShort", vars: { R: show(want), lo: metres(a.lo * 10) } };
+  if (a.from && a.need > a.hi) return { key: "whySpineLong", vars: { R: show(want), hi: metres(a.hi * 10) } };
   return null;
 }
 /** Every column taken larger minus smaller: what comes out when nothing is snapped. */
@@ -157,13 +165,18 @@ function mat(a, set) {
     if (set.p === digits(a.a) + digits(a.b)) return { key: "whyAdded", vars, tag: ADDED };
     return { key: set.p < p ? "whyFewPatches" : "whyManyPatches", vars };
   }
-  if (set.A === real) return null;
+  if (set.A === real) {
+    if (a.frames && real < a.lo) return { key: "whyMatSmall", vars: { A: show(real), lo: show(a.lo) } };
+    if (a.frames && real > a.hi) return { key: "whyMatLarge", vars: { A: show(real), hi: show(a.hi) } };
+    return null;
+  }
   const tag = tens(set.A, real) !== null ? PLACE : undefined;
   return { key: set.A < real ? "whyReedLess" : "whyReedMore", vars, tag };
 }
 
 /** @returns {{ ok: boolean, key: string, vars: any, tag?: string }} */
-export function judge(a, set) {
+export function judge(act, set) {
+  const a = settled(act, set);
   const miss = { legs, strides, spine, mat }[a.k](a, set);
   if (miss) return { ok: false, vars: {}, ...miss };
   return { ok: true, key: a.calf ? (a.k === "mat" ? "okCalfMat" : "okCalf") : `ok${a.k[0].toUpperCase()}${a.k.slice(1)}`, vars: {} };
