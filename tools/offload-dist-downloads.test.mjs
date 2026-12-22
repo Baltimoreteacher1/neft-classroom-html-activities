@@ -4,7 +4,7 @@ import { basename } from "node:path";
 import { isMedia, mediaKey } from "../functions/_lib/r2-media.js";
 import { downloadKey } from "../functions/lessons/[[path]].js";
 import { LESSONS_DIR } from "./lib/curriculum-source.mjs";
-import { isOffloadable, planOffload } from "./lib/r2-offload.mjs";
+import { holdDate, isOffloadable, planOffload } from "./lib/r2-offload.mjs";
 
 const L = basename(LESSONS_DIR);
 const P = (rest) => `${L}/${rest}`;
@@ -155,3 +155,13 @@ for (const p of [
   assert.equal((await ask("/curriculum/x/a.webp", 404, "POST")).status, 404);
 }
 console.log("offload-dist-downloads: site media rules and fallback hold.");
+
+// An edited file stays static until its hold passes.
+{
+  const file = [{ rel: "curriculum/x/a.webp", hash: "new" }];
+  const at = (holdUntil) =>
+    planOffload(file, { [file[0].rel]: { sha256: "new", holdUntil } }).drop.length;
+  assert.equal(at(holdDate()), 0, "held");
+  assert.equal(at("2000-01-01"), 1, "hold passed");
+}
+console.log("offload-dist-downloads: recently edited files stay static.");

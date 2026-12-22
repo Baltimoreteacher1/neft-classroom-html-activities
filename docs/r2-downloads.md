@@ -35,3 +35,6 @@ A new or changed file stays in `dist/` until uploaded, so nothing breaks if you 
     npm run build && node tools/upload-downloads-to-r2.mjs --media
 
 Commit `data/r2-offload-manifest.json`. A new folder with its own `[[path]].js` Function must call `withR2Media`.
+
+An edited file is held in `dist/` for 14 days after upload (`holdUntil` in the manifest): Pages can keep serving the
+previous static copy of a removed file for up to a week, so the current one must be published until that has passed.

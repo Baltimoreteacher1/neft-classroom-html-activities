@@ -32,6 +32,7 @@ import { LESSONS_DIR } from "./lib/curriculum-source.mjs";
 import {
   BUCKET,
   contentType,
+  holdDate,
   isLessonDownload,
   isOffloadable,
   MANIFEST,
@@ -233,7 +234,9 @@ async function main() {
               contentType(f.rel),
               where,
             );
-          manifest.files[f.rel] = { sha256: f.hash, size: f.size };
+          // Changed bytes at a known address: keep the file static for a while (HOLD_DAYS).
+          const held = manifest.files[f.rel] ? { holdUntil: holdDate() } : {};
+          manifest.files[f.rel] = { sha256: f.hash, size: f.size, ...held };
           if (++done % 100 === 0) {
             save();
             console.log(`  ${done}/${batch.length}`);
