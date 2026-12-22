@@ -206,3 +206,45 @@ test("saved hearts for 3D worlds survive a reload", async () => {
   const { cleanShelf } = await import("../save.js");
   assert.deepEqual(cleanShelf({ favorites: ["3d:glider", "match", "<b>"] }).favorites, ["3d:glider", "match"]);
 });
+
+test("hopper: the success line is a true statement for every jump, in both languages", () => {
+  const value = (text) => {
+    const m = text.replaceAll("−", "-").match(/^(-?)(?:(\d+) )?(\d+)(?:\/(\d+))?$/);
+    return (m[1] ? -1 : 1) * (Number(m[2] || 0) + Number(m[3]) / Number(m[4] || 1));
+  };
+  for (const grade of GRADES)
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const level = H.makeLevel(grade, seed % H.LEVELS, seededRandom(seed));
+      const path = H.solutions(level)[0];
+      const { stops } = H.travel(level, path);
+      path.forEach((index, i) => {
+        const card = level.cards[index];
+        const told = H.jumpTold(level, stops[i], card, stops[i + 1]);
+        both(told, `grade ${grade} seed ${seed}`);
+        if (grade !== 6) return assert.equal(told.en, `${level.text(stops[i])} ${card.label} = ${level.text(stops[i + 1])}`);
+        assert.doesNotMatch(`${told.en}${told.es}`, /[→←±=]/);
+        const move = told.en.match(/^From (\S+), (\d+) (right|left) is (\S+)$/);
+        const flip = told.en.match(/^The opposite of (\S+) is (\S+)$/);
+        if (move) assert.equal(value(move[1]) + (move[3] === "right" ? 1 : -1) * Number(move[2]), value(move[4]));
+        else assert.equal(value(flip[1]) + value(flip[2]), 0);
+      });
+    }
+});
+
+test("claim: both sides get the same number of turns unless the city is full", () => {
+  for (const grade of GRADES)
+    for (let seed = 1; seed <= 120; seed += 1) {
+      const rng = seededRandom(seed);
+      let city = C.emptyCity();
+      const turns = [0, 0];
+      for (let turn = 0; turn < C.turnsFor(grade) * 2; turn += 1) {
+        const roll = C.fittingRoll(grade, city, rng);
+        if (!roll) continue;
+        const m = C.robotMove(city, roll, rng);
+        city = C.claim(city, m.x, m.z, m.l, m.w, 1 + (turn % 2));
+        turns[turn % 2] += 1;
+      }
+      if (turns[0] !== turns[1]) assert.ok(city.flat().every(Boolean) || grade <= 2, `grade ${grade} seed ${seed}: ${turns}`);
+      if (grade <= 2) assert.equal(turns[0], turns[1]);
+    }
+});

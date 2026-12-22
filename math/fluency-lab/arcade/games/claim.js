@@ -117,6 +117,7 @@ export function play(ctx) {
     roll = fittingRoll(ctx.grade, city, ctx.rng);
     if (!roll) {
       // Only when neither side can build does the game stop early.
+      phase = "skip";
       skipped += 1;
       if (skipped > 1) return end();
       ctx.say(L(`${nameOf(who).en}: nothing fits this turn.`, `${nameOf(who).es}: no cabe nada en este turno.`));
@@ -136,7 +137,7 @@ export function play(ctx) {
   }
   function task() {
     if (roll.mode === "strip") return L(`Build a row for ${roll.a} + ${roll.b} squares`, `Construye una fila para ${roll.a} + ${roll.b} cuadrados`);
-    if (roll.mode === "array") return L(`Build ${roll.a} rows of ${roll.b}`, `Construye ${roll.a} filas de ${roll.b}`);
+    if (roll.mode === "array") return L(`Build ${roll.a} ${roll.a === 1 ? "row" : "rows"} of ${roll.b}`, `Construye ${roll.a} ${roll.a === 1 ? "fila" : "filas"} de ${roll.b}`);
     return L(`Build a rectangle with an area of ${roll.area}`, `Construye un rectángulo con un área de ${roll.area}`);
   }
   const moveKeys = () => `<div class="ar-pad" role="group" aria-label="${esc(pick(L("Move the plan", "Mover el plano")))}">${[["ArrowLeft", "←", L("Left", "Izquierda")], ["ArrowUp", "↑", L("Up", "Arriba")], ["ArrowDown", "↓", L("Down", "Abajo")], ["ArrowRight", "→", L("Right", "Derecha")]].map(([k, s, n]) => `<button type="button" class="ar-btn" data-nudge="${k}" aria-label="${esc(pick(n))}">${s}</button>`).join("")}</div>`;
@@ -205,7 +206,8 @@ export function play(ctx) {
   }
   function help() {
     if (roll.mode === "strip") return ctx.say(L(`Start at ${Math.max(roll.a, roll.b)}. Count on ${Math.min(roll.a, roll.b)} more.`, `Empieza en ${Math.max(roll.a, roll.b)}. Cuenta ${Math.min(roll.a, roll.b)} más.`));
-    const part = Math.max(1, roll.a - 1);
+    if (roll.a === 1) return ctx.say(L("There is only one row. Count the squares in it.", "Hay una sola fila. Cuenta sus cuadrados."));
+    const part = roll.a - 1;
     ctx.say(L(`${part} ${part === 1 ? "row" : "rows"} of ${roll.b} is ${part * roll.b}. Now add one more row of ${roll.b}.`, `${part} ${part === 1 ? "fila" : "filas"} de ${roll.b} son ${part * roll.b}. Ahora suma una fila más de ${roll.b}.`));
   }
   async function finishTurn() {

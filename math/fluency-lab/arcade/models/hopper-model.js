@@ -84,3 +84,12 @@ export const cardSpoken = (card, line) =>
         ? L(`${card.v} right`, `${card.v} a la derecha`)
         : L(`${-card.v} left`, `${-card.v} a la izquierda`)
     : L(card.label, card.label);
+
+// One jump, told as a true statement. Arrow cards are moves, not operations, so grade 6 reads them in words.
+export function jumpTold(level, from, card, to) {
+  const [a, b] = [level.text(from), level.text(to)];
+  if (!level.words) return L(`${a} ${card.label} = ${b}`, `${a} ${card.label} = ${b}`);
+  if (card.kind === "mul") return L(`The opposite of ${a} is ${b}`, `El opuesto de ${a} es ${b}`);
+  const n = Math.abs(card.v);
+  return L(`From ${a}, ${n} ${card.v > 0 ? "right" : "left"} is ${b}`, `Desde ${a}, ${n} a la ${card.v > 0 ? "derecha" : "izquierda"} es ${b}`);
+}

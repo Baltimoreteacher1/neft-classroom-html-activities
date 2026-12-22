@@ -56,14 +56,23 @@ function everyRoll(grade) {
   for (let a = first; a <= top; a += 1) for (let b = grade <= 3 ? 1 : 2; b <= top; b += 1) out.push({ mode, a, b });
   return out;
 }
-// A roll that still fits the city, or null when nothing for this grade does.
+// Smaller buildings for a crowded city, so both sides keep getting the same number of turns.
+function smallRolls(grade) {
+  const mode = modeFor(grade);
+  if (mode === "area") return [1, 2, 3, 4, 5, 6].map((area) => ({ mode, area }));
+  return mode === "array" ? [1, 2, 3].flatMap((a) => [1, 2, 3].map((b) => ({ mode, a, b }))) : [];
+}
+// A roll that still fits the city, or null when nothing does.
 export function fittingRoll(grade, city, rng = Math.random) {
   for (let i = 0; i < 12; i += 1) {
     const roll = rollFor(grade, rng);
     if (canPlay(city, roll)) return roll;
   }
-  const left = everyRoll(grade).filter((roll) => canPlay(city, roll));
-  return left.length ? oneOf(left, rng) : null;
+  for (const rolls of [everyRoll(grade), smallRolls(grade)]) {
+    const left = rolls.filter((roll) => canPlay(city, roll));
+    if (left.length) return oneOf(left, rng);
+  }
+  return null;
 }
 // The robot mayor likes edges and neighbours, with some wandering so a careful player can win.
 export function robotMove(city, roll, rng = Math.random) {

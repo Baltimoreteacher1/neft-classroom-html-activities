@@ -166,10 +166,19 @@ export function play(ctx) {
     if (i > -1 && !boxes[i].open) lock(i);
     else map();
   }
+  // A tap on a tree, rock, chest or the beacon means "go beside it", never inside it.
+  const clearSpot = (x, z) => {
+    for (const [bx, bz, r] of [...BLOCKS, ...boxes.map((b) => [...b.at, 0.55])]) {
+      const d = Math.hypot(x - bx, z - bz);
+      const min = r + 0.4;
+      if (d < min) [x, z] = d > 0.01 ? [bx + ((x - bx) / d) * min, bz + ((z - bz) / d) * min] : [bx, bz + min];
+    }
+    return [x, z];
+  };
   const walkTo = (x, z) => {
     const d = Math.hypot(x, z);
     const k = d > R + 0.6 ? (R + 0.6) / d : 1;
-    hero.goal = [x * k, z * k];
+    hero.goal = clearSpot(x * k, z * k);
     stage?.draw();
   };
   function goTo(i) {

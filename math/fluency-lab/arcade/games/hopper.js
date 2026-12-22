@@ -1,7 +1,7 @@
 // Island Hopper: plan a path of jumps along a number line of islands, then watch the frog try it.
 import { THREE } from "../engine/stage3.js";
 import { Ico, Tube, burst, cloud, flag, frog, group, island, mat, mesh, palm, rock, sign, tree } from "../art/props.js";
-import { LEVELS, cardSpoken, makeLevel, solutions, travel } from "../models/hopper-model.js";
+import { LEVELS, cardSpoken, jumpTold, makeLevel, solutions, travel } from "../models/hopper-model.js";
 import { L, esc, pick } from "../kit.js";
 
 const GAP = 1.75;
@@ -181,8 +181,9 @@ export function play(ctx) {
       ctx.sound("good");
       ctx.banner(L("Landed!", "¡Llegó!"));
       // One equation per jump: cards apply in order, so they are never strung into one expression.
-      const sentence = path.map((card, i) => `${level.text(stops[i])} ${level.cards[card].label} = ${level.text(stops[i + 1])}`).join("; ");
-      ctx.say(L(`${sentence}. The frog reached the flag.`, `${sentence}. La rana llegó a la bandera.`), "good");
+      const told = path.map((card, i) => jumpTold(level, stops[i], level.cards[card], stops[i + 1]));
+      const line = (code) => told.map((t) => t[code]).join("; ");
+      ctx.say(L(`${line("en")}. The frog reached the flag.`, `${line("es")}. La rana llegó a la bandera.`), "good");
       if (world) await burst(stage, [X(last), 1, 0]);
       await ctx.wait(1100);
       if (!ctx.alive) return;
