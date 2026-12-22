@@ -1,23 +1,20 @@
 #!/usr/bin/env node
 /**
- * Put each lesson's Axiom City graphic novel on that lesson's row in /curriculum/units/.
+ * Put each lesson's graphic novels on that lesson's row in /curriculum/units/, where the page's script lists them in the
+ * lesson's "Graphic Novels" drop-down.
  *
- * Source of truth: `graphicNovel` in lessons/<id>/config.json ({ href, title, menuTitle, standard, desc }).
- * Output: one `<!-- lesson-novel:<id> -->` link spliced in front of the lesson's "Interactive Lesson" link, the same
+ * Source of truth: `byLesson` in graphic-novels/_shared/library.json (tools/build-gn-library.mjs, which also reads
+ * `graphicNovel` in lessons/<id>/config.json). Run that first after adding a book or changing a config.
+ * Output: one `<!-- lesson-novel:<id> -->` block spliced in front of the lesson's "Interactive Lesson" link, the same
  * slot the hand-written Unit 2 "Lesson Novel" links use. Nothing is composed here and the student lesson page is
- * untouched (graphic novels stay out of the student view; Joel assigns them from the hub).
+ * untouched.
  *
  *   node tools/sync-lesson-novels.mjs          write curriculum/units/index.html
- *   node tools/sync-lesson-novels.mjs --check  exit 1 if the page is stale, or an episode file or hub row is missing
+ *   node tools/sync-lesson-novels.mjs --check  exit 1 if the page is stale, or a book file or hub row is missing
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  CORE_ID_RE,
-  listLessonDirs,
-  loadLessonConfig,
-  REPO_ROOT,
-} from "./lib/curriculum-source.mjs";
+import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 
 const UNITS_PAGE = join(REPO_ROOT, "curriculum/units/index.html");
 const SLOT_INDENT = " ".repeat(16);
@@ -28,23 +25,33 @@ const MARKER = new RegExp(
 const esc = (/** @type {string} */ s) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** @returns {{id: string, href: string, title: string}[]} one entry per core lesson that declares a novel */
+const LIBRARY = join(REPO_ROOT, "graphic-novels/_shared/library.json");
+
+/** @typedef {{href: string, title: string, from: string}} Novel */
+/** @returns {{id: string, books: Novel[]}[]} every core lesson with its books, best match first */
 export function lessonNovels() {
-  const out = [];
-  for (const id of listLessonDirs({ filter: CORE_ID_RE })) {
-    const gn = loadLessonConfig(id).graphicNovel;
-    if (!gn) continue;
-    for (const key of ["href", "title", "menuTitle"])
-      if (!gn[key]) throw new Error(`lessons/${id}/config.json graphicNovel.${key} is required`);
-    if (!existsSync(join(REPO_ROOT, gn.href.replace(/^\//, ""))))
-      throw new Error(`lessons/${id}: graphicNovel.href points at a missing file: ${gn.href}`);
-    out.push({ id, href: gn.href, title: gn.menuTitle });
-  }
-  return out;
+  const { units, byLesson } = JSON.parse(readFileSync(LIBRARY, "utf8"));
+  /** @type {Map<string, any>} */
+  const shelf = new Map(units.flatMap((u) => u.books).map((b) => [b.slug, b]));
+  return Object.entries(byLesson).map(([id, list]) => ({
+    id,
+    books: list.map((entry) => {
+      const b = typeof entry === "string" ? shelf.get(entry) : entry;
+      if (!b) throw new Error(`library.json byLesson ${id}: no book ${entry}`);
+      if (!existsSync(join(REPO_ROOT, b.path.replace(/^\//, ""))))
+        throw new Error(`lesson ${id}: missing graphic novel file: ${b.path}`);
+      return { href: b.path, title: b.title, from: b.from || `${b.world}, ${b.label}` };
+    }),
+  }));
 }
 
-const link = (/** @type {{id: string, href: string, title: string}} */ n) =>
-  `<!-- lesson-novel:${n.id} --><a class="res" href="${n.href}">📖 Graphic Novel: ${esc(n.title)} <span class="res-sub">Axiom City</span></a><!-- /lesson-novel -->\n${SLOT_INDENT}`;
+const link = (/** @type {{id: string, books: Novel[]}} */ n) =>
+  `<!-- lesson-novel:${n.id} -->${n.books
+    .map(
+      (b) =>
+        `<a class="res" href="${b.href}">📖 Graphic Novel: ${esc(b.title)} <span class="res-sub">${esc(b.from)}</span></a>`,
+    )
+    .join(`\n${SLOT_INDENT}`)}<!-- /lesson-novel -->\n${SLOT_INDENT}`;
 
 export function spliceNovels(/** @type {string} */ html, novels = lessonNovels()) {
   let out = html.replace(MARKER, "");
@@ -60,7 +67,8 @@ export function spliceNovels(/** @type {string} */ html, novels = lessonNovels()
 if (import.meta.url === `file://${process.argv[1]}`) {
   const current = readFileSync(UNITS_PAGE, "utf8");
   const next = spliceNovels(current);
-  const count = lessonNovels().length;
+  const novels = lessonNovels();
+  const count = `${novels.reduce((n, l) => n + l.books.length, 0)} links, ${novels.length} lessons`;
   if (process.argv.includes("--check")) {
     if (next !== current) {
       console.error(
@@ -68,9 +76,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       );
       process.exit(1);
     }
-    console.log(`lesson novel links current (${count} lessons)`);
+    console.log(`lesson novels current (${count})`);
   } else {
     writeFileSync(UNITS_PAGE, next);
-    console.log(`Wrote ${count} lesson novel links into curriculum/units/index.html`);
+    console.log(`Wrote lesson novels (${count}) into curriculum/units/index.html`);
   }
 }
