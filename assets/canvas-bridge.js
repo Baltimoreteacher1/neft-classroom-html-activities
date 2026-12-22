@@ -679,10 +679,8 @@
       var draw = function () {
         if (drawn) return;
         drawn = true;
-        if (look.delay > 0) {
-          global.removeEventListener("nt-code-now", draw);
-          global.__ntBridgeCard = false;
-        }
+        global.removeEventListener("nt-code-now", draw);
+        global.__ntBridgeCard = false;
         renderCode(code, !String(studentName || "").trim(), look.lang, ask ? make : null);
       };
       if (!(look.delay > 0)) return draw();

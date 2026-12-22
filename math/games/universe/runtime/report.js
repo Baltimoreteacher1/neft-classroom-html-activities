@@ -30,8 +30,17 @@ export function completion(levels, completed) {
  */
 export const finishedAll = (levels, completed) => levels.every((l) => completed.includes(l.id));
 
+/** How long the ending has the screen to itself. Pressing any button on it brings the code at once. */
+const ENDING_MS = 7000;
+/** The card on its way, if any. @type {{ delay: number } | null} */
+let waiting = null;
+
 /** The student is moving on: a code card still waiting opens now, not in the middle of the next level. */
-export const showCodeNow = () => window.dispatchEvent(new Event("nt-code-now"));
+export function showCodeNow() {
+  if (waiting) waiting.delay = 0; // the card's script may still be loading
+  waiting = null;
+  window.dispatchEvent(new Event("nt-code-now"));
+}
 
 /** @param {import("./shell.js").UniverseGame} game */
 export function report(game) {
@@ -40,7 +49,8 @@ export function report(game) {
   const lesson = s.byLesson[level.lesson] || { decisions: 0, accepted: 0 };
   const { done, total } = completion(game.def.levels, game.save.completed);
   // How a completion-code card appears: in the game's language, once the ending has been seen.
-  const card = { lang: game.lang, delay: 2200, askName: true };
+  const card = { lang: game.lang, delay: ENDING_MS, askName: true };
+  waiting = card;
   const payload = {
     activityId: `universe-${game.def.id}`,
     score: lesson.accepted,

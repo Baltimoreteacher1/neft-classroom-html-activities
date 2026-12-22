@@ -133,6 +133,7 @@ function makeDom({ search = "", percent = 100, name = "Alex K", section = "Perio
     w.NeftCanvasCodec.decode(find().querySelector("#nt-cb-input").value).payload.pc,
     100,
   );
+  w.close(); // or its 60 s timer would keep this test running
   ok("the popup can wait and speak Spanish; the code is the same");
 }
 

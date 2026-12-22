@@ -379,6 +379,8 @@
         var card = codec.decode(code).payload || {};
         var wait = Number(look && look.delay) || 0;
         var draw = function () {
+          // The bridge's own card holds the finished-everything code; it always wins.
+          if (global.__ntBridgeCard || document.getElementById("nt-canvas-bridge-code")) return;
           render(code, card, look && look.lang, remake);
         };
         if (!(wait > 0)) return draw();
@@ -388,8 +390,6 @@
           if (drawn) return;
           drawn = true;
           global.removeEventListener("nt-code-now", once);
-          // The bridge's own card holds the finished-everything code; it always wins.
-          if (global.__ntBridgeCard || document.getElementById("nt-canvas-bridge-code")) return;
           draw();
         };
         global.addEventListener("nt-code-now", once);

@@ -7,7 +7,7 @@
 import { el } from "./chrome.js";
 import { ACTIONS, keyName } from "./input.js";
 import { Multiverse, PRIME, SHIFTED } from "./multiverse.js";
-import { finishedAll } from "./report.js";
+import { finishedAll, showCodeNow } from "./report.js";
 
 const btn = (g, cls, key, onClick, attrs) =>
   el(`button${cls}`, { type: "button", on: { click: onClick }, ...attrs }, g.t(key));
@@ -15,6 +15,7 @@ const btn = (g, cls, key, onClick, attrs) =>
 // ---------- title ----------
 export function openTitle(g) {
   g.mode = "title";
+  showCodeNow();
   g.$("hud").hidden = true;
   g.snapCamera();
   const hasSave = g.save.completed.length > 0 || g.save.checkpoint;
@@ -404,6 +405,7 @@ function openCompare(g, a, b) {
 
 /** Play a recorded branch back, then hand control to `after` (default: the Time Machine). */
 export function startReplay(g, leaf, after) {
+  showCodeNow();
   g.replayer = g.timeline.replay(leaf);
   g.replayAfter = after;
   g.mode = "replay";
