@@ -190,3 +190,9 @@ export function project(p, view) {
   const f = view.dist / (view.dist - y2);
   return { x: view.ox + x1 * view.scale * f, y: view.oy - z2 * view.scale * f, depth: y2 };
 }
+
+/**
+ * A cube net as the workshop folds it: up off the table, so the first square
+ * (the ★ bottom) stays underneath and the lid really ends on top.
+ */
+export const crateNet = (cells) => squareNet(cells).map((f) => ({ ...f, angle: -f.angle }));
