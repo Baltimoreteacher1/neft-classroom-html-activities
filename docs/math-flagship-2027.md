@@ -50,3 +50,10 @@ Nothing here is pushed or deployed. Units 1 and 10 keep their earlier pictures.
 - **Lumen Harbor.** The live export includes a comic redesign whose source is not on disk, and the
   origin remote returns 403. Do not run `tools/sync-lumen-harbor.mjs` from the current checkout: it
   would replace the redesign.
+
+## Checks on this branch
+
+- 18 of the 20 heavier gates passed. `npm test` hit the runner's 15-minute limit inside that run and was rerun alone.
+- Seven unit test scripts and `validate:studio-linked-models-browser` (the 6-6 studio) fail the same way on the
+  base commit `4a584b6377`: content-preservation, curriculum-source-ratchet, fluency-gated-imports,
+  fluency-problem-types, lp/visualize, readable-type, tts/clip-index.
