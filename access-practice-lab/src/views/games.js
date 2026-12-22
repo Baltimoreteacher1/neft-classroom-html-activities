@@ -177,6 +177,7 @@ function filterWeakSpotsState(state, weakSpots) {
 // ── render ───────────────────────────────────────────────────────────────────────────────
 export async function render(ctx) {
   const I = i18nFor(ctx);
+  await ensureStylesheet("mission-games.css");
   const band = ctx.band;
   const id = ctx.route.id;
   const q = query();
@@ -378,6 +379,27 @@ export function onClick(e, ctx) {
   const s = live.session;
   const I = i18nFor(ctx);
   const tier = tierOfSupport(s.support);
+  const coachChoice = t.closest("[data-coach-choice]");
+  if (coachChoice && s.phase === "play" && s.state) {
+    const index = Number(coachChoice.dataset.coachChoice);
+    if (index >= 0 && index < 3) {
+      s.strategyChoice = { at: live.mod.progress(s.state).done, index };
+      persist(live);
+      Promise.resolve(ctx.rerender()).then(() => document.querySelector(`[data-coach-choice="${index}"]`)?.focus());
+    }
+    return true;
+  }
+  if (t.closest("[data-g-strategy]") && s.phase === "play" && s.state) {
+    const at = live.mod.progress(s.state).done;
+    if (s.strategyAt === at) delete s.strategyAt;
+    else {
+      s.strategyAt = at;
+      live.env.use("strategy");
+    }
+    persist(live);
+    Promise.resolve(ctx.rerender()).then(() => document.querySelector("[data-g-strategy]")?.focus());
+    return true;
+  }
   const say = t.closest("[data-say]");
   if (say && s.phase === "play" && live.def.skill === "Listening") {
     // Listening games: replays follow the scaffold tier (Independent 2, Guided / Hands-on unlimited, 0.85x toggle).

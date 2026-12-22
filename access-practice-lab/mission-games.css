@@ -1,0 +1,145 @@
+/* A compact route strip and optional coaching shared by both game collections. */
+.gs > .mission-map.gs-journey-track {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  block-size: auto;
+  min-block-size: 4rem;
+  padding: .4rem 1rem;
+  overflow: visible;
+  border: 1px solid var(--map-ink);
+  border-radius: 0 0 12px 12px;
+  background: #f5f8fa;
+  background-image: repeating-linear-gradient(90deg, transparent 0 31px, #16354c0a 31px 32px);
+  color: var(--map-ink);
+}
+.gs > .mission-map.gs-journey-track > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  block-size: auto;
+  width: auto;
+  background: none;
+  font-size: .95rem;
+  font-weight: 700;
+}
+.mission-map svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 600px;
+  block-size: 3rem;
+  justify-self: center;
+}
+.mission-map-label .ico, .mission-guide-toggle .ico { inline-size: 1.2rem; block-size: 1.2rem; }
+.mission-guide {
+  border: 1px solid #9eb9cc;
+  border-inline-start: 4px solid #27678a;
+  border-radius: 10px;
+  background: #edf6fb;
+  color: #15344b;
+  padding: .3rem .65rem;
+}
+.mission-guide-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-block-size: 44px;
+  padding: .25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.mission-guide-toggle::after { content: "+"; margin-inline-start: .25rem; }
+.mission-guide-toggle[aria-expanded="true"]::after { content: "−"; }
+.mission-guide-toggle:focus-visible { outline: 3px solid #175b83; outline-offset: 2px; }
+.mission-guide-body { border-block-start: 1px solid #aac3d4; padding-block: .25rem; }
+.mission-guide-body p { margin: .45rem 0; line-height: 1.5; }
+.lg-step > .mission-guide { margin-block: .75rem; }
+@media (max-width: 600px) {
+  .gs > .mission-map.gs-journey-track {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .1rem .4rem;
+    padding: .45rem .65rem;
+  }
+  .mission-map svg { grid-column: 1 / -1; grid-row: 2; block-size: 2.5rem; }
+  .mission-map-count { justify-self: end; }
+}
+@media (forced-colors: active) {
+  .mission-guide, .gs > .mission-map.gs-journey-track { border: 2px solid CanvasText; }
+}
+@media print {
+  .mission-guide, .gs > .mission-map.gs-journey-track { display: none; }
+}
+.mission-portrait {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.5 / 1;
+  border: 1px solid #9eb4c5;
+  border-radius: 8px;
+  background: #d6ecf8;
+}
+.mission-portrait .gs-scene {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  inline-size: 100%;
+  block-size: auto;
+  transform: translateY(-50%);
+}
+@media print { .mission-portrait { display: none; } }
+.mission-moves {
+  display: grid;
+  gap: .35rem;
+  border: 0;
+  padding: .3rem 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.mission-moves legend { font-weight: 700; padding-block: .25rem; }
+.mission-moves button {
+  border: 1px solid #7797ac;
+  border-radius: 6px;
+  background: #fff;
+  color: #15344b;
+  text-align: start;
+  padding: .45rem .6rem;
+  min-block-size: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+.mission-moves button[aria-pressed="true"] { background: #d3e9f5; border: 2px solid #24668a; }
+.mission-moves button:focus-visible { outline: 3px solid #175b83; outline-offset: 2px; }
+.mission-move-feedback { font-weight: 600; }
+.vagv-card-art {
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #d6ecf8;
+}
+.vagv-card-art .gs-scene { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.vag-route { flex-basis: 100%; min-inline-size: 0; }
+.vag-route .mission-map {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem .65rem;
+  border: 1px solid var(--map-ink);
+  border-radius: 8px;
+  color: var(--map-ink);
+  background: #f5f8fa;
+}
+.vag-route .mission-map > span { font-size: .9rem; font-weight: 700; }
+@media (max-width: 600px) {
+  .vag-route .mission-map { grid-template-columns: minmax(0, 1fr) auto; }
+  .mission-portrait { display: none; }
+}
+.ax-language-move {
+  border-inline-start: 4px solid #27678a;
+  padding-inline-start: .65rem;
+}

@@ -33,7 +33,7 @@ import {
 import { i18nFor } from "../i18n.js";
 import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
 import { canDictate, startDictation } from "../stt.js";
-import { BASE, announce, html, safeJson, storage } from "../util.js";
+import { BASE, announce, ensureStylesheet, html, safeJson, storage } from "../util.js";
 import { SoundEngine } from "../game-core/SoundEngine.js";
 import { recordRoundOutcome, unlockWorldBadge } from "../game-core/ProgressionStore.js";
 
@@ -54,6 +54,7 @@ function resolve(ctx) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("mission-games.css");
   const I = i18nFor(ctx);
   const { st, band, game, bs, chapter, index } = resolve(ctx);
   const here = `${ctx.route.id || ""}/${ctx.route.chapter || ""}/${band}`;
@@ -145,7 +146,7 @@ function check(ctx, key) {
           itemId: `${chapter.id}:${step.id}`,
           skill: entry.domain || "Integrated",
           ok: true,
-          first: ss.tries === 0 && !ss.help,
+          first: ss.tries === 0 && !ss.help && !ss.strategyUsed,
           revised: ss.tries > 0,
         });
         if (outcome.streak >= 3) SoundEngine.playCombo(outcome.streak);
@@ -248,6 +249,35 @@ export function onClick(e, ctx) {
   if (chk) return check(ctx, chk.dataset.lgCheck);
   const nx = t.closest("[data-lg-next]");
   if (nx) return next(ctx, nx.dataset.lgNext);
+  const coachChoice = t.closest("[data-coach-choice]");
+  if (coachChoice) {
+    const r = resolve(ctx);
+    const cs = r.chapter && chapterState(r.bs, r.chapter.id);
+    const step = cs && activeSteps(r.chapter, cs.flags)[cs.at];
+    const c = step && current(ctx, stepKey(r.chapter, step));
+    const index = Number(coachChoice.dataset.coachChoice);
+    if (!c || c.ss.ok || !c.ss.strategyOpen || index < 0 || index > 2) return false;
+    c.ss.strategyChoice = index;
+    save(c.st);
+    Promise.resolve(ctx.rerender()).then(() => document.querySelector(`[data-coach-choice="${index}"]`)?.focus());
+    return true;
+  }
+  const strategy = t.closest("[data-lg-strategy]");
+  if (strategy) {
+    const key = strategy.closest("[data-lg-key]")?.dataset.lgKey || (() => {
+      const r = resolve(ctx);
+      const cs = r.chapter && chapterState(r.bs, r.chapter.id);
+      const step = cs && activeSteps(r.chapter, cs.flags)[cs.at];
+      return step ? stepKey(r.chapter, step) : "";
+    })();
+    const c = key && current(ctx, key);
+    if (!c || c.ss.ok) return false;
+    c.ss.strategyOpen = !c.ss.strategyOpen;
+    if (c.ss.strategyOpen) c.ss.strategyUsed = true;
+    save(c.st);
+    Promise.resolve(ctx.rerender()).then(() => document.querySelector("[data-lg-strategy]")?.focus());
+    return true;
+  }
   const help = t.closest("[data-lg-help]");
   if (help) {
     const c = current(ctx, help.dataset.lgHelp);

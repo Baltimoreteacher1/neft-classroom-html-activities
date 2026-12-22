@@ -5,6 +5,8 @@
 // re-render, roving arrow-key focus, number keys for choices, in-run resume, the finish screen, and the
 // single path to onResult. No timers that punish, no links out of the game.
 import { emptySupports } from "../contract.js";
+import { missionMapHTML } from "../../games/mission-guide.js";
+import { vocabScene } from "./mission-scenes.js";
 import { rngFor } from "../rng.js";
 import { langMode, makeI18n } from "../../i18n.js";
 import { esc, html, icon, raw, toHtml } from "../../util.js";
@@ -295,7 +297,7 @@ export function mountGame(root, opts, spec) {
       <button type="button" class="btn small" data-va-restart>${toHtml(icon("retry"))}${T(...COPY.restart)}</button></div></header>
     <div class="vag-how" id="${uid}-how" hidden></div>
     <p class="vag-note" data-note hidden></p>
-    <div class="vag-prog" hidden><span class="vag-prog-t"></span><span class="vag-prog-bar" aria-hidden="true"><span></span></span><span class="vag-gems" data-gems></span></div>
+    <div class="vag-prog" hidden><span class="vag-prog-t"></span><span class="vag-prog-bar" aria-hidden="true"><span></span></span><span class="vag-gems" data-gems></span><div class="vag-route" data-vag-route></div></div>
     <div class="vag-body"></div>
     <p class="vag-status" role="status" aria-live="polite"></p></section>`;
 
@@ -360,6 +362,8 @@ export function mountGame(root, opts, spec) {
       const p = spec.progress(state);
       prog.hidden = !p || !p.total;
       if (p?.total) {
+        const route = prog.querySelector("[data-vag-route]");
+        if (route) route.innerHTML = toHtml(missionMapHTML(I, p, { art: vocabScene(spec.id), skill: "Reading" }));
         prog.querySelector(".vag-prog-t").textContent = I.S(
           `${p.done} of ${p.total} done`,
           `${p.done} de ${p.total} hechos`,

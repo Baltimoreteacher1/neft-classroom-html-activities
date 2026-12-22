@@ -3,6 +3,7 @@
 import { bandLabel, bandLabelEs, isEarlyBand } from "../bands.js";
 import { BASE, html, icon } from "../util.js";
 import { SUP } from "./engine.js";
+import { guideHTML, missionMapHTML } from "./mission-guide.js";
 import { mascot, scene } from "./art.js";
 import { ACHIEVEMENTS, GAME, SKILLS } from "./registry.js";
 import { summarizeRounds } from "./state.js";
@@ -74,7 +75,7 @@ export function enterpriseHudHTML({ g, I, band, session, progress, fsmState, pau
       ${fsmState === FSM_STATES.REPLAY_WEAK_SPOTS ? html`<span class="gs-hud-pill is-replay">${icon("replay")}<strong>${I.T("Weak-Spot Focus", "Enfoque en puntos débiles")} (${weakCount})</strong></span>` : ""}
     </div>
     <div class="gs-hud-controls" role="group" aria-label="${I.S("Game controls", "Controles del juego")}">
-      <button type="button" class="gs-hud-btn" data-g-mute aria-pressed="${String(muted)}" aria-label="${muted ? I.S("Unmute game audio", "Activar sonidos del juego") : I.S("Mute game audio", "Silenciar sonidos del juego")}">
+      <button type="button" class="gs-hud-btn" data-g-mute aria-pressed="${String(muted)}" aria-label="${muted ? I.S("Muted: unmute game audio", "Silenciado: activar sonidos del juego") : I.S("Sound: mute game audio", "Sonido: silenciar sonidos del juego")}">
         ${icon(muted ? "mute" : "volume")}<span>${muted ? I.T("Muted", "Silenciado") : I.T("Sound", "Sonido")}</span>
       </button>
       <button type="button" class="gs-hud-btn" data-g-zen aria-pressed="${String(prog.zenMode)}" title="${I.S("Zen Mode: calm, untimed focus", "Modo Zen: enfoque tranquilo sin presión")}">
@@ -104,12 +105,12 @@ export function frameHTML({ g, I, band, session, content, stage, progress, fsmSt
     </header>
     ${enterpriseHudHTML({ g, I, band, session, progress, fsmState: canonicalState, paused })}
     ${hudHTML({ I, g, band, session, canSpeak: canSpeak(), canRecord: canRecord() })}
-    <div class="gs-journey-track" role="progressbar" aria-label="${I.S("Game challenges complete", "Retos del juego completados")}" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${progress.done}">
-      <span style="width:${progress.total ? (progress.done / progress.total) * 100 : 0}%"></span>
-    </div>
+    ${missionMapHTML(I, progress, g)}
     <section class="gs-brief" aria-label="${I.S("Language goal", "Meta de lenguaje")}">
+      <div class="mission-portrait" aria-hidden="true">${scene(g.art, band)}</div>
       <p class="gs-goal"><strong>${I.T("Language goal:", "Meta de lenguaje:")}</strong> ${pair(I, ob)}</p>
       ${rulesHTML(content, band, I)}
+      ${!paused ? guideHTML(I, { skill: g.skill, game: g.id, open: session.strategyAt === progress.done, choice: session.strategyChoice?.at === progress.done ? session.strategyChoice.index : null }) : ""}
     </section>
     ${
       paused
