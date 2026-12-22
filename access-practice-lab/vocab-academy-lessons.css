@@ -174,3 +174,47 @@
 @media (forced-colors: active) {
   .val-choice:has(input:checked), .val-step-btn[aria-current="step"] { outline: 3px solid Highlight; }
 }
+
+.val-return {
+  max-width: 54rem;
+  margin: 0 auto;
+}
+.val-return a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--va-brand);
+  font-weight: 650;
+}
+.val-rail { padding: 0.65rem 0.85rem; }
+.val-rail-line { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: baseline; }
+.val-steps-menu summary { display: list-item; }
+.val-say { padding: 0.25rem 0; border-top: 0; }
+.val-say > summary { display: list-item; }
+.val-check { margin-top: 0.4rem; }
+.val-goal > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 0.6rem;
+  color: var(--va-ink-2);
+  font-weight: 600;
+}
+.val-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+}
+.val-rail-line { margin: 0; }
+.val-rail .val-bar { grid-column: 1 / -1; grid-row: 2; }
+.val-steps-menu { margin: 0; }
+.val-steps-menu[open] { grid-column: 1 / -1; grid-row: 3; }
+.val-steps-menu[open] > summary { min-height: 44px; }
+.val-goal > summary { display: flex; padding: 0.6rem 2.75rem 0.6rem 1rem; }
+.val-steps-menu > summary { display: flex; padding-inline: 0.4rem 2rem; }
+.val-steps-menu > summary::after { right: 0.4rem; }
+@media (max-width: 480px) {
+  .val-rail { grid-template-columns: minmax(0, 1fr); }
+  .val-steps-menu, .val-steps-menu[open] { grid-column: 1; grid-row: 3; }
+  .val-steps-menu > summary { min-height: 44px; padding-block: 0.4rem; }
+}

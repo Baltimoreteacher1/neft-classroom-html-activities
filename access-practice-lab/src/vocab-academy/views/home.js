@@ -229,6 +229,12 @@ export async function render(ctx, va) {
       </header>
 
       <div class="va-grid">
+        ${grade || progress.last ? html`<section class="va-card" aria-labelledby="vaContinueH">
+          <h2 id="vaContinueH">${I.T("Continue learning", "Seguir aprendiendo")}</h2>
+          ${continueCard(I, cont)}
+        </section>
+
+` : ""}
         <section class="va-card va-card-wide" aria-labelledby="vaGradeH">
           <h2 id="vaGradeH">${I.T("My grade and pathway", "Mi grado y mi ruta")}</h2>
           ${
@@ -252,6 +258,8 @@ export async function render(ctx, va) {
                   </p>
                   ${gradePicker(I, grade, ctx.band)}`
           }
+          <details class="va-overview-details">
+          <summary>${I.T("Language support settings", "Opciones de apoyo de idioma")}</summary>
           <fieldset class="va-fieldset">
             <legend>${I.T("My pathway", "Mi ruta")}</legend>
             <label class="va-choice"
@@ -280,39 +288,32 @@ export async function render(ctx, va) {
               ${I.T("Either way you stay with your grade's words. Extra support shows more helps, such as pictures, audio and sentence frames, where a lesson offers them. It never moves you to easier words.", "De cualquier forma te quedas con las palabras de tu grado. El apoyo extra muestra más ayudas, como imágenes, audio y marcos de oración, donde la lección las ofrece. Nunca te pasa a palabras más fáciles.")}
             </p>
           </fieldset>
+          </details>
         </section>
 
-        <section class="va-card" aria-labelledby="vaContinueH">
-          <h2 id="vaContinueH">${I.T("Continue learning", "Seguir aprendiendo")}</h2>
-          ${continueCard(I, cont)}
-        </section>
-
-        <section class="va-card" aria-labelledby="vaReviewH">
-          <h2 id="vaReviewH">${I.T("Words to review today", "Palabras por repasar hoy")}</h2>
-          ${reviewCard(I, load)}
-        </section>
-
-        <section class="va-card" aria-labelledby="vaNextH">
-          <h2 id="vaNextH">${I.T("Recommended next", "Lo siguiente que te recomendamos")}</h2>
-          <p class="va-card-title">${rec.label || I.T("Open a lesson", "Abre una lección")}</p>
-          <p>${I.T("Why:", "Por qué:")} ${rec.reason}</p>
-          ${rec.href ? html`<p><a class="btn btn-primary va-btn" href="${rec.href}">${rec.label}</a></p>` : ""}
-        </section>
-
-        <section class="va-card va-card-wide" aria-labelledby="vaWordsH">
-          <h2 id="vaWordsH">${I.T("My words", "Mis palabras")}</h2>
+        <details class="va-card va-card-wide va-overview-details">
+          <summary>${I.T("Review and practice", "Repaso y práctica")}</summary>
+          <section aria-labelledby="vaReviewH">
+            <h2 id="vaReviewH">${I.T("Words to review today", "Palabras por repasar hoy")}</h2>
+            ${reviewCard(I, load)}
+          </section>
+          <section aria-labelledby="vaNextH">
+            <h2 id="vaNextH">${I.T("Recommended next", "Lo siguiente que te recomendamos")}</h2>
+            <p>${rec.reason}</p>
+            ${rec.href ? html`<p><a class="btn va-btn" href="${rec.href}">${rec.label}</a></p>` : ""}
+          </section>
+        </details>
+        <details class="va-card va-card-wide va-overview-details">
+          <summary>${I.T("My word progress", "Mi progreso de palabras")}</summary>
           ${stateSummary(I, summary)}
-          <p class="fine">
-            ${I.T("A word moves forward only when you show it in several ways and again on later days, not after one answer.", "Una palabra avanza solo cuando la muestras de varias maneras y otra vez en días posteriores, no después de una sola respuesta.")}
-          </p>
-        </section>
-
-        <section class="va-card va-card-wide" aria-labelledby="vaDoneH">
-          <h2 id="vaDoneH">${I.T("Completed lessons", "Lecciones terminadas")}</h2>
+          <p class="fine">${I.T("Words move forward when you use them in several ways and on later days.", "Las palabras avanzan cuando las usas de varias maneras y en días posteriores.")}</p>
+          <h2>${I.T("Completed lessons", "Lecciones terminadas")}</h2>
           ${await completedUnits(I, progress, index)}
-        </section>
+        </details>
       </div>
 
+      <details class="va-overview-details">
+      <summary>${I.T("More vocabulary tools", "Más herramientas de vocabulario")}</summary>
       <nav
         class="va-more"
         aria-label="${I.S("More in Vocabulary Academy", "Más en la Academia de Vocabulario")}"
@@ -339,7 +340,8 @@ export async function render(ctx, va) {
         <a class="btn va-btn" href="/access-practice-lab/passport"
           >${I.T("Move my progress to another device", "Llevar mi progreso a otro dispositivo")}</a
         >
-      </nav>`,
+      </nav>
+      </details>`,
   };
 }
 

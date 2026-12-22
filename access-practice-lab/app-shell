@@ -8,13 +8,8 @@
     <title>ACCESS Practice Lab</title>
     <script>
       try {
-        if (
-          location.hostname === "thelanguagepage.com" &&
-          /^\/access-practice-lab\/?$/.test(location.pathname) &&
-          typeof history !== "undefined"
-        ) {
+        if (location.hostname === "thelanguagepage.com" && /^\/access-practice-lab\/?$/.test(location.pathname))
           history.replaceState(null, "", "/" + location.search + location.hash);
-        }
         var p = JSON.parse(localStorage.getItem("accessPracticeLab:v1:prefs") || "{}");
         if (/^(?:\/|\/access-practice-lab\/?)$/.test(location.pathname)) {
           if (!p.langChosen) document.documentElement.classList.add("lab-lang-pending");
@@ -471,7 +466,7 @@
 "/access-practice-lab/src/download/labels.js":"/access-practice-lab/src/download/labels.js?v=7f406",
 "/access-practice-lab/src/download/menu.js":"/access-practice-lab/src/download/menu.js?v=00cec",
 "/access-practice-lab/src/download/model.js":"/access-practice-lab/src/download/model.js?v=1bd1a",
-"/access-practice-lab/src/download/mount.js":"/access-practice-lab/src/download/mount.js?v=676fd",
+"/access-practice-lab/src/download/mount.js":"/access-practice-lab/src/download/mount.js?v=50d4e",
 "/access-practice-lab/src/download/page.js":"/access-practice-lab/src/download/page.js?v=693c1",
 "/access-practice-lab/src/download/pdf.js":"/access-practice-lab/src/download/pdf.js?v=47014",
 "/access-practice-lab/src/download/print.js":"/access-practice-lab/src/download/print.js?v=16aed",
@@ -1895,7 +1890,7 @@
 "/access-practice-lab/src/views/units.js":"/access-practice-lab/src/views/units.js?v=6d324",
 "/access-practice-lab/src/views/visual-anchor-labs.js":"/access-practice-lab/src/views/visual-anchor-labs.js?v=fd128",
 "/access-practice-lab/src/views/vocab-sets.js":"/access-practice-lab/src/views/vocab-sets.js?v=776f4",
-"/access-practice-lab/src/views/vocabulary.js":"/access-practice-lab/src/views/vocabulary.js?v=09b9b",
+"/access-practice-lab/src/views/vocabulary.js":"/access-practice-lab/src/views/vocabulary.js?v=ba1b8",
 "/access-practice-lab/src/views/voice-common.js":"/access-practice-lab/src/views/voice-common.js?v=ee6f0",
 "/access-practice-lab/src/views/voice-keys.js":"/access-practice-lab/src/views/voice-keys.js?v=c9779",
 "/access-practice-lab/src/views/voice-ladder.js":"/access-practice-lab/src/views/voice-ladder.js?v=c22b9",
@@ -1990,14 +1985,14 @@
 "/access-practice-lab/src/vocab-academy/lessons/item-ui.js":"/access-practice-lab/src/vocab-academy/lessons/item-ui.js?v=a64de",
 "/access-practice-lab/src/vocab-academy/lessons/items.js":"/access-practice-lab/src/vocab-academy/lessons/items.js?v=858ef",
 "/access-practice-lab/src/vocab-academy/lessons/kinds/assess.js":"/access-practice-lab/src/vocab-academy/lessons/kinds/assess.js?v=f43ec",
-"/access-practice-lab/src/vocab-academy/lessons/kinds/card.js":"/access-practice-lab/src/vocab-academy/lessons/kinds/card.js?v=cfb0a",
+"/access-practice-lab/src/vocab-academy/lessons/kinds/card.js":"/access-practice-lab/src/vocab-academy/lessons/kinds/card.js?v=6dafe",
 "/access-practice-lab/src/vocab-academy/lessons/kinds/items.js":"/access-practice-lab/src/vocab-academy/lessons/kinds/items.js?v=20065",
 "/access-practice-lab/src/vocab-academy/lessons/kinds/reader.js":"/access-practice-lab/src/vocab-academy/lessons/kinds/reader.js?v=7ed9b",
 "/access-practice-lab/src/vocab-academy/lessons/kinds/sort.js":"/access-practice-lab/src/vocab-academy/lessons/kinds/sort.js?v=84bb7",
 "/access-practice-lab/src/vocab-academy/lessons/kinds/study.js":"/access-practice-lab/src/vocab-academy/lessons/kinds/study.js?v=edbde",
 "/access-practice-lab/src/vocab-academy/lessons/kinds/web.js":"/access-practice-lab/src/vocab-academy/lessons/kinds/web.js?v=05e4c",
 "/access-practice-lab/src/vocab-academy/lessons/kinds/write.js":"/access-practice-lab/src/vocab-academy/lessons/kinds/write.js?v=a454d",
-"/access-practice-lab/src/vocab-academy/lessons/player.js":"/access-practice-lab/src/vocab-academy/lessons/player.js?v=68a69",
+"/access-practice-lab/src/vocab-academy/lessons/player.js":"/access-practice-lab/src/vocab-academy/lessons/player.js?v=cca02",
 "/access-practice-lab/src/vocab-academy/lessons/steps.js":"/access-practice-lab/src/vocab-academy/lessons/steps.js?v=5189f",
 "/access-practice-lab/src/vocab-academy/lessons/ui.js":"/access-practice-lab/src/vocab-academy/lessons/ui.js?v=f8719",
 "/access-practice-lab/src/vocab-academy/print/assess.js":"/access-practice-lab/src/vocab-academy/print/assess.js?v=847d5",
@@ -2038,10 +2033,10 @@
 "/access-practice-lab/src/vocab-academy/views/custom.js":"/access-practice-lab/src/vocab-academy/views/custom.js?v=246bf",
 "/access-practice-lab/src/vocab-academy/views/educator.js":"/access-practice-lab/src/vocab-academy/views/educator.js?v=d08ab",
 "/access-practice-lab/src/vocab-academy/views/games.js":"/access-practice-lab/src/vocab-academy/views/games.js?v=0d7ed",
-"/access-practice-lab/src/vocab-academy/views/grade.js":"/access-practice-lab/src/vocab-academy/views/grade.js?v=5f7cb",
+"/access-practice-lab/src/vocab-academy/views/grade.js":"/access-practice-lab/src/vocab-academy/views/grade.js?v=b4343",
 "/access-practice-lab/src/vocab-academy/views/grades.js":"/access-practice-lab/src/vocab-academy/views/grades.js?v=e20ea",
-"/access-practice-lab/src/vocab-academy/views/home.js":"/access-practice-lab/src/vocab-academy/views/home.js?v=a1011",
-"/access-practice-lab/src/vocab-academy/views/lesson-home.js":"/access-practice-lab/src/vocab-academy/views/lesson-home.js?v=f1add",
+"/access-practice-lab/src/vocab-academy/views/home.js":"/access-practice-lab/src/vocab-academy/views/home.js?v=b7e06",
+"/access-practice-lab/src/vocab-academy/views/lesson-home.js":"/access-practice-lab/src/vocab-academy/views/lesson-home.js?v=2fd3a",
 "/access-practice-lab/src/vocab-academy/views/lesson.js":"/access-practice-lab/src/vocab-academy/views/lesson.js?v=83a6d",
 "/access-practice-lab/src/vocab-academy/views/practice.js":"/access-practice-lab/src/vocab-academy/views/practice.js?v=c4021",
 "/access-practice-lab/src/vocab-academy/views/present.js":"/access-practice-lab/src/vocab-academy/views/present.js?v=1c82f",
@@ -2243,7 +2238,6 @@
     <link rel="stylesheet" href="/access-practice-lab/subject-reading.css?v=0368d" />
     <link rel="stylesheet" href="/access-practice-lab/classroom-studio.css?v=8c3c7" />
     <link rel="stylesheet" href="/access-practice-lab/studio-editor.css?v=10b45" />
-    <link rel="stylesheet" href="/access-practice-lab/vocabulary.css?v=1d9e7" />
     <link rel="stylesheet" href="/access-practice-lab/lingua.css?v=271c2" />
     <link rel="stylesheet" href="/access-practice-lab/class.css?v=bd72e" />
     <link rel="stylesheet" href="/access-practice-lab/practice-games.css?v=596bd" />

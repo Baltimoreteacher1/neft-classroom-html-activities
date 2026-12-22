@@ -77,9 +77,14 @@ function unitSection(I, g, gr, progress) {
         ready
           ? html`<p class="va-actions">
               <a class="btn btn-primary va-btn" href="${unitHref(g, gr.u)}">${I.T("Open the unit", "Abrir la unidad")}</a>
-              <a class="btn va-btn" href="${unitHref(g, gr.u, "crossword")}">${I.T("Crossword", "Crucigrama")}</a>
-              ${EXTRAS.map((x) => html`<a class="btn va-btn" href="${unitHref(g, gr.u, x.id)}">${I.T(...x.short)}</a>`)}
-              <a class="btn va-btn" href="${unitHref(g, gr.u, "test")}">${I.T("Unit test", "Prueba de la unidad")}</a>
+              <details class="va-overview-details">
+                <summary>${I.T("Unit activities", "Actividades de la unidad")}</summary>
+                <div class="va-actions">
+                  <a class="btn va-btn" href="${unitHref(g, gr.u, "crossword")}">${I.T("Crossword", "Crucigrama")}</a>
+                  ${EXTRAS.map((x) => html`<a class="btn va-btn" href="${unitHref(g, gr.u, x.id)}">${I.T(...x.short)}</a>`)}
+                  <a class="btn va-btn" href="${unitHref(g, gr.u, "test")}">${I.T("Unit test", "Prueba de la unidad")}</a>
+                </div>
+              </details>
             </p>`
           : ""
       }

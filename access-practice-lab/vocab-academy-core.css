@@ -975,3 +975,42 @@ a.va-chip:hover {
     forced-color-adjust: none;
   }
 }
+
+/* Keep optional tools and long lists out of the lesson path until opened. */
+.va-overview-details > summary,
+.va .va-overview-details > summary,
+.dl-page .va-download-details > summary,
+.val-say > summary,
+.val-steps-menu > summary {
+  display: list-item;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.65rem 0;
+  font-weight: 650;
+}
+.va-overview-details > summary::marker,
+.va-download-details > summary::marker,
+.val-say > summary::marker,
+.val-steps-menu > summary::marker { color: var(--va-brand); }
+.va-overview-details[open] > summary,
+.va-download-details[open] > summary { margin-bottom: 0.65rem; }
+body:has(.va) .dl-page:has(.va-download-details) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0 auto;
+  max-width: 54rem;
+}
+.va-download-details > summary { color: var(--va-ink-2); }
+.va-next { border-inline-start: 4px solid var(--va-brand); }
+.va-overview-details > summary,
+.va .va-overview-details > summary,
+.dl-page .va-download-details > summary,
+.val-say > summary,
+.val-steps-menu > summary {
+  display: flex;
+  padding: 0.65rem 2.75rem 0.65rem 1rem;
+}
+body:has(.va) .a11y-fab { min-width: 48px; min-height: 48px; }
+/* Closed site tools should not extend the lesson's viewport. */
+body:has(.va) .lab-utilities:not([open]) > .lab-utilities-body { display: none; }
