@@ -101,8 +101,10 @@ export class Stage {
     if (w.phase === "miss") return this.ease(this.failShot(w, vw, vh), dt, calm);
     // On the ledge the shot takes in what the dive came for, to the right of the bell.
     const there = w.phase === "ledge" || w.phase === "done";
-    if (there) s = Math.min(s, vw / 520);
-    const x = there ? 130 : -180 * (1 - k);
+    // The raft waits out to the left of the bell, so that shot is wider.
+    const rafted = there && w.d.fits.some((f) => f.kind === "raft");
+    if (there) s = Math.min(s, vw / (rafted ? 660 : 520));
+    const x = there ? (rafted ? 55 : 130) : -180 * (1 - k);
     if (floating) s = Math.min(s, vw / 600);
     const deckY = -(vh * 0.6) / s;
     let y = Math.max(deckY, by - (vh * 0.48) / s);
@@ -428,7 +430,7 @@ export class Stage {
     const lift = w.d.fits.find((f) => f.side === "lift");
     if (!raft && !lift) return;
     const ok = w.phase === "ledge" || w.phase === "done";
-    const rise = ok ? Math.min(150, age * 60) : 0;
+    const rise = ok ? Math.min(90, age * 60) : 0;
     if (raft) {
       const x = -175;
       const y = LEDGE - 22 - rise;
@@ -442,7 +444,8 @@ export class Stage {
         const cy = onRaft ? y - 30 : LEDGE - 30;
         chest(ctx, cx, cy, 0.8);
         if (!onRaft) label(ctx, `${val(c.v)} ${c.u}`, cx, cy + 16 + (i % 2) * 22, 14);
-        else label(ctx, `${val(c.v)} ${c.u}`, cx, cy - 34 - picked * 22, 14);
+        // Under the raft, where a rising load cannot carry its numbers off the screen.
+        else label(ctx, `${val(c.v)} ${c.u}`, cx, cy + 50, 14);
       }
       if (w.result) {
         box(ctx, "wood", x - 62, y - 8, 124, 13, "#8a5a34", 5);

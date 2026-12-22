@@ -10,7 +10,93 @@ const PAY = `(() => {
   };
 })()`;
 
+// Every mark on every level's deck can be tapped: empty, filled, and with a miss line up.
+const PHONES = [
+  [390, 844],
+  [360, 640],
+  [844, 390],
+];
+const SWEEP = `(async () => {
+  const g = window.__universe;
+  const [M, L, R] = await Promise.all(["./math.js", "./levels.js", "./rules.js"].map((p) => import(p)));
+  const painted = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 30))));
+  const fill = () => {
+    for (const f of g.world.d.fits) {
+      if (f.kind === "reel") g.set({ type: "reel", i: R.reelFor(f) });
+      else if (f.kind === "rack") {
+        const [gal, qt] = L.rackWays(f.need, f.slots)[0];
+        g.set({ type: "rack", k: "g", by: gal });
+        g.set({ type: "rack", k: "q", by: qt });
+      } else if (f.kind === "raft") for (const i of [0, 1]) g.set({ type: "chest", i });
+      else if (f.kind === "chain")
+        f.plates.forEach((_, plate) => {
+          g.set({ type: "link", plate, flip: false });
+          g.set({ type: "number", i: plate, half: "top", text: "100" });
+          g.set({ type: "number", i: plate, half: "bot", text: "2.54" });
+        });
+      else {
+        if (f.kind === "trim") g.set({ type: "blocks", by: 1 });
+        const t = f.kind === "trim" ? { need: M.of(12.5) } : M.target(f.tag.v, f.tag.u, f.unit);
+        g.set({ type: "text", id: f.id, text: String(Math.round(M.val(t.need) * 10) / 10) });
+        if (f.joint) g.set({ type: "joint", id: f.id, joint: "spring" });
+      }
+    }
+  };
+  const covered = [];
+  const look = async (where) => {
+    for (const id of g.world.d.fits.map((f) => f.id)) {
+      g.tab = id;
+      g.build();
+      await painted();
+      for (const tab of g.bench.querySelectorAll(".tab[data-spot]")) {
+        const box = tab.getBoundingClientRect();
+        let hit = 0;
+        for (const x of [0.2, 0.5, 0.8]) for (const y of [0.2, 0.5, 0.8]) if (tab.contains(tab.getRootNode().elementFromPoint(box.x + box.width * x, box.y + box.height * y))) hit++;
+        if (hit < 9) covered.push(where + " (" + id + " open): " + tab.dataset.spot + " " + hit + "/9");
+      }
+    }
+  };
+  for (let level = 0; level < L.LEVELS.length; level++) {
+    g.startLevel(level);
+    for (let dive = 0; dive < L.LEVELS[level].dives.length; dive++) {
+      const at = "L" + (level + 1) + " dive " + (dive + 1);
+      const fresh = () => {
+        g.world.dive = dive;
+        R.lay(g.world);
+        g.tab = "";
+        g.line = "";
+        g.build();
+      };
+      fresh();
+      await look(at + " empty");
+      fill();
+      await look(at + " filled");
+      g.line = g.t("missRatio");
+      await look(at + " after a miss");
+      g.line = "";
+    }
+  }
+  return covered;
+})()`;
+
+async function sweep(host, u, fail) {
+  const page = host.page();
+  const wide = page.viewportSize();
+  for (const [width, height] of PHONES) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(400);
+    const covered = await u(SWEEP);
+    if (covered.length)
+      fail(
+        `${covered.length} covered marks at ${width}x${height}: ${covered.slice(0, 12).join("; ")}`,
+      );
+  }
+  await page.setViewportSize(wide);
+  await u(() => window.__universe.startLevel(0));
+}
+
 export async function drive({ host, u, fail, axe }) {
+  await sweep(host, u, fail);
   await u(PAY);
   const bench = host.locator("#bench");
   const need = () =>
@@ -56,11 +142,7 @@ export async function drive({ host, u, fail, axe }) {
   // On a phone the end card must be reachable: nothing of ours may lie over Next or Replay.
   const page = host.page();
   const wide = page.viewportSize();
-  for (const [width, height] of [
-    [390, 844],
-    [360, 640],
-    [844, 390],
-  ]) {
+  for (const [width, height] of PHONES) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(400);
     for (const name of ["Next level", "Replay this path"])

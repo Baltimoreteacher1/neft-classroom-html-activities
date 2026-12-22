@@ -44,6 +44,26 @@ const ICON = {
 const SPOT = { reel: [-300, -150], wheel: [-130, -84], drum: [-130, -152], glass: [-372, -92], flask: [4, -122], rack: [4, -122], hook: [46, 6], lift: [46, 6], trim: [-40, 16], raft: [-210, 22], chain: [-210, 22] };
 const kindOf = (f) => (f.side === "lift" ? "lift" : f.kind);
 
+/** The place nearest `at` where a box of this size is inside `room` and on nothing in `taken`. */
+function freeSpot({ x, y, w, h }, room, taken) {
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const lo = { x: w / 2 + 4, y: room.top + h / 2 + 2 };
+  const hi = { x: room.right - w / 2 - 4, y: room.bottom - h / 2 - 2 };
+  const free = (px, py) => !taken.some((b) => Math.abs(px - b.x) < (w + b.w) / 2 + 2 && Math.abs(py - b.y) < (h + b.h) / 2 + 2);
+  let best = null;
+  let near = Infinity;
+  const consider = (px, py) => {
+    const d = (px - x) ** 2 + (py - y) ** 2;
+    if (d < near && free(px, py)) {
+      near = d;
+      best = { x: px, y: py, w, h };
+    }
+  };
+  consider(clamp(x, lo.x, hi.x), clamp(y, lo.y, hi.y));
+  if (!best) for (let py = lo.y; py <= hi.y; py += 6) for (let px = lo.x; px <= hi.x; px += 8) consider(px, py);
+  return best || { x: clamp(x, lo.x, hi.x), y: clamp(y, lo.y, hi.y), w, h };
+}
+
 /** The shell's camera only carries the frame's size: Fathom's picture frames itself. */
 class Still extends Camera {
   begin(ctx) {
@@ -71,7 +91,7 @@ class Fathom extends UniverseGame {
       mech("load-ballast", "load an amount in the stock's unit to match a tag in another", "equal weights in different units", "the bell sinks level or rolls", "which side drops", "accuracy decision with the load"),
       mech("fill-air", "pack gallon and quart flasks, or set litres", "one amount made from two units", "the bell breathes what was filled", "fog, a cork, or a clear window; spare slots carry lamps", "accuracy decision with the flasks"),
       mech("choose-reel", "pick a cable reel marked in another unit", "compare lengths in one unit", "a short reel runs out; a long one will not lift", "where the bell stops", "accuracy decision with the reels"),
-      mech("choose-raft", "choose two chests marked in different units", "compare in one unit before adding", "the raft rises or sinks", "the chests settle back or come up", "accuracy decision with the chests"),
+      mech("choose-raft", "choose two of four chests in two units", "compare in one unit before adding", "the raft rises or sinks", "the chests settle back or come up", "accuracy decision with the chests"),
       mech("chain-ratios", "shackle unit ratios and set both numbers on each", "units cancel; each ratio equals one", "a lamp hangs where the ratios say, the bell where the number says", "lamp and bell together or apart", "accuracy decision with chain and drum; tag for an inverted ratio"),
       mech("close-joint", "close a fitting with a rigid pin or a spring", "rounded factors give an approximate amount", "a pin will not seat on a rounded plate", "pin seats or grinds", "first choice recorded as reasoning"),
     ],
@@ -190,7 +210,7 @@ class Fathom extends UniverseGame {
     const c = this.stage.cam;
     const v = this.view;
     const tags = this.stage.tagged;
-    const at = `${v.x},${v.y},${v.scale},${c.x.toFixed(1)},${c.y.toFixed(1)},${c.s.toFixed(3)},${this.canvas.offsetLeft},${tags.map((t) => `${t.x.toFixed(0)}:${t.y.toFixed(0)}:${t.w.toFixed(0)}`)}`;
+    const at = `${v.x},${v.y},${v.scale},${c.x.toFixed(1)},${c.y.toFixed(1)},${c.s.toFixed(3)},${this.canvas.offsetLeft},${this.bench.querySelector(".rig")?.offsetTop},${tags.map((t) => `${t.x.toFixed(0)}:${t.y.toFixed(0)}:${t.w.toFixed(0)}`)}`;
     if (at === this.pinned) return;
     this.pinned = at;
     const frame = this.$("frame");
@@ -201,30 +221,35 @@ class Fathom extends UniverseGame {
       return { x, y, w: t.w * c.s * v.scale, h: t.h * c.s * v.scale };
     });
     const hits = (a) => taken.some((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 2);
-    // Marks stay in the picture: under the top bar, and left of the controls on a short screen.
-    const roof = this.canvas.offsetTop;
-    const wall = v.mode === "side" ? this.bench.querySelector(".rig").offsetLeft : frame.clientWidth;
-    for (const node of this.bench.querySelectorAll("[data-spot]")) {
+    // Marks stay in the picture: under the top bar and above the job sign (beside it on a
+    // short screen), off each other, off the wheel and off the numbers. Each takes the free
+    // place nearest the thing it belongs to.
+    const rig = this.bench.querySelector(".rig");
+    const edge = frame.getBoundingClientRect();
+    const low = this.bench.querySelector(".foot .keys, .foot .lever");
+    const room = {
+      top: this.canvas.offsetTop,
+      right: v.mode === "side" ? rig.getBoundingClientRect().left - edge.left : frame.clientWidth,
+      bottom: ((v.mode === "side" ? low : rig)?.getBoundingClientRect().top ?? edge.bottom) - edge.top,
+    };
+    const wheel = this.bench.querySelector(".wheel.on-drum");
+    if (wheel) {
+      const d = Math.max(96, 92 * c.s * v.scale);
+      const [x, y] = to(SPOT.wheel);
+      wheel.style.setProperty("--d", `${d}px`);
+      wheel.style.left = `${x}px`;
+      wheel.style.top = `${y}px`;
+      taken.push({ x, y, w: d, h: d });
+    }
+    for (const node of this.bench.querySelectorAll(".tab[data-spot]")) {
       const [x, y] = to(SPOT[node.dataset.spot]);
       const w = node.offsetWidth;
       const h = node.offsetHeight;
-      const place = (dx, dy) => ({ x: Math.max(w / 2 + 4, Math.min(wall - w / 2 - 4, x + dx * (w / 2 + 8))), y: Math.max(roof + h / 2 + 2, y + dy * 24), w, h });
-      let best = place(0, 0);
-      if (node.classList.contains("tab")) {
-        const tries = [[0, 0], [0, -2], [0, 2], [2, 0], [-2, 0], [2, -2], [-2, -2], [0, -4], [2, 2], [-2, 2], [4, 0], [-4, 0], [0, 4], [4, -2], [-4, -2]];
-        for (const [dx, dy] of tries) {
-          const spot = place(dx, dy);
-          if (hits(spot)) continue;
-          best = spot;
-          break;
-        }
-        taken.push(best);
-      }
+      const best = freeSpot({ x, y, w, h }, room, taken);
+      taken.push(best);
       node.style.left = `${best.x}px`;
       node.style.top = `${best.y}px`;
     }
-    const wheel = this.bench.querySelector(".wheel.on-drum");
-    if (wheel) wheel.style.setProperty("--d", `${Math.max(96, 92 * c.s * v.scale)}px`);
   }
 
   // ---------- world ----------

@@ -63,20 +63,27 @@ const CHEST_KG = fairList(range(12, 45), "kg", "lb");
 const LENS_LB = fairList(range(30, 90, 2), "lb", "kg");
 const TRIM_KG = range(17, 24).filter((t) => trimWays(t).length > 1);
 
-/** Chests for the raft: two marked in kilograms and two in pounds, and only two pairs float. */
+/** Two chests in one unit: the raft takes such a pair only when it is the one pair that floats. */
+const sameUnit = ([a, b]) => (a + b) % 2 === 0;
 function raft(r) {
-  for (let i = 0; i < 4000; i++) {
+  // Which two will float is drawn first, so no kind of pair is the one to take.
+  // (half the time the two kilogram or the two pound chests, so neither unit is a safe bet).
+  const same = r() < 0.5;
+  const pairs = PAIRS.filter((p) => sameUnit(p) === same);
+  const [a, b] = pairs[Math.floor(r() * pairs.length)];
+  for (let i = 0; i < 20000; i++) {
     const cap = 90 + 5 * Math.floor(r() * 7);
     const kg = [12 + Math.floor(r() * 30), 12 + Math.floor(r() * 30)];
     const lb = [15 + Math.floor(r() * 60), 15 + Math.floor(r() * 60)];
     if (kg[0] === kg[1] || lb[0] === lb[1]) continue;
     const chests = [tag(kg[0], "kg"), tag(lb[0], "lb"), tag(kg[1], "kg"), tag(lb[1], "lb")];
     const f = { id: "raft", kind: "raft", cap, chests };
-    if (raftFair(f)) return f;
+    const floats = (p) => pounds(chests[p[0]]) + pounds(chests[p[1]]) <= cap;
+    if (raftFair(f) && floats([a, b]) && PAIRS.filter((p) => sameUnit(p) && floats(p)).length === (same ? 1 : 0) && (!same || PAIRS.filter(floats).length === 1)) return f;
   }
   return AUTHORED_RAFT;
 }
-const AUTHORED_RAFT = { id: "raft", kind: "raft", lift: 18, cap: 95, chests: [tag(25, "kg"), tag(45, "lb"), tag(30, "kg"), tag(35, "lb")] };
+const AUTHORED_RAFT = { id: "raft", kind: "raft", lift: 18, cap: 110, chests: [tag(25, "kg"), tag(40, "lb"), tag(30, "kg"), tag(75, "lb")] };
 /** The raft, and one more chest (none of the four) to raise with a counterweight. */
 function raftAndLift(r) {
   const f = raft(r);
@@ -89,14 +96,14 @@ export const PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
 /** A chest's weight in pounds: by the true weight, or by the plate. */
 export const pounds = (c, plate) => (c.u === "lb" ? val(c.v) : val(c.v) * (plate ? 2.2 : 2.204623));
 /**
- * Exactly two pairs float, clearly, by either weighing; and going by the bare
+ * One or two pairs float, clearly, by either weighing; and going by the bare
  * numbers would send at least one pair to the bottom.
  */
 export function raftFair(f) {
   const loads = PAIRS.map((p) => [p.reduce((s, i) => s + pounds(f.chests[i]), 0), p.reduce((s, i) => s + pounds(f.chests[i], true), 0), p.reduce((s, i) => s + val(f.chests[i].v), 0)]);
   if (loads.some(([a, b]) => a <= f.cap !== b <= f.cap || Math.abs(a - f.cap) < 3)) return false;
   const floats = loads.filter(([a]) => a <= f.cap);
-  return floats.length === 2 && loads.some(([a, , bare]) => bare <= f.cap && a > f.cap);
+  return (floats.length === 1 || floats.length === 2) && loads.some(([a, , bare]) => bare <= f.cap && a > f.cap);
 }
 
 // ---------- reels ----------

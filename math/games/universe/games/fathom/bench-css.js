@@ -99,7 +99,7 @@ export const CSS = `canvas{touch-action:none}
 .frame[data-view=stack] .rig:has(~ .foot .keys){bottom:160px}
 .frame[data-view=stack] .foot{flex-direction:column;align-items:stretch;padding:6px 8px;gap:6px}
 .frame[data-view=stack] .foot .keys{max-width:none}
-.frame[data-view=stack] .chests{grid-template-columns:1fr 1fr}
+.frame[data-view=stack] .chests{grid-template-columns:1fr 1fr}.frame[data-view=side] .chests{grid-template-columns:1fr 1fr}
 .frame[data-view=stack] .winder .joint{flex-direction:row}
 .frame[data-view=stack] .amount{width:min(100%,300px)}
 .frame[data-view=stack] .of-trim .winder{flex-wrap:nowrap;gap:6px}
