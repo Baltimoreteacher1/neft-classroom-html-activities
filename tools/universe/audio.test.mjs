@@ -33,7 +33,7 @@ const UNI = join(dirname(fileURLToPath(import.meta.url)), "../../math/games/univ
 const near = (a, b, e, why) => assert.ok(Math.abs(a - b) <= e, `${why}: ${a} vs ${b}`);
 
 // ---------- themes ----------
-assert.equal(Object.keys(THEMES).length, 14);
+assert.equal(Object.keys(THEMES).length, 15);
 const looks = new Set();
 for (const key of Object.keys(THEMES)) {
   const c = compile(key);
@@ -109,7 +109,7 @@ assert.ok(looks.size >= 11, "no more than a few share a key");
 assert.equal(
   new Set(Object.values(THEMES).map((t) => `${t.lead}/${t.arp}/${t.bass}/${t.beats}/${t.bpm}`))
     .size,
-  14,
+  15,
 );
 assert.deepEqual(parseChord("F^7").pcs, [5, 9, 0, 4]);
 assert.equal(parseChord("G/B").bass, 11);
@@ -446,5 +446,5 @@ assert.equal(themeKey("small-as-a-giant"), "giant");
 assert.equal(themeKey("unknown"), "plant");
 
 console.log(
-  `PASS universe audio: 14 themes in key, ${EFFECTS.length} effects, ${Object.keys(SURFACES).length} surfaces, ${calls} calls checked`,
+  `PASS universe audio: 15 themes in key, ${EFFECTS.length} effects, ${Object.keys(SURFACES).length} surfaces, ${calls} calls checked`,
 );

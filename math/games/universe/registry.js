@@ -164,6 +164,20 @@ export const GAMES = [
     features: ["time-machine"],
   },
   {
+    id: "borrowed-wind",
+    href: "/math/games/universe/games/borrowed-wind/",
+    title: { en: "Borrowed Wind", es: "Viento prestado" },
+    genre: { en: "Sailing adventure", es: "Aventura de vela" },
+    tagline: {
+      en: "Every square foot of sail lifts one link of chain. Cut the cloth, haul the right weight, and fly Bruma across the sea.",
+      es: "Cada pie cuadrado de vela levanta un eslabón. Corta la tela, sube el peso justo y haz volar a Bruma sobre el mar.",
+    },
+    unit: 5,
+    lessons: ["5-1", "5-2", "5-3", "5-4", "5-9"],
+    standards: ["6.GR.1"],
+    features: ["time-machine"],
+  },
+  {
     id: "netfold-engineer",
     href: "/math/games/universe/games/netfold-engineer/",
     title: { en: "NetFold Engineer", es: "Ingeniería de Plantillas" },

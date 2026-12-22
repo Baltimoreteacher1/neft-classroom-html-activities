@@ -460,6 +460,35 @@ export const THEMES = {
       },
     },
   },
+  // Borrowed Wind: a plucked tune over a low reed, a slow swell in four.
+  wind: {
+    tonic: 57, scale: [0, 2, 4, 5, 7, 9, 10], bpm: 78, beats: 4, swing: 0, trim: 0.9,
+    lead: "guitar", alt: "reed", arp: "harp", pad: "warm", bass: "reedbass", counter: "flute",
+    home: "5:1 6:1 1':2 3':4", homeChord: "Aadd9", open: "Esus4",
+    form: "A B A2 C B C A2",
+    sections: {
+      A: {
+        chords: "A | G | D | A | F#m7 | G | D | A",
+        melody: "3:3 5:1 1':4 | 7:3 6:1 5:2 4:2 | 6:3 5:1 4:4 | 3:6 -:2 | 5:3 6:1 1':4 | 2':3 1':1 7:4 | 6:2 4:2 2:2 4:2 | 1:6 -:2",
+        arp: "0 . 2 . 1 . 3 .", bass: "R . . . 5 . . .", drums: "k . . . h . . .",
+      },
+      A2: {
+        chords: "A | A/C# | D | G | F#m7 | Em7 | G | A",
+        melody: "5:2 1':2 3':4 | 3':3 2':1 1':4 | 4':3 3':1 2':2 1':2 | 7:6 -:2 | 1':3 6:1 5:4 | 5:3 4:1 2:4 | 4:2 5:2 7:4 | 1':6 -:2",
+        arp: "0 1 2 3 . 2 1 .", bass: "R . . . 5 . O .", drums: "k . h . s . h .",
+      },
+      B: {
+        chords: "D | A | G | D | Bm7 | F#m7 | G | Esus4",
+        melody: "-:2 4:2 6:2 1':2 | 3':4 1':4 | 2':3 1':1 7:4 | 6:6 -:2 | 4:3 5:1 6:4 | 5:3 3:1 1:4 | 2:2 4:2 7:4 | 5:8",
+        arp: "0 . 1 2 . 1 3 .", bass: "R . . . . . 5 .", drums: "k . . h . . s .",
+      },
+      C: {
+        chords: "G | D | A | A | G | D | Em7 | Esus4",
+        melody: "-:8 | 6:4 1':4 | -:8 | 5:6 -:2 | -:8 | 4:4 6:4 | 5:4 2:4 | -:8",
+        arp: "0 2 1 3 2 4 3 1", bass: "R . . . . . . .", drums: ". . . . h . . .",
+      },
+    },
+  },
 };
 
 /** Names a game or a slug may use for a theme besides its own key. */
@@ -468,7 +497,7 @@ export const ALIASES = {
   "coordinate-couriers": "city", "expression-factory": "factory", "inequality-invasion": "shield",
   "fraction-food-truck": "kitchen", "data-chase": "news", "netfold-engineer": "workshop",
   "final-reality": "final", "small-as-a-giant": "giant", house: "giant", night: "giant",
-  "the-long-nap": "dusk", skywritten: "sky", "opposite-of-falling": "circus",
+  "the-long-nap": "dusk", skywritten: "sky", "opposite-of-falling": "circus", "borrowed-wind": "wind",
 };
 
 export const themeKey = (bed) => (bed in THEMES ? bed : ALIASES[bed] || "plant");

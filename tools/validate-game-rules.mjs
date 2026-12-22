@@ -63,6 +63,7 @@ const GAME_DIRS = [
   "math/games/universe/games/the-long-nap",
   "math/games/universe/games/opposite-of-falling",
   "math/games/universe/games/skywritten",
+  "math/games/universe/games/borrowed-wind",
   "math/games/universe/games/balance-breakout",
   "math/games/universe/games/coordinate-couriers",
   "math/games/universe/games/expression-factory",
