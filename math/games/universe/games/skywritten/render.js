@@ -20,7 +20,7 @@ const ROAD = 44; // how far below the parapet's cap she walks
 export const PREVIEW = 2.4;
 const TAU = Math.PI * 2;
 const BODY = { heron: 0.72, swift: 0.74, long: 0.8 };
-const KNOWN = ["cloud", "bar", "list", "knot", "under", "log", "four", "pair", "tempt"]; // bells that carry a whole pair
+const KNOWN = ["cloud", "bar", "list", "knot", "under", "log", "four", "pair", "meet"]; // bells that carry a whole pair
 
 export class Stage {
   title = { x: 0, y: 0 };
@@ -566,6 +566,17 @@ export class Stage {
       tri(0, -1);
     }
   }
+  /** The kite a silent bell was waiting for. */
+  waited(w, m, b) {
+    const { ls } = w.fly;
+    if (ls[b.who]) return b.who;
+    const off = (id) => at(ls[id], m.w) - m.h - b.up;
+    const ids = Object.keys(ls);
+    // One kite lifts the other to the top bell; a two-color bell waits for whichever missed it.
+    if (w.sc.k === "top") return ids.sort((p, q) => off(q) - off(p))[0];
+    ids.sort((p, q) => Math.abs(off(p)) - Math.abs(off(q)));
+    return ids[b.who === "both" ? ids.length - 1 : 0];
+  }
   /** A silent bell keeps its true distance from the silk in plain sight. */
   gaps(ctx, w, shot, t) {
     const { sc, set, fly } = w;
@@ -573,7 +584,7 @@ export class Stage {
     for (const key in this.missed) {
       const [i, j] = key.split(".").map(Number);
       const b = sc.masts[i]?.bells[j];
-      const id = b && (b.who !== "any" ? b.who : Object.keys(fly.ls).sort((p, q) => Math.abs(at(fly.ls[p], set.masts[i].w) - set.masts[i].h) - Math.abs(at(fly.ls[q], set.masts[i].w) - set.masts[i].h))[0]);
+      const id = b && this.waited(w, set.masts[i], b);
       if (!id || !fly.ls[id]) continue;
       const x = shot.X(set.masts[i].w);
       const y0 = shot.Y(set.masts[i].h + b.up);
@@ -714,16 +725,22 @@ export class Stage {
     const { sc, set } = w;
     const n = (x) => show(x, g.lang);
     const taken = [];
-    const put = (text, x, bellY, edge) => {
+    const hung = sc.masts.flatMap((m, i) => (m.peg ? [] : m.bells.map((b) => [shot.X(set.masts[i].w), shot.Y(set.masts[i].h + b.up)])));
+    const put = (text, x, bellY, edge, over) => {
       const tw = wide(ctx, text, 18) + 26;
-      const right = x + 15 + tw < shot.W - g.camera.cover.r;
-      const x0 = right ? x + 15 : x - 15 - tw;
-      let y = Math.min(bellY + 25, shot.deck - 32);
-      // A tag never covers another: above the bell, then farther out, until there is room.
-      const hit = (v) => taken.some((o) => x0 < o[0] + o[2] && o[0] < x0 + tw && Math.abs(v - o[1]) < 32);
-      const spots = [y, bellY - 22, bellY - 54, bellY + 57, bellY - 86].filter((v) => v > 16 && v < shot.deck - 20);
-      y = spots.find((v) => !hit(v)) ?? y;
-      taken.push([x0, y, tw]);
+      const edgeR = shot.W - g.camera.cover.r;
+      const low = Math.min(bellY + 25, shot.deck - 32);
+      const hit = (l, v) => taken.some((o) => l < o[0] + o[2] && o[0] < l + tw && Math.abs(v - o[1]) < 32);
+      const covers = (l, v) => hung.some(([bx, by]) => bx !== x && bx > l - 18 && bx < l + tw + 18 && Math.abs(v - by - 4) < 34);
+      // A tag stays beside its own bell, right or left, and clear of the others when it can.
+      const sides = [x + 15, x - 15 - tw].filter((l) => l > 4 && l + tw < edgeR);
+      if (!sides.length) sides.push(x - 15 - tw);
+      const spots = [];
+      for (const l of sides) for (const v of over ? [bellY - 22, low] : [low, bellY - 22]) if (v > 16) spots.push([l, v]);
+      const far = [bellY - 54, bellY + 57, bellY - 86].filter((v) => v > 16 && v < shot.deck - 20).map((v) => [sides[0], v]);
+      const [l, y] = spots.find((p) => !hit(...p) && !covers(...p)) || spots.find((p) => !hit(...p)) || far.find((p) => !hit(...p)) || [sides[0], low];
+      taken.push([l, y, tw]);
+      const right = l > x;
       tag(ctx, text, right ? x + 15 : x - 15, y, 18, edge, right ? 0 : 1);
     };
     if (sc.show && w.phase === "set")
@@ -763,7 +780,7 @@ export class Stage {
       for (const b of m.bells) {
         if (!b.need) continue;
         const y = shot.Y(p.h + b.up);
-        put(KNOWN.includes(sc.k) || sc.k === "free" ? g.t("tagAt", { w: n(p.w), h: n(p.h + b.up) }) : g.t("tagBell", { h: n(p.h + b.up) }), x, y, DYE[b.who] || "#f2b84b");
+        put(KNOWN.includes(sc.k) || sc.k === "free" ? g.t("tagAt", { w: n(p.w), h: n(p.h + b.up) }) : g.t("tagBell", { h: n(p.h + b.up) }), x, y, DYE[b.who] || "#f2b84b", sc.k === "bar" && b.up > 0);
       }
     });
     if (sc.shelf) {

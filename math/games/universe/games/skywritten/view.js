@@ -62,7 +62,8 @@ export class Shot {
     const x0 = stack ? 70 : 128;
     const past = stride(sc) * (stack ? 0.7 : 1);
     const P = (right - x0 - (stack ? 20 : cover.r ? 26 : 50)) / (sc.W + past * (cover.r ? 0.2 : 0.7));
-    const low = stack ? 148 : 140;
+    // Beside the touch keys the words go under the numbered posts, so the road sits higher.
+    const low = stack ? 148 : view.mode === "side" ? 176 : 140;
     const deck = cover.b ? Math.max(210, view.H - cover.b - 92) : view.H - low;
     const high = stack ? 34 : view.mode === "side" ? 40 : 84;
     const K = (deck - high) / sc.top;

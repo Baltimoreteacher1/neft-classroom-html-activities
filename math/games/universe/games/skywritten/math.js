@@ -41,13 +41,13 @@ export const hits = (r, w, h) => same(exact(r, w), of(h));
 /** outer(inner(x)): a kite flown from a kite. */
 export const chain = (outer, inner) => ({ a: mul(outer.a, inner.a), b: add(mul(outer.a, inner.b), outer.b) });
 
-/** 2.5 in English, 2,5 in Spanish; thirds and the like stay fractions. */
-export function show(x, lang = "en") {
+/** 2.5 in both languages, as the lessons write it; thirds and the like stay fractions. */
+export function show(x, _lang) {
   const f = Array.isArray(x) ? x : of(x);
   const v = f[0] / f[1];
   if (Math.abs(v * 100 - Math.round(v * 100)) > 1e-9) return `${f[0]}/${f[1]}`;
   const s = String(Math.round(v * 100) / 100).replace("-", "−");
-  return lang === "es" ? s.replace(".", ",") : s;
+  return s;
 }
 
 /** "h = 2.5w + 10", as it is written on a ribbon. */
@@ -81,19 +81,23 @@ const flat = (e) => Object.values(e.k).every((f) => f[0] === 0);
  *   error: "empty" | "equals" | "letter" | "read" | "two" | "self" | "const"
  */
 export function parseRule(text, me, letters) {
-  const s = String(text).toLowerCase().replace(/\s+/g, " ").trim();
+  const s = String(text).toLowerCase().replace(/[½¼¾]/g, (c) => ` ${{ "½": "1/2", "¼": "1/4", "¾": "3/4" }[c]}`).replace(/\s+/g, " ").trim();
   if (!s) return { error: "empty" };
   const toks = [];
-  const re = /\s*(?:(\d+(?:[.,]\d+)?|[.,]\d+)|([a-z])|([=+\-−*×·/÷()]))/y;
+  const re = /\s*(?:(\d+) (\d+)\/(\d+)(?![\d.,])|(\d+(?:[.,]\d+)?|[.,]\d+)|([a-z])|([=+\-−*×·/÷()]))/y;
   let at = 0;
   while (at < s.length) {
     re.lastIndex = at;
     const m = re.exec(s);
     if (!m) return { error: "read" };
     at = re.lastIndex;
-    if (m[1]) toks.push({ n: of(Number(m[1].replace(",", "."))) });
-    else if (m[2]) toks.push(m[2] === "x" ? { o: "*" } : { l: m[2] });
-    else toks.push({ o: { "−": "-", "×": "*", "·": "*", "÷": "/" }[m[3]] || m[3] });
+    // "2 1/2" is one number, as a mixed number is written.
+    if (m[1]) {
+      if (!Number(m[3])) return { error: "read" };
+      toks.push({ n: frac(Number(m[1]) * Number(m[3]) + Number(m[2]), Number(m[3])) });
+    } else if (m[4]) toks.push({ n: of(Number(m[4].replace(",", "."))) });
+    else if (m[5]) toks.push(m[5] === "x" ? { o: "*" } : { l: m[5] });
+    else toks.push({ o: { "−": "-", "×": "*", "·": "*", "÷": "/" }[m[6]] || m[6] });
   }
   if (toks.some((t) => t.l && t.l !== me && !letters.includes(t.l))) return { error: "letter" };
   if (toks.filter((t) => t.o === "=").length !== 1) return { error: "equals" };

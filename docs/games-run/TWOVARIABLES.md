@@ -161,3 +161,6 @@ A wins on the second and fourth columns and on the fun of the first ten seconds.
 - **9-4 Catch, first scene** only raises the bell (its post is fixed).
 - **9-2 Stretch** uses rate pairs whose gap has at least two fair places for the bar. Its bar may start at post 7 or 8, never at the answer.
 - A kite above the picture is marked with an arrow at the edge; the camera does not follow it.
+- **Every line after a miss is computed from that walk.** Each one is a claim in `rules.js` (`SAYS`) used only when it holds. The unit test works the walk out again by hand and checks each line over thousands of wrong set-ups, and that each line can be reached.
+- **New numbers after a miss are as easy or easier.** The first numbers of a stretch sit near the top of what can be dealt there: no half post or decimal rate the first did not have, and usually no higher or farther. 9-1 now deals whole posts and whole rates only, except the Heron day of 9-1 Catch, whose first rate is 2.5.
+- **9-3 Catch has its own idea.** Two kites, one rule that multiplies and one that adds, both go through the two-color bell; each then has a bell of its own. The first bell fits both rules, so only the second pair tells which is which.

@@ -1,6 +1,6 @@
 // Browser driver for Skywritten: level 1 through the real interface. Nela walks by
 // real ticks; the bell is pushed with the arrow keys' own bits and the cord is tied in
-// the real console. The first bell is missed once on purpose, by adding the rate.
+// the real console. The first bell is missed once on purpose, two posts too soon.
 
 const HELP = `(() => {
   const g = window.__universe;
@@ -35,7 +35,7 @@ export async function drive({ host, u, fail, axe }) {
   if ((await u("window.nela.onward()")) !== 1)
     return fail("the first stretch did not open the second");
 
-  // Stretch 2: push the bell to a post. 6 = 8 - 2 takes the rate away just once.
+  // Stretch 2: push the bell to a post. Post 8 is too soon for a bell 30 up.
   const push = async (post) => {
     const from = await u("window.__universe.world.set.masts[0].w");
     if (!(await u(`window.nela.walk(${from} - 0.3)`))) return fail("could not reach the bell");
@@ -49,14 +49,14 @@ export async function drive({ host, u, fail, axe }) {
     return true;
   };
   const back = () => u("window.nela.walk(-0.85)");
-  if (!(await push(6))) return;
+  if (!(await push(8))) return;
   await back();
   await u("window.nela.use()");
   if ((await u("window.nela.fly()"))[0] !== "over")
-    return fail("post 6 rang the bell that hangs 8 up");
+    return fail("post 8 rang the bell that hangs 30 up");
   await u("window.nela.use()"); // bring the kite down
   const { a, h } = await u("window.__universe.world.sc.d");
-  if (h / a === 4) return fail("the same answer came back after a miss");
+  if (h / a === 10) return fail("the same answer came back after a miss");
   if (await u("window.__universe.world.silks.length"))
     return fail("the old silk still gives the answer");
   if (!(await push(h / a))) return;
@@ -76,7 +76,7 @@ export async function drive({ host, u, fail, axe }) {
   const d = await u("window.__universe.world.sc.d");
   if (!(await u(`window.nela.walk(${d.w} - 0.3)`))) return fail("could not reach the stuck bell");
   await u("window.nela.use()");
-  await u(`window.nela.tap(4, ${(d.a * d.w - 1) * 2})`);
+  await u(`window.nela.tap(4, ${d.a * d.w - 1})`);
   await u("window.nela.use()"); // let go
   await back();
   await u("window.nela.use()");

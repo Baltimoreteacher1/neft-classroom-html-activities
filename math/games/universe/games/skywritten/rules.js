@@ -71,95 +71,193 @@ function unset(sc, set) {
 }
 
 /** Does this bell belong to the kite, and does the kite's line go exactly through it? */
-export const rings = (line, id, m, b) => (b.who === "any" || b.who === id) && hits(line, m.w, m.h + b.up);
+export const rings = (line, id, m, b) => (b.who === "any" || b.who === "both" || b.who === id) && hits(line, m.w, m.h + b.up);
+/** Which kite rings the bell, or "". A bell for both stays silent until each kite goes through it. */
+export function rungBy(ls, m, b) {
+  const ids = Object.keys(ls).filter((id) => rings(ls[id], id, m, b));
+  return b.who === "both" && ids.length < 2 ? "" : ids[0] || "";
+}
 
 /** The farthest whole post a kite may go to without passing the shelf. */
 export const limit = (k, shelf) => Math.floor((shelf - val(k.b)) / val(k.a) + 1e-9);
+
+/** What happened on the walk, bell by bell. Everything Nela says about a miss is read off this. */
+function facts(sc, set) {
+  const ls = lines(sc, set);
+  const ids = Object.keys(ls);
+  const need = [];
+  sc.masts.forEach((m, i) =>
+    m.bells.forEach((b) => {
+      if (!b.need) return;
+      const at0 = set.masts[i];
+      const h = at0.h + b.up;
+      // The kite this bell waits for; for any other bell the only kite, or the upper of two.
+      const id = ls[b.who] ? b.who : [...ids].sort((p, q) => at(ls[q], at0.w) - at(ls[p], at0.w))[0];
+      need.push({ w: at0.w, h, who: b.who, by: rungBy(ls, at0, b), gap: id ? at(ls[id], at0.w) - h : 0 });
+    }),
+  );
+  const silent = need.filter((x) => !x.by);
+  const wrote = (sc.write || []).filter((id) => set.rules[id] && ls[id]).map((id) => ({ id, r: set.rules[id], l: ls[id] }));
+  return { sc, set, d: sc.d, ls, ids, need, silent, wrote, n: need.length - silent.length, one: ids.length === 1, M: set.masts };
+}
+const adds = (f) => f.wrote.find(({ id, r, l }) => val(r.a) === 1 && r.b[0] > 0 && val(l.a) === 1 && id !== f.d.plus);
+const chained = (f) => f.ids.length === 2 && f.ids.some((id) => f.set.lead[id] !== "nela");
+const inOrder = (f) => chained(f) && (f.sc.k === "top" || f.set.lead[f.d.first] === "nela");
+const tooFew = (f) => f.sc.masts.findIndex((m, i) => at(f.ls[m.peg], f.M[i].w) < m.reach);
+const early = (f) => tooFew(f) < 0 && f.sc.masts.some((m, i) => at(f.ls[m.peg], f.M[i].w - 1) >= m.reach);
+const steps = (f, near) => {
+  const i = tooFew(f);
+  const m = f.sc.masts[i];
+  return i >= 0 && at(f.ls[m.peg], f.M[i].w + 1) >= m.reach === near && { who: m.peg };
+};
+const spread = (f) => at(f.ls.heron, f.M[0].w) - at(f.ls.swift, f.M[0].w) - f.d.gap;
+const rateOff = (f) => val(f.set.rules.heron.a) - f.d.a;
+
+/**
+ * Every line said after a miss, with the claim it makes. A line is only ever used when
+ * its claim holds for this walk; an object is what the words need filled in.
+ */
+const SAYS = {
+  whyDragged: (f) => !!dragged(f.sc, f.set),
+  whyStill: (f) => !f.ids.length,
+  // one kite, one bell or more
+  whyOver: (f) => f.one && f.need.length === 1 && f.need[0].gap > 0,
+  whyUnder: (f) => f.one && f.need.length === 1 && f.need[0].gap < 0,
+  whyOverAll: (f) => f.one && f.need.every((x) => x.gap > 0),
+  whyUnderAll: (f) => f.one && f.need.every((x) => x.gap < 0),
+  whyMixed: (f) => f.one && f.need.some((x) => x.gap > 0) && f.need.some((x) => x.gap < 0),
+  whySome: (f) => f.n > 0 && f.silent.length > 0 && { n: f.n, total: f.need.length },
+  whyNone: (f) => !f.n && f.ids.length > 1,
+  whyAddOnce: (f) => {
+    const x = f.silent.find((o) => o.h === o.w + val(f.sc.kites[f.ids[0]].a));
+    return !!x && { w: x.w, h: x.h };
+  },
+  whySwap: (f) => f.silent.some((x) => hits(f.ls[f.ids[0]], x.h, x.w)),
+  whyOutside: (f) => f.M.some((m) => m.w < f.sc.cloud[0] || m.w > f.sc.cloud[1]),
+  whyList: (f) => !f.silent.length,
+  // two kites, tied
+  whyOneKite: (f) => f.one,
+  whyHalf: (f) => f.n === 1 && f.need.length === 2,
+  whyChainHigh: (f) => inOrder(f) && f.need.every((x) => x.gap > 0),
+  whyChainLow: (f) => inOrder(f) && f.need.every((x) => x.gap < 0),
+  whyTopHigh: (f) => chained(f) && f.need[0].gap > 0,
+  whyTopLow: (f) => chained(f) && f.need[0].gap < 0,
+  whyBothNela: (f) => f.ids.length === 2 && !chained(f),
+  whyOrder: (f) => {
+    const foll = f.ids.find((id) => f.set.lead[id] !== "nela");
+    return !!foll && !inOrder(f) && { lead: f.set.lead[foll], foll };
+  },
+  // the bar
+  whyBarOne: (f) => f.n === 1,
+  whyBarHigh: (f) => spread(f) === 0 && f.need[0].gap < 0,
+  whyBarLow: (f) => spread(f) === 0 && f.need[0].gap > 0,
+  whyBarWide: (f) => spread(f) > 0,
+  whyBarNarrow: (f) => spread(f) < 0,
+  // written rules
+  whyAddFirst: (f) => f.one && !!adds(f) && f.n === 1 && !!f.need.reduce((p, x) => (x.w < p.w ? x : p)).by && f.need.every((x) => x.by || x.gap < 0),
+  whyAddSome: (f) => f.one && !!adds(f) && f.n === 1,
+  whyAdd: (f) => f.one && !!adds(f),
+  whyAddKite: (f) => !!adds(f) && { who: adds(f).id },
+  whyFlip: (f) => {
+    const rates = f.sc.k === "four" ? [f.d.a, f.d.b] : [f.d.a];
+    const x = f.wrote.find(({ r, l }) => !r.b[0] && val(l.a) > 0 && val(l.a) < 1 && rates.some((a) => Math.abs(val(r.a) - 1 / a) < 1e-9));
+    return !!x && { who: x.id };
+  },
+  whyShared: (f) => {
+    const x = f.need.find((o) => o.who === "both" && !o.by);
+    const on = x && f.ids.filter((id) => hits(f.ls[id], x.w, x.h));
+    return !!x && on.length === 1 && { who: on[0] };
+  },
+  whyTwoSilks: (f) => !f.silent.length && f.ids.length === 2,
+  whyRate: (f) => !f.silent.length && rateOff(f) !== 0,
+  whyHead: (f) => !rateOff(f) && f.set.rules.heron.b[0] !== 0,
+  whyPostMinus: (f) => !rateOff(f) && f.M[0].w === f.d.h - f.d.a,
+  whyFast: (f) => rateOff(f) > 0,
+  whySlow: (f) => rateOff(f) < 0,
+  // under the white cloud
+  whyWhite: (f) => at(f.ls[f.ids[0]], f.M[0].w) > f.sc.shelf + 1e-9,
+  whyRoom: (f) => f.M[0].w < limit(f.sc.kites[f.set.pick], f.sc.shelf),
+  whyOther: (f) => Object.values(f.sc.kites).some((k) => limit(k, f.sc.shelf) > f.M[0].w),
+  whyWhiteBell: (f) => at(f.ls[f.ids[0]], f.M[0].w) > f.sc.shelf + 1e-9,
+  whyRoof: (f) => f.set.pick === "heron" && f.M[0].h === f.d.a1 * f.d.w,
+  // at least
+  whyRail: (f) => steps(f, true),
+  whyLow: (f) => steps(f, false),
+  whyFar: early,
+  whyRibbonAdd: (f) => val(f.set.rules.long.a) === f.d.a + f.d.b && !f.set.rules.long.b[0],
+  whyRibbon: (f) => val(f.set.rules.long.a) !== f.d.r || f.set.rules.long.b[0] !== 0,
+  whyRailOne: (f) => steps(f, true),
+  whyLowOne: (f) => steps(f, false),
+  whyFarOne: early,
+};
+/** What to say, most telling first. */
+const LADDER = {
+  post: "whyAddOnce whyOver whyUnder",
+  chain: "whyOneKite whyHalf whyChainHigh whyChainLow whyBothNela whyOrder",
+  top: "whyOneKite whyTopHigh whyTopLow whyBothNela",
+  cloud: "whyOutside whySwap whyAddOnce whySome whyOverAll whyUnderAll whyMixed",
+  list: "whyList whySwap whyAddOnce whySome whyOverAll whyUnderAll whyMixed",
+  bar: "whyBarOne whyBarHigh whyBarLow whyBarWide whyBarNarrow",
+  log: "whyAddFirst whyAddSome whyAdd whyFlip whySome whyOverAll whyUnderAll whyMixed",
+  four: "whyAddKite whyFlip whySome whyNone",
+  pair: "whyTwoSilks whyAddFirst whyAddSome whyAdd whyAddKite whyFlip whySome whyOverAll whyUnderAll whyMixed whyNone",
+  meet: "whyAddKite whyFlip whyShared whySome whyNone",
+  solve: "whyRate whyHead whyAdd whyFlip whyPostMinus whyFast whySlow whyOver whyUnder",
+  shelf: "whyWhite whyRoom whyOther",
+  under: "whyWhiteBell whyRoof whyOver whyUnder",
+  lantern: "whyRail whyLow whyFar",
+  great: "whyRibbonAdd whyRibbon whyRailOne whyLowOne whyFarOne",
+};
+LADDER.knot = LADDER.call = LADDER.post;
+const ADDED = "op-added-instead-of-multiplied";
+const TAGS = {
+  whyAddOnce: ADDED, whyAddFirst: ADDED, whyAddSome: ADDED, whyAdd: ADDED, whyAddKite: ADDED, whyRibbonAdd: ADDED,
+  whySwap: "coord-xy-swapped", whyFlip: "ratio-inverted",
+};
+
+/** Did the walk do what the stretch asks? */
+function won(f) {
+  const { sc, d, M, ls, set } = f;
+  if (sc.k === "shelf") {
+    const best = Math.max(...Object.values(sc.kites).map((k) => limit(k, sc.shelf)));
+    return at(ls[set.pick], M[0].w) <= sc.shelf + 1e-9 && M[0].w === best;
+  }
+  if (sc.k === "lantern") return tooFew(f) < 0 && !early(f);
+  if (sc.k === "great") return val(set.rules.long.a) === d.r && !set.rules.long.b[0] && tooFew(f) < 0 && !early(f);
+  if (f.silent.length) return false;
+  if (sc.k === "cloud") return M.every((m) => m.w >= sc.cloud[0] && m.w <= sc.cloud[1]);
+  if (sc.k === "under") return at(ls[f.ids[0]], M[0].w) <= sc.shelf + 1e-9;
+  if (sc.asks) {
+    // Two pairs, two bells: either bell may take either pair.
+    const fits = (a, m) => (a.w === undefined || m.w === a.w) && (a.h === undefined || m.h === a.h);
+    const [a, b] = sc.asks;
+    return (fits(a, M[0]) && fits(b, M[1])) || (fits(a, M[1]) && fits(b, M[0]));
+  }
+  // A bell can ring by luck; the rule still has to be this kite's own.
+  if (sc.k === "solve") return !rateOff(f) && !set.rules.heron.b[0];
+  if (sc.k === "pair") return !!both(f);
+  return true;
+}
+/** The kite whose silk goes through every bell, if there is one. */
+const both = (f) => f.ids.find((id) => f.need.every((x) => hits(f.ls[id], x.w, x.h)));
 
 /**
  * What the finished walk amounts to, from the set-up alone. Pure: the tests recompute it.
  * @returns {{ ok: boolean, key: string, vars?: any, tag?: string }}
  */
 export function judge(sc, set) {
-  const ls = lines(sc, set);
-  const ids = Object.keys(ls);
-  const d = sc.d;
-  const M = set.masts;
-  if (dragged(sc, set)) return { ok: false, key: "whyDragged" };
-  if (!ids.length) return { ok: false, key: "whyStill" };
-  if (sc.k === "shelf") {
-    const id = set.pick;
-    const peg = M[0].w;
-    if (at(ls[id], peg) > sc.shelf + 1e-9) return { ok: false, key: "whyWhite", tag: peg === sc.shelf * val(ls[id].a) ? "op-multiplied-instead-of-divided" : undefined };
-    const mine = limit(sc.kites[id], sc.shelf);
-    const best = Math.max(...Object.values(sc.kites).map((k) => limit(k, sc.shelf)));
-    if (peg < mine) return { ok: false, key: "whyRoom" };
-    return mine === best ? { ok: true, key: "shelfOk" } : { ok: false, key: "whyOther" };
+  const f = facts(sc, set);
+  if (SAYS.whyDragged(f)) return { ok: false, key: "whyDragged" };
+  if (!f.ids.length) return { ok: false, key: "whyStill" };
+  if (won(f)) return { ok: true, key: `${sc.k}Ok`, vars: { chain: sc.k === "pair" && set.lead[both(f)] !== "nela" } };
+  for (const key of LADDER[sc.k].split(" ")) {
+    const vars = SAYS[key](f);
+    if (!vars) continue;
+    const tag = key === "whyWhite" && f.M[0].w === sc.shelf * val(f.ls[f.ids[0]].a) ? "op-multiplied-instead-of-divided" : TAGS[key];
+    return { ok: false, key, ...(vars === true ? {} : { vars }), tag };
   }
-  if (sc.k === "under" && at(ls[ids[0]], M[0].w) > sc.shelf + 1e-9) return { ok: false, key: "whyWhiteBell" };
-  if (sc.k === "lantern") {
-    const short = sc.masts.findIndex((m, i) => at(ls[m.peg], M[i].w) < m.reach);
-    if (short < 0) return sc.masts.some((m, i) => at(ls[m.peg], M[i].w - 1) >= m.reach) ? { ok: false, key: "whyFar" } : { ok: true, key: "lanternOk" };
-    return { ok: false, key: at(ls[sc.masts[short].peg], M[short].w + 1) >= sc.masts[short].reach ? "whyRail" : "whyLow" };
-  }
-  if (sc.k === "great") {
-    const r = set.rules.long;
-    if (val(r.a) !== d.r || r.b[0]) {
-      const plus = val(r.a) === d.a + d.b && !r.b[0];
-      return { ok: false, key: plus ? "whyRibbonAdd" : "whyRibbon", tag: plus ? "op-added-instead-of-multiplied" : undefined };
-    }
-    if (at(ls.long, M[0].w - 1) >= sc.masts[0].reach) return { ok: false, key: "whyFarOne" };
-    return at(ls.long, M[0].w) >= sc.masts[0].reach ? { ok: true, key: "greatOk" } : { ok: false, key: at(ls.long, M[0].w + 1) >= sc.masts[0].reach ? "whyRail" : "whyLow" };
-  }
-  const need = [];
-  sc.masts.forEach((m, i) => m.bells.forEach((b) => b.need && need.push({ m: { w: M[i].w, h: M[i].h }, b, i })));
-  const silent = need.filter(({ m, b }) => !ids.some((id) => rings(ls[id], id, m, b)));
-  if (sc.k === "cloud" && M.some((m) => m.w < sc.cloud[0] || m.w > sc.cloud[1])) return { ok: false, key: "whyOutside" };
-  if (!silent.length) {
-    // Two pairs, two bells: either bell may take either pair.
-    const fits = (a, m) => (a.w === undefined || m.w === a.w) && (a.h === undefined || m.h === a.h);
-    if (sc.asks && !(fits(sc.asks[0], M[0]) && fits(sc.asks[1], M[1])) && !(fits(sc.asks[0], M[1]) && fits(sc.asks[1], M[0]))) return { ok: false, key: "whyList" };
-    // A bell can ring by luck; the rule still has to be this kite's own.
-    if (sc.k === "solve" && (val(set.rules.heron.a) !== d.a || set.rules.heron.b[0])) return { ok: false, key: "whyRate" };
-    const one = ids.find((id) => need.every(({ m, b, i }) => rings(ls[id], id, m, b, i)));
-    if (sc.k === "pair" && !one) return { ok: false, key: "whyTwoSilks" };
-    return { ok: true, key: `${sc.k}Ok`, vars: { chain: sc.k === "pair" && set.lead[one] !== "nela" } };
-  }
-  return { ok: false, ...why(sc, set, ls, ids, silent, need) };
+  return { ok: false, key: "whyNot" };
 }
-
-/** Name the slip when the set-up shows it; otherwise say only where the kite went. */
-function why(sc, set, ls, ids, silent, need) {
-  const d = sc.d;
-  const total = need.length;
-  const { m, b } = silent[0];
-  const h = m.h + b.up;
-  if (sc.write) {
-    const rs = sc.write.map((id) => set.rules[id]).filter(Boolean);
-    const rates = sc.k === "four" ? [d.a, d.b] : [d.a];
-    // h = w + 2 can ring one bell. Say "the first" only when it was the first.
-    const first = need.reduce((p, n) => (n.m.w < p.m.w ? n : p));
-    const some = silent.includes(first) ? "whyAddSome" : "whyAddFirst";
-    if (rs.some((r) => val(r.a) === 1 && r.b[0] > 0)) return { key: silent.length < total ? some : "whyAdd", tag: "op-added-instead-of-multiplied" };
-    if (rs.some((r) => !r.b[0] && r.a[0] && rates.some((a) => Math.abs(val(r.a) - 1 / a) < 1e-9))) return { key: "whyFlip", tag: "ratio-inverted" };
-    if (sc.k === "solve" && rs.some((r) => val(r.a) === d.a && !r.b[0])) {
-      const w = silent[0].m.w;
-      if (w === d.h - d.a) return { key: "whyPostMinus" };
-      return { key: over(ls, ids, b, m, h) ? "whyOver" : "whyUnder" };
-    }
-    if (sc.k === "solve" && rs.some((r) => val(r.a) !== d.a || r.b[0])) return { key: "whyRateMiss" };
-    if (silent.length < total) return { key: "whySome" };
-    return { key: over(ls, ids, b, m, h) ? "whyOver" : "whyUnder" };
-  }
-  const rate = val(sc.kites[ids[0]].a);
-  // Swapped: the bell would ring if across and up changed places.
-  if ((sc.k === "cloud" || sc.k === "list") && silent.some((x) => hits(ls[ids[0]], x.m.h + x.b.up, x.m.w))) return { key: "whySwap", tag: "coord-xy-swapped" };
-  if (sc.k === "chain" || sc.k === "top") return { key: ids.length < 2 ? "whyOneKite" : silent.length < total ? "whyHalf" : "whyChain" };
-  if (sc.k === "bar") return { key: silent.length < total ? "whyBarOne" : "whyBar" };
-  if (silent.some((x) => x.m.h + x.b.up === x.m.w + rate)) return { key: "whyAddOnce", tag: "op-added-instead-of-multiplied" };
-  return { key: over(ls, ids, b, m, h) ? "whyOver" : "whyUnder" };
-}
-const over = (ls, ids, b, m, h) => at(ls[ids.find((id) => b.who === id) || ids[0]], m.w) > h;
 
 // ---------- the walk ----------
 /** Where a walk is over: the last bell, the last peg, the end of the parapet. */
@@ -201,7 +299,7 @@ function pass(w, from, to, events) {
   set.masts.forEach((m, i) => {
     if (!(from < m.w && m.w <= to) && !(to <= m.w && m.w < from)) return;
     sc.masts[i].bells.forEach((b, j) => {
-      const id = Object.keys(fly.ls).find((k) => rings(fly.ls[k], k, m, b));
+      const id = rungBy(fly.ls, m, b);
       const name = `${i}.${j}`;
       const first = !fly.done.includes(name);
       if (first) fly.done.push(name);
@@ -412,7 +510,12 @@ export function nearMast(w) {
 // ---------- decisions ----------
 export function tie(sc, set, lead, foll) {
   if (lead === foll || foll === "vane") return false;
-  if (set.lead[lead] === foll) set.lead[lead] = "";
+  // Cords never close a ring: the one that would is let go.
+  for (let id = lead; set.lead[id]; id = set.lead[id])
+    if (set.lead[id] === foll) {
+      set.lead[id] = "";
+      break;
+    }
   set.lead[foll] = lead;
   return true;
 }

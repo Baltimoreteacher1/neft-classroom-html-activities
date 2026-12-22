@@ -29,16 +29,22 @@ const CSS = `.eqpad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.eq
 .panel .note.bad{color:#ffb08f;font-weight:700;margin:0}.hintbox{margin:0;border-left:4px solid var(--teal);padding:4px 10px;background:#0b2636}
 .frame[data-view=wide] .prompt{left:auto;right:14px;transform:none;bottom:20px}.frame[data-view=stack] .prompt{white-space:nowrap;max-width:96%;font-size:15px;bottom:calc(var(--vh) - var(--sy) - var(--sh) + 6px)}
 .frame[data-view=wide] .caption{justify-self:start;margin-left:14px;max-width:calc(100cqw - 392px)}
+.frame[data-view=wide] .objective{max-width:none}
+.frame[data-view=side] .hud>.caption#caption{left:calc(var(--sx) + 6px);transform:none;bottom:5px;max-width:calc(var(--sw) - var(--cover) - 226px);padding:4px 10px;font-size:15px;line-height:1.2}.frame[data-view=side] #caption svg{display:none}
+.frame[data-view=side] .prompt{left:auto;right:calc(100% - var(--sx) - var(--sw) + 6px);transform:none;bottom:8px;max-width:206px;font-size:15px;padding:8px 12px}
+.ribbons{display:grid;gap:8px}.panel .stack>.eqpad{box-shadow:0 0 0 5px var(--navy2)}.frame[data-view=stack] .panel .stack:has(.eqpad){gap:6px}.frame[data-view=stack] .ribbon input{min-height:44px}
+.frame[data-view=side] .ribbons:has(>:nth-child(2)){grid-template-columns:1fr 1fr;gap:8px}.frame[data-view=side] .ribbons .ribbon{grid-template-columns:22px 1fr;gap:2px 6px}.frame[data-view=side] .ribbon svg{width:22px;height:22px;grid-row:1}.frame[data-view=side] .ribbon input{grid-column:1/3;min-height:44px;font-size:19px;padding:2px 8px}
+.frame[data-view=side] .eqpad{gap:5px}.frame[data-view=side] .eqpad button{min-height:44px;height:44px}.frame[data-view=side] .panel .note{font-size:14px;line-height:1.25}
 .frame[data-view=stack] .panel{max-height:70%}.frame[data-view=stack] .objective small{font-size:14px;white-space:normal}.frame[data-view=stack] .objective{min-width:0}canvas.over{cursor:grab}canvas.drag{cursor:grabbing}canvas{touch-action:none}`;
 
 const DYE = { heron: "#d9734e", swift: "#c98a1f", long: "#1fa6a2" };
 const MECH = {
   post: "find-post", solve: "rule-and-post", knot: "find-height", call: "who-leads", chain: "kite-from-kite", top: "kite-from-kite", cloud: "plot-pairs", bar: "plot-pairs",
-  list: "plot-pairs", log: "write-rule", four: "write-rule", pair: "write-rule", tempt: "write-rule", shelf: "compare-kites", under: "compare-kites", lantern: "at-least", great: "at-least",
+  list: "plot-pairs", log: "write-rule", four: "write-rule", pair: "write-rule", meet: "write-rule", shelf: "compare-kites", under: "compare-kites", lantern: "at-least", great: "at-least",
 };
 const HELLO = {
   post: "helloPost", chain: "helloChain", top: "helloTop", cloud: "helloCloud", bar: "helloBar", list: "helloList", log: "helloLog", four: "helloFour",
-  pair: "helloPair", tempt: "helloTempt", solve: "helloSolve", under: "helloUnder", lantern: "helloLantern", great: "helloGreat",
+  pair: "helloPair", meet: "helloMeet", solve: "helloSolve", under: "helloUnder", lantern: "helloLantern", great: "helloGreat",
 };
 const OWN = { heron: "h", swift: "s", long: "s" };
 const mech = (id, action, relationship, stateChange, visible, evidence) => ({ id, action, relationship, stateChange, visible, evidence });
@@ -291,7 +297,7 @@ class Skywritten extends UniverseGame {
     const i = nearMast(w);
     if (i >= 0) return { id: `m${i}`, what: this.mastName(i), do: "grab", mast: i };
     const far = untouched(sc, w.set);
-    if (w.p.w < stride(sc) * 0.5 && !this.console() && far >= 0) return { id: "tobell", what: this.toPlace(far), do: "goto", mast: far };
+    if (w.p.w < stride(sc) * 0.5 && !this.console() && far >= 0) return { id: sc.masts[far].peg ? "topeg" : "tobell", what: this.toPlace(far), do: "goto", mast: far };
     if (w.p.w < stride(sc) * 0.5) return { id: `stand${this.console() ? 1 : 0}`, what: this.t(this.console() ? "kites" : "fly"), do: "stand" };
     return guide ? null : { id: "back", what: this.t("toKites"), do: "back" };
   }
@@ -453,6 +459,7 @@ class Skywritten extends UniverseGame {
         this.audio.sfx("tick");
       };
       const parts = [];
+      let pad = null;
       // Everything at the stand is ready but a bell or a peg still has to be placed: keep it, and go there.
       const place = untouched(sc, w.set);
       const goPlace = (typed) => {
@@ -513,11 +520,11 @@ class Skywritten extends UniverseGame {
           row.style.setProperty("--dye", DYE[id]);
           return row;
         });
-        parts.push(el("p.note", null, this.t(sc.k === "great" ? "writeAskLong" : sc.k === "pair" ? "writeAskPair" : sc.k === "four" ? "writeAskS" : "writeAsk")), ...rows);
+        parts.push(el("p.note", null, this.t(sc.k === "great" ? "writeAskLong" : sc.k === "pair" ? "writeAskPair" : sc.k === "four" || sc.k === "meet" ? "writeAskS" : "writeAsk")), el("div.ribbons", null, ...rows));
         if (coarse) {
           const own = [...new Set([...sc.letters, ...sc.write.map((id) => OWN[id])])].sort((a, b) => "hsw".indexOf(a) - "hsw".indexOf(b));
-          const keys = ["1", "2", "3", "4", "5", "⌫", "6", "7", "8", "9", "0", this.lang === "es" ? "," : ".", ...own, "=", "+", "/"];
-          const pad = el("div.eqpad", { role: "group", "aria-label": this.t("keypad") });
+          const keys = ["1", "2", "3", "4", "5", "⌫", "6", "7", "8", "9", "0", ".", ...own, "=", "+", "/"];
+          pad = el("div.eqpad", { "data-keys": "", role: "group", "aria-label": this.t("keypad") });
           for (const k of keys)
             pad.append(
               el(`button${/[\d.,⌫]/.test(k) ? "" : ".sym"}`, { type: "button", "aria-label": k === "⌫" ? this.t("erase") : k, on: { click: () => {
@@ -526,7 +533,6 @@ class Skywritten extends UniverseGame {
                 this.audio.sfx("tick");
               } } }, k),
             );
-          parts.push(pad);
         }
         send = () => {
           const typed = [];
@@ -551,7 +557,8 @@ class Skywritten extends UniverseGame {
           this.launch({ rules: typed });
         };
       }
-      parts.push(note, action(place >= 0 ? this.toPlace(place) : this.t(kites.length > 1 && !sc.choose ? "flyTwo" : "fly"), () => send(), ".primary"));
+      // The keys come just before the main button: the panel keeps the two in reach together.
+      parts.push(note, ...(pad ? [pad] : []), action(place >= 0 ? this.toPlace(place) : this.t(kites.length > 1 && !sc.choose ? "flyTwo" : "fly"), () => send(), ".primary"));
       body.append(...parts);
       if (w.misses) body.append(this.hints());
       if (this.settings.guide) body.append(...this.ways(-1));
@@ -650,7 +657,9 @@ class Skywritten extends UniverseGame {
     if (e.type === "outcome") {
       let key = e.key;
       if (key === "pairOk" && e.vars.chain) key = "pairOkChain";
-      e = { ...e, key, vars: { ...this.vars(), ...e.vars } };
+      const v = { ...this.vars(), ...e.vars };
+      for (const k in v) v[k] = ["who", "lead", "foll"].includes(k) ? this.t(v[k]) : typeof v[k] === "number" ? this.n(v[k]) : v[k];
+      e = { ...e, key, vars: v };
     }
     super.handle(e);
   }

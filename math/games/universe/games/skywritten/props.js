@@ -173,13 +173,17 @@ export const bell = (who) =>
     g.clip();
     g.fillStyle = "rgba(45,140,120,.55)";
     g.fillRect(4, 39, 46, 9);
-    g.fillStyle = DYE[who];
+    g.fillStyle = DYE[who] || DYE.heron;
     g.fillRect(4, 25, 46, 8.5);
+    if (who === "both") {
+      g.fillStyle = DYE.swift;
+      g.fillRect(26, 25, 24, 8.5);
+    }
     g.fillStyle = "rgba(255,250,230,.4)";
     g.fillRect(4, 25, 46, 1.6);
-    if (who === "swift") {
+    if (who === "swift" || who === "both") {
       g.fillStyle = "#4a2d14";
-      for (let x = 11; x < 46; x += 6) {
+      for (let x = who === "both" ? 29 : 11; x < 46; x += 6) {
         g.beginPath();
         g.arc(x, 29.4, 1.6, 0, TAU);
         g.fill();

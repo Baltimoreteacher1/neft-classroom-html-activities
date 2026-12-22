@@ -108,9 +108,21 @@ function solve(sc) {
     case "log":
       rules = [{ kite: "heron", text: text("h", sc.log[0][1] / sc.log[0][0]) }];
       break;
-    case "tempt":
-      rules = [{ kite: "heron", text: text("h", sc.masts[1].h / sc.masts[1].w) }];
+    case "meet": {
+      // A kite's own bell and the two-color one: which idea goes through both?
+      const both = sc.masts.find((m) => m.bells[0].who === "both");
+      rules = ["heron", "swift"].map((kite) => {
+        const own = sc.masts.find((m) => m.bells[0].who === kite);
+        const l = kite[0];
+        return {
+          kite,
+          text: near(own.h / own.w, both.h / both.w)
+            ? text(l, own.h / own.w)
+            : `${l} = w + ${own.h - own.w}`,
+        };
+      });
       break;
+    }
     case "four":
       rules = [
         { kite: "heron", text: text("h", d.pts[0][1] / d.pts[0][0]) },
@@ -182,6 +194,10 @@ test("equations: the same rule in any form is one rule, and junk is refused with
     "2.5 = h/w",
     "2h/w = 5",
     "w/h = 0.4",
+    "h = 2 1/2w",
+    "h = 2 1/2 w",
+    "h=2½w",
+    "2 1/2 = h/w",
   ]) {
     const r = rule(t);
     assert.ok(!r.error, `${t}: ${r.error}`);
@@ -194,6 +210,7 @@ test("equations: the same rule in any form is one rule, and junk is refused with
     ["2.5w", "equals"],
     ["h = 2.5t", "letter"],
     ["h = 2 5w", "read"],
+    ["h = 2 1/0w", "read"],
     ["h = 20", "const"],
     ["h = 0w + 20", "const"],
     ["h/w = w", "read"],
@@ -289,7 +306,7 @@ test("wrong ideas fail for every set, and the slip is named only when the set-up
       const { sc } = fresh();
       const d = sc.d;
       const where = `${lv.id}.${s} seed ${seed}`;
-      if (sc.k === "log" || sc.k === "tempt") {
+      if (sc.k === "log") {
         const [w1, h1] = [sc.masts[0].w, sc.masts[0].h];
         const add = miss(
           fresh(),
@@ -365,6 +382,38 @@ test("wrong ideas fail for every set, and the slip is named only when the set-up
           `${where} swapped`,
         );
         if (Math.max(d.h1, d.h2) <= sc.W) assert.equal(r.tag, "coord-xy-swapped", where);
+      }
+      if (sc.k === "meet") {
+        // Both rules ring the shared bell, so each idea on the other kite still fails.
+        const rules = solve(sc).at(-1).rules;
+        const flip = (t, l) => t.replace(/^\w/, l);
+        miss(
+          fresh(),
+          [
+            {
+              type: "fly",
+              rules: [
+                { kite: "heron", text: flip(rules[1].text, "h") },
+                { kite: "swift", text: flip(rules[0].text, "s") },
+              ],
+            },
+          ],
+          `${where} traded`,
+        );
+        for (const { text } of rules)
+          miss(
+            fresh(),
+            [
+              {
+                type: "fly",
+                rules: [
+                  { kite: "heron", text: flip(text, "h") },
+                  { kite: "swift", text: flip(text, "s") },
+                ],
+              },
+            ],
+            `${where} one rule twice`,
+          );
       }
       if (sc.k === "four") {
         // The two bells that look closest do not share a kite.
@@ -456,8 +505,8 @@ test("two kites in a chain are accepted where one would do", () => {
     {
       type: "fly",
       rules: [
-        { kite: "heron", text: "h = 3w" },
-        { kite: "swift", text: "s = 2.5h" },
+        { kite: "heron", text: "h = 4w" },
+        { kite: "swift", text: "s = 3.5h" },
       ],
     },
   ]);
@@ -736,6 +785,42 @@ test("no strategy that skips the mathematics pays: under 10% at first, under 25%
   if (process.env.SKY_TABLE) console.log(table.join("\n"));
 });
 
+test("new numbers after a miss are never harder than the first ones", () => {
+  const load = (sc) => {
+    const d = sc.d;
+    const rates = [d.a, d.a1, d.a2, ["four", "great"].includes(sc.k) ? d.b : 0].filter(Boolean);
+    const heights = [
+      ...sc.masts.flatMap((m) => [m.reach || 0, ...m.bells.map((b) => (m.mh ? 0 : m.h + b.up))]),
+      ...[d.h, d.h1, d.h2].filter(Boolean),
+    ];
+    const posts = [d.w, d.w1, d.w2, d.p, d.q, d.last, ...(d.ws || [])].filter(Boolean);
+    const all = [...rates, ...heights, ...posts];
+    return {
+      high: Math.max(...heights),
+      far: Math.max(0, ...posts),
+      halves: all.filter((x) => x % 1).length,
+      half: posts.some((x) => x % 1),
+    };
+  };
+  const mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+  each((lv, l, spec, s) => {
+    if (spec.first().k === "free") return;
+    const first = load(spec.first());
+    const drawn = Array.from({ length: SEEDS }, (_, i) => load(stretch(l, s, i + 1).sc));
+    const where = `${lv.id}.${s + 1} ${JSON.stringify(first)}`;
+    for (const x of drawn) {
+      if (!first.halves) assert.equal(x.halves, 0, `${where}: a decimal the first did not have`);
+      if (!first.half) assert.ok(!x.half, `${where}: a half post`);
+    }
+    assert.ok(mid(drawn.map((x) => x.high)) <= first.high, `${where}: usually higher`);
+    assert.ok(mid(drawn.map((x) => x.far)) <= first.far, `${where}: usually farther`);
+    assert.ok(
+      drawn.filter((x) => x.high > first.high).length <= SEEDS * 0.4,
+      `${where}: too often higher`,
+    );
+  });
+});
+
 test("copied heights and lucky rings are not rules", () => {
   const say1 = (l, s, acts) => {
     const w = stretch(l, s, 0);
@@ -775,8 +860,8 @@ test("copied heights and lucky rings are not rules", () => {
   }
   // Two kites that ring one bell each by adding are not one rate.
   const w = say1(7, 1, [
-    { type: "rule", kite: "heron", text: "h = w + 13" },
-    { type: "rule", kite: "swift", text: "s = w + 26" },
+    { type: "rule", kite: "heron", text: "h = w + 26" },
+    { type: "rule", kite: "swift", text: "s = w + 52" },
   ]);
   assert.equal(R.judge(w.sc, w.set).key, "whyTwoSilks");
 });
@@ -800,8 +885,294 @@ test("the torn list takes its two pairs in either order", () => {
     }
 });
 
+// ---------- every word after a miss is true ----------
+/**
+ * The walk worked out again from the published numbers: heights by hand, no game math.
+ * `rules` are plain [rate, extra, leader] triples, as the test wrote them.
+ */
+function seenOnWalk(sc, set, rules) {
+  const speed = {};
+  for (const id in sc.kites) {
+    if (sc.write?.includes(id)) speed[id] = rules[id];
+    else if (sc.choose && set.pick !== id) speed[id] = null;
+    else {
+      const k = sc.kites[id];
+      speed[id] = set.lead[id] &&
+        set.lead[id] !== "vane" && [k.a[0] / k.a[1], k.b[0] / k.b[1], set.lead[id]];
+    }
+  }
+  const height = (id, w) => {
+    if (id === "nela") return w;
+    const s = speed[id];
+    if (!s) return Number.NaN;
+    return s[0] * height(s[2], w) + s[1];
+  };
+  const up = Object.keys(speed).filter((id) => Number.isFinite(height(id, 1)));
+  const bells = sc.masts.flatMap((m, i) =>
+    m.bells
+      .filter((b) => b.need)
+      .map((b) => {
+        const { w } = set.masts[i];
+        const h = set.masts[i].h + b.up;
+        const on = up.filter((id) => near(height(id, w), h));
+        const may = b.who === "any" ? on : b.who === "both" ? on : on.filter((id) => id === b.who);
+        const rang = b.who === "both" ? on.length === 2 : may.length > 0;
+        return { w, h, who: b.who, on, rang };
+      }),
+  );
+  const [m] = set.masts;
+  const peg = (i, w = set.masts[i].w) => height(sc.masts[i].peg, w) - sc.masts[i].reach;
+  return {
+    sc,
+    d: sc.d,
+    set,
+    rules,
+    height,
+    up,
+    bells,
+    m,
+    peg,
+    rang: bells.filter((b) => b.rang).length,
+  };
+}
+const only = (x) => x.up.length === 1;
+const gapsOf = (x) => x.bells.map((b) => x.height(x.up[0], b.w) - b.h);
+const kiteOver = (x, id) =>
+  x.height(id, x.bells.find((b) => b.who === id).w) - x.bells.find((b) => b.who === id).h;
+const top = (x) => Math.max(...x.up.map((id) => x.height(id, x.m.w))) - x.bells[0].h;
+const spread = (x) => x.height("heron", x.m.w) - x.height("swift", x.m.w);
+const lifted = (x) => x.up.length === 2 && x.up.some((id) => x.set.lead[id] !== "nela");
+const stands = (x) => x.height(x.set.pick, x.m.w);
+const reaches = (x, id) => {
+  let w = 0;
+  const k = x.sc.kites[id];
+  while ((k.a[0] / k.a[1]) * (w + 1) + k.b[0] / k.b[1] <= x.sc.shelf + 1e-9) w++;
+  return w;
+};
+const slope = (x, id) => x.height(id, 1) - x.height(id, 0);
+const pegsOf = (x) => x.sc.masts.map((_, i) => i);
+/** What each line says happened, in the words of the world. */
+const CLAIMS = {
+  whyDragged: (x) => Object.keys(x.sc.kites).includes(x.set.lead.nela),
+  whyStill: (x) => !x.up.length,
+  whyOver: (x) => only(x) && x.bells.length === 1 && gapsOf(x)[0] > 0,
+  whyUnder: (x) => only(x) && x.bells.length === 1 && gapsOf(x)[0] < 0,
+  whyOverAll: (x) => only(x) && !x.rang && gapsOf(x).every((g) => g > 0),
+  whyUnderAll: (x) => only(x) && !x.rang && gapsOf(x).every((g) => g < 0),
+  whyMixed: (x) =>
+    only(x) && !x.rang && gapsOf(x).some((g) => g > 0) && gapsOf(x).some((g) => g < 0),
+  whySome: (x, v) => v.n === x.rang && v.total === x.bells.length && x.rang > 0 && x.rang < v.total,
+  whyNone: (x) => x.up.length > 1 && !x.rang,
+  whyAddOnce: (x, v) =>
+    near(v.w + slope(x, x.up[0]), v.h) &&
+    x.bells.some((b) => b.w === v.w && b.h === v.h && !b.rang),
+  whySwap: (x) => x.bells.some((b) => !b.rang && near(x.height(x.up[0], b.h), b.w)),
+  whyOutside: (x) => x.bells.some((b) => b.w < x.d.seen + 1 || b.w > 8),
+  whyList: (x) => x.rang === 2,
+  whyOneKite: only,
+  whyHalf: (x) => x.rang === 1 && x.bells.length === 2,
+  whyChainHigh: (x) =>
+    lifted(x) && x.set.lead[x.d.first] === "nela" && x.up.every((id) => kiteOver(x, id) > 0),
+  whyChainLow: (x) =>
+    lifted(x) && x.set.lead[x.d.first] === "nela" && x.up.every((id) => kiteOver(x, id) < 0),
+  whyTopHigh: (x) => lifted(x) && top(x) > 0,
+  whyTopLow: (x) => lifted(x) && top(x) < 0,
+  whyBothNela: (x) => x.up.length === 2 && x.up.every((id) => x.set.lead[id] === "nela"),
+  whyOrder: (x, v) => x.set.lead[v.foll] === v.lead && v.lead !== "nela" && x.d.first === v.foll,
+  whyBarOne: (x) => x.rang === 1,
+  whyBarHigh: (x) => near(spread(x), x.d.gap) && x.up.every((id) => kiteOver(x, id) < 0),
+  whyBarLow: (x) => near(spread(x), x.d.gap) && x.up.every((id) => kiteOver(x, id) > 0),
+  whyBarWide: (x) => spread(x) > x.d.gap + 1e-9,
+  whyBarNarrow: (x) => spread(x) < x.d.gap - 1e-9,
+  // The kite with the +: one bell, the nearest one, and every later bell hangs above it.
+  whyAddFirst: (x) =>
+    x.rang === 1 &&
+    x.bells[0].rang &&
+    near(slope(x, x.up[0]), 1) &&
+    gapsOf(x)
+      .slice(1)
+      .every((g) => g < 0),
+  whyAddSome: (x) => x.rang === 1 && near(slope(x, x.up[0]), 1) && x.height(x.up[0], 0) > 0,
+  whyAdd: (x) => only(x) && near(slope(x, x.up[0]), 1),
+  whyAddKite: (x, v) => near(slope(x, v.who), 1) && x.height(v.who, 0) > 0 && v.who !== x.d.plus,
+  whyFlip: (x, v) => slope(x, v.who) > 0 && slope(x, v.who) < 1,
+  whyShared: (x, v) => x.bells.some((b) => b.who === "both" && b.on.join() === v.who),
+  whyTwoSilks: (x) =>
+    x.rang === 2 && x.up.every((id) => x.bells.filter((b) => b.on.includes(id)).length === 1),
+  whyRate: (x) => x.rang === 1 && !near(slope(x, "heron"), x.d.a),
+  whyHead: (x) => near(slope(x, "heron"), x.d.a) && !near(x.height("heron", 0), 0),
+  whyPostMinus: (x) => near(x.m.w, x.d.h - x.d.a) && near(slope(x, "heron"), x.d.a),
+  whyFast: (x) => slope(x, "heron") > x.d.a && !x.rang,
+  whySlow: (x) => slope(x, "heron") < x.d.a && !x.rang,
+  whyWhite: (x) => stands(x) > x.sc.shelf + 1e-9,
+  whyWhiteBell: (x) => stands(x) > x.sc.shelf + 1e-9,
+  whyRoof: (x) => x.set.pick === "heron" && near(x.m.h + x.d.b, stands(x)) && x.d.b > 0,
+  whyRoom: (x) => stands(x) < x.sc.shelf && reaches(x, x.set.pick) > x.m.w,
+  whyOther: (x) =>
+    near(stands(x), x.sc.shelf) && Object.keys(x.sc.kites).some((id) => reaches(x, id) > x.m.w),
+  whyRail: (x, v) =>
+    pegsOf(x).some(
+      (i) => x.sc.masts[i].peg === v.who && x.peg(i) < 0 && x.peg(i, x.set.masts[i].w + 1) >= 0,
+    ),
+  whyLow: (x, v) =>
+    pegsOf(x).some((i) => x.sc.masts[i].peg === v.who && x.peg(i, x.set.masts[i].w + 1) < 0),
+  whyFar: (x) =>
+    pegsOf(x).every((i) => x.peg(i) >= 0) &&
+    pegsOf(x).some((i) => x.peg(i, x.set.masts[i].w - 1) >= 0),
+  whyRailOne: (x) => x.peg(0) < 0 && x.peg(0, x.m.w + 1) >= 0,
+  whyLowOne: (x) => x.peg(0, x.m.w + 1) < 0,
+  whyFarOne: (x) => x.peg(0) >= 0 && x.peg(0, x.m.w - 1) >= 0,
+  whyRibbonAdd: (x) =>
+    near(x.rules.long[0], x.d.a + x.d.b) && !near(x.height("long", 5), x.d.a * x.d.b * 5),
+  whyRibbon: (x) =>
+    !near(x.height("long", 5), x.d.a * x.d.b * 5) || !near(x.height("long", 1), x.d.a * x.d.b),
+};
+/** A set-up a student might really try: near the answer, half right, turned over, added, guessed. */
+function attempt(d, sc) {
+  const acts = [];
+  const rules = {};
+  const right = solve(sc);
+  const put = right.filter((a) => a.type === "place");
+  if (sc.tie) {
+    acts.push({ type: "untie" });
+    if (d.int(0, 2)) acts.push(...right.filter((a) => a.type === "tie"));
+    else
+      for (const foll of sc.tie.filter((k) => k !== "vane"))
+        if (d.int(0, 3)) acts.push({ type: "tie", lead: d.one(sc.tie), foll });
+  }
+  if (sc.choose) acts.push({ type: "pick", kite: d.one(KITES) });
+  sc.masts.forEach((m, mast) => {
+    if (!m.mw && !m.mh) return;
+    const best = put.filter((a) => a.mast === mast).at(-1);
+    const g = sc.snapW === 1 ? 1 : 0.5;
+    const { w, h } = d.one([
+      { w: best.w, h: best.h },
+      { w: best.w, h: best.h },
+      { w: best.w + g * d.int(-3, 3), h: best.h + d.int(-6, 6) },
+      { w: best.w, h: best.h + 5 * d.int(-4, 4) },
+      { w: best.w + g * d.int(-3, 3), h: best.h },
+      { w: best.h, h: best.w },
+      { w: best.h - (sc.d.a || 1), h: best.w + (sc.d.a || 1) },
+      { w: d.int(1, sc.W), h: (sc.d.a1 || 1) * (sc.d.w || 4) },
+      { w: d.int(1, sc.W), h: d.int(1, Math.floor(sc.top)) },
+    ]);
+    acts.push({ type: "place", mast, w, h });
+  });
+  if (sc.write) {
+    const typed = [];
+    for (const kite of sc.write) {
+      const m = d.one(sc.masts);
+      const q = d.one(sc.masts);
+      const [mw, mh] = m.reach ? [4, m.reach] : [m.mw ? sc.d.w : m.w, m.h];
+      const known = sc.d.r || sc.d.a || mh / mw;
+      const [a, b] = d.one([
+        [known, 0],
+        [known, 0],
+        [mh / mw, 0],
+        [q.w ? q.h / q.w : 2, 0],
+        [1, Math.max(1, mh - mw)],
+        [1, Math.max(1, mh - mw)],
+        [1 / known, 0],
+        [sc.d.b ? 1 / sc.d.b : mw / mh, 0],
+        [known, d.int(1, 6)],
+        [(sc.d.a || 2) + (sc.d.b || 1), 0],
+        [d.one(COMMON), d.one([0, 0, 0, d.int(1, 9)])],
+      ]);
+      if (sc.some && !d.int(0, 2)) {
+        typed.push({ kite, text: "" });
+        rules[kite] = null;
+        continue;
+      }
+      const other = kite === "heron" ? "swift" : "heron";
+      const lead = sc.letters.length > 1 && !d.int(0, 3) ? other : "nela";
+      const l = { heron: "h", swift: "s", long: "s" };
+      // Whole parts, so nothing is rounded on the way in.
+      const den = [
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 27, 28, 33, 35,
+      ].find((n) => near(a * n, Math.round(a * n)));
+      const rate = den ? Math.round(a * den) / den : 2;
+      const text = `${l[kite]} = ${den ? `${Math.round(a * den)}/${den}` : 2}${lead === "nela" ? "w" : l[other]}${b ? ` + ${b}` : ""}`;
+      typed.push({ kite, text });
+      rules[kite] = [rate, b, lead];
+    }
+    acts.push({ type: "fly", rules: typed });
+  } else acts.push({ type: "fly" });
+  return { acts, rules };
+}
+
+test("every line after a miss is true of the walk it follows, in both languages", () => {
+  const met = {};
+  each((lv, l, spec, s) => {
+    if (spec.first().k === "free") return;
+    const here = new Set();
+    for (let seed = 0; seed < 2400; seed++) {
+      const w = stretch(l, s, seed % 4 ? seed : 0);
+      const d = dice(seed * 7907 + l * 131 + s * 17 + 3);
+      const { sc } = w;
+      const { acts, rules } = attempt(d, sc);
+      for (const a of acts) if (a.type !== "fly") R.rules.apply(w, a, []);
+      const g = new Simulation(R.rules, w);
+      g.apply(acts.at(-1));
+      if (g.world.phase === "set") continue; // the stand asked for more first
+      const set = structuredClone(g.world.set);
+      // A few are walked for real: the bells heard must be the bells counted.
+      const real = seed < 150;
+      const ev = real ? walk(g, 1500) : [];
+      const res = real ? ev.find((e) => e.type === "outcome") : R.judge(sc, set);
+      assert.ok(res, `${lv.id}.${s} seed ${seed} never settled`);
+      if (res.ok) continue;
+      const x = seenOnWalk(sc, set, rules);
+      const where = `${lv.id}.${s + 1} seed ${seed} ${res.key} ${JSON.stringify([sc.d, set.masts, set.lead, set.text, res.vars, x.bells])}`;
+      assert.ok(CLAIMS[res.key], `${where}: nothing checks this line`);
+      const vars = Object.fromEntries(Object.entries(res.vars || {}));
+      assert.ok(CLAIMS[res.key](x, vars), `${where}: not true`);
+      if (real && !["whyDragged", "whyStill"].includes(res.key) && !sc.shelf) {
+        const heard = ev.filter(
+          (e) => e.type === "ring" && e.first && sc.masts[e.mast].bells[e.bell].need,
+        );
+        assert.equal(heard.length, x.rang, `${where}: bells heard`);
+      }
+      for (const lang of ["en", "es"]) {
+        const line = say(lang)(res.key, { ...sc.d, ...vars });
+        assert.ok(!/[{}]|undefined|NaN/.test(line), line);
+      }
+      met[res.key] = (met[res.key] || 0) + 1;
+      here.add(res.key);
+    }
+    assert.ok(here.size >= 3, `${lv.id}.${s + 1}: only ${[...here]}`);
+  });
+  if (process.env.SKY_TABLE) console.log(met);
+  const lines = Object.keys(STRINGS.en).filter((k) => k.startsWith("why") && k !== "whyNot");
+  assert.deepEqual(
+    lines.filter((k) => !met[k]),
+    [],
+    "lines no miss ever reached",
+  );
+  assert.deepEqual(Object.keys(CLAIMS).sort(), lines.sort());
+});
+
+test("the lessons at the end of a level agree with play", () => {
+  // From the Roof: under the low cloud the kite with the bigger rate got farther, under the high one the other.
+  const best = (s) => L.answer(L.LEVELS[10].scenes[s].first()).split(" ")[0];
+  assert.deepEqual([best(0), best(1)], ["swift", "heron"]);
+  assert.ok(L.LEVELS[10].scenes[0].first().shelf < L.LEVELS[10].scenes[1].first().shelf);
+  const { en, es } = CATALOG[10].discovery;
+  assert.match(en, /low cloud.*head start uses up.*high cloud.*smaller rate/);
+  assert.match(es, /nube baja.*gasta.*nube alta.*tasa menor/);
+  assert.match(CATALOG[4].discovery.en, /gap grows/);
+  assert.ok(!/higher today|más alta\./.test(STRINGS.en.helloShelf2 + STRINGS.es.helloShelf2));
+});
+
+test("numbers look the same in both languages, as the lessons write them", () => {
+  assert.equal(M.show(2.5, "es"), "2.5");
+  for (const s of Object.values(STRINGS.es)) assert.ok(!/\d,\d/.test(s), s);
+  assert.ok(!/"es" \? ","/.test(source.game));
+  for (const t of ["h = 2,5w", "h = 2.5w"])
+    assert.deepEqual(M.parseRule(t, "h", ["w"]).rule.a, [5, 2]);
+});
+
 test("Nela says 'the first bell rang' only when it did", () => {
-  for (const l of [6, 8])
+  for (const l of [6])
     for (const s of [0, 1])
       for (let seed = 0; seed <= 200; seed++) {
         const w = stretch(l, s, seed);
@@ -859,6 +1230,27 @@ test("lesson 9-1's two words are in the play, and trade places when the kite lea
     assert.ok(!/hoist|\bmast\b|notch|easy to please/i.test(s), s);
 });
 
+test("cords never close a ring, whatever is tied after what", () => {
+  const w = stretch(1, 0, 0);
+  const ids = w.sc.tie;
+  const pairs = ids.flatMap((lead) => ids.filter((f) => f !== lead).map((foll) => [lead, foll]));
+  for (const a of pairs)
+    for (const b of pairs)
+      for (const c of pairs) {
+        w.set = L.freshSet(w.sc);
+        for (const [lead, foll] of [a, b, c]) R.tie(w.sc, w.set, lead, foll);
+        assert.equal(w.set.lead[c[1]], c[0]);
+        for (const id of ids) {
+          let up = id;
+          for (let n = 0; w.set.lead[up]; n++) {
+            assert.ok(n < 3, JSON.stringify([a, b, c]));
+            up = w.set.lead[up];
+          }
+        }
+        R.dragged(w.sc, w.set);
+      }
+});
+
 test("a kite that leads walks Nela: she cannot choose her place", () => {
   const g = sim(2);
   g.apply({ type: "tie", lead: "swift", foll: "nela" });
@@ -880,7 +1272,7 @@ test("the silk is the graph: at every tick the kite is straight above her at rul
   for (let i = 0; i < 200; i++) {
     g.step(IN.RIGHT);
     const { fly, p } = g.world;
-    assert.ok(near(M.at(fly.ls.heron, p.w), 1.5 * p.w) && near(M.at(fly.ls.swift, p.w), 2.5 * p.w));
+    assert.ok(near(M.at(fly.ls.heron, p.w), 2 * p.w) && near(M.at(fly.ls.swift, p.w), 3.5 * p.w));
   }
 });
 

@@ -26,11 +26,12 @@ export function answers(sc) {
     case "list":
       return [d.w2, d.h1];
     case "log":
-    case "tempt":
     case "pair":
       return [d.a];
     case "four":
       return [d.a, d.b];
+    case "meet":
+      return [d.a, d.c];
     case "shelf":
       return Object.values(sc.kites).map((k) => limit(k, sc.shelf));
     case "under":
@@ -73,8 +74,11 @@ export function hintLines({ sc, lang, say }) {
       return [say("h1Four"), step(...d.pts.map(([w, h]) => say("h2Four", { w: n(w), h: n(h) })))];
     case "pair":
       return [say("h1PairUp"), step(say("h2Four", { w: n(d.w1), h: n(d.h1) }), say("h2Four", { w: n(d.w2), h: n(d.h2) }))];
-    case "tempt":
-      return [say("h1Tempt"), step(...d.ws.slice(1).map((w) => say("h2Log", near(d.a, w))))];
+    case "meet": {
+      const [w1, w2, w3] = d.ws;
+      const line = (id, w, h) => say("h2Meet", { w1: n(w1), h1: n(d.a * w1), w: n(w), h: n(h), who: say(id) });
+      return [say("h1Meet"), step(line(d.times, w2, d.a * w2), line(d.plus, w3, w3 + d.c))];
+    }
     case "solve":
       return [say("h1Solve"), step(say("h2Solve", { h: n(d.h), a: n(d.a) }))];
     case "under": {
