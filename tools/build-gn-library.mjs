@@ -16,6 +16,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CORE_ID_RE, listLessonDirs, loadLessonConfig } from "./lib/curriculum-source.mjs";
 
 const ROOT = join(fileURLToPath(import.meta.url), "../..");
 const GN = join(ROOT, "graphic-novels");
@@ -131,11 +132,29 @@ const CLASSICS = {
     ],
   ],
 };
-/** Lessons an episode belongs to, where its own cover names only the topic. */
+/**
+ * Lessons an episode teaches, as its own teacher guide states them (tools/lesson-novels.test.mjs checks each one
+ * against the book). An episode that is missing here is a whole-unit review: it belongs to every lesson of its unit.
+ */
 const LESSONS = {
   "u1-e3": "Lessons 6-7, 6-12, 6-13",
   "u1-e4": "Lessons 2-6, 2-7, 2-12",
-  "u7-e1": "Lessons 7-1, 7-2",
+  "u2-e1": "Lessons 2-1, 2-2",
+  "u2-e2": "Lessons 2-3, 2-4, 2-5",
+  "u2-e3": "Lessons 2-6, 2-7, 2-8",
+  "u2-e4": "Lessons 2-9, 2-10",
+  "u3-e1": "Lessons 3-1, 3-2",
+  "u3-e2": "Lessons 3-3, 3-4, 3-5",
+  "u3-e3": "Lessons 3-6, 3-7",
+  "u4-e1": "Lessons 4-1, 4-2",
+  "u4-e2": "Lessons 4-3, 4-4, 4-5",
+  "u5-e1": "Lessons 5-1, 5-2, 5-3",
+  "u5-e2": "Lessons 5-4, 5-5",
+  "u5-e3": "Lessons 5-6, 5-7, 5-8",
+  "u6-e1": "Lessons 6-1, 6-2",
+  "u6-e2": "Lessons 6-3, 6-4, 6-5",
+  "u6-e3": "Lessons 6-6, 6-7, 6-8",
+  "u7-e1": "Lessons 7-1, 7-2, 7-4", // its Cold Ledger gate is 7-4's ordering
   "u7-e2": "Lesson 7-3",
   "u7-e3": "Lessons 7-4, 7-5, 7-6",
   "u8-e1": "Lessons 8-1, 8-2",
@@ -419,7 +438,36 @@ function save(file, next) {
   if (!CHECK) writeFileSync(file, next);
 }
 
+/**
+ * The books for each lesson, best match first: the story written for that lesson, episodes that teach it, the book its
+ * config names, then the unit's whole-unit reviews and volume. A book is its slug; an earlier novel is written out.
+ * The lesson drop-downs on /curriculum/ and /curriculum/units/ (tools/sync-lesson-novels.mjs) both read this.
+ */
+function byLesson(units) {
+  const books = units.flatMap((u) => u.books.map((b) => ({ ...b, unit: u.unit })));
+  const out = {};
+  for (const id of listLessonDirs({ filter: CORE_ID_RE })) {
+    const unit = Number(id.split("-")[0]);
+    const teaches = (b) => (b.lessons || b.label).match(/\d+-\d+/g)?.includes(id);
+    const named = loadLessonConfig(id).graphicNovel;
+    const chosen = named && books.find((b) => b.path === named.href);
+    const list = [
+      ...books.filter((b) => b.kind === "lesson" && teaches(b)),
+      ...books.filter((b) => b.kind === "episode" && teaches(b)),
+      ...(chosen ? [chosen] : []),
+    ].map((b) => b.slug);
+    if (named && !chosen)
+      list.push({ path: named.href, title: named.menuTitle, from: "Earlier novel" });
+    const whole = books.filter((b) => b.unit === unit && b.kind === "episode" && !b.lessons);
+    const volume = books.filter((b) => b.unit === unit && b.kind === "volume");
+    list.push(...[...whole, ...volume].map((b) => b.slug));
+    out[id] = [...new Set(list)];
+  }
+  return out;
+}
+
 const lib = shelves();
+lib.byLesson = byLesson(lib.units);
 save(join(GN, "_shared/library.json"), `${JSON.stringify(lib, null, 1)}\n`);
 put(join(GN, "index.html"), hub(lib));
 put(join(GN, "axiom-city/index.html"), series(lib));
