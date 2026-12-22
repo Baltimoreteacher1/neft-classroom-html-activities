@@ -1,23 +1,22 @@
 // The Final Reality — simulation rules. No DOM. Deterministic.
 //
-// Player action -> mathematics -> state change -> visible result:
-//   at the barrier console set x ≥ 7 and x < 12 -> the Engine tests its seven
-//   access codes against both dials -> exactly 7, 8 and 11.5 pass -> the barrier
-//   ring collapses; any other setting lets a wrong code through and the ring
-//   holds. The other rings work the same way with the year's other systems.
-//   The mathematics is shared with the other Math Universe games (inequality
-//   rules from Inequality Invasion, expression lines from Expression Factory).
+// The student sets a machine and lets go. The rules judge it, keep the picture of what was
+// tried (w.show) on screen for a moment, and on a miss deal that ring new numbers.
 
-import { stepBody } from "../../runtime/physics.js";
-import { q } from "../../runtime/sim.js";
-import { equivalent } from "../expression-factory/math.js";
 import { passesAll, ruleText, slipOf } from "../inequality-invasion/math.js";
-import { FLOOR } from "./levels.js";
+import { ring } from "./levels.js";
 
 export const current = (w) => w.stages[w.stage] || null;
+/** The ring on screen: the one being shown, else the one to do. */
+export const onStage = (w) => w.stages[w.show ? w.show.stage : Math.min(w.stage, w.stages.length - 1)];
 
-// The shutdown equation (a·x + b = c) over one shared denominator d, so any
-// division of both sides stays exact: 4x + 6 = 30 divided by 4 is x + 3/2 = 15/2.
+/** Ticks a release stays on screen (60 a second). */
+export const SHOW = { ok: 170, miss: 210, move: 40, tip: 100 };
+
+export const num = (n) => `${n < 0 ? "−" : ""}${Math.abs(Math.round(n * 1000) / 1000)}`;
+
+// The lock's equation (a·x + b = c) over one shared denominator d, so any division of both
+// sides stays exact: 4x + 6 = 30 split by 4 is x + 3/2.
 const gcd = (m, n) => (n ? gcd(n, m % n) : Math.abs(m));
 const LIMIT = 9999;
 
@@ -26,229 +25,188 @@ function lowest(e) {
   const n = { a: e.a / g, b: e.b / g, c: e.c / g };
   return e.d === g ? n : { ...n, d: e.d / g };
 }
-
 const part = (n, d) => {
   const g = gcd(n, d);
   return d === g ? `${n / g}` : `${n / g}/${d / g}`;
 };
 
-export function eqText(e) {
+/** The crate side of the balance, as written. */
+export function leftText(e) {
   const d = e.d || 1;
   const a = part(e.a, d);
   const x = a === "1" ? "x" : a.includes("/") ? `(${a})x` : `${a}x`;
   const b = e.b ? ` ${e.b > 0 ? "+" : "−"} ${part(Math.abs(e.b), d)}` : "";
-  return `${x}${b} = ${part(e.c, d).replace("-", "−")}`;
+  return `${x}${b}`;
+}
+/** The whole equation. The right side is what the student did to it, never worked out. */
+export const eqText = (s) => `${leftText(s.eq)} = ${s.rhs}`;
+
+/** The conduit's target: k(x + c), and for Encore some loose pipes of x beside it. */
+export const targetText = (s) => `${s.k}(x + ${s.c})${s.m ? ` + ${s.m === 1 ? "" : s.m}x` : ""}`;
+export const targetAt = (s, x) => s.k * (x + s.c) + s.m * x;
+/** Two values of x to run through both pipes, chosen to show a difference when there is one. */
+export function probes(s, a, b) {
+  const xs = [2, 5, 1, 3];
+  const off = xs.filter((x) => targetAt(s, x) !== a * x + b);
+  return [...off, ...xs.filter((x) => !off.includes(x))].slice(0, 2);
 }
 
-function outcome(ev, o) {
-  ev.push({ type: "outcome", ...o });
-}
-
-function solveStage(w, s, ev) {
-  s.done = 1;
-  w.stage++;
-  ev.push({ type: "ringDown", stage: s.i });
-  // Each ring that falls makes the Engine's pulses slower: calmer as it unravels.
-  w.pulse.period = 360 + w.stage * 90;
-  if (!current(w) && !w.done) {
+function step(w, _mask, _prev, ev) {
+  const show = w.show;
+  if (!show || ++show.t < show.len) return;
+  w.show = null;
+  ev.push({ type: "settled", stage: show.stage, ok: show.ok, move: show.move });
+  if (show.move || !show.ok) return;
+  if (w.stage >= w.stages.length) {
     w.done = 1;
-    w.pulse.period = 0;
     ev.push({ type: "complete" });
-  }
+  } else ev.push({ type: "checkpoint", id: `ring${w.stage}` });
 }
 
-function step(w, mask, prevMask, ev) {
-  const p = w.p;
-  // Floor pulses: a glow at the Engine's base 70 ticks before, then a wave out to both walls.
-  const P = w.pulse;
-  if (P.period) {
-    P.t = (P.t + 1) % P.period;
-    if (P.t === P.period - 70) ev.push({ type: "pulseWarn" });
-    if (P.t === 0) {
-      P.x = 0;
-      ev.push({ type: "pulse" });
+const outcome = (ev, o) => ev.push({ type: "outcome", ...o });
+
+/** Judge one release: record it, show it, and either drop the ring or deal it anew. */
+function judge(w, s, ok, action, ev, o) {
+  w.show = { stage: s.i, t: 0, len: ok ? SHOW.ok : SHOW.miss, ok, action, was: s };
+  outcome(ev, {
+    ok,
+    key: ok ? `${s.kind}Ok` : s.go ? `${s.kind}Step` : `${s.kind}No`,
+    ...o,
+    detail: action,
+  });
+  if (ok) {
+    w.stages[s.i] = { ...s, done: 1 };
+    w.show.was = w.stages[s.i];
+    w.stage++;
+    ev.push({ type: "ringDown", stage: s.i });
+  } else w.stages[s.i] = ring(w.level, s.i, s.go + 1);
+}
+
+const JUDGE = {
+  structure(w, s, a, ev) {
+    if (!(a.h > 0)) return ev.push({ type: "refuse", key: "needValue" });
+    const ok = Math.abs(s.l * s.w * a.h - s.volume) < 1e-9;
+    judge(w, s, ok, a, ev, {
+      vars: { l: num(s.l), w: num(s.w), h: num(a.h) },
+      mechanic: "volume",
+      lesson: "5-5",
+      misconception:
+        !ok && Math.abs(s.l + s.w + a.h - s.volume) < 1e-9
+          ? "geom-volume-added-dimensions"
+          : undefined,
+    });
+  },
+  power(w, s, a, ev) {
+    if (!(a.a > 0)) return ev.push({ type: "refuse", key: "needValue" });
+    const ok = a.a === s.k + s.m && a.b === s.k * s.c;
+    judge(w, s, ok, a, ev, {
+      vars: { a: a.a, b: a.b },
+      mechanic: "equivalent-expressions",
+      lesson: "6-14",
+      misconception: !ok && a.b === s.c ? "algebra-distributive-partial" : undefined,
+    });
+  },
+  transport(w, s, a, ev) {
+    if (!(a.r > 0 && a.T > 0)) return ev.push({ type: "refuse", key: "needValue" });
+    const rate = s.d / s.t;
+    const paced = Math.abs(a.r - rate) < 1e-9;
+    const ok = paced && Math.abs(a.r * a.T - s.far) < 1e-9;
+    judge(w, s, ok, a, ev, {
+      vars: { r: num(a.r), T: num(a.T) },
+      mechanic: "unit-rate",
+      lesson: "3-8",
+      misconception: paced
+        ? undefined
+        : Math.abs(a.r - s.t / s.d) < 0.05
+          ? "ratio-inverted"
+          : a.r === s.d
+            ? "rate-not-per-one"
+            : undefined,
+    });
+  },
+  barrier(w, s, a, ev) {
+    const wrong = s.codes.filter((c) => passesAll(a.rules, c) !== passesAll(s.want, c));
+    let slip;
+    for (let i = 0; i < 2 && wrong.length && !slip; i++) {
+      const mine = a.rules.find((r) => ">≥".includes(r.sym) === ">≥".includes(s.want[i].sym));
+      slip = slipOf(s.want[i], mine || a.rules[i]);
     }
-    if (P.x >= 0) {
-      P.x = q(P.x + 4.2);
-      if (P.x > 760) P.x = -1;
-      else {
-        const cx = p.x + p.w / 2;
-        if (w.stun === 0 && p.y + p.h > FLOOR - 24 && Math.abs(Math.abs(cx - 720) - P.x) < 16) {
-          w.stun = 28;
-          p.vx = cx < 720 ? -5 : 5;
-          p.vy = -6;
-          ev.push({ type: "bump" });
-        }
-      }
-    }
+    judge(w, s, wrong.length === 0, a, ev, {
+      vars: {
+        v: num(wrong[0] ?? 0),
+        rules: a.rules.map((r) => ruleText(r)).join(", "),
+      },
+      mechanic: "compound-inequality",
+      lesson: "8-7",
+      misconception: slip,
+    });
+  },
+  /** Say what one crate holds and pull the lock. */
+  open(w, s, a, ev) {
+    if (a.x === null || !Number.isFinite(a.x))
+      return ev.push({ type: "refuse", key: "needValue" });
+    judge(w, s, s.a * a.x + s.b === s.c, a, ev, {
+      vars: { x: num(a.x) },
+      mechanic: "solve-equation",
+      lesson: "8-3",
+    });
+  },
+};
+
+/** One move on the balance. On both sides it stays true; on one side the scale tips. */
+function move(w, s, a, ev) {
+  if (!(a.k > 0)) return ev.push({ type: "refuse", key: "needValue" });
+  const meta = { mechanic: "solve-equation", lesson: "8-3", detail: a };
+  if (a.side !== "both") {
+    w.show = { stage: s.i, t: 0, len: SHOW.tip, ok: false, move: true, action: a, was: s };
+    outcome(ev, { ok: false, key: "moveBroke", vars: {}, ...meta });
+    return;
   }
-  let m = mask;
-  if (w.stun > 0) {
-    w.stun--;
-    m = 0;
-  }
-  stepBody(p, w.solids, m, w.stun > 0 ? 0 : prevMask, ev);
+  const was = { d: 1, ...s.eq };
+  const e = { ...was };
+  if (a.op === "sub" || a.op === "add") {
+    const by = (a.op === "sub" ? -a.k : a.k) * was.d;
+    e.b += by;
+    e.c += by;
+  } else e.d *= a.k;
+  const next = lowest(e);
+  const d = next.d || 1;
+  const rhs =
+    a.op === "div"
+      ? `${s.rhs.includes(" ") ? `(${s.rhs})` : s.rhs} ÷ ${a.k}`
+      : `${s.rhs} ${a.op === "sub" ? "−" : "+"} ${a.k}`;
+  if (rhs.length > 22 || [next.a, next.b, next.c, d].some((n) => Math.abs(n) > LIMIT))
+    return ev.push({ type: "refuse", key: "panelFull" });
+  // Closer to x alone: a smaller constant, or x's coefficient cut toward 1.
+  const same = a.op === "div" && a.k === 1;
+  const progress =
+    !same && (a.op === "div" ? next.a >= d : Math.abs(next.b / d) < Math.abs(was.b / was.d));
+  w.stages[s.i] = { ...s, eq: next, rhs };
+  w.show = { stage: s.i, t: 0, len: SHOW.move, ok: true, move: true, action: a, was: w.stages[s.i] };
+  outcome(ev, {
+    ok: progress,
+    key: progress ? "moveOk" : same ? "moveSame" : "moveAway",
+    vars: { eq: eqText(w.stages[s.i]) },
+    misconception: progress || same ? undefined : "equation-not-inverse-operation",
+    ...meta,
+  });
 }
 
 function apply(w, a, ev) {
-  if (a.type === "travel") {
-    w.p.x = a.x - w.p.w / 2;
-    w.p.y = (a.y ?? FLOOR) - w.p.h;
-    w.p.vx = w.p.vy = 0;
+  if (a.type === "redeal") {
+    const s = w.stages[a.stage];
+    if (!s || s.done || a.go <= s.go) return;
+    w.stages[a.stage] = ring(w.level, a.stage, a.go);
+    if (w.show?.stage === a.stage) w.show = null;
     return;
   }
-  // Rings fall in order: a console for a later ring is not live yet.
+  // Rings fall in order, one release at a time.
   const s = current(w);
-  if (!s || a.stage !== s.i) {
-    ev.push({ type: "refuse", key: "notYet" });
-    return;
-  }
-  switch (a.type) {
-    case "structure": {
-      s.tries++;
-      const ok = s.l * s.w * a.h === s.volume;
-      const low = s.l * s.w * a.h < s.volume;
-      outcome(ev, {
-        ok,
-        key: ok
-          ? "structureOk"
-          : s.tries > 1
-            ? low
-              ? "structureLowStep"
-              : "structureHighStep"
-            : low
-              ? "structureLow"
-              : "structureHigh",
-        vars: { h: a.h, l: s.l, w: s.w, need: s.volume },
-        mechanic: "volume",
-        lesson: "5-5",
-        misconception:
-          !ok && s.l + s.w + a.h === s.volume ? "geom-volume-added-dimensions" : undefined,
-        detail: { h: a.h },
-      });
-      if (ok) solveStage(w, s, ev);
-      return;
-    }
-    case "power": {
-      s.tries++;
-      const target = [
-        { op: "+", k: s.c },
-        { op: "*", k: s.k },
-      ];
-      const mine = [
-        { op: "*", k: a.a },
-        { op: "+", k: a.b },
-      ];
-      const ok = equivalent(target, mine);
-      outcome(ev, {
-        ok,
-        key: ok ? "powerOk" : "powerNo",
-        vars: { a: a.a, b: a.b, k: s.k, c: s.c },
-        mechanic: "equivalent-expressions",
-        lesson: "6-14",
-        misconception:
-          !ok && a.a === s.k && a.b === s.c ? "algebra-distributive-partial" : undefined,
-        detail: { a: a.a, b: a.b },
-      });
-      if (ok) solveStage(w, s, ev);
-      return;
-    }
-    case "transport": {
-      s.tries++;
-      const rate = a.n / a.d;
-      const ok = Math.abs(rate - s.d / s.t) < 1e-9;
-      outcome(ev, {
-        ok,
-        key: ok ? "transportOk" : rate > s.d / s.t ? "transportFast" : "transportSlow",
-        vars: { rate: a.d === 1 ? a.n : `${a.n}/${a.d}`, d: s.d, t: s.t },
-        mechanic: "unit-rate",
-        lesson: "3-8",
-        misconception: ok
-          ? undefined
-          : Math.abs(rate - s.t / s.d) < 1e-9
-            ? "ratio-inverted"
-            : rate === s.d
-              ? "rate-not-per-one"
-              : undefined,
-        detail: { n: a.n, d: a.d },
-      });
-      if (ok) solveStage(w, s, ev);
-      return;
-    }
-    case "barrier": {
-      s.tries++;
-      const wrong = s.codes.filter((c) => passesAll(a.rules, c) !== passesAll(s.want, c));
-      const ok = wrong.length === 0;
-      let misconception;
-      for (let i = 0; i < s.want.length && !ok && !misconception; i++)
-        misconception = slipOf(s.want[i], a.rules[i]);
-      outcome(ev, {
-        ok,
-        key: ok ? "barrierOk" : s.tries > 1 ? "barrierStep" : "barrierNo",
-        vars: ok ? {} : { v: wrong[0], rules: a.rules.map((r) => ruleText(r)).join(", ") },
-        mechanic: "compound-inequality",
-        lesson: "8-7",
-        misconception,
-        detail: { rules: a.rules },
-      });
-      if (ok) solveStage(w, s, ev);
-      return;
-    }
-    case "move": {
-      // One move on the shutdown equation a·x + b = c. "both" keeps it true; "left" alone does not.
-      s.tries++;
-      const was = { d: 1, ...s.eq };
-      if (a.side !== "both") {
-        // A one-sided move breaks the equation: the Engine leaves the panel where it was.
-        outcome(ev, {
-          ok: false,
-          key: "moveBroke",
-          vars: {},
-          mechanic: "solve-equation",
-          lesson: "8-3",
-          detail: { op: a.op, k: a.k, side: a.side },
-        });
-        return;
-      }
-      const e = { ...was };
-      if (a.op === "sub" || a.op === "add") {
-        const by = (a.op === "sub" ? -a.k : a.k) * was.d;
-        e.b += by;
-        e.c += by;
-      } else if (a.op === "mul") {
-        e.a *= a.k;
-        e.b *= a.k;
-        e.c *= a.k;
-      } else e.d *= a.k;
-      const next = lowest(e);
-      const d = next.d || 1;
-      if ([next.a, next.b, next.c, d].some((n) => Math.abs(n) > LIMIT)) {
-        ev.push({ type: "refuse", key: "panelFull" });
-        return;
-      }
-      const same = eqText(next) === eqText(was);
-      // Closer to x alone: a smaller constant, x's coefficient cut toward 1, or fractions cleared.
-      const progress =
-        !same &&
-        (a.op === "div"
-          ? next.a >= d
-          : a.op === "mul"
-            ? d < was.d
-            : Math.abs(next.b / d) < Math.abs(was.b / was.d));
-      s.eq = next;
-      outcome(ev, {
-        ok: progress,
-        key: progress ? "moveOk" : same ? "moveSame" : "moveAway",
-        vars: { eq: eqText(next) },
-        mechanic: "solve-equation",
-        lesson: "8-3",
-        misconception: progress || same ? undefined : "equation-not-inverse-operation",
-        detail: { op: a.op, k: a.k, side: a.side },
-      });
-      if (next.a === d && next.b === 0) solveStage(w, s, ev);
-      return;
-    }
-  }
+  if (w.show || !s || a.stage !== s.i) return ev.push({ type: "refuse", key: "notYet" });
+  const kind = a.type === "move" || a.type === "open" ? "shutdown" : a.type;
+  if (s.kind !== kind) return ev.push({ type: "refuse", key: "notYet" });
+  if (a.type === "move") move(w, s, a, ev);
+  else JUDGE[a.type](w, s, a, ev);
 }
 
 export const rules = { step, apply };
