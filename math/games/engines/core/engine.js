@@ -74,6 +74,7 @@ const CHROME = {
     tierNow: "Support level: {name}.",
     controls: "Machine controls",
     status: "Status",
+    inspectScene: "Drag the model to rotate it. Use the arrow keys to look around; Home resets the view.",
   },
   es: {
     tier0: "Independiente",
@@ -103,6 +104,7 @@ const CHROME = {
     tierNow: "Nivel de apoyo: {name}.",
     controls: "Controles de la máquina",
     status: "Estado",
+    inspectScene: "Arrastra el modelo para girarlo. Usa las flechas para mirar alrededor; Inicio restaura la vista.",
   },
 };
 
@@ -111,15 +113,27 @@ const STYLE = `
   display:block;max-width:${W}px;margin:0 auto;color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-.shell{background:var(--bg);border:2px solid var(--edge);border-radius:18px;overflow:hidden;transition:border-color .25s ease,box-shadow .25s ease}
+.shell{background:var(--bg);border:1px solid var(--edge);border-radius:24px;overflow:hidden;transition:border-color .25s ease,box-shadow .25s ease;box-shadow:0 28px 80px rgba(0,0,0,.28)}
+.shell[data-game="u2-circuit-breaker"]{--accent:#ffc56d;--focus:#fff0bd}
+.shell[data-game="u2-pulse-matrix"]{--accent:#73e7dc;--focus:#c8fff8}
+.shell[data-game="u3-ratio-mixer"]{--accent:#71e2c1;--focus:#c2ffe8}
+.shell[data-game="u4-percent-cylinder"]{--accent:#68dded;--focus:#d0fbff}
+.shell[data-game="u5-polyhedral-forge"]{--accent:#ffce72;--focus:#fff0bd}
+.shell[data-game="u6-kinetic-slicer"]{--accent:#8de8d3;--focus:#c7fff0}
+.shell[data-game="u6-assembly-matrix"]{--accent:#83e3a7;--focus:#d3ffe0}
+.shell[data-game="u7-abyssal-drift"]{--accent:#65dfec;--focus:#c9fbff}
+.shell[data-game="u8-aero-torque"]{--accent:#ffd16e;--focus:#fff1be}
+.shell[data-game="u9-flux-plotter"]{--accent:#85e7d3;--focus:#d1fff5}
 .shell.fever{border-color:#facc15;box-shadow:0 0 22px rgba(250,204,21,.22)}
 .streak-pill{color:#fde68a;font-weight:800}
 .bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--edge)}
 h1{font-size:1.15rem;margin:0;letter-spacing:.02em}
 .meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
 .bar-end{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.game-3d{width:92px;height:82px;flex:0 0 92px;overflow:hidden;border:1px solid rgba(112,218,221,.42);border-radius:14px;background:radial-gradient(ellipse at 50% 45%,rgba(46,77,123,.62),rgba(12,20,39,.94) 74%);box-shadow:inset 0 0 22px rgba(86,181,220,.16),0 8px 22px rgba(0,0,0,.22)}
-.game-3d canvas{display:block;width:100%;height:100%;pointer-events:none}
+.game-3d{width:154px;height:116px;flex:0 0 154px;overflow:hidden;border:1px solid rgba(112,218,221,.42);border-color:var(--accent);border-radius:18px;background:radial-gradient(ellipse at 50% 44%,rgba(34,57,88,.94),#080e1b 76%);box-shadow:inset 0 0 30px rgba(86,181,220,.16),0 12px 32px rgba(0,0,0,.3)}
+.game-3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.game-3d canvas:active{cursor:grabbing}
+.game-3d canvas:focus-visible{outline:3px solid var(--focus);outline-offset:-4px}
 .campaign{display:flex;align-items:center;gap:8px;flex:1 1 100%;color:var(--muted);font-size:.85rem}
 .campaign-label{margin:0;min-width:170px}
 .campaign-track{display:flex;gap:4px;width:min(220px,100%)}
@@ -155,7 +169,8 @@ legend{font-size:.8rem;color:var(--muted);padding:0 4px}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .note{color:var(--muted);font-size:.85rem;padding:0 16px 12px}
 @media (forced-colors:active){button,.ctl,fieldset{border:1px solid CanvasText}}
-@media(max-width:560px){.bar{align-items:flex-start}.bar-end{width:100%}.campaign-label{min-width:0}.campaign-track{flex:1}}
+@media(max-width:720px){.bar{align-items:flex-start}.bar-end{width:100%;justify-content:space-between}.campaign-label{min-width:0}.campaign-track{flex:1}.game-3d{width:116px;height:94px;flex-basis:116px}}
+@media(max-width:420px){.game-3d{width:88px;height:80px;flex-basis:88px}.tools{gap:6px}}
 @media(prefers-reduced-motion:reduce){.campaign-track i,.checkpoint.pop{animation:none;transition:none}}
 `;
 
@@ -245,7 +260,7 @@ export class EduWonderEngine extends HTMLElement {
     sheet.replaceSync(STYLE);
     root.adoptedStyleSheets = [sheet];
     root.innerHTML = `
-      <div class="shell">
+      <div class="shell" data-game="${this.meta.gameId}">
         <div class="bar">
           <h1 id="title"></h1>
           <div class="meta"><span id="round"></span><span id="level"></span><span id="cores"></span><span id="streak" class="streak-pill" hidden></span></div>
@@ -255,7 +270,7 @@ export class EduWonderEngine extends HTMLElement {
               <button id="sound" type="button" aria-pressed="true"></button>
               <button id="lang" type="button" lang=""></button>
             </div>
-            <div class="game-3d" id="game3d" aria-hidden="true"></div>
+            <div class="game-3d" id="game3d"></div>
           </div>
           <div class="campaign">
             <p id="campaign-label" class="campaign-label"></p>
@@ -417,6 +432,7 @@ export class EduWonderEngine extends HTMLElement {
     this.started = true;
     this.buildChrome();
     this.scene3d = attachEngineScene(this.$("game3d"), this.meta.gameId, this.reducedMotion);
+    this.scene3d.setLabel?.(`${this.t("title")}. ${this.t("inspectScene")}`);
     this.initWorld();
     this.buildControls(this.$("deck"));
     this.nextButton = this.button({ id: "next", label: "next", onPress: () => this.startRound() });
@@ -527,6 +543,7 @@ export class EduWonderEngine extends HTMLElement {
     this.lang = lang;
     document.documentElement.lang = lang;
     this.onLanguage?.();
+    this.scene3d?.setLabel?.(`${this.t("title")}. ${this.t("inspectScene")}`);
     for (const b of this.binders) b();
     this.$("note").textContent = this.t(storeStatus.persistent ? "saved" : "notSaved");
     this.renderMission();
