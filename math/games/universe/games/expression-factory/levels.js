@@ -1,192 +1,228 @@
-// Expression Factory — the factory floor and its orders. No DOM.
+// Expression Factory — the orders. No DOM.
 //
-// Each room is one production line: a conveyor with machine slots under it, a
-// start lever, and a truck at the end. Crates come down the belt carrying a
-// value of x; every machine they pass does one operation to that value; the
-// truck takes a crate only if it carries what the order asks for at that x.
+// Every order is made from (seed, level, place, deal). A deal walks a list of
+// every number choice the order family allows, so the next deal always differs.
 //
-//   quiz      (6-5) Word Crates: words to symbols, substitute, evaluate
-//   build     (6-5) build the order's expression from machines
-//   identify  (6-5) a line is already built; write the expression it makes
-//   match     (6-5) the order is in words; build the line that makes it
-//   twin      (6-6, 6-8) a reference line already runs above yours; build a
-//             DIFFERENT line that matches it on every crate
-//   streamline (6-14, 6-15) the old line has too many machines; rebuild it
-//             with fewer slots so every crate still matches
+//   words     (6-5) an order in words: stamp the expression
+//   evaluate  (6-5) an expression and a value: stamp it with the number in, then its value
+//   build     (6-5) an order in symbols: set the machines (predict one crate first)
+//   identify  (6-5) a line is already built: stamp the expression it makes
+//   match     (6-5) an order in words: set the machines
+//   twin      (6-6, 6-8) an old line runs: build a different line equal for every x
+//   streamline (6-14, 6-15) a long old line: two machines equal to it
 
-import { makeBody } from "../../runtime/physics.js";
-import { buildArena, FLOOR, syncArena } from "./arena.js";
-import { WORD_ROOMS } from "./quiz.js";
-
-/** Rooms whose machines the student does not set: a built line, or Word Crates. */
-export const isFixed = (r) => r.kind === "identify" || r.kind === "quiz";
-
-export { FLOOR };
-export const BELT_Y = 400;
-export const REF_Y = 250;
-const ROOM = 1100;
-export const BELT_X0 = 170;
-export const BELT_X1 = 930;
-
-const M = (op, k) => (k === undefined ? { op } : { op, k });
-// Every box takes one of these with a number or x: "+" with x is the "+x" machine.
-const OPS = ["+", "-", "*"];
+import { evaluate, write } from "./math.js";
 
 export const LEVELS = [
   {
     id: "word-crates",
     lesson: "6-5",
-    // The last room is the Glitch Bot.
-    rooms: WORD_ROOMS.map((items, i) => ({ kind: "quiz", items, boss: i === WORD_ROOMS.length - 1 })),
+    orders: ["more", "times", "fewer", "quotient", "moreProduct", "lessQuotient", "evalPlus", "evalMinus", "evalDivide"],
   },
   {
     id: "assembly-line",
     lesson: "6-5",
-    // Easy first: one box, then two. Build, read, and match lines in turn.
-    rooms: [
-      { kind: "build", target: [M("+", 4)], slots: 1, ops: OPS, xs: [1, 2, 3, 4], predict: 3 },
-      { kind: "identify", target: [M("*", 3)], slots: 1, ops: OPS, xs: [1, 2, 3, 4] },
-      { kind: "build", target: [M("*", 2)], slots: 1, ops: OPS, xs: [1, 2, 3, 4], predict: 5 },
-      { kind: "match", target: [M("-", 2)], phrase: { en: "2 less than x", es: "2 menos que x" }, slots: 1, ops: OPS, xs: [3, 4, 5, 6] },
-      { kind: "build", target: [M("*", 3), M("+", 2)], slots: 2, ops: OPS, xs: [1, 2, 3, 4], predict: 3 },
-      { kind: "identify", target: [M("*", 2), M("+", 5)], slots: 2, ops: OPS, xs: [1, 2, 3, 4] },
-      { kind: "build", target: [M("*", 2), M("-", 1)], slots: 2, ops: OPS, xs: [2, 3, 5, 6], predict: 5 },
-      { kind: "match", target: [M("*", 4), M("-", 3)], phrase: { en: "3 less than the product of 4 and x", es: "3 menos que el producto de 4 y x" }, slots: 2, ops: OPS, xs: [2, 3, 4, 5] },
-    ],
+    orders: ["buildPlus", "readTimes", "matchLess", "buildTwo", "readTwo", "matchTwo"],
   },
-  {
-    id: "twin-lines",
-    lessons: ["6-6", "6-8"],
-    lesson: "6-6",
-    rooms: [
-      {
-        kind: "twin",
-        target: [M("+", 3), M("*", 2)],
-        slots: 2,
-        ops: OPS,
-        xs: [0, 1, 2, 3, 4],
-      },
-      {
-        kind: "twin",
-        target: [M("*", 4), M("+", 8)],
-        slots: 2,
-        ops: OPS,
-        xs: [0, 1, 2, 3, 4],
-      },
-      {
-        kind: "twin",
-        target: [M("-", 1), M("*", 5)],
-        slots: 2,
-        ops: OPS,
-        xs: [1, 2, 3, 4, 5],
-      },
-    ],
-  },
-  {
-    id: "streamline",
-    lessons: ["6-14", "6-15"],
-    lesson: "6-14",
-    rooms: [
-      {
-        kind: "streamline",
-        target: [M("+x"), M("+", 2), M("+x"), M("+", 3)],
-        slots: 2,
-        ops: OPS,
-        xs: [0, 1, 2, 3, 4],
-      },
-      {
-        kind: "streamline",
-        target: [M("*", 2), M("+", 6), M("+x")],
-        slots: 2,
-        ops: OPS,
-        xs: [0, 1, 2, 3, 4],
-      },
-      {
-        kind: "streamline",
-        target: [M("+", 3), M("*", 4), M("-x")],
-        slots: 2,
-        ops: OPS,
-        xs: [0, 1, 2, 3, 4],
-      },
-    ],
-  },
+  { id: "twin-lines", lessons: ["6-6", "6-8"], lesson: "6-6", orders: ["spread", "gather", "spreadLess", "gatherLess"] },
+  { id: "streamline", lessons: ["6-14", "6-15"], lesson: "6-14", orders: ["like", "spreadMore", "tidy", "takeAway"] },
 ];
 
-/** Slot positions along a belt, evenly spaced. */
-export function slotX(room, i, n) {
-  const span = BELT_X1 - BELT_X0;
-  return room.x0 + BELT_X0 + (span * (i + 1)) / (n + 1);
+/** The lesson a level is evidence for: the one the student came from when the level serves it. */
+export const lessonOf = (level, launched) => (level.lessons?.includes(launched) ? launched : level.lesson);
+
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const combos = (...lists) => lists.reduce((all, list) => all.flatMap((c) => list.map((v) => [...c, v])), [[]]);
+const M = (op, k) => (k === undefined ? { op } : { op, k });
+const L = ["y", "m", "n", "p", "t", "k"];
+
+/** kind -> { pick: every number choice, make(choice) -> order } */
+export const FAMILIES = {
+  more: {
+    pick: combos(range(2, 9), L),
+    make: ([a, l]) => words(l, `${a} more than ${l}`, `${a} más que ${l}`, `${l} + ${a}`, range(2, 9)),
+  },
+  times: {
+    pick: combos(range(3, 9), L),
+    make: ([a, l]) => words(l, `The product of ${a} and ${l}`, `El producto de ${a} y ${l}`, `${a}${l}`, range(2, 9)),
+  },
+  fewer: {
+    // Half the time the letter is what is taken away: the words still say which.
+    pick: combos(range(10, 16), L, [0, 1]),
+    make: ([a, l, flip]) =>
+      flip
+        ? words(l, `${l} fewer than ${a}`, `${l} menos que ${a}`, `${a} - ${l}`, range(2, 9))
+        : words(l, `${a - 8} fewer than ${l}`, `${a - 8} menos que ${l}`, `${l} - ${a - 8}`, range(9, 15)),
+  },
+  quotient: {
+    pick: combos(range(2, 6), L),
+    make: ([a, l]) =>
+      words(l, `The quotient of ${l} and ${a}`, `El cociente de ${l} y ${a}`, `${l} / ${a}`, range(2, 8).map((v) => v * a)),
+  },
+  moreProduct: {
+    pick: combos(range(2, 6), range(2, 9), L).filter(([a, b]) => a !== b),
+    make: ([a, b, l]) =>
+      words(l, `${b} more than the product of ${a} and ${l}`, `${b} más que el producto de ${a} y ${l}`, `${a}${l} + ${b}`, range(2, 9)),
+  },
+  lessQuotient: {
+    pick: combos(range(2, 5), range(2, 7), L).filter(([a, b]) => a !== b),
+    make: ([a, b, l]) =>
+      words(
+        l,
+        `${b} less than the quotient of ${l} and ${a}`,
+        `${b} menos que el cociente de ${l} y ${a}`,
+        `${l} / ${a} - ${b}`,
+        range(8, 14).map((v) => v * a),
+      ),
+  },
+  evalPlus: {
+    pick: combos(range(3, 6), range(2, 7), range(3, 9), ["n", "x"]).filter(([a, n]) => a !== n),
+    make: ([a, n, b, l]) => evaluation(l, n, `${a}${l} + ${b}`, `${a} × ${n} + ${b}`, a * n + b, [a, n, b], a * (n + b)),
+  },
+  evalMinus: {
+    pick: combos(range(4, 7), range(3, 8), range(2, 9), ["m", "y"]).filter(([a, n]) => a !== n),
+    make: ([a, n, b, l]) => evaluation(l, n, `${a}${l} − ${b}`, `${a} × ${n} - ${b}`, a * n - b, [a, n, b], a * (n - b)),
+  },
+  evalDivide: {
+    pick: combos(range(2, 5), range(3, 8), range(2, 9), ["t", "d"]).filter(([a, q]) => a !== q),
+    make: ([a, q, b, l]) =>
+      evaluation(l, a * q, `${b} + ${l} ÷ ${a}`, `${b} + ${a * q} / ${a}`, b + q, [b, a * q, a], (b + a * q) / a),
+  },
+
+  buildPlus: {
+    pick: range(3, 9),
+    make: (a) => machines("build", [M("+", a)], [1, 2, 4], { predict: a === 5 ? 6 : 5 }),
+  },
+  readTimes: {
+    pick: range(3, 9),
+    make: (a) => ({ ...machines("identify", [M("*", a)], [2, 3, 5]), ans: `${a}x` }),
+  },
+  matchLess: {
+    pick: range(2, 7),
+    make: (a) => machines("match", [M("-", a)], [8, 10, 13], { phrase: { en: `${a} less than x`, es: `${a} menos que x` } }),
+  },
+  buildTwo: {
+    pick: combos(range(2, 5), range(2, 9)).filter(([a, b]) => a !== b),
+    make: ([a, b]) => machines("build", [M("*", a), M("+", b)], [1, 2, 4], { predict: a === 3 ? 5 : 3 }),
+  },
+  readTwo: {
+    pick: combos(range(2, 6), range(1, 9)).filter(([a, b]) => a !== b),
+    make: ([a, b]) => ({ ...machines("identify", [M("*", a), M("-", b)], [6, 7, 9]), ans: `${a}x - ${b}` }),
+  },
+  matchTwo: {
+    pick: combos(range(3, 6), range(2, 9)).filter(([a, b]) => a !== b),
+    make: ([a, b]) =>
+      machines("match", [M("*", a), M("-", b)], [3, 4, 6], {
+        phrase: { en: `${b} less than the product of ${a} and x`, es: `${b} menos que el producto de ${a} y x` },
+      }),
+  },
+
+  spread: {
+    pick: combos(range(2, 5), range(2, 9)),
+    make: ([k, a]) => machines("twin", [M("+", a), M("*", k)], [1, 2, 4], { alt: [M("*", k), M("+", k * a)] }),
+  },
+  gather: {
+    pick: combos(range(2, 5), range(2, 7)),
+    make: ([k, a]) => machines("twin", [M("*", k), M("+", k * a)], [1, 3, 5], { alt: [M("+", a), M("*", k)] }),
+  },
+  spreadLess: {
+    pick: combos(range(2, 6), range(1, 6)),
+    make: ([k, a]) => machines("twin", [M("-", a), M("*", k)], [7, 8, 10], { alt: [M("*", k), M("-", k * a)] }),
+  },
+  gatherLess: {
+    pick: combos(range(2, 5), range(2, 6)),
+    make: ([k, a]) => machines("twin", [M("*", k), M("-", k * a)], [7, 9, 11], { alt: [M("-", a), M("*", k)] }),
+  },
+
+  // x, then + x twice: the crate ends with three x's.
+  like: {
+    pick: combos(range(2, 8), range(2, 8)),
+    make: ([a, b]) =>
+      machines("streamline", [M("+x"), M("+", a), M("+x"), M("+", b)], [1, 3, 4], { slots: 2, alt: [M("*", 3), M("+", a + b)] }),
+  },
+  spreadMore: {
+    pick: combos(range(2, 5), range(2, 7)),
+    make: ([k, a]) =>
+      machines("streamline", [M("+", a), M("*", k), M("+x")], [1, 2, 5], { slots: 2, alt: [M("*", k + 1), M("+", k * a)] }),
+  },
+  tidy: {
+    pick: combos(range(2, 5), range(6, 12), range(2, 5)),
+    make: ([k, a, b]) =>
+      machines("streamline", [M("*", k), M("+", a), M("+x"), M("-", b)], [2, 3, 6], {
+        slots: 2,
+        alt: [M("*", k + 1), M("+", a - b)],
+      }),
+  },
+  takeAway: {
+    pick: combos(range(3, 6), range(2, 7)),
+    make: ([k, a]) =>
+      machines("streamline", [M("+", a), M("*", k), M("-x")], [1, 2, 4], { slots: 2, alt: [M("*", k - 1), M("+", k * a)] }),
+  },
+};
+
+function words(letter, en, es, ans, values) {
+  const n = values.length;
+  return { kind: "words", letter, phrase: { en, es }, ans, xs: [values[0], values[Math.floor(n / 2)], values[n - 1]] };
+}
+
+function evaluation(letter, n, show, sub, value, parts, slip) {
+  return { kind: "evaluate", letter, show, n, ans: sub, value, parts, slip, xs: [n] };
+}
+
+function machines(kind, target, xs, extra = {}) {
+  const slots = extra.slots ?? target.length;
+  return { kind, letter: "x", target, slots, xs, show: write(target), alt: target, ...extra };
+}
+
+function mix(...n) {
+  let h = 0x811c9dc5;
+  for (const v of n) h = Math.imul(h ^ (v | 0), 0x01000193) >>> 0;
+  return (h ^ (h >>> 13)) >>> 0;
+}
+
+export function makeOrder(level, at, seed, deal) {
+  const key = LEVELS[level].orders[at];
+  const f = FAMILIES[key];
+  const n = f.pick.length;
+  const stride = n % 31 ? 31 : 37;
+  const index = (mix(seed, level, at) + deal * stride) % n;
+  const order = { key, deal, ...f.make(f.pick[index]) };
+  if (order.predict !== undefined) order.predicted = evaluate(order.target, order.predict).n;
+  return order;
 }
 
 /**
- * The lesson a level is evidence for: the one the student came from when the
- * level serves it (6-6 and 6-8 share Twin Lines), else the level's own.
+ * The plates an order offers, left to right: machines to set (or machines already
+ * built, `fixed`), and plates to stamp a number or an expression on.
  */
-export const lessonOf = (level, launched) =>
-  level.lessons?.includes(launched) ? launched : level.lesson;
+export function platesOf(o) {
+  if (o.kind === "words") return [{ id: "expr", type: "expr" }];
+  if (o.kind === "evaluate") return [{ id: "sub", type: "expr" }, { id: "value", type: "number" }];
+  if (o.kind === "identify")
+    return [...o.target.map((_, i) => ({ id: `m${i}`, type: "fixed", slot: i })), { id: "expr", type: "expr" }];
+  const list = Array.from({ length: o.slots }, (_, i) => ({ id: `m${i}`, type: "machine", slot: i }));
+  if (o.predict !== undefined) list.push({ id: "predict", type: "number" });
+  return list;
+}
 
-export function createWorld(index, seed, launched = "") {
-  const L = LEVELS[index];
-  const solids = [{ x: 0, y: FLOOR, w: L.rooms.length * ROOM + 400, h: 200, kind: "floor" }];
-  const rooms = L.rooms.map((r, i) => {
-    const x0 = i * ROOM;
-    const gate = solids.length;
-    solids.push({ x: x0 + 1060, y: 120, w: 26, h: FLOOR - 120, kind: "gate", open: 0 });
-    if (r.kind === "quiz")
-      return {
-        i,
-        x0,
-        kind: "quiz",
-        items: r.items,
-        ...buildArena(x0, i, solids, r.boss),
-        stood: -1,
-        // Where the student is: crate `at`, step `step`; misses on this crate; crates right first try.
-        at: 0,
-        step: 0,
-        miss: 0,
-        firstTry: 0,
-        streak: 0,
-        best: 0,
-        target: [],
-        line: [],
-        xs: [],
-        gate,
-        run: null,
-        done: 0,
-        runs: 0,
-      };
-    return {
-      i,
-      x0,
-      kind: r.kind,
-      target: r.target.map((m) => ({ ...m })),
-      // An identify room's line is already built; every other room starts empty.
-      line: Array.from({ length: r.slots }, (_, k) => (r.kind === "identify" ? { ...r.target[k] } : null)),
-      phrase: r.phrase ? { ...r.phrase } : null,
-      ops: r.ops.slice(),
-      xs: r.xs.slice(),
-      predict: r.predict ?? null,
-      gate,
-      run: null,
-      done: 0,
-      runs: 0,
-    };
-  });
-  const world = {
+export function createWorld(level, seed, { at = 0, deal = 0, launched = "" } = {}) {
+  return {
+    v: 2,
     rng: seed >>> 0 || 1,
+    seed: seed >>> 0,
     tick: 0,
-    level: index,
-    lesson: lessonOf(L, launched),
-    w: L.rooms.length * ROOM + 400,
-    h: 620,
-    p: makeBody(70, FLOOR - 40),
-    safe: { x: 70, y: FLOOR - 40 },
-    rooms,
-    solids,
-    exit: { x: L.rooms.length * ROOM + 160, y: FLOOR - 140, w: 120, h: 140 },
-    checkpoints: rooms.map((r) => ({ id: `cp${r.i}`, x: r.x0 + 40, y: FLOOR, hit: 0 })),
-    done: 0,
+    level,
+    lesson: lessonOf(LEVELS[level], launched),
+    at,
+    total: LEVELS[level].orders.length,
+    order: makeOrder(level, at, seed, deal),
+    phase: "set", // set | run | judged | done
+    t: 0,
+    miss: 0,
+    ok: false,
+    text: [],
+    line: [],
+    rows: [],
+    p: { x: 0, y: 0, w: 0, h: 0, face: 1 },
   };
-  for (const r of rooms) if (r.kind === "quiz") syncArena(world, r);
-  return world;
 }

@@ -1,255 +1,217 @@
 // Expression Factory — simulation rules. No DOM. Deterministic.
 //
-// Player action -> mathematics -> state change -> visible result:
-//   set the slots to × 3 then + 2 and pull the lever -> each crate's x goes
-//   through 3x + 2 one machine at a time -> its label changes at every stamp
-//   -> the truck takes it only if it carries what the order asks for at that x;
-//   a line that is right for one crate and wrong for another shows exactly
-//   which crates it fails.
+// The lever is the one decision: what was stamped on the plates goes into the
+// world, the crates ride the belt, and each arrives at the scale carrying what
+// the student's line really gives. Right for every value of the letter, or not.
 
-import { stepBody } from "../../runtime/physics.js";
-import { IN, q } from "../../runtime/sim.js";
-import { stepArena, syncArena } from "./arena.js";
-import { BELT_X0, BELT_X1, FLOOR, isFixed, slotX } from "./levels.js";
-import { asLine, eqFrac, equivalent, evaluate, frac, isLinear, linear, runMachine, sameChain } from "./math.js";
+import { IN } from "../../runtime/sim.js";
+import { makeOrder, platesOf } from "./levels.js";
+import { agree, eqFrac, equivalent, evaluate, frac, fracText, parseExpr, readMachine, sameChain } from "./math.js";
 
-const SPEED = 3;
-const SPACING = 70;
+/** Ticks: a crate's ride, the gap between crates, and the whole run. */
+export const RIDE = 84;
+export const GAP = 24;
+export const runTicks = (w) => RIDE + GAP * (w.order.xs.length - 1) + 12;
 
-export const built = (r) => r.line.filter(Boolean);
+const MECH = {
+  words: "words-to-symbols",
+  evaluate: "evaluate-expression",
+  build: "write-expression",
+  identify: "match-expression",
+  match: "match-expression",
+  twin: "equivalent-expressions",
+  streamline: "simplify-expression",
+};
+export const mechanicOf = (o) => MECH[o.kind];
 
-export function currentRoom(w) {
-  const px = w.p.x + w.p.w / 2;
-  let best = w.rooms[0];
-  for (const r of w.rooms) if (px >= r.x0) best = r;
-  return best;
-}
-
-function newCrates(r, line) {
-  return r.xs.map((x, i) => ({ x, v: frac(x), pos: -i * SPACING, stage: 0, state: "wait", line }));
-}
-
-function stepCrates(r, crates, slotsLine, ev, ref, target) {
-  const n = slotsLine.length;
-  const len = BELT_X1 - BELT_X0;
-  for (const c of crates) {
-    if (c.state === "ok" || c.state === "reject") continue;
-    c.pos = q(c.pos + SPEED);
-    if (c.pos < 0) continue;
-    c.state = "belt";
-    // Each slot stamps the crate as it passes under it.
-    while (c.stage < n && c.pos >= (len * (c.stage + 1)) / (n + 1)) {
-      const m = slotsLine[c.stage];
-      if (m) {
-        c.v = runMachine(m, c.v, c.x);
-        ev.push({ type: "stamp", room: r.i, slot: c.stage, ref });
-      }
-      c.stage++;
-    }
-    if (c.pos >= len) {
-      const want = evaluate(target, c.x);
-      c.state = eqFrac(c.v, want) ? "ok" : "reject";
-      if (!ref) ev.push({ type: c.state === "ok" ? "crateOk" : "crateReject", room: r.i, x: c.x });
+/**
+ * Why the lever will not move yet, or null. Nothing here is a miss: a plate is
+ * empty or cannot be read, so there is no mathematics to judge.
+ */
+export function refuse(o, v) {
+  const plates = platesOf(o);
+  for (let i = 0; i < plates.length; i++) {
+    const p = plates[i];
+    const text = String(v[i] ?? "").trim();
+    if (p.type === "fixed") continue;
+    if (!text) return { plate: i, key: "needAll" };
+    if (p.type === "machine" && !readMachine(text, o.letter)) return { plate: i, key: "badMachine" };
+    if (p.type === "number" && !/^\d{1,4}$/.test(text)) return { plate: i, key: "badNumber" };
+    if (p.type === "expr") {
+      const e = parseExpr(text, o.letter);
+      if (!e) return { plate: i, key: "badExpr" };
+      if (o.kind === "evaluate" && e.usesLetter) return { plate: i, key: "putNumber" };
+      if (o.kind === "evaluate" && !e.ops) return { plate: i, key: "showSteps" };
+      if (o.kind !== "evaluate" && !e.usesLetter) return { plate: i, key: "needLetter" };
     }
   }
+  return null;
 }
+
+const num = (s) => () => frac(Number(s));
+const weigh = (got, want) => {
+  if (eqFrac(got, want)) return "ok";
+  return got.n * want.d > want.n * got.d ? "heavy" : "light";
+};
 
 /** Which slip a wrong line shows, in the site's misconception vocabulary. */
-function slipOf(t, line) {
-  if (!isLinear(t) || !isLinear(line)) return undefined;
-  const want = linear(t);
-  const got = linear(line);
-  // Most specific first: multiplied the x but not the number (k(x + c) read as kx + c).
-  if (eqFrac(want.a, got.a) && !eqFrac(want.b, got.b)) {
-    const ks = t.filter((m) => m.op === "*").map((m) => m.k);
-    if (ks.some((k) => eqFrac(frac(got.b.n * k, got.b.d), want.b) || eqFrac(frac(want.b.n, want.b.d * k), got.b)))
-      return "algebra-distributive-partial";
-  }
-  // The same machines in another order: worked left to right instead of by structure.
-  const parts = (l) => l.map((m) => `${m.op}${m.k ?? ""}`).sort().join();
-  if (line.length === t.length && parts(line) === parts(t)) return "order-of-operations-left-to-right";
+function chainSlip(o, line) {
+  const at = (l, x) => evaluate(l, x);
+  const rev = line.slice().reverse();
+  // Right growth, wrong start: multiplied the x but not the number inside.
+  const grow = (l) => frac(at(l, 1).n * at(l, 0).d - at(l, 0).n * at(l, 1).d, at(l, 1).d * at(l, 0).d);
+  if (/twin|streamline/.test(o.kind) && eqFrac(grow(line), grow(o.target)) && o.target.some((m) => m.op === "*"))
+    return "algebra-distributive-partial";
+  // The same machines in another order.
+  if (line.length > 1 && equivalent(rev, o.target)) return "order-of-operations-left-to-right";
+  if (line.length === 1 && line[0].op === "-x") return "op-reversed-subtraction";
   return undefined;
 }
 
-/** A built line read in the wrong order: ×2 then +5 written as 2(x + 5). */
-const misread = (said, line) =>
-  line.length > 1 && equivalent(said, line.slice().reverse())
-    ? "order-of-operations-left-to-right"
-    : undefined;
-
-// The mechanic and lesson each kind of room is evidence for. A level that serves two
-// lessons files under the one the student came from (world.lesson, see lessonOf).
-const KIND = {
-  build: { mechanic: "write-expression", lesson: "6-5" },
-  quiz: { mechanic: "evaluate-expression", lesson: "6-5" },
-  identify: { mechanic: "match-expression", lesson: "6-5" },
-  match: { mechanic: "match-expression", lesson: "6-5" },
-  twin: { mechanic: "equivalent-expressions", lesson: "6-6" },
-  streamline: { mechanic: "simplify-expression", lesson: "6-14" },
-};
-
-function finishRun(w, r, ev) {
-  const { line, want } = r.run;
-  const allOk = r.run.crates.every((c) => c.state === "ok");
-  const differs = r.kind !== "twin" || !sameChain(line, r.target);
-  const ok = allOk && differs;
-  const misses = r.run.crates.filter((c) => c.state === "reject").map((c) => c.x);
-  ev.push({
-    type: "outcome",
-    ok,
-    key: ok ? `${r.kind}Ok` : !allOk ? "cratesRejected" : "twinSame",
-    vars: {
-      misses: misses.join(", "),
-      n: r.run.crates.length - misses.length,
-      total: r.run.crates.length,
-    },
-    mechanic: KIND[r.kind].mechanic,
-    lesson: w.lesson || KIND[r.kind].lesson,
-    misconception: ok || allOk ? undefined : r.kind === "identify" ? misread(want, line) : slipOf(want, line),
-    detail: { line, equivalent: equivalent(line, want), misses },
-  });
-  // The finished crates stay stacked in the truck and the chute until the next run.
-  r.lastCrates = r.run.crates;
-  r.run = null;
-  if (ok) {
-    r.done = 1;
-    w.solids[r.gate].open = 1;
-    ev.push({ type: "solved", room: r.i });
-  }
+function textSlip(o, f) {
+  const x = o.letter;
+  const flipped = o.ans.match(/^(\S+) ([-/]) (\S+)$/);
+  if (!flipped) return undefined;
+  const [, a, op, b] = flipped;
+  const other = parseExpr(`${b} ${op} ${a}`, x);
+  if (other && agree(f.at, other.at)) return op === "-" ? "op-reversed-subtraction" : "op-reversed-division";
+  return undefined;
 }
 
-/** One pick on the current crate. A right pick moves to the next step; the last step ships the crate. */
-function answer(w, r, choice, ev, slot = r.items[r.at].steps[r.step].choices.indexOf(choice)) {
-  const item = r.items[r.at];
-  const st = item.steps[r.step];
-  const ok = choice === st.answer;
-  const last = r.step === item.steps.length - 1;
-  ev.push({
-    type: "outcome",
-    ok,
-    key: !ok ? "quizMiss" : last ? "quizCrate" : "quizStep",
-    room: r.i,
-    slot,
-    vars: { n: r.at + 1, total: r.items.length },
-    mechanic: item.mechanic,
-    lesson: "6-5",
-    misconception: ok ? undefined : st.slips?.[choice],
-    detail: { prompt: item.show || item.phrase.en, ask: st.ask, choice },
+/** Everything the run will show, worked out the moment the lever moves. */
+export function judge(o, v) {
+  const plates = platesOf(o);
+  const line = [];
+  plates.forEach((p, i) => {
+    if (p.type === "machine") line.push(readMachine(v[i], o.letter));
+    if (p.type === "fixed") line.push(o.target[p.slot]);
   });
-  if (!ok) {
-    r.miss++;
-    r.streak = 0;
-    return;
+  const row = (x, got, want) => ({ x, got: fracText(got), want: fracText(want), weight: weigh(got, want) });
+
+  if (o.kind === "evaluate") {
+    const sub = parseExpr(v[0], o.letter);
+    const said = sub.at(0);
+    const value = num(v[1])();
+    const want = frac(o.value);
+    // The number goes in where the letter was: the same numbers, the same value.
+    const kept = o.parts.every((n) => sub.numbers.includes(n));
+    const subOk = kept && !!said && eqFrac(said, want);
+    const ok = subOk && eqFrac(value, want);
+    const added = eqFrac(value, frac(o.slip * 1)) || (said && eqFrac(said, frac(o.slip * 1)));
+    const shown = weigh(value, want);
+    return {
+      ok,
+      line,
+      subOk,
+      // A right value from the wrong substitution still does not pass.
+      rows: [{ ...row(o.n, value, want), weight: ok ? "ok" : shown === "ok" ? "work" : shown }],
+      slip: !ok && added && Number.isInteger(o.slip) ? "order-of-operations-left-to-right" : undefined,
+    };
   }
-  if (!last) {
-    r.step++;
-    syncArena(w, r);
-    return;
+
+  if (o.kind === "words" || o.kind === "identify") {
+    const i = plates.findIndex((p) => p.type === "expr");
+    const f = parseExpr(v[i], o.letter);
+    const g = o.kind === "words" ? parseExpr(o.ans, o.letter).at : (x) => evaluate(o.target, x);
+    const ok = agree(f.at, g);
+    const xs = o.xs.slice();
+    const same = (x) => {
+      const a = f.at(x);
+      return !!a && eqFrac(a, g(x));
+    };
+    // A wrong line always meets a crate that shows it.
+    if (!ok && xs.every(same)) xs[xs.length - 1] = [2, 3, 5, 7, 11, 13, 17, 19, 23].find((x) => !same(x)) ?? xs.at(-1);
+    const rows = xs.map((x) => {
+      const got = f.at(x);
+      return got ? row(x, got, g(x)) : { x, got: "?", want: fracText(g(x)), weight: "light" };
+    });
+    return { ok, line, rows, slip: ok ? undefined : o.kind === "words" ? textSlip(o, f) : undefined };
   }
-  if (!r.miss) {
-    r.firstTry++;
-    r.streak++;
-    r.best = Math.max(r.best, r.streak);
-  }
-  r.miss = 0;
-  r.step = 0;
-  r.at++;
-  ev.push({ type: "crateOk", room: r.i, slot, streak: r.streak });
-  if (r.at === r.items.length) {
-    r.done = 1;
-    w.solids[r.gate].open = 1;
-    ev.push({ type: "solved", room: r.i });
-  }
-  syncArena(w, r);
+
+  const xs = o.xs.slice();
+  const same = (x) => eqFrac(evaluate(line, x), evaluate(o.target, x));
+  const alike = equivalent(line, o.target);
+  if (!alike && xs.every(same)) xs[xs.length - 1] = [2, 3, 5, 7, 11, 13].find((x) => !same(x)) ?? xs.at(-1);
+  const copy = o.kind === "twin" && sameChain(line, o.target);
+  const ok = alike && !copy;
+  return {
+    ok,
+    copy,
+    line,
+    rows: xs.map((x) => row(x, evaluate(line, x), evaluate(o.target, x))),
+    slip: ok || copy ? undefined : chainSlip(o, line),
+  };
 }
 
-function step(w, mask, prevMask, ev) {
-  for (const r of w.rooms) {
-    if (!r.run) continue;
-    stepCrates(r, r.run.crates, r.run.slots, ev, false, r.run.want);
-    if (r.run.ref) stepCrates(r, r.run.ref, r.target, ev, true, r.target);
-    const busy =
-      r.run.crates.some((c) => c.state === "wait" || c.state === "belt") ||
-      (r.run.ref && r.run.ref.some((c) => c.state === "wait" || c.state === "belt"));
-    if (!busy) finishRun(w, r, ev);
-  }
-  const p = w.p;
-  const vyBefore = p.vy;
-  if (p.springT > 0) p.springT--;
-  const held = p.springT > 0 && p.vy < 0 ? IN.JUMP : 0;
-  stepBody(p, w.solids, mask | held, prevMask | held, ev);
-  // Word Crates: a head-bump on a block or a landing on a ledge is an answer.
-  const here = currentRoom(w);
-  if (here.kind === "quiz") {
-    const hit = stepArena(w, here, vyBefore, ev);
-    if (hit) answer(w, here, hit.choice, ev, hit.slot);
-  }
-  if (p.x < 0) p.x = 0;
-  if (p.x > w.w - p.w) p.x = w.w - p.w;
-  for (const c of w.checkpoints)
-    if (!c.hit && Math.abs(p.x + p.w / 2 - c.x) < 40) {
-      c.hit = 1;
-      ev.push({ type: "checkpoint", id: c.id });
-    }
-  const e = w.exit;
-  if (!w.done && w.rooms.every((r) => r.done) && p.x + p.w > e.x && p.x < e.x + e.w) {
-    w.done = 1;
-    ev.push({ type: "complete" });
-  }
+function step(w, mask, prev, ev) {
+  const pressed = mask & ~prev;
+  if (pressed & (IN.LEFT | IN.RIGHT)) ev.push({ type: "nudge", d: pressed & IN.LEFT ? -1 : 1 });
+  if (w.phase !== "run") return;
+  w.t++;
+  const n = w.order.xs.length;
+  const stations = w.line.length;
+  for (let c = 0; c < n; c++)
+    for (let k = 0; k < Math.max(1, stations); k++)
+      if (w.t === c * GAP + Math.round((RIDE * 0.8 * (k + 1)) / (Math.max(1, stations) + 1))) ev.push({ type: "stamp", k, c });
+  if (w.t < runTicks(w)) return;
+  w.phase = "judged";
+  ev.push({
+    type: "outcome",
+    ok: w.ok,
+    key: w.ok ? "okRun" : w.copy ? "sameLine" : "missRun",
+    mechanic: mechanicOf(w.order),
+    lesson: w.lesson,
+    misconception: w.slip || undefined,
+    detail: { plates: w.text, order: w.order.key },
+  });
+}
+
+/** Turn to order `at` with the numbers of `deal`. */
+function load(w, at, deal) {
+  w.at = at;
+  w.order = makeOrder(w.level, at, w.seed, deal);
+  w.phase = "set";
+  w.t = 0;
+  w.ok = false;
+  w.copy = false;
+  w.slip = "";
+  w.text = [];
+  w.line = [];
+  w.rows = [];
 }
 
 function apply(w, a, ev) {
-  const r = a.room !== undefined ? w.rooms[a.room] : null;
   switch (a.type) {
-    case "set":
-      if (r.run || r.done || isFixed(r)) return;
-      r.line[a.slot] = a.m ? { ...a.m } : null;
-      ev.push({ type: "setSlot", room: r.i, slot: a.slot });
-      return;
-    case "run": {
-      if (r.run || r.done || isFixed(r)) return;
-      r.runs++;
-      r.lastCrates = null;
-      const line = built(r);
-      r.run = {
-        line,
-        want: r.target,
-        slots: r.line.map((m) => m && { ...m }),
-        crates: newCrates(r, line),
-        // Twin and streamline rooms run the reference line above, crate for crate.
-        ref: r.kind === "build" || r.kind === "match" ? null : newCrates(r, r.target),
-      };
-      ev.push({ type: "lever", room: r.i });
+    case "commit": {
+      if (w.phase !== "set" || refuse(w.order, a.v)) return;
+      const r = judge(w.order, a.v);
+      Object.assign(w, { phase: "run", t: 0, ok: r.ok, copy: !!r.copy, slip: r.slip || "", line: r.line, rows: r.rows });
+      w.text = platesOf(w.order).map((p, i) => (p.type === "fixed" ? "" : String(a.v[i]).trim()));
+      ev.push({ type: "lever" });
       return;
     }
-    case "answer":
-      if (r.kind !== "quiz" || r.done) return;
-      answer(w, r, a.choice, ev);
-      return;
-    case "write": {
-      // Identify: the built line runs, and each crate is checked against what the
-      // student's written expression (a·x + b) gives for that crate's x.
-      if (r.kind !== "identify" || r.run || r.done) return;
-      r.runs++;
-      r.lastCrates = null;
-      const line = built(r);
-      r.run = {
-        line,
-        want: asLine(a),
-        slots: r.line.map((m) => m && { ...m }),
-        crates: newCrates(r, line),
-        ref: null,
-      };
-      ev.push({ type: "lever", room: r.i });
+    case "next": {
+      if (w.phase !== "judged") return;
+      if (!w.ok) {
+        w.miss++;
+        load(w, w.at, a.deal);
+      } else if (w.at + 1 < w.total) {
+        w.miss = 0;
+        load(w, w.at + 1, a.deal);
+        ev.push({ type: "checkpoint", id: `o${w.at}` });
+      } else {
+        w.phase = "done";
+        ev.push({ type: "complete" });
+      }
       return;
     }
-    case "travel":
-      w.p.x = a.x - w.p.w / 2;
-      w.p.y = FLOOR - w.p.h;
-      w.p.vx = w.p.vy = 0;
+    case "redeal":
+      if (w.phase === "set") load(w, w.at, a.deal);
+      return;
+    case "resume":
+      load(w, Math.max(0, Math.min(w.total - 1, a.at)), a.deal);
       return;
   }
 }
 
 export const rules = { step, apply };
-export { slotX };

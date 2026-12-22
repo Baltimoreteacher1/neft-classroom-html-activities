@@ -1,136 +1,158 @@
-// Browser driver for Expression Factory: level 1 "Word Crates" through the
-// real interface. Each crate's panel shows its prompt and one big card per
-// answer; a right card moves to the next step, the last step packs the crate.
-// Crate 1 is answered wrong first: nothing may be packed, the miss must show a
-// hint, and "w fewer than 7" picked as w − 7 must be tagged as reversed.
+// Browser driver for Expression Factory: level 1 "Word Crates" through the real
+// keys and lever. It stamps a wrong expression first (nothing may ship, a method
+// hint and new numbers must follow, the answer must not be on screen), reverses
+// a subtraction, types one order on the keyboard, reloads and rewinds in front
+// of tried numbers, and on second pages checks an old save and lesson filing.
+// Everything it needs comes from the game object; it imports no game source.
 
-/** Level 2 (write and build, never pick) and the lesson each launch files under, on a second page. */
-async function lines({ page, fail }) {
+/** Stamp one string per editable plate by clicking the plates and keys. */
+async function stamp(page, host, texts) {
+  const xf = host.locator(".xf");
+  const letter = await page.evaluate(() => window.__universe.world.order.letter);
+  for (let i = 0; i < texts.length; i++) {
+    await xf.locator(".plate:not(.fixed):visible").nth(i).click();
+    for (const c of texts[i]) await xf.locator(`[data-key="${c === letter ? "L" : c}"]`).click();
+  }
+}
+const run = (page) => page.evaluate(() => window.__universe.stepFrames(400, 0));
+const lever = (host) => host.locator('.xf [data-key="RUN"]').click();
+const state = (page) =>
+  page.evaluate(() => {
+    const w = window.__universe.world;
+    return { at: w.at, phase: w.phase, ok: w.ok, miss: w.miss, order: w.order };
+  });
+const numbers = (o) => JSON.stringify({ ...o, deal: 0 });
+
+/** An old save from the walking factory, and the lesson each launch files under. */
+async function elsewhere({ page, fail }) {
   const url = new URL(page.url());
   const at = async (q, play) => {
-    const p = await page.context().newPage();
+    const context = await page
+      .context()
+      .browser()
+      .newContext({ viewport: { width: 1366, height: 768 } });
+    const p = await context.newPage();
+    p.on("pageerror", (e) => fail(`page error: ${e.message}`));
     try {
       await p.goto(`${url.origin}${url.pathname}?seed=4242${q}`);
       await p.waitForFunction(() => window.__universe?.mode === "title");
-      // In memory only: saves are shared with the first page.
-      await p.evaluate(() => (window.__universe.persist = () => {}));
-      const host = p.locator("ewl-expression-factory");
-      await host.locator("#start").click();
-      const go = (i) =>
-        p.evaluate((i) => {
-          const g = window.__universe;
-          g.closePanel();
-          g.queue.length = 0;
-          g.moveTo(g.world.rooms[i].x0 + 100);
-          g.openBuild();
-        }, i);
-      const finish = () =>
-        p.evaluate(() => {
-          const g = window.__universe;
-          g.stepFrames(900, 0);
-          return g.evidence.events.filter((e) => e.strand === "accuracy").at(-1);
-        });
-      await play({ p, panel: host.locator("#panel"), go, finish });
+      await play(p, p.locator("ewl-expression-factory"));
     } finally {
-      await p.close();
+      await context.close();
     }
   };
-  await at("", async ({ p, panel, go, finish }) => {
-    await p.evaluate(() => window.__universe.startLevel(1));
-    const run = panel.getByRole("button", { name: "Run the line" });
-    await go(0);
-    await run.click();
-    if (!(await panel.innerText()).includes("Type a whole number first"))
-      fail("a room ran with no prediction");
-    await go(1);
-    const field = panel.getByLabel("Your expression with x");
-    await field.fill("x +");
-    await run.click();
-    if (!(await panel.innerText()).includes("Use x, whole numbers"))
-      fail("an unreadable expression ran");
-    await field.fill("x + 3");
-    await run.click();
-    if ((await finish()).ok) fail("x + 3 passed for × 3");
-    await go(1);
-    if (/3x/.test(await panel.innerText())) fail("the hint writes the expression");
-    await field.fill("x·3");
-    await run.click();
-    if (!(await finish()).ok) fail("x·3 was not accepted for × 3");
-    await go(3);
-    if (!(await panel.innerText()).includes("2 less than x"))
-      fail("a match room does not give its order in words");
-    if ((await panel.locator("select").count()) !== 2) fail("a match room has no box to build in");
+  await at("", async (p) => {
+    const got = await p.evaluate(() => {
+      const g = window.__universe;
+      const rooms = [1, 1, 1, 0, 0, 0, 0, 0].map((done) => ({ done, kind: "build" }));
+      g.startLevel(1, { level: 1, id: "cp3", snapshot: JSON.stringify({ rng: 1, rooms, p: {} }) });
+      return { v: g.world.v, at: g.world.at, mode: g.mode };
+    });
+    if (got.v !== 2 || got.mode !== "play" || got.at < 1)
+      fail(`an old checkpoint opened as ${JSON.stringify(got)}`);
   });
-  for (const [lesson, op] of [
-    ["6-8", "2x + 6"],
-    ["6-15", "3x + 5"],
+  for (const [lesson, level] of [
+    ["6-8", 2],
+    ["6-15", 3],
   ])
-    await at(`&lesson=${lesson}`, async ({ p, panel, go, finish }) => {
-      await go(0);
-      const [k, c] = op.match(/\d+/g);
-      const s = panel.locator("select");
-      await s.nth(0).selectOption("*");
-      await s.nth(1).selectOption(k);
-      await s.nth(2).selectOption("+");
-      await s.nth(3).selectOption(c);
-      await panel.getByRole("button", { name: "Run the line" }).click();
-      const e = await finish();
-      const level = await p.evaluate(() => window.__universe.level.lesson);
-      if (!e.ok || e.lesson !== lesson || level !== lesson)
-        fail(`launched from ${lesson}: evidence filed under ${e.lesson}, level under ${level}`);
+    await at(`&lesson=${lesson}`, async (p, host) => {
+      await host.locator("#start").click();
+      if ((await p.evaluate(() => window.__universe.levelIndex)) !== level)
+        fail(`lesson ${lesson} opened the wrong level`);
+      await stamp(p, host, await p.evaluate(() => window.__universe.solution()));
+      await lever(host);
+      await run(p);
+      const e = await p.evaluate(() =>
+        window.__universe.evidence.events.filter((x) => x.strand === "accuracy").at(-1),
+      );
+      if (!e?.ok || e.lesson !== lesson)
+        fail(`launched from ${lesson}: ${e?.ok} filed under ${e?.lesson}`);
     });
   await page.bringToFront();
 }
 
 export async function drive({ page, host, u, fail, axe }) {
-  await lines({ page, fail });
-  const room = (i) => u(`window.__universe.world.rooms[${i}]`);
-  const panel = host.locator("#panel");
-  const open = async (i) => {
-    await u(`(() => {
-      const g = window.__universe;
-      if (g.mode === "panel") return;
-      g.moveTo(g.world.rooms[${i}].x0 + 100);
-      g.openBuild();
-    })()`);
-    if ((await u(() => window.__universe.mode)) !== "panel")
-      fail(`room ${i} crate panel did not open`);
-  };
-  const click = async (i, name) => {
-    await open(i);
-    await panel.getByRole("button", { name, exact: true }).click();
-  };
-  const right = async (i) => {
-    const r = await room(i);
-    return r.items[r.at].steps[r.step].answer;
-  };
-  const lastOutcome = () =>
-    u(() => window.__universe.evidence.events.filter((e) => e.mechanic !== "level").at(-1));
-
-  await open(0);
+  const xf = host.locator(".xf");
+  const last = () =>
+    u(() => window.__universe.evidence.events.filter((e) => e.strand === "accuracy").at(-1));
   await axe("word crates");
-  await click(0, "3y");
-  let r = await room(0);
-  if (r.at !== 0) return fail("a wrong card packed the crate");
-  if (!(await panel.innerText()).includes("💡")) fail("no hint after a miss");
-  await click(0, "y + 3");
-  if ((await room(0)).at !== 1) return fail("the right card did not pack crate 1");
-  for (let k = 0; k < 3; k++) await click(0, await right(0));
-  await click(0, "w − 7");
-  const tag = (await lastOutcome())?.misconception;
-  if (tag !== "op-reversed-subtraction") fail(`w − 7 for "w fewer than 7" was tagged "${tag}"`);
 
-  for (let i = 0; i < 5; i++) {
-    for (let guard = 0; guard < 60 && !(await room(i)).done; guard++)
-      await click(i, await right(i));
-    r = await room(i);
-    if (!r.done) return fail(`room ${i} did not finish`);
-    if (i === 4 && r.at !== r.items.length) fail("not every crate was packed");
+  // A wrong stamp: nothing ships, a hint and no answer, then other numbers.
+  const first = await state(page);
+  const answer = (await u(() => window.__universe.solution()))[0];
+  await stamp(page, host, [`${first.order.letter}+99`]);
+  await lever(host);
+  await run(page);
+  let s = await state(page);
+  if (s.phase !== "judged" || s.ok) return fail("a wrong stamp was not judged wrong");
+  const seen = await xf.innerText();
+  const weights = await u(() => window.__universe.world.rows.map((r) => r.weight));
+  if (!weights.includes("heavy")) fail(`a heavy stamp weighed ${weights}`);
+  if (seen.replace(/\s/g, "").includes(answer.replace(/\s/g, "")))
+    fail("the miss shows the answer");
+  await lever(host);
+  s = await state(page);
+  if (s.at !== 0 || s.miss !== 1 || numbers(s.order) === numbers(first.order))
+    fail("a miss did not deal new numbers");
+
+  // Reload after a tried order: those numbers do not come back.
+  await stamp(page, host, [`${s.order.letter}+99`]);
+  await lever(host);
+  const tried = numbers(s.order);
+  await page.reload();
+  await page.waitForFunction(() => window.__universe?.mode === "title");
+  await host.locator("#start").click();
+  await page.waitForTimeout(150);
+  s = await state(page);
+  if (numbers(s.order) === tried) fail("a reload brought back tried numbers");
+
+  // The keyboard alone: type, Enter.
+  await host.locator("canvas#stage").focus();
+  await page.keyboard.type(
+    (await u(() => window.__universe.solution()))[0]
+      .replaceAll("−", "-")
+      .replaceAll("×", "*")
+      .replaceAll("÷", "/"),
+  );
+  await page.keyboard.press("Enter");
+  await run(page);
+  if (!(await state(page)).ok) fail("the order typed on the keyboard did not ship");
+
+  // Rewind to before it: other numbers.
+  const shipped = numbers((await state(page)).order);
+  await u(() => {
+    const g = window.__universe;
+    const node = g.timeline.nodes.filter((n) => n.kind === "commit").at(-1);
+    g.timeline.rewindTo(node.id);
+    g.onRewind(node);
+  });
+  await page.waitForTimeout(150);
+  if (numbers((await state(page)).order) === shipped) fail("a rewind brought back shipped numbers");
+
+  let reversed = false;
+  for (let guard = 0; guard < 40 && (await u(() => window.__universe.mode)) === "play"; guard++) {
+    s = await state(page);
+    if (s.phase === "judged") {
+      await lever(host);
+      continue;
+    }
+    if (s.order.key === "fewer" && !reversed) {
+      reversed = true;
+      const [, a, b] =
+        (await u(() => window.__universe.solution()))[0].match(/^(\w+)−(\w+)$/) || [];
+      await stamp(page, host, [`${b}−${a}`]);
+      await lever(host);
+      await run(page);
+      const tag = (await last())?.misconception;
+      if (tag !== "op-reversed-subtraction") fail(`a reversed subtraction was tagged ${tag}`);
+      continue;
+    }
+    await stamp(page, host, await u(() => window.__universe.solution()));
+    await lever(host);
+    await run(page);
+    s = await state(page);
+    if (!s.ok) return fail(`order ${s.order.key} did not ship its own solution`);
   }
-  if (!(await u(() => window.__universe.world.rooms.every((x) => x.done))))
-    return fail("a room is still open");
-  await u(() => window.__universe.afterSolved(4));
-  const e = await u(() => window.__universe.world.exit);
-  await u(`window.__universe.moveTo(${e.x + 60})`);
-  await u(() => window.__universe.stepFrames(10, 0));
+  if (!reversed) fail("no reversed-order phrase was met");
+  await elsewhere({ page, fail });
 }

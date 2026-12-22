@@ -2,10 +2,11 @@
 // Rules live in track.js (pure); the 3D view in scene.js.
 
 import { createFeel } from "../../../../../../games/engine3d/feel.js";
-import { quizPrompt } from "../quiz.js";
+import { KEYPAD } from "../layout.js";
+import { solutionOf } from "./questions.js";
 import { createWorld } from "./scene.js";
 import { STRINGS } from "./strings.js";
-import { FEEL, input, newRun, setBoost, STAGES, stars, stepOf, tick } from "./track.js";
+import { askOf, FEEL, input, newRun, setBoost, STAGES, stars, tick } from "./track.js";
 
 const KEY = "ewl-factory-run-v1";
 const SHOP = {
@@ -27,6 +28,8 @@ function load() {
     pace: "chill",
     boost: 1,
     sound: true,
+    seed: 0,
+    deals: {},
   };
   try {
     return { ...base, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
@@ -35,6 +38,8 @@ function load() {
   }
 }
 const save = load();
+// This device's own numbers.
+save.seed ||= Number(params.get("seed")) || 1 + Math.floor(Math.random() * 1e9);
 const persist = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
@@ -60,77 +65,97 @@ try {
 
 let run = null;
 let mode = "menu"; // menu | play | pause | done
-let toastUntil = 0;
+let typed = "";
+let note = { text: "", tone: "" };
 let clock = 0;
 
 // ---------- HUD ----------
+const ASK = { expr: "askExpr", sub: "askSub", mult: "askMult", value: "askSolve" };
+const WORD_HINT = { more: "hintThan", fewer: "hintThan" };
+
 function promptText(r) {
-  const st = stepOf(r);
-  if (!st) return { q: "", ask: "" };
-  return { q: quizPrompt(r.items[r.at], lang, t("when")), ask: t(st.ask) };
+  const ask = askOf(r);
+  if (!ask) return { q: "", ask: "" };
+  const it = r.item;
+  return { q: it.phrase ? it.phrase[lang] : `${it.show}, ${t("when")} ${it.letter} = ${it.n}`, ask: t(ASK[ask]) };
 }
 
-function nextRow(r) {
-  const ahead = r.objs.filter(
-    (o) => (o.kind === "gate" || o.kind === "wall") && !o.passed && o.z > r.dist,
-  );
-  if (!ahead.length) return [];
-  const z = Math.min(...ahead.map((o) => o.z));
-  return ahead.filter((o) => o.z === z);
+/** After a miss: the method, then one concrete step. Never the answer. */
+function hintText(h) {
+  if (!h) return "";
+  if (h.ask === "expr") return t(h.again ? (WORD_HINT[h.kind] ?? "hintFirst") : "hintWords");
+  const key = { sub: "hintSub", mult: "hintMult", value: "hintSolve" }[h.ask];
+  return t(h.again ? `${key}2` : key);
 }
 
-let lastCards = "";
+let lastPaint = "";
 function paintHud() {
   const r = run;
   const p = promptText(r);
+  const sig = [lang, p.q, p.ask, typed, note.text, r.gears, r.combo, r.at, r.step, r.shield, r.magnetT > 0, r.doubleT > 0, r.hint?.ask].join();
+  if (sig === lastPaint) return;
+  lastPaint = sig;
   $("q").textContent = p.q;
   $("ask").textContent = p.ask;
   $("stageName").textContent = t(STAGES[r.stage].key);
-  $("crate").textContent = t("crate", {
-    n: Math.min(r.at + 1, r.items.length),
-    total: r.items.length,
-  });
+  $("crate").textContent = t("crate", { n: Math.min(r.at + 1, r.total), total: r.total });
   $("gears").textContent = `⚙ ${r.gears}`;
   $("combo").textContent =
-    r.combo > 1
-      ? `🔥 ${t("combo", { n: Math.min(4, 1 + Math.floor(r.combo / 3)) })} · ${r.combo}`
-      : "";
-  $("powers").textContent =
-    `${r.shield ? "🛡 " : ""}${r.magnetT > 0 ? `🧲${Math.ceil(r.magnetT)} ` : ""}${r.doubleT > 0 ? `×2 ${Math.ceil(r.doubleT)}` : ""}`;
-  $("hint").textContent = r.hint
-    ? `💡 ${t({ pickExpr: "hintWords", askSub: "hintSub", askMult: "hintMult", askSolve: "hintSolve" }[r.hint])}`
-    : "";
-  $("hint").hidden = !r.hint;
+    r.combo > 1 ? `🔥 ${t("combo", { n: Math.min(4, 1 + Math.floor(r.combo / 3)) })} · ${r.combo}` : "";
+  $("powers").textContent = `${r.shield ? "🛡 " : ""}${r.magnetT > 0 ? "🧲 " : ""}${r.doubleT > 0 ? "×2" : ""}`;
   $("bossBar").hidden = !r.boss;
   $("bossFill").style.width = `${Math.round(r.bossHp * 100)}%`;
-  $("progress").style.width = `${Math.round((r.at / r.items.length) * 100)}%`;
-  // Lane cards: the next gate row's choices, tap to steer into that lane.
-  const row = nextRow(r);
-  const sig = row.map((o) => `${o.lane}:${o.choice ?? "x"}:${o.broken ? 1 : 0}`).join("|") + r.lane;
-  if (sig !== lastCards) {
-    lastCards = sig;
-    [0, 1, 2].forEach((lane) => {
-      const b = $(`card${lane}`);
-      const o = row.find((x) => x.lane === lane);
-      b.querySelector(".v").textContent = o ? (o.kind === "wall" ? "✕" : o.choice) : "";
-      b.disabled = !o || o.kind === "wall" || !!o.broken;
-      b.classList.toggle("broken", !!o?.broken);
-      b.classList.toggle("on", r.lane === lane);
-      b.setAttribute(
-        "aria-label",
-        o && o.kind !== "wall" ? `${lane + 1}: ${o.choice}` : `${lane + 1}`,
-      );
-    });
+  $("progress").style.width = `${Math.round((r.at / r.total) * 100)}%`;
+  $("plate").textContent = typed || "▁";
+  $("plate").setAttribute("aria-label", `${t("plate")}: ${typed || t("emptyPlate")}`);
+  const text = note.text || hintText(r.hint) || t("startTip");
+  $("note").textContent = text;
+  $("note").className = note.text ? note.tone : r.hint ? "bad" : "";
+  paintKeys(r.item.letter);
+}
+
+const keyboard = matchMedia("(min-aspect-ratio: 1/1)");
+function paintKeys(letter) {
+  const box = $("keys");
+  const cols = keyboard.matches ? 4 : 6;
+  if (box.dataset.cols !== String(cols)) {
+    box.dataset.cols = String(cols);
+    box.replaceChildren(
+      ...KEYPAD[cols].map((k) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.key = k;
+        if (k === "RUN") b.className = "lever";
+        b.addEventListener("click", () => press(k));
+        return b;
+      }),
+    );
   }
-  if (clock > toastUntil) $("toast").hidden = true;
+  for (const b of box.children) {
+    const k = b.dataset.key;
+    b.textContent = k === "RUN" ? t("lever") : k === "L" ? letter : k;
+    const name = { "÷": "divide", "×": "times", "−": "minus", "+": "plus", "⌫": "erase" }[k];
+    if (name) b.setAttribute("aria-label", t(name));
+  }
+}
+
+/** One key on the console. */
+function press(k) {
+  if (mode !== "play" || !run) return;
+  if (k === "RUN") {
+    input(run, { answer: typed });
+    for (const e of tick(run, 0)) onEvent(e);
+  } else if (k === "⌫") typed = typed.slice(0, -1);
+  else if (typed.length < 16) typed += k === "L" ? run.item.letter : k;
+  if (k !== "RUN") {
+    note = { text: "", tone: "" };
+    sfx("select");
+  }
+  if (run && mode === "play") paintHud();
 }
 
 function toast(text, tone = "") {
-  const el = $("toast");
-  el.textContent = text;
-  el.className = `toast ${tone}`;
-  el.hidden = false;
-  toastUntil = clock + 1.8;
+  note = { text, tone };
   $("live").textContent = text;
 }
 
@@ -138,13 +163,20 @@ function toast(text, tone = "") {
 function onEvent(e) {
   world?.fx(e, run);
   switch (e.type) {
+    case "refuse":
+      toast(t(e.key), "bad");
+      break;
     case "gate":
+      // Tried numbers are saved before anything else can happen.
+      persist();
+      typed = "";
       if (e.ok) {
         sfx(e.combo >= 3 ? "win" : "correct");
         toast(t("right", { gears: 5 * e.mult }), "ok");
       } else {
         sfx("wrong");
-        toast(e.choice ? t("wrong") : t("wall"), "bad");
+        note = { text: "", tone: "" };
+        $("live").textContent = `${t("wrong")} ${hintText(run.hint)}`;
       }
       report("decision", e);
       break;
@@ -159,9 +191,6 @@ function onEvent(e) {
       break;
     case "blast":
       sfx("pop");
-      break;
-    case "quick":
-      setTimeout(() => toast(t("quick", { n: e.gears }), "ok"), 700);
       break;
     case "power":
       sfx("fanfare");
@@ -195,17 +224,8 @@ if (world)
 
 
 // ---------- input ----------
-const KEYS = {
-  ArrowLeft: "left",
-  a: "left",
-  ArrowRight: "right",
-  d: "right",
-  ArrowUp: "jump",
-  w: "jump",
-  " ": "jump",
-  ArrowDown: "slide",
-  s: "slide",
-};
+const MOVES = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "jump", " ": "jump", ArrowDown: "slide" };
+const SIGNS = { "-": "−", "*": "×", "/": "÷", "+": "+", "(": "(", ")": ")" };
 function stepBoost(dir) {
   if (!run) return;
   const i = FEEL.boosts.indexOf(run.boost);
@@ -225,15 +245,24 @@ addEventListener("keydown", (e) => {
     else if (mode === "pause") resume();
     return;
   }
-  if (mode !== "play") return;
-  if (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_") {
+  if (mode !== "play" || e.altKey || e.ctrlKey || e.metaKey) return;
+  const on = e.target;
+  const button = on?.tagName === "BUTTON";
+  const letter = run.item?.letter;
+  let key = null;
+  if (/^\d$/.test(e.key)) key = e.key;
+  else if (e.key.toLowerCase() === letter) key = "L";
+  else if (SIGNS[e.key]) key = SIGNS[e.key];
+  else if (e.key === "Backspace") key = "⌫";
+  // Enter on a button reached by keyboard presses that button.
+  else if (e.key === "Enter" && !(button && on.matches(":focus-visible"))) key = "RUN";
+  if (key) {
     e.preventDefault();
-    return stepBoost(e.key === "-" || e.key === "_" ? -1 : 1);
+    return press(key);
   }
-  const cmd = KEYS[e.key] ?? (["1", "2", "3"].includes(e.key) ? { pick: Number(e.key) - 1 } : null);
-  if (cmd === null) return;
+  if (!MOVES[e.key] || (button && e.key === " ")) return;
   e.preventDefault();
-  input(run, cmd);
+  input(run, MOVES[e.key]);
 });
 let touch = null;
 $("stage").addEventListener("pointerdown", (e) => {
@@ -248,11 +277,8 @@ $("stage").addEventListener("pointerup", (e) => {
   if (Math.abs(dx) > Math.abs(dy)) input(run, dx > 0 ? "right" : "left");
   else input(run, dy < 0 ? "jump" : "slide");
 });
-[0, 1, 2].forEach((lane) =>
-  $(`card${lane}`).addEventListener("click", () => {
-    if (mode === "play") input(run, { pick: lane });
-  }),
-);
+$("btnLeft").addEventListener("click", () => mode === "play" && input(run, "left"));
+$("btnRight").addEventListener("click", () => mode === "play" && input(run, "right"));
 $("btnJump").addEventListener("click", () => mode === "play" && input(run, "jump"));
 $("btnSlide").addEventListener("click", () => mode === "play" && input(run, "slide"));
 $("btnSpeed").addEventListener("click", () => mode === "play" && stepBoost(1));
@@ -264,7 +290,7 @@ function screen(html, focus = ".primary") {
   const m = $("menu");
   m.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`;
   m.hidden = false;
-  $("hud").hidden = mode !== "play" && mode !== "pause";
+  $("hud").hidden = $("deck").hidden = mode !== "play" && mode !== "pause";
   m.querySelector(focus)?.focus();
 }
 
@@ -373,16 +399,18 @@ function shopScreen() {
 
 function start(i) {
   world?.reset();
-  run = newRun(i, { pace: save.pace, seed: Date.now() % 100000 });
+  run = newRun(i, { pace: save.pace, seed: Date.now() % 100000, numbers: save.seed, deals: save.deals });
+  typed = "";
+  note = { text: "", tone: "" };
   setBoost(run, save.boost);
   paintBoost();
-  lastCards = "";
+  lastPaint = "";
   mode = "play";
   $("menu").hidden = true;
-  $("hud").hidden = false;
+  $("hud").hidden = $("deck").hidden = false;
   sfx("select");
-  toast(run.boss ? t("bossIntro") : t("startTip"), "ok");
-  toastUntil = clock + 3.5;
+  if (run.boss) toast(t("bossIntro"), "ok");
+  paintHud();
   $("stage").focus();
 }
 
@@ -475,4 +503,5 @@ window.__factoryRun = {
   },
   start,
   input: (c) => run && input(run, c),
+  solution: () => run && solutionOf(run.item, run.step),
 };
