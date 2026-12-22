@@ -281,8 +281,8 @@ export function validateSet(set, errs) {
         `${id}: speaking sets need studentSummary, in the student's voice, at most 170 characters`,
       );
   }
-  if (!new RegExp(`^${set.cluster}-${set.domain}-[1-3]$`).test(set.id))
-    errs.push(`${id}: id must be <cluster>-<domain>-<1..3>`);
+  if (!new RegExp(`^${set.cluster}-${set.domain}-[1-6]$`).test(set.id))
+    errs.push(`${id}: id must be <cluster>-<domain>-<1..6>`);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+){1,5}$/.test(set.slug || ""))
     errs.push(`${id}: slug must be kebab-case`);
   if (!ELD.has(set.eld)) errs.push(`${id}: eld "${set.eld}" is not an ELD Standard`);

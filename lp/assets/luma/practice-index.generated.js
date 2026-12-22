@@ -4,7 +4,7 @@ export const PRACTICE_INDEX = Object.freeze([
     "route": "/practice/grades-2-3/listening/",
     "grade": "2-3",
     "domain": "listening",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       10,
       12
@@ -14,7 +14,7 @@ export const PRACTICE_INDEX = Object.freeze([
     "route": "/practice/grades-2-3/reading/",
     "grade": "2-3",
     "domain": "reading",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       12,
       14
@@ -24,7 +24,7 @@ export const PRACTICE_INDEX = Object.freeze([
     "route": "/practice/grades-2-3/speaking/",
     "grade": "2-3",
     "domain": "speaking",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       10,
       10
@@ -34,7 +34,7 @@ export const PRACTICE_INDEX = Object.freeze([
     "route": "/practice/grades-2-3/writing/",
     "grade": "2-3",
     "domain": "writing",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       15,
       18
@@ -44,27 +44,27 @@ export const PRACTICE_INDEX = Object.freeze([
     "route": "/practice/grades-4-5/listening/",
     "grade": "4-5",
     "domain": "listening",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       12,
-      14
+      15
     ]
   },
   {
     "route": "/practice/grades-4-5/reading/",
     "grade": "4-5",
     "domain": "reading",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       15,
-      16
+      18
     ]
   },
   {
     "route": "/practice/grades-4-5/speaking/",
     "grade": "4-5",
     "domain": "speaking",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       12,
       12
@@ -74,7 +74,7 @@ export const PRACTICE_INDEX = Object.freeze([
     "route": "/practice/grades-4-5/writing/",
     "grade": "4-5",
     "domain": "writing",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       20,
       20
@@ -84,17 +84,17 @@ export const PRACTICE_INDEX = Object.freeze([
     "route": "/practice/grades-6-8/listening/",
     "grade": "6-8",
     "domain": "listening",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       15,
-      16
+      18
     ]
   },
   {
     "route": "/practice/grades-6-8/reading/",
     "grade": "6-8",
     "domain": "reading",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       18,
       20
@@ -104,7 +104,7 @@ export const PRACTICE_INDEX = Object.freeze([
     "route": "/practice/grades-6-8/speaking/",
     "grade": "6-8",
     "domain": "speaking",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       15,
       15
@@ -114,7 +114,7 @@ export const PRACTICE_INDEX = Object.freeze([
     "route": "/practice/grades-6-8/writing/",
     "grade": "6-8",
     "domain": "writing",
-    "sets": 3,
+    "sets": 6,
     "minutes": [
       25,
       25

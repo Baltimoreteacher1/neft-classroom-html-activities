@@ -348,3 +348,74 @@
   }
 }
 
+
+/* Practice rounds on a grade-band page: one set of each skill per round (tools/lp/site/practice.mjs roundsSection). */
+.at-rounds {
+  margin-top: var(--s5);
+}
+.at-round-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.at-round {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--harbor-800);
+  border-radius: var(--radius-md);
+  box-shadow: var(--paper-step);
+}
+.at-round:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.at-round h3 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.at-round-sets {
+  display: grid;
+  gap: 0.45rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.at-round-sets > li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.6rem;
+  border-inline-start: 6px solid var(--room);
+  border-radius: 6px;
+  background: var(--bg);
+  line-height: 1.35;
+}
+.at-round-skill {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--muted);
+}
+.at-round-sets > li.is-done .at-round-skill::after {
+  content: " ✓";
+  color: var(--success);
+}
+.at-round-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: auto 0 0;
+  color: var(--muted);
+}
+.at-round-foot .at-go {
+  margin: 0 0 0 auto;
+  font-weight: 700;
+  color: var(--text);
+}

@@ -181,9 +181,40 @@ ${c.slug === "grades-2-3" ? html`<section class="section note"><p><strong data-i
   <p class="at-domain-sets"><strong>${sets.length} <span data-i18n="at.setsColon">sets:</span></strong> ${sets.map((s) => s.title).join(" · ")}</p>
   <p class="at-go"><span data-i18n="practice.start">Start</span> <span aria-hidden="true">→</span></p></div></li>`;
   })}</ul>
+${roundsSection(data, c)}
 ${fluencyNote(CLUSTER_BAND[c.slug])}
 ${onPageDisclaimer()}
 </div>`;
+}
+
+/** A playlist link the build can write: lp/assets/playlist.js reads "p" + base64url(JSON) as well as the deflated "z"
+ *  form the teacher tool makes. No title, so the playlist page shows its own heading in the interface language. */
+export const playlistHref = (ids) =>
+  `/practice/playlist/#p=p${Buffer.from(JSON.stringify({ s: ids })).toString("base64url")}`;
+
+/** Practice rounds: round n is set n of each skill, so a student meets all four skills in one sitting (or a few). */
+export function practiceRounds(data, cluster) {
+  const by = DOMAINS.map((d) =>
+    data.practice.filter((s) => s.cluster === cluster && s.domain === d.slug),
+  );
+  const n = Math.min(...by.map((x) => x.length));
+  return Array.from({ length: n }, (_, i) => by.map((x) => x[i]));
+}
+
+function roundsSection(data, c) {
+  const rounds = practiceRounds(data, c.slug);
+  if (rounds.length < 2) return "";
+  return html`<section class="section at-rounds" aria-labelledby="rounds-${c.slug}">
+<div class="at-sec-head"><p class="atlas-eyebrow" data-i18n="rounds.eyebrow">All four skills</p><h2 id="rounds-${c.slug}" data-i18n="rounds.title">Practice rounds</h2>
+<p class="at-lede" data-i18n="rounds.text">Each round has one listening, one reading, one speaking and one writing set: the four skills that ACCESS checks. Do a round in one sitting or over a few days. Your progress stays on this device.</p></div>
+<ol class="at-round-list">${rounds.map(
+    (sets, i) => html`<li class="at-round" data-round-sets="${sets.map((s) => s.id).join(" ")}">
+  <h3><a class="at-stretch" href="${playlistHref(sets.map((s) => s.id))}"><span data-i18n="rounds.round">Round</span> ${i + 1}</a></h3>
+  <ul class="at-round-sets">${sets.map((s) => html`<li class="${DOMAIN_CLASS[s.domain]}" data-round-set="${s.id}"><span class="at-round-skill">${tx(dLabel(DOMAINS.find((d) => d.slug === s.domain)))}</span> ${s.title}</li>`)}</ul>
+  <p class="at-round-foot"><span>${sets.reduce((t, s) => t + s.minutes, 0)} min</span> <span class="at-round-done" data-round-done hidden></span> <span class="at-go" aria-hidden="true"><span data-i18n="practice.start">Start</span> →</span></p>
+</li>`,
+  )}</ol>
+</section>`;
 }
 
 export const domainHero = (c, d) => ({
@@ -475,6 +506,7 @@ function writingSet(set) {
       return html`<li class="q-card task" data-task="${task.id}" id="${task.id}" data-min="${task.wordTarget[0]}" data-max="${task.wordTarget[1]}">
   <p class="muted"><span>Task ${i + 1} of ${set.tasks.length}</span> · <span class="chip">${task.wordTarget[0]}–${task.wordTarget[1]} words</span>${teacherChips(PL_LABEL[task.pl], task.klu)}</p>
   <p class="q-stem">${task.prompt}</p>
+  ${task.scene ? html`<div class="w-task-pic">${picture(task)}</div>` : ""}
   <p class="no-print no-read q-tools"><button type="button" class="btn small ghost" data-say="${task.prompt}">${raw(icon("speaker"))}<span data-i18n="stage.hearPrompt">Hear the task</span></button></p>
   <details class="accordion" open><summary><span data-i18n="practice.plan">Plan</span></summary><div class="body organizer" data-organizer="${task.organizer.type}">
   ${task.organizer.fields.map((f, j) => html`<div class="field"><label for="${task.id}-o${j}">${f}</label><input type="text" id="${task.id}-o${j}" data-org="${j}"><span class="print-only write-lines"></span></div>`)}
