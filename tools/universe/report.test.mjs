@@ -128,7 +128,7 @@ test("a code card on its way is seen and closed before the next level starts", a
 
 /** Run the real report() for one level and return what the gradebook tool is told. */
 function score(lesson, byLesson) {
-  globalThis.window = /** @type {any} */ ({});
+  globalThis.window = /** @type {any} */ ({ dispatchEvent: () => true });
   const payload = report(
     /** @type {any} */ ({
       evidence: { summary: () => ({ byLesson, misconceptions: {}, decisions: 5, accepted: 4 }) },
