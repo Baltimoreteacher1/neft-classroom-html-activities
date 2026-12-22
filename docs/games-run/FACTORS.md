@@ -141,4 +141,5 @@ The player is not a character; the player is time.
 ## Weakest point
 **The nest of shells is an invented rule.** "The next shell counts how often the outer one has opened" is honest multiplication, but it must be understood before 6-13 means anything.
 Let students turn the wheel freely on a nest of 2 and 3 in the first seconds of 6-13 Meet, before any task. If they cannot say why it opens in year 6, simplify the nest before building more.
+Built (grey-box check): the nest stays, made explicit. A shell of 3 has 3 ribs, one rib lights for each count, and a lined-up gap is the way out; the years each shell opened are listed. Students predict one nest (2 and 5) before any tree. Checked by the builder only, not yet by a student.
 Second risk: 6-7 presents the GCF as the longest step that reaches two years, while the lesson mostly uses equal groups (12 packs, 6 bouquets). The verses (3 and 4) carry that link, but a teacher will have to say it aloud.

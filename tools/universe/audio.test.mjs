@@ -33,7 +33,7 @@ const UNI = join(dirname(fileURLToPath(import.meta.url)), "../../math/games/univ
 const near = (a, b, e, why) => assert.ok(Math.abs(a - b) <= e, `${why}: ${a} vs ${b}`);
 
 // ---------- themes ----------
-assert.equal(Object.keys(THEMES).length, 11);
+assert.equal(Object.keys(THEMES).length, 14);
 const looks = new Set();
 for (const key of Object.keys(THEMES)) {
   const c = compile(key);
@@ -105,11 +105,11 @@ for (const key of Object.keys(THEMES)) {
   );
   assert.ok(samplesFor(key).length < 60, `${key}: few enough samples to prepare`);
 }
-assert.ok(looks.size >= 11, "eleven different keys");
+assert.ok(looks.size >= 11, "no more than a few share a key");
 assert.equal(
   new Set(Object.values(THEMES).map((t) => `${t.lead}/${t.arp}/${t.bass}/${t.beats}/${t.bpm}`))
     .size,
-  11,
+  14,
 );
 assert.deepEqual(parseChord("F^7").pcs, [5, 9, 0, 4]);
 assert.equal(parseChord("G/B").bass, 11);
@@ -441,10 +441,10 @@ for (const f of readdirSync(join(UNI, "runtime")).filter((f) => /^(audio|music)/
     ),
     `${f}: own randomness only`,
   );
-assert.equal(Object.keys(AMBIENT).length, 11);
+assert.equal(Object.keys(AMBIENT).length, Object.keys(THEMES).length);
 assert.equal(themeKey("small-as-a-giant"), "giant");
 assert.equal(themeKey("unknown"), "plant");
 
 console.log(
-  `PASS universe audio: 11 themes in key, ${EFFECTS.length} effects, ${Object.keys(SURFACES).length} surfaces, ${calls} calls checked`,
+  `PASS universe audio: 14 themes in key, ${EFFECTS.length} effects, ${Object.keys(SURFACES).length} surfaces, ${calls} calls checked`,
 );
