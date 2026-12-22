@@ -64,3 +64,82 @@ export function measures(v) {
   }
   return { perimeter: p, area: Math.abs(a) / 2 };
 }
+
+/** The part of an L-shaped park left bare when only `area − bare` rolls arrive: exact rectangles, from the top down. */
+export function bareRects(job, bare) {
+  const out = [];
+  let left = bare;
+  for (const j of [1, 0]) {
+    const cols = [0, 1].filter((i) => i !== job.cut[0] || j !== job.cut[1]);
+    const x0 = job.xs[cols[0]];
+    const x1 = job.xs[cols[cols.length - 1] + 1];
+    const h = Math.min(job.ys[j + 1] - job.ys[j], left / (x1 - x0));
+    if (h > 0) out.push({ x0, x1, y0: job.ys[j + 1] - h, y1: job.ys[j + 1] });
+    left -= h * (x1 - x0);
+  }
+  return out;
+}
+
+/**
+ * Where the axis numbers stand on a board `s` wide (board pixels). A number moves to
+ * the other side of its axis rather than cover a marker or another number.
+ * `marks` are the pixel points that must stay clear; `width(text, size)` measures.
+ */
+export function axisLabels(s, R, every, marks, width) {
+  const U = (s - 52) / (2 * R);
+  const mid = s / 2;
+  const size = R > 6 && every === 1 ? 15 : 18;
+  const out = [];
+  const box = (text, x, y, pt, tone) => ({ text, x, y, w: width(text, pt) + 7, h: pt + 4, size: pt, tone });
+  const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const pins = marks.map((m) => ({ x: m.x - 9, y: m.y - 9, w: 18, h: 18 }));
+  const place = (list, must = true) => {
+    const free = (r) => !out.some((o) => hits(r, o));
+    const best = list.find((r) => free(r) && !pins.some((p) => hits(r, p))) || (must ? list.find(free) || list[0] : null);
+    if (best) out.push(best);
+  };
+  // Beside the x-axis: below or above. Beside the y-axis: left or right. 10px clear of the axis,
+  // and a row farther out when both nearer places are taken.
+  const onX = (k, up, out2 = 0) => {
+    const r = box(num(k), 0, 0, size);
+    r.x = mid + k * U - r.w / 2;
+    r.y = up ? mid - 10 - r.h - out2 : mid + 10 + out2;
+    return r;
+  };
+  const onY = (k, right, out2 = 0) => {
+    const r = box(num(k), 0, 0, size);
+    r.x = right ? mid + 10 + out2 : mid - 10 - r.w - out2;
+    r.y = mid - k * U - r.h / 2;
+    return r;
+  };
+  const ticks = [];
+  for (let k = -R; k <= R; k++) if (k && !(k % every)) ticks.push(k);
+  // Where every unit is numbered, the four numbers nearest the origin take one quadrant each.
+  const tight = every === 1;
+  const sides = (at, k, first) => [0, size + 8, 2 * size + 16].flatMap((d) => [at(k, first, d), at(k, !first, d)]);
+  const near = (k) => tight && Math.abs(k) === 1;
+  for (const k of ticks.filter(near)) {
+    place(sides(onX, k, k < 0));
+    place(sides(onY, k, k > 0));
+  }
+  for (const k of ticks.filter((k) => !near(k))) {
+    place(sides(onX, k, false));
+    place(sides(onY, k, false));
+  }
+  const corner = (text, right, up, pt, tone) => {
+    const r = box(text, 0, 0, pt, tone);
+    r.x = right ? mid + 10 : mid - 10 - r.w;
+    r.y = up ? mid - 10 - r.h : mid + 10;
+    return r;
+  };
+  const letter = (text, x, y) => {
+    const r = box(text, 0, 0, 19, "#ffd98a");
+    r.x = x - r.w / 2;
+    r.y = y - r.h / 2;
+    return r;
+  };
+  place([-20, 20, -44, 44, -64, 64].map((d) => letter("x", s - 14, mid + d)));
+  place([18, -18, 44, -44, 64, -64].map((d) => letter("y", mid + d, 14)));
+  place([corner("0", true, false, size), corner("0", false, false, size), corner("0", false, true, size), corner("0", true, true, size)], false);
+  return out;
+}

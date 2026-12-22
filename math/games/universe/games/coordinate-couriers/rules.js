@@ -265,12 +265,18 @@ function settle(w, ev) {
   ev.push({ type: "fresh", misses: 0 });
 }
 
-/** One arrow press: the cursor, or the drum's dial where the job has no cursor. */
+/** One arrow press: the cursor or walking marker, or the drum's dial where the job has neither. */
 function arrow(w, bit, ev) {
   const dx = bit === IN.LEFT ? -1 : bit === IN.RIGHT ? 1 : 0;
   const dy = bit === IN.DOWN ? -1 : bit === IN.UP ? 1 : 0;
   const k = w.job.kind;
-  if (k === "read") return dial(w, dx ? "nx" : "ny", (dx || dy) * 0.5, ev);
+  if (k === "read") {
+    // A marker walked from (0, 0): each step is told and so is arriving, never the address.
+    const had = ev.length;
+    move(w, w.cur.x + dx * 0.5, w.cur.y + dy * 0.5, ev);
+    if (ev.length > had) Object.assign(ev[had], { step: dx < 0 ? "Left" : dx > 0 ? "Right" : dy > 0 ? "Up" : "Down", here: same(w.cur, w.job.p) });
+    return;
+  }
   if (k === "wind" || (k === "sod" && covered(w))) return dial(w, "n", dx ? dx * (k === "wind" ? 0.5 : 1) : dy * 10, ev);
   const s = boardOf(w).step;
   move(w, w.cur.x + dx * s, w.cur.y + dy * s, ev);

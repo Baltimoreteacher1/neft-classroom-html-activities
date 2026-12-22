@@ -35,3 +35,14 @@ student stays finished. It opens for anyone who had finished Mirror District.
 
 The registry, lesson hub rows and learning lab still list 7-5, 7-6, 7-8 and 7-9 only; add 7-7
 (6.GR.3) there. Because Park Plots is `extra`, a student who only plays 7-7 sends no Canvas score.
+
+## One rule for every answer
+
+The judge accepts exactly the answers that satisfy what the screen says, no more and no less.
+Where the numbers alone allow two, the screen states the constraint: the cable crosses a named axis,
+corner C lies across the x-axis from A and B, park sides follow the streets, a spool runs straight
+across or up. The unit test brute-forces every on-map answer against predicates written from those words.
+
+Screen readers are not told the lantern's address. On "read" jobs the arrow keys walk a marker from
+(0, 0), each half-unit step and the arrival are spoken, and the student counts the signed address and
+sets it with the tag buttons (Tab, then Space or Enter).

@@ -10,7 +10,7 @@ import { clamp01, ease, inOut, lerp, outBack, span } from "../../runtime/feel.js
 import { glow, pool, skyline } from "../../runtime/light.js";
 import { Baker, dice, paint, put, rivet, rr } from "../../runtime/materials.js";
 import { boardOf, SHOW, stakesFor } from "./rules.js";
-import { num, pointText, reflect } from "./math.js";
+import { axisLabels, bareRects, num, pointText, reflect } from "./math.js";
 
 const TAU = Math.PI * 2;
 const FONT = '"Atkinson Hyperlegible", system-ui, sans-serif';
@@ -150,11 +150,11 @@ export class Stage {
     });
   }
 
-  /** Axis numbers on enamel chips, baked clear so they can be laid over everything. */
-  numbers(f, w) {
+  /** The ticks on the two axes, baked; the numbers are placed each frame, clear of the markers. */
+  ticks(f, w) {
     const { s } = f;
     const { R, every } = boardOf(w);
-    return this.bake.get(`num${R}-${every}-${Math.round(s)}`, s, s, (g) => {
+    return this.bake.get(`ticks${R}-${every}-${Math.round(s)}`, s, s, (g) => {
       const U = (s - 52) / (2 * R);
       const mid = s / 2;
       g.fillStyle = "#e9fffb";
@@ -163,16 +163,20 @@ export class Stage {
         g.fillRect(mid + k * U - 1.2, mid - 6, 2.4, 12);
         g.fillRect(mid - 6, mid - k * U - 1.2, 12, 2.4);
       }
-      const size = R > 6 && every === 1 ? 15 : 18;
-      for (let k = -R; k <= R; k++) {
-        if (!k || k % every) continue;
-        chip(g, num(k), mid + k * U, mid + 19, size);
-        chip(g, num(k), mid - 20, mid - k * U, size);
-      }
-      chip(g, "0", mid + 16, mid + 19, size);
-      chip(g, "x", s - 14, mid - 20, 19, "#ffd98a");
-      chip(g, "y", mid + 18, 14, 19, "#ffd98a");
     });
+  }
+
+  /** Axis numbers on enamel chips, over everything and never on a marked point. */
+  numbers(ctx, f, w) {
+    const { R, every } = boardOf(w);
+    const points = [...this.signs, w.cur, ...w.stakes, ...(w.job.kind === "read" ? [w.job.p] : [])];
+    const marks = points.map((p) => ({ x: f.X(p.x) - f.x, y: f.Y(p.y) - f.y }));
+    const labels = axisLabels(f.s, R, every, marks, (text, size) => {
+      ctx.font = `700 ${size}px ${FONT}`;
+      return ctx.measureText(text).width;
+    });
+    for (const l of labels) chip(ctx, l, f.x, f.y);
+    return labels.map((l) => ({ x: f.x + l.x, y: f.y + l.y, w: l.w, h: l.h }));
   }
 
   /* ---------- one frame ---------- */
@@ -202,8 +206,8 @@ export class Stage {
     ctx.clip();
     this[j.kind](ctx, f, w, t, k, calm);
     ctx.restore();
-    put(ctx, this.numbers(f, w), f.x, f.y);
-    this.drawSigns(ctx, f);
+    put(ctx, this.ticks(f, w), f.x, f.y);
+    this.drawSigns(ctx, f, this.numbers(ctx, f, w));
   }
 
   wharf(ctx, f, w, t, a, calm) {
@@ -250,13 +254,7 @@ export class Stage {
     this.signs.push({ x, y, text, tone });
   }
 
-  drawSigns(ctx, f) {
-    const taken = [];
-    const { R, every } = boardOf({ job: this.job });
-    for (let k = -R; k <= R; k++) {
-      if (k % every) continue;
-      taken.push({ x: f.X(k) - 13, y: f.cy + 8, w: 26, h: 23 }, { x: f.cx - 34, y: f.Y(k) - 11, w: 28, h: 22 });
-    }
+  drawSigns(ctx, f, taken) {
     for (const s of this.signs) taken.push({ x: f.X(s.x) - 9, y: f.Y(s.y) - 9, w: 18, h: 18 });
     ctx.font = `700 19px ${FONT}`;
     ctx.textAlign = "center";
@@ -318,6 +316,7 @@ export class Stage {
     const { p } = w.job;
     lantern(ctx, f.X(p.x), f.Y(p.y), t, 1);
     const a = w.anim;
+    if (!a && (w.cur.x || w.cur.y)) reticle(ctx, f.X(this.cur.x), f.Y(this.cur.y), t);
     if (!a) return;
     if (a.ok) {
       house(ctx, f.X(p.x), f.Y(p.y), "#e0a04a", true);
@@ -486,12 +485,9 @@ export class Stage {
     ctx.clip();
     for (const tile of w.tiles) grass(ctx, f.X(Math.min(tile.a.x, tile.b.x)), f.Y(Math.max(tile.a.y, tile.b.y)), Math.abs(tile.a.x - tile.b.x) * f.U, Math.abs(tile.a.y - tile.b.y) * f.U);
     if (a && !a.ok && w.n < j.area) {
-      // Too few rolls: that share of the park stays bare.
-      const ys = j.v.map((p) => p.y);
-      const top = f.Y(Math.max(...ys));
-      const h = (Math.max(...ys) - Math.min(...ys)) * f.U;
+      // Too few rolls: exactly that many square units stay bare.
       ctx.fillStyle = "#8a5f3c";
-      ctx.fillRect(f.x, top, f.s, h * (1 - w.n / j.area) * inOut(k));
+      for (const r of bareRects(j, (j.area - w.n) * inOut(k))) ctx.fillRect(f.X(r.x0), f.Y(r.y1), (r.x1 - r.x0) * f.U, (r.y1 - r.y0) * f.U);
     }
     ctx.restore();
     ctx.strokeStyle = "#ffe2a0";
@@ -502,7 +498,19 @@ export class Stage {
       post(ctx, f.X(p.x), f.Y(p.y), true);
       this.sign(p.x, p.y, pointText(p));
     }
-    if (a && !a.ok && w.n > j.area) for (let i = 0; i < 6; i++) turf(ctx, f.x + 40 + i * 24, f.y + f.s - 34 - (i % 2) * 8, inOut(k));
+    if (a && !a.ok && w.n > j.area) {
+      // Too many rolls: the spare turf, exactly as large as the excess, in one piece below the park.
+      const spare = w.n - j.area;
+      const h = Math.max(spare < 3 ? 1 : 3, spare / (2 * f.R - 1));
+      const [x, y, wide, tall] = [f.X(0.5 - f.R), f.Y(h - f.R), (spare / h) * f.U, h * f.U];
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, wide, tall);
+      ctx.clip();
+      ctx.globalAlpha = inOut(k);
+      grass(ctx, x, y, wide, tall);
+      ctx.restore();
+    }
     if (w.tap) disc(ctx, f.X(w.tap.x), f.Y(w.tap.y), "#8ff0e4");
     if (!a && !w.n) reticle(ctx, f.X(this.cur.x), f.Y(this.cur.y), t);
   }
@@ -549,16 +557,15 @@ function tree(g, x, y, r) {
   g.arc(x - r * 0.3, y - r * 0.3, r * 0.5, 0, TAU);
   g.fill();
 }
-function chip(g, text, x, y, size, tone = "#fff4d6") {
-  g.font = `700 ${size}px ${FONT}`;
-  const w = g.measureText(text).width + 7;
-  g.fillStyle = "rgba(6,28,38,.86)";
-  rr(g, x - w / 2, y - size / 2 - 2, w, size + 4, 5);
-  g.fill();
-  g.fillStyle = tone;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillText(text, x, y + 1);
+function chip(ctx, l, x, y) {
+  ctx.font = `700 ${l.size}px ${FONT}`;
+  ctx.fillStyle = "rgba(6,28,38,.86)";
+  rr(ctx, x + l.x, y + l.y, l.w, l.h, 5);
+  ctx.fill();
+  ctx.fillStyle = l.tone || "#fff4d6";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(l.text, x + l.x + l.w / 2, y + l.y + l.size / 2 + 3);
 }
 /** The courier's little balloon; the brass pin under it is the exact point. */
 function courier(ctx, x, y, t, live) {
@@ -675,33 +682,26 @@ function cable(ctx, x0, y0, x1, y1) {
   ctx.lineWidth = 2.5;
   ctx.stroke();
 }
-/** A car runs L units from a toward b: it docks, stops short, or runs past with a jolt. */
+/** A car runs exactly L units from a toward b: it docks, stops short, or runs past (off the map if need be). */
 function ride(ctx, f, a, b, L, k, t) {
   const d = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
   const street = a.x === b.x || a.y === b.y;
   cable(ctx, f.X(a.x), f.Y(a.y), f.X(b.x), f.Y(b.y));
-  const run = inOut(span(k, 0, 0.8)) * Math.min(L, d + 1.5);
+  // Past the edge of the map there is nothing to see, so the car need not travel farther than that.
+  const run = inOut(span(k, 0, 0.8)) * Math.min(L, d + 2 * f.R);
   let x = a.x + ((b.x - a.x) / d) * run;
   let y = a.y + ((b.y - a.y) / d) * run;
   if (!street && k > 0.3) y -= (k - 0.3) * 4;
   const shake = !motion.calm && k > 0.8 && L !== d ? Math.sin(t * 50) * 2 : 0;
-  if (L < d && L > 0) {
+  // Red: the cable that stops short of the tower, or the length that overshoots it.
+  const red = L < d ? (L > 0 ? a : null) : run > d ? b : null;
+  if (red) {
     ctx.strokeStyle = "#e07a55";
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(f.X(a.x), f.Y(a.y));
+    ctx.moveTo(f.X(red.x), f.Y(red.y));
     ctx.lineTo(f.X(x), f.Y(y));
     ctx.stroke();
-  }
-  // Spare cable past the far tower lies in a coil: it is longer than the gap.
-  if (k > 0.7 && L > d) {
-    ctx.strokeStyle = "#e07a55";
-    ctx.lineWidth = 2.5;
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.ellipse(f.X(b.x) + 16 + i * 3, f.Y(b.y) + 14, 10, 7, 0.4, 0, TAU);
-      ctx.stroke();
-    }
   }
   const X = f.X(x) + shake;
   const Y = f.Y(y);
@@ -830,12 +830,6 @@ function grass(ctx, x, y, w, h) {
   ctx.stroke();
   ctx.strokeStyle = "#cfe0a8";
   ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
-}
-function turf(ctx, x, y, a) {
-  ctx.globalAlpha = a;
-  disc(ctx, x, y, "#6f9a52", 9);
-  disc(ctx, x, y, "#8a5f3c", 4);
-  ctx.globalAlpha = 1;
 }
 function burst(ctx, x, y, k, tone) {
   if (motion.calm || k <= 0 || k >= 1) return;

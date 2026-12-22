@@ -34,6 +34,7 @@ const CSS = `
 .dock .go{font-size:18px;background:linear-gradient(180deg,#f7d27a,#e0a33c 60%,#b97c22);color:#2a1a05;border-color:#ffe9b8}
 .dock .go:disabled{filter:saturate(.3) brightness(.7)}
 .dock .nudge{grid-template-columns:repeat(4,1fr)}
+.dock .pair{display:grid;gap:6px}
 .frame .hud>.caption#caption{display:none}
 .frame[data-view=wide] .objective{max-width:26.5cqw;align-self:start}
 .frame[data-view=stack] .hud{grid-template-columns:minmax(0,1fr) auto}
@@ -56,6 +57,8 @@ const CSS = `
 .frame[data-view=stack] .dock.short button{min-height:44px}
 .frame[data-view=stack] .dock.short .say{font-size:13px;line-height:1.2}
 .frame[data-view=stack] .dock.short .tag.dup{display:none}
+.frame[data-view=stack] .dock.short .pair{grid-template-columns:1fr 1fr;gap:8px}
+.frame[data-view=stack] .dock.short .xy{gap:3px}
 .frame[data-view=stack] .dock.short .tag{gap:0 8px}
 .frame[data-view=stack] .dock.short .tag small{font-size:13px}
 .frame[data-view=stack] .dock.short .tag b{font-size:17px}
@@ -120,8 +123,8 @@ class CoordinateCouriers extends UniverseGame {
     id: "coordinate-couriers",
     title: { en: "COORDINATE COURIERS", es: "MENSAJEROS DE COORDENADAS" },
     tagline: {
-      en: "Meridia is built on the coordinate plane. Fly parcels to ordered pairs, wind cable cars, flash mirrors and stake new parks.",
-      es: "Meridia está construida sobre el plano de coordenadas. Lleva paquetes a pares ordenados, enrolla teleféricos, usa espejos y traza parques.",
+      en: "Meridia is one big coordinate plane. Deliver to addresses, run cable cars, flash mirrors and fence new parks.",
+      es: "Meridia es un gran plano de coordenadas. Entrega en cada dirección, mueve teleféricos, usa espejos y cerca parques nuevos.",
     },
     bed: "city",
     lessons: LESSONS,
@@ -149,7 +152,13 @@ class CoordinateCouriers extends UniverseGame {
     css.replaceSync(CSS);
     this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, css];
     this.dock = el("section.dock", { id: "dock", hidden: true });
+    // The map is worked with the arrow keys, so a screen reader must hand them through.
+    this.canvas.setAttribute("role", "application");
     this.$("panel").before(this.dock);
+    // Space and Enter on a focused dock button press that button, not the job's main action.
+    this.dock.addEventListener("keydown", (e) => {
+      if (["Space", "Enter", "NumpadEnter"].includes(e.code)) e.stopPropagation();
+    });
     this.built = "";
     this.pointer();
     // A student who had finished the three first levels finds the new one open.
@@ -223,7 +232,11 @@ class CoordinateCouriers extends UniverseGame {
     if (this.mode === "play") this.primary();
   }
   tick() {
+    // Reading the mask spends a quick tap, so hand it back: the simulation reads it next. A screen
+    // reader's key press is down and up within one frame.
+    const { tapped } = this.input;
     const jump = this.input.mask() & IN.JUMP;
+    if (this.input.enabled) this.input.tapped = tapped;
     if (jump && !this.jumped) this.primary();
     this.jumped = jump;
     super.tick();
@@ -400,6 +413,7 @@ class CoordinateCouriers extends UniverseGame {
     if (j.q) v.p = pointText(j.q);
     if (j.L) v.len = this.units(j.L);
     if (j.F) v.len = this.units(j.F);
+    if (j.kind === "far") v.axis = this.t(j.lock === "x" ? "axisX" : "axisY");
     if (j.axes) v.m = this.mirrorName(j.axes);
     if (j.kind === "predict" && j.axes === "xy") return this.t("obj_predict2");
     if (j.kind === "sod" && covered(w)) return this.t("obj_sodOrder");
@@ -409,7 +423,7 @@ class CoordinateCouriers extends UniverseGame {
     const j = w.job;
     const list = (v) => v.map(pointText).join(", ");
     const out = [this.tx(this.level.title), this.objective(w)];
-    if (j.kind === "read") out.push(this.t("sLantern", { x: num(j.p.x), y: num(j.p.y) }));
+    if (j.kind === "read") out.push(this.t("sLantern"));
     else if (j.kind !== "wind") out.push(this.t("sCursor", { p: pointText(w.cur) }));
     if (j.a && j.b) out.push(this.t("sTowers", { list: `A ${pointText(j.a)}, B ${pointText(j.b)}` }));
     else if (j.a) out.push(this.t("sTowers", { list: `A ${pointText(j.a)}` }));
@@ -461,6 +475,11 @@ class CoordinateCouriers extends UniverseGame {
       case "dial":
         this.audio.sfx("tick", 0.4);
         this.announce();
+        if (e.step) {
+          // The no-break space alternates so that the same step twice is read twice.
+          this.paces = !this.paces;
+          this.$("polite").textContent = [this.t(`walk${e.step}`), e.here ? this.t("walkHere") : ""].join(" ").trim() + (this.paces ? "\u00a0" : "");
+        }
         break;
       case "placed":
         this.audio.sfx("lock", 0.5);
@@ -569,7 +588,7 @@ class CoordinateCouriers extends UniverseGame {
         text(el("output"), (n) => num(n[field])),
         button("+", () => this.send({ type: "dial", f: field, d: 0.5 }), { "aria-label": `${axis}: ${this.t("more")}` }),
       ];
-      parts.push(el("div.xy", null, ...row("x", "nx")), el("div.xy", null, ...row("y", "ny")));
+      parts.push(el("div.pair", null, el("div.xy", null, ...row("x", "nx")), el("div.xy", null, ...row("y", "ny"))));
     }
     if (j.kind === "wind" || (j.kind === "sod" && covered(w))) {
       const steps = j.kind === "wind" ? [-10, -1, -0.5, 0.5, 1, 10] : [-10, -1, 1, 10];

@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { BOARD, LEVELS } from "../../math/games/universe/games/coordinate-couriers/levels.js";
 import {
   absDifference,
+  axisLabels,
+  bareRects,
   firstStep,
   gridDistance,
   measures,
@@ -228,6 +230,192 @@ for (let level = 0; level < LEVELS.length; level++)
     assert.equal(w.done, 1);
   }
 
+// ---------- every answer that satisfies what the screen says is accepted, and no other ----------
+// Each predicate is written from the words and drawings on screen, not from the job's own goal,
+// and is run over every answer the map or the dial can express.
+{
+  const grid = (kind) => {
+    const { R, step } = BOARD[kind];
+    const out = [];
+    for (let x = -R; x <= R; x += step) for (let y = -R; y <= R; y += step) out.push(P(x, y));
+    return out;
+  };
+  const street = (a, b) => a.x === b.x || a.y === b.y;
+  const far = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  const mirrored = (p, axes) => P(axes.includes("y") ? -p.x : p.x, axes.includes("x") ? -p.y : p.y);
+  const axisNamed = (lang, j) => STRINGS[lang][j.lock === "x" ? "axisX" : "axisY"];
+  const check = (w, patches, says, label) => {
+    let good = 0;
+    for (const patch of patches) {
+      const ok = judge({ ...w, ...patch }).ok;
+      assert.equal(ok, says(patch), `${label}: ${JSON.stringify(w.job)} ${JSON.stringify(patch)}`);
+      if (ok) good++;
+    }
+    assert.ok(good > 0, `${label}: some answer on the map is right`);
+  };
+  assert.ok(
+    STRINGS.en.obj_far.includes("crosses the {axis}") &&
+      axisNamed("en", { lock: "x" }) === "x-axis",
+  );
+  assert.ok(STRINGS.en.obj_build.includes("across the x-axis from A and B"));
+  assert.ok(STRINGS.en.obj_rect.includes("sides follow the streets"));
+  assert.ok(STRINGS.en.obj_choose.includes("straight across or up"));
+  for (let level = 0; level < LEVELS.length; level++)
+    for (let seed = 1; seed <= 120; seed++) {
+      const w = createWorld(level, seed * 613, level === 0 && seed % 2 === 0);
+      for (let i = 0; i < LEVELS[level].jobs.length; i++) {
+        const j = w.job;
+        const at = () => grid(j.kind).map((cur) => ({ cur }));
+        if (j.kind === "drop") check(w, at(), ({ cur }) => same(cur, j.p), "drop");
+        if (j.kind === "read")
+          check(
+            w,
+            grid("read").map((p) => ({ nx: p.x, ny: p.y })),
+            (a) => a.nx === j.p.x && a.ny === j.p.y,
+            "read",
+          );
+        if (j.kind === "wind")
+          check(
+            w,
+            Array.from({ length: 1999 }, (_, k) => ({ n: k / 2 })),
+            ({ n }) => n === far(j.a, j.b),
+            "wind",
+          );
+        if (j.kind === "far")
+          check(
+            w,
+            at(),
+            // A straight cable of that length whose two ends lie on opposite sides of the named axis.
+            ({ cur }) =>
+              street(j.a, cur) &&
+              far(j.a, cur) === j.L &&
+              (j.lock === "x" ? cur.y * j.a.y < 0 : cur.x * j.a.x < 0),
+            "far",
+          );
+        if (j.kind === "choose") {
+          const pairs = [];
+          for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) pairs.push({ sel: [a, b] });
+          check(
+            w,
+            pairs,
+            ({ sel: [a, b] }) =>
+              street(j.towers[a], j.towers[b]) && far(j.towers[a], j.towers[b]) === j.L,
+            "choose",
+          );
+        }
+        if (j.kind === "mirror")
+          check(w, at(), ({ cur }) => same(mirrored(cur, j.axes), j.q), "mirror");
+        if (j.kind === "predict")
+          check(w, at(), ({ cur }) => same(mirrored(j.from, j.axes), cur), "predict");
+        if (j.kind === "pad") {
+          const all = j.pads.flatMap((cur) => ["x", "y", "xy"].map((mir) => ({ cur, mir })));
+          check(w, all, ({ cur, mir }) => same(mirrored(cur, mir), j.q), "pad");
+        }
+        if (j.kind === "rect") {
+          const pts = grid("rect").filter((p) => !j.given.some((g) => same(g, p)));
+          const [g, h] = j.given;
+          const xs = [g.x, h.x];
+          const ys = [g.y, h.y];
+          // Sides along the streets: each new corner takes its x from one staked corner and its y from the other.
+          const corner = (p) => xs.includes(p.x) && ys.includes(p.y);
+          const some = pts.filter((_, k) => k % 7 === 0).concat(pts.filter(corner));
+          const pairs = some.flatMap((a) =>
+            pts.filter((b) => !same(a, b)).map((b) => ({ stakes: [a, b] })),
+          );
+          check(w, pairs, ({ stakes: [a, b] }) => corner(a) && corner(b), "rect");
+        }
+        if (j.kind === "shape")
+          j.v.forEach((v, k) =>
+            check(
+              w,
+              grid("shape").map((p) => ({ stakes: j.v.map((q, n) => (n === k ? p : q)) })),
+              ({ stakes }) => same(stakes[k], v),
+              "shape",
+            ),
+          );
+        if (j.kind === "build")
+          check(
+            w,
+            at(),
+            // ABC of a rectangle (BC square to AB), that much fence round it, C across the x-axis.
+            ({ cur }) =>
+              cur.x === j.b.x &&
+              2 * (Math.abs(j.b.x - j.a.x) + Math.abs(cur.y - j.b.y)) === j.F &&
+              cur.y * j.a.y < 0,
+            "build",
+          );
+        if (j.kind === "sod") {
+          let area = 0;
+          for (let x = -15; x < 15; x++)
+            for (let y = -15; y < 15; y++) {
+              let inside = false;
+              j.v.forEach((a, k) => {
+                const b = j.v[(k + 1) % j.v.length];
+                if (
+                  a.x === b.x &&
+                  a.x > x + 0.5 &&
+                  y + 0.5 > Math.min(a.y, b.y) &&
+                  y + 0.5 < Math.max(a.y, b.y)
+                )
+                  inside = !inside;
+              });
+              if (inside) area++;
+            }
+          check(
+            w,
+            Array.from({ length: 1000 }, (_, n) => ({ n })),
+            ({ n }) => n === area,
+            "sod",
+          );
+          // What a short order leaves bare is exactly as large as the shortfall, inside the park.
+          for (const bare of [1, Math.floor(area / 2), area - 1]) {
+            const sum = bareRects(j, bare).reduce((t, r) => t + (r.x1 - r.x0) * (r.y1 - r.y0), 0);
+            assert.ok(Math.abs(sum - bare) < 1e-9, `bare ${sum} of ${bare}`);
+          }
+        }
+        // ---------- no number covers a marked point or another number ----------
+        for (const s of [400, 444, 496, 528]) {
+          const { R, every } = BOARD[j.kind];
+          const U = (s - 52) / (2 * R);
+          const px = (p) => ({ x: s / 2 + p.x * U, y: s / 2 - p.y * U });
+          const points = [
+            j.p,
+            j.q,
+            j.a,
+            j.b,
+            j.goal,
+            j.from,
+            ...(j.towers || []),
+            ...(j.pads || []),
+            ...(j.v || []),
+            ...(j.given || []),
+          ]
+            .flat()
+            .filter(Boolean);
+          const marks = points.map(px);
+          const labels = axisLabels(s, R, every, marks, (t, size) => t.length * size * 0.6);
+          const hit = (a, b) =>
+            a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+          labels.forEach((a, n) => {
+            for (const b of labels.slice(n + 1))
+              assert.ok(
+                !hit(a, b),
+                `${j.kind} s=${s}: ${a.text} at ${a.x.toFixed()},${a.y.toFixed()} covers ${b.text}`,
+              );
+            for (const m of marks)
+              assert.ok(
+                !hit(a, { x: m.x - 8, y: m.y - 8, w: 16, h: 16 }),
+                `${j.kind} s=${s}: ${a.text} covers a marker ${JSON.stringify(j)}`,
+              );
+          });
+          assert.ok(labels.length >= 4 * Math.floor(R / every), "every axis number is drawn");
+        }
+        run(w, [...answer(w), { type: "go" }]);
+        settle(w);
+      }
+    }
+}
+
 // ---------- legal moves only ----------
 {
   const w = createWorld(3, 5);
@@ -259,6 +447,45 @@ for (let level = 0; level < LEVELS.length; level++)
   for (let i = 0; i < 40; i++) sim.step(IN.UP);
   assert.ok(sim.world.cur.y >= 2);
 }
+
+// ---------- the read jobs without sight: walk from (0, 0), count, and tag the address ----------
+for (let seed = 1; seed <= 200; seed++) {
+  const w = createWorld(0, seed * 71, seed % 2 === 0);
+  while (!w.done) {
+    if (w.job.kind === "read") {
+      const { p } = w.job;
+      const heard = [];
+      const press = (bit) => {
+        const ev = [];
+        rules.step(w, bit, 0, ev);
+        heard.push(...ev.filter((e) => e.step));
+        rules.step(w, 0, bit, ev);
+      };
+      assert.ok(same(w.cur, P(0, 0)));
+      for (let n = 0; n < Math.abs(p.x) * 2; n++) press(p.x < 0 ? IN.LEFT : IN.RIGHT);
+      for (let n = 0; n < Math.abs(p.y) * 2; n++) press(p.y < 0 ? IN.DOWN : IN.UP);
+      assert.deepEqual(
+        heard.map((e) => e.here),
+        heard.map((_, n) => n === heard.length - 1),
+        "arrival, once",
+      );
+      assert.equal(w.nx, 0, "walking fills in nothing");
+      assert.equal(w.ny, 0);
+      // The tag from the steps heard alone.
+      const count = (d) => heard.filter((e) => e.step === d).length / 2;
+      run(w, [
+        { type: "dial", f: "nx", d: count("Right") - count("Left") },
+        { type: "dial", f: "ny", d: count("Up") - count("Down") },
+      ]);
+      assert.ok(judge(w).ok);
+    }
+    run(w, [...(w.job.kind === "read" ? [] : answer(w)), { type: "go" }]);
+    settle(w);
+  }
+}
+for (const lang of ["en", "es"])
+  for (const k of ["sLantern", "walkLeft", "walkRight", "walkUp", "walkDown", "walkHere"])
+    assert.ok(!/\{|[1-9]/.test(STRINGS[lang][k]), `${lang}.${k} carries no address`);
 
 // ---------- replay ----------
 {
