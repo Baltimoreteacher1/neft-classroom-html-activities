@@ -115,3 +115,21 @@ test("the save-code button opens the real save panel and never shows a made-up c
   assert.match(engine, /window\.NeftSaveResume = Engine;/);
   assert.match(engine, /\n {4}open: function \(\) \{\s*openPanel\(this\);/);
 });
+
+test("the picker, catalog and Resource Finder use each project's current unit, not its folder number", () => {
+  const load = (file) => JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), "utf8"));
+  const { hubs } = load("data/project-registry.json");
+  const catalog = load("data/catalog.json").entries;
+  for (const hub of hubs.filter((h) => h.currentUnit > 0)) {
+    const pages = catalog.filter((e) => e.path.startsWith(hub.route));
+    assert.ok(pages.length, `${hub.route} is missing from the catalog`);
+    for (const page of pages) assert.equal(page.unit, hub.currentUnit, page.path);
+  }
+  for (const row of load("data/curriculum-launch-manifest.json").endOfUnit) {
+    const hub = hubs.find((h) => h.route === row.resources.lesson);
+    if (hub) assert.equal(hub.currentUnit, row.unit, row.title);
+    else assert.match(row.resources.lesson, new RegExp(`studio/\\?unit=${row.unit}$`));
+  }
+  const map = JSON.stringify(load("data/asset-concept-map.json"));
+  assert.doesNotMatch(map, /"Unit (1|10) Culminating Projects/);
+});
