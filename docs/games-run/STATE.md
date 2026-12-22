@@ -9,6 +9,8 @@ If Joel types "continue": read this, then carry on with **Next**. Joel makes onl
 - **The Opposite of Falling** (7-1 to 7-4) with rebuilt Balance Breakout and Inequality Invasion, shipped 2026-12-22 as main dfadeee3a. 50 of 84 lessons.
 - **Skywritten** (9-1 to 9-4), shipped 2026-12-22 as main a03f1b80d. 54 of 84 lessons.
 - Code window fix (opens before the next level, asks for a name first) and Skywritten label fix, shipped as main c09ba2a6d.
+- **Food Truck, 15 levels**, shipped 2026-12-22 as main c59d3e025.
+- NetFold, 15 levels: passed its test, shipping (release commit 779fa0ad6); confirm the stamp.
 
 ## Worktrees
 - `/home/user/games-wave2`, branch `claude/games-wave2`: second-round work. Old base; never ship from it directly. Copy a finished game into a clean worktree at origin/main, wire it, check it, ship that commit.
@@ -17,18 +19,14 @@ If Joel types "continue": read this, then carry on with **Next**. Joel makes onl
 ## Wiring a new game (all in the clean worktree)
 registry.js entry; GAME_DIRS in tools/validate-game-rules.mjs; card in math/games/index.html; tools/scorm/activity-catalog.json; `node tools/inject-uifr.js`; labs generator; then `node scripts/generate-universe-links.mjs`; picture from tools/universe/capture-shots.mjs; `npm run build` (refreshes the download manifest).
 
-## Rebuilt here, not live
-- Food Truck (15 levels): one false message on level 9 being fixed, then ship. Restore the truck part of tools/universe/art-kit.test.mjs when it ships.
-- NetFold: failed its first play-test (hidden holes, a wrong hint, a false line, countable answers); being fixed, then retest.
-
 ## New games
 | Design | Game | Lessons | Status |
 | --- | --- | --- | --- |
 | TWOVARIABLES.md | skywritten | 9-1..9-4 | LIVE |
 | FACTORS.md | the-long-nap | 6-7, 6-12, 6-13 | LIVE |
 | NUMBERLINE.md | opposite-of-falling | 7-1..7-4 | LIVE |
-| AREA.md | borrowed-wind | 5-1..5-4, 5-9 | being built |
-| DECIMALS.md | long-legs-low-tide (was legs-for-the-wind) | 2-6, 2-7, 2-11, 2-12 | being built, no wind |
+| AREA.md | borrowed-wind | 5-1..5-4, 5-9 | built; failed first test, being fixed |
+| DECIMALS.md | long-legs-low-tide (was legs-for-the-wind) | 2-6, 2-7, 2-11, 2-12 | built; failed first test, being fixed |
 | CONVERSION.md | fathom | 3-6, 3-7, 3-10 | designed |
 
 
