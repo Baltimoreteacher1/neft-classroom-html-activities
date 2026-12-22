@@ -10,6 +10,20 @@
 
 export const GAMES = [
   {
+    id: "long-legs-low-tide",
+    href: "/math/games/universe/games/long-legs-low-tide/",
+    title: { en: "Long Legs, Low Tide", es: "Patas largas, marea baja" },
+    genre: { en: "Building adventure", es: "Aventura de construcción" },
+    tagline: {
+      en: "Build huge creatures out of cane, climb on, and let the ebbing tide walk them home.",
+      es: "Construye criaturas enormes de caña, súbete y deja que la marea las lleve a casa.",
+    },
+    unit: 2,
+    lessons: ["2-6", "2-7", "2-11", "2-12"],
+    standards: ["6.NOS.2", "6.NOS.3"],
+    features: ["time-machine"],
+  },
+  {
     id: "power-plant",
     href: "/math/games/universe/games/power-plant/",
     title: { en: "Power Plant", es: "Planta de Energía" },

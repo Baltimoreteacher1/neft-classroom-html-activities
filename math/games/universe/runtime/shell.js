@@ -293,6 +293,9 @@ export class UniverseGame extends HTMLElement {
       });
       for (const ev of ["pointerup", "pointercancel", "pointerleave"])
         b.addEventListener(ev, () => this.input.lift(bit));
+      // A level can end mid-press and hide the pad; without this the release clicks
+      // whatever the end card puts under the finger ("Play this level again").
+      b.addEventListener("touchend", (e) => e.cancelable && e.preventDefault(), { passive: false });
     }
     this.onResize = () => {
       this.relayout();

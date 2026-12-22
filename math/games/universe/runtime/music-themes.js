@@ -489,6 +489,35 @@ export const THEMES = {
       },
     },
   },
+  // Long Legs, Low Tide.
+  tide: {
+    tonic: 60, scale: [0, 2, 4, 5, 7, 9, 11], bpm: 92, beats: 3, swing: 0, trim: 0.92,
+    lead: "reed", alt: "flute", arp: "marimba", pad: "warm", bass: "upright", counter: "cello",
+    home: "5:1 1':1 2':1 3':3", homeChord: "Cadd9", open: "Gsus4",
+    form: "A B A2 C B C A2",
+    sections: {
+      A: {
+        chords: "C | F/C | C | G/B | Am7 | F | G | C",
+        melody: "3:2 5:3 6:1 | 6:2 5:4 | 3:2 2:1 1:3 | 2:5 -:1 | 1':3 7:1 6:2 | 5:2 6:2 4:2 | 2:2 4:2 7,:2 | 1:5 -:1",
+        arp: "0 2 1 3 2 1", bass: "R . . 5 . .", drums: "w . h w h .",
+      },
+      A2: {
+        chords: "C/E | F | G | Am7 | F | C/E | Dm7 | G",
+        melody: "5:2 1':3 2':1 | 1':2 6:4 | 7:2 2':1 5:3 | 1':5 -:1 | 6:3 1':1 4':2 | 3':2 1':2 5:2 | 4:2 6:2 2':2 | 7:4 -:2",
+        arp: "0 1 2 3 2 1", bass: "R . . 5 . O", drums: "k . h w . h",
+      },
+      B: {
+        chords: "F | G | Em7 | Am7 | Dm7 | G | C | C",
+        melody: "-:2 4:2 6:2 | 5:3 7:3 | 5:2 3:4 | 1':3 6:3 | 4:2 6:1 5:1 4:2 | 2:3 5:3 | 3:4 2:2 | 1:4 -:2",
+        arp: "0 . 2 1 . 3", bass: "R . . . 5 .", drums: "k . w . h w",
+      },
+      C: {
+        chords: "Am7 | F | C | G | Am7 | F | Dm7 | Gsus4",
+        melody: "-:6 | 6:3 1':3 | -:6 | 2':3 7:3 | -:6 | 4:3 6:3 | 6:2 4:4 | 5:6",
+        arp: "3 2 1 0 1 2", bass: "R . . . . .", drums: ". . w . . w",
+      },
+    },
+  },
 };
 
 /** Names a game or a slug may use for a theme besides its own key. */
@@ -497,7 +526,7 @@ export const ALIASES = {
   "coordinate-couriers": "city", "expression-factory": "factory", "inequality-invasion": "shield",
   "fraction-food-truck": "kitchen", "data-chase": "news", "netfold-engineer": "workshop",
   "final-reality": "final", "small-as-a-giant": "giant", house: "giant", night: "giant",
-  "the-long-nap": "dusk", skywritten: "sky", "opposite-of-falling": "circus", "borrowed-wind": "wind",
+  "the-long-nap": "dusk", skywritten: "sky", "opposite-of-falling": "circus", "borrowed-wind": "wind", "long-legs-low-tide": "tide",
 };
 
 export const themeKey = (bed) => (bed in THEMES ? bed : ALIASES[bed] || "plant");
