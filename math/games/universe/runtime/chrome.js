@@ -404,6 +404,10 @@ th{color:var(--muted);font-weight:700;font-size:.9em}
 .frame[data-view=stack] .panel>.row:first-child,.frame[data-view=side] .panel>.row:first-child{min-height:44px;padding-right:96px}
 .frame[data-view=stack] .panel>.row:last-child,.frame[data-view=side] .panel>.row:last-child{position:absolute;top:8px;right:10px}
 .frame[data-view=stack] .panel .stack>.primary,.frame[data-view=side] .panel .stack>.primary{position:sticky;bottom:-2px;z-index:1;box-shadow:0 5px 0 2px var(--navy2)}
+/* Number keys marked data-keys, placed just before the main button, stay in reach with it. */
+.panel:has([data-keys]){scroll-padding-bottom:170px}
+.panel .stack>[data-keys]{position:sticky;bottom:50px;z-index:1;background:var(--navy2);box-shadow:0 0 0 6px var(--navy2),0 -14px 12px 4px var(--navy2)}
+.panel .stack:has(>[data-keys])>.primary{position:sticky;bottom:-2px;z-index:2;box-shadow:0 5px 0 2px var(--navy2)}
 `;
 
 export const TEMPLATE = `
