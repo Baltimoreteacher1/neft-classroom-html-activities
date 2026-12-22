@@ -35,6 +35,7 @@ import {
 } from "./gearworks-model.mjs";
 
 import { createCourse, DIRECTIONS, findPath, moveBot, nextMachine, wireIsLive } from "./gearworks-course.mjs";
+import { offerMotion, prefersCalm, rememberMotion } from "../../shared/arena3d/motion.mjs";
 import { mountBattle } from "./gearworks-battle.mjs";
 import { ACTIVE_DRONES, ALARM_PACE, createDrones, dangerAhead, pathIsClear, empStrength, PACE, RESPAWN_MS, RESPAWN_TURNS, resolveContact, respawnDrone, stepDrones } from "./gearworks-drones.mjs";
 import { chainTier, createFx, mountCrates, rankFor } from "./gearworks-fx.mjs";
@@ -140,8 +141,8 @@ let hudHeat = null;
 let bossBar = null;
 let battle = null;
 
-const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-const quiet = () => state.calm || Boolean(reducedMotion?.matches);
+// The Calm button is the single motion switch: it starts from the student's saved choice, else the device setting.
+const quiet = () => state.calm;
 
 /** Builds the excitement layer once: particles, crates, rank and heat chips, boss bar. */
 function mountFx() {
@@ -2665,6 +2666,7 @@ async function enterCourse(index) {
       worldCanvas.hidden = false;
     }
     paintCourse();
+    offerMotion(worldCanvas.parentElement, { lang: state.lang, onEnable: () => state.calm && $("#calm-btn").click() });
   } catch {
     // The same map and controls remain playable without WebGL.
   }
@@ -3031,6 +3033,8 @@ $("#sound-btn").addEventListener("click", (event) => {
 
 $("#calm-btn").addEventListener("click", (event) => {
   state.calm = !state.calm;
+  rememberMotion(state.calm);
+  if (!state.calm) worldCanvas.parentElement.querySelector(".motion-offer")?.remove();
   event.currentTarget.setAttribute("aria-pressed", String(state.calm));
   document.body.classList.toggle("calm", state.calm);
   bgScene?.setCalm(state.calm);
@@ -3067,8 +3071,7 @@ window.addEventListener("pagehide", () => {
 
 /* -------------------------------------------------------------------- startup -- */
 
-const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-if (prefersReduced) {
+if (prefersCalm()) {
   state.calm = true;
   document.body.classList.add("calm");
   $("#calm-btn").setAttribute("aria-pressed", "true");
