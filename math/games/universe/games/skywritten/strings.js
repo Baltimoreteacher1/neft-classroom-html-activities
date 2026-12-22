@@ -52,7 +52,7 @@ const en = {
   pickAsk: "Which kite will you take?",
   ribbonOf: "{who}'s ribbon", keypad: "Equation keys", erase: "Erase",
   eEmpty: "Write a rule on the ribbon first.", eEquals: "A ribbon ties only with one = in it.", eLetter: "This ribbon knows only {letters}.",
-  eTwo: "A kite can have only one leader.", eSelf: "This ribbon needs the kite's own letter, {me}.", eRead: "Check the ribbon. I can't read part of it.", eConst: "A number alone stays at one height. Put the leader's letter in the rule, like w.",
+  eTwo: "A kite can have only one leader.", eSelf: "This ribbon needs the kite's own letter, {me}.", eMixed: "After a whole number, the top of the fraction must be smaller than the bottom.", eComma: "Write decimals with a point, and big numbers with no comma.", eRead: "Check the ribbon. I can't read part of it.", eConst: "A number alone stays at one height. Put the leader's letter in the rule, like w.",
   needPick: "Pick a kite first.", needRule: "Write a rule on a ribbon first.", needBoth: "Both kites need a rule.", needCord: "Tie a cord first.", needPlace: "The bell is still where you found it. Move it first.", needPeg: "The peg is still where you found it. Move it first.", needNela: "Nobody ties to Nela yet. One rule needs w.",
   hint: "Hint", hintMore: "One more step",
   // hints
@@ -233,7 +233,7 @@ const es = {
   pickAsk: "¿Qué cometa vas a llevar?",
   ribbonOf: "Cinta de {who}", keypad: "Teclas de ecuación", erase: "Borrar",
   eEmpty: "Primero escribe una regla en la cinta.", eEquals: "La cinta solo se ata con un signo =.", eLetter: "Esta cinta solo conoce {letters}.",
-  eTwo: "Una cometa solo puede tener un guía.", eSelf: "Esta cinta necesita la letra de la cometa, {me}.", eRead: "Revisa la cinta. No puedo leer una parte.", eConst: "Un número solo se queda a una altura. Pon en la regla la letra de quien guía, como w.",
+  eTwo: "Una cometa solo puede tener un guía.", eSelf: "Esta cinta necesita la letra de la cometa, {me}.", eMixed: "Después de un entero, el número de arriba de la fracción debe ser menor que el de abajo.", eComma: "Escribe los decimales con punto y los números grandes sin coma.", eRead: "Revisa la cinta. No puedo leer una parte.", eConst: "Un número solo se queda a una altura. Pon en la regla la letra de quien guía, como w.",
   needPick: "Primero elige una cometa.", needRule: "Primero escribe una regla en una cinta.", needBoth: "Las dos cometas necesitan una regla.", needCord: "Primero ata una cuerda.", needPlace: "La campana sigue donde la encontraste. Primero muévela.", needPeg: "La estaca sigue donde la encontraste. Primero muévela.", needNela: "Nadie está atado a Nela. Una regla necesita w.",
   hint: "Pista", hintMore: "Un paso más",
   h1Post: "Ya sabes la altura. ¿Qué poste hace subir tanto a la cometa?",

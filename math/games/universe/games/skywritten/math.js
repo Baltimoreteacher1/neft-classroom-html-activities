@@ -93,11 +93,12 @@ export function parseRule(text, me, letters) {
     at = re.lastIndex;
     // "2 1/2" is one number, as a mixed number is written.
     if (m[1]) {
-      if (Number(m[2]) >= Number(m[3])) return { error: "read" };
+      if (!Number(m[3])) return { error: "read" };
+      if (Number(m[2]) >= Number(m[3])) return { error: "mixed" };
       toks.push({ n: frac(Number(m[1]) * Number(m[3]) + Number(m[2]), Number(m[3])) });
     } else if (m[4]) {
       // 2,500 could be a thousand or a decimal: ask again.
-      if (/,\d{3}$/.test(m[4])) return { error: "read" };
+      if (/,\d{3}$/.test(m[4])) return { error: "comma" };
       toks.push({ n: of(Number(m[4].replace(",", "."))) });
     } else if (m[5]) toks.push(m[5] === "x" ? { o: "*" } : { l: m[5] });
     else toks.push({ o: { "−": "-", "×": "*", "·": "*", "÷": "/" }[m[6]] || m[6] });

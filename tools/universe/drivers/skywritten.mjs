@@ -35,7 +35,7 @@ export async function drive({ host, u, fail, axe }) {
   if ((await u("window.nela.onward()")) !== 1)
     return fail("the first stretch did not open the second");
 
-  // Stretch 2: push the bell to a post. Post 8 is too soon for a bell 45 up.
+  // Stretch 2: push the bell to a post. Post 6 is too soon for a bell 24 up.
   const push = async (post) => {
     const from = await u("window.__universe.world.set.masts[0].w");
     if (!(await u(`window.nela.walk(${from} - 0.3)`))) return fail("could not reach the bell");
@@ -49,14 +49,14 @@ export async function drive({ host, u, fail, axe }) {
     return true;
   };
   const back = () => u("window.nela.walk(-0.85)");
-  if (!(await push(8))) return;
+  if (!(await push(6))) return;
   await back();
   await u("window.nela.use()");
   if ((await u("window.nela.fly()"))[0] !== "over")
-    return fail("post 8 rang the bell that hangs 45 up");
+    return fail("post 6 rang the bell that hangs 24 up");
   await u("window.nela.use()"); // bring the kite down
   const { a, h } = await u("window.__universe.world.sc.d");
-  if (h / a === 15) return fail("the same answer came back after a miss");
+  if (h / a === 8) return fail("the same answer came back after a miss");
   if (await u("window.__universe.world.silks.length"))
     return fail("the old silk still gives the answer");
   if (!(await push(h / a))) return;

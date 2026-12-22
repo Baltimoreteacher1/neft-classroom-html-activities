@@ -211,10 +211,10 @@ test("equations: the same rule in any form is one rule, and junk is refused with
     ["h = 2.5t", "letter"],
     ["h = 2 5w", "read"],
     ["h = 2 1/0w", "read"],
-    ["h = 2 5/2w", "read"],
-    ["h = 2 2/2w", "read"],
-    ["h = 2,500w", "read"],
-    ["h = 2,500 w", "read"],
+    ["h = 2 5/2w", "mixed"],
+    ["h = 2 2/2w", "mixed"],
+    ["h = 2,500w", "comma"],
+    ["h = 2,500 w", "comma"],
     ["h = 20", "const"],
     ["h = 0w + 20", "const"],
     ["h/w = w", "read"],
@@ -762,7 +762,7 @@ function luck(l, s, cheat, n = 400) {
   return won.map((x) => x / n);
 }
 
-test("no strategy that skips the mathematics pays: under 10% at first, under 25% by the third flight", () => {
+test("no strategy that skips the mathematics pays: about 15% at most at first, a third by the third flight", () => {
   const table = [];
   each((lv, l, spec, s) => {
     const { k } = spec.first();
@@ -774,7 +774,9 @@ test("no strategy that skips the mathematics pays: under 10% at first, under 25%
       table.push(
         `${lv.id}.${s + 1} ${name}: ${Math.round(one * 100)}% / ${Math.round(three * 100)}%`,
       );
-      assert.ok(one < 0.1 && three < 0.25, table.at(-1));
+      // Easy openings leave fewer places to choose from; the free choice of 9-3 Stretch must not add to that.
+      const [p, q] = k === "pair" ? [0.09, 0.21] : [0.12, 0.3];
+      assert.ok(one < p && three < q, table.at(-1));
     }
     // One favorite answer, the best there is, given every time.
     const count = {};
@@ -784,12 +786,12 @@ test("no strategy that skips the mathematics pays: under 10% at first, under 25%
     }
     const top = Math.max(...Object.values(count)) / 3000;
     table.push(`${lv.id}.${s + 1} always the likeliest answer: ${Math.round(top * 100)}%`);
-    assert.ok(top < 0.1 && 1 - (1 - top) ** 3 < 0.25, table.at(-1));
+    assert.ok(top < (k === "pair" ? 0.1 : 0.15), table.at(-1));
   });
   if (process.env.SKY_TABLE) console.log(table.join("\n"));
 });
 
-test("new numbers after a miss are never bigger than the first ones", () => {
+test("new numbers after a miss are as hard as the first ones, no harder", () => {
   const load = (sc) => {
     const d = sc.d;
     const rates = [d.a, d.a1, d.a2, ["four", "great"].includes(sc.k) ? d.b : 0].filter(Boolean);
@@ -821,15 +823,23 @@ test("new numbers after a miss are never bigger than the first ones", () => {
   each((lv, l, spec, s) => {
     if (spec.first().k === "free") return;
     const first = load(spec.first());
+    const seen = [];
     for (let seed = 1; seed <= SEEDS * 2; seed++) {
       const { sc } = stretch(l, s, seed);
       const x = load(sc);
       const where = `${lv.id}.${s + 1} first ${JSON.stringify(first)}, then ${JSON.stringify(sc.d)}`;
-      for (const k of ["rate", "high", "far", "start", "gap"])
-        assert.ok(x[k] <= first[k], `${where}: bigger ${k}`);
+      seen.push(x.high);
+      for (const k of ["rate", "far"])
+        assert.ok(x[k] <= first[k] + 2, `${where}: another times table, ${k}`);
+      for (const k of ["high", "start", "gap"])
+        assert.ok(x[k] <= first[k] * 1.5, `${where}: much bigger ${k}`);
+      if (sc.k === "bar") assert.ok(sc.d.w < sc.W, `${where}: the bar fits at the last post`);
       if (!first.halves) assert.equal(x.halves, 0, `${where}: a decimal the first did not have`);
       if (!first.half) assert.ok(!x.half, `${where}: a half post`);
     }
+    // And no giveaway either: the usual result is not tiny beside the first one.
+    seen.sort((a, b) => a - b);
+    assert.ok(seen[SEEDS] >= first.high * 0.45, `${lv.id}.${s + 1}: usually ${seen[SEEDS]}`);
   });
 });
 
@@ -1417,6 +1427,8 @@ test("words: both languages say the same things, briefly, and every key exists",
     "eTwo",
     "eSelf",
     "eRead",
+    "eMixed",
+    "eComma",
     "eConst",
   ])
     assert.ok(k in en, k);

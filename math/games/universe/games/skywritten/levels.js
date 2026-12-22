@@ -78,13 +78,13 @@ const findKnot = (a, w, tie) => {
     k: "knot", W: 12, top, wl: 1, ...marks(top), snapH: 1, kites: { heron: kite(a, tie ? "" : "nela") }, masts: [mast(w, 1, "h")], tie, d: { a, w, h: a * w },
   };
 };
-// New numbers after a miss are never bigger than the first ones: no rate, post or height
-// above the first set's, and no half post or decimal it did not have. So the first numbers
-// sit at the top of what can be dealt there (the unit test holds every stretch to it).
+// The first numbers are easy, and new numbers after a miss are of the same difficulty: whole
+// stays whole, no new halves, a rate and a post at most 2 above the first ones, and a result
+// at most one and a half times the first (the unit test holds every stretch to it).
 // No draw where adding the rate, swapping the pair or turning the rule over also works.
 const fair = (a, w) => a * w !== w + a && w !== a * w - a && a * a * w !== w && half(a * w) && a !== w && a * w !== w / a;
 const whole = (a, w, most) => fair(a, w) && a * w <= most && Number.isInteger(a * w);
-const drawPost = (r) => evenly(r, span(3, 15), (w) => [int(r, 2, 3), w, 16], ([a, w]) => whole(a, w, 45), findPost);
+const drawPost = (r) => evenly(r, span(3, 10), (w) => [int(r, 2, 5), w], ([a, w]) => whole(a, w, 36), findPost);
 const KNOTS = mix([2, 3, 4], span(3, 9)).filter(([a, w]) => whole(a, w, 36));
 const HALVES = mix([1.5, 2, 2.5], span(3, 12)).filter(([a, w]) => whole(a, w, 30));
 const drawKnot = byAnswer(KNOTS, (a, w) => findKnot(a, w, TIE2));
@@ -119,7 +119,7 @@ const drawChain = (r) =>
   );
 // Past the middle of the bridge neither kite could reach the top bell alone.
 const drawTop = (r) =>
-  evenly(r, span(7, 18), (w) => [int(r, 2, 4), int(r, 2, 4), w, 20], ([a, b, w]) => chainFits(a, b, w, 144) && Math.min(a, b) * w > 20, topBell);
+  evenly(r, span(5, 14), (w) => [int(r, 2, 5), int(r, 2, 5), w, 16], ([a, b, w]) => chainFits(a, b, w, 144) && Math.min(a, b) * w > 16, topBell);
 
 const calling = (a, w, who, back, W) => {
   const top = Math.max(a * w + 7, roof(a * w));
@@ -130,26 +130,26 @@ const calling = (a, w, who, back, W) => {
 };
 const drawCall = (r, who, back) =>
   who === "swift"
-    ? evenly(r, span(3, 14), (w) => [int(r, 2, 3), w, who, back, 16], ([a, w]) => whole(a, w, 42), calling)
-    : evenly(r, [...span(3, 12), 14, 16], (w) => [pick(r, [1.5, 2, 2.5]), w, who, back, 18], ([a, w]) => whole(a, w, 40), calling);
+    ? evenly(r, span(3, 11), (w) => [int(r, 2, 5), w, who, back, 14], ([a, w]) => whole(a, w, 40), calling)
+    : evenly(r, span(3, 12), (w) => [pick(r, [1.5, 2, 2.5, 3]), w, who, back, 14], ([a, w]) => whole(a, w, 37), calling);
 
 // ---------- 9-2 ----------
 const cloud = (a, seen = 2) => ({
   k: "cloud", W: 9, top: 9 * a + 3, wl: 1, ...marks(9 * a + 3), cloud: [seen + 1, 8], show: { heron: seen },
   kites: { heron: kite(a, "nela") }, masts: [mast(4, 1, "wh"), mast(7, 1, "wh")], d: { a, seen, h1: a, h2: 2 * a },
 });
-const drawCloud = (r) => cloud(pick(r, [...span(2, 12), 15]), int(r, 2, 3));
-const drawCloud2 = (r) => cloud(pick(r, WIDE), int(r, 2, 3));
+const drawCloud = (r) => cloud(int(r, 2, 10), int(r, 2, 3));
+const drawCloud2 = (r) => cloud(pick(r, span(1.5, 6.5, 0.5)), int(r, 2, 3));
 const bar = (a1, a2, w, W = 8) => ({
   k: "bar", W, top: a1 * W + 10, wl: 2, hl: a1 * W > 120 ? 20 : 10, snapW: 1, snapH: 5, cloud: [4.4, W + 0.4], show: { heron: 4, swift: 4 },
   kites: { heron: kite(a1, "nela"), swift: kite(a2, "nela") },
   masts: [mast(w === W - 1 ? W : W - 1, 10, "wh", [bell("heron", (a1 - a2) * w), bell("swift", 0)])],
   d: { a1, a2, w, gap: (a1 - a2) * w, h1: a1 * w, h2: a2 * w },
 });
-/** Bars no longer, farther or higher than the first one. */
-const barsTo = (gap, w0) =>
+/** Bars up to a length, and never at the last post. */
+const barsTo = (gap) =>
   byAnswer(
-    mix([10, 15, 20], [5, 10, 15], span(5, w0), [10]).filter(([a, b, w]) => a > b && a - b !== w && (a - b) * w <= gap && a * w <= 20 * w0),
+    mix([10, 15, 20], [5, 10, 15], span(5, 9), [10]).filter(([a, b, w]) => a > b && a - b !== w && (a - b) * w <= gap),
     bar,
   );
 const list = (a, w1, w2) => ({
@@ -218,7 +218,7 @@ const pair = (a, w1, w2) => ({
   kites: { heron: kite(0), swift: kite(0) }, write: ["heron", "swift"], letters: ["w", "h", "s"], some: true,
   masts: [mast(w1, a * w1, ""), mast(w2, a * w2, "")], d: { a, w1, w2, h1: a * w1, h2: a * w2 },
 });
-const drawPair = (r) => pair(int(r, 3, 14), ...pick(r, [[2, 4], [2, 3], [3, 4]]));
+const drawPair = (r) => pair(int(r, 5, 16), ...pick(r, [[2, 4], [2, 3], [3, 5], [2, 5], [3, 4]]));
 /**
  * One bell, two rules: one kite multiplies and one adds, both go through the first bell,
  * and after it each has a bell of its own. `plus` is the kite that adds.
@@ -254,7 +254,7 @@ const solve = (a, w, W = 12) => ({
 const drawSolve = (r) =>
   evenly(r, span(3, 14), (w) => [pick(r, [1.5, 2, 2.5]), w, 16], ([a, w]) => whole(a, w, 35), solve);
 const drawSolve2 = (r) =>
-  evenly(r, span(3, 10.5, 0.5), (w) => [pick(r, [1.5, 2, 2.5, 3, 4]), w], ([a, w]) => whole(a, w, 42), solve);
+  evenly(r, span(3, 9.5, 0.5), (w) => [pick(r, [1.5, 2, 2.5, 3, 4, 5, 6]), w], ([a, w]) => whole(a, w, 45), solve);
 const sky2 = (a1, b, a2, h) => ({
   W: 31, top: h + 14, wl: 5, hl: 10, shelf: h, kites: { heron: kite(a1, "nela", b), swift: kite(a2, "nela") }, choose: true,
 });
@@ -344,32 +344,32 @@ const drawGreat = (r) =>
 export const LEVELS = [
   { id: "9-1-meet", light: 0, scenes: [
     { first: () => free(2, 3), make: (r) => free(pick(r, [1.5, 2, 2.5]), pick(r, [2, 4])) },
-    { first: () => findPost(3, 15, 16), make: drawPost },
+    { first: () => findPost(3, 8), make: drawPost },
     { first: () => findKnot(4, 9, TIE2), make: drawKnot },
   ] },
   { id: "9-1-stretch", light: 0.08, scenes: [
     { first: () => twoBells(2, 3, 8, "heron", 10), make: drawChain },
-    { first: () => topBell(2, 4, 18, 20), make: drawTop },
+    { first: () => topBell(2, 4, 12, 16), make: drawTop },
   ] },
   { id: "9-1-catch", light: 0.16, scenes: [
-    { first: () => calling(3, 14, "swift", false, 16), make: (r) => drawCall(r, "swift", false) },
-    { first: () => calling(2.5, 16, "heron", true, 18), make: (r) => drawCall(r, "heron", true) },
+    { first: () => calling(3, 9, "swift", false, 14), make: (r) => drawCall(r, "swift", false) },
+    { first: () => calling(2.5, 10, "heron", true, 14), make: (r) => drawCall(r, "heron", true) },
   ] },
   { id: "9-2-meet", light: 0.25, scenes: [
-    { first: () => cloud(15), make: drawCloud },
-    { first: () => cloud(7.5), make: drawCloud2 },
+    { first: () => cloud(8), make: drawCloud },
+    { first: () => cloud(4.5), make: drawCloud2 },
   ] },
   { id: "9-2-stretch", light: 0.33, scenes: [
-    { first: () => bar(20, 10, 10, 10), make: barsTo(100, 10) },
-    { first: () => bar(20, 5, 9, 10), make: barsTo(135, 9) },
+    { first: () => bar(20, 10, 8, 10), make: barsTo(120) },
+    { first: () => bar(20, 5, 9, 10), make: barsTo(135) },
   ] },
   { id: "9-2-catch", light: 0.42, scenes: [
     { first: () => list(2, 7, 10), make: drawList(0) },
     { first: () => list(3, 8, 7), make: drawList(1) },
   ] },
   { id: "9-3-meet", light: 0.5, scenes: [
-    { first: () => log(7.5, [2, 4, 5], 8), make: drawLog(WIDE) },
-    { first: () => log(8.5, [2, 4, 6], 8), make: drawLog(span(2, 8.5, 0.5)) },
+    { first: () => log(4.5, [2, 4, 5], 8), make: drawLog(span(1.5, 6.5, 0.5)) },
+    { first: () => log(5.5, [2, 4, 6], 8), make: drawLog(WIDE) },
   ] },
   { id: "9-3-stretch", light: 0.58, scenes: [
     { first: () => four(2.5, 4, [4, 9, 2, 7]), make: drawFour },
@@ -381,7 +381,7 @@ export const LEVELS = [
   ] },
   { id: "9-4-meet", light: 0.75, scenes: [
     { first: () => solve(2.5, 14, 16), make: drawSolve },
-    { first: () => solve(4, 10.5), make: drawSolve2 },
+    { first: () => solve(4, 7.5), make: drawSolve2 },
   ] },
   { id: "9-4-stretch", light: 0.86, scenes: [
     { first: () => shelf(2.5, 15, 3, 60), make: shelvesTo(2.5, 15, 3, 60, 20) },
