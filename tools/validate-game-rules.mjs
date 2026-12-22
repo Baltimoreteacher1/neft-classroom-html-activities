@@ -64,6 +64,7 @@ const GAME_DIRS = [
   "math/games/universe/games/opposite-of-falling",
   "math/games/universe/games/skywritten",
   "math/games/universe/games/borrowed-wind",
+  "math/games/universe/games/fathom",
   "math/games/universe/games/long-legs-low-tide",
   "math/games/universe/games/balance-breakout",
   "math/games/universe/games/coordinate-couriers",

@@ -24,6 +24,20 @@ export const GAMES = [
     features: ["time-machine"],
   },
   {
+    id: "fathom",
+    href: "/math/games/universe/games/fathom/",
+    title: { en: "Fathom", es: "A Fondo" },
+    genre: { en: "Diving adventure", es: "Aventura de buceo" },
+    tagline: {
+      en: "Two captains, two kinds of units, one diving bell. Fit it out right and see what the sea is keeping.",
+      es: "Dos capitanes, dos clases de unidades, una campana. Ajústala bien y descubre lo que guarda el mar.",
+    },
+    unit: 3,
+    lessons: ["3-6", "3-7", "3-10"],
+    standards: ["6.AT.3c"],
+    features: ["time-machine"],
+  },
+  {
     id: "power-plant",
     href: "/math/games/universe/games/power-plant/",
     title: { en: "Power Plant", es: "Planta de Energía" },
