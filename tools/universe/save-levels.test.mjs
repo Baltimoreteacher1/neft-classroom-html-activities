@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   emptyGameSave,
   FORMER_LEVELS,
+  LAYOUT,
   settleLevels,
 } from "../../math/games/universe/runtime/save.js";
 
@@ -58,4 +59,28 @@ for (const [game, ids] of Object.entries(FORMER_LEVELS)) {
       `${game} lost level ${id}`,
     );
 }
+// A replaced world's checkpoint is dropped; the level and progress stay.
+for (const [gameId, layout] of Object.entries(LAYOUT)) {
+  const list = levels("a", "b");
+  const save = { ...emptyGameSave(gameId), level: 1, levelId: "b", unlocked: 1, completed: ["a"] };
+  const foreign = settleLevels(
+    { ...save, checkpoint: { level: 1, id: "x", snapshot: "{}" } },
+    list,
+  );
+  assert.equal(foreign.checkpoint, null);
+  assert.equal(foreign.level, 1);
+  assert.deepEqual(foreign.completed, ["a"]);
+  const own = settleLevels(
+    { ...save, checkpoint: { level: 1, id: "x", snapshot: "{}", layout } },
+    list,
+  );
+  assert.equal(own.checkpoint.layout, layout);
+}
+
+// A level that no longer exists leaves no checkpoint behind.
+const gone = settleLevels(
+  { ...emptyGameSave("x"), level: 9, levelId: "zz", checkpoint: { level: 9 } },
+  levels("a"),
+);
+assert.equal(gone.checkpoint, null);
 console.log("save-levels: ok");

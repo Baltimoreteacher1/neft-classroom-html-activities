@@ -1,461 +1,333 @@
-// Expression Factory: every order recomputed from its own words by trying values of x,
-// never with the game's reader; a bot that plays all fifteen levels through the real
-// rules; the common mistakes, each failing in its own way; and a guesser who rarely wins.
+// Expression Factory — every order over many seeds and deals, mathematics
+// recomputed here by an independent evaluator; the rules played through;
+// shortcuts measured; layouts checked for overlap at the supported sizes.
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { asked, linear, solve } from "./drivers/expression-factory.mjs";
+import { KEYPAD, sceneLayout } from "../../math/games/universe/games/expression-factory/layout.js";
+import {
+  createWorld,
+  FAMILIES,
+  LEVELS,
+  lessonOf,
+  makeOrder,
+  platesOf,
+} from "../../math/games/universe/games/expression-factory/levels.js";
+import {
+  machineText,
+  parseExpr,
+  readMachine,
+  write,
+} from "../../math/games/universe/games/expression-factory/math.js";
+import { judge, refuse, rules } from "../../math/games/universe/games/expression-factory/rules.js";
+import { STRINGS } from "../../math/games/universe/games/expression-factory/strings.js";
+import { CHROME } from "../../math/games/universe/runtime/chrome.js";
+import { stageLayout } from "../../math/games/universe/runtime/layout.js";
+import { IN, Simulation } from "../../math/games/universe/runtime/sim.js";
+import { Timeline } from "../../math/games/universe/runtime/timeline.js";
 
-const at = (p) => fileURLToPath(new URL(`../../math/games/universe/${p}`, import.meta.url));
-const { IN, Simulation } = await import(at("runtime/sim.js"));
-const { Timeline } = await import(at("runtime/timeline.js"));
-const L = await import(at("games/expression-factory/levels.js"));
-const R = await import(at("games/expression-factory/rules.js"));
-const M = await import(at("games/expression-factory/math.js"));
-const P = await import(at("games/expression-factory/place.js"));
-const { STRINGS } = await import(at("games/expression-factory/strings.js"));
-const { CATALOG } = await import(at("games/expression-factory/catalog.js"));
-const labels = (
-  await import(fileURLToPath(new URL("../../data/misconception-labels.json", import.meta.url)), {
-    with: { type: "json" },
-  })
-).default;
-const known = JSON.stringify(labels);
-const SEEDS = 300;
-const VIEWS = [
-  { W: 960, H: 540, mode: "wide" },
-  { W: 500, H: 540, mode: "stack" },
-  { W: 500, H: 620, mode: "stack" },
-  { W: 960, H: 540, mode: "side", sceneW: 545 },
-  { W: 500, H: 620, mode: "stack", sceneH: 530 },
-];
-
-const start = (level, seed = 1, run = 0) =>
-  new Simulation(R.rules, L.createWorld(level, seed, run));
-const only = (r, level = 0) => {
-  const s = start(level);
-  s.world.rounds = [structuredClone(r)];
-  L.enter(s.world);
-  return s;
-};
-const go = (s, a) => {
-  const ev = [];
-  s.apply(a);
-  s.drain(ev);
-  return ev;
-};
-const packUp = (s, cart = {}) => {
-  for (const item of ["box", "one", "cup", "tray"])
-    if (L.shelfOf(s.world).includes(item))
-      go(s, { type: "cart", item, v: cart[item] ?? (item === "tray" ? 1 : 0) });
-};
-const finish = (s) => {
-  const ev = [];
-  for (let i = 0; i < 2000 && s.world.phase === "show"; i++) {
-    s.step(0);
-    s.drain(ev);
-  }
-  return ev.find((e) => e.type === "outcome");
-};
-const answer = (s, a) => {
-  if (a.cart) packUp(s, a.cart);
-  if (a.x !== undefined) go(s, { type: "slide", x: a.x });
-  const why = R.refuse(s.world, a.send);
-  assert.equal(why, "", `${JSON.stringify(R.round(s.world))} refused ${JSON.stringify(a)}: ${why}`);
-  go(s, { type: "commit", c: a.send });
-  return finish(s);
-};
-const keysOf = (r) =>
-  r.kind === "pack"
-    ? r.words
-    : r.kind === "eval"
-      ? "evalAsk"
-      : r.kind === "sort"
-        ? "sortAsk"
-        : null;
-const say = (key, vars) => {
-  for (const lang of ["en", "es"]) {
-    assert.ok(STRINGS[lang][key], `${lang}.${key} is missing`);
-    const out = STRINGS[lang][key].replace(/\{(\w+)\}/g, (_, v) => {
-      assert.ok(
-        vars?.[v] !== undefined && vars[v] !== null && !Number.isNaN(vars[v]),
-        `${lang}.${key} needs {${v}}`,
-      );
-      return vars[v];
-    });
-    assert.ok(out);
-  }
-};
-
-test("the levels: old ids stay on their lessons, the new ones are extra", () => {
-  const old = {
-    "word-crates": "6-5",
-    "assembly-line": "6-5",
-    "twin-lines": "6-6",
-    streamline: "6-14",
-  };
-  for (const [id, lesson] of Object.entries(old)) {
-    const l = CATALOG.find((x) => x.id === id);
-    assert.equal(l.lesson, lesson);
-    assert.ok(!l.extra);
-  }
-  for (const l of CATALOG) if (!old[l.id]) assert.equal(l.extra, true, l.id);
-  for (const lesson of ["6-5", "6-6", "6-8", "6-14", "6-15"])
-    assert.equal(CATALOG.filter((l) => l.lesson === lesson).length, 3);
-  assert.ok(
-    L.LEVELS.every(
-      (l, i) => l.id === CATALOG[i].id && l.rounds.length >= 3 && l.rounds.length <= 5,
-    ),
-  );
-});
-
-test("the reader agrees with ordinary arithmetic and takes ordinary student notation", () => {
-  for (const s of [
-    "2x + 5",
-    "5 + 2x",
-    "x + x + 3",
-    "3(x + 2)",
-    "2(2x + 1) + x + 3",
-    "4x − 3",
-    "3x + 2(x + 2) − 1",
-    "6 + x",
-  ]) {
-    const p = M.parse(s);
-    assert.deepEqual({ a: p.a, b: p.b }, linear(s), s);
-  }
-  for (const s of ["2X+5", "2·x+5", "2*x + 5", "x*2+5", "5+2x", " 2x  +  5 ", "2×x+5"])
-    assert.ok(M.same(M.parse(s), { a: 2, b: 5 }), s);
-  assert.ok(M.same(M.parse("(x+2)3"), { a: 3, b: 6 }));
-  for (const s of ["", "x +", "2 3", "y + 1", "3(x+2", "x x", "()", "+"])
-    assert.equal(M.parse(s), null, s);
-});
-
-test("the bot finishes every level by the real rules, and the Time Machine gives it back", () => {
-  CATALOG.forEach((c, i) => {
-    const s = start(i, 7);
-    const line = new Timeline(s);
-    for (let n = 0; !s.world.over; n++) {
-      assert.ok(n < 9, c.id);
-      const e = answer(s, solve(R.round(s.world)));
-      assert.equal(e.ok, true, `${c.id} ${JSON.stringify(R.round(s.world))} ${e.key}`);
-      say(e.key, e.vars);
-      assert.ok(JSON.parse(JSON.stringify(s.world)));
-      const ev = go(s, { type: "next" });
-      if (s.world.over) assert.ok(ev.some((x) => x.type === "complete"));
-    }
-    assert.equal(s.world.solved, s.world.rounds.length);
-    assert.ok(line);
+/** The independent evaluator: JavaScript's own arithmetic on the written text. */
+function js(text, letter, x) {
+  const s = text
+    .replace(/×/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/−/g, "-")
+    .replace(new RegExp(`(\\d|\\))\\s*(?=${letter}|\\()`, "g"), "$1*")
+    .replace(new RegExp(letter, "g"), `(${x})`);
+  return Function(`return ${s}`)();
+}
+/** What a chain of machines does, by the same independent road. */
+const chain = (line, x) =>
+  line.reduce((v, m) => js(`${v} ${m.op[0]} ${m.op.length > 1 ? x : m.k}`, "§", 0), x);
+const typed = (m, letter) => machineText(m, letter).replaceAll(" ", "");
+const right = (o) =>
+  platesOf(o).map((p) => {
+    if (p.type === "fixed") return "";
+    if (p.type === "machine") return typed(o.alt[p.slot], o.letter);
+    if (p.id === "predict") return String(o.predicted);
+    if (p.id === "value") return String(o.value);
+    return o.ans;
   });
-});
 
-test(`${SEEDS} deals of every level: solvable, readable, in bounds, and never already equal by luck`, () => {
-  CATALOG.forEach((c, i) => {
-    for (let seed = 1; seed <= SEEDS; seed++) {
-      const w = L.createWorld(i, seed, (seed % 5) + 1);
-      assert.deepEqual(
-        L.createWorld(i, seed, (seed % 5) + 1),
-        w,
-        "the same seed deals the same orders",
-      );
+// Strings: same keys in both languages, and only the prediction verdicts replace a shell string.
+assert.deepEqual(
+  Object.keys(STRINGS.en)
+    .filter((k) => k in CHROME.en)
+    .sort(),
+  ["predictHeld", "predictOff"],
+);
+assert.deepEqual(Object.keys(STRINGS.en).sort(), Object.keys(STRINGS.es).sort());
+for (const lang of ["en", "es"])
+  for (const [k, s] of Object.entries(STRINGS[lang])) {
+    assert.ok(
+      s.split(/[.!?](?:\s|$)/).filter(Boolean).length <= 2,
+      `${lang}.${k} is longer than two sentences`,
+    );
+  }
+
+assert.deepEqual(
+  LEVELS.map((l) => l.id),
+  ["word-crates", "assembly-line", "twin-lines", "streamline"],
+);
+assert.equal(lessonOf(LEVELS[2], "6-8"), "6-8");
+assert.equal(lessonOf(LEVELS[3], "6-15"), "6-15");
+assert.equal(lessonOf(LEVELS[0], "6-8"), "6-5");
+
+// Every choice of every family is true and solvable.
+for (const [key, f] of Object.entries(FAMILIES)) {
+  assert.ok(f.pick.length >= 2, key);
+  for (const choice of f.pick) {
+    const o = { key, ...f.make(choice) };
+    if (o.predict !== undefined) o.predicted = chain(o.target, o.predict);
+    const v = right(o);
+    assert.equal(refuse(o, v), null, `${key} ${choice}: ${v}`);
+    const r = judge(o, v);
+    assert.ok(r.ok, `${key} ${choice}: the right stamp is refused (${v})`);
+    for (const row of r.rows) assert.equal(row.got, row.want, `${key} ${choice}`);
+    if (o.kind === "words") {
+      for (const x of o.xs) {
+        const n = js(o.ans, o.letter, x);
+        assert.ok(Number.isInteger(n) && n >= 0, `${key} ${choice}: crate ${x} weighs ${n}`);
+      }
+    }
+    if (o.kind === "evaluate") assert.equal(js(o.ans, o.letter, o.n), o.value, `${key} ${choice}`);
+    if (o.target) {
+      for (const x of [...o.xs, 0, 11, 40])
+        assert.equal(chain(o.alt, x), chain(o.target, x), `${key} ${choice}`);
+      for (const x of o.xs) assert.ok(chain(o.target, x) >= 0, `${key} ${choice}: negative crate`);
       assert.equal(
-        new Set(w.rounds.map((r) => JSON.stringify(r))).size,
-        w.rounds.length,
-        `${c.id} seed ${seed} deals an order twice`,
+        js(write(o.target), "x", 7),
+        chain(o.target, 7),
+        `${key}: written form ${write(o.target)}`,
       );
-      for (const r of w.rounds) {
-        const s = only(r, i);
-        const a = solve(r);
-        const tag = `${c.id} seed ${seed} ${JSON.stringify(r)}`;
-        if (r.kind === "pack") {
-          const p = linear(r.want);
-          assert.deepEqual([p.a, p.b], asked(r), tag);
-          say(r.words, r.v);
-          for (const x of r.xs)
-            assert.ok(p.a * x + p.b >= 0 && p.a * x + p.b <= R.MAX.room, `${tag} at ${x}`);
-        } else if (keysOf(r)) say(keysOf(r), r);
-        if (r.kind === "eval") assert.ok(a.send.n > 0 && a.send.n <= R.MAX.room, tag);
-        if (r.kind === "sort") {
-          const p = linear(r.load);
-          assert.ok(p.a > 0 && p.b > 0, tag);
-          for (const x of r.xs) assert.ok(p.a * x + p.b <= R.MAX.room, tag);
-        }
-        if (r.kind === "share") assert.ok(!r.n || (r.a % r.n === 0 && r.b % r.n === 0), tag);
-        if (a.cart)
-          for (const [k, v] of Object.entries(a.cart))
-            assert.ok(Number.isInteger(v) && v <= R.MAX[k], tag);
-        const e = answer(s, a);
-        assert.equal(e.ok, true, `${tag} ${e.key}`);
+    }
+  }
+}
+
+// Over many seeds: a new deal is always new numbers.
+for (let seed = 1; seed <= 300; seed++)
+  LEVELS.forEach((level, l) =>
+    level.orders.forEach((_, at) => {
+      let last = "";
+      for (let deal = 0; deal < 6; deal++) {
+        const o = makeOrder(l, at, seed, deal);
+        const id = JSON.stringify({ ...o, deal: 0 });
+        assert.notEqual(id, last, `${level.id} ${at} seed ${seed} deal ${deal} repeats`);
+        last = id;
       }
-    }
-  });
-});
-
-test("weighing: a pair is always equal, or an x breaks it, and the lucky x is a real trap", () => {
-  const lucky = L.LEVELS[CATALOG.findIndex((c) => c.id === "lucky-x")].rounds;
-  let traps = 0;
-  for (const r of lucky) {
-    const [p, q] = [linear(r.left), linear(r.right)];
-    assert.equal(
-      p.a * r.start + p.b,
-      q.a * r.start + q.b,
-      "it balances where the student finds it",
-    );
-    if (p.a === q.a) continue;
-    traps++;
-    const s = only(r);
-    const v = p.a * r.start + p.b;
-    const e = answer(s, { x: r.start, send: { claim: "differ", l: v, r: v } });
-    assert.equal(e.key, "luckyTilt");
-    const t = only(r);
-    assert.equal(answer(t, { send: { claim: "same", a: p.a, b: p.b } }).key, "notSame");
-    assert.ok(
-      s.world.phase === "judged" && answer(s, solve(r)).ok,
-      "and it can be put right at once",
-    );
-  }
-  assert.ok(traps >= 2);
-});
-
-test("common mistakes fail in their own way, carry a real tag, and can be put right", () => {
-  const O = L.ORDERS;
-  const lv = (id) => CATALOG.findIndex((c) => c.id === id);
-  const cases = [
-    [O.twice(4), "word-crates", { cart: { box: 4, one: 2 }, send: { label: "4x + 2" } }, "swapped"],
-    [O.plain(2, 3), "word-crates", { cart: { box: 5 }, send: { label: "5x" } }, "merged"],
-    [O.plain(2, 3), "word-crates", { cart: { box: 2, one: 2 }, send: { label: "2x+2" } }, "few"],
-    [O.fewer(2, 3), "word-crates", { cart: { box: 3, one: 2 }, send: { label: "3x+2" } }, "many"],
-    [
-      O.friends(3, 2),
-      "order-traps",
-      { cart: { box: 3, one: 2 }, send: { label: "3x + 2" } },
-      "partial",
-      "algebra-distributive-partial",
-    ],
-    [
-      { kind: "eval", load: "3x + 2", x: 4 },
-      "assembly-line",
-      { send: { n: 9 } },
-      "missAdded",
-      "op-added-instead-of-multiplied",
-    ],
-    [
-      { kind: "eval", load: "2(x + 3)", x: 6 },
-      "assembly-line",
-      { send: { n: 15 } },
-      "missPartial",
-      "algebra-distributive-partial",
-    ],
-    [{ kind: "eval", load: "3x + 2", x: 4 }, "assembly-line", { send: { n: 20 } }, "roomMany"],
-    [
-      { kind: "fill", k: 3, a: 1, b: 2, sign: "3(x + 2)" },
-      "streamline",
-      { cart: { box: 3, one: 2 }, send: { label: "3x + 2" } },
-      "fillOnes",
-      "algebra-distributive-partial",
-    ],
-    [
-      { kind: "fill", k: 3, a: 1, b: 2, sign: "3(x + 2)" },
-      "streamline",
-      { cart: { box: 1, one: 6 }, send: { label: "x + 6" } },
-      "fillBoxes",
-      "algebra-distributive-partial",
-    ],
-    [
-      { kind: "fill", k: 3, a: 1, b: 2, sign: "3(x + 2)" },
-      "streamline",
-      { cart: { box: 4, one: 7 }, send: { label: "4x + 7" } },
-      "fillOver",
-    ],
-    [
-      { kind: "share", a: 8, b: 12, n: 0, sign: "8x + 12" },
-      "last-tray",
-      { cart: { tray: 2, box: 4, one: 6 }, send: { label: "2(4x + 6)" } },
-      "shareMore",
-      "factorization-stopped-early",
-    ],
-    [
-      { kind: "share", a: 3, b: 6, n: 3, sign: "3x + 6" },
-      "share-trays",
-      { cart: { tray: 3, box: 1, one: 6 }, send: { label: "3(x + 6)" } },
-      "shareShort",
-      "algebra-distributive-partial",
-    ],
-    [
-      { kind: "sort", load: "2x + 5 + 3x − 2", xs: [2, 4, 3] },
-      "jumbled-belt",
-      { send: { label: "8x" } },
-      "merged",
-    ],
-    [
-      { kind: "sort", load: "2(x + 3) + x", xs: [2, 4, 3] },
-      "pour-and-sort",
-      { send: { label: "3x + 3" } },
-      "partial",
-      "algebra-distributive-partial",
-    ],
-    [
-      { kind: "twin", left: "3(x + 2)", form: "flat", n: 0, xs: [3, 1, 5] },
-      "tray-labels",
-      { cart: { box: 3, one: 2 }, send: { label: "3x + 2" } },
-      "partialTwin",
-      "algebra-distributive-partial",
-    ],
-    [
-      { kind: "twin", left: "3x + 5", form: "first", n: 0, xs: [3, 1, 5] },
-      "swap-trap",
-      { cart: { box: 5, one: 3 }, send: { label: "5x + 3" } },
-      null,
-    ],
-    [
-      { kind: "twin", left: "3x + 5", form: "first", n: 0, xs: [3, 1, 5] },
-      "swap-trap",
-      { cart: { box: 5, one: 3 }, send: { label: "3 + 5x" } },
-      "swappedTwin",
-    ],
-  ];
-  for (const [r, id, wrong, key, tag] of cases) {
-    const s = only(r, lv(id));
-    if (key === null) {
-      packUp(s, wrong.cart);
-      assert.equal(R.refuse(s.world, wrong.send), "formFirst");
-      continue;
-    }
-    const e = answer(s, wrong);
-    assert.equal(e.ok, false);
-    assert.equal(e.key, key, JSON.stringify(r));
-    assert.equal(e.misconception, tag, key);
-    if (tag) assert.ok(known.includes(`"${tag}"`), tag);
-    say(e.key, e.vars);
-    assert.ok(answer(s, solve(r)).ok, `${key} can be put right at once`);
-  }
-});
-
-test("equivalent labels are all accepted where the task leaves the form open", () => {
-  for (const label of ["2x + 3", "3 + 2x", "x + x + 3", "x+x+1+2", "2X+3", "2*x+3"])
-    assert.ok(
-      answer(only(L.ORDERS.plain(2, 3)), { cart: { box: 2, one: 3 }, send: { label } }).ok,
-      label,
-    );
-  const i = CATALOG.findIndex((c) => c.id === "order-traps");
-  for (const [cart, label] of [
-    [{ tray: 3, box: 1, one: 2 }, "3(x + 2)"],
-    [{ box: 3, one: 6 }, "3x + 6"],
-    [{ box: 3, one: 6 }, "(2 + x) 3"],
-  ])
-    assert.ok(answer(only(L.ORDERS.friends(3, 2), i), { cart, send: { label } }).ok, label);
-});
-
-test("the crate and the label must agree, and a refusal never says right or wrong", () => {
-  const s = only(L.ORDERS.plain(2, 3));
-  const no = (label, why) => assert.equal(R.refuse(s.world, { label }), why);
-  no("2x + 3", "emptyCart");
-  packUp(s, { box: 2, one: 2 });
-  no("", "noLabel");
-  no("2x +", "badLabel");
-  no("2x + 3", "disagree");
-  no("2x + 2", "");
-  for (const key of [
-    "noCount",
-    "noClaim",
-    "noProof",
-    "noX",
-    "noWeights",
-    "emptyCart",
-    "noLabel",
-    "badLabel",
-    "disagree",
-    "formFirst",
-    "formOne",
-    "formTrays",
-    "formFlat",
-    "needTrays",
-    "formShare",
-    "notShort",
-  ])
-    say(key, { n: 3 });
-});
-
-test("the belt: like joins like, boxes and singles bounce, trays pour out, nothing is lost", () => {
-  const s = only(
-    { kind: "sort", load: "2(x + 3) + 4x − 1", xs: [2, 4, 3] },
-    CATALOG.findIndex((c) => c.id === "pour-and-sort"),
+    }),
   );
-  const total = () => s.world.groups.reduce((t, g) => [t[0] + g.k * g.a, t[1] + g.k * g.b], [0, 0]);
-  const before = total();
-  assert.ok(go(s, { type: "join", i: 0, j: 1 }).some((e) => e.type === "bounce" && e.tray));
-  go(s, { type: "pour", i: 0 });
-  assert.ok(go(s, { type: "join", i: 0, j: 1 }).some((e) => e.type === "bounce"));
-  assert.ok(go(s, { type: "join", i: 2, j: 0 }).some((e) => e.type === "joined"));
-  assert.ok(go(s, { type: "join", i: 2, j: 1 }).some((e) => e.type === "joined"));
-  assert.equal(s.world.groups.length, 2);
-  assert.deepEqual(total(), before);
-});
 
-test("everything fits and can be touched on every screen, and keys move every kind of round", () => {
-  CATALOG.forEach((c, i) => {
-    for (let seed = 0; seed < 40; seed++)
-      for (const r of L.createWorld(i, seed + 1, seed).rounds)
-        for (const view of VIEWS) {
-          const s = only(r, i);
-          const a = solve(r);
-          if (a.cart) packUp(s, a.cart);
-          const l = P.place(view, s.world);
-          for (const which of ["crate", "given"]) {
-            const g = P.spread(l, s.world, which);
-            if (!g.items.length) continue;
-            assert.ok(g.u >= 11, `${c.id} ${view.mode} ${which} unit ${g.u}: ${JSON.stringify(r)}`);
-            for (const p of g.groups)
-              assert.ok(
-                p.x >= -1 && p.x + p.w <= l.S + 1 && p.y >= 0 && p.y + p.h <= view.H,
-                `${c.id} ${view.mode} ${which}`,
-              );
-          }
-          for (const t of P.targets(l, s.world))
-            assert.ok(t.x >= -2 && t.x + t.w <= l.S + 12, `${c.id} ${t.id}`);
-        }
-    const s = start(i);
-    const was = JSON.stringify([s.world.x, s.world.n, s.world.sel]);
-    s.step(IN.RIGHT);
-    assert.notEqual(JSON.stringify([s.world.x, s.world.n, s.world.sel]), was, c.id);
+// Readings: equivalent forms pass, reversed ones fail and are named.
+const words = (key, choice) => ({ key, ...FAMILIES[key].make(choice) });
+const fewer = words("fewer", [12, "w", 0]); // 4 fewer than w
+assert.ok(judge(fewer, ["w − 4"]).ok);
+assert.ok(!judge(fewer, ["4 − w"]).ok);
+assert.equal(judge(fewer, ["4 − w"]).slip, "op-reversed-subtraction");
+assert.ok(judge(words("more", [3, "y"]), ["3+y"]).ok);
+assert.ok(judge(words("times", [6, "k"]), ["k×6"]).ok);
+assert.equal(judge(words("quotient", [3, "h"]), ["3÷h"]).slip, "op-reversed-division");
+const evalPlus = words("evalPlus", [3, 4, 5, "n"]);
+assert.ok(judge(evalPlus, ["3×4+5", "17"]).ok);
+assert.ok(!judge(evalPlus, ["34+5", "17"]).ok, "side by side is not substitution");
+assert.ok(!judge(evalPlus, ["17+0", "17"]).ok, "the numbers must be shown");
+assert.equal(judge(evalPlus, ["3×4+5", "27"]).slip, "order-of-operations-left-to-right");
+assert.equal(refuse(evalPlus, ["3n+5", "17"]).key, "putNumber");
+assert.equal(refuse(evalPlus, ["17", "17"]).key, "showSteps");
+assert.equal(refuse(fewer, [""]).key, "needAll");
+assert.equal(refuse(fewer, ["4−"]).key, "badExpr");
+assert.equal(parseExpr("2 3"), null);
+assert.equal(parseExpr("x3"), null);
+assert.equal(readMachine("÷0"), null);
+const spread = words("spread", [3, 4]);
+assert.equal(judge(spread, ["×3", "+4"]).slip, "algebra-distributive-partial");
+assert.ok(!judge(spread, ["+4", "×3"]).ok, "the old line again is not a different line");
+assert.ok(judge(spread, ["×3", "+12"]).ok);
+
+// A wrong line always shows a crate it gets wrong.
+for (let seed = 1; seed <= 200; seed++)
+  LEVELS.forEach((level, l) =>
+    level.orders.forEach((_, at) => {
+      const o = makeOrder(l, at, seed, 0);
+      const bad = platesOf(o).map((p) =>
+        p.type === "machine"
+          ? "+1"
+          : p.type === "number"
+            ? "1"
+            : p.type === "fixed"
+              ? ""
+              : o.kind === "evaluate"
+                ? "1+1"
+                : `${o.letter}+1`,
+      );
+      const r = judge(o, bad);
+      if (!r.ok && !r.copy)
+        assert.ok(
+          r.rows.some((row) => row.weight !== "ok"),
+          `${o.key} seed ${seed}`,
+        );
+    }),
+  );
+
+// The rules play a whole level; a miss deals again; the run replays the same.
+for (let l = 0; l < LEVELS.length; l++) {
+  const sim = new Simulation(rules, createWorld(l, 4242));
+  const line = new Timeline(sim);
+  const events = [];
+  const go = (a) => {
+    line.mark("x", { en: "x", es: "x" }, a);
+    sim.drain(events);
+  };
+  const run = () => {
+    for (let i = 0; i < 400 && sim.world.phase === "run"; i++) line.step(0);
+    sim.drain(events);
+  };
+  const first = sim.world.order;
+  go({
+    type: "commit",
+    v: platesOf(first).map((p) =>
+      p.type === "machine"
+        ? "+99"
+        : p.type === "number"
+          ? "0"
+          : p.type === "fixed"
+            ? ""
+            : first.kind === "evaluate"
+              ? "1+1"
+              : `${first.letter}+99`,
+    ),
   });
-});
+  run();
+  assert.equal(sim.world.phase, "judged");
+  assert.ok(!sim.world.ok);
+  go({ type: "next", deal: 1 });
+  assert.equal(sim.world.at, 0);
+  assert.equal(sim.world.miss, 1);
+  assert.notDeepEqual({ ...sim.world.order, deal: 0 }, first);
+  while (sim.world.phase !== "done") {
+    go({ type: "commit", v: right(sim.world.order) });
+    run();
+    assert.ok(sim.world.ok, `${LEVELS[l].id} ${sim.world.order.key}`);
+    go({ type: "next", deal: 0 });
+  }
+  assert.ok(events.some((e) => e.type === "complete"));
+  const outcomes = events.filter((e) => e.type === "outcome");
+  assert.equal(outcomes.length, LEVELS[l].orders.length + 1);
+  const replay = line.replay();
+  while (replay.pump());
+  assert.ok(replay.verify(), "replay drifted");
+  replay.end();
+}
+// Arrows only ask for another plate; they never touch the world.
+{
+  const sim = new Simulation(rules, createWorld(0, 1));
+  sim.step(IN.RIGHT);
+  const events = [];
+  sim.drain(events);
+  assert.deepEqual(events, [{ type: "nudge", d: 1 }]);
+}
 
-test("a guesser rarely wins", () => {
-  let seed = 99;
-  const rnd = (n) => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) >>> 8) % n;
-  let [won, tried] = [0, 0];
-  CATALOG.forEach((_, i) => {
-    for (let n = 0; n < 60; n++)
-      for (const r of L.createWorld(i, n + 1, n).rounds) {
-        const s = only(r, i);
-        const [a, b, k] = [1 + rnd(6), 1 + rnd(9), 2 + rnd(3)];
-        const trays = r.kind === "share" || r.form === "trays";
-        const [T, A, B] = trays ? [r.n || k, a, b] : [1, a, b];
-        const lab = r.form === "first" ? `${B} + ${A}x` : `${A}x + ${B}`;
-        const send =
-          r.kind === "eval"
-            ? { n: rnd(40) }
-            : r.kind === "weigh"
-              ? rnd(2)
-                ? { claim: "same", a, b }
-                : { claim: "differ", l: rnd(30), r: rnd(30) }
-              : { label: trays ? `${T}(${lab})` : lab };
-        if (r.kind === "weigh") go(s, { type: "slide", x: rnd(11) });
-        else if (r.kind !== "eval" && r.kind !== "sort") packUp(s, { box: A, one: B, tray: T });
-        tried++;
-        if (R.refuse(s.world, send)) continue;
-        go(s, { type: "commit", c: send });
-        if (finish(s).ok) won++;
-      }
-  });
-  assert.ok(won / tried < 0.06, `${won} of ${tried}`);
-});
-
-test("both languages have every line, and lines stay short", () => {
-  assert.deepEqual(Object.keys(STRINGS.en), Object.keys(STRINGS.es));
-  for (const lang of ["en", "es"])
-    for (const [k, v] of Object.entries(STRINGS[lang])) {
-      assert.ok(v.trim(), k);
-      if (k.startsWith("obj")) assert.ok(v.split(" ").length <= 12, `${lang}.${k} is long`);
+// Shortcuts that skip the mathematics, over many seeds: how often do they ship?
+const shortcuts = {
+  // The numbers in the order they are read, joined by one sign (the letter last or first).
+  "number + letter": (o) => `${o.nums[0]}+${o.letter}`,
+  "letter + number": (o) => `${o.letter}+${o.nums[0]}`,
+  "letter − number": (o) => `${o.letter}−${o.nums[0]}`,
+  "number × letter": (o) => `${o.nums[0]}${o.letter}`,
+  "read order, plus": (o) => `${o.nums[0]}${o.letter}+${o.nums[1] ?? 1}`,
+};
+const rates = {};
+for (const [name, guess] of Object.entries(shortcuts)) {
+  let won = 0;
+  let all = 0;
+  for (let seed = 1; seed <= 500; seed++)
+    for (let at = 0; at < 6; at++) {
+      const o = makeOrder(0, at, seed, 0);
+      o.nums = o.phrase.en.match(/\d+/g) || [];
+      if (!o.nums.length) continue;
+      all++;
+      const v = [guess(o)];
+      if (!refuse(o, v) && judge(o, v).ok) won++;
     }
-});
+  rates[name] = won / all;
+  assert.ok(won / all < 0.35, `${name} ships ${(100 * won) / all}% of word orders`);
+}
+// Constant guesses: the same stamp every time.
+let best = 0;
+for (let k = 1; k <= 12; k++)
+  for (const op of ["+", "×", "−"]) {
+    let won = 0;
+    let all = 0;
+    for (let seed = 1; seed <= 200; seed++)
+      for (const l of [1, 2, 3])
+        LEVELS[l].orders.forEach((_, at) => {
+          const o = makeOrder(l, at, seed, 0);
+          const v = platesOf(o).map((p) =>
+            p.type === "machine"
+              ? `${op}${k}`
+              : p.type === "number"
+                ? String(k)
+                : p.type === "fixed"
+                  ? ""
+                  : `x${op}${k}`,
+          );
+          all++;
+          if (!refuse(o, v) && judge(o, v).ok) won++;
+        });
+    best = Math.max(best, won / all);
+  }
+assert.ok(best < 0.03, `a constant guess ships ${best}`);
+console.log(
+  "shortcut win rates:",
+  Object.entries(rates)
+    .map(([k, v]) => `${k} ${(v * 100).toFixed(1)}%`)
+    .join(", "),
+  `| best constant ${(best * 100).toFixed(1)}%`,
+);
+
+// Nothing lies on anything else, at every supported size.
+const hit = (a, b) =>
+  a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
+for (const [vw, vh, touch] of [
+  [1366, 768, false],
+  [390, 844, true],
+  [360, 640, true],
+  [844, 390, true],
+  [844, 390, false],
+]) {
+  const v = stageLayout({ vw, vh, touch });
+  // As the game places it: one unit a pixel on touch layouts.
+  const W = v.mode === "wide" ? v.W : v.mode === "side" ? vw - 214 : vw;
+  const H = v.mode === "wide" ? v.H : v.mode === "stack" ? vh - v.bar : vh;
+  const scale = v.mode === "wide" ? v.scale : 1;
+  for (let n = 1; n <= 3; n++) {
+    const L = sceneLayout(W, H, v.mode, n);
+    const parts = [
+      ["board", L.board],
+      ["say", L.say],
+      ["keys", L.keys],
+      ["dock", L.dock],
+      ...L.heads.map((h, i) => [`plate${i}`, h]),
+    ];
+    for (const [a, r] of parts) {
+      assert.ok(
+        r.x >= 0 && r.y >= 0 && r.x + r.w <= W + 0.5 && r.y + r.h <= H + 0.5,
+        `${vw}x${vh} ${a} off stage ${JSON.stringify(r)}`,
+      );
+      for (const [b, s] of parts)
+        if (a < b) assert.ok(!hit(r, s), `${vw}x${vh} n=${n}: ${a} over ${b}`);
+    }
+    for (const h of L.heads)
+      assert.ok(
+        h.w * scale >= 44 && h.h * scale >= 36 && h.y + h.h < L.belt.y,
+        `${vw}x${vh} plate size ${JSON.stringify(h)}`,
+      );
+    const rows =
+      KEYPAD[L.cols].length === 19
+        ? Math.ceil((19 + (L.tall && L.cols === 6 ? 5 : 1)) / L.cols)
+        : 0;
+    assert.ok(
+      (L.keys.w / L.cols) * scale >= 44 && (L.keys.h / rows) * scale >= 40,
+      `${vw}x${vh} keys too small`,
+    );
+  }
+}
+console.log("expression-factory: ok");

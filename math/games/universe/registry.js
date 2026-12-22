@@ -125,10 +125,10 @@ export const GAMES = [
     id: "expression-factory",
     href: "/math/games/universe/games/expression-factory/",
     title: { en: "Expression Factory", es: "Fábrica de Expresiones" },
-    genre: { en: "Packing puzzle", es: "Rompecabezas de empaque" },
+    genre: { en: "Automation puzzle", es: "Rompecabezas de automatización" },
     tagline: {
-      en: "x is a sealed box of chocolates. Pack each order, write its expression, then open the boxes and count.",
-      es: "x es una caja cerrada de chocolates. Empaca cada pedido, escribe su expresión, abre las cajas y cuenta.",
+      en: "The production line is the expression. Build it, run crates of x through it, and prove two lines agree for every x.",
+      es: "La línea de producción es la expresión. Ármala, pasa cajas de x por ella y demuestra que dos líneas coinciden para cada x.",
     },
     unit: 6,
     lessons: ["6-5", "6-6", "6-8", "6-14", "6-15"],
@@ -237,18 +237,15 @@ export const GAMES = [
     id: "final-reality",
     href: "/math/games/universe/games/final-reality/",
     title: { en: "The Final Reality", es: "La Realidad Final" },
-    genre: { en: "Clockwork repair · year review", es: "Taller de relojería · repaso del año" },
+    genre: { en: "Boss adventure · year review", es: "Aventura final · repaso del año" },
     tagline: {
-      en: "The great machine that keeps the year has stopped. Fix its eight wheels, one idea from each unit, and set it all turning.",
-      es: "La gran máquina que lleva el año se paró. Arregla sus ocho ruedas, una idea de cada unidad, y ponla a girar.",
+      en: "The Unraveling Engine is tearing the world apart. Every shield ring is mathematics you already know. Bring it down.",
+      es: "El Motor del Desenredo está rompiendo el mundo. Cada anillo es matemática que ya conoces. Desármalo.",
     },
     // A review of Units 2-9, not one unit: listed under "Year review".
     unit: null,
     lessons: [],
-    standards: [
-      "6.DS.4", "6.AT.3", "6.AT.4", "6.GR.1", "6.GR.2", "6.AT.7",
-      "6.NOS.7", "6.NOS.9", "6.AT.8", "6.AT.11",
-    ],
+    standards: ["6.GR.2", "6.AT.7", "6.AT.2", "6.AT.9", "6.AT.8"],
     features: ["time-machine"],
   },
 ];

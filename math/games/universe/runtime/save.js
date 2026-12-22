@@ -85,11 +85,20 @@ export const FORMER_LEVELS = {
 };
 
 /**
+ * Games whose level worlds were replaced while keeping level ids. A checkpoint is a copy of a
+ * world, so one without this mark cannot be read; the level itself and all progress are kept.
+ * @type {Record<string, string>}
+ */
+export const LAYOUT = { "expression-factory": "3", "final-reality": "3" };
+
+/**
  * Put a saved game's positions onto this build's level list, by level id.
  * A checkpoint from a former layout is a world this build cannot read, so it is dropped.
  * @param {ReturnType<typeof emptyGameSave>} save @param {{ id: string }[]} levels
  */
-export function settleLevels(save, levels) {
+export function settleLevels(saved, levels) {
+  const stale = saved.checkpoint && saved.checkpoint.layout !== LAYOUT[saved.gameId];
+  const save = LAYOUT[saved.gameId] && stale ? { ...saved, checkpoint: null } : saved;
   const at = (id) => levels.findIndex((l) => l.id === id);
   if (save.levelId) {
     const i = at(save.levelId);

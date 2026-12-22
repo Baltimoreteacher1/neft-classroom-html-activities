@@ -1,208 +1,228 @@
-// Expression Factory — the orders of every level. No DOM.
+// Expression Factory — the orders. No DOM.
 //
-//   pack   words -> pack a crate and write its label          (6-5)
-//   eval   a packed crate and a value of x -> how many come out (6-5)
-//   weigh  two loads -> always equal, or an x that tilts them  (6-6)
-//   twin   a load -> the same load under a different label     (6-8)
-//   fill   trays k(ax + b) -> the loose stock that fills them  (6-14)
-//   share  a pile ax + b -> equal trays                        (6-14)
-//   sort   a jumbled belt -> like with like, the shortest label (6-15)
+// Every order is made from (seed, level, place, deal). A deal walks a list of
+// every number choice the order family allows, so the next deal always differs.
 //
-// The first visit deals the authored orders. "New numbers" deals fresh ones from `make`,
-// a pure function of the seed; every order it can deal is proven by the test.
+//   words     (6-5) an order in words: stamp the expression
+//   evaluate  (6-5) an expression and a value: stamp it with the number in, then its value
+//   build     (6-5) an order in symbols: set the machines (predict one crate first)
+//   identify  (6-5) a line is already built: stamp the expression it makes
+//   match     (6-5) an order in words: set the machines
+//   twin      (6-6, 6-8) an old line runs: build a different line equal for every x
+//   streamline (6-14, 6-15) a long old line: two machines equal to it
 
-import { CATALOG } from "./catalog.js";
-import { at, gcd, parse, write, writeTrays } from "./math.js";
+import { evaluate, write } from "./math.js";
 
-// ---------- one maker per kind of order ----------
-const pack = (words, v, want, xs) => ({ kind: "pack", words, v, want, xs });
-/** Words and the expression they ask for, kept side by side. */
-export const ORDERS = {
-  plain: (a, b) => pack("plain", { a, b }, write(a, b), [2, 5, 3]),
-  oneMore: (b) => pack("oneMore", { b }, write(1, b), [3, 6, 2]),
-  twice: (b) => pack("twice", { b }, write(2, b), [3, 5, 2]),
-  more: (b, a) => pack("more", { a, b }, write(a, b), [2, 4, 3]),
-  fewer: (c, a) => pack("fewer", { a, c }, write(a, -c), [3, 5, 4]),
-  taste: (b, a) => pack("taste", { a, b }, write(a, b), [2, 4, 3]),
-  friends: (k, b) => pack("friends", { k, b }, writeTrays(k, 1, b), [2, 4, 3]),
-  party: (k, a, b) => pack("party", { k, a, b }, write(k * a, b), [2, 4, 3]),
+export const LEVELS = [
+  {
+    id: "word-crates",
+    lesson: "6-5",
+    orders: ["more", "times", "fewer", "quotient", "moreProduct", "lessQuotient", "evalPlus", "evalMinus", "evalDivide"],
+  },
+  {
+    id: "assembly-line",
+    lesson: "6-5",
+    orders: ["buildPlus", "readTimes", "matchLess", "buildTwo", "readTwo", "matchTwo"],
+  },
+  { id: "twin-lines", lessons: ["6-6", "6-8"], lesson: "6-6", orders: ["spread", "gather", "spreadLess", "gatherLess"] },
+  { id: "streamline", lessons: ["6-14", "6-15"], lesson: "6-14", orders: ["like", "spreadMore", "tidy", "takeAway"] },
+];
+
+/** The lesson a level is evidence for: the one the student came from when the level serves it. */
+export const lessonOf = (level, launched) => (level.lessons?.includes(launched) ? launched : level.lesson);
+
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const combos = (...lists) => lists.reduce((all, list) => all.flatMap((c) => list.map((v) => [...c, v])), [[]]);
+const M = (op, k) => (k === undefined ? { op } : { op, k });
+const L = ["y", "m", "n", "p", "t", "k"];
+
+/** kind -> { pick: every number choice, make(choice) -> order } */
+export const FAMILIES = {
+  more: {
+    pick: combos(range(2, 9), L),
+    make: ([a, l]) => words(l, `${a} more than ${l}`, `${a} más que ${l}`, `${l} + ${a}`, range(2, 9)),
+  },
+  times: {
+    pick: combos(range(3, 9), L),
+    make: ([a, l]) => words(l, `The product of ${a} and ${l}`, `El producto de ${a} y ${l}`, `${a}${l}`, range(2, 9)),
+  },
+  fewer: {
+    // Half the time the letter is what is taken away: the words still say which.
+    pick: combos(range(10, 16), L, [0, 1]),
+    make: ([a, l, flip]) =>
+      flip
+        ? words(l, `${l} fewer than ${a}`, `${l} menos que ${a}`, `${a} - ${l}`, range(2, 9))
+        : words(l, `${a - 8} fewer than ${l}`, `${a - 8} menos que ${l}`, `${l} - ${a - 8}`, range(9, 15)),
+  },
+  quotient: {
+    pick: combos(range(2, 6), L),
+    make: ([a, l]) =>
+      words(l, `The quotient of ${l} and ${a}`, `El cociente de ${l} y ${a}`, `${l} / ${a}`, range(2, 8).map((v) => v * a)),
+  },
+  moreProduct: {
+    pick: combos(range(2, 6), range(2, 9), L).filter(([a, b]) => a !== b),
+    make: ([a, b, l]) =>
+      words(l, `${b} more than the product of ${a} and ${l}`, `${b} más que el producto de ${a} y ${l}`, `${a}${l} + ${b}`, range(2, 9)),
+  },
+  lessQuotient: {
+    pick: combos(range(2, 5), range(2, 7), L).filter(([a, b]) => a !== b),
+    make: ([a, b, l]) =>
+      words(
+        l,
+        `${b} less than the quotient of ${l} and ${a}`,
+        `${b} menos que el cociente de ${l} y ${a}`,
+        `${l} / ${a} - ${b}`,
+        range(8, 14).map((v) => v * a),
+      ),
+  },
+  evalPlus: {
+    pick: combos(range(3, 6), range(2, 7), range(3, 9), ["n", "x"]).filter(([a, n]) => a !== n),
+    make: ([a, n, b, l]) => evaluation(l, n, `${a}${l} + ${b}`, `${a} × ${n} + ${b}`, a * n + b, [a, n, b], a * (n + b)),
+  },
+  evalMinus: {
+    pick: combos(range(4, 7), range(3, 8), range(2, 9), ["m", "y"]).filter(([a, n]) => a !== n),
+    make: ([a, n, b, l]) => evaluation(l, n, `${a}${l} − ${b}`, `${a} × ${n} - ${b}`, a * n - b, [a, n, b], a * (n - b)),
+  },
+  evalDivide: {
+    pick: combos(range(2, 5), range(3, 8), range(2, 9), ["t", "d"]).filter(([a, q]) => a !== q),
+    make: ([a, q, b, l]) =>
+      evaluation(l, a * q, `${b} + ${l} ÷ ${a}`, `${b} + ${a * q} / ${a}`, b + q, [b, a * q, a], (b + a * q) / a),
+  },
+
+  buildPlus: {
+    pick: range(3, 9),
+    make: (a) => machines("build", [M("+", a)], [1, 2, 4], { predict: a === 5 ? 6 : 5 }),
+  },
+  readTimes: {
+    pick: range(3, 9),
+    make: (a) => ({ ...machines("identify", [M("*", a)], [2, 3, 5]), ans: `${a}x` }),
+  },
+  matchLess: {
+    pick: range(2, 7),
+    make: (a) => machines("match", [M("-", a)], [8, 10, 13], { phrase: { en: `${a} less than x`, es: `${a} menos que x` } }),
+  },
+  buildTwo: {
+    pick: combos(range(2, 5), range(2, 9)).filter(([a, b]) => a !== b),
+    make: ([a, b]) => machines("build", [M("*", a), M("+", b)], [1, 2, 4], { predict: a === 3 ? 5 : 3 }),
+  },
+  readTwo: {
+    pick: combos(range(2, 6), range(1, 9)).filter(([a, b]) => a !== b),
+    make: ([a, b]) => ({ ...machines("identify", [M("*", a), M("-", b)], [6, 7, 9]), ans: `${a}x - ${b}` }),
+  },
+  matchTwo: {
+    pick: combos(range(3, 6), range(2, 9)).filter(([a, b]) => a !== b),
+    make: ([a, b]) =>
+      machines("match", [M("*", a), M("-", b)], [3, 4, 6], {
+        phrase: { en: `${b} less than the product of ${a} and x`, es: `${b} menos que el producto de ${a} y x` },
+      }),
+  },
+
+  spread: {
+    pick: combos(range(2, 5), range(2, 9)),
+    make: ([k, a]) => machines("twin", [M("+", a), M("*", k)], [1, 2, 4], { alt: [M("*", k), M("+", k * a)] }),
+  },
+  gather: {
+    pick: combos(range(2, 5), range(2, 7)),
+    make: ([k, a]) => machines("twin", [M("*", k), M("+", k * a)], [1, 3, 5], { alt: [M("+", a), M("*", k)] }),
+  },
+  spreadLess: {
+    pick: combos(range(2, 6), range(1, 6)),
+    make: ([k, a]) => machines("twin", [M("-", a), M("*", k)], [7, 8, 10], { alt: [M("*", k), M("-", k * a)] }),
+  },
+  gatherLess: {
+    pick: combos(range(2, 5), range(2, 6)),
+    make: ([k, a]) => machines("twin", [M("*", k), M("-", k * a)], [7, 9, 11], { alt: [M("-", a), M("*", k)] }),
+  },
+
+  // x, then + x twice: the crate ends with three x's.
+  like: {
+    pick: combos(range(2, 8), range(2, 8)),
+    make: ([a, b]) =>
+      machines("streamline", [M("+x"), M("+", a), M("+x"), M("+", b)], [1, 3, 4], { slots: 2, alt: [M("*", 3), M("+", a + b)] }),
+  },
+  spreadMore: {
+    pick: combos(range(2, 5), range(2, 7)),
+    make: ([k, a]) =>
+      machines("streamline", [M("+", a), M("*", k), M("+x")], [1, 2, 5], { slots: 2, alt: [M("*", k + 1), M("+", k * a)] }),
+  },
+  tidy: {
+    pick: combos(range(2, 5), range(6, 12), range(2, 5)),
+    make: ([k, a, b]) =>
+      machines("streamline", [M("*", k), M("+", a), M("+x"), M("-", b)], [2, 3, 6], {
+        slots: 2,
+        alt: [M("*", k + 1), M("+", a - b)],
+      }),
+  },
+  takeAway: {
+    pick: combos(range(3, 6), range(2, 7)),
+    make: ([k, a]) =>
+      machines("streamline", [M("+", a), M("*", k), M("-x")], [1, 2, 4], { slots: 2, alt: [M("*", k - 1), M("+", k * a)] }),
+  },
 };
-const evaluate = (load, x) => ({ kind: "eval", load, x });
-/** `start` puts x somewhere before the student does: the lucky value, in the third level. */
-const weigh = (left, right, start = null) => ({ kind: "weigh", left, right, start });
-/** form: first (the singles first) | one (x once) | trays (n equal trays) | flat (no parentheses) */
-const twin = (left, form, n = 0) => ({ kind: "twin", left, form, n, xs: [3, 1, 5] });
-const fill = (k, a, b, turned = false) => ({ kind: "fill", k, a, b, sign: turned ? `${k}(${b} + ${write(a, 0)})` : writeTrays(k, a, b) });
-/** n: that many trays; 0: as many equal trays as the pile allows. */
-const share = (a, b, n = 0) => ({ kind: "share", a, b, n, sign: write(a, b) });
-const sort = (load) => ({ kind: "sort", load, xs: [2, 4, 3] });
 
-// ---------- the authored orders ----------
-const AUTHORED = {
-  "word-crates": [ORDERS.plain(2, 3), ORDERS.oneMore(5), ORDERS.twice(4), ORDERS.fewer(2, 3)],
-  "assembly-line": [evaluate("3x + 2", 4), evaluate("4x − 3", 5), evaluate("2(x + 3)", 6), evaluate("5 + 2x", 7)],
-  "order-traps": [ORDERS.taste(5, 3), ORDERS.friends(3, 2), ORDERS.fewer(6, 4), ORDERS.party(3, 2, 4)],
-  "twin-lines": [weigh("x + x + 3", "2x + 3"), weigh("2x + 4", "4x + 2"), weigh("5 + 3x", "2x + 5 + x")],
-  "tray-trucks": [weigh("2(x + 3)", "2x + 6"), weigh("3(x + 2)", "3x + 2"), weigh("2(2x + 1)", "3x + 2 + x")],
-  "lucky-x": [weigh("x + 6", "4x", 2), weigh("2x + 3x", "5x", 4), weigh("3x + 4", "5x", 2), weigh("2(x + 4)", "3x + 5", 3)],
-  "same-load": [twin("x + 4", "first"), twin("x + x + x + 2", "one"), twin("2x + 5 + x", "one"), twin("4 + x + 3 + x", "first")],
-  "tray-labels": [twin("3(x + 2)", "flat"), twin("2x + 8", "trays", 2), twin("2(3x + 1)", "flat"), twin("6x + 9", "trays", 3)],
-  "swap-trap": [twin("3x + 5", "first"), twin("2(x + 4)", "first"), twin("4x + 2 + x", "first")],
-  streamline: [fill(2, 1, 3), fill(3, 1, 2), fill(4, 2, 1)],
-  "share-trays": [share(3, 6, 3), share(4, 10, 2), share(6, 9)],
-  "last-tray": [fill(5, 1, 1), fill(3, 2, 4, true), share(4, 4), share(8, 12)],
-  "jumbled-belt": [sort("x + 3 + x + 2"), sort("2x + 5 + 3x − 2"), sort("4x + 6 − x + 1")],
-  "pour-and-sort": [sort("2(x + 3) + x"), sort("4 + 3(x + 1)"), sort("2(2x + 1) + x + 3")],
-  "never-merge": [sort("4x + 3 + 2x"), sort("x + 6 + x − 4"), sort("5x − x + 2"), sort("3x + 2(x + 2) − 1")],
-};
-
-// ---------- fresh numbers ----------
-/** @typedef {(lo: number, hi: number, not?: number[]) => number} Draw */
-/** @type {Record<string, (n: Draw) => any[]>} */
-export const MAKE = {
-  "word-crates": (n) => [ORDERS.plain(n(2, 4), n(2, 7)), ORDERS.oneMore(n(3, 9)), n(0, 1) ? ORDERS.twice(n(3, 9)) : ORDERS.more(n(5, 9), n(3, 4)), ORDERS.fewer(n(2, 4), n(2, 4))],
-  "assembly-line": (n) => [evaluate(write(n(2, 5), n(2, 9)), n(3, 7)), evaluate(write(n(3, 5), -n(2, 6)), n(3, 7)), evaluate(writeTrays(n(2, 4), 1, n(2, 5)), n(3, 6)), evaluate(`${n(4, 9)} + ${n(2, 4)}x`, n(4, 8))],
-  "order-traps": (n) => {
-    const a = n(2, 4);
-    const k = n(2, 4);
-    return [ORDERS.taste(n(5, 8), a), ORDERS.friends(k, n(2, 3)), ORDERS.fewer(n(5, 6), n(3, 4)), ORDERS.party(n(2, 3), 2, n(3, 6))];
-  },
-  "twin-lines": (n) => {
-    const b = n(2, 6);
-    const a = n(2, 4);
-    const c = n(1, 5, [a]);
-    const d = n(2, 7);
-    const e = n(1, 2);
-    const f = n(1, 2);
-    return [weigh(`x + ${b} + x`, `2x + ${b}`), weigh(write(a, c), write(c, a)), weigh(`${d} + ${write(e + f, 0)}`, `${write(e, 0)} + ${d} + ${write(f, 0)}`)];
-  },
-  "tray-trucks": (n) => {
-    const [k, b, q, c] = [n(2, 3), n(2, 4), n(2, 4), n(2, 3)];
-    const [r, d] = [n(2, 3), n(1, 2)];
-    return [weigh(writeTrays(k, 1, b), write(k, k * b)), weigh(writeTrays(q, 1, c), write(q, c)), weigh(writeTrays(r, 2, d), `${write(2 * r - 1, 0)} + ${r * d} + x`)];
-  },
-  "lucky-x": (n) => {
-    // Equal at x = m only: a·m + b = c·m, so b = (c − a)·m.
-    const lucky = (m) => {
-      const [a, up] = [n(1, 3), n(1, 2)];
-      return weigh(write(a, up * m), write(a + up, 0), m);
-    };
-    const [p, r, first] = [n(1, 3), n(2, 3), n(2, 4)];
-    const [m, b] = [n(2, 3), n(3, 5)];
-    return [lucky(first), weigh(`${write(p, 0)} + ${write(r, 0)}`, write(p + r, 0), n(2, 5)), lucky(n(2, 4, [first])), weigh(writeTrays(2, 1, b), write(3, 2 * b - m), m)];
-  },
-  "same-load": (n) => {
-    const [b, c, d, e, f] = [n(3, 9), n(2, 6), n(2, 6), n(1, 4), n(1, 4)];
-    return [twin(`x + ${b}`, "first"), twin(`x + x + ${c} + x`, "one"), twin(`${write(n(2, 3), 0)} + ${d} + x`, "one"), twin(`${e} + x + ${f} + x`, "first")];
-  },
-  "tray-labels": (n) => {
-    const [k, b, q, c] = [n(2, 4), n(2, 3), n(2, 4), n(2, 4)];
-    const p = n(2, 3);
-    return [twin(writeTrays(k, 1, b), "flat"), twin(write(q, q * c), "trays", q), twin(writeTrays(2, n(2, 4), n(1, 5)), "flat"), twin(write(2 * p, 3 * p), "trays", p)];
-  },
-  "swap-trap": (n) => {
-    const a = n(2, 4);
-    const b = n(3, 7, [a]);
-    const [k, c] = [n(2, 3), n(2, 4)];
-    const d = n(2, 6);
-    return [twin(write(a, b), "first"), twin(writeTrays(k, 1, c), "first"), twin(`${write(n(2, 5), 0)} + ${d} + x`, "first")];
-  },
-  streamline: (n) => [fill(2, 1, n(2, 5)), fill(3, 1, n(2, 4)), fill(n(3, 4), 2, n(1, 2))],
-  "share-trays": (n) => {
-    const [k, b, c] = [n(2, 4), n(2, 4), n(1, 2)];
-    const g = n(2, 3);
-    return [share(k, k * b, k), share(4, 4 + 4 * c + 2, 2), share(2 * g, 3 * g)];
-  },
-  "last-tray": (n) => {
-    const [k, g, m] = [n(3, 6), n(3, 5), n(2, 3)];
-    return [fill(k, 1, 1), fill(n(2, 3), 2, n(3, 5), true), share(g, g), share(2 * 2 * m, 4 * (m === 2 ? n(1, 2) * 2 - 1 : n(1, 2)))];
-  },
-  "jumbled-belt": (n) => {
-    const c = n(4, 7);
-    return [sort(`x + ${n(2, 5)} + ${write(n(1, 2), 0)} + ${n(1, 4)}`), sort(`${write(n(2, 3), 0)} + ${c} + ${write(n(1, 3), 0)} − ${n(1, 3)}`), sort(`${write(n(3, 5), 0)} + ${n(3, 6)} − x + ${n(1, 3)}`)];
-  },
-  "pour-and-sort": (n) => [sort(`${writeTrays(2, 1, n(2, 4))} + ${write(n(1, 3), 0)}`), sort(`${n(2, 5)} + ${writeTrays(3, 1, n(1, 2))}`), sort(`${writeTrays(2, 2, n(1, 2))} + x + ${n(2, 5)}`)],
-  "never-merge": (n) => [
-    sort(`${write(n(2, 4), 0)} + ${n(3, 6)} + ${write(n(2, 3), 0)}`),
-    sort(`x + ${n(5, 8)} + x − ${n(2, 4)}`),
-    sort(`${write(n(3, 5), 0)} − x + ${n(2, 5)}`),
-    sort(`${write(n(1, 3), 0)} + ${writeTrays(2, 1, n(2, 3))} − ${n(1, 3)}`),
-  ],
-};
-
-export const LEVELS = CATALOG.map(({ id, lesson }) => ({ id, lesson, rounds: AUTHORED[id] }));
-
-/** A small seeded generator (mulberry32) that never touches the world's own. */
-function dealer(seed) {
-  let s = seed >>> 0;
-  const next = () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return (lo, hi, not = []) => {
-    let v;
-    do v = lo + Math.floor(next() * (hi - lo + 1));
-    while (not.includes(v));
-    return v;
-  };
+function words(letter, en, es, ans, values) {
+  const n = values.length;
+  return { kind: "words", letter, phrase: { en, es }, ans, xs: [values[0], values[Math.floor(n / 2)], values[n - 1]] };
 }
 
-/** The orders of a level: run 0 is authored, every other run is dealt from the seed. */
-export function roundsOf(index, seed, run = 0) {
-  const L = LEVELS[index];
-  if (!run) return structuredClone(L.rounds);
-  return MAKE[L.id](dealer(seed * 31 + run * 7919 + index * 101));
+function evaluation(letter, n, show, sub, value, parts, slip) {
+  return { kind: "evaluate", letter, show, n, ans: sub, value, parts, slip, xs: [n] };
 }
 
-/** Which things stand on the shelf. The same ones for a whole level, so the shelf gives nothing away. */
-const SHELF = {
-  "word-crates": ["box", "one", "cup"],
-  "order-traps": ["box", "one", "cup", "tray"],
-  "same-load": ["box", "one", "tray"],
-  "tray-labels": ["box", "one", "tray"],
-  "swap-trap": ["box", "one", "tray"],
-  streamline: ["box", "one"],
-  "share-trays": ["box", "one", "tray"],
-  "last-tray": ["box", "one", "tray"],
-};
-export const shelfOf = (w) => SHELF[LEVELS[w.level].id] || NONE;
-const NONE = [];
+function machines(kind, target, xs, extra = {}) {
+  const slots = extra.slots ?? target.length;
+  return { kind, letter: "x", target, slots, xs, show: write(target), alt: target, ...extra };
+}
 
-/** The loads on a belt or a truck as they are written: one group per term. */
-export const groupsOf = (text) => parse(text).terms.map((p) => (p.br ? { k: p.br.k, a: p.br.a, b: p.br.b } : { k: 1, a: p.a, b: p.b }));
+function mix(...n) {
+  let h = 0x811c9dc5;
+  for (const v of n) h = Math.imul(h ^ (v | 0), 0x01000193) >>> 0;
+  return (h ^ (h >>> 13)) >>> 0;
+}
 
-export function createWorld(index, seed, run = 0) {
-  const w = {
+export function makeOrder(level, at, seed, deal) {
+  const key = LEVELS[level].orders[at];
+  const f = FAMILIES[key];
+  const n = f.pick.length;
+  const stride = n % 31 ? 31 : 37;
+  const index = (mix(seed, level, at) + deal * stride) % n;
+  const order = { key, deal, ...f.make(f.pick[index]) };
+  if (order.predict !== undefined) order.predicted = evaluate(order.target, order.predict).n;
+  return order;
+}
+
+/**
+ * The plates an order offers, left to right: machines to set (or machines already
+ * built, `fixed`), and plates to stamp a number or an expression on.
+ */
+export function platesOf(o) {
+  if (o.kind === "words") return [{ id: "expr", type: "expr" }];
+  if (o.kind === "evaluate") return [{ id: "sub", type: "expr" }, { id: "value", type: "number" }];
+  if (o.kind === "identify")
+    return [...o.target.map((_, i) => ({ id: `m${i}`, type: "fixed", slot: i })), { id: "expr", type: "expr" }];
+  const list = Array.from({ length: o.slots }, (_, i) => ({ id: `m${i}`, type: "machine", slot: i }));
+  if (o.predict !== undefined) list.push({ id: "predict", type: "number" });
+  return list;
+}
+
+export function createWorld(level, seed, { at = 0, deal = 0, launched = "" } = {}) {
+  return {
+    v: 2,
     rng: seed >>> 0 || 1,
+    seed: seed >>> 0,
     tick: 0,
-    level: index,
-    rounds: roundsOf(index, seed, run),
-    at: 0,
-    solved: 0,
-    over: 0,
+    level,
+    lesson: lessonOf(LEVELS[level], launched),
+    at,
+    total: LEVELS[level].orders.length,
+    order: makeOrder(level, at, seed, deal),
+    phase: "set", // set | run | judged | done
+    t: 0,
+    miss: 0,
+    ok: false,
+    text: [],
+    line: [],
+    rows: [],
+    p: { x: 0, y: 0, w: 0, h: 0, face: 1 },
   };
-  enter(w);
-  return w;
 }
-
-/** Set the room for the round `w.at`. */
-export function enter(w) {
-  const r = w.rounds[w.at];
-  w.phase = "set"; // set | show | judged
-  w.cart = { k: 1, a: 0, b: 0, c: 0 };
-  w.groups = r.kind === "sort" ? groupsOf(r.load) : [];
-  w.x = r.kind === "weigh" ? r.start : null;
-  w.n = null;
-  w.sel = 0;
-  w.hold = 0;
-  w.misses = 0;
-  w.label = "";
-  w.res = null;
-  w.t = 0;
-}
-
-/** Everything a load can be asked: its value, and the greatest number of equal trays. */
-export { at, gcd, parse };

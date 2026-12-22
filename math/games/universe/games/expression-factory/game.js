@@ -1,48 +1,122 @@
-// EXPRESSION FACTORY — writing, evaluating and matching expressions (6-5, 6-6, 6-8, 6-14, 6-15).
+// EXPRESSION FACTORY — a press hall that runs on expressions (6-5, 6-6, 6-8, 6-14, 6-15).
 //
-// x is a sealed box: every box in an order holds the same unknown number of chocolates.
-// The student packs boxes, loose chocolates, empty cups and trays, writes the label, and
-// sends it. Then the boxes open, for one x after another, and the count is what it is.
+// The student stamps mathematics on the line's own plates with its keys, then
+// pulls the lever. Crates carrying a value of the letter ride the belt, every
+// machine changes the number on them, and the scale at the end weighs each one.
+// A line right for one crate and wrong for another shows exactly which fail.
 
-import { el } from "../../runtime/chrome.js";
-import { action } from "../../runtime/controls.js";
-import { Hands } from "../../runtime/hands.js";
-import * as panels from "../../runtime/panels.js";
+import { el, setView } from "../../runtime/chrome.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { CATALOG } from "./catalog.js";
-import { CSS, Desk } from "./desk.js";
-import { createWorld, LEVELS, shelfOf } from "./levels.js";
-import { crateLoad, givenLoad, inside, place, roomAt, shelfSpot, slideAt, sliderX, spread, targets } from "./place.js";
-import { drawScene, Stage } from "./render.js";
-import { mechanicOf, refuse, round, rules, shownX } from "./rules.js";
+import { createWorld, LEVELS, lessonOf, platesOf } from "./levels.js";
+import { KEYPAD, sceneLayout } from "./layout.js";
+import { machineText } from "./math.js";
+import { Stage } from "./render.js";
+import { mechanicOf, refuse, rules } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
-const LESSONS = ["6-5", "6-6", "6-8", "6-14", "6-15"];
-const KEY = { box: "a", one: "b", cup: "c", tray: "k" };
+const CSS = `.caption,.prompt,.toast,.touch{display:none!important}
+.xf{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
+.frame[data-view=stack] .xf,.frame[data-view=side] .xf{inset:auto;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh)}
+.xf>*,.xf .plate{position:absolute}
+.xf button{pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.xf .board{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2px 10px;line-height:1.15;background:linear-gradient(180deg,#1c4a57,#0b2b36);border:3px solid #c9932f;border-radius:14px;box-shadow:0 6px 16px rgba(2,13,18,.5),inset 0 1px 0 rgba(255,240,200,.35)}
+.xf .board small{color:#f2b84b;font-weight:700;font-size:14px}
+.xf .board h2{margin:0;color:#fff6e0;font-size:clamp(20px,2.4vw,32px);text-wrap:balance;white-space:pre-wrap}
+.xf .board h2.long{font-size:clamp(17px,1.9vw,23px)}
+.xf .board span{color:#cfe6e2;font-size:14px}
+.xf .plate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:1px 4px;min-width:0;min-height:44px;overflow:hidden;background:linear-gradient(180deg,#fbf3dc,#e7d9b4);color:#1d2a30;border:2px solid #7a5a22;border-radius:9px;box-shadow:inset 0 3px 8px rgba(80,55,15,.28)}
+.xf .plate small{font-size:14px;line-height:1.1;font-weight:700;color:#5a4318;white-space:nowrap}
+.xf .plate b{font-size:clamp(19px,2.2vw,28px);line-height:1.15;white-space:nowrap}
+.xf .plate b.long{font-size:clamp(15px,1.7vw,21px)}
+.xf .plate.fixed{background:linear-gradient(180deg,#d6e6e4,#a9c2c2);border-color:#3c5d62}
+.xf .plate.into{outline:4px solid #6fe3d8;outline-offset:6px}
+.xf .plate:disabled{opacity:1;cursor:default}
+.xf .say{display:flex;align-items:center;gap:8px;margin:0;padding:3px 12px;font-weight:700;font-size:clamp(14px,1.4vw,17px);line-height:1.25;background:rgba(5,24,32,.9);border:1px solid #3a7690;border-radius:14px 14px 14px 4px;color:#eef6f8;overflow:hidden}
+.xf .say b{color:#6fe3d8}
+.xf .say.bad{border-color:#ffb08f}
+.xf .keys{display:grid;gap:5px;grid-auto-rows:1fr;padding:6px;background:linear-gradient(180deg,#3c5b60,#213b41);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,240,200,.3),0 8px 20px rgba(2,13,18,.5)}
+.xf .keys button{min-width:0;min-height:0;padding:0;font-size:clamp(20px,2vw,28px);border-radius:10px}
+.xf .keys button.lever{grid-column:span 2;font-size:clamp(15px,1.3vw,19px);line-height:1.1;padding:0 4px}
+.frame[data-view=stack] .xf .keys{padding:0;background:none;box-shadow:none}
+.xf .keys[data-cols="6"] button.lever{grid-column:1/-1}
+.frame[data-view=stack] .xf .board h2{font-size:clamp(19px,5.6vw,30px)}
+.frame[data-view=stack] .xf .board h2.long{font-size:clamp(16px,4.5vw,22px)}
+.frame[data-view=stack] .xf .plate b{font-size:22px}
+.frame[data-view=stack] .xf .plate b.long{font-size:16px}
+.frame[data-view=stack] .xf .say{font-size:14px}
+:host([data-contrast]) .xf .board,:host([data-contrast]) .xf .say,:host([data-contrast]) .xf .keys{background:#000;border-color:#fff}
+:host([data-contrast]) .xf .plate{background:#fff;color:#000;border-color:#000}`;
 
-const mech = (id, act, relationship, stateChange, visible, evidence) => ({ id, action: act, relationship, stateChange, visible, evidence });
+const TYPED = { "-": "−", "*": "×", "/": "÷", "+": "+", "(": "(", ")": ")" };
+const KEY_NAMES = { "÷": "divide", "×": "times", "−": "minus", "+": "plus", "⌫": "erase" };
+const OBJ = { words: "objWords", evaluate: "objEvaluate", build: "objBuild", match: "objMatch", identify: "objIdentify", twin: "objTwin", streamline: "objStreamline" };
+const TITLES = { words: "oWords", evaluate: "oEvaluate", build: "oBuild", match: "oMatch", identify: "oIdentify", twin: "oTwin", streamline: "oStreamline" };
+const HELLO = ["helloWords", "helloBuild", "helloTwin", "helloStream"];
+const mech = (id, action, relationship, stateChange, visible, evidence) => ({ id, action, relationship, stateChange, visible, evidence });
 
 class ExpressionFactory extends UniverseGame {
   static def = {
     id: "expression-factory",
     title: { en: "EXPRESSION FACTORY", es: "FÁBRICA DE EXPRESIONES" },
     tagline: {
-      en: "x is a sealed box of chocolates. Pack what each customer asks for, write the label, then open the boxes and count.",
-      es: "x es una caja cerrada de chocolates. Empaca lo que pide cada cliente, escribe la etiqueta, abre las cajas y cuenta.",
+      en: "The Algebra Works runs on expressions. Stamp the line, run the crates, and prove it works for every x.",
+      es: "La Fábrica de Álgebra funciona con expresiones. Graba la línea, pasa las cajas y demuestra que funciona para cada x.",
     },
     bed: "factory",
-    lessons: LESSONS,
+    lessons: ["6-5", "6-6", "6-8", "6-14", "6-15"],
     uses: {},
     concepts: [],
-    levels: CATALOG,
+    levels: [
+      {
+        id: "word-crates",
+        lesson: "6-5",
+        standard: "6.AT.6a",
+        title: { en: "Word Crates", es: "Cajas de palabras" },
+        discovery: {
+          en: "Key words name operations: sum means +, product means ×. To evaluate, put the number in for the letter, multiply first, then add or subtract.",
+          es: "Las palabras clave nombran operaciones: suma significa +, producto significa ×. Para evaluar, pon el número en lugar de la letra, multiplica primero y luego suma o resta.",
+        },
+      },
+      {
+        id: "assembly-line",
+        lesson: "6-5",
+        standard: "6.AT.6a",
+        title: { en: "Assembly Line", es: "Línea de ensamblaje" },
+        discovery: {
+          en: "An expression is a set of operations done to a number. Order matters: 3x + 2 means multiply by 3 first, then add 2.",
+          es: "Una expresión es un conjunto de operaciones que se le hacen a un número. El orden importa: 3x + 2 significa multiplicar por 3 primero y luego sumar 2.",
+        },
+      },
+      {
+        id: "twin-lines",
+        lesson: "6-6",
+        lessons: ["6-6", "6-8"],
+        standard: "6.AT.7",
+        title: { en: "Twin Lines", es: "Líneas gemelas" },
+        discovery: {
+          en: "Equivalent expressions give the same value for every x: 2(x + 3) and 2x + 6 are two lines that never disagree.",
+          es: "Las expresiones equivalentes dan el mismo valor para cada x: 2(x + 3) y 2x + 6 son dos líneas que nunca difieren.",
+        },
+      },
+      {
+        id: "streamline",
+        lesson: "6-14",
+        lessons: ["6-14", "6-15"],
+        standard: "6.AT.7",
+        title: { en: "Streamline", es: "Simplificar" },
+        discovery: {
+          en: "Combining like terms and the distributive property rebuild a long expression with fewer steps and the same value.",
+          es: "Combinar términos semejantes y la propiedad distributiva rehacen una expresión larga con menos pasos y el mismo valor.",
+        },
+      },
+    ],
     mechanics: [
-      mech("pack-order", "pack boxes, singles, empty cups or trays, and write the label", "words become a·x + b", "the crate goes to the counter", "the boxes open for three values of x and fill the customer's table, short or over", "accuracy decision with the label; tag for partial distribution"),
-      mech("make-room", "make room for a number of chocolates", "the expression evaluated at x", "the boxes open once", "chocolates fill the places, roll off, or leave places empty", "accuracy decision; tags for adding x and for partial distribution"),
-      mech("weigh-loads", "slide x, then claim always equal or name an x that tilts", "equivalent means equal for every x", "both trucks open their boxes", "the bridge balances or tilts by the difference", "accuracy decision with the proof"),
-      mech("relabel-load", "pack the same load and write it another way", "properties of operations keep the value", "two trucks stand on one bridge", "the bridge stays level for three values of x or tilts", "accuracy decision with the label"),
-      mech("fill-trays", "load loose stock for k equal trays", "k(ax + b) = kax + kb", "the stock is dealt tray by tray", "every place filled, places left empty, or goods left over", "accuracy decision; tag for partial distribution"),
-      mech("share-pile", "choose how many trays and what one holds", "ax + b = k(cx + d)", "the pile is dealt to the trays", "full trays and an empty floor, or a rest", "accuracy decision; tag for stopping before the greatest common factor"),
-      mech("sort-belt", "drag like onto like, pour out trays, write the shortest label", "like terms combine, unlike terms do not", "groups join or bounce off", "the labelled crate and the belt are counted for three values of x", "accuracy decision with the label"),
+      mech("words-to-symbols", "stamp the expression a phrase names", "key words name operations; fewer than and less than reverse the order", "crates ride the line stamped on the plate", "each crate shows what it weighs, too heavy, too light or right", "accuracy decision with the expression; tag op-reversed-subtraction or op-reversed-division"),
+      mech("evaluate-expression", "stamp the number in for the letter, then the value", "an expression has one value for each value of its variable", "the crate is weighed", "the value sits right, heavy or light on the scale", "accuracy decision; tag order-of-operations-left-to-right"),
+      mech("write-expression", "set each machine's sign and number", "the chain of machines is the expression", "each crate's number changes at every machine", "the scale takes right crates and rejects wrong ones", "accuracy decision; tag order-of-operations-left-to-right"),
+      mech("match-expression", "stamp a built line's expression, or build the line words describe", "a line and its written expression give every crate the same value", "the crates run", "line value and yours, crate for crate", "accuracy decision; any equivalent form counts"),
+      mech("equivalent-expressions", "build a different line beside the old one", "equivalent expressions agree for every x", "the same crates run", "old value and yours on each crate", "accuracy decision; tag algebra-distributive-partial"),
+      mech("simplify-expression", "rebuild a long line with two machines", "combine like terms; distribute", "the same crates through fewer machines", "old value and yours on each crate", "accuracy decision"),
     ],
   };
 
@@ -52,471 +126,432 @@ class ExpressionFactory extends UniverseGame {
     super();
     this.rules = rules;
     this.stage = new Stage();
-    /** What the finger carries: { item, x, y } or { group, x, y }. */
-    this.carry = null;
-    this.view_ = { stage: this.stage, t: (k, v) => this.t(k, v), carry: null, label: "", done: [], lang: "", reduced: false, lowfx: false, contrast: false, mode: "title" };
+    this.drafts = [];
+    this.sel = 0;
+    this.note = "";
+    this.sig = "";
+    this.asked = {};
+    this.cache = { mode: "", key: "" };
+    // The buttons stand on the drawn machines, so the picture does not lean in.
+    this.camera.push = () => {};
     const css = new CSSStyleSheet();
     css.replaceSync(CSS);
     this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, css];
-    this.desk = new Desk(this);
-    this.$("panel").before(this.desk.node);
-    this.canvas.addEventListener("keydown", (e) => this.typeAnywhere(e));
+    this.ui = {
+      board: el("div.board"),
+      say: el("p.say"),
+      keys: el("div.keys", { role: "group" }),
+    };
+    this.ui.root = el("div.xf", { hidden: true }, this.ui.board, this.ui.say, this.ui.keys);
+    this.$("hud").before(this.ui.root);
+    this.plateNodes = [];
+    this.addEventListener("keydown", (e) => this.typed(e), true);
     this.relayout();
   }
-  connectedCallback() {
-    super.connectedCallback();
-    if (this.hands) return;
-    const point = { x: 0, y: 0, tx: undefined, ty: undefined };
-    this.hands = new Hands(this, {
-      targets: (w) => targets(this.spot(), w),
-      grab: (id, p) => this.grab(id, p),
-      move: (id, p) => this.drag(id, p),
-      drop: (id, p, undo) => this.drop(id, p, undo),
-      tap: (id, p) => this.tap(id, p),
-      gesture: (w) => this.gesture(w, point),
-    });
-  }
-  disconnectedCallback() {
-    this.hands?.dispose();
-    this.hands = null;
-    super.disconnectedCallback();
-  }
-  spot() {
-    return place(this.view, this.world);
-  }
 
-  // ---------- the shell, for a game without a hero ----------
-  say(who, text, mood) {
-    super.say(who, text, mood);
-    this.spoken = text;
-    this.desk?.hear();
-  }
+  // ---------- the shell, for a game played on its plates ----------
   relayout() {
     super.relayout();
+    if (!this.ui) return;
     const v = this.view;
-    v.sceneW = v.mode === "side" ? Math.min(v.W, (window.innerWidth - 314 - v.x) / v.scale) : 0;
-    // On an upright tablet the desk needs the foot of the scene.
-    v.sceneH = v.mode === "stack" ? Math.min(v.H, Math.max(480, (window.innerHeight - 215 - v.y) / v.scale)) : 0;
-    this.$("touch").hidden = true; // the desk and the picture are the controls
-    if (this.subject) this.camera.setBounds(0, 0, v.W, v.H);
-    this.stage?.reset();
-    if (this.desk && this.mode === "play") this.desk.build();
+    this.$("touch").hidden = true;
+    if (v.mode !== "wide") {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      // One unit is one CSS pixel: the whole screen under the bar, or between the two side columns.
+      const x = v.mode === "side" ? 150 : 0;
+      const y = v.mode === "stack" ? v.bar : 0;
+      const w = v.mode === "side" ? vw - x - 64 : vw;
+      const h = vh - y;
+      Object.assign(v, { x, y, w, h, W: w, H: h, scale: 1, strip: 0, pads: 0 });
+      setView(w, h);
+      this.camera.resize(w, h);
+      const frame = this.$("frame");
+      for (const [k, n] of Object.entries({ sx: x, sy: y, sw: w, sh: h, strip: 0, pads: 0 })) frame.style.setProperty(`--${k}`, `${n}px`);
+      const dpr = this.settings.lowfx || this.plain ? 1 : Math.min(2, window.devicePixelRatio || 1);
+      this.camera.px = dpr;
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    if (this.subject) this.camera.setBounds(0, 0, this.view.W, this.view.H);
+    this.sig = "";
   }
   bounds() {
     return { x: 0, y: 0, w: this.view.W, h: this.view.H };
   }
-  /** What the arrow keys move: the shelf, the value of x, or the room on the table. */
-  focus(w) {
-    const c = w.cart;
-    return { x: w.at * 1000 + w.sel * 100 + (w.x ?? -1) + (w.n ?? 0), y: c.k * 1000 + c.a * 100 + c.b + c.c * 30 };
+  /** What the arrow keys move: which plate the keys stamp. */
+  focus() {
+    return { x: this.sel, y: 0 };
   }
   aim() {
     return { x: this.camera.viewW / 2, y: this.camera.viewH * 0.56, face: 0 };
   }
-  titleShot(_w, wide) {
+  titleShot() {
     const { W, H } = this.view;
-    return wide ? { x: 0, y: 0, zoom: 1.02, fx: 0, fy: 0 } : { x: W / 2, y: H * 0.46, zoom: 1, fx: 0.5, fy: 0.46 };
+    return { x: W / 2, y: H / 2, zoom: 1, fx: 0.5, fy: 0.5 };
   }
   progress(w) {
-    return [w.solved, w.rounds.length];
+    return [w.at + (w.phase === "done" ? 1 : 0), w.total];
   }
-  toast(text) {
-    if (text !== this.t("checkpointHit")) super.toast(text);
-  }
-  interactable() {
-    return null;
+  toast(t) {
+    if (t === this.t("checkpointHit")) return;
+    this.note = t;
   }
 
   // ---------- worlds and fresh numbers ----------
+  dealOf(level, at) {
+    return this.save.objects?.deals?.[`${level}:${at}`] | 0;
+  }
   createWorld(index, seed) {
-    const n = this.save?.objects?.runs?.[LEVELS[index].id] | 0;
-    return createWorld(index, seed, n && (this.seed % 9973) + n);
+    return createWorld(index, seed, { deal: this.dealOf(index, 0), launched: this.lesson });
   }
-  startLevel(index, checkpoint = null) {
-    // A level already finished keeps its idea and deals other numbers.
-    if (!checkpoint && this.save.completed.includes(LEVELS[index].id)) this.renew(index);
-    super.startLevel(index, checkpoint);
+  /** The level, with the lesson it is evidence for on this launch (6-8 opens the 6-6 level). */
+  get level() {
+    const l = this.def.levels[this.levelIndex];
+    return { ...l, lesson: lessonOf(l, this.lesson) };
   }
-  renew(index) {
-    const { id } = LEVELS[index];
-    const o = (this.save.objects ||= {});
-    o.runs ||= {};
-    o.runs[id] = (o.runs[id] | 0) + 1;
+  handle(e) {
+    super.handle(e.type === "outcome" ? { ...e, lesson: this.level.lesson } : e);
   }
+
   previewLevel(index) {
     super.previewLevel(index);
-    this.fresh();
+    this.clearPlates();
   }
-  fresh() {
-    this.carry = null;
-    this.desk?.fresh();
-    this.stage?.reset();
+  startLevel(index, checkpoint = null) {
+    // A save from the walking factory has no order in it: keep how far it had come.
+    let old = null;
+    if (checkpoint) {
+      const snap = JSON.parse(checkpoint.snapshot);
+      if (snap.v !== 2) old = snap;
+    }
+    super.startLevel(index, old ? null : checkpoint);
+    if (old?.rooms?.length) {
+      const share = old.rooms.filter((r) => r.done).length / old.rooms.length;
+      const at = Math.floor(share * this.world.total);
+      this.act("Back to your line", "De vuelta a tu línea", { type: "resume", at, deal: this.dealOf(index, at) });
+    }
   }
-  onLevelStart(_index, resumed) {
-    this.fresh();
-    const w = this.world;
-    // The label that was sent comes back with a saved crate.
-    if (resumed && w.label) this.desk.draft.label = w.label;
-    this.desk.build();
-    this.greet();
+  onLevelStart(index) {
+    this.clearPlates();
+    this.say("ori", this.t(HELLO[index]), "curious");
+    this.ui.keys.querySelector("button")?.blur();
+    this.canvas.focus({ preventScroll: true });
   }
   onRewind() {
-    this.fresh();
-    if (this.world.label) this.desk.draft.label = this.world.label;
-    this.desk.build();
-    this.keep();
+    this.clearPlates();
   }
-  /** One short word at the start of a round: how to move things, never what to answer. */
-  greet() {
-    const w = this.world;
-    const { id } = this.level;
-    const k = round(w).kind;
-    let key = `hi${k[0].toUpperCase()}${k.slice(1)}`;
-    if (k === "pack" && id === "order-traps") key = "hiPackTray";
-    else if (k === "pack" && w.at) key = "hiPack2";
-    else if (id === "lucky-x") key = "hiLucky";
-    const before = w.at && round({ ...w, at: w.at - 1 }).kind === k;
-    this.say("wren", this.t(before && key !== "hiLucky" && !(key === "hiPack2" && w.at === 3) ? "hiNext" : key), "curious");
+  clearPlates() {
+    this.drafts = [];
+    this.sel = 0;
+    this.note = "";
+    this.sig = "";
+    this.stage.stamps.length = 0;
   }
 
-  // ---------- level select: lessons first, then that lesson's three levels ----------
-  openVeil(node, cls = "") {
-    if (this.desk) this.desk.node.hidden = cls === "title" || this.mode === "done" || this.mode === "title";
-    if (cls === "title") node.querySelector('[role="group"]')?.replaceWith(this.levelPicker());
-    if (this.mode === "done") node.querySelector(".row")?.append(action(this.t("newNumbers"), () => this.startLevel(this.levelIndex)));
-    super.openVeil(node, cls);
-  }
-  closeVeil() {
-    super.closeVeil();
-    if (this.desk) this.desk.node.hidden = false;
-  }
-  levelPicker() {
-    const here = this.level.lesson;
-    const { levels } = this.def;
-    const go = (i) => {
-      this.levelIndex = i;
-      this.previewLevel(i);
-      panels.openTitle(this);
-    };
-    const pick = (label, on, click) => el("button", { type: "button", "aria-pressed": String(on), on: { click } }, label);
-    let n = 0;
-    return el(
-      "div",
-      null,
-      el(
-        "div.row.center.lessons",
-        { role: "group", "aria-label": this.t("lessons") },
-        LESSONS.map((l) => pick(this.t(`lesson${l}`), l === here, () => go(levels.findIndex((x) => x.lesson === l)))),
-      ),
-      el(
-        "div.row.center.levels",
-        { role: "group", "aria-label": this.t("mapTitle") },
-        levels.map((lv, i) => {
-          if (lv.lesson !== here) return null;
-          n++;
-          return pick(`${this.save.completed.includes(lv.id) ? "✓ " : ""}${n}. ${this.tx(lv.title)}`, i === this.levelIndex, () => go(i));
-        }),
-      ),
-    );
-  }
-
-  // ---------- actions ----------
-  /** Something done that is not a decision: it rewinds and replays, and is not listed. */
-  act(a, quiet = false) {
-    if (this.mode !== "play") return;
-    const was = this.world.phase;
-    this.timeline.mark("travel", { en: "Packed", es: "Empacó" }, a);
+  /** Something done that is not a decision: it rewinds and replays, and is not judged. */
+  act(en, es, a) {
+    this.timeline.mark("travel", { en, es }, a);
     this.timeline.resolve({ ok: true, key: "" });
     this.subject.drain(this.events);
     for (let i = 0; i < this.events.length; i++) this.handle(this.events[i]);
     this.events.length = 0;
-    this.touched(was, quiet);
   }
-  /** After a change by hand or key: the note goes, the numbers follow, the desk is rebuilt only if it must be. */
-  touched(was, quiet) {
-    const clean = this.desk.note && !quiet;
-    if (clean) this.desk.note = "";
-    if (was !== this.world.phase || clean || round(this.world).kind === "sort") this.desk.build();
-    else this.desk.sync();
-    if (was !== this.world.phase) this.refreshHud();
-    this.keep();
+
+  // ---------- the plates ----------
+  plates() {
+    let edit = 0;
+    return platesOf(this.world.order).map((p, i) => ({ ...p, i, edit: p.type === "fixed" ? -1 : edit++ }));
   }
-  /** The label is being written: the scene shows it, and an old miss is no longer the point. */
-  typed() {
-    if (this.desk.note) {
-      this.desk.note = "";
-      this.desk.node.querySelector(".bad")?.remove();
-    }
+  editable() {
+    return this.plates().filter((p) => p.type !== "fixed");
   }
-  commit() {
+  press(key) {
     const w = this.world;
-    if (this.mode !== "play" || w.phase === "show") return;
-    const c = this.desk.answer();
-    const bad = refuse(w, c);
+    if (this.mode !== "play") return;
+    if (key === "RUN") return this.lever();
+    if (w.phase !== "set") return;
+    const list = this.editable();
+    const plate = list[Math.min(this.sel, list.length - 1)];
+    const have = this.drafts[plate.i] || "";
+    if (key === "⌫") this.drafts[plate.i] = have.slice(0, -1);
+    else if (have.length < (plate.type === "machine" ? 4 : plate.type === "number" ? 4 : 16))
+      this.drafts[plate.i] = have + (key === "L" ? w.order.letter : key);
+    this.note = "";
+    this.sel = list.indexOf(plate);
+    this.audio.sfx("tick");
+  }
+  pick(edit) {
+    if (this.world.phase !== "set" || edit < 0) return;
+    this.sel = edit;
+  }
+  nudge(d) {
+    const n = this.editable().length + 1;
+    this.sel = (this.sel + d + n) % n;
+  }
+
+  /** Physical keys, caught before the walking controls see them. */
+  typed(e) {
+    if (this.mode !== "play" || e.altKey || e.ctrlKey || e.metaKey) return;
+    this.audio.unlock();
+    const onControl = e.composedPath()[0];
+    const tag = onControl?.tagName;
+    const inDeck = this.ui.root.contains(onControl);
+    const letter = this.world.order.letter;
+    let key = null;
+    if (/^\d$/.test(e.key)) key = e.key;
+    else if (e.key.toLowerCase() === letter || e.key.toLowerCase() === "x") key = "L";
+    else if (TYPED[e.key]) key = TYPED[e.key];
+    else if (e.key === "Backspace") key = "⌫";
+    else if (e.key === "Enter" && (onControl === this.canvas || onControl?.classList?.contains("plate") || (inDeck && !onControl.matches(":focus-visible")))) key = "RUN";
+    else if ((inDeck || tag !== "CANVAS") && (e.key === "ArrowLeft" || e.key === "ArrowRight") && inDeck) {
+      this.nudge(e.key === "ArrowLeft" ? -1 : 1);
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (!key) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.press(key);
+  }
+
+  lever() {
+    const w = this.world;
+    if (this.mode !== "play") return;
+    if (w.phase === "judged") return this.onward();
+    if (w.phase !== "set") return;
+    const plates = this.plates();
+    const v = plates.map((p) => this.drafts[p.i] || "");
+    const bad = refuse(w.order, v);
     if (bad) {
-      this.desk.note = this.t(bad, { n: round(w).n });
+      this.note = this.t(bad.key);
+      this.sel = plates[bad.plate].edit;
       this.audio.sfx("tick");
-      this.stage.shake(this.show.t);
-      this.desk.build();
       return;
     }
-    this.desk.note = "";
-    this.desk.typing = false;
-    const r = round(w);
-    const text = c.label ?? (r.kind === "eval" ? String(c.n) : c.claim === "same" ? `${c.a}x + ${c.b}` : `x = ${w.x}`);
-    this.decide("commit", { en: `Sent: ${text}`, es: `Envió: ${text}` }, { type: "commit", c }, { mechanic: mechanicOf(r), lesson: this.level.lesson, support: w.misses ? "retry" : undefined });
-    this.desk.build();
-    this.keep();
-    this.canvas.focus({ preventScroll: true });
-  }
-  /** Digits, x and signs typed while the picture has the keyboard still go to the field in hand. */
-  typeAnywhere(e) {
-    if (this.mode !== "play" || e.ctrlKey || e.metaKey || e.altKey) return;
-    const w = this.world;
-    if (e.key === "Enter") {
-      e.preventDefault();
-      if (w.phase === "judged" && w.res.ok) this.act({ type: "next" });
-      else if (w.phase === "show") this.act({ type: "skip" });
-      else this.commit();
-    } else if (/^[\dxX()]$/.test(e.key) && this.desk.last?.isConnected && w.phase !== "show") {
-      e.preventDefault();
-      this.desk.last.focus({ preventScroll: true });
-      this.desk.press(e.key);
+    this.note = "";
+    const said = plates.map((p) => (p.type === "fixed" ? "" : v[p.i])).filter(Boolean).join(", ");
+    const at = plates.findIndex((p) => p.id === "predict");
+    if (at >= 0) {
+      const choice = v[at];
+      const right = w.order.predicted;
+      this.prediction = { mechanic: "evaluate-expression", choice, judge: () => Number(choice) === right };
     }
-  }
-
-  // ---------- the finger and the mouse ----------
-  grab(id, p) {
-    if (id.startsWith("s:")) this.carry = { item: id.slice(2), from: "shelf", x: p.x, y: p.y };
-    else if (id.startsWith("c:")) this.carry = { item: { "c:box": "box", "c:one": "one", "c:cup": "cup" }[id], from: "crate", x: p.x, y: p.y };
-    else if (id.startsWith("g")) this.carry = { group: Number(id.slice(1)), x: p.x, y: p.y };
-    if (this.desk.typing) {
-      this.desk.typing = false;
-      this.desk.build();
-    }
-    this.audio.sfx("pickup", 0.5);
-  }
-  drag(id, p) {
-    if (this.carry) {
-      this.carry.x = p.x;
-      this.carry.y = p.y;
-      this.carry.far = true;
-    }
-    const w = this.world;
-    if (id === "slide") {
-      const x = slideAt(this.spot(), p.x);
-      if (x !== w.x) this.act({ type: "slide", x });
-    } else if (id === "room") {
-      const n = roomAt(this.spot(), p.x, p.y);
-      if (n !== w.n) this.act({ type: "room", n });
-    }
-  }
-  drop(id, p, undo) {
-    const c = this.carry;
-    this.carry = null;
-    if (undo || !c) return;
-    const w = this.world;
-    const l = this.spot();
-    if (c.group !== undefined) {
-      const s = spread(l, w, "crate");
-      const hit = s.groups.find((g) => g.of !== c.group && inside(g, p.x, p.y));
-      if (hit) this.act({ type: "join", i: c.group, j: hit.of });
-      return;
-    }
-    const over = inside(l.crate, p.x, p.y);
-    const now = w.cart[KEY[c.item]];
-    this.stage.from(c.item, p.x, p.y);
-    if (c.from === "shelf" && over) this.act({ type: "cart", item: c.item, v: now + 1 });
-    if (c.from === "crate" && !over) this.act({ type: "cart", item: c.item, v: now - 1 });
-  }
-  /** A tap does the same as the shortest drag: one more from the shelf, one less from the crate. */
-  tap(id, p) {
-    const w = this.world;
-    if (id.startsWith("s:")) {
-      const item = id.slice(2);
-      this.stage.from(item, p.x, p.y);
-      this.act({ type: "cart", item, v: w.cart[KEY[item]] + 1 });
-    } else if (id.startsWith("c:")) {
-      const item = { box: "box", one: "one", cup: "cup" }[id.slice(2)];
-      this.act({ type: "cart", item, v: w.cart[KEY[item]] - 1 });
-    } else if (id === "slide") this.act({ type: "slide", x: slideAt(this.spot(), p.x) });
-    else if (id === "room") this.act({ type: "room", n: roomAt(this.spot(), p.x, p.y) });
-    else if (id.startsWith("g") && w.groups[Number(id.slice(1))]?.k > 1) this.act({ type: "pour", i: Number(id.slice(1)) });
-  }
-  /** What the ghost hand acts out: the move, on something that gives nothing away. */
-  gesture(w, o) {
-    if (w.phase !== "set") return null;
-    const l = this.spot();
-    const { kind } = l;
-    o.tx = undefined;
-    o.ty = undefined;
-    if (kind === "weigh") {
-      if (w.x !== null && w.x !== round(w).start) return null;
-      o.x = sliderX(l, w.x ?? 0);
-      o.y = o.ty = l.slider.y;
-      o.tx = o.x + (o.x > l.S * 0.6 ? -110 : 110);
-    } else if (kind === "eval") {
-      if (w.n) return null;
-      o.x = l.rack.x + 14;
-      o.y = l.rack.y + 14;
-      o.tx = l.rack.x + l.rack.w * 0.7;
-      o.ty = o.y;
-    } else if (kind === "sort") {
-      const s = spread(l, w, "crate");
-      const tray = s.groups.find((g) => g.tray);
-      if (tray) {
-        o.x = tray.x + tray.w / 2;
-        o.y = tray.y + tray.h / 2;
-        return o;
-      }
-      const sort = (g) => (w.groups[g.of].a ? 1 : 0);
-      for (const a of s.groups)
-        for (const b of s.groups)
-          if (a.of < b.of && sort(a) === sort(b)) {
-            o.x = b.x + b.w / 2;
-            o.y = b.y + b.h / 2;
-            o.tx = a.x + a.w / 2;
-            o.ty = a.y + a.h / 2;
-            return o;
-          }
-      return null;
-    } else {
-      if (w.cart.a || w.cart.b) return null;
-      const p = shelfSpot(l, shelfOf(w).length, 0);
-      o.x = p.x + p.w / 2;
-      o.y = p.y + p.h / 2;
-      o.tx = l.crate.x + l.crate.w / 2;
-      o.ty = l.crate.y + l.crate.h * 0.45;
-    }
-    return o;
-  }
-
-  // ---------- events ----------
-  keep() {
-    if (this.mode !== "play" || this.world.over) return;
-    this.save.checkpoint = { level: this.levelIndex, id: `r${this.world.at}`, snapshot: this.subject.snapshot() };
+    // These numbers have now been tried: a miss, a reload or a rewind meets others.
+    this.save.objects ||= {};
+    this.save.objects.deals ||= {};
+    this.save.objects.deals[`${w.level}:${w.at}`] = w.order.deal + 1;
+    this.stage.stamps.length = 0;
+    this.decide(
+      "commit",
+      { en: `Stamped ${said}`, es: `Grabó ${said}` },
+      { type: "commit", v },
+      { mechanic: mechanicOf(w.order), lesson: this.level.lesson, support: w.miss ? "retry" : undefined, detail: { plates: v } },
+    );
     this.persist();
   }
+
+  /** After the scale has spoken: the next order, or the same one with new numbers. */
+  async onward() {
+    const w = this.world;
+    const kind = w.order.kind === "twin" ? "Twin" : w.order.kind === "streamline" ? "Stream" : "";
+    if (w.ok && kind && !this.asked[kind]) {
+      this.asked[kind] = true;
+      await this.explain({
+        prompt: this.t(`explain${kind}`),
+        frames: [this.t(`frame${kind}1`), this.t(`frame${kind}2`)],
+        mechanic: mechanicOf(w.order),
+      });
+      if (this.mode !== "play") return;
+    }
+    const at = this.world.ok ? Math.min(this.world.at + 1, this.world.total - 1) : this.world.at;
+    this.clearPlates();
+    this.act("Next order", "Siguiente pedido", { type: "next", deal: this.dealOf(this.world.level, at) });
+    this.persist();
+  }
+
   onEvent(e) {
-    const s = this.stage;
-    const a = this.audio;
-    const t = this.show.t;
     switch (e.type) {
-      case "packed":
-        a.sfx(e.item === "box" || e.item === "tray" ? "wood" : "tick", e.up ? 0.8 : 0.5);
-        if (!this.reduced && e.up) s.thump(t);
-        this.desk.sync();
+      case "nudge":
+        if (this.mode === "play") this.nudge(e.d);
         break;
-      case "select":
-        a.sfx("tick", 0.6);
-        this.desk.sync();
+      case "lever":
+        this.audio.sfx("power");
         break;
-      case "slid":
-        a.sfx("tick");
-        s.nudge();
-        this.desk.sync();
-        this.announce();
-        break;
-      case "room":
-        a.sfx("tick", 0.6);
-        this.desk.sync();
-        break;
-      case "joined":
-        a.sfx("wood");
-        s.thump(t);
-        break;
-      case "poured":
-        a.sfx("pour");
-        s.thump(t);
-        break;
-      case "bounce":
-        a.sfx("jump");
-        s.bounce(e.i, t);
-        this.say("wren", this.t(e.tray ? "bounceTray" : "bounce"), "worried");
-        break;
-      case "sent":
-        a.sfx("creak");
-        s.sent(t);
-        this.refreshHud();
-        break;
-      case "open":
-        a.sfx("open");
-        s.opened(t);
-        this.cues.play(t, [[0.5, () => a.sfx("pour", 0.7)]]);
+      case "stamp":
+        this.stage.stamp(e.k, this.show.t);
+        this.audio.sfx("lock");
         break;
       case "outcome":
-        s.judged(e.ok, t);
-        this.desk.build();
-        if (!this.reduced) this.party(e.ok);
-        if (!e.ok) a.sfx("heavy", 0.5);
-        this.refreshHud();
-        this.keep();
+        if (!e.ok) this.camera.kick(3);
+        else this.fx.burst("spark", this.view.W * 0.4, this.view.H * 0.55, { count: 18, speed: 190, color: 7 });
+        this.sig = "";
         break;
-      case "round":
-        this.fresh();
-        if (!this.reduced) this.wipe.open(0.35, 0.5);
-        this.desk.build();
-        this.greet();
-        this.refreshHud();
-        break;
-      default:
     }
-  }
-  party(ok) {
-    if (!ok) return;
-    const l = this.spot();
-    const x = l.kind === "weigh" || l.kind === "twin" ? l.S / 2 : l.rack.x + l.rack.w / 2;
-    this.fx.burst("confetti", x, l.H * 0.42, { count: 26, speed: 210, spread: 6, size: 6 });
   }
 
   // ---------- words ----------
   objective(w) {
-    const r = round(w);
-    if (w.phase === "show") return this.t("objShow");
-    if (w.phase === "judged") return this.t(w.res.ok ? "objDone" : "objMiss");
-    if (r.kind === "twin") return this.t({ first: "objFirst", one: "objOne", trays: "objTrays", flat: "objFlat" }[r.form], { n: r.n });
-    if (r.kind === "share") return this.t(r.n ? "objShareN" : "objShare", { n: r.n });
-    return this.t({ pack: "objPack", eval: "objEval", weigh: "objWeigh", fill: "objFill", sort: "objSort" }[r.kind], { x: r.x });
-  }
-  /** The customer's own words, or "". */
-  speech(w) {
-    const r = round(w);
-    if (r.kind === "pack") return this.t(r.words, r.v);
-    if (r.kind === "eval") return this.t("evalAsk", { x: r.x });
-    return r.kind === "sort" ? this.t("sortAsk") : "";
+    return this.t(OBJ[w.order.kind], { n: w.order.n, letter: w.order.letter });
   }
   describe(w) {
-    const r = round(w);
-    const names = (load) =>
-      load
-        .filter((g) => g.a || g.b || g.c)
-        .map((g) => this.desk.groupName(g))
-        .join(", ") || this.t("dNothing");
-    const out = [this.objective(w), this.speech(w), r.sign || ""];
-    const given = givenLoad(w);
-    if (given.length) out.push(this.t("dGiven", { what: names(given) }));
-    out.push(this.t("dCrate", { what: names(crateLoad(w)) }));
-    if (r.kind === "eval") out.push(this.t("dRoom", { n: w.n ?? 0 }));
-    const x = shownX(w);
-    if (x !== null) out.push(this.t("dX", { x }));
-    return out.filter(Boolean).join(" ");
+    return `${this.tx(this.level.title)}. ${this.title(w)}. ${this.objective(w)}`;
+  }
+  title(w) {
+    const o = w.order;
+    return this.t(TITLES[o.kind], { phrase: this.tx(o.phrase), show: o.show, letter: o.letter, n: o.n });
+  }
+  hint(w) {
+    if (w.phase !== "judged" || w.ok) return "";
+    const o = w.order;
+    const family = o.kind === "words" ? "words" : o.kind;
+    if (!w.miss) return this.t(`${family}1`);
+    return this.t(o.kind === "words" ? `${o.key}2` : `${family}2`, { x: w.rows.find((r) => r.weight !== "ok")?.x ?? o.xs[0] });
   }
 
-  // ---------- drawing ----------
+  // ---------- the deck ----------
+  place(node, r) {
+    const { W, H } = this.view;
+    node.style.left = `${(r.x / W) * 100}%`;
+    node.style.top = `${(r.y / H) * 100}%`;
+    node.style.width = `${(r.w / W) * 100}%`;
+    node.style.height = `${(r.h / H) * 100}%`;
+  }
+  layout() {
+    const { W, H, mode } = this.view;
+    const n = platesOf(this.world.order).length;
+    const key = `${W}:${H}:${mode}:${n}`;
+    if (this.cache.key !== key) this.cache = { key, value: sceneLayout(W, H, mode, n) };
+    return this.cache.value;
+  }
+
+  /** Bring the buttons up to date; nothing is rebuilt while the student's focus is on it. */
+  refreshDeck() {
+    const playing = this.mode !== "title" && this.mode !== "done";
+    this.ui.root.hidden = !playing;
+    if (!playing) return;
+    const w = this.world;
+    const o = w.order;
+    const L = this.layout();
+    const plates = this.plates();
+    const said = this.caption && this.caption.who !== "ori" ? "" : this.caption?.text || "";
+    const sig = [this.lang, w.level, w.at, o.deal, w.phase, w.miss, this.sel, this.drafts.join("|"), this.note, said, this.view.W, this.view.H].join();
+    if (sig === this.sig) return;
+    this.sig = sig;
+    const judged = w.phase === "judged";
+
+    // The order sign.
+    const title = this.title(w);
+    this.place(this.ui.board, L.board);
+    this.ui.board.replaceChildren(
+      el("small", null, this.t("order", { n: w.at + 1, total: w.total })),
+      el(title.length > 30 ? "h2.long" : "h2", null, title),
+      ...(o.kind === "evaluate" ? [] : [el("span", null, this.t("subNumbers", { letter: o.letter }))]),
+    );
+
+    // The plates.
+    while (this.plateNodes.length < plates.length) {
+      const i = this.plateNodes.length;
+      const b = el("button.plate", { type: "button", on: { click: () => this.pick(this.plates()[i]?.edit ?? -1) } }, el("small"), el("b"));
+      this.plateNodes.push(b);
+      this.ui.root.insertBefore(b, this.ui.say);
+    }
+    let machines = 0;
+    this.plateNodes.forEach((b, i) => {
+      const p = plates[i];
+      b.hidden = !p;
+      if (!p) return;
+      this.place(b, L.heads[i]);
+      const isMachine = p.type === "machine" || p.type === "fixed";
+      if (isMachine) machines++;
+      const label = isMachine ? this.t("machine", { n: machines }) : p.id === "predict" ? this.t("predictPlate", { x: o.predict }) : this.t(p.id);
+      const raw = p.type === "fixed" ? machineText(o.target[p.slot]) : w.phase === "set" ? this.drafts[p.i] || "" : w.text[p.i] || "";
+      const shown = p.type === "machine" && raw.length > 1 ? `${raw[0]} ${raw.slice(1)}` : raw;
+      b.firstChild.textContent = label;
+      b.lastChild.textContent = shown || "▁";
+      b.lastChild.className = shown.length > 7 ? "long" : "";
+      b.className = `plate ${p.type}${w.phase === "set" && p.edit === this.sel ? " into" : ""}`;
+      b.disabled = p.type === "fixed";
+      b.setAttribute("aria-label", `${label}: ${shown || this.t("emptyPlate")}`);
+      b.setAttribute("aria-pressed", String(w.phase === "set" && p.edit === this.sel));
+    });
+
+    // What is being said.
+    const hint = this.hint(w);
+    const verdict = judged ? this.t(w.ok ? "okRun" : w.copy ? "sameLine" : "missRun") : "";
+    const line = judged ? [verdict, this.note].filter(Boolean).join(" ") : this.note || (w.phase === "run" ? this.t("running") : said || this.objective(w));
+    this.place(this.ui.say, L.say);
+    this.ui.say.className = `say${judged && !w.ok ? " bad" : ""}`;
+    this.ui.say.replaceChildren(el("span", null, hint && !w.ok ? hint : line));
+
+    // The keys.
+    const keys = this.ui.keys;
+    this.place(keys, L.keys);
+    keys.setAttribute("aria-label", this.t("keys"));
+    if (keys.dataset.cols !== String(L.cols)) {
+      keys.dataset.cols = String(L.cols);
+      keys.style.gridTemplateColumns = `repeat(${L.cols},1fr)`;
+      keys.replaceChildren(
+        ...KEYPAD[L.cols].map((k) =>
+          el(k === "RUN" ? "button.lever.gold" : "button", { type: "button", "data-key": k, on: { click: () => this.press(k) } }),
+        ),
+      );
+    }
+    for (const b of keys.children) {
+      const k = b.dataset.key;
+      if (k === "RUN") {
+        b.textContent = this.t(!judged ? "lever" : w.ok ? (w.at + 1 < w.total ? "nextOrder" : "lastOrder") : "again");
+        b.disabled = w.phase === "run";
+        b.classList.toggle("into", this.sel >= this.editable().length);
+      } else {
+        b.textContent = k === "L" ? o.letter : k;
+        b.disabled = w.phase !== "set";
+        if (KEY_NAMES[k]) b.setAttribute("aria-label", this.t(KEY_NAMES[k]));
+        else b.removeAttribute("aria-label");
+      }
+    }
+  }
+
+  // ---------- picture ----------
   drawBackdrop() {}
   draw(ctx, w, t) {
-    const v = this.view_;
-    v.lang = this.lang;
-    v.carry = this.carry?.far ? this.carry : null;
-    v.label = this.desk.draft.label || "";
-    v.done = this.save.completed;
-    v.reduced = this.reduced;
-    v.lowfx = this.lowfx;
-    v.contrast = this.settings.contrast;
-    v.mode = this.mode;
-    v.speech = this.speech(w);
-    drawScene(ctx, w, t, this.spot(), v);
+    const plates = this.plates();
+    this.stage.draw(ctx, w, {
+      layout: this.layout(),
+      W: this.view.W,
+      H: this.view.H,
+      t,
+      mode: this.mode === "title" || this.mode === "done" ? this.mode : "play",
+      plates,
+      sel: this.sel,
+      words: (k, vars) => this.t(k, vars),
+    });
+  }
+  render(dt) {
+    const w = this.world;
+    // Numbers already tried are never dealt again, whatever brought the old ones back.
+    if (this.mode === "play" && w.phase === "set" && this.dealOf(w.level, w.at) > w.order.deal) {
+      this.clearPlates();
+      this.act("New numbers", "Números nuevos", { type: "redeal", deal: this.dealOf(w.level, w.at) });
+    }
+    super.render(dt);
+    this.refreshDeck();
+  }
+
+  /** For tests and the browser driver: what to stamp on each editable plate to ship this order. */
+  solution() {
+    const o = this.world.order;
+    const chain = (m) => machineText(m, o.letter).replaceAll(" ", "");
+    return this.editable().map((p) => {
+      if (p.type === "machine") return chain(o.alt[p.slot]);
+      if (p.id === "predict") return String(o.predicted);
+      if (p.id === "value") return String(o.value);
+      return o.ans.replaceAll(" ", "").replaceAll("-", "−").replaceAll("*", "×").replaceAll("/", "÷");
+    });
   }
 }
 
 define("ewl-expression-factory", ExpressionFactory);
+export { ExpressionFactory, LEVELS };
