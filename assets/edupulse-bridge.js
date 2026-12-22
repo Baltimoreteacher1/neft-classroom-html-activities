@@ -490,7 +490,7 @@
         stars: p.stars,
       };
       ensureCanvasCodeUI().then(function (ui) {
-        if (ui && typeof ui.show === "function") ui.show(data);
+        if (ui && typeof ui.show === "function") ui.show(data, p.card);
       });
     } catch (_e) {
       /* never break the activity */

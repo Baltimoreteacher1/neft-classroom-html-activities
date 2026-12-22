@@ -3,6 +3,9 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createWorld } from "../../math/games/universe/games/fraction-food-truck/levels.js";
+import * as truck from "../../math/games/universe/games/fraction-food-truck/render.js";
+import { rules } from "../../math/games/universe/games/fraction-food-truck/rules.js";
 import { Sequencer, ShowClock, Spring, strike } from "../../math/games/universe/runtime/feel.js";
 import { place } from "../../math/games/universe/runtime/labels.js";
 import { isViolet, PAL, parse, safe } from "../../math/games/universe/runtime/palette.js";
@@ -131,4 +134,47 @@ test("the kit palette cannot make violet, even in its shadows", () => {
         const s = parse(safe(`rgb(${r},${g},${b})`));
         assert.ok(!isViolet(s[0], s[1], s[2]), `safe(${r},${g},${b}) -> ${s}`);
       }
+});
+
+test("drawing the food truck leaves its world, and its replay, exactly as they were", () => {
+  const run = (draws) => {
+    const w = createWorld(0, 7);
+    const stage = new truck.Stage();
+    const ctx = sheet(1, 1).getContext("2d");
+    const view = {
+      stage,
+      cam: { x: 200, y: 40, viewW: 960 },
+      words: { ticket: "", groups: "", left: "" },
+      lines: () => ["a"],
+      lead: () => 1,
+      wide: () => 40,
+      board: () => ["b"],
+      groups: true,
+    };
+    const hashes = [];
+    let t = 0;
+    const tick = (n, a) => {
+      for (let i = 0; i < n; i++) {
+        t += 1 / 60;
+        const ev = [];
+        if (i === 0) rules.apply(w, a, ev);
+        rules.step(w, 0, 0, ev);
+        if (draws) {
+          const before = JSON.stringify(w);
+          for (const e of ev) {
+            if (e.type === "serve") stage.serve(t);
+            if (e.type === "outcome") stage.outcome(e, t);
+          }
+          truck.draw(ctx, w, t, view);
+          assert.equal(JSON.stringify(w), before, "a frame changed the world");
+        }
+      }
+      hashes.push(JSON.stringify(w));
+    };
+    for (const count of [5, 3, 4, 6]) tick(400, { type: "serve", count });
+    return hashes;
+  };
+  const drawn = run(true);
+  assert.deepEqual(drawn, run(false));
+  assert.equal(JSON.parse(drawn.at(-1)).current, 2, "the orders were really served");
 });

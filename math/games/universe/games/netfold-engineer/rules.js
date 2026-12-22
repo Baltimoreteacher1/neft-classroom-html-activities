@@ -9,9 +9,14 @@
 import { stepBody } from "../../runtime/physics.js";
 import { q } from "../../runtime/sim.js";
 import { closes, fold, prismSA, prismV, pyramidSA, squareNet } from "./geo3d.js";
-import { FACES, FLOOR, GRID, startOf } from "./levels.js";
+import { FACES, FLOOR, startOf } from "./levels.js";
+import { answerOf, manyAnswers, oneNumber, oneSheet, roll, sheetOf } from "./math.js";
 
 const JOB_TICKS = 150;
+/** After this many misses on a one-number bench, the customer sends a new order. */
+export const REORDER_AFTER = 5;
+
+export { answerOf, leastCardboard, oneSheet } from "./math.js";
 
 export function currentRoom(w) {
   const px = w.p.x + w.p.w / 2;
@@ -21,50 +26,77 @@ export function currentRoom(w) {
 }
 
 const same = (a, b) => a[0] === b[0] && a[1] === b[1];
-const touch = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
-
-/** Every square joined to the first one by full sides: one sheet of cardboard. */
-export function oneSheet(cells) {
-  const seen = [cells[0]];
-  for (let i = 0; i < seen.length; i++)
-    for (const c of cells) if (touch(seen[i], c) && !seen.some((s) => same(s, c))) seen.push(c);
-  return seen.length === cells.length;
-}
+const whole = (n) => Number.isInteger(n) && n >= 1;
+const inSteps = (n, step) => n > 0 && Math.abs(n / step - Math.round(n / step)) < 1e-9;
 
 /** Can this be built at all? null, or the reason it is refused (never a miss). */
 export function refusal(w, r, a) {
-  const whole = (n) => Number.isInteger(n) && n >= 1;
   if (r.kind === "net") {
     const c = a.cells || [];
+    const [cols, rows] = sheetOf(r);
     const legal =
       c.length === FACES &&
-      c.every((p, i) => p.every((n) => Number.isInteger(n) && n >= 0 && n < GRID) &&
-        !c.slice(0, i).some((s) => same(s, p))) &&
+      c.every(
+        (p, i) =>
+          p.every(Number.isInteger) &&
+          p[0] >= 0 &&
+          p[0] < cols &&
+          p[1] >= 0 &&
+          p[1] < rows &&
+          !c.slice(0, i).some((s) => same(s, p)),
+      ) &&
       startOf(w, r).every((s) => c.some((p) => same(s, p)));
     if (!legal) return "needSix";
+    if (c.some((p) => r.holes?.some((h) => same(h, p)))) return "needNoHole";
     return oneSheet(c) ? null : "needJoined";
   }
-  if (r.kind === "design") return a.dims?.length === 3 && a.dims.every(whole) && a.dims.every((n) => n <= 24) ? null : "needSides";
-  if (r.kind === "wrap") return a.value > 0 && a.value <= 200 ? null : "needArea";
-  if (!(a.value > 0 && a.value <= 60)) return "needVolume";
+  if (r.kind === "design" || r.kind === "paper")
+    return a.dims?.length === 3 && a.dims.every(whole) && a.dims.every((n) => n <= 24)
+      ? null
+      : "needSides";
+  if (r.kind === "shelf")
+    return a.dims?.length === 3 && a.dims.every((n) => inSteps(n, r.step) && n <= 24)
+      ? null
+      : r.step === 1
+        ? "needSides"
+        : "needHalves";
+  if (r.kind === "tent") {
+    if (!(a.dims?.length === 2 && a.dims.every(whole) && a.dims[0] <= 24 && a.dims[1] <= 40))
+      return "needTent";
+    return 2 * a.dims[1] > a.dims[0] ? null : "needTip";
+  }
+  if (r.kind === "wrap" || r.kind === "netarea")
+    return a.value > 0 && a.value <= 999 ? null : "needArea";
+  if (r.kind === "edge")
+    return inSteps(a.value, r.cube) && a.value <= 12 ? null : "needHeight";
+  if (!(a.value > 0 && a.value <= 999)) return "needVolume";
   const cubes = a.value / r.cube ** 3;
   return Math.abs(cubes - Math.round(cubes)) < 1e-9 ? null : "needCubes";
 }
 
-/** The least cardboard any whole-number box of this volume needs. */
-export function leastCardboard(volume) {
-  let least = Number.POSITIVE_INFINITY;
-  for (let l = 1; l <= volume; l++)
-    for (let b = 1; l * b <= volume; b++)
-      if (volume % (l * b) === 0) least = Math.min(least, prismSA(l, b, volume / (l * b)));
-  return least;
-}
+const near = (a, b) => Math.abs(a - b) < 1e-9;
 
-/** The right number for a bench: the area, the volume, or the least cardboard. */
-export function answerOf(r) {
-  if (r.kind === "wrap") return r.solid === "prism" ? prismSA(r.l, r.w, r.h) : pyramidSA(r.b, r.s);
-  if (r.kind === "fill") return prismV(r.l, r.w, r.h);
-  return leastCardboard(r.cubes);
+/** The site's misconception tag for a wrong number, only where the number shows it. */
+function slipOf(r, v) {
+  if (r.kind === "netarea" || (r.kind === "wrap" && r.solid === "prism")) {
+    if (near(v, prismV(r.l, r.w, r.h)) || near(v, r.l * r.w + r.l * r.h + r.w * r.h))
+      return "geom-surface-area-as-volume";
+  } else if (r.kind === "wrap" && r.solid === "pyramid") {
+    if (near(v, r.b * r.b + 4 * r.b * r.s)) return "geom-triangle-area-no-half";
+  } else if (r.kind === "wrap" && r.solid === "roof") {
+    if (near(v, 4 * r.b * r.s)) return "geom-triangle-area-no-half";
+  } else if (r.kind === "wrap" && r.solid === "tri") {
+    if (near(v, 2 * r.a * r.b + (r.a + r.b + r.c) * r.len)) return "geom-triangle-area-no-half";
+    if (near(v, ((r.a * r.b) / 2) * r.len)) return "geom-surface-area-as-volume";
+  } else if (r.kind === "wrap" && r.solid === "open") {
+    if (near(v, prismV(r.l, r.w, r.h))) return "geom-surface-area-as-volume";
+  } else if (r.kind === "fill") {
+    if (near(v, prismSA(r.l, r.w, r.h))) return "geom-surface-area-as-volume";
+    if (near(v, r.l + r.w + r.h)) return "geom-volume-added-dimensions";
+  } else if (r.kind === "edge") {
+    if (near(v, r.vol - r.l - r.w)) return "geom-volume-added-dimensions";
+  }
+  return undefined;
 }
 
 function judge(r, a) {
@@ -76,39 +108,72 @@ function judge(r, a) {
       key: res.ok ? "netOk" : res.why === "gap" ? "netGap" : "netOverlap",
     };
   }
-  const right = answerOf(r);
-  if (r.kind === "design") {
+  if (r.kind === "design" || r.kind === "shelf") {
+    const want = r.kind === "design" ? r.cubes : r.vol;
     const holds = prismV(...a.dims);
-    if (holds !== r.cubes)
-      return { ok: false, key: holds < r.cubes ? "designSmall" : "designBig" };
-    const ok = prismSA(...a.dims) === right;
+    if (!near(holds, want)) return { ok: false, key: holds < want ? "designSmall" : "designBig" };
+    if (r.kind === "shelf") {
+      const ok = a.dims.every((n) => n <= r.max);
+      return { ok, key: ok ? "shelfOk" : "shelfTall" };
+    }
+    const ok = prismSA(...a.dims) === answerOf(r);
     return { ok, key: ok ? "designOk" : "designMore" };
   }
-  const v = a.value;
-  const ok = Math.abs(v - right) < 1e-9;
-  if (r.kind === "wrap") {
+  if (r.kind === "paper" || r.kind === "tent") {
+    const area = r.kind === "paper" ? prismSA(...a.dims) : pyramidSA(...a.dims);
+    const ok = area === r.area;
     let misconception;
-    if (!ok && r.solid === "pyramid" && Math.abs(v - (r.b * r.b + 4 * r.b * r.s)) < 1e-9)
-      misconception = "geom-triangle-area-no-half";
-    if (!ok && r.solid === "prism" && Math.abs(v - prismV(r.l, r.w, r.h)) < 1e-9)
+    if (!ok && r.kind === "paper" && prismV(...a.dims) === r.area)
       misconception = "geom-surface-area-as-volume";
-    if (!ok && r.solid === "prism" && Math.abs(v - (r.l * r.w + r.l * r.h + r.w * r.h)) < 1e-9)
-      misconception = "geom-surface-area-as-volume";
-    return {
-      ok,
-      key: ok ? "wrapOk" : v < right ? "wrapShort" : "wrapOver",
-      misconception,
-    };
+    // Paper is fixed here: too big a solid runs out of it, too small leaves a flap.
+    return { ok, key: ok ? "paperOk" : area > r.area ? "paperShort" : "paperOver", misconception };
   }
-  let misconception;
-  if (!ok && Math.abs(v - prismSA(r.l, r.w, r.h)) < 1e-9)
-    misconception = "geom-surface-area-as-volume";
-  if (!ok && Math.abs(v - (r.l + r.w + r.h)) < 1e-9) misconception = "geom-volume-added-dimensions";
-  return {
-    ok,
-    key: ok ? "fillOk" : v < right ? "fillShort" : "fillOver",
-    misconception,
-  };
+  const right = answerOf(r);
+  const v = a.value;
+  const ok = near(v, right);
+  const misconception = ok ? undefined : slipOf(r, v);
+  if (r.kind === "wrap" || r.kind === "netarea")
+    return { ok, key: ok ? "wrapOk" : v < right ? "wrapShort" : "wrapOver", misconception };
+  if (r.kind === "edge")
+    return { ok, key: ok ? "edgeOk" : v < right ? "edgeShort" : "edgeTall", misconception };
+  return { ok, key: ok ? "fillOk" : v < right ? "fillShort" : "fillOver", misconception };
+}
+
+export const mechanicOf = (r) =>
+  r.kind === "net"
+    ? "net-topology"
+    : r.kind === "wrap" || r.kind === "netarea"
+      ? "surface-area"
+      : r.kind === "fill" || r.kind === "edge"
+        ? "volume"
+        : "optimize-material";
+
+/** Saves from before rooms carried their lesson. */
+const lessonOf = (r) =>
+  r.lesson ??
+  (r.kind === "net"
+    ? "5-6"
+    : r.kind === "wrap"
+      ? r.solid === "pyramid"
+        ? "5-8"
+        : "5-7"
+      : r.kind === "fill"
+        ? r.cube < 1
+          ? "5-10"
+          : "5-5"
+        : "5-7");
+
+/** A solution reduced to what makes it different from another one. */
+export function solutionKey(job) {
+  if (job.cells) {
+    const mx = Math.min(...job.cells.map((c) => c[0]));
+    const my = Math.min(...job.cells.map((c) => c[1]));
+    return job.cells
+      .map((c) => (c[1] - my) * 10 + (c[0] - mx))
+      .sort((a, b) => a - b)
+      .join(".");
+  }
+  return job.dims.length === 2 ? job.dims.join(".") : [...job.dims].sort((a, b) => a - b).join(".");
 }
 
 function stepJobs(w, ev) {
@@ -117,43 +182,35 @@ function stepJobs(w, ev) {
     if (!j || j.t >= JOB_TICKS) continue;
     j.t++;
     j.k = q(Math.min(1, j.t / (JOB_TICKS - 30)));
-    if (j.t === JOB_TICKS) {
-      const res = j.result;
-      ev.push({
-        type: "outcome",
-        ok: res.ok,
-        key: res.key,
-        // Only what the student already knows: never the answer or how far off.
-        vars: r.kind === "design" ? { cubes: r.cubes } : {},
-        mechanic:
-          r.kind === "net"
-            ? "net-topology"
-            : r.kind === "wrap"
-              ? "surface-area"
-              : r.kind === "fill"
-                ? "volume"
-                : "optimize-material",
-        lesson:
-          r.kind === "net"
-            ? "5-6"
-            : r.kind === "wrap"
-              ? r.solid === "pyramid"
-                ? "5-8"
-                : "5-7"
-              : r.kind === "fill"
-                ? r.cube < 1
-                  ? "5-10"
-                  : "5-5"
-                : "5-7",
-        misconception: res.misconception,
-        detail: { cells: j.cells, dims: j.dims, value: j.value },
-      });
-      if (res.ok) {
-        r.done = 1;
-        w.solids[r.gate].open = 1;
-        ev.push({ type: "solved", room: r.i });
-      }
+    if (j.t !== JOB_TICKS) continue;
+    const res = j.result;
+    ev.push({
+      type: "outcome",
+      room: r.i,
+      ok: res.ok,
+      key: res.key,
+      // Only what the student already knows: never the answer or how far off.
+      vars: r.kind === "design" ? { cubes: r.cubes } : {},
+      mechanic: mechanicOf(r),
+      lesson: lessonOf(r),
+      misconception: res.misconception,
+      detail: { cells: j.cells, dims: j.dims, value: j.value },
+    });
+    if (!res.ok) {
+      r.misses = (r.misses || 0) + 1;
+      continue;
     }
+    if (manyAnswers(r)) {
+      r.found ||= [];
+      const key = solutionKey(j);
+      if (!r.found.some((f) => f.key === key))
+        r.found.push({ key, cells: j.cells, dims: j.dims });
+    }
+    if (!r.done) {
+      r.done = 1;
+      w.solids[r.gate].open = 1;
+      ev.push({ type: "solved", room: r.i });
+    } else ev.push({ type: "another", room: r.i, count: r.found?.length ?? 1 });
   }
 }
 
@@ -175,11 +232,15 @@ function step(w, mask, prevMask, ev) {
   }
 }
 
+/** True when a bench's order can be swapped for a new one (no more guessing at this one). */
+export const canReorder = (r) =>
+  oneNumber(r) && !r.done && (r.misses || 0) >= REORDER_AFTER && (!r.job || r.job.t >= JOB_TICKS);
+
 function apply(w, a, ev) {
   const r = a.room !== undefined ? w.rooms[a.room] : null;
   switch (a.type) {
     case "build": {
-      if (r.done || (r.job && r.job.t < JOB_TICKS)) return;
+      if ((r.done && !manyAnswers(r)) || (r.job && r.job.t < JOB_TICKS)) return;
       const no = refusal(w, r, a);
       if (no) {
         ev.push({ type: "refuse", key: no });
@@ -195,6 +256,13 @@ function apply(w, a, ev) {
         result: judge(r, a),
       };
       ev.push({ type: "build", room: r.i, kind: r.kind });
+      return;
+    }
+    case "reorder": {
+      if (!canReorder(r)) return;
+      delete r.h;
+      Object.assign(r, roll(w, r), { job: null, misses: 0, tries: 0 });
+      ev.push({ type: "reorder", room: r.i });
       return;
     }
     case "travel":

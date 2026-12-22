@@ -39,6 +39,8 @@ export function report(game) {
     standard: level.standard || "",
     misconceptions: Object.keys(s.misconceptions),
     timestamp: Date.now(),
+    // How the completion-code card appears: in the game's language, once the ending has been seen.
+    card: { lang: game.lang, delay: 2200 },
   };
   const w = /** @type {any} */ (window);
   try {

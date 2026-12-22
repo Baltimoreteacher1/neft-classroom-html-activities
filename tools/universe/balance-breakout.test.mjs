@@ -10,17 +10,25 @@ import {
 import {
   balanced,
   cancelPairs,
+  clueValue,
   copies,
   equationText,
+  generate,
   groupProblem,
   isolated,
   nextMove,
   oneGroup,
+  roomSignature,
   side,
   solve,
+  subsetSums,
   weight,
 } from "../../math/games/universe/games/balance-breakout/math.js";
-import { isLevel, rules } from "../../math/games/universe/games/balance-breakout/rules.js";
+import {
+  isLevel,
+  roomShows,
+  rules,
+} from "../../math/games/universe/games/balance-breakout/rules.js";
 import { STRINGS } from "../../math/games/universe/games/balance-breakout/strings.js";
 import { rand, Simulation } from "../../math/games/universe/runtime/sim.js";
 import { Timeline } from "../../math/games/universe/runtime/timeline.js";
@@ -84,7 +92,7 @@ for (const L of LEVELS)
         `${L.id}: x = ${r.x} solves ${equationText(r.left, r.right)}`,
       );
       assert.ok(!isolated(r.left, r.right), `${L.id}: room does not start solved`);
-    } else {
+    } else if (r.mode === "keypad") {
       // keypad rooms start EMPTY on the right: the racks must hold a subset that balances.
       const blocks = r.racks.flatMap((k) => k.items.map((it) => it.v));
       const need = weight(r.left, r.x);
@@ -412,6 +420,400 @@ for (const li of [1, 2])
     }
   });
 assert.ok(lucky / tries < 0.05, `random play solved ${lucky} of ${tries} isolate rooms`);
+
+// ---------- the added levels ----------
+// Weighed here from scratch, with exact fractions, so nothing rests on math.js.
+const frac = (n, d = 1) => {
+  const g = (a, b) => (b ? g(b, a % b) : Math.abs(a));
+  const k = g(n, d) || 1;
+  return { n: (n / k) * Math.sign(d), d: Math.abs(d) / k };
+};
+const plus = (a, c) => frac(a.n * c.d + c.n * a.d, a.d * c.d);
+const pull = (items, x) =>
+  items.reduce((s, it) => {
+    const one =
+      it.k === "x"
+        ? frac(x)
+        : it.k === "half"
+          ? frac(x, 2)
+          : it.k === "part"
+            ? frac(it.n * x, it.d)
+            : it.k === "w"
+              ? frac(it.v)
+              : it.k === "b"
+                ? frac(-it.v)
+                : it.k === "nx"
+                  ? frac(-x)
+                  : frac(it.v, x);
+    return plus(s, one);
+  }, frac(0));
+const same = (a, c) => a.n === c.n && a.d === c.d;
+const truly = (r, x = r.x) => same(pull(r.left, x), pull(r.right, x));
+/** Every whole x in 1..200 that levels these pans. */
+const solutions = (r) => Array.from({ length: 200 }, (_, i) => i + 1).filter((x) => truly(r, x));
+const clueSolutions = (c) =>
+  Array.from({ length: 200 }, (_, i) => i + 1).filter((v) =>
+    c.op === "+"
+      ? v + c.n === c.total
+      : c.op === "-"
+        ? v - c.n === c.total
+        : c.op === "*"
+          ? v * c.n === c.total
+          : v === c.total * c.n,
+  );
+const sentence = (op, n, k) =>
+  op === "+" ? k + n : op === "-" ? k - n : op === "*" ? k * n : k / n;
+/** All locks the bench accepts for a crate of x: [op, n, other side]. */
+function locks(x, ops) {
+  const out = [];
+  for (const op of ops)
+    for (let n = op === "*" || op === "/" ? 2 : 1; n <= (op === "*" || op === "/" ? 12 : 20); n++) {
+      const total = sentence(op, n, x);
+      if (Number.isInteger(total) && total >= 1 && total <= 200) out.push([op, n, total]);
+    }
+  return out;
+}
+
+assert.deepEqual(
+  LEVELS.map((l) => [l.id, l.lesson, !!l.extra]),
+  [
+    ["counterweight", "8-1", false],
+    ["twin-crane", "8-2", false],
+    ["splitter", "8-3", false],
+    ["lockmaker", "8-1", true],
+    ["clue-forge", "8-1", true],
+    ["far-side", "8-2", true],
+    ["backfire", "8-2", true],
+    ["press-room", "8-3", true],
+    ["overload", "8-3", true],
+  ],
+  "saved games store a level by place: the first three keep theirs",
+);
+
+/** The first pan levels with a subset of rack blocks: put them on through the rules. */
+function loadRacks(sim, i, need) {
+  const r = () => sim.world.rooms[i];
+  const flat = r().racks.flatMap((k, ri) => k.items.map((it) => ({ ri, v: it.v })));
+  let chosen;
+  for (let m = 1; m < 1 << flat.length && !chosen; m++) {
+    const set = flat.filter((_, j) => m & (1 << j));
+    if (set.reduce((s, b) => s + b.v, 0) === need) chosen = set;
+  }
+  assert.ok(chosen, `racks make ${need}`);
+  for (const bl of chosen) {
+    sim.apply({
+      type: "rackTake",
+      room: i,
+      rack: bl.ri,
+      index: r().racks[bl.ri].items.findIndex((it) => it.v === bl.v),
+    });
+    sim.apply({ type: "put", room: i, pan: "right" });
+  }
+}
+/** Solve a room by its mathematics alone, through the real rules. */
+function solveIn(sim, i) {
+  const r = () => sim.world.rooms[i];
+  if (r().mode === "keypad") {
+    const need = pull(r().left, r().x).n;
+    loadRacks(sim, i, need);
+    sim.apply({ type: "keypad", room: i, value: solutions(r())[0] });
+  } else if (r().mode === "make") {
+    const [op, n, total] = locks(r().x, r().ops)[0];
+    sim.apply({ type: "make", room: i, op, n, total });
+  } else if (r().mode === "forge") {
+    const c = r().clue;
+    sim.apply({ type: "forge", room: i, op: c.op, first: "x", n: c.n, total: c.total });
+    const [v] = clueSolutions(c);
+    assert.ok(truly(r(), v), "the forged pans are level for the clue's number");
+    sim.apply({ type: "keypad", room: i, value: v });
+  } else finishIso(sim, i);
+  assert.equal(
+    r().solved,
+    1,
+    `${LEVELS[sim.world.level].id} room ${i} (run ${sim.world.run}) solves`,
+  );
+}
+function finishIso(sim, i) {
+  const r = () => sim.world.rooms[i];
+  for (let n = 0; n < 60 && !r().solved; n++) {
+    if (!isLevel(r())) {
+      sim.apply({ type: "reset", room: i });
+      continue;
+    }
+    const { key, vars } = nextMove(r().left, r().right);
+    const c = { left: side(r().left).c, right: side(r().right).c };
+    if (key === "stepHalf" || key === "stepParts") {
+      const k = key === "stepHalf" ? 2 : vars.n;
+      sim.apply({ type: "double", room: i, k, left: c.left * k, right: c.right * k });
+    } else if (key === "stepGroups")
+      sim.apply({
+        type: "divide",
+        room: i,
+        k: vars.n,
+        left: c.left / vars.n,
+        right: c.right / vars.n,
+      });
+    else if (key === "stepBalloon") sim.apply({ type: "craneAdd", room: i, v: vars.v });
+    else if (key === "stepDoor") {
+      const xs = solutions(r());
+      assert.equal(xs.length, 1);
+      sim.apply({ type: "keypad", room: i, value: xs[0] });
+    } else {
+      const other = side(r().left).a2 ? "right" : "left";
+      const items = r()[other];
+      if (r().balloons) {
+        sim.apply({ type: "craneBalloon", room: i, v: vars.v });
+        continue;
+      }
+      const index = items.findIndex((it) => it.v > vars.v);
+      if (!items.some((it) => it.v === vars.v)) {
+        if (index < 0) sim.apply({ type: "reset", room: i });
+        else
+          sim.apply({
+            type: "change",
+            room: i,
+            pan: other,
+            index,
+            a: vars.v,
+            b: items[index].v - vars.v,
+          });
+      }
+      sim.apply({ type: "craneRemove", room: i, v: vars.v });
+    }
+  }
+}
+
+// Every authored level, and 500 fresh sets of numbers each, solved and checked.
+for (const [li, L] of LEVELS.entries()) {
+  const authored = createWorld(li, 1);
+  const base = new Set(authored.rooms.map((r, i) => roomSignature(L.rooms[i])));
+  let repeatsAuthored = 0;
+  const seen = new Set();
+  for (let run = 0; run <= 500; run++) {
+    const fresh = run ? generate(L.id, run) : null;
+    if (run) {
+      assert.deepEqual(generate(L.id, run), fresh, `${L.id}: the same run gives the same rooms`);
+      assert.equal(fresh.length, L.rooms.length);
+      const sigs = fresh.map(roomSignature);
+      assert.equal(new Set(sigs).size, sigs.length, `${L.id} run ${run}: no two rooms alike`);
+      seen.add(sigs.join("|"));
+      if (sigs.every((s) => base.has(s))) repeatsAuthored++;
+    }
+    const sim = new Simulation(rules, createWorld(li, 7, run));
+    for (const [i, r] of sim.world.rooms.entries()) {
+      // Numbers stay on grade: whole, positive, small.
+      assert.ok(Number.isInteger(r.x) && r.x >= 3 && r.x <= 40, `${L.id} run ${run}: x = ${r.x}`);
+      for (const it of [...r.left, ...r.right])
+        if (it.v !== undefined) assert.ok(Number.isInteger(it.v) && it.v >= 1 && it.v <= 90);
+      if (r.mode === "isolate") {
+        assert.deepEqual(
+          solutions(r),
+          [r.x],
+          `${L.id} run ${run} room ${i}: one solution, the crate's weight`,
+        );
+        assert.ok(!isolated(r.left, r.right), "it does not start solved");
+      } else if (r.mode === "keypad") {
+        const sums = subsetSums(r.racks.flatMap((k) => k.items.map((it) => it.v)));
+        assert.equal(new Set(r.init.xs).size, 4, `${L.id} run ${run}: four crates to swap between`);
+        for (const x of r.init.xs)
+          assert.ok(sums.has(pull(r.left, x).n), `${L.id} run ${run}: racks balance ${x}`);
+      } else if (r.mode === "make") {
+        assert.equal(new Set(r.init.xs).size, 3);
+        for (const x of r.init.xs)
+          for (const op of r.ops)
+            assert.ok(locks(x, [op]).length >= (op === "/" ? 1 : 2), `${op} locks for ${x}`);
+        assert.ok(locks(r.x, r.ops).length >= 2, "more than one lock opens it");
+      } else
+        for (const c of r.init.clues) {
+          const [v] = clueSolutions(c);
+          assert.ok(
+            clueSolutions(c).length === 1 && v >= 3 && v <= 60,
+            `${L.id} run ${run}: clue ${c.op}${c.n}=${c.total}`,
+          );
+          assert.equal(clueValue(c), v);
+        }
+    }
+    for (const r of sim.world.rooms) solveIn(sim, r.i);
+  }
+  assert.ok(seen.size > 100, `${L.id}: only ${seen.size} different sets in 500 runs`);
+  assert.ok(
+    repeatsAuthored < 10,
+    `${L.id}: fresh numbers repeat the authored ones ${repeatsAuthored} times`,
+  );
+}
+
+// Two answers, both accepted, one level per lesson.
+{
+  // 8-1 Counterweight: 6 is 5 + 1 and also 1 + 2 + 3.
+  for (const set of [
+    [5, 1],
+    [1, 2, 3],
+  ]) {
+    const g = play(0);
+    for (const v of set) {
+      const rack = g.w().rooms[0].racks.findIndex((k) => k.items.some((it) => it.v === v));
+      g.act({
+        type: "rackTake",
+        room: 0,
+        rack,
+        index: g.w().rooms[0].racks[rack].items.findIndex((it) => it.v === v),
+      });
+      g.act({ type: "put", room: 0, pan: "right" });
+    }
+    g.act({ type: "keypad", room: 0, value: 6 });
+    assert.equal(g.w().rooms[0].solved, 1, `${set.join("+")} balances 6`);
+  }
+  // 8-1 Lockmaker: every lock the bench should accept is accepted, and no other.
+  const accept = new Set(locks(6, ["+", "-", "*", "/"]).map((l) => l.join()));
+  assert.ok(["+,3,9", "-,2,4", "*,2,12", "/,3,2"].every((l) => accept.has(l)));
+  for (const op of ["+", "-", "*", "/"])
+    for (let n = 1; n <= 20; n++)
+      for (let total = 1; total <= 130; total++) {
+        const sim = new Simulation(rules, createWorld(3, 1));
+        sim.apply({ type: "make", room: 0, op, n, total });
+        assert.equal(
+          !!sim.world.rooms[0].solved,
+          accept.has(`${op},${n},${total}`),
+          `6 ${op} ${n} = ${total}`,
+        );
+      }
+  // 8-2 Far side: two routes to x alone in 7 + x = 4 + 9 — tie the balloon, or split and lift.
+  const a = play(5);
+  a.act({ type: "craneBalloon", room: 2, v: 7 });
+  assert.equal(equationText(a.w().rooms[2].left, a.w().rooms[2].right), "x = 4 + 9 − 7");
+  const b2 = play(5);
+  b2.act({ type: "change", room: 2, pan: "right", index: 1, a: 7, b: 2 });
+  b2.act({ type: "craneRemove", room: 2, v: 7 });
+  assert.equal(equationText(b2.w().rooms[2].left, b2.w().rooms[2].right), "x = 4 + 2");
+  for (const g of [a, b2]) {
+    g.act({ type: "keypad", room: 2, value: 6 });
+    assert.equal(g.w().rooms[2].solved, 1);
+  }
+  assert.notDeepEqual(
+    a.w().rooms[2].trail,
+    b2.w().rooms[2].trail,
+    "the door remembers which way it was opened",
+  );
+  // 8-3 Press room: 4x = 20 in one press of ÷4, or ÷2 twice.
+  for (const route of [
+    [[4, 5]],
+    [
+      [2, 10],
+      [2, 5],
+    ],
+  ]) {
+    const g = play(7);
+    for (const [k, right] of route) g.act({ type: "divide", room: 0, k, right });
+    assert.equal(equationText(g.w().rooms[0].left, g.w().rooms[0].right), "x = 5");
+    assert.equal(g.w().rooms[0].trail.length, route.length);
+    g.act({ type: "keypad", room: 0, value: 5 });
+    assert.equal(g.w().rooms[0].solved, 1);
+  }
+}
+
+// Catch the mistake, 8-1: the words turned round really do not balance, and it is recoverable.
+{
+  const g = play(4);
+  const r = () => g.w().rooms[0];
+  g.act({ type: "keypad", room: 0, value: 13 });
+  assert.equal(g.last().key, "keypadNotBuilt", "knowing the number is not writing the equation");
+  g.act({ type: "forge", room: 0, op: "-", first: "n", n: 8, total: 5 });
+  assert.deepEqual(
+    [g.last().ok, g.last().key, g.last().misconception],
+    [false, "forgeOrder", "op-reversed-subtraction"],
+  );
+  assert.equal(roomShows(r()), "8 − x < 5");
+  assert.ok(!truly(r()), "8 − x does not weigh 5 with this crate");
+  // The second wrong sentence: a new clue, so running through the buttons does not work.
+  g.act({ type: "forge", room: 0, op: "+", first: "x", n: 8, total: 5 });
+  assert.equal(g.last().key, "forgeSwap");
+  assert.deepEqual(
+    [r().clue.n, r().clue.total, r().x, r().left.length, r().built],
+    [6, 7, 13, 0, 0],
+  );
+  g.act({ type: "forge", room: 0, op: "-", first: "x", n: 6, total: 7 });
+  g.act({ type: "keypad", room: 0, value: 13 });
+  assert.equal(r().solved, 1);
+  // Division: 4 ÷ x is a wafer and the pan flies up.
+  g.act({ type: "forge", room: 1, op: "/", first: "n", n: 4, total: 6 });
+  assert.equal(roomShows(g.w().rooms[1]), "4 ÷ x < 6");
+  assert.equal(g.last().misconception, "op-reversed-division");
+  g.act({ type: "forge", room: 2, op: "*", first: "x", n: 4, total: 6 });
+  assert.equal(roomShows(g.w().rooms[2]), "4x > 6");
+}
+// Catch the mistake, 8-2: the same operation again leaves the beam level and x further away.
+{
+  const g = play(6);
+  g.act({ type: "craneBalloon", room: 0, v: 4 });
+  assert.deepEqual(
+    [g.last().ok, g.last().misconception],
+    [false, "equation-not-inverse-operation"],
+  );
+  assert.equal(equationText(g.w().rooms[0].left, g.w().rooms[0].right), "x − 4 − 4 = 9 − 4");
+  assert.ok(isLevel(g.w().rooms[0]));
+  g.act({ type: "reset", room: 0 });
+  g.act({ type: "craneAdd", room: 0, v: 4 });
+  assert.equal(equationText(g.w().rooms[0].left, g.w().rooms[0].right), "x = 9 + 4");
+  // ...and one side only tips it.
+  g.act({ type: "take", room: 1, pan: "left", index: 1 });
+  assert.deepEqual([g.last().ok, g.last().key, g.last().vars.eq], [false, "tilted", "x < 14"]);
+}
+// Catch the mistake, 8-3: dividing a third again saws it smaller; multiplying 4x again overloads.
+{
+  const g = play(8);
+  const r = (i) => g.w().rooms[i];
+  g.act({ type: "divide", room: 0, k: 3, right: 2 });
+  assert.deepEqual(
+    [g.last().ok, g.last().key, equationText(r(0).left, r(0).right)],
+    [false, "dividedAway", "x/9 = 2"],
+  );
+  assert.ok(isLevel(r(0)));
+  g.act({ type: "double", room: 0, k: 9, right: 18 });
+  g.act({ type: "keypad", room: 0, value: 18 });
+  assert.equal(r(0).solved, 1);
+  g.act({ type: "double", room: 1, k: 4, right: 80 });
+  assert.deepEqual(
+    [g.last().ok, g.last().misconception, equationText(r(1).left, r(1).right)],
+    [false, "equation-not-inverse-operation", "16x = 80"],
+  );
+  g.act({ type: "divide", room: 1, k: 8, right: 10 });
+  g.act({ type: "divide", room: 1, k: 2, right: 5 });
+  g.act({ type: "keypad", room: 1, value: 5 });
+  assert.equal(r(1).solved, 1);
+}
+
+// Guessing at the bench or the forge is a losing plan.
+{
+  let tries = 0;
+  let lucky = 0;
+  for (const li of [3, 4])
+    for (let seed = 1; seed <= 200; seed++) {
+      const g = { rng: seed * 131 + li };
+      const sim = new Simulation(rules, createWorld(li, 1));
+      for (let n = 0; n < 12; n++)
+        sim.apply(
+          li === 3
+            ? {
+                type: "make",
+                room: 0,
+                op: pickOne(g, ["+", "-", "*", "/"]),
+                n: upTo(g, 12),
+                total: upTo(g, 40),
+              }
+            : {
+                type: "forge",
+                room: 0,
+                op: pickOne(g, ["+", "-", "*", "/"]),
+                first: pickOne(g, ["x", "n"]),
+                n: upTo(g, 12),
+                total: upTo(g, 12),
+              },
+        );
+      tries++;
+      if (li === 3 ? sim.world.rooms[0].solved : sim.world.rooms[0].built) lucky++;
+    }
+  assert.ok(lucky / tries < 0.08, `random building opened ${lucky} of ${tries}`);
+}
 
 // ---------- a room saved by an older build still plays ----------
 {

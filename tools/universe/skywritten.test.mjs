@@ -1,0 +1,674 @@
+// Skywritten: every stretch recomputed from its published numbers alone, wrong ideas
+// checked against the sky, and a bot that plays all twelve levels through the real rules.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const at = (p) => fileURLToPath(new URL(`../../math/games/universe/${p}`, import.meta.url));
+const { IN, Simulation } = await import(at("runtime/sim.js"));
+const { Timeline } = await import(at("runtime/timeline.js"));
+const L = await import(at("games/skywritten/levels.js"));
+const M = await import(at("games/skywritten/math.js"));
+const R = await import(at("games/skywritten/rules.js"));
+const H = await import(at("games/skywritten/hints.js"));
+const { STRINGS } = await import(at("games/skywritten/strings.js"));
+const { CATALOG } = await import(at("games/skywritten/catalog.js"));
+const taxonomy = JSON.parse(
+  readFileSync(
+    fileURLToPath(new URL("../../data/misconception-labels.json", import.meta.url)),
+    "utf8",
+  ),
+);
+const SEEDS = 500;
+const FILES = [
+  "catalog",
+  "game",
+  "hints",
+  "icons",
+  "levels",
+  "math",
+  "nela",
+  "props",
+  "render",
+  "rules",
+  "scenery",
+  "strings",
+  "view",
+];
+const source = Object.fromEntries(
+  FILES.map((f) => [f, readFileSync(at(`games/skywritten/${f}.js`), "utf8")]),
+);
+
+const sim = (level, seed = 1) => new Simulation(R.rules, L.createWorld(level, seed));
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+const each = (fn) => L.LEVELS.forEach((lv, l) => lv.scenes.forEach((sc, s) => fn(lv, l, sc, s)));
+/** The world of one stretch, authored (seed 0) or drawn. */
+function stretch(l, s, seed) {
+  const w = L.createWorld(l, seed * 7919 + 13);
+  L.setScene(w, s, seed > 0);
+  return w;
+}
+const say =
+  (lang) =>
+  (key, vars = {}) => {
+    assert.ok(key in STRINGS[lang], `${lang}.${key}`);
+    return STRINGS[lang][key].replace(/\{(\w+)\}/g, (_, k) => {
+      assert.ok(k in vars, `${key} needs {${k}}`);
+      return vars[k];
+    });
+  };
+
+// ---------- an independent solver: the scene's published numbers, no game math ----------
+/** What a student who worked it out would set. */
+function solve(sc) {
+  const d = sc.d;
+  const acts = [];
+  const tie = (lead, foll) => acts.push({ type: "tie", lead, foll });
+  const put = (mast, w, h = 0) => acts.push({ type: "place", mast, w, h });
+  const text = (l, a) => `${l} = ${a}w`;
+  let rules;
+  switch (sc.k) {
+    case "post":
+      if (sc.tie) tie("nela", "heron");
+      put(0, d.h / d.a, d.h);
+      break;
+    case "call":
+      acts.push({ type: "untie" });
+      tie("nela", Object.keys(sc.kites)[0]);
+      put(0, d.h / d.a, d.h);
+      break;
+    case "knot":
+      if (sc.tie) tie("nela", "heron");
+      put(0, d.w, d.a * d.w);
+      break;
+    case "chain":
+    case "top":
+      tie("nela", "heron");
+      tie("heron", "swift");
+      put(0, d.h2 / d.a1 / d.a2);
+      break;
+    case "cloud":
+      put(0, 4, 4 * d.h1);
+      put(1, 6, 6 * d.h1);
+      break;
+    case "bar":
+      put(0, d.gap / (d.a1 - d.a2), (d.gap / (d.a1 - d.a2)) * d.a2);
+      break;
+    case "list":
+      put(1, d.h2 / d.a, d.h2);
+      put(0, d.w1, d.w1 * d.a);
+      put(1, d.h2 / d.a, d.h2);
+      break;
+    case "log":
+      rules = [{ kite: "heron", text: text("h", sc.log[0][1] / sc.log[0][0]) }];
+      break;
+    case "tempt":
+      rules = [{ kite: "heron", text: text("h", sc.masts[1].h / sc.masts[1].w) }];
+      break;
+    case "four":
+      rules = [
+        { kite: "heron", text: text("h", d.pts[0][1] / d.pts[0][0]) },
+        { kite: "swift", text: text("s", d.pts[2][1] / d.pts[2][0]) },
+      ];
+      break;
+    case "pair":
+      rules = [{ kite: "heron", text: text("h", d.h1 / d.w1) }];
+      break;
+    case "solve":
+      put(0, d.h / d.a, d.h);
+      rules = [{ kite: "heron", text: text("h", d.a) }];
+      break;
+    case "shelf":
+    case "rope": {
+      const p = Math.floor((d.h - d.b) / d.a1 + 1e-9);
+      const q = Math.floor(d.h / d.a2 + 1e-9);
+      acts.push({ type: "pick", kite: p > q ? "heron" : "swift" });
+      put(0, d.w || Math.max(p, q));
+      break;
+    }
+    case "lantern":
+      put(0, 1);
+      put(1, 1);
+      put(0, Math.ceil(d.n1 / d.a1));
+      put(1, Math.ceil(d.n2 / d.a2));
+      break;
+    case "great":
+      put(0, Math.ceil(d.n / (d.a * d.b)));
+      rules = [{ kite: "long", text: text("s", d.a * d.b) }];
+      break;
+  }
+  acts.push({ type: "fly", ...(rules ? { rules } : {}) });
+  return acts;
+}
+const setUp = (w, acts) => {
+  for (const a of acts)
+    if (a.type !== "fly" || a.rules) R.rules.apply(w, a.type === "fly" ? { type: "noop" } : a, []);
+  for (const a of acts) for (const r of a.rules || []) R.rules.apply(w, { type: "rule", ...r }, []);
+  return R.judge(w.sc, w.set);
+};
+/** Walk right until the stretch is settled; every event it raised. */
+function walk(s, most = 700) {
+  const ev = [];
+  for (let i = 0; i < most; i++) {
+    s.step(IN.RIGHT);
+    s.drain(ev);
+    if (ev.some((e) => e.type === "outcome")) break;
+  }
+  return ev;
+}
+
+test("equations: the same rule in any form is one rule, and junk is refused with a reason", () => {
+  const rule = (t, letters = ["w"]) => M.parseRule(t, "h", letters);
+  for (const t of [
+    "h = 2.5w",
+    "h=2,5w",
+    "2.5w = h",
+    "h = w × 2.5",
+    "h=2.5*w",
+    "h = 5/2 w",
+    "h = 2.50w",
+    "h=2.5·w",
+  ]) {
+    const r = rule(t);
+    assert.ok(!r.error, `${t}: ${r.error}`);
+    assert.ok(near(M.val(r.rule.a), 2.5) && r.rule.b[0] === 0 && r.lead === "w", t);
+  }
+  const plus = rule("h = w + 2");
+  assert.ok(M.val(plus.rule.a) === 1 && M.val(plus.rule.b) === 2);
+  for (const [t, e] of [
+    ["", "empty"],
+    ["2.5w", "equals"],
+    ["h = 2.5t", "letter"],
+    ["h = 2 5w", "read"],
+  ])
+    assert.equal(rule(t).error, e, t);
+  assert.equal(M.parseRule("s = 3h", "s", ["w", "h"]).lead, "h");
+});
+
+test("every stretch: 500 number sets are fair, solvable by hand, and never start solved", () => {
+  each((lv, l, _sc, s) => {
+    const kinds = new Set();
+    for (let seed = 0; seed <= SEEDS; seed++) {
+      const w = stretch(l, s, seed);
+      const { sc } = w;
+      kinds.add(JSON.stringify(sc.d));
+      const where = `${lv.id}.${s} seed ${seed} ${JSON.stringify(sc.d)}`;
+      if (sc.k === "free") continue;
+      assert.ok(!L.startsSolved(sc), `${where} starts solved`);
+      const start = stretch(l, s, seed);
+      if (!R.missing(start.sc, start.set))
+        assert.ok(!R.judge(start.sc, start.set).ok, `${where}: doing nothing wins`);
+      const res = setUp(w, solve(sc));
+      assert.ok(res.ok, `${where}: ${res.key} ${JSON.stringify(w.set)}`);
+      for (const m of [...w.set.masts, ...sc.masts])
+        assert.ok(m.w >= 0 && m.w <= sc.W && (m.h ?? 0) <= sc.top, where);
+    }
+    if (L.LEVELS[l].scenes[s].first().k !== "free")
+      assert.ok(kinds.size >= 5, `${lv.id}.${s}: only ${kinds.size} sets`);
+  });
+});
+
+test("no guess pays: of all the places a mast can stand, only the worked-out ones ring", () => {
+  each((lv, l, _sc, s) => {
+    for (let seed = 0; seed <= 60; seed++) {
+      const w = stretch(l, s, seed);
+      const { sc } = w;
+      if (!["post", "call", "knot", "chain", "top", "solve", "shelf", "bar"].includes(sc.k))
+        continue;
+      setUp(w, solve(sc));
+      const right = { ...w.set.masts[0] };
+      const m = sc.masts[0];
+      let good = 0;
+      let all = 0;
+      const gw = sc.snapW || 0.5;
+      const gh = sc.snapH || 0.5;
+      for (let x = m.mw ? gw : right.w; x <= (m.mw ? sc.W : right.w); x += gw)
+        for (
+          let y = m.mh ? gh : right.h;
+          y <= (m.mh ? sc.top - Math.max(0, ...m.bells.map((b) => b.up)) : right.h);
+          y += gh
+        ) {
+          w.set.masts[0] = { w: x, h: y };
+          all++;
+          if (R.judge(sc, w.set).ok) {
+            good++;
+            assert.ok(
+              near(x, right.w) && near(y, right.h),
+              `${lv.id}.${s} seed ${seed}: (${x}, ${y}) also rings`,
+            );
+          }
+        }
+      assert.equal(good, 1, `${lv.id}.${s} seed ${seed}`);
+      assert.ok(all >= 8, `${lv.id}.${s}: only ${all} places`);
+    }
+  });
+});
+
+test("wrong ideas fail for every set, and the slip is named only when the set-up shows it", () => {
+  const allowed = new Set([
+    "coord-xy-swapped",
+    "op-added-instead-of-multiplied",
+    "ratio-inverted",
+    "op-multiplied-instead-of-divided",
+  ]);
+  for (const t of allowed) assert.ok(taxonomy.tags[t], t);
+  const seen = new Set();
+  const miss = (w, acts, where) => {
+    const r = setUp(w, acts);
+    assert.ok(!r.ok, `${where} won`);
+    if (r.tag) {
+      assert.ok(allowed.has(r.tag), r.tag);
+      seen.add(r.tag);
+    }
+    return r;
+  };
+  each((lv, l, _sc, s) => {
+    for (let seed = 0; seed <= SEEDS; seed++) {
+      const fresh = () => stretch(l, s, seed);
+      const { sc } = fresh();
+      const d = sc.d;
+      const where = `${lv.id}.${s} seed ${seed}`;
+      if (sc.k === "log" || sc.k === "tempt") {
+        const [w1, h1] = [sc.masts[0].w, sc.masts[0].h];
+        const add = miss(
+          fresh(),
+          [{ type: "fly", rules: [{ kite: "heron", text: `h = w + ${h1 - w1}` }] }],
+          `${where} additive`,
+        );
+        assert.equal(add.tag, "op-added-instead-of-multiplied");
+        assert.equal(add.key, "whyAddFirst");
+        const flip = miss(
+          fresh(),
+          [
+            {
+              type: "fly",
+              rules: [
+                {
+                  kite: "heron",
+                  text: `h = ${w1}/${h1}w`.replace(
+                    /(\d+)\/(\d+\.5)w/,
+                    (_, p, q) => `${p * 2}/${q * 2}w`,
+                  ),
+                },
+              ],
+            },
+          ],
+          `${where} turned over`,
+        );
+        assert.equal(flip.tag, "ratio-inverted", where);
+      }
+      if (sc.k === "chain" || sc.k === "top") {
+        const place = { type: "place", mast: 0, w: d.w, h: 0 };
+        miss(
+          fresh(),
+          [
+            place,
+            { type: "tie", lead: "nela", foll: "heron" },
+            { type: "tie", lead: "nela", foll: "swift" },
+          ],
+          `${where} both on Nela`,
+        );
+        miss(fresh(), [place, { type: "tie", lead: "nela", foll: "swift" }], `${where} one kite`);
+        if (sc.k === "chain")
+          miss(
+            fresh(),
+            [
+              place,
+              { type: "tie", lead: "nela", foll: "swift" },
+              { type: "tie", lead: "swift", foll: "heron" },
+            ],
+            `${where} chain in the wrong order`,
+          );
+      }
+      if (sc.k === "call") {
+        const id = Object.keys(sc.kites)[0];
+        const r = miss(
+          fresh(),
+          [
+            { type: "untie" },
+            { type: "tie", lead: id, foll: "nela" },
+            { type: "place", mast: 0, w: d.w, h: d.h },
+          ],
+          `${where} backward`,
+        );
+        assert.equal(r.key, "whyDragged");
+        assert.equal(r.tag, undefined);
+      }
+      if (sc.k === "list") {
+        const r = miss(
+          fresh(),
+          [
+            { type: "place", mast: 0, w: Math.min(sc.W, d.h1), h: d.w1 },
+            { type: "place", mast: 1, w: Math.min(sc.W, d.h2), h: d.w2 },
+          ],
+          `${where} swapped`,
+        );
+        assert.equal(r.tag, "coord-xy-swapped", where);
+      }
+      if (sc.k === "four") {
+        // The two bells that look closest do not share a kite.
+        assert.ok(L.nearestPairMisleads(sc), where);
+        miss(
+          fresh(),
+          [
+            {
+              type: "fly",
+              rules: [
+                { kite: "heron", text: `h = ${d.a}w` },
+                { kite: "swift", text: `s = ${d.a}w` },
+              ],
+            },
+          ],
+          `${where} one rate twice`,
+        );
+      }
+      if (sc.k === "lantern") {
+        miss(
+          fresh(),
+          [
+            { type: "place", mast: 0, w: Math.floor(d.n1 / d.a1) },
+            { type: "place", mast: 1, w: Math.floor(d.n2 / d.a2) },
+          ],
+          `${where} rounded down`,
+        );
+      }
+      if (sc.k === "great") {
+        const r = miss(
+          fresh(),
+          [
+            { type: "place", mast: 0, w: sc.W },
+            { type: "fly", rules: [{ kite: "long", text: `s = ${d.a + d.b}w` }] },
+          ],
+          `${where} rates added`,
+        );
+        assert.equal(r.tag, "op-added-instead-of-multiplied");
+      }
+      if (sc.k === "rope") {
+        // Planting the peg at the rope's own post is not enough: the kite has to be worked out.
+        const wins = ["heron", "swift"].filter(
+          (kite) =>
+            setUp(fresh(), [
+              { type: "pick", kite },
+              { type: "place", mast: 0, w: d.w, h: 0 },
+            ]).ok,
+        );
+        assert.equal(wins.length, 1, where);
+      }
+      if (sc.k === "shelf") {
+        for (const kite of ["heron", "swift"])
+          miss(
+            fresh(),
+            [
+              { type: "pick", kite },
+              { type: "place", mast: 0, w: sc.W },
+            ],
+            `${where} as far as it goes`,
+          );
+      }
+    }
+  });
+  assert.ok(seen.size >= 3, [...seen].join());
+});
+
+test("guided walking settles every stretch without a held key", () => {
+  for (let l = 0; l < 12; l++) {
+    const s = sim(l, 3);
+    const ev = [];
+    for (let k = 0; k < 90 && s.world.end < 2; k++) {
+      if (s.world.phase === "set") for (const a of solve(s.world.sc)) s.apply(a);
+      s.apply({ type: "walk" });
+      for (let i = 0; i < 60; i++) {
+        s.step(0);
+        s.drain(ev);
+      }
+    }
+    assert.equal(s.world.end, 2, `level ${l + 1}`);
+    assert.ok(ev.filter((e) => e.type === "outcome").every((e) => e.ok));
+  }
+});
+
+test("two kites in a chain are accepted where one would do", () => {
+  const w = stretch(7, 1, 0);
+  const r = setUp(w, [
+    {
+      type: "fly",
+      rules: [
+        { kite: "heron", text: "h = 2w" },
+        { kite: "swift", text: "s = 3h" },
+      ],
+    },
+  ]);
+  assert.ok(r.ok && r.vars.chain, JSON.stringify(r));
+});
+
+test("a bot plays every level with real ticks, authored and new numbers", () => {
+  for (let l = 0; l < 12; l++)
+    for (const fresh of [0, 1, 2]) {
+      const s = sim(l, 40 + fresh);
+      if (fresh) s.apply({ type: "renumber", salt: fresh });
+      const ev = [];
+      for (let k = 0; k < L.LEVELS[l].scenes.length; k++) {
+        const w = s.world;
+        const si = w.si;
+        if (w.sc.k !== "free") for (const a of solve(w.sc)) s.apply(a);
+        for (let i = 0; i < 1000 && s.world.si === si && s.world.end < 2; i++) {
+          s.step(IN.RIGHT);
+          s.drain(ev);
+        }
+      }
+      assert.ok(
+        ev.some((e) => e.type === "complete"),
+        `level ${l + 1} did not finish`,
+      );
+      assert.ok(
+        ev.filter((e) => e.type === "outcome").every((e) => e.ok),
+        `level ${l + 1}`,
+      );
+      for (const e of ev)
+        if (e.type === "outcome") assert.ok(e.key in STRINGS.en && e.key in STRINGS.es, e.key);
+    }
+});
+
+test("any miss plays out and leads back: same kite and a new notch, then new numbers", () => {
+  each((lv, l, _sc, s) => {
+    for (let seed = 0; seed < 12; seed++) {
+      const g = sim(l, seed + 5);
+      L.setScene(g.world, s, seed > 0);
+      if (g.world.sc.k === "free") return;
+      for (let go = 1; go <= 3; go++) {
+        const { sc } = g.world;
+        const was = JSON.stringify(sc.d);
+        const rate = JSON.stringify(sc.kites);
+        // The start is never right, so flying it with a wrong rule is a miss.
+        if (sc.tie) g.apply({ type: "tie", lead: "nela", foll: sc.tie.find((k) => sc.kites[k]) });
+        if (sc.choose) g.apply({ type: "pick", kite: "heron" });
+        if (sc.masts[0].mh) g.apply({ type: "place", mast: 0, w: 2, h: 0.5 });
+        g.apply({
+          type: "fly",
+          ...(sc.write
+            ? {
+                rules: sc.write.map((kite) => ({
+                  kite,
+                  text: `${kite === "heron" ? "h" : "s"} = 0.5w`,
+                })),
+              }
+            : {}),
+        });
+        assert.equal(g.world.phase, "fly", `${lv.id}.${s} did not launch`);
+        const out = walk(g).find((e) => e.type === "outcome");
+        assert.ok(out && !out.ok, `${lv.id}.${s} seed ${seed} go ${go}`);
+        assert.ok(out.key in STRINGS.en, out.key);
+        assert.equal(g.world.misses, go === 3 ? 1 : go);
+        g.apply({ type: "down" });
+        assert.equal(g.world.phase, "set");
+        if (go === 1 && sc.masts.some((m) => m.mw) && !["cloud", "lantern"].includes(sc.k)) {
+          assert.notEqual(
+            JSON.stringify(g.world.sc.d),
+            was,
+            `${lv.id}.${s}: the bell kept its notch`,
+          );
+          assert.equal(JSON.stringify(g.world.sc.kites), rate, `${lv.id}.${s}: the kite changed`);
+          if (sc.k === "solve") assert.equal(g.world.sc.d.a, sc.d.a);
+        }
+      }
+      // And it can still be won from here.
+      for (const a of solve(g.world.sc)) g.apply(a);
+      assert.ok(
+        walk(g).find((e) => e.type === "outcome")?.ok,
+        `${lv.id}.${s} seed ${seed} is stuck`,
+      );
+    }
+  });
+});
+
+test("a kite that leads walks Nela: she cannot choose her place", () => {
+  const g = sim(2);
+  g.apply({ type: "tie", lead: "swift", foll: "nela" });
+  g.apply({ type: "fly" });
+  assert.equal(g.world.phase, "drag");
+  let last = -1;
+  for (let i = 0; i < 125; i++) {
+    g.step(IN.LEFT);
+    assert.ok(g.world.p.w >= last);
+    last = g.world.p.w;
+  }
+  assert.ok(last > 0);
+});
+
+test("the silk is the graph: at every tick the kite is straight above her at rule(w)", () => {
+  const g = sim(7);
+  for (const a of solve(g.world.sc)) g.apply(a);
+  for (let i = 0; i < 200; i++) {
+    g.step(IN.RIGHT);
+    const { fly, p } = g.world;
+    assert.ok(near(M.at(fly.ls.heron, p.w), 1.5 * p.w) && near(M.at(fly.ls.swift, p.w), 2.5 * p.w));
+  }
+});
+
+test("hints: a method, then one step, never a value the student must set, in both languages", () => {
+  const num = (s) => (s.match(/\d+(?:[.,]\d+)?/g) || []).map((x) => Number(x.replace(",", ".")));
+  each((lv, l, _sc, s) => {
+    let slow = 0;
+    for (let seed = 0; seed <= SEEDS; seed++) {
+      const w = stretch(l, s, seed);
+      if (w.sc.k === "free") return;
+      const solved = stretch(l, s, seed);
+      const acts = solve(solved.sc);
+      setUp(solved, acts);
+      const right = [];
+      solved.sc.masts.forEach((m, i) => {
+        if (m.mw && m.mh && w.sc.k === "list")
+          right.push(i ? solved.set.masts[i].w : solved.set.masts[i].h);
+        else if (m.mw && !m.mh) right.push(solved.set.masts[i].w);
+        else if (m.mh && !m.mw) right.push(solved.set.masts[i].h);
+      });
+      if (w.sc.k !== "solve")
+        for (const id in solved.set.rules) right.push(M.val(solved.set.rules[id].a));
+      if (w.sc.k === "rope") right.length = 0; // several pegs are right, and the rope's post is on its own sign
+      for (const lang of ["en", "es"]) {
+        const lines = H.hintLines({ sc: w.sc, lang, say: say(lang) });
+        assert.equal(lines.length, 2, w.sc.k);
+        if (lines[1] === STRINGS[lang].h2Slow) slow++;
+        for (const line of lines)
+          for (const n of num(line))
+            assert.ok(
+              !right.some((a) => near(a, n)),
+              `${lv.id}.${s} seed ${seed} ${lang}: "${line}" gives ${n}`,
+            );
+      }
+    }
+    assert.ok(
+      slow < SEEDS,
+      `${lv.id}.${s}: the worked step is hidden ${slow} times of ${SEEDS * 2}`,
+    );
+  });
+});
+
+test("words: both languages say the same things, briefly, and every key exists", () => {
+  const { en, es } = STRINGS;
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(es).sort());
+  for (const k in en) {
+    const vars = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+    assert.equal(vars(en[k]), vars(es[k]), k);
+    for (const s of [en[k], es[k]]) {
+      const n = (s.replace(/\d[.,]\d/g, "0").match(/[.!?…]+(?=\s|$)/g) || []).length;
+      const long = /^moveHint|^write|^guideHelp/.test(k) ? 3 : 2;
+      assert.ok(n <= long, `${k}: ${n} sentences`);
+      assert.ok(s.split(" ").length <= 26, `${k} is long: ${s}`);
+    }
+  }
+  const shared = readFileSync(at("runtime/chrome.js"), "utf8");
+  for (const f of ["game", "render", "hints"])
+    for (const [, k] of source[f].matchAll(/\b(?:t|say)\("(\w+)"/g))
+      if (k !== "wren") assert.ok(k in en || new RegExp(`\\b${k}:`).test(shared), `${f}: ${k}`);
+  for (const [, k] of source.game.matchAll(/: "(hello\w+|less|more)"/g)) assert.ok(k in en, k);
+  for (const k of ["less", "more", "eEmpty", "eEquals", "eLetter", "eTwo", "eSelf", "eRead"])
+    assert.ok(k in en, k);
+  each((_lv, _l, spec) => {
+    const { k } = spec.first();
+    if (k === "free") return;
+    const cap = k[0].toUpperCase() + k.slice(1);
+    assert.ok(`obj${cap}` in en && `${k}Ok` in en, k);
+  });
+  for (const [, k] of source.rules.matchAll(/key: "(\w+)"/g)) assert.ok(k in en, k);
+  for (const [, k] of source.rules.matchAll(/return "(need\w+)"/g)) assert.ok(k in en, k);
+});
+
+test("the catalog and the levels agree", () => {
+  assert.deepEqual(
+    CATALOG.map((c) => c.id),
+    L.LEVELS.map((v) => v.id),
+  );
+  for (const c of CATALOG) {
+    assert.ok(c.id.startsWith(c.lesson) && c.standard === "6.AT.11");
+    assert.ok(c.title.es && c.discovery.es && c.title.en !== c.title.es);
+  }
+});
+
+test("rewind and replay land on the same world", () => {
+  const s = sim(1, 9);
+  const t = new Timeline(s);
+  const play = () => {
+    for (const a of solve(s.world.sc)) {
+      t.mark("walk", { en: "x", es: "x" }, a);
+      t.resolve({ ok: true, key: "" });
+    }
+    for (let i = 0; i < 300; i++) t.step(IN.RIGHT);
+    return s.hash();
+  };
+  const start = JSON.stringify(s.world);
+  const snap = s.snapshot();
+  const first = play();
+  s.restore(snap);
+  assert.equal(JSON.stringify(s.world), start);
+  assert.equal(play(), first);
+  JSON.parse(JSON.stringify(s.world), (k, v) => {
+    assert.ok(!(typeof v === "number" && !Number.isFinite(v)), k);
+    return v;
+  });
+});
+
+test("house rules: no violet, no clock, no way out to a hub", () => {
+  const hue = (r, g, b) => {
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
+    if (mx - mn < 18) return -1;
+    const d = mx - mn;
+    return (
+      ((mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 +
+        360) %
+      360
+    );
+  };
+  for (const f of FILES) {
+    for (const [, h] of source[f].matchAll(/#([0-9a-f]{6})\b/gi)) {
+      const x = hue(...[0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16)));
+      assert.ok(x < 230 || x > 320, `${f}: #${h}`);
+    }
+    assert.ok(
+      !/setTimeout|setInterval|countdown|timeLeft|lives\b|location\.href/.test(source[f]),
+      f,
+    );
+  }
+});
