@@ -13,6 +13,10 @@ If Joel types "continue": read this, then carry on with **Next**. Joel makes onl
 - **NetFold, 15 levels**, shipped 2026-12-22 as main df531769b.
 - **Borrowed Wind** (5-1..5-4, 5-9), shipped 2026-12-22 as main 4cad16ca4.
 - **Long Legs, Low Tide** (2-6, 2-7, 2-11, 2-12), shipped 2026-12-22 as main d44277b3f, with a shared phone fix. 63 of 84 lessons.
+- LIVE 2026-12-22: Data Chase rebuild (+2-9, main 4a584b637 and pad fix 945b5b5fe), Coordinate Couriers rebuild (+7-7, ea0d42e8a), Fathom (3-6, 3-7, 3-10, af7ce8e97). 68 of 84 lessons.
+- Ratio Rush rebuild: failed its test, being fixed, then retest. Next: studio rebuilds of Expression Factory, Power Plant, Final Reality.
+- Browser drivers must not import game source files (dist bundles them).
+- Failing on main, from other sessions' changes: resource-baseline (Practice Studio entries), save-resume (Fluency Arcade page).
 - `validate:resource-baseline` fails on main since 184e771d3 (owner's Practice Studio merge, 133 entries); not ours, left alone, told the user.
 
 ## Worktrees
