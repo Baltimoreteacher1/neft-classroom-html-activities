@@ -50,7 +50,7 @@ test("no painting is shipped that no page uses", () => {
   assert.deepEqual(
     readdirSync(DIR)
       .map((f) => DIR + f)
-      .filter((f) => !used.has(f)),
+      .filter((f) => !used.has(f) && !/\/(set|plan|person)-/.test(f)), // those: future-language-stage-paint.test.mjs
     [],
   );
 });

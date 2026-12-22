@@ -12,9 +12,9 @@ export function workspaceHTML(mission, { I, open = false, levels = "", warmup = 
   const selectedWord = mission.vocabulary.find((v) => v.word === activeVocab) || mission.vocabulary[0];
   const used = new Set(usedVocab.map((w) => String(w).toLowerCase()));
 
-  return html`<aside class="fl-workspace" id="flWorkspace" tabindex="-1" aria-label="${I.S("Help with words and sentences", "Ayuda con palabras y oraciones")}">
+  return html`<aside class="fl-workspace" id="flWorkspace" tabindex="-1" aria-label="${I.S("Word list and tools", "Lista de palabras y herramientas")}">
     <details class="fl-ws-fold"${open ? " open" : ""}>
-    <summary data-fl-ws-fold>${icon("language")} ${I.T("Help with words and sentences", "Ayuda con palabras y oraciones")}</summary>
+    <summary data-fl-ws-fold>${icon("language")} ${I.T("Word list and tools", "Lista de palabras y herramientas")}</summary>
     ${levels}
     ${warmup}
     ${evidenceCheckHTML(mission, I)}

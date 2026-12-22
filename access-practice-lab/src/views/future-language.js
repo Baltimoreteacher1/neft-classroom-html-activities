@@ -132,6 +132,7 @@ import {
 import { createVoiceRibbon, karaokeSpeak, voiceStageHTML } from "../future-language/voice-stage.js";
 import {
   directorStageHTML,
+  sceneBoxesHTML,
   playFilm,
   showAct,
   updateDirectorLive,
@@ -255,6 +256,51 @@ function getBeats(mission, savedDraft) {
         : [...(mission.starterBeats || ["", "", ""])];
   }
   return ui.directorBeats[mission.id];
+}
+
+const storyOf = (beats) => beats.filter(Boolean).join(" ").trim();
+
+/** The scene box that help words and the microphone write into: the last one used, or the scene on screen. */
+const sceneBox = (mission) =>
+  document.querySelector(`[data-fl-beat="${ui.directorAct[mission.id] || 0}"]`);
+
+/** Shows scene `idx` on the film and marks its box. */
+function goToScene(mission, idx) {
+  ui.directorAct[mission.id] = idx;
+  showAct(document.querySelector(".fl-director-stage"), idx);
+}
+
+/** A sentence starter opens its own scene: First is scene 1, Next is scene 2, Finally is scene 3. */
+function openSceneFor(mission, text) {
+  const f = text.trim();
+  if (/^(first|at first|one day|once)\b/i.test(f)) goToScene(mission, 0);
+  else if (/^(next|then|suddenly|but)\b/i.test(f)) goToScene(mission, 1);
+  else if (/^(finally|at last|in the end)\b/i.test(f)) goToScene(mission, 2);
+}
+
+/** Adds a tapped word or starter to the open answer box. In a story that is the scene in use. */
+function addToAnswer(mission, text, I) {
+  const isStarter = /[A-Z].*\s|,$/.test(text.trim());
+  if (mission.system === "director" && isStarter) openSceneFor(mission, text);
+  const scene = mission.system === "director" ? sceneBox(mission) : null;
+  const box = scene || document.querySelector("[data-fl-draft]");
+  if (!box) return;
+  // A scene that still ends in its starter dots continues from there; an untouched starter makes way for a new one.
+  const untouched =
+    scene && box.value.trim() === String(mission.starterBeats?.[Number(scene.dataset.flBeat)] || "").trim();
+  const before = scene
+    ? isStarter && untouched
+      ? ""
+      : box.value.replace(/\s*(…|\.{3})\s*$/, "")
+    : box.value;
+  box.value = `${before}${before && !before.endsWith(" ") ? " " : ""}${text} `;
+  if (scene) box.dispatchEvent(new Event("input", { bubbles: true }));
+  else {
+    saveFutureState(saveDraft(loadFutureState(), mission.id, { draft: box.value }));
+    refreshGoals(mission, box.value, I);
+  }
+  box.focus();
+  box.setSelectionRange(box.value.length, box.value.length);
 }
 
 /** The painted opening scene, for missions whose stage is a working model. Shown on Look; the model takes over on Write. */
@@ -916,6 +962,8 @@ function activeMissionViewHTML(I, mission, state) {
       : null;
   const simOut = simVars ? runSimulationModel(mission.modelId, simVars) : null;
   const dirBeats = mission.system === "director" ? getBeats(mission, savedDraft) : [];
+  // A story is written in its scenes. The one long box shows only for older work that was typed there.
+  const inScenes = dirBeats.length > 0 && [storyOf(dirBeats), ""].includes(String(savedDraft.draft || "").trim());
   // A mission the student has already tested, opened again: their last sentence comes back to them in one line,
   // and steps aside as soon as they test a new version.
   const recall =
@@ -1031,6 +1079,7 @@ function activeMissionViewHTML(I, mission, state) {
                 </p>`
               : ""
           }
+          ${inScenes ? sceneBoxesHTML({ I, beats: dirBeats, act: ui.directorAct[mission.id] || 0 }) : ""}
           <label class="visually-hidden" for="flMainInput"
             >${I.S("Write your answer here", "Escribe tu respuesta aquí")}</label
           >
@@ -1039,8 +1088,8 @@ function activeMissionViewHTML(I, mission, state) {
             class="fl-textarea"
             rows="4"
             data-fl-draft
-            ${mode === "tiles" ? "hidden" : ""}
-            placeholder="${mission.system === "director" ? I.S("Write in the three scenes. Your whole story shows here.", "Escribe en las tres escenas. Tu historia completa aparece aquí.") : I.S("Type your answer here.", "Escribe tu respuesta aquí.")}"
+            ${mode === "tiles" || inScenes ? "hidden" : ""}
+            placeholder="${I.S("Type your answer here.", "Escribe tu respuesta aquí.")}"
           >
 ${savedDraft.draft || ""}</textarea>
           <div class="fl-action-row fl-answer-tools">
@@ -1410,11 +1459,14 @@ function syncForge(mission, I) {
 
 /** Speech arrives: show it in the box it belongs to, live, and keep it editable. */
 async function runVoice(id, mission, ctx, I) {
+  const scene = id === "fl-draft" && mission.system === "director" ? sceneBox(mission) : null;
   const target =
     id === "fl-transfer"
       ? "[data-fl-transfer-input]"
       : id === "fl-draft"
-        ? "[data-fl-draft]"
+        ? scene
+          ? `[data-fl-beat="${scene.dataset.flBeat}"]`
+          : "[data-fl-draft]"
         : null;
   if (id === "fl-draft" && (ui.inputMode[mission.id] || "") !== "write") {
     ui.inputMode[mission.id] = "write";
@@ -1435,11 +1487,14 @@ async function runVoice(id, mission, ctx, I) {
       const el = document.querySelector(target);
       if (!el) return;
       el.value = `${ui.dictBase}${ui.dictBase && text ? " " : ""}${text}`;
-      if (id === "fl-draft") refreshGoals(mission, el.value, I);
+      if (scene) el.dispatchEvent(new Event("input", { bubbles: true }));
+      else if (id === "fl-draft") refreshGoals(mission, el.value, I);
     },
     onDone: (text) => {
       if (id === "fl-echo") {
         ui.echo[mission.id] = { ...(ui.echo[mission.id] || {}), said: text, open: true };
+      } else if (scene) {
+        if (text) ui.modality[mission.id] = "spoken";
       } else if (id === "fl-draft") {
         const el = document.querySelector(target);
         const draft = el ? el.value : `${ui.dictBase} ${text}`.trim();
@@ -1566,6 +1621,7 @@ export function onInput(e, ctx) {
     const state = loadFutureState();
     const beats = getBeats(mission, state.activeDrafts[mission.id]);
     beats[idx] = beatInput.value;
+    if ((ui.directorAct[mission.id] || 0) !== idx) goToScene(mission, idx);
     const combined = beats.filter(Boolean).join(" ");
     saveFutureState(saveDraft(state, mission.id, { beats: [...beats], draft: combined }));
     const mainInput = document.querySelector("[data-fl-draft]");
@@ -1948,6 +2004,10 @@ export async function onClick(e, ctx) {
   const stretchBtn = e.target.closest?.("[data-fl-stretch]");
   if (stretchBtn) {
     showAnswerStep(I, mission);
+    if (mission.system === "director" && sceneBox(mission)) {
+      addToAnswer(mission, stretchBtn.dataset.flStretch, I);
+      return true;
+    }
     const ta = document.querySelector("[data-fl-draft]");
     if (ta) {
       ta.hidden = false;
@@ -2204,14 +2264,7 @@ export async function onClick(e, ctx) {
 
   const insertWord = e.target.closest?.("[data-fl-insert-word]");
   if (insertWord) {
-    const ta = document.querySelector("[data-fl-draft]");
-    if (ta) {
-      const sep = ta.value && !ta.value.endsWith(" ") ? " " : "";
-      ta.value = `${ta.value}${sep}${insertWord.dataset.flInsertWord} `;
-      const state = loadFutureState();
-      saveFutureState(saveDraft(state, mission.id, { draft: ta.value }));
-      ta.focus();
-    }
+    addToAnswer(mission, insertWord.dataset.flInsertWord, I);
     return true;
   }
 
@@ -2291,9 +2344,12 @@ export async function onClick(e, ctx) {
 
   const filmAct = e.target.closest?.("[data-fl-film-act]");
   if (filmAct) {
-    const idx = Number(filmAct.dataset.flFilmAct) || 0;
-    ui.directorAct[mission.id] = idx;
-    showAct(filmAct.closest(".fl-director-stage"), idx);
+    goToScene(mission, Number(filmAct.dataset.flFilmAct) || 0);
+    return true;
+  }
+  const sceneAt = e.target.closest?.("[data-fl-beat]");
+  if (sceneAt) {
+    goToScene(mission, Number(sceneAt.dataset.flBeat) || 0);
     return true;
   }
 
@@ -2341,7 +2397,7 @@ export async function onClick(e, ctx) {
 
   if (e.target.closest?.("[data-fl-hear-draft]")) {
     const ta = document.querySelector("[data-fl-draft]");
-    const text = ta?.value.trim();
+    const text = (ta?.value.trim() || [...document.querySelectorAll("[data-fl-beat]")].map((b) => b.value).join(" ")).trim();
     if (text) speak(text, { lang: "en-US", rate: ctx.prefs?.rate || 0.92 });
     else
       announce(
@@ -2362,8 +2418,9 @@ export async function onClick(e, ctx) {
       return true;
     }
     const ta = document.querySelector("[data-fl-draft]");
-    ta?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
-    ta?.focus({ preventScroll: true });
+    const box = ta?.hidden ? document.querySelector("[data-fl-beat]") : ta;
+    box?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+    box?.focus({ preventScroll: true });
     return true;
   }
 
@@ -2372,9 +2429,11 @@ export async function onClick(e, ctx) {
     delete ui.lastDraft[mission.id];
     delete ui.transferResult[mission.id];
     const state = loadFutureState();
-    saveFutureState(saveDraft(state, mission.id, { draft: "", forge: [], turns: [] }));
+    saveFutureState(saveDraft(state, mission.id, { draft: "", beats: null, forge: [], turns: [] }));
     ui.forgeVals[mission.id] = [];
     ui.forgeFocus[mission.id] = 0;
+    delete ui.directorBeats[mission.id];
+    delete ui.directorAct[mission.id];
     delete ui.transferBank[mission.id];
     delete ui.lastEval[mission.id];
     ui.stepAt[mission.id] = 1;
@@ -2390,7 +2449,7 @@ export async function onClick(e, ctx) {
     const ta = document.querySelector("[data-fl-draft]");
     const text = ta ? ta.value : "";
     if (!text.trim()) {
-      const input = document.querySelector("[data-fl-forge-blank]") || ta;
+      const input = document.querySelector("[data-fl-forge-blank], [data-fl-beat]") || ta;
       input?.focus();
       announce(
         I.S("Add words to your message, then test it.", "Añade palabras a tu mensaje y pruébalo."),

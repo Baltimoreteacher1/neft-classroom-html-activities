@@ -328,7 +328,12 @@
   .fl-mission-shell:is([data-fl-view="write"], [data-fl-view="revise"], [data-fl-view="transfer"]) :is(.fl-world-progress, .fl-field-note-hint) { display: none; }
   .fl-mission-shell .fl-mode-switch { grid-template-columns: 1fr 1fr; }
   .fl-mission-shell .fl-mode-btn { padding-inline: 0.5rem; }
-  .fl-mission-shell .fl-nextstep .fl-primary-btn { padding-inline: 1rem; }
+  .fl-mission-shell .fl-nextstep .fl-primary-btn { flex: 1 0 auto; justify-content: center; padding-inline: 0.7rem; font-size: 1rem; }
+  .fl-mission-shell .fl-nextstep .fl-secondary-btn { flex: 0 0 auto; padding-inline: 0.7rem; }
+  .fl-mission-shell .fl-nextstep .fl-nextstep-gap { display: none; }
+}
+@media (max-width: 26rem) {
+  .fl-mission-shell .fl-nextstep .ico { display: none; }
 }
 @media print {
   .fl-nextstep, .fl-turn-hear { display: none; }
