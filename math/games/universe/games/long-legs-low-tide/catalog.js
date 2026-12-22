@@ -1,0 +1,45 @@
+// Long Legs, Low Tide — the twelve levels as the title screen and the reports see them:
+// name, lesson and the idea each one leaves behind. The numbers are in acts.js.
+
+const level = (id, lesson, standard, en, es, foundEn, foundEs) => ({
+  id, lesson, standard, title: { en, es }, discovery: { en: foundEn, es: foundEs },
+});
+
+export const CATALOG = [
+  level("2-6-meet", "2-6", "6.NOS.2", "First Legs", "Las primeras patas",
+    "What cannot go round is snapped into ten smaller canes. They join the canes already waiting in the next tray.",
+    "Lo que no alcanza para todas se parte en diez más pequeñas. Se juntan con las que ya esperan en la otra bandeja."),
+  level("2-6-stretch", "2-6", "6.NOS.2", "Legs to Suit", "Patas a la medida",
+    "More legs from the same cane are shorter legs. What is left over is always less than one more share.",
+    "Más patas con la misma caña son patas más cortas. Lo que sobra siempre es menos que otra ronda."),
+  level("2-6-catch", "2-6", "6.NOS.2", "The Short Side", "El lado corto",
+    "A size that gives nothing still needs its place on the card. The zero holds it.",
+    "Un tamaño que no da nada también necesita su lugar en la tarjeta. El cero lo guarda."),
+  level("2-7-meet", "2-7", "6.NOS.3", "One Board, One Stride", "Una tabla, un paso",
+    "Measure the stride and the channel with the same tooth. Then you divide whole numbers.",
+    "Mide el paso y el canal con el mismo diente. Así divides números enteros."),
+  level("2-7-stretch", "2-7", "6.NOS.3", "The Drum and the Calf", "El tambor y la cría",
+    "When both numbers are ten times smaller, the number of strides stays. When only one changes, it does not.",
+    "Si los dos números son diez veces menores, los pasos no cambian. Si solo cambia uno, sí."),
+  level("2-7-catch", "2-7", "6.NOS.3", "One Foot in the Air", "Un pie en el aire",
+    "Move the point the same number of places in both numbers, even when one of them shows no point.",
+    "Mueve el punto los mismos lugares en los dos números, aunque uno no muestre el punto."),
+  level("2-11-meet", "2-11", "6.NOS.3", "Neck and Back", "Cuello y lomo",
+    "Add canes of the same size. Ten of one size bind into one of the next.",
+    "Suma cañas del mismo tamaño. Diez de un tamaño se amarran en una del siguiente."),
+  level("2-11-stretch", "2-11", "6.NOS.3", "Same Spine, Two Ways", "Mismo lomo, dos caminos",
+    "You can reach one length by adding to a short pole or by sawing a long one.",
+    "Puedes llegar a la misma medida si alargas una vara corta o si cortas una larga."),
+  level("2-11-catch", "2-11", "6.NOS.3", "Fingers for Arms", "Dedos por brazos",
+    "Line up the points, not the right ends. The place says how big each piece is.",
+    "Alinea los puntos, no los extremos derechos. El lugar dice qué tan grande es cada pieza."),
+  level("2-12-meet", "2-12", "6.NOS.3", "Count the Patches", "Cuenta los cuadros",
+    "A tenth by a tenth is one hundredth of a square meter. Count the patches, then ask how big one is.",
+    "Una décima por una décima es una centésima de metro cuadrado. Cuenta los cuadros y pregunta cuánto mide uno."),
+  level("2-12-stretch", "2-12", "6.NOS.3", "A Mat to Suit", "Una balsa a la medida",
+    "Different sides can make the same area. A longer mat has to be narrower.",
+    "Lados distintos pueden dar la misma área. Una balsa más larga tiene que ser más angosta."),
+  level("2-12-catch", "2-12", "6.NOS.3", "A Mat for the Calf", "Una balsa para la cría",
+    "A tenth of the length and a tenth of the width is a hundredth of the mat.",
+    "Un décimo del largo y un décimo del ancho es un centésimo de la balsa."),
+];

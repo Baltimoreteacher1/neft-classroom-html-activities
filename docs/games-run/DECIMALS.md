@@ -163,3 +163,31 @@ On the walk the panel slides away and the rope is a bar under the thumb. Keyboar
 **2-7 is the hardest to read.** Pins, teeth and strides are three counts, and "teeth each pin gets equals strides" is an idea students must see before they trust it.
 Build 2-7 Meet first and test it silently with three students. If one cannot say what a tooth is after the first crossing, drop the drum and lay the teeth directly under the footprints.
 Second risk: the bench could become housework. If a deal takes more than about five seconds of dragging, the sled should load itself from the student's number.
+
+---
+
+# As built: "Long Legs, Low Tide" / "Patas largas, marea baja" (`long-legs-low-tide`)
+
+Two other new games are about wind, so this one is not. The creatures, trays, mill card, spine and strides stay. What changed, decided before coding:
+
+- **Drive.** The ebbing tide runs ankle-deep over the flat. Wren rides on top and hauls a rope: that lowers a paddle drum into the running water, the ebb turns it, and the drum works the legs.
+  Let go and the drum lifts: the creature stops. Nothing here is timed and there is no steering to fail.
+- **The walk is a toy too.** Glass floats hang along the way. The creature can stretch its neck and take them (Jump). They light up on it, and it keeps them in the herd on the horizon. They are never needed and never counted.
+- **2-6, front and back.** The bench builds the *front* legs, the mill cuts the *back* legs from the card. A side view then shows a wrong card at true scale: 408 in front and 48 behind is a creature sitting on its tail.
+  Any whole deal the tray can pay for is legal, also a small one (1 long and 13 middle canes is still 230 cm). Only a deal the tray cannot pay for runs dry.
+- **2-7, boards and cord.** The mud is soft, so every stride lands on one board. The student says how many boards to lay (the quotient), and cuts the cord and the drum: pins on the drum for one stride, teeth on the cord for the channel.
+  Teeth divided by pins is how many strides the cord drives; the boards show the same number on the ground. Too few of either stops in the mud, too many runs through the crab's castle on the far bank.
+  Stretch: the drum has room for 3 to 20 pins, so 45 pins for 0.45 m will not fit and an equal, smaller pair has to be found.
+  The calf is a tenth of its parent, and its creek is *not always* a tenth, so repeating the parent's number is no shortcut. First calf: stride 0.045 m, creek 1.44 m.
+- **2-11.** The same spine and cable. The creature's woven coat is cut for the true total, so a spine that is the wrong length does not fill it. Subtraction is a saw: how much comes off the pole.
+- **2-12, a float mat instead of a sail.** Some channels are too deep to wade. The creature lies on a woven reed mat and poles along with its feet on the bed.
+  *Why the size matters:* a mat floats deeper when it is small and higher when it is large (draft = load / area). Too small and the water comes over the edge; too large and it rides so high that the feet lose the bed and it only drifts.
+  So the mat has to be exactly the area the load asks for. When the frame is given, the reed ordered must cover it: less leaves a hole, more buries the creature. All of this is drawn from the student's numbers.
+  - Meet: 1.2 m x 0.3 m = 36 patches, 0.36 m2; then 1.3 m x 0.25 m = 325 patches, 0.325 m2.
+  - Stretch, "A mat to suit": exactly 3.6 m2 between two rocks that let through 2.5 m by 1.6 m. The student supplies both sides (2.25 x 1.6, 2.4 x 1.5, 2.5 x 1.44 and any other exact pair). Then a new area and new rocks.
+  - Catch, "A mat for the calf": the parent's mat is 4 m x 0.6 m = 2.4 m2, the calf's 0.4 m x 0.06 m = 24 patches of 0.1 x 0.01 = 0.024 m2.
+- **After any miss** the cane is new: other numbers of the same difficulty, saved at the moment of release.
+- **Small changes made while building.** "Legs to Suit" has no branch: the hull must stay out of the water (legs longer than it is deep) and the paddle drum must still reach it (legs shorter than a second length).
+  Gulls carry the glass floats. Beside a calf the picture is ten times closer, so the crab does the walking and riding instead of Wren.
+  The stride is only drawn on the channel after the student lets go, so the answer cannot be stepped off on the screen.
+- **2-6, one more rule.** A dealt size that gives nothing is the only case in which a card without its zero gets the missing-zero tag; a student may also deal fewer canes and snap more.
