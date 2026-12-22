@@ -38,6 +38,20 @@ export const GAMES = [
     features: ["reality-shift", "time-machine"],
   },
   {
+    id: "small-as-a-giant",
+    href: "/math/games/universe/games/small-as-a-giant/",
+    title: { en: "Small as a Giant", es: "Pequeño como un gigante" },
+    genre: { en: "Size-changing adventure", es: "Aventura de cambiar de tamaño" },
+    tagline: {
+      en: "Tuck becomes a percent of whatever Tuck's tail wraps around. Find the right size for every arch in a sleeping giant's house.",
+      es: "Tuck se convierte en un porcentaje de lo que envuelve con la cola. Halla el tamaño justo para cada arco en la casa de un gigante dormido.",
+    },
+    unit: 4,
+    lessons: ["4-1", "4-2", "4-3", "4-4", "4-5"],
+    standards: ["6.AT.4"],
+    features: ["time-machine"],
+  },
+  {
     id: "balance-breakout",
     href: "/math/games/universe/games/balance-breakout/",
     title: { en: "Balance Breakout", es: "Fuga del Equilibrio" },

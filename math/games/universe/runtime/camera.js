@@ -2,6 +2,9 @@
 // is never part of it, so it is free to smooth, look ahead and shake without
 // touching determinism.
 
+import { setLevelView } from "./materials.js";
+import { Spring } from "./feel.js";
+
 export class Camera {
   constructor(viewW, viewH) {
     this.w = viewW;
@@ -19,15 +22,23 @@ export class Camera {
     this.cover = { r: 0, b: 0 };
     this.reducedMotion = false;
     this.seed = 1;
+    /** Device pixels per unit, so the world lands on whole pixels and stays sharp. */
+    this.px = 1;
+    /** A push in: extra zoom that springs back to nothing (see push()). */
+    this.pushed = new Spring(120, 15);
+  }
+
+  get scale() {
+    return this.zoom * (1 + Math.max(-0.05, Math.min(0.14, this.pushed.x)));
   }
 
   /** The part of the world the student can see, in world units. */
   get viewW() {
-    return (this.w - this.cover.r) / this.zoom;
+    return (this.w - this.cover.r) / this.scale;
   }
 
   get viewH() {
-    return (this.h - this.cover.b) / this.zoom;
+    return (this.h - this.cover.b) / this.scale;
   }
 
   resize(viewW, viewH) {
@@ -44,7 +55,23 @@ export class Camera {
     this.x = fx - this.viewW / 2;
     this.y = fy - this.viewH / 2;
     this.look = 0;
+    this.pushed.set(0);
     this.clamp();
+  }
+
+  /** Hold a composed shot: (x, y) sits at the fractions (fx, fy) of the view. */
+  frame(x, y, zoom, fx, fy) {
+    this.zoom = zoom;
+    this.look = 0;
+    this.pushed.set(0);
+    this.x = x - this.viewW * fx;
+    this.y = y - this.viewH * fy;
+    this.clamp();
+  }
+
+  /** Lean in on an impact and spring back. Presentation only; still under reduced motion. */
+  push(amount) {
+    if (!this.reducedMotion) this.pushed.kick(amount * 22);
   }
 
   /**
@@ -57,6 +84,9 @@ export class Camera {
     const k = 1 - Math.exp(-dt * 6);
     this.look += (face * 90 - this.look) * (1 - Math.exp(-dt * 2.2));
     this.zoom += (this.targetZoom - this.zoom) * k;
+    this.pushed.step(0, dt);
+    // Come to rest exactly, so still layers can be copied instead of resampled.
+    if (Math.abs(this.pushed.x) < 4e-4 && Math.abs(this.pushed.v) < 4e-3) this.pushed.set(0);
     const vw = this.viewW;
     const vh = this.viewH;
     this.x += (fx + this.look - vw / 2 - this.x) * k;
@@ -97,8 +127,11 @@ export class Camera {
   /** Apply the world transform; pair with ctx.restore(). */
   begin(ctx) {
     ctx.save();
-    ctx.scale(this.zoom, this.zoom);
-    ctx.translate(-Math.round(this.x + this.sx), -Math.round(this.y + this.sy));
+    const z = this.scale;
+    const p = z * this.px;
+    setLevelView(z === 1);
+    ctx.scale(z, z);
+    ctx.translate(-Math.round((this.x + this.sx) * p) / p, -Math.round((this.y + this.sy) * p) / p);
   }
 
   /** Offset for a parallax layer at `depth` (0 = fixed sky, 1 = world). */

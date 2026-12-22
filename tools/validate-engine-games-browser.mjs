@@ -138,6 +138,7 @@ for (const slug of slugs) {
     const e = window.__ewEngines[0];
     const root = e.shadowRoot;
     const canvas = root.getElementById("stage");
+    const inspectCanvas = root.getElementById("game3d").querySelector("canvas");
     const unnamed = [];
     for (const el of root.querySelectorAll("button, input")) {
       if (el.closest("[hidden]")) continue;
@@ -150,6 +151,10 @@ for (const slug of slugs) {
     return {
       canvasRole: canvas.getAttribute("role"),
       canvasLabel: canvas.getAttribute("aria-label") || "",
+      inspectRole: inspectCanvas?.getAttribute("role") || "",
+      inspectLabel: inspectCanvas?.getAttribute("aria-label") || "",
+      inspectTabIndex: inspectCanvas?.tabIndex ?? -1,
+      inspectAvailable: !!inspectCanvas,
       polite: !!root.querySelector('[aria-live="polite"]'),
       assertive: !!root.querySelector('[aria-live="assertive"]'),
       unnamed,
@@ -157,6 +162,24 @@ for (const slug of slugs) {
   });
   if (sr.canvasRole !== "img" || sr.canvasLabel.length < 12)
     fail(game, `canvas lacks a scene description ("${sr.canvasLabel}")`);
+  if (
+    sr.inspectAvailable &&
+    (sr.inspectRole !== "img" || sr.inspectLabel.length < 30 || sr.inspectTabIndex < 0)
+  )
+    fail(game, `3D model is not keyboard-accessible ("${sr.inspectLabel}")`);
+  const inspect = await page.evaluate(() => {
+    const e = window.__ewEngines[0];
+    const canvas = e.shadowRoot.getElementById("game3d").querySelector("canvas");
+    if (!canvas) return null;
+    canvas.focus();
+    const before = e.scene3d.orbit.y;
+    canvas.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    const moved = e.scene3d.orbit.y;
+    canvas.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    return { before, moved, reset: e.scene3d.orbit.y };
+  });
+  if (inspect && (inspect.moved <= inspect.before || Math.abs(inspect.reset) > 1e-9))
+    fail(game, "3D model arrow-key inspection or Home reset failed");
   if (!sr.polite || !sr.assertive) fail(game, "missing polite/assertive live regions");
   if (sr.unnamed.length) fail(game, `controls without accessible names: ${sr.unnamed.join(", ")}`);
 

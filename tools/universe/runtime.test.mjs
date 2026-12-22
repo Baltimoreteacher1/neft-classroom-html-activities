@@ -389,4 +389,25 @@ assert.equal(usesInput(rules, fresh(), IN.UP), false);
   assert.deepEqual(w, fresh(), "trying an input never touches the real world");
 }
 
+// Input: a tap that starts and ends between two frames is still one press, once.
+{
+  const { Input } = await import("../../math/games/universe/runtime/input.js");
+  const { IN } = await import("../../math/games/universe/runtime/sim.js");
+  const hadWindow = "window" in globalThis;
+  if (!hadWindow) globalThis.window = new EventTarget();
+  const input = new Input(new EventTarget());
+  const key = (code) => ({ code, preventDefault() {} });
+  input.onKeyDown(key("KeyE"));
+  input.onKeyUp(key("KeyE"));
+  assert.equal(input.mask() & IN.ACT, IN.ACT, "a quick key tap is not lost");
+  assert.equal(input.mask(), 0, "and it counts for one tick only");
+  input.press(IN.JUMP);
+  input.lift(IN.JUMP);
+  assert.equal(input.mask(), IN.JUMP, "a quick touch is not lost");
+  input.press(IN.ACT);
+  input.release();
+  assert.equal(input.mask(), 0, "letting go of everything also forgets taps");
+  if (!hadWindow) delete globalThis.window;
+}
+
 console.log("PASS universe runtime: timeline, multiverse, apprentice, evidence, language, layout");

@@ -59,6 +59,7 @@ const GAME_DIRS = [
   "math/games/universe/runtime",
   "math/games/universe/games/power-plant",
   "math/games/universe/games/ratio-rush",
+  "math/games/universe/games/small-as-a-giant",
   "math/games/universe/games/balance-breakout",
   "math/games/universe/games/coordinate-couriers",
   "math/games/universe/games/expression-factory",
