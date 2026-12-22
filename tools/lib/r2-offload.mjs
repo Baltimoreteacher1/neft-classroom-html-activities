@@ -3,6 +3,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { isMedia, mediaType } from "../../functions/_lib/r2-media.js";
+
 export const BUCKET = "eduwonderlab-downloads";
 export const MANIFEST = "data/r2-offload-manifest.json";
 // Exactly what functions/lessons/[[path]].js serves from R2; the two must agree.
@@ -25,9 +27,13 @@ export const TYPES = {
   html: "text/html; charset=utf-8",
 };
 
-export const isOffloadable = (rel) => OFFLOAD_RE.test(rel) && !rel.includes("..");
+export const isOffloadable = (rel) => (OFFLOAD_RE.test(rel) && !rel.includes("..")) || isMedia(rel);
+/** A lesson download (dropped by every build) rather than site media (dropped by the deploy build only). */
+export const isLessonDownload = (rel) => OFFLOAD_RE.test(rel) && !rel.includes("..");
+// Local builds keep the media so the browser checks that serve dist/ still find it.
+export const dropsMedia = (env = process.env) => Boolean(env.CF_PAGES || env.R2_MEDIA);
 export const contentType = (rel) =>
-  TYPES[rel.split(".").pop().toLowerCase()] || "application/octet-stream";
+  TYPES[rel.split(".").pop().toLowerCase()] || mediaType(rel) || "application/octet-stream";
 export const sha256 = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
 /**
