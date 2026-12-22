@@ -4,7 +4,6 @@
 // 44px). Nothing reacts before the student submits a draft; then the world plays out their words.
 
 import { html, icon } from "../util.js";
-import { renderCharacterSVG } from "./illustrations.js";
 import { renderSimWorldSVG } from "./world-scenes.js";
 
 const conceptLabel = (mission, id, I) => {
@@ -250,7 +249,6 @@ export function simStageHTML(mission, { I, evalRes, choice, animate, discovered 
   const activeClue = (mission.hotspots || []).find(
     (h) => h.id === discovered[discovered.length - 1],
   );
-  const c = mission.character;
   return html`<div
     class="fl-stage-card fl-ws"
     data-fl-ws="${ia.type}"
@@ -298,16 +296,6 @@ export function simStageHTML(mission, { I, evalRes, choice, animate, discovered 
                   </div>`
                 : ""
             }
-          </div>`
-        : ""
-    }
-    ${
-      c
-        ? html`<div class="fl-char-strip">
-            ${renderCharacterSVG(c.name, evalRes?.characterMood || "curious", c.accent)}
-            <div class="fl-char-bubble">
-              <strong>${c.name} · ${I.T(c.roleEn, c.roleEs)}</strong>
-            </div>
           </div>`
         : ""
     }

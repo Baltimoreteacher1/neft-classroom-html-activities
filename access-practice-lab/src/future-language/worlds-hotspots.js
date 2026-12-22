@@ -5,7 +5,6 @@
 // reading order, each named by its clue label. The picture itself is one role="img" with the world summary.
 
 import { html, icon, raw } from "../util.js";
-import { renderArchetypePortraitSVG } from "./character-archetypes.js";
 import { BAND_PROFILE } from "./schema.js";
 import { renderWorldSVG } from "./worlds-render.js";
 
@@ -47,12 +46,11 @@ const LENS = `<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"
  *   triggered   concept ids the last explanation triggered (drawn as final states)
  *   discovered  hotspot ids inspected, most recent last (the last one is the active Field Note)
  *   summary     accessible description of the picture (world title + state), already in the page language
- *   mood        the character's mood (evalRes.characterMood), default "curious"
  *   grow        concept ids that just became true (their groups play the one-time fl-grow entrance)
  */
 export function worldStageHTML(
   mission,
-  { I, triggered = [], discovered = [], summary = "", mood = "curious", grow = [] } = {},
+  { I, triggered = [], discovered = [], summary = "", grow = [] } = {},
 ) {
   const hotspots = mission.hotspots || [];
   const pos = hotspotPositions(mission);
@@ -112,40 +110,29 @@ export function worldStageHTML(
     </p>
     <div class="fl-field-note-wrap" aria-live="polite">
       ${
-        active
-          ? html`<article class="fl-field-note">
+        found.length
+          ? html`${[...found].reverse().map(
+              (h) => html`<article class="fl-field-note${h.id === activeId ? " is-new" : ""}">
               <span class="fl-field-note-icon">${raw(LENS)}</span>
               <div class="fl-field-note-body">
-                <strong>${I.T(active.labelEn, active.labelEs)}</strong>
-                <p>${I.T(active.clueEn, active.clueEs)}</p>
+                <strong>${I.T(h.labelEn, h.labelEs)}</strong>
+                <p>${I.T(h.clueEn, h.clueEs)}</p>
               </div>
               <div class="fl-field-note-acts">
-                <button type="button" class="fl-mini-btn" data-fl-speak="${active.clueEn}">
-                  ${icon("volume")} ${I.T("Listen", "Oír")}
+                <button type="button" class="fl-mini-btn" data-fl-speak="${h.clueEn}">
+                  ${icon("volume")}<span class="visually-hidden">${I.S("Listen", "Oír")}</span>
                 </button>
-                <button type="button" class="fl-mini-btn fl-note-btn" data-fl-clue-note="${active.clueEn}">
+                <button type="button" class="fl-mini-btn fl-note-btn" data-fl-clue-note="${h.clueEn}">
                   ${icon("writing")} ${I.T("Use this clue", "Usa esta pista")}
                 </button>
               </div>
-            </article>`
+            </article>`,
+            )}`
           : html`<p class="fl-field-note-hint">
               ${I.T("Tap a bright dot in the picture. Read the clue.", "Toca un punto brillante en el dibujo. Lee la pista.")}
             </p>`
       }
     </div>
-    ${
-      mission.character
-        ? html`<div class="fl-char-strip">
-            ${renderArchetypePortraitSVG(mission.character, mood || "curious", 88)}
-            <div class="fl-char-bubble">
-              <strong
-                >${mission.character.name} ·
-                ${I.T(mission.character.roleEn, mission.character.roleEs)}</strong
-              >
-            </div>
-          </div>`
-        : ""
-    }
   </div>`;
 }
 
