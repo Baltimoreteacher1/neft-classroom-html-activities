@@ -152,11 +152,17 @@ export function check(item, step, text) {
     const ok = eqFrac(v, frac(item.value));
     return { ok, misconception: !ok && slipped(v) ? ORDER : undefined };
   }
+  // After the × or ÷, its number alone says it as well as the whole new line does.
+  if (ask === "mult" && /^\d{1,4}$/.test(said)) {
+    const v = frac(Number(said));
+    const ok = Number(said) === item.partial || Number(said) === item.value;
+    return { ok, misconception: !ok && slipped(v) ? ORDER : undefined };
+  }
   const e = parseExpr(said, item.letter);
   if (!e) return { refuse: "badExpr" };
   if (e.usesLetter) return { refuse: "putNumber" };
-  if (!e.ops) return { refuse: "showSteps" };
   if (ask === "mult" && /[×*÷/]/.test(said)) return { refuse: "doProduct" };
+  if (!e.ops) return { refuse: "showSteps" };
   const v = e.at(0);
   const need = ask === "sub" ? item.parts : [item.rest];
   const ok = !!v && eqFrac(v, frac(item.value)) && need.every((n) => e.numbers.includes(n));

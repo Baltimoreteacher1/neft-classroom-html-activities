@@ -77,7 +77,7 @@ function promptText(r) {
   const ask = askOf(r);
   if (!ask) return { q: "", ask: "" };
   const it = r.item;
-  return { q: it.phrase ? it.phrase[lang] : `${it.show}, ${t("when")} ${it.letter} = ${it.n}`, ask: t(ASK[ask]) };
+  return { q: it.phrase ? it.phrase[lang] : `${it.show}, ${t("when")} ${it.letter} = ${it.n}`, ask: t(ASK[ask], { op: it.key === "twoShare" ? "÷" : "×" }) };
 }
 
 /** After a miss: the method, then one concrete step. Never the answer. */

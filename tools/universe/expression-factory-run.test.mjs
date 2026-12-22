@@ -66,6 +66,24 @@ assert.equal(check(two, 0, "14").refuse, "showSteps");
 assert.equal(check(two, 1, "3×4+2").refuse, "doProduct");
 assert.ok(!check(two, 1, "14+0").ok);
 
+// Step 2: the product's number or the new line both pass; a refusal says what to do.
+for (const [key, choice, good, undone] of [
+  ["twoPlus", [8, [4, 4]], ["32", "32+4", "4+32"], "4×8"],
+  ["twoMinus", [8, [4, 3]], ["32", "32−3"], "4×8−3"],
+  ["twoShare", [6, [3, 4]], ["6", "4+6", "6+4"], "18÷3"],
+]) {
+  const item = { key, deal: 0, ...KINDS[key].make(choice) };
+  for (const said of good) assert.ok(check(item, 1, said).ok, `${key} step 2 refused ${said}`);
+  assert.equal(check(item, 1, undone).refuse, "doProduct");
+  assert.equal(check(item, 1, "99").ok, false);
+  assert.equal(check(item, 1, "99").refuse, undefined);
+}
+for (const lang of ["en", "es"]) {
+  for (const k of ["needAll", "badNumber", "badExpr", "putNumber", "showSteps", "doProduct"])
+    assert.ok(STRINGS[lang][k], k);
+  assert.match(STRINGS[lang].askMult, /\{op\}/);
+}
+
 /** Run a stage, steering round nothing, stamping what `say` returns at each gate. */
 function play(s, say, wait = 0) {
   const log = [];
