@@ -201,6 +201,8 @@ async function run(lesson) {
   await shot("07-play-won");
 
   await page.locator(".ft-stage > .ft-btn--gold").click();
+  // Prove loads on demand; without this the next click can land on the button still showing from Play.
+  await page.locator(".ft-say").first().waitFor();
   await shot("10-claim");
   await page.locator(".ft-stage > .ft-btn--gold").click();
   await shot("11-show");
