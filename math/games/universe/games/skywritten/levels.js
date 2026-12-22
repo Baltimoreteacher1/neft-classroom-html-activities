@@ -78,15 +78,15 @@ const findKnot = (a, w, tie) => {
     k: "knot", W: 12, top, wl: 1, ...marks(top), snapH: 1, kites: { heron: kite(a, tie ? "" : "nela") }, masts: [mast(w, 1, "h")], tie, d: { a, w, h: a * w },
   };
 };
-// New numbers after a miss are never harder than the first ones: no half post or decimal
-// rate the first did not have, and no bigger on the whole. So the first numbers of a
-// stretch sit at the top of what can be dealt there (the unit test holds every stretch to it).
+// New numbers after a miss are never bigger than the first ones: no rate, post or height
+// above the first set's, and no half post or decimal it did not have. So the first numbers
+// sit at the top of what can be dealt there (the unit test holds every stretch to it).
 // No draw where adding the rate, swapping the pair or turning the rule over also works.
 const fair = (a, w) => a * w !== w + a && w !== a * w - a && a * a * w !== w && half(a * w) && a !== w && a * w !== w / a;
 const whole = (a, w, most) => fair(a, w) && a * w <= most && Number.isInteger(a * w);
-const drawPost = (r) => evenly(r, span(3, 15), (w) => [int(r, 2, 5), w, 16], ([a, w]) => whole(a, w, 30), findPost);
-const KNOTS = mix([2, 3, 4, 5], span(3, 12)).filter(([a, w]) => whole(a, w, 28));
-const HALVES = mix([1.5, 2, 2.5, 3], span(3, 12)).filter(([a, w]) => whole(a, w, 30));
+const drawPost = (r) => evenly(r, span(3, 15), (w) => [int(r, 2, 3), w, 16], ([a, w]) => whole(a, w, 45), findPost);
+const KNOTS = mix([2, 3, 4], span(3, 9)).filter(([a, w]) => whole(a, w, 36));
+const HALVES = mix([1.5, 2, 2.5], span(3, 12)).filter(([a, w]) => whole(a, w, 30));
 const drawKnot = byAnswer(KNOTS, (a, w) => findKnot(a, w, TIE2));
 const drawLast = byAnswer(HALVES, (a, w) => findKnot(a, w));
 
@@ -113,13 +113,13 @@ const drawChain = (r) =>
   evenly(
     r,
     span(2, 8),
-    (w) => [int(r, 2, 4), int(r, 2, 4), w, pick(r, ["heron", "swift"]), 10],
+    (w) => [int(r, 2, 3), int(r, 2, 3), w, pick(r, ["heron", "swift"]), 10],
     ([a, b, w]) => chainFits(a, b, w, 48),
     twoBells,
   );
 // Past the middle of the bridge neither kite could reach the top bell alone.
 const drawTop = (r) =>
-  evenly(r, span(7, 19), (w) => [int(r, 2, 4), int(r, 2, 4), w, 20], ([a, b, w]) => chainFits(a, b, w, 120) && Math.min(a, b) * w > 20, topBell);
+  evenly(r, span(7, 18), (w) => [int(r, 2, 4), int(r, 2, 4), w, 20], ([a, b, w]) => chainFits(a, b, w, 144) && Math.min(a, b) * w > 20, topBell);
 
 const calling = (a, w, who, back, W) => {
   const top = Math.max(a * w + 7, roof(a * w));
@@ -130,15 +130,15 @@ const calling = (a, w, who, back, W) => {
 };
 const drawCall = (r, who, back) =>
   who === "swift"
-    ? evenly(r, span(3, 15), (w) => [int(r, 2, 5), w, who, back, 16], ([a, w]) => whole(a, w, 32), calling)
-    : evenly(r, [...span(3, 12), 14, 16], (w) => [pick(r, [1.5, 2, 2.5]), w, who, back, 16], ([a, w]) => whole(a, w, 25), calling);
+    ? evenly(r, span(3, 14), (w) => [int(r, 2, 3), w, who, back, 16], ([a, w]) => whole(a, w, 42), calling)
+    : evenly(r, [...span(3, 12), 14, 16], (w) => [pick(r, [1.5, 2, 2.5]), w, who, back, 18], ([a, w]) => whole(a, w, 40), calling);
 
 // ---------- 9-2 ----------
 const cloud = (a, seen = 2) => ({
   k: "cloud", W: 9, top: 9 * a + 3, wl: 1, ...marks(9 * a + 3), cloud: [seen + 1, 8], show: { heron: seen },
   kites: { heron: kite(a, "nela") }, masts: [mast(4, 1, "wh"), mast(7, 1, "wh")], d: { a, seen, h1: a, h2: 2 * a },
 });
-const drawCloud = (r) => cloud(int(r, 2, 13), int(r, 2, 3));
+const drawCloud = (r) => cloud(pick(r, [...span(2, 12), 15]), int(r, 2, 3));
 const drawCloud2 = (r) => cloud(pick(r, WIDE), int(r, 2, 3));
 const bar = (a1, a2, w, W = 8) => ({
   k: "bar", W, top: a1 * W + 10, wl: 2, hl: a1 * W > 120 ? 20 : 10, snapW: 1, snapH: 5, cloud: [4.4, W + 0.4], show: { heron: 4, swift: 4 },
@@ -146,28 +146,27 @@ const bar = (a1, a2, w, W = 8) => ({
   masts: [mast(w === W - 1 ? W : W - 1, 10, "wh", [bell("heron", (a1 - a2) * w), bell("swift", 0)])],
   d: { a1, a2, w, gap: (a1 - a2) * w, h1: a1 * w, h2: a2 * w },
 });
-const drawBar = byAnswer(
-  mix([10, 15, 20], [5, 10, 15], span(5, 10), [10]).filter(([a, b, w]) => a > b && a - b !== w),
-  bar,
-);
+/** Bars no longer, farther or higher than the first one. */
+const barsTo = (gap, w0) =>
+  byAnswer(
+    mix([10, 15, 20], [5, 10, 15], span(5, w0), [10]).filter(([a, b, w]) => a > b && a - b !== w && (a - b) * w <= gap && a * w <= 20 * w0),
+    bar,
+  );
 const list = (a, w1, w2) => ({
   k: "list", W: 16, top: Math.min(40, Math.max(w1, w2) * a * a + 2), wl: 1, hl: 2,
   kites: { heron: kite(a, "nela") }, masts: [mast(1, 1, "wh"), mast(15, 1, "wh")], asks: [{ w: w1 }, { h: a * w2 }],
   d: { a, w1, h1: a * w1, w2, h2: a * w2 },
 });
-const LISTS = Object.fromEntries(
-  [2, 3, 4].map((a) => [
-    a,
+const listsTo = (a, far, most) =>
     byAnswer(
-      mix([a], span(2, 10), span(2, 10)).filter(
-        ([, w, v]) => w !== v && a * w <= 24 && a * v <= 24 && a * v !== w && a * w !== v && fair(a, w) && fair(a, v),
+      mix([a], span(2, far), span(2, far)).filter(
+        ([, w, v]) => w !== v && a * w <= most && a * v <= most && a * v !== w && a * w !== v && fair(a, w) && fair(a, v),
       ),
       list,
-    ),
-  ]),
-);
+    );
+const LISTS = [{ 2: listsTo(2, 10, 20) }, { 2: listsTo(2, 8, 24), 3: listsTo(3, 8, 24) }];
 /** `was`: the numbers just flown. The same kite again, so the old silk is a graph to read new pairs from. */
-const drawList = (r, was) => LISTS[was?.a || pick(r, [2, 2, 3, 4])](r);
+const drawList = (i) => (r, was) => LISTS[i][was?.a || pick(r, i ? [2, 3] : [2])](r);
 
 // ---------- 9-3 ----------
 const log = (a, ws, last) => ({
@@ -176,10 +175,7 @@ const log = (a, ws, last) => ({
   masts: [...ws, last].map((w) => mast(w, a * w, "")), log: ws.map((w) => [w, a * w]), d: { a, ws, last },
 });
 // No row for post 1: there the rate would be printed.
-const drawLog = (r) => {
-  const ws = pick(r, [[2, 3, 5], [2, 4, 5], [3, 4, 6], [2, 5, 6], [3, 5, 6]]);
-  return log(pick(r, WIDE), ws, ws[2] + int(r, 2, 3));
-};
+const drawLog = (rates) => (r) => log(pick(r, rates), pick(r, [[2, 3, 5], [2, 4, 5], [3, 4, 6], [2, 5, 6], [3, 5, 6]]), 8);
 const four = (a, b, [w1, w2, w3, w4]) => {
   const top = Math.max(a * w2, b * w4) + 6;
   return {
@@ -213,7 +209,7 @@ const drawFour = (r) => {
     () => four(a, b, [int(r, 2, 9), int(r, 2, 9), int(r, 2, 9), int(r, 2, 9)]),
     (sc) => {
       const ws = sc.d.pts.map((p) => p[0]);
-      return new Set(ws).size === 4 && ws[1] - ws[0] >= 2 && ws[3] - ws[2] >= 2 && b * ws[3] <= 30 && nearestPairMisleads(sc);
+      return new Set(ws).size === 4 && ws[1] - ws[0] >= 2 && ws[3] - ws[2] >= 2 && b * ws[3] <= 28 && nearestPairMisleads(sc);
     },
   );
 };
@@ -222,7 +218,7 @@ const pair = (a, w1, w2) => ({
   kites: { heron: kite(0), swift: kite(0) }, write: ["heron", "swift"], letters: ["w", "h", "s"], some: true,
   masts: [mast(w1, a * w1, ""), mast(w2, a * w2, "")], d: { a, w1, w2, h1: a * w1, h2: a * w2 },
 });
-const drawPair = (r) => pair(int(r, 4, 20), ...pick(r, [[2, 4], [2, 3], [3, 5], [2, 5], [3, 4]]));
+const drawPair = (r) => pair(int(r, 3, 14), ...pick(r, [[2, 4], [2, 3], [3, 4]]));
 /**
  * One bell, two rules: one kite multiplies and one adds, both go through the first bell,
  * and after it each has a bell of its own. `plus` is the kite that adds.
@@ -238,12 +234,17 @@ const meet = (a, [w1, w2, w3], plus) => {
     d: { a, c, ws: [w1, w2, w3], plus, times },
   };
 };
-const drawMeet = (r) => {
-  const w = int(r, 2, 3);
-  const m = w + int(r, 2, 3);
-  const e = m + int(r, 1, 3);
-  return meet(pick(r, span(2, 7, 0.5)), r() < 0.5 ? [w, m, e] : [w, e, m], pick(r, ["heron", "swift"]));
-};
+const drawMeet = (a0, far, most) => (r) =>
+  until(
+    r,
+    () => {
+      const w = int(r, 2, 3);
+      const m = w + int(r, 2, 3);
+      const e = m + int(r, 1, 3);
+      return meet(pick(r, WIDE.filter((a) => a > 1.5 && a <= a0)), r() < 0.5 ? [w, m, e] : [w, e, m], pick(r, ["heron", "swift"]));
+    },
+    (sc) => sc.masts.every((m) => m.w <= far && m.h <= most),
+  );
 
 // ---------- 9-4 ----------
 const solve = (a, w, W = 12) => ({
@@ -251,9 +252,9 @@ const solve = (a, w, W = 12) => ({
   kites: { heron: kite(0) }, write: ["heron"], letters: ["w"], masts: [mast(1, a * w, "w")], d: { a, w, h: a * w },
 });
 const drawSolve = (r) =>
-  evenly(r, span(3, 15), (w) => [pick(r, [1.5, 2, 2.5, 3, 4, 5, 6]), w, 16], ([a, w]) => whole(a, w, 40) && a * w >= 12, solve);
+  evenly(r, span(3, 14), (w) => [pick(r, [1.5, 2, 2.5]), w, 16], ([a, w]) => whole(a, w, 35), solve);
 const drawSolve2 = (r) =>
-  evenly(r, span(3, 11.5, 0.5), (w) => [pick(r, [1.5, 2, 2.5, 3, 4, 5, 6]), w], ([a, w]) => whole(a, w, 40) && a * w >= 12, solve);
+  evenly(r, span(3, 10.5, 0.5), (w) => [pick(r, [1.5, 2, 2.5, 3, 4]), w], ([a, w]) => whole(a, w, 42), solve);
 const sky2 = (a1, b, a2, h) => ({
   W: 31, top: h + 14, wl: 5, hl: 10, shelf: h, kites: { heron: kite(a1, "nela", b), swift: kite(a2, "nela") }, choose: true,
 });
@@ -270,12 +271,15 @@ const shelfFits = (a, b, c, h, longer) => {
     (longer === "heron" ? p > q : q > p) && far(a, 0, h) !== q
   );
 };
-const drawSky = (r) => [pick(r, [1, 1.5, 2, 2.5]), pick(r, [5, 10, 15, 20]), pick(r, [2, 2.5, 3, 4, 5]), pick(r, span(20, 80, 5))];
+const drawSky = (r) => [pick(r, [1, 1.5]), pick(r, [5, 10, 15, 20]), pick(r, [2, 2.5, 3, 4]), pick(r, span(20, 70, 5))];
 /** Either kite may be the one that gets farthest. */
-const drawShelf = byAnswer(
-  mix([1, 1.5, 2, 2.5], [5, 10, 15, 20], [2, 2.5, 3, 4, 5], span(20, 80, 5)).filter((d) => ["heron", "swift"].some((id) => shelfFits(...d, id))),
-  shelf,
-);
+const shelvesTo = (a, b, c, h, post) =>
+  byAnswer(
+    mix([1, 1.5, 2, 2.5], [5, 10, 15, 20], [2, 2.5, 3, 4, 5], span(20, h, 5)).filter(
+      (d) => d[0] <= a && d[1] <= b && d[2] <= c && Math.max(far(d[0], d[1], d[3]), far(d[2], 0, d[3])) <= post && ["heron", "swift"].some((id) => shelfFits(...d, id)),
+    ),
+    shelf,
+  );
 /** The same white cloud over one bell: at its post one kite is still below, the other already lost. */
 const under = (a1, b, a2, h, w) => {
   const pick = a1 * w + b <= h ? "heron" : "swift";
@@ -288,11 +292,11 @@ const drawUnder = (r) =>
   drawn(
     r,
     under,
-    () => [...drawSky(r), int(r, 8, 28)],
+    () => [...drawSky(r), int(r, 8, 24)],
     ([a, b, c, h, w]) => {
       const p = a * w + b;
       const q = c * w;
-      return Number.isInteger(p) && Number.isInteger(q) && p <= h !== q <= h && Math.min(p, q) >= 12 && Math.min(p, q) !== h;
+      return Number.isInteger(p) && Number.isInteger(q) && p <= h !== q <= h && Math.min(p, q) >= 12 && Math.min(p, q) <= 56 && Math.max(p, q) <= 96 && Math.min(p, q) !== h;
     },
   );
 const lanterns = (a1, n1, a2, n2) => {
@@ -328,7 +332,7 @@ const drawGreat = (r) =>
   drawn(
     r,
     great,
-    () => [pick(r, [1.5, 2, 2.5, 3]), pick(r, [2, 3, 4, 5]), 5 * int(r, 7, 21)],
+    () => [pick(r, [1.5, 2, 2.5]), pick(r, [2, 3, 4]), 5 * int(r, 6, 19)],
     ([a, b, n]) => {
       const m = a * b;
       const w = Math.ceil(n / m);
@@ -340,54 +344,54 @@ const drawGreat = (r) =>
 export const LEVELS = [
   { id: "9-1-meet", light: 0, scenes: [
     { first: () => free(2, 3), make: (r) => free(pick(r, [1.5, 2, 2.5]), pick(r, [2, 4])) },
-    { first: () => findPost(3, 10, 16), make: drawPost },
-    { first: () => findKnot(4, 7, TIE2), make: drawKnot },
+    { first: () => findPost(3, 15, 16), make: drawPost },
+    { first: () => findKnot(4, 9, TIE2), make: drawKnot },
   ] },
   { id: "9-1-stretch", light: 0.08, scenes: [
     { first: () => twoBells(2, 3, 8, "heron", 10), make: drawChain },
-    { first: () => topBell(2, 4, 14, 20), make: drawTop },
+    { first: () => topBell(2, 4, 18, 20), make: drawTop },
   ] },
   { id: "9-1-catch", light: 0.16, scenes: [
-    { first: () => calling(3, 9, "swift", false, 16), make: (r) => drawCall(r, "swift", false) },
-    { first: () => calling(2.5, 10, "heron", true, 16), make: (r) => drawCall(r, "heron", true) },
+    { first: () => calling(3, 14, "swift", false, 16), make: (r) => drawCall(r, "swift", false) },
+    { first: () => calling(2.5, 16, "heron", true, 18), make: (r) => drawCall(r, "heron", true) },
   ] },
   { id: "9-2-meet", light: 0.25, scenes: [
-    { first: () => cloud(9), make: drawCloud },
-    { first: () => cloud(5.5), make: drawCloud2 },
+    { first: () => cloud(15), make: drawCloud },
+    { first: () => cloud(7.5), make: drawCloud2 },
   ] },
   { id: "9-2-stretch", light: 0.33, scenes: [
-    { first: () => bar(20, 15, 9, 10), make: drawBar },
-    { first: () => bar(20, 10, 8, 10), make: drawBar },
+    { first: () => bar(20, 10, 10, 10), make: barsTo(100, 10) },
+    { first: () => bar(20, 5, 9, 10), make: barsTo(135, 9) },
   ] },
   { id: "9-2-catch", light: 0.42, scenes: [
-    { first: () => list(3, 6, 7), make: drawList },
-    { first: () => list(2, 7, 10), make: drawList },
+    { first: () => list(2, 7, 10), make: drawList(0) },
+    { first: () => list(3, 8, 7), make: drawList(1) },
   ] },
   { id: "9-3-meet", light: 0.5, scenes: [
-    { first: () => log(5.5, [2, 4, 5], 8), make: drawLog },
-    { first: () => log(4.5, [3, 5, 6], 9), make: drawLog },
+    { first: () => log(7.5, [2, 4, 5], 8), make: drawLog(WIDE) },
+    { first: () => log(8.5, [2, 4, 6], 8), make: drawLog(span(2, 8.5, 0.5)) },
   ] },
   { id: "9-3-stretch", light: 0.58, scenes: [
-    { first: () => four(2, 3.5, [2, 7, 6, 8]), make: drawFour },
+    { first: () => four(2.5, 4, [4, 9, 2, 7]), make: drawFour },
     { first: () => pair(14, 2, 4), make: drawPair },
   ] },
   { id: "9-3-catch", light: 0.66, scenes: [
-    { first: () => meet(5.5, [2, 6, 8], "swift"), make: drawMeet },
-    { first: () => meet(4.5, [3, 7, 6], "heron"), make: drawMeet },
+    { first: () => meet(6.5, [2, 6, 8], "swift"), make: drawMeet(6.5, 8, 39) },
+    { first: () => meet(4.5, [3, 7, 6], "heron"), make: drawMeet(4.5, 7, 31.5) },
   ] },
   { id: "9-4-meet", light: 0.75, scenes: [
-    { first: () => solve(2.5, 12, 16), make: drawSolve },
-    { first: () => solve(4, 7.5), make: drawSolve2 },
+    { first: () => solve(2.5, 14, 16), make: drawSolve },
+    { first: () => solve(4, 10.5), make: drawSolve2 },
   ] },
   { id: "9-4-stretch", light: 0.86, scenes: [
-    { first: () => shelf(1.5, 20, 2, 50), make: drawShelf },
-    { first: () => shelf(2, 10, 2.5, 60), make: drawShelf },
-    { first: () => under(1.5, 20, 3, 56, 22), make: drawUnder },
+    { first: () => shelf(2.5, 15, 3, 60), make: shelvesTo(2.5, 15, 3, 60, 20) },
+    { first: () => shelf(2.5, 15, 5, 80), make: shelvesTo(2.5, 15, 5, 80, 26) },
+    { first: () => under(1.5, 20, 4, 70, 24), make: drawUnder },
   ] },
   { id: "9-4-catch", light: 1, scenes: [
-    { first: () => findKnot(2.5, 10), make: drawLast },
-    { first: () => lanterns(12, 50, 10, 65), make: drawLanterns },
-    { first: () => great(2.5, 4, 85), make: drawGreat },
+    { first: () => findKnot(2.5, 12), make: drawLast },
+    { first: () => lanterns(15, 70, 8, 60), make: drawLanterns },
+    { first: () => great(2.5, 4, 95), make: drawGreat },
   ] },
 ];
 
@@ -421,7 +425,8 @@ export function answer(sc) {
     case "bar":
       return `${d.w} ${d.h2}`;
     case "list":
-      return `${d.h1} ${d.w2}`;
+      // Either bell may take either pair, so the order says nothing.
+      return `${d.a} ${[d.w1, d.w2].sort((p, q) => p - q).join(" ")}`;
     case "cloud":
     case "log":
     case "pair":

@@ -30,7 +30,7 @@ export const CATALOG = [
   level("9-3-stretch", "9-3", "Four Bells, Two Kites", "Cuatro campanas",
     "Bells share a kite when height divided by post gives the same number.",
     "Dos campanas comparten cometa cuando altura entre poste da el mismo número."),
-  level("9-3-catch", "9-3", "The First Bell Rings", "La primera campana suena",
+  level("9-3-catch", "9-3", "The First Bell Rings", "La primera campana",
     "One point can fit many rules. Test a second point before you trust the rule.",
     "Un punto cabe en muchas reglas. Prueba otro punto antes de confiar en la regla."),
   level("9-4-meet", "9-4", "Before You Leave", "Antes de salir",

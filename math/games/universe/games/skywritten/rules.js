@@ -127,6 +127,7 @@ const SAYS = {
   whyUnderAll: (f) => f.one && f.need.every((x) => x.gap < 0),
   whyMixed: (f) => f.one && f.need.some((x) => x.gap > 0) && f.need.some((x) => x.gap < 0),
   whySome: (f) => f.n > 0 && f.silent.length > 0 && { n: f.n, total: f.need.length },
+  whySomeRule: (f) => f.wrote.length > 0 && SAYS.whySome(f),
   whyNone: (f) => !f.n && f.ids.length > 1,
   whyAddOnce: (f) => {
     const x = f.silent.find((o) => o.h === o.w + val(f.sc.kites[f.ids[0]].a));
@@ -148,7 +149,8 @@ const SAYS = {
     return !!foll && !inOrder(f) && { lead: f.set.lead[foll], foll };
   },
   // the bar
-  whyBarOne: (f) => f.n === 1,
+  whyBarLong: (f) => f.n === 1 && spread(f) < 0,
+  whyBarShort: (f) => f.n === 1 && spread(f) > 0,
   whyBarHigh: (f) => spread(f) === 0 && f.need[0].gap < 0,
   whyBarLow: (f) => spread(f) === 0 && f.need[0].gap > 0,
   whyBarWide: (f) => spread(f) > 0,
@@ -197,11 +199,11 @@ const LADDER = {
   top: "whyOneKite whyTopHigh whyTopLow whyBothNela",
   cloud: "whyOutside whySwap whyAddOnce whySome whyOverAll whyUnderAll whyMixed",
   list: "whyList whySwap whyAddOnce whySome whyOverAll whyUnderAll whyMixed",
-  bar: "whyBarOne whyBarHigh whyBarLow whyBarWide whyBarNarrow",
-  log: "whyAddFirst whyAddSome whyAdd whyFlip whySome whyOverAll whyUnderAll whyMixed",
-  four: "whyAddKite whyFlip whySome whyNone",
-  pair: "whyTwoSilks whyAddFirst whyAddSome whyAdd whyAddKite whyFlip whySome whyOverAll whyUnderAll whyMixed whyNone",
-  meet: "whyAddKite whyFlip whyShared whySome whyNone",
+  bar: "whyBarLong whyBarShort whyBarHigh whyBarLow whyBarWide whyBarNarrow",
+  log: "whyAddFirst whyAddSome whyAdd whyFlip whySomeRule whyOverAll whyUnderAll whyMixed",
+  four: "whyAddKite whyFlip whySomeRule whyNone",
+  pair: "whyTwoSilks whyAddFirst whyAddSome whyAdd whyAddKite whyFlip whySomeRule whyOverAll whyUnderAll whyMixed whyNone",
+  meet: "whyAddKite whyFlip whyShared whySomeRule whyNone",
   solve: "whyRate whyHead whyAdd whyFlip whyPostMinus whyFast whySlow whyOver whyUnder",
   shelf: "whyWhite whyRoom whyOther",
   under: "whyWhiteBell whyRoof whyOver whyUnder",

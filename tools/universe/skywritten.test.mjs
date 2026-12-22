@@ -211,6 +211,10 @@ test("equations: the same rule in any form is one rule, and junk is refused with
     ["h = 2.5t", "letter"],
     ["h = 2 5w", "read"],
     ["h = 2 1/0w", "read"],
+    ["h = 2 5/2w", "read"],
+    ["h = 2 2/2w", "read"],
+    ["h = 2,500w", "read"],
+    ["h = 2,500 w", "read"],
     ["h = 20", "const"],
     ["h = 0w + 20", "const"],
     ["h/w = w", "read"],
@@ -785,7 +789,7 @@ test("no strategy that skips the mathematics pays: under 10% at first, under 25%
   if (process.env.SKY_TABLE) console.log(table.join("\n"));
 });
 
-test("new numbers after a miss are never harder than the first ones", () => {
+test("new numbers after a miss are never bigger than the first ones", () => {
   const load = (sc) => {
     const d = sc.d;
     const rates = [d.a, d.a1, d.a2, ["four", "great"].includes(sc.k) ? d.b : 0].filter(Boolean);
@@ -793,31 +797,39 @@ test("new numbers after a miss are never harder than the first ones", () => {
       ...sc.masts.flatMap((m) => [m.reach || 0, ...m.bells.map((b) => (m.mh ? 0 : m.h + b.up))]),
       ...[d.h, d.h1, d.h2].filter(Boolean),
     ];
-    const posts = [d.w, d.w1, d.w2, d.p, d.q, d.last, ...(d.ws || [])].filter(Boolean);
+    const posts = [
+      sc.k === "shelf" ? Number(L.answer(sc).split(" ")[1]) : 0,
+      d.w,
+      d.w1,
+      d.w2,
+      d.p,
+      d.q,
+      d.last,
+      ...(d.ws || []),
+    ].filter(Boolean);
     const all = [...rates, ...heights, ...posts];
     return {
-      high: Math.max(...heights),
+      rate: Math.max(...rates),
+      start: ["shelf", "under"].includes(sc.k) ? d.b : 0,
+      gap: d.gap || 0,
+      high: Math.max(sc.shelf || 0, ...heights),
       far: Math.max(0, ...posts),
       halves: all.filter((x) => x % 1).length,
       half: posts.some((x) => x % 1),
     };
   };
-  const mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
   each((lv, l, spec, s) => {
     if (spec.first().k === "free") return;
     const first = load(spec.first());
-    const drawn = Array.from({ length: SEEDS }, (_, i) => load(stretch(l, s, i + 1).sc));
-    const where = `${lv.id}.${s + 1} ${JSON.stringify(first)}`;
-    for (const x of drawn) {
+    for (let seed = 1; seed <= SEEDS * 2; seed++) {
+      const { sc } = stretch(l, s, seed);
+      const x = load(sc);
+      const where = `${lv.id}.${s + 1} first ${JSON.stringify(first)}, then ${JSON.stringify(sc.d)}`;
+      for (const k of ["rate", "high", "far", "start", "gap"])
+        assert.ok(x[k] <= first[k], `${where}: bigger ${k}`);
       if (!first.halves) assert.equal(x.halves, 0, `${where}: a decimal the first did not have`);
       if (!first.half) assert.ok(!x.half, `${where}: a half post`);
     }
-    assert.ok(mid(drawn.map((x) => x.high)) <= first.high, `${where}: usually higher`);
-    assert.ok(mid(drawn.map((x) => x.far)) <= first.far, `${where}: usually farther`);
-    assert.ok(
-      drawn.filter((x) => x.high > first.high).length <= SEEDS * 0.4,
-      `${where}: too often higher`,
-    );
   });
 });
 
@@ -962,6 +974,7 @@ const CLAIMS = {
   whyMixed: (x) =>
     only(x) && !x.rang && gapsOf(x).some((g) => g > 0) && gapsOf(x).some((g) => g < 0),
   whySome: (x, v) => v.n === x.rang && v.total === x.bells.length && x.rang > 0 && x.rang < v.total,
+  whySomeRule: (x, v) => x.sc.write?.length > 0 && CLAIMS.whySome(x, v),
   whyNone: (x) => x.up.length > 1 && !x.rang,
   whyAddOnce: (x, v) =>
     near(v.w + slope(x, x.up[0]), v.h) &&
@@ -970,7 +983,7 @@ const CLAIMS = {
   whyOutside: (x) => x.bells.some((b) => b.w < x.d.seen + 1 || b.w > 8),
   whyList: (x) => x.rang === 2,
   whyOneKite: only,
-  whyHalf: (x) => x.rang === 1 && x.bells.length === 2,
+  whyHalf: (x) => x.rang === 1 && x.bells.length === 2 && x.up.length === 2,
   whyChainHigh: (x) =>
     lifted(x) && x.set.lead[x.d.first] === "nela" && x.up.every((id) => kiteOver(x, id) > 0),
   whyChainLow: (x) =>
@@ -979,7 +992,8 @@ const CLAIMS = {
   whyTopLow: (x) => lifted(x) && top(x) < 0,
   whyBothNela: (x) => x.up.length === 2 && x.up.every((id) => x.set.lead[id] === "nela"),
   whyOrder: (x, v) => x.set.lead[v.foll] === v.lead && v.lead !== "nela" && x.d.first === v.foll,
-  whyBarOne: (x) => x.rang === 1,
+  whyBarLong: (x) => x.rang === 1 && x.d.gap > spread(x) + 1e-9,
+  whyBarShort: (x) => x.rang === 1 && x.d.gap < spread(x) - 1e-9,
   whyBarHigh: (x) => near(spread(x), x.d.gap) && x.up.every((id) => kiteOver(x, id) < 0),
   whyBarLow: (x) => near(spread(x), x.d.gap) && x.up.every((id) => kiteOver(x, id) > 0),
   whyBarWide: (x) => spread(x) > x.d.gap + 1e-9,
@@ -987,13 +1001,14 @@ const CLAIMS = {
   // The kite with the +: one bell, the nearest one, and every later bell hangs above it.
   whyAddFirst: (x) =>
     x.rang === 1 &&
+    x.height(x.up[0], 0) > 0 &&
     x.bells[0].rang &&
     near(slope(x, x.up[0]), 1) &&
     gapsOf(x)
       .slice(1)
       .every((g) => g < 0),
   whyAddSome: (x) => x.rang === 1 && near(slope(x, x.up[0]), 1) && x.height(x.up[0], 0) > 0,
-  whyAdd: (x) => only(x) && near(slope(x, x.up[0]), 1),
+  whyAdd: (x) => only(x) && near(slope(x, x.up[0]), 1) && x.height(x.up[0], 0) > 0,
   whyAddKite: (x, v) => near(slope(x, v.who), 1) && x.height(v.who, 0) > 0 && v.who !== x.d.plus,
   whyFlip: (x, v) => slope(x, v.who) > 0 && slope(x, v.who) < 1,
   whyShared: (x, v) => x.bells.some((b) => b.who === "both" && b.on.join() === v.who),
@@ -1026,6 +1041,51 @@ const CLAIMS = {
     near(x.rules.long[0], x.d.a + x.d.b) && !near(x.height("long", 5), x.d.a * x.d.b * 5),
   whyRibbon: (x) =>
     !near(x.height("long", 5), x.d.a * x.d.b * 5) || !near(x.height("long", 1), x.d.a * x.d.b),
+};
+/**
+ * CLAIMS is keyed by line, so it checks what its author thought a line says. This reads the
+ * words themselves: any line that uses one of these phrases has to answer for it.
+ */
+const over = (x, sign) =>
+  x.bells.some(
+    (b) =>
+      !b.rang &&
+      x.up.some(
+        (id) => (b.who === id || !x.up.includes(b.who)) && (x.height(id, b.w) - b.h) * sign > 0,
+      ),
+  );
+const PHRASES = [
+  [/\brules?\b|\bregla/i, (x) => !!x.sc.write],
+  [/\bcords?\b|\bcuerda/i, (x) => !!x.sc.tie],
+  [/\bbar\b|\bbarra\b/i, (x) => x.sc.k === "bar"],
+  [/\bcloud\b|\bnube\b/i, (x) => !!(x.sc.cloud || x.sc.shelf)],
+  [/\bpeg\b|\bestaca\b/i, (x) => x.sc.masts.some((m) => m.peg)],
+  [/\brail\b|\bbaranda\b/i, (x) => x.sc.masts.some((m) => m.reach)],
+  [/\brate\b|\btasa\b/i, (x) => x.up.length > 0],
+  [/^(One|Only one) bell rang|^(¡|Solo )?[Ss]onó una campana/, (x) => x.rang === 1],
+  [/^They rang|^¡Sonaron/, (x) => x.rang === x.bells.length],
+  [/^The first bell rang|^¡Sonó la primera/, (x) => x.bells[0].rang],
+  [/No bell rang|no sonó ninguna/, (x) => !x.rang],
+  [
+    /both kites|[Ll]as dos cometas|other kite|otra cometa/,
+    (x) => x.sc.shelf || Object.keys(x.sc.kites).length === 2,
+  ],
+  [/longer than|más larga que/, (x) => x.d.gap > spread(x)],
+  [/shorter than|más corta que/, (x) => x.d.gap < spread(x)],
+  [/farther apart|más separadas/, (x) => spread(x) > x.d.gap],
+  [/closer together|más juntas/, (x) => spread(x) < x.d.gap],
+  [/hung too high|muy arriba/, (x) => over(x, -1) && !over(x, 1)],
+  [/hung too low|muy abajo/, (x) => over(x, 1) && !over(x, -1)],
+  [/passed over|por encima de/, (x) => over(x, 1)],
+  [/passed under|still under|debajo de (la|su|toda|otra)/, (x) => x.sc.masts[0].peg || over(x, -1)],
+  [/look at the gap|mira (el|los) huecos?/i, (x) => x.rang < x.bells.length],
+  [/two-color|dos colores/, (x) => x.bells.some((b) => b.who === "both")],
+  [/only 1 for each|solo 1 por cada/, (x) => x.up.some((id) => near(slope(x, id), 1))],
+  [/\broof\b|\btejado\b/, (x) => x.set.pick === "heron" && x.d.b > 0],
+];
+const wordsHold = (line, x, where) => {
+  for (const [words, holds] of PHRASES)
+    if (words.test(line)) assert.ok(holds(x), `${where}: "${line}" says ${words}`);
 };
 /** A set-up a student might really try: near the answer, half right, turned over, added, guessed. */
 function attempt(d, sc) {
@@ -1135,6 +1195,7 @@ test("every line after a miss is true of the walk it follows, in both languages"
       for (const lang of ["en", "es"]) {
         const line = say(lang)(res.key, { ...sc.d, ...vars });
         assert.ok(!/[{}]|undefined|NaN/.test(line), line);
+        wordsHold(line, x, where);
       }
       met[res.key] = (met[res.key] || 0) + 1;
       here.add(res.key);
@@ -1149,6 +1210,20 @@ test("every line after a miss is true of the walk it follows, in both languages"
     "lines no miss ever reached",
   );
   assert.deepEqual(Object.keys(CLAIMS).sort(), lines.sort());
+});
+
+test("the phrase check catches a line that says more than its count", () => {
+  // L5.1 before the right post: one bell rang, and the bar goes past the other silk.
+  const w = stretch(4, 0, 0);
+  const { d } = w.sc;
+  w.set.masts[0] = { w: d.w - 2, h: d.a2 * (d.w - 2) };
+  const res = R.judge(w.sc, w.set);
+  assert.equal(res.key, "whyBarLong");
+  const x = seenOnWalk(w.sc, w.set, {});
+  assert.throws(() => wordsHold(STRINGS.en.whyBarShort, x, "short"));
+  wordsHold(STRINGS.en.whyBarLong, x, "long");
+  w.set.masts[0] = { w: d.w + 1, h: d.a2 * (d.w + 1) };
+  assert.equal(R.judge(w.sc, w.set).key, "whyBarShort");
 });
 
 test("the lessons at the end of a level agree with play", () => {
@@ -1272,7 +1347,7 @@ test("the silk is the graph: at every tick the kite is straight above her at rul
   for (let i = 0; i < 200; i++) {
     g.step(IN.RIGHT);
     const { fly, p } = g.world;
-    assert.ok(near(M.at(fly.ls.heron, p.w), 2 * p.w) && near(M.at(fly.ls.swift, p.w), 3.5 * p.w));
+    assert.ok(near(M.at(fly.ls.heron, p.w), 2.5 * p.w) && near(M.at(fly.ls.swift, p.w), 4 * p.w));
   }
 });
 
