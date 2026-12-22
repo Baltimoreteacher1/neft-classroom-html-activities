@@ -519,8 +519,9 @@
     },
   };
 
-  /** Minimal styled popup with the completion code + copy button. */
-  function renderCode(code, needName, lang) {
+  /** Minimal styled popup with the completion code + copy button. remake(name), when given,
+   *  is the same code carrying a name typed on the card. */
+  function renderCode(code, needName, lang, remake) {
     var T = WORDS[lang] || WORDS.en;
     if (document.getElementById("nt-canvas-bridge-code")) return;
     var card = document.createElement("div");
@@ -532,11 +533,12 @@
       "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;" +
       "justify-content:center;background:rgba(18,53,91,0.55);backdrop-filter:blur(4px);" +
       "padding:20px;font-family:system-ui,Segoe UI,sans-serif;";
-    var warn = needName
-      ? '<p style="margin:0 0 12px;color:#b54708;font-weight:600;font-size:14px;">' +
-        T.name +
-        "</p>"
-      : "";
+    var warn =
+      needName && !remake
+        ? '<p style="margin:0 0 12px;color:#b54708;font-weight:600;font-size:14px;">' +
+          T.name +
+          "</p>"
+        : "";
     card.innerHTML =
       '<div style="background:#fff;border-radius:18px;max-width:440px;width:100%;padding:26px 24px;box-shadow:0 20px 60px rgba(15,23,42,.35);">' +
       '<h2 style="margin:0 0 6px;font-size:20px;color:#12355b;">' +
@@ -546,6 +548,7 @@
       T.intro +
       "</p>" +
       warn +
+      (remake ? '<div id="nt-cb-name"></div>' : "") +
       '<div style="display:flex;gap:8px;">' +
       '<input id="nt-cb-input" readonly value="' +
       String(code).replace(/"/g, "&quot;") +
@@ -581,6 +584,21 @@
         },
       );
     }
+    if (remake) {
+      card.querySelector("#nt-cb-name").appendChild(
+        global.NeftCanvasCodec.nameBox(
+          lang,
+          function (name) {
+            code = remake(name);
+            input.value = code;
+            return code;
+          },
+          function () {
+            copyBtn.focus();
+          },
+        ),
+      );
+    }
     copyBtn.addEventListener("click", doCopy);
     doCopy().catch(function () {});
     function close() {
@@ -598,8 +616,8 @@
    *
    * @param {number} [percent]  0–100; falls back to save/resume progress, then 100.
    * @param {object} [opts]     { studentName, classPeriod, force, card }. card is how the
-   *                            code popup appears, { lang: "es", delay: 2200 }: the score
-   *                            is always reported at once. studentName /
+   *                            code popup appears, { lang: "es", delay: 2200, askName: true }:
+   *                            the score is always reported at once. studentName /
    *                            classPeriod override what save/resume reports, so an
    *                            activity with its own name field can pass it directly.
    */
@@ -636,9 +654,9 @@
         global.__ntBridgeCard = false;
         return;
       }
-      var code = safe(function () {
+      var make = function (name) {
         return codec.encode({
-          studentName: studentName,
+          studentName: name,
           classPeriod: classPeriod,
           activityId: activityId(),
           activityTitle: activityTitle(),
@@ -647,6 +665,11 @@
           percent: pct,
           stars: 0,
         });
+      };
+      // A page with no name field of its own can ask on the card. Never when the name is known.
+      var ask = !!(look.askName && codec.nameBox && !String(studentName || "").trim());
+      var code = safe(function () {
+        return make(ask ? codec.savedName() : studentName);
       }, null);
       if (!code) {
         global.__ntBridgeCard = false;
@@ -660,7 +683,7 @@
           global.removeEventListener("nt-code-now", draw);
           global.__ntBridgeCard = false;
         }
-        renderCode(code, !String(studentName || "").trim(), look.lang);
+        renderCode(code, !String(studentName || "").trim(), look.lang, ask ? make : null);
       };
       if (!(look.delay > 0)) return draw();
       global.addEventListener("nt-code-now", draw);

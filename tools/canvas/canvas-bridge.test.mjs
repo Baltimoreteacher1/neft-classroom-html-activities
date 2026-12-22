@@ -136,6 +136,48 @@ function makeDom({ search = "", percent = 100, name = "Alex K", section = "Perio
   ok("the popup can wait and speak Spanish; the code is the same");
 }
 
+/* ---- 4c. a page with no name field can ask for the name on the popup ---- */
+{
+  const w = makeDom({ name: "", section: "" }).window;
+  w.eval(bridgeSrc);
+  const find = (q) => w.document.querySelector("#nt-canvas-bridge-code " + q);
+  const typed = () => w.NeftCanvasCodec.decode(find("#nt-cb-input").value).payload;
+  w.NeftCanvasBridge.complete(100, { card: { askName: true } });
+  await tick();
+  assert.equal(typed().n, "");
+  find("#nt-code-name").value = "Ana R";
+  find("#nt-code-name").dispatchEvent(new w.Event("input"));
+  assert.equal(typed().n, "Ana R", "the code carries the typed name");
+  assert.equal(typed().pc, 100, "and the same score");
+  assert.ok(
+    !JSON.stringify({ ...w.localStorage }).includes("Ana"),
+    "the name is not stored for good",
+  );
+  assert.equal(
+    w.NeftSaveResume.getTeacherSummary().studentName,
+    "",
+    "nor made the shared identity",
+  );
+  ok("the popup can ask for a name, which goes into the code and nowhere else");
+
+  const known = makeDom({ name: "Alex K" }).window;
+  known.eval(bridgeSrc);
+  known.NeftCanvasBridge.complete(100, { card: { askName: true } });
+  await tick();
+  assert.equal(
+    known.document.getElementById("nt-code-name"),
+    null,
+    "a known name is not asked for",
+  );
+  const plain = makeDom({ name: "", section: "" }).window;
+  plain.eval(bridgeSrc);
+  plain.NeftCanvasBridge.complete(100);
+  await tick();
+  assert.equal(plain.document.getElementById("nt-code-name"), null);
+  assert.match(plain.document.body.textContent, /Add your name first/, "other pages are unchanged");
+  ok("no box when the name is known, or on pages that did not ask");
+}
+
 /* ---- 5. auto-watch fires once when progress reaches the threshold ---- */
 await new Promise((done) => {
   const dom = makeDom({ percent: 100 });
@@ -150,4 +192,4 @@ await new Promise((done) => {
   }, 1800);
 });
 
-console.log(`\n✅ canvas-bridge behavior: ${passed}/6 checks passed`);
+console.log(`\n✅ canvas-bridge behavior: ${passed}/8 checks passed`);

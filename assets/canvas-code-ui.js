@@ -141,7 +141,8 @@
     },
   };
 
-  function render(code, payload, lang) {
+  /** @param {(name: string) => string} [remake] the same code with a name typed on the card */
+  function render(code, payload, lang, remake) {
     var T = WORDS[lang] || WORDS.en;
     if (document.getElementById(MODAL_ID)) return; // once per completion
 
@@ -160,11 +161,12 @@
       "padding:20px;font-family:system-ui,Segoe UI,sans-serif;";
 
     var needName = !String(payload.n || "").trim();
-    var nameNote = needName
-      ? '<p style="margin:0 0 12px;color:#b54708;font-weight:600;font-size:14px;">' +
-        T.name +
-        "</p>"
-      : "";
+    var nameNote =
+      needName && !remake
+        ? '<p style="margin:0 0 12px;color:#b54708;font-weight:600;font-size:14px;">' +
+          T.name +
+          "</p>"
+        : "";
 
     card.innerHTML =
       '<div style="background:#fff;border-radius:18px;max-width:440px;width:100%;' +
@@ -179,6 +181,7 @@
       "</div>" +
       '<div style="padding:22px;">' +
       nameNote +
+      (remake ? '<div id="nt-cc-name"></div>' : "") +
       '<p style="margin:0 0 14px;color:#334155;font-size:15px;line-height:1.5;">' +
       T.intro +
       "</p>" +
@@ -224,6 +227,23 @@
     var copyBtn = card.querySelector("#nt-cc-copy");
     var closeBtn = card.querySelector("#nt-cc-close");
 
+    var nameField = null;
+    if (remake) {
+      var box = global.NeftCanvasCodec.nameBox(
+        lang,
+        function (name) {
+          code = remake(name);
+          input.value = code;
+          return code;
+        },
+        function () {
+          copyBtn.focus();
+        },
+      );
+      card.querySelector("#nt-cc-name").appendChild(box);
+      nameField = box.querySelector("input");
+    }
+
     var flagCopied = function () {
       copyBtn.textContent = T.copied;
       setTimeout(function () {
@@ -265,7 +285,7 @@
     };
 
     function focusables() {
-      return [copyBtn, input, closeBtn].filter(Boolean);
+      return nameField ? [nameField, input, copyBtn, closeBtn] : [copyBtn, input, closeBtn];
     }
     function onKeydown(e) {
       if (e.key === "Escape") {
@@ -347,11 +367,19 @@
       if (document.getElementById("nt-canvas-bridge-code")) return;
       ensureCodec().then(function (codec) {
         if (!codec) return;
-        var code = codec.encode(norm);
+        // A page with no name field of its own can ask here. Never when the name is known.
+        var remake = null;
+        if (look && look.askName && codec.nameBox && !String(norm.studentName).trim()) {
+          remake = function (name) {
+            norm.studentName = name;
+            return codec.encode(norm);
+          };
+        }
+        var code = remake ? remake(codec.savedName()) : codec.encode(norm);
         var card = codec.decode(code).payload || {};
         var wait = Number(look && look.delay) || 0;
         var draw = function () {
-          render(code, card, look && look.lang);
+          render(code, card, look && look.lang, remake);
         };
         if (!(wait > 0)) return draw();
         // Wait for the ending to be seen, or for "nt-code-now": the student is moving on.

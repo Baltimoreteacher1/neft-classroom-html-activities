@@ -40,7 +40,7 @@ export function report(game) {
   const lesson = s.byLesson[level.lesson] || { decisions: 0, accepted: 0 };
   const { done, total } = completion(game.def.levels, game.save.completed);
   // How a completion-code card appears: in the game's language, once the ending has been seen.
-  const card = { lang: game.lang, delay: 2200 };
+  const card = { lang: game.lang, delay: 2200, askName: true };
   const payload = {
     activityId: `universe-${game.def.id}`,
     score: lesson.accepted,
