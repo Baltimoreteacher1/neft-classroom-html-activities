@@ -21,8 +21,8 @@ export const CATALOG = [
     "The opposite of the opposite is the number you started with.",
     "El opuesto del opuesto es el número del comienzo."),
   level("7-1-catch", "7-1", "6.NOS.5", "The Wrong Side of the Ladder", "El lado equivocado",
-    "The opposite of −7 is 7, not −7 and not −14. Only the side changes, never the distance.",
-    "El opuesto de −7 es 7, no −7 ni −14. Solo cambia el lado, nunca la distancia."),
+    "−(−7) is the opposite of −7, so it is 7. Each minus outside changes the side, never the distance.",
+    "−(−7) es el opuesto de −7, así que es 7. Cada menos de afuera cambia el lado, nunca la distancia."),
   level("7-2-meet", "7-2", "6.NOS.6", "Chalk Between the Marks", "Tiza entre las marcas",
     "Fractions and decimals have opposites too. Cut each whole into equal parts to find them.",
     "Las fracciones y los decimales también tienen opuestos. Divide cada entero en partes iguales para hallarlos."),
@@ -72,11 +72,14 @@ const span = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
 
 /* ---------- the acts: [as written, new numbers] ---------- */
 const catchAt = (key, range, n, more) => fly(key, range, [flyer("brasa", say(n), "cat")], more);
+/** The sign says −(…(n)): from n, one swing for each minus outside the brackets. */
+const turns = (n, k) => fly("own", 16, [{ ...flyer("brasa", say(n), "cat"), turns: k }], { dark: 1 });
 const twoCall = (a, b) => fly("two", 12, [flyer("brasa", say(a), "cat"), flyer("rana", say(b), "cat")], { dark: 1 });
 const hoop = (a) => fly("hoop", 12, [flyer("brasa", say(a), "back")], { dark: 1 });
 const trap = (h, traps) => fly("trap", 12, [flyer("brasa", null, "free")], { traps: traps.map((t) => say(t)), reach: say(h) });
-const catchFr = (key, range, v, more) => fly(key, range, [flyer("brasa", v, "cat")], { chalk: 1, ...more });
-const pullTo = (range, v, more) => fly("pullTo", range, [flyer("brasa", v, "to")], { chalk: 1, ...more });
+const catchFr = (key, range, v, more) => fly(key, range, [flyer("brasa", v, "cat")], { chalk: 1, dark: 1, ...more });
+/** Tejo waits out of sight: the place has to come from the number, not from Tejo. */
+const pullTo = (range, v, more) => fly("pullTo", range, [flyer("brasa", v, "to")], { chalk: 1, wait: 1, ...more });
 const everyone = (vs) => fly("all", 3, vs.map((v, i) => flyer(pickWho[i], v, "cat")), { chalk: 1, dark: 1 });
 const target = (v, step = 2) => ({ type: "rope", key: "target", range: 10, dark: 0, chalk: 0, step, target: v });
 const bells = (range, ring, spare, what, step, dark) => ({ type: "rope", key: what === "lion" ? "bells" : "glass", range, dark, chalk: 0, step, ring, spare, what, side: dark ? 0 : -1 });
@@ -130,11 +133,12 @@ export const ACTS = [
       },
     },
   ],
-  // 7-1 Catch: a painted star, a spare ladder and the bright lamp all wait on the flyer's own side
+  // 7-1 Catch: the start is a number in brackets, and every minus outside is one more swing.
+  // Now and then the flyer's own side is the right one, so the signs have to be read.
   [
-    { was: () => catchAt("own", 16, -7, { decoy: 1 }), gen: (w) => catchAt("own", 16, -randInt(w, 4, 8), { decoy: 1 }) },
-    { was: () => catchAt("own", 16, -12, { decoy: 1 }), gen: (w) => catchAt("own", 16, -randInt(w, 9, 14), { decoy: 1 }) },
-    { was: () => catchAt("own", 16, 8, { decoy: 1 }), gen: (w) => catchAt("own", 16, randInt(w, 4, 14), { decoy: 1 }) },
+    { was: () => turns(-7, 1), gen: (w) => turns(-randInt(w, 3, 14), 1) },
+    { was: () => turns(-12, 2), gen: (w) => turns(-randInt(w, 5, 14), 2) },
+    { was: () => turns(8, 3), gen: (w) => turns(sign(w) * randInt(w, 3, 14), randInt(w, 2, 3)) },
   ],
   // 7-2 Meet
   [
@@ -171,16 +175,16 @@ export const ACTS = [
   // 7-2 Catch
   [
     {
-      was: () => pullTo(8, say(-3, 4), { wait: 1 }),
-      gen: (w) => { const [a, b] = one(w, [[3, 4], [2, 3], [1, 4], [1, 3], [3, 5], [2, 5], [1, 6], [1, 5]]); return pullTo(8, say(-a, b), { wait: 1 }); },
+      was: () => pullTo(8, say(-3, 4)),
+      gen: (w) => { const [a, b] = one(w, [[3, 4], [2, 3], [1, 4], [1, 3], [3, 5], [2, 5], [1, 6], [1, 5]]); return pullTo(8, say(-a, b)); },
     },
     {
       was: () => pullTo(8, say(-7, 3)),
       gen: (w) => { const [r, d] = one(w, [[1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5]]); return pullTo(8, say(-(randInt(w, 1, 5) * d + r), d)); },
     },
     {
-      was: () => catchFr("call", 8, say(5, 2, "p"), { dark: 1 }),
-      gen: (w) => { const [n, d] = one(w, [[5, 2], [7, 2], [4, 3], [5, 3], [7, 3], [8, 3], [5, 4], [7, 4], [9, 4], [9, 2], [6, 5]]); return catchFr("call", 8, say(one(w, [1, 1, -1]) * n, d, "p"), { dark: 1 }); },
+      was: () => catchFr("call", 8, say(5, 2, "p")),
+      gen: (w) => { const [n, d] = one(w, [[5, 2], [7, 2], [4, 3], [5, 3], [7, 3], [8, 3], [5, 4], [7, 4], [9, 4], [9, 2], [6, 5]]); return catchFr("call", 8, say(one(w, [1, 1, -1]) * n, d, "p")); },
     },
   ],
   // 7-3 Meet
@@ -281,20 +285,26 @@ function lampSet(w, places, as, n) {
 }
 
 /* ---------- worlds ---------- */
-const keyOf = (act) => JSON.stringify(act, (k, v) => (k === "misses" ? undefined : v));
-/** New numbers for act i of a level: never the ones on stage now. */
-export function freshAct(w, level, i, now) {
+export const keyOf = (act) => JSON.stringify(act);
+/** New numbers for act i of a level: never the ones on stage now, nor (keys) any already played out. */
+export function freshAct(w, level, i, now, avoid = []) {
   const a = ACTS[level][i];
   const was = now ? keyOf(now) : "";
-  for (let k = 0; k < 60; k++) {
+  let spare = null;
+  for (let k = 0; k < 80; k++) {
     const act = a.gen(w);
-    if (a.only || (keyOf(act) !== was && fair(act))) return act;
+    if (a.only) return act;
+    if (!fair(act) || keyOf(act) === was) continue;
+    if (!avoid.includes(keyOf(act))) return act;
+    spare ||= act;
   }
-  return a.was();
+  return spare || a.was();
 }
+/** 0 has only itself for an opposite: that act never changes. */
+export const fixedAct = (level, i) => !!ACTS[level][i].only;
 
 /** salt 0: the numbers the level was written with. Anything else: new ones from the world's seed. */
-export function createWorld(level, seed, salt = 0) {
+export function createWorld(level, seed, salt = 0, avoid = []) {
   const w = {
     level,
     rng: (seed + salt * 7919) >>> 0,
@@ -308,7 +318,7 @@ export function createWorld(level, seed, salt = 0) {
     over: 0,
     p: { x: 0, y: 0, w: 0, h: 0, vx: 0, vy: 0, face: 1, ground: 1 },
   };
-  for (let i = 0; i < 3; i++) w.acts.push(salt ? freshAct(w, level, i, ACTS[level][i].was()) : ACTS[level][i].was());
+  for (let i = 0; i < 3; i++) w.acts.push(salt ? freshAct(w, level, i, ACTS[level][i].was(), avoid) : ACTS[level][i].was());
   return w;
 }
 
@@ -349,7 +359,8 @@ export function startSet(act) {
 }
 
 /* ---------- what is right ---------- */
-export const catcherOf = (f) => (f.start ? neg(f.start) : null);
+/** Where a called flyer ends: across 0 once for every swing. */
+export const endOf = (f) => ((f.turns || 1) % 2 ? neg(f.start) : fr(f.start.n, f.start.d));
 const inTrap = (act, v) => act.traps?.some((t) => eq(t, v));
 /** Beyond the last mark a catcher has walked out through the tent wall. */
 export const outside = (act, v) => num(abs(v)) > act.range;
@@ -372,7 +383,7 @@ export function solution(act, parts = 0) {
   if (act.type === "fly") {
     if (act.chalk) set.chalk = parts || chalkFor(act);
     for (const f of act.flyers) {
-      if (f.call === "cat") set.at[`cat-${f.who}`] = neg(f.start);
+      if (f.call === "cat") set.at[`cat-${f.who}`] = endOf(f);
       else if (f.call === "bar" || f.call === "to") set.at[`bar-${f.who}`] = fr(f.start.n, f.start.d);
       else if (f.call === "back") Object.assign(set.at, { hoop: neg(f.start), [`cat-${f.who}`]: fr(f.start.n, f.start.d) });
     }

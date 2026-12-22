@@ -14,14 +14,15 @@ export function fit(W, H, range, stack, fine) {
   g.H = H;
   g.stack = stack;
   g.range = range;
-  g.half = Math.min(444, W / 2 - 20);
-  g.s = stack && W < 700 ? 0.98 : 1.12;
+  g.half = Math.min(444, W / 2 - (stack ? 30 : 20));
+  g.s = stack && W < 700 ? (H > 660 ? 1.06 : 0.98) : 1.12;
   g.L = g.half * 1.85;
   g.rest = -127 * g.s;
   g.u = g.half / (range + 0.4);
   // On a phone the lower part of the stage is the magnifier; a wide stage has it only for fine marks.
-  g.floor = stack ? H - 226 : fine ? H - 200 : H - 148;
-  g.strip = stack ? { x: -W / 2 + 8, y: 62, w: W - 16, h: 118 } : fine ? { x: -300, y: 58, w: 600, h: 60 } : null;
+  const tall = H > 660 ? 146 : 118;
+  g.floor = stack ? H - tall - 108 : fine ? H - 200 : H - 148;
+  g.strip = stack ? { x: -W / 2 + 8, y: 62, w: W - 16, h: tall } : fine ? { x: -300, y: 58, w: 600, h: 60 } : null;
   return g;
 }
 

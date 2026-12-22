@@ -40,13 +40,23 @@ export const DOCKCSS = `
 .frame[data-view=stack] .dock .cue input{width:23%}
 .frame[data-view=stack] .dock[data-keys="1"] .keys{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;flex-basis:100%}
 .dock .keys button{padding:0;min-width:0;font-size:20px;min-height:44px}
-.frame[data-view=stack][data-dock=tall] .caption{grid-area:2/1/3/3;align-self:end}
+.frame[data-view=stack][data-dock=tall] .caption{grid-area:2/1/3/3;align-self:end;margin-bottom:var(--lift,4px)}
+.frame[data-view=stack][data-dock=short] .caption{grid-area:2/1/3/3;align-self:start;margin-top:62px}
+.frame[data-view=stack][data-dock=short] .toast{top:calc(var(--sy) + 140px)}
 .frame[data-view=stack] .caption{font-size:16px;margin:4px 8px;padding:6px 10px}
 .frame[data-view=stack] .caption svg{width:36px;height:36px}
+.frame[data-view=stack] .hud{grid-template-columns:minmax(0,1fr) auto}
+.frame[data-view=stack] .objective{min-width:0}
 .frame[data-view=side] .dock{right:4px;bottom:6px;max-width:74cqw}
+.frame[data-view=side] .hud>.caption#caption{top:4px;bottom:auto;padding:4px 12px}
+.frame[data-view=side] .caption svg{width:32px;height:32px}
+.frame[data-view=side] .dock[data-keys="1"] .keys{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;flex-basis:100%}
 .frame[data-view=side] .dock .go{min-height:46px}
+.frame[data-view=side] .toast{top:36%}
 `;
 
+/** The page never moves under the ring because a control took the focus. */
+const CALM = { preventScroll: true };
 const KEYS = ["1", "2", "3", "4", "5", "−", "/", "⌫", "6", "7", "8", "9", "0", ".", "␣", "→"];
 
 /** @param {any} g the game */
@@ -65,6 +75,10 @@ export class Dock {
       g.later(0.1, () => g.input.lift(IN.ACT));
     });
     this.airKey = "";
+    // Tab must never scroll the ring out of its frame, in any browser.
+    g.$("frame").addEventListener("scroll", () => {
+      g.$("frame").scrollTop = g.$("frame").scrollLeft = 0;
+    });
     g.$("frame").append(this.rail, this.root, this.air);
     this.inputs = [];
     this.handles = {};
@@ -101,7 +115,7 @@ export class Dock {
       i.addEventListener("keydown", (e) => {
         if (e.code === "Enter") {
           const next = this.inputs[this.inputs.indexOf(i) + 1];
-          if (next && !next.value) next.focus();
+          if (next && !next.value) next.focus(CALM);
           else g.letGo();
           e.preventDefault();
         }
@@ -192,7 +206,7 @@ export class Dock {
     if (!i) return;
     if (k === "→") {
       const next = this.inputs[this.inputs.indexOf(i) + 1];
-      if (next) next.focus();
+      if (next) next.focus(CALM);
       else {
         i.blur();
         this.tall();
@@ -218,6 +232,13 @@ export class Dock {
   where() {
     const f = this.g.$("frame");
     f.dataset.dock = this.root.hidden ? "none" : this.root.dataset.keys === "1" ? "tall" : "row";
+    // The pad may reach over the foot of the stage: the words stay above it.
+    const v = this.g.view;
+    const under = window.innerHeight - v.y - v.h - this.root.offsetHeight - 8;
+    // On a short phone there is no room between the ring and the controls: the words hang under
+    // the sign, or lie on the bare floor where an act has no close-up.
+    if (v.mode === "stack" && f.dataset.dock === "row" && under < 76) f.dataset.dock = this.g.desk.slots.length ? "short" : "tall";
+    if (f.dataset.dock === "tall" && v.mode === "stack") f.style.setProperty("--lift", `${Math.max(4, this.root.offsetHeight + 14 - (window.innerHeight - v.y - v.h))}px`);
   }
 
   show(on) {

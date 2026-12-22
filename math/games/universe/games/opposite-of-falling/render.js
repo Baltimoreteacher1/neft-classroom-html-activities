@@ -5,17 +5,18 @@
 import { clamp01, ease, inOut, lerp, span } from "../../runtime/feel.js";
 import { pool } from "../../runtime/light.js";
 import { alpha, Baker, contact, paint, putAt, rr, slab } from "../../runtime/materials.js";
-import { ROLL, TURN, WALK, LEAD, litAt } from "./rules.js";
+import { LAP, lampOn, LEAD, litAt, ROLL, TURN, WALK } from "./rules.js";
 import { barAt, CAUGHT, geo, HANG, NET, TOP, WIND } from "./geo.js";
 import { neg, num, written } from "./math.js";
-import { ALOFT, bow, fly, NET_Y, netX, sag, stand, still, thereAndBack } from "./motion.js";
+import { ALOFT, bow, fly, NET_Y, netX, sag, manySwings, stand, still } from "./motion.js";
 import * as T from "./tent.js";
-import { CATCHERS, headOf, KIND, Performer, pose, WHO } from "./troupe.js";
+import { CATCHERS, crowded, headOf, KIND, Performer, pose, WHO } from "./troupe.js";
 
 const FONT = '"Atkinson Hyperlegible", system-ui, sans-serif';
 const CHALK = "#f7f0dc";
 const GOLD = "#f2b84b";
 const bake = new Baker();
+const den = new Baker();
 const all = [...Object.values(WHO), ...Object.values(CATCHERS)];
 const SEED = { brasa: 0, tejo: 2, rana: 4, luz: 7 };
 
@@ -41,13 +42,24 @@ export class Stage {
     this.hit = [];
     this.strip = { c: 0, span: 4 };
     this.burst = -1;
+    this.house = this.housed = 0;
   }
 
   /** The still layers, in stage units. */
   backdrop(ctx, x = 0, y = 0) {
-    slab(ctx, T.back(geo.W, geo.H, geo.floor), x, y);
+    const b = T.back(geo.W, geo.H, geo.floor);
+    this.housed = this.house;
+    if (!this.house) return slab(ctx, b, x, y);
+    // Once the house lights have settled the dimmed tent is one picture: no full-size veil, frame after frame.
+    const key = `${geo.W}x${geo.H}x${geo.floor}|${this.house}`;
+    if (key !== this.houseKey) den.clear(); // one full-size picture at a time
+    this.houseKey = key;
+    slab(ctx, den.get(key, geo.W, geo.H, (g) => {
+      g.drawImage(b.img, 0, 0, b.w, b.h);
+      g.fillStyle = `rgba(3,20,28,${this.housed})`;
+      g.fillRect(0, 0, geo.W, geo.floor - 6);
+    }), x, y);
   }
-
   /**
    * @param {CanvasRenderingContext2D} ctx in world units
    * @param {any} w world @param {any} desk @param {number} t show clock
@@ -63,7 +75,9 @@ export class Stage {
     const raw = live ? o.ft - (act.type === "rope" && !finale && !run.res.back ? ROLL : 0) : -1;
     this.o = o;
     // The lamp hands follow three flyers at most; the finale is lit from the house.
-    this.beams = finale ? 0 : 3;
+    const many = act.flyers?.length > 2;
+    this.beams = finale ? 0 : many ? 1 : 3;
+    crowded.on = finale || many;
     this.act = act;
     this.t = t;
     // House lights, the dark, the spot alone.
@@ -72,9 +86,13 @@ export class Stage {
     const won = live && run.judged && run.res.ok;
     this.cheer += ((won ? 1 : 0) - this.cheer) * ease(won ? 7 : 2, dt);
     this.seats += (o.seats - this.seats) * ease(1.5, dt);
-    T.crowd(ctx, Math.round(this.seats), t, this.cheer, o.calm);
-    ctx.fillStyle = `rgba(3,20,28,${this.dim})`;
-    ctx.fillRect(-geo.W / 2, -geo.floor, geo.W * 2, geo.floor - 6);
+    // (While the view slides or zooms, the plain layers are used.)
+    T.crowd(ctx, Math.round(this.seats), t, this.cheer, o.calm, this.housed);
+    if (!this.housed) {
+      ctx.fillStyle = `rgba(3,20,28,${this.dim})`;
+      ctx.fillRect(-geo.W / 2, -geo.floor, geo.W * 2, geo.floor - 6);
+    }
+    this.house = !o.title && Math.abs(this.dim - night) < 0.015 ? night : 0;
     this.line(ctx, act, desk, w, live, o);
     if (act.type === "spot" || act.type === "cue") {
       if (finale) this.flight(ctx, act, w, desk, raw, true, o, dt);
@@ -147,10 +165,11 @@ export class Stage {
   }
   /** How wide a written number is at this size; draw it when x is given. Fractions are stacked. */
   number(ctx, f, size, x, y, color = CHALK) {
-    const o = written(f, this.o.lang);
+    const o = written(f);
+    const k = f.turns || 0;
     const small = Math.max(18, size * 0.64);
     ctx.font = `700 ${size}px ${FONT}`;
-    const main = o.sign + o.whole;
+    const main = "−(".repeat(k) + o.sign + o.whole + ")".repeat(k);
     const a = main ? ctx.measureText(main).width : 0;
     let b = 0;
     if (o.top) {
@@ -162,6 +181,8 @@ export class Stage {
     if (x === undefined) return W;
     const x0 = x - W / 2;
     if (main) this.text(ctx, main, x0, y, size, color, "left");
+    // Each minus outside the brackets lights up as its swing crosses 0.
+    for (let i = 0; i < (k && f.used); i++) this.text(ctx, "−", x0 + ctx.measureText("−(".repeat(k - 1 - i)).width, y, size, GOLD, "left");
     if (o.top) {
       const cx = x0 + a + gap + b / 2;
       this.text(ctx, o.top, cx, y - small * 0.55, small, color);
@@ -213,14 +234,15 @@ export class Stage {
     const g = geo;
     const finale = w.run?.kind === "finale";
     const list = this.flyers(act, w, desk, live);
-    const s = g.s * (act.key === "middle" || act.key === "plan" ? 0.8 : 1);
+    const s = g.s * sizeOf(act);
+    this.lift(list, live ? raw : -1, s);
     const wide = Math.min(g.half * 0.72, 330);
     let deep = 0;
     let at = 0;
     for (const f of list)
       if (live && !f.caught && !w.run.res.back) {
-        const x = f.back ? netX(-num(f.start)) : netX(clampV(num(f.start)));
-        const q = raw - (f.back ? TOP + TURN + NET - WIND : NET);
+        const x = netX(clampV(num(f.start)) * (f.back % 2 ? -1 : 1));
+        const q = raw - f.back * LAP - NET;
         if (q > 0 && !o.calm) {
           deep = sag(q);
           at = x;
@@ -231,8 +253,55 @@ export class Stage {
 
     // Catchers first, flyers over them; arms close over whoever is held.
     const held = [];
-    list.forEach((f, i) => {
+    this.order.forEach((i) => {
+      const f = list[i];
       const c = this.flyerPose(ctx, act, w, desk, f, raw, live, o);
+      const up = this.up[i];
+      if (up) {
+        ctx.save();
+        ctx.translate(0, -up);
+        this.catcher(ctx, act, w, desk, f, i, c, list, held, raw, live, o, s, finale);
+        ctx.restore();
+        T.tub(ctx, c.catX, up);
+      } else this.catcher(ctx, act, w, desk, f, i, c, list, held, raw, live, o, s, finale);
+    });
+    list.forEach((f, i) => {
+      const c = this.fly[f.who];
+      const up = this.up[i] * (raw > TOP ? inOut(span(raw, TOP, CAUGHT)) : 0);
+      if (up) {
+        ctx.save();
+        ctx.translate(0, -up);
+      }
+      if (c.seen && !c.done) this.flyer(ctx, c, live, o);
+      if (held[i]) held[i][0].draw(ctx, held[i][1], "arm");
+      if (up) ctx.restore();
+    });
+    if (live && raw > 0 && !o.calm && !o.plain) this.dust(ctx, list, raw);
+  }
+
+  /** Neighbours on close marks: every second one is lifted on a tub at the back, so all faces show. */
+  lift(list, raw, s) {
+    this.up = list.map(() => 0);
+    this.order = list.map((_, i) => i);
+    if (raw < 0 || list.length < 3) return;
+    const k = inOut(span(raw, 0, 0.5)) * 40 * s;
+    const row = this.order.slice().sort((a, b) => num(list[a].cat) - num(list[b].cat));
+    for (let j = 1; j < row.length; j++)
+      if (!this.up[row[j - 1]] && (num(list[row[j]].cat) - num(list[row[j - 1]].cat)) * geo.u < 52 * s) this.up[row[j]] = k || 0.01;
+    this.order.sort((a, b) => (this.up[b] ? 1 : 0) - (this.up[a] ? 1 : 0));
+  }
+
+  /** The finale has eight on stage: whoever is only waiting, or only waving, is one picture that hops. */
+  still(ctx, key, x, w, h, hop, draw) {
+    const b = bake.get(`fin-${key}`, w * 2, h + 10, (g) => {
+      g.translate(w - x, h);
+      draw(g);
+    });
+    ctx.drawImage(b.img, x - w, -h - hop, b.w, b.h);
+  }
+
+  catcher(ctx, act, w, desk, f, i, c, list, held, raw, live, o, s, finale) {
+      const g = geo;
       const m = list.length > 1 || finale ? this.cat[f.who] : this.solo;
       const p = m.p;
       p.t = this.t;
@@ -244,10 +313,10 @@ export class Stage {
       if (lost) cv = Math.sign(cv) * (g.range + 0.75);
       c.catX = cv * g.u;
       if (!live && f.away) return;
-      const lap = f.back ? raw - TOP - TURN + WIND : raw;
-      const tt = live ? (o.calm ? still(lap, f.caught) : f.back && raw < TOP + TURN ? Math.min(raw, TOP - 0.6) : lap) : -1;
+      const lap = f.back ? raw - f.back * LAP : raw;
+      const tt = live ? (o.calm ? still(lap, f.caught) : f.back && lap < WIND ? Math.min(raw, TOP - 0.6) : lap) : -1;
       CATCH.caught = f.caught;
-      CATCH.from = num(f.start || f.cat) * (f.back ? -1 : 1) < 0 ? -1 : 1;
+      CATCH.from = num(f.start || f.cat) * (f.back % 2 ? -1 : 1) < 0 ? -1 : 1;
       stand(p, m.q.k, c.catX, tt, c.p, CATCH);
       if (lost) {
         // Outside the tent wall: a lantern, and someone holding it.
@@ -259,6 +328,16 @@ export class Stage {
         return;
       }
       contact(ctx, c.catX, 0, 26 * s, 0.5);
+      if (finale && ((raw > i * 0.06 && raw < TOP - 0.5) || raw > ALOFT + 0.6 + i * 0.12)) {
+        const aloft = raw > TOP;
+        const hop = o.calm ? 0 : aloft ? Math.abs(Math.sin((raw - ALOFT - 0.6 - i * 0.12) * 5)) * 7 : 0;
+        this.still(ctx, `${aloft ? "up" : "wait"}-${f.who}-${Math.round(c.catX)}-${s.toFixed(2)}`, c.catX, 90, aloft ? 230 : 130, hop, (q) => {
+          if (aloft) c.q.draw(q, c.p);
+          m.q.draw(q, p);
+        });
+        if (aloft) c.done = 1;
+        return;
+      }
       if (c.hole && live) {
         const h = T_(raw, 0.35, 0.62);
         const up = T_(raw, 1.5, 1.9);
@@ -279,13 +358,6 @@ export class Stage {
       } else if (f.caught && live && tt > CAUGHT - 0.05) held[i] = [m.q, p];
       m.q.draw(ctx, p, held[i] ? "back" : "");
       if (list.length > 1 && !finale && !(live && w.run.judged && w.run.res.ok)) this.badge(ctx, f.who, c.catX, 0);
-    });
-    list.forEach((f, i) => {
-      const c = this.fly[f.who];
-      if (c.seen && !c.done) this.flyer(ctx, c, live, o);
-      if (held[i]) held[i][0].draw(ctx, held[i][1], "arm");
-    });
-    if (live && raw > 0 && !o.calm && !o.plain) this.dust(ctx, list, raw);
   }
 
   flyer(ctx, c, live, o) {
@@ -300,7 +372,7 @@ export class Stage {
     const p = c.p;
     const k = c.q.k;
     p.t = this.t;
-    p.s = g.s * (act.key === "middle" || act.key === "plan" ? 0.8 : 1);
+    p.s = g.s * sizeOf(act);
     c.hole = c.done = 0;
     c.seen = !(f.unseen && !live);
     let v = f.id ? desk.x(f.id) : num(f.start || { n: 0, d: 1 });
@@ -321,8 +393,8 @@ export class Stage {
     const tuck = live ? w.run.tuck / 6 : 0;
     const opt = { caught: f.caught, tuck };
     const caughtAt = v === 0 && f.caught;
-    if (live && o.calm) t = f.back ? (raw < TOP + TURN ? still(raw, 1) : TOP + TURN + still(raw - TOP - TURN + WIND, f.caught) - WIND) : still(raw, f.caught);
-    const b = f.back && live ? thereAndBack(p, k, v, t, opt, TURN) : fly(p, k, v, t, opt);
+    if (live && o.calm) t = f.back ? calmLaps(raw, f) : still(raw, f.caught);
+    const b = f.back && live ? manySwings(p, k, v, t, opt, f.back, TURN) : fly(p, k, v, t, opt);
     if (caughtAt && t < TOP) p.mood = t < 0 ? "calm" : "joy";
     // Ladder: under the place the flyer stands, a little behind the bar.
     const d = v > 0 ? 1 : -1;
@@ -379,11 +451,6 @@ export class Stage {
   props(ctx, act, w, desk, raw, live, o) {
     const g = geo;
     const t = this.t;
-    if (act.decoy && !o.title) {
-      const x = num(act.flyers[0].start) * g.u;
-      T.lure(ctx, x, t);
-      pool(ctx, x, -60, 90, "#ffd27a", 0.5);
-    }
     if (act.key === "hoop") {
       const v = desk.x("hoop");
       const res = live ? w.run.res.flyers[0] : null;
@@ -421,14 +488,12 @@ export class Stage {
       const x = num(act.spare) * g.u;
       if (act.what === "lion") {
         T.lion(ctx, x, q > 0 ? inOut(clamp01(q / 0.5)) : 0, t);
-        if (q <= 0) for (let i = 0; i < 3; i++) this.text(ctx, "z", x - 26 - i * 9, -58 - i * 13 - Math.sin(t * 2 + i) * 2, 18 + i * 2, "#d9ead8");
+        if (q <= 0) for (let i = 0; i < 3; i++) this.text(ctx, "z", x + (x < 0 ? 1 : -1) * (26 + i * 9), -58 - i * 13 - Math.sin(t * 2 + i) * 2, 18 + i * 2, "#d9ead8");
       } else T.glasses(ctx, x, q > 0 ? clamp01(q / 0.7) : 0);
     }
     if (act.lamps)
       act.lamps.forEach((v, i) => {
-        const was = !!w.lit[i];
-        const q = live && w.run.res.touched[i] ? when(v) : -1;
-        const on = live && w.run.res.lit ? (q > 0 ? !!w.run.res.lit[i] : was) : was;
+        const on = lampOn(w, i);
         if (!live && !on && w.swings === 0) return; // unlit lamps cannot be seen in the dark
         const x = num(v) * g.u;
         T.lamp(ctx, x, on, false);
@@ -487,6 +552,8 @@ export class Stage {
       const v = live ? num(res.at) : desk.x("tejo");
       people.push({ who: "tejo", v: Math.abs(v) > range + 0.4 ? Math.sign(v) * (range + 0.8) : v, f: live ? res.at : null, mine: 1 });
     }
+    // The tallest at the back: a frog in front of a badger still shows both faces.
+    people.sort((a, b) => FRONT[a.who] - FRONT[b.who]);
     if (live && q > LEAD - 0.4) {
       const k = Math.min(span(q, LEAD - 0.4, LEAD), 1 - span(q, last, last + 0.5));
       this.spot(ctx, lx, -4, 40, 1.5 * k, lx * 0.3);
@@ -501,7 +568,7 @@ export class Stage {
       const x = c.v * g.u;
       const since = live ? q - litAt(c.f, range) : -1;
       p.t = this.t;
-      p.s = g.s * (act.range > 12 && g.stack ? 0.86 : 1);
+      p.s = g.s * sizeOf(act);
       const order = live ? res.order.indexOf(c.who) : -1;
       const wrong = live && res.wrote && res.wrote[order] !== c.who;
       if (since <= 0 && !c.mine) continue;
@@ -570,9 +637,10 @@ export class Stage {
 
   /* ---------- the sign with tonight's numbers ---------- */
   /** @param {any[]} cards { who | icon, v, sign, want, on } */
-  sign(ctx, cards, wide) {
+  sign(ctx, cards, view) {
     if (!cards.length) return;
-    const big = wide ? 26 : 25;
+    const wide = view !== "stack";
+    const big = wide ? 26 : geo.H > 660 ? 29 : 25;
     const cells = cards.map((c) => (c.icon || c.who ? 38 : 0) + this.number(ctx, c.v, big) + (c.sign ? 20 : 0) + 18);
     const max = wide ? 640 : geo.W - 16;
     const rows = [[]];
@@ -588,7 +656,8 @@ export class Stage {
     const rh = 50;
     const W = Math.max(...rows.map((r) => r.reduce((a, i) => a + cells[i], 0))) + 14;
     const H = rows.length * rh + 6;
-    const y0 = -geo.floor + (wide ? 74 : 18);
+    // Sideways, the caption has the top edge to itself.
+    const y0 = -geo.floor + (view === "side" ? 88 : wide ? 74 : 18);
     this.signBox = { y: y0, h: H };
     const s = bake.get(`sign${Math.round(W)}x${H}`, W + 12, H + 14, (g) => {
       paint(g, "wood", (q) => rr(q, 6, 4, W, H, 12), 6, 4, W, H, { tone: "#7c3f24", plank: 25, drop: 3 });
@@ -778,6 +847,15 @@ const CATCH = { caught: 0, from: 1 };
 const DASH = [3, 4];
 const NONE = [];
 const T_ = span;
+const FRONT = { luz: 0, tejo: 1, brasa: 2, rana: 3 };
+/** Where neighbours may stand on close marks, everybody is a little smaller. */
+const sizeOf = (act) => (act.key === "plan" ? 0.66 : act.key === "middle" ? 0.74 : act.key === "tight" ? 0.8 : act.type === "spot" || act.type === "cue" ? (act.range > 12 ? 0.8 : act.range > 8 ? 0.88 : 1) : 1);
+/** Still pictures of several swings: each far end in turn, then the landing. */
+const calmLaps = (t, f) => {
+  const n = Math.max(0, Math.min(f.back, Math.floor((t - TOP - TURN) / LAP) + 1));
+  const q = t - n * LAP;
+  return n * LAP + (n < f.back ? (q < WIND ? -0.1 : q < TOP - 0.4 ? WIND + 0.86 : TOP) : n && q < TOP ? WIND + 0.86 : still(q, f.caught));
+};
 const clampV = (v) => Math.max(-geo.range - 0.6, Math.min(geo.range + 0.6, v));
 const clampOne = (x) => Math.max(-1, Math.min(1, x));
 export { HANG, KIND };

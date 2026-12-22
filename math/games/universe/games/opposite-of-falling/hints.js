@@ -3,7 +3,7 @@
 
 const LINES = {
   catch: ["h1Far", "h2Count"],
-  own: ["h1Far", "h2Count"],
+  own: ["h1Turns", "h2Turns"],
   two: ["h1Far", "h2Each"],
   pull: ["h1Far", "h2CountTejo"],
   zero: ["h1Still", "h2Still"],

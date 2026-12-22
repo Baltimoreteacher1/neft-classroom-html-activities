@@ -6,14 +6,16 @@
 
 import { define, UniverseGame } from "../../runtime/shell.js";
 import { IN, STEP } from "../../runtime/sim.js";
+import { setView } from "../../runtime/chrome.js";
 import { Desk } from "./desk.js";
 import { Dock, DOCKCSS } from "./dock.js";
 import { barAt, CAUGHT, fit, geo, TOP } from "./geo.js";
 import { hintKeys } from "./hints.js";
 import { CATALOG, createWorld } from "./levels.js";
-import { neg, num, show } from "./math.js";
+import { neg, num, show, showTurns } from "./math.js";
 import { Stage } from "./render.js";
-import { ROLL, rules } from "./rules.js";
+import { lampOn, ROLL, rules, swung } from "./rules.js";
+import { goes, remember, renewal, shown } from "./seen.js";
 import { HELLO, STRINGS } from "./strings.js";
 
 const FOX = `<circle cx="24" cy="24" r="23" fill="#0f5f60"/><path d="M9 20 8 5l12 8zM39 20 40 5l-12 8z" fill="#c9572f"/><path d="M12 14l-1-5 5 4zM36 14l1-5-5 4z" fill="#4a2217"/><path d="M6 24Q10 10 24 10t18 14L24 42z" fill="#dd6c3e"/><path d="M6 24q9 1 13 5l5 8 5-8q4-4 13-5L24 43z" fill="#fbeed3"/><circle cx="17" cy="23" r="2.8" fill="#12222b"/><circle cx="31" cy="23" r="2.8" fill="#12222b"/><circle cx="16.2" cy="22" r=".9" fill="#fff"/><circle cx="30.2" cy="22" r=".9" fill="#fff"/><ellipse cx="24" cy="38.5" rx="3.2" ry="2.4" fill="#12222b"/>`;
@@ -99,11 +101,18 @@ class OppositeOfFalling extends UniverseGame {
   }
 
   /* ---------- worlds ---------- */
-  /** The numbers a level was written with come once; after any decision there, new ones. */
+  /** The numbers a level was written with come once; after any "Let go" there, new ones. */
   createWorld(index, seed) {
     const id = CATALOG[index].id;
     const played = this.evidence.events.filter((e) => e.level === id && e.strand !== "completion").length;
-    return createWorld(index, seed, played);
+    return createWorld(index, seed, played + goes(this.save, id), [0, 1, 2].flatMap((i) => shown(this.save, id, i)));
+  }
+  /** An act that was let go once answers nothing again, by whatever way the student comes back to it. */
+  freshen(back) {
+    const go = renewal(this.save, this.level.id, this.world, back, this.timeline.nodes.length);
+    if (!go) return;
+    this.timeline.mark("travel", { en: STRINGS.en.again, es: STRINGS.es.again }, go);
+    this.timeline.resolve({ ok: true, key: "" });
   }
   get act() {
     return this.world.acts[this.world.i];
@@ -119,10 +128,27 @@ class OppositeOfFalling extends UniverseGame {
   }
   relayout() {
     super.relayout();
+    this.grow();
     if (!this.subject || !this.stage) return;
     const b = this.bounds();
     this.camera.setBounds(b.x, b.y, b.w, b.h);
     this.dock?.where();
+  }
+  /** On a tall phone the ring takes the room the captions leave over. */
+  grow() {
+    const v = this.view;
+    const more = Math.min(90, v.strip + v.pads - 208);
+    if (v.mode !== "stack" || !v.strip || more < 12) return;
+    this.view = { ...v, H: Math.round(v.H + more / v.scale), h: v.h + more, strip: v.strip - more };
+    const { W, H, h, strip } = this.view;
+    setView(W, H);
+    this.camera.resize(W, H);
+    const css = this.$("frame").style;
+    css.setProperty("--sh", `${h}px`);
+    css.setProperty("--strip", `${strip}px`);
+    this.canvas.height = Math.round(H * this.camera.px);
+    this.ctx.setTransform(this.camera.px, 0, 0, this.camera.px, 0, 0);
+    this.measureCover();
   }
   /** What the student is moving; the arrow keys change it. */
   focus() {
@@ -147,30 +173,34 @@ class OppositeOfFalling extends UniverseGame {
   }
   titleShot(_w, wide) {
     this.camera.setBounds(-2000, -2000, 4000, 4000);
-    return wide ? { x: 0, y: -geo.floor + 270, zoom: 1, fx: 0.245, fy: 0.5 } : { x: 0, y: -geo.floor + geo.H / 2, zoom: 1, fx: 0.5, fy: 0.44 };
+    return wide ? { x: 0, y: -geo.floor + 270, zoom: 1, fx: 0.245, fy: 0.5 } : { x: 0, y: -geo.floor + geo.H / 2, zoom: 1, fx: 0.5, fy: this.view.H > 660 ? 0.25 : 0.44 };
   }
 
-  onLevelStart(_index, resumed) {
+  onLevelStart() {
     this.actKey = "";
     this.stage.seats = this.seats();
     const b = this.bounds();
     this.camera.setBounds(b.x, b.y, b.w, b.h);
     this.camera.zoom = this.camera.targetZoom = 1;
-    this.setAct(resumed);
+    this.freshen(true);
+    this.setAct();
     this.snapCamera();
   }
   onRewind() {
-    // A landing already seen answers nothing: the act comes back with new numbers.
-    this.timeline.mark("renumber", { en: STRINGS.en.again, es: STRINGS.es.again }, { type: "renumber", salt: this.timeline.nodes.length });
-    this.timeline.resolve({ ok: true, key: "" });
+    this.freshen(true);
     this.setAct();
+    this.snapCamera();
   }
 
   /** Lay out the act the world is on. */
   setAct(quiet) {
     const w = this.world;
     const act = this.act;
-    this.place();
+    const floor = geo.floor;
+    const b = this.bounds();
+    this.camera.setBounds(b.x, b.y, b.w, b.h);
+    // The floor moves up for a magnifier: the picture goes with it at once.
+    if (floor !== geo.floor) this.snapCamera();
     this.desk.load(act, w.swings > 0);
     this.hints = 0;
     this.helped = "";
@@ -178,7 +208,7 @@ class OppositeOfFalling extends UniverseGame {
     this.dock.build(act);
     this.dock.show(w.phase === "set");
     this.refreshHud();
-    if (!quiet || w.i === 0) this.say("wren", this.t(w.swings ? "helloAgain" : HELLO[act.key]));
+    if (!quiet) this.say("wren", this.t(w.swings ? "helloAgain" : HELLO[act.key]));
   }
   seats() {
     const done = this.save.completed.length;
@@ -187,13 +217,14 @@ class OppositeOfFalling extends UniverseGame {
 
   /* ---------- words ---------- */
   objective(w) {
-    const n = (f) => show(f, this.lang);
+    const n = show;
     if (w.run?.kind === "finale") return this.t("goal-finale");
     const act = w.acts[w.i];
     const [a, b] = act.flyers || [];
     const v = {};
     if (act.flyers) {
       if (a.start) v.a = n(a.start);
+      if (a.turns) v.e = showTurns(a.start, a.turns);
       if (b?.start) v.b = n(b.start);
       if (a.call === "bar") v.t = n({ ...neg(a.start), as: a.start.as });
       if (act.reach) Object.assign(v, { n: n(neg(act.reach)), m: n(act.reach) });
@@ -209,7 +240,7 @@ class OppositeOfFalling extends UniverseGame {
     const act = w.acts[w.i];
     if (w.run?.kind === "finale") return w.acts[0].cast.map((c) => ({ who: c.who, v: c.at }));
     if (act.type === "fly") {
-      const out = act.flyers.filter((f) => f.start && f.call !== "bar").map((f) => ({ who: f.who, v: f.start }));
+      const out = act.flyers.filter((f) => f.start && f.call !== "bar").map((f) => ({ who: f.who, v: f.turns ? { ...f.start, turns: f.turns, used: swung(w.run) } : f.start }));
       if (act.key === "pull") out.push({ who: "tejo", v: neg(act.flyers[0].start) });
       if (act.reach) out.push({ icon: "hoops", v: neg(act.reach) }, { icon: "hoops", v: act.reach });
       if (act.limit) out.push({ icon: "limit", v: act.limit });
@@ -217,7 +248,7 @@ class OppositeOfFalling extends UniverseGame {
     }
     if (act.target) return [{ who: "brasa", v: act.target }];
     if (act.ring) return [...act.ring.map((v) => ({ icon: "bell", v })), { icon: act.what, v: act.spare }];
-    if (act.lamps) return act.lamps.map((v, i) => ({ icon: "lamp", v, want: act.goal.includes(i), on: w.lit[i] }));
+    if (act.lamps) return act.lamps.map((v, i) => ({ icon: "lamp", v, want: act.goal.includes(i), on: lampOn(w, i) }));
     const out = act.cast.map((c) => ({ who: c.who, v: c.at }));
     if (act.inside) out.push({ icon: "rope", sign: "<", v: act.inside });
     if (act.outside) out.push({ icon: "net", v: act.outside });
@@ -227,8 +258,8 @@ class OppositeOfFalling extends UniverseGame {
     const act = w.acts[w.i];
     if (w.phase !== "set") return `${this.t("dScene", { n: w.i + 1, total: 3 })} ${this.t("dRun")}`;
     const name = (c) => (c.who ? this.t(c.who) : c.icon === "lamp" ? `${this.t("lamp")} (${this.t(c.on ? "lampOn" : "lampOff")}${c.want ? `, ${this.t("lampWant")}` : ""})` : c.icon === "rope" ? this.t("ropeLabel") : c.icon === "limit" ? "" : this.t(c.icon));
-    const cards = this.cards(w).filter((c) => name(c)).map((c) => this.t("cardIs", { who: name(c), v: show(c.v, this.lang) }));
-    for (const q of act.traps || []) cards.push(this.t("cardIs", { who: this.t("trapdoor"), v: show(q, this.lang) }));
+    const cards = this.cards(w).filter((c) => name(c)).map((c) => this.t("cardIs", { who: name(c), v: showTurns(c.v, c.v.turns || 0) }));
+    for (const q of act.traps || []) cards.push(this.t("cardIs", { who: this.t("trapdoor"), v: show(q) }));
     return [this.t("dScene", { n: w.i + 1, total: 3 }), this.objective(w), `${cards.join("; ")}.`, this.t("dRange", { n: act.range })].join(" ");
   }
   progress(w) {
@@ -380,7 +411,7 @@ class OppositeOfFalling extends UniverseGame {
       this.audio.sfx("lock");
       this.say("ori", s ? this.t("placeFirst", { what: this.pieceName(s) }) : this.t(need === "cue" ? "cueBad" : "ropeBad"));
       if (s) desk.sel = s.id;
-      else this.dock.inputs.find((i) => need === "rope" || !i.value || i.classList.contains("bad"))?.focus();
+      else this.dock.inputs.find((i) => need === "rope" || !i.value || i.classList.contains("bad"))?.focus({ preventScroll: true });
       return;
     }
     this.drag = null;
@@ -392,6 +423,9 @@ class OppositeOfFalling extends UniverseGame {
       goal[lang] = this.objective(this.world).split(/[.?] /)[0].replace(/[.?]$/, "");
       this.lang = was;
     }
+    // Written down before anything can be seen, so that leaving in mid-air changes nothing.
+    remember(this.save, this.level.id, this.world.i, act);
+    this.persist();
     this.canvas.focus({ preventScroll: true });
     this.dock.show(false);
     this.caption && (this.caption.until = 0);
@@ -471,11 +505,12 @@ class OppositeOfFalling extends UniverseGame {
         break;
       case "finale":
         a.sfx("discover", 1);
+        this.say("wren", this.t("byeFinale"));
         break;
       case "ready":
-        this.setAct();
-        this.camera.setBounds(...Object.values(this.bounds()));
-        if (e.missed) this.say("ori", `${this.t("again")} ${this.t(HELLO[this.act.key])}`);
+        this.freshen();
+        this.setAct(e.missed);
+        if (e.missed) this.say("ori", this.t("again"));
         if (e.finale) {
           this.dock.show(false);
           this.say("wren", this.t("helloFinale"));
@@ -555,7 +590,9 @@ class OppositeOfFalling extends UniverseGame {
       this.stage.magnify(ctx, this.desk, dt, !!this.drag?.strip);
       this.dock.follow();
     }
-    if (this.camera.scale === 1 || this.view.mode === "wide") this.stage.sign(ctx, this.cards(w), this.view.mode !== "stack");
+    // On a phone the close-up stays in its place while the act runs.
+    else if (w.phase === "run" && this.view.mode === "stack" && this.desk.act === this.act && w.run.kind !== "finale") this.stage.magnify(ctx, this.desk, dt, false);
+    if (this.camera.scale < 1.1 || this.view.mode === "wide") this.stage.sign(ctx, this.cards(w), this.view.mode);
   }
   /** The title is the whole idea with no words: a swing, a pause, two arms. */
   titleScene(ctx, t, o) {

@@ -52,15 +52,13 @@ export function parse(text) {
   return fr((m[1] === "-" ? -1 : 1) * (Number(m[2] || 0) * +m[4] + +m[3]), +m[4]);
 }
 
-/** The parts of a written number: { sign, whole, top, bottom, text } for drawing or for words. */
-export function written(f, lang = "en") {
+/** The parts of a written number (a decimal point in both languages, as in the lessons): { sign, whole, top, bottom } for drawing or for words. */
+export function written(f) {
   const a = Math.abs(f.n);
   const o = { sign: f.n < 0 ? "−" : "", whole: "", top: "", bottom: "" };
   const as = f.as || (f.d === 1 ? "i" : "m");
   if (as === "d" && f.d !== 1) {
-    let t = String(Math.round((a / f.d) * 1000) / 1000);
-    if (lang === "es") t = t.replace(".", ",");
-    o.whole = t;
+    o.whole = String(Math.round((a / f.d) * 1000) / 1000);
   } else if (as === "p" && f.d !== 1) {
     o.top = String(a);
     o.bottom = String(f.d);
@@ -74,7 +72,9 @@ export function written(f, lang = "en") {
   }
   return o;
 }
-export function show(f, lang = "en") {
-  const o = written(f, lang);
+export function show(f) {
+  const o = written(f);
   return `${o.sign}${o.whole}${o.whole && o.top ? " " : ""}${o.top ? `${o.top}/${o.bottom}` : ""}`;
 }
+/** A number under k minus signs: −(−(5)). */
+export const showTurns = (f, k) => "−(".repeat(k) + show(f) + ")".repeat(k);

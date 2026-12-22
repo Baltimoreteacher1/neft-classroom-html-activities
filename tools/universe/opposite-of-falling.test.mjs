@@ -12,6 +12,7 @@ const M = await game("math");
 const L = await game("levels");
 const R = await game("rules");
 const H = await game("hints");
+const S = await game("seen");
 const { STRINGS, HELLO } = await game("strings");
 const labels = (
   await import(fileURLToPath(new URL("../../data/misconception-labels.json", import.meta.url)), {
@@ -67,7 +68,13 @@ function right(act, set) {
       const cat = a(`cat-${f.who}`);
       if (f.call === "back") {
         if (a("hoop") + start !== 0n || cat !== start) return false;
-      } else if (cat + start !== 0n) return false;
+      } else {
+        // The sign's minus signs outside the brackets, counted in its own text.
+        const outsideMinus = f.turns
+          ? (M.showTurns(f.start, f.turns).match(/−\(/g) || []).length
+          : 1;
+        if (outsideMinus % 2 ? cat + start !== 0n : cat !== start) return false;
+      }
       if (traps.includes(cat) || traps.includes(start)) return false;
       if (act.reach && size(start) < val(act.reach)) return false;
       if (!inside(start) || !inside(cat)) return false;
@@ -126,7 +133,11 @@ test("numbers are read exactly, in every form a student may type", () => {
     assert.deepEqual(M.parse(a), M.parse(b), `${a} and ${b}`);
   for (const bad of ["", "-", "abc", "1/0", "1/2/3", "2.5.1", "1e3", "--4", "2 1", "1234"])
     assert.equal(M.parse(bad), null, bad);
-  assert.equal(M.show(M.say(-5, 2, "d"), "es"), "−2,5");
+  assert.equal(
+    M.show(M.say(-5, 2, "d"), "es"),
+    "−2.5",
+    "a decimal point in Spanish too, as in the lessons",
+  );
   assert.equal(M.show(M.say(-9, 4), "en"), "−2 1/4");
   assert.equal(M.show(M.say(5, 2, "p"), "en"), "5/2");
 });
@@ -251,7 +262,7 @@ for (let level = 0; level < 12; level++)
         for (const f of act.flyers || [])
           if (f.call === "cat" && act.key !== "zero") {
             const id = `cat-${f.who}`;
-            const own = M.fr(f.start.n, f.start.d);
+            const own = f.turns % 2 === 0 ? M.neg(f.start) : M.fr(f.start.n, f.start.d);
             assert.ok(
               !accept(act, { ...good, at: { ...good.at, [id]: own } }),
               `own side: ${name}`,
@@ -414,10 +425,23 @@ test("tags name the idea behind the setting, and only site tags are used", () =>
   };
   const f = (n, d = 1) => M.fr(n, d);
   // -7 said to be its own opposite: no site tag fits, so none is sent.
+  assert.deepEqual(why(1, 0, { at: { "cat-brasa": f(-9) } }), [false, "whySame", undefined]);
   assert.deepEqual(why(2, 0, { at: { "cat-brasa": f(-7) } }), [false, "whySame", undefined]);
   assert.deepEqual(why(2, 1, { at: { "cat-brasa": f(24) } }), [false, "whyOut", undefined]);
-  // Flyer at 8, catcher at 8: a minus sign was needed and is missing.
-  assert.deepEqual(why(2, 2, { at: { "cat-brasa": f(8) } }), [false, "whySame", "sign-dropped"]);
+  // −(−(−12)): the second swing was not counted.
+  assert.deepEqual(why(2, 1, { at: { "cat-brasa": f(12) } }), [false, "whyTurns", undefined]);
+  assert.deepEqual(why(2, 2, { at: { "cat-brasa": f(8) } }), [false, "whyTurns", undefined]);
+  // Flyer at 5, catcher at 5: a minus sign was needed and is missing.
+  assert.deepEqual(why(1, 0, { at: { "cat-rana": f(5) } }), [false, "whySame", "sign-dropped"]);
+  // Neither bell reached is two quiet bells, not one.
+  assert.deepEqual(why(6, 2, { rope: f(2) }), [false, "whyBells", undefined]);
+  assert.deepEqual(why(6, 2, { rope: f(5) }), [false, "whyBell", undefined]);
+  // Two who start on one mark land on one mark: nobody is on a wrong side.
+  assert.deepEqual(why(10, 0, { at: { "bar-brasa": f(-9), "cat-brasa": f(9) } }), [
+    false,
+    "whyShare",
+    undefined,
+  ]);
   assert.deepEqual(why(5, 0, { chalk: 4, at: { "bar-brasa": f(-7) } }), [
     false,
     "whyParts",
@@ -511,11 +535,216 @@ test("both languages say everything, in at most two short sentences", () => {
       const vars = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
       assert.equal(vars(v), vars(STRINGS.en[k]), `${k} placeholders`);
       if (/^(goal|hello|h[12]|why|ok-)/.test(k)) {
-        assert.ok((v.match(/[.!?](\s|$)/g) || []).length <= 3, `${lang} ${k}: ${v}`);
+        assert.ok(
+          (v.match(/[.!?](\s|$)/g) || []).length <= (k === "goal-trap" ? 3 : 2),
+          `${lang} ${k}: ${v}`,
+        );
         assert.ok(v.length <= 125, `${lang} ${k} is ${v.length} long`);
       }
       assert.ok(!/—/.test(v), `${lang} ${k}`);
     }
   for (const c of L.CATALOG)
     for (const pair of [c.title, c.discovery]) assert.ok(pair.en && pair.es);
+});
+
+/** Plays an act once: the winning rate of a habit that never does the mathematics. */
+const rate = (level, i, habit) => {
+  let won = 0;
+  let n = 0;
+  for (const w of worlds(level)) {
+    const act = w.acts[i];
+    if (accept(act, habit(act))) won++;
+    n++;
+  }
+  return won / n;
+};
+/** What stands in plain sight before "Let go": a flyer on a ladder, or Tejo waiting. */
+const inSight = (act) => act.flyers.filter((f) => f.start && !act.dark && !act.wait);
+const mirror = (act) => {
+  const set = { ...L.startSet(act), chalk: act.chalk ? 12 : 1 };
+  for (const f of inSight(act)) {
+    if (`cat-${f.who}` in set.at) set.at[`cat-${f.who}`] = M.neg(f.start);
+    if (`bar-${f.who}` in set.at) set.at[`bar-${f.who}`] = M.fr(f.start.n, f.start.d);
+  }
+  return set;
+};
+test("mirroring by eye wins nothing after level 1: the place must come from the number", () => {
+  for (let level = 1; level < 12; level++)
+    for (let i = 0; i < 3; i++) {
+      const act = L.createWorld(level, 1).acts[i];
+      if (act.type !== "fly") continue;
+      assert.equal(inSight(act).length, 0, `level ${level + 1} act ${i + 1} shows its answer`);
+      assert.equal(rate(level, i, mirror), 0, `level ${level + 1} act ${i + 1}`);
+    }
+});
+test("dropping or always flipping the sign does not win the bracket acts", () => {
+  const cat = (v) => (act) => ({ ...L.startSet(act), at: { "cat-brasa": v(act.flyers[0].start) } });
+  const size = (f) => M.abs(f);
+  for (const i of [1, 2]) {
+    assert.ok(rate(2, i, cat(M.neg)) < 0.65, `always the other side, act ${i + 1}`);
+    assert.ok(rate(2, i, cat(size)) < 0.65, `digits only, act ${i + 1}`);
+  }
+  assert.equal(rate(2, 1, cat(M.neg)), 0);
+  assert.equal(
+    rate(
+      2,
+      0,
+      cat((f) => M.fr(f.n, f.d)),
+    ),
+    0,
+  );
+});
+test("habits without the mathematics seldom win where the light walks or a rope is let out", () => {
+  const limits = { before: 0.35, outside: 0.35, after: 0.45, between: 0.45 };
+  for (const [level, i] of [
+    [8, 0],
+    [8, 1],
+    [8, 2],
+    [9, 0],
+    [9, 1],
+    [11, 1],
+  ]) {
+    const { key, range } = L.createWorld(level, 1).acts[i];
+    let sum = 0;
+    for (let k = -range; k <= range; k++)
+      sum += rate(level, i, () => ({ at: { tejo: M.fr(k) }, chalk: 1 }));
+    assert.ok(sum / (2 * range + 1) < limits[key], `${key}: ${sum / (2 * range + 1)}`);
+  }
+});
+
+/** The game's side of coming back, as game.js does it: the same calls in the same order. */
+function visit(level) {
+  const save = { objects: {} };
+  const id = L.CATALOG[level].id;
+  const g = { save, id };
+  const arrive = (back) => {
+    const go = S.renewal(save, id, g.sim.world, back, g.tl.nodes.length);
+    if (go) g.tl.mark("travel", {}, go);
+  };
+  g.start = (cp) => {
+    const all = [0, 1, 2].flatMap((i) => S.shown(save, id, i));
+    g.sim = new Simulation(R.rules, L.createWorld(level, 7, S.goes(save, id), all));
+    if (cp) g.sim.restore(structuredClone(cp));
+    g.tl = new Timeline(g.sim);
+    arrive(true);
+  };
+  g.act = () => L.keyOf(g.sim.world.acts[g.sim.world.i]);
+  g.go = (good, ticks = 3000) => {
+    const w = g.sim.world;
+    S.remember(save, id, w.i, w.acts[w.i]);
+    const act = w.acts[w.i];
+    const bad = { ...L.startSet(act), rope: M.fr(0), cue: (act.cast || []).map((c) => c.at) };
+    const node = g.tl.mark("go", {}, { type: "go", set: good ? goodSet(w) : bad });
+    for (let k = 0; k < ticks && g.sim.world.phase === "run"; k++) g.tl.step(0);
+    if (g.sim.world.phase === "set") arrive(false);
+    return node;
+  };
+  g.rewind = (node) => {
+    g.tl.rewindTo(node);
+    arrive(true);
+  };
+  return g;
+}
+test("a landing that was seen is never asked again: checkpoint, Time Machine, restart, reload", () => {
+  for (let level = 0; level < 12; level++)
+    for (let i = 0; i < 3; i++) {
+      if (L.fixedAct(level, i)) continue;
+      const name = `level ${level + 1} act ${i + 1}`;
+      for (const ticks of [90, 3000]) {
+        // 90 ticks: paused and left with the flyer still in the air.
+        const g = visit(level);
+        g.start();
+        while (g.sim.world.i < i) g.go(true);
+        const cp = structuredClone(g.sim.snapshot());
+        const seen = [g.act()];
+        const node = g.go(false, ticks);
+        g.start(cp);
+        assert.equal(g.sim.world.i, i);
+        assert.ok(!seen.includes(g.act()), `${name}: back to the checkpoint`);
+        // Saved and loaded again, twice over.
+        g.save.objects = JSON.parse(JSON.stringify(g.save.objects));
+        seen.push(g.act());
+        g.go(false, ticks);
+        g.start(cp);
+        assert.ok(!seen.includes(g.act()), `${name}: a second return`);
+        assert.ok(node > 0);
+        seen.push(g.act());
+        const again = g.go(false, ticks);
+        g.rewind(again);
+        assert.ok(!seen.includes(g.act()), `${name}: Time Machine`);
+        assert.equal(g.sim.world.swings, 0);
+        g.start();
+        while (g.sim.world.i < i) g.go(true);
+        assert.ok(!seen.includes(g.act()), `${name}: started over`);
+      }
+    }
+});
+test("coming back by the Time Machine to an earlier act renews the later ones too", () => {
+  for (let level = 0; level < 12; level++) {
+    const g = visit(level);
+    g.start();
+    const first = g.go(true);
+    while (g.sim.world.i < 1) g.go(true);
+    const second = g.act();
+    g.go(false);
+    g.rewind(first);
+    while (g.sim.world.i < 1) g.go(true);
+    assert.notEqual(g.act(), second, `level ${level + 1}`);
+  }
+});
+test("the sign's lamps are the ring's lamps, to the very end of the second swing", () => {
+  for (const i of [1, 2])
+    for (const w of worlds(7)) {
+      const sim = new Simulation(R.rules, { ...structuredClone(w), i });
+      for (const k of [0, 1]) {
+        const act = sim.world.acts[i];
+        const before = act.lamps.map((_, n) => !!sim.world.lit[n]);
+        sim.apply({ type: "go", set: goodSet(sim.world) });
+        assert.deepEqual(
+          act.lamps.map((_, n) => R.lampOn(sim.world, n)),
+          before,
+        );
+        const { res, end } = sim.world.run;
+        for (let t = 0; t < end - 1; t++) sim.step(0);
+        assert.deepEqual(
+          act.lamps.map((_, n) => R.lampOn(sim.world, n)),
+          res.lit.map(Boolean),
+        );
+        if (k)
+          assert.deepEqual(
+            act.lamps.map((_, n) => R.lampOn(sim.world, n)),
+            act.lamps.map((_, n) => act.goal.includes(n)),
+          );
+        sim.step(0);
+      }
+    }
+});
+test("the winning lines are true for every place that wins", () => {
+  for (const w of worlds(8))
+    for (const act of w.acts)
+      for (const [f, v] of marks(act.range, 1)) {
+        if (!accept(act, { at: { tejo: f } })) continue;
+        const [rana, pico] = act.cast.map((c) => val(c.at));
+        if (act.key === "before") assert.ok(v < pico && rana < v, "after Rana, before Pico");
+        if (act.key === "after") assert.ok(v > rana && size(v) < size(rana));
+        if (act.key === "outside") assert.ok(v > pico && v > rana);
+      }
+  // In "before" Rana is lit first of all, so no line may say Tejo was.
+  assert.ok(!/first/i.test(STRINGS.en["ok-before"]) && !/primer/i.test(STRINGS.es["ok-before"]));
+  assert.ok(!/first/i.test(STRINGS.en.whyLate) && !/primer/i.test(STRINGS.es.whyLate));
+});
+test("after a miss the troupe says two short sentences, and the words are a student's", () => {
+  for (const lang of ["en", "es"]) {
+    assert.ok(
+      STRINGS[lang].again.match(/[.!?](\s|$)/g).length <= 2 && STRINGS[lang].again.length < 60,
+    );
+    for (const [k, v] of Object.entries(STRINGS[lang])) {
+      assert.ok(
+        !/\bpays? out\b|chalk split|size of digits|\bLuz\b/i.test(v.replace(/\bluz\b/g, "")),
+        `${lang} ${k}: ${v}`,
+      );
+      assert.ok(!/\d,\d/.test(v), `${lang} ${k} has a decimal comma`);
+    }
+  }
+  assert.ok(/standing there/.test(STRINGS.en.byeFinale) && STRINGS.es.byeFinale);
 });

@@ -45,16 +45,19 @@ export function diagnose(act, set, res) {
     }
     if (res.over?.includes(1)) return { key: "whyLimit", vars: { who: act.flyers[1 + res.over.indexOf(1)].who } };
     if (res.order?.includes(0)) {
+      // A shared start is a shared landing: nobody is on a wrong side.
+      if (act.key === "plan" && [1, 2].some((i) => !res.order[i - 1] && eq(res.flyers[i].start, res.flyers[0].start))) return { key: "whyShare" };
       const k = act.key === "middle" ? "whyMiddle" : res.order[0] ? "whyRight" : "whyLeft";
       return { key: k };
     }
     for (const s of slots(act)) {
       const f = act.flyers.find((x) => x.who === s.who);
       const o = res.flyers.find((x) => x.who === s.who);
-      const want = s.role === "bar" ? f.start && fr(f.start.n, f.start.d) : s.role === "hoop" ? neg(o.start) : o.back ? o.start : neg(o.start);
+      const want = s.role === "bar" ? f.start && fr(f.start.n, f.start.d) : s.role === "hoop" ? neg(o.start) : o.back % 2 ? o.start : neg(o.start);
       if (!want || eq(o[s.role === "hoop" ? "hoop" : s.role === "bar" ? "start" : "cat"], want)) continue;
       if (act.key === "zero") return { key: "whyStill" };
-      if (o.back) return { key: s.role === "hoop" ? "whyHoop" : "whyBack", tag: want.n < 0 && eq(set.at[s.id], neg(want)) ? TAG.sign : undefined };
+      if (f.turns > 1 && !outside(act, o.cat) && o.cat.n * want.n < 0) return { key: "whyTurns" };
+      if (f.call === "back") return { key: s.role === "hoop" ? "whyHoop" : "whyBack", tag: want.n < 0 && eq(set.at[s.id], neg(want)) ? TAG.sign : undefined };
       return { vars: { who: s.who }, ...place(act, set.at[s.id], want, s.role === "cat" ? o.start : null, s.role) };
     }
     return { key: "whyFar" };
@@ -62,7 +65,7 @@ export function diagnose(act, set, res) {
   if (act.type === "rope") {
     if (res.back) return { key: "whyRope" };
     if (act.target) return { key: cmp(set.rope, abs(act.target)) < 0 ? "whyRopeShort" : "whyRopeLong" };
-    if (act.ring) return { key: res.touched[2] ? (act.what === "lion" ? "whyLion" : "whyGlass") : "whyBell" };
+    if (act.ring) return { key: res.touched[2] ? (act.what === "lion" ? "whyLion" : "whyGlass") : res.touched[0] || res.touched[1] ? "whyBell" : "whyBells" };
     return { key: "whyLamps" };
   }
   if (act.type === "spot") {

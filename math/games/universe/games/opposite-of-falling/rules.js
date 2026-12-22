@@ -4,15 +4,17 @@
 // action. From then on the act runs by itself: the exact numbers decide who is caught,
 // what rings and who is lit, and `run.t` counts the ticks the picture is drawn from.
 
-import { IN, randInt } from "../../runtime/sim.js";
+import { IN } from "../../runtime/sim.js";
 import { CAUGHT, NET, passes, TOP, WIND } from "./geo.js";
 import { diagnose } from "./diagnose.js";
-import { freshAct, outside, slots, spotOk, touched } from "./levels.js";
+import { endOf, freshAct, outside, slots, spotOk, touched } from "./levels.js";
 import { abs, cmp, eq, fr, neg, num } from "./math.js";
 
 const T = (s) => Math.round(s * 60);
 /** The turn at the far end of a there-and-back swing. */
 export const TURN = 0.34;
+/** From one far end to the next, when nobody is meant to be there yet. */
+export const LAP = TURN + TOP - WIND;
 /** Seconds the ladder takes to roll out on its rope. */
 export const ROLL = 1.1;
 /** The light's walk from the left edge to the right one, in seconds. */
@@ -49,18 +51,19 @@ export function judge(act, set, lit = [], swings = 0) {
   if (act.type === "fly") {
     for (const f of act.flyers) {
       const start = set.at[`bar-${f.who}`] || fr(f.start.n, f.start.d);
-      const back = f.call === "back";
+      // Swings after the first: a hoop act comes back once, a sign with brackets says how often.
+      const back = f.call === "back" ? 1 : (f.turns || 1) - 1;
       // Someone the student does not place is already standing at the right spot for the call.
-      const cat = set.at[`cat-${f.who}`] || neg(f.start);
+      const cat = set.at[`cat-${f.who}`] || endOf(f);
       const far = neg(start);
-      const caught = eq(cat, back ? start : far) && !(act.traps || []).some((t) => eq(t, cat));
-      const o = { who: f.who, start, cat, caught: caught ? 1 : 0, back: back ? 1 : 0 };
-      if (back) {
+      const caught = eq(cat, back % 2 ? start : far) && !(act.traps || []).some((t) => eq(t, cat));
+      const o = { who: f.who, start, cat, caught: caught ? 1 : 0, back };
+      if (f.call === "back") {
         o.hoop = set.at.hoop;
         o.burst = eq(o.hoop, far) ? 1 : 0;
       }
       r.flyers.push(o);
-      if (!caught || (back && !o.burst)) r.ok = false;
+      if (!caught || o.burst === 0) r.ok = false;
     }
     const [a, b, c] = r.flyers;
     if (act.key === "trap") {
@@ -111,6 +114,12 @@ export function judge(act, set, lit = [], swings = 0) {
   return r;
 }
 
+const passed = (run, type) => (run ? run.cues.slice(0, run.k).filter((c) => c.type === type) : []);
+/** Is lamp i burning at this moment? The sign and the ring both ask here. */
+export const lampOn = (w, i) => !!w.lit[i] !== passed(w.run, "touch").some((c) => c.i === i);
+/** How many times 0 has been crossed. */
+export const swung = (run) => passed(run, "zero").length;
+
 /** The act as a list of moments: [tick, type, extra]. */
 function script(w, act, set, res) {
   const out = [];
@@ -142,9 +151,11 @@ function script(w, act, set, res) {
     const f = res.flyers;
     if (f[0].back) {
       if (f[0].burst) at(TOP - 0.02, "burst");
-      const home = TOP + TURN + TOP - WIND;
-      at(TOP + TURN + (TOP - WIND) / 2, "zero");
-      at(home, "top");
+      for (let k = 1; k <= f[0].back; k++) {
+        at(TOP + (k - 1) * LAP + TURN + (TOP - WIND) / 2, "zero");
+        at(TOP + k * LAP, "top");
+      }
+      const home = TOP + f[0].back * LAP;
       if (f[0].caught) at(home + CAUGHT - TOP, "catch", { who: f[0].who });
       else at(home + NET - TOP, "net", { who: f[0].who });
       decide = home + (f[0].caught ? CAUGHT - TOP : 0.5);
@@ -171,7 +182,7 @@ function script(w, act, set, res) {
   return { cues: out, decide: T(decide + lead), end: T(end + lead) };
 }
 
-const FINALE = T(CAUGHT + 3.4);
+const FINALE = T(CAUGHT + 5.4);
 
 function start(w, kind, set, res, plan) {
   w.phase = "run";
@@ -267,8 +278,8 @@ export const rules = {
       events.push({ type: "go" });
     } else if (a.type === "renumber") {
       // A rewind meets new numbers, so an old landing answers nothing.
-      for (let i = 0; i < (a.salt || 1) % 7; i++) randInt(w, 0, 1);
-      w.acts[w.i] = freshAct(w, w.level, w.i, w.acts[w.i]);
+      w.rng = (w.rng + (a.salt || 1) * 7919) >>> 0;
+      w.acts[w.i] = freshAct(w, w.level, w.i, w.acts[w.i], a.avoid);
       w.lit = [];
       w.swings = 0;
       w.phase = "set";

@@ -201,9 +201,9 @@ const FOLK = [
   { fur: "#9a6a48", ears: "point" }, { fur: "#7f8f74", ears: "none" }, { fur: "#b7a582", ears: "long" }, { fur: "#5f5348", ears: "round" },
 ];
 const COAT = ["#2c6f6c", "#a4552f", "#c3913b", "#6c8a66", "#1f4e5f", "#8a5a34"];
-function folk(i) {
+function folk(i, dark) {
   const f = FOLK[i % FOLK.length];
-  return bake.get(`folk${i % 24}`, 46, 66, (g) => {
+  return bake.get(`folk${i % 24}|${dark}`, 46, 66, (g) => {
     const dim = (c) => darken(c, 0.16);
     const fur = dim(f.fur);
     // Bentwood chair back, then the coat, then the head.
@@ -248,10 +248,14 @@ function folk(i) {
     g.beginPath();
     g.ellipse(23, 30, 2, 1.4, 0, 0, TAU);
     g.fill();
+    if (!dark) return;
+    g.globalCompositeOperation = "source-atop";
+    g.fillStyle = `rgba(3,20,28,${dark})`;
+    g.fillRect(0, 0, 46, 66);
   });
 }
 /** Seats in the order they fill: from the aisle outwards, both sides in turn. */
-export function crowd(ctx, n, t, cheer, calm) {
+export function crowd(ctx, n, t, cheer, calm, dark = 0) {
   const { W, half } = geo;
   const y = -74 - 60;
   const step = 45;
@@ -262,7 +266,7 @@ export function crowd(ctx, n, t, cheer, calm) {
     const x = side * (92 + k * step + row * 20);
     if (Math.abs(x) > W / 2 + 10 || Math.abs(x) > half + 60) continue;
     const hop = calm ? 0 : Math.abs(Math.sin(t * 7 + i * 1.9)) * 9 * cheer + Math.sin(t * 1.2 + i * 2.3) * 0.7;
-    put(ctx, folk(i * 7 + 3), x - 23, y + 24 * row - 22 - hop);
+    put(ctx, folk(i * 7 + 3, dark), x - 23, y + 24 * row - 22 - hop);
   }
 }
 
@@ -290,6 +294,35 @@ export function ladder(ctx, x, y) {
   ctx.arc(x + 22, -4.5, 2, 0, TAU);
   ctx.fill();
 }
+/** A twisted rope between two points, from a sprite: a swing of eight ropes stays cheap. */
+function twine(ctx, x0, y0, x1, y1, dim) {
+  // What hangs above the stage is not drawn.
+  const top = -geo.floor - 4;
+  if (y1 <= top) return;
+  if (y0 < top) {
+    x0 += ((x1 - x0) * (top - y0)) / (y1 - y0);
+    y0 = top;
+  }
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  const b = bake.get(dim ? "twine-dim" : "twine", 6, 560, (g) => {
+    g.lineWidth = 3.4;
+    g.strokeStyle = dim ? "#5b4a2b" : "#6e4d1f";
+    g.beginPath();
+    g.moveTo(3, 0);
+    g.lineTo(3, 560);
+    g.stroke();
+    g.lineWidth = 1.7;
+    g.strokeStyle = dim ? "#a8894c" : "#f0cf86";
+    g.setLineDash(TWIST);
+    g.stroke();
+  });
+  const k = b.img.height / 560;
+  const part = Math.min(560, len);
+  ctx.save();
+  ctx.transform((y1 - y0) / len, -(x1 - x0) / len, (x1 - x0) / len, (y1 - y0) / len, x0, y0);
+  ctx.drawImage(b.img, 0, (560 - part) * k, b.img.width, part * k, -3, 0, 6, len);
+  ctx.restore();
+}
 /** Two ropes from the ridge to the bar, with a little slack while a hand holds it back. */
 export function rope(ctx, b, slack, dim) {
   const { L, rest } = geo;
@@ -301,17 +334,12 @@ export function rope(ctx, b, slack, dim) {
     const by = b.y - s * 21 * n * 0.4;
     const mx = (ax + bx) / 2 + slack * 14 * Math.sign(b.x || 1);
     const my = (rest - L + by) / 2;
-    ctx.beginPath();
-    ctx.moveTo(ax, rest - L);
-    ctx.quadraticCurveTo(mx, my, bx, by);
-    ctx.lineWidth = 3.4;
-    ctx.strokeStyle = dim ? "#5b4a2b" : "#6e4d1f";
-    ctx.stroke();
-    ctx.lineWidth = 1.7;
-    ctx.strokeStyle = dim ? "#a8894c" : "#f0cf86";
-    ctx.setLineDash(TWIST);
-    ctx.stroke();
-    ctx.setLineDash(PLAIN);
+    if (slack) {
+      const qx = (ax + bx) / 4 + mx / 2;
+      const qy = (rest - L + by) / 4 + my / 2;
+      twine(ctx, ax, rest - L, qx, qy, dim);
+      twine(ctx, qx, qy, bx, by, dim);
+    } else twine(ctx, ax, rest - L, bx, by, dim);
   }
   const s = bake.get("bar", 60, 14, (g) => {
     paint(g, "wood", (q) => rr(q, 3, 3, 54, 7, 3.5), 3, 3, 54, 7, { tone: "#e9a93c", drop: 1.4 });
@@ -320,10 +348,17 @@ export function rope(ctx, b, slack, dim) {
   putAt(ctx, s, b.x, b.y, 1, 1, b.a * 0.4);
 }
 const TWIST = [5, 3];
-const PLAIN = [];
 
-/** The safety net, sagging under whoever is in it. */
+/** The safety net, sagging under whoever is in it. At rest it is one picture. */
 export function net(ctx, y, at, deep, wide) {
+  if (deep) return knot(ctx, y, at, deep, wide);
+  const b = bake.get(`net${Math.round(wide)}`, wide * 2 + 16, 60, (g) => {
+    g.translate(wide + 8, 46);
+    knot(g, y, 0, 0, wide);
+  });
+  ctx.drawImage(b.img, -wide - 8, -46, b.w, b.h);
+}
+function knot(ctx, y, at, deep, wide) {
   const x0 = -wide;
   const w = wide * 2;
   for (const s of [-1, 1]) {
@@ -605,14 +640,15 @@ export function drum(ctx, x, y, turn, coil, r = 30) {
   ctx.restore();
 }
 
-/** A ladder nobody needs, a painted star and a bright lamp: everything pretty, on the wrong side. */
-export function lure(ctx, x, t) {
-  ctx.fillStyle = alpha("#f2b84b", 0.85);
-  ctx.save();
-  ctx.translate(x, -5);
-  ctx.scale(1, 0.34);
-  star(ctx, 0, 0, 34 + Math.sin(t * 2) * 1.4);
-  ctx.restore();
+/** A painted tub that lifts whoever stands at the back. h: how high. */
+export function tub(ctx, x, h) {
+  const b = bake.get("tub", 64, 60, (g) => {
+    paint(g, "wood", (q) => { q.beginPath(); q.moveTo(9, 6); q.lineTo(55, 6); q.lineTo(61, 56); q.lineTo(3, 56); q.closePath(); }, 3, 6, 58, 50, { tone: "#a5482a", plank: 10 });
+    paint(g, "wood", (q) => rr(q, 5, 2, 54, 9, 4), 5, 2, 54, 9, { tone: CREAM, rim: 0.6 });
+    g.fillStyle = GOLD;
+    star(g, 32, 34, 12);
+  });
+  ctx.drawImage(b.img, x - 32, -h - 3, b.w, h + 5);
 }
 
 export const sceneryClear = () => bake.clear();

@@ -1,5 +1,5 @@
 // The Opposite of Falling — the troupe: Brasa the fox, Tejo the badger, Rana the
-// frog and Luz the stork. Heads and bodies are painted once with fur, light and
+// frog and Pico (luz) the stork. Heads and bodies are painted once with fur, light and
 // shade; limbs, tails, eyes and mouths move every frame. One pose object each, so a
 // frame allocates nothing. A pose is in world units; (x, y) is the hips.
 
@@ -284,6 +284,8 @@ function star(g, x, y, r) {
 
 /* ---------- the moving parts ---------- */
 const limbs = [{}, {}, {}, {}];
+/** With everybody in the air at once, limbs go without their lit edge. */
+export const crowded = { on: false };
 /** A limb as one soft tapering stroke: shade, colour, and a lit edge on the upper left. */
 function limb(ctx, l, ax, ay, w, tone, dark, light, s) {
   ctx.beginPath();
@@ -296,6 +298,7 @@ function limb(ctx, l, ax, ay, w, tone, dark, light, s) {
   ctx.lineWidth = w * s;
   ctx.strokeStyle = tone;
   ctx.stroke();
+  if (crowded.on) return;
   ctx.save();
   ctx.translate(-w * 0.2 * s, -w * 0.2 * s);
   ctx.lineWidth = w * 0.26 * s;

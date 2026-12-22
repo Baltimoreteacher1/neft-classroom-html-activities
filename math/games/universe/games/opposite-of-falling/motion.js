@@ -305,15 +305,19 @@ export function stand(p, k, x, t, look, o) {
 }
 export { FALL };
 
-/** There and back: out as ever, a turn at the far end, then the same flight the other way. */
-const HOME = {};
-export function thereAndBack(p, k, v, t, o, turn) {
-  if (t < TOP) return fly(p, k, v, t, o);
-  if (t < TOP + turn) return fly(p, k, v, TOP - 0.001, o);
-  HOME.caught = o.caught;
-  HOME.tuck = o.tuck;
-  HOME.air = 1;
-  return fly(p, k, -v, t - TOP - turn + WIND + 0.001, HOME);
+/** Several swings on end: `back` more after the first, a turn at each far end, then the last one lands. */
+const NEXT = {};
+export function manySwings(p, k, v, t, o, back, turn) {
+  const lap = turn + TOP - WIND;
+  const n = Math.max(0, Math.min(back, Math.floor((t - TOP - turn) / lap) + 1));
+  const q = t - n * lap;
+  const from = n % 2 ? -v : v;
+  if (n < back && q >= TOP) return fly(p, k, from, TOP - 0.001, o);
+  if (!n) return fly(p, k, from, q, o);
+  NEXT.caught = o.caught;
+  NEXT.tuck = o.tuck;
+  NEXT.air = 1;
+  return fly(p, k, from, q + 0.001, NEXT);
 }
 
 /** Standing in the light: t seconds since the light came, or less than 0 while it is dark. */
