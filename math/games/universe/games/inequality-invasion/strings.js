@@ -10,12 +10,12 @@ export const STRINGS = {
     moreThan: "Glimmers carrying more than {k}",
     atLeast: "Glimmers carrying at least {k}",
     between: "Glimmers carrying from {lo} to {hi}, both included",
-    lanterns: "Glimmers that can light more than 2 lanterns and fewer than 8",
+    lanterns: "Glimmers that can light more than 2 whole lanterns and fewer than 8",
     solveMission: "Glimmers whose number x makes {p} true",
     // objectives
-    objSet: "Set the gate so only those glimmers reach the garden, then release the wave.",
+    objSet: "{m}: only those may reach the garden. Set the gate, then release the wave.",
     objSolve: "The gate dial only takes x and one number. Solve {p} first, then set the gate.",
-    objBetween: "Two gates in a row: a glimmer must pass BOTH to reach the garden.",
+    objBetween: "{m}. Two gates in a row: a glimmer must pass BOTH.",
     objRunning: "Watch the glimmers at the gate.",
     objNext: "The garden is lit. On to the next gate.",
     objExit: "Every garden is lit. Head for the exit.",
@@ -39,10 +39,12 @@ export const STRINGS = {
     more: "One more",
     // outcomes
     sorted: "Every glimmer went the right way. The garden lights up.",
-    missorted: "Some glimmers went the wrong way: {wrong}. Your rule: {rules}.",
+    missorted: "Not every glimmer is where it belongs. You set {rules}. Test the edge: which numbers right at it, and right beside it, belong?",
+    missortedStep:
+      "Not every glimmer is where it belongs. You set {rules}. Check the glimmer carrying {v}: does it make the garden's words true? Does it pass your gates?",
     // story
     hello:
-      "Lantern Valley. The glimmers are gentle; your gates only guide them. Set a rule, then release the wave.",
+      "Lantern Valley. The glimmers are gentle; your gates only guide them. Some carry decimals. Set a rule, then release the wave.",
     helloSolve:
       "These gardens describe their glimmers with a longer inequality. The gate needs x on its own.",
     helloBetween: "Some gardens want a range. One gate cannot hold a range: you have two.",
@@ -65,13 +67,13 @@ export const STRINGS = {
     moreThan: "Destellos que llevan más de {k}",
     atLeast: "Destellos que llevan como mínimo {k}",
     between: "Destellos que llevan de {lo} a {hi}, los dos incluidos",
-    lanterns: "Destellos que pueden encender más de 2 faroles y menos de 8",
+    lanterns: "Destellos que pueden encender más de 2 faroles enteros y menos de 8",
     solveMission: "Destellos cuyo número x hace verdadera {p}",
     objSet:
-      "Ajusta la puerta para que solo esos destellos lleguen al jardín y luego suelta la ola.",
+      "{m}: solo esos pueden llegar al jardín. Ajusta la puerta y luego suelta la ola.",
     objSolve:
       "La perilla de la puerta solo acepta x y un número. Primero resuelve {p} y luego ajusta la puerta.",
-    objBetween: "Dos puertas seguidas: un destello debe pasar LAS DOS para llegar al jardín.",
+    objBetween: "{m}. Dos puertas seguidas: un destello debe pasar LAS DOS.",
     objRunning: "Mira los destellos en la puerta.",
     objNext: "El jardín está encendido. Sigue a la próxima puerta.",
     objExit: "Todos los jardines están encendidos. Ve a la salida.",
@@ -92,9 +94,11 @@ export const STRINGS = {
     less: "Uno menos",
     more: "Uno más",
     sorted: "Todos los destellos fueron por el camino correcto. El jardín se ilumina.",
-    missorted: "Algunos destellos fueron por el camino equivocado: {wrong}. Tu regla: {rules}.",
+    missorted: "No todos los destellos están donde deben. Pusiste {rules}. Prueba el límite: ¿qué números justo en él, y justo a su lado, deben entrar?",
+    missortedStep:
+      "No todos los destellos están donde deben. Pusiste {rules}. Revisa el destello que lleva {v}: ¿cumple lo que pide el jardín? ¿Pasa tus puertas?",
     hello:
-      "El Valle de los Faroles. Los destellos son tranquilos; tus puertas solo los guían. Pon una regla y suelta la ola.",
+      "El Valle de los Faroles. Los destellos son tranquilos; tus puertas solo los guían. Algunos llevan decimales. Pon una regla y suelta la ola.",
     helloSolve:
       "Estos jardines describen sus destellos con una desigualdad más larga. La puerta necesita x sola.",
     helloBetween:

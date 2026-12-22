@@ -46,15 +46,7 @@ export async function drive({ host, u, fail, axe }) {
   const key = async (doorX, value) => {
     await u(`window.moveTo(${doorX}, 520)`);
     if (!(await use())) return fail("the keypad did not open");
-    let now = Number(await host.locator("#panel .stepper output").innerText());
-    while (now < value) {
-      await host.locator("#panel").getByRole("button", { name: "One more" }).click();
-      now++;
-    }
-    while (now > value) {
-      await host.locator("#panel").getByRole("button", { name: "One fewer" }).click();
-      now--;
-    }
+    await host.locator("#panel").getByLabel("x =").fill(String(value));
     await host.getByRole("button", { name: "Enter", exact: true }).click();
   };
   const room = (i) => u(`window.__universe.world.rooms[${i}]`);

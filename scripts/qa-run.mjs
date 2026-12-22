@@ -152,6 +152,7 @@ const needsOf = (c) => (c === "build" ? [] : ["build"]);
 const NEEDS_DIST = new Set([
   "validate:engine-games-dist",
   "validate:universe-games-dist",
+  "validate:lesson-game-buttons-dist",
   "validate:game-transformation-browser",
   "validate:fluency-family-browser",
   "validate:html-experiences-browser",
@@ -190,6 +191,8 @@ const EXCLUSIVE = new Set([
   "validate:engine-games-dist",
   "validate:universe-games-browser",
   "validate:universe-games-dist",
+  "validate:lesson-game-buttons",
+  "validate:lesson-game-buttons-dist",
   "validate:game-transformation-browser",
   "validate:language-page-mystery-studio-browser",
   "validate:html-experiences-browser",
@@ -858,10 +861,12 @@ const COVERAGE = [
   // The hub link generator and the lab generator read the registry. Must precede
   // the generic /^math\/games\// rule below.
   [
-    /^(math\/games\/universe\/|tools\/(validate-universe-games-browser\.mjs$|universe\/)|scripts\/generate-universe-links\.mjs$|docs\/math-universe\/)/,
+    /^(math\/games\/universe\/|tools\/(validate-(universe-games-browser|lesson-game-buttons)\.mjs$|universe\/)|assets\/universe-shots\/|scripts\/generate-universe-links\.mjs$|docs\/math-universe\/)/,
     [
       "validate:universe-games-browser",
       "validate:universe-games-dist",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
       "validate:dist-file-budget",
       "validate:game-rules",
       "validate:js-syntax",
@@ -1504,7 +1509,13 @@ const COVERAGE = [
   // resolved before a redesign must still resolve. Reads dist/, so NEEDS_DIST.
   [
     /^(curriculum\/(index|units\/index)\.html|data\/(curriculum-download-manifest|curriculum-resource-baseline)\.json|tools\/curriculum-resource-baseline\.mjs)$/,
-    ["validate:resource-baseline", "validate:downloads", "check"],
+    [
+      "validate:resource-baseline",
+      "validate:downloads",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
+      "check",
+    ],
   ],
   // Shared interactive components + anything that ships CSS. `validate:css-integrity`
   // is the only check that can see the three ways malformed style reaches a
@@ -1595,7 +1606,14 @@ const COVERAGE = [
   // The arcade registry, its hub, the shared renderers and the model gate must agree on topic.
   [
     /^(data\/arcade-games\.json|curriculum\/arcade\/index\.html|assets\/game-studio\.js|tools\/(validate-arcade-models|audit-arcade-games|arcade-models\.test)\.mjs|tools\/lib\/arcade-(registry|models-check)\.mjs)$/,
-    ["test", "validate:arcade-models", "validate:js-syntax", "check"],
+    [
+      "test",
+      "validate:arcade-models",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
+      "validate:js-syntax",
+      "check",
+    ],
   ],
   // Unit identity metadata is keyed by the CURRENT unit number; an edit here or
   // to the units page must re-run the identity + placement pins.
@@ -2238,6 +2256,8 @@ const COVERAGE = [
     [
       "validate:no-purple",
       "validate:html-experiences-browser",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
       "validate:hub",
       "validate:curriculum-top1",
       "validate:teacher-workflow",

@@ -10,9 +10,11 @@ import {
   equivalents,
   evaluate,
   leftToRight,
+  legalClamp,
   power,
   running,
   show,
+  workOf,
 } from "../../math/games/universe/games/power-plant/math.js";
 import {
   deviceOf,
@@ -22,6 +24,7 @@ import {
   solveClamp,
   solveExp,
 } from "../../math/games/universe/games/power-plant/rules.js";
+import { STRINGS } from "../../math/games/universe/games/power-plant/strings.js";
 import { IN, Simulation } from "../../math/games/universe/runtime/sim.js";
 import { Timeline } from "../../math/games/universe/runtime/timeline.js";
 
@@ -90,6 +93,22 @@ assert.ok(checked > 3000, "clamped expressions were checked");
 assert.equal(leftToRight([2, "+", 3, "×", 4]), 20);
 assert.equal(evaluate([2, "+", 3, "×", 4]).value, 14);
 assert.equal(evaluate([2, "+", 3, "×", 4], [0, 2]).value, 20);
+
+// The student may clamp any run of the expression that is itself an expression.
+{
+  const t = [2, "+", 3, "×", 4, "^", 2];
+  const legal = [];
+  for (let i = -1; i <= 7; i++)
+    for (let j = -1; j <= 7; j++) if (legalClamp(t, [i, j])) legal.push(`${i}-${j}`);
+  assert.deepEqual(legal, ["0-2", "0-4", "0-6", "2-4", "2-6", "4-6"]);
+  assert.ok(legalClamp(t, null), "leaving the clamp off is legal");
+  for (const g of clamps(t)) assert.ok(legalClamp(t, g));
+  assert.equal(evaluate(t, [0, 6]).value, evaluate(t).value, "clamping everything changes nothing");
+}
+// The written work behind a setting, recomputed by hand.
+assert.deepEqual(workOf({ base: 2, exp: 4 }), [2, 4, 8, 16]);
+assert.deepEqual(workOf({ tokens: [2, "+", 3, "×", 4], group: null }), [12, 14]);
+assert.deepEqual(workOf({ tokens: [2, "+", 3, "×", 4], group: [0, 2] }), [5, 20]);
 
 // ---------- level data: every authored machine is solvable as authored ----------
 for (const L of LEVELS) {
@@ -198,7 +217,13 @@ function play(index, know = { exp: false, ops: false, twin: false }) {
     assert.fail(`device ${id} never settled`);
   };
   const outcomes = () => log.filter((e) => e.type === "outcome");
-  return { sim, tl, log, tick, w, idle, walkTo, settle, outcomes };
+  /** Work out a setting that missed: the products (or step results), by hand. */
+  const work = (id, ...values) => {
+    tl.mark("work", { en: "work", es: "work" }, { type: "clear", id, work: values });
+    sim.drain(log);
+    return outcomes().at(-1);
+  };
+  return { work, sim, tl, log, tick, w, idle, walkTo, settle, outcomes };
 }
 
 // ---------- Level 1: Cold Start ----------
@@ -223,6 +248,24 @@ function play(index, know = { exp: false, ops: false, twin: false }) {
     [false, "liftHigh", 16, "exponent-as-multiplication"],
   );
   assert.equal(w().solids[d.gateSolid].open, 0);
+
+  // Blind stepping is refused: the reactor stays locked until 2^4 is worked out.
+  const tryRun = (exp) => {
+    tl.mark("expression", { en: "x", es: "x" }, { type: "run", id: "r1", base: 2, exp });
+    sim.drain(g.log);
+    return g.log.at(-1);
+  };
+  assert.deepEqual([tryRun(3).type, g.log.at(-1).key], ["refuse", "jammed"]);
+  assert.deepEqual([machineOf(w(), "r1").exp, machineOf(w(), "r1").state], [4, "idle"]);
+  o = g.work("r1", 2, 4, 6, 8);
+  assert.deepEqual(
+    [o.ok, o.key, o.misconception],
+    [false, "resetHintExp", "exponent-as-multiplication"],
+    "the method comes first",
+  );
+  assert.equal(g.work("r1", 2, 4, 8, 12).key, "resetStepExp", "then one concrete step");
+  assert.equal(tryRun(3).type, "refuse");
+  assert.deepEqual([g.work("r1", 2, 4, 8, 16).ok, machineOf(w(), "r1").jam], [true, null]);
 
   // Too little: stops short and stays there.
   tl.mark("expression", { en: "2^2", es: "2^2" }, { type: "run", id: "r1", base: 2, exp: 2 });
@@ -349,6 +392,9 @@ function play(index, know = { exp: false, ops: false, twin: false }) {
   let o = g.outcomes().at(-1);
   assert.deepEqual([o.ok, o.key, deviceOf(w(), "lift1").phase], [false, "keepDock", "dock"]);
   run("r1", 8, 2);
+  assert.equal(g.log.at(-1).key, "jammed", "a wrong re-form has to be worked out too");
+  assert.ok(g.work("r1", 8).ok);
+  run("r1", 8, 2);
   run("r2", 9, 2);
   o = g.outcomes().at(-1);
   assert.deepEqual([o.ok, o.key, w().coils], [true, "reformed", 5]);
@@ -379,6 +425,18 @@ function play(index, know = { exp: false, ops: false, twin: false }) {
     ["short", 14, "order-of-operations-left-to-right"],
   );
   run("s1", [0, 2]);
+  assert.equal(machineOf(w(), "s1").state, "idle", "locked until the miss is worked out");
+  assert.equal(g.work("s1", 5, 20).key, "resetHintOps");
+  assert.ok(g.work("s1", 12, 14).ok, "3 × 4 first, then 2 + 12");
+  run("s1", [2, 0]);
+  assert.equal(machineOf(w(), "s1").state, "idle", "a clamp that ends before it starts is refused");
+  // Clamping the whole expression is legal, and it is still 14.
+  run("s1", [0, 4]);
+  g.settle("lift1");
+  o = g.outcomes().at(-1);
+  assert.deepEqual([o.vars.out, o.misconception], [14, "order-of-operations-left-to-right"]);
+  assert.ok(g.work("s1", 12, 14).ok);
+  run("s1", [0, 2]);
   assert.equal(g.settle("lift1").phase, "dock");
   g.walkTo(1250);
   for (let i = 0; i < 600 && machineOf(w(), "s2").tries === 0; i++) g.tick();
@@ -406,6 +464,7 @@ function play(index, know = { exp: false, ops: false, twin: false }) {
   g.walkTo(2450);
   run("s3", [2, 4]);
   assert.equal(g.settle("lift3").phase, "idle", "(3 × 4)^2 + 2 = 146 overshoots 80");
+  assert.ok(g.work("s3", 12, 144, 146).ok);
   run("s3", [0, 2]);
   assert.equal(g.settle("lift3").phase, "dock");
   g.walkTo(2820);
@@ -462,5 +521,18 @@ function play(index, know = { exp: false, ops: false, twin: false }) {
     "the boss level completes",
   );
 }
+
+// Captions name the control as {use} or {jump}, so a phone shows its button and a remapped key its key.
+for (const [lang, table] of Object.entries(STRINGS))
+  for (const [k, v] of Object.entries(table))
+    assert.ok(
+      !/\b(press|presiona) e\b|\bspace\b|\bespacio\b/i.test(v),
+      `${lang}.${k} names a key: ${v}`,
+    );
+assert.deepEqual(
+  Object.keys(STRINGS.es).sort(),
+  Object.keys(STRINGS.en).sort(),
+  "both languages, same strings",
+);
 
 console.log("PASS power plant: mathematics, four levels played, rewind and replay");

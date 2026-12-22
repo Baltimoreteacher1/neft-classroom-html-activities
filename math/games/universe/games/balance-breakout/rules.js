@@ -3,7 +3,7 @@
 // Player action -> mathematics -> state change -> visible result:
 //   use the Twin Crane to lift a 3 off BOTH pans -> x + 3 = 8 becomes x = 5
 //   -> both pans lose the same weight -> the beam stays level, the crate now
-//   stands alone, and the door's reader weighs it: 5.
+//   stands alone, and the door listens for x.
 //   Take a 3 off ONE pan -> the sides are no longer equal -> the beam tips
 //   toward the heavier pan and the door's lock jams until balance returns.
 
@@ -12,16 +12,24 @@ import { q } from "../../runtime/sim.js";
 import {
   balanced,
   cancelPairs,
-  doubled,
+  copies,
   equationText,
+  groupProblem,
   isolated,
-  isolatedValue,
   oneGroup,
-  splittable,
+  side,
   weight,
 } from "./math.js";
-import { FLOOR, PAN_DX } from "./levels.js";
+import { FLOOR, LEVELS, PAN_DX } from "./levels.js";
 
+/** The crane's heaviest block. */
+export const CRANE_MAX = 20;
+/** Groups or copies a machine can make. */
+export const TIMES_MAX = 12;
+/** More than this and the beam could not carry it: most crates, heaviest pan. */
+const CRATES_MAX = 6;
+const WEIGHT_MAX = 200;
+const KEYS_PER_CRATE = 3;
 const TILT_PER_UNIT = 0.035;
 const TILT_MAX = 0.32;
 
@@ -76,20 +84,30 @@ function settleRoom(w, r, ev, before) {
   const gate = w.solids[r.gate];
   if (before && !level) ev.push({ type: "tilt", room: r.i });
   if (!before && level) ev.push({ type: "level", room: r.i });
-  if (r.mode === "isolate" && !r.solved && level && isolated(r.left, r.right)) {
-    r.solved = 1;
-    gate.open = 1;
+  const alone = level && isolated(r.left, r.right) ? 1 : 0;
+  if (r.mode === "isolate" && !r.solved && alone && !r.alone)
     ev.push({
       type: "outcome",
       ok: true,
       key: "isolated",
-      vars: { x: isolatedValue(r.left, r.right), eq: equationText(r.left, r.right) },
+      vars: {},
       mechanic: "isolate-x",
-      lesson: w.level === 1 ? "8-2" : "8-3",
-      detail: { x: r.x },
+      lesson: lesson(w),
+      detail: { eq: equationText(r.left, r.right) },
     });
-    ev.push({ type: "solved", room: r.i });
-  }
+  r.alone = alone;
+}
+
+/** Put a room back as it was built (with the crate it holds now) and drop any carried block. */
+function resetRoom(w, r) {
+  const L = LEVELS[w.level].rooms[r.i];
+  const copy = (items) => items.map((it) => ({ ...it }));
+  r.left = copy(L.left);
+  r.right = copy(L.right);
+  r.racks = L.racks.map((k) => ({ x: k.x, y: k.y, items: copy(k.items) }));
+  r.tools = L.tools.slice();
+  r.alone = 0;
+  w.carry = null;
 }
 
 function step(w, mask, prevMask, ev) {
@@ -126,7 +144,8 @@ const lesson = (w) => ["8-1", "8-2", "8-3"][w.level];
 
 /** A change to ONE pan in a room that must stay level: the beam tips, and that is the outcome. */
 function oneSided(w, r, ev, before, what) {
-  if (r.mode === "isolate" && before && !isLevel(r))
+  if (r.mode === "isolate" && before && !isLevel(r)) {
+    r.misses = (r.misses || 0) + 1;
     ev.push({
       type: "outcome",
       ok: false,
@@ -136,7 +155,42 @@ function oneSided(w, r, ev, before, what) {
       lesson: lesson(w),
       detail: { oneSided: what },
     });
+  }
 }
+
+/** A move that did not work: nothing on the pans changes, and the hints open. */
+function miss(w, r, ev, key, vars, detail, extra) {
+  r.misses = (r.misses || 0) + 1;
+  ev.push({
+    type: "outcome",
+    ok: false,
+    key,
+    vars,
+    mechanic: "equality-transform",
+    lesson: lesson(w),
+    detail,
+    ...extra,
+  });
+}
+
+/** A legal move on both pans: `useful` when it brings x closer to standing alone. */
+function moved(w, r, ev, useful, key, away, vars, detail) {
+  if (!useful)
+    return miss(w, r, ev, away, vars, detail, { misconception: "equation-not-inverse-operation" });
+  ev.push({
+    type: "outcome",
+    ok: true,
+    key,
+    vars,
+    mechanic: "equality-transform",
+    lesson: lesson(w),
+    detail,
+  });
+}
+
+const whole = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+/** Crates on both pans, counted in halves. */
+const crates = (r) => side(r.left).a2 + side(r.right).a2;
 
 function apply(w, a, ev) {
   const r = a.room !== undefined ? roomAt(w, a.room) : null;
@@ -179,126 +233,135 @@ function apply(w, a, ev) {
       const li = r.left.findIndex((it) => it.k === "w" && it.v === a.v);
       const ri = r.right.findIndex((it) => it.k === "w" && it.v === a.v);
       if (li < 0 || ri < 0) {
-        ev.push({ type: "refuse", key: "craneNeedsBoth", vars: { v: a.v } });
+        miss(w, r, ev, "craneNeedsBoth", { v: a.v }, { remove: a.v });
         return;
       }
       r.left.splice(li, 1);
       r.right.splice(ri, 1);
       ev.push({ type: "crane", room: r.i, v: a.v, dir: -1 });
-      ev.push({
-        type: "outcome",
-        ok: true,
-        key: "craneRemoved",
-        vars: { v: a.v, eq: equationText(r.left, r.right) },
-        mechanic: "equality-transform",
-        lesson: lesson(w),
-        detail: { remove: a.v },
-      });
+      moved(w, r, ev, true, "craneRemoved", "", { v: a.v }, { remove: a.v });
       break;
     }
     case "craneAdd": {
-      const pi = r.pairs.indexOf(a.v);
-      if (pi < 0) return;
-      r.pairs.splice(pi, 1);
+      if (!whole(a.v, 1, CRANE_MAX)) return;
+      if (Math.max(weight(r.left, r.x), weight(r.right, r.x)) + a.v > WEIGHT_MAX) {
+        miss(w, r, ev, "tooHeavy", {}, { add: a.v });
+        return;
+      }
+      // Adding moves toward x alone only when it cancels a balloon on x's side.
+      const useful = [...r.left, ...r.right].some((it) => it.k === "b" && it.v === a.v);
       r.left.push({ k: "w", v: a.v });
       r.right.push({ k: "w", v: a.v });
       ev.push({ type: "crane", room: r.i, v: a.v, dir: 1 });
-      // Adding moves toward x alone only when it cancels a balloon on x's side.
-      const useful =
-        r.left.some((it) => it.k === "b" && it.v === a.v) ||
-        r.right.some((it) => it.k === "b" && it.v === a.v);
-      ev.push({
-        type: "outcome",
-        ok: useful,
-        key: useful ? "craneAdded" : "craneAddedAway",
-        vars: { v: a.v },
-        mechanic: "equality-transform",
-        lesson: lesson(w),
-        misconception: useful ? undefined : "equation-not-inverse-operation",
-        detail: { add: a.v },
-      });
+      moved(w, r, ev, useful, "craneAdded", "craneAddedAway", { v: a.v }, { add: a.v });
       break;
     }
     case "change": {
       const items = panOf(r, a.pan);
       const it = items[a.index];
-      if (!it || it.k !== "w" || a.a < 1 || a.a >= it.v) return;
-      items.splice(a.index, 1, { k: "w", v: a.a }, { k: "w", v: it.v - a.a });
+      if (!it || it.k !== "w" || !whole(a.a, 1, WEIGHT_MAX) || !whole(a.b, 1, WEIGHT_MAX)) return;
+      if (a.a + a.b !== it.v) {
+        const vars = { a: a.a, b: a.b, sum: a.a + a.b, v: it.v };
+        miss(w, r, ev, "splitWrong", vars, { split: it.v, into: [a.a, a.b] });
+        return;
+      }
+      items.splice(a.index, 1, { k: "w", v: a.a }, { k: "w", v: a.b });
       ev.push({ type: "change", room: r.i, pan: a.pan });
       break;
     }
-    case "divide": {
-      if (!splittable(r.left, a.k) || !splittable(r.right, a.k)) {
-        ev.push({ type: "refuse", key: "cannotSplit", vars: { k: a.k } });
-        ev.push({
-          type: "outcome",
-          ok: false,
-          key: "cannotSplit",
-          vars: { k: a.k },
-          mechanic: "equality-transform",
-          lesson: lesson(w),
-          detail: { divide: a.k },
-        });
+    // Both machines work on the whole equation. The student says how many groups
+    // or copies AND what the known weight on each pan becomes; the machine runs
+    // only if that is what the pans really make.
+    case "divide":
+    case "double": {
+      const divide = a.type === "divide";
+      if (!whole(a.k, 2, TIMES_MAX)) return;
+      const detail = { [divide ? "divide" : "multiply"]: a.k, left: a.left, right: a.right };
+      if (divide) {
+        const halves = r.tools.includes("doubler");
+        for (const pan of ["left", "right"]) {
+          const why = groupProblem(panOf(r, pan), a.k, halves);
+          if (!why) continue;
+          const vars = { k: a.k, c: Math.abs(side(panOf(r, pan)).c) };
+          miss(w, r, ev, why === "crates" ? "cannotCut" : "cannotShare", vars, detail);
+          return;
+        }
+      } else {
+        const heaviest = Math.max(weight(r.left, r.x), weight(r.right, r.x)) * a.k;
+        if (crates(r) * a.k > CRATES_MAX * 2 || heaviest > WEIGHT_MAX) {
+          miss(w, r, ev, "tooHeavy", {}, detail);
+          return;
+        }
+      }
+      for (const pan of ["left", "right"]) {
+        const c = Math.abs(side(panOf(r, pan)).c);
+        if (!c) continue;
+        const n = a[pan] | 0;
+        if (divide ? n * a.k === c : n === c * a.k) continue;
+        const vars = { k: a.k, n, c, total: n * a.k };
+        miss(w, r, ev, divide ? "groupsWrong" : "copiesWrong", vars, detail);
         return;
       }
-      const l = oneGroup(r.left, a.k);
-      const rr = oneGroup(r.right, a.k);
-      r.left.splice(0, r.left.length, ...l);
-      r.right.splice(0, r.right.length, ...rr);
-      ev.push({ type: "divide", room: r.i, k: a.k });
-      ev.push({
-        type: "outcome",
-        ok: true,
-        key: "divided",
-        vars: { k: a.k, eq: equationText(r.left, r.right) },
-        mechanic: "equality-transform",
-        lesson: lesson(w),
-        detail: { divide: a.k },
-      });
+      const was = crates(r);
+      const make = divide ? oneGroup : copies;
+      r.left = make(r.left, a.k);
+      r.right = make(r.right, a.k);
+      ev.push({ type: a.type, room: r.i, k: a.k });
+      // Whole crates, fewer of them: closer. Cut crates or more of them: further away.
+      const useful = divide ? crates(r) % 2 === 0 : was % 2 === 1 && crates(r) % 2 === 0;
+      const key = divide ? "divided" : "multiplied";
+      const vars = { k: a.k, eq: equationText(r.left, r.right) };
+      moved(w, r, ev, useful, key, `${key}Away`, vars, detail);
       break;
     }
-    case "double": {
-      // Doubling moves toward x alone only when it turns a half-crate into a whole one.
-      const hadHalf = r.left.some((it) => it.k === "half") || r.right.some((it) => it.k === "half");
-      const l = doubled(r.left);
-      const rr = doubled(r.right);
-      r.left.splice(0, r.left.length, ...l);
-      r.right.splice(0, r.right.length, ...rr);
-      ev.push({ type: "double", room: r.i });
-      ev.push({
-        type: "outcome",
-        ok: hadHalf,
-        key: hadHalf ? "doubled" : "doubledAway",
-        vars: { eq: equationText(r.left, r.right) },
-        mechanic: "equality-transform",
-        lesson: lesson(w),
-        misconception: hadHalf ? undefined : "equation-not-inverse-operation",
-        detail: { double: true },
-      });
+    case "reset":
+      if (r.solved) return;
+      resetRoom(w, r);
+      ev.push({ type: "reset", room: r.i });
       break;
-    }
     case "keypad": {
+      if (r.solved) return;
       const level = isLevel(r);
-      const ok = level && a.value === r.x;
+      const ready = level && (r.mode === "keypad" || isolated(r.left, r.right));
+      const ok = ready && a.value === r.x;
+      const eq = equationText(r.left, r.right);
+      const vars = { value: a.value, eq };
+      let key = ok ? "keypadOk" : !level ? "keypadTilted" : !ready ? "keypadNotAlone" : "keypadWrong";
       let misconception;
-      if (!ok && level) {
+      if (!ok && ready) {
         const given = [...r.left, ...r.right]
           .filter((it) => it.k === "w")
           .reduce((s, it) => s + it.v, 0);
-        const rightTotal = weight(r.right, r.x);
-        if (a.value === rightTotal || a.value === given)
+        if (a.value === weight(r.right, r.x) || a.value === given)
           misconception = "equation-answered-with-given-number";
+        // First the method, then the student's own number worked through, then a new crate.
+        r.wrong = (r.wrong || 0) + 1;
+        if (r.wrong > 1) {
+          key = "keypadCheck";
+          vars.l = weight(r.left, a.value);
+          vars.r = weight(r.right, a.value);
+        }
+        if (r.mode === "keypad" && r.wrong >= KEYS_PER_CRATE) key = "keypadSwap";
       }
+      if (!ok) r.misses = (r.misses || 0) + 1;
       ev.push({
         type: "outcome",
         ok,
-        key: !level ? "keypadTilted" : ok ? "keypadOk" : "keypadWrong",
-        vars: { value: a.value, eq: equationText(r.left, r.right) },
+        key,
+        vars,
         mechanic: "equation-solution",
-        lesson: "8-1",
+        lesson: lesson(w),
         misconception,
-        detail: { value: a.value, eq: equationText(r.left, r.right) },
+        detail: { value: a.value, eq },
       });
+      if (key === "keypadSwap") {
+        const xs = LEVELS[w.level].rooms[r.i].xs;
+        r.crate = ((r.crate || 0) + 1) % xs.length;
+        r.x = xs[r.crate];
+        r.wrong = 0;
+        resetRoom(w, r);
+        ev.push({ type: "swap", room: r.i });
+      }
       if (ok) {
         r.solved = 1;
         w.solids[r.gate].open = 1;

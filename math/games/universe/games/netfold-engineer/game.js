@@ -1,20 +1,19 @@
 // NETFOLD ENGINEER — a 3D construction game (5-5, 5-6, 5-7, 5-8, 5-10).
 //
 // The Kinetic Workshop builds crates, wraps boxes and packs cubes, and every
-// job is done in 3D by the workshop itself. Choose a net and it folds on its
-// own hinges: it closes, or two faces land on the same side, or a gap stays
-// open. Cut wrapping paper and it covers the box face by face: too little
+// job is done in 3D by the workshop itself. Finish a net and it folds on its
+// own hinges: it closes, or two faces land on the same side. Cut wrapping paper and it covers the box face by face: too little
 // leaves a face bare, too much leaves a flap. Name a volume and that many
 // cubes are packed: too few leave holes, too many pile over the top. Drag the
 // display (or use the turn buttons) to look from any side.
 
 import { el } from "../../runtime/chrome.js";
-import { action, chips, stepper } from "../../runtime/controls.js";
+import { action } from "../../runtime/controls.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { prismSA } from "./geo3d.js";
-import { createWorld, FLOOR, LEVELS } from "./levels.js";
+import { notice, numberField } from "./field.js";
+import { createWorld, FACES, FLOOR, GRID, LEVELS, startOf } from "./levels.js";
 import { draw, drawBackdrop } from "./render.js";
-import { currentRoom, rules } from "./rules.js";
+import { currentRoom, oneSheet, refusal, rules } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
 class NetfoldEngineer extends UniverseGame {
@@ -66,12 +65,12 @@ class NetfoldEngineer extends UniverseGame {
     mechanics: [
       {
         id: "net-topology",
-        action: "choose a net to fold",
+        action: "place the squares that finish a net",
         relationship:
           "a net folds into a solid when its faces land on distinct sides and every edge pairs up",
         stateChange: "the net folds on its own hinges in 3D, tick by tick",
-        visible: "a closed crate, overlapping faces, or a gap",
-        evidence: "accuracy decision with the net chosen",
+        visible: "a closed crate, or two faces on the same side and one side open",
+        evidence: "accuracy decision with the net built",
       },
       {
         id: "surface-area",
@@ -92,10 +91,10 @@ class NetfoldEngineer extends UniverseGame {
       },
       {
         id: "optimize-material",
-        action: "choose box dimensions for a fixed volume",
+        action: "give box dimensions for a fixed volume",
         relationship: "same volume, different surface area; the most cube-like box uses least",
-        stateChange: "the chosen box is built",
-        visible: "the box and its cardboard",
+        stateChange: "the box is built and the cubes are packed in it",
+        visible: "cubes that fill it, leave space, or pile over the top",
         evidence: "accuracy decision",
       },
     ],
@@ -131,7 +130,19 @@ class NetfoldEngineer extends UniverseGame {
   }
 
   focus(w) {
-    return { x: w.p.x + w.p.w / 2 + 220, y: w.p.y - 160, face: 0 };
+    // An open bench panel covers the right of the stage: slide the display clear of it.
+    const ahead = this.mode === "panel" ? 470 : 220;
+    return { x: w.p.x + w.p.w / 2 + ahead, y: w.p.y - 160, face: 0 };
+  }
+
+  /** On a phone the stage is narrow: at a bench in use, frame the display itself. */
+  aim() {
+    const w = this.world;
+    const r = currentRoom(w);
+    const atBench = Math.abs(w.p.x + w.p.w / 2 - r.bench) < 80;
+    if (this.view.mode === "wide" || !atBench || (this.mode !== "panel" && !r.job))
+      return super.aim();
+    return { x: r.bench + 320, y: 225 + this.camera.viewH * 0.06, face: 0 };
   }
 
   bounds(w) {
@@ -155,7 +166,10 @@ class NetfoldEngineer extends UniverseGame {
     draw(ctx, w, t, {
       yaw: this.yaw,
       caption: (r) => this.captionOf(r),
-      preview: (r) => this.previews.get(r.i) ?? 0,
+      preview: (r) => ({
+        editing: this.mode === "panel" && currentRoom(w).i === r.i,
+        cells: r.kind === "net" ? this.netCells(r) : null,
+      }),
       acting: this.mode === "panel",
       oriMood: this.oriMood,
       talk: this.caption?.who === "ori",
@@ -231,122 +245,186 @@ class NetfoldEngineer extends UniverseGame {
     );
   }
 
+  /** Help on a retry: the method after one miss, one concrete step after more. */
+  hint(r) {
+    if (!r.tries) return null;
+    this.support("hint");
+    const key = { net: "Net", fill: "Fill", design: "Design" }[r.kind];
+    const kind = key || (r.solid === "pyramid" ? "Pyr" : "Wrap");
+    return el(
+      "p.note",
+      null,
+      this.t(`hint${kind}${r.tries > 1 ? "Step" : ""}`, { ...r, n: r.cubes }),
+    );
+  }
+
+  /** Build only what can be built; anything else is said in the panel and is no miss. */
+  tryBuild(r, a, label, mechanic, line) {
+    const no = refusal(this.world, r, a);
+    line.textContent = no ? this.t(no) : "";
+    if (!no) this.build(r, a, label, mechanic);
+  }
+
+  netCells(r) {
+    return this.previews.get(r.i) ?? startOf(this.world, r);
+  }
+
   netConsole(r) {
     this.openPanel(this.t("netTitle"), (body) => {
-      body.append(el("p.note", null, this.t("netNote")), this.turnRow());
-      r.choices.forEach((_, i) =>
-        body.append(
-          el(
-            "div.row",
-            null,
-            action(this.t("netShow", { n: i + 1 }), () => this.previews.set(r.i, i)),
-            action(
-              this.t("netFold", { n: i + 1 }),
-              () =>
-                this.build(
-                  r,
-                  { choice: i },
-                  { en: `Folded net ${i + 1}`, es: `Dobló la plantilla ${i + 1}` },
-                  "net-topology",
-                ),
-              ".primary",
-            ),
-          ),
+      const start = startOf(this.world, r);
+      const line = notice();
+      const grid = el("div", { role: "group", "aria-label": this.t("netTitle") });
+      Object.assign(grid.style, {
+        display: "grid",
+        gridTemplateColumns: `repeat(${GRID}, 44px)`,
+        gap: "4px",
+        justifyContent: "center",
+      });
+      const at = (list, x, y) => list.findIndex((c) => c[0] === x && c[1] === y);
+      const squares = [];
+      const paint = () => {
+        const cells = this.netCells(r);
+        for (const s of squares) {
+          const on = at(cells, s.x, s.y) >= 0;
+          s.b.setAttribute("aria-pressed", String(on));
+          s.b.style.background = on ? (s.fixed ? "#2f6f6a" : "#c9a45c") : "";
+        }
+      };
+      for (let y = 0; y < GRID; y++)
+        for (let x = 0; x < GRID; x++) {
+          const fixed = at(start, x, y) >= 0;
+          const b = el("button", {
+            type: "button",
+            "aria-label": this.t("netCell", { r: y + 1, c: x + 1 }),
+            disabled: fixed,
+            on: {
+              click: () => {
+                const cells = this.netCells(r);
+                const i = at(cells, x, y);
+                line.textContent = "";
+                if (i >= 0)
+                  this.previews.set(
+                    r.i,
+                    cells.filter((_, k) => k !== i),
+                  );
+                else if (cells.length >= FACES) line.textContent = this.t("needSix");
+                else if (!oneSheet([...cells, [x, y]])) line.textContent = this.t("needJoined");
+                else this.previews.set(r.i, [...cells, [x, y]]);
+                paint();
+              },
+            },
+          });
+          b.style.padding = "0";
+          if (fixed) b.style.opacity = "1";
+          squares.push({ b, x, y, fixed });
+          grid.append(b);
+        }
+      paint();
+      body.append(
+        el("p.note", null, this.t("netNote")),
+        this.hint(r),
+        grid,
+        line,
+        action(
+          this.t("netFold"),
+          () => {
+            const cells = this.netCells(r);
+            const own = cells
+              .filter((c) => at(start, c[0], c[1]) < 0)
+              .map((c) => `(${c[1] + 1}, ${c[0] + 1})`)
+              .join(" ");
+            this.tryBuild(
+              r,
+              { cells },
+              { en: `Folded a net with ${own}`, es: `Dobló una plantilla con ${own}` },
+              "net-topology",
+              line,
+            );
+          },
+          ".primary",
         ),
+      );
+    });
+  }
+
+  /** The wrap and packing benches: one typed number, then go. */
+  numberConsole(r, o) {
+    this.openPanel(this.t(o.title), (body) => {
+      const line = notice();
+      const field = numberField(this.t(o.label));
+      body.append(
+        el("p.note", null, o.note),
+        this.hint(r),
+        field.row,
+        line,
+        action(
+          this.t(o.go),
+          () => {
+            const value = field.read();
+            this.tryBuild(
+              r,
+              { value },
+              { en: `${o.en} ${value}`, es: `${o.es} ${value}` },
+              o.mechanic,
+              line,
+            );
+          },
+          ".primary",
+        ),
+        this.turnRow(),
       );
     });
   }
 
   wrapConsole(r) {
-    let area = 20;
-    this.openPanel(this.t("wrapTitle"), (body) => {
-      const note =
-        r.solid === "prism"
-          ? this.t("wrapNote", {
-              faces: `${r.l} × ${r.w} (×2), ${r.l} × ${r.h} (×2), ${r.w} × ${r.h} (×2)`,
-            })
-          : this.t("wrapNotePyr", r);
-      body.append(
-        el("p.note", null, note),
-        this.turnRow(),
-        stepper(
-          this,
-          this.t("area"),
-          () => area,
-          (v) => {
-            area = v;
-          },
-          1,
-          200,
-        ),
-        action(
-          this.t("wrapGo"),
-          () =>
-            this.build(
-              r,
-              { value: area },
-              { en: `Paper ${area}`, es: `Papel ${area}` },
-              "surface-area",
-            ),
-          ".primary",
-        ),
-      );
+    this.numberConsole(r, {
+      title: "wrapTitle",
+      note: this.t(r.solid === "prism" ? "wrapNote" : "wrapNotePyr", r),
+      label: "area",
+      go: "wrapGo",
+      en: "Paper",
+      es: "Papel",
+      mechanic: "surface-area",
     });
   }
 
   fillConsole(r) {
-    let v = 10;
-    this.openPanel(this.t("fillTitle"), (body) => {
-      body.append(
-        el("p.note", null, this.t("fillNote", { ...r, cube: r.cube === 1 ? "1" : "½" })),
-        this.turnRow(),
-        stepper(
-          this,
-          this.t("volume"),
-          () => v,
-          (x) => {
-            v = x;
-          },
-          0.5,
-          60,
-          r.cube,
-        ),
-        action(
-          this.t("fillGo"),
-          () => this.build(r, { value: v }, { en: `Volume ${v}`, es: `Volumen ${v}` }, "volume"),
-          ".primary",
-        ),
-      );
+    this.numberConsole(r, {
+      title: "fillTitle",
+      note: this.t("fillNote", { ...r, cube: r.cube === 1 ? "1" : "½" }),
+      label: "volume",
+      go: "fillGo",
+      en: "Volume",
+      es: "Volumen",
+      mechanic: "volume",
     });
   }
 
   designConsole(r) {
     this.openPanel(this.t("designTitle"), (body) => {
+      const line = notice();
+      const fields = ["length", "width", "height"].map((k) => numberField(this.t(k)));
       body.append(
         el("p.note", null, this.t("designNote", { n: r.cubes })),
-        this.turnRow(),
-        chips(
-          r.options.map((o, i) => ({ label: `${o[0]} × ${o[1]} × ${o[2]}`, value: i })),
-          (o) => o.value === (this.previews.get(r.i) ?? 0),
-          (o) => this.previews.set(r.i, o.value),
-        ),
+        this.hint(r),
+        ...fields.map((f) => f.row),
+        line,
         action(
           this.t("fillGo"),
           () => {
-            const i = this.previews.get(r.i) ?? 0;
-            const o = r.options[i];
-            this.build(
+            const dims = fields.map((f) => f.read());
+            const name = dims.join(" × ");
+            this.tryBuild(
               r,
-              { choice: i },
-              {
-                en: `Box ${o.join(" × ")} (cardboard ${prismSA(...o)})`,
-                es: `Caja ${o.join(" × ")} (cartón ${prismSA(...o)})`,
-              },
+              { dims },
+              { en: `Box ${name}`, es: `Caja ${name}` },
               "optimize-material",
+              line,
             );
           },
           ".primary",
         ),
+        this.turnRow(),
       );
     });
   }
@@ -372,6 +450,9 @@ class NetfoldEngineer extends UniverseGame {
           this.later(3, () => this.askOnce("net"));
         if (this.world.rooms[e.room].solid === "pyramid" && !this.asked.wrap)
           this.later(3, () => this.askOnce("wrap"));
+        break;
+      case "refuse":
+        this.say("ori", this.t(e.key), "thinking");
         break;
       case "outcome":
         if (!e.ok) this.audio.sfx("strain");

@@ -10,10 +10,11 @@
 import { el } from "../../runtime/chrome.js";
 import { action, chips, stepper } from "../../runtime/controls.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { createWorld, LEVELS, SIZE, toPx } from "./levels.js";
-import { gridDistance, pointText, reflect, same } from "./math.js";
+import { createWorld, LEVELS, N, SIZE, toPx } from "./levels.js";
+import { firstStep, follow, gridDistance, pointText, reflect, same } from "./math.js";
+import { cityMap } from "./map.js";
 import { draw, drawBackdrop, drawOverlay } from "./render.js";
-import { connected, nextDelivery, padAt, rules, spot, stationAt } from "./rules.js";
+import { blocked, connected, nearest, nextDelivery, padAt, rules, spot, stationAt } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
 class CoordinateCouriers extends UniverseGame {
@@ -67,7 +68,7 @@ class CoordinateCouriers extends UniverseGame {
         action: "drive to the point you read as the address and deliver",
         relationship: "(x, y): x along the x-axis, then y along the y-axis, signs set direction",
         stateChange: "the delivery is checked against the point you stand on",
-        visible: "the customer takes the parcel, or names the point you are really at",
+        visible: "the customer takes the parcel, or nobody there ordered one",
         evidence: "accuracy decision with both points; tags coord-xy-swapped and sign-dropped",
       },
       {
@@ -81,7 +82,7 @@ class CoordinateCouriers extends UniverseGame {
       },
       {
         id: "reflection",
-        action: "on a mirror pad, predict the landing point and pick an axis",
+        action: "on a mirror pad, set the landing point you expect and choose an axis",
         relationship: "across x: (a, b) → (a, −b); across y: (a, b) → (−a, b)",
         stateChange: "you warp to the reflection if a pad is there",
         visible: "you appear inside the walled district, or the mirror stays dark",
@@ -95,7 +96,8 @@ class CoordinateCouriers extends UniverseGame {
   rules = rules;
   said = {};
   asked = {};
-  showTarget = false;
+  showStep = false;
+  misses = 0;
 
   createWorld(index, seed) {
     return createWorld(index, seed);
@@ -115,7 +117,7 @@ class CoordinateCouriers extends UniverseGame {
 
   draw(ctx, w, t) {
     draw(ctx, w, t, {
-      showTarget: this.showTarget,
+      showStep: this.showStep,
       oriMood: this.oriMood,
       talk: this.caption?.who === "ori",
     });
@@ -127,19 +129,20 @@ class CoordinateCouriers extends UniverseGame {
 
   onLevelStart(index) {
     this.said = {};
-    this.showTarget = false;
+    this.showStep = false;
+    this.misses = 0;
     this.say("ori", this.t(["hello", "helloCable", "helloMirror"][index]), "curious");
   }
 
   onRewind() {
-    this.showTarget = false;
+    this.showStep = false;
   }
 
   objective(w) {
     const d = nextDelivery(w);
     if (!d) return this.t("objDone");
     const address = pointText(d);
-    const from = spot(w) || { x: Math.round((w.p.x + 11) / 110 - 6.5), y: 0 };
+    const from = nearest(w);
     if (w.level === 1 && !connected(w, from, d)) return this.t("objCable", { address });
     if (w.level === 2 && !connected(w, from, d)) return this.t("objMirror", { address });
     return this.t("objDeliver", { address });
@@ -151,8 +154,9 @@ class CoordinateCouriers extends UniverseGame {
     const parts = [this.tx(this.level.title), this.objective(w)];
     // A screen reader user cannot see the painted axis numbers, so the canvas
     // label states where the scooter is, as the sighted map does by its streets.
-    if (s) parts.push(`At ${pointText(s)}`);
+    if (s) parts.push(this.t("youAreAt", { at: pointText(s) }));
     if (d) parts.push(`${this.t("parcel")} ${pointText(d)}`);
+    if (d && this.showStep) parts.push(this.stepText(d));
     return parts.join(". ");
   }
 
@@ -174,59 +178,153 @@ class CoordinateCouriers extends UniverseGame {
     return null;
   }
 
-  /** "Guide me there": the next delivery if the streets reach it, else the station or pad that leads on. */
-  nextStop(w) {
-    const d = nextDelivery(w);
-    if (!d) return null;
-    const here = spot(w) || { x: 0, y: 0 };
-    const stop = (p) =>
-      same(p, here) ? null : { id: `${p.x},${p.y}`, x: p.x, y: p.y, what: this.t("whatNext") };
-    if (connected(w, here, d)) return stop(d);
-    for (const c of w.cables) {
-      if (connected(w, here, c.a) && !connected(w, c.b, here)) return stop(c.a);
-      if (c.done && connected(w, here, c.b) && !connected(w, c.a, here)) return stop(c.b);
-    }
-    // Mirror pads: one whose reflection reaches the parcel, or the first step of a two-step route.
-    const pads = w.pads.filter((p) => connected(w, here, p));
-    const reaches = (p) =>
-      w.pads.some((q) => ["x", "y"].some((a) => same(reflect(p, a), q)) && connected(w, q, d));
-    const one = pads.find((p) =>
-      ["x", "y"].some(
-        (a) =>
-          same(reflect(p, a), d) ||
-          (w.pads.some((q) => same(q, reflect(p, a))) && connected(w, reflect(p, a), d)),
-      ),
-    );
-    const two = pads.find((p) =>
-      ["x", "y"].some((a) => w.pads.some((q) => same(q, reflect(p, a)) && reaches(q))),
-    );
-    const pick = one || two;
-    return pick ? stop(pick) : null;
+  /**
+   * "Guide me there": no driving. The student gives the directions (how far right or
+   * left, how far up or down) and the scooter follows them, right or wrong.
+   * Stations and pads open their own consoles, which lead here too.
+   */
+  reach(w) {
+    const near = this.interactable(w);
+    if (!this.settings.guide || w.ride || w.warp || !nextDelivery(w)) return near;
+    if (near && near.type !== "deliver") return near;
+    return { id: "guide", type: "guide", what: this.t("useGuide") };
   }
 
   interact(target) {
-    if (target.type === "deliver") {
-      const at = target.at;
-      this.decide(
-        "deliver",
-        { en: `Delivered at ${pointText(at)}`, es: `Entregó en ${pointText(at)}` },
-        { type: "deliver", at },
-        { mechanic: "ordered-pairs", detail: { at } },
-      );
-      return;
-    }
+    if (target.type === "deliver") return this.deliver(target.at);
+    if (target.type === "guide") return this.guideConsole();
     if (target.type === "cable") return this.cableConsole(target.station);
     if (target.type === "pad") return this.padConsole(target.pad);
+  }
+
+  deliver(at) {
+    const d = nextDelivery(this.world);
+    if (!d) return;
+    // The Time Machine lists this step: a miss must not say there where the scooter was.
+    const label = same(d, at)
+      ? { en: `Delivered at ${pointText(at)}`, es: `Entregó en ${pointText(at)}` }
+      : { en: `Tried a doorstep for ${pointText(d)}`, es: `Probó una puerta para ${pointText(d)}` };
+    this.decide("deliver", label, { type: "deliver", at }, { mechanic: "ordered-pairs", detail: { at } });
+  }
+
+  /**
+   * What every console on a street point also offers: deliver here (a pad or station can
+   * be the address), and, with "Guide me there" on, directions to somewhere else.
+   */
+  streetActions(guide = true) {
+    const at = spot(this.world);
+    return [
+      at && nextDelivery(this.world)
+        ? action(this.t("useDeliver"), () => {
+            this.closePanel();
+            this.deliver(at);
+          })
+        : null,
+      guide && this.settings.guide ? action(this.t("useGuide"), () => this.guideConsole()) : null,
+    ];
+  }
+
+  guideConsole() {
+    const w = this.world;
+    const d = nextDelivery(w);
+    const go = { across: "", dx: 0, along: "", dy: 0 };
+    if (this.mode === "panel") this.closePanel();
+    this.openPanel(this.t("useGuide"), (body) => {
+      const note = el("p.note", { role: "status" });
+      const ride = action(
+        this.t("guideGo"),
+        () => {
+          const to = follow(go);
+          const why = blocked(w, to);
+          if (why) {
+            note.textContent = this.t(why);
+            return;
+          }
+          this.closePanel();
+          const say = (l) => {
+            const word = l === "es" ? { right: "a la derecha", left: "a la izquierda", up: "arriba", down: "abajo" } : {};
+            const part = (n, dir) => (n ? [`${n} ${word[dir] || dir}`] : []);
+            return [...part(go.dx, go.across), ...part(go.dy, go.along)].join(", ") || "0";
+          };
+          this.timeline.mark("travel", { en: `Rode ${say("en")}`, es: `Fue ${say("es")}` }, { type: "travel", ...to });
+          this.timeline.resolve({ ok: true, key: "" });
+          this.support("guided-travel");
+          const f = this.focus(this.world);
+          this.camera.snap(f.x, f.y);
+          this.refreshHud();
+        },
+        ".primary",
+      );
+      const ready = () => {
+        ride.disabled = (go.dx > 0 && !go.across) || (go.dy > 0 && !go.along);
+      };
+      const leg = (title, count, dir, ways) => [
+        el("h3", null, this.t(title)),
+        chips(
+          ways.map((v) => ({ label: this.t(v), value: v })),
+          (o) => o.value === go[dir],
+          (o) => {
+            go[dir] = o.value;
+            ready();
+          },
+        ),
+        stepper(
+          this,
+          this.t("guideUnits"),
+          () => go[count],
+          (v) => {
+            go[count] = v;
+            ready();
+          },
+          0,
+          N,
+          0.5,
+        ),
+      ];
+      const pts = (list) => list.map(pointText).join(", ");
+      const stations = w.cables.flatMap((c) => [c.a, c.b]);
+      const at = spot(w);
+      const label = [
+        this.t("map"),
+        at ? this.t("youAreAt", { at: pointText(at) }) : "",
+        stations.length ? `${this.t("useCable")}: ${pts(stations)}` : "",
+        w.pads.length ? `${this.t("usePad")}: ${pts(w.pads)}` : "",
+      ];
+      body.append(
+        el("p.note", null, `${this.t("parcel")} ${pointText(d)}. ${this.t("guideNote")}`),
+        ...this.streetActions(false),
+        ...leg("guideFirst", "dx", "across", ["left", "right"]),
+        ...leg("guideThen", "dy", "along", ["down", "up"]),
+        note,
+        ride,
+        cityMap(w, at || nearest(w), label.filter(Boolean).join(". "), this.showStep ? d.x : null),
+      );
+      ready();
+    });
   }
 
   cableConsole({ cable, end }) {
     if (cable.done) {
       const L = gridDistance(cable.a, cable.b);
-      this.decide(
-        "cable",
-        { en: "Rode back", es: "Regresó" },
-        { type: "cable", cable: cable.id, end, L },
-        { mechanic: "grid-distance", support: "known-cable" },
+      const back = () =>
+        this.decide(
+          "cable",
+          { en: "Rode back", es: "Regresó" },
+          { type: "cable", cable: cable.id, end, L },
+          { mechanic: "grid-distance", support: "known-cable" },
+        );
+      this.openPanel(this.t("cableTitle"), (body) =>
+        body.append(
+          action(
+            this.t("cableBack"),
+            () => {
+              this.closePanel();
+              back();
+            },
+            ".primary",
+          ),
+          ...this.streetActions(),
+        ),
       );
       return;
     }
@@ -264,6 +362,7 @@ class CoordinateCouriers extends UniverseGame {
           },
           ".primary",
         ),
+        ...this.streetActions(),
       );
     });
   }
@@ -271,24 +370,15 @@ class CoordinateCouriers extends UniverseGame {
   padConsole(pad) {
     const w = this.world;
     const index = w.pads.findIndex((p) => same(p, pad));
-    let guess = -1;
+    const guess = { x: 0, y: 0 };
     let axis = "";
-    // Candidate landing points: both reflections, the swap, and the half turn.
-    const options = [
-      reflect(pad, "x"),
-      reflect(pad, "y"),
-      { x: pad.y, y: pad.x },
-      { x: -pad.x, y: -pad.y },
-    ]
-      .filter((p, i, all) => all.findIndex((q) => same(q, p)) === i && !same(p, pad))
-      .sort((a, b) => a.x - b.x || a.y - b.y);
     this.openPanel(this.t("padTitle"), (body) => {
       const go = action(
         this.t("padGo"),
         () => {
           this.closePanel();
           const to = reflect(pad, axis);
-          const predicted = options[guess];
+          const predicted = { ...guess };
           this.prediction = {
             mechanic: "reflection",
             choice: pointText(predicted),
@@ -307,19 +397,20 @@ class CoordinateCouriers extends UniverseGame {
         ".primary",
       );
       go.disabled = true;
-      const ready = () => {
-        go.disabled = guess < 0 || !axis;
-      };
       body.append(
         el("p.note", null, this.t("padNote", { at: pointText(pad) })),
         el("h3", null, this.t("padPredict")),
-        chips(
-          options.map((p, i) => ({ label: pointText(p), value: i })),
-          (o) => o.value === guess,
-          (o) => {
-            guess = o.value;
-            ready();
-          },
+        ...["x", "y"].map((k) =>
+          stepper(
+            this,
+            k,
+            () => guess[k],
+            (v) => {
+              guess[k] = v;
+            },
+            -N,
+            N,
+          ),
         ),
         chips(
           [
@@ -329,10 +420,11 @@ class CoordinateCouriers extends UniverseGame {
           (o) => o.value === axis,
           (o) => {
             axis = o.value;
-            ready();
+            go.disabled = false;
           },
         ),
         go,
+        ...this.streetActions(),
       );
     });
   }
@@ -374,31 +466,40 @@ class CoordinateCouriers extends UniverseGame {
         break;
       case "outcome":
         if (e.mechanic === "ordered-pairs" && e.ok) {
-          this.showTarget = false;
+          this.showStep = false;
           const c = toPx(e.detail.address);
           this.fx.emit(c.X, c.Y, 24, 150, 0, 0, Math.PI * 2, 0.8);
         }
-        // Two wrong doors in a row: offer the street-sign support (recorded as a support).
+        // The first miss already said the method (wrongDoor). After a second one, offer one
+        // concrete step: the walk along the x-axis. The address itself is never marked.
         if (e.mechanic === "ordered-pairs" && !e.ok) {
-          this.misses = (this.misses || 0) + 1;
-          if (this.misses >= 2 && !this.showTarget) this.offerSign();
-        } else if (e.ok) this.misses = 0;
+          this.misses++;
+          if (this.misses >= 2 && !this.showStep) this.offerStep();
+        } else if (e.mechanic === "ordered-pairs") this.misses = 0;
         break;
     }
   }
 
-  offerSign() {
+  stepText(d) {
+    const { key, n } = firstStep(d);
+    return this.t(key, { n });
+  }
+
+  offerStep() {
     this.later(2.5, () => {
-      if (this.mode !== "play") return;
-      this.openPanel(this.t("sign"), (body) => {
+      const d = nextDelivery(this.world);
+      if (this.mode !== "play" || !d || this.showStep) return;
+      this.openPanel(this.t("firstStep"), (body) => {
         body.append(
-          el("p.note", null, this.t("signNote")),
+          el("p.note", null, this.t("wrongDoorSign")),
           action(
-            this.t("sign"),
+            this.t("firstStepShow"),
             () => {
-              this.showTarget = true;
-              this.support("street-sign");
+              this.showStep = true;
+              this.support("first-step");
               this.closePanel();
+              this.say("ori", this.stepText(d), "focused");
+              this.announce();
             },
             ".primary",
           ),

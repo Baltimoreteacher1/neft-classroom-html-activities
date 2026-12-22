@@ -74,11 +74,15 @@ export async function drive({ host, u, fail, axe }) {
 
   await go([1250, 520]);
   if (!(await open(2))) return;
-  await host.locator("#panel").getByRole("button", { name: "3", exact: true }).click();
+  await setStep(0, 3);
+  await host.getByRole("button", { name: "Set it" }).click();
   if ((await stage()) !== 3) return fail("3 miles per minute did not drop the transport ring");
 
   await go([915, 470], [1120, 400]);
   if (!(await open(3))) return;
+  const note = await host.locator("#panel .note").innerText();
+  if (!/at least 7 and less than 12/.test(note))
+    fail(`the barrier does not say its rule: "${note}"`);
   await host
     .locator("#panel .chips")
     .nth(0)

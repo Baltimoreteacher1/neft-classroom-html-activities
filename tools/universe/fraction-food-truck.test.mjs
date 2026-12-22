@@ -8,13 +8,15 @@ import {
   eq,
   F,
   mul,
+  portionOut,
   portions,
   serveCount,
   slipOf,
   sub,
   text,
 } from "../../math/games/universe/games/fraction-food-truck/math.js";
-import { rules } from "../../math/games/universe/games/fraction-food-truck/rules.js";
+import { missesOn, rules } from "../../math/games/universe/games/fraction-food-truck/rules.js";
+import { STRINGS } from "../../math/games/universe/games/fraction-food-truck/strings.js";
 import { Simulation } from "../../math/games/universe/runtime/sim.js";
 import { Timeline } from "../../math/games/universe/runtime/timeline.js";
 
@@ -97,17 +99,47 @@ const answer = (o) => {
 {
   const g = play(0);
   let o = g.serve({ count: 5 });
-  assert.deepEqual(
-    [o.ok, o.key, o.vars.short],
-    [false, "short", 1],
-    "five bowls: one comes up short",
-  );
+  assert.deepEqual([o.ok, o.key], [false, "short"], "five bowls: too thin");
+  assert.equal(missesOn(g.w()), 1);
   o = g.serve({ count: 3 });
-  assert.deepEqual([o.ok, o.key, o.vars.rest], [false, "leftover", "3/4"]);
+  assert.deepEqual([o.ok, o.key], [false, "leftover"]);
+  assert.equal(missesOn(g.w()), 2);
   o = g.serve({ count: 4 });
   assert.equal(o.ok, true);
   assert.equal(g.w().current, 1);
+  assert.equal(missesOn(g.w()), 0, "help closes again for the next order");
 }
+
+// ---------- regression: a miss never shows the quotient ----------
+// Serving the most the station allows used to fill exactly `quotient` bowls.
+for (let li = 0; li < LEVELS.length; li++)
+  for (const [oi, ord] of LEVELS[li].orders.entries()) {
+    if (ord.kind === "share") continue;
+    const right = portions(ord.total, ord.portion).whole;
+    for (let n = 1; n <= 16; n++) {
+      if (n === right) continue;
+      const g = play(li);
+      for (const before of LEVELS[li].orders.slice(0, oi)) g.serve(answer(before));
+      const o = g.serve({ count: n });
+      const s = g.w().served.at(-1);
+      const where = `${text(ord.total)} ÷ ${text(ord.portion)} served ${n}`;
+      assert.equal(o.ok, false, where);
+      const full = s.got.filter((x) => eq(x, ord.portion)).length;
+      assert.equal(full, n > right ? 0 : n, `${where}: full bowls do not count the answer`);
+      assert.equal(new Set(s.got.map(text)).size, 1, `${where}: every bowl holds the same`);
+      const poured = s.got.reduce((t, x) => t + v(x), 0) + v(s.rest);
+      assert.ok(Math.abs(poured - v(ord.total)) < 1e-9, `${where}: no food appears or vanishes`);
+      assert.deepEqual(
+        o.vars,
+        { answer: String(n), portion: text(ord.portion) },
+        `${where}: the message carries only what the student already knows`,
+      );
+      for (const lang of ["en", "es"])
+        for (const [, name] of STRINGS[lang][o.key].matchAll(/\{(\w+)\}/g))
+          assert.ok(name in o.vars, `${lang} ${o.key}: {${name}} has a value`);
+    }
+  }
+assert.deepEqual(portionOut(F(3), F(3, 4), 4).got.map(text), ["3/4", "3/4", "3/4", "3/4"]);
 for (let li = 0; li < LEVELS.length; li++) {
   const g = play(li);
   for (const ord of LEVELS[li].orders)

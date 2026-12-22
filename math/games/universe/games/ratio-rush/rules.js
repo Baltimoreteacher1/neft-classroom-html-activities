@@ -10,13 +10,14 @@
 //   if they arrive at the same moment.
 
 import { IN, q } from "../../runtime/sim.js";
-import { additive, equivalent } from "./math.js";
+import { additive, amountText, compareAmounts, equivalent, timeFor } from "./math.js";
 import { LANE_Y, TICKS_PER_MIN } from "./levels.js";
 
 const DRIVE_MAX = 2.4 / TICKS_PER_MIN; // miles per tick when driving by hand
 const DRIVE_ACCEL = 0.0016;
 const DRIVE_BRAKE = 0.0032;
 const RESET_SPEED = 3 / TICKS_PER_MIN;
+const OVERRUN = 1.5; // miles past the charger before the tow crew catches a train with charge left
 const ZONE = 0.45; // miles either side of a stop where the train can use it
 
 export const stopAt = (w, id) => w.stops.find((s) => s.id === id);
@@ -47,13 +48,31 @@ export function arrivalTicks(rate, miles) {
   return Math.ceil((miles * rate.t * TICKS_PER_MIN) / rate.d);
 }
 
+/** Cells a depot's leg takes: every d miles costs t cells. */
+export const cellsFor = (s) => (s.span * s.rate.t) / s.rate.d;
+
+/** True when the cells left cannot finish the line: the depot then offers a supply car. */
+export function needsSupply(w) {
+  if (w.budget < 0) return false;
+  return w.stops.reduce((sum, s) => sum + (s.kind === "depot" && !s.done ? cellsFor(s) : 0), 0) > w.budget;
+}
+
+/** Bring in the stop's next set of numbers. */
+function nextForm(s) {
+  s.form = (s.form + 1) % s.forms.length;
+  Object.assign(s, JSON.parse(JSON.stringify(s.forms[s.form])));
+  s.posted = null;
+  s.ran = 0;
+}
+
 function outcome(ev, o) {
   ev.push({ type: "outcome", ...o });
 }
 
 // ---------- runs ----------
-function launch(w, s, ev) {
+function launch(w, s, ev, fresh = false) {
   w.lastStop = s.id;
+  s.ran = 1;
   const tr = w.train;
   tr.mode = "run";
   tr.v = 0;
@@ -82,6 +101,7 @@ function launch(w, s, ev) {
       branch: s.branch,
       mine: { ...mine },
       rival: { ...rival },
+      posted: s.posted,
       you: 0,
       them: 0,
       youAt: -1,
@@ -93,12 +113,15 @@ function launch(w, s, ev) {
       kind: "depot",
       t0: w.tick,
       x0: s.x,
-      // charge carries the train cells × d / t miles; it runs at 2 miles a minute
+      // charge carries the train cells × d / t miles; it rolls at 2 miles a minute until it is spent
       reach: (s.cells * s.rate.d) / s.rate.t,
       you: 0,
       youAt: -1,
     };
   }
+  // A miss changes the numbers, except while two realities are open: they may
+  // differ only by the one condition the student changed.
+  w.run.fresh = fresh ? 1 : 0;
   ev.push({ type: "launch", kind: s.kind });
 }
 
@@ -133,49 +156,67 @@ function finishCouple(w, s, r, ev) {
   else returnHome(w);
 }
 
+/** Does the gate on this branch open just as its train gets there? -1 opens too soon, 1 too late. */
+const gateOff = (posted, b) => compareAmounts(posted, timeFor(b.rate, b.len));
+
 function finishJunction(w, s, r, ev) {
-  const ok = r.youAt < r.themAt;
+  const mineUp = r.branch === 1;
+  const [mp, rp] = mineUp ? [r.posted.upper, r.posted.lower] : [r.posted.lower, r.posted.upper];
+  const mineOff = gateOff(mp, r.mine);
+  const rivalOff = gateOff(rp, r.rival);
+  const first = r.youAt < r.themAt;
+  const ok = !mineOff && !rivalOff && first;
+  let key = ok ? "junctionWin" : "junctionLose";
+  let misconception;
+  const vars = {};
+  if (mineOff || rivalOff) {
+    // The first gate that did not match: the student's own train, else the rival's.
+    const [off, up, posted, b] = mineOff ? [mineOff, mineUp, mp, r.mine] : [rivalOff, !mineUp, rp, r.rival];
+    key = `gate${up ? "Upper" : "Lower"}${off > 0 ? "Late" : "Soon"}`;
+    vars.posted = amountText(posted);
+    if (posted.n * b.rate.d === b.len * posted.d) misconception = "rate-not-per-one";
+    else if (posted.n * b.rate.t === b.len * b.rate.d * posted.d) misconception = "ratio-inverted";
+  } else {
+    // Both posted times are true, so repeating them gives nothing away.
+    vars.you = amountText(mp);
+    vars.them = amountText(rp);
+    if (!ok) misconception = "ratio-compared-without-common-basis";
+  }
   outcome(ev, {
     ok,
-    key: ok ? "junctionWin" : "junctionLose",
-    vars: {
-      you: fmtMin(r.youAt),
-      them: fmtMin(r.themAt),
-      branch: r.branch === 1 ? "upper" : "lower",
-    },
+    key,
+    vars,
     mechanic: "compare-rates",
     lesson: "3-5",
-    misconception: ok ? undefined : "ratio-compared-without-common-basis",
-    detail: { branch: r.branch, mine: r.mine, rival: r.rival },
-  });
-  if (ok) complete(w, s, ev);
-  else returnHome(w);
-}
-
-function finishDepot(w, s, r, ev) {
-  const need = (s.span * s.rate.t) / s.rate.d;
-  const ok = r.reach >= s.span;
-  const wasted = ok ? s.cells - need : 0;
-  let misconception;
-  if (!ok && s.cells === Math.round(s.span / s.rate.d))
-    misconception = "rate-not-per-one";
-  outcome(ev, {
-    ok,
-    key: ok ? (wasted > 0 ? "chargeExtra" : "chargeExact") : "chargeShort",
-    vars: {
-      reach: fmtMiles(Math.min(r.reach, s.span)),
-      span: s.span,
-      cells: s.cells,
-      wasted,
-    },
-    mechanic: "unit-rate",
-    lesson: "3-8",
     misconception,
-    detail: { cells: s.cells, span: s.span, rate: s.rate },
+    detail: { branch: r.branch, mine: r.mine, rival: r.rival, posted: r.posted },
   });
   if (ok) complete(w, s, ev);
   else {
-    // A tow crew brings the train back. The cells it used are spent.
+    s.misses++;
+    r.swap = r.fresh;
+    returnHome(w);
+  }
+}
+
+function finishDepot(w, s, r, ev) {
+  const off = Math.sign(s.cells * s.rate.d - s.span * s.rate.t);
+  outcome(ev, {
+    ok: !off,
+    key: ["chargeShort", "chargeExact", "chargeOver"][off + 1],
+    vars: { reach: fmtMiles(r.reach), span: s.span, cells: s.cells },
+    mechanic: "unit-rate",
+    lesson: "3-8",
+    misconception:
+      off && s.cells * s.rate.d === s.span && s.rate.t > 1 ? "rate-not-per-one" : undefined,
+    detail: { cells: s.cells, span: s.span, rate: s.rate },
+  });
+  if (!off) complete(w, s, ev);
+  else {
+    // A tow crew brings the train back; the cells are spent. The first miss
+    // keeps the numbers, so how far the charge went is evidence to reason from.
+    s.misses++;
+    if (s.misses % 2 === 0) r.swap = r.fresh;
     w.train.mode = "tow";
   }
 }
@@ -240,18 +281,12 @@ function stepRun(w, ev) {
     }
     w.train.x = r.x0 + r.you * s.span;
     w.train.lane = r.you > 0 && r.you < 1 ? (r.branch === 1 ? 1 : 2) : 0;
-    // The race is decided the moment either train reaches the station.
-    if (r.youAt >= 0 || r.themAt >= 0) {
-      if (r.youAt < 0) r.youAt = Number.MAX_SAFE_INTEGER;
-      if (r.themAt < 0) r.themAt = Number.MAX_SAFE_INTEGER;
-      if (r.youAt === r.themAt) r.themAt++;
-      finishJunction(w, s, r, ev);
-    }
+    // Both trains run to their gates, so both times are real measurements.
+    if (r.youAt >= 0 && r.themAt >= 0) finishJunction(w, s, r, ev);
   } else {
-    const d = Math.min(r.reach, covered({ d: 2, t: 1 }, el));
-    r.you = Math.min(s.span, d);
+    const end = Math.min(r.reach, s.span + OVERRUN);
+    r.you = Math.min(end, covered({ d: 2, t: 1 }, el));
     w.train.x = r.x0 + r.you;
-    const end = Math.min(r.reach, s.span);
     if (r.you >= end - 1e-9 && r.youAt < 0) {
       r.youAt = el;
       if (r.reach < s.span) ev.push({ type: "coast" });
@@ -348,7 +383,7 @@ function stepDrive(w, mask, prevMask, ev) {
   }
 }
 
-function stepReset(w) {
+function stepReset(w, ev) {
   const tr = w.train;
   const s = stopAt(w, w.run.stop);
   tr.lane = 0;
@@ -370,6 +405,10 @@ function stepReset(w) {
     tr.x = s.x;
     tr.mode = "drive";
     tr.v = 0;
+    if (w.run.swap) {
+      nextForm(s);
+      ev.push({ type: "newNumbers", stop: s.id });
+    }
     w.run = null;
   }
 }
@@ -383,7 +422,7 @@ function step(w, mask, prevMask, ev) {
   const tr = w.train;
   if (tr.mode === "drive") stepDrive(w, mask, prevMask, ev);
   else if (tr.mode === "run") stepRun(w, ev);
-  else if (tr.mode === "reset" || tr.mode === "tow") stepReset(w);
+  else if (tr.mode === "reset" || tr.mode === "tow") stepReset(w, ev);
 }
 
 /**
@@ -402,11 +441,15 @@ function apply(w, a, ev) {
       launch(w, s, ev);
       break;
     case "branch":
+      if (s.done || !(a.upper && a.lower)) return;
       if (mine(w, a)) s.branch = a.branch;
+      // The posted times describe the tracks, not the lever: the same in every reality.
+      s.posted = { upper: { ...a.upper }, lower: { ...a.lower } };
       s.tries++;
-      launch(w, s, ev);
+      launch(w, s, ev, a.only === undefined);
       break;
     case "load": {
+      if (s.done || !(Number.isInteger(a.cells) && a.cells >= 1)) return;
       if (mine(w, a)) s.cells = a.cells;
       if (s.cells > w.budget) {
         ev.push({ type: "refuse", key: "noCells" });
@@ -414,9 +457,14 @@ function apply(w, a, ev) {
       }
       w.budget -= s.cells;
       s.tries++;
-      launch(w, s, ev);
+      launch(w, s, ev, a.only === undefined);
       break;
     }
+    case "resupply":
+      if (!needsSupply(w)) return;
+      w.budget = w.supply;
+      ev.push({ type: "resupply" });
+      break;
     case "travel":
       if (w.train.mode !== "drive") return;
       w.train.x = a.x;
@@ -432,6 +480,7 @@ function apply(w, a, ev) {
 function applyChange(w, change) {
   w.reality = 1;
   const s = stopAt(w, change.stop);
+  s.ran = 0;
   if (change.variable === "gear") s.gear = { ...change.to };
   if (change.variable === "branch") s.branch = change.to;
   if (change.variable === "cells") s.cells = change.to;
@@ -446,31 +495,43 @@ export function focusStop(w) {
   return standingAt(w) || (w.lastStop && stopAt(w, w.lastStop)) || nextStop(w) || w.stops.at(-1);
 }
 
-/** What the investigation view compares between the two realities. */
+/**
+ * What the investigation view compares between the two realities. The student's
+ * results (distance, arrival, reach) appear only for settings that have been run: the
+ * run is the proof, and the table never hands it over beforehand.
+ */
 function measure(w) {
   const s = focusStop(w);
   const out = {};
   if (s.kind === "couple") {
     out.yourRate = `${s.gear.d} : ${s.gear.t}`;
     out.partnerRate = `${s.partner.d} : ${s.partner.t}`;
-    out.after2 = fmtMiles((s.gear.d * 2) / s.gear.t);
+    if (s.ran) {
+      out.after2 = fmtMiles((s.gear.d * 2) / s.gear.t);
+      out.arrive = fmtMiles((s.span * s.gear.t) / s.gear.d);
+    }
+    // The partner's run is the same in both realities, whatever the student sets.
     out.partnerAfter2 = fmtMiles((s.partner.d * 2) / s.partner.t);
-    out.arrive = fmtMiles((s.span * s.gear.t) / s.gear.d);
     out.partnerArrive = fmtMiles((s.span * s.partner.t) / s.partner.d);
     out.distance = s.span;
   } else if (s.kind === "junction") {
-    const mine = s.branch === 1 ? s.upper : s.lower;
-    const rival = s.branch === 1 ? s.lower : s.upper;
-    out.branch = s.branch === 1 ? "upper" : "lower";
-    out.yourRate = `${mine.rate.d} : ${mine.rate.t}`;
-    out.yourLength = mine.len;
-    out.arrive = fmtMiles((mine.len * mine.rate.t) / mine.rate.d);
-    out.rivalArrive = fmtMiles((rival.len * rival.rate.t) / rival.rate.d);
+    if (s.branch) {
+      const mine = s.branch === 1 ? s.upper : s.lower;
+      const rival = s.branch === 1 ? s.lower : s.upper;
+      out.branch = s.branch === 1 ? "upper" : "lower";
+      out.yourRate = `${mine.rate.d} : ${mine.rate.t}`;
+      out.yourLength = mine.len;
+      if (s.ran)
+        out.first =
+          compareAmounts(timeFor(mine.rate, mine.len), timeFor(rival.rate, rival.len)) < 0
+            ? "you"
+            : "rival";
+    }
   } else {
     out.cells = s.cells;
-    out.reach = fmtMiles((s.cells * s.rate.d) / s.rate.t);
     out.distance = s.span;
     out.efficiency = `${s.rate.d} : ${s.rate.t}`;
+    if (s.ran) out.reach = fmtMiles((s.cells * s.rate.d) / s.rate.t);
   }
   return out;
 }

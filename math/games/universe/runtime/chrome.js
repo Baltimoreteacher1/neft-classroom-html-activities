@@ -3,9 +3,16 @@
 // other surface is an overlay that appears only when it is needed.
 
 import { PAL } from "./art.js";
+import { BASE_H, BASE_W } from "./layout.js";
 
-export const W = 960;
-export const H = 540;
+// The stage's size in world units. Live bindings: the shell sets them from
+// layout.js when the screen changes shape, and every game's drawing follows.
+export let W = BASE_W;
+export let H = BASE_H;
+export function setView(w, h) {
+  W = w;
+  H = h;
+}
 
 export const CHROME = {
   en: {
@@ -296,7 +303,66 @@ th{color:var(--muted);font-weight:700;font-size:.9em}
 :host([data-reduced]) .sweep,:host([data-reduced]) .pop{animation:none}
 @media(prefers-reduced-motion:reduce){.sweep,.pop{animation:none}}
 @media(forced-colors:active){button,.card,.panel,.objective,.caption{border:1px solid CanvasText}}
-@container (max-width:620px){.panel{top:auto;left:0;width:100%;max-height:72%;border-left:0;border-top:3px solid var(--teal)}.caption{max-width:96cqw}.tools button span{display:none}}
+/* What is said while a console is open stays clear of the console. */
+.frame:has(.panel:not([hidden])) .caption{justify-self:start;max-width:calc(100cqw - min(46cqw,430px) - 3.6cqw)}
+/* Phones and tablets (layout.js): the shell places the stage in px and the rest fits around it.
+   stack = objective bar, stage, captions, touch controls; side = touch controls beside the stage. */
+.frame[data-view=stack],.frame[data-view=side]{width:100vw;height:var(--vh);aspect-ratio:auto}
+.frame[data-view=stack]{background:var(--navy)}
+.frame[data-view=stack] canvas,.frame[data-view=side] canvas{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh)}
+.frame[data-view=side] .hud{display:block;padding:0}
+.frame[data-view=side] .objective{position:absolute;left:4px;top:4px;width:calc(var(--sx) - 10px);max-width:none;padding:6px 8px;font-size:13px;line-height:1.25}
+.frame[data-view=side] .tools{position:absolute;right:0;top:6px;width:calc(100% - var(--sx) - var(--sw));flex-direction:column;align-items:center;gap:4px}
+.frame[data-view=side] .tools button{padding:4px 8px}
+.frame[data-view=side] .reality{position:absolute;left:calc(var(--sx) + 8px);top:8px}
+.frame[data-view=side] .hud>.caption#caption{position:absolute;left:calc(var(--sx) + (var(--sw) - var(--cover))/2);bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(var(--sw) - var(--cover) - 16px);padding:6px 12px;font-size:16px;line-height:1.3}
+.frame[data-view=side] .prompt,.frame[data-view=side] .toast{left:calc(var(--sx) + var(--sw)/2)}
+.frame[data-view=side] .touch{top:0;align-items:end;padding:0 8px 10px}
+.frame[data-view=side] .touch div{gap:6px}
+.frame[data-view=side] .touch div:first-child{display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+.frame[data-view=side] .touch div:first-child [data-bit="4"],.frame[data-view=side] .touch div:first-child [data-bit="8"]{grid-column:1/3}
+.frame[data-view=side] .touch div:last-child{flex-direction:column-reverse;align-items:center}
+.frame[data-view=side] .touch button{width:56px;height:clamp(44px,14vh,56px);background:var(--navy2)}
+.frame[data-view=stack] .hud{inset:0 0 auto;height:calc(var(--bar) + var(--sh) + var(--strip));grid-template:var(--bar) var(--sh) var(--strip)/1fr auto;padding:0;gap:0}
+.frame[data-view=stack] .objective{justify-self:stretch;align-self:start;max-width:none;min-height:calc(var(--bar) - 8px);margin:4px 0 0 4px;padding:6px 10px;font-size:clamp(14px,1.9cqw,18px);line-height:1.25}
+.objective small{overflow:hidden;text-overflow:ellipsis}
+.frame[data-view=stack] .objective small{white-space:nowrap}
+.frame[data-view=stack] .tools{gap:4px;padding:4px}
+.frame[data-view=stack] .tools button{padding:6px 8px}
+.frame[data-view=side] .tools button span{display:none}
+@container (max-width:620px){.tools button span{display:none}}
+.frame[data-view=stack] .reality{margin:6px}
+.frame[data-view=stack] .caption{align-self:start;max-width:none;margin:8px;gap:10px;padding:8px 12px;font-size:clamp(16px,1.9cqw,19px);line-height:1.35}
+.frame[data-view=stack][data-strip="0"] .caption{grid-area:2/1/3/3;align-self:end}
+.frame[data-view=stack][data-strip="0"]:has(.prompt:not([hidden])) .caption{margin-bottom:64px}
+.frame[data-view=stack] .prompt{bottom:calc(var(--vh) - var(--sy) - var(--sh) + 12px);max-width:94%}
+.frame[data-view=stack] .toast{top:calc(var(--sy) + 10px);width:max-content;max-width:92%}
+.frame[data-view=stack] .touch{height:var(--pads);align-items:center;padding:0 14px}
+.frame[data-view=stack] .touch div{gap:10px}
+.frame[data-view=stack] .touch button{width:60px;height:60px;background:var(--navy2)}
+.frame[data-view=stack] .touch div:first-child{display:grid;grid-template-rows:44px 44px;gap:2px 5px}
+.frame[data-view=stack] .touch div:first-child [data-bit="1"],.frame[data-view=stack] .touch div:first-child [data-bit="2"]{grid-row:1/3;align-self:center}
+.frame[data-view=stack] .touch div:first-child [data-bit="1"]{grid-column:1}
+.frame[data-view=stack] .touch div:first-child [data-bit="2"]{grid-column:3}
+.frame[data-view=stack] .touch div:first-child [data-bit="4"],.frame[data-view=stack] .touch div:first-child [data-bit="8"]{grid-column:2;height:44px;border-radius:14px}
+/* What is said while a console is open goes over the part of the stage still showing. */
+.frame[data-view=stack]:has(.panel:not([hidden])) .caption{grid-area:2/1/3/3;align-self:start;justify-self:stretch;max-width:none}
+/* A console or a dialog takes the thumbs' place. */
+.frame:has(.panel:not([hidden])) .touch,.frame:has(.veil:not([hidden])) .touch{display:none}
+.frame[data-view=stack] .panel{top:auto;left:0;width:100%;max-height:max(62%,calc(100% - var(--bar) - 200px));border-left:0;border-top:3px solid var(--teal)}
+.frame[data-view=side] .panel{width:46cqw}
+.frame[data-view=stack] .panel,.frame[data-view=side] .panel{padding:10px 12px;gap:8px}
+.frame[data-view=stack] .panel .stack,.frame[data-view=side] .panel .stack{gap:8px}
+.frame[data-view=stack] .panel p,.frame[data-view=side] .panel p{margin:0}
+.frame[data-view=stack] .panel .math,.frame[data-view=side] .panel .math{padding:6px;min-height:0}
+.frame[data-view=stack] .panel,.frame[data-view=side] .panel{background:var(--navy2)}
+.frame[data-view=stack] .veil.title,.frame[data-view=side] .veil.title{background:rgba(5,10,20,.8)}
+:host([data-contrast]) .frame .panel{background:#000}
+:host([data-contrast]) .frame .touch button{background:#000}
+/* Close sits beside the title, and the button that runs the setting never scrolls away. */
+.frame[data-view=stack] .panel>.row:first-child,.frame[data-view=side] .panel>.row:first-child{min-height:44px;padding-right:96px}
+.frame[data-view=stack] .panel>.row:last-child,.frame[data-view=side] .panel>.row:last-child{position:absolute;top:8px;right:10px}
+.frame[data-view=stack] .panel .stack>.primary,.frame[data-view=side] .panel .stack>.primary{position:sticky;bottom:-2px;z-index:1;box-shadow:0 5px 0 2px var(--navy2)}
 `;
 
 export const TEMPLATE = `
@@ -315,8 +381,8 @@ export const TEMPLATE = `
   <button class="prompt" id="prompt" type="button" hidden></button>
   <div class="toast" id="toast" role="status" hidden></div>
   <div class="touch" id="touch" hidden>
-    <div><button type="button" data-bit="1" aria-label="left">◀</button><button type="button" data-bit="2" aria-label="right">▶</button></div>
-    <div><button type="button" data-bit="64" aria-label="use">●</button><button type="button" data-bit="32" aria-label="dash">»</button><button type="button" data-bit="16" aria-label="jump">▲</button></div>
+    <div><button type="button" data-bit="4">▲</button><button type="button" data-bit="1">◀</button><button type="button" data-bit="2">▶</button><button type="button" data-bit="8">▼</button></div>
+    <div><button type="button" data-bit="64">●</button><button type="button" data-bit="32">»</button><button type="button" data-bit="16">⤒</button></div>
   </div>
   <aside class="panel" id="panel" hidden aria-labelledby="panelTitle"></aside>
   <div class="veil" id="veil" hidden></div>

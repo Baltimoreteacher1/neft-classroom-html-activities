@@ -715,7 +715,8 @@ class AeroTorque extends EduWonderEngine {
     ctx.fillStyle = "#e8eefc";
     ctx.font = "700 18px system-ui";
     ctx.textAlign = "center";
-    text(ctx, this.labels.bound, bx, LINE_Y - 120);
+    // The number engraved on the thruster is where the dial is now.
+    text(ctx, this.bound.input.value, bx, LINE_Y - 120);
     ctx.lineWidth = 4;
     ctx.strokeStyle = "#ffd166";
     ctx.fillStyle = this.closed ? "#ffd166" : "#070d1a";

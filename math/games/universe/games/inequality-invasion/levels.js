@@ -4,7 +4,10 @@
 // toward a lantern garden. Each room's gate (or gates) holds a rule the student
 // sets; a glimmer the rule accepts flows into the garden, any other is
 // guided down the side stream. A mission is won when EVERY glimmer goes the
-// right way: the boundary values (k itself, k ± 1) are always in the wave.
+// right way. Numbers are not only whole numbers: every wave carries the boundary k
+// itself AND a decimal right next to it (8 and 8.5), so x < 9 is visibly not
+// "at most 8". Only a count of whole things (lanterns) stays whole, and there
+// x ≥ 3 really is the same as x > 2.
 //
 //   words   (8-4) the mission is said in words ("at most 8"): write the rule
 //   solve   (8-6) the mission is a two-step inequality (3x + 2 ≤ 20): the gate
@@ -22,20 +25,20 @@ export const LEVELS = [
     id: "first-light",
     lesson: "8-4",
     rooms: [
-      { kind: "words", say: "atMost", k: 8, want: [{ sym: "≤", k: 8 }], wave: [3, 7, 8, 9, 12, 5] },
+      { kind: "words", say: "atMost", k: 8, want: [{ sym: "≤", k: 8 }], wave: [3, 7, 8, 9, 8.5, 5] },
       {
         kind: "words",
         say: "moreThan",
         k: 4,
         want: [{ sym: ">", k: 4 }],
-        wave: [2, 4, 5, 9, 4, 6],
+        wave: [2, 4, 5, 9, 4.5, 6],
       },
       {
         kind: "words",
         say: "atLeast",
         k: 10,
         want: [{ sym: "≥", k: 10 }],
-        wave: [10, 9, 11, 14, 6, 10],
+        wave: [10, 9, 11, 14, 6, 9.5],
       },
     ],
   },
@@ -47,19 +50,19 @@ export const LEVELS = [
         kind: "solve",
         p: { a: 3, b: 2, sym: "≤", c: 20 },
         want: [{ sym: "≤", k: 6 }],
-        wave: [5, 6, 7, 2, 9, 6],
+        wave: [5, 6, 7, 2, 9, 6.5],
       },
       {
         kind: "solve",
         p: { a: 1, b: -4, sym: ">", c: 3 },
         want: [{ sym: ">", k: 7 }],
-        wave: [6, 7, 8, 12, 3, 7],
+        wave: [6, 7, 8, 12, 3, 7.5],
       },
       {
         kind: "solve",
         p: { a: 4, b: 0, sym: "<", c: 28 },
         want: [{ sym: "<", k: 7 }],
-        wave: [6, 7, 8, 1, 7, 10],
+        wave: [6, 7, 8, 1, 6.5, 10],
       },
     ],
   },
@@ -77,11 +80,12 @@ export const LEVELS = [
           { sym: "≥", k: 5 },
           { sym: "≤", k: 9 },
         ],
-        wave: [4, 5, 7, 9, 10, 12, 5],
+        wave: [4, 5, 7, 9, 10, 9.5, 4.5],
       },
       {
         kind: "between",
         say: "lanterns",
+        whole: 1, // a count of lanterns: whole numbers only
         lo: 3,
         hi: 7,
         want: [
@@ -93,6 +97,12 @@ export const LEVELS = [
     ],
   },
 ];
+
+/**
+ * The wave a room releases. Read from the level, not from the world: a
+ * checkpoint saved before the decimals were added still holds the old wave.
+ */
+export const waveOf = (w, r) => LEVELS[w.level].rooms[r.i].wave;
 
 export function createWorld(index, seed) {
   const L = LEVELS[index];

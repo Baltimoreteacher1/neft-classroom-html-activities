@@ -4,17 +4,18 @@
 // sources (each gives one value; the notebook's dot plot fills as you go),
 // then build the story at the newsroom desks. A question one person can answer
 // opens one source and one dot; a statistical question lights up the street.
-// Every claim is fact-checked against the data you collected: a mean dragged
-// up by one long commute is caught, and the boards draw your own histogram
-// and box plots over the real dots.
+// Every number is worked out and typed by the student, then checked against the
+// data: a mean dragged up by one long commute is caught, and the boards draw
+// your own bars, boxes and shares against the real values.
 
 import { el } from "../../runtime/chrome.js";
-import { action, chips, stepper } from "../../runtime/controls.js";
+import { action, chips } from "../../runtime/controls.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { createWorld, dataFor, FLOOR, LEVELS, QUESTIONS } from "./levels.js";
+import { notice, numberField } from "./field.js";
+import { BOX_BOARD, createWorld, dataFor, FLOOR, LEVELS, QUESTIONS } from "./levels.js";
 import { histogram, num } from "./math.js";
 import { draw, drawBackdrop, drawOverlay } from "./render.js";
-import { deskOpen, rules, sourceX } from "./rules.js";
+import { deskOpen, refusal, rules, sourceX } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
 const DESK_NAME = {
@@ -83,11 +84,11 @@ class DataChase extends UniverseGame {
       },
       {
         id: "histogram",
-        action: "choose a bin width and name the fullest interval",
+        action: "choose a bin width, count every bar, say where the tallest starts",
         relationship: "a histogram counts values in equal intervals",
-        stateChange: "the board draws the histogram from the collected data",
-        visible: "bar heights from your data, your chosen bar highlighted",
-        evidence: "accuracy decision with the bin width",
+        stateChange: "the board draws the student's counts as bars",
+        visible: "bars that match the dots under them, or do not",
+        evidence: "accuracy decision; tags stat-histogram-bin-misread and stat-frequency-vs-value",
       },
       {
         id: "choose-measure",
@@ -107,10 +108,10 @@ class DataChase extends UniverseGame {
       },
       {
         id: "compare-spread",
-        action: "choose the more consistent data set",
+        action: "find each IQR and choose the more consistent data set",
         relationship: "IQR, not range, measures the typical spread",
-        stateChange: "the front page runs your comparison",
-        visible: "the two box plots side by side",
+        stateChange: "each IQR is laid along its box",
+        visible: "both box plots on one number line, with the student's IQR bars",
         evidence: "accuracy decision; tag stat-range-for-iqr",
       },
     ],
@@ -127,7 +128,25 @@ class DataChase extends UniverseGame {
   }
 
   focus(w) {
+    const board = this.mode === "panel" ? this.boardX(w) : null;
+    // An open desk panel covers the right of the stage: slide the board clear of it.
+    if (board !== null) return { x: board + 150, y: w.p.y - 140, face: 0 };
     return { x: w.p.x + w.p.w / 2, y: w.p.y - 140, face: w.p.face };
+  }
+
+  /** The board of the desk Wren is at, once there is something on it. */
+  boardX(w) {
+    const d = w.desks.find((x) => Math.abs(w.p.x + w.p.w / 2 - x.x) < 56);
+    if (!d) return null;
+    if (d.set || d.kind === "compare") return BOX_BOARD;
+    return d.answer ? d.x : null;
+  }
+
+  /** On a phone the stage is narrow: at a desk with a chart, frame the chart itself. */
+  aim() {
+    const board = this.view.mode === "wide" ? null : this.boardX(this.world);
+    if (board === null) return super.aim();
+    return { x: board, y: 255 + this.camera.viewH * 0.06, face: 0 };
   }
 
   bounds(w) {
@@ -146,6 +165,8 @@ class DataChase extends UniverseGame {
   draw(ctx, w, t) {
     draw(ctx, w, t, {
       deskName: (d) => this.deskName(d),
+      setName: (set) => this.t(set),
+      leftOver: this.t("leftOver"),
       factcheck: (a) => this.t("factcheck", { below: a.below, n: a.n, value: num(a.value) }),
       acting: this.mode === "panel",
       oriMood: this.oriMood,
@@ -154,7 +175,8 @@ class DataChase extends UniverseGame {
   }
 
   drawOverlay(ctx, w) {
-    drawOverlay(ctx, w, { notebook: this.t("notebook") });
+    // At a chart the notebook steps aside: the same values are on the chart and in the panel.
+    if (this.boardX(w) === null) drawOverlay(ctx, w, { notebook: this.t("notebook") });
   }
 
   onLevelStart(index) {
@@ -164,8 +186,10 @@ class DataChase extends UniverseGame {
 
   objective(w) {
     if (w.desks.every((d) => d.done)) return this.t("objDone");
-    if (w.level === 0 && !w.desks[0].done)
-      return w.question ? this.t("objLonely") : this.t("objQuestion");
+    if (w.level === 0 && !w.desks[0].done) {
+      if (!w.question) return this.t("objQuestion");
+      if (w.sources.every((s) => s.got)) return this.t("objLonely");
+    }
     const got = w.sources.filter((s) => s.got).length;
     if (got < w.sources.length) return this.t("objCollect", { got, n: w.sources.length });
     const d = w.desks.find((x) => !x.done);
@@ -175,7 +199,7 @@ class DataChase extends UniverseGame {
   describe(w) {
     const parts = [this.tx(this.level.title), this.objective(w)];
     if (w.notebook.length)
-      parts.push(`${this.t("notebook")}: ${w.notebook.map((n) => n.v).join(", ")}`);
+      parts.push(`${this.t("notebook")}: ${w.notebook.map((n) => n.show || n.v).join(", ")}`);
     return parts.join(". ");
   }
 
@@ -203,7 +227,7 @@ class DataChase extends UniverseGame {
 
   nextStop(w) {
     const open = w.desks.find((d) => !d.done && d.kind !== "start");
-    if (w.level === 0 && !w.desks[0].done)
+    if (w.level === 0 && !w.desks[0].done && !w.sources.some((x) => !x.got))
       return Math.abs(w.p.x - w.desks[0].x) < 40
         ? null
         : { id: "desk0", x: w.desks[0].x, y: FLOOR, what: this.t("whatNext") };
@@ -221,7 +245,7 @@ class DataChase extends UniverseGame {
       const s = target.source;
       this.decide(
         "ask",
-        { en: `Asked: ${s.v}`, es: `Preguntó: ${s.v}` },
+        { en: `Asked: ${s.show || s.v}`, es: `Preguntó: ${s.show || s.v}` },
         { type: "ask", source: s.id },
         { mechanic: "collect" },
       );
@@ -241,21 +265,41 @@ class DataChase extends UniverseGame {
     kinds[d.kind].call(this, d);
   }
 
-  publish(label, a, mechanic) {
+  /** Publish only what can be published; anything else is said in the panel and is no miss. */
+  publish(d, label, a, mechanic, line) {
+    const act = { ...a, desk: d.id };
+    const no = refusal(this.world, d, act);
+    if (no) {
+      line.textContent = this.t(no);
+      return;
+    }
     this.closePanel();
-    this.decide("story", label, a, { mechanic, detail: a });
+    this.decide("story", label, act, { mechanic, detail: a });
+  }
+
+  /** What every data desk shows: the collected values, and help after a miss. */
+  deskNotes(d) {
+    const list = dataFor(this.world, d).join(", ");
+    if (d.hint) this.support("hint");
+    return [
+      d.kind === "mean" ? null : el("p.note", null, this.t("data", { list })),
+      d.hint ? el("p.note", null, this.t(d.hint.key, d.hint.vars)) : null,
+    ];
   }
 
   questionDesk(d) {
     this.openPanel(this.t("questionTitle"), (body) => {
+      const line = notice();
       body.append(el("p.note", null, this.t("questionNote")));
       for (const q of QUESTIONS)
         body.append(
           action(this.t(`q_${q.id}`), () =>
             this.publish(
-              { en: `Question: ${q.id}`, es: `Pregunta: ${q.id}` },
-              { type: "question", desk: d.id, q: q.id },
+              d,
+              { en: STRINGS.en[`q_${q.id}`], es: STRINGS.es[`q_${q.id}`] },
+              { type: "question", q: q.id },
               "statistical-question",
+              line,
             ),
           ),
         );
@@ -263,27 +307,27 @@ class DataChase extends UniverseGame {
   }
 
   histogramDesk(d) {
-    let width = d.widths[1];
+    const last = d.answer;
+    let width = last?.width ?? d.widths[1];
     this.openPanel(this.t("histTitle"), (body) => {
-      const picks = el("div");
+      const bars = el("div.stack");
+      const line = notice();
+      let counts = [];
+      let peak = null;
       const show = () => {
-        picks.textContent = "";
-        const bins = histogram(dataFor(this.world, d), width);
-        picks.append(
-          el("p.muted", null, this.t("histPick")),
-          chips(
-            bins.map((b) => ({ label: `${b.from}–${b.to}`, value: b.from })),
-            () => false,
-            (o) =>
-              this.publish(
-                { en: `Histogram ${width}: ${o.label}`, es: `Histograma ${width}: ${o.label}` },
-                { type: "histogram", desk: d.id, width, from: o.value },
-                "histogram",
-              ),
-          ),
+        const mine = last?.width === width ? last : null;
+        counts = histogram(dataFor(this.world, d), width).map((b, i) =>
+          numberField(this.t("histBin", { a: b.from, b: b.to - 1 }), mine?.counts[i] ?? null),
         );
+        peak = numberField(this.t("histPeak"), mine?.peak ?? null);
+        bars.textContent = "";
+        line.textContent = "";
+        bars.append(...counts.map((f) => f.row), peak.row);
       };
+      show();
       body.append(
+        el("p.note", null, this.t("histNote")),
+        ...this.deskNotes(d),
         el("p.muted", null, this.t("histWidth")),
         chips(
           d.widths.map((v) => ({ label: String(v), value: v })),
@@ -293,18 +337,34 @@ class DataChase extends UniverseGame {
             show();
           },
         ),
-        picks,
+        bars,
+        line,
+        action(
+          this.t("publish"),
+          () => {
+            const c = counts.map((f) => f.read());
+            this.publish(
+              d,
+              { en: `Histogram: ${c.join(", ")}`, es: `Histograma: ${c.join(", ")}` },
+              { type: "histogram", width, counts: c, peak: peak.read() },
+              "histogram",
+              line,
+            );
+          },
+          ".primary",
+        ),
       );
-      show();
     });
   }
 
   headlineDesk(d) {
-    let measure = "mean";
-    let value = 20;
+    let measure = d.answer?.measure ?? null;
     this.openPanel(this.t("headTitle"), (body) => {
+      const line = notice();
+      const field = numberField(this.t("headValue"));
       body.append(
         el("p.note", null, this.t("headNote")),
+        ...this.deskNotes(d),
         el("p.muted", null, this.t("headMeasure")),
         chips(
           [
@@ -316,25 +376,23 @@ class DataChase extends UniverseGame {
             measure = o.value;
           },
         ),
-        stepper(
-          this,
-          this.t("headValue"),
-          () => value,
-          (v) => {
-            value = v;
-          },
-          0,
-          100,
-          0.5,
-        ),
+        field.row,
+        line,
         action(
           this.t("publish"),
-          () =>
+          () => {
+            const value = field.read();
             this.publish(
-              { en: `Headline: ${measure} ${value}`, es: `Titular: ${measure} ${value}` },
-              { type: "headline", desk: d.id, measure, value },
+              d,
+              {
+                en: `Headline: ${STRINGS.en[measure]} ${value}`,
+                es: `Titular: ${STRINGS.es[measure]} ${value}`,
+              },
+              { type: "headline", measure, value },
               "choose-measure",
-            ),
+              line,
+            );
+          },
           ".primary",
         ),
       );
@@ -342,29 +400,26 @@ class DataChase extends UniverseGame {
   }
 
   meanDesk(d) {
-    let value = 5;
     this.openPanel(this.t("meanTitle"), (body) => {
+      const line = notice();
+      const field = numberField(this.t("headValue"));
       body.append(
         el("p.note", null, this.t("meanNote", { tips: this.world.tips.join(", ") })),
-        stepper(
-          this,
-          this.t("headValue"),
-          () => value,
-          (v) => {
-            value = v;
-          },
-          0,
-          60,
-          0.5,
-        ),
+        ...this.deskNotes(d),
+        field.row,
+        line,
         action(
           this.t("publish"),
-          () =>
+          () => {
+            const value = field.read();
             this.publish(
-              { en: `Mean ${value}`, es: `Media ${value}` },
-              { type: "mean", desk: d.id, value },
+              d,
+              { en: `Fair share ${value}`, es: `Reparto justo ${value}` },
+              { type: "mean", value },
               "mean",
-            ),
+              line,
+            );
+          },
           ".primary",
         ),
       );
@@ -372,43 +427,29 @@ class DataChase extends UniverseGame {
   }
 
   boxDesk(d) {
-    const data = dataFor(this.world, d);
-    const five = d.answer
-      ? { ...d.answer }
-      : {
-          min: Math.min(...data),
-          q1: Math.min(...data),
-          median: Math.min(...data),
-          q3: Math.max(...data),
-          max: Math.max(...data),
-        };
     this.openPanel(this.t("boxTitle", { set: this.t(d.set) }), (body) => {
+      const line = notice();
+      const fields = ["min", "q1", "median", "q3", "max"].map((k) => [
+        k,
+        numberField(this.t(k), d.answer?.[k] ?? null),
+      ]);
       body.append(
         el("p.note", null, this.t("boxNote")),
-        el("p.muted", null, [...data].sort((a, b) => a - b).join(", ")),
-      );
-      for (const k of ["min", "q1", "median", "q3", "max"])
-        body.append(
-          stepper(
-            this,
-            this.t(k),
-            () => five[k],
-            (v) => {
-              five[k] = v;
-            },
-            0,
-            40,
-            0.5,
-          ),
-        );
-      body.append(
+        ...this.deskNotes(d),
+        ...fields.map(([, f]) => f.row),
+        line,
         action(
           this.t("publish"),
           () =>
             this.publish(
-              { en: `Box plot ${d.set}`, es: `Diagrama ${d.set}` },
-              { type: "boxplot", desk: d.id, five: { ...five } },
+              d,
+              {
+                en: `Box plot: ${STRINGS.en[d.set]}`,
+                es: `Diagrama de caja: ${STRINGS.es[d.set]}`,
+              },
+              { type: "boxplot", five: Object.fromEntries(fields.map(([k, f]) => [k, f.read()])) },
               "box-plot",
+              line,
             ),
           ".primary",
         ),
@@ -417,21 +458,55 @@ class DataChase extends UniverseGame {
   }
 
   compareDesk(d) {
+    let pick = d.answer?.pick ?? null;
     this.openPanel(this.t("compareTitle"), (body) => {
+      const line = notice();
+      if (d.hint) this.support("hint");
+      const sets = ["north", "south"].map((set) => ({
+        set,
+        five: this.world.desks.find((x) => x.set === set).answer,
+        field: numberField(
+          this.t("iqrOf", { set: this.t(set) }),
+          d.answer ? d.answer.iqr[set] : null,
+        ),
+      }));
       body.append(
         el("p.note", null, this.t("compareNote")),
+        d.hint ? el("p.note", null, this.t(d.hint.key, d.hint.vars)) : null,
+        // The student's own five numbers for each district.
+        ...sets.map((s) =>
+          el(
+            "p.muted",
+            null,
+            this.t("yourFive", {
+              set: this.t(s.set),
+              list: [s.five.min, s.five.q1, s.five.median, s.five.q3, s.five.max].join(", "),
+            }),
+          ),
+        ),
+        ...sets.map((s) => s.field.row),
         chips(
-          [
-            { label: this.t("north"), value: "north" },
-            { label: this.t("south"), value: "south" },
-          ],
-          () => false,
-          (o) =>
+          sets.map((s) => ({ label: this.t(s.set), value: s.set })),
+          (o) => o.value === pick,
+          (o) => {
+            pick = o.value;
+          },
+        ),
+        line,
+        action(
+          this.t("publish"),
+          () =>
             this.publish(
-              { en: `Front page: ${o.value}`, es: `Primera plana: ${o.value}` },
-              { type: "compare", desk: d.id, pick: o.value },
+              d,
+              {
+                en: `Front page: ${STRINGS.en[pick]}`,
+                es: `Primera plana: ${STRINGS.es[pick]}`,
+              },
+              { type: "compare", iqr: { north: sets[0].field.read(), south: sets[1].field.read() }, pick },
               "compare-spread",
+              line,
             ),
+          ".primary",
         ),
       );
     });
@@ -454,7 +529,8 @@ class DataChase extends UniverseGame {
         );
         break;
       case "trail":
-        this.audio.sfx(e.n > 1 ? "discover" : "strain");
+        this.audio.sfx(e.n > 1 ? "discover" : "open");
+        if (e.n === 1) this.say("ori", this.t("questionOne"), "curious");
         break;
       case "refuse":
         this.say("ori", this.t(e.key), "thinking");

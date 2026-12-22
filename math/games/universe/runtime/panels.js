@@ -100,7 +100,8 @@ export function openPause(g) {
         btn(g, "", "settings", () => openSettings(g, () => openPause(g))),
         btn(g, "", "mapTitle", () => openTitle(g)),
       ),
-      el("p.muted", null, g.t("moveHint")),
+      // The hint names keys; thumbs have the buttons in front of them.
+      g.coarse.matches ? null : el("p.muted", null, g.t("moveHint")),
       el("p.muted", null, g.t("calm")),
     ),
   );

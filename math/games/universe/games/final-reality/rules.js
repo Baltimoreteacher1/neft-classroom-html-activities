@@ -2,7 +2,7 @@
 //
 // Player action -> mathematics -> state change -> visible result:
 //   at the barrier console set x ≥ 7 and x < 12 -> the Engine tests its seven
-//   access codes against both dials -> exactly 7, 8 and 11 pass -> the barrier
+//   access codes against both dials -> exactly 7, 8 and 11.5 pass -> the barrier
 //   ring collapses; any other setting lets a wrong code through and the ring
 //   holds. The other rings work the same way with the year's other systems.
 //   The mathematics is shared with the other Math Universe games (inequality
@@ -15,6 +15,30 @@ import { passesAll, ruleText, slipOf } from "../inequality-invasion/math.js";
 import { FLOOR } from "./levels.js";
 
 export const current = (w) => w.stages[w.stage] || null;
+
+// The shutdown equation (a·x + b = c) over one shared denominator d, so any
+// division of both sides stays exact: 4x + 6 = 30 divided by 4 is x + 3/2 = 15/2.
+const gcd = (m, n) => (n ? gcd(n, m % n) : Math.abs(m));
+const LIMIT = 9999;
+
+function lowest(e) {
+  const g = [e.a, e.b, e.c].reduce(gcd, e.d);
+  const n = { a: e.a / g, b: e.b / g, c: e.c / g };
+  return e.d === g ? n : { ...n, d: e.d / g };
+}
+
+const part = (n, d) => {
+  const g = gcd(n, d);
+  return d === g ? `${n / g}` : `${n / g}/${d / g}`;
+};
+
+export function eqText(e) {
+  const d = e.d || 1;
+  const a = part(e.a, d);
+  const x = a === "1" ? "x" : a.includes("/") ? `(${a})x` : `${a}x`;
+  const b = e.b ? ` ${e.b > 0 ? "+" : "−"} ${part(Math.abs(e.b), d)}` : "";
+  return `${x}${b} = ${part(e.c, d).replace("-", "−")}`;
+}
 
 function outcome(ev, o) {
   ev.push({ type: "outcome", ...o });
@@ -83,10 +107,19 @@ function apply(w, a, ev) {
     case "structure": {
       s.tries++;
       const ok = s.l * s.w * a.h === s.volume;
+      const low = s.l * s.w * a.h < s.volume;
       outcome(ev, {
         ok,
-        key: ok ? "structureOk" : s.l * s.w * a.h < s.volume ? "structureLow" : "structureHigh",
-        vars: { h: a.h, v: s.l * s.w * a.h, need: s.volume },
+        key: ok
+          ? "structureOk"
+          : s.tries > 1
+            ? low
+              ? "structureLowStep"
+              : "structureHighStep"
+            : low
+              ? "structureLow"
+              : "structureHigh",
+        vars: { h: a.h, l: s.l, w: s.w, need: s.volume },
         mechanic: "volume",
         lesson: "5-5",
         misconception:
@@ -151,8 +184,8 @@ function apply(w, a, ev) {
         misconception = slipOf(s.want[i], a.rules[i]);
       outcome(ev, {
         ok,
-        key: ok ? "barrierOk" : "barrierNo",
-        vars: { wrong: wrong.join(", "), rules: a.rules.map((r) => ruleText(r)).join(" and ") },
+        key: ok ? "barrierOk" : s.tries > 1 ? "barrierStep" : "barrierNo",
+        vars: ok ? {} : { v: wrong[0], rules: a.rules.map((r) => ruleText(r)).join(", ") },
         mechanic: "compound-inequality",
         lesson: "8-7",
         misconception,
@@ -164,49 +197,55 @@ function apply(w, a, ev) {
     case "move": {
       // One move on the shutdown equation a·x + b = c. "both" keeps it true; "left" alone does not.
       s.tries++;
-      const e = s.eq;
-      const before = { ...e };
-      if (a.op === "sub") {
-        if (a.side === "both") {
-          e.b -= a.k;
-          e.c -= a.k;
-        } else e.b -= a.k;
-      } else if (a.op === "add") {
-        if (a.side === "both") {
-          e.b += a.k;
-          e.c += a.k;
-        } else e.b += a.k;
-      } else if (a.op === "div") {
-        if (e.b !== 0 || e.a % a.k !== 0 || e.c % a.k !== 0) {
-          ev.push({ type: "refuse", key: "cannotDivide" });
-          return;
-        }
-        e.a /= a.k;
-        e.c /= a.k;
-      }
-      const stillTrue = a.side === "both" || a.op === "div";
-      const progress = Math.abs(e.b) < Math.abs(before.b) || e.a < before.a;
-      outcome(ev, {
-        ok: stillTrue && progress,
-        key: !stillTrue ? "moveBroke" : progress ? "moveOk" : "moveAway",
-        vars: {
-          eq: `${e.a === 1 ? "" : e.a}x${e.b ? (e.b > 0 ? ` + ${e.b}` : ` − ${-e.b}`) : ""} = ${e.c}`,
-        },
-        mechanic: "solve-equation",
-        lesson: "8-3",
-        misconception: !stillTrue
-          ? undefined
-          : !progress
-            ? "equation-not-inverse-operation"
-            : undefined,
-        detail: { op: a.op, k: a.k, side: a.side },
-      });
-      if (!stillTrue) {
-        // A one-sided move breaks the equation: the Engine resets the panel to where it was.
-        Object.assign(e, before);
+      const was = { d: 1, ...s.eq };
+      if (a.side !== "both") {
+        // A one-sided move breaks the equation: the Engine leaves the panel where it was.
+        outcome(ev, {
+          ok: false,
+          key: "moveBroke",
+          vars: {},
+          mechanic: "solve-equation",
+          lesson: "8-3",
+          detail: { op: a.op, k: a.k, side: a.side },
+        });
         return;
       }
-      if (e.a === 1 && e.b === 0) solveStage(w, s, ev);
+      const e = { ...was };
+      if (a.op === "sub" || a.op === "add") {
+        const by = (a.op === "sub" ? -a.k : a.k) * was.d;
+        e.b += by;
+        e.c += by;
+      } else if (a.op === "mul") {
+        e.a *= a.k;
+        e.b *= a.k;
+        e.c *= a.k;
+      } else e.d *= a.k;
+      const next = lowest(e);
+      const d = next.d || 1;
+      if ([next.a, next.b, next.c, d].some((n) => Math.abs(n) > LIMIT)) {
+        ev.push({ type: "refuse", key: "panelFull" });
+        return;
+      }
+      const same = eqText(next) === eqText(was);
+      // Closer to x alone: a smaller constant, x's coefficient cut toward 1, or fractions cleared.
+      const progress =
+        !same &&
+        (a.op === "div"
+          ? next.a >= d
+          : a.op === "mul"
+            ? d < was.d
+            : Math.abs(next.b / d) < Math.abs(was.b / was.d));
+      s.eq = next;
+      outcome(ev, {
+        ok: progress,
+        key: progress ? "moveOk" : same ? "moveSame" : "moveAway",
+        vars: { eq: eqText(next) },
+        mechanic: "solve-equation",
+        lesson: "8-3",
+        misconception: progress || same ? undefined : "equation-not-inverse-operation",
+        detail: { op: a.op, k: a.k, side: a.side },
+      });
+      if (next.a === d && next.b === 0) solveStage(w, s, ev);
       return;
     }
   }

@@ -119,6 +119,24 @@ export function clamps(tokens) {
   return out;
 }
 
+/**
+ * Can a student put the clamp here? Anywhere that makes a real expression: it
+ * must hold at least one operation, start before a number and end after one.
+ * Wrapping the whole expression is legal (and changes nothing, as in class).
+ */
+export function legalClamp(tokens, group) {
+  if (group === null) return true;
+  const [i, j] = group;
+  return [i, j].every((k) => Number.isInteger(k) && k % 2 === 0) && i >= 0 && i < j && j < tokens.length;
+}
+
+/** The written work behind a setting, step by step: running products, or each operation in order. */
+export function workOf(setting) {
+  return setting.tokens
+    ? evaluate(setting.tokens, setting.group).steps.map((s) => s.result)
+    : running(setting.base, setting.exp);
+}
+
 /** Text for an expression, with its clamp shown as parentheses. */
 export function show(tokens, group = null) {
   let s = "";

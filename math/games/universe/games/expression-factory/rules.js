@@ -10,8 +10,8 @@
 import { stepBody } from "../../runtime/physics.js";
 import { IN, q } from "../../runtime/sim.js";
 import { stepArena, syncArena } from "./arena.js";
-import { BELT_X0, BELT_X1, FLOOR, isPick, slotX } from "./levels.js";
-import { eqFrac, equivalent, evaluate, frac, isLinear, linear, runMachine, sameChain } from "./math.js";
+import { BELT_X0, BELT_X1, FLOOR, isFixed, slotX } from "./levels.js";
+import { asLine, eqFrac, equivalent, evaluate, frac, isLinear, linear, runMachine, sameChain } from "./math.js";
 
 const SPEED = 3;
 const SPACING = 70;
@@ -71,14 +71,21 @@ function slipOf(t, line) {
   return undefined;
 }
 
-// The mechanic and lesson each kind of room is evidence for.
+/** A built line read in the wrong order: ×2 then +5 written as 2(x + 5). */
+const misread = (said, line) =>
+  line.length > 1 && equivalent(said, line.slice().reverse())
+    ? "order-of-operations-left-to-right"
+    : undefined;
+
+// The mechanic and lesson each kind of room is evidence for. A level that serves two
+// lessons files under the one the student came from (world.lesson, see lessonOf).
 const KIND = {
   build: { mechanic: "write-expression", lesson: "6-5" },
   quiz: { mechanic: "evaluate-expression", lesson: "6-5" },
   identify: { mechanic: "match-expression", lesson: "6-5" },
   match: { mechanic: "match-expression", lesson: "6-5" },
   twin: { mechanic: "equivalent-expressions", lesson: "6-6" },
-  streamline: { mechanic: "simplify-expression", lesson: "6-15" },
+  streamline: { mechanic: "simplify-expression", lesson: "6-14" },
 };
 
 function finishRun(w, r, ev) {
@@ -97,8 +104,8 @@ function finishRun(w, r, ev) {
       total: r.run.crates.length,
     },
     mechanic: KIND[r.kind].mechanic,
-    lesson: KIND[r.kind].lesson,
-    misconception: ok ? undefined : allOk ? undefined : slipOf(want, line),
+    lesson: w.lesson || KIND[r.kind].lesson,
+    misconception: ok || allOk ? undefined : r.kind === "identify" ? misread(want, line) : slipOf(want, line),
     detail: { line, equivalent: equivalent(line, want), misses },
   });
   // The finished crates stay stacked in the truck and the chute until the next run.
@@ -195,12 +202,12 @@ function apply(w, a, ev) {
   const r = a.room !== undefined ? w.rooms[a.room] : null;
   switch (a.type) {
     case "set":
-      if (r.run || r.done || isPick(r)) return;
+      if (r.run || r.done || isFixed(r)) return;
       r.line[a.slot] = a.m ? { ...a.m } : null;
       ev.push({ type: "setSlot", room: r.i, slot: a.slot });
       return;
     case "run": {
-      if (r.run || r.done) return;
+      if (r.run || r.done || isFixed(r)) return;
       r.runs++;
       r.lastCrates = null;
       const line = built(r);
@@ -210,7 +217,7 @@ function apply(w, a, ev) {
         slots: r.line.map((m) => m && { ...m }),
         crates: newCrates(r, line),
         // Twin and streamline rooms run the reference line above, crate for crate.
-        ref: r.kind === "build" ? null : newCrates(r, r.target),
+        ref: r.kind === "build" || r.kind === "match" ? null : newCrates(r, r.target),
       };
       ev.push({ type: "lever", room: r.i });
       return;
@@ -219,18 +226,16 @@ function apply(w, a, ev) {
       if (r.kind !== "quiz" || r.done) return;
       answer(w, r, a.choice, ev);
       return;
-    case "pick": {
-      const opt = r.options?.[a.i];
-      if (!opt || r.run || r.done) return;
+    case "write": {
+      // Identify: the built line runs, and each crate is checked against what the
+      // student's written expression (a·x + b) gives for that crate's x.
+      if (r.kind !== "identify" || r.run || r.done) return;
       r.runs++;
       r.lastCrates = null;
-      // Identify: the built line is run against the picked expression.
-      // Match: the picked line is installed and run against the order.
-      if (r.kind === "match") r.line = r.line.map((_, k) => (opt[k] ? { ...opt[k] } : null));
       const line = built(r);
       r.run = {
         line,
-        want: r.kind === "match" ? r.target : opt,
+        want: asLine(a),
         slots: r.line.map((m) => m && { ...m }),
         crates: newCrates(r, line),
         ref: null,

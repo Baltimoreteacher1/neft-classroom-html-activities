@@ -5,17 +5,23 @@
 // one of them. The vault door at the end of the room is locked by the beam.
 //
 //   mode "keypad"   (8-1) make the beam level with blocks from the racks,
-//                   then key in the value of x that makes the equation true
-//   mode "isolate"  (8-2, 8-3) the door's reader only weighs a crate that
-//                   stands ALONE on a level beam: transform the equation with
-//                   the room's tools until x is by itself
+//                   then key in the value of x that makes the equation true.
+//                   `xs` lists the crate's weight and its replacements: three
+//                   wrong keys and the vault swaps the crate, so running
+//                   through the numbers does not open the door
+//   mode "isolate"  (8-2, 8-3) the door only listens when the crate stands
+//                   ALONE on a level beam: transform the equation with the
+//                   room's tools until x is by itself, then key in x
 //
 // Tools (machines in the room, each with a console):
-//   crane    the Twin Crane: removes a matching block from BOTH pans, or
-//            adds a matching pair from the pair bin to both
-//   changer  splits one block into two that add up to it (8 -> 5 + 3)
-//   divider  splits both pans into k identical groups and keeps one
-//   doubler  doubles both pans
+//   crane    the Twin Crane: lifts a block of the typed weight off BOTH pans,
+//            or lowers one onto both
+//   changer  splits one block into the two typed parts (they must add up to it)
+//   divider  sorts both pans into k equal groups and keeps one; the student
+//            types k and the weight of one group
+//   doubler  the multiplier: k copies of both pans; the student types k and the
+//            new weight (the id stays "doubler" so saved games keep working)
+// Every room can be solved from every state its tools can reach, and any room can be reset.
 
 import { makeBody } from "../../runtime/physics.js";
 
@@ -48,6 +54,7 @@ export const LEVELS = [
       room(0, {
         mode: "keypad",
         x: 6,
+        xs: [6, 8, 4, 7],
         left: [X()],
         right: [],
         racks: [
@@ -60,6 +67,7 @@ export const LEVELS = [
       room(1, {
         mode: "keypad",
         x: 5,
+        xs: [5, 8, 3, 9],
         left: [X(), W(2)],
         right: [],
         racks: [
@@ -99,7 +107,6 @@ export const LEVELS = [
         x: 8,
         left: [X(), B(2)],
         right: [W(6)],
-        pairs: [2, 3],
         racks: [],
         tools: ["crane", "changer"],
       }),
@@ -115,7 +122,7 @@ export const LEVELS = [
         left: [X(), X(), X()],
         right: [W(12)],
         racks: [],
-        tools: ["divider", "changer"],
+        tools: ["crane", "changer", "divider", "doubler"],
       }),
       room(1, {
         mode: "isolate",
@@ -123,7 +130,7 @@ export const LEVELS = [
         left: [HALF()],
         right: [W(5)],
         racks: [],
-        tools: ["doubler", "divider"],
+        tools: ["crane", "changer", "divider", "doubler"],
       }),
       room(2, {
         mode: "isolate",
@@ -131,14 +138,14 @@ export const LEVELS = [
         left: [X(), X(), W(1)],
         right: [W(9)],
         racks: [],
-        tools: ["crane", "changer", "divider"],
+        tools: ["crane", "changer", "divider", "doubler"],
       }),
     ],
   },
 ];
 
 /** Machine positions inside a room, relative to its balance. */
-export const TOOL_DX = { crane: 0, changer: -300, divider: 300, doubler: 300 };
+export const TOOL_DX = { crane: 0, changer: -300, divider: 290, doubler: 380 };
 export const PAN_DX = 150;
 export const DOOR_DX = 470;
 
@@ -159,11 +166,14 @@ export function createWorld(index, seed) {
       x: r.x,
       left: r.left.map((it) => ({ ...it })),
       right: r.right.map((it) => ({ ...it })),
-      pairs: (r.pairs || []).slice(),
       racks: r.racks.map((k) => ({ x: k.x, y: k.y, items: k.items.map((it) => ({ ...it })) })),
       tools: r.tools.slice(),
       gate,
       solved: 0,
+      alone: 0, // 1 while the crate stands alone on a level beam
+      misses: 0, // opens the hints
+      wrong: 0, // wrong keys since the crate was last swapped
+      crate: 0, // index into the authored xs
       angle: 0,
       av: 0,
     };

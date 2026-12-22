@@ -7,7 +7,7 @@
 //   structure  set the housing's height so the box holds its volume       (5-5)
 //   power      set a conduit a·x + b that matches k(x + c) for every x    (6-14)
 //   transport  set the shuttle's unit rate from distance and time          (3-8)
-//   barrier    set two dials so exactly the right codes pass               (8-6, 8-7)
+//   barrier    set two dials from a rule said in words; codes sit on and beside each edge (8-6, 8-7)
 //   shutdown   solve a·x + b = c one move at a time, the same to both sides (8-3)
 //
 // Between stages the Engine sends telegraphed floor pulses; they knock you
@@ -31,7 +31,7 @@ export const LEVELS = [
           { sym: "≥", k: 7 },
           { sym: "<", k: 12 },
         ],
-        codes: [5, 6, 7, 8, 11, 12, 15],
+        codes: [5, 6.5, 7, 8, 11.5, 12, 15],
         at: [1120, 400],
       },
       { kind: "shutdown", a: 4, b: 6, c: 30, at: [720, 290] },
@@ -49,7 +49,7 @@ export const LEVELS = [
           { sym: ">", k: 3 },
           { sym: "≤", k: 9 },
         ],
-        codes: [2, 3, 4, 9, 10, 6, 12],
+        codes: [2, 3, 3.5, 9, 9.5, 6, 12],
         at: [1120, 400],
       },
       { kind: "shutdown", a: 5, b: -3, c: 22, at: [720, 290] },
