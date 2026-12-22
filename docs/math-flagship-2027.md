@@ -44,16 +44,33 @@ Nothing here is pushed or deployed. Units 1 and 10 keep their earlier pictures.
 
 ## Open items
 
-- **Units 1 and 10.** Six labs still show labels as small as 5px on phones: Math Detectives, Neighborhood
-  Makers, Pattern Studio, Invention Playground, My Math Next and Symmetry Safari. They were left exactly as
-  they are; the same change applies to them when Joel says so.
+- **Units 1 and 10.** Math Detectives, Neighborhood Makers, Pattern Studio, Invention Playground, My Math
+  Next and Symmetry Safari keep their earlier pictures and phone layout, so their labels are still as small
+  as 5px on phones. They run the same shared code, so the decimal-comma fix applies to them too. The layout
+  change applies to them when Joel says so.
+- **Studio pages** that embed these lab models were not measured at phone width. The label sizes above are
+  for the lab pages only.
+- **Before any ship:** the branch merges into `main` without textual conflicts, but `main` also changed
+  `best-buy-boulevard/content.json`. After merging, run the lab, practice studio, math studio and
+  curriculum context generators, then `node scripts/inject-u4-lab-bench.mjs`, and rerun the lab checks.
+- The fixes made after the independent review were not reviewed a second time.
 - **Lumen Harbor.** The live export includes a comic redesign whose source is not on disk, and the
   origin remote returns 403. Do not run `tools/sync-lumen-harbor.mjs` from the current checkout: it
   would replace the redesign.
 
 ## Checks on this branch
 
-- 18 of the 20 heavier gates passed. `npm test` hit the runner's 15-minute limit inside that run and was rerun alone.
-- Seven unit test scripts and `validate:studio-linked-models-browser` (the 6-6 studio) fail the same way on the
-  base commit `4a584b6377`: content-preservation, curriculum-source-ratchet, fluency-gated-imports,
-  fluency-problem-types, lp/visualize, readable-type, tts/clip-index.
+- 18 of the 20 heavier gates passed in one run. The other two:
+  - `npm test` hit that run's 15-minute limit. Run alone on `058a82c980`: 1631 of 1643 scripts passed, 10
+    failed, 2 were skipped, and 1 opt-in test did not run. Two failures came from this branch (ten stale
+    Unit 4 studio pages, and an expectation in `motion-decimals`); both are fixed and those two tests
+    pass. The full suite was not rerun after that.
+  - `validate:studio-linked-models-browser` fails on the 6-6 studio, and fails the same way on the base
+    commit `4a584b6377`. With 6-6 left out, its other 292 checks pass.
+- Seven unit test scripts fail identically on the base commit: content-preservation,
+  curriculum-source-ratchet, fluency-gated-imports, fluency-problem-types, lp/visualize, readable-type,
+  tts/clip-index.
+- `math/fluency-lab/e8/games.browser.test.mjs` is flaky: it failed in the full run, passed alone on this
+  branch and failed alone on the base commit.
+- All 46 labs measured at 390px: no new overlaps or clipped labels in the 40 changed labs, and the six
+  Unit 1 and 10 labs measure the same as the live site.
