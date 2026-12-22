@@ -84,8 +84,14 @@ export class Stage {
     let s = Math.max(0.42, Math.min(1.45, Math.min(vw / 520, vh / 400)));
     const by = bellY(go);
     const k = Math.min(1, Math.max(0, go / 220));
-    // On deck the whole ship and the bell are in the shot; going down it follows the bell.
+    // On deck the game says where the ship stands; going down the shot follows the bell.
+    if (!down && view.open && view.deck) {
+      const d = view.deck;
+      return this.ease({ x: -172 - (d.cx - vw / 2) / d.s, y: 30 - d.wl / d.s, s: d.s }, dt, calm);
+    }
     if (!down) s = Math.min(s, vw / 600);
+    // A miss is shown close: the frame is the thing that went wrong.
+    if (w.phase === "miss") return this.ease(this.failShot(w, vw, vh), dt, calm);
     // On the ledge the shot takes in what the dive came for, to the right of the bell.
     const there = w.phase === "ledge" || w.phase === "done";
     if (there) s = Math.min(s, vw / 520);
@@ -104,6 +110,29 @@ export class Stage {
       }
     }
     if (floating) y = deckY;
+    return this.ease({ x, y, s }, dt, calm);
+  }
+  /** The part of the sea that shows this failure, as large as it will go. */
+  failShot(w, vw, vh) {
+    const r = w.result;
+    const by = bellY(Math.min(w.go, w.bell));
+    let box; // left, top, right, bottom
+    if (r.fail === "air" && r.air > 1) box = [-190, -130, 170, 70];
+    else if (r.fail === "air" || r.stuck) box = [-95, by - 80, 95, by + 75];
+    else if (r.fail === "raft") box = [-265, LEDGE - 175, -45, LEDGE + 40];
+    else if (r.fail === "glass") box = [120, LEDGE - 200, 330, LEDGE - 10];
+    else if (r.fail === "load" || r.fail === "lift") box = [-125, by - 90 - (r.fail === "lift" ? 70 : 0), 125, by + 80];
+    else if (r.ratio > 1.3) box = [-170, by - 140, 240, by + 130];
+    else {
+      // Short or long by a little or a lot: the bell and the ledge it missed, both.
+      const ly = r.lamp != null ? bellY(Math.min(w.go, w.lampGo)) : LEDGE - 40;
+      box = [-150, Math.min(by, ly, LEDGE - 60) - 80, 170, Math.max(by, ly, LEDGE - 20) + 70];
+    }
+    const [l, t, rt, b] = box;
+    const s = Math.max(0.2, Math.min(3, vw / (rt - l), (vh - 70) / (b - t)));
+    return { x: (l + rt) / 2, y: (t + b) / 2 - (vh / 2 + 30) / s, s };
+  }
+  ease({ x, y, s }, dt, calm) {
     const c = this.cam;
     if (!this.ready || calm || dt <= 0) {
       Object.assign(c, { x, y, s });
@@ -141,6 +170,7 @@ export class Stage {
     if (view.y0 < 40) this.ship(ctx, w, t, calm, o);
     this.bell(ctx, w, t, age, calm, o);
     this.dark(ctx, w, view, s);
+    this.glass(ctx, w, age);
     this.lamp(ctx, w, calmT, s);
     this.lens(ctx, w);
     if (view.y0 < 30) this.surface(ctx, view, calmT);
@@ -556,7 +586,7 @@ export class Stage {
     const x = (apart ? 104 : -96) + Math.sin(t * 1.4) * (w.set.chain.links.length > 2 ? 9 : 3);
     rope(ctx, [-8, -178, x, y - 20], 1.8);
     // Zoomed far out, the lamp is drawn larger so it can still be found.
-    const big = Math.max(1, 0.8 / s);
+    const big = Math.max(1, Math.min(3, (w.phase === "miss" ? 1.7 : 0.8) / s));
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(big, big);
@@ -585,6 +615,10 @@ export class Stage {
     const tilt = felt * Math.min(0.42, calm ? 0.42 : go / 90) + swing + (w.phase === "miss" && r.fail === "cable" && r.ratio > 1 ? 0.3 : 0);
     ctx.save();
     ctx.translate(x, y);
+    if (w.phase === "miss") {
+      const big = Math.max(1, Math.min(2.8, 1.5 / this.cam.s));
+      ctx.scale(big, big);
+    }
     ctx.rotate(tilt);
     const body = this.bake.get("bell", 104, 108, (g) => {
       paint(g, "copper", (c) => {
@@ -680,6 +714,24 @@ export class Stage {
     } else if (loaded) stack(loadSide, hook.unit, loaded, 3);
   }
 
+  /** A pane cut to the wrong size, offered to the window it was for. */
+  glass(ctx, w, age) {
+    const r = w.result;
+    if (w.phase !== "miss" || r.fail !== "glass") return;
+    const f = w.d.fits.find((x) => x.kind === "glass");
+    const cut = parse(w.set.glass.text);
+    if (!f || !cut) return;
+    const need = val(f.tag.v) * 2.54;
+    const k = Math.max(0.15, Math.min(1.9, val(cut) / need));
+    const fall = Math.min(1, age);
+    ctx.globalAlpha = 0.78;
+    oval(ctx, 205, LEDGE - 102 + (k < 1 ? fall * 40 * (1 - k) : 0), 52 * k, 52 * k, "#9fdcd0");
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = "#f4ecd8";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
   // ---------- light ----------
   halo(rgb) {
     return this.bake.get(`halo${rgb}`, 128, 128, (g) => {
@@ -695,7 +747,7 @@ export class Stage {
     if (view.y1 < 300) return;
     const go = w.phase === "deck" ? 0 : Math.min(w.go, w.bell);
     const by = bellY(go);
-    const a = Math.min(0.8, Math.max(0, (Math.max(by, view.y0 + 200) - 260) / 520)) * (s < 0.6 ? 0.45 : 1);
+    const a = Math.min(0.8, Math.max(0, (Math.max(by, view.y0 + 200) - 260) / 520)) * (w.phase === "miss" ? 0.35 : s < 0.6 ? 0.45 : 1);
     if (a <= 0) return;
     const reach = 380 + (w.carried || 0) * 70 + (w.phase === "ledge" ? 130 : 0);
     const hole = this.bake.get("hole", 256, 256, (g) => {

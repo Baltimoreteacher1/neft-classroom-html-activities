@@ -5,7 +5,8 @@ const T = [
   ["objDeck", "Set every fitting, then pull the lever.", "Ajusta cada pieza y baja la palanca."],
   ["objDown", "Hold ▼ to pay out. Lean left or right.", "Mantén ▼ para soltar cable. Inclina a los lados."],
   ["objMiss", "Look where it went wrong, then wind up.", "Mira dónde falló y recoge el cable."],
-  ["objLedge", "Bring one thing up.", "Sube una sola cosa."],
+  ["objLedge", "The window is lit. Haul up.", "La ventana brilla. Sube."],
+  ["haul", "Haul up", "Subir"],
   ["objDone", "Teo is home.", "Teo está en casa."],
   ["teo", "Teo", "Teo"],
   ["ama", "Captain Mensah", "Capitana Mensah"],
@@ -14,7 +15,6 @@ const T = [
   ["lever", "Pull the lever", "Bajar la palanca"],
   ["windUp", "Wind back up", "Recoger el cable"],
   ["payOut", "Hold to pay out", "Mantén para soltar"],
-  ["bring", "Bring this up", "Subir esto"],
   ["hint", "Hint", "Pista"],
   ["hintMore", "One more step", "Un paso más"],
   ["bench", "Fitting bench", "Banco de ajuste"],
@@ -142,16 +142,6 @@ const T = [
   ["hPin", "Was the number on the plate exact, or rounded?", "¿Era exacto el número de la placa o redondeado?"],
 
   // what is brought up
-  ["i_astrolabe", "a brass astrolabe", "un astrolabio de latón"],
-  ["i_log", "a page of the old log", "una página de la vieja bitácora"],
-  ["i_tile", "a painted sky tile", "un azulejo con el cielo"],
-  ["i_compass", "a cracked compass", "una brújula rota"],
-  ["i_cup", "a second teacup", "otra taza de té"],
-  ["i_rule", "a folding rule", "una regla plegable"],
-  ["i_tape", "a tape measure", "una cinta métrica"],
-  ["i_bell", "a small ship's bell", "una campanita de barco"],
-  ["i_shell", "a spiral shell", "un caracol"],
-  ["chose", "Teo brings up {item}. It goes in the cabin.", "Teo sube {item}. Va a la cabina."],
 
   // the story of the first Concord, one line a ledge
   ["s_steps", "Worn steps, and a name scratched in them: Concord.", "Escalones gastados y un nombre: Concord."],

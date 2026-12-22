@@ -142,10 +142,10 @@ export const LEVELS = [
   ] },
   { id: "3-10-meet", dives: [
     one("cellar", 25, range(4, 25), (n) => ({ fits: [chain("drum", [YD_FT, FT_IN]), drum(n, "ft", "in")] })),
-    one("well", 5, range(2, 8), (n) => ({ fits: [chain("drum", [FT_IN, YD_FT]), drum(n, "yd", "in")] })),
+    one("well", 180, range(72, 396, 36), (n) => ({ fits: [chain("drum", [FT_IN, YD_FT]), drum(n, "in", "yd")] })),
   ] },
   { id: "3-10-stretch", dives: [
-    one("sunken", 7, range(3, 40), (n) => ({ fits: [chain("drum", [YD_IN, FATHOM, YD_FT, FT_IN]), drum(n, "fathom", "yd")] })),
+    one("sunken", 14, range(6, 80, 2), (n) => ({ fits: [chain("drum", [YD_IN, FATHOM, YD_FT, FT_IN]), drum(n, "yd", "fathom")] })),
     one("glasshouse", 10, range(4, 25), (n) => ({ fits: [chain("drum", [IN_CM, YD_FT, FT_IN]), sprung(drum(n, "ft", "cm"))] })),
   ] },
   { id: "3-10-catch", dives: [

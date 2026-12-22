@@ -506,6 +506,27 @@ test("no shortcut and no constant guess wins often", (t) => {
   assert.equal(rate["3-6-catch/0"].multiply + rate["3-6-catch/0"].divide, 0);
 });
 
+test("neither always-multiply nor always-divide gets through any level", () => {
+  const big = (f) => Math.max(M.val(M.factor(f.tag.u, f.unit)), M.val(M.factor(f.unit, f.tag.u)));
+  const habits = { multiply: (f) => num(f) * big(f), divide: (f) => num(f) / big(f) };
+  L.LEVELS.forEach((lv, l) => {
+    for (const [name, make] of Object.entries(habits))
+      for (let salt = 0; salt < 60; salt++) {
+        // A habit gets a dive only if it sets every amount; rack, raft and trim are not amounts.
+        const passes = lv.dives.every((_, i) =>
+          world(l, i, salt)
+            .d.fits.filter((f) => f.kind !== "chain")
+            .every(
+              (f) =>
+                !["rack", "raft", "trim"].includes(f.kind) &&
+                R.judgeValue(f, { text: text(make(f)), joint: f.joint ? "spring" : "" }).ok,
+            ),
+        );
+        assert.ok(!passes, `${name} gets through ${lv.id} on deal ${salt}`);
+      }
+  });
+});
+
 test("the raft: two pairs in six float, and going by bare numbers sinks", () => {
   for (let salt = 0; salt < 200; salt++) {
     const f = L.deal(5, 1, salt, 3).fits.find((x) => x.kind === "raft");
