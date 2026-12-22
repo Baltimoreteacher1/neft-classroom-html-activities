@@ -387,6 +387,38 @@ try {
       assert.equal(await room.$$eval(".gp-card", (x) => x.length), 8, band);
       await room.context().close();
     }
+    // Skill search, filter, revision retries and resume on the same device.
+    const map = await open("grammar/grade-6?grades=6-8", { width: 390 });
+    await map.fill("[data-gp-search]", "pronoun");
+    assert.ok((await map.locator("[data-gp-card]:visible").count()) > 0);
+    await map.click('[data-gp-filter="finished"]');
+    assert.equal(await map.locator("[data-gp-card]:visible").count(), 0);
+    assert.ok(await map.locator("[data-gp-empty]").isVisible());
+    await map.click('[data-gp-filter="all"]');
+    await map.fill("[data-gp-search]", "");
+    await map.locator("[data-gp-card] a").first().click();
+    await map.click("#gp-tab-studio");
+    const { studioDeck } = await import("../access-practice-lab/src/grammar/studio.js");
+    const deck = studioDeck(grades[6].lessons[0], 0);
+    const wrong = deck[0].order.find((i) => i !== 0);
+    await map.click(`[data-gp-studio="${wrong}"]`);
+    assert.ok(await map.locator(".gp-studio-feedback").isVisible());
+    await map.click('[data-gp-studio="hint"]');
+    assert.ok(await map.locator(".gp-studio-hint").isVisible());
+    await map.click('[data-gp-studio="0"]');
+    assert.ok(await map.locator("#gpStudioResult").isVisible());
+    await map.reload();
+    await map.waitForSelector("#gpStudioResult");
+    await map.click('[data-gp-studio="next"]');
+    await map.click('[data-gp-studio="0"]');
+    await map.click('[data-gp-studio="next"]');
+    await map.click('[data-gp-studio="0"]');
+    await map.click('[data-gp-studio="next"]');
+    assert.ok(await map.locator('[data-gp-studio="replay"]').isVisible());
+    await map.click('[data-gp-studio="replay"]');
+    await noOverflow(map, "revision studio phone");
+    await axe(map, "revision studio phone");
+    await map.context().close();
     const sw = await open("grammar/grade-4?grades=6-8");
     assert.match(sw.url(), /grade-6/, "a grade switch on the hub opens that grade");
     await sw.context().close();

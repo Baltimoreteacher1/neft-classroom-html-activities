@@ -873,3 +873,120 @@
 .gp-lesson-head h1 .bi-es {
   color: #eef5f5;
 }
+
+/* Skill map and revision studio */
+.gp-hub .gp-hero {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4) var(--s-5);
+}
+.gp-hub .gp-grades {
+  grid-column: 1 / -1;
+  padding-top: var(--s-3);
+  border-top: 1px solid currentColor;
+}
+.gp-sentence-art {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.8rem;
+  border: 1px solid #b8c9d9;
+  border-radius: 1rem;
+  background: #f7fafc;
+  color: #18334d;
+  transform: rotate(-2deg);
+}
+.gp-sentence-art span {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.6rem;
+  background: #dff1f0;
+  border-bottom: 3px solid #177a77;
+}
+.gp-sentence-art span:nth-child(2) { background: #fbe6da; border-color: #a84824; }
+.gp-sentence-art span:nth-child(3) { background: #fdf0d0; border-color: #87620b; }
+.gp-sentence-art b { font-size: 1.1rem; }
+.gp-sentence-art small { font-size: 0.8rem; font-weight: 700; }
+.gp-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3);
+  margin-bottom: var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.gp-filters label { grid-column: 1 / -1; font-weight: 700; }
+.gp-filters input {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.gp-filter-options { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.gp-filter-options [aria-pressed="true"] { background: var(--room-ink); color: white; border-color: var(--room-ink); }
+.gp-filter-count { grid-column: 1 / -1; margin: 0; color: var(--ink-2); }
+.gp [hidden] { display: none !important; }
+.gp-card a { position: relative; border-top: 4px solid var(--room-ink); }
+.gp-card.is-done a { border-top-color: var(--right); }
+.gp-steps { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
+.gp-steps .is-now { background: var(--room-soft); border-radius: var(--radius-md) var(--radius-md) 0 0; }
+.gp-studio { display: grid; gap: var(--s-3); max-width: 44rem; }
+.gp-studio p { margin: 0; }
+.gp-studio-kicker { color: var(--room-ink); font-weight: 700; }
+.gp-studio-progress { display: flex; gap: 0.35rem; }
+.gp-studio-progress span { height: 0.45rem; flex: 1; border-radius: 1rem; background: var(--line-strong); }
+.gp-studio-progress .is-on { background: var(--room-ink); }
+.gp-studio-choices { display: grid; gap: var(--s-2); }
+.gp-studio-choices .btn { justify-content: flex-start; text-align: start; min-height: 3rem; padding: 0.75rem 1rem; }
+.gp-studio-choices [aria-disabled="true"] { border-style: dashed; }
+.gp-studio > .btn, .gp-studio-result > .btn { justify-self: start; }
+.gp-studio-result, .gp-studio-hint, .gp-studio-feedback {
+  padding: var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.gp-studio-result { display: grid; gap: var(--s-3); border-inline-start: 4px solid var(--right); }
+.gp-studio-result mark { background: #dff1f0; color: #153d3a; border-radius: 0.2rem; padding: 0.1rem 0.2rem; font-weight: 700; }
+@media (max-width: 760px) {
+  .gp-hub .gp-hero, .gp-filters { grid-template-columns: minmax(0, 1fr); }
+  .gp-sentence-art { display: none; }
+  .gp-filter-options { grid-column: 1; }
+  .gp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.gp-steps .is-now, .gp-steps .is-now:hover {
+  background: var(--room-ink);
+  color: #fff;
+}
+.gp-steps .is-now .bi-es { color: #fff; }
+@media (max-width: 760px) {
+  .gp-hub .gp-card a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 0.2rem 0.8rem;
+    padding: 0.8rem;
+  }
+  .gp-hub .gp-card .gp-tile {
+    grid-row: 1 / 4;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.5rem;
+  }
+  .gp-hub .gp-card-n { margin-top: 0; }
+  .gp-filter-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gp-filter-options .btn { padding-inline: 0.35rem; white-space: normal; }
+}

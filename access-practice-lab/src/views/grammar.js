@@ -3,7 +3,7 @@
 // /grammar/<1..7>. Code: src/grammar/. Lessons: content/grammar/program/. Saved work: src/grammar/store.js.
 import { loadGrammarProgram } from "../content.js";
 import * as checkin from "../grammar/checkin.js";
-import { hubHTML } from "../grammar/hub.js";
+import { filterHub, hubHTML, selectHubFilter } from "../grammar/hub.js";
 import {
   lessonPageHTML,
   mountLesson,
@@ -21,6 +21,7 @@ import { BASE, ensureStylesheet } from "../util.js";
 
 let mode = "hub"; // hub | lesson | checkin
 let grade = null;
+let currentI = null;
 
 const isCheckin = (id) => id === "check-in" || /^[1-7]$/.test(id || "");
 const withLessons = async (g) => ({ ...g, lessons: (await loadGrammarProgram(g.file)).grades[g.key] });
@@ -35,6 +36,7 @@ export async function render(ctx) {
   await ensureStylesheet("grammar-visual.css");
   await ensureStylesheet("grammar-program.css");
   const I = i18nFor(ctx);
+  currentI = I;
   const named = gradeOfSlug(id);
   // The header's grade switch keeps the path and changes ?grades=. On the hub that choice wins over the path.
   const moved = named && !sub && grades && normalizeBand(grades) !== named.band;
@@ -60,6 +62,7 @@ export async function render(ctx) {
 
 export function mount(root, ctx) {
   if (mode === "lesson") mountLesson(root, ctx);
+  else if (mode === "hub") filterHub(root, i18nFor(ctx));
 }
 export const unmount = () => unmountLesson();
 export function onChange(e, ctx) {
@@ -69,10 +72,13 @@ export function onChange(e, ctx) {
 export function onInput(e) {
   if (mode === "checkin") checkin.onInput(e);
   else if (mode === "lesson") onLessonInput(e);
+  else if (mode === "hub" && e.target.matches("[data-gp-search]")) filterHub(e.target.closest(".gp-hub"), currentI);
 }
 export function onClick(e, ctx) {
   if (mode === "checkin") return checkin.onClick(e, ctx);
   if (mode === "lesson") return onLessonClick(e);
+  const filter = e.target.closest("[data-gp-filter]");
+  if (filter) return (selectHubFilter(filter, currentI), true);
   if (e.target.closest("[data-gp-key]")) return (printKey(grade, grade.lessons), true);
   if (e.target.closest("[data-gp-scope]")) {
     Promise.all(GRADES.map(withLessons)).then((all) => printScope(Object.fromEntries(all.map((g) => [g.key, g.lessons]))));
