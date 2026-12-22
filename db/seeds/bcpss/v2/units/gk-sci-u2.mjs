@@ -220,7 +220,7 @@ export default {
       payload: {
         items: [
           { sentences: ["I give a strong push.", "The ball rolls far."], connector: "so", model: "I give a strong push, so the ball rolls far." },
-          { sentences: ["I pull the wagon.", "It comes closer."], connector: "and", model: "I pull the wagon and it comes closer." },
+          { sentences: ["I pull the wagon.", "It comes closer."], connector: "and", model: "I pull the wagon, and it comes closer." },
           { sentences: ["The ball goes slowly.", "I gave a gentle push."], connector: "because", model: "The ball goes slowly because I gave a gentle push." },
           { sentences: ["I push the swing.", "It moves away."], connector: "so", model: "I push the swing, so it moves away." },
         ],

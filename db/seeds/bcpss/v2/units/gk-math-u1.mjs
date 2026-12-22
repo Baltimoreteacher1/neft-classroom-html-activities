@@ -226,7 +226,7 @@ export default {
         items: [
           { sentences: ["I count 4 bears.", "I count 2 cubs."], connector: "and", model: "I count 4 bears and 2 cubs." },
           { sentences: ["I know there are 5 crabs.", "I touched each crab once."], connector: "because", model: "I know there are 5 crabs because I touched each crab once." },
-          { sentences: ["The basket has zero pears.", "The bowl has 3 pears."], connector: "but", model: "The basket has zero pears but the bowl has 3 pears." },
+          { sentences: ["The basket has zero pears.", "The bowl has 3 pears."], connector: "but", model: "The basket has zero pears, but the bowl has 3 pears." },
           { sentences: ["I count to 6.", "I write the number."], connector: "then", model: "I count to 6, then I write the number." },
         ],
       },

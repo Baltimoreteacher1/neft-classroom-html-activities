@@ -226,7 +226,7 @@ export default {
           { sentences: ["I fill the ten frame.", "I add 3 extra ones."], connector: "then", model: "I fill the ten frame, then I add 3 extra ones." },
           { sentences: ["13 has 1 ten.", "13 has 3 ones."], connector: "and", model: "13 has 1 ten and 3 ones." },
           { sentences: ["The frame is full.", "It holds 10 counters."], connector: "because", model: "The frame is full because it holds 10 counters." },
-          { sentences: ["16 is a teen number.", "20 is not a teen number."], connector: "but", model: "16 is a teen number but 20 is not." },
+          { sentences: ["16 is a teen number.", "20 is not a teen number."], connector: "but", model: "16 is a teen number, but 20 is not." },
         ],
       },
     },

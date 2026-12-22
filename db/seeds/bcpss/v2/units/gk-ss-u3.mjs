@@ -216,7 +216,7 @@ export default {
       payload: {
         items: [
           { sentences: ["Long ago, people used candles.", "Today, people use light bulbs."], connector: "but", model: "Long ago, people used candles, but today people use light bulbs." },
-          { sentences: ["Grandma walked to school.", "Sam rides a bus."], connector: "but", model: "Grandma walked to school but Sam rides a bus." },
+          { sentences: ["Grandma walked to school.", "Sam rides a bus."], connector: "but", model: "Grandma walked to school, but Sam rides a bus." },
           { sentences: ["Both families eat together.", "Both families sing."], connector: "and", model: "Both families eat together and sing." },
           { sentences: ["Long ago, people wrote letters.", "Today, people send texts."], connector: "but", model: "Long ago, people wrote letters, but today people send texts." },
         ],

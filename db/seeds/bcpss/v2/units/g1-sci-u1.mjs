@@ -227,7 +227,7 @@ export default {
           { sentences: ["The drum vibrates.", "We hear sound."], connector: "so", model: "The drum vibrates, so we hear sound." },
           { sentences: ["We see a shadow.", "The book blocks light."], connector: "because", model: "We see a shadow because the book blocks light." },
           { sentences: ["The window is transparent.", "Light goes through."], connector: "so", model: "The window is transparent, so light goes through." },
-          { sentences: ["The door is opaque.", "I cannot see through it."], connector: "and", model: "The door is opaque and I cannot see through it." },
+          { sentences: ["The door is opaque.", "I cannot see through it."], connector: "and", model: "The door is opaque, and I cannot see through it." },
         ],
       },
     },

@@ -221,7 +221,7 @@ export default {
         items: [
           { wrong: "The sugar disappeared, so the mass dropped to zero.", options: ["The sugar dissolved, so the mass stayed the same.", "The sugar melted, so the mass dropped.", "The sugar vanished, so the mass doubled."], answer: 0, why: "Dissolved sugar is still in the water, so the total mass stays the same.", type: "wrong fact" },
           { wrong: "Matter was conserved.", options: ["Matter was conserved because I like the experiment.", "Matter was conserved because the mass was 140 grams before and after.", "Matter was conserved because the cup is clear."], answer: 1, why: "A strong claim needs evidence, and the scale numbers are the evidence.", type: "missing evidence" },
-          { wrong: "The ice evaporated into water.", options: ["The ice dissolved into water.", "The ice evaporated into water.", "The ice melted into water."], answer: 2, why: "Solid ice changing to liquid water is melting. Evaporating is liquid changing to gas.", type: "wrong word" },
+          { wrong: "The ice evaporated into water.", options: ["The ice dissolved into water.", "The ice condensed into water.", "The ice melted into water."], answer: 2, why: "Solid ice changing to liquid water is melting. Evaporating is liquid changing to gas.", type: "wrong word" },
           { wrong: "The mass stayed at 85 grams, so matter was destroyed.", options: ["The mass stayed at 85 grams, so we need a new scale.", "The mass stayed at 85 grams, so matter was not lost.", "The mass stayed at 85 grams, so matter was destroyed twice."], answer: 1, why: "The same mass before and after means no matter was lost.", type: "evidence does not match claim" },
         ],
       },

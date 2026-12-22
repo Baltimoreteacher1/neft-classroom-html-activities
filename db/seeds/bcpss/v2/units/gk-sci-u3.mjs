@@ -224,7 +224,7 @@ export default {
           { sentences: ["A frog is a living thing.", "It needs food."], connector: "because", model: "A frog is a living thing because it needs food." },
           { sentences: ["A rock is nonliving.", "It does not grow."], connector: "because", model: "A rock is nonliving because it does not grow." },
           { sentences: ["Plants need water.", "Plants need light."], connector: "and", model: "Plants need water and light." },
-          { sentences: ["The crab lives in the Bay.", "The Bay is its habitat."], connector: "and", model: "The crab lives in the Bay and the Bay is its habitat." },
+          { sentences: ["The crab lives in the Bay.", "The Bay is its habitat."], connector: "and", model: "The crab lives in the Bay, and the Bay is its habitat." },
         ],
       },
     },

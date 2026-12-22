@@ -218,7 +218,7 @@ export default {
           { sentences: ["Leo had no books.", "A truck came."], connector: "so", model: "Leo had no books, so a truck came." },
           { sentences: ["Ana was sad.", "She had no books."], connector: "because", model: "Ana was sad because she had no books." },
           { sentences: ["The boat came.", "The children cheered."], connector: "then", model: "The boat came, then the children cheered." },
-          { sentences: ["Sam read the book.", "He gave it back."], connector: "and", model: "Sam read the book and he gave it back." },
+          { sentences: ["Sam read the book.", "He gave it back."], connector: "and", model: "Sam read the book, and he gave it back." },
         ],
       },
     },

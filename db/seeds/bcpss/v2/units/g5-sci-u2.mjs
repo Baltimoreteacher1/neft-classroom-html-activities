@@ -130,7 +130,7 @@ export default {
           "When the bass dies, bacteria break it down.",
           "Nutrients go back into the water for algae to use.",
         ],
-        signals: ["First", "Next", "Then", "After that", "Finally", "As a result"],
+        signals: ["First", "Next", "Then", "After that", "Later", "Finally"],
       },
     },
     {

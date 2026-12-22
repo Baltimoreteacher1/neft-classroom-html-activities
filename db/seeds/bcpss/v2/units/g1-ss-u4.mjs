@@ -218,9 +218,9 @@ export default {
       payload: {
         items: [
           { sentences: ["A baker makes bread.", "A barber cuts hair."], connector: "whereas", model: "A baker makes bread whereas a barber cuts hair." },
-          { sentences: ["Bread is a good.", "A haircut is a service."], connector: "but", model: "Bread is a good but a haircut is a service." },
+          { sentences: ["Bread is a good.", "A haircut is a service."], connector: "but", model: "Bread is a good, but a haircut is a service." },
           { sentences: ["I save my money.", "I want a new book."], connector: "because", model: "I save my money because I want a new book." },
-          { sentences: ["I need food.", "I want a toy."], connector: "and", model: "I need food and I want a toy." },
+          { sentences: ["I need food.", "I want a toy."], connector: "and", model: "I need food, and I want a toy." },
         ],
       },
     },

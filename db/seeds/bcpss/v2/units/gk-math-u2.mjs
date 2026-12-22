@@ -224,10 +224,10 @@ export default {
       support: { l1_2: "Copy the model and change one number.", l3_4: "Join the sentences and read them aloud.", l5_6: "Join them, then write a new sentence with the same joining word." },
       payload: {
         items: [
-          { sentences: ["Pip has 7 shells.", "Kai has 4 shells."], connector: "but", model: "Pip has 7 shells but Kai has 4 shells." },
+          { sentences: ["Pip has 7 shells.", "Kai has 4 shells."], connector: "but", model: "Pip has 7 shells, but Kai has 4 shells." },
           { sentences: ["Pip has more shells.", "7 is greater than 4."], connector: "because", model: "Pip has more shells because 7 is greater than 4." },
           { sentences: ["Both bowls have 5 grapes.", "The bowls are equal."], connector: "so", model: "Both bowls have 5 grapes, so the bowls are equal." },
-          { sentences: ["The red bag has 8 blocks.", "The blue bag has fewer blocks."], connector: "and", model: "The red bag has 8 blocks and the blue bag has fewer blocks." },
+          { sentences: ["The red bag has 8 blocks.", "The blue bag has fewer blocks."], connector: "and", model: "The red bag has 8 blocks, and the blue bag has fewer blocks." },
         ],
       },
     },

@@ -219,7 +219,7 @@ export default {
         items: [
           { sentences: ["People need food.", "The grocer sells apples."], connector: "so", model: "People need food, so the grocer sells apples." },
           { sentences: ["People need a ride.", "The bus driver gives rides."], connector: "so", model: "People need a ride, so the bus driver gives rides." },
-          { sentences: ["The nurse helps people.", "The nurse has a job."], connector: "and", model: "The nurse helps people and the nurse has a job." },
+          { sentences: ["The nurse helps people.", "The nurse has a job."], connector: "and", model: "The nurse helps people, and the nurse has a job." },
           { sentences: ["I need shoes.", "My feet get cold."], connector: "because", model: "I need shoes because my feet get cold." },
         ],
       },

@@ -54,7 +54,7 @@ export default {
       materials: [],
       support: { l1_2: "Listen for numbers and the word council, then use the first frame.", l3_4: "Write the key words you hear, then rebuild four or five sentences.", l5_6: "Rebuild the whole text and add one sentence comparing a longhouse to your own home." },
       payload: {
-        text: "The Haudenosaunee lived in what is now New York. Their villages had long wooden houses, and many families shared each one. Five nations joined together in a confederacy. Their leaders met in councils and followed the Great Law of Peace. Today, Haudenosaunee people still keep their own leaders and traditions.",
+        text: "The Haudenosaunee lived in what is now New York. Their villages had longhouses, long wooden houses that many families shared. Five nations joined together in a confederacy. Their leaders met in councils and followed the Great Law of Peace. Today, Haudenosaunee people still keep their own leaders and traditions.",
         key_words: ["longhouse", "five nations", "confederacy", "councils", "Great Law"],
         frame: "The Haudenosaunee lived in ___. Five nations joined in a ___. Their leaders ___ and followed ___.",
         checks: ["villages had long wooden houses shared by many families", "five nations joined in a confederacy", "leaders met in councils", "they followed the Great Law of Peace"],

@@ -220,10 +220,10 @@ export default {
       support: { l1_2: "Copy the model and change one word.", l3_4: "Join the sentences and read them aloud.", l5_6: "Join them, then write a new sentence with the same joining word." },
       payload: {
         items: [
-          { sentences: ["The school is on the left.", "The park is on the right."], connector: "and", model: "The school is on the left and the park is on the right." },
-          { sentences: ["The pond is near the park.", "The lake is far away."], connector: "but", model: "The pond is near the park but the lake is far away." },
-          { sentences: ["A map is flat.", "A globe is round."], connector: "but", model: "A map is flat but a globe is round." },
-          { sentences: ["Blue shows water.", "Green shows land."], connector: "and", model: "Blue shows water and green shows land." },
+          { sentences: ["The school is on the left.", "The park is on the right."], connector: "and", model: "The school is on the left, and the park is on the right." },
+          { sentences: ["The pond is near the park.", "The lake is far away."], connector: "but", model: "The pond is near the park, but the lake is far away." },
+          { sentences: ["A map is flat.", "A globe is round."], connector: "but", model: "A map is flat, but a globe is round." },
+          { sentences: ["Blue shows water.", "Green shows land."], connector: "and", model: "Blue shows water, and green shows land." },
         ],
       },
     },

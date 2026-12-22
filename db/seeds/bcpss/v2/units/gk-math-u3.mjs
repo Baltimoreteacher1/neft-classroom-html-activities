@@ -226,7 +226,7 @@ export default {
       payload: {
         items: [
           { sentences: ["I have 3 cubes.", "I add 2 cubes."], connector: "then", model: "I have 3 cubes, then I add 2 cubes." },
-          { sentences: ["I have 4 grapes.", "You have 3 grapes."], connector: "and", model: "I have 4 grapes and you have 3 grapes." },
+          { sentences: ["I have 4 grapes.", "You have 3 grapes."], connector: "and", model: "I have 4 grapes, and you have 3 grapes." },
           { sentences: ["We have 7 grapes in all.", "4 plus 3 equals 7."], connector: "because", model: "We have 7 grapes in all because 4 plus 3 equals 7." },
           { sentences: ["I add 2 and 2.", "I get 4."], connector: "so", model: "I add 2 and 2, so I get 4." },
         ],

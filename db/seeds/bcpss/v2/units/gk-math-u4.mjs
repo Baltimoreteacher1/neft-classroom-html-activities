@@ -232,7 +232,7 @@ export default {
         items: [
           { sentences: ["I have 7 cubes.", "I take away 2 cubes."], connector: "then", model: "I have 7 cubes, then I take away 2 cubes." },
           { sentences: ["I know 5 are left.", "I took away 3 from 8."], connector: "because", model: "I know 5 are left because I took away 3 from 8." },
-          { sentences: ["8 minus 3 is 5.", "5 plus 3 is 8."], connector: "and", model: "8 minus 3 is 5 and 5 plus 3 is 8." },
+          { sentences: ["8 minus 3 is 5.", "5 plus 3 is 8."], connector: "and", model: "8 minus 3 is 5, and 5 plus 3 is 8." },
           { sentences: ["I took away all 6 cubes.", "Zero cubes are left."], connector: "so", model: "I took away all 6 cubes, so zero cubes are left." },
         ],
       },

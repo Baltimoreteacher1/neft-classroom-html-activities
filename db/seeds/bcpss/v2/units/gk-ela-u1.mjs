@@ -252,8 +252,8 @@ export default {
         items: [
           { sentences: ["The drum is loud.", "The drum is fun."], connector: "and", model: "The drum is loud and fun." },
           { sentences: ["I like the peach.", "The peach is sweet."], connector: "because", model: "I like the peach because it is sweet." },
-          { sentences: ["I see the cake.", "I smell the cake."], connector: "and", model: "I see the cake and I smell it." },
-          { sentences: ["The rock is rough.", "The pillow is soft."], connector: "but", model: "The rock is rough but the pillow is soft." },
+          { sentences: ["I see the cake.", "I smell the cake."], connector: "and", model: "I see the cake, and I smell it." },
+          { sentences: ["The rock is rough.", "The pillow is soft."], connector: "but", model: "The rock is rough, but the pillow is soft." },
         ],
       },
     },

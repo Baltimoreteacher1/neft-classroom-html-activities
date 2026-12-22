@@ -230,7 +230,7 @@ export default {
           { sentences: ["I add the ones.", "I add the tens."], connector: "then", model: "I add the ones, then I add the tens." },
           { sentences: ["I have 12 ones.", "I trade 10 ones for 1 ten."], connector: "so", model: "I have 12 ones, so I trade 10 ones for 1 ten." },
           { sentences: ["40 is a multiple of 10.", "It has 0 ones."], connector: "because", model: "40 is a multiple of 10 because it has 0 ones." },
-          { sentences: ["I jump 20 on the number line.", "I land on 50."], connector: "and", model: "I jump 20 on the number line and I land on 50." },
+          { sentences: ["I jump 20 on the number line.", "I land on 50."], connector: "and", model: "I jump 20 on the number line, and I land on 50." },
         ],
       },
     },

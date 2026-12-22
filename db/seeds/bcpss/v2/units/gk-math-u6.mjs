@@ -226,9 +226,9 @@ export default {
       payload: {
         items: [
           { sentences: ["A square has 4 sides.", "A square has 4 corners."], connector: "and", model: "A square has 4 sides and 4 corners." },
-          { sentences: ["A circle is flat.", "A sphere is solid."], connector: "but", model: "A circle is flat but a sphere is solid." },
+          { sentences: ["A circle is flat.", "A sphere is solid."], connector: "but", model: "A circle is flat, but a sphere is solid." },
           { sentences: ["A cube is a solid shape.", "You can hold it."], connector: "because", model: "A cube is a solid shape because you can hold it." },
-          { sentences: ["The elephant is heavier.", "The mouse is lighter."], connector: "and", model: "The elephant is heavier and the mouse is lighter." },
+          { sentences: ["The elephant is heavier.", "The mouse is lighter."], connector: "and", model: "The elephant is heavier, and the mouse is lighter." },
         ],
       },
     },

@@ -228,7 +228,7 @@ export default {
         items: [
           { sentences: ["Pizza is the favorite.", "Pizza has 9 votes."], connector: "because", model: "Pizza is the favorite because pizza has 9 votes." },
           { sentences: ["Dogs have 6 votes.", "Fish have 2 votes."], connector: "but", model: "Dogs have 6 votes, but fish have 2 votes." },
-          { sentences: ["Cats have 4 votes.", "Fish have 2 votes."], connector: "and", model: "Cats have 4 votes and fish have 2 votes." },
+          { sentences: ["Cats have 4 votes.", "Fish have 2 votes."], connector: "and", model: "Cats have 4 votes, and fish have 2 votes." },
           { sentences: ["Dogs have 2 more votes than cats.", "Dogs are the most popular."], connector: "so", model: "Dogs have 2 more votes than cats, so dogs are the most popular." },
         ],
       },

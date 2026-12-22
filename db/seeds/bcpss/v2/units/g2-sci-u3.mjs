@@ -241,7 +241,7 @@ export default {
           { sentences: ["Heavy rain fell.", "The soil washed away."], connector: "so", model: "Heavy rain fell, so the soil washed away." },
           { sentences: ["The hill lost soil.", "Rain ran down it."], connector: "because", model: "The hill lost soil because rain ran down it." },
           { sentences: ["Waves hit the cliff.", "The cliff gets smaller."], connector: "as a result", model: "Waves hit the cliff. As a result, the cliff gets smaller." },
-          { sentences: ["The ground shook.", "A crack opened in the road."], connector: "and", model: "The ground shook and a crack opened in the road." },
+          { sentences: ["The ground shook.", "A crack opened in the road."], connector: "and", model: "The ground shook, and a crack opened in the road." },
         ],
       },
     },
