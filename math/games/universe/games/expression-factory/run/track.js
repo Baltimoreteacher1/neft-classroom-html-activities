@@ -1,23 +1,21 @@
 // Factory Run — the runner's rules (Lesson 6-5). Pure and deterministic: no DOM, no three.js.
 //
 // Wren runs down a three-lane factory line. Every question step is one
-// segment: a prompt sign, a stretch of hazards, gears and power-ups, then a row
-// of answer gates, one card per lane. Running through the right gate packs the
-// crate (combo up, gears); a wrong gate shatters, gives the step's hint and the
-// same question comes round again with the cards in new lanes. Hazards never
-// end the run: a hit is a stumble (slow down, combo lost) unless a shield
-// takes it. Nothing counts down. The last stage is the Glitch Bot chase:
-// every right gate zaps the bot.
+// segment: hazards, gears and power-ups, then a shut gate. The student stamps
+// the answer on the console; a right stamp lifts the gate, a wrong one keeps it
+// shut, gives a hint and brings other numbers. Wren waits at a shut gate for as
+// long as the student likes. Hazards never end the run. The last stage is the
+// Glitch Bot chase: every right stamp zaps the bot.
 
-import { RUN_EXTRA, WORD_ROOMS } from "./quiz.js";
+import { check, makeItem, mechanicOf, STAGE_KINDS } from "./questions.js";
 
 export const LANES = [-2.6, 0, 2.6];
 export const STAGES = [
-  { id: "words-add", key: "stageWordsAdd", items: [...WORD_ROOMS[0], ...RUN_EXTRA[0]] },
-  { id: "words-mul", key: "stageWordsMul", items: [...WORD_ROOMS[1], ...RUN_EXTRA[1]] },
-  { id: "substitute", key: "stageSubstitute", items: WORD_ROOMS[2] },
-  { id: "two-step", key: "stageTwoStep", items: WORD_ROOMS[3] },
-  { id: "boss", key: "stageBoss", items: WORD_ROOMS[4], boss: true },
+  { id: "words-add", key: "stageWordsAdd" },
+  { id: "words-mul", key: "stageWordsMul" },
+  { id: "substitute", key: "stageSubstitute" },
+  { id: "two-step", key: "stageTwoStep" },
+  { id: "boss", key: "stageBoss", boss: true },
 ];
 
 export const FEEL = {
@@ -29,9 +27,10 @@ export const FEEL = {
   slideT: 0.75,
   laneRate: 14, // lane changes per second of travel (eased)
   stumbleT: 0.9,
-  gateGap: 38, // prompt sign to gate row
-  lead: 14, // first hazard after the sign
-  afterGate: 10, // next sign after a gate row
+  gateGap: 38, // segment start to gate
+  lead: 14, // first hazard after the segment start
+  afterGate: 10, // next segment after a gate
+  stop: 4, // Wren waits this far before a shut gate
 };
 
 /** Small deterministic generator (mulberry32). */
@@ -46,10 +45,15 @@ export function rng(seed) {
   };
 }
 
-export function newRun(stage, { pace = "chill", seed = 7 } = {}) {
+/** `deals` is saved by the page: numbers already tried are not dealt again. */
+export function newRun(stage, { pace = "chill", seed = 7, numbers = seed, deals = {} } = {}) {
   const s = {
     stage,
-    items: STAGES[stage].items,
+    total: STAGE_KINDS[stage].length,
+    numbers,
+    deals,
+    item: null,
+    held: 0,
     boss: !!STAGES[stage].boss,
     at: 0,
     step: 0,
@@ -83,36 +87,20 @@ export function newRun(stage, { pace = "chill", seed = 7 } = {}) {
   return s;
 }
 
-export const stepOf = (s) => (s.done ? null : s.items[s.at].steps[s.step]);
+const keyOf = (s) => `${STAGES[s.stage].id}:${s.at}`;
+const deal = (s) => makeItem(s.stage, s.at, s.numbers, s.deals[keyOf(s)] | 0);
 
-/** Lay out one question segment starting at z0: sign, hazards, gears, power-up, gate row. */
+/** The step the student is on: "expr" | "sub" | "mult" | "value". */
+export const askOf = (s) => (s.done ? null : s.item.steps[s.step]);
+
+/** Lay out one question segment starting at z0: hazards, gears, power-up, gate. */
 function spawnSegment(s, z0) {
-  const st = stepOf(s);
-  if (!st) return;
+  if (s.done) return;
+  s.item ||= deal(s);
   const r = s.rand;
   const seg = ++s.seq;
-  s.objs.push({ kind: "sign", z: z0, seg, at: s.at, step: s.step });
   const gateZ = z0 + FEEL.gateGap;
-  // Cards go to lanes in a rotating order, so a repeat puts them somewhere new.
-  const order = [0, 1, 2];
-  const turn = (seg + Math.floor(r() * 3)) % 3;
-  for (let k = 0; k < turn; k++) order.push(order.shift());
-  const lanes = st.choices.length === 2 ? [order[0], order[2]].sort() : order;
-  st.choices.forEach((choice, k) =>
-    s.objs.push({
-      kind: "gate",
-      z: gateZ,
-      lane: lanes[k],
-      choice,
-      right: choice === st.answer,
-      seg,
-    }),
-  );
-  // With two cards, the third lane is walled off.
-  if (st.choices.length === 2) {
-    const free = [0, 1, 2].find((l) => !lanes.includes(l));
-    s.objs.push({ kind: "wall", z: gateZ, lane: free, seg });
-  }
+  s.objs.push({ kind: "gate", z: gateZ, seg });
   // Hazards between the sign and the gates; never two in one row that close every lane.
   // Chill keeps it simple: one crate or low bar at a time, no pipes, more room.
   const chill = s.pace === "chill";
@@ -149,12 +137,12 @@ function spawnSegment(s, z0) {
 }
 
 const hazard = (k) =>
-  k === "barrier" || k === "pipe" || k === "block" || k === "orb" || k === "wall";
+  k === "barrier" || k === "pipe" || k === "block" || k === "orb";
 
-/** Input: "left" | "right" | "jump" | "slide" | a lane number 0-2 (pick a card by number). */
+/** Input: "left" | "right" | "jump" | "slide" | a lane 0-2 | { answer: text }. */
 export function input(s, cmd) {
   if (s.done) return;
-  if (cmd && typeof cmd === "object" && "pick" in cmd) return pickCard(s, cmd.pick);
+  if (cmd && typeof cmd === "object" && "answer" in cmd) return answer(s, cmd.answer);
   if (cmd === "left") s.lane = Math.max(0, s.lane - 1);
   else if (cmd === "right") s.lane = Math.min(2, s.lane + 1);
   else if (cmd === "jump" && s.y === 0) {
@@ -171,52 +159,67 @@ export function setBoost(s, boost) {
   if (FEEL.boosts.includes(boost)) s.boost = boost;
 }
 
-/** The gate row the player is running toward. */
-function nextRow(s) {
-  const ahead = s.objs.filter((o) => o.kind === "gate" && !o.passed && o.z > s.dist);
-  if (!ahead.length) return [];
-  const z = Math.min(...ahead.map((o) => o.z));
-  return ahead.filter((o) => o.z === z);
-}
+/** The shut gate ahead. */
+export const nextGate = (s) => s.objs.find((o) => o.kind === "gate" && !o.passed);
 
-/**
- * Answer from the cards: the right card blasts its gate open at once (and steers
- * into that lane, with a quick-pick bonus); a wrong card breaks that gate, gives
- * the hint, and the row stays to pick again. Events wait for the next tick.
- */
-function pickCard(s, lane) {
-  const g = nextRow(s).find((o) => o.lane === lane);
-  if (!g || g.broken) return;
+/** A stamp on the console. Events wait for the next tick. */
+function answer(s, text) {
+  const gate = nextGate(s);
+  if (!gate) return;
   const ev = s.pending;
-  if (!g.right) {
-    const st = stepOf(s);
-    const item = s.items[s.at];
-    g.broken = 1;
-    s.tries++;
-    s.combo = 0;
-    s.hint = st.ask;
-    ev.push({
-      type: "gate",
-      ok: false,
-      card: 1,
-      choice: g.choice,
-      lane,
-      z: g.z,
-      ask: st.ask,
-      misconception: st.slips?.[g.choice],
-      mechanic: item.mechanic,
-      prompt: item.show || item.phrase.en,
-    });
+  const item = s.item;
+  const ask = askOf(s);
+  const r = check(item, s.step, text);
+  if (r.refuse) {
+    ev.push({ type: "refuse", key: r.refuse });
     return;
   }
-  s.lane = lane;
-  const early = g.z - s.dist > 8;
-  ev.push({ type: "blast", lane, z: g.z });
-  passGate(s, g, ev);
-  if (early) {
-    s.gears += 3;
-    ev.push({ type: "quick", gears: 3 });
+  // These numbers have been tried, right or wrong.
+  s.deals[keyOf(s)] = item.deal + 1;
+  const base = {
+    type: "gate",
+    ok: r.ok,
+    ask,
+    choice: String(text),
+    lane: s.lane,
+    z: gate.z,
+    mechanic: mechanicOf(item),
+    misconception: r.misconception,
+    prompt: item.show || item.phrase.en,
+  };
+  if (!r.ok) {
+    s.tries++;
+    s.combo = 0;
+    s.step = 0;
+    s.item = deal(s);
+    s.hint = { ask, kind: item.key, again: s.tries > 1 };
+    ev.push(base);
+    return;
   }
+  s.hint = null;
+  s.combo++;
+  s.best = Math.max(s.best, s.combo);
+  const mult = Math.min(4, 1 + Math.floor(s.combo / 3));
+  s.gears += 5 * mult * (s.doubleT > 0 ? 2 : 1);
+  gate.passed = 1;
+  s.held = 0;
+  ev.push({ type: "blast", lane: s.lane, z: gate.z }, { ...base, combo: s.combo, mult });
+  if (s.step < item.steps.length - 1) s.step++;
+  else {
+    if (!s.tries) s.firstTry++;
+    s.tries = 0;
+    s.step = 0;
+    s.at++;
+    if (s.boss) s.bossHp = 1 - s.at / s.total;
+    ev.push({ type: "crate", n: s.at, total: s.total, boss: s.boss });
+    if (s.at === s.total) {
+      s.done = 1;
+      ev.push({ type: "stageDone", firstTry: s.firstTry, total: s.total, gears: s.gears, best: s.best });
+      return;
+    }
+    s.item = null;
+  }
+  spawnSegment(s, gate.z + FEEL.afterGate);
 }
 
 /** Hit by a hazard: the shield takes it, otherwise a stumble and the combo is gone. */
@@ -232,84 +235,24 @@ function hit(s, o, ev) {
   ev.push({ type: "stumble", kind: o.kind, z: o.z, lane: o.lane });
 }
 
-/** Run through a gate: right packs the step, wrong repeats the question. */
-function passGate(s, o, ev) {
-  const st = stepOf(s);
-  const item = s.items[s.at];
-  const last = s.step === item.steps.length - 1;
-  for (const g of s.objs)
-    if (g.seg === o.seg && (g.kind === "gate" || g.kind === "wall")) g.passed = 1;
-  if (!o.right) {
-    s.tries++;
-    s.combo = 0;
-    s.hint = st.ask;
-    ev.push({
-      type: "gate",
-      ok: false,
-      choice: o.choice,
-      lane: o.lane,
-      z: o.z,
-      ask: st.ask,
-      misconception: o.choice ? st.slips?.[o.choice] : undefined,
-      mechanic: item.mechanic,
-      prompt: item.show || item.phrase.en,
-    });
-    spawnSegment(s, o.z + FEEL.afterGate);
-    return;
-  }
-  s.hint = null;
-  s.combo++;
-  s.best = Math.max(s.best, s.combo);
-  const mult = Math.min(4, 1 + Math.floor(s.combo / 3));
-  s.gears += 5 * mult * (s.doubleT > 0 ? 2 : 1);
-  ev.push({
-    type: "gate",
-    ok: true,
-    choice: o.choice,
-    lane: o.lane,
-    z: o.z,
-    ask: st.ask,
-    combo: s.combo,
-    mult,
-    mechanic: item.mechanic,
-    prompt: item.show || item.phrase.en,
-  });
-  if (!last) s.step++;
-  else {
-    if (!s.tries) s.firstTry++;
-    s.tries = 0;
-    s.step = 0;
-    s.at++;
-    if (s.boss) s.bossHp = 1 - s.at / s.items.length;
-    ev.push({ type: "crate", n: s.at, total: s.items.length, boss: s.boss });
-    if (s.at === s.items.length) {
-      s.done = 1;
-      ev.push({
-        type: "stageDone",
-        firstTry: s.firstTry,
-        total: s.items.length,
-        gears: s.gears,
-        best: s.best,
-      });
-      return;
-    }
-  }
-  spawnSegment(s, o.z + FEEL.afterGate);
-}
-
 /** Advance the run by dt seconds; returns the events of this step. */
 export function tick(s, dt) {
   const ev = s.pending.splice(0);
   if (s.done) return ev;
-  // Ease off just before a gate row, so there is time to read the cards.
-  const gate = s.objs.find((o) => o.kind === "gate" && !o.passed && o.z > s.dist && o.z - s.dist < 12);
-  const speed = s.speed * s.boost * (s.stumbleT > 0 ? 0.45 : 1) * (gate ? 0.6 : 1);
+  const gate = nextGate(s);
+  const speed = s.speed * s.boost * (s.stumbleT > 0 ? 0.45 : 1) * (gate && gate.z - s.dist < 12 ? 0.6 : 1);
   if (s.stumbleT > 0) s.stumbleT = Math.max(0, s.stumbleT - dt);
   if (s.slideT > 0) s.slideT = Math.max(0, s.slideT - dt);
   if (s.magnetT > 0) s.magnetT = Math.max(0, s.magnetT - dt);
   if (s.doubleT > 0) s.doubleT = Math.max(0, s.doubleT - dt);
   const before = s.dist;
   s.dist += speed * dt;
+  // A shut gate is a wall with all the patience in the world.
+  s.held = 0;
+  if (gate && s.dist >= gate.z - FEEL.stop) {
+    s.dist = Math.max(before, gate.z - FEEL.stop);
+    s.held = 1;
+  }
   // Lane easing and the jump arc.
   const tx = LANES[s.lane];
   s.x += (tx - s.x) * Math.min(1, dt * FEEL.laneRate);
@@ -331,10 +274,6 @@ export function tick(s, dt) {
     if (o.gone || o.passed) continue;
     if (o.kind === "gear" && s.magnetT > 0 && o.z > before && o.z - s.dist < 6) o.lane = lane;
     if (!(o.z > before && o.z <= s.dist)) continue;
-    if (o.kind === "gate") {
-      if (o.lane === lane) passGate(s, o, ev);
-      continue;
-    }
     if (o.lane !== lane) continue;
     if (o.kind === "gear") {
       o.gone = 1;
@@ -346,10 +285,6 @@ export function tick(s, dt) {
       if (o.power === "magnet") s.magnetT = 10;
       if (o.power === "double") s.doubleT = 10;
       ev.push({ type: "power", power: o.power });
-    } else if (o.kind === "wall") {
-      // The walled lane in a two-card row: a stumble, and the question comes again.
-      hit(s, o, ev);
-      passGate(s, { ...o, right: false, choice: null }, ev);
     } else if (hazard(o.kind)) {
       const clear =
         (o.kind === "barrier" && s.y > 0.75) ||

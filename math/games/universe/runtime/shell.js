@@ -55,6 +55,7 @@ import {
   saveGame,
   saveSettings,
   saveStatus,
+  LAYOUT,
   settleLevels,
   siteLang,
 } from "./save.js";
@@ -486,6 +487,7 @@ export class UniverseGame extends HTMLElement {
             level: this.levelIndex,
             id: e.id,
             snapshot: this.subject.snapshot(),
+            layout: LAYOUT[this.def.id],
           };
           this.persist();
           this.toast(this.t("checkpointHit"));
