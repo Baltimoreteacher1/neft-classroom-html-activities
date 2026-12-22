@@ -3185,6 +3185,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/math/fluency-lab/arcade/",
+    title: "Fluency Arcade · Math Fluency Lab",
+    category: "Math Tool",
+    unit: null,
+  },
+  {
     path: "/math/fluency-lab/family-adventure/",
     title: "Family Math Expedition | Expedición matemática en familia",
     category: "Math Tool",

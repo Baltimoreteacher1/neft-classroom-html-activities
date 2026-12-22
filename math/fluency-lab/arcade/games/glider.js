@@ -77,7 +77,7 @@ export function play(ctx) {
     s.glider.position.x = s.x;
     s.glider.position.z = s.z;
     s.glider.rotation.z = s.tilt;
-    stage.camera.position.set(s.x * 0.35, 3.1, s.z + 8.4);
+    stage.camera.position.set(s.x * 0.35, 3.1, s.z + 7.2);
     stage.camera.lookAt(s.x * 0.2, 1.4, s.z - 12);
     stage.sun.position.set(s.x - 7, 14, s.z + 9);
     stage.sun.target.position.set(s.x, 0, s.z);
@@ -93,13 +93,13 @@ export function play(ctx) {
     world.gates = q.choices.map((choice, i) => {
       const color = colors[i];
       const ring = mesh(new Ring(1.55, 0.16, 10, 32), smooth(color, { emissive: color, emissiveIntensity: 0.2 }));
-      const board = sign(pick(choice.text), { height: 0.92, wide: 3, line: color });
-      board.position.set(0, 2.25, 0.1);
+      const board = sign(pick(choice.text), { height: 1.45, wide: 2.6, line: color, size: 0.6 });
+      board.position.set(0, 2.5, 0.1);
       // An invisible disc makes the whole gate easy to tap.
       const pad = new THREE.Mesh(new THREE.CircleGeometry(1.7, 20), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.12, color, depthWrite: false }));
       const root = group(ring, board, pad);
       root.scale.setScalar(width < 4 ? 0.78 : 1);
-      root.position.set(laneX(i), 0.6, -index * LEG - 14);
+      root.position.set(laneX(i), 0.6, -index * LEG - 11);
       stage.scene.add(root);
       return { i, root, open: true };
     });

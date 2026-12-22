@@ -43,7 +43,7 @@ export function play(ctx) {
     const w = { tiles, plan, homes: [] };
     stage.fit((aspect) => {
       const back = aspect < 0.9 ? 27 : aspect < 1.3 ? 23 : 19.5;
-      stage.camera.position.set(0, back * 0.86, back * 0.62);
+      stage.camera.position.set(0, back * 0.96, back * 0.42);
       stage.camera.lookAt(0, 0, 0.5);
     });
     stage.onHover(() => tiles, (h) => { if (h && phase === "place" && human()) { move(h.object.userData.x, h.object.userData.z); } });
@@ -84,7 +84,7 @@ export function play(ctx) {
     city = claim(city, x, z, l, w, owner);
     built.push({ l, w, owner });
     if (!world) return ctx.wait(300);
-    const h = 0.7 + Math.min(2.4, (l * w) / 9);
+    const h = 0.4 + Math.min(0.7, (l * w) / 28);
     const g = group();
     for (let i = 0; i < l; i += 1) for (let j = 0; j < w; j += 1) {
       const tall = h * (0.75 + (((x + i) * 7 + (z + j) * 5) % 5) * 0.09);

@@ -62,7 +62,7 @@ export function play(ctx) {
     const span = (level.max - level.min + 2) * GAP;
     const half = Math.tan((stage.camera.fov * Math.PI) / 360);
     const all = span / (2 * half * w.aspect);
-    const back = wide ? all : Math.min(all, 26);
+    const back = wide ? all : Math.min(all, 17);
     const focus = wide ? 0 : x + Math.sign(X(level.goal) - x) * Math.min(3.2, Math.abs(X(level.goal) - x) / 2);
     stage.camera.position.set(focus, back * 0.34 + 1.5, back * 0.94);
     stage.camera.lookAt(focus, wide ? 0.9 : 0.6, 0);
@@ -82,7 +82,7 @@ export function play(ctx) {
       const storm = level.storms.includes(p);
       const top = mesh(new Tube(0.74, 0.62, 0.42, 10), storm ? "#7b8796" : p === 0 && level.min < 0 ? "#ffe2a0" : (p - level.min) % 2 ? "#78c470" : "#8fd07f", [X(p), -0.2, 0], { receive: true });
       const text = level.text(p);
-      const plate = sign(text, { height: 0.62, wide: text.length > 3 ? 2.1 : 1.6, size: 0.74 });
+      const plate = sign(text, { height: 0.8, wide: text.length > 3 ? 2.05 : 1.5, size: 0.74 });
       plate.position.set(X(p), 0.02, 0.98);
       plate.rotation.x = -0.5;
       if (text.length > 3) plate.position.z += (p - level.min) % 2 ? 0.72 : 0;
