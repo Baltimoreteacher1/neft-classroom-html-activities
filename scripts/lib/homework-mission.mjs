@@ -239,6 +239,23 @@ export function renderReflect({ lessonId, next, prereq, question, studio = "" })
     `<a class="fm-btn fm-btn--block hw-next-link${cls}" href="${esc(href)}"${extra}><span class="lang-en">${esc(en)}</span><span class="lang-es" lang="es">${esc(es)}</span></a>`;
   const pairText = (p) => bi(p?.en, p?.es);
   const investigation = renderFamilyInvestigation(lessonId);
+  /* Units 1 and 10 keep the full list; elsewhere one next step is in view and the rest is folded. */
+  const calm = !/^(1|10)-/.test(lessonId);
+  const all = [
+    `<button type="button" class="fm-btn fm-btn--block fm-btn--primary" data-celebrate-mission ${act("openOptionalStop", "apply")}><span aria-hidden="true">🌎</span> <span class="lang-en">Launch Family Math Mission (3-stage challenge)</span><span class="lang-es" lang="es">Iniciar Misión Matemática Familiar (reto de 3 etapas)</span></button>`,
+    `<button type="button" class="fm-btn fm-btn--block fm-btn--primary" data-celebrate-photo ${act("openOptionalStop", "photobooth")}><span aria-hidden="true">📸</span> <span class="lang-en">Take your victory photo</span><span class="lang-es" lang="es">Tomen su foto de victoria</span></button>`,
+    `<button type="button" class="fm-btn fm-btn--block fm-btn--primary" data-celebrate-games ${act("openOptionalStop", "play")}><span aria-hidden="true">🎮</span> <span class="lang-en">Play a practice game</span><span class="lang-es" lang="es">Jugar un juego de práctica</span></button>`,
+    `<button type="button" class="fm-btn fm-btn--block" data-celebrate-challenge ${act("hwStartChallengeRound")}><span aria-hidden="true">⭐</span> <span class="lang-en">Challenge round (deeper problems)</span><span class="lang-es" lang="es">Ronda de reto (problemas más profundos)</span></button>`,
+    `${studio ? link(studio, "Practice Studio: interactive practice at three levels", "Estudio de práctica: práctica interactiva en tres niveles", "", " data-practice-studio") : ""}`,
+    `<button type="button" class="fm-btn fm-btn--block" ${act("fpPracticeMore")}><span class="lang-en">Practice more (new problems)</span><span class="lang-es" lang="es">Más práctica (problemas nuevos)</span></button>`,
+    `${next ? link(next.href, `Next lesson: ${next.en}`, `Siguiente lección: ${next.es}`, " fm-btn--primary", ` data-next-lesson="${esc(next.id)}"`) : ""}`,
+    `${prereq ? link(prereq.href, `Review first: ${prereq.en}`, `Repasar primero: ${prereq.es}`, "", " data-mission-prereq hidden") : ""}`,
+    `${lessonPage ? link(lessonPage, "Back to the lesson", "Volver a la lección") : ""}`,
+    `${link("/families/", "All lessons", "Todas las lecciones")}`,
+  ];
+  const shown = [all[6], all[7], all[2], all[8]];
+  const folded = [all[0], all[1], all[3], all[4], all[5], all[9]];
+  const rows = (list) => list.filter(Boolean).join("\n        ");
   return `
     <section class="mission-block hw-reflect fp-finish" id="hw_reflect" aria-labelledby="hw_reflect_title">
       ${stepHead(5, "Finish", "Terminar", "Celebrate what you did, see what it showed, then take one next step or stop here.", "Celebren lo que hicieron, vean lo que mostró y den un siguiente paso o paren aquí.")}
@@ -251,20 +268,12 @@ export function renderReflect({ lessonId, next, prereq, question, studio = "" })
       ${/^(1|10)-/.test(lessonId) ? `<div class="hw-math-win fp-card" id="hw_math_win" data-math-win hidden></div>` : "" /* "What happened today" already says this in plain words, from what was recorded */}
       ${question?.en ? `<aside class="fp-family" aria-label="${esc("Family question")}"><p class="fp-label">${bi("Talk about it (optional)", "Conversen (opcional)")}</p><p>${pairText(question)}</p></aside>` : ""}
       <div class="hw-next-actions fp-actions">
-        <button type="button" class="fm-btn fm-btn--block fm-btn--primary" data-celebrate-mission ${act("openOptionalStop", "apply")}><span aria-hidden="true">🌎</span> <span class="lang-en">Launch Family Math Mission (3-stage challenge)</span><span class="lang-es" lang="es">Iniciar Misión Matemática Familiar (reto de 3 etapas)</span></button>
-        <button type="button" class="fm-btn fm-btn--block fm-btn--primary" data-celebrate-photo ${act("openOptionalStop", "photobooth")}><span aria-hidden="true">📸</span> <span class="lang-en">Take your victory photo</span><span class="lang-es" lang="es">Tomen su foto de victoria</span></button>
-        <button type="button" class="fm-btn fm-btn--block fm-btn--primary" data-celebrate-games ${act("openOptionalStop", "play")}><span aria-hidden="true">🎮</span> <span class="lang-en">Play a practice game</span><span class="lang-es" lang="es">Jugar un juego de práctica</span></button>
-        <button type="button" class="fm-btn fm-btn--block" data-celebrate-challenge ${act("hwStartChallengeRound")}><span aria-hidden="true">⭐</span> <span class="lang-en">Challenge round (deeper problems)</span><span class="lang-es" lang="es">Ronda de reto (problemas más profundos)</span></button>
-        ${studio ? link(studio, "Practice Studio: interactive practice at three levels", "Estudio de práctica: práctica interactiva en tres niveles", "", " data-practice-studio") : ""}
-        <button type="button" class="fm-btn fm-btn--block" ${act("fpPracticeMore")}><span class="lang-en">Practice more (new problems)</span><span class="lang-es" lang="es">Más práctica (problemas nuevos)</span></button>
-        ${next ? link(next.href, `Next lesson: ${next.en}`, `Siguiente lección: ${next.es}`, " fm-btn--primary", ` data-next-lesson="${esc(next.id)}"`) : ""}
-        ${prereq ? link(prereq.href, `Review first: ${prereq.en}`, `Repasar primero: ${prereq.es}`, "", " data-mission-prereq hidden") : ""}
-        ${lessonPage ? link(lessonPage, "Back to the lesson", "Volver a la lección") : ""}
-        ${link("/families/", "All lessons", "Todas las lecciones")}
+        ${rows(calm ? shown : all)}
       </div>
       <details class="fp-optional fp-more">
         <summary>${bi("More to do (optional)", "Más para hacer (opcional)")}</summary>
         ${investigation ? `${investigation}\n        ` : ""}<div class="hw-next-actions fp-actions">
+          ${calm ? rows(folded) : ""}
           <button type="button" class="fm-btn fm-btn--block hw-next-link" ${act("switchHomeworkTab", "check")}>${bi("Practice again", "Practicar otra vez")}</button>
           <button type="button" class="fm-btn fm-btn--block hw-next-link" data-open-sheet="hw_explore_sheet" aria-haspopup="dialog">${bi("Explore more", "Explorar más")}</button>
           ${investigation ? "" : `${link(`/curriculum/family-connections/math-studio/?lesson=${encodeURIComponent(lessonId)}`, "Family Math Studio: build and test an idea", "Estudio familiar: crear y probar una idea")}\n          `}<button type="button" class="fm-btn fm-btn--block hw-next-link" ${act("resetWorksheet")}>${bi("Start this practice over", "Empezar esta práctica de nuevo")}</button>

@@ -813,8 +813,8 @@ export const LESSON_MODELS = {
   "6-3": {
     ...fam("exponents", { mode: "powers", base: 2, exponent: 3, maxExponent: 5, compare: true }),
     ...lead(
-      "Double and multiply quantities step by step. Compare repeated multiplication (b^n) with the multiplier trap (b × n).",
-      "Duplica y multiplica cantidades paso a paso. Compara la multiplicación repetida (b^n) con la trampa de multiplicar (b × n).",
+      "Double and multiply quantities step by step. Compare repeated multiplication (bⁿ) with the multiplier trap (b × n).",
+      "Duplica y multiplica cantidades paso a paso. Compara la multiplicación repetida (bⁿ) con la trampa de multiplicar (b × n).",
     ),
     part2: {
       config: { mode: "powers", base: 3, exponent: 3, maxExponent: 5, compare: true },

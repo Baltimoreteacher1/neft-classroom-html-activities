@@ -1,0 +1,93 @@
+/* Momentum and phone fit (homework-lab.momentum.js). */
+html[data-hw-momentum] .hw-next-cta {
+  margin-block: 0.75rem 0;
+}
+html[data-hw-momentum][data-hw-lab] #hw_panel_check .hw-next-cta button.fm-btn {
+  background: #14655f;
+  border-color: #14655f;
+  color: #fff;
+}
+html[data-hw-momentum] .hw-next-left {
+  margin: 0.35rem 0 0.75rem;
+  text-align: center;
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+}
+@media screen {
+  html[data-hw-momentum] [data-lab-view-off] {
+    display: none !important;
+  }
+}
+@media print {
+  .hw-views,
+  .hw-next-left {
+    display: none !important;
+  }
+}
+.hw-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-block: 0.25rem 0.5rem;
+}
+.hw-views[hidden] {
+  display: none;
+}
+.hw-views button {
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid #1d3553;
+  border-radius: 999px;
+  background: #fff;
+  color: #1d3553;
+  font: 700 var(--fm-fs-sm) / 1.2 var(--lab-body);
+  cursor: pointer;
+}
+.hw-views button[aria-pressed="true"] {
+  background: #1d3553;
+  color: #fff;
+}
+.hw-views button:focus-visible {
+  outline: 3px solid #b26b00;
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  html[data-hw-momentum] .fm-model table :is(th, td) {
+    padding: 0.4rem 0.3rem;
+    font-size: var(--fm-fs-sm);
+    overflow-wrap: anywhere;
+  }
+  html[data-hw-momentum] #fp_sets_nav {
+    position: relative;
+  }
+  html[data-hw-momentum] #fp_sets_nav .fp-nav-arrow {
+    position: absolute;
+    inset-block-end: 0;
+    margin: 0;
+  }
+  html[data-hw-momentum] #fp_sets_nav .fp-nav-arrow:first-child {
+    inset-inline-start: 0;
+  }
+  html[data-hw-momentum] #fp_sets_nav .fp-nav-arrow:last-of-type {
+    inset-inline-end: 0;
+  }
+  html[data-hw-momentum] .hw-trail__status {
+    min-height: 44px;
+    padding-inline: 52px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hw-momentum] .hw-trail__dot:is([data-state="done"], [data-state="fixed"]) i {
+    animation: hw-dot-pop 0.45s ease-out;
+  }
+}
+@keyframes hw-dot-pop {
+  50% {
+    transform: scale(1.35);
+  }
+}

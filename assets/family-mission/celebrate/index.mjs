@@ -175,7 +175,9 @@ export function mountCelebration(host, data, hooks = {}) {
         </div>
 
         ${d.done > 0 ? "" : `<p class="fm-ce-go"><button type="button" class="fm-btn fm-btn--primary fm-btn--lg" data-ce-go>${bi("Go to the problems", "Ir a los problemas")}</button></p>`}
-        <ul class="fm-ce-stats" aria-label="${esc("Tonight in numbers")}">
+        ${
+          d.done + d.bonus > 0 || /^(1|10)$/.test(document.documentElement.getAttribute("data-unit") || "")
+            ? `<ul class="fm-ce-stats" aria-label="${esc("Tonight in numbers")}">
           <li><strong>${d.done}/${d.goal}</strong><span>${bi("solved", "resueltos")}</span></li>
           <li><strong>${d.firstTry}</strong><span>${bi("first try", "a la primera")}</span></li>
           <li><strong>${d.fixed}</strong><span>${bi("mistakes fixed", "errores corregidos")}</span></li>
@@ -219,7 +221,9 @@ export function mountCelebration(host, data, hooks = {}) {
             <li><strong>${trophy.streak}</strong><span>${bi(trophy.streak === 1 ? "day in a row" : "days in a row", trophy.streak === 1 ? "día seguido" : "días seguidos")}</span></li>
           </ul>
           <p class="fm-ce-note">${bi("Saved only on this device.", "Se guarda solo en este dispositivo.")}</p>
-        </div>
+        </div>`
+            : ""
+        }
       </section>`;
     wire();
     return { earned, trophy };
