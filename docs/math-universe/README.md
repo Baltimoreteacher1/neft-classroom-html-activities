@@ -39,6 +39,7 @@ Rendering, audio, particles, camera and DOM read the world and never write it.
 | `art.js`        | palette, backdrops, the two recurring characters (Wren, Ori), plates and labels                                                                                                                                       |
 | `shell.js`      | `UniverseGame` base element: lifecycle, loop, HUD, instrument panel, decisions, evidence, saves                                                                                                                       |
 | `panels.js`     | title, pause, settings, key bindings, level complete, Time Machine, Reality Shift, prediction, explanation                                                                                                            |
+| `layout.js`     | the stage shape for each screen: wide 16:9, phone portrait (`stack`), phone landscape (`side`). `W` and `H` change with it, so read them while drawing and never cache them |
 | `chrome.js`     | shared strings (EN/ES), stylesheet, template, `el()`                                                                                                                                                                  |
 
 ## Writing a game
@@ -63,10 +64,13 @@ class MyGame extends UniverseGame {
   interact(target) {}                   // this.openPanel(title, build)
   objective(world) {}                   // one HUD line
   describe(world) {}                    // canvas aria-label
+  aim() {}                              // optional: refine the phone camera; call super.aim(), read this.view.mode
   nextStop(world) {}                    // "Guide me there": { id, x, y, what } | null
 }
 define("ewl-my-game", MyGame);
 ```
+
+In a string, `{use}` and `{jump}` become the key or touch button this student has. Never write a key name.
 
 ### Decisions and outcomes
 

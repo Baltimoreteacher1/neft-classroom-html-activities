@@ -46,6 +46,16 @@ export async function drive({ host, u, fail, axe }) {
     });
   };
 
+  // The garden's words must be readable: the HUD's objective box may not cover the sign.
+  const gap = await u(() => {
+    const g = window.__universe;
+    const box = g.$("objective").getBoundingClientRect();
+    const c = g.canvas.getBoundingClientRect();
+    const signTop = c.top + ((142 - g.camera.y) * c.height) / 540;
+    return Math.round(signTop - box.bottom);
+  });
+  if (gap < 0) fail(`the objective box covers the garden's sign by ${-gap}px`);
+
   let r = await room(0);
   await setRule(r, 0, "<", 8);
   await axe("gate");
@@ -58,6 +68,11 @@ export async function drive({ host, u, fail, axe }) {
     () => window.__universe.evidence.events.filter((e) => e.misconception).at(-1)?.misconception,
   );
   if (tag !== "inequality-boundary-inclusion") fail(`x < 8 was tagged "${tag}"`);
+  await setRule(r, 0, "<", 9);
+  await release(r);
+  r = await room(0);
+  if (r.done) return fail("x < 9 lit the garden for 'at most 8'");
+  if (r.last.find((g) => g.v === 8.5)?.state !== "garden") fail("x < 9 did not let 8.5 in");
   await setRule(r, 0, "≤", 8);
   await release(r);
   if (!(await room(0)).done) return fail("x ≤ 8 did not light the garden");

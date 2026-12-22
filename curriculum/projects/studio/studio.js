@@ -1,6 +1,6 @@
 import { PROJECTS, UNIT_NAMES, getProject, studioURL } from "./projects.mjs";
 import { MISSION_BRIEFS } from "./mission-briefs.mjs";
-import { applyChange } from "./settings.mjs";
+import { applyChange, MISSION_SETTINGS } from "./settings.mjs";
 import { WRITING_SUPPORT } from "./writing-support.mjs";
 import { FAMILY, fieldsFor, model, matches, number, format, workedExampleFor } from "./math.mjs";
 import { fresh, clean, keyFor, progress } from "./state.mjs";
@@ -11,6 +11,11 @@ import { attachExtras, checkpointReport, createWorkbench } from "./workbench.js"
 import { mountCompletion } from "./completion-ui.mjs";
 import { mountMoments } from "./mission-moments.mjs";
 import { OPEN_CHOICE_PROJECTS, SPARKS, simplifyBrief, appOf, brainstormHTML } from "./brainstorm.mjs";
+import { carryChecks, forgetChecks, isEased, outOfDate, remainingTasks, taskTotal, withUnit } from "./easy-finish.mjs";
+import { resultName } from "./mission-voice.mjs";
+import { INGREDIENTS } from "./ratio-lab.mjs";
+import { readCompletion } from "./completion.mjs";
+import { bindSentenceTools, refreshEase, sentenceTools } from "./ease-view.mjs";
 import {
   decideInstruction,
   readInstructionalEvidence,
@@ -69,7 +74,7 @@ function writingSupport(task) {
   }).join("")}</div><p><strong>Word bank · <span lang="es">Banco de palabras</span></strong><br>${words}</p></details>`;
 }
 function textField(key, label, value, help = "") {
-  return `<div class="evidence-field"><label for="${key}">${esc(label)}</label>${help ? `<p class="hint" id="${key}-help">${esc(help)}</p>` : ""}<textarea id="${key}" name="${key}" data-text="${key}" maxlength="6000" ${help ? `aria-describedby="${key}-help"` : ""}>${esc(value)}</textarea></div>`;
+  return `<div class="evidence-field"><label for="${key}">${esc(label)}</label>${help ? `<p class="hint" id="${key}-help">${esc(help)}</p>` : ""}<textarea id="${key}" name="${key}" data-text="${key}" maxlength="6000" ${help ? `aria-describedby="${key}-help"` : ""}>${esc(value)}</textarea>${sentenceTools(project, state, key)}</div>`;
 }
 const evidenceStore = {
   get: () => state,
@@ -133,8 +138,10 @@ function catalog() {
     $("#cards").innerHTML =
       list
         .map(
-          (p) =>
-            `<article class="mission-card"><div class="number">${p.unit ? `Unit ${p.unit} · ` : ""}${esc(UNIT_NAMES[p.unit])}</div><div class="inside"><h2>${esc(p.title)}</h2><p>${esc(p.question)}</p><p><strong>You’ll make:</strong> ${esc(p.product)}</p><a class="button" href="${studioURL(p.id)}">Open ${esc(p.title)}</a>${p.classic ? `<details><summary>Earlier work and companion tools</summary><a href="${p.classic}">Continue earlier saved work</a></details>` : ""}</div></article>`,
+          (p) => {
+            const status = missionStatus(p);
+            return `<article class="mission-card"><div class="number">${p.unit ? `Unit ${p.unit} · ` : ""}${esc(UNIT_NAMES[p.unit])}</div><div class="inside"><h2>${esc(p.title)}</h2><p>${esc(p.question)}</p><p><strong>You’ll make:</strong> ${esc(p.product)}</p>${status?.html || ""}<a class="button" href="${studioURL(p.id)}">${status?.verb || "Open"} ${esc(p.title)}</a>${p.classic ? `<details><summary>Earlier work and companion tools</summary><a href="${p.classic}">Continue earlier saved work</a></details>` : ""}</div></article>`;
+          },
         )
         .join("") || "<p>No matches. Try another topic or choose All units.</p>";
   };
@@ -142,13 +149,57 @@ function catalog() {
   $("#unit-filter").addEventListener("change", show);
   show();
 }
+/** Progress on one mission saved on this device, for its card. Empty when it has not been started. */
+function missionStatus(p) {
+  if (!isEased(p)) return null;
+  const complete = readCompletion(p.id);
+  let work = null;
+  try {
+    const raw = localStorage.getItem(keyFor(p.id));
+    if (raw) work = clean(p, JSON.parse(raw));
+  } catch {
+    work = null;
+  }
+  if (complete) return { verb: "Open", html: '<p class="mission-status">✓ Mission complete</p>' };
+  if (!work) return null;
+  const total = taskTotal(p), done = total - remainingTasks(p, work, progress(p, work)).length;
+  return done > 0
+    ? { verb: "Continue", html: `<p class="mission-status"><progress value="${done}" max="${total}" aria-label="Parts finished"></progress>${done} of ${total} done</p>` }
+    : null;
+}
+/** The smoothie mission speaks in the two ingredients the student picked at the mixing station. */
+function syncNames() {
+  if (project.id !== "unit-3-a") return;
+  const lab = state.workbench?.ratiolab;
+  const word = (key, usual) => (INGREDIENTS[key]?.en || usual).toLowerCase();
+  const a = word(lab?.ia, "mango"), b = word(lab?.ib, "yogurt");
+  if (project.names?.a === a && project.names?.b === b) return;
+  project.names = { a, b };
+  // Stories are written with the usual pair; the Spanish ones say "first" and "second ingredient".
+  const swap = { mango: a, yogurt: b };
+  project.contextDetails = MISSION_SETTINGS[project.id].settings.map(([, story, goal], i) =>
+    [project.choices[i], story[0].replace(/mango|yogurt/g, (usualWord) => swap[usualWord]), goal[0]]);
+  // The mixing station is on the Build step: relabel its inputs and picture without redrawing the page.
+  for (const field of fieldsFor(project)) {
+    const text = $(`label[for="design-${field.key}"]`)?.firstChild;
+    if (text?.nodeType === 3) text.nodeValue = field.label;
+  }
+  const canvas = $("[data-model-canvas]");
+  if (canvas) canvas.innerHTML = modelView(model(project, state.design));
+}
+/** The "Do this next" bar, step checkmarks and footer line, redrawn after every change. */
+function drawEase() {
+  refreshEase({ project, state, p: progress(project, state), stages });
+}
 function save() {
+  syncNames();
   try {
     localStorage.setItem(keyFor(project.id), JSON.stringify(state));
     storageOK = true;
   } catch {
     storageOK = false;
   }
+  drawEase();
   const el = $("#save-status");
   if (el) {
     el.classList.toggle("error", !storageOK);
@@ -269,12 +320,15 @@ function teacherPanel() {
   return `<section class="teacher-panel card" id="teacher-panel"><h2>Teacher &amp; publisher view</h2><p><strong>Standards:</strong> CCSS-M ${project.crosswalk.ccss.join(" · ")} · ${project.crosswalk.smp.join(" · ")} · course codes ${FAMILY[project.family].standards.join(" · ")} · DOK 3</p><h3>Analytic rubric · score each dimension 1–4</h3><div class="rubric-grid">${STUDIO_RUBRIC.map((row) => `<div><strong>${esc(row.name)}</strong><p>${esc(row.levels)}</p></div>`).join("")}</div><h3>Misconceptions to notice</h3><ul>${project.misconceptions.map((item) => `<li>${esc(item)}</li>`).join("")}</ul><div class="actions">${action("exemplar", "Load Completed Exemplar Project", false)}${action("reset", "Reset to Blank Student Workspace")}</div></section>`;
 }
 function render(focus = false) {
+  syncNames();
   document.documentElement.dataset.theme = state.theme || "light";
   const p = progress(project, state);
   document.title = `${project.title} — Project Studio`;
   const open = OPEN_CHOICE_PROJECTS.has(project.id);
-  main.innerHTML = `<section class="hero ${brief ? "mission-cover" : ""}"><div><p class="eyebrow">${project.unit ? `Unit ${project.unit} · ` : ""}${esc(UNIT_NAMES[project.unit])}</p><h1>${esc(project.title)}</h1><p class="lede">${esc(brief?.[0] || project.question)}</p><div class="meta"><span class="chip">${open ? "Math inside your own app" : esc(FAMILY[project.family].label)}</span><span class="chip">${p.passed}/6 math checks</span>${open || brief ? "" : project.crosswalk.ccss.map((code) => `<span class="chip standards-badge">CCSS-M ${esc(code)}</span>`).join("")}${open || brief ? "" : project.crosswalk.smp.map((code) => `<span class="chip standards-badge">${esc(code)}</span>`).join("")}</div></div>${brief ? "" : `<aside class="hero-stamp"><strong>${open ? "You're the app maker!" : "You are the designer."}</strong><p>${open ? "Invent it. Price it. Launch it." : `${esc(project.role)} Make a choice, test it and show why it works.`}</p></aside>`}</section>${restoreMessage ? `<p class="notice" role="status">${esc(restoreMessage)}</p>` : ""}<div class="toolbar ${brief ? "mission-toolbar" : ""}"><span id="save-status" class="save-status ${storageOK ? "" : "error"}" role="status">${storageOK ? "Work stays on this device. Use Download backup to move it." : "Device saving is unavailable. Download a backup to keep your work."}</span>${brief ? `<details class="mission-tools" ${toolsOpen ? "open" : ""}><summary>Project tools</summary>` : ""}<div class="toolbar-actions">${action("backup", "Download backup")}${action("restore", "Restore backup")}${action("supports", state.supports ? "Hide starting points" : "Show starting points")}${action("language", state.lang === "es" ? "ES | EN" : "EN | ES")}${action("teacher", state.role === "teacher" ? "Student" : "Teacher")}${action("theme", state.theme === "dark" ? "Light" : "Dark")}</div>${brief ? "</details>" : ""}</div><input id="import-file" hidden type="file" accept=".json,application/json" aria-label="Choose a project backup"><p id="file-status" role="status"></p><nav class="journey" aria-label="Project stages">${stages.map((s, i) => (open && i === 3 ? "" : `<button type="button" data-stage="${i}" ${state.stage === i ? 'aria-current="step"' : ""}><span class="step-number">${open && i === 4 ? 4 : i + 1}</span>${s}</button>`)).join("")}</nav><div class="workspace"><section id="stage-panel" class="panel" aria-labelledby="stage-heading"><h2 id="stage-heading" tabindex="-1">${stageTitle()}</h2><div class="read-tools">${action("read", "Read directions aloud")}${action("stop-reading", "Stop reading")}</div>${stageContent()}<div class="stage-footer">${state.stage > 0 ? `<button class="secondary" type="button" data-stage="${prevStage()}">← ${stages[prevStage()]}</button>` : OPEN_CHOICE_PROJECTS.has(project.id) ? "" : '<a href="/curriculum/projects/studio/">Choose another mission</a>'}${state.stage < 4 ? `<button type="button" data-stage="${nextStage()}">${stages[nextStage()]} →</button>` : ""}</div></section>${sidebar()}</div>${state.role === "teacher" ? teacherPanel() : ""}<details class="compact"><summary>Teacher notes and companion tools</summary><p><strong>Essential standards:</strong> ${FAMILY[project.family].standards.map(esc).join(" · ")}. CCSS-M: ${project.crosswalk.ccss.join(", ")} · ${project.crosswalk.smp.join(", ")}.</p><p>Assess calculations, representations, reasoning and revision separately. On-screen checks verify numeric work; review the explanations and generated SVG representation together. Provide manipulatives, read-aloud and oral rehearsal as needed; the same core evidence applies to every student.</p><p>Use the supplied fictional data and prices. Optional outside research is never required. The generated SVG representation is embedded in the downloadable report.</p>${project.classic && !OPEN_CHOICE_PROJECTS.has(project.id) ? `<p><a href="${project.classic}">Open companion tools or continue earlier saved work</a>. This link carries the mission context; local project data remains on this device.</p>` : ""}<p>No timer, ranking or automatic grade. Download and hand in your work using your teacher’s usual method.</p></details>`;
+  main.innerHTML = `<section class="hero ${brief ? "mission-cover" : ""}"><div><p class="eyebrow">${project.unit ? `Unit ${project.unit} · ` : ""}${esc(UNIT_NAMES[project.unit])}</p><h1>${esc(project.title)}</h1><p class="lede">${esc(brief?.[0] || project.question)}</p><div class="meta"><span class="chip">${open ? "Math inside your own app" : esc(FAMILY[project.family].label)}</span><span class="chip">${p.passed}/6 math checks</span>${open || brief ? "" : project.crosswalk.ccss.map((code) => `<span class="chip standards-badge">CCSS-M ${esc(code)}</span>`).join("")}${open || brief ? "" : project.crosswalk.smp.map((code) => `<span class="chip standards-badge">${esc(code)}</span>`).join("")}</div></div>${brief ? "" : `<aside class="hero-stamp"><strong>${open ? "You're the app maker!" : "You are the designer."}</strong><p>${open ? "Invent it. Price it. Launch it." : `${esc(project.role)} Make a choice, test it and show why it works.`}</p></aside>`}</section>${restoreMessage ? `<p class="notice" role="status">${esc(restoreMessage)}</p>` : ""}<div class="toolbar ${brief ? "mission-toolbar" : ""}"><span id="save-status" class="save-status ${storageOK ? "" : "error"}" role="status">${storageOK ? "Work stays on this device. Use Download backup to move it." : "Device saving is unavailable. Download a backup to keep your work."}</span>${brief ? `<details class="mission-tools" ${toolsOpen ? "open" : ""}><summary>Project tools</summary>` : ""}<div class="toolbar-actions">${action("backup", "Download backup")}${action("restore", "Restore backup")}${action("supports", state.supports ? "Hide starting points" : "Show starting points")}${action("language", state.lang === "es" ? "ES | EN" : "EN | ES")}${action("teacher", state.role === "teacher" ? "Student" : "Teacher")}${action("theme", state.theme === "dark" ? "Light" : "Dark")}</div>${brief ? "</details>" : ""}</div><input id="import-file" hidden type="file" accept=".json,application/json" aria-label="Choose a project backup"><p id="file-status" role="status"></p><nav class="journey" aria-label="Project stages">${stages.map((s, i) => (open && i === 3 ? "" : `<button type="button" data-stage="${i}" ${state.stage === i ? 'aria-current="step"' : ""}><span class="step-number">${open && i === 4 ? 4 : i + 1}</span>${s}</button>`)).join("")}</nav>${isEased(project) ? '<section id="next-step" class="next-step" aria-label="Do this next"></section>' : ""}<div class="workspace"><section id="stage-panel" class="panel" aria-labelledby="stage-heading"><h2 id="stage-heading" tabindex="-1">${stageTitle()}</h2><div class="read-tools">${action("read", "Read directions aloud")}${action("stop-reading", "Stop reading")}</div>${stageContent()}${isEased(project) && state.stage < 4 ? '<div id="stage-left" class="stage-left"></div>' : ""}<div class="stage-footer">${state.stage > 0 ? `<button class="secondary" type="button" data-stage="${prevStage()}">← ${stages[prevStage()]}</button>` : OPEN_CHOICE_PROJECTS.has(project.id) ? "" : '<a href="/curriculum/projects/studio/">Choose another mission</a>'}${state.stage < 4 ? `<button type="button" data-stage="${nextStage()}">${stages[nextStage()]} →</button>` : ""}</div></section>${sidebar()}</div>${state.role === "teacher" ? teacherPanel() : ""}<details class="compact"><summary>Teacher notes and companion tools</summary><p><strong>Essential standards:</strong> ${FAMILY[project.family].standards.map(esc).join(" · ")}. CCSS-M: ${project.crosswalk.ccss.join(", ")} · ${project.crosswalk.smp.join(", ")}.</p><p>Assess calculations, representations, reasoning and revision separately. On-screen checks verify numeric work; review the explanations and generated SVG representation together. Provide manipulatives, read-aloud and oral rehearsal as needed; the same core evidence applies to every student.</p><p>Use the supplied fictional data and prices. Optional outside research is never required. The generated SVG representation is embedded in the downloadable report.</p>${project.classic && !OPEN_CHOICE_PROJECTS.has(project.id) ? `<p><a href="${project.classic}">Open companion tools or continue earlier saved work</a>. This link carries the mission context; local project data remains on this device.</p>` : ""}<p>No timer, ranking or automatic grade. Download and hand in your work using your teacher’s usual method.</p></details>`;
   bind();
+  bindSentenceTools($("#stage-panel"), { project, getState: () => state });
+  drawEase();
   workbench?.mount();
   mountPublishCompletion(p);
   if (focus) {
@@ -313,12 +367,12 @@ function stageContent() {
       )
       .join(
         "",
-      )}</div></fieldset><p class="actions compact"><button type="submit">Update my model</button></p></form><p class="hint">Changing a design input clears its math checks. Your explanations stay available to revise.</p>${brief&&!open?"</details>":""}</section>${open ? "" : `${brief?`<p class="mission-constraint"><strong>Your constraint:</strong> ${esc(m.decision || "Use the valid-input ranges to build a design you can test.")}</p>`:`<section class="card"><h3>Choose a constraint</h3><p>${esc(m.decision || "Use the valid-input ranges to build a design you can test.")}</p><p>Your model is an estimate. State assumptions instead of treating simulated prices, constant growth or ideal shapes as exact descriptions of the world.</p></section>`}`}`;
+      )}</div></fieldset><p class="actions compact"><button type="submit">Update my model</button></p></form><p class="hint">${isEased(project) ? "Change anything you like. You only redo a math check if its answer changes." : "Changing a design input clears its math checks. Your explanations stay available to revise."}</p>${brief&&!open?"</details>":""}</section>${open ? "" : `${brief?`<p class="mission-constraint"><strong>Your constraint:</strong> ${esc(m.decision || "Use the valid-input ranges to build a design you can test.")}</p>`:`<section class="card"><h3>Choose a constraint</h3><p>${esc(m.decision || "Use the valid-input ranges to build a design you can test.")}</p><p>Your model is an estimate. State assumptions instead of treating simulated prices, constant growth or ideal shapes as exact descriptions of the world.</p></section>`}`}`;
   if (state.stage === 2) {
     if (m.errors.length)
       return `<div class="notice">Fix the design inputs before checking the math. ${action("build", "Return to Build")}</div>`;
     const firstPending = m.checks.findIndex((check) => !state.checked[check.id]);
-    return `<div class="checkpoint-meter"><progress value="${p.passed}" max="6" aria-label="Math checks completed"></progress><strong>${p.passed} of 6 checks match your current design</strong></div><p>${open ? "Type each answer. Stuck? Tap a hint." : "Enter a number, fraction or mixed number. Round to hundredths unless the prompt says otherwise. Use the hints whenever they help."}</p><div class="${brief ? "focus-checks" : ""}">${m.checks.map((q, i) => `<${brief ? "details" : "section"} class="card check-card ${state.checked[q.id] ? "passed" : ""}" id="card-${q.id}" ${brief && i === firstPending ? "open" : ""}><${brief ? "summary" : "h3"}><span data-check-state>${brief && state.checked[q.id] ? "✓ " : ""}</span>${i + 1}. ${esc(q.prompt)}</${brief ? "summary" : "h3"}><form data-check="${q.id}"><div class="answer-row"><label for="answer-${q.id}">Your answer${q.unit ? ` (${esc(q.unit)})` : ""}<input type="text" inputmode="decimal" name="answer" id="answer-${q.id}" data-answer="${q.id}" value="${esc(state.answers[q.id] || "")}" aria-describedby="feedback-${q.id}" maxlength="100"></label><button type="submit">Check answer ${i + 1}</button></div></form><p id="feedback-${q.id}" class="feedback ${state.checked[q.id] ? "correct" : ""}" role="status">${state.checked[q.id] ? "Matches this design. " + esc(q.reason) : ""}</p><div id="diagnostic-${q.id}">${diagnostic(q.id)}</div>${frame(q.hint)}<button type="button" class="secondary small" data-action="read-check" data-check-id="${q.id}">Read question ${i + 1} aloud</button>${brief ? ` <button type="button" class="secondary small" data-next-check="${esc(m.checks[i + 1]?.id || "")}" ${state.checked[q.id] ? "" : "hidden"}>${i + 1 === m.checks.length ? "Go to my explanation" : "Open next check"}</button>` : ""}</${brief ? "details" : "section"}>`).join("")}</div><section class="card accent"><h3 id="explain-checks" tabindex="-1">${brief ? "Explain what you found" : "Make your thinking visible"}</h3>${brief ? writingSupport("evidence") : ""}${project.evidence.map((e, i) => textField(`evidence-${i}`, e, state.evidence[i], brief ? "" : "Explain how the live model and its labels connect to your calculations.")).join("")}${brief ? "" : frame("I represented ___ with ___. The calculation ___ shows ___. This makes sense because ___.")}</section>`;
+    return `<div class="checkpoint-meter"><progress value="${p.passed}" max="6" aria-label="Math checks completed"></progress><strong>${p.passed} of 6 checks match your current design</strong></div><p>${open ? "Type each answer. Stuck? Tap a hint." : "Enter a number, fraction or mixed number. Round to hundredths unless the prompt says otherwise. Use the hints whenever they help."}</p><div class="${brief ? "focus-checks" : ""}">${m.checks.map((q, i) => `<${brief ? "details" : "section"} class="card check-card ${state.checked[q.id] ? "passed" : ""}" id="card-${q.id}" ${brief && i === firstPending ? "open" : ""}><${brief ? "summary" : "h3"}><span data-check-state>${brief && state.checked[q.id] ? "✓ " : ""}</span>${i + 1}. ${esc(q.prompt)}</${brief ? "summary" : "h3"}><form data-check="${q.id}"><div class="answer-row"><label for="answer-${q.id}">Your answer${q.unit ? ` (${esc(q.unit)})` : ""}<input type="text" inputmode="decimal" name="answer" id="answer-${q.id}" data-answer="${q.id}" value="${esc(state.answers[q.id] || "")}" aria-describedby="feedback-${q.id}" maxlength="100"></label><button type="submit">Check answer ${i + 1}</button></div></form><p id="feedback-${q.id}" class="feedback ${state.checked[q.id] ? "correct" : ""}" role="status">${state.checked[q.id] ? "Matches this design. " + esc(q.reason) : outOfDate(project, state, q.id) ? "You changed the design, so this answer changed too. Try it with the new numbers." : ""}</p><div id="diagnostic-${q.id}">${diagnostic(q.id)}</div>${frame(q.hint)}<button type="button" class="secondary small" data-action="read-check" data-check-id="${q.id}">Read question ${i + 1} aloud</button>${brief ? ` <button type="button" class="secondary small" data-next-check="${esc(m.checks[i + 1]?.id || "")}" ${state.checked[q.id] ? "" : "hidden"}>${i + 1 === m.checks.length ? "Go to my explanation" : "Open next check"}</button>` : ""}</${brief ? "details" : "section"}>`).join("")}</div><section class="card accent"><h3 id="explain-checks" tabindex="-1">${brief ? "Explain what you found" : "Make your thinking visible"}</h3>${brief ? writingSupport("evidence") : ""}${project.evidence.map((e, i) => textField(`evidence-${i}`, e, state.evidence[i], brief && isEased(project) ? (/^(Draw|Sketch|Plot|Graph|Label|Represent|Decompose|Model)\b/.test(e) ? "Use the live model, or draw on paper. Then type one sentence here." : "One or two sentences is enough.") : brief ? "" : "Explain how the live model and its labels connect to your calculations.")).join("")}${brief ? "" : frame("I represented ___ with ___. The calculation ___ shows ___. This makes sense because ___.")}</section>`;
   }
   if (state.stage === 3 && brief && !open) return fieldTest(p);
   if (state.stage === 3)
@@ -329,15 +383,33 @@ function fieldTest(p) {
   if (!state.baseline) {
     return `<section class="card accent"><h3>Save your first design</h3><p>Check all six answers. Then save a copy so you can compare what changes when the new request arrives.</p><div class="actions">${p.passed === 6 ? action("baseline", "Save design and open the update", false) : action("test", "Finish my math checks", false)}</div><p id="baseline-status" role="status"></p></section>`;
   }
-  return `<section class="card accent mission-update"><p class="eyebrow">New request</p><h3 id="mission-update" tabindex="-1">${esc(brief[2])}</h3><p>Your first design is saved. Try one change, then check the new design.</p><form id="field-trial"><label for="trial-input">${esc(trialField.label)}</label><input id="trial-input" name="trial" type="text" ${trialField.text ? "" : 'inputmode="decimal"'} maxlength="200" value="${esc(state.design[trialField.key])}" aria-describedby="trial-feedback"><p id="trial-feedback" class="hint" role="status">${trialField.text ? "Change one number and keep the commas." : `Enter ${trialField.integer ? "a whole number" : "a number"} from ${trialField.min} to ${trialField.max}.`}</p><div class="actions"><button type="submit">Apply change and test</button>${action("build", "Edit other inputs")}${p.changed && p.passed < p.total ? action("test", "Finish checking my design") : ""}</div></form><details><summary>Other changes to try</summary>${changeButtons()}</details></section><section class="card">${comparison(p)}${writingSupport("revision")}${textField("critique", "What changed? Use a number from each design.", state.critique)}${textField("revision", "What could make the result different in real life?", state.revision)}</section>`;
+  return `<section class="card accent mission-update"><p class="eyebrow">New request</p><h3 id="mission-update" tabindex="-1">${esc(brief[2])}</h3><p>Your first design is saved. Try one change. You only recheck the answers that change.</p><form id="field-trial"><label for="trial-input">${esc(trialField.label)}</label><input id="trial-input" name="trial" type="text" ${trialField.text ? "" : 'inputmode="decimal"'} maxlength="200" value="${esc(state.design[trialField.key])}" aria-describedby="trial-feedback"><p id="trial-feedback" class="hint" role="status">${trialField.text ? "Change one number and keep the commas." : `Enter ${trialField.integer ? "a whole number" : "a number"} from ${trialField.min} to ${trialField.max}.`}</p><div class="actions"><button type="submit">Apply change and test</button>${action("build", "Edit other inputs")}${p.changed && p.passed < p.total ? action("test", "Finish checking my design") : ""}</div></form><details><summary>Other changes to try</summary>${changeButtons()}</details></section><section class="card">${comparison(p)}${writingSupport("revision")}${textField("critique", "What changed? Use a number from each design.", state.critique)}${textField("revision", "What could make the result different in real life?", state.revision)}</section>`;
 }
 function modelView(m) {
   return m.errors.length
     ? `<div class="notice" role="alert"><strong>Check these inputs:</strong><ul>${m.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div>`
     : `<p class="model-rule">${esc(m.rule)}</p>${visualMarkup(m)}`;
 }
+/** First design next to the new one: what changed on top, everything that stayed the same folded below. */
+function changeTable(p) {
+  const old = model(project, state.baseline.design);
+  const row = (name, a, b) => `<tr><th scope="row">${esc(name)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`;
+  const table = (caption, rows) => `<div class="table-scroll"><table><caption>${caption}</caption><thead><tr><th scope="col">Quantity</th><th scope="col">First</th><th scope="col">New</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  const changed = [], same = [];
+  const put = (name, a, b) => (String(a) === String(b) ? same : changed).push(row(name, a, b));
+  for (const f of fieldsFor(project)) put(f.label, state.baseline.design[f.key], state.design[f.key]);
+  const inputs = changed.length;
+  const checked = !p.m.errors.length && p.passed === p.total;
+  if (checked)
+    old.checks.forEach((q, i) => {
+      const name = resultName(project, q.id, "en") || q.unit || q.id;
+      put(name.charAt(0).toUpperCase() + name.slice(1), withUnit(q.answer, q.unit), withUnit(p.m.checks[i].answer, p.m.checks[i].unit));
+    });
+  return `<h3 class="compact">What changed</h3>${inputs ? table("Your first design and your new design", changed) : "<p>Nothing yet. Change one number above.</p>"}${checked || !inputs ? "" : '<p class="notice">Finish the math checks to see how your results changed.</p>'}${same.length ? `<details class="wb-details same-values"><summary>What stayed the same (${same.length})</summary>${table("Same in both designs", same)}</details>` : ""}`;
+}
 function comparison(p) {
   if (!state.baseline) return "";
+  if (isEased(project)) return changeTable(p);
   const old = model(project, state.baseline.design);
   const comparable = !p.m.errors.length && p.passed === p.total;
   const delta = (field) => field.text || !old.values || !p.m.values
@@ -358,25 +430,8 @@ function planOpenHTML() {
   return `<section class="card accent"><h3>Who will love your app?</h3>${textField("vision", "Who is it for, and why will they want it?", state.vision, "One sentence is enough.")}${writingSupport("plan")}<p class="muted">Next you will build it, price it and prove your math works.</p></section>`;
 }
 function readiness(p) {
-  if (project.unit !== 1 && project.unit !== 10 && !p.ready) {
-    const todo = [];
-    const add = (needed, stage, label, target = "") => {
-      if (needed) todo.push({ stage, label, target });
-    };
-    const open = OPEN_CHOICE_PROJECTS.has(project.id);
-    add(!state.choice || !state.vision.trim(), 0, "Choose a setting and goal", state.choice ? "#vision" : "");
-    add(Boolean(p.m.errors.length), 1, "Fix the design inputs");
-    add(!p.m.errors.length && p.passed !== p.total, 2, "Finish the math checks");
-    const missingEvidence = state.evidence.findIndex((value) => !value.trim());
-    add(missingEvidence >= 0, 2, "Explain your evidence", `#evidence-${missingEvidence}`);
-    if (!open) {
-      add(!p.changed, 3, "Save and change your design");
-      add(!state.critique.trim() || !state.revision.trim(), 3, "Explain the change and limitation",
-        state.critique.trim() ? "#revision" : "#critique");
-    }
-    add(!state.claim.trim(), 4, "Write your recommendation", "#claim");
-    const review = state.review.slice(0, open ? 3 : 4);
-    add(!review.every(Boolean), 4, "Complete your self-review", `[data-review="${review.findIndex((v) => !v)}"]`);
+  if (isEased(project) && !p.ready) {
+    const todo = remainingTasks(project, state, p);
     return `<p class="notice" role="status">Draft · ${todo.length} ${todo.length === 1 ? "task" : "tasks"} left</p><ul class="remaining-tasks" aria-label="Remaining tasks">${todo.map(({ stage, label, target }) =>
       `<li><button type="button" class="secondary" data-return-stage="${stage}" data-return-target="${esc(target)}"><span>${stages[stage]}</span> · ${esc(label)} →</button></li>`).join("")}</ul>`;
   }
@@ -395,6 +450,7 @@ function readiness(p) {
 }
 // Readiness can update while students type, so handle its buttons through the stable main element.
 main.addEventListener("click", (event) => {
+  if (project && event.target.closest("[data-complete]")) drawEase();
   const button = event.target.closest("[data-return-stage]");
   if (!button || !project) return;
   const stage = Number(button.dataset.returnStage);
@@ -403,11 +459,12 @@ main.addEventListener("click", (event) => {
   save();
   render(true);
   const target = button.dataset.returnTarget;
-  const field = target ? $(target) : null;
+  const field = target ? main.querySelector(target) : null;
   if (field) {
     const disclosure = field.closest("details");
     if (disclosure) disclosure.open = true;
-    field.focus();
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: "center", behavior: "instant" });
   }
 });
 function mountPublishCompletion(p) {
@@ -434,7 +491,7 @@ function bind() {
       return;
     }
     state.design = design;
-    state.checked = {};
+    state.checked = carryChecks(project, state);
     state.review[0] = false;
     doAction("test");
   });
@@ -472,7 +529,7 @@ function bind() {
       const profile = project.contextDesigns?.[index];
       if (profile) {
         state.design = { ...state.design, ...profile };
-        state.checked = {};
+        state.checked = carryChecks(project, state);
       }
       save();
       render();
@@ -490,7 +547,7 @@ function bind() {
       return;
     }
     state.design = next;
-    state.checked = {};
+    state.checked = carryChecks(project, state);
     state.review[0] = false;
     save();
     render();
@@ -514,7 +571,7 @@ function bind() {
   document.querySelectorAll("[data-design]").forEach((el) =>
     el.addEventListener("input", () => {
       state.design[el.dataset.design] = el.value;
-      state.checked = {};
+      state.checked = carryChecks(project, state);
       state.review[0] = false;
       save();
       if ($("[data-model-canvas]")) $("[data-model-canvas]").innerHTML = modelView(model(project, state.design));
@@ -560,7 +617,7 @@ function bind() {
       const q = model(project, state.design).checks.find((q) => q.id === form.dataset.check);
       if (!q) return;
       const input = form.querySelector("[data-answer]");
-      const clearEntryHelp = project.unit !== 1 && project.unit !== 10;
+      const clearEntryHelp = isEased(project);
       if (clearEntryHelp && !Number.isFinite(number(state.answers[q.id]))) {
         const feedback = $(`#feedback-${q.id}`);
         feedback.textContent = "Enter a number, fraction (3/4), or mixed number (2 1/2).";
@@ -679,6 +736,7 @@ function doAction(name, checkId) {
   }
   if (name === "reset") {
     state = fresh(project);
+    forgetChecks(project);
     try { localStorage.removeItem(keyFor(project.id)); } catch { storageOK = false; }
     restoreMessage = "Blank student workspace restored.";
     save();

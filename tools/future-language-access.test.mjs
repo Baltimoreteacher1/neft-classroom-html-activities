@@ -142,7 +142,8 @@ test("mission: every mission with changing art has a polite text twin and a labe
     assert.match(out, /aria-live="polite"/, m.id);
     assert.match(out, /data-fl-art-toggle aria-pressed="true"/, m.id);
     assert.match(out, /What changed in the world/, m.id);
-    if (m.character) assert.match(out, /What your partner says/, m.id);
+    // The partner speaks in the talk (talk.js, future-language-talk.test.mjs), so the words appear once on the page.
+    assert.doesNotMatch(out, /What your partner says/, m.id);
   }
 });
 

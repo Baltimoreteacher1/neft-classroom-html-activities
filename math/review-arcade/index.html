@@ -826,6 +826,7 @@
   .ra-lab-slider-wrap input[type="range"]{flex:1;accent-color:#00ffe7;cursor:pointer}
   .ra-lab-step-btn{min-width:34px;min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid rgba(0,255,231,0.45);background:#17324d;color:#fff;font-weight:800;font-size:0.84rem;cursor:pointer}
   .ra-lab-step-btn:hover{background:#1f4366;border-color:#00ffe7}
+  .ra-lab-locked{outline:3px solid #fbbf24}
   .ra-lab-visual{margin-top:8px;padding:12px;border-radius:11px;background:rgba(9,17,32,0.85);border:1px solid rgba(148,163,184,0.2);color:#f8fafc;font-size:0.9rem}
   .ra-tape-row{display:flex;align-items:center;gap:8px;margin:6px 0}
   .ra-tape-label{width:88px;font-size:0.8rem;font-weight:800;color:#bae6fd;flex-shrink:0}
@@ -1173,6 +1174,7 @@
     <!-- Footer -->
     <footer class="arc-footer">EduWonderLab · Boss-Battle Review Arcade · Grade 6 Reveal Math</footer>
 
+    <script src="/math/review-arcade/models.js"></script>
     <script>
       /* ════════════════════════════════════════════════════════════════
    QUESTION BANK — ALIGNED TO ALL 10 REVEAL MATH GRADE 6 UNITS
@@ -1199,6 +1201,10 @@
             choices: ["13", "15", "16", "19"],
             answer: 2,
             hint: "Find how many new tiles are added each step (+3), then continue from Step 3 to Step 5.",
+            hint_es: "Halla cuántas fichas nuevas se agregan en cada paso y continúa desde el Paso 3 hasta el Paso 5.",
+            step: "Write the number of tiles for Step 4 first: add the same amount that took Step 2 to Step 3.",
+            step_es: "Escribe primero las fichas del Paso 4: suma la misma cantidad que llevó del Paso 2 al Paso 3.",
+            model: {"type": "table", "head": [["Step", "Paso"], ["Tiles", "Fichas"]], "rows": [["1", "4"], ["2", "7"], ["3", "10"], ["5", "?"]]},
             why: "Each step adds 3 tiles: Step 4 has 10 + 3 = 13, and Step 5 has 13 + 3 = 16 tiles (or 3×5 + 1 = 16).",
             why_es: "Cada paso suma 3 fichas: el Paso 4 tiene 10 + 3 = 13 y el Paso 5 tiene 13 + 3 = 16 fichas.",
             topic: "Visual Patterns & Growth",
@@ -1211,6 +1217,10 @@
             choices: ["4n + 1", "5n", "n + 4", "3n + 2"],
             answer: 0,
             hint: "The pattern increases by 4 each step, so multiply the step number n by 4 first, then check Step 1.",
+            hint_es: "El patrón crece lo mismo en cada paso: multiplica el número del paso n por ese crecimiento y revisa el Paso 1.",
+            step: "Put n = 1 into each rule and cross out every rule that does not give 5.",
+            step_es: "Pon n = 1 en cada regla y tacha las que no den 5.",
+            model: {"type": "table", "head": ["n", ["Result", "Resultado"]], "rows": [["1", "5"], ["2", "9"], ["3", "13"], ["n", "?"]]},
             why: "Since it grows by 4 each step, test 4n + 1: for n = 1, 4(1)+1 = 5; for n = 2, 4(2)+1 = 9; for n = 3, 4(3)+1 = 13.",
             why_es: "Como crece de 4 en 4, prueba 4n + 1: para n = 1 da 5; para n = 2 da 9; para n = 3 da 13.",
             topic: "Generalizing Rules",
@@ -1223,6 +1233,10 @@
             choices: ["20", "24", "28", "32"],
             answer: 1,
             hint: "Add the two 6 m sides, the two 4 m sides, and the 4 corner stones so corners aren't missed.",
+            hint_es: "Suma los dos lados de 6 m, los dos lados de 4 m y las 4 piedras de las esquinas.",
+            step: "Count one long side first: how many 1 m stones fit along 6 m, without the corners?",
+            step_es: "Cuenta primero un lado largo: ¿cuántas piedras de 1 m caben en 6 m, sin las esquinas?",
+            model: {"type": "facts", "items": [[["Garden", "Jardín"], "6 m × 4 m"], [["Border width", "Ancho del borde"], "1 m"], [["Stones", "Piedras"], "?"]]},
             why: "Along the sides: 6 + 6 + 4 + 4 = 20 edge stones, plus 4 corner stones = 24 stones (or 8×6 − 6×4 = 48 − 24 = 24).",
             why_es: "A lo largo de los lados: 6 + 6 + 4 + 4 = 20 piedras laterales, más 4 esquinas = 24 piedras.",
             topic: "Mathematical Modeling",
@@ -1240,6 +1254,10 @@
             ],
             answer: 0,
             hint: "Compare 50 to 48 and 20 to 19 — did both numbers get larger or smaller?",
+            hint_es: "Compara 50 con 48 y 20 con 19: ¿los dos números aumentaron o disminuyeron?",
+            step: "Start with one factor: 48 was changed to 50. Was it rounded up or down? Then check 19.",
+            step_es: "Empieza con un factor: 48 cambió a 50. ¿Se redondeó hacia arriba o abajo? Luego revisa el 19.",
+            model: {"type": "facts", "items": [[["Exact", "Exacto"], "48 × 19"], [["Estimate", "Estimación"], "50 × 20 = 1,000"]]},
             why: "50 > 48 and 20 > 19. Since both factors were rounded up, 50 × 20 = 1,000 is greater than 48 × 19 = 912.",
             why_es: "50 > 48 y 20 > 19. Como ambos factores se redondearon hacia arriba, el producto estimado es mayor.",
             topic: "Number Sense & Critique",
@@ -1252,6 +1270,10 @@
             choices: ["4 buses", "4.16 buses", "5 buses", "6 buses"],
             answer: 2,
             hint: "Check how many students fit on 4 buses (4 × 42). What happens to the remaining students?",
+            hint_es: "Revisa cuántos estudiantes caben en 4 autobuses (4 × 42). ¿Qué pasa con los demás?",
+            step: "Multiply 4 × 42, then compare that product with 175.",
+            step_es: "Multiplica 4 × 42 y compara ese producto con 175.",
+            model: {"type": "facts", "items": [[["Seats per bus", "Asientos por autobús"], "42"], [["Students", "Estudiantes"], "175"], [["Buses", "Autobuses"], "?"]]},
             why: "4 × 42 = 168 students, leaving 7 students who still need a bus. Rounding up gives 5 buses.",
             why_es: "4 × 42 = 168 estudiantes, dejando a 7 estudiantes que necesitan transporte. Se necesitan 5 autobuses.",
             topic: "Modeling & Remainders",
@@ -1264,6 +1286,10 @@
             choices: ["6", "9", "11", "36"],
             answer: 2,
             hint: "Find 6² and 5², then subtract.",
+            hint_es: "Halla 6² y 5², y luego resta.",
+            step: "First find 5² for Figure 5. Then do the same for Figure 6.",
+            step_es: "Primero halla 5² para la Figura 5. Luego haz lo mismo con la Figura 6.",
+            model: {"type": "table", "head": [["Figure", "Figura"], ["Dots", "Puntos"]], "rows": [["1", "1"], ["2", "4"], ["3", "9"], ["5", "?"], ["6", "?"]]},
             why: "Figure 6 has 6² = 36 dots and Figure 5 has 5² = 25 dots. 36 − 25 = 11 more dots.",
             why_es: "La Figura 6 tiene 6² = 36 puntos y la Figura 5 tiene 5² = 25 puntos. 36 − 25 = 11 puntos más.",
             topic: "Visual Patterns & Growth",
@@ -1281,6 +1307,9 @@
             ],
             answer: 0,
             hint: "Look for a real-world problem where you estimate quantities per person and multiply across days.",
+            hint_es: "Busca un problema real donde estimas cantidades por persona y multiplicas por los días.",
+            step: "For each choice, ask: do I need to assume a number (like uses per person) to answer it?",
+            step_es: "En cada opción, pregunta: ¿necesito suponer un número (como usos por persona) para contestar?",
             why: "Estimating school water usage requires choosing variables (students, flushes/drinks per day) and building a mathematical model.",
             why_es: "Estimar el uso de agua escolar requiere elegir variables y construir un modelo matemático.",
             topic: "Mathematical Modeling",
@@ -1293,6 +1322,10 @@
             choices: ["15", "16", "17", "18"],
             answer: 1,
             hint: "Three consecutive numbers balance around their average (middle number): divide the total by 3.",
+            hint_es: "Tres números consecutivos se equilibran alrededor del número del medio: divide el total entre 3.",
+            step: "Picture three equal groups that share 48. Divide 48 by 3 yourself.",
+            step_es: "Imagina tres grupos iguales que comparten 48. Divide 48 entre 3.",
+            model: {"type": "share", "total": "48", "parts": 3, "part": ["numbers", "números"]},
             why: "48 ÷ 3 = 16. The three consecutive numbers are 15, 16, and 17 (15 + 16 + 17 = 48).",
             why_es: "48 ÷ 3 = 16. Los tres números consecutivos son 15, 16 y 17 (15 + 16 + 17 = 48).",
             topic: "Structure & Problem Solving",
@@ -1314,6 +1347,9 @@
             ],
             answer: 0,
             hint: "A statistical question anticipates variability — the answers vary from person to person.",
+            hint_es: "Una pregunta estadística espera variabilidad: las respuestas cambian de persona a persona.",
+            step: "Test one choice: would different people or days give different answers?",
+            step_es: "Prueba una opción: ¿distintas personas o días darían respuestas diferentes?",
             why: "Different 6th graders read for different amounts of time, so collecting data produces variability.",
             why_es: "Diferentes estudiantes leen durante distinto tiempo, por lo que los datos tienen variabilidad.",
             topic: "Statistical Questions",
@@ -1326,6 +1362,10 @@
             choices: ["8", "10", "12", "50"],
             answer: 1,
             hint: "Add all 5 values together, then divide by 5.",
+            hint_es: "Suma los 5 valores y divide entre 5.",
+            step: "Start the sum: 6 + 8 = 14. Keep adding the other three values.",
+            step_es: "Empieza la suma: 6 + 8 = 14. Sigue sumando los otros tres valores.",
+            model: {"type": "chips", "values": ["6", "8", "10", "12", "14"], "note": ["Mean = ?", "Media = ?"]},
             why: "Sum = 6 + 8 + 10 + 12 + 14 = 50. Mean = 50 ÷ 5 = 10.",
             why_es: "Suma = 6 + 8 + 10 + 12 + 14 = 50. Media = 50 ÷ 5 = 10.",
             topic: "Mean & Balance Point",
@@ -1338,6 +1378,10 @@
             choices: ["84", "86", "88", "84.5"],
             answer: 1,
             hint: "Order the 6 numbers from least to greatest first, then average the two middle numbers.",
+            hint_es: "Ordena los 6 números de menor a mayor y promedia los dos del medio.",
+            step: "Tap Put in order. Then cross off one number from each end until two are left.",
+            step_es: "Toca Ordenar. Luego tacha un número de cada extremo hasta que queden dos.",
+            model: {"type": "chips", "values": [72, 95, 84, 78, 90, 88], "sort": true},
             why: "Ordered: 72, 78, 84, 88, 90, 95. The two middle values are 84 and 88. (84 + 88) ÷ 2 = 86.",
             why_es: "Ordenados: 72, 78, 84, 88, 90, 95. Los dos del medio son 84 y 88. (84 + 88) ÷ 2 = 86.",
             topic: "Median & Quartiles",
@@ -1350,6 +1394,10 @@
             choices: ["7", "13", "25", "49"],
             answer: 1,
             hint: "IQR measures the spread of the middle 50% of data: subtract Q₁ from Q₃.",
+            hint_es: "El RIC mide el 50% central de los datos: resta Q₁ de Q₃.",
+            step: "Find Q₃ and Q₁ on the picture, then write the subtraction Q₃ − Q₁.",
+            step_es: "Busca Q₃ y Q₁ en el dibujo y escribe la resta Q₃ − Q₁.",
+            model: {"type": "line", "min": 10, "max": 40, "marks": [{"v": 18, "label": "Q₁"}, {"v": 25, "label": ["Median", "Mediana"]}, {"v": 31, "label": "Q₃"}]},
             why: "IQR = Q₃ − Q₁ = 31 − 18 = 13.",
             why_es: "RIC = Q₃ − Q₁ = 31 − 18 = 13.",
             topic: "IQR & Box Plots",
@@ -1362,6 +1410,10 @@
             choices: ["1.5", "2", "2.5", "3"],
             answer: 1,
             hint: "Find each number's distance from the mean 5 (|2−5|, |4−5|, |6−5|, |8−5|), then average those 4 distances.",
+            hint_es: "Halla la distancia de cada número a la media 5 y promedia esas 4 distancias.",
+            step: "Start with 2: how far is it from 5? Do the same for 4, 6, and 8.",
+            step_es: "Empieza con 2: ¿a qué distancia está de 5? Haz lo mismo con 4, 6 y 8.",
+            model: {"type": "chips", "values": ["2", "4", "6", "8"], "note": ["Mean = 5 · MAD = ?", "Media = 5 · DAM = ?"]},
             why: "Distances from 5: 3, 1, 1, 3. Sum of distances = 8. MAD = 8 ÷ 4 = 2.",
             why_es: "Distancias desde 5: 3, 1, 1, 3. Suma = 8. DAM = 8 ÷ 4 = 2.",
             topic: "Mean Absolute Deviation",
@@ -1374,6 +1426,10 @@
             choices: ["Median (14.7 s)", "Mean (15.5 s)", "Range (5.7 s)", "Maximum (19.5 s)"],
             answer: 0,
             hint: "When a data set has a skewed outlier, which center measure stays anchored in the middle?",
+            hint_es: "Cuando hay un valor atípico, ¿qué medida de centro se queda en el medio?",
+            step: "Tap Put in order and look at where 19.5 sits compared with the other times.",
+            step_es: "Toca Ordenar y mira dónde queda 19.5 comparado con los otros tiempos.",
+            model: {"type": "chips", "values": [14.7, 13.8, 15.2, 14.3, 19.5], "sort": true},
             why: "Ordered: 13.8, 14.3, 14.7, 15.2, 19.5. The median (14.7 s) is resistant to the high outlier 19.5 s.",
             why_es: "La mediana (14.7 s) no se distorsiona por el valor atípico alto 19.5 s.",
             topic: "Choosing Center & Spread",
@@ -1386,6 +1442,10 @@
             choices: ["22.26 cm", "23.26 cm", "21.16 cm", "23.16 cm"],
             answer: 1,
             hint: "Align the decimal points so tenths add to tenths: 14.70 + 8.56.",
+            hint_es: "Alinea los puntos decimales para sumar décimas con décimas: 14.70 + 8.56.",
+            step: "Write 14.70 above 8.56 and add the hundredths column first.",
+            step_es: "Escribe 14.70 sobre 8.56 y suma primero la columna de las centésimas.",
+            model: {"type": "facts", "items": [[["Week 1", "Semana 1"], "14.7 cm"], [["Week 2", "Semana 2"], "8.56 cm"], [["Total", "Total"], "?"]]},
             why: "14.70 + 8.56 = 23.26 cm.",
             why_es: "14.70 + 8.56 = 23.26 cm.",
             topic: "Data with Decimals",
@@ -1398,6 +1458,10 @@
             choices: ["9", "13", "16", "20"],
             answer: 1,
             hint: "Combine the frequencies of the 80–89 bin and the 90–99 bin.",
+            hint_es: "Combina las frecuencias de los intervalos 80–89 y 90–99.",
+            step: "Find the two bins that start at 80 or higher, then add their counts.",
+            step_es: "Busca los dos intervalos que empiezan en 80 o más y suma sus cantidades.",
+            model: {"type": "table", "head": [["Scores", "Puntajes"], ["Students", "Estudiantes"]], "rows": [["60–69", "2"], ["70–79", "5"], ["80–89", "9"], ["90–99", "4"]]},
             why: "Students scoring 80 or above = 9 (in 80–89) + 4 (in 90–99) = 13 students.",
             why_es: "Estudiantes con 80 o más = 9 (en 80–89) + 4 (en 90–99) = 13 estudiantes.",
             topic: "Histograms & Distributions",
@@ -1413,6 +1477,11 @@
             q_es: "Un carro recorre 150 millas en 3 horas. ¿Cuál es su tasa unitaria en millas por hora?",
             choices: ["30 mph", "45 mph", "50 mph", "60 mph"],
             answer: 2,
+            hint: "A unit rate is the amount for 1. Share the miles equally among the hours.",
+            hint_es: "Una tasa unitaria es la cantidad para 1. Reparte las millas en partes iguales entre las horas.",
+            step: "Draw 3 equal parts for the 3 hours and share 150 miles among them.",
+            step_es: "Dibuja 3 partes iguales para las 3 horas y reparte 150 millas entre ellas.",
+            model: {"type": "share", "total": ["150 miles", "150 millas"], "parts": 3, "part": ["hours", "horas"]},
             why: "Unit rate = 150 miles ÷ 3 hours = 50 miles per hour.",
             why_es: "Tasa unitaria = 150 millas ÷ 3 horas = 50 millas por hora.",
             topic: "Ratios & Rates",
@@ -1422,6 +1491,11 @@
             q_es: "La razón de niños a niñas es 3:5. Si hay 15 niños, ¿cuántas niñas hay?",
             choices: ["9", "20", "25", "35"],
             answer: 2,
+            hint: "Use the same scale factor on both parts of the ratio.",
+            hint_es: "Usa el mismo factor de escala en las dos partes de la razón.",
+            step: "The 15 boys fill the 3 boy parts. Find how many boys are in 1 part.",
+            step_es: "Los 15 niños llenan las 3 partes de niños. Halla cuántos niños hay en 1 parte.",
+            model: {"type": "tape", "a": {"label": ["Boys", "Niños"], "parts": 3}, "b": {"label": ["Girls", "Niñas"], "parts": 5}, "known": {"side": "a", "value": "15"}},
             why: "15 boys ÷ 3 = 5 groups. 5 groups × 5 girls = 25 girls.",
             why_es: "15 niños ÷ 3 = 5 grupos. 5 grupos × 5 niñas = 25 niñas.",
             topic: "Ratios & Rates",
@@ -1432,6 +1506,11 @@
             choices: ["Store A", "Store B", "They are the same", "Cannot tell"],
             choices_es: ["Tienda A", "Tienda B", "Son iguales", "No se puede saber"],
             answer: 1,
+            hint: "Compare the price of 1 ounce at each store.",
+            hint_es: "Compara el precio de 1 onza en cada tienda.",
+            step: "Start with Store A: divide its price by its number of ounces.",
+            step_es: "Empieza con la Tienda A: divide su precio entre sus onzas.",
+            model: {"type": "table", "head": [["Store", "Tienda"], ["Ounces", "Onzas"], ["Price", "Precio"]], "rows": [["A", "8", "$2.40"], ["B", "12", "$3.00"]]},
             why: "Store A: $2.40 ÷ 8 = $0.30/oz. Store B: $3.00 ÷ 12 = $0.25/oz. Store B is cheaper per ounce.",
             why_es:
               "Tienda A: $2.40 ÷ 8 = $0.30/oz. Tienda B: $3.00 ÷ 12 = $0.25/oz. La Tienda B es más barata por onza.",
@@ -1442,6 +1521,11 @@
             q_es: "Una receta usa 2 tazas de harina por cada 3 tazas de azúcar. ¿Cuántas tazas de harina se necesitan para 9 tazas de azúcar?",
             choices: ["4", "5", "6", "7"],
             answer: 2,
+            hint: "Find how many times the recipe repeats to reach the sugar amount.",
+            hint_es: "Halla cuántas veces hay que repetir la receta para llegar a la cantidad de azúcar.",
+            step: "Count by 3s up to 9 cups of sugar and keep track of how many groups you made.",
+            step_es: "Cuenta de 3 en 3 hasta 9 tazas de azúcar y anota cuántos grupos hiciste.",
+            model: {"type": "tape", "a": {"label": ["Flour", "Harina"], "parts": 2}, "b": {"label": ["Sugar", "Azúcar"], "parts": 3}, "known": {"side": "b", "value": ["9 cups", "9 tazas"]}},
             why: "9 ÷ 3 = 3 groups. 3 groups × 2 cups flour = 6 cups flour.",
             why_es: "9 ÷ 3 = 3 grupos. 3 grupos × 2 tazas de harina = 6 tazas de harina.",
             topic: "Ratios & Rates",
@@ -1451,6 +1535,11 @@
             q_es: "¿Qué razón es equivalente a 4:10?",
             choices: ["1:2", "2:5", "8:16", "3:8"],
             answer: 1,
+            hint: "An equivalent ratio multiplies or divides both parts by the same number.",
+            hint_es: "Una razón equivalente multiplica o divide las dos partes por el mismo número.",
+            step: "Find a number that divides both 4 and 10 evenly.",
+            step_es: "Busca un número que divida exactamente a 4 y a 10.",
+            model: {"type": "facts", "items": [[["Ratio", "Razón"], "4 : 10"], [["Equivalent", "Equivalente"], "? : ?"]]},
             why: "4:10 simplified by dividing both by 2 → 2:5.",
             why_es: "4:10 simplificado dividiendo ambos entre 2 → 2:5.",
             topic: "Ratios & Rates",
@@ -1460,6 +1549,11 @@
             q_es: "Una impresora imprime 48 páginas en 4 minutos. ¿Cuántas páginas por minuto?",
             choices: ["10", "11", "12", "14"],
             answer: 2,
+            hint: "A unit rate is the amount for 1. Share the pages equally among the minutes.",
+            hint_es: "Una tasa unitaria es la cantidad para 1. Reparte las páginas en partes iguales entre los minutos.",
+            step: "Draw 4 equal parts for the 4 minutes and share 48 pages among them.",
+            step_es: "Dibuja 4 partes iguales para los 4 minutos y reparte 48 páginas entre ellas.",
+            model: {"type": "share", "total": ["48 pages", "48 páginas"], "parts": 4, "part": ["minutes", "minutos"]},
             why: "48 ÷ 4 = 12 pages per minute.",
             why_es: "48 ÷ 4 = 12 páginas por minuto.",
             topic: "Ratios & Rates",
@@ -1469,6 +1563,11 @@
             q_es: "La razón de canicas rojas a azules es 5:3. Hay 24 canicas azules. ¿Cuántas canicas rojas hay?",
             choices: ["30", "40", "45", "48"],
             answer: 1,
+            hint: "Notice which part of the ratio you know, and find what 1 part is worth.",
+            hint_es: "Fíjate qué parte de la razón conoces y halla cuánto vale 1 parte.",
+            step: "The 24 blue marbles fill the 3 blue parts. Find how many marbles are in 1 part.",
+            step_es: "Las 24 canicas azules llenan las 3 partes azules. Halla cuántas hay en 1 parte.",
+            model: {"type": "tape", "a": {"label": ["Red", "Rojas"], "parts": 5}, "b": {"label": ["Blue", "Azules"], "parts": 3}, "known": {"side": "b", "value": "24"}},
             why: "24 ÷ 3 = 8 groups. 8 × 5 = 40 red marbles.",
             why_es: "24 ÷ 3 = 8 grupos. 8 × 5 = 40 canicas rojas.",
             topic: "Ratios & Rates",
@@ -1478,6 +1577,11 @@
             q_es: "Una llave gotea 6 galones cada 2 horas. A este ritmo, ¿cuántos galones gotean en 7 horas?",
             choices: ["18", "21", "24", "42"],
             answer: 1,
+            hint: "First find how many gallons drip in 1 hour.",
+            hint_es: "Halla primero cuántos galones gotean en 1 hora.",
+            step: "Divide the 6 gallons into 2 equal hours, then think about 7 of those hours.",
+            step_es: "Reparte los 6 galones en 2 horas iguales y luego piensa en 7 de esas horas.",
+            model: {"type": "table", "head": [["Hours", "Horas"], ["Gallons", "Galones"]], "rows": [["2", "6"], ["1", "?"], ["7", "?"]]},
             why: "Unit rate = 6 ÷ 2 = 3 gal/hr. 3 × 7 = 21 gallons.",
             why_es: "Tasa unitaria = 6 ÷ 2 = 3 gal/h. 3 × 7 = 21 galones.",
             topic: "Ratios & Rates",
@@ -1491,6 +1595,11 @@
             q_es: "¿Cuánto es el 25% de 80?",
             choices: ["15", "20", "25", "40"],
             answer: 1,
+            hint: "A percent is a part out of 100. Link it to a simple fraction of the whole.",
+            hint_es: "Un porcentaje es una parte de 100. Relaciónalo con una fracción sencilla del entero.",
+            step: "Split 80 into 4 equal parts, because 25% is one fourth.",
+            step_es: "Divide 80 en 4 partes iguales, porque 25% es un cuarto.",
+            model: {"type": "percent", "percent": "25%", "part": "?", "whole": "80", "shade": 25},
             why: "25% = 0.25. 0.25 × 80 = 20. (Or: 80 ÷ 4 = 20.)",
             why_es: "25% = 0.25. 0.25 × 80 = 20. (O: 80 ÷ 4 = 20.)",
             topic: "Percents",
@@ -1500,6 +1609,11 @@
             q_es: "Una chaqueta cuesta $60 y tiene 15% de descuento. ¿Cuál es el precio de oferta?",
             choices: ["$45.00", "$50.00", "$51.00", "$54.00"],
             answer: 2,
+            hint: "Find the discount first, then take it off the original price.",
+            hint_es: "Halla el descuento primero y luego quítalo del precio original.",
+            step: "Find 10% of $60 first, then use it to build 15%.",
+            step_es: "Halla primero el 10% de $60 y úsalo para formar el 15%.",
+            model: {"type": "percent", "percent": ["15% off", "15% de descuento"], "part": "?", "whole": "$60", "shade": 15},
             why: "Discount = 15% × $60 = 0.15 × 60 = $9. Sale price = $60 − $9 = $51.",
             why_es: "Descuento = 15% × $60 = 0.15 × 60 = $9. Precio de oferta = $60 − $9 = $51.",
             topic: "Percents",
@@ -1509,6 +1623,11 @@
             q_es: "¿18 es qué porcentaje de 72?",
             choices: ["4%", "18%", "25%", "40%"],
             answer: 2,
+            hint: "A percent compares the part to the whole, out of 100.",
+            hint_es: "Un porcentaje compara la parte con el entero por cada 100.",
+            step: "Write the fraction part over whole: 18 over 72. Simplify it.",
+            step_es: "Escribe la fracción parte sobre entero: 18 sobre 72. Simplifícala.",
+            model: {"type": "percent", "percent": "?", "part": "18", "whole": "72", "shade": null},
             why: "18 ÷ 72 = 0.25 = 25%.",
             why_es: "18 ÷ 72 = 0.25 = 25%.",
             topic: "Percents",
@@ -1518,6 +1637,11 @@
             q_es: "Un precio sube de $40 a $50. ¿Cuál es el porcentaje de aumento?",
             choices: ["10%", "20%", "25%", "30%"],
             answer: 2,
+            hint: "Compare the change with the original price, not the new one.",
+            hint_es: "Compara el cambio con el precio original, no con el nuevo.",
+            step: "Find the increase by subtracting 40 from 50. Then write it over 40.",
+            step_es: "Halla el aumento restando 40 de 50. Luego escríbelo sobre 40.",
+            model: {"type": "table", "head": [["Before", "Antes"], ["After", "Después"], ["Increase", "Aumento"]], "rows": [["$40", "$50", "? %"]]},
             why: "Increase = $10. Percent increase = 10/40 = 0.25 = 25%.",
             why_es: "Aumento = $10. Porcentaje de aumento = 10/40 = 0.25 = 25%.",
             topic: "Percents",
@@ -1527,6 +1651,11 @@
             q_es: "12 oz de jugo cuestan $1.80. ¿Cuál es el precio unitario por onza?",
             choices: ["$0.12", "$0.15", "$0.18", "$0.20"],
             answer: 1,
+            hint: "Unit price means the price of 1 ounce.",
+            hint_es: "El precio unitario es el precio de 1 onza.",
+            step: "Divide the price, $1.80, into 12 equal parts.",
+            step_es: "Divide el precio, $1.80, en 12 partes iguales.",
+            model: {"type": "share", "total": "$1.80", "parts": 12, "part": ["ounces", "onzas"]},
             why: "$1.80 ÷ 12 = $0.15 per ounce.",
             why_es: "$1.80 ÷ 12 = $0.15 por onza.",
             topic: "Percents",
@@ -1536,6 +1665,11 @@
             q_es: "Un estudiante contestó 36 de 40 preguntas correctamente. ¿Qué porcentaje es eso?",
             choices: ["36%", "80%", "90%", "94%"],
             answer: 2,
+            hint: "Write the part over the whole, then think of an equal fraction out of 100.",
+            hint_es: "Escribe la parte sobre el entero y piensa en una fracción equivalente sobre 100.",
+            step: "Write 36 over 40 and simplify the fraction.",
+            step_es: "Escribe 36 sobre 40 y simplifica la fracción.",
+            model: {"type": "percent", "percent": "?", "part": "36", "whole": "40", "shade": null},
             why: "36 ÷ 40 = 0.9 = 90%.",
             why_es: "36 ÷ 40 = 0.9 = 90%.",
             topic: "Percents",
@@ -1545,6 +1679,11 @@
             q_es: "¿Cuánto es el 6% de impuesto sobre un artículo de $35?",
             choices: ["$1.80", "$2.10", "$2.45", "$3.00"],
             answer: 1,
+            hint: "Find 1% of the price, then scale it up.",
+            hint_es: "Halla el 1% del precio y luego multiplica por el porcentaje.",
+            step: "Find 1% of $35 by moving the decimal point two places left.",
+            step_es: "Halla el 1% de $35 moviendo el punto decimal dos lugares a la izquierda.",
+            model: {"type": "percent", "percent": "6%", "part": "?", "whole": "$35", "shade": 6},
             why: "6% × $35 = 0.06 × 35 = $2.10.",
             why_es: "6% × $35 = 0.06 × 35 = $2.10.",
             topic: "Percents",
@@ -1554,6 +1693,11 @@
             q_es: "¿El 30% de qué número es 12?",
             choices: ["3.6", "36", "40", "42"],
             answer: 2,
+            hint: "Here the part is known and the whole is missing. Find 10% of the whole.",
+            hint_es: "Aquí conoces la parte y falta el entero. Halla el 10% del entero.",
+            step: "If 30% is 12, divide by 3 to find 10% of the number.",
+            step_es: "Si el 30% es 12, divide entre 3 para hallar el 10% del número.",
+            model: {"type": "percent", "percent": "30%", "part": "12", "whole": "?", "shade": 30},
             why: "12 ÷ 0.30 = 40. Check: 30% × 40 = 12. ✓",
             why_es: "12 ÷ 0.30 = 40. Comprobación: 30% × 40 = 12. ✓",
             topic: "Percents",
@@ -1568,6 +1712,10 @@
             choices: ["14 cm²", "28 cm²", "40 cm²", "45 cm²"],
             answer: 3,
             hint: "For any parallelogram, multiply base × perpendicular height.",
+            hint_es: "En un paralelogramo, multiplica la base por la altura perpendicular.",
+            step: "Find the base and the perpendicular height in the picture, then multiply them yourself.",
+            step_es: "Busca la base y la altura perpendicular en el dibujo y multiplícalas.",
+            model: {"type": "shape", "shape": "parallelogram", "dims": ["9 cm", "5 cm"], "note": ["Area = ?", "Área = ?"]},
             why: "A = b × h = 9 × 5 = 45 cm².",
             why_es: "A = b × h = 9 × 5 = 45 cm².",
             topic: "Area of Parallelograms",
@@ -1580,6 +1728,10 @@
             choices: ["30 m²", "60 m²", "16 m²", "20 m²"],
             answer: 0,
             hint: "A triangle is half of a parallelogram with the same base and height: A = ½ × b × h.",
+            hint_es: "Un triángulo es la mitad de un paralelogramo con la misma base y altura: A = ½ × b × h.",
+            step: "Multiply base × height first. Then take half.",
+            step_es: "Multiplica primero base × altura. Luego toma la mitad.",
+            model: {"type": "shape", "shape": "triangle", "dims": ["10 m", "6 m"], "note": ["Area = ?", "Área = ?"]},
             why: "A = ½ × b × h = ½ × 10 × 6 = 30 m².",
             why_es: "A = ½ × b × h = ½ × 10 × 6 = 30 m².",
             topic: "Area of Triangles",
@@ -1592,6 +1744,10 @@
             choices: ["20 ft²", "30 ft²", "40 ft²", "60 ft²"],
             answer: 1,
             hint: "Add the two parallel bases (4 + 8), take half, and multiply by the height 5.",
+            hint_es: "Suma las dos bases paralelas, toma la mitad y multiplica por la altura.",
+            step: "Start by adding the two parallel bases, 4 and 8.",
+            step_es: "Empieza sumando las dos bases paralelas, 4 y 8.",
+            model: {"type": "shape", "shape": "trapezoid", "dims": ["4 ft", "8 ft", "h = 5 ft"], "note": ["Area = ?", "Área = ?"]},
             why: "A = ½(b₁ + b₂) × h = ½(4 + 8) × 5 = ½ × 12 × 5 = 30 ft².",
             why_es: "A = ½(b₁ + b₂) × h = ½(4 + 8) × 5 = ½ × 12 × 5 = 30 ft².",
             topic: "Area of Trapezoids",
@@ -1604,6 +1760,10 @@
             choices: ["4 in", "8 in", "20 in", "400 in"],
             answer: 1,
             hint: "Double the triangle's area first (2 × 40 = 80) to get the matching rectangle, then divide by the base 10.",
+            hint_es: "Duplica primero el área del triángulo para formar el rectángulo y divide entre la base.",
+            step: "Double the area of 40 in². Then think: 10 times what gives that?",
+            step_es: "Duplica el área de 40 in². Luego piensa: ¿10 por qué da eso?",
+            model: {"type": "shape", "shape": "triangle", "dims": ["10 in", "h = ?"], "note": ["Area = 40 in²", "Área = 40 in²"]},
             why: "A = ½bh → h = 2A ÷ b = 80 ÷ 10 = 8 in.",
             why_es: "A = ½bh → h = 2A ÷ b = 80 ÷ 10 = 8 in.",
             topic: "Missing Dimensions",
@@ -1616,6 +1776,10 @@
             choices: ["12 cm³", "47 cm³", "60 cm³", "94 cm³"],
             answer: 2,
             hint: "Find the base area (5 × 3) and multiply by the number of layers (height = 4).",
+            hint_es: "Halla el área de la base (5 × 3) y multiplica por el número de capas.",
+            step: "Find one layer: 5 × 3. Then count how many layers the height makes.",
+            step_es: "Halla una capa: 5 × 3. Luego cuenta cuántas capas forma la altura.",
+            model: {"type": "shape", "shape": "prism", "dims": ["5 cm", "3 cm", "4 cm"], "note": ["Volume = ?", "Volumen = ?"]},
             why: "V = l × w × h = 5 × 3 × 4 = 60 cm³.",
             why_es: "V = l × w × h = 5 × 3 × 4 = 60 cm³.",
             topic: "Volume of Prisms",
@@ -1628,6 +1792,10 @@
             choices: ["96 in²", "152 in²", "192 in²", "288 in²"],
             answer: 1,
             hint: "Find the areas of the 3 distinct face pairs (8×6, 8×2, and 6×2), add them, and double the sum.",
+            hint_es: "Halla el área de los 3 pares de caras distintas, súmalas y duplica la suma.",
+            step: "Start with one face: 8 × 6. Then find the other two different faces.",
+            step_es: "Empieza con una cara: 8 × 6. Luego halla las otras dos caras distintas.",
+            model: {"type": "shape", "shape": "prism", "dims": ["8 in", "6 in", "2 in"], "note": ["Surface area = ?", "Área total = ?"]},
             why: "SA = 2(lw + lh + wh) = 2(48 + 16 + 12) = 2(76) = 152 in².",
             why_es: "SA = 2(lw + lh + wh) = 2(48 + 16 + 12) = 2(76) = 152 in².",
             topic: "Surface Area & Nets",
@@ -1640,6 +1808,10 @@
             choices: ["18 in²", "27 in²", "54 in²", "81 in²"],
             answer: 2,
             hint: "A cube has 6 identical square faces, each with area 3 × 3.",
+            hint_es: "Un cubo tiene 6 caras cuadradas idénticas.",
+            step: "Find the area of one face first: 3 × 3.",
+            step_es: "Halla primero el área de una cara: 3 × 3.",
+            model: {"type": "shape", "shape": "prism", "dims": ["3 in", "3 in", "3 in"], "note": ["Surface area = ?", "Área total = ?"]},
             why: "SA = 6s² = 6 × 9 = 54 in².",
             why_es: "SA = 6s² = 6 × 9 = 54 in².",
             topic: "Surface Area & Nets",
@@ -1652,6 +1824,10 @@
             choices: ["2 cm", "3 cm", "4 cm", "12 cm"],
             answer: 1,
             hint: "First multiply length × width (10 × 4 = 40) to find the base area, then divide 120 by 40.",
+            hint_es: "Multiplica primero largo × ancho para hallar el área de la base y divide el volumen entre ella.",
+            step: "Multiply 10 × 4 to get the base area.",
+            step_es: "Multiplica 10 × 4 para obtener el área de la base.",
+            model: {"type": "shape", "shape": "prism", "dims": ["10 cm", "4 cm", "h = ?"], "note": ["Volume = 120 cm³", "Volumen = 120 cm³"]},
             why: "V = lwh → h = V ÷ (lw) = 120 ÷ (10 × 4) = 120 ÷ 40 = 3 cm.",
             why_es: "V = lwh → h = V ÷ (lw) = 120 ÷ (10 × 4) = 120 ÷ 40 = 3 cm.",
             topic: "Volume of Prisms",
@@ -1668,6 +1844,10 @@
             choices: ["3/8", "1½", "6/8", "2/3"],
             answer: 1,
             hint: "Ask how many 1/2s fit in 3/4, or multiply 3/4 by the reciprocal 2/1.",
+            hint_es: "Pregunta cuántos medios caben en 3/4, o multiplica por el recíproco 2/1.",
+            step: "Compare the two bars: how much of 3/4 does one 1/2 cover, and how much is left?",
+            step_es: "Compara las dos barras: ¿cuánto de 3/4 cubre un 1/2 y cuánto queda?",
+            model: {"type": "bars", "bars": [[3, 4], [1, 2]]},
             why: "Dividing by a fraction means multiplying by its reciprocal: 3/4 × 2/1 = 6/4 = 3/2 = 1½.",
             why_es: "Dividir entre una fracción significa multiplicar por su recíproco: 3/4 × 2/1 = 6/4 = 3/2 = 1½.",
             topic: "Fraction Division",
@@ -1679,7 +1859,11 @@
             q_es: "Una cinta de 3/5 m de largo se corta en trozos de 1/10 m cada uno. ¿Cuántos trozos hay?",
             choices: ["3/50", "5", "6", "10"],
             answer: 2,
-            hint: "Write 3/5 with a denominator of 10 (6/10) to see how many 1/10-meter pieces fit.",
+            hint: "Write 3/5 with a denominator of 10 to see how many 1/10-meter pieces fit.",
+            hint_es: "Escribe 3/5 con denominador 10 para ver cuántos pedazos de 1/10 caben.",
+            step: "Multiply the top and bottom of 3/5 by 2.",
+            step_es: "Multiplica el numerador y el denominador de 3/5 por 2.",
+            model: {"type": "bars", "bars": [[3, 5], [1, 10]]},
             why: "3/5 ÷ 1/10 = 6/10 ÷ 1/10 = 6 pieces.",
             why_es: "3/5 ÷ 1/10 = 6/10 ÷ 1/10 = 6 trozos.",
             topic: "Fraction Division",
@@ -1692,6 +1876,10 @@
             choices: ["6", "12", "9", "18"],
             answer: 1,
             hint: "List the factors that divide evenly into both 36 and 48, and pick the largest one.",
+            hint_es: "Haz una lista de los factores de 36 y 48 y escoge el mayor que comparten.",
+            step: "List the factor pairs of 36 first: 1 × 36, 2 × 18, and keep going.",
+            step_es: "Haz primero las parejas de factores de 36: 1 × 36, 2 × 18, y sigue.",
+            model: {"type": "facts", "items": [[["Numbers", "Números"], "36, 48"], [["GCF", "MCD"], "?"]]},
             why: "Factors of 36: 1,2,3,4,6,9,12,18,36. Factors of 48: 1,2,3,4,6,8,12,16,24,48. The greatest common factor is 12.",
             why_es: "El máximo común divisor de 36 y 48 es 12.",
             topic: "GCF & LCM",
@@ -1703,7 +1891,11 @@
             q_es: "¿Cuál es el mínimo común múltiplo (MCM) de 8 y 12?",
             choices: ["16", "24", "36", "48"],
             answer: 1,
-            hint: "Count by multiples of 12 (12, 24, 36...) and find the first one that 8 divides evenly.",
+            hint: "Count by multiples of 12, starting at 12, and find the first one that 8 divides evenly.",
+            hint_es: "Cuenta los múltiplos de 12 y busca el primero que 8 divide exactamente.",
+            step: "Write 12, then check: does 8 divide it evenly? Try the next multiple.",
+            step_es: "Escribe 12 y revisa: ¿8 lo divide exactamente? Prueba el siguiente múltiplo.",
+            model: {"type": "facts", "items": [[["Numbers", "Números"], "8, 12"], [["LCM", "mcm"], "?"]]},
             why: "Multiples of 8: 8, 16, 24. Multiples of 12: 12, 24. LCM = 24.",
             why_es: "Múltiplos de 8: 8, 16, 24. Múltiplos de 12: 12, 24. MCM = 24.",
             topic: "GCF & LCM",
@@ -1716,6 +1908,10 @@
             choices: ["14", "25", "49", "7²"],
             answer: 1,
             hint: "Square each number first (3×3 and 4×4), then add the results.",
+            hint_es: "Eleva al cuadrado cada número primero y luego suma.",
+            step: "Find 3 × 3 first. Then find 4 × 4.",
+            step_es: "Halla primero 3 × 3. Luego halla 4 × 4.",
+            model: {"type": "facts", "items": [[["Expression", "Expresión"], "3² + 4²"]]},
             why: "3² = 9, 4² = 16. 9 + 16 = 25.",
             why_es: "3² = 9, 4² = 16. 9 + 16 = 25.",
             topic: "Exponents & Order of Operations",
@@ -1728,6 +1924,10 @@
             choices: ["30", "40", "50", "70"],
             answer: 0,
             hint: "Remember 2³ means 2 × 2 × 2 = 8, not 2 × 3.",
+            hint_es: "Recuerda que 2³ significa 2 × 2 × 2, no 2 × 3.",
+            step: "Work out the power first: 2 × 2 × 2.",
+            step_es: "Resuelve primero la potencia: 2 × 2 × 2.",
+            model: {"type": "facts", "items": [[["Expression", "Expresión"], "2³ × 5 − 10"]]},
             why: "2³ = 8. 8 × 5 = 40. 40 − 10 = 30.",
             why_es: "2³ = 8. 8 × 5 = 40. 40 − 10 = 30.",
             topic: "Exponents & Order of Operations",
@@ -1740,6 +1940,10 @@
             choices: ["4x + 7", "x + 28", "4x + 28", "4x − 28"],
             answer: 2,
             hint: "Multiply 4 by BOTH terms inside the parentheses: 4 × x and 4 × 7.",
+            hint_es: "Multiplica 4 por LOS DOS términos dentro del paréntesis.",
+            step: "Write 4 × x first. Then write what 4 × 7 adds to it.",
+            step_es: "Escribe primero 4 × x. Luego escribe lo que 4 × 7 le agrega.",
+            model: {"type": "table", "head": ["×", "x", "7"], "rows": [["4", "?", "?"]]},
             why: "Distribute 4: 4 × x + 4 × 7 = 4x + 28.",
             why_es: "Distribuye el 4: 4 × x + 4 × 7 = 4x + 28.",
             topic: "Equivalent Expressions",
@@ -1752,6 +1956,10 @@
             choices: ["7", "14", "17", "23"],
             answer: 2,
             hint: "5n means 5 × n. Substitute 4 for n, multiply first, then subtract 3.",
+            hint_es: "5n significa 5 × n. Sustituye 4 por n, multiplica y luego resta.",
+            step: "Write 5 × 4 − 3 and do the multiplication first.",
+            step_es: "Escribe 5 × 4 − 3 y haz primero la multiplicación.",
+            model: {"type": "facts", "items": [[["Expression", "Expresión"], "5n − 3"], ["n", "4"]]},
             why: "5(4) − 3 = 20 − 3 = 17.",
             why_es: "5(4) − 3 = 20 − 3 = 17.",
             topic: "Algebraic Expressions",
@@ -1768,6 +1976,10 @@
             choices: ["−15", "1/15", "15", "−1/15"],
             answer: 2,
             hint: "Absolute value is the distance from 0 on a number line — distance is never negative.",
+            hint_es: "El valor absoluto es la distancia desde 0 en la recta numérica y nunca es negativo.",
+            step: "Count how many units are between −15 and 0 on the line.",
+            step_es: "Cuenta cuántas unidades hay entre −15 y 0 en la recta.",
+            model: {"type": "line", "min": -20, "max": 20, "marks": [{"v": -15, "label": "?"}]},
             why: "|−15| = 15. Absolute value is always the non-negative distance from 0.",
             why_es: "|−15| = 15. El valor absoluto es siempre la distancia no negativa desde 0.",
             topic: "Integers & Coordinates",
@@ -1780,6 +1992,10 @@
             choices: ["−8, −3, 0, 2, 5", "0, 2, 5, −3, −8", "5, 2, 0, −3, −8", "−3, −8, 0, 2, 5"],
             answer: 0,
             hint: "Read a horizontal number line from farthest left (most negative) to farthest right.",
+            hint_es: "Lee la recta numérica de izquierda a derecha.",
+            step: "Find the number farthest left first. It is the least.",
+            step_es: "Busca primero el número que está más a la izquierda. Es el menor.",
+            model: {"type": "chips", "values": ["−3", "5", "−8", "0", "2"], "note": ["Least → greatest", "Menor → mayor"]},
             why: "On a number line from left (least) to right (greatest): −8, −3, 0, 2, 5.",
             why_es:
               "En una recta numérica de izquierda (menor) a derecha (mayor): −8, −3, 0, 2, 5.",
@@ -1794,6 +2010,10 @@
             choices_es: ["Cuadrante I", "Cuadrante II", "Cuadrante III", "Cuadrante IV"],
             answer: 1,
             hint: "Start at (0,0): move 4 units left (negative x) and 3 units up (positive y).",
+            hint_es: "Empieza en (0,0): muévete 4 a la izquierda y 3 hacia arriba.",
+            step: "Look at the point: is it left or right of the y-axis? Then check up or down.",
+            step_es: "Mira el punto: ¿está a la izquierda o derecha del eje y? Luego revisa arriba o abajo.",
+            model: {"type": "plane", "range": 6, "points": [[-4, 3]]},
             why: "Quadrant II: x is negative, y is positive. (−4, 3) fits this.",
             why_es: "Cuadrante II: x es negativo, y es positivo. (−4, 3) cumple esto.",
             topic: "Integers & Coordinates",
@@ -1807,6 +2027,10 @@
             choices_es: ["6", "−9", "Están a la misma distancia", "No se puede saber"],
             answer: 1,
             hint: "Compare their absolute values (distances from 0): |−9| vs. |6|.",
+            hint_es: "Compara sus valores absolutos (distancias desde 0).",
+            step: "Count the units from −9 to 0. Then count from 0 to 6.",
+            step_es: "Cuenta las unidades de −9 a 0. Luego cuenta de 0 a 6.",
+            model: {"type": "line", "min": -12, "max": 12, "marks": [{"v": -9, "label": "A"}, {"v": 6, "label": "B"}]},
             why: "|−9| = 9 and |6| = 6. Since 9 > 6, −9 is farther from 0.",
             why_es: "|−9| = 9 y |6| = 6. Como 9 > 6, −9 está más lejos de 0.",
             topic: "Integers & Coordinates",
@@ -1819,6 +2043,10 @@
             choices: ["(−3, −5)", "(3, 5)", "(−3, 5)", "(5, 3)"],
             answer: 1,
             hint: "Reflecting across the horizontal x-axis keeps x the same and flips the vertical y-coordinate.",
+            hint_es: "Al reflejar en el eje x, x se queda igual y la coordenada y cambia de signo.",
+            step: "Count how far (3, −5) is below the x-axis. Go that far to the other side.",
+            step_es: "Cuenta cuánto está (3, −5) debajo del eje x. Avanza lo mismo al otro lado.",
+            model: {"type": "plane", "range": 6, "points": [[3, -5]]},
             why: "Reflecting over the x-axis flips the sign of the y-coordinate: (3, −5) → (3, 5).",
             why_es: "Reflejar sobre el eje x cambia el signo de la coordenada y: (3, −5) → (3, 5).",
             topic: "Integers & Coordinates",
@@ -1831,6 +2059,10 @@
             choices: ["75 ft", "120 ft", "165 ft", "−165 ft"],
             answer: 2,
             hint: "Add the distance from −120 up to sea level (0) plus the distance from 0 up to +45.",
+            hint_es: "Suma la distancia de −120 hasta el nivel del mar y la distancia de 0 hasta +45.",
+            step: "Find the distance from the submarine up to 0 first.",
+            step_es: "Halla primero la distancia del submarino hasta 0.",
+            model: {"type": "line", "min": -140, "max": 60, "marks": [{"v": -120, "label": ["Sub", "Sub"]}, {"v": 45, "label": ["Bird", "Ave"]}]},
             why: "Distance = |−120| + |45| = 120 + 45 = 165 ft.",
             why_es: "Distancia = |−120| + |45| = 120 + 45 = 165 ft.",
             topic: "Integers & Coordinates",
@@ -1843,6 +2075,10 @@
             choices: ["(0, 7)", "(7, 0)", "(3, 4)", "(−3, −4)"],
             answer: 0,
             hint: "A point on the vertical y-axis has 0 horizontal movement (x = 0).",
+            hint_es: "Un punto en el eje y no se mueve horizontalmente (x = 0).",
+            step: "Check the first number of each pair: which one does not move left or right?",
+            step_es: "Revisa el primer número de cada par: ¿cuál no se mueve a la izquierda ni derecha?",
+            model: {"type": "plane", "range": 8, "points": []},
             why: "Points on the y-axis have x = 0, so (0, 7) is on the y-axis.",
             why_es: "Los puntos sobre el eje y tienen x = 0, así que (0, 7) está sobre el eje y.",
             topic: "Integers & Coordinates",
@@ -1856,6 +2092,10 @@
             choices_es: ["Cuadrante I", "Cuadrante II", "Cuadrante III", "Cuadrante IV"],
             answer: 3,
             hint: "Move 5 units right (positive x) and 2 units down (negative y).",
+            hint_es: "Muévete 5 a la derecha y 2 hacia abajo.",
+            step: "Look at the point: is it left or right of the y-axis? Then check up or down.",
+            step_es: "Mira el punto: ¿está a la izquierda o derecha del eje y? Luego revisa arriba o abajo.",
+            model: {"type": "plane", "range": 6, "points": [[5, -2]]},
             why: "Quadrant IV: x is positive, y is negative. (5, −2) fits.",
             why_es: "Cuadrante IV: x es positivo, y es negativo. (5, −2) cumple.",
             topic: "Integers & Coordinates",
@@ -1872,6 +2112,10 @@
             choices: ["x = 14", "x = 32", "x = 13", "x = 12"],
             answer: 0,
             hint: "Use the inverse of adding 9: subtract 9 from both sides of the equation.",
+            hint_es: "Usa la operación inversa de sumar 9: resta 9 en los dos lados.",
+            step: "Write x + 9 − 9 = 23 − 9, then simplify each side.",
+            step_es: "Escribe x + 9 − 9 = 23 − 9 y simplifica cada lado.",
+            model: {"type": "balance", "left": "x + 9", "right": "23"},
             why: "Subtract 9 from both sides: x = 23 − 9 = 14.",
             why_es: "Resta 9 de ambos lados: x = 23 − 9 = 14.",
             topic: "Equations & Inequalities",
@@ -1884,6 +2128,10 @@
             choices: ["m = 12", "m = 13", "m = 48", "m = 56"],
             answer: 1,
             hint: "4m means 4 × m. Undo multiplication by dividing both sides by 4.",
+            hint_es: "4m significa 4 × m. Divide los dos lados entre 4.",
+            step: "Write 4m ÷ 4 = 52 ÷ 4, then work out the right side.",
+            step_es: "Escribe 4m ÷ 4 = 52 ÷ 4 y calcula el lado derecho.",
+            model: {"type": "balance", "left": "4m", "right": "52"},
             why: "Divide both sides by 4: m = 52 ÷ 4 = 13.",
             why_es: "Divide ambos lados entre 4: m = 52 ÷ 4 = 13.",
             topic: "Equations & Inequalities",
@@ -1896,6 +2144,10 @@
             choices: ["y = 8", "y = 22", "y = 105", "y = 2"],
             answer: 1,
             hint: "Undo subtracting 7 by adding 7 to both sides.",
+            hint_es: "Deshaz la resta de 7 sumando 7 en los dos lados.",
+            step: "Write y − 7 + 7 = 15 + 7, then simplify.",
+            step_es: "Escribe y − 7 + 7 = 15 + 7 y simplifica.",
+            model: {"type": "balance", "left": "y − 7", "right": "15"},
             why: "Add 7 to both sides: y = 15 + 7 = 22.",
             why_es: "Suma 7 a ambos lados: y = 15 + 7 = 22.",
             topic: "Equations & Inequalities",
@@ -1908,6 +2160,10 @@
             choices: ["n = 4", "n = 14", "n = 45", "n = 1.8"],
             answer: 2,
             hint: "n/5 means n divided by 5. Undo division by multiplying both sides by 5.",
+            hint_es: "n/5 significa n dividido entre 5. Multiplica los dos lados por 5.",
+            step: "Write (n ÷ 5) × 5 = 9 × 5, then simplify.",
+            step_es: "Escribe (n ÷ 5) × 5 = 9 × 5 y simplifica.",
+            model: {"type": "balance", "left": "n ÷ 5", "right": "9"},
             why: "Multiply both sides by 5: n = 9 × 5 = 45.",
             why_es: "Multiplica ambos lados por 5: n = 9 × 5 = 45.",
             topic: "Equations & Inequalities",
@@ -1920,6 +2176,10 @@
             choices: ["x = 8", "x = 7", "x = 6", "x = 10"],
             answer: 2,
             hint: "Substitute each choice for x and check which sum is strictly less than 10.",
+            hint_es: "Sustituye cada opción en x y revisa cuál suma es menor que 10.",
+            step: "Test one choice: replace x with it, add 3, and compare with 10.",
+            step_es: "Prueba una opción: cambia x por ese número, suma 3 y compara con 10.",
+            model: {"type": "balance", "left": "x + 3", "right": "10", "sign": "<"},
             why: "6 + 3 = 9 < 10. ✓  Check: 7+3=10 (not less than), 8+3=11 (too big).",
             why_es:
               "6 + 3 = 9 < 10. ✓  Comprobación: 7+3=10 (no es menor), 8+3=11 (demasiado grande).",
@@ -1933,6 +2193,10 @@
             choices: ["k = 6", "k = 7", "k = 8", "k = 36"],
             answer: 1,
             hint: "Divide 42 into 6 equal groups.",
+            hint_es: "Divide 42 en 6 grupos iguales.",
+            step: "Count by 6s until you reach 42 and keep track of the counts.",
+            step_es: "Cuenta de 6 en 6 hasta 42 y anota cuántas veces contaste.",
+            model: {"type": "balance", "left": "6k", "right": "42"},
             why: "k = 42 ÷ 6 = 7.",
             why_es: "k = 42 ÷ 6 = 7.",
             topic: "Equations & Inequalities",
@@ -1945,6 +2209,10 @@
             choices: ["n = 14", "n = 36", "n = 275", "n = 44"],
             answer: 1,
             hint: "Write n − 11 = 25, then add 11 to both sides.",
+            hint_es: "Escribe n − 11 = 25 y suma 11 en los dos lados.",
+            step: "Write n − 11 + 11 = 25 + 11, then simplify.",
+            step_es: "Escribe n − 11 + 11 = 25 + 11 y simplifica.",
+            model: {"type": "balance", "left": "n − 11", "right": "25"},
             why: "n − 11 = 25 → n = 25 + 11 = 36.",
             why_es: "n − 11 = 25 → n = 25 + 11 = 36.",
             topic: "Equations & Inequalities",
@@ -1957,6 +2225,10 @@
             choices: ["t = 4", "t = 10", "t = 21", "t = 2.3"],
             answer: 2,
             hint: "Multiply both sides by 3 to isolate t.",
+            hint_es: "Multiplica los dos lados por 3 para dejar t sola.",
+            step: "Write (t ÷ 3) × 3 = 7 × 3, then simplify.",
+            step_es: "Escribe (t ÷ 3) × 3 = 7 × 3 y simplifica.",
+            model: {"type": "balance", "left": "t ÷ 3", "right": "7"},
             why: "Multiply both sides by 3: t = 7 × 3 = 21.",
             why_es: "Multiplica ambos lados por 3: t = 7 × 3 = 21.",
             topic: "Equations & Inequalities",
@@ -1973,6 +2245,10 @@
             choices: ["2", "3", "4", "8"],
             answer: 2,
             hint: "Find what number x is multiplied by each time to get y (y ÷ x).",
+            hint_es: "Busca por cuánto se multiplica x para obtener y (y ÷ x).",
+            step: "Use the first row only: divide its y by its x.",
+            step_es: "Usa solo la primera fila: divide su y entre su x.",
+            model: {"type": "table", "head": ["x", "y"], "rows": [["1", "4"], ["2", "8"], ["3", "12"]]},
             why: "k = y ÷ x = 4 ÷ 1 = 4. The rule is y = 4x.",
             why_es: "k = y ÷ x = 4 ÷ 1 = 4. La regla es y = 4x.",
             topic: "Two-Variable Relationships",
@@ -1985,6 +2261,10 @@
             choices: ["11", "28", "47", "74"],
             answer: 1,
             hint: "Substitute x = 7 into y = 4x and multiply.",
+            hint_es: "Sustituye x = 7 en y = 4x y multiplica.",
+            step: "Write y = 4 × 7.",
+            step_es: "Escribe y = 4 × 7.",
+            model: {"type": "table", "head": ["x", "y = 4x"], "rows": [["7", "?"]]},
             why: "y = 4(7) = 28.",
             why_es: "y = 4(7) = 28.",
             topic: "Two-Variable Relationships",
@@ -1997,6 +2277,10 @@
             choices: ["2", "25", "50", "100"],
             answer: 1,
             hint: "Divide miles (50) by gallons (2) to find miles per 1 gallon.",
+            hint_es: "Divide las millas (50) entre los galones (2) para hallar las millas por 1 galón.",
+            step: "Share 50 miles equally between the 2 gallons.",
+            step_es: "Reparte 50 millas en partes iguales entre los 2 galones.",
+            model: {"type": "share", "total": ["50 miles", "50 millas"], "parts": 2, "part": ["gallons", "galones"]},
             why: "k = y/x = 50/2 = 25 miles per gallon.",
             why_es: "k = y/x = 50/2 = 25 millas por galón.",
             topic: "Two-Variable Relationships",
@@ -2009,6 +2293,10 @@
             choices: ["175 mi", "200 mi", "225 mi", "250 mi"],
             answer: 1,
             hint: "Multiply 25 miles per gallon by 8 gallons.",
+            hint_es: "Multiplica 25 millas por galón por 8 galones.",
+            step: "Write y = 25 × 8 and multiply.",
+            step_es: "Escribe y = 25 × 8 y multiplica.",
+            model: {"type": "table", "head": [["Gallons x", "Galones x"], ["Miles y", "Millas y"]], "rows": [["1", "25"], ["8", "?"]]},
             why: "y = 25 × 8 = 200 miles.",
             why_es: "y = 25 × 8 = 200 millas.",
             topic: "Two-Variable Relationships",
@@ -2026,6 +2314,9 @@
             ],
             answer: 0,
             hint: "Check every pair (x, y) to see where y is always 3 times x.",
+            hint_es: "Revisa cada par (x, y) para ver dónde y siempre es 3 veces x.",
+            step: "In each table, multiply x = 2 by 3 and check that row's y.",
+            step_es: "En cada tabla, multiplica x = 2 por 3 y revisa la y de esa fila.",
             why: "y = 3x gives y = 3, 6, 9 for x = 1, 2, 3. All other options don't maintain a constant ratio.",
             why_es:
               "y = 3x da y = 3, 6, 9 para x = 1, 2, 3. Las demás opciones no mantienen una razón constante.",
@@ -2040,6 +2331,10 @@
             choices_es: ["4 horas", "5 horas", "6 horas", "7 horas"],
             answer: 2,
             hint: "Substitute y = 90 into 90 = 15x and divide by 15.",
+            hint_es: "Sustituye y = 90 en 90 = 15x y divide entre 15.",
+            step: "Write 90 = 15x, then undo the multiplication.",
+            step_es: "Escribe 90 = 15x y deshaz la multiplicación.",
+            model: {"type": "table", "head": [["Hours x", "Horas x"], ["Pages y", "Páginas y"]], "rows": [["1", "15"], ["?", "90"]]},
             why: "90 = 15x → x = 90 ÷ 15 = 6 hours.",
             why_es: "90 = 15x → x = 90 ÷ 15 = 6 horas.",
             topic: "Two-Variable Relationships",
@@ -2052,6 +2347,10 @@
             choices: ["4", "5", "16", "80"],
             answer: 1,
             hint: "In (4, 20), x = 4 and y = 20. Divide y by x.",
+            hint_es: "En (4, 20), x = 4 y y = 20. Divide y entre x.",
+            step: "Write 20 = k × 4.",
+            step_es: "Escribe 20 = k × 4.",
+            model: {"type": "plane", "range": 24, "points": [[4, 20]]},
             why: "k = y ÷ x = 20 ÷ 4 = 5.",
             why_es: "k = y ÷ x = 20 ÷ 4 = 5.",
             topic: "Two-Variable Relationships",
@@ -2075,6 +2374,10 @@
             ],
             answer: 0,
             hint: "Check what y equals when x = 0 in y = kx.",
+            hint_es: "Revisa cuánto vale y cuando x = 0 en y = kx.",
+            step: "Put x = 0 into y = kx. Where does the graph have to start?",
+            step_es: "Pon x = 0 en y = kx. ¿Dónde tiene que empezar la gráfica?",
+            model: {"type": "plane", "range": 14, "points": [[0, 0], [3, 12]]},
             why: "A multiplicative relationship y = kx is a straight line through the origin (0,0).",
             why_es:
               "Una relación multiplicativa es una línea recta que pasa por el origen (0,0).",
@@ -2092,6 +2395,10 @@
             choices: ["24,000 cm³", "30,000 cm³", "20,000 cm³", "6,000 cm³"],
             answer: 0,
             hint: "First find the full volume V = 40 × 25 × 30, then find 80% (0.80) of that volume.",
+            hint_es: "Halla primero el volumen lleno y luego el 80% de ese volumen.",
+            step: "Start with the base: 40 × 25. Then use the height.",
+            step_es: "Empieza con la base: 40 × 25. Luego usa la altura.",
+            model: {"type": "shape", "shape": "prism", "dims": ["40 cm", "25 cm", "30 cm"], "note": ["80% full · water = ?", "80% lleno · agua = ?"]},
             why: "Full volume = 40 × 25 × 30 = 30,000 cm³. 80% of 30,000 = 0.80 × 30,000 = 24,000 cm³.",
             why_es: "Volumen total = 30,000 cm³. 80% de 30,000 = 24,000 cm³.",
             topic: "Geometry + Percent Synthesis",
@@ -2109,6 +2416,10 @@
             ],
             answer: 0,
             hint: "Multiply the unit rate (12.5 m/min) by time t = 6 minutes.",
+            hint_es: "Multiplica la tasa unitaria (12.5 m/min) por el tiempo t = 6 minutos.",
+            step: "Write d = 12.5 × t, then check which choice matches it before multiplying.",
+            step_es: "Escribe d = 12.5 × t y mira qué opción coincide antes de multiplicar.",
+            model: {"type": "table", "head": [["Minutes t", "Minutos t"], ["Meters d", "Metros d"]], "rows": [["1", "12.5"], ["6", "?"]]},
             why: "d = 12.5t models the constant rate. For t = 6, d = 12.5 × 6 = 75 meters.",
             why_es: "d = 12.5t modela la tasa constante. Para t = 6, d = 12.5 × 6 = 75 metros.",
             topic: "Rates + Two-Variable Synthesis",
@@ -2121,6 +2432,10 @@
             choices: ["14 sq units", "28 sq units", "70 sq units", "34 sq units"],
             answer: 2,
             hint: "Find the horizontal width from x = −4 to x = 6, and the vertical height from y = −2 to y = 5, then multiply.",
+            hint_es: "Halla el ancho de x = −4 a x = 6 y la altura de y = −2 a y = 5, y multiplica.",
+            step: "Find the width first: count the units from −4 to 6.",
+            step_es: "Halla primero el ancho: cuenta las unidades de −4 a 6.",
+            model: {"type": "plane", "range": 8, "points": [[-4, -2], [6, -2], [6, 5], [-4, 5]]},
             why: "Width = |6 − (−4)| = 10 units. Height = |5 − (−2)| = 7 units. Area = 10 × 7 = 70 square units.",
             why_es: "Ancho = 10 unidades. Altura = 7 unidades. Área = 10 × 7 = 70 unidades cuadradas.",
             topic: "Coordinates + Area Synthesis",
@@ -2133,6 +2448,10 @@
             choices: ["10 tickets", "25 tickets", "40 tickets", "32 tickets"],
             answer: 2,
             hint: "Set 8n − 120 = 200. Add 120 to both sides first, then divide by 8.",
+            hint_es: "Plantea 8n − 120 = 200. Suma 120 en los dos lados y luego divide entre 8.",
+            step: "Add 120 to both sides and write the new equation.",
+            step_es: "Suma 120 en los dos lados y escribe la nueva ecuación.",
+            model: {"type": "balance", "left": "8n − 120", "right": "200"},
             why: "8n − 120 = 200 → 8n = 320 → n = 320 ÷ 8 = 40 tickets.",
             why_es: "8n − 120 = 200 → 8n = 320 → n = 320 ÷ 8 = 40 boletos.",
             topic: "Algebraic Modeling",
@@ -2145,6 +2464,10 @@
             choices: ["14 cm", "15 cm", "17 cm", "70 cm"],
             answer: 1,
             hint: "If 5 plants have a mean of 14 cm, their total sum must be 5 × 14 = 70 cm.",
+            hint_es: "Si 5 plantas tienen media 14 cm, su suma total debe ser 5 × 14.",
+            step: "Add the four heights you know: 11, 13, 15, and 16.",
+            step_es: "Suma las cuatro alturas que conoces: 11, 13, 15 y 16.",
+            model: {"type": "chips", "values": ["11", "13", "15", "16", "x"], "note": ["Mean of all 5 = 14 cm", "Media de las 5 = 14 cm"]},
             why: "Total sum = 5 × 14 = 70 cm. Known sum = 11 + 13 + 15 + 16 = 55 cm. So x = 70 − 55 = 15 cm.",
             why_es: "Suma total = 5 × 14 = 70 cm. Suma conocida = 55 cm. Entonces x = 70 − 55 = 15 cm.",
             topic: "Statistics + Equations Synthesis",
@@ -2157,6 +2480,10 @@
             choices: ["1.0 kg", "1.25 kg", "1.5 kg", "1.75 kg"],
             answer: 2,
             hint: "3 parts almonds + 2 parts raisins = 5 total parts. Divide 2.5 kg by 5 parts, then multiply by 3.",
+            hint_es: "3 partes de almendras + 2 de pasas = 5 partes. Divide 2.5 kg entre 5 y multiplica por 3.",
+            step: "Find 1 part first: share 2.5 kg among the 5 parts.",
+            step_es: "Halla primero 1 parte: reparte 2.5 kg entre las 5 partes.",
+            model: {"type": "tape", "a": {"label": ["Almonds", "Almendras"], "parts": 3}, "b": {"label": ["Raisins", "Pasas"], "parts": 2}, "known": {"side": "total", "value": "2.5 kg"}, "ask": ["Almonds", "Almendras"]},
             why: "5 total parts = 2.5 kg → 1 part = 0.5 kg. Almonds = 3 × 0.5 kg = 1.5 kg.",
             why_es: "5 partes = 2.5 kg → 1 parte = 0.5 kg. Almendras = 3 × 0.5 kg = 1.5 kg.",
             topic: "Ratios + Decimals Synthesis",
@@ -2169,6 +2496,10 @@
             choices: ["1 : 1", "6 : 1", "1 : 6", "36 : 216"],
             answer: 0,
             hint: "Compute SA = 6 × 6² and V = 6³, then compare the two numbers.",
+            hint_es: "Calcula SA = 6 × 6² y V = 6³, y compara los dos números.",
+            step: "Find the area of one face: 6 × 6. A cube has 6 of them.",
+            step_es: "Halla el área de una cara: 6 × 6. Un cubo tiene 6.",
+            model: {"type": "shape", "shape": "prism", "dims": ["6 in", "6 in", "6 in"], "note": ["Surface area : volume = ? : ?", "Área total : volumen = ? : ?"]},
             why: "SA = 6 × 36 = 216 in² and V = 6³ = 216 in³. The ratio 216 : 216 simplifies to 1 : 1.",
             why_es: "SA = 216 in² y V = 216 in³. La razón 216 : 216 se simplifica a 1 : 1.",
             topic: "Exponents + Geometry + Ratios",
@@ -2181,6 +2512,10 @@
             choices: ["8 pieces", "10 pieces", "12 pieces", "15 pieces"],
             answer: 1,
             hint: "First subtract 4½ − 3/4 = 15/4 feet remaining, then divide 15/4 by 3/8.",
+            hint_es: "Resta primero 4½ − 3/4 y luego divide lo que queda entre 3/8.",
+            step: "Write 4½ in fourths, then subtract 3/4.",
+            step_es: "Escribe 4½ en cuartos y luego resta 3/4.",
+            model: {"type": "facts", "items": [[["Board", "Tabla"], "4½ ft"], [["Trimmed", "Recortado"], "3/4 ft"], [["Each piece", "Cada pedazo"], "3/8 ft"], [["Pieces", "Pedazos"], "?"]]},
             why: "4½ − 3/4 = 18/4 − 3/4 = 15/4 ft. Then 15/4 ÷ 3/8 = 15/4 × 8/3 = 10 pieces.",
             why_es: "4½ − 3/4 = 15/4 pies. Luego 15/4 ÷ 3/8 = 10 trozos.",
             topic: "Multi-Step Fraction Modeling",
@@ -2226,16 +2561,19 @@
         return a;
       }
 
+      // Help is a method hint, then one concrete step. Neither is ever built from
+      // `why`, which is the worked solution.
       function defaultHintFor(q) {
         if (q && q.hint) return lang === "es" && q.hint_es ? q.hint_es : q.hint;
-        const why = String(loc(q, "why") || "");
-        const firstStep = why.split(/[.;→✓]/)[0];
-        if (firstStep && firstStep.length > 8 && firstStep.length < 110) {
-          return (lang === "es" ? "Pista de estrategia: " : "Strategy cue: ") + firstStep.trim() + ".";
-        }
         return lang === "es"
           ? "Identifica la operación clave o relación antes de calcular."
           : "Identify the key relationship or inverse operation before computing.";
+      }
+      function concreteStepFor(q) {
+        if (q && q.step) return lang === "es" && q.step_es ? q.step_es : q.step;
+        return lang === "es"
+          ? "Escribe lo que da la pregunta y lo que pide. Luego haz solo la primera operación."
+          : "Write what the question gives and what it asks. Then do only the first operation.";
       }
 
       /* ── Language (EN/ES) ──────────────────────────────────────────────── */
@@ -2279,7 +2617,8 @@
           } else {
             const q = state.queue[state.idx];
             document.getElementById("q-text").textContent = loc(q, "q");
-            document.getElementById("why-text").textContent = loc(q, "why");
+            const last = state.history[state.history.length - 1];
+            document.getElementById("why-text").textContent = last && !last.correct ? concreteStepFor(q) : loc(q, "why");
           }
         }
       }
@@ -2851,426 +3190,26 @@
         updateBossArena(state.queue[state.idx], 0);
       }
 
-      function gcdTwo(a, b) {
-        a = Math.abs(Math.round(a)) || 1;
-        b = Math.abs(Math.round(b)) || 1;
-        while (b) {
-          const t = b;
-          b = a % b;
-          a = t;
-        }
-        return a;
-      }
-
+      // The picture comes from the question's own `model` (models.js). Questions
+      // without one show no picture rather than an unrelated one.
       function renderInteractiveMathLab(q) {
         const lab = document.getElementById("ra-interactive-lab");
         if (!lab || !q) return;
         lab._snapToTarget = null;
-        const uNum = Number(q.unit || state.unitMode) || 3;
-        const stem = String(q.q || "");
-        const nums = (stem.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
-
-        // ── UNIT 3: INTERACTIVE RATIO TAPE DIAGRAM & EQUIVALENT SCALER ──
-        if (uNum === 3) {
-          let rA = 5,
-            rB = 3,
-            targetVal = 24;
-          const colonMatch = stem.match(/(\d+)\s*:\s*(\d+)/) || stem.match(/(\d+)\s+to\s+(\d+)/i);
-          if (colonMatch) {
-            rA = Math.max(1, Math.min(12, Number(colonMatch[1])));
-            rB = Math.max(1, Math.min(12, Number(colonMatch[2])));
-            const g = gcdTwo(rA, rB);
-            if (rA > 8 || rB > 8) {
-              rA = Math.round(rA / g);
-              rB = Math.round(rB / g);
-            }
-          } else if (nums.length >= 2) {
-            const g = gcdTwo(nums[0], nums[1]);
-            rA = Math.max(1, Math.min(10, Math.round(Math.abs(nums[0]) / g) || 3));
-            rB = Math.max(1, Math.min(10, Math.round(Math.abs(nums[1]) / g) || 2));
-          }
-          const extraNums = nums.filter((n) => n > Math.max(rA, rB) && n <= 180);
-          if (extraNums.length) targetVal = extraNums[extraNums.length - 1];
-          else targetVal = rB * 4;
-
-          let targetScale = 4;
-          for (let k = 1; k <= 15; k++) {
-            if (rA * k === targetVal || rB * k === targetVal || (rA + rB) * k === targetVal) {
-              targetScale = k;
-              break;
-            }
-          }
-
-          lab.innerHTML = `
-            <div class="ra-lab-header">
-              <span class="ra-lab-title">⚖️ Interactive Ratio Tape &amp; Double Number Line Scaler</span>
-              <span class="ra-lab-badge" id="ra-u3-badge">Base Ratio ${rA} : ${rB}</span>
-            </div>
-            <div class="ra-lab-controls">
-              <button type="button" class="ra-lab-step-btn" id="ra-u3-dec" aria-label="Decrease scale factor">−1×</button>
-              <label class="ra-lab-slider-wrap">
-                <span>Scale Factor <strong id="ra-u3-k">×1</strong></span>
-                <input type="range" id="ra-u3-slider" min="1" max="15" value="1" />
-              </label>
-              <button type="button" class="ra-lab-step-btn" id="ra-u3-inc" aria-label="Increase scale factor">+1×</button>
-              <button type="button" class="ra-lab-step-btn" id="ra-u3-snap">🎯 Snap to Target</button>
-            </div>
-            <div class="ra-lab-visual">
-              <div class="ra-tape-row">
-                <span class="ra-tape-label">Part A (${rA}×k):</span>
-                <div class="ra-tape-blocks" id="ra-u3-tape-a"></div>
-              </div>
-              <div class="ra-tape-row">
-                <span class="ra-tape-label">Part B (${rB}×k):</span>
-                <div class="ra-tape-blocks" id="ra-u3-tape-b"></div>
-              </div>
-              <div class="ra-lab-readout" id="ra-u3-readout"></div>
-            </div>
-          `;
-
-          const slider = document.getElementById("ra-u3-slider");
-          const kLbl = document.getElementById("ra-u3-k");
-          const tapeA = document.getElementById("ra-u3-tape-a");
-          const tapeB = document.getElementById("ra-u3-tape-b");
-          const readout = document.getElementById("ra-u3-readout");
-          const badge = document.getElementById("ra-u3-badge");
-
-          const updateU3 = (k) => {
-            k = Math.max(1, Math.min(15, Number(k) || 1));
-            slider.value = String(k);
-            kLbl.textContent = "×" + k;
-            const sA = rA * k;
-            const sB = rB * k;
-            const tot = sA + sB;
-            const hit = sA === targetVal || sB === targetVal || tot === targetVal;
-            tapeA.innerHTML = Array.from({ length: rA })
-              .map(
-                () =>
-                  `<span class="ra-tape-cell ${hit ? "match-glow" : ""}" style="background:#38bdf8">${k}</span>`,
-              )
-              .join("") + `<strong style="margin-left:6px;color:#7dd3fc">= ${sA}</strong>`;
-            tapeB.innerHTML = Array.from({ length: rB })
-              .map(
-                () =>
-                  `<span class="ra-tape-cell ${hit ? "match-glow" : ""}" style="background:#fbbf24">${k}</span>`,
-              )
-              .join("") + `<strong style="margin-left:6px;color:#fde68a">= ${sB}</strong>`;
-            const unitRate = (rA / rB).toFixed(2).replace(/\.00$/, "");
-            readout.className = "ra-lab-readout" + (hit ? " target-hit" : "");
-            readout.innerHTML = `
-              <span>Scaled Ratio: <strong>${sA} : ${sB}</strong> · Total Parts: <strong>${tot}</strong> · Unit Rate (A÷B): <strong>${unitRate}</strong></span>
-              <span>${hit ? "🎯 TARGET MATCHED (×" + k + ")!" : "Slide to scale both parts equally"}</span>
-            `;
-            badge.textContent = hit ? `🎯 Locked ×${k}: ${sA}:${sB}` : `Base Ratio ${rA} : ${rB}`;
+        const html = window.ReviewModels ? window.ReviewModels.render(q.model, lang) : "";
+        lab.innerHTML = html
+          ? `<div class="ra-lab-header"><span class="ra-lab-title">${lang === "es" ? "Modelo de esta pregunta" : "Model for this question"}</span></div><div class="ra-lab-visual" data-model="${q.model.type}">${html}</div>`
+          : "";
+        const sort = lab.querySelector("[data-ra-sort]");
+        if (sort) {
+          const order = () => {
+            const chips = lab.querySelector(".ra-data-chips");
+            [...chips.children].sort((a, b) => Number(a.textContent) - Number(b.textContent)).forEach((c) => chips.appendChild(c));
           };
-
-          slider.addEventListener("input", () => { raSynth("tick"); updateU3(slider.value); });
-          document.getElementById("ra-u3-dec").onclick = () => { raSynth("tick"); updateU3(Number(slider.value) - 1); };
-          document.getElementById("ra-u3-inc").onclick = () => { raSynth("tick"); updateU3(Number(slider.value) + 1); };
-          document.getElementById("ra-u3-snap").onclick = () => { raSynth("lock"); updateU3(targetScale); };
-          lab._snapToTarget = () => updateU3(targetScale);
-          updateU3(1);
-          attachAwardInnovationDeck(lab, q, uNum);
-          return;
+          sort.onclick = () => { raSynth("tick"); order(); };
         }
-
-        // ── UNIT 4: INTERACTIVE 10x10 PERCENT GRID & PART-WHOLE EXPLORER ──
-        if (uNum === 4) {
-          const pctMatch = stem.match(/(\d+(?:\.\d+)?)\s*%/);
-          const initPct = pctMatch ? Math.max(1, Math.min(100, Math.round(Number(pctMatch[1])))) : 25;
-          const otherNums = nums.filter((n) => n !== initPct && n > 0 && n <= 1000);
-          const initWhole = otherNums.length ? otherNums[otherNums.length - 1] : 80;
-
-          lab.innerHTML = `
-            <div class="ra-lab-header">
-              <span class="ra-lab-title">💯 Interactive 10×10 Percent Grid &amp; Part-Whole Calculator</span>
-              <span class="ra-lab-badge" id="ra-u4-badge">${initPct}% of ${initWhole}</span>
-            </div>
-            <div class="ra-lab-controls">
-              <label class="ra-lab-slider-wrap">
-                <span>Percent: <strong id="ra-u4-pct-lbl">50%</strong></span>
-                <input type="range" id="ra-u4-pct" min="0" max="100" value="50" />
-              </label>
-              <label class="ra-lab-slider-wrap">
-                <span>Whole: <strong id="ra-u4-whole-lbl">${initWhole}</strong></span>
-                <input type="range" id="ra-u4-whole" min="10" max="${Math.max(200, initWhole)}" step="5" value="${initWhole}" />
-              </label>
-              <button type="button" class="ra-lab-step-btn" id="ra-u4-snap">🎯 Match ${initPct}%</button>
-            </div>
-            <div class="ra-lab-visual">
-              <div class="ra-pct-grid" id="ra-u4-grid">
-                ${Array.from({ length: 100 })
-                  .map((_, i) => `<span class="ra-pct-cell" data-idx="${i}"></span>`)
-                  .join("")}
-              </div>
-              <div class="ra-lab-readout" id="ra-u4-readout"></div>
-            </div>
-          `;
-          const pctIn = document.getElementById("ra-u4-pct");
-          const wholeIn = document.getElementById("ra-u4-whole");
-          const cells = lab.querySelectorAll(".ra-pct-cell");
-          const readout = document.getElementById("ra-u4-readout");
-          const badge = document.getElementById("ra-u4-badge");
-
-          const updateU4 = (p, w) => {
-            p = Math.max(0, Math.min(100, Number(p) || 0));
-            w = Math.max(1, Number(w) || initWhole);
-            pctIn.value = String(p);
-            wholeIn.value = String(w);
-            document.getElementById("ra-u4-pct-lbl").textContent = p + "%";
-            document.getElementById("ra-u4-whole-lbl").textContent = String(w);
-            cells.forEach((c, idx) => c.classList.toggle("filled", idx < p));
-            const part = Number(((p / 100) * w).toFixed(2));
-            const g = gcdTwo(p, 100);
-            const hit = p === initPct;
-            readout.className = "ra-lab-readout" + (hit ? " target-hit" : "");
-            readout.innerHTML = `
-              <span><strong>${p}%</strong> = <strong>${p / g}/${100 / g}</strong> = <strong>${(p / 100).toFixed(2)}</strong></span>
-              <span>Part = ${p}% of ${w} = <strong>${part}</strong></span>
-            `;
-            badge.textContent = `${p}% of ${w} = ${part}`;
-          };
-          pctIn.addEventListener("input", () => { raSynth("tick"); updateU4(pctIn.value, wholeIn.value); });
-          wholeIn.addEventListener("input", () => { raSynth("tick"); updateU4(pctIn.value, wholeIn.value); });
-          document.getElementById("ra-u4-snap").onclick = () => { raSynth("lock"); updateU4(initPct, initWhole); };
-          lab._snapToTarget = () => updateU4(initPct, initWhole);
-          updateU4(50, initWhole);
-          attachAwardInnovationDeck(lab, q, uNum);
-          return;
-        }
-
-        // ── UNIT 2: INTERACTIVE DATA SORTER, MEDIAN CROSS-OFF & QUARTILE LAB ──
-        if (uNum === 2) {
-          const dataNums = nums.length >= 4 ? nums.slice(0, 11) : [11, 15, 12, 18, 14, 12, 20];
-          let currentArr = dataNums.slice();
-          let crossStep = 0;
-
-          lab.innerHTML = `
-            <div class="ra-lab-header">
-              <span class="ra-lab-title">📊 Interactive Data Sorter &amp; Median / IQR Finder</span>
-              <span class="ra-lab-badge" id="ra-u2-badge">${currentArr.length} Data Values</span>
-            </div>
-            <div class="ra-lab-controls">
-              <button type="button" class="ra-lab-step-btn" id="ra-u2-sort">🔀 Sort Least → Greatest</button>
-              <button type="button" class="ra-lab-step-btn" id="ra-u2-cross">✂️ Cross Off Outer Pair</button>
-              <button type="button" class="ra-lab-step-btn" id="ra-u2-reset">↺ Reset Tiles</button>
-            </div>
-            <div class="ra-lab-visual">
-              <div class="ra-data-chips" id="ra-u2-chips"></div>
-              <div class="ra-lab-readout" id="ra-u2-readout"></div>
-            </div>
-          `;
-
-          const chipsEl = document.getElementById("ra-u2-chips");
-          const readout = document.getElementById("ra-u2-readout");
-          let isSorted = false;
-
-          const renderU2 = () => {
-            const n = currentArr.length;
-            const maxPairs = Math.floor((n - 1) / 2);
-            chipsEl.innerHTML = currentArr
-              .map((v, i) => {
-                const crossed = isSorted && (i < crossStep || i >= n - crossStep);
-                const isMid = isSorted && crossStep === maxPairs && !crossed;
-                return `<span class="ra-data-chip ${crossed ? "crossed" : ""} ${isMid ? "median-highlight" : ""}">${v}</span>`;
-              })
-              .join("");
-            const sorted = currentArr.slice().sort((a, b) => a - b);
-            const sum = sorted.reduce((a, b) => a + b, 0);
-            const mean = Number((sum / n).toFixed(2));
-            const mid = Math.floor(n / 2);
-            const median = n % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-            const range = sorted[n - 1] - sorted[0];
-            readout.className = "ra-lab-readout" + (isSorted ? " target-hit" : "");
-            readout.innerHTML = isSorted
-              ? `<span>Sum = <strong>${sum}</strong> · Mean = <strong>${mean}</strong> · Median = <strong>${median}</strong> · Range = <strong>${range}</strong></span><span>🎯 Sorted!</span>`
-              : `<span>Click <strong>🔀 Sort Least → Greatest</strong> to line up the dataset and find the Median &amp; Mean!</span>`;
-          };
-
-          document.getElementById("ra-u2-sort").onclick = () => {
-            raSynth("lock");
-            currentArr.sort((a, b) => a - b);
-            isSorted = true;
-            renderU2();
-          };
-          document.getElementById("ra-u2-cross").onclick = () => {
-            raSynth("tick");
-            if (!isSorted) {
-              currentArr.sort((a, b) => a - b);
-              isSorted = true;
-            }
-            const maxPairs = Math.floor((currentArr.length - 1) / 2);
-            crossStep = Math.min(maxPairs, crossStep + 1);
-            renderU2();
-          };
-          document.getElementById("ra-u2-reset").onclick = () => {
-            currentArr = dataNums.slice();
-            isSorted = false;
-            crossStep = 0;
-            renderU2();
-          };
-          lab._snapToTarget = () => {
-            currentArr.sort((a, b) => a - b);
-            isSorted = true;
-            crossStep = Math.floor((currentArr.length - 1) / 2);
-            renderU2();
-          };
-          renderU2();
-          attachAwardInnovationDeck(lab, q, uNum);
-          return;
-        }
-
-        // ── UNIT 5: INTERACTIVE GEOMETRY DECOMPOSER & 3D PRISM BUILDER ──
-        if (uNum === 5) {
-          const isTriangle = /triangle/i.test(stem);
-          const isVolume = /volume|prism|cube/i.test(stem);
-          const bInit = Math.max(2, Math.min(20, Math.round(nums[0] || 8)));
-          const hInit = Math.max(2, Math.min(20, Math.round(nums[1] || 6)));
-          const lInit = Math.max(2, Math.min(15, Math.round(nums[2] || 4)));
-
-          lab.innerHTML = `
-            <div class="ra-lab-header">
-              <span class="ra-lab-title">📐 Interactive Polygon Decomposer &amp; 3D Prism Lab</span>
-              <span class="ra-lab-badge" id="ra-u5-badge">${isVolume ? "3D Prism Volume" : isTriangle ? "Triangle (½·b·h)" : "Parallelogram (b·h)"}</span>
-            </div>
-            <div class="ra-lab-controls">
-              <label class="ra-lab-slider-wrap">
-                <span>Base b: <strong id="ra-u5-b-lbl">${bInit}</strong></span>
-                <input type="range" id="ra-u5-b" min="1" max="20" value="${bInit}" />
-              </label>
-              <label class="ra-lab-slider-wrap">
-                <span>Height h: <strong id="ra-u5-h-lbl">${hInit}</strong></span>
-                <input type="range" id="ra-u5-h" min="1" max="20" value="${hInit}" />
-              </label>
-              <label class="ra-lab-slider-wrap">
-                <span>Depth l: <strong id="ra-u5-l-lbl">${lInit}</strong></span>
-                <input type="range" id="ra-u5-l" min="1" max="15" value="${lInit}" />
-              </label>
-            </div>
-            <div class="ra-lab-visual">
-              <div class="ra-lab-readout target-hit" id="ra-u5-readout"></div>
-            </div>
-          `;
-          const bIn = document.getElementById("ra-u5-b");
-          const hIn = document.getElementById("ra-u5-h");
-          const lIn = document.getElementById("ra-u5-l");
-          const readout = document.getElementById("ra-u5-readout");
-          const updateU5 = () => {
-            const b = Number(bIn.value);
-            const h = Number(hIn.value);
-            const l = Number(lIn.value);
-            document.getElementById("ra-u5-b-lbl").textContent = String(b);
-            document.getElementById("ra-u5-h-lbl").textContent = String(h);
-            document.getElementById("ra-u5-l-lbl").textContent = String(l);
-            readout.innerHTML = `
-              <span>▱ Area (b×h) = <strong>${b * h}</strong> · △ Triangle (½bh) = <strong>${(b * h) / 2}</strong></span>
-              <span>📦 Prism Volume (b×h×l) = <strong>${b * h * l}</strong> · Surface Area = <strong>${2 * (b * h + b * l + h * l)}</strong></span>
-            `;
-          };
-          bIn.oninput = () => { raSynth("tick"); updateU5(); };
-          hIn.oninput = () => { raSynth("tick"); updateU5(); };
-          lIn.oninput = () => { raSynth("tick"); updateU5(); };
-          lab._snapToTarget = updateU5;
-          updateU5();
-          attachAwardInnovationDeck(lab, q, uNum);
-          return;
-        }
-
-        // ── UNIT 8: INTERACTIVE EQUATION HANGER BALANCE SCALE ──
-        if (uNum === 8) {
-          const targetX = nums.length >= 2 ? Math.max(1, Math.min(25, Math.round(Math.abs(nums[1] - nums[0]) || 6))) : 7;
-          const addend = nums[0] && nums[0] < 20 ? Math.abs(Math.round(nums[0])) : 5;
-          const rhs = targetX + addend;
-
-          lab.innerHTML = `
-            <div class="ra-lab-header">
-              <span class="ra-lab-title">⚖️ Interactive Equation Balance Hanger</span>
-              <span class="ra-lab-badge" id="ra-u8-badge">Test Values of x</span>
-            </div>
-            <div class="ra-lab-controls">
-              <label class="ra-lab-slider-wrap">
-                <span>Test Variable <strong>x = <span id="ra-u8-x-lbl">1</span></strong></span>
-                <input type="range" id="ra-u8-x" min="0" max="25" value="1" />
-              </label>
-              <button type="button" class="ra-lab-step-btn" id="ra-u8-snap">⚖️ Balance Scale</button>
-            </div>
-            <div class="ra-lab-visual">
-              <div class="ra-lab-readout" id="ra-u8-readout"></div>
-            </div>
-          `;
-          const xIn = document.getElementById("ra-u8-x");
-          const readout = document.getElementById("ra-u8-readout");
-          const updateU8 = (xVal) => {
-            xVal = Number(xVal) || 0;
-            xIn.value = String(xVal);
-            document.getElementById("ra-u8-x-lbl").textContent = String(xVal);
-            const lhs = xVal + addend;
-            const balanced = lhs === rhs;
-            readout.className = "ra-lab-readout" + (balanced ? " target-hit" : "");
-            readout.innerHTML = `
-              <span>Left Pan (x + ${addend}): <strong>${lhs}</strong> vs. Right Pan: <strong>${rhs}</strong> (Product ${addend}x = <strong>${addend * xVal}</strong>)</span>
-              <span>${balanced ? "⚖️ BALANCED! x = " + xVal : lhs < rhs ? "↙️ Left side is lighter" : "↘️ Left side is heavier"}</span>
-            `;
-          };
-          xIn.oninput = () => { raSynth("tick"); updateU8(xIn.value); };
-          document.getElementById("ra-u8-snap").onclick = () => { raSynth("lock"); updateU8(targetX); };
-          lab._snapToTarget = () => updateU8(targetX);
-          updateU8(1);
-          attachAwardInnovationDeck(lab, q, uNum);
-          return;
-        }
-
-        // ── UNITS 1, 6, 7, 9, 10: UNIVERSAL INTERACTIVE NUMBER LINE / FACTOR / COORDINATE EXPLORER ──
-        const nA = Math.round(nums[0] ?? 6);
-        const nB = Math.round(nums[1] ?? 4);
-        lab.innerHTML = `
-          <div class="ra-lab-header">
-            <span class="ra-lab-title">🔬 Interactive Grade 6 Math Model Explorer (Unit ${uNum})</span>
-            <span class="ra-lab-badge">${q.topic || "Hands-On Model"}</span>
-          </div>
-          <div class="ra-lab-controls">
-            <label class="ra-lab-slider-wrap">
-              <span>Input A (x): <strong id="ra-ug-a-lbl">${nA}</strong></span>
-              <input type="range" id="ra-ug-a" min="-15" max="25" value="${Math.max(-15, Math.min(25, nA))}" />
-            </label>
-            <label class="ra-lab-slider-wrap">
-              <span>Input B (y): <strong id="ra-ug-b-lbl">${nB}</strong></span>
-              <input type="range" id="ra-ug-b" min="-15" max="25" value="${Math.max(-15, Math.min(25, nB))}" />
-            </label>
-            <button type="button" class="ra-lab-step-btn" id="ra-ug-snap">🎯 Reset to Question Numbers</button>
-          </div>
-          <div class="ra-lab-visual">
-            <div class="ra-lab-readout target-hit" id="ra-ug-readout"></div>
-          </div>
-        `;
-        const aIn = document.getElementById("ra-ug-a");
-        const bIn = document.getElementById("ra-ug-b");
-        const readout = document.getElementById("ra-ug-readout");
-        const updateUG = () => {
-          const a = Number(aIn.value);
-          const b = Number(bIn.value);
-          document.getElementById("ra-ug-a-lbl").textContent = String(a);
-          document.getElementById("ra-ug-b-lbl").textContent = String(b);
-          const g = gcdTwo(a || 1, b || 1);
-          const lcm = Math.abs(a * b) ? Math.abs(a * b) / g : 0;
-          const quad =
-            a > 0 && b > 0 ? "Q I (+,+)" : a < 0 && b > 0 ? "Q II (-,+)" : a < 0 && b < 0 ? "Q III (-,-)" : a > 0 && b < 0 ? "Q IV (+,-)" : "On Axis";
-          readout.innerHTML = `
-            <span>|A| = <strong>${Math.abs(a)}</strong> · Opposite = <strong>${-a}</strong> · Point (A,B) = <strong>(${a}, ${b}) [${quad}]</strong></span>
-            <span>GCF(|A|,|B|) = <strong>${g}</strong> · LCM = <strong>${lcm}</strong> · A×B = <strong>${a * b}</strong></span>
-          `;
-        };
-        aIn.oninput = () => { raSynth("tick"); updateUG(); };
-        bIn.oninput = () => { raSynth("tick"); updateUG(); };
-        document.getElementById("ra-ug-snap").onclick = () => {
-          raSynth("lock");
-          aIn.value = String(Math.max(-15, Math.min(25, nA)));
-          bIn.value = String(Math.max(-15, Math.min(25, nB)));
-          updateUG();
-        };
-        lab._snapToTarget = document.getElementById("ra-ug-snap").onclick;
-        updateUG();
-        attachAwardInnovationDeck(lab, q, uNum);
+        if (html) lab._snapToTarget = () => lab.querySelector(".ra-lab-visual").classList.add("ra-lab-locked");
+        attachAwardInnovationDeck(lab, q, Number(q.unit || state.unitMode) || 3);
       }
 
       /* ════════════════════════════════════════════════════════════════
@@ -3384,8 +3323,6 @@
           state.badges = { model: false, bug: false, proof: false, creator: false };
         }
         const gData = UNIT_GLITCHBOT_BUGS[uNum] || UNIT_GLITCHBOT_BUGS[3];
-        const correctChoiceText = locChoices(q)[q.answer];
-
         const deck = document.createElement("div");
         deck.className = "ra-award-deck";
         deck.innerHTML = `
@@ -3419,7 +3356,7 @@
             <div class="ra-proof-chips">
               <button type="button" class="ra-proof-chip" data-step="1">1️⃣ Identify Given Relationship (${q.topic || "Unit " + uNum})</button>
               <button type="button" class="ra-proof-chip" data-step="2">2️⃣ Apply Scale / Inverse Strategy</button>
-              <button type="button" class="ra-proof-chip" data-step="3">3️⃣ Verify Target Result (${correctChoiceText})</button>
+              <button type="button" class="ra-proof-chip" data-step="3">3️⃣ Check your result against the question</button>
             </div>
             <div id="proof-feedback" style="margin-top:6px;font-weight:800;color:#fde047"></div>
           </div>
@@ -3581,7 +3518,9 @@
               q: `[Student-Created Remix] The ratio of Blue to Gold crystals is ${a}:${b}. If there are ${b * k} Gold crystals, how many Blue crystals are needed to keep the exact same ratio?`,
               choices: customChoices,
               answer: 0,
-              hint: `Find the scale factor from ${b} to ${b * k} (multiply by ${k}), then multiply ${a} × ${k}.`,
+              hint: "Find the scale factor on the part you know, then use it on the other part.",
+              step: `Find what ${b} is multiplied by to make ${b * k}.`,
+              model: { type: "tape", a: { label: "Blue", parts: a }, b: { label: "Gold", parts: b }, known: { side: "b", value: String(b * k) } },
               why: `Because ${b} × ${k} = ${b * k}, multiply ${a} × ${k} = ${ans} Blue crystals!`,
               unit: 3,
               topic: "Student-Authored Ratio Remix",
@@ -3688,6 +3627,9 @@
         if (!correct && state.triesOnCurrent === 1 && !state.challenge) {
           btns[choiceIdx].disabled = true;
           btns[choiceIdx].classList.add("wrong");
+          // The lab's one-tap solve would turn this miss into the answer.
+          const solve = document.getElementById("ra-lab-solve-btn");
+          if (solve) solve.disabled = true;
           if (state.streakShield) {
             state.streakShield = false;
           } else {
@@ -3723,11 +3665,8 @@
         const labSolveBtn = document.getElementById("ra-lab-solve-btn");
         if (labSolveBtn) labSolveBtn.disabled = true;
 
-        // Mark chosen and correct
+        // Mark the chosen answer. A miss never points at the right one.
         btns[choiceIdx].classList.add(correct ? "correct" : "wrong");
-        if (!correct) {
-          btns[q.answer].classList.add("correct");
-        }
 
         // Update state
         let hitDmg = 0;
@@ -3771,10 +3710,13 @@
         const lbl = document.getElementById("result-label");
         const why = document.getElementById("why-text");
         const okLabel = lang === "es" ? "✅ ¡Correcto!" : "✅ Correct!";
-        const noLabel = lang === "es" ? "❌ Revisemos los pasos:" : "❌ Let's trace the math:";
+        const noLabel = lang === "es" ? "❌ Todavía no. Prueba este paso:" : "❌ Not yet. Try this step:";
         lbl.textContent = correct ? okLabel : noLabel;
         lbl.className = "result-label " + (correct ? "ok" : "no");
-        const whyText = loc(q, "why");
+        // First-try misses (Challenge mode) get the method before the step.
+        const whyText = correct
+          ? loc(q, "why")
+          : (state.triesOnCurrent === 1 ? defaultHintFor(q) + " " : "") + concreteStepFor(q);
         why.textContent = whyText;
         expl.classList.add("show");
 
@@ -3832,7 +3774,7 @@
         state.history.forEach(entry => {
           const item = document.createElement("li");
           const title = document.createElement("strong"); title.textContent = (entry.correct ? "✓ " : "↻ ") + loc(entry.q, "q");
-          const explanation = document.createElement("p"); explanation.textContent = "Answer: " + locChoices(entry.q)[entry.q.answer] + ". " + loc(entry.q,"why");
+          const explanation = document.createElement("p"); explanation.textContent = entry.correct ? "Answer: " + locChoices(entry.q)[entry.q.answer] + ". " + loc(entry.q,"why") : defaultHintFor(entry.q) + " " + concreteStepFor(entry.q);
           item.append(title, explanation); history.appendChild(item);
         });
         const starCount = acc >= 90 ? 3 : acc >= 75 ? 2 : acc >= 50 ? 1 : 0;

@@ -69,17 +69,19 @@ const box = (x0, y0, z0, l, w, h, fill, extra = {}) => {
 };
 
 function netScene(r, view, preview) {
-  const j = r.job;
-  const choice = j && j.t ? j.choice : preview;
+  // While the bench is open the display shows the flat net being built; otherwise the last fold.
+  const j = preview.editing ? null : r.job;
   const k = j ? j.k : 0;
-  const faces = fold(squareNet(r.choices[choice]), k);
+  // (`choices` is only in worlds saved before the net bench became a grid.)
+  const cells = j ? (j.cells ?? r.choices[j.choice]) : preview.cells;
+  const faces = fold(squareNet(cells), k);
   // Centre the net on the display.
   const all = faces.flatMap((f) => f.p3);
   const c = [0, 1, 2].map(
     (i) => (Math.min(...all.map((p) => p[i])) + Math.max(...all.map((p) => p[i]))) / 2,
   );
   view.center = c;
-  view.scale = 105;
+  view.scale = 85;
   const bad = j && j.t > 100 && !j.result.ok;
   const list = faces.map((f, i) => ({
     p3: f.p3,
@@ -165,13 +167,14 @@ function wrapScene(r, view) {
       }
       if (left > 0 && k >= 1) {
         // Extra paper: a flap sticking up off the top.
-        const fl = Math.min(l, left / w);
+        // One flap size, whatever is left over: its size must not measure the miss.
+        const fl = Math.min(l, w) * 0.6;
         list.push({
           p3: [
             [0, 0, h + 0.04],
             [fl, 0, h + 0.04],
-            [fl, 0, h + 0.04 + Math.min(2, left / l)],
-            [0, 0, h + 0.04 + Math.min(2, left / l)],
+            [fl, 0, h + 1],
+            [0, 0, h + 1],
           ],
           fill: "#f2b84b",
           edge: "#ffd166",
@@ -182,6 +185,7 @@ function wrapScene(r, view) {
   } else {
     const { b, s, h } = r;
     view.center = [b / 2, b / 2, h / 2];
+    view.scale = 38;
     const apex = [b / 2, b / 2, h];
     const base = [
       [0, 0, 0],
@@ -201,7 +205,8 @@ function wrapScene(r, view) {
         list.push({ p3: base.map((p) => [p[0], p[1], -0.02]), fill: "#d9734e", edge: "#f2b84b" });
       left -= b * b;
       for (let i = 0; i < 4 && left > 0; i++) {
-        const f = Math.min(1, left / ((b * s) / 2));
+        // A strip of height f from the base covers 1 − (1 − f)² of a triangle.
+        const f = 1 - Math.sqrt(1 - Math.min(1, left / ((b * s) / 2)));
         const a = base[i];
         const c = base[(i + 1) % 4];
         const top = [a[0] + (apex[0] - a[0]) * f, a[1] + (apex[1] - a[1]) * f, apex[2] * f];
@@ -216,10 +221,10 @@ function wrapScene(r, view) {
       if (frac > 1.001 && k >= 1)
         list.push({
           p3: [
-            [0, 0, h + 0.1],
-            [b / 3, 0, h + 0.1],
-            [b / 3, 0, h + 1.2],
-            [0, 0, h + 1.2],
+            apex,
+            [b / 2 + 1.4, b / 2, h + 0.5],
+            [b / 2 + 1.4, b / 2, h + 1.6],
+            [b / 2, b / 2, h + 1.1],
           ],
           fill: "#f2b84b",
           edge: "#ffd166",
@@ -264,12 +269,32 @@ function fillScene(r, view) {
 }
 
 function designScene(r, view, preview) {
-  const j = r.job;
-  const pick = j ? j.choice : preview;
-  const [a, b, c] = r.options[pick];
+  const j = preview.editing ? null : r.job;
+  if (!j) {
+    // Nothing designed yet: just the cubes, in one row.
+    view.center = [r.cubes / 2, 0.5, 0.5];
+    view.scale = 16;
+    return Array.from({ length: r.cubes }, (_, i) => i).flatMap((i) =>
+      box(i + 0.05, 0, 0, 0.9, 0.9, 0.9, "#c9a45c"),
+    );
+  }
+  const [a, b, c] = j.dims ?? r.options[j.choice];
   view.center = [a / 2, b / 2, c / 2];
   view.scale = 220 / Math.max(a, b, c, 4);
-  return box(0, 0, 0, a, b, c, j && j.t > 100 ? (j.result.ok ? "#5f8368" : "#c9a45c") : "#c9a45c");
+  // The box, see-through, with the job's cubes packed in it layer by layer: they
+  // fill it, leave empty space, or pile over the top.
+  const list = box(0, 0, 0, a, b, c, "#7a8aa8", { alpha: 0.25 });
+  const shown = Math.floor(r.cubes * j.k);
+  for (let i = 0; i < shown; i++) {
+    const z = Math.floor(i / (a * b));
+    const fill = z >= c ? "#d9734e" : j.t > 100 && j.result.ok ? "#5f8368" : "#c9a45c";
+    list.push(
+      ...box((i % a) + 0.03, (Math.floor(i / a) % b) + 0.03, z + 0.03, 0.94, 0.94, 0.94, fill),
+    );
+  }
+  // Keep tall piles on the display.
+  view.scale = 200 / Math.max(a, b, c, Math.ceil(r.cubes / (a * b)), 4);
+  return list;
 }
 
 function bench(ctx, r, t, view0, words) {

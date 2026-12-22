@@ -58,7 +58,7 @@ import { Rat } from "../scripts/lib/rational.mjs";
 {
   const project = getProject("unit-3-a");
   const challenge = ratioChallenge(project, project.defaults, "7");
-  assert.match(challenge.prompt, /14 parts of B/);
+  assert.match(challenge.prompt, /14 cups of yogurt/);
   assert.equal(challenge.answer, 21);
   assert.equal(checkExpressionChallenge(challenge, "21"), "correct");
   assert.equal(checkExpressionChallenge(challenge, "14"), "revise");

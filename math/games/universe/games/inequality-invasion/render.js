@@ -24,10 +24,13 @@ import { GARDEN } from "./rules.js";
 
 let hills;
 let stars;
+let starsW = 0;
 
 function assets() {
-  if (hills) return;
-  hills = silhouette(800, 200, "#16294a", 10, (i) => 0.4 + 0.3 * Math.sin(i * 1.3) ** 2);
+  hills ??= silhouette(800, 200, "#16294a", 10, (i) => 0.4 + 0.3 * Math.sin(i * 1.3) ** 2);
+  // The screen changes shape when a phone is turned, so the sky is redrawn to fit.
+  if (starsW === W) return;
+  starsW = W;
   stars = layer(W, 260, (g) => {
     let s = 7;
     for (let i = 0; i < 90; i++) {
@@ -91,10 +94,20 @@ function numberLine(ctx, cx, y, rule, hot) {
   ctx.stroke();
 }
 
-function glimmer(ctx, g, y, t, ghost) {
+/** Where a glimmer rests: its own slot in the garden or the stream, so every number stays readable. */
+function placeOf(r, g) {
+  if (g.state === "garden")
+    return [r.x0 + 870 + (g.seed % 4) * 44, PATH_Y - 44 - Math.floor(g.seed / 4) * 42];
+  if (g.state === "falling" || g.state === "side") {
+    const k = Math.min(1, g.drop / 70);
+    return [g.x + (r.x0 + 860 - g.seed * 64 - g.x) * k, PATH_Y + g.drop];
+  }
+  return [g.x, PATH_Y];
+}
+
+function glimmer(ctx, g, [x, y], t, ghost) {
   const bob = Math.sin(t * 3 + g.seed) * 5;
-  const x = g.x;
-  const yy = y - 30 + bob + (g.drop || 0);
+  const yy = y - 30 + bob;
   ctx.globalAlpha = ghost ? 0.5 : 1;
   glow(
     ctx,
@@ -127,10 +140,10 @@ function room(ctx, w, r, t, view) {
   rr(ctx, ox + 420, PATH_Y + 64, 520, 22, 10);
   ctx.fill();
   label(ctx, view.words.stream, ox + 680, PATH_Y + 104, 11, PAL.muted);
-  // Mission stone.
-  plate(ctx, ox + 160, 64, 600, 62, PAL.gold);
-  label(ctx, view.words.mission, ox + 460, 80, 12, PAL.muted);
-  label(ctx, view.mission(r), ox + 460, 104, 18, PAL.cream);
+  // Mission stone: low enough that the HUD's objective box never covers it.
+  plate(ctx, ox + 160, 142, 600, 62, PAL.gold);
+  label(ctx, view.words.mission, ox + 460, 158, 12, PAL.muted);
+  label(ctx, view.mission(r), ox + 460, 182, 18, PAL.cream);
   // Gates: arch, rule plaque, and its number line.
   r.gatesX.forEach((gx, i) => {
     const rule = r.rules[i];
@@ -146,7 +159,9 @@ function room(ctx, w, r, t, view) {
     ctx.fillRect(gx - 28, PATH_Y - 80, 56, 90);
     plate(ctx, gx - 50, PATH_Y - 158, 100, 32, PAL.tealGlow);
     label(ctx, ruleText(rule), gx, PATH_Y - 142, 16, PAL.cream);
-    numberLine(ctx, gx, PATH_Y - 210 - i * 62, rule, view.hot === `${r.i}:${i}`);
+    // Two graphs sit side by side: each leans outward from its gate to clear the other.
+    const lean = r.gatesX.length > 1 ? (i ? 46 : -46) : 0;
+    numberLine(ctx, gx + lean, PATH_Y - 188, rule, view.hot === `${r.i}:${i}`);
   });
   // Lever.
   const lx = ox + 100;
@@ -176,7 +191,7 @@ function room(ctx, w, r, t, view) {
   }
   label(ctx, view.words.garden, gx, FLOOR - 120, 12, PAL.cream);
   const list = r.run ? r.run.glimmers : r.last || [];
-  for (const g of list) if (g.state !== "wait") glimmer(ctx, g, PATH_Y, t, !r.run);
+  for (const g of list) if (g.state !== "wait") glimmer(ctx, g, placeOf(r, g), t, !r.run);
   // Gate between rooms.
   const gate = w.solids[r.gate];
   if (!gate.open) {

@@ -37,11 +37,12 @@ export function ratioChallenge(project, design, rawFactor) {
     return { error: "That factor is reserved for your project checks. Choose another." };
   const preview = model(project, { ...design, c: factor });
   const { a, b } = preview.values;
+  const names = project.names || { a: "mango", b: "yogurt" };
   const sports = project.id === "unit-3-b";
   return {
     prompt: sports
       ? `A model has ${a} points in ${b} games. At the same rate, how many points in ${b * factor} games?`
-      : `A blend has ${a} parts of ingredient A for ${b} parts of ingredient B. How many parts of A keep the same ratio when there are ${b * factor} parts of B?`,
+      : `A blend uses ${a} cups of ${names.a} for ${b} cups of ${names.b}. How many cups of ${names.a} keep the same taste with ${b * factor} cups of ${names.b}?`,
     answer: preview.checks.find((check) => check.id === "scale-a").answer,
   };
 }

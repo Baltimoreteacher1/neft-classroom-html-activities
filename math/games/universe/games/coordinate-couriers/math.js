@@ -41,6 +41,19 @@ export function pointText(p) {
 }
 
 /**
+ * Where "so many units right or left, then so many up or down" from (0, 0) ends.
+ * `across` is "right" or "left", `along` is "up" or "down".
+ */
+export function follow({ across, dx, along, dy }) {
+  return { x: across === "left" ? 0 - dx : dx, y: along === "down" ? 0 - dy : dy };
+}
+
+/** The first number of an ordered pair as a direction along the x-axis. */
+export function firstStep(p) {
+  return { key: p.x > 0 ? "stepRight" : p.x < 0 ? "stepLeft" : "stepZero", n: Math.abs(p.x) };
+}
+
+/**
  * What kind of slip a wrong delivery point is, compared with the address.
  * Uses the site's misconception tags.
  */

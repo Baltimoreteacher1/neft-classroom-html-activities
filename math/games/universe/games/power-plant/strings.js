@@ -32,7 +32,28 @@ export const STRINGS = {
     exponent: "Coils (the exponent)",
     factors: "Coils as factors",
     countUp: "Count it up",
-    countUpNote: "Running product, one coil at a time:",
+    countUpNote: "Fill in the running product after each coil.",
+    countUpCheck: "Check my products",
+    countUpOk: "Yes. The last box is what this feed makes.",
+    countUpZero: "No coils: nothing has multiplied yet, so the power is 1.",
+    // work out a setting that missed
+    objReset: "The machine locked. Work out what your last setting made.",
+    resetTitle: "Unlock the machine",
+    resetNoteExp:
+      "This setting missed, so the reactor locked. What did it make? Fill in the running product after each coil.",
+    resetNoteOps:
+      "This setting missed, so the sequencer locked. What did it make? Fill in the result of each step, in the order the machine works.",
+    resetCoil: "After coil {n}",
+    resetOp: "Result of step {n}",
+    resetGo: "Unlock",
+    resetFill: "Put a whole number in every box.",
+    resetOk: "That is what it made. Unlocked. Use what you found to choose the next setting.",
+    resetHintExp: "Not yet. The first coil gives the base. Every coil after it multiplies the last number by {base}.",
+    resetStepExp: "Start here: after coil 1 there is {base}. After coil 2, {base} × {base}. Keep multiplying by {base}.",
+    resetHintOps:
+      "Not yet. The inside of the clamp goes first. Then powers, then × and ÷, then + and −.",
+    resetStepOps: "Start here: the machine does {first} first. Then use that result in the next step.",
+    jammed: "The machine is locked. First work out what the last setting made.",
     budget: "Coils left in the station: {n}",
     budgetShort: "Not enough coils left. This setting needs {need}; you can use {have}.",
     run: "Run the reactor",
@@ -48,7 +69,11 @@ export const STRINGS = {
     seqTitle: "Sequencer",
     seqNote:
       "The machine always works in the same order: powers, then × and ÷, then + and −. A clamp makes its inside go first. It must put out exactly {need}.",
-    noClamp: "No clamp",
+    clampRow: "The expression",
+    clampHow: "Tap the first number inside the clamp, then the last one.",
+    clampEnd: "Now tap the last number inside the clamp.",
+    clampNumber: "Number {n}: {v}",
+    clampOff: "Take the clamp off",
     runSeq: "Run the sequencer",
     // core console
     coreTitle: "Core combiner",
@@ -134,8 +159,8 @@ export const STRINGS = {
     // tutorial + story
     l1Hello:
       "Helix Station is dark. If we wake the reactors, the lifts and bridges will work again.",
-    l1Jump: "Crate ahead. Space jumps; hold it a little longer to jump higher.",
-    l1Reactor: "First reactor. Press E at the console. The lift docks at 8.",
+    l1Jump: "Crate ahead. {jump} jumps; hold it a little longer to jump higher.",
+    l1Reactor: "First reactor. Press {use} at the console. The lift docks at 8.",
     l1Twin:
       "That door has two feeds. With twin spark I can run the second reactor while you run the first.",
     l2Budget: "Only 9 coils in this whole wing, and three reactors to run. Spend them carefully.",
@@ -186,7 +211,27 @@ export const STRINGS = {
     exponent: "Bobinas (el exponente)",
     factors: "Las bobinas como factores",
     countUp: "Cuéntalo paso a paso",
-    countUpNote: "Producto acumulado, una bobina a la vez:",
+    countUpNote: "Escribe el producto acumulado después de cada bobina.",
+    countUpCheck: "Revisar mis productos",
+    countUpOk: "Sí. La última casilla es lo que da esta entrada.",
+    countUpZero: "Sin bobinas: todavía no se multiplica nada, así que la potencia es 1.",
+    objReset: "La máquina se bloqueó. Calcula cuánto dio tu último ajuste.",
+    resetTitle: "Desbloquea la máquina",
+    resetNoteExp:
+      "Este ajuste falló y el reactor se bloqueó. ¿Cuánto dio? Escribe el producto acumulado después de cada bobina.",
+    resetNoteOps:
+      "Este ajuste falló y el secuenciador se bloqueó. ¿Cuánto dio? Escribe el resultado de cada paso, en el orden en que trabaja la máquina.",
+    resetCoil: "Después de la bobina {n}",
+    resetOp: "Resultado del paso {n}",
+    resetGo: "Desbloquear",
+    resetFill: "Escribe un número entero en cada casilla.",
+    resetOk: "Eso fue lo que dio. Desbloqueada. Usa lo que encontraste para elegir el próximo ajuste.",
+    resetHintExp: "Todavía no. La primera bobina da la base. Cada bobina que sigue multiplica el último número por {base}.",
+    resetStepExp: "Empieza aquí: después de la bobina 1 hay {base}. Después de la bobina 2, {base} × {base}. Sigue multiplicando por {base}.",
+    resetHintOps:
+      "Todavía no. Lo de adentro de la abrazadera va primero. Luego las potencias, luego × y ÷, luego + y −.",
+    resetStepOps: "Empieza aquí: la máquina hace primero {first}. Luego usa ese resultado en el paso que sigue.",
+    jammed: "La máquina está bloqueada. Primero calcula cuánto dio el último ajuste.",
     budget: "Bobinas que quedan en la estación: {n}",
     budgetShort: "No quedan suficientes bobinas. Este ajuste necesita {need}; puedes usar {have}.",
     run: "Encender el reactor",
@@ -201,7 +246,11 @@ export const STRINGS = {
     seqTitle: "Secuenciador",
     seqNote:
       "La máquina siempre trabaja en el mismo orden: potencias, luego × y ÷, luego + y −. Una abrazadera hace que lo de adentro vaya primero. Debe dar exactamente {need}.",
-    noClamp: "Sin abrazadera",
+    clampRow: "La expresión",
+    clampHow: "Toca el primer número dentro de la abrazadera y luego el último.",
+    clampEnd: "Ahora toca el último número dentro de la abrazadera.",
+    clampNumber: "Número {n}: {v}",
+    clampOff: "Quitar la abrazadera",
     runSeq: "Encender el secuenciador",
     coreTitle: "Combinador del núcleo",
     coreNeed: "El núcleo necesita una carga de exactamente {need}.",
@@ -282,8 +331,8 @@ export const STRINGS = {
     no: "Todavía no",
     l1Hello:
       "La Estación Hélice está a oscuras. Si despertamos los reactores, los elevadores y puentes volverán a funcionar.",
-    l1Jump: "Hay una caja adelante. Espacio salta; mantenlo un poco más para saltar más alto.",
-    l1Reactor: "Primer reactor. Presiona E en la consola. El elevador se acopla en 8.",
+    l1Jump: "Hay una caja adelante. Salta con {jump}; mantenlo un poco más para saltar más alto.",
+    l1Reactor: "Primer reactor. Presiona {use} en la consola. El elevador se acopla en 8.",
     l1Twin:
       "Esa puerta tiene dos entradas. Con la chispa doble puedo encender el segundo reactor mientras tú enciendes el primero.",
     l2Budget:

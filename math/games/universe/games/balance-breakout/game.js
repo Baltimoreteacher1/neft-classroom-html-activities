@@ -4,21 +4,23 @@
 // sides of an equation, with a mystery crate of weight x on one of them. Run
 // and jump to the racks, carry blocks (they weigh you down), and use the
 // room's machines: the Twin Crane changes BOTH pans at once, the changer splits
-// a block into two that add up to it, the divider and doubler work on both
-// pans. A one-sided move tips the beam and jams the lock; a move that keeps
-// both sides equal leaves it level. The door's reader only weighs a crate that
-// stands alone on a level beam.
+// a block into two that add up to it, the divider and multiplier work on both
+// pans. The student types every amount, and a machine runs only when the typed
+// result is what the pans really make. A one-sided move tips the beam and jams
+// the lock; a move that keeps both sides equal leaves it level. The door only
+// listens when the crate stands alone on a level beam.
 
 import { el } from "../../runtime/chrome.js";
-import { action, chips, stepper } from "../../runtime/controls.js";
+import { action, chips } from "../../runtime/controls.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
+import { notice, wholeField } from "./field.js";
 import { createWorld, DOOR_DX, FLOOR, LEVELS, PAN_DX, TOOL_DX } from "./levels.js";
-import { equationText } from "./math.js";
+import { equationText, isolated, nextMove, side } from "./math.js";
 import { draw, drawBackdrop } from "./render.js";
-import { currentRoom, isLevel, panOf, rules } from "./rules.js";
+import { CRANE_MAX, currentRoom, isLevel, panOf, rules, TIMES_MAX } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
-const WORDS = ["level", "tipped", "crane", "changer", "divider", "doubler", "pairs", "rack"];
+const WORDS = ["level", "tipped", "crane", "changer", "divider", "doubler", "rack"];
 const REACH = 70;
 
 const itemText = (it) =>
@@ -80,20 +82,21 @@ class BalanceBreakout extends UniverseGame {
       },
       {
         id: "equality-transform",
-        action: "use the Twin Crane, divider or doubler (both pans), or move one block (one pan)",
+        action: "use the Twin Crane, divider or multiplier (both pans) with typed amounts and results, or move one block (one pan)",
         relationship:
           "doing the same to both sides keeps the equation true; doing it to one side does not",
         stateChange: "both pans change, or one does",
-        visible: "the beam stays level, or tips and jams the lock",
+        visible:
+          "the beam stays level, or tips and jams the lock; a machine given a result the pans do not make does not run",
         evidence:
           "accuracy decision per move; tag equation-not-inverse-operation for a valid but backwards move",
       },
       {
         id: "isolate-x",
-        action: "keep transforming until the crate stands alone",
+        action: "keep transforming until the crate stands alone, then key in x",
         relationship: "x = the other side",
-        stateChange: "the door's reader weighs the crate",
-        visible: "the reader shows x and the door opens",
+        stateChange: "the door listens once the crate is alone on a level beam",
+        visible: "the door opens for the true x",
         evidence: "accuracy decision with x",
       },
     ],
@@ -151,7 +154,8 @@ class BalanceBreakout extends UniverseGame {
       return level && r.right.length
         ? this.t("objKeypadLevel", { eq: equationText(r.left, r.right) })
         : this.t("objKeypad");
-    return level ? this.t("objIsolate") : this.t("objTipped");
+    if (!level) return this.t("objTipped");
+    return this.t(isolated(r.left, r.right) ? "objDoor" : "objIsolate");
   }
 
   describe(w) {
@@ -205,7 +209,7 @@ class BalanceBreakout extends UniverseGame {
           what: this.t("useRack"),
         }),
       );
-      if (r.mode === "keypad" && !r.solved)
+      if (!r.solved)
         out.push({
           id: `door${r.i}`,
           room: r.i,
@@ -260,6 +264,33 @@ class BalanceBreakout extends UniverseGame {
     this.decide("equation", label, a, { mechanic, lesson: this.level.lesson });
   }
 
+  /** The hint ladder: the method after one miss, one step (never its result) after two. */
+  hints(r) {
+    if (r.mode !== "isolate" || r.solved || !r.misses) return null;
+    const out = el("div.stack", { "aria-live": "polite" });
+    const show = (name, text) => () => {
+      this.support(name);
+      out.textContent = "";
+      out.append(el("p.note", null, text()));
+    };
+    const step = () => {
+      if (!isLevel(r)) return this.t("stepTipped");
+      const { key, vars } = nextMove(r.left, r.right);
+      return this.t(key, vars);
+    };
+    return el(
+      "div.stack",
+      null,
+      el(
+        "div.row",
+        null,
+        action(this.t("hintMethod"), show("method-hint", () => this.t("isolateMethod"))),
+        r.misses > 1 ? action(this.t("hintStep"), show("worked-step", step)) : null,
+      ),
+      out,
+    );
+  }
+
   // ---------- consoles ----------
   panConsole(r, pan) {
     const w = this.world;
@@ -308,6 +339,18 @@ class BalanceBreakout extends UniverseGame {
               ),
             );
         });
+      // Whatever has happened to the blocks, the room can always be put back.
+      if (!r.solved)
+        body.append(
+          this.hints(r),
+          action(this.t("reset"), () =>
+            this.act(
+              { en: "Started the balance over", es: "Empezó de nuevo la balanza" },
+              { type: "reset", room: r.i },
+              "equation-solution",
+            ),
+          ),
+        );
     });
   }
 
@@ -342,37 +385,34 @@ class BalanceBreakout extends UniverseGame {
 
   craneConsole(r) {
     this.openPanel(this.t("craneTitle"), (body) => {
+      const amount = wholeField(this.t("craneAmount"));
+      const note = notice();
+      const run = (type, sign, cls) =>
+        action(
+          this.t(type),
+          () => {
+            const v = amount.read();
+            if (!v || v > CRANE_MAX) {
+              note.textContent = this.t("needCrane", { max: CRANE_MAX });
+              return;
+            }
+            this.act(
+              { en: `Crane: ${sign}${v} on both sides`, es: `Grúa: ${sign}${v} en los dos lados` },
+              { type, room: r.i, v },
+              "equality-transform",
+            );
+          },
+          cls,
+        );
       body.append(
         el("div.math", null, equationText(r.left, r.right)),
         el("p.note", null, this.t("craneNote")),
+        amount.row,
+        note,
+        run("craneRemove", "−", ".primary"),
+        run("craneAdd", "+", ".primary"),
+        this.hints(r),
       );
-      const common = [...new Set(r.left.filter((it) => it.k === "w").map((it) => it.v))].filter(
-        (v) => r.right.some((it) => it.k === "w" && it.v === v),
-      );
-      if (!common.length) body.append(el("p.muted", null, this.t("craneNone")));
-      for (const v of common)
-        body.append(
-          action(
-            this.t("craneRemove", { v }),
-            () =>
-              this.act(
-                { en: `Crane: −${v} on both sides`, es: `Grúa: −${v} en los dos lados` },
-                { type: "craneRemove", room: r.i, v },
-                "equality-transform",
-              ),
-            ".primary",
-          ),
-        );
-      for (const v of [...new Set(r.pairs)])
-        body.append(
-          action(this.t("craneAdd", { v }), () =>
-            this.act(
-              { en: `Crane: +${v} on both sides`, es: `Grúa: +${v} en los dos lados` },
-              { type: "craneAdd", room: r.i, v },
-              "equality-transform",
-            ),
-          ),
-        );
     });
   }
 
@@ -383,18 +423,20 @@ class BalanceBreakout extends UniverseGame {
         (it, index) => it.k === "w" && it.v > 1 && blocks.push({ pan, index, v: it.v }),
       );
     let pick = 0;
-    let a = 1;
     this.openPanel(this.t("changerTitle"), (body) => {
-      const math = el("div.math");
-      const show = () => {
-        const b = blocks[pick];
-        math.textContent = b ? `${b.v} → ${a} + ${b.v - a}` : "—";
-      };
       body.append(
+        el("div.math", null, equationText(r.left, r.right)),
         el("p.note", null, this.t("changerNote")),
-        el("p.muted", null, this.t("changerPick")),
       );
+      if (!blocks.length) {
+        body.append(el("p.muted", null, this.t("noBlocks")));
+        return;
+      }
+      const one = wholeField(this.t("partOne"));
+      const two = wholeField(this.t("partTwo"));
+      const note = notice();
       body.append(
+        el("p.muted", null, this.t("changerPick")),
         chips(
           blocks.map((b, i) => ({
             label: `${b.v} (${this.t(b.pan === "left" ? "usePanLeft" : "usePanRight")})`,
@@ -403,117 +445,121 @@ class BalanceBreakout extends UniverseGame {
           (o) => o.value === pick,
           (o) => {
             pick = o.value;
-            a = Math.min(a, blocks[pick].v - 1);
-            show();
           },
         ),
-        stepper(
-          this,
-          this.t("changerA"),
-          () => a,
-          (v) => {
-            a = Math.min(v, (blocks[pick]?.v || 2) - 1);
-            show();
-          },
-          1,
-          20,
-        ),
-        math,
+        one.row,
+        two.row,
+        note,
         action(
           this.t("changerGo"),
           () => {
             const b = blocks[pick];
-            if (!b) return;
+            const [x, y] = [one.read(), two.read()];
+            if (!x || !y) {
+              note.textContent = this.t("needWhole");
+              return;
+            }
             this.act(
-              {
-                en: `Split ${b.v} into ${a} + ${b.v - a}`,
-                es: `Partió ${b.v} en ${a} + ${b.v - a}`,
-              },
-              { type: "change", room: r.i, pan: b.pan, index: b.index, a },
+              { en: `Split ${b.v} into ${x} + ${y}`, es: `Partió ${b.v} en ${x} + ${y}` },
+              { type: "change", room: r.i, pan: b.pan, index: b.index, a: x, b: y },
               "equality-transform",
             );
           },
           ".primary",
         ),
+        this.hints(r),
       );
-      show();
+    });
+  }
+
+  /** The divider and the multiplier: how many, and what the blocks on each pan become. */
+  timesConsole(r, o) {
+    this.openPanel(this.t(o.title), (body) => {
+      const k = wholeField(this.t(o.count));
+      // Only a pan with blocks on it has a known weight to work out.
+      const parts = ["left", "right"]
+        .filter((pan) => side(panOf(r, pan)).c)
+        .map((pan) => ({ pan, field: wholeField(this.t(o[pan])) }));
+      const note = notice();
+      body.append(
+        el("div.math", null, equationText(r.left, r.right)),
+        el("p.note", null, this.t(o.note)),
+        k.row,
+        ...parts.map((p) => p.field.row),
+        note,
+        action(
+          this.t(o.go),
+          () => {
+            const n = k.read();
+            if (!n || n < 2 || n > TIMES_MAX) {
+              note.textContent = this.t("needTimes", { max: TIMES_MAX });
+              return;
+            }
+            const typed = Object.fromEntries(parts.map((p) => [p.pan, p.field.read()]));
+            if (Object.values(typed).includes(null)) {
+              note.textContent = this.t("needWhole");
+              return;
+            }
+            this.act(o.label(n), { type: o.type, room: r.i, k: n, ...typed }, "equality-transform");
+          },
+          ".primary",
+        ),
+        this.hints(r),
+      );
     });
   }
 
   dividerConsole(r) {
-    let k = 2;
-    this.openPanel(this.t("dividerTitle"), (body) => {
-      body.append(
-        el("div.math", null, equationText(r.left, r.right)),
-        el("p.note", null, this.t("dividerNote")),
-        stepper(
-          this,
-          this.t("dividerK"),
-          () => k,
-          (v) => {
-            k = v;
-          },
-          2,
-          6,
-        ),
-        action(
-          this.t("dividerGo"),
-          () =>
-            this.act(
-              { en: `Divide both sides by ${k}`, es: `Dividir los dos lados entre ${k}` },
-              { type: "divide", room: r.i, k },
-              "equality-transform",
-            ),
-          ".primary",
-        ),
-      );
+    this.timesConsole(r, {
+      type: "divide",
+      title: "dividerTitle",
+      note: "dividerNote",
+      count: "dividerK",
+      left: "groupLeft",
+      right: "groupRight",
+      go: "dividerGo",
+      label: (n) => ({ en: `Divide both sides by ${n}`, es: `Dividir los dos lados entre ${n}` }),
     });
   }
 
   doublerConsole(r) {
-    this.openPanel(this.t("doublerTitle"), (body) => {
-      body.append(
-        el("div.math", null, equationText(r.left, r.right)),
-        el("p.note", null, this.t("doublerNote")),
-        action(
-          this.t("doublerGo"),
-          () =>
-            this.act(
-              { en: "Double both sides", es: "Duplicar los dos lados" },
-              { type: "double", room: r.i },
-              "equality-transform",
-            ),
-          ".primary",
-        ),
-      );
+    this.timesConsole(r, {
+      type: "double",
+      title: "multiplierTitle",
+      note: "multiplierNote",
+      count: "multiplierK",
+      left: "copyLeft",
+      right: "copyRight",
+      go: "multiplierGo",
+      label: (n) => ({ en: `Multiply both sides by ${n}`, es: `Multiplicar los dos lados por ${n}` }),
     });
   }
 
   keypadConsole(r) {
-    let value = 1;
     this.openPanel(this.t("keypadTitle"), (body) => {
+      const x = wholeField(this.t("keypadValue"));
+      const note = notice();
       body.append(
         el("p.note", null, this.t("keypadNote", { eq: equationText(r.left, r.right) })),
-        stepper(
-          this,
-          this.t("keypadValue"),
-          () => value,
-          (v) => {
-            value = v;
-          },
-          0,
-          30,
-        ),
+        x.row,
+        note,
         action(
           this.t("keypadGo"),
-          () =>
+          () => {
+            const value = x.read();
+            if (value === null) {
+              note.textContent = this.t("needWhole");
+              return;
+            }
             this.act(
               { en: `Keyed x = ${value}`, es: `Escribió x = ${value}` },
               { type: "keypad", room: r.i, value },
               "equation-solution",
-            ),
+            );
+          },
           ".primary",
         ),
+        this.hints(r),
       );
     });
   }
@@ -555,8 +601,9 @@ class BalanceBreakout extends UniverseGame {
         this.audio.sfx("dash");
         this.toast(this.t("pop"));
         break;
-      case "refuse":
-        this.say("wren", this.t(e.key, e.vars), "worried");
+      case "reset":
+      case "swap":
+        this.audio.sfx("lock");
         break;
       case "checkpoint": {
         const i = Number(e.id.slice(2));

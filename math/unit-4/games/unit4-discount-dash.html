@@ -394,14 +394,17 @@
           en: "\nHint: you pay (100 − % off)% of the price. Find each lane's sale price, then compare.",
           es: "\nPista: pagas el (100 − % desc.)% del precio. Halla el precio de oferta de cada carril y compara.",
         },
-        workItOut: { en: "Let's work it out. ", es: "Vamos a calcularlo. " },
-        lastLane: {
-          en: ".\nNow find the sale price of the last lane the same way and compare.",
-          es: ".\nAhora halla el precio de oferta del último carril de la misma forma y compara.",
+        stepLane: {
+          en: (i, b, p) =>
+            "Try this step on lane " + i + ": 100% − " + p + "% = " + (100 - p) + "% is what you pay. Now find " + (100 - p) + "% of " + b + " and compare the lanes.",
+          es: (i, b, p) =>
+            "Prueba este paso en el carril " + i + ": 100% − " + p + "% = " + (100 - p) + "% es lo que pagas. Ahora halla el " + (100 - p) + "% de " + b + " y compara los carriles.",
         },
-        laneWorked: {
-          en: (i, w) => "Lane " + i + ": " + w,
-          es: (i, w) => "Carril " + i + ": " + w,
+        stepWhole: {
+          en: (i, o, p, part, paid) =>
+            "Try this step on lane " + i + ": find " + (paid ? 100 - p : p) + "% of " + o + ". Does it match " + part + "?",
+          es: (i, o, p, part, paid) =>
+            "Prueba este paso en el carril " + i + ": halla el " + (paid ? 100 - p : p) + "% de " + o + ". ¿Coincide con " + part + "?",
         },
         wholeHint: {
           en: (p, target, paid) =>
@@ -422,34 +425,6 @@
             (paid ? "deja exactamente " : "ahorra exactamente ") +
             target +
             "?",
-        },
-        wholeCheck: {
-          en: (i, o, p, got, paid, target) =>
-            "Lane " +
-            i +
-            ": " +
-            p +
-            "% off " +
-            o +
-            (paid ? " leaves " : " saves ") +
-            got +
-            ", not " +
-            target,
-          es: (i, o, p, got, paid, target) =>
-            "Carril " +
-            i +
-            ": " +
-            p +
-            "% de descuento en " +
-            o +
-            (paid ? " deja " : " ahorra ") +
-            got +
-            ", no " +
-            target,
-        },
-        wholeLast: {
-          en: ".\nTest the last tag the same way.",
-          es: ".\nPrueba la última etiqueta de la misma forma.",
         },
         // Misconception feedback for mystery-receipt tags (never names the answer).
         why: {
@@ -1494,21 +1469,6 @@
           return money(c.base) + " × " + (100 - c.pct) + "% = " + money(c.sale);
         }
         // Worked check of one tag on a mystery receipt (the student's own lane).
-        wholeCheck(i) {
-          const d = this.row.data,
-            c = d.cells[i];
-          const paid = d.frame === "paid";
-          const got = paid ? c.sale : cents((c.base * d.pct) / 100);
-          return t(
-            "wholeCheck",
-            i + 1,
-            money(c.base),
-            d.pct,
-            money(got),
-            paid,
-            money(d.part),
-          );
-        }
         // Mission-control (flagship-studio) contract: it reads waitingRow and
         // calls setLane()+confirmGrab(), and wraps grabCell() to track accuracy.
         get waitingRow() {
@@ -1672,36 +1632,16 @@
                 }, "#ffd43b");
               }
             } else {
-              // Tier 2 — concrete worked step for the lanes already ruled out.
-              if (whole) {
-                row.wrong.forEach((i) =>
-                  this.setSale(i, () =>
-                    d.frame === "paid"
-                      ? t("sale", money(d.cells[i].sale))
-                      : "−" + money(cents((d.cells[i].base * d.pct) / 100)),
-                  ),
-                );
-                this.say(
-                  () =>
-                    t("workItOut") +
-                    row.wrong.map((i) => this.wholeCheck(i)).join(".  ") +
-                    t("wholeLast"),
-                  "#ffd43b",
-                );
-              } else {
-                row.wrong.forEach((i) =>
-                  this.setSale(i, () => t("sale", money(d.cells[i].sale))),
-                );
-                this.say(
-                  () =>
-                    t("workItOut") +
-                    row.wrong
-                      .map((i) => t("laneWorked", i + 1, this.worked(i)))
-                      .join(".  ") +
-                    t("lastLane"),
-                  "#ffd43b",
-                );
-              }
+              // Tier 2 — one concrete step on the lane just picked. It computes no
+              // sale price: the student does the arithmetic and compares.
+              const c = d.cells[laneIdx];
+              this.say(
+                () =>
+                  whole
+                    ? t("stepWhole", laneIdx + 1, money(c.base), d.pct, money(d.part), d.frame === "paid")
+                    : t("stepLane", laneIdx + 1, money(c.base), c.pct),
+                "#ffd43b",
+              );
             }
           }
           this.updateHUD();

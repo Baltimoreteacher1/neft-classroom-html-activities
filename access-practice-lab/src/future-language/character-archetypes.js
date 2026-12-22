@@ -85,6 +85,11 @@ export const ARCHETYPES = Object.freeze({
 });
 
 const RULES = [
+  // School and town roles that carry another role's word ("Class Teacher", "Museum Archivist") or none at all.
+  [/\b(teacher|librarian|principal|treasurer|archivist|board member|judge|parent)\b|\bms\. (kim|chen)\b/i, "civic"],
+  [/\b(classmate|fan|friend|cousin|podcast|audience)\b/i, "explorer"],
+  [/\b(grower|gardener)\b/i, "caretaker"],
+  [/\b(fisher|visitor|class of|walk leader)\b/i, "guide"],
   [
     /\b(dr\.?|doctor|scientist|biologist|chemist|chemistry|science|lab|curator|researcher)\b/i,
     "scientist",
@@ -237,13 +242,37 @@ function prop(a, mood) {
   }
 }
 
-/** Robot and animal companions (Pip the guide robot, Bear) keep their own simple portraits. */
+/** Eyes for an animal or plant: round and open, or two happy arcs. */
+const petEyes = (happy, y, dx = 12, r = 4) =>
+  happy
+    ? `<path d="M${60 - dx - 5} ${y + 1} q5 -6 10 0 M${60 + dx - 5} ${y + 1} q5 -6 10 0" ${STROKE}/>`
+    : `<circle cx="${60 - dx}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${60 + dx}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${61.4 - dx}" cy="${y - 1.4}" r="1.3" fill="#fff"/><circle cx="${61.4 + dx}" cy="${y - 1.4}" r="1.3" fill="#fff"/>`;
+
+/** True for a companion that is not a person (it has no Rive rig, so its still portrait is the portrait). */
+export const isCreature = (character) =>
+  /\b(bear|frog|owl|sprout)\b/i.test(String(character?.name || character || ""));
+
+/** Robot, animal and plant companions (Pip the guide robot, Bear, Frog, Little Owl, Sprout) keep their own portraits. */
 function companionSVG(character, mood, size) {
   const name = String(character?.name || character || "");
   const accent = character?.accent || "#0d7a74";
   const happy = mood === "celebrating" || mood === "encouraging";
-  if (/\bpip\b|robot/i.test(`${name} ${character?.roleEn || ""}`))
+  if (/\bpip\b|\bguide robot\b/i.test(`${name} ${character?.roleEn || ""}`))
     return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" class="fl-char-svg fl-arch-svg" aria-hidden="true" focusable="false"><rect width="120" height="120" rx="24" fill="${accent}" opacity=".14"/><path d="M60 16 L60 26" stroke="${INK}" stroke-width="3"/><circle cx="60" cy="14" r="5" fill="#f0b443" stroke="${INK}" stroke-width="2"/><rect x="30" y="26" width="60" height="50" rx="16" fill="#e3f2ee" stroke="${INK}" stroke-width="2.5"/><rect x="38" y="38" width="44" height="24" rx="10" fill="${INK}"/><circle cx="50" cy="50" r="5" fill="#1fa6a2"/><circle cx="70" cy="50" r="5" fill="#1fa6a2"/>${happy ? `<path d="M50 68 Q60 74 70 68" ${STROKE}/>` : `<path d="M52 69 L68 69" ${STROKE}/>`}<rect x="34" y="82" width="52" height="34" rx="12" fill="${accent}" stroke="${INK}" stroke-width="2.5"/><circle cx="60" cy="99" r="6" fill="#fde18c" stroke="${INK}" stroke-width="1.5"/></svg>`;
+  const frame = (body) =>
+    `<svg viewBox="0 0 120 120" width="${size}" height="${size}" class="fl-char-svg fl-arch-svg" aria-hidden="true" focusable="false"><rect width="120" height="120" rx="24" fill="${accent}" opacity=".14"/>${body}</svg>`;
+  if (/\bfrog\b/i.test(name))
+    return frame(
+      `<path d="M22 120 C22 96 40 88 60 88 C80 88 98 96 98 120 Z" fill="#2a7f56" stroke="${INK}" stroke-width="2.4"/><path d="M40 120 C40 104 48 98 60 98 C72 98 80 104 80 120 Z" fill="#dff1d9"/><circle cx="40" cy="36" r="15" fill="#3f9b63" stroke="${INK}" stroke-width="2.4"/><circle cx="80" cy="36" r="15" fill="#3f9b63" stroke="${INK}" stroke-width="2.4"/><ellipse cx="60" cy="62" rx="38" ry="28" fill="#3f9b63" stroke="${INK}" stroke-width="2.4"/><path d="M28 50 Q60 34 92 50 Q60 44 28 50" fill="#3f9b63"/><circle cx="40" cy="35" r="9" fill="#fff"/><circle cx="80" cy="35" r="9" fill="#fff"/>${petEyes(happy, 35, 20, 5)}<circle cx="55" cy="56" r="1.4" fill="${INK}"/><circle cx="65" cy="56" r="1.4" fill="${INK}"/><circle cx="32" cy="66" r="5" fill="#e89a7e" opacity=".55"/><circle cx="88" cy="66" r="5" fill="#e89a7e" opacity=".55"/>${happy ? `<path d="M36 66 Q60 90 84 66 Z" fill="${INK}"/><path d="M48 77 Q60 72 72 77 Q60 86 48 77" fill="#e89a7e"/>` : `<path d="M36 68 Q60 80 84 68" ${STROKE}/>`}`,
+    );
+  if (/\bowl\b/i.test(name))
+    return frame(
+      `<path d="M26 118 C20 60 34 30 60 30 C86 30 100 60 94 118 Z" fill="#8a5a2b" stroke="${INK}" stroke-width="2.4"/><path d="M32 42 L30 20 L50 32 Z M88 42 L90 20 L70 32 Z" fill="#8a5a2b" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M42 118 C40 92 48 82 60 82 C72 82 80 92 78 118 Z" fill="#f2dcb8"/><path d="M50 94 q5 5 10 0 q5 5 10 0 M50 106 q5 5 10 0 q5 5 10 0" fill="none" stroke="#8a5a2b" stroke-width="2"/><circle cx="46" cy="58" r="16" fill="#fff6dc" stroke="${INK}" stroke-width="2.4"/><circle cx="74" cy="58" r="16" fill="#fff6dc" stroke="${INK}" stroke-width="2.4"/>${petEyes(happy, 58, 14, 6)}<path d="M54 68 L66 68 L60 79 Z" fill="#f0b443" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>${happy ? `<path d="M26 92 Q10 78 14 60 M94 92 Q110 78 106 60" fill="none" stroke="#6b4730" stroke-width="9" stroke-linecap="round"/>` : `<path d="M28 78 Q22 98 34 112 M92 78 Q98 98 86 112" fill="none" stroke="#6b4730" stroke-width="7" stroke-linecap="round"/>`}`,
+    );
+  if (/\bsprout\b/i.test(name))
+    return frame(
+      `<path d="M60 74 C60 52 59 44 60 34" fill="none" stroke="#2a7f56" stroke-width="6" stroke-linecap="round"/><path d="M60 40 C40 44 24 34 ${happy ? "18 12" : "20 24"} C44 ${happy ? "8" : "16"} 58 22 60 40 Z" fill="#3f9b63" stroke="${INK}" stroke-width="2.2"/><path d="M60 36 C80 40 96 30 ${happy ? "102 8" : "100 20"} C76 ${happy ? "4" : "12"} 62 18 60 36 Z" fill="#57b57c" stroke="${INK}" stroke-width="2.2"/><path d="M30 78 L90 78 L82 118 L38 118 Z" fill="#c85a38" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><rect x="25" y="68" width="70" height="13" rx="4" fill="#d9744f" stroke="${INK}" stroke-width="2.4"/>${petEyes(happy, 92, 10, 3.6)}<circle cx="43" cy="99" r="3.6" fill="#f2c9a0" opacity=".7"/><circle cx="77" cy="99" r="3.6" fill="#f2c9a0" opacity=".7"/>${happy ? `<path d="M52 99 Q60 110 68 99 Z" fill="${INK}"/>` : `<ellipse cx="60" cy="102" rx="3" ry="2.6" fill="${INK}"/>`}`,
+    );
   if (/\bbear\b/i.test(name))
     return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" class="fl-char-svg fl-arch-svg" aria-hidden="true" focusable="false"><rect width="120" height="120" rx="24" fill="${accent}" opacity=".14"/><circle cx="34" cy="32" r="12" fill="#8a5a2b" stroke="${INK}" stroke-width="2"/><circle cx="86" cy="32" r="12" fill="#8a5a2b" stroke="${INK}" stroke-width="2"/><circle cx="60" cy="58" r="32" fill="#a66b45" stroke="${INK}" stroke-width="2.5"/><ellipse cx="60" cy="70" rx="14" ry="11" fill="#f2c9a0"/><circle cx="48" cy="52" r="3.4" fill="${INK}"/><circle cx="72" cy="52" r="3.4" fill="${INK}"/><ellipse cx="60" cy="64" rx="5" ry="3.5" fill="${INK}"/>${happy ? `<path d="M52 72 Q60 79 68 72" ${STROKE}/>` : `<path d="M55 73 Q60 75 65 73" ${STROKE}/>`}<path d="M24 120 C26 98 40 92 60 92 C80 92 94 98 96 120 Z" fill="${accent}" stroke="${INK}" stroke-width="2"/></svg>`;
   return "";
@@ -278,7 +307,7 @@ export function renderArchetypePortraitSVG(
     <g class="fl-arch-face">${face(a, mood)}</g>
     ${prop(a, mood)}
   </svg>`;
-  if (!host) return raw(svg);
+  if (!host || isCreature(character)) return raw(svg);
   const name = typeof character === "string" ? character : character?.name || "";
   return raw(
     `<span class="fl-char fl-char--arch" data-fl-char data-mood="${mood}" data-accent="${a.accent}" data-archetype="${companion ? "guide" : a.id}" data-name="${String(name).replace(/"/g, "&quot;")}" aria-hidden="true">${svg}</span>`,

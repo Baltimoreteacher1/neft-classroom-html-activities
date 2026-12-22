@@ -10,7 +10,7 @@
 import { el } from "../../runtime/chrome.js";
 import { action, chips, stepper } from "../../runtime/controls.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { createWorld, FLOOR, LEVELS } from "./levels.js";
+import { createWorld, FLOOR, LEVELS, waveOf } from "./levels.js";
 import { linearText, passesAll, ruleText, SYMBOLS } from "./math.js";
 import { draw, drawBackdrop } from "./render.js";
 import { currentRoom, rules } from "./rules.js";
@@ -147,8 +147,8 @@ class InequalityInvasion extends UniverseGame {
     if (r.done) return this.t("objNext");
     if (r.run) return this.t("objRunning");
     if (r.kind === "solve") return this.t("objSolve", { p: linearText(r.p) });
-    if (r.kind === "between") return this.t("objBetween");
-    return this.t("objSet");
+    if (r.kind === "between") return this.t("objBetween", { m: this.missionText(r) });
+    return this.t("objSet", { m: this.missionText(r) });
   }
 
   describe(w) {
@@ -290,13 +290,13 @@ class InequalityInvasion extends UniverseGame {
           null,
           this.t("leverNote", {
             rules: r.rules.map((x) => ruleText(x)).join(" · "),
-            wave: r.wave.join(", "),
+            wave: waveOf(this.world, r).join(", "),
           }),
         ),
       );
       // In twin-gate rooms (8-5, solutions), predict one glimmer first.
       if (r.kind === "between" && !this.predicted.has(r.i)) {
-        const v = r.wave[0];
+        const v = waveOf(this.world, r)[0];
         body.append(
           el("h3", null, this.t("predict", { v })),
           chips(

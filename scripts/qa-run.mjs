@@ -152,6 +152,7 @@ const needsOf = (c) => (c === "build" ? [] : ["build"]);
 const NEEDS_DIST = new Set([
   "validate:engine-games-dist",
   "validate:universe-games-dist",
+  "validate:lesson-game-buttons-dist",
   "validate:game-transformation-browser",
   "validate:fluency-family-browser",
   "validate:html-experiences-browser",
@@ -190,6 +191,8 @@ const EXCLUSIVE = new Set([
   "validate:engine-games-dist",
   "validate:universe-games-browser",
   "validate:universe-games-dist",
+  "validate:lesson-game-buttons",
+  "validate:lesson-game-buttons-dist",
   "validate:game-transformation-browser",
   "validate:language-page-mystery-studio-browser",
   "validate:html-experiences-browser",
@@ -858,10 +861,12 @@ const COVERAGE = [
   // The hub link generator and the lab generator read the registry. Must precede
   // the generic /^math\/games\// rule below.
   [
-    /^(math\/games\/universe\/|tools\/(validate-universe-games-browser\.mjs$|universe\/)|scripts\/generate-universe-links\.mjs$|docs\/math-universe\/)/,
+    /^(math\/games\/universe\/|tools\/(validate-(universe-games-browser|lesson-game-buttons)\.mjs$|universe\/)|assets\/universe-shots\/|scripts\/generate-universe-links\.mjs$|docs\/math-universe\/)/,
     [
       "validate:universe-games-browser",
       "validate:universe-games-dist",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
       "validate:dist-file-budget",
       "validate:game-rules",
       "validate:js-syntax",
@@ -1504,7 +1509,13 @@ const COVERAGE = [
   // resolved before a redesign must still resolve. Reads dist/, so NEEDS_DIST.
   [
     /^(curriculum\/(index|units\/index)\.html|data\/(curriculum-download-manifest|curriculum-resource-baseline)\.json|tools\/curriculum-resource-baseline\.mjs)$/,
-    ["validate:resource-baseline", "validate:downloads", "check"],
+    [
+      "validate:resource-baseline",
+      "validate:downloads",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
+      "check",
+    ],
   ],
   // Shared interactive components + anything that ships CSS. `validate:css-integrity`
   // is the only check that can see the three ways malformed style reaches a
@@ -1595,7 +1606,14 @@ const COVERAGE = [
   // The arcade registry, its hub, the shared renderers and the model gate must agree on topic.
   [
     /^(data\/arcade-games\.json|curriculum\/arcade\/index\.html|assets\/game-studio\.js|tools\/(validate-arcade-models|audit-arcade-games|arcade-models\.test)\.mjs|tools\/lib\/arcade-(registry|models-check)\.mjs)$/,
-    ["test", "validate:arcade-models", "validate:js-syntax", "check"],
+    [
+      "test",
+      "validate:arcade-models",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
+      "validate:js-syntax",
+      "check",
+    ],
   ],
   // Unit identity metadata is keyed by the CURRENT unit number; an edit here or
   // to the units page must re-run the identity + placement pins.
@@ -2238,6 +2256,8 @@ const COVERAGE = [
     [
       "validate:no-purple",
       "validate:html-experiences-browser",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
       "validate:hub",
       "validate:curriculum-top1",
       "validate:teacher-workflow",
@@ -2290,7 +2310,7 @@ const COVERAGE = [
   // tools/gn-layer.test.mjs (jsdom, all 39 books, in `npm test`); the browser sweep is
   // `node tools/verify-gn-layer-browser.mjs` and needs a real Chromium, so it is run by hand.
   [
-    /^tools\/(?:lib\/)?(?:gn-|inject-gn-layer|verify-gn-layer)/,
+    /^tools\/(?:lib\/)?(?:gn-|build-gn-library|inject-gn-layer|verify-gn-layer)/,
     ["test", "validate:js-syntax", "check"],
   ],
   // Family app (family-app/**): a static PWA shell. Its behaviour is pinned by
@@ -2299,8 +2319,31 @@ const COVERAGE = [
   // rule here every commit touching it escalated to the FULL gate, which takes the
   // machine-wide gate lock and queues every other session's commit behind it.
   [/^family-app\//, ["test", "validate:static", "validate:js-syntax", "check"]],
+  // Unit tests outside tools/ (engine components, scripts, the legacy test/ folder). Each is a plain
+  // node script that `test` discovers by name and scopes by what it reads, so editing one needs the
+  // test check, not the whole gate. Fixtures sit beside their tests and are covered the same way.
+  [
+    /^(engine\/(?:[^/]+\/)*[^/]+\.test\.mjs|engine\/components\/living\/(?:_fixtures\.mjs|authored-fixtures\.json)|scripts\/[^/]+\.test\.mjs|test\/(?:[^/]+\/)*[^/]+\.test\.mjs)$/,
+    ["test", "validate:gate-coverage", "validate:js-syntax"],
+  ],
   [/^docs\/|\.md$/, []],
 ];
+
+/* Read-only verifier scripts (browser e2e, audits, sweeps) are covered by exactly the npm scripts
+ * that name them on their command line. A gate member that runs the file is the check that proves
+ * it still works; a file only a hand-run script names has no gate check, so `test` (which traces
+ * reads) and the syntax check are all that can see it. Generators and anything else stay
+ * default-deny: their outputs are read by other checks. Returns null when no npm script names the
+ * file, so an orphan still takes the full gate. */
+const VERIFIER_FILE =
+  /^(?:tools|scripts)\/(?:[^/]+\/)*(?:[^/]*-(?:e2e|browser)|(?:audit|verify|sweep|diagnose)-[^/]*)\.(?:mjs|js|cjs)$/;
+function checksRunningFile(path) {
+  if (!VERIFIER_FILE.test(path)) return null;
+  const named = Object.keys(SCRIPTS).filter((k) => SCRIPTS[k].split(/\s+/).includes(path));
+  if (named.length === 0) return null;
+  const gate = new Set(resolveSet(GATE));
+  return [...named.filter((k) => gate.has(k)), "test", "validate:js-syntax"];
+}
 
 /* -------------------------------------------------------------------------- */
 
@@ -2464,6 +2507,11 @@ function scopeFor(paths, ctx = {}) {
   if (paths.some((p) => LP_CORE_DESIGN.test(p))) picked.add("validate:lp-core-design");
   for (const p of paths) {
     const rule = COVERAGE.find(([re]) => re.test(p));
+    const verifier = rule ? null : checksRunningFile(p);
+    if (verifier) {
+      for (const c of verifier) picked.add(c);
+      continue;
+    }
     if (!rule) {
       if (p === "package.json" && ctx.packageDelta?.safe) {
         // `test` covers ci-scripts-exist / documented-gates-wired; gate-coverage

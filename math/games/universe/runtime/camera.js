@@ -15,8 +15,24 @@ export class Camera {
     this.sx = 0;
     this.sy = 0;
     this.bounds = { x: 0, y: 0, w: viewW, h: viewH };
+    /** World units of the view a console covers, on the right and at the bottom. */
+    this.cover = { r: 0, b: 0 };
     this.reducedMotion = false;
     this.seed = 1;
+  }
+
+  /** The part of the world the student can see, in world units. */
+  get viewW() {
+    return (this.w - this.cover.r) / this.zoom;
+  }
+
+  get viewH() {
+    return (this.h - this.cover.b) / this.zoom;
+  }
+
+  resize(viewW, viewH) {
+    this.w = viewW;
+    this.h = viewH;
   }
 
   setBounds(x, y, w, h) {
@@ -25,8 +41,8 @@ export class Camera {
 
   /** Jump straight to a focus point (level start, rewind, reality switch). */
   snap(fx, fy) {
-    this.x = fx - this.w / 2;
-    this.y = fy - this.h / 2;
+    this.x = fx - this.viewW / 2;
+    this.y = fy - this.viewH / 2;
     this.look = 0;
     this.clamp();
   }
@@ -41,13 +57,15 @@ export class Camera {
     const k = 1 - Math.exp(-dt * 6);
     this.look += (face * 90 - this.look) * (1 - Math.exp(-dt * 2.2));
     this.zoom += (this.targetZoom - this.zoom) * k;
-    const vw = this.w / this.zoom;
-    const vh = this.h / this.zoom;
+    const vw = this.viewW;
+    const vh = this.viewH;
     this.x += (fx + this.look - vw / 2 - this.x) * k;
     // Vertical: a soft dead zone so small hops do not move the frame.
     const ty = fy - vh * 0.56;
     const dy = ty - this.y;
-    if (Math.abs(dy) > 28) this.y += (dy - Math.sign(dy) * 28) * k;
+    // Beside an open console there is no height to spare for one.
+    const slack = this.cover.b ? 0 : 28;
+    if (Math.abs(dy) > slack) this.y += (dy - Math.sign(dy) * slack) * k;
     this.clamp();
     if (this.shake > 0.01 && !this.reducedMotion) {
       this.seed = (this.seed * 16807) % 2147483647;
@@ -63,8 +81,8 @@ export class Camera {
 
   clamp() {
     const b = this.bounds;
-    const vw = this.w / this.zoom;
-    const vh = this.h / this.zoom;
+    const vw = this.viewW;
+    const vh = this.viewH;
     this.x = Math.max(b.x, Math.min(b.x + b.w - vw, this.x));
     this.y = Math.max(b.y, Math.min(b.y + b.h - vh, this.y));
     if (b.w < vw) this.x = b.x + (b.w - vw) / 2;

@@ -7,8 +7,8 @@
 //
 //   quiz      (6-5) Word Crates: words to symbols, substitute, evaluate
 //   build     (6-5) build the order's expression from machines
-//   identify  (6-5) a line is already built; pick the expression it makes
-//   match     (6-5) the order is an expression; pick the line that makes it
+//   identify  (6-5) a line is already built; write the expression it makes
+//   match     (6-5) the order is in words; build the line that makes it
 //   twin      (6-6, 6-8) a reference line already runs above yours; build a
 //             DIFFERENT line that matches it on every crate
 //   streamline (6-14, 6-15) the old line has too many machines; rebuild it
@@ -18,8 +18,8 @@ import { makeBody } from "../../runtime/physics.js";
 import { buildArena, FLOOR, syncArena } from "./arena.js";
 import { WORD_ROOMS } from "./quiz.js";
 
-/** Rooms where the student picks from cards instead of building the line. */
-export const isPick = (r) => r.kind === "identify" || r.kind === "match" || r.kind === "quiz";
+/** Rooms whose machines the student does not set: a built line, or Word Crates. */
+export const isFixed = (r) => r.kind === "identify" || r.kind === "quiz";
 
 export { FLOOR };
 export const BELT_Y = 400;
@@ -45,13 +45,13 @@ export const LEVELS = [
     // Easy first: one box, then two. Build, read, and match lines in turn.
     rooms: [
       { kind: "build", target: [M("+", 4)], slots: 1, ops: OPS, xs: [1, 2, 3, 4], predict: 3 },
-      { kind: "identify", target: [M("*", 3)], options: [[M("+", 3)], [M("*", 3)], [M("-", 3)]], slots: 1, ops: OPS, xs: [1, 2, 3, 4] },
+      { kind: "identify", target: [M("*", 3)], slots: 1, ops: OPS, xs: [1, 2, 3, 4] },
       { kind: "build", target: [M("*", 2)], slots: 1, ops: OPS, xs: [1, 2, 3, 4], predict: 5 },
-      { kind: "match", target: [M("-", 2)], options: [[M("+", 2)], [M("*", 2)], [M("-", 2)]], slots: 1, ops: OPS, xs: [3, 4, 5, 6] },
+      { kind: "match", target: [M("-", 2)], phrase: { en: "2 less than x", es: "2 menos que x" }, slots: 1, ops: OPS, xs: [3, 4, 5, 6] },
       { kind: "build", target: [M("*", 3), M("+", 2)], slots: 2, ops: OPS, xs: [1, 2, 3, 4], predict: 3 },
-      { kind: "identify", target: [M("*", 2), M("+", 5)], options: [[M("*", 5), M("+", 2)], [M("*", 2), M("+", 5)], [M("*", 2), M("-", 5)]], slots: 2, ops: OPS, xs: [1, 2, 3, 4] },
+      { kind: "identify", target: [M("*", 2), M("+", 5)], slots: 2, ops: OPS, xs: [1, 2, 3, 4] },
       { kind: "build", target: [M("*", 2), M("-", 1)], slots: 2, ops: OPS, xs: [2, 3, 5, 6], predict: 5 },
-      { kind: "match", target: [M("*", 4), M("-", 3)], options: [[M("*", 3), M("-", 4)], [M("*", 4), M("+", 3)], [M("*", 4), M("-", 3)]], slots: 2, ops: OPS, xs: [2, 3, 4, 5] },
+      { kind: "match", target: [M("*", 4), M("-", 3)], phrase: { en: "3 less than the product of 4 and x", es: "3 menos que el producto de 4 y x" }, slots: 2, ops: OPS, xs: [2, 3, 4, 5] },
     ],
   },
   {
@@ -118,7 +118,14 @@ export function slotX(room, i, n) {
   return room.x0 + BELT_X0 + (span * (i + 1)) / (n + 1);
 }
 
-export function createWorld(index, seed) {
+/**
+ * The lesson a level is evidence for: the one the student came from when the
+ * level serves it (6-6 and 6-8 share Twin Lines), else the level's own.
+ */
+export const lessonOf = (level, launched) =>
+  level.lessons?.includes(launched) ? launched : level.lesson;
+
+export function createWorld(index, seed, launched = "") {
   const L = LEVELS[index];
   const solids = [{ x: 0, y: FLOOR, w: L.rooms.length * ROOM + 400, h: 200, kind: "floor" }];
   const rooms = L.rooms.map((r, i) => {
@@ -155,7 +162,7 @@ export function createWorld(index, seed) {
       target: r.target.map((m) => ({ ...m })),
       // An identify room's line is already built; every other room starts empty.
       line: Array.from({ length: r.slots }, (_, k) => (r.kind === "identify" ? { ...r.target[k] } : null)),
-      options: r.options?.map((o) => o.map((m) => ({ ...m }))),
+      phrase: r.phrase ? { ...r.phrase } : null,
       ops: r.ops.slice(),
       xs: r.xs.slice(),
       predict: r.predict ?? null,
@@ -169,6 +176,7 @@ export function createWorld(index, seed) {
     rng: seed >>> 0 || 1,
     tick: 0,
     level: index,
+    lesson: lessonOf(L, launched),
     w: L.rooms.length * ROOM + 400,
     h: 620,
     p: makeBody(70, FLOOR - 40),

@@ -101,7 +101,7 @@ const lesson1 = {
   vocab: [
     { term: "ratio", tier: 3, new_or_review: "new" },
     { term: "for every", tier: 2, new_or_review: "new" },
-    { term: "order", tier: 2, new_or_review: "new" },
+    { term: "order", tier: 1, new_or_review: "new" },
     { term: "compare", tier: 2, new_or_review: "new" },
   ],
   mentor_sentence: {
@@ -531,8 +531,8 @@ const lesson2 = {
   vocab: [
     { term: "equivalent ratio", tier: 3, new_or_review: "new" },
     { term: "multiply", tier: 2, new_or_review: "new" },
-    { term: "both", tier: 2, new_or_review: "new" },
-    { term: "because", tier: 2, new_or_review: "new" },
+    { term: "both", tier: 1, new_or_review: "new" },
+    { term: "because", tier: 1, new_or_review: "new" },
     { term: "ratio", tier: 3, new_or_review: "review" },
   ],
   mentor_sentence: {
@@ -2158,7 +2158,7 @@ const lesson5 = {
   vocab: [
     { term: "unit rate", tier: 3, new_or_review: "new" },
     { term: "per", tier: 2, new_or_review: "new" },
-    { term: "each", tier: 2, new_or_review: "new" },
+    { term: "each", tier: 1, new_or_review: "new" },
     { term: "rate", tier: 3, new_or_review: "new" },
     { term: "divide", tier: 2, new_or_review: "new" },
   ],

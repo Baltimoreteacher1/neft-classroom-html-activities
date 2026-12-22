@@ -6,6 +6,7 @@
  *   3. Formatting fixes     cover, HUD, phone layout, speech bubbles, text and tap-target floors.
  *   4. Gate machine         gn-machine.js: a machine above each gate that jams on a wrong answer and unlocks on a
  *                           solved gate, driven only by the engine's own feedback (Rive, with an HTML fallback).
+ *   5. Panel View           gn-cinema.js: the illustrated books, full screen, one panel at a time.
  *
  * The engine is never edited. A MutationObserver re-applies 1 and 2 after every render.
  * Per-book data is embedded in the page (#gn-vocab, #gn-easy) by tools/inject-gn-layer.mjs, so a
@@ -200,6 +201,10 @@
     // 4. Gate machine: the mechanism each gate guards, animated with Rive when allowed (gn-machine.js). Loaded
     //    lazily and optional: offline or on failure the book is exactly as before.
     import("/graphic-novels/_shared/gn-machine.js")
+      .then((m) => m.start())
+      .catch(() => {});
+    // 5. Panel View: lazy and optional in the same way.
+    import("/graphic-novels/_shared/gn-cinema.js")
       .then((m) => m.start())
       .catch(() => {});
     const readJson = (id, dflt) => {
@@ -548,6 +553,18 @@
         );
       if (bad) panel.classList.add("gn-stack");
     }
+    // A page taller than the book scrolls inside it; say so, or its lower panels are never found.
+    function moreBelow(inner) {
+      const left = inner.scrollHeight - inner.clientHeight - inner.scrollTop;
+      inner.parentElement.classList.toggle("gn-more", left > 24);
+    }
+    doc.addEventListener(
+      "scroll",
+      (e) => {
+        if (e.target.nodeType === 1 && e.target.matches("#pageL .page-inner,#pageR .page-inner")) moreBelow(e.target);
+      },
+      { capture: true, passive: true },
+    );
     let fitQueued = false;
     function scheduleFit() {
       if (fitQueued) return;
@@ -555,6 +572,7 @@
       requestAnimationFrame(() => {
         fitQueued = false;
         for (const p of doc.querySelectorAll("#pageL .panel,#pageR .panel")) fitPanel(p);
+        for (const p of doc.querySelectorAll("#pageL .page-inner,#pageR .page-inner")) moreBelow(p);
         mo.takeRecords();
       });
     }
@@ -692,6 +710,7 @@ body.gn-on .pagefoot{flex-wrap:wrap;gap:4px 12px;letter-spacing:.1em}
 body.gn-on .pagefoot span:last-child{white-space:nowrap}
 body.gn-on .page-inner{overscroll-behavior:contain}
 body.gn-on .page-inner>*{flex-shrink:0}
+body.gn-on .page.gn-more::after{content:"More below \\2193";position:absolute;left:0;right:0;bottom:31px;height:58px;z-index:6;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;background:linear-gradient(0deg,var(--paper,#F7F4EC) 34%,rgba(247,244,236,0));color:#17324D;font:800 13px/1 'Segoe UI',system-ui,sans-serif;pointer-events:none}
 body.gn-on #coverCard{container-type:inline-size}
 @container (max-width:420px){body.gn-on #coverBottom{flex-direction:column;align-items:flex-start;gap:6px;letter-spacing:.06em}body.gn-on #coverBottom span:last-child{text-align:left}}
 body.gn-on .panel{container-type:inline-size}

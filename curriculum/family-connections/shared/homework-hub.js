@@ -256,7 +256,8 @@ export function renderHomeworkHub(
   root.replaceChildren();
   const week = el("section", undefined, "hub-panel");
   week.id = "family-week";
-  week.append(el("p", section.label, "eyebrow"));
+  // A quiet week says nothing about one class, so it does not name one a family never chose.
+  if (displayStart === section.week.startDate && phase !== "empty") week.append(el("p", section.label, "eyebrow"));
   if (
     section.id === "all-families" &&
     snapshot.sections?.some((item) => item.visible !== false && item.id !== "all-families")
@@ -275,7 +276,7 @@ export function renderHomeworkHub(
     el(
       "h2",
       phase === "past" && !preview && !archive
-        ? t("Waiting for this week’s homework", "Esperando las tareas de esta semana")
+        ? t("Nothing extra from Mr. Neft this week", "Nada adicional del Sr. Neft esta semana")
         : archive && phase === "past"
           ? t("Previous homework", "Tareas anteriores")
           : phase === "upcoming"

@@ -575,8 +575,8 @@ const discourseByFamily = {
   ratio: ["The unit rate is ___ per ___. Multiplying both quantities by ___ preserves the ratio because ___.", "La tasa unitaria es ___ por ___. Multiplicar ambas cantidades por ___ conserva la razón porque ___."],
   percent: ["The discount is ___% of ___, so the subtotal is ___. Tax applies to ___, giving a final total of ___.", "El descuento es ___% de ___, así que el subtotal es ___. El impuesto se aplica a ___ y da un total de ___."],
   area: ["The non-overlapping regions have areas ___ and ___ square units. Their total is ___ because the triangle uses one-half of ___.", "Las regiones sin superposición tienen áreas de ___ y ___ unidades cuadradas. El total es ___ porque el triángulo usa la mitad de ___."],
-  solids: ["Capacity is ___ × ___ × ___ = ___ cubic units. Five-face area is ___ square units because the ___ face is open.", "La capacidad es ___ × ___ × ___ = ___ unidades cúbicas. El área de cinco caras es ___ unidades cuadradas porque la cara ___ queda abierta."],
-  relationships: ["Option A is ___ + ___h and option B is ___ + ___h. They are equal at h = ___; the graph shows ___.", "La opción A es ___ + ___h y la opción B es ___ + ___h. Son iguales en h = ___; la gráfica muestra ___."],
+  solids: ["Capacity is ___ × ___ × ___ = ___ cubic units. The surface area is ___ square units because the net has ___ faces.", "La capacidad es ___ × ___ × ___ = ___ unidades cúbicas. El área de superficie es ___ unidades cuadradas porque el desarrollo plano tiene ___ caras."],
+  relationships: ["The rule starts at ___ and grows by ___ each time. At x = ___, y is ___. The graph shows ___.", "La regla empieza en ___ y crece ___ cada vez. En x = ___, y es ___. La gráfica muestra ___."],
 };
 /**
  * National (CCSS-M) codes for the math each family's six checks assess. The course codes live in

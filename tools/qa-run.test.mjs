@@ -286,6 +286,35 @@ check(
   "a families/homework edit must pull in verify:families and validate:homework",
 );
 
+/* --- 5b. One-file edits to unit tests and verifier scripts stay narrow ------ */
+for (const path of [
+  "engine/components/step-solver.test.mjs",
+  "scripts/backup-d1.test.mjs",
+  "test/focus-school-shell.test.mjs",
+]) {
+  const picked = scopeFor([path]);
+  check(
+    picked?.includes("test") && picked.length <= 4,
+    `${path} is a unit test: it must select the test check, not the full gate (${picked?.length ?? "full"})`,
+  );
+}
+{
+  const picked = scopeFor(["tools/access-craft-studios-e2e.mjs"]);
+  check(
+    picked?.includes("validate:access-lab") && picked.includes("test") && picked.length <= 5,
+    "a verifier script run by a gate member selects that member, not the full gate",
+  );
+  check(
+    scopeFor(["tools/access-acc-bank-e2e.mjs"])?.sort().join() === "check,test,validate:js-syntax",
+    "a hand-run e2e script (named by no gate member) is seen by test and the syntax check",
+  );
+  check(
+    scopeFor(["tools/apply-es-warmup.mjs"]) === null &&
+      scopeFor(["tools/audit-no-such-script-anywhere.mjs"]) === null,
+    "generators and verifier files that no npm script names stay default-deny",
+  );
+}
+
 /* --- 6. Every check named in the coverage table must actually exist --------- */
 for (const [re, checks] of COVERAGE) {
   for (const c of checks) {

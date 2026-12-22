@@ -75,6 +75,7 @@ export const STRINGS = {
     blocks: "Blocks: {n}%",
     block10Ten: "10% block = ten 1% blocks",
     block1: "1% block = {u} units",
+    block1Whole: "1% block = the whole ÷ 100",
     block10Cal: "10% block = 1 tenth",
     block1Cal: "1% block = 1 hundredth",
     descCal:
@@ -167,6 +168,7 @@ export const STRINGS = {
     blocks: "Bloques: {n}%",
     block10Ten: "Bloque de 10% = diez bloques de 1%",
     block1: "Bloque de 1% = {u} unidades",
+    block1Whole: "Bloque de 1% = el entero ÷ 100",
     block10Cal: "Bloque de 10% = 1 décima",
     block1Cal: "Bloque de 1% = 1 centésima",
     descCal:

@@ -119,26 +119,27 @@ function item(ctx, it, cx, baseY, t) {
   return wdt + 6;
 }
 
+const itemWidth = (it) => (it.k === "b" ? 34 : it.k === "w" ? 32 + Math.min(20, it.v * 2) : 46);
+/** Widest a pan may grow before its load is drawn smaller. */
+const PAN_MAX = 200;
+
 function pan(ctx, cx, y, items, t) {
-  const width = Math.max(
-    110,
-    items.reduce(
-      (s, it) => s + (it.k === "b" ? 34 : it.k === "w" ? 32 + Math.min(20, it.v * 2) : 46),
-      0,
-    ) + 16,
-  );
-  ctx.strokeStyle = "rgba(201,206,216,0.7)";
-  ctx.lineWidth = 2;
+  const load = items.reduce((s, it) => s + itemWidth(it), 0) + 16;
+  const k = Math.min(1, PAN_MAX / load);
+  const width = Math.max(110, load * k);
   ctx.fillStyle = "#b08a3c";
   rr(ctx, cx - width / 2, y, width, 10, 4);
   ctx.fill();
-  let x = cx - width / 2 + 10;
+  ctx.save();
+  ctx.translate(cx - width / 2, y);
+  ctx.scale(k, k);
+  let x = 10;
   for (const it of items) {
-    const wdt = it.k === "b" ? 34 : it.k === "w" ? 32 + Math.min(20, it.v * 2) : 46;
-    item(ctx, it, x + wdt / 2 - 3, y, t);
+    const wdt = itemWidth(it);
+    item(ctx, it, x + wdt / 2 - 3, 0, t);
     x += wdt;
   }
-  return width;
+  ctx.restore();
 }
 
 function balance(ctx, r, t, words, lowfx) {
@@ -194,9 +195,10 @@ function balance(ctx, r, t, words, lowfx) {
   }
   // The equation, written by the balance itself.
   const text = equationText(r.left, r.right);
-  const wdt = Math.max(180, text.length * 13 + 40);
+  const size = Math.min(22, 640 / text.length);
+  const wdt = Math.max(180, text.length * size * 0.6 + 40);
   plate(ctx, bx - wdt / 2, pivotY - 150, wdt, 44, level ? PAL.ok : PAL.terra);
-  label(ctx, text, bx, pivotY - 128, 22, PAL.cream);
+  label(ctx, text, bx, pivotY - 128, size, PAL.cream);
   label(ctx, level ? words.level : words.tipped, bx, pivotY - 92, 12, level ? PAL.ok : PAL.terra);
 }
 
@@ -207,7 +209,7 @@ function tool(ctx, kind, x, t, words, r) {
   ctx.fill();
   ctx.fillStyle = PAL.sage;
   ctx.fillRect(x - 36, FLOOR - 64, 72, 6);
-  const glyph = { crane: "⇅", changer: "8→5+3", divider: "÷", doubler: "×2" }[kind];
+  const glyph = { crane: "⇅", changer: "■ → ▪ + ▪", divider: "÷", doubler: "×" }[kind];
   label(ctx, glyph, x, FLOOR - 34, kind === "changer" ? 13 : 24, PAL.gold);
   label(ctx, words[kind], x, FLOOR - 80, 12, PAL.cream);
   if (kind === "crane") {
@@ -224,8 +226,6 @@ function tool(ctx, kind, x, t, words, r) {
       ctx.lineTo(r.bx + s * PAN_DX, 150 + Math.sin(t * 2) * 4);
       ctx.stroke();
     }
-    if (r.pairs.length)
-      label(ctx, `${words.pairs}: ${r.pairs.join(", ")}`, x, FLOOR - 100, 12, PAL.gold);
   }
 }
 
@@ -267,7 +267,7 @@ export function draw(ctx, w, t, view) {
     ctx.fill();
     label(
       ctx,
-      r.mode === "keypad" ? "#" : "x?",
+      "x?",
       dx - 36,
       FLOOR - 165,
       18,

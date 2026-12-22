@@ -1,7 +1,7 @@
 // Browser driver for NetFold Engineer: level 1 "Net Lab" through the real
 // interface. Walking is real ticks; every fold is a real console click, and the
-// fold itself plays out in the 3D display. The strip of six is folded first
-// (it must overlap), then the right net on each bench.
+// fold itself plays out in the 3D display. Five in a row is folded first (it
+// must overlap), then a net that closes on each bench.
 
 const WALK = `(tx) => {
   const g = window.__universe;
@@ -16,26 +16,44 @@ const WALK = `(tx) => {
 
 export async function drive({ host, u, fail, axe }) {
   await u(`window.walkTo = ${WALK}`);
-  const foldNet = async (room, n) => {
+  const foldNet = async (room, off, on) => {
     const bench = await u(`window.__universe.world.rooms[${room}].bench`);
     await u(`window.walkTo(${bench})`);
     await u(() => window.__universe.tryInteract());
     if ((await u(() => window.__universe.mode)) !== "panel")
       return fail(`bench ${room + 1} did not open`);
-    await host.getByRole("button", { name: `Show net ${n}` }).click();
-    await host.getByRole("button", { name: `Fold net ${n}` }).click();
+    for (const [r, c] of [...off, ...on])
+      await host.getByRole("button", { name: `Row ${r}, column ${c}` }).click();
+    await host.getByRole("button", { name: "Fold it" }).click();
     await u(() => window.__universe.stepFrames(160, 0));
   };
-  await foldNet(0, 1);
+  const row5 = [
+    [3, 5],
+    [2, 1],
+  ];
+  await foldNet(0, [], row5);
   const r0 = await u(() => window.__universe.world.rooms[0]);
   if (r0.done || r0.job.result.why !== "overlap")
-    fail("the strip of six did not fold into an overlap");
+    fail("five in a row did not fold into an overlap");
   await axe("net bench");
-  const right = [2, 1, 3];
+  const right = [
+    [
+      [2, 1],
+      [4, 1],
+    ],
+    [
+      [2, 1],
+      [1, 2],
+    ],
+    [
+      [2, 1],
+      [1, 2],
+    ],
+  ];
   for (let room = 0; room < 3; room++) {
-    await foldNet(room, right[room]);
+    await foldNet(room, room ? [] : row5, right[room]);
     if (!(await u(`window.__universe.world.rooms[${room}].done`)))
-      return fail(`net ${right[room]} did not close the crate on bench ${room + 1}`);
+      return fail(`a net that closes was not accepted on bench ${room + 1}`);
   }
   const e = await u(() => window.__universe.world.exit);
   await u(`window.walkTo(${e.x + 60})`);

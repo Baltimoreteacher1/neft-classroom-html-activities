@@ -377,7 +377,7 @@ class PercentCylinder extends EduWonderEngine {
       L.plate1 = this.t("plateDial", { n: this.val("capacity") });
       L.plate2 = "";
       L.block10 = this.t("block10Ten");
-      L.block1 = this.t("block1", { u: decText(q.P / q.p) });
+      L.block1 = this.t("block1Whole");
       L.pMark = `${q.p}%`;
       L.flask = this.t("flask", { n: q.P });
     }

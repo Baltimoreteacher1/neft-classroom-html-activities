@@ -10,7 +10,8 @@ const STEP_TO = `(x) => {
     const tr = g.world.train;
     if (tr.mode !== "drive") { g.stepFrames(1, 0); continue; }
     if (tr.x >= x - 0.02 && Math.abs(tr.v) < 0.0004) return true;
-    const cart = g.world.carts.find((c) => c.lane === 0 && c.x > tr.x && c.x - tr.x < 2.4);
+    // A cart patrols x0..x1: change track for its whole beat, not only when it is close by.
+    const cart = g.world.carts.find((c) => c.lane === 0 && c.x > tr.x && Math.min(c.x, c.x0) - tr.x < 2.4);
     const xo = g.world.crossovers.find((c) => Math.abs(c - tr.x) < 0.3);
     const clear = !g.world.carts.some((c) => c.lane === 0 && Math.abs(c.x - tr.x) < 0.9);
     let m = tr.x < x - 0.9 ? 2 : tr.v > 0.006 ? 1 : tr.x < x - 0.02 ? 2 : 0;
@@ -29,10 +30,24 @@ export async function drive({ host, u, fail, axe }) {
   const settle = () =>
     u(() => {
       const g = window.__universe;
-      for (let i = 0; i < 3000 && g.subject.worlds.some((w) => w.train.mode !== "drive"); i++)
+      for (let i = 0; i < 3000 && g.subject.worlds.some((w) => w.train.mode !== "drive"); i++) {
+        // The explanation prompt pauses the world: answer it and let the run go on.
+        if (g.mode === "panel") g.closePanel();
         g.stepFrames(1, 0);
+      }
     });
+  // "Why did that work?" opens a moment after a coupling, wherever the train is
+  // by then: close it and drive on until the stop's console is what opens.
+  const go = (x) =>
+    u((to) => {
+      const g = window.__universe;
+      for (let i = 0; i < 4 && g.mode !== "done"; i++) {
+        if (g.mode === "panel") g.closePanel();
+        if (window.driveTo(to)) return;
+      }
+    }, x);
   const gear = async (d, t) => {
+    await u(() => window.__universe.mode === "panel" && window.__universe.closePanel());
     await u(() => window.__universe.tryInteract());
     if ((await u(() => window.__universe.mode)) !== "panel")
       return fail("the gear console did not open at the signal");
@@ -40,15 +55,10 @@ export async function drive({ host, u, fail, axe }) {
       .locator("#panel")
       .getByRole("button", { name: String(d), exact: true })
       .click();
-    let now = Number(await host.locator("#panel .stepper output").innerText());
-    while (now < t) {
-      await host.locator("#panel").getByRole("button", { name: "One more" }).click();
-      now++;
-    }
-    while (now > t) {
-      await host.locator("#panel").getByRole("button", { name: "One fewer" }).click();
-      now--;
-    }
+    await host
+      .locator("#panel")
+      .getByLabel(/^Minutes/)
+      .fill(String(t));
     await host.getByRole("button", { name: "Release the brake" }).click();
     await settle();
   };
@@ -115,14 +125,11 @@ export async function drive({ host, u, fail, axe }) {
     fail("rewinding before the shift kept the second reality");
   await gear(6, 4);
   if (!(await world()).stops[0].done) return fail("6 : 4 did not couple");
-  await u(() => window.driveTo(16));
+  await go(16);
   await gear(15, 12);
   if (!(await world()).stops[1].done) return fail("15 : 12 did not couple with 5 : 4");
-  await u(() => window.driveTo(31));
+  await go(31);
   await gear(9, 12);
   if (!(await world()).stops[2].done) return fail("9 : 12 did not couple with 6 : 8");
-  await u(() => {
-    if (window.__universe.mode === "panel") window.__universe.closePanel();
-    window.driveTo(43.5);
-  });
+  await go(43.5);
 }

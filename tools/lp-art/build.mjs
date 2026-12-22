@@ -15,6 +15,29 @@ const args = process.argv.slice(2);
 const check = args.includes("--check");
 const only = (args.find((a) => a.startsWith("--only=")) || "").slice(7).split(",").filter(Boolean);
 
+/* An SVG with the same attribute twice on one tag is not XML, and a browser shows it as a broken image: the kit's
+ * stroke() already writes fill="none" and the line caps, so a scene that passes them again would break its picture.
+ * Keep the last value of each attribute (the scene's explicit choice), then refuse anything still malformed. */
+function dedupeAttrs(text, stem) {
+  const out = text.replace(
+    /<([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"]*")+)(\s*\/?)>/g,
+    (_m, tag, attrs, end) => {
+      const seen = new Map();
+      for (const [, name, value] of attrs.matchAll(/\s+([\w:-]+)="([^"]*)"/g)) {
+        seen.delete(name);
+        seen.set(name, value);
+      }
+      return `<${tag}${[...seen].map(([n, v]) => ` ${n}="${v}"`).join("")}${end}>`;
+    },
+  );
+  for (const [tag] of out.matchAll(/<[a-zA-Z][^>]*>/g)) {
+    const names = [...tag.matchAll(/\s([\w:-]+)=/g)].map((m) => m[1]);
+    if (new Set(names).size !== names.length)
+      throw new Error(`${stem}: repeated attribute in ${tag.slice(0, 80)}`);
+  }
+  return out;
+}
+
 const dir = join(here, "scenes");
 // Scene file name = picture stem, so --only never imports (or trips over) another scene.
 const files = readdirSync(dir)
@@ -34,13 +57,16 @@ for (const f of files) {
   )
     throw new Error(`${f}: file name must match ${scene.file}`);
   resetIds();
-  const out = svg({
-    w: scene.w,
-    h: scene.h,
-    title: scene.title,
-    body: scene.draw(),
-    grain: scene.grain !== false,
-  });
+  const out = dedupeAttrs(
+    svg({
+      w: scene.w,
+      h: scene.h,
+      title: scene.title,
+      body: scene.draw(),
+      grain: scene.grain !== false,
+    }),
+    stem,
+  );
   const target = join(OUT, scene.file);
   if (check) {
     if (!existsSync(target) || readFileSync(target, "utf8") !== out) {

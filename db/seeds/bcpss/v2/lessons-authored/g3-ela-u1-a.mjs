@@ -3391,7 +3391,7 @@ export default {
         },
         {
           "term": "pollution",
-          "tier": 3,
+          "tier": 2,
           "new_or_review": "new"
         },
         {

@@ -8,7 +8,7 @@
 
 import { stepBody } from "../../runtime/physics.js";
 import { q } from "../../runtime/sim.js";
-import { FLOOR } from "./levels.js";
+import { FLOOR, waveOf } from "./levels.js";
 import { passesAll, ruleText, satisfies, slipOf } from "./math.js";
 
 const SPEED = 2.4;
@@ -67,11 +67,9 @@ function finish(w, r, ev) {
   ev.push({
     type: "outcome",
     ok,
-    key: ok ? "sorted" : "missorted",
-    vars: {
-      wrong: [...new Set(wrong.map((g) => g.v))].join(", "),
-      rules: r.rules.map((x) => ruleText(x)).join(" and "),
-    },
+    // First miss: how to check. Next misses: one glimmer to check, never the whole list.
+    key: ok ? "sorted" : r.runs > 1 ? "missortedStep" : "missorted",
+    vars: ok ? {} : { v: wrong[0].v, rules: r.rules.map((x) => ruleText(x)).join(", ") },
     mechanic:
       r.kind === "words"
         ? "write-inequality"
@@ -122,7 +120,7 @@ function apply(w, a, ev) {
       r.runs++;
       r.last = null;
       r.run = {
-        glimmers: r.wave.map((v, i) => ({
+        glimmers: waveOf(w, r).map((v, i) => ({
           v,
           x: r.x0 + START - i * SPACING,
           gate: 0,

@@ -59,3 +59,18 @@ test("the explainer shows at least one piece per step and everything on the last
   assert.equal(unitsAtStage(2, 0, 4), 1);
   for (let s = 0; s < 4; s++) assert.ok(unitsAtStage(7, s, 4) >= 1);
 });
+
+test("a star's hint asks for what tonight's goal really needs, in both languages", () => {
+  for (const goal of [1, 3, 5, 10]) {
+    const [first, finish, sharp] = starsFor({ done: 0, goal, firstTry: 0, bonus: 0, fixed: 0 });
+    const tries = Number(sharp.hintEn.match(/\d+/)[0]);
+    assert.ok(tries <= goal, `${tries} first tries on a goal of ${goal}`);
+    assert.ok(
+      starsFor({ done: goal, goal, firstTry: tries, bonus: 0, fixed: 0 })[2].earned,
+      "doing what the hint says earns the star",
+    );
+    assert.equal(sharp.hintEs.match(/\d+/)[0], String(tries));
+    assert.ok(Number(first.hintEn.match(/\d+/)[0]) <= goal);
+    assert.match(finish.hintEn, new RegExp(String(goal)));
+  }
+});

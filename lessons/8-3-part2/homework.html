@@ -465,7 +465,7 @@
       <p class="hw-mm-status" role="status" aria-live="polite" data-mission-status></p>
       <div class="hw-mm-transition">
         <p class="hw-mm-predict"><span class="lang-en">Before you go on: say one thing the model showed you.</span><span class="lang-es" lang="es">Antes de seguir: digan una cosa que les mostró el modelo.</span></p>
-        <button type="button" class="fm-btn fm-btn--primary" data-act="switchHomeworkTab" data-args='["check"]'><span class="lang-en">Ready for Your Turn →</span><span class="lang-es" lang="es">Listo para Tu turno →</span></button>
+        <button type="button" class="fm-btn fm-btn--primary" data-act="switchHomeworkTab" data-args='["check"]'><span class="lang-en">Go to Practice →</span><span class="lang-es" lang="es">Ir a Practicar →</span></button>
       </div>
     </section><section id="hw_motion" data-k="balance:multiply" data-v="7,56,4" hidden></section></div>
       <section class="fq-quest" id="hw_family_quest" data-fq-mode="solo" data-fq-prompt-en="Why do we multiply to undo dividing? What would go wrong if you divided by 4 again?" data-fq-prompt-es="¿Por qué multiplicamos para deshacer una división? ¿Qué saldría mal si dividieran entre 4 otra vez?" aria-label="Optional Learning Mode"></section>
@@ -2334,7 +2334,7 @@
         <h2 class="fp-title"><span class="lang-en">Improve</span><span class="lang-es" lang="es">Mejorar</span></h2>
         <p class="fp-lead"><span class="lang-en">See what each answer shows, fix mistakes, and try a fresh problem.</span><span class="lang-es" lang="es">Mira qué muestra cada respuesta, corrige errores y prueba uno nuevo.</span></p>
       </header>
-      <p class="fp-empty" data-improve-empty><span class="lang-en">Finish Your Turn first. Then this page shows what each answer tells us.</span><span class="lang-es" lang="es">Primero terminen Tu turno. Luego esta página muestra qué nos dice cada respuesta.</span></p>
+      <p class="fp-empty" data-improve-empty><span class="lang-en">Nothing here yet. Try a problem first.</span><span class="lang-es" lang="es">Todavía no hay nada aquí. Primero prueben un problema.</span> <button type="button" class="hw-lab-btn hw-lab-btn--go" data-act="switchHomeworkTab" data-args='["check"]'><span class="lang-en">Go to Practice</span><span class="lang-es" lang="es">Ir a Practicar</span></button></p>
       <div class="fp-improve" id="hw_improve" data-improve-body aria-live="polite"></div>
     </div>
 <div class="tab-panel-inner" data-tab-panel="done" id="hw_panel_done" role="tabpanel" hidden>
@@ -2351,7 +2351,7 @@
         <div id="hw_mission_summary" class="hw-mission-summary" role="status" aria-live="polite"></div>
         <p class="hw-saved-note"><span class="lang-en">Saved only on this device. Your teacher has not received it.</span><span class="lang-es" lang="es">Se guarda solo en este dispositivo. Su maestro o maestra no lo ha recibido.</span></p>
       </div>
-      <div class="hw-math-win fp-card" id="hw_math_win" data-math-win hidden></div>
+
       <aside class="fp-family" aria-label="Family question"><p class="fp-label"><span class="lang-en">Talk about it (optional)</span><span class="lang-es" lang="es">Conversen (opcional)</span></p><p><span class="lang-en">Put the same number of beans in each of 6 cups, without counting out loud. Tell your student only how many are in one cup, such as 4. Can they say how many beans there are in all? Pour the cups together to check.</span><span class="lang-es" lang="es">Pongan la misma cantidad de frijoles en cada uno de 6 vasos, sin contar en voz alta. Díganle a su estudiante solo cuántos hay en un vaso, por ejemplo 4. ¿Puede decir cuántos frijoles hay en total? Junten los vasos para comprobar.</span></p></aside>
       <div class="hw-next-actions fp-actions">
         <button type="button" class="fm-btn fm-btn--block fm-btn--primary" data-celebrate-mission data-act="openOptionalStop" data-args='["apply"]'><span aria-hidden="true"><span aria-hidden="true">🌎</span></span> <span class="lang-en">Launch Family Math Mission (3-stage challenge)</span><span class="lang-es" lang="es">Iniciar Misión Matemática Familiar (reto de 3 etapas)</span></button>
@@ -2375,53 +2375,13 @@
         </div>
       </details>
     </section>
-    <section class="mission-block hw-trade" id="hw_trade" aria-labelledby="hw_trade_title" data-no-vocab>
-      <h2 class="hw-trade__title" id="hw_trade_title"><span class="lang-en">Trade places: be the coach</span><span class="lang-es" lang="es">Cambien de lugar: sean el entrenador</span></h2>
-      <p class="hw-trade__intro"><span class="lang-en">No Grade 6 math needed. Read each card out loud.</span><span class="lang-es" lang="es">No hace falta saber matemáticas de sexto grado. Lean cada tarjeta en voz alta.</span></p>
-      <div class="hw-trade__msgs" hidden><p data-msg="yesHelp"><span class="lang-en">Yes. A good tip asks a question. Say what you would ask next.</span><span class="lang-es" lang="es">Sí. Una buena pista hace una pregunta. Digan qué preguntarían después.</span></p><p data-msg="yesNo"><span class="lang-en">Yes. This tip skips the thinking. Say a question to ask instead.</span><span class="lang-es" lang="es">Sí. Esta pista se salta el razonamiento. Digan una pregunta para hacer en su lugar.</span></p><p data-msg="tip"><span class="lang-en">Not quite. Does it help someone think, or think for them?</span><span class="lang-es" lang="es">Todavía no. ¿Ayuda a pensar o piensa por la persona?</span></p><p data-msg="fix"><span class="lang-en">That reason fits a different answer. Try again.</span><span class="lang-es" lang="es">Esa razón es de otra respuesta. Intenten otra vez.</span></p></div>
-      <h3 class="hw-trade__h"><span class="lang-en">Grown-up reads. Student: does it help?</span><span class="lang-es" lang="es">Adulto lee. Estudiante: ¿ayuda?</span></h3>
-      <ol class="hw-trade__list">
-      <li class="hw-trade__card" data-trade-card data-answer="no">
-        <p class="hw-trade__say" id="hw_trade_tip1"><span class="lang-en">Multiply both sides by 6 to solve 6x = 42.</span><span class="lang-es" lang="es">Multiplica ambos lados por 6 para resolver 6x = 42.</span></p>
-        <button type="button" class="hw-trade__listen" data-act="hwSpeakById" data-args='["hw_trade_tip1"]'><span aria-hidden="true"><span aria-hidden="true">🔊</span></span> <span class="lang-en">Listen</span><span class="lang-es" lang="es">Escuchar</span></button>
-        <div class="hw-trade__row" role="group" aria-labelledby="hw_trade_tip1">
-          <button type="button" data-trade-pick="help" aria-pressed="false"><span class="lang-en">It helps</span><span class="lang-es" lang="es">Ayuda</span></button>
-          <button type="button" data-trade-pick="no" aria-pressed="false"><span class="lang-en">It doesn&#039;t help</span><span class="lang-es" lang="es">No ayuda</span></button>
-        </div>
-        <p class="hw-trade__out" role="status" aria-live="polite"></p>
-      </li>
-      <li class="hw-trade__card" data-trade-card data-answer="help">
-        <p class="hw-trade__say" id="hw_trade_tip2"><span class="lang-en">Is the variable being multiplied or divided here?</span><span class="lang-es" lang="es">¿Aquí la variable se multiplica o se divide?</span></p>
-        <button type="button" class="hw-trade__listen" data-act="hwSpeakById" data-args='["hw_trade_tip2"]'><span aria-hidden="true"><span aria-hidden="true">🔊</span></span> <span class="lang-en">Listen</span><span class="lang-es" lang="es">Escuchar</span></button>
-        <div class="hw-trade__row" role="group" aria-labelledby="hw_trade_tip2">
-          <button type="button" data-trade-pick="help" aria-pressed="false"><span class="lang-en">It helps</span><span class="lang-es" lang="es">Ayuda</span></button>
-          <button type="button" data-trade-pick="no" aria-pressed="false"><span class="lang-en">It doesn&#039;t help</span><span class="lang-es" lang="es">No ayuda</span></button>
-        </div>
-        <p class="hw-trade__out" role="status" aria-live="polite"></p>
-      </li>
-      <li class="hw-trade__card" data-trade-card data-answer="no">
-        <p class="hw-trade__say" id="hw_trade_tip3"><span class="lang-en">Do the same operation you see in the equation.</span><span class="lang-es" lang="es">Haz la misma operación que ves en la ecuación.</span></p>
-        <button type="button" class="hw-trade__listen" data-act="hwSpeakById" data-args='["hw_trade_tip3"]'><span aria-hidden="true"><span aria-hidden="true">🔊</span></span> <span class="lang-en">Listen</span><span class="lang-es" lang="es">Escuchar</span></button>
-        <div class="hw-trade__row" role="group" aria-labelledby="hw_trade_tip3">
-          <button type="button" data-trade-pick="help" aria-pressed="false"><span class="lang-en">It helps</span><span class="lang-es" lang="es">Ayuda</span></button>
-          <button type="button" data-trade-pick="no" aria-pressed="false"><span class="lang-en">It doesn&#039;t help</span><span class="lang-es" lang="es">No ayuda</span></button>
-        </div>
-        <p class="hw-trade__out" role="status" aria-live="polite"></p>
-      </li>
-      </ol>
-      <h3 class="hw-trade__h"><span class="lang-en">Fix the mistake</span><span class="lang-es" lang="es">Corrijan el error</span></h3>
-      <ol class="hw-trade__list">
-      <li class="hw-trade__card" data-trade-fix>
-        <p class="hw-trade__say" id="hw_trade_fix1"><span class="lang-en">What undoes dividing by 6?</span><span class="lang-es" lang="es">¿Qué deshace dividir entre 6?</span></p>
-        <p class="hw-trade__said"><strong><span class="lang-en">A student said:</span><span class="lang-es" lang="es">Un estudiante dijo:</span></strong> <span class="lang-en">Dividing by 6</span><span class="lang-es" lang="es">Dividir entre 6</span></p>
-        <p class="hw-trade__q" id="hw_trade_fix1_q"><span class="lang-en">Which reason explains this mistake?</span><span class="lang-es" lang="es">¿Qué razón explica este error?</span></p>
-        <div class="hw-trade__col" role="group" aria-labelledby="hw_trade_fix1_q">
-          <button type="button" data-trade-reason="0" aria-pressed="false"><span class="lang-en">Adding does not undo dividing.</span><span class="lang-es" lang="es">Sumar no deshace dividir.</span></button><button type="button" data-trade-reason="1" aria-pressed="false"><span class="lang-en">Dividing again splits the number even smaller.</span><span class="lang-es" lang="es">Dividir otra vez parte el número en pedazos aún menores.</span></button><button type="button" data-trade-reason="0" aria-pressed="false"><span class="lang-en">Subtracting does not undo dividing.</span><span class="lang-es" lang="es">Restar no deshace dividir.</span></button>
-        </div>
-        <p class="hw-trade__out" role="status" aria-live="polite" hidden data-fix-ok><span class="lang-en">Yes, that is the mistake. The correct answer is</span><span class="lang-es" lang="es">Sí, ese es el error. La respuesta correcta es</span> <strong><span class="lang-en">Multiplying by 6</span><span class="lang-es" lang="es">Multiplicar por 6</span></strong>. <span class="lang-en">Tell a grown-up how to avoid it.</span><span class="lang-es" lang="es">Cuéntale a un adulto cómo evitarlo.</span></p>
-        <p class="hw-trade__out" role="status" aria-live="polite"></p>
-      </li>
-      </ol>
+    <section class="mission-block hw-trade" id="hw_trade" aria-labelledby="hw_trade_title" data-no-vocab><h2 class="hw-trade__title" id="hw_trade_title"><span class="lang-en">Trade places: be the coach</span><span class="lang-es" lang="es">Cambien de lugar: sean el entrenador</span></h2><p class="hw-trade__intro"><span class="lang-en">No Grade 6 math needed. Read each card out loud.</span><span class="lang-es" lang="es">No hace falta saber matemáticas de sexto grado. Lean cada tarjeta en voz alta.</span></p>
+      <h3 class="hw-trade__h"><span class="lang-en">Grown-up reads. Student: does it help?</span><span class="lang-es" lang="es">Adulto lee. Estudiante: ¿ayuda?</span></h3><ol class="hw-trade__list"><li class="hw-trade__card" data-trade-card data-answer="no"><p class="hw-trade__say" id="hwt1"><span class="lang-en">Multiply both sides by 6 to solve 6x = 42.</span><span class="lang-es" lang="es">Multiplica ambos lados por 6 para resolver 6x = 42.</span></p>
+        <button type="button" class="hw-trade__listen" data-act="hwSpeakById" data-args='["hwt1"]'><span aria-hidden="true">🔊</span> <span class="lang-en">Listen</span><span class="lang-es" lang="es">Escuchar</span></button><div class="hw-trade__row" role="group" aria-labelledby="hwt1"><button type="button" data-trade-pick="help" aria-pressed="false"><span class="lang-en">It helps</span><span class="lang-es" lang="es">Ayuda</span></button><button type="button" data-trade-pick="no" aria-pressed="false"><span class="lang-en">It doesn&#039;t help</span><span class="lang-es" lang="es">No ayuda</span></button></div><p class="hw-trade__out" role="status" aria-live="polite"></p></li><li class="hw-trade__card" data-trade-card data-answer="help"><p class="hw-trade__say" id="hwt2"><span class="lang-en">Is the variable being multiplied or divided here?</span><span class="lang-es" lang="es">¿Aquí la variable se multiplica o se divide?</span></p>
+        <button type="button" class="hw-trade__listen" data-act="hwSpeakById" data-args='["hwt2"]'><span aria-hidden="true">🔊</span> <span class="lang-en">Listen</span><span class="lang-es" lang="es">Escuchar</span></button><div class="hw-trade__row" role="group" aria-labelledby="hwt2"><button type="button" data-trade-pick="help" aria-pressed="false"><span class="lang-en">It helps</span><span class="lang-es" lang="es">Ayuda</span></button><button type="button" data-trade-pick="no" aria-pressed="false"><span class="lang-en">It doesn&#039;t help</span><span class="lang-es" lang="es">No ayuda</span></button></div><p class="hw-trade__out" role="status" aria-live="polite"></p></li><li class="hw-trade__card" data-trade-card data-answer="no"><p class="hw-trade__say" id="hwt3"><span class="lang-en">Do the same operation you see in the equation.</span><span class="lang-es" lang="es">Haz la misma operación que ves en la ecuación.</span></p>
+        <button type="button" class="hw-trade__listen" data-act="hwSpeakById" data-args='["hwt3"]'><span aria-hidden="true">🔊</span> <span class="lang-en">Listen</span><span class="lang-es" lang="es">Escuchar</span></button><div class="hw-trade__row" role="group" aria-labelledby="hwt3"><button type="button" data-trade-pick="help" aria-pressed="false"><span class="lang-en">It helps</span><span class="lang-es" lang="es">Ayuda</span></button><button type="button" data-trade-pick="no" aria-pressed="false"><span class="lang-en">It doesn&#039;t help</span><span class="lang-es" lang="es">No ayuda</span></button></div><p class="hw-trade__out" role="status" aria-live="polite"></p></li></ol>
+      <h3 class="hw-trade__h"><span class="lang-en">Fix the mistake</span><span class="lang-es" lang="es">Corrijan el error</span></h3><ol class="hw-trade__list"><li class="hw-trade__card" data-trade-fix><p class="hw-trade__say" id="hwf1"><span class="lang-en">What undoes dividing by 6?</span><span class="lang-es" lang="es">¿Qué deshace dividir entre 6?</span></p><p class="hw-trade__said"><strong><span class="lang-en">A student said:</span><span class="lang-es" lang="es">Un estudiante dijo:</span></strong> <span class="lang-en">Dividing by 6</span><span class="lang-es" lang="es">Dividir entre 6</span></p><p class="hw-trade__q" id="hwf1_q"><span class="lang-en">Which reason explains this mistake?</span><span class="lang-es" lang="es">¿Qué razón explica este error?</span></p><div class="hw-trade__col" role="group" aria-labelledby="hwf1_q">
+          <button type="button" data-trade-reason="0" aria-pressed="false"><span class="lang-en">Adding does not undo dividing.</span><span class="lang-es" lang="es">Sumar no deshace dividir.</span></button><button type="button" data-trade-reason="1" aria-pressed="false"><span class="lang-en">Dividing again splits the number even smaller.</span><span class="lang-es" lang="es">Dividir otra vez parte el número en pedazos aún menores.</span></button><button type="button" data-trade-reason="0" aria-pressed="false"><span class="lang-en">Subtracting does not undo dividing.</span><span class="lang-es" lang="es">Restar no deshace dividir.</span></button></div><p class="hw-trade__out" role="status" aria-live="polite" hidden data-fix-ok><strong><span class="lang-en">Multiplying by 6</span><span class="lang-es" lang="es">Multiplicar por 6</span></strong></p><p class="hw-trade__out" role="status" aria-live="polite"></p></li></ol>
     </section><section class="lr-replay" id="hw_learning_replay" data-lesson-id="8-3-part2" data-lr-ask-en="Put the same number of beans in each of 6 cups, without counting out loud. Tell your student only how many are in one cup, such as 4. Can they say how many beans there are in all? Pour the cups together to check." data-lr-ask-es="Pongan la misma cantidad de frijoles en cada uno de 6 vasos, sin contar en voz alta. Díganle a su estudiante solo cuántos hay en un vaso, por ejemplo 4. ¿Puede decir cuántos frijoles hay en total? Junten los vasos para comprobar." aria-label="Learning Replay"></section><section class="ex-studio" id="hw_explain_studio" data-ex-lesson="8-3" data-ex-vocab="[{&quot;en&quot;:&quot;Inverse operation&quot;,&quot;es&quot;:&quot;Operación inversa&quot;},{&quot;en&quot;:&quot;Isolate&quot;,&quot;es&quot;:&quot;Despejar&quot;},{&quot;en&quot;:&quot;Multiplication Property of Equality&quot;,&quot;es&quot;:&quot;Propiedad de multiplicación de la igualdad&quot;},{&quot;en&quot;:&quot;Division Property of Equality&quot;,&quot;es&quot;:&quot;Propiedad de división de la igualdad&quot;},{&quot;en&quot;:&quot;Solution&quot;,&quot;es&quot;:&quot;Solución&quot;}]" aria-label="Explain My Thinking Studio"></section><details class="fp-optional fp-celebrate"><summary><span class="lang-en">Certificate, photo, sign-off and badges (optional)</span><span class="lang-es" lang="es">Certificado, foto, firma e insignias (opcional)</span></summary>
       <h2 class="section-title"><span aria-hidden="true">🎉</span> <span class="lang-en">Finished for today</span><span class="lang-es" lang="es">Terminaste por hoy</span></h2>
 
@@ -3764,9 +3724,9 @@ window.__HW_WORKED__ = {"title":"How to divide with fractions","titleEs":"","lin
 <script type="module" src="/curriculum/family-connections/shared/family-shell.js"></script>
 <script type="application/json" id="hw_v4_cfg">{"id":"8-3-part2","unit":8,"title":"Division Equations","titleEs":"Ecuaciones de división","vocab":"/assets/homework/homework-vocab-8-3-part2-ec398c1fca.json"}</script>
 <script src="/assets/homework/homework-v4-306c789e5d.bundle.js" defer></script>
-<script src="/assets/homework/homework-pop-87a011712d.bundle.js" defer></script>
+<script src="/assets/homework/homework-pop-3cf1e51f69.bundle.js" defer></script>
 <script src="/assets/homework/homework-spark-1a915eba47.bundle.js" defer></script>
-<script src="/assets/homework/homework-lab-cc0addb011.bundle.js" defer></script>
+<script src="/assets/homework/homework-lab-e8d9dbfdb4.bundle.js" defer></script>
 <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
   <!-- nsr-injected:end -->

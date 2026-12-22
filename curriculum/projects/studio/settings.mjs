@@ -10,6 +10,7 @@
  *   [field, new value, [en, es]]. Data sets use [operation, number, [en, es]] with operation
  *   "max" (replace the greatest value), "min" (replace the least value) or "add" (append a value).
  *
+ * Use the same nouns as mission-voice.mjs, which words the six questions, so story and question agree.
  * Never write an answer here. tools/project-studio-settings.test.mjs recomputes every check and fails
  * if a story, goal or change states a number that is an answer and not one of the inputs.
  */
@@ -30,57 +31,57 @@ export const MISSION_SETTINGS = {
   },
   "pre-unit-a": division(
     [
-      ["Festival de bienvenida", ["146 guests sit in sections of 24. You have $58.50 for $2.25 supply packs and 12 m of ribbon.", "146 invitados se sientan en secciones de 24. Tienes $58.50 para paquetes de $2.25 y 12 m de cinta."], ["Seat everyone and explain what to do with the guests who do not fill a section.", "Sienta a todos y explica qué hacer con los invitados que no llenan una sección."], {}],
-      ["Día de arte", ["96 artists share tables of 8. You have $40 for $2.75 paint packs and 10 m of banner paper.", "96 artistas comparten mesas de 8. Tienes $40 para paquetes de pintura de $2.75 y 10 m de papel."], ["Decide whether this order needs an extra table. Then use the money and paper that are left.", "Decide si este pedido necesita una mesa extra. Luego usa el dinero y el papel que sobran."], { a: 96, b: 8, c: 40, d: 2.75, e: 10 }],
-      ["Reto en equipos", ["175 players form teams of 15. You have $72.50 for $4.50 kits and 8.5 m of rope to cut into half-meter pieces.", "175 jugadores forman equipos de 15. Tienes $72.50 para kits de $4.50 y 8.5 m de cuerda para cortar en piezas de medio metro."], ["Place every player on a team, even if one team is smaller.", "Coloca a cada jugador en un equipo, aunque un equipo sea más pequeño."], { a: 175, b: 15, c: 72.5, d: 4.5, e: 8.5, f: 0.5 }],
+      ["Festival de bienvenida", ["146 guests sit in seating groups of 24. You have $58.50 for $2.25 supply packs and 12 m of banner roll.", "146 invitados se sientan en secciones de 24. Tienes $58.50 para paquetes de $2.25 y un rollo de cinta de 12 m."], ["Seat everyone and explain what to do with the guests who do not fill a group.", "Sienta a todos y explica qué hacer con los invitados que no llenan una sección."], {}],
+      ["Día de arte", ["96 guests come to make art in seating groups of 8. You have $40 for $2.75 supply packs and 10 m of banner roll.", "96 invitados vienen a hacer arte en secciones de 8. Tienes $40 para paquetes de $2.75 y un rollo de cinta de 10 m."], ["Decide whether you need one extra group. Then use the money and banner that are left.", "Decide si necesitas una sección extra. Luego usa el dinero y la cinta que sobran."], { a: 96, b: 8, c: 40, d: 2.75, e: 10 }],
+      ["Reto en equipos", ["175 guests join a team challenge in seating groups of 15. You have $72.50 for $4.50 supply packs and 8.5 m of banner roll.", "175 invitados participan en un reto en secciones de 15. Tienes $72.50 para paquetes de $4.50 y un rollo de cinta de 8.5 m."], ["Place every guest in a group, even if one group is smaller.", "Coloca a cada invitado en una sección, aunque una sea más pequeña."], { a: 175, b: 15, c: 72.5, d: 4.5, e: 8.5, f: 0.5 }],
     ],
     [
       ["a", 158, ["More people sign up. Plan for 158.", "Se inscriben más personas. Planea para 158."]],
       ["d", 3, ["Each supply pack now costs $3.", "Cada paquete ahora cuesta $3."]],
-      ["f", 1.25, ["Each cut piece must now be 1.25 m long.", "Cada pieza cortada ahora debe medir 1.25 m."]],
+      ["f", 1.25, ["Each banner strip must now be 1.25 m long.", "Cada tira ahora debe medir 1.25 m."]],
     ],
   ),
   "unit-1-a": division(
     [
-      ["Juegos del barrio", ["157 neighbors sit at tables of 12. You have $67.50 for $2.50 snack packs and 15 m of streamer.", "157 vecinos se sientan en mesas de 12. Tienes $67.50 para paquetes de bocadillos de $2.50 y 15 m de serpentina."], ["Give every guest a seat, even if one table is nearly empty.", "Dale un asiento a cada invitado, aunque una mesa quede casi vacía."], {}],
-      ["Muestra de arte al aire libre", ["132 visitors sit in rows of 11. You have $80 for $3.25 frame packs and 20 m of hanging wire.", "132 visitantes se sientan en filas de 11. Tienes $80 para paquetes de marcos de $3.25 y 20 m de alambre."], ["Decide whether you need a spare row, and find a use for the wire that is left.", "Decide si necesitas una fila extra y busca un uso para el alambre que sobra."], { a: 132, b: 11, c: 80, d: 3.25, e: 20, f: 1.5 }],
-      ["Picnic de bienvenida", ["94 neighbors share blankets that hold 6. You have $45.50 for $1.75 fruit cups and 9 m of bunting.", "94 vecinos comparten mantas para 6. Tienes $45.50 para vasos de fruta de $1.75 y 9 m de banderines."], ["Plan enough blankets, then check whether the budget is used up exactly.", "Planea suficientes mantas y luego revisa si el presupuesto se usa exactamente."], { a: 94, b: 6, c: 45.5, d: 1.75, e: 9, f: 0.5 }],
+      ["Juegos del barrio", ["157 guests sit at tables of 12. You have $67.50 for $2.50 party packs and 15 m of ribbon.", "157 invitados se sientan en mesas de 12. Tienes $67.50 para paquetes de $2.50 y 15 m de cinta."], ["Give every guest a seat, even if one table is nearly empty.", "Dale un asiento a cada invitado, aunque una mesa quede casi vacía."], {}],
+      ["Muestra de arte al aire libre", ["132 guests come to see the art. They sit at tables of 11. You have $80 for $3.25 party packs and 20 m of ribbon.", "132 invitados vienen a ver el arte. Se sientan en mesas de 11. Tienes $80 para paquetes de $3.25 y 20 m de cinta."], ["Decide whether you need a spare table, and find a use for the ribbon that is left.", "Decide si necesitas una mesa extra y busca un uso para la cinta que sobra."], { a: 132, b: 11, c: 80, d: 3.25, e: 20, f: 1.5 }],
+      ["Picnic de bienvenida", ["94 guests share small picnic tables of 6. You have $45.50 for $1.75 party packs and 9 m of ribbon.", "94 invitados comparten mesas de picnic de 6. Tienes $45.50 para paquetes de $1.75 y 9 m de cinta."], ["Plan enough tables, then check whether the budget is used up exactly.", "Planea suficientes mesas y luego revisa si el presupuesto se usa exactamente."], { a: 94, b: 6, c: 45.5, d: 1.75, e: 9, f: 0.5 }],
     ],
     [
       ["b", 10, ["The rental shop only has tables that seat 10.", "La tienda solo tiene mesas para 10."]],
       ["c", 60, ["The budget is now $60.", "El presupuesto ahora es de $60."]],
-      ["f", 1.25, ["Each decoration must now be 1.25 m long.", "Cada decoración ahora debe medir 1.25 m."]],
+      ["f", 1.25, ["Each ribbon piece must now be 1.25 m long.", "Cada pieza de cinta ahora debe medir 1.25 m."]],
     ],
   ),
   "unit-1-b": division(
     [
-      ["Robot de rescate", ["A rescue robot uses 235 bolts stored 18 to a bin. You have $84 for $3.50 sensors and 16.5 m of wire.", "Un robot de rescate usa 235 tornillos, 18 por caja. Tienes $84 para sensores de $3.50 y 16.5 m de cable."], ["Store every bolt and cut the wire with as little waste as you can.", "Guarda cada tornillo y corta el cable con el menor desperdicio posible."], {}],
-      ["Robot de reciclaje", ["A recycling robot uses 288 gears stored 24 to a bin. You have $100 for $4.75 motors and 14 m of belt.", "Un robot de reciclaje usa 288 engranajes, 24 por caja. Tienes $100 para motores de $4.75 y 14 m de banda."], ["Check whether the bins fill evenly, then compare the money left with the price of one more motor.", "Revisa si las cajas se llenan por igual y compara el dinero que sobra con el precio de otro motor."], { a: 288, b: 24, c: 100, d: 4.75, e: 14, f: 1.25 }],
-      ["Robot artista", ["An art robot uses 190 beads stored 16 to a bin. You have $62.50 for $2.50 markers and 10 m of cord.", "Un robot artista usa 190 cuentas, 16 por caja. Tienes $62.50 para marcadores de $2.50 y 10 m de cordón."], ["Cut the cord into 0.625 m (5/8 m) pieces and prove that none is wasted, or name what is left.", "Corta el cordón en piezas de 0.625 m (5/8 m) y demuestra que nada se desperdicia, o di cuánto sobra."], { a: 190, b: 16, c: 62.5, d: 2.5, e: 10, f: 0.625 }],
+      ["Robot de rescate", ["A rescue robot uses 235 parts stored 18 to a bin. You have $84 for $3.50 sensor packs and 16.5 m of wire.", "Un robot de rescate usa 235 piezas, 18 por caja. Tienes $84 para paquetes de sensores de $3.50 y 16.5 m de cable."], ["Store every part and cut the wire with as little waste as you can.", "Guarda cada pieza y corta el cable con el menor desperdicio posible."], {}],
+      ["Robot de reciclaje", ["A recycling robot uses 288 parts stored 24 to a bin. You have $100 for $4.75 sensor packs and 14 m of wire.", "Un robot de reciclaje usa 288 piezas, 24 por caja. Tienes $100 para paquetes de sensores de $4.75 y 14 m de cable."], ["Check whether the bins fill evenly, then compare the money left with the price of one more pack.", "Revisa si las cajas se llenan por igual y compara el dinero que sobra con el precio de otro paquete."], { a: 288, b: 24, c: 100, d: 4.75, e: 14, f: 1.25 }],
+      ["Robot artista", ["An art robot uses 190 parts stored 16 to a bin. You have $62.50 for $2.50 sensor packs and 10 m of wire.", "Un robot artista usa 190 piezas, 16 por caja. Tienes $62.50 para paquetes de sensores de $2.50 y 10 m de cable."], ["Cut the wire into 0.625 m (5/8 m) pieces and prove that none is wasted, or name what is left.", "Corta el cable en piezas de 0.625 m (5/8 m) y demuestra que nada se desperdicia, o di cuánto sobra."], { a: 190, b: 16, c: 62.5, d: 2.5, e: 10, f: 0.625 }],
     ],
     [
-      ["f", 1, ["Each segment must now be 1 m long.", "Cada segmento ahora debe medir 1 m."]],
+      ["f", 1, ["Each wire piece must now be 1 m long.", "Cada pieza de cable ahora debe medir 1 m."]],
       ["b", 20, ["New storage bins hold 20 parts.", "Las cajas nuevas guardan 20 piezas."]],
       ["c", 75, ["The parts budget is cut to $75.", "El presupuesto de piezas baja a $75."]],
     ],
   ),
   "unit-1-c": division(
     [
-      ["Estación de investigación", ["173 crew members leave in shuttles that seat 16. You have $96 for $3.20 fuel packs and 18 m of tether.", "173 tripulantes salen en transbordadores de 16 asientos. Tienes $96 para paquetes de combustible de $3.20 y 18 m de correa."], ["Bring everyone home. No one can be left behind.", "Lleva a todos a casa. Nadie puede quedarse atrás."], {}],
-      ["Base lunar", ["210 crew members ride rovers that seat 14. You have $120 for $4.50 oxygen packs and 22 m of cable.", "210 tripulantes viajan en vehículos de 14 asientos. Tienes $120 para paquetes de oxígeno de $4.50 y 22 m de cable."], ["Tell mission control whether any rover leaves with empty seats.", "Informa al control de la misión si algún vehículo sale con asientos vacíos."], { a: 210, b: 14, c: 120, d: 4.5, e: 22, f: 1.5 }],
-      ["Equipo de reparación orbital", ["64 repair workers use pods that seat 6. You have $75 for $6.25 tool packs and 12.5 m of safety line.", "64 trabajadores usan cápsulas de 6 asientos. Tienes $75 para paquetes de herramientas de $6.25 y 12.5 m de línea de seguridad."], ["Cut the line into 0.625 m (5/8 m) pieces and plan for the last pod.", "Corta la línea en piezas de 0.625 m (5/8 m) y planea la última cápsula."], { a: 64, b: 6, c: 75, d: 6.25, e: 12.5, f: 0.625 }],
+      ["Estación de investigación", ["173 crew members leave in escape pods that hold 16. You have $96 for $3.20 fuel packs and 18 m of cable.", "173 tripulantes salen en cápsulas de 16 lugares. Tienes $96 para paquetes de combustible de $3.20 y 18 m de cable."], ["Bring everyone home. No one can be left behind.", "Lleva a todos a casa. Nadie puede quedarse atrás."], {}],
+      ["Base lunar", ["210 crew members leave a lunar base in escape pods that hold 14. You have $120 for $4.50 fuel packs and 22 m of cable.", "210 tripulantes salen de una base lunar en cápsulas de 14 lugares. Tienes $120 para paquetes de combustible de $4.50 y 22 m de cable."], ["Tell mission control whether any pod leaves with empty places.", "Informa al control de la misión si alguna cápsula sale con lugares vacíos."], { a: 210, b: 14, c: 120, d: 4.5, e: 22, f: 1.5 }],
+      ["Equipo de reparación orbital", ["64 crew members on a repair ship use escape pods that hold 6. You have $75 for $6.25 fuel packs and 12.5 m of cable.", "64 tripulantes de una nave de reparación usan cápsulas de 6 lugares. Tienes $75 para paquetes de combustible de $6.25 y 12.5 m de cable."], ["Cut the cable into 0.625 m (5/8 m) tethers and plan for the last pod.", "Corta el cable en cuerdas de 0.625 m (5/8 m) y planea la última cápsula."], { a: 64, b: 6, c: 75, d: 6.25, e: 12.5, f: 0.625 }],
     ],
     [
-      ["b", 12, ["Damage leaves only 12 seats in each vehicle.", "Un daño deja solo 12 asientos en cada vehículo."]],
+      ["b", 12, ["Damage leaves only 12 places in each escape pod.", "Un daño deja solo 12 lugares en cada cápsula."]],
       ["d", 4, ["Each supply pack now costs $4.", "Cada paquete ahora cuesta $4."]],
       ["e", 25, ["Mission control sends more material: 25 m in all.", "El control de la misión envía más material: 25 m en total."]],
     ],
   ),
   "unit-2-a": {
     settings: [
-      ["Prueba del puente de papel", ["Teams timed how many minutes they needed to build a paper bridge.", "Los equipos midieron cuántos minutos necesitaron para construir un puente de papel."], ["Decide what a new team should expect, and say how sure you are.", "Decide qué debe esperar un equipo nuevo y di qué tan seguro estás."], {}],
-      ["Prueba de rompecabezas", ["Teams timed a puzzle in minutes. Most finished quickly, but one team got stuck.", "Los equipos midieron un rompecabezas en minutos. La mayoría terminó rápido, pero un equipo se atascó."], ["Choose the summary that describes a typical team and explain what the other one hides.", "Elige el resumen que describe a un equipo típico y explica qué oculta el otro."], { data: "5, 6, 6, 7, 8, 8, 30" }],
-      ["Prueba de la pista de canicas", ["A marble run was timed in seconds. The results stayed close together.", "Se midió una pista de canicas en segundos. Los resultados quedaron muy juntos."], ["Use spread to convince a judge that the run is reliable.", "Usa la dispersión para convencer a un juez de que la pista es confiable."], { data: "10, 11, 12, 12, 13, 14" }],
+      ["Prueba del puente de papel", ["Teams timed how long they needed to build a paper bridge. Practice times in minutes: 4, 6, 6, 8, 10, 14.", "Los equipos midieron cuánto tardaron en construir un puente de papel. Tiempos de práctica en minutos: 4, 6, 6, 8, 10, 14."], ["Decide what a new team should expect, and say how sure you are.", "Decide qué debe esperar un equipo nuevo y di qué tan seguro estás."], {}],
+      ["Prueba de rompecabezas", ["Teams timed how long they needed to build a puzzle. One team got stuck. Practice times in minutes: 5, 6, 6, 7, 8, 8, 30.", "Los equipos midieron cuánto tardaron en armar un rompecabezas. Un equipo se atascó. Tiempos de práctica en minutos: 5, 6, 6, 7, 8, 8, 30."], ["Choose the summary that describes a typical team and explain what the other one hides.", "Elige el resumen que describe a un equipo típico y explica qué oculta el otro."], { data: "5, 6, 6, 7, 8, 8, 30" }],
+      ["Prueba de la pista de canicas", ["Teams timed how long they needed to build a marble run. Practice times in minutes: 10, 11, 12, 12, 13, 14.", "Los equipos midieron cuánto tardaron en construir una pista de canicas. Tiempos de práctica en minutos: 10, 11, 12, 12, 13, 14."], ["Use spread to convince a judge that the build time is easy to predict.", "Usa la dispersión para convencer a un juez de que el tiempo es fácil de predecir."], { data: "10, 11, 12, 12, 13, 14" }],
     ],
     changes: [
       ["max", 45, ["The longest result was really 45.", "El resultado más largo fue en realidad 45."]],
@@ -90,9 +91,9 @@ export const MISSION_SETTINGS = {
   },
   "unit-2-b": {
     settings: [
-      ["Ensayo al aire libre", ["A band wants to rehearse outside. These are simulated afternoon temperatures in °C.", "Una banda quiere ensayar afuera. Estas son temperaturas simuladas de la tarde en °C."], ["Advise the band on what to wear, using center and spread.", "Aconseja a la banda qué ropa usar, con el centro y la dispersión."], {}],
-      ["Club de jardinería", ["Seedlings are at risk on cold mornings. These are simulated morning temperatures in °C.", "Las plántulas corren riesgo en las mañanas frías. Estas son temperaturas simuladas de la mañana en °C."], ["Decide whether the average or the coldest morning matters more to the plants.", "Decide si el promedio o la mañana más fría importa más para las plantas."], { data: "3, 4, 6, 7, 7, 9" }],
-      ["Montaje del día de campo", ["Field-day crews set up over several days in °C. One day was far hotter than the rest.", "Los equipos montan el día de campo en varios días, en °C. Un día fue mucho más caluroso que los demás."], ["Plan water for the crew and explain how one hot day changes your summary.", "Planea el agua para el equipo y explica cómo un día caluroso cambia tu resumen."], { data: "21, 22, 22, 23, 23, 24, 33" }],
+      ["Ensayo al aire libre", ["A band wants to rehearse outside. Practice afternoon temperatures in °C: 16, 18, 18, 20, 22, 26.", "Una banda quiere ensayar afuera. Temperaturas de práctica de la tarde en °C: 16, 18, 18, 20, 22, 26."], ["Advise the band on what to wear, using center and spread.", "Aconseja a la banda qué ropa usar, con el centro y la dispersión."], {}],
+      ["Club de jardinería", ["Seedlings are at risk on cold mornings. Practice morning temperatures in °C: 3, 4, 6, 7, 7, 9.", "Las plántulas corren riesgo en las mañanas frías. Temperaturas de práctica de la mañana en °C: 3, 4, 6, 7, 7, 9."], ["Decide whether the average or the coldest morning matters more to the plants.", "Decide si el promedio o la mañana más fría importa más para las plantas."], { data: "3, 4, 6, 7, 7, 9" }],
+      ["Montaje del día de campo", ["Crews set up field day. One day was far hotter than the rest. Practice temperatures in °C: 21, 22, 22, 23, 23, 24, 33.", "Los equipos montan el día de campo. Un día fue mucho más caluroso que los demás. Temperaturas de práctica en °C: 21, 22, 22, 23, 23, 24, 33."], ["Plan water for the crew and explain how one hot day changes your summary.", "Planea el agua para el equipo y explica cómo un día caluroso cambia tu resumen."], { data: "21, 22, 22, 23, 23, 24, 33" }],
     ],
     changes: [
       ["max", 40, ["The warmest reading was really 40 °C.", "La lectura más cálida fue en realidad 40 °C."]],
@@ -102,24 +103,24 @@ export const MISSION_SETTINGS = {
   },
   "unit-3-a": {
     settings: [
-      ["Mezcla con mucha fruta", ["Your blend uses 3 cups of fruit for every 2 cups of yogurt.", "Tu mezcla usa 3 tazas de fruta por cada 2 tazas de yogur."], ["Make a bigger batch that tastes the same, then pick the better fruit offer.", "Haz una tanda más grande con el mismo sabor y elige la mejor oferta de fruta."], {}],
-      ["Mezcla de los colores del equipo", ["Your team-color blend uses 5 cups of berries for every 3 cups of yogurt.", "Tu mezcla usa 5 tazas de bayas por cada 3 tazas de yogur."], ["Keep the exact color in a larger batch. Two berry offers look almost the same, so compare carefully.", "Mantén el color exacto en una tanda más grande. Dos ofertas son casi iguales, así que compara con cuidado."], { a: 5, b: 3, c: 4, d: 9, e: 6, f: 14, g: 10 }],
-      ["Mezcla con poco desperdicio", ["Your low-waste blend uses 4 cups of extra-ripe fruit for every cup of yogurt.", "Tu mezcla usa 4 tazas de fruta muy madura por cada taza de yogur."], ["Check whether the bigger package is really the better buy.", "Revisa si el paquete más grande es de verdad la mejor compra."], { a: 4, b: 1, c: 8, d: 10, e: 5, f: 18, g: 8 }],
+      ["Mezcla con mucha fruta", ["One batch uses 3 cups of mango and 2 cups of yogurt.", "Una tanda usa 3 tazas del primer ingrediente y 2 tazas del segundo."], ["Make a bigger batch that tastes the same, then pick the better offer.", "Haz una tanda más grande con el mismo sabor y elige la mejor oferta."], {}],
+      ["Mezcla de los colores del equipo", ["One batch uses 5 cups of mango and 3 cups of yogurt to match the team color.", "Una tanda usa 5 tazas del primer ingrediente y 3 tazas del segundo para lograr el color del equipo."], ["Keep the exact color in a larger batch. The two offers look almost the same, so compare carefully.", "Mantén el color exacto en una tanda más grande. Las dos ofertas son casi iguales, así que compara con cuidado."], { a: 5, b: 3, c: 4, d: 9, e: 6, f: 14, g: 10 }],
+      ["Mezcla con poco desperdicio", ["One batch uses 4 cups of extra-ripe mango and 1 cup of yogurt.", "Una tanda usa 4 tazas muy maduras del primer ingrediente y 1 taza del segundo."], ["Check whether the bigger package is really the better buy.", "Revisa si el paquete más grande es de verdad la mejor compra."], { a: 4, b: 1, c: 8, d: 10, e: 5, f: 18, g: 8 }],
     ],
     changes: [
-      ["c", 12, ["A big order arrives. Use a scale factor of 12.", "Llega un pedido grande. Usa un factor de escala de 12."]],
+      ["c", 12, ["A big order arrives. Make 12 batches.", "Llega un pedido grande. Haz 12 tandas."]],
       ["f", 11, ["Offer B goes on sale for $11.", "La oferta B baja a $11."]],
-      ["b", 4, ["Tasters want it creamier: use 4 cups of yogurt in the base recipe.", "Los probadores la quieren más cremosa: usa 4 tazas de yogur en la receta base."]],
+      ["b", 4, ["Tasters want a new flavor: use 4 cups of the second ingredient in one batch.", "Los probadores quieren otro sabor: usa 4 tazas del segundo ingrediente en una tanda."]],
     ],
   },
   "unit-3-b": {
     settings: [
       ["Anotador de baloncesto", ["Your player scored 18 points in 2 basketball games.", "Tu jugador anotó 18 puntos en 2 partidos de baloncesto."], ["Project a longer stretch, then compare two players who did not play the same number of games.", "Proyecta más partidos y compara a dos jugadores que no jugaron la misma cantidad."], {}],
-      ["Pasador de fútbol", ["Each assist counts as 1 point. Your player earned 5 points in 4 soccer games.", "Cada asistencia vale 1 punto. Tu jugador ganó 5 puntos en 4 partidos de fútbol."], ["Compare two close players. The one with more points may not have the better rate.", "Compara a dos jugadores muy parejos. El que tiene más puntos quizá no tenga la mejor tasa."], { a: 5, b: 4, c: 3, d: 12, e: 8, f: 14, g: 10 }],
-      ["Equipo de atletismo", ["Your runner earned 14 team points in 1 meet. Count each meet as a game.", "Tu corredor ganó 14 puntos para el equipo en 1 competencia. Cuenta cada competencia como un partido."], ["Explain the risk of making a long prediction from a single meet.", "Explica el riesgo de hacer una predicción larga con una sola competencia."], { a: 14, b: 1, c: 10, d: 45, e: 5, f: 96, g: 12 }],
+      ["Pasador de fútbol", ["Your player made 5 assists in 4 games. Count each assist as 1 point.", "Tu jugador hizo 5 asistencias en 4 partidos. Cuenta cada asistencia como 1 punto."], ["Compare two close players. The one with more points may not have the better rate.", "Compara a dos jugadores muy parejos. El que tiene más puntos quizá no tenga la mejor tasa."], { a: 5, b: 4, c: 3, d: 12, e: 8, f: 14, g: 10 }],
+      ["Equipo de atletismo", ["Your runner finished 14 laps in 1 practice. Count each lap as a point and each practice as a game.", "Tu corredor terminó 14 vueltas en 1 práctica. Cuenta cada vuelta como un punto y cada práctica como un partido."], ["Explain the risk of making a long prediction from a single practice.", "Explica el riesgo de hacer una predicción larga con una sola práctica."], { a: 14, b: 1, c: 10, d: 45, e: 5, f: 96, g: 12 }],
     ],
     changes: [
-      ["c", 8, ["The scout wants a longer projection: use 8 equal blocks of games.", "El ojeador quiere una proyección más larga: usa 8 bloques iguales de partidos."]],
+      ["c", 8, ["The scout asks about a longer season: 8 times as many games.", "El ojeador pregunta por una temporada más larga: 8 veces más partidos."]],
       ["g", 4, ["Player B really played only 4 games.", "El jugador B en realidad jugó solo 4 partidos."]],
       ["e", 20, ["Player A really needed 20 games.", "El jugador A en realidad necesitó 20 partidos."]],
     ],
@@ -138,13 +139,13 @@ export const MISSION_SETTINGS = {
   },
   "unit-4-b": {
     settings: [
-      ["Materiales de arte", ["Art supplies cost $60. The tag says 25% off, and tax is 5%.", "Los materiales de arte cuestan $60. La etiqueta dice 25% de descuento y el impuesto es 5%."], ["Explain to your team how much of the $65 budget is left.", "Explica a tu equipo cuánto queda del presupuesto de $65."], {}],
-      ["Equipo para el día del juego", ["Game-day gear costs $90. The tag says 40% off, and tax is 6%.", "El equipo para el juego cuesta $90. La etiqueta dice 40% de descuento y el impuesto es 6%."], ["A big discount looks great. Check whether it fits the $55 budget.", "Un gran descuento se ve bien. Revisa si cabe en el presupuesto de $55."], { a: 90, b: 40, c: 6, d: 55 }],
-      ["Rincón de lectura", ["Reading-corner cushions cost $35. The tag says 10% off, and this order has no tax.", "Los cojines cuestan $35. La etiqueta dice 10% de descuento y este pedido no paga impuesto."], ["A small discount can still be a good buy. Defend the choice with the $35 budget.", "Un descuento pequeño aún puede ser una buena compra. Defiende la decisión con el presupuesto de $35."], { a: 35, b: 10, c: 0, d: 35 }],
+      ["Materiales de arte", ["Art supplies cost $60. The sign says 25% off, and tax is 5%.", "Los materiales de arte cuestan $60. El letrero dice 25% de descuento y el impuesto es 5%."], ["Explain to your team how much of the $65 budget is left.", "Explica a tu equipo cuánto queda del presupuesto de $65."], {}],
+      ["Equipo para el día del juego", ["Game-day gear costs $90. The sign says 40% off, and tax is 6%.", "El equipo para el juego cuesta $90. El letrero dice 40% de descuento y el impuesto es 6%."], ["A big discount looks great. Check whether it fits the $55 budget.", "Un gran descuento se ve bien. Revisa si cabe en el presupuesto de $55."], { a: 90, b: 40, c: 6, d: 55 }],
+      ["Rincón de lectura", ["Reading-corner cushions cost $35. The sign says 10% off, and this order has no tax.", "Los cojines cuestan $35. El letrero dice 10% de descuento y este pedido no paga impuesto."], ["A small discount can still be a good buy. Defend the choice with the $35 budget.", "Un descuento pequeño aún puede ser una buena compra. Defiende la decisión con el presupuesto de $35."], { a: 35, b: 10, c: 0, d: 35 }],
     ],
     changes: [
       ["a", 75, ["The original price is now $75.", "El precio original ahora es de $75."]],
-      ["b", 50, ["The tag changes to 50% off.", "La etiqueta cambia a 50% de descuento."]],
+      ["b", 50, ["The sign changes to 50% off.", "El letrero cambia a 50% de descuento."]],
       ["d", 48, ["Your team's budget is now $48.", "El presupuesto de tu equipo ahora es de $48."]],
     ],
   },
@@ -162,9 +163,9 @@ export const MISSION_SETTINGS = {
   },
   "unit-5-b": {
     settings: [
-      ["Salón de arte", ["The art room is 7 m by 5 m, with a triangular corner 4 m wide and 3 m deep.", "El salón de arte mide 7 m por 5 m, con una esquina triangular de 4 m de ancho y 3 m de fondo."], ["Bid on washable flooring at $6 per m² and one wide supply box.", "Haz una oferta con piso lavable de $6 por m² y una caja ancha para materiales."], {}],
-      ["Sala de música", ["The music lounge is a 6 m square with a triangular corner 3 m wide and 2.5 m deep.", "La sala de música es un cuadrado de 6 m con una esquina triangular de 3 m de ancho y 2.5 m de fondo."], ["Sound-proof flooring costs $18 per m². Explain why a small room can still be expensive.", "El piso aislante cuesta $18 por m². Explica por qué un cuarto pequeño puede ser caro."], { a: 6, b: 6, c: 3, d: 2.5, e: 18, f: 1, g: 1, h: 2 }],
-      ["Taller comunitario", ["The workshop is 10 m by 7 m, with a triangular bay 5 m wide and 4 m deep.", "El taller mide 10 m por 7 m, con un espacio triangular de 5 m de ancho y 4 m de fondo."], ["Flooring costs $9.50 per m². Balance the biggest floor with the biggest storage box.", "El piso cuesta $9.50 por m². Equilibra el piso más grande con la caja más grande."], { a: 10, b: 7, c: 5, d: 4, e: 9.5, f: 4, g: 2, h: 1.5 }],
+      ["Salón de arte", ["The art room is 7 m by 5 m, with a triangular nook 4 m wide and 3 m deep.", "El salón de arte mide 7 m por 5 m, con una esquina triangular de 4 m de ancho y 3 m de fondo."], ["Bid on washable flooring at $6 per m² and one wide supply box.", "Haz una oferta con piso lavable de $6 por m² y una caja ancha para materiales."], {}],
+      ["Sala de música", ["The music lounge is a 6 m square with a triangular nook 3 m wide and 2.5 m deep.", "La sala de música es un cuadrado de 6 m con una esquina triangular de 3 m de ancho y 2.5 m de fondo."], ["Sound-proof flooring costs $18 per m². Explain why a small room can still be expensive.", "El piso aislante cuesta $18 por m². Explica por qué un cuarto pequeño puede ser caro."], { a: 6, b: 6, c: 3, d: 2.5, e: 18, f: 1, g: 1, h: 2 }],
+      ["Taller comunitario", ["The workshop is 10 m by 7 m, with a triangular nook 5 m wide and 4 m deep.", "El taller mide 10 m por 7 m, con un espacio triangular de 5 m de ancho y 4 m de fondo."], ["Flooring costs $9.50 per m². Balance the biggest floor with the biggest storage box.", "El piso cuesta $9.50 por m². Equilibra el piso más grande con la caja más grande."], { a: 10, b: 7, c: 5, d: 4, e: 9.5, f: 4, g: 2, h: 1.5 }],
     ],
     changes: [
       ["e", 8, ["Flooring now costs $8 per m².", "El piso ahora cuesta $8 por m²."]],
@@ -174,13 +175,13 @@ export const MISSION_SETTINGS = {
   },
   "unit-6-a": {
     settings: [
-      ["Juego de exploración", ["Each turn finds x gems plus 3 hidden gems. Every gem is worth 4 points. Reaching the exit adds 2² points.", "Cada turno encuentra x gemas más 3 gemas ocultas. Cada gema vale 4 puntos. Llegar a la salida suma 2² puntos."], ["Write a scoreboard rule that players can check by hand.", "Escribe una regla de puntaje que los jugadores puedan revisar a mano."], {}],
-      ["Rescate cooperativo", ["A crew saves x explorers plus its 2 guides. Each person saved is worth 10 points. Teamwork adds 3² points.", "Un equipo salva a x exploradores más sus 2 guías. Cada persona salvada vale 10 puntos. El trabajo en equipo suma 3² puntos."], ["Show that the guides earn points even if no explorer is found.", "Muestra que los guías ganan puntos aunque no se encuentre a ningún explorador."], { a: 10, b: 2, c: 4, d: 3 }],
-      ["Búsqueda de acertijos", ["A player solves x puzzles plus 1 warm-up. Each is worth 6 points. A perfect run adds 5² points.", "Un jugador resuelve x acertijos más 1 de práctica. Cada uno vale 6 puntos. Una partida perfecta suma 5² puntos."], ["Decide whether the bonus is too large next to the points for solving.", "Decide si el bono es demasiado grande comparado con los puntos por resolver."], { a: 6, b: 1, c: 8, d: 5 }],
+      ["Juego de exploración", ["Each action finds a gem worth 4 points. Every player gets 3 free actions and a bonus of 2² points.", "Cada acción encuentra una gema de 4 puntos. Cada jugador recibe 3 acciones gratis y un bono de 2² puntos."], ["Write a scoreboard rule that players can check by hand.", "Escribe una regla de puntaje que los jugadores puedan revisar a mano."], {}],
+      ["Rescate cooperativo", ["Each action saves an explorer for 10 points. Every player gets 2 free actions and a bonus of 3² points.", "Cada acción salva a un explorador y da 10 puntos. Cada jugador recibe 2 acciones gratis y un bono de 3² puntos."], ["Show that a player earns points even before taking an action.", "Muestra que un jugador gana puntos aun antes de hacer una acción."], { a: 10, b: 2, c: 4, d: 3 }],
+      ["Búsqueda de acertijos", ["Each action solves a puzzle for 6 points. Every player gets 1 free action and a bonus of 5² points.", "Cada acción resuelve un acertijo y da 6 puntos. Cada jugador recibe 1 acción gratis y un bono de 5² puntos."], ["Decide whether the bonus is too large next to the points for solving.", "Decide si el bono es demasiado grande comparado con los puntos por resolver."], { a: 6, b: 1, c: 8, d: 5 }],
     ],
     changes: [
-      ["a", 8, ["The multiplier for each group is now 8.", "El multiplicador de cada grupo ahora es 8."]],
-      ["c", 11, ["Playtesters try a larger input: x = 11.", "Los jugadores prueban una entrada mayor: x = 11."]],
+      ["a", 8, ["Each action is now worth 8 points.", "Cada acción ahora vale 8 puntos."]],
+      ["c", 11, ["A playtester takes more actions: x = 11.", "Un jugador hace más acciones: x = 11."]],
       ["d", 4, ["The final bonus is now 4².", "El bono final ahora es 4²."]],
     ],
   },
@@ -198,9 +199,9 @@ export const MISSION_SETTINGS = {
   },
   "unit-7-a": {
     settings: [
-      ["Parque natural", ["The trailhead is west of the center, and the lookout is east of it.", "El inicio del sendero está al oeste del centro y el mirador está al este."], ["Show walkers why the path crosses the y-axis and how to count its length.", "Muestra por qué el camino cruza el eje y y cómo contar su longitud."], {}],
-      ["Parque de ciencias", ["The rocket lab and the planet walk are both in the southwest part of the park.", "El laboratorio de cohetes y el paseo de planetas están en la parte suroeste del parque."], ["Both signed numbers are negative. Prove that the walking distance is still positive.", "Los dos números son negativos. Demuestra que la distancia a pie sigue siendo positiva."], { a: -9, b: -5, c: -2 }],
-      ["Festival de artes", ["Visitors start at the east stage and walk west to the craft tents.", "Los visitantes empiezan en el escenario del este y caminan al oeste hasta las carpas de artesanía."], ["Explain why walking west does not make the distance negative.", "Explica por qué caminar al oeste no hace negativa la distancia."], { a: 7, b: -2, c: -3 }],
+      ["Parque natural", ["Attraction A is the trailhead, at (−4, 3). Attraction B is the lookout, at (6, 3).", "La atracción A es el inicio del sendero, en (−4, 3). La atracción B es el mirador, en (6, 3)."], ["Show walkers why the path crosses the y-axis and how to count its length.", "Muestra por qué el camino cruza el eje y y cómo contar su longitud."], {}],
+      ["Parque de ciencias", ["Attraction A is the rocket lab, at (−9, −5). Attraction B is the planet walk, at (−2, −5).", "La atracción A es el laboratorio de cohetes, en (−9, −5). La atracción B es el paseo de planetas, en (−2, −5)."], ["Both x-coordinates are negative. Prove that the walking distance is still positive.", "Las dos coordenadas x son negativas. Demuestra que la distancia a pie sigue siendo positiva."], { a: -9, b: -5, c: -2 }],
+      ["Festival de artes", ["Attraction A is the east stage, at (7, −2). Visitors walk west to Attraction B, the craft tents, at (−3, −2).", "La atracción A es el escenario del este, en (7, −2). Los visitantes caminan al oeste hasta la atracción B, las carpas de artesanía, en (−3, −2)."], ["Explain why walking west does not make the distance negative.", "Explica por qué caminar al oeste no hace negativa la distancia."], { a: 7, b: -2, c: -3 }],
     ],
     changes: [
       ["b", 8, ["Both attractions move to y = 8.", "Las dos atracciones se mueven a y = 8."]],
@@ -210,21 +211,21 @@ export const MISSION_SETTINGS = {
   },
   "unit-7-b": {
     settings: [
-      ["Estudio del arrecife", ["The sub crosses over a shallow reef from the west side to the east side.", "El submarino cruza un arrecife poco profundo del lado oeste al lado este."], ["Report the route so Mission Control never mixes up depth and distance.", "Informa la ruta para que el Control de la misión nunca confunda profundidad y distancia."], {}],
-      ["Mapa del naufragio", ["A shipwreck lies deep and east of the dock. The sub follows it from end to end.", "Un naufragio está en lo profundo, al este del muelle. El submarino lo recorre de un extremo al otro."], ["Compare how deep the wreck is with how long it is.", "Compara qué tan profundo está el naufragio con qué tan largo es."], { a: 2, b: -9, c: 10 }],
-      ["Muestreo de aguas profundas", ["The sub starts in the east and collects water samples as it travels west.", "El submarino empieza en el este y recoge muestras de agua mientras viaja al oeste."], ["Show that direction changes the signed numbers but not the distance.", "Muestra que la dirección cambia los números con signo pero no la distancia."], { a: 8, b: -7, c: -5 }],
+      ["Estudio del arrecife", ["Your sub is on the west side of a reef, at (−6, −4). The survey site is on the east side, at (3, −4).", "Tu submarino está al oeste de un arrecife, en (−6, −4). El sitio de estudio está al este, en (3, −4)."], ["Report the route so Mission Control never mixes up depth and distance.", "Informa la ruta para que el Control de la misión nunca confunda profundidad y distancia."], {}],
+      ["Mapa del naufragio", ["Your sub is at one end of a shipwreck, at (2, −9). The survey site is at the other end, at (10, −9).", "Tu submarino está en un extremo de un naufragio, en (2, −9). El sitio de estudio está en el otro extremo, en (10, −9)."], ["Compare how deep the wreck is with how long it is.", "Compara qué tan profundo está el naufragio con qué tan largo es."], { a: 2, b: -9, c: 10 }],
+      ["Muestreo de aguas profundas", ["Your sub starts in the east, at (8, −7). It travels west to the survey site, at (−5, −7).", "Tu submarino empieza en el este, en (8, −7). Viaja al oeste hasta el sitio de estudio, en (−5, −7)."], ["Show that direction changes the signed numbers but not the distance.", "Muestra que la dirección cambia los números con signo pero no la distancia."], { a: 8, b: -7, c: -5 }],
     ],
     changes: [
       ["b", -2, ["The sub must rise to a depth of y = −2.", "El submarino debe subir a una profundidad de y = −2."]],
-      ["c", 6, ["The target moves to x = 6.", "El objetivo se mueve a x = 6."]],
+      ["c", 6, ["The survey site moves to x = 6.", "El sitio de estudio se mueve a x = 6."]],
       ["a", -9, ["The sub now starts at x = −9.", "El submarino ahora empieza en x = −9."]],
     ],
   },
   "unit-8-a": {
     settings: [
-      ["Misterio del museo", ["A museum case opens when players find how many coins are missing.", "Una vitrina del museo se abre cuando los jugadores descubren cuántas monedas faltan."], ["Write two locks that lead to the same number of coins.", "Escribe dos candados que lleven al mismo número de monedas."], {}],
-      ["Rescate en la estación espacial", ["An airlock opens when players find how many minutes of air are left.", "Una esclusa se abre cuando los jugadores descubren cuántos minutos de aire quedan."], ["Decide whether the safety gate should include its boundary, and defend the symbol.", "Decide si la puerta de seguridad debe incluir su límite y defiende el símbolo."], { a: 12, b: 9, c: 3 }],
-      ["Secreto de la biblioteca", ["A hidden shelf slides open when players find the right number of books.", "Un estante oculto se abre cuando los jugadores descubren el número correcto de libros."], ["The clue numbers are large and the secret is small. Make sure players undo each step.", "Los números de las pistas son grandes y el secreto es pequeño. Asegúrate de que los jugadores deshagan cada paso."], { a: 4, b: 16, c: 11 }],
+      ["Misterio del museo", ["The secret number is how many museum coins are missing. The first lock adds 5. The second multiplies by 4.", "El número secreto es cuántas monedas del museo faltan. El primer candado suma 5. El segundo multiplica por 4."], ["Write two locks that lead to the same number of coins.", "Escribe dos candados que lleven al mismo número de monedas."], {}],
+      ["Rescate en la estación espacial", ["The secret number is how many minutes of air are left. The first lock adds 9. The second multiplies by 3.", "El número secreto es cuántos minutos de aire quedan. El primer candado suma 9. El segundo multiplica por 3."], ["Decide whether the safety gate should include its boundary, and defend the symbol.", "Decide si la puerta de seguridad debe incluir su límite y defiende el símbolo."], { a: 12, b: 9, c: 3 }],
+      ["Secreto de la biblioteca", ["The secret number is how many books to pull from a shelf. The first lock adds 16. The second multiplies by 11.", "El número secreto es cuántos libros sacar de un estante. El primer candado suma 16. El segundo multiplica por 11."], ["The clue numbers are large and the secret is small. Make sure players undo each step.", "Los números de las pistas son grandes y el secreto es pequeño. Asegúrate de que los jugadores deshagan cada paso."], { a: 4, b: 16, c: 11 }],
     ],
     changes: [
       ["a", 15, ["The host picks a new, larger secret number.", "El anfitrión elige un número secreto nuevo y mayor."]],
@@ -234,21 +235,21 @@ export const MISSION_SETTINGS = {
   },
   "unit-8-b": {
     settings: [
-      ["Materiales para el jardín", ["The garden team already has 8 donations and needs x more.", "El equipo del jardín ya tiene 8 donaciones y necesita x más."], ["Tell volunteers exactly when the goal is met.", "Di a los voluntarios exactamente cuándo se alcanza la meta."], {}],
-      ["Materiales de arte", ["The art team already has 15 donations. It plans to collect equal amounts in each round.", "El equipo de arte ya tiene 15 donaciones. Planea reunir cantidades iguales en cada ronda."], ["Show one amount that meets the goal and one that misses it by a little.", "Muestra una cantidad que cumple la meta y otra que casi la cumple."], { a: 25, b: 15, c: 4 }],
-      ["Juegos para la biblioteca", ["The library team has a head start of 20 donations, which is more than it still needs.", "El equipo de la biblioteca tiene una ventaja de 20 donaciones, más de las que aún necesita."], ["Explain why a big head start does not change how you solve the equation.", "Explica por qué una gran ventaja no cambia cómo resuelves la ecuación."], { a: 18, b: 20, c: 10 }],
+      ["Materiales para el jardín", ["5 volunteers raise money for garden supplies. Each one already has $8.", "5 voluntarios juntan dinero para materiales del jardín. Cada uno ya tiene $8."], ["Tell each volunteer exactly when the goal is met.", "Di a cada voluntario exactamente cuándo se alcanza la meta."], {}],
+      ["Materiales de arte", ["4 volunteers raise money for art materials. Each one already has $15.", "4 voluntarios juntan dinero para materiales de arte. Cada uno ya tiene $15."], ["Show one amount that meets the goal and one that misses it by a little.", "Muestra una cantidad que cumple la meta y otra que casi la cumple."], { a: 25, b: 15, c: 4 }],
+      ["Juegos para la biblioteca", ["10 volunteers raise money for library games. Each one already has $20, more than each still needs.", "10 voluntarios juntan dinero para juegos de la biblioteca. Cada uno ya tiene $20, más de lo que le falta."], ["Explain why a big head start does not change how you solve the equation.", "Explica por qué una gran ventaja no cambia cómo resuelves la ecuación."], { a: 18, b: 20, c: 10 }],
     ],
     changes: [
-      ["a", 30, ["The group raises its goal, so more donations are needed.", "El grupo sube su meta, así que se necesitan más donaciones."]],
-      ["b", 3, ["The head start was counted wrong. It is really 3.", "La ventaja inicial se contó mal. En realidad es 3."]],
-      ["c", 2, ["There is time for only 2 equal rounds.", "Solo hay tiempo para 2 rondas iguales."]],
+      ["a", 30, ["The goal goes up, so each volunteer needs more money.", "La meta sube, así que cada voluntario necesita más dinero."]],
+      ["b", 3, ["The money was counted wrong. Each volunteer really has $3.", "El dinero se contó mal. Cada voluntario en realidad tiene $3."]],
+      ["c", 2, ["Only 2 volunteers can help.", "Solo 2 voluntarios pueden ayudar."]],
     ],
   },
   "unit-8-c": {
     settings: [
-      ["Laboratorio de códigos", ["A lab door hides one secret number behind an addition lock and a multiplication lock.", "Una puerta del laboratorio esconde un número secreto detrás de un candado de suma y uno de multiplicación."], ["Prove both locks open with the same number.", "Demuestra que los dos candados se abren con el mismo número."], {}],
-      ["Misterio de la cápsula del tiempo", ["A time capsule asks how many years it was buried.", "Una cápsula del tiempo pregunta cuántos años estuvo enterrada."], ["Write clues that a future student could solve without your help.", "Escribe pistas que un estudiante del futuro pueda resolver sin tu ayuda."], { a: 14, b: 11, c: 5 }],
-      ["Protocolo de rescate", ["A rescue code tells the team how many signals to send.", "Un código de rescate dice al equipo cuántas señales enviar."], ["One wrong signal fails the mission. Show how you test a near miss.", "Una señal equivocada arruina la misión. Muestra cómo pruebas una respuesta casi correcta."], { a: 6, b: 18, c: 9 }],
+      ["Laboratorio de códigos", ["A lab door hides one secret number. The addition lock adds 6. The multiplication lock multiplies by 7.", "Una puerta del laboratorio esconde un número secreto. El candado de suma suma 6. El de multiplicación multiplica por 7."], ["Prove both locks open with the same number.", "Demuestra que los dos candados se abren con el mismo número."], {}],
+      ["Misterio de la cápsula del tiempo", ["The secret number is how many years a time capsule was buried. The addition lock adds 11. The multiplication lock multiplies by 5.", "El número secreto es cuántos años estuvo enterrada una cápsula del tiempo. El candado de suma suma 11. El de multiplicación multiplica por 5."], ["Write clues that a future student could solve without your help.", "Escribe pistas que un estudiante del futuro pueda resolver sin tu ayuda."], { a: 14, b: 11, c: 5 }],
+      ["Protocolo de rescate", ["The secret number is how many rescue signals to send. The addition lock adds 18. The multiplication lock multiplies by 9.", "El número secreto es cuántas señales de rescate enviar. El candado de suma suma 18. El de multiplicación multiplica por 9."], ["One wrong signal fails the mission. Show how you test a near miss.", "Una señal equivocada arruina la misión. Muestra cómo pruebas una respuesta casi correcta."], { a: 6, b: 18, c: 9 }],
     ],
     changes: [
       ["a", 20, ["A rival guessed the secret. Use a new, larger number.", "Un rival adivinó el secreto. Usa un número nuevo y mayor."]],
@@ -258,13 +259,13 @@ export const MISSION_SETTINGS = {
   },
   "unit-9-a": {
     settings: [
-      ["Videos de ciencias", ["Your science channel starts with 20 followers and gains 12 each week.", "Tu canal de ciencias empieza con 20 seguidores y gana 12 cada semana."], ["Forecast a few weeks and name what would have to stay the same.", "Haz un pronóstico de unas semanas y di qué tendría que seguir igual."], {}],
-      ["Tutoriales de arte", ["Your art channel starts strong with 60 followers but gains only 5 each week.", "Tu canal de arte empieza fuerte con 60 seguidores, pero gana solo 5 cada semana."], ["Show how a big start and slow growth look on a graph.", "Muestra cómo se ven en una gráfica un gran comienzo y un crecimiento lento."], { a: 5, b: 60, c: 8 }],
-      ["Acertijos de matemáticas", ["Your puzzle channel starts with no followers and gains 25 each week.", "Tu canal de acertijos empieza sin seguidores y gana 25 cada semana."], ["Explain what is special about a graph that starts at the origin.", "Explica qué tiene de especial una gráfica que empieza en el origen."], { a: 25, b: 0, c: 10 }],
+      ["Videos de ciencias", ["Your science channel starts with 20 subscribers and gains 12 each week.", "Tu canal de ciencias empieza con 20 suscriptores y gana 12 cada semana."], ["Forecast a few weeks and name what would have to stay the same.", "Haz un pronóstico de unas semanas y di qué tendría que seguir igual."], {}],
+      ["Tutoriales de arte", ["Your art channel starts strong with 60 subscribers but gains only 5 each week.", "Tu canal de arte empieza fuerte con 60 suscriptores, pero gana solo 5 cada semana."], ["Show how a big start and slow growth look on a graph.", "Muestra cómo se ven en una gráfica un gran comienzo y un crecimiento lento."], { a: 5, b: 60, c: 8 }],
+      ["Acertijos de matemáticas", ["Your puzzle channel starts with no subscribers and gains 25 each week.", "Tu canal de acertijos empieza sin suscriptores y gana 25 cada semana."], ["Explain what is special about a graph that starts at the origin.", "Explica qué tiene de especial una gráfica que empieza en el origen."], { a: 25, b: 0, c: 10 }],
     ],
     changes: [
-      ["a", 18, ["The channel now gains 18 followers each week.", "El canal ahora gana 18 seguidores cada semana."]],
-      ["b", 45, ["A shout-out lifts the starting number to 45 followers.", "Una mención sube el número inicial a 45 seguidores."]],
+      ["a", 18, ["The channel now gains 18 subscribers each week.", "El canal ahora gana 18 suscriptores cada semana."]],
+      ["b", 45, ["A shout-out lifts the starting number to 45 subscribers.", "Una mención sube el número inicial a 45 suscriptores."]],
       ["c", 15, ["Your team asks about week 15.", "Tu equipo pregunta por la semana 15."]],
     ],
   },
@@ -288,7 +289,7 @@ export const MISSION_SETTINGS = {
     ],
     changes: [
       ["c", 2, ["Mail rules set the box height at 2 units.", "Las reglas de envío fijan la altura de la caja en 2 unidades."]],
-      ["d", 5, ["Material now costs $5 per square unit.", "El material ahora cuesta $5 por unidad cuadrada."]],
+      ["d", 5, ["Cardboard now costs $5 per square unit.", "El cartón ahora cuesta $5 por unidad cuadrada."]],
       ["e", 100, ["The kit grows. The box must now hold at least 100 cubic units.", "El kit crece. La caja ahora debe contener al menos 100 unidades cúbicas."]],
     ],
   },
@@ -318,9 +319,9 @@ export const MISSION_SETTINGS = {
   },
   "statistics-a": {
     settings: [
-      ["Torre de papel", ["Club members measured simulated paper towers in inches.", "Los miembros del club midieron torres de papel simuladas en pulgadas."], ["Write a headline about a typical tower that the data can back up.", "Escribe un titular sobre una torre típica que los datos respalden."], {}],
-      ["Longitud del puente", ["Club members measured how far simulated bridges reached, in centimeters. The results were steady.", "Los miembros midieron hasta dónde llegaban puentes simulados, en centímetros. Los resultados fueron estables."], ["Use spread to show that the bridge design is dependable.", "Usa la dispersión para mostrar que el diseño del puente es confiable."], { data: "12, 14, 15, 15, 16, 18" }],
-      ["Prueba de prototipo", ["Testers scored a prototype out of 10. One tester's copy broke.", "Los probadores calificaron un prototipo sobre 10. A uno se le rompió su copia."], ["Decide whether one low score should change your headline.", "Decide si una calificación baja debe cambiar tu titular."], { data: "2, 8, 8, 9, 9, 10, 10" }],
+      ["Torre de papel", ["Club members timed how long each paper tower stood. Practice times in minutes: 3, 5, 5, 7, 9, 13.", "Los miembros del club midieron cuánto tiempo quedó en pie cada torre de papel. Tiempos de práctica en minutos: 3, 5, 5, 7, 9, 13."], ["Write a headline about a typical tower that the data can back up.", "Escribe un titular sobre una torre típica que los datos respalden."], {}],
+      ["Longitud del puente", ["Club members timed how long each bridge held its load. Practice times in minutes: 12, 14, 15, 15, 16, 18.", "Los miembros midieron cuánto tiempo sostuvo su carga cada puente. Tiempos de práctica en minutos: 12, 14, 15, 15, 16, 18."], ["Use spread to show that the bridge design is dependable.", "Usa la dispersión para mostrar que el diseño del puente es confiable."], { data: "12, 14, 15, 15, 16, 18" }],
+      ["Prueba de prototipo", ["Testers timed how long each prototype kept working. One broke early. Practice times in minutes: 2, 8, 8, 9, 9, 10, 10.", "Los probadores midieron cuánto tiempo funcionó cada prototipo. Uno se rompió pronto. Tiempos de práctica en minutos: 2, 8, 8, 9, 9, 10, 10."], ["Decide whether one short time should change your headline.", "Decide si un tiempo corto debe cambiar tu titular."], { data: "2, 8, 8, 9, 9, 10, 10" }],
     ],
     changes: [
       ["max", 30, ["The greatest result was really 30.", "El resultado mayor fue en realidad 30."]],
@@ -330,9 +331,9 @@ export const MISSION_SETTINGS = {
   },
   "statistics-b": {
     settings: [
-      ["Actividad en la biblioteca", ["Volunteers counted simulated library visitors each hour.", "Los voluntarios contaron visitantes simulados de la biblioteca cada hora."], ["Recommend how many chairs to set out, and explain who might be left without one.", "Recomienda cuántas sillas poner y explica quién podría quedarse sin una."], {}],
-      ["Prueba de uso del parque", ["Volunteers counted simulated park visitors. Weekdays were quiet and weekends were busy.", "Los voluntarios contaron visitantes simulados del parque. Entre semana hubo pocos y el fin de semana, muchos."], ["Explain why the center does not describe either kind of day.", "Explica por qué el centro no describe ninguno de los dos tipos de día."], { data: "5, 5, 6, 20, 21, 21" }],
-      ["Taller de creación", ["Volunteers counted simulated makers at each workshop session.", "Los voluntarios contaron creadores simulados en cada sesión del taller."], ["Plan materials for a typical session and for the busiest one.", "Planea materiales para una sesión típica y para la más llena."], { data: "15, 16, 16, 17, 17, 18, 20, 25" }],
+      ["Actividad en la biblioteca", ["Volunteers counted visits to a library activity each day. Practice counts: 8, 10, 10, 12, 14, 18.", "Los voluntarios contaron las visitas a una actividad de la biblioteca cada día. Conteos de práctica: 8, 10, 10, 12, 14, 18."], ["Recommend how many chairs to set out, and explain who might be left without one.", "Recomienda cuántas sillas poner y explica quién podría quedarse sin una."], {}],
+      ["Prueba de uso del parque", ["Volunteers counted park visits. Weekdays were quiet and weekends were busy. Practice counts: 5, 5, 6, 20, 21, 21.", "Los voluntarios contaron visitas al parque. Entre semana hubo pocas y el fin de semana, muchas. Conteos de práctica: 5, 5, 6, 20, 21, 21."], ["Explain why the center does not describe either kind of day.", "Explica por qué el centro no describe ninguno de los dos tipos de día."], { data: "5, 5, 6, 20, 21, 21" }],
+      ["Taller de creación", ["Volunteers counted visits to each maker workshop. Practice counts: 15, 16, 16, 17, 17, 18, 20, 25.", "Los voluntarios contaron las visitas a cada taller de creación. Conteos de práctica: 15, 16, 16, 17, 17, 18, 20, 25."], ["Plan materials for a typical workshop and for the busiest one.", "Planea materiales para un taller típico y para el más lleno."], { data: "15, 16, 16, 17, 17, 18, 20, 25" }],
     ],
     changes: [
       ["max", 40, ["The busiest count was really 40.", "El conteo más alto fue en realidad 40."]],
@@ -354,14 +355,14 @@ export const MISSION_SETTINGS = {
   },
   "statistics-life": {
     settings: [
-      ["Minutos de lectura", ["Simulated reading minutes for several days. A few days were much longer.", "Minutos de lectura simulados de varios días. Unos días fueron mucho más largos."], ["Test the claim “We read about the same amount every day.”", "Pon a prueba la afirmación «Leemos casi lo mismo todos los días»."], {}],
-      ["Minutos de acertijos", ["Simulated puzzle minutes for several days. The days were very alike.", "Minutos de acertijos simulados de varios días. Los días fueron muy parecidos."], ["Decide whether one average is fair here, and use spread to prove it.", "Decide si un solo promedio es justo aquí y usa la dispersión para demostrarlo."], { data: "10, 12, 13, 13, 14, 16" }],
-      ["Minutos de arte", ["Simulated art minutes for several days. Some days had no art at all, and one had a lot.", "Minutos de arte simulados de varios días. Algunos días no hubo arte y un día hubo mucho."], ["Explain what the average hides about the days with zero minutes.", "Explica qué oculta el promedio sobre los días con cero minutos."], { data: "0, 0, 15, 20, 25, 60" }],
+      ["Minutos de lectura", ["Made-up students told us how long they read. Practice times in minutes: 5, 10, 10, 15, 20, 30.", "Unos estudiantes inventados dijeron cuánto leyeron. Tiempos de práctica en minutos: 5, 10, 10, 15, 20, 30."], ["Test the claim “We all read about the same amount.”", "Pon a prueba la afirmación «Todos leemos casi lo mismo»."], {}],
+      ["Minutos de acertijos", ["Made-up students told us how long they worked on puzzles. Practice times in minutes: 10, 12, 13, 13, 14, 16.", "Unos estudiantes inventados dijeron cuánto tiempo hicieron acertijos. Tiempos de práctica en minutos: 10, 12, 13, 13, 14, 16."], ["Decide whether one average is fair here, and use spread to prove it.", "Decide si un solo promedio es justo aquí y usa la dispersión para demostrarlo."], { data: "10, 12, 13, 13, 14, 16" }],
+      ["Minutos de arte", ["Made-up students told us how long they made art. Some made none. Practice times in minutes: 0, 0, 15, 20, 25, 60.", "Unos estudiantes inventados dijeron cuánto tiempo hicieron arte. Algunos no hicieron nada. Tiempos de práctica en minutos: 0, 0, 15, 20, 25, 60."], ["Explain what the average hides about the students with zero minutes.", "Explica qué oculta el promedio sobre los estudiantes con cero minutos."], { data: "0, 0, 15, 20, 25, 60" }],
     ],
     changes: [
-      ["max", 90, ["The longest day was really 90 minutes.", "El día más largo fue en realidad de 90 minutos."]],
-      ["add", 5, ["One more day is recorded: 5 minutes.", "Se anota un día más: 5 minutos."]],
-      ["min", 12, ["The shortest day was recorded wrong. It should be 12 minutes.", "El día más corto se anotó mal. Debe ser de 12 minutos."]],
+      ["max", 90, ["The longest time was really 90 minutes.", "El tiempo más largo fue en realidad de 90 minutos."]],
+      ["add", 5, ["One more student is added: 5 minutes.", "Se agrega un estudiante más: 5 minutos."]],
+      ["min", 12, ["The shortest time was recorded wrong. It should be 12 minutes.", "El tiempo más corto se anotó mal. Debe ser de 12 minutos."]],
     ],
   },
   synthesis: {

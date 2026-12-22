@@ -353,6 +353,8 @@ function drawStrip(e, ctx) {
       ctx.stroke();
     }
   }
+  // The split lines sit on the median and quartiles, so they wait for a miss.
+  if (e.tier < 2 && e.misses === 0) return;
   ctx.strokeStyle = "#ffd166";
   ctx.lineWidth = 2;
   ghostSplit(ctx, 0, n, step, 30);

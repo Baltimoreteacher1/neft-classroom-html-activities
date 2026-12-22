@@ -17,7 +17,7 @@ const PLATFORMS = [
 ];
 const CRYSTALS = [268, 505, 726];
 const CRYSTAL_Y = [350, 292, 358];
-const CREATURE_COLORS = ["#8ee8dc", "#ffb45c", "#e7a0ff", "#93b8ff"];
+const CREATURE_COLORS = ["#8ee8dc", "#ffb45c", "#f2a07b", "#93b8ff"];
 
 function randint(next, min, max) {
   return min + Math.floor(next() * (max - min + 1));
@@ -467,7 +467,7 @@ class PolyhedralForge extends EduWonderEngine {
 
     // Forge gate and the floating runes show the world is alive before input.
     ctx.strokeStyle = "#e8a64c"; ctx.lineWidth = 8; rounded(ctx, 737, 200, 122, 264, 24); ctx.stroke();
-    ctx.fillStyle = "#392c4d"; rounded(ctx, 757, 236, 82, 224, 18); ctx.fill();
+    ctx.fillStyle = "#2c3f4d"; rounded(ctx, 757, 236, 82, 224, 18); ctx.fill();
     ctx.fillStyle = "#ffcc74"; ctx.font = "700 17px system-ui"; ctx.textAlign = "center"; ctx.fillText(this.gateText, 798, 190);
 
     ctx.fillStyle = "#324563";
@@ -484,7 +484,7 @@ class PolyhedralForge extends EduWonderEngine {
     for (let i = 0; i < CRYSTALS.length; i++) {
       if (this.gemTaken[i]) continue;
       const y = CRYSTAL_Y[i] + Math.sin(this.frameCount * 0.06 + i) * 4;
-      ctx.fillStyle = i % 2 ? "#b98cff" : "#ffe58a";
+      ctx.fillStyle = i % 2 ? "#7ce2d5" : "#ffe58a";
       ctx.beginPath(); ctx.moveTo(CRYSTALS[i], y - 13); ctx.lineTo(CRYSTALS[i] + 10, y); ctx.lineTo(CRYSTALS[i], y + 13); ctx.lineTo(CRYSTALS[i] - 10, y); ctx.closePath(); ctx.fill();
     }
 

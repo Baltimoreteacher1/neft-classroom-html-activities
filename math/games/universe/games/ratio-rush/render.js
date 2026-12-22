@@ -17,6 +17,7 @@ import {
 } from "../../runtime/art.js";
 import { H, W } from "../../runtime/chrome.js";
 import { LANE_Y, MI, TICKS_PER_MIN } from "./levels.js";
+import { amountText, compareAmounts, timeFor } from "./math.js";
 import { focusStop, nextStop, stopAt } from "./rules.js";
 
 let hills;
@@ -155,23 +156,25 @@ export function drawTrain(ctx, x, y, o) {
   wheel(x - 56);
   wheel(x - 16);
   if (o.plate) {
-    plate(ctx, x - 112, y - 92, 112, 30, trim);
-    label(ctx, o.plate, x - 56, y - 77, 14, PAL.cream);
+    // Clear of the name under it.
+    plate(ctx, x - 112, y - 104, 112, 30, trim);
+    label(ctx, o.plate, x - 56, y - 89, 14, PAL.cream);
   }
   if (o.name) label(ctx, o.name, x - 35, y - 56, 12, PAL.cream);
 }
 
+/** Short enough to stand under the upper track, where a partner or rival train waits. */
 function signal(ctx, x, y, open, t) {
   ctx.fillStyle = "#2b3a52";
-  ctx.fillRect(x - 3, y - 110, 6, 110);
+  ctx.fillRect(x - 3, y - 70, 6, 70);
   ctx.fillStyle = "#16294a";
-  rr(ctx, x - 14, y - 132, 28, 44, 7);
+  rr(ctx, x - 14, y - 102, 28, 44, 7);
   ctx.fill();
   ctx.fillStyle = open
     ? PAL.ok
     : `rgba(217,115,78,${0.75 + 0.25 * Math.sin(t * 5)})`;
   ctx.beginPath();
-  ctx.arc(x, open ? y - 98 : y - 120, 8, 0, Math.PI * 2);
+  ctx.arc(x, open ? y - 68 : y - 90, 8, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -195,6 +198,29 @@ function crane(ctx, x, y, state, t) {
   ctx.fill();
 }
 
+/**
+ * The gate at the end of a branch, with the minute the student posted for it.
+ * It opens at that minute for a moment only, and turns green or red when its train arrives.
+ */
+function branchGate(ctx, x, y, posted, minutes, arrived, b, words) {
+  const right = !!posted && compareAmounts(posted, timeFor(b.rate, b.len)) === 0;
+  const since = posted ? minutes - posted.n / posted.d : -1;
+  const open = (since >= 0 && since < 0.4) || (arrived && right);
+  const color = arrived ? (right ? PAL.ok : PAL.terra) : PAL.gold;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(x, y + 6);
+  ctx.lineTo(x, y - 40);
+  ctx.moveTo(x, y - 36);
+  if (open) ctx.lineTo(x + 8, y - 66);
+  else ctx.lineTo(x - 34, y - 36);
+  ctx.stroke();
+  plate(ctx, x + 14, y - 76, 140, 28, color);
+  const time = posted ? amountText(posted) : "?";
+  label(ctx, `${words.opensAt} ${time} ${words.min}`, x + 84, y - 62, 12, PAL.cream);
+}
+
 function clockDial(ctx, x, y, minutes, label1) {
   plate(ctx, x - 52, y - 52, 104, 104, PAL.gold);
   ctx.strokeStyle = "rgba(244,236,216,0.5)";
@@ -211,6 +237,8 @@ function clockDial(ctx, x, y, minutes, label1) {
   ctx.stroke();
   label(ctx, `${Math.floor(minutes)} ${label1}`, x, y + 36, 13, PAL.cream);
 }
+
+const cellText = (n, words) => `${n} ${n === 1 ? words.cell : words.cells}`;
 
 /** @param {{words: Record<string, string>, lowfx: boolean}} view */
 export function draw(ctx, w, t, view) {
@@ -271,8 +299,8 @@ export function draw(ctx, w, t, view) {
         track(ctx, s.x, s.x + s.span, LANE_Y[lane], s.span / b.len / 4);
         plate(
           ctx,
-          px(s.x + s.span / 2) - 120,
-          LANE_Y[lane] - 76,
+          px(s.x + s.span / 2) - 60,
+          LANE_Y[lane] - 78,
           240,
           32,
           lane === 1 ? PAL.tealGlow : PAL.sage,
@@ -280,10 +308,23 @@ export function draw(ctx, w, t, view) {
         label(
           ctx,
           `${tag}: ${b.len} ${words.mi} · ${words.limit} ${b.rate.d} ${words.mi} : ${b.rate.t} ${words.min}`,
-          px(s.x + s.span / 2),
-          LANE_Y[lane] - 60,
+          px(s.x + s.span / 2) + 60,
+          LANE_Y[lane] - 62,
           13,
           PAL.cream,
+        );
+        const run = w.run?.stop === s.id ? w.run : null;
+        const at = run && (run.branch === lane ? run.youAt : run.themAt) >= 0;
+        const posted = run ? run.posted : s.posted;
+        branchGate(
+          ctx,
+          px(s.x + s.span) - 6,
+          LANE_Y[lane],
+          posted && (lane === 1 ? posted.upper : posted.lower),
+          run ? (w.tick - run.t0) / TICKS_PER_MIN : 0,
+          at || !!s.done,
+          b,
+          words,
         );
       }
       // Station with its gate.
@@ -307,7 +348,8 @@ export function draw(ctx, w, t, view) {
             carColor: "#24406b",
             cars: 1,
             spin: r ? r.them * 40 : 0,
-            name: words.rival,
+            // Mid-run the train passes the signs: a name over it would print on them.
+            name: r ? "" : words.rival,
           },
         );
       }
@@ -333,7 +375,7 @@ export function draw(ctx, w, t, view) {
       plate(ctx, px(s.x) - 10, y - 200, 190, 32, PAL.gold);
       label(
         ctx,
-        `${s.rate.d} ${words.mi} : ${s.rate.t} ${words.cells}`,
+        `${s.rate.d} ${words.mi} : ${cellText(s.rate.t, words)}`,
         px(s.x) + 85,
         y - 184,
         14,
@@ -341,7 +383,7 @@ export function draw(ctx, w, t, view) {
       );
     }
     if (s === active && !w.run)
-      label(ctx, words.stopHere, px(s.x) + 20, y - 148, 13, PAL.gold);
+      label(ctx, words.stopHere, px(s.x) + 82, y - 80, 13, PAL.gold);
   }
 
   // Exit tunnel.
@@ -377,12 +419,12 @@ export function draw(ctx, w, t, view) {
   let plateText = "";
   if (s?.kind === "couple")
     plateText = `${s.gear.d} ${words.mi} : ${s.gear.t} ${words.min}`;
-  if (s?.kind === "depot") plateText = `${s.cells} ${words.cells}`;
+  if (s?.kind === "depot") plateText = cellText(s.cells, words);
   drawTrain(ctx, px(tr.x), y, {
     spin: px(tr.x) / 9,
     plate: plateText,
     lamp: true,
-    name: words.you,
+    name: w.run?.kind === "junction" ? "" : words.you,
   });
 
   // Minute ticks: where each train was at each whole minute of the run.
@@ -411,15 +453,11 @@ export function drawOverlay(ctx, w, words) {
   if (w.run && w.train.mode === "run")
     clockDial(ctx, 70, H - 90, (w.tick - w.run.t0) / TICKS_PER_MIN, words.min);
   if (w.budget >= 0) {
-    plate(ctx, W - 190, H - 46, 178, 34, PAL.gold);
-    label(
-      ctx,
-      `${words.cellsLeft}: ${w.budget}`,
-      W - 101,
-      H - 29,
-      15,
-      PAL.cream,
-    );
+    // Under the tool buttons, clear of the captions along the bottom.
+    const text = `${words.cellsLeft}: ${w.budget}`;
+    const wide = text.length * 8 + 24;
+    plate(ctx, W - wide - 12, 66, wide, 34, PAL.gold);
+    label(ctx, text, W - 12 - wide / 2, 83, 15, PAL.cream);
   }
 }
 
@@ -433,6 +471,8 @@ export function drawInvestigation(ctx, mv, cw, ch, words) {
   const colors = [PAL.tealGlow, PAL.gold];
   mv.worlds.forEach((w, i) => {
     const s = stopAt(w, s0.id);
+    // Only a run that has happened is drawn: the graph records it, never predicts it.
+    if (!s.ran || (s.kind === "junction" && !s.branch)) return;
     if (s.kind === "couple")
       series.push({
         rate: s.gear,
@@ -457,6 +497,10 @@ export function drawInvestigation(ctx, mv, cw, ch, words) {
         len: (s.cells * s.rate.d) / s.rate.t,
       });
   });
+  if (!series.length) {
+    label(ctx, words.runFirst, cw / 2, ch / 2, 15, PAL.cream);
+    return;
+  }
   if (s0.kind === "couple")
     series.push({
       rate: s0.partner,

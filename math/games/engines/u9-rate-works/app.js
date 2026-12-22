@@ -636,6 +636,14 @@ async function runOrder(ch, raw) {
   await world.emit(m.id, ch.k * turns);
   busy = false;
   if (g.ok) {
+    // The last try's rows no longer describe the crane; show this shift instead.
+    const rows = els.screen.querySelectorAll(".rw-runs tbody tr");
+    g.runs.forEach((r, i) => {
+      if (!rows[i]) return;
+      rows[i].className = "ok";
+      rows[i].cells[2].textContent = fmt(r.made);
+      rows[i].cells[3].textContent = "✓ right";
+    });
     state.restored = [...new Set([...restoredIds(), m.id])];
     await world.sail();
     await world.restore(m.id);
@@ -716,6 +724,14 @@ async function runCrane(ch, input) {
   }
   busy = false;
   if (g.ok) {
+    // The last try's rows no longer describe the crane; show this shift instead.
+    const rows = els.screen.querySelectorAll(".rw-runs tbody tr");
+    g.runs.forEach((r, i) => {
+      if (!rows[i]) return;
+      rows[i].className = "ok";
+      rows[i].cells[2].textContent = fmt(r.made);
+      rows[i].cells[3].textContent = "✓ right";
+    });
     state.restored = [...new Set([...restoredIds(), m.id])];
     await world.sail();
     await world.restore(m.id);

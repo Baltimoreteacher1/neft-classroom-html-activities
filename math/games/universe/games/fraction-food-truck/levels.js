@@ -1,8 +1,8 @@
 // Fraction Food Truck — the kitchens and their orders. No DOM.
 //
 // One kitchen per level, a ticket rail of orders. Each order is portioned at
-// the serving station and the result is physical: bowls fill one portion at a
-// time from the batch, so a wrong count leaves bowls short or soup in the pot.
+// the serving station and the result is physical: too few servings leave soup in
+// the pot; too many spread the batch so thin that every bowl is under its line.
 //
 //   count  how many servings of size p does a batch t make?   (t ÷ p)
 //   share  t shared equally on n plates: how much on each?    (t ÷ n)
@@ -50,7 +50,7 @@ export const LEVELS = [
   },
 ];
 
-export const STATIONS = { ticket: 160, pantry: 360, serve: 640, counter: 860 };
+export const STATIONS = { ticket: 390, pantry: 360, serve: 640, counter: 860 };
 
 export function createWorld(index, seed) {
   const L = LEVELS[index];

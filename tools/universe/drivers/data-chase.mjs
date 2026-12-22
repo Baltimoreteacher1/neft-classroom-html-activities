@@ -1,8 +1,8 @@
 // Browser driver for The Data Chase: level 1 "The Tip" through the real
 // interface. Movement is real ticks (run, and jump up to rooftop sources);
 // every interview and every desk choice is a real Use or a real click. The
-// one-person question goes first (one source, tagged), then the class
-// question, all ten interviews, and the histogram.
+// one-person question goes first (one source, one dot, tagged), then the class
+// question, all ten interviews, and the histogram, whose bars are typed in.
 
 const MOVE = `(tx, ty) => {
   const g = window.__universe;
@@ -56,6 +56,7 @@ export async function drive({ host, u, fail, axe }) {
   await host.getByRole("button", { name: "How long was Mr. Okafor's commute today?" }).click();
   const one = await u(() => window.__universe.world.sources.length);
   if (one !== 1) fail(`a one-person question opened ${one} sources`);
+  if (!(await interviewAll())) return;
   const tag = await u(
     () => window.__universe.evidence.events.filter((e) => e.misconception).at(-1)?.misconception,
   );
@@ -71,9 +72,20 @@ export async function drive({ host, u, fail, axe }) {
   if ((await u(() => window.__universe.world.notebook.length)) !== 10)
     return fail("the notebook does not hold ten values");
   if (!(await desk(1))) return;
-  await host.locator("#panel").getByRole("button", { name: "5", exact: true }).click();
-  await host.locator("#panel").getByRole("button", { name: "20–25" }).click();
-  if (!(await u(() => window.__universe.world.desks[1].done)))
-    return fail("20–25 with bins of 5 was not accepted");
+  const publish = async (counts, peak) => {
+    await host.locator("#panel").getByRole("button", { name: "5", exact: true }).click();
+    const boxes = host.locator("#panel input");
+    for (const [i, v] of [...counts, peak].entries()) await boxes.nth(i).fill(String(v));
+    await host.locator("#panel").getByRole("button", { name: "Publish" }).click();
+  };
+  const done = () => u(() => window.__universe.world.desks[1].done);
+  await publish([1, 2, "", 2, 2], 20);
+  if ((await u(() => window.__universe.mode)) !== "panel") fail("a blank bar was published");
+  await axe("graphics desk");
+  await publish([2, 2, 3, 2, 1], 20);
+  if (await done()) fail("a histogram that miscounts was accepted");
+  if (!(await desk(1))) return;
+  await publish([1, 2, 3, 2, 2], 20);
+  if (!(await done())) return fail("the right histogram with bins of 5 was not accepted");
   await u(() => window.__universe.stepFrames(10, 0));
 }

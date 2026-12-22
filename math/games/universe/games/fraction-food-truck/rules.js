@@ -3,21 +3,36 @@
 // Player action -> mathematics -> state change -> visible result:
 //   set "4 bowls" for 3 cups of soup in 3/4-cup portions and serve -> the
 //   ladle takes 3/4 cup from the pot for each bowl in turn -> every bowl full
-//   and the pot empty; with 5 bowls the last one gets nothing, with 3 a bowl's
-//   worth of soup stays in the pot.
+//   and the pot empty; with 5 bowls the same soup is spread over all five and
+//   each is under its line; with 3, soup stays in the pot.
 
 import { stepBody } from "../../runtime/physics.js";
 import { FLOOR } from "./levels.js";
-import { div, eq, F, isZero, mul, portions, serveCount, slipOf, sub, text } from "./math.js";
+import {
+  div,
+  eq,
+  F,
+  isZero,
+  mul,
+  portionOut,
+  portions,
+  serveShare,
+  slipOf,
+  sub,
+  text,
+} from "./math.js";
 
 export const LADLE_TICKS = 34;
 
 export const order = (w) => w.orders[w.current] || null;
 
+/** Tries that missed on the order now on the ticket: help opens only after one. */
+export const missesOn = (w) => w.served.filter((s) => s.order === w.current && !s.ok).length;
+
 /** The amount each serving should get, and how many servings, for the order as answered. */
 function plan(o, a) {
-  if (o.kind === "share") return serveCount(o.total, a.each, o.plates);
-  return serveCount(o.total, o.portion, a.count);
+  if (o.kind === "share") return serveShare(o.total, a.each, o.plates);
+  return portionOut(o.total, o.portion, a.count);
 }
 
 function judge(o, a, result) {
@@ -47,12 +62,26 @@ function finish(w, ev) {
   const o = order(w);
   const ok = s.ok;
   const answer = o.kind === "share" ? s.each : F(s.count);
-  const shortBowls = s.got.filter((g) => !eq(g, s.full)).length;
+  const short = s.got.some((g) => !eq(g, s.full));
+  const share = o.kind === "share";
+  // A miss says what happened, never how much is missing or left: that number
+  // plus the guess would be the answer.
+  const vars = ok
+    ? { answer: text(answer), rest: text(s.rest) }
+    : { answer: text(answer), portion: text(s.full) };
   ev.push({
     type: "outcome",
     ok,
-    key: ok ? (o.kind === "full" ? "fullOk" : "served") : shortBowls ? "short" : "leftover",
-    vars: { answer: text(answer), rest: text(s.rest), short: shortBowls },
+    key: ok
+      ? o.kind === "full"
+        ? "fullOk"
+        : "served"
+      : short
+        ? share
+          ? "shortShare"
+          : "short"
+        : "leftover",
+    vars,
     mechanic:
       o.kind === "share"
         ? "share-division"

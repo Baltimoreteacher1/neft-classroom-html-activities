@@ -82,7 +82,7 @@ export function mountRoom(
 
   function frame() {
     panel.innerHTML = `<div class="lw-head"><p class="lw-eyebrow">${esc(t("eyebrow"))}</p><h3 class="lw-title" id="room-${esc(data.id)}-h">${esc(t("title"))}</h3><p class="lw-lede">${esc(t("lede"))}</p></div>
-<div class="lw-viewport lw-viewport--room"><div class="lw-stage" data-lw-stage></div><div class="lw-poster" data-lw-poster><button type="button" class="lw-btn lw-btn--primary" data-lw-open>${esc(t("open"))}</button><p class="lw-note" data-lw-note aria-live="polite"></p></div></div>
+<div class="lw-viewport lw-viewport--room">${data.cover ? `<img class="lw-poster-img" data-lw-poster-img src="/lp/assets/pictures/${esc(data.cover)}" width="640" height="400" alt="" loading="lazy" decoding="async">` : ""}<div class="lw-stage" data-lw-stage></div><div class="lw-poster${data.cover ? " lw-poster--art" : ""}" data-lw-poster><button type="button" class="lw-btn lw-btn--primary" data-lw-open>${esc(t("open"))}</button><p class="lw-note" data-lw-note aria-live="polite"></p></div></div>
 <div class="lw-controls" data-lw-controls hidden><button type="button" class="lw-btn lw-btn--ghost" data-lw-reset>${esc(t("reset"))}</button><button type="button" class="lw-btn lw-btn--ghost" data-lw-hide>${esc(t("hide"))}</button></div>
 <p class="lw-now" data-lw-now aria-live="polite"></p>
 <ul class="lw-cast" data-lw-cast></ul>`;
@@ -101,6 +101,8 @@ export function mountRoom(
   }
   function poster(note = "") {
     q("[data-lw-poster]").hidden = !!stage;
+    const art = q("[data-lw-poster-img]");
+    if (art) art.hidden = !!stage;
     q("[data-lw-controls]").hidden = !stage;
     const open = q("[data-lw-open]");
     if (!webglAvailable()) {

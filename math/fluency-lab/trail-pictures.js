@@ -962,8 +962,9 @@ export function handleModelTap(target) {
   return false;
 }
 // Exponents print as superscripts and fractions render stacked vertically.
+// A minus belongs to the fraction only when it touches the number: "−1/3" is negative, "2/3 − 1/3" subtracts.
 const FRAC_PATTERN =
-  /(^|[^\w/])(?:([−-]?\s*\d{1,4})|([a-zA-Z]))\/(?:(\d{1,4})|([a-zA-Z]))(?=[^\w/]|$)/g;
+  /(^|[^\w/])(?:([−-]?\d{1,4})|([a-zA-Z]))\/(?:(\d{1,4})|([a-zA-Z]))(?=[^\w/]|$)/g;
 
 export const formatVerticalFractions = (html) =>
   String(html)
@@ -972,7 +973,7 @@ export const formatVerticalFractions = (html) =>
       if (idx % 2 === 1) return part;
       return part.replace(FRAC_PATTERN, (full, lead, nDigits, nVar, dDigits, dVar) => {
         if (nVar && dVar) return full;
-        const numText = (nDigits ? nDigits.replace(/\s+/g, "") : nVar);
+        const numText = (nDigits || nVar);
         const denText = dDigits || dVar;
         if (!denText || denText === "0") return full;
         const spoken = `${numText.replace("-", "negative ").replace("−", "negative ")} over ${denText}`;
