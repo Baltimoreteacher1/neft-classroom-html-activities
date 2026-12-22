@@ -2776,7 +2776,9 @@ async function main() {
       const extra = checkArgs[c] ? `  [lessons: ${checkArgs[c].join(" ")}]` : "";
       console.log(`  ${c}${extra}${after.length ? `  (after ${after.join(", ")})` : ""}`);
     }
-    process.exit(0);
+    // Return, never process.exit(): exiting drops lines a busy pipe has not taken
+    // yet, and validate:gate-coverage then reads the cut list as missing checks.
+    return;
   }
 
   /* --- Preflight: the tree must match the lockfile --------------------------
