@@ -35,6 +35,10 @@ export const CSS = `
 .caption #line{flex:1}
 .objective small{font-size:max(14px,.76em)}
 .frame[data-view=wide] .toast{top:76px}
+.frame[data-view=stack] .hud{grid-template-columns:minmax(0,1fr) auto}
+.frame[data-view=stack] .objective{min-width:0}
+.frame[data-view=stack] .bar .set{flex-wrap:wrap;justify-content:center;max-width:100%}
+@media(max-width:400px){.frame[data-view=stack] .bar{gap:6px;padding:8px 4px}.frame[data-view=stack] .bar select{min-width:0;width:3.2em;padding:2px}}
 .lessons{margin:.9em 0 .5em}
 .titleblock .lessons button,.titleblock .levels button{padding:6px 12px}
 :host([data-contrast]) .bar,:host([data-contrast]) .bar p,:host([data-contrast]) .bar input,:host([data-contrast]) .bar select{background:#000;color:#fff;border-color:#fff}

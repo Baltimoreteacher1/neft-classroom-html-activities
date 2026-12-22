@@ -86,6 +86,8 @@ export function place(view, w, cover = false) {
     x += r.w[i] + gap;
   });
   r.x1 = x - gap;
+  // On a short phone the sign moves up, clear of the rail.
+  if (!wide && rail) L.sign.y = Math.min(L.sign.y, r.up - r.s * 0.75 - 24);
   r.x.length = r.w.length = cells.length;
   // The shelf.
   const shelf = shelfOf(k);
@@ -136,7 +138,7 @@ export function targets(w, l) {
     o.drag = drag;
     list.push(o);
   };
-  if (w.phase === "run" || (w.phase === "judged" && w.ok)) return list;
+  if (w.phase !== "set") return list;
   if (k.k === "guess") add("town", l.town.x - 14, l.town.y - 10, l.town.w + 28, l.town.h + 22);
   if (k.k === "write") {
     add("b", l.plate.x - 74, l.plate.y - 34, 84, 74);
@@ -150,17 +152,16 @@ export function targets(w, l) {
       else add(`row${i}`, l.lamp.x - 120, l.lamp.y - u - half, 240, half * 2);
     });
   const r = l.rail;
-  const low = w.phase === "judged";
-  const y = low ? r.down : r.up;
-  const q = low ? r.q : 1;
-  const sx = (x) => l.cx + (x - l.cx) * q;
+  const y = r.up;
+  const q = 1;
+  const sx = (x) => x;
   if (k.k === "fill" || k.k === "order") k.cells.forEach((c, i) => c === null && w.cells[i] !== null && add(`cell${i}`, sx(r.x[i]), y - (r.s * q) / 2, r.w[i] * q, r.s * q));
   if (k.k === "ring" || k.k === "order") {
     const [a, b] = w.ring || [0, w.cells.length - 1];
     add("open", sx(r.x[a]) - 24 * q, y - r.s * q * 0.72, 26 * q, r.s * q * 1.44);
     add("close", sx(r.x[b] + r.w[b]) - 2, y - r.s * q * 0.72, 26 * q, r.s * q * 1.44);
   }
-  if (w.phase === "set" || k.k === "build") l.shelf.forEach((s, i) => add(`part${i}`, s.x, s.y, s.w, s.h));
+  l.shelf.forEach((s, i) => add(`part${i}`, s.x, s.y, s.w, s.h));
   return list;
 }
 /** The gap a part would drop into at (x, y): the nearest that takes its kind, or -1. */

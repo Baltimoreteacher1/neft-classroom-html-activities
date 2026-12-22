@@ -10,7 +10,7 @@ const at = (p) => fileURLToPath(new URL(`../../math/games/universe/${p}`, import
 const game = (f) => import(at(`games/power-plant/${f}.js`));
 const { IN, Simulation } = await import(at("runtime/sim.js"));
 const { Timeline } = await import(at("runtime/timeline.js"));
-const { createWorld, generate, LEVELS, redeal, rings, TOWN } = await game("levels");
+const { createWorld, generate, LEVELS, redealTo, rings, TOWN } = await game("levels");
 const R = await game("rules");
 const M = await game("math");
 const P = await game("place");
@@ -200,9 +200,7 @@ function play(g, s) {
   return g.log.slice(from).find((e) => e.type === "outcome");
 }
 const clear = (g) => {
-  const w = g.sim.world;
-  if (w.phase === "judged") send(g, { type: "again" });
-  while (g.sim.world.row.length) send(g, { type: "take", i: 0 });
+  if (g.sim.world.phase === "judged") send(g, { type: "again" });
 };
 
 test("the independent reader itself", () => {
@@ -358,7 +356,7 @@ test("every accepted answer is accepted, and every other one is a miss of its tr
           if (e.ok) continue;
           if (k0.k === "guess") {
             assert.equal(e.key, s.v > k0.t ? "openDark" : "openFew", say);
-            assert.equal(e.vars.d, Math.abs(s.v - k0.t), say);
+            assert.deepEqual(Object.keys(e.vars), ["more"], say);
           } else if (e.key === "few" || e.key === "many") {
             assert.equal(e.vars.l, s.v, say);
             assert.equal(e.vars.d, Math.abs(s.v - k0.t), say);
@@ -399,19 +397,19 @@ test("the usual mistakes play out in their own way, are tagged, and can be put r
   ));
   assert.deepEqual([e.key, e.vars.l, e.vars.d], ["few", 27, 54]);
   clear(g);
-  assert.ok(play(g, { acts: [3, 3, 3, 3].map((v) => ({ type: "add", v })) }).ok);
+  const p = R.round(g.sim.world);
+  assert.ok(
+    play(
+      g,
+      settings(p).find((x) => x.v === p.t),
+    ).ok,
+  );
   // Windows opened for base × exponent.
   ({ g, e } = trap(3, 1, [{ type: "n", n: 10 }]));
-  assert.deepEqual(
-    [e.key, e.misconception, e.vars.l, e.vars.d],
-    ["openFew", "exponent-as-multiplication", 32, 22],
-  );
+  assert.deepEqual([e.key, e.misconception], ["openFew", "exponent-as-multiplication"]);
   // Left to right: 5 + 2 × 3² read as 63.
   ({ g, e } = trap(7, 1, [{ type: "n", n: 63 }]));
-  assert.deepEqual(
-    [e.key, e.misconception, e.vars.l, e.vars.d],
-    ["openDark", "order-of-operations-left-to-right", 23, 40],
-  );
+  assert.deepEqual([e.key, e.misconception], ["openDark", "order-of-operations-left-to-right"]);
   const old = JSON.stringify(R.round(g.sim.world).cells);
   send(g, { type: "again" });
   const k = R.round(g.sim.world);
@@ -427,15 +425,6 @@ test("the usual mistakes play out in their own way, are tagged, and can be put r
     [e.ok, e.key, e.misconception],
     [false, "few", "order-of-operations-left-to-right"],
   );
-});
-
-test("after a miss the parts stay where they were put, and a change is allowed at once", () => {
-  const g = start(0);
-  play(g, { acts: [{ type: "add", v: 3 }] });
-  assert.deepEqual([g.sim.world.phase, g.sim.world.row.length], ["judged", 1]);
-  send(g, { type: "add", v: 3 });
-  assert.deepEqual([g.sim.world.phase, g.sim.world.row.length], ["set", 2]);
-  assert.ok(play(g, { acts: [] }).ok);
 });
 
 test("the lever refuses what is not finished, and says why without a verdict", () => {
@@ -487,18 +476,190 @@ test("arrow keys alone can play, and both ends of the ring always rest on someth
     }
 });
 
-test("a missed guess always brings other numbers", () => {
-  for (const index of [3, 7])
-    for (let d = 0; d < 60; d++) {
-      const w = createWorld(index, 2, d);
+// ---------- what a miss may show, and what comes after it ----------
+const answerOf = (k) => JSON.stringify([k.t, k.cells, k.row, k.plate]);
+/** A wrong but complete setting of the round in hand. */
+const wrong = (w) =>
+  settings(R.round(w)).find((s) => s.v !== R.round(w).t && (!s.row || s.row.length));
+/** Solve rounds until round r is in hand. */
+function walk(g, r) {
+  while (g.sim.world.at < r) {
+    const k = R.round(g.sim.world);
+    const hit = settings(k).find(
+      (x) => x.v === k.t && !(k.way && g.sim.world.used.some(([b]) => b === x.row[0])),
+    );
+    assert.ok(play(g, hit).ok);
+    send(g, { type: "next" });
+  }
+}
+
+test("1: a missed guess shows no value, no working and no count", () => {
+  const g = start(7);
+  const e = play(g, { acts: [{ type: "n", n: 1 }] });
+  const w = g.sim.world;
+  assert.deepEqual([e.ok, w.hid, w.marks.length], [false, 1, 0]);
+  assert.ok(!g.log.some((x) => x.type === "part"), "the working was shown part by part");
+  for (const lang of ["en", "es"])
+    for (const key of ["openDark", "openFew"]) assert.ok(!/\{[ldn]\}/.test(STRINGS[lang][key]));
+  const right = start(7);
+  assert.ok(play(right, { acts: [{ type: "n", n: 18 }] }).ok);
+  assert.ok(right.log.some((x) => x.type === "part"));
+});
+
+test("2, 3: after a miss every round asks something else, also after a rewind or a restart", () => {
+  LEVELS.forEach((lv, index) => {
+    for (let r = 0; r < lv.slots.length; r++) {
+      const g = start(index);
+      walk(g, r);
+      const before = g.sim.snapshot();
+      const k = structuredClone(R.round(g.sim.world));
+      const bad = wrong(g.sim.world);
+      const say = `${lv.id} round ${r}`;
+      assert.equal(play(g, bad).ok, false, say);
+      // Nothing but "try new numbers" moves the station now.
+      const held = g.sim.snapshot();
+      for (const a of bad.acts) send(g, a);
+      send(g, { type: "commit" });
+      run(g, 1, IN.RIGHT);
+      run(g, 500);
+      const then = JSON.parse(held);
+      for (const key of ["phase", "row", "cells", "ring", "n", "b", "e", "at"])
+        assert.deepEqual(g.sim.world[key], then[key], `${say} ${key}`);
+      send(g, { type: "again" });
+      const now = structuredClone(R.round(g.sim.world));
+      assert.notEqual(answerOf(now), answerOf(k), say);
+      assert.notEqual(now.t, k.t, say);
+      assert.equal(wanted(now), now.t, say);
+      assert.equal(g.sim.world.misses, 1, say);
+      // The Time Machine, or a saved spot from before the miss: the saved count deals again.
+      const missed = [];
+      missed[r] = 1;
+      g.sim.restore(before);
+      send(g, { type: "redeal", go: missed });
+      assert.deepEqual(R.round(g.sim.world), now, say);
+      assert.equal(g.sim.world.misses, 1, say);
+      // Restart and level select build the world from the same count.
+      const fresh = createWorld(index, 5, 0, missed);
+      assert.notEqual(fresh.rounds[r].t, k.t, say);
+    }
+  });
+});
+
+test("2: miss after miss never repeats the last answer, and every deal can be solved", () => {
+  LEVELS.forEach((lv, index) => {
+    for (let d = 0; d < 4; d++)
+      for (let r = 0; r < lv.slots.length; r++) {
+        const w = createWorld(index, 2, d);
+        w.at = r;
+        const missed = [];
+        for (let n = 1; n <= 12; n++) {
+          const old = w.rounds[r].t;
+          missed[r] = n;
+          assert.ok(redealTo(w, missed), `${lv.id} ${r}`);
+          assert.notEqual(w.rounds[r].t, old);
+          for (const k of w.rounds.slice(r)) {
+            assert.equal(wanted(k), k.t, JSON.stringify(k));
+            if (k.k !== "order")
+              assert.ok(
+                settings(k).some((s) => s.v === k.t),
+                JSON.stringify(k),
+              );
+          }
+        }
+      }
+  });
+});
+
+test("2: a saved spot from before this fix still loads and is dealt on", () => {
+  const w = createWorld(7, 5);
+  for (const key of ["go", "seed", "hid"]) delete w[key];
+  assert.ok(redealTo(w, [1]));
+  assert.notEqual(w.rounds[0].t, 18);
+});
+
+test("4: no light before the lever, on the first towns too", () => {
+  for (let d = 0; d < 30; d++)
+    for (const k of createWorld(0, 1, d).rounds) assert.equal(k.live, undefined);
+  const src = readFileSync(at("games/power-plant/render.js"), "utf8");
+  assert.match(src, /optics\(ctx, l, s\.m, chain, w\.row\.length \? 1 : chain\.length/);
+});
+
+test("every dealt round can be solved, ways and all, over many seeds and misses", () => {
+  let x = 9;
+  const rnd = (n) => (x = (x * 1103515245 + 12345) % 2147483648) % n;
+  LEVELS.forEach((lv, index) => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const w = createWorld(index, seed, seed % 3);
+      const missed = [];
       for (let r = 0; r < w.rounds.length; r++) {
         w.at = r;
-        const old = JSON.stringify(w.rounds[r].cells);
-        redeal(w);
-        assert.notEqual(JSON.stringify(w.rounds[r].cells), old);
-        assert.equal(wanted(w.rounds[r]), w.rounds[r].t);
+        for (let n = rnd(4); n > 0; n--) {
+          missed[r] = (missed[r] | 0) + 1;
+          redealTo(w, missed);
+        }
+        const k = w.rounds[r];
+        const say = `${lv.id} seed ${seed} round ${r} ${JSON.stringify(k)}`;
+        if (k.way) {
+          if (k.way === 1) w.used = [];
+          const left = k.sup.flatMap((b) =>
+            [1, 2, 3, 4, 5, 6]
+              .filter((e) => b ** e === k.t)
+              .filter(() => !w.used.some(([u]) => u === b))
+              .map((e) => [b, e]),
+          );
+          let need = 1;
+          while (lv.slots[r + need] === "again") need++;
+          assert.ok(left.length >= need, `${left.length} ways left, ${need} wanted: ${say}`);
+          w.used.push(left[rnd(left.length)]);
+        } else if (k.k === "order") assert.equal(value(textOf(k.want, k.wantRing)), k.t, say);
+        else
+          assert.ok(
+            settings(k).some((s) => s.v === k.t),
+            say,
+          );
       }
     }
+  });
+});
+
+test("rings: no fixed pair of ends wins often, and a miss asks for two in a row", () => {
+  const index = LEVELS.findIndex((l) => l.id === "bracket-ring");
+  const wins = new Map();
+  let pulls = 0;
+  for (let seed = 1; seed <= 500; seed++)
+    for (const k of createWorld(index, seed, 1).rounds) {
+      pulls++;
+      // Ends by cell, and by their place in the list of rings the arrow keys walk.
+      rings(k.cells).forEach((ring, i) => {
+        if (value(textOf(k.cells, ring)) !== k.t) return;
+        for (const key of [`cells ${ring}`, `place ${i}`]) wins.set(key, (wins.get(key) | 0) + 1);
+      });
+    }
+  for (const [key, n] of wins) assert.ok(n / pulls < 0.25, `${key}: ${n} of ${pulls}`);
+  const places = createWorld(index, 1).rounds.map((k) =>
+    String(rings(k.cells).find((g) => value(textOf(k.cells, g)) === k.t)),
+  );
+  assert.equal(new Set(places).size, 4, "the first rails ask for four different places");
+
+  const g = start(index);
+  const solve = () => {
+    const k = R.round(g.sim.world);
+    return play(
+      g,
+      settings(k).find((s) => s.v === k.t),
+    );
+  };
+  assert.equal(play(g, { acts: [] }).ok, false);
+  send(g, { type: "again" });
+  assert.equal(solve().key, "okOnce");
+  assert.deepEqual([g.sim.world.at, g.sim.world.solved], [0, 0]);
+  const first = R.round(g.sim.world).t;
+  send(g, { type: "next" });
+  assert.deepEqual([g.sim.world.at, g.sim.world.owe], [0, 1]);
+  assert.notEqual(R.round(g.sim.world).t, first);
+  assert.ok(solve().ok);
+  send(g, { type: "next" });
+  assert.deepEqual([g.sim.world.at, g.sim.world.solved, g.sim.world.owe], [1, 1, 1]);
 });
 
 test("someone who only guesses rarely gets through", () => {

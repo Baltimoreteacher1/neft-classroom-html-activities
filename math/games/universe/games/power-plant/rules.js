@@ -1,7 +1,7 @@
 // Power Plant — what happens when parts are set and the lever is pulled. No DOM.
 
 import { IN } from "../../runtime/sim.js";
-import { LEVELS, redeal, rings, setUp, TOWN } from "./levels.js";
+import { LEVELS, owed, redealTo, rings, setUp, TOWN } from "./levels.js";
 import { face, kindOf, leftToRight, parseWhole, power, powersAsTimes, ringFits, run, runRow, wellFormed } from "./math.js";
 
 /** Ticks: reading one operation, one part sliding into the beam, the flight to the town. */
@@ -53,8 +53,9 @@ function judge(w, res) {
     if (w.n === res.v) return { ok: true, key: "okGuess", vars };
     const times = w.n === powersAsTimes(w.cells, w.ring);
     const left = !w.ring && w.cells.length > 1 && w.n === leftToRight(w.cells);
-    vars.more = times ? "whyTimes" : left ? "whyLeft" : w.ring && w.n === run(w.cells).v ? "whyRing" : "";
-    return { ok: false, key: w.n > light ? "openDark" : "openFew", vars, tag: times ? "exponent-as-multiplication" : left ? "order-of-operations-left-to-right" : undefined };
+    // No number the machine made: it would be the answer.
+    const more = times ? "whyTimes" : left ? "whyLeft" : w.ring && w.n === run(w.cells).v ? "whyRing" : "";
+    return { ok: false, key: w.n > light ? "openDark" : "openFew", vars: { more }, tag: times ? "exponent-as-multiplication" : left ? "order-of-operations-left-to-right" : undefined };
   }
   if (res.v === k.t) return { ok: true, key: k.way ? "okWay" : "okLight", vars };
   if (res.err) return { ok: false, key: res.err, vars };
@@ -73,6 +74,9 @@ function judge(w, res) {
   return { ok: false, key: light < k.t ? "few" : "many", vars, tag: times ? "exponent-as-multiplication" : left ? "order-of-operations-left-to-right" : undefined };
 }
 
+/** Would the lever, pulled now, light the town as asked? */
+export const passes = (w) => judge(w, plan(w)).ok;
+
 /** Plain text of what was set, for the evidence log. */
 export const written = (w) => {
   const k = round(w);
@@ -88,7 +92,8 @@ function settle(w, ev) {
   w.phase = "judged";
   w.t = 0;
   w.ok = j.ok ? 1 : 0;
-  if (j.ok) {
+  if (j.ok && w.owe > 1) j.key = "okOnce";
+  else if (j.ok) {
     w.solved++;
     if (round(w).way) w.used.push([w.row[0], w.row.length]);
   } else w.misses++;
@@ -96,10 +101,18 @@ function settle(w, ev) {
 }
 
 function next(w, ev) {
-  if (w.at + 1 < w.rounds.length) {
+  if (w.owe > 1) {
+    // The first of two: another rail for the same lantern.
+    const want = [];
+    want[w.at] = w.go[w.at] + 1;
+    redealTo(w, want);
+    w.owe = 1;
+    ev.push({ type: "round", again: 1 });
+  } else if (w.at + 1 < w.rounds.length) {
     w.at++;
-    w.misses = 0;
     setUp(w);
+    w.misses = w.go?.[w.at] | 0;
+    w.owe = w.go ? owed(w) : 1;
     ev.push({ type: "round" }, { type: "checkpoint", id: `r${w.at}` });
   } else if (!w.over) {
     w.over = 1;
@@ -107,19 +120,13 @@ function next(w, ev) {
   }
 }
 
-/** After a miss everything stays where the student put it; only the light goes back. */
+/** A miss has shown what it shows: the same idea comes back with other numbers. */
 function again(w, ev) {
   if (w.phase !== "judged" || w.ok) return;
-  if (round(w).k === "guess") {
-    redeal(w);
-    ev.push({ type: "round", fresh: 1 });
-    return;
-  }
-  w.phase = "set";
-  w.t = 0;
-  w.marks = [];
-  w.light = 0;
-  ev.push({ type: "again" });
+  const want = [];
+  want[w.at] = (w.go?.[w.at] | 0) + 1;
+  redealTo(w, want);
+  ev.push({ type: "round", fresh: 1 });
 }
 
 export const holes = (w) => round(w).cells.flatMap((c, i) => (c === null ? [i] : []));
@@ -157,14 +164,13 @@ function step(w, mask, prev, ev) {
     if (w.t >= w.end) settle(w, ev);
     return;
   }
-  if (w.phase === "judged" && w.ok) {
-    if (w.t >= (w.at + 1 < w.rounds.length ? LINGER : LAST)) next(w, ev);
+  if (w.phase === "judged") {
+    if (w.ok && w.t >= (w.at + 1 < w.rounds.length ? LINGER : LAST)) next(w, ev);
     return;
   }
   const keys = mask & (IN.LEFT | IN.RIGHT | IN.UP | IN.DOWN);
   w.hold = keys && keys === (prev & (IN.LEFT | IN.RIGHT | IN.UP | IN.DOWN)) ? w.hold + 1 : 0;
   if (!keys || (w.hold && (w.hold < 24 || w.hold % 5))) return;
-  if (w.phase === "judged") again(w, ev);
   const dx = keys & IN.RIGHT ? 1 : keys & IN.LEFT ? -1 : 0;
   const dy = keys & IN.UP ? 1 : keys & IN.DOWN ? -1 : 0;
   const k = round(w);
@@ -250,16 +256,20 @@ function apply(w, a, ev) {
   } else if (a.type === "fast") {
     if (w.phase === "run") w.t = Math.max(w.t, w.end - 30);
   } else if (a.type === "again") again(w, ev);
-  else if (w.phase === "run" || (w.phase === "judged" && w.ok)) return;
+  else if (a.type === "redeal") {
+    if (redealTo(w, a.go)) ev.push({ type: "round", fresh: 1 });
+  } else if (w.phase !== "set") return;
   else if (a.type === "commit") {
-    if (w.phase !== "set" || refuse(w)) return;
+    if (refuse(w)) return;
     const { steps, light } = plan(w);
     w.phase = "run";
     w.t = 0;
     w.light = light;
     let t = 0;
     w.marks = [];
-    for (const s of steps) {
+    // A wrong guess gets no working: the steps and the beam counts would be the answer.
+    w.hid = round(w).k === "guess" && !passes(w) ? 1 : 0;
+    for (const s of w.hid ? [] : steps) {
       t += s.hot ? READ : 12;
       for (let i = 0; i < s.fresh; i++) {
         w.marks.push(t);
@@ -268,13 +278,7 @@ function apply(w, a, ev) {
     }
     w.end = t + FLY;
     ev.push({ type: "lever" });
-  } else {
-    if (w.phase === "judged") {
-      if (round(w).k === "guess") return;
-      again(w, ev);
-    }
-    set(w, a, ev);
-  }
+  } else set(w, a, ev);
 }
 
 export const mechanicOf = (k) => ({ build: "stand-prisms", write: "engrave-plate", fill: "place-parts", ring: "slide-ring", order: "write-rail", guess: "open-windows" })[k.k];

@@ -1,7 +1,7 @@
 // Power Plant — the rounds of every level: authored for a first play, dealt fresh after that.
 //
 // Kinds of round:
-//   build  stand prisms in a row        { t, sup, room, live?, plate?: [b, e], way?: 1.. }
+//   build  stand prisms in a row        { t, sup, room, plate?: [b, e], way?: 1.. }
 //   write  engrave a base and exponent  { t, row: number[] | null }   (row: the old prisms to copy)
 //   fill   put parts in the gaps        { t, cells, sup }
 //   ring   slide the ring into place    { t, cells }
@@ -57,23 +57,32 @@ const SMALL = [[2, 3], [3, 3], [4, 2], [3, 2], [2, 4]];
 const LARGE = [[10, 2], [5, 3], [3, 4], [4, 3], [11, 2]];
 const pw = ([b, e]) => [`${b}^${e}`];
 
-/** The ring shapes: a rail and where the ring belongs. */
-const RINGS = {
-  ringA: (r) => ring([int(2, 4, r), "×", int(2, 5, r), "^2"], [0, 2]),
-  ringB: (r) => ring([int(2, 8, r), "+", int(1, 6, r), "×", `${int(2, 3, r)}^2`], [0, 2]),
-  ringC: (r) => (r() < 0.5 ? ring([int(2, 9, r), "+", int(2, 4, r), "×", int(2, 3, r), "^2"], [2, 4]) : ring([int(2, 5, r), "+", int(2, 6, r), "×", int(2, 4, r), "^2"], [0, 2])),
-  ringD: (r) => ring([int(10, 40, r), "−", int(2, 12, r), "÷", "2^2"], [0, 2]),
-};
-const plain = (x) => run(x.cells).v;
-
+/**
+ * Ring rails: four numbers, one of them a power, so a ring has five places to stand. The place is
+ * drawn first and numbers are found to suit it, so no habit of the fingers is right more often.
+ */
+const SPANS = [[0, 2], [0, 4], [2, 4], [2, 6], [4, 6]];
+const RINGS = { ringA: ["+", "×"], ringB: ["+", "−", "×"], ringC: ["+", "×", "÷"], ringD: ["+", "−", "×", "÷"] };
+function ringDeal(ops, r) {
+  const at = pick(SPANS, r);
+  return deal(
+    () => {
+      const cells = [int(2, 9, r), pick(ops, r), int(2, 9, r), pick(ops, r), int(2, 9, r), pick(ops, r), int(1, 9, r)];
+      cells[2 * int(0, 3, r)] = `${int(2, 3, r)}^2`;
+      return ring(cells, at);
+    },
+    // Every place for the ring runs to a whole number, so only one of them can read as the town.
+    (x) => x.t !== null && fits(x.t) && [null, ...rings(x.cells)].every((g) => !run(x.cells, g).err) && [null, ...rings(x.cells)].filter((g) => run(x.cells, g).v === x.t).join() === String(at),
+  );
+}
 export const DRAW = {
   live1: (r) => {
     const b = pick([2, 3, 4, 5], r);
-    return build(b * b, [b], { live: 1 });
+    return build(b * b, [b]);
   },
   live2: (r, was) => {
     const b = was ? was.sup[0] : 3;
-    return build(power(b, 3), [b], { live: 1 });
+    return build(power(b, 3), [b]);
   },
   plate: (r, was) => deal(() => plate(...pick(PLATES, r)), (x) => x.t !== was?.t),
   write: (r, was) => deal(() => write(...pick(WRITES, r)), (x) => x.t !== was?.t && x.row.length !== was?.row?.length),
@@ -110,9 +119,7 @@ export const DRAW = {
       () => fill([int(6, 20, r), "−", `${pick([2, 4, 6], r)}^2`, "÷", pick([2, 4], r)], [0, 4], [2, 4, 7, 9, 12, 15]),
       (x) => fits(x.t) && x.sup.some((a) => [2, 4].some((b) => run([a, "−", x.cells[2], "÷", b]).v === x.t)),
     ),
-  ...Object.fromEntries(
-    Object.entries(RINGS).map(([k, make]) => [k, (r) => deal(() => make(r), (x) => x.t !== null && fits(x.t) && plain(x) !== x.t && rings(x.cells).filter((g) => run(x.cells, g).v === x.t).length === 1)]),
-  ),
+  ...Object.fromEntries(Object.entries(RINGS).map(([k, ops]) => [k, (r) => ringDeal(ops, r)])),
   orderA: (r) => deal(() => order("boats", int(2, 6, r), int(2, 5, r), 2, int(3, 9, r)), apart),
   orderB: (r) => deal(() => order("broken", int(3, 10, r), 2, 3, int(4, 9, r)), apart),
   orderC: (r) => deal(() => order("share", pick([2, 3, 4, 6], r), pick([4, 6, 8, 9], r), 2, int(2, 9, r)), apart),
@@ -131,7 +138,7 @@ const apart = (x) => fits(x.t) && new Set([x.v.a, x.v.c, x.v.b, power(x.v.b, x.v
 const tempting = (make) => deal(make, (x) => x.t !== null && fits(x.t) && (x.cells.length < 5 || leftToRight(x.cells) !== x.t));
 
 export const LEVELS = [
-  { id: "cold-start", slots: ["live1", "live2", "plate", "plate"], first: [build(9, [3], { live: 1 }), build(27, [3], { live: 1 }), plate(2, 4), plate(3, 4)] },
+  { id: "cold-start", slots: ["live1", "live2", "plate", "plate"], first: [build(9, [3]), build(27, [3]), plate(2, 4), plate(3, 4)] },
   { id: "brass-plate", slots: ["write", "write", "one", "free"], first: [write(5, 3), write(2, 5), write(7, 1), free(49)] },
   {
     id: "coil-budget",
@@ -147,7 +154,7 @@ export const LEVELS = [
   {
     id: "bracket-ring",
     slots: ["ringA", "ringB", "ringC", "ringD"],
-    first: [ring([2, "×", 3, "^2"], [0, 2]), ring([5, "+", 1, "×", "3^2"], [0, 2]), ring([2, "+", 3, "×", 2, "^2"], [2, 4]), ring([20, "−", 8, "÷", "2^2"], [0, 2])],
+    first: [ring([2, "+", 3, "×", "2^2", "+", 1], [0, 2]), ring([5, "+", 2, "×", 3, "+", "2^2"], [4, 6]), ring(["2^2", "+", 1, "×", 3, "×", 2], [0, 4]), ring([2, "×", 3, "+", "2^2", "−", 1], [2, 6])],
   },
   { id: "harbor-orders", slots: ["orderA", "orderB", "orderC", "orderD"], first: [order("boats", 3, 4, 2, 5), order("broken", 10, 2, 3, 6), order("share", 4, 6, 2, 3), order("pairs", 5, 3, 2, 4)] },
   {
@@ -179,25 +186,81 @@ export function setUp(w) {
   w.b = 0;
   w.e = 0;
   w.sel = 0;
+  w.hid = 0;
   if (!(k.way > 1)) w.used = [];
 }
 
-/** run 0: the authored rounds. Any other number deals fresh ones. */
-export function createWorld(index, seed = 1, deals = 0) {
-  const w = { game: 2, level: index, deals, rng: (seed * 7919 + deals * 104729 + index * 31) >>> 0, at: 0, rounds: [], misses: 0, solved: 0, over: 0, used: [], hold: 0 };
+/** run 0: the authored rounds. Any other number deals fresh ones. `missed[i]`: deals of round i used up by a miss. */
+export function createWorld(index, seed = 1, deals = 0, missed = []) {
+  const w = { game: 2, level: index, deals, seed: (seed * 7919 + deals * 104729 + index * 31) >>> 0, rng: 0, at: 0, rounds: [], go: [], owe: 1, misses: 0, solved: 0, over: 0, used: [], hold: 0 };
+  w.rng = w.seed;
   w.rounds = deals ? generate(index, () => rand(w)) : JSON.parse(JSON.stringify(LEVELS[index].first));
+  w.go = w.rounds.map(() => 0);
   setUp(w);
+  redealTo(w, missed);
   return w;
 }
 
-/** A guess that was missed has shown its value: ask the same idea with other numbers. */
-export function redeal(w) {
+/** After a miss: rounds that replace the authored slot's own pool where that pool is too narrow. */
+const REDRAW = {
+  live2: (r) => {
+    const b = pick([2, 3, 4, 5], r);
+    return build(power(b, b < 4 ? int(3, 4, r) : 3), [b]);
+  },
+};
+
+/** The prisms on a shelf that light exactly t in a row no longer than the rail. */
+export const waysTo = (t, sup) => sup.filter((b) => Array.from({ length: ROOM }, (_, i) => power(b, i + 1)).includes(t));
+const WAYS = [...TWO_WAYS, [16, [2, 4, 5, 16]], [64, [2, 4, 5, 8]], [81, [3, 6, 9, 81]]];
+
+/** A new way round must still have a way left for every "again" that follows it. */
+function wayRound(w, i, r) {
+  let need = 1;
+  while (LEVELS[w.level].slots[i + need] === "again") need++;
+  const [t, sup] = pick(
+    WAYS.filter(([t, sup]) => waysTo(t, sup).length >= need),
+    r,
+  );
+  return build(t, sup, { way: 1 });
+}
+
+/** Deal `go` of round i: another answer than the deal before it and than the authored round. */
+function fresh(w, i, go) {
+  const slot = LEVELS[w.level].slots[i];
+  const s = { rng: ((w.seed ?? w.rng) ^ Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(go, 40503)) >>> 0 };
+  const r = () => rand(s);
+  const old = [w.rounds[i].t, LEVELS[w.level].first[i].t];
+  const way = !!w.rounds[i].way;
+  return deal(
+    () => (way ? wayRound(w, i, r) : (REDRAW[slot] || DRAW[slot])(r, null)),
+    (x) => !old.includes(x.t),
+  );
+}
+
+/** A ring round that was missed must then be lit twice in a row: one lucky pull is not enough. */
+export const owed = (w) => (w.rounds[w.at].k === "ring" && w.go[w.at] ? 2 : 1);
+
+/** Bring every round from the one in hand onward up to the deal it should be on. */
+export function redealTo(w, missed) {
   const slots = LEVELS[w.level].slots;
-  const old = JSON.stringify(w.rounds[w.at].cells);
-  const r = () => rand(w);
-  // A partner round depends on the one before it, so it is dealt on its own here.
-  for (let i = 0; i < 60 && JSON.stringify(w.rounds[w.at].cells) === old; i++) w.rounds[w.at] = DRAW[slots[w.at]](r, null);
-  if (slots[w.at] === "swapA") w.rounds[w.at + 1] = DRAW.swapB(r, w.rounds[w.at]);
-  if (slots[w.at] === "guessB") w.rounds[w.at + 1] = DRAW.guessC(r, w.rounds[w.at]);
+  const go = (w.go ||= w.rounds.map(() => 0));
+  const want = w.rounds.map((_, i) => Math.max(go[i] | 0, missed[i] | 0));
+  const was = JSON.stringify(w.rounds[w.at]);
+  for (let i = w.at; i < w.rounds.length; i++) {
+    if (want[i] <= go[i]) continue;
+    while (go[i] < want[i]) w.rounds[i] = fresh(w, i, ++go[i]);
+    // A partner round is made from the one before it, so it follows.
+    for (let j = i + 1; j < w.rounds.length; j++) {
+      const partner = slots[j] === "again" || (j === i + 1 && (slots[j] === "swapB" || slots[j] === "guessC" || slots[j] === "live2"));
+      if (!partner) break;
+      const s = { rng: ((w.seed ?? w.rng) ^ Math.imul(j + 1, 0x9e3779b1) ^ go[i]) >>> 0 };
+      w.rounds[j] = DRAW[slots[j]](() => rand(s), w.rounds[j - 1]);
+      go[j] = 0;
+    }
+  }
+  if (JSON.stringify(w.rounds[w.at]) === was) return false;
   setUp(w);
+  w.misses = Math.max(w.misses, go[w.at]);
+  w.owe = owed(w);
+  return true;
 }
