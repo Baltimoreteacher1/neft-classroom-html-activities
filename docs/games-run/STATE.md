@@ -10,7 +10,8 @@ If Joel types "continue": read this, then carry on with **Next**. Joel makes onl
 - **Skywritten** (9-1 to 9-4), shipped 2026-12-22 as main a03f1b80d. 54 of 84 lessons.
 - Code window fix (opens before the next level, asks for a name first) and Skywritten label fix, shipped as main c09ba2a6d.
 - **Food Truck, 15 levels**, shipped 2026-12-22 as main c59d3e025.
-- NetFold, 15 levels: passed its test, shipping (release commit 779fa0ad6); confirm the stamp.
+- **NetFold, 15 levels**, shipped 2026-12-22 as main df531769b.
+- **Borrowed Wind** (5-1..5-4, 5-9), shipped 2026-12-22 as main 4cad16ca4.
 
 ## Worktrees
 - `/home/user/games-wave2`, branch `claude/games-wave2`: second-round work. Old base; never ship from it directly. Copy a finished game into a clean worktree at origin/main, wire it, check it, ship that commit.
@@ -25,9 +26,9 @@ registry.js entry; GAME_DIRS in tools/validate-game-rules.mjs; card in math/game
 | TWOVARIABLES.md | skywritten | 9-1..9-4 | LIVE |
 | FACTORS.md | the-long-nap | 6-7, 6-12, 6-13 | LIVE |
 | NUMBERLINE.md | opposite-of-falling | 7-1..7-4 | LIVE |
-| AREA.md | borrowed-wind | 5-1..5-4, 5-9 | built; failed first test, being fixed |
+| AREA.md | borrowed-wind | 5-1..5-4, 5-9 | LIVE |
 | DECIMALS.md | long-legs-low-tide (was legs-for-the-wind) | 2-6, 2-7, 2-11, 2-12 | built; failed first test, being fixed |
-| CONVERSION.md | fathom | 3-6, 3-7, 3-10 | designed |
+| CONVERSION.md | fathom | 3-6, 3-7, 3-10 | built; design pass before testing |
 
 
 ## Still to do after those
@@ -36,6 +37,7 @@ registry.js entry; GAME_DIRS in tools/validate-game-rules.mjs; card in math/game
 - Known: Word Crates is still a three-card pick; Couriers `?lesson=7-5` files evidence under 7-8.
 
 ## Next
+Ratio Rush and Data Chase rebuilds (with their new lessons) are being built.
 Ship each game above as its tester says SHIP, one or two at a time, then build Fathom, then the extensions.
 A live check can stop on the Food Truck's "How did you know?" window when the machine is slow; that is the test robot, not the game.
 
