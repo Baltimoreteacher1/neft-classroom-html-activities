@@ -12,6 +12,7 @@ import { action } from "../../runtime/controls.js";
 import * as panels from "../../runtime/panels.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
 import { IN } from "../../runtime/sim.js";
+import { firstStep, spoken } from "./hints.js";
 import { AT, createWorld, FLOOR, LEVELS, machinesOf, migrateSave, PATH_Y } from "./levels.js";
 import { closed, exprAt, gatesPass, linearText, ruleText, truth, upward, waveFor } from "./math.js";
 import { draw, drawBackdrop, slotX } from "./render.js";
@@ -332,6 +333,29 @@ class InequalityInvasion extends UniverseGame {
     this.moveOn();
   }
 
+  /** Save how many sets of numbers a garden has used up: 1 more once a wave is out, none more once it is lit. */
+  spend(r, more) {
+    this.missesOf(this.levelIndex)[r.i] = (r.n | 0) + more;
+    this.persist();
+  }
+
+  toast(text) {
+    super.toast(text);
+    this.refreshHud();
+  }
+
+  /** On a phone a toast hangs below the objective, however long the objective has become. */
+  refreshHud() {
+    super.refreshHud();
+    const node = this.$("toast");
+    if (node.hidden) return;
+    node.style.top = "";
+    if (this.view.mode !== "stack") return;
+    const box = this.$("objective").getBoundingClientRect();
+    const frame = this.$("frame").getBoundingClientRect();
+    node.style.top = `${Math.max(box.bottom - frame.top, this.view.y) + 10}px`;
+  }
+
   /** Put the level's place in the save now, not at the next garden. */
   keep(id) {
     this.save.checkpoint = { level: this.levelIndex, id, snapshot: this.subject.snapshot() };
@@ -449,9 +473,9 @@ class InequalityInvasion extends UniverseGame {
     return this.t(r.whole ? "lan" : "kg");
   }
 
-  limitText(r, test) {
-    const key = r.whole && test.say === "lessThan" ? "lessThanWhole" : test.say;
-    return this.t(key, { c: test.c, u: this.unit(r) });
+  limitText(r, { say, c }) {
+    const limit = { say, c, whole: r.whole };
+    return spoken(this.strings[this.lang], { limit }).limit;
   }
 
   listText(list) {
@@ -461,7 +485,7 @@ class InequalityInvasion extends UniverseGame {
   t(key, vars) {
     // An inequality or a weight never breaks across two lines.
     return super
-      .t(key, vars)
+      .t(key, vars && spoken(this.strings[this.lang], vars))
       .replace(/ ([+−×=<≤>≥]) (?=[\dx])/g, "\u00a0$1\u00a0")
       .replace(/(\d) kg/g, "$1\u00a0kg");
   }
@@ -732,19 +756,6 @@ class InequalityInvasion extends UniverseGame {
     return { svg, paint };
   }
 
-  /** After two misses the console says how to begin on the numbers now on the sign. It never finishes. */
-  firstStep(r, gate) {
-    const last = r.ops[r.ops.length - 1];
-    if (r.kind === "sort") return this.t("startSort");
-    if (r.kind === "solve") return this.t("startSolve", { op: `${last.op} ${last.n}` });
-    if (r.kind === "sign") return this.t(r.p.flip ? "startFlip" : "startSign", { k: r.p.c });
-    const x = r.tests[gate];
-    const u = this.unit(r);
-    return x.load
-      ? this.t("startStory", { b: x.load, c: x.c, u })
-      : this.t("startShare", { n: r.ops[0].n, c: x.c, u });
-  }
-
   gateConsole(r, at) {
     const was = r.rules[at.gate];
     const e = exprAt(r.ops, at.post);
@@ -757,6 +768,7 @@ class InequalityInvasion extends UniverseGame {
       side: was ? (upward(was.sym) ? "right" : "left") : null,
     };
     const graph = r.face === "graph";
+    const first = r.runs > 1 && firstStep(r, at.gate, at.post);
     this.openPanel(this.t("gateTitle", { n: at.gate + 1 }), (body) => {
       const need = el("p.need", { role: "status" });
       const math = graph ? null : el("div.math");
@@ -804,7 +816,7 @@ class InequalityInvasion extends UniverseGame {
               r.dial < 60 ? ` ${this.t("dialStops", { n: r.dial })}` : "",
             )
           : null,
-        r.runs > 1 ? el("p.note.first", null, this.firstStep(r, at.gate)) : null,
+        first ? el("p.note.first", null, this.t(first.key, first.vars)) : null,
         graph ? view.svg : math,
       );
       const number = this.dial(
@@ -943,6 +955,9 @@ class InequalityInvasion extends UniverseGame {
         break;
       case "release":
         this.audio.sfx("whistle");
+        // From here on the wave can be watched, so it counts now: leaving before the end
+        // (a rewind, a restart, a reload) does not bring these numbers back.
+        if (this.mode !== "replay") this.spend(r, 1);
         break;
       case "op":
         this.tone(520, "sine", 0, 0.18, 0.06, 780);
@@ -996,8 +1011,6 @@ class InequalityInvasion extends UniverseGame {
       }
       case "outcome":
         if (e.ok || this.mode === "replay") break;
-        this.missesOf(this.levelIndex)[e.room] = (r.n | 0) + 1;
-        this.persist();
         this.followUp(e);
         break;
       case "solved": {
@@ -1013,6 +1026,7 @@ class InequalityInvasion extends UniverseGame {
             this.tone(523 * 2 ** ([0, 4, 7, 11, 12][i] / 12), "sine", 0, 0.7, 0.08);
           });
         if (this.mode === "replay") break;
+        this.spend(r, 0);
         // The garden is lit for good: closing the page now must not put it out.
         this.keep(`lit${r.i}`);
         this.reflect(r);

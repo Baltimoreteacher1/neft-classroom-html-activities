@@ -5,6 +5,11 @@
 // Then the cheaters: three players who never read the situation, and what they get.
 import assert from "node:assert/strict";
 import {
+  firstStep,
+  hintOf,
+  spoken,
+} from "../../math/games/universe/games/inequality-invasion/hints.js";
+import {
   AT,
   createWorld,
   LEVELS,
@@ -33,7 +38,11 @@ import {
   wantAt,
   waveFor,
 } from "../../math/games/universe/games/inequality-invasion/math.js";
-import { HURRY, rules } from "../../math/games/universe/games/inequality-invasion/rules.js";
+import {
+  HURRY,
+  rules,
+  rulesText,
+} from "../../math/games/universe/games/inequality-invasion/rules.js";
 import { STRINGS } from "../../math/games/universe/games/inequality-invasion/strings.js";
 import { emptyGameSave } from "../../math/games/universe/runtime/save.js";
 import { IN, Simulation } from "../../math/games/universe/runtime/sim.js";
@@ -766,6 +775,182 @@ if (process.env.SHOW_CHEATS) console.log(rates);
   g.turn();
   assert.equal(g.w().rooms[0].n, 1);
   assert.equal(g.solve(0).ok, true);
+}
+
+// ---------- hints ----------
+/**
+ * Do exactly what a hint says, with nothing but the numbers in its own words, and
+ * compare with what the gate did. A hint that agrees with a wrong gate confirms the
+ * mistake; a hint that leaves a quantity out would get the sum wrong here.
+ */
+const said = (lang, { key, vars }) => {
+  const words = spoken(STRINGS[lang], vars);
+  return STRINGS[lang][key].replace(/\{(\w+)\}/g, (_, k) => {
+    assert.ok(words[k] !== undefined, `${key}: {${k}} is filled`);
+    return String(words[k]);
+  });
+};
+const numbersIn = (text) => (text.match(/\d+(\.\d+)?/g) || []).map(Number);
+const SAYS = {
+  atMost: "≤",
+  noMore: "≤",
+  lessThan: "<",
+  atLeast: "≥",
+  noLess: "≥",
+  moreThan: ">",
+  exactly: "=",
+};
+const about = (a, b) => Math.abs(a - b) < 1e-6;
+const judge = (sym, a, b) => OPS[sym](about(a, b) ? b : a, b);
+/** Reads "3·6.5 + 2" as it stands. */
+const reckon = (s) => {
+  const [first, ...rest] = s.replace(/−/g, "+ -").split(" + ");
+  const sum = first.split("·").reduce((n, x) => n * Number(x), 1);
+  return rest.reduce((n, x) => n + Number(x.replace(" ", "")), sum);
+};
+function follow(id, r, set, v, lang) {
+  const h = hintOf(r, v, rulesText(r));
+  const text = said(lang, h);
+  // What the student set is quoted first; it is not advice.
+  const advice = text.replace(/^(You set|Pusiste) .*?\. /, "");
+  const nums = numbersIn(advice);
+  const where = `${id} ${show(r, set)} (${lang}) "${text}"`;
+  const let_in = gatesPass(r, set, v);
+  const facts = r.p
+    ? [r.p.a, Math.abs(r.p.b), r.p.c].filter((n, i) => n !== (i ? 0 : 1))
+    : r.keep
+      ? [...r.keep, ...r.leave]
+      : [...r.ops.map((o) => o.n), ...r.tests.flatMap((t) => [t.load, t.c])].filter(Boolean);
+  if (h.key !== "stepSort")
+    for (const n of facts) assert.ok(nums.includes(n), `${where} leaves out ${n}`);
+  const limits = r.tests.map((t) => SAYS[t.say]);
+  const contradicts = (verdict) =>
+    assert.notEqual(verdict, let_in, `${where} confirms the mistake`);
+  switch (h.key) {
+    case "missStory":
+      return contradicts(judge(limits[0], nums[0] + nums[1], nums[2]));
+    case "missPollen":
+      return contradicts(judge(limits[0], nums[0] + nums[1] + nums[2], nums[3]));
+    case "missShare":
+      return contradicts(judge(limits[0], nums[0] * nums[1], nums[3]));
+    case "missTwin":
+      return contradicts(
+        judge(limits[0], nums[0] + nums[1], nums[2]) &&
+          judge(limits[1], nums[0] + nums[3], nums[4]),
+      );
+    case "stepStory":
+      return contradicts(judge(limits[0], reckon(h.vars.sum), nums.at(-1)));
+    case "stepTwin":
+      return contradicts(
+        judge(limits[0], reckon(h.vars.sum), h.vars.limit.c) &&
+          judge(limits[1], reckon(h.vars.sum2), h.vars.limit2.c),
+      );
+    case "missGraph":
+    case "stepGraph":
+    case "stepSolve": {
+      const line = h.vars.at || h.vars.p.replace(/(\d?)x/, (_, a) => (a ? `${a}·${v}` : v));
+      assert.ok(advice.includes(h.vars.at || h.vars.p), where);
+      const [left, sym, right] = line.split(/ ([<≤>≥]) /);
+      return contradicts(judge(sym, reckon(left), reckon(right)));
+    }
+    case "missSolve": {
+      // Undo what it lists, in that order, on the sign it quotes; keep the symbol.
+      const c = h.vars.p.split(/ [<≤>≥] /).find((s) => !s.includes("x"));
+      let k = Number(c);
+      const undo = advice.slice(advice.indexOf(h.vars.p) + h.vars.p.length);
+      for (const [, op, n] of undo.matchAll(/([×+−]) (\d+)/g))
+        k = op === "×" ? k / n : op === "+" ? k - n : k + Number(n);
+      const got = { sym: r.p.sym, k, post: set[0].post };
+      assert.ok(sortsRight(r, [got]), `${where} leads to ${show(r, [got])}`);
+      return;
+    }
+    case "missModel":
+    case "missModelShare":
+      // "exactly" allows one number, every other limit many: never what the gate said.
+      assert.notEqual(limits[0] === "=", set[0].sym === "=", `${where} confirms the kind of rule`);
+      return;
+    case "missSort":
+    case "stepSort":
+      return contradicts(r.keep.includes(v));
+    default:
+      assert.fail(`no reading for ${h.key}`);
+  }
+}
+{
+  const heard = new Set();
+  /** The slips a student makes: a quantity forgotten, one step off, the wrong symbol, plus the open gate. */
+  const slips = (r) => {
+    const out = [];
+    for (let post = 0; post < r.posts; post++) {
+      const parts = r.keep
+        ? [...r.keep, ...r.leave]
+        : r.tests.flatMap((t, i) => {
+            const k = wantAt(r, i, post).k;
+            const n = r.ops.map((o) => o.n);
+            return [
+              k,
+              k - 1,
+              k + 1,
+              t.c,
+              t.c - t.load,
+              t.load,
+              ...n.flatMap((x) => [t.c - x, t.c - t.load - x, k + x]),
+            ];
+          });
+      for (const k of new Set([0, ...parts]))
+        if (Number.isInteger(k) && k >= 0 && k <= r.dial)
+          for (const sym of r.syms) out.push({ sym, k, post });
+    }
+    return out;
+  };
+  for (const [level, L] of LEVELS.entries())
+    for (let seed = 0; seed <= 120; seed++)
+      createWorld(level, 1, seed).rooms.forEach((r, i) => {
+        const all = slips(r);
+        all.forEach((s, j) => {
+          const set = r.gates > 1 ? [s, all[(j * 7 + seed) % all.length]] : [s];
+          if (sortsRight(r, set)) return;
+          r.rules = set;
+          for (r.runs = 1; r.runs <= 2; r.runs++)
+            for (const v of waveFor(r, set, seed).filter((x) => missorts(r, set, x)))
+              for (const lang of ["en", "es"]) {
+                follow(`${L.id} seed ${seed} room ${i + 1}`, r, set, v, lang);
+                heard.add(hintOf(r, v, "").key);
+              }
+        });
+        // The first step on the console names all that is taken already.
+        if (r.kind === "story")
+          for (let gate = 0; gate < r.gates; gate++)
+            for (let post = 0; post < r.posts; post++)
+              for (const lang of ["en", "es"]) {
+                const text = said(lang, firstStep(r, gate, post));
+                const { load, c } = r.tests[gate];
+                for (const n of [load, c, ...r.ops.map((o) => o.n)].filter(Boolean))
+                  assert.ok(numbersIn(text).includes(n), `${L.id} "${text}" leaves out ${n}`);
+              }
+      });
+  for (const lang of ["en", "es"])
+    for (const k of Object.keys(STRINGS[lang]).filter((x) => /^(miss|step)[A-Z]/.test(x)))
+      assert.ok(heard.has(k) || k === "missNobody", `${k} is heard`);
+}
+{
+  // Pollen forgotten: 15 + 5 = 20 fits the bridge, so the hint has to say the pollen too.
+  const g = play(levelAt("pollen-path"));
+  g.set(0, 0, "≤", 15);
+  const o = g.release(0);
+  assert.equal(o.key, "missPollen");
+  assert.match(
+    said("en", o),
+    /with 3 kg of pollen and the 5 kg there already, is the total at most 20 kg/,
+  );
+  // The right kind of rule with the wrong number: the hint is about the number.
+  const e = play(levelAt("exact-or-limit"));
+  e.set(0, 0, "=", 11);
+  assert.equal(e.release(0).key, "missStory");
+  e.set(1, 0, "=", 12);
+  assert.equal(e.release(1).key, "missModel");
+  e.set(2, 0, "=", 5);
+  assert.equal(e.release(2).key, "missShare");
 }
 
 // ---------- words ----------

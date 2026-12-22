@@ -112,6 +112,28 @@ export async function drive({ host, u, fail, axe }) {
   });
   r = await room(0);
   if (answerKey(r) === spent) fail("a rewind brought back numbers a wave had been tried on");
+  // Leaving in the middle of a wave spends its numbers too: the save knows at the release.
+  const half = await u(() => {
+    const g = window.__universe;
+    const saved = () =>
+      JSON.parse(localStorage.getItem("ewl-universe:v1:game:inequality-invasion")).objects.misses[
+        "first-light"
+      ][0];
+    const was = g.world.rooms[0].n;
+    const act = (a) => g.decide(a.type, { en: "", es: "" }, a, { mechanic: "write-inequality" });
+    act({ type: "rule", room: 0, gate: 0, post: 0, sym: "≥", k: 0 });
+    act({ type: "release", room: 0 });
+    g.stepFrames(200, 0);
+    const out = [was, !!g.world.rooms[0].run, saved()];
+    const wave = g.timeline.nodes.findLast((n) => n.kind === "release");
+    g.timeline.rewindTo(wave.id);
+    g.onRewind(wave);
+    return [...out, g.world.rooms[0].n, g.createWorld(0, 1).rooms[0].n];
+  });
+  const next = half[0] + 1;
+  if (!half[1] || half.slice(2).join() !== [next, next, next].join())
+    fail(`leaving a wave half way brought its numbers back (${half})`);
+  r = await room(0);
   let want = wantAt(r, 0);
   await fromGate(r, want.sym, want.k + 1);
   if ((await room(0)).done) return fail(`x ${want.sym} ${want.k + 1} lit the garden`);

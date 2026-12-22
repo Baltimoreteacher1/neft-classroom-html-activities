@@ -11,6 +11,7 @@
 
 import { stepBody } from "../../runtime/physics.js";
 import { IN, q } from "../../runtime/sim.js";
+import { hintOf } from "./hints.js";
 import { AT, FLOOR, LEVELS, machinesOf, renewRoom } from "./levels.js";
 import {
   EDGE_LAST,
@@ -210,20 +211,6 @@ function praise(r) {
   return ["sorted", {}];
 }
 
-/** First miss: how to check. Next misses: one glimmer to look back at, never the answer. */
-function missKey(r) {
-  const how = r.syms.includes("=")
-    ? "Model"
-    : r.kind === "sort"
-      ? "Sort"
-      : r.face === "graph"
-        ? "Graph"
-        : r.kind === "solve"
-          ? "Solve"
-          : "Story";
-  return (r.runs > 1 ? "step" : "miss") + how;
-}
-
 function slipIn(r) {
   if (r.keep) return undefined;
   for (let i = 0; i < r.rules.length; i++) {
@@ -244,8 +231,8 @@ function finish(w, r, ev) {
   let vars;
   if (ok) [key, vars] = praise(r);
   else if (wrong.length) {
-    key = missKey(r);
-    vars = { v: (wrong.find((g) => g.proved) || wrong[0]).v, rules: rulesText(r) };
+    const { v } = wrong.find((g) => g.proved) || wrong[0];
+    ({ key, vars } = hintOf(r, v, rulesText(r)));
   } else {
     // Nobody got in and nobody near the rule should have: the garden is simply empty.
     key = "missNobody";

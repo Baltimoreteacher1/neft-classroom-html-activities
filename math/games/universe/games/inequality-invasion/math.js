@@ -71,11 +71,13 @@ export function solveLinear(p) {
 }
 
 /** `p.flip` writes the same inequality with x on the right: 20 ≥ 2x + 4. */
-export function linearText(p) {
-  const ax = p.a === 1 ? "x" : `${p.a}x`;
+export function linearText(p, x = "x") {
+  const ax = p.a === 1 ? `${x}` : `${p.a}${x === "x" ? "" : "·"}${x}`;
   const b = p.b === 0 ? "" : p.b > 0 ? ` + ${p.b}` : ` − ${-p.b}`;
   return p.flip ? `${p.c} ${mirror(p.sym)} ${ax}${b}` : `${ax}${b} ${p.sym} ${p.c}`;
 }
+/** The sign with a glimmer's number in place of x: 3·6 + 2 ≤ 20. */
+export const signAt = (p, v) => linearText(p, v);
 
 // ---------- rooms ----------
 const doOp = (o, v) => (o.op === "×" ? v * o.n : o.op === "+" ? v + o.n : v - o.n);
