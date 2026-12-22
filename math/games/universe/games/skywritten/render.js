@@ -37,6 +37,8 @@ export class Stage {
   wonAt = -99;
   sat = -99;
   pealed = 0;
+  /** Every tag on screen: left, middle, width, words. */
+  labels = [];
   /** Where the board of rates ends, right and below. */
   board = { r: 0, b: 0 };
 
@@ -721,10 +723,18 @@ export class Stage {
   }
   // ---------- words in the world ----------
   tags(ctx, w, shot, g) {
+    this.labels.length = 0;
     if (g.mode === "title" || g.mode === "done") return;
     const { sc, set } = w;
     const n = (x) => show(x, g.lang);
     const taken = [];
+    // The numbers of the height scale end just left of the string: no tag goes there.
+    const floor = shot.X(0) + 2;
+    const mark = (text, x, y, size, edge, align) => {
+      const tw = wide(ctx, text, size) + 26;
+      this.labels.push([x - tw * align, y, tw, text]);
+      tag(ctx, text, x, y, size, edge, align);
+    };
     const hung = sc.masts.flatMap((m, i) => (m.peg ? [] : m.bells.map((b) => [shot.X(set.masts[i].w), shot.Y(set.masts[i].h + b.up)])));
     const put = (text, x, bellY, edge, over) => {
       const tw = wide(ctx, text, 18) + 26;
@@ -733,15 +743,14 @@ export class Stage {
       const hit = (l, v) => taken.some((o) => l < o[0] + o[2] && o[0] < l + tw && Math.abs(v - o[1]) < 32);
       const covers = (l, v) => hung.some(([bx, by]) => bx !== x && bx > l - 18 && bx < l + tw + 18 && Math.abs(v - by - 4) < 34);
       // A tag stays beside its own bell, right or left, and clear of the others when it can.
-      const sides = [x + 15, x - 15 - tw].filter((l) => l > 4 && l + tw < edgeR);
-      if (!sides.length) sides.push(x - 15 - tw);
+      const sides = [x + 15, x - 15 - tw].filter((l) => l >= floor && l + tw < edgeR);
+      if (!sides.length) sides.push(Math.max(floor, edgeR - tw));
       const spots = [];
       for (const l of sides) for (const v of over ? [bellY - 22, low] : [low, bellY - 22]) if (v > 16) spots.push([l, v]);
       const far = [bellY - 54, bellY + 57, bellY - 86].filter((v) => v > 16 && v < shot.deck - 20).map((v) => [sides[0], v]);
       const [l, y] = spots.find((p) => !hit(...p) && !covers(...p)) || spots.find((p) => !hit(...p)) || far.find((p) => !hit(...p)) || [sides[0], low];
       taken.push([l, y, tw]);
-      const right = l > x;
-      tag(ctx, text, right ? x + 15 : x - 15, y, 18, edge, right ? 0 : 1);
+      mark(text, l, y, 18, edge, 0);
     };
     if (sc.show && w.phase === "set")
       for (const id in sc.show)
@@ -758,12 +767,15 @@ export class Stage {
           ctx.stroke();
           // The upper silk is named on its upper side, the lower one below.
           const text = g.t("tagAt", { w: n(i), h: n(at(l, i)) });
-          const above = id === "heron";
-          const tx = x + (above ? -4 : 8);
-          const ty = y + (above ? -20 : 22);
           const tw = wide(ctx, text, 18) + 26;
-          taken.push([above ? tx - tw : tx, ty, tw]);
-          tag(ctx, text, tx, ty, 18, DYE[id], above ? 1 : 0);
+          const below = [x + 8, y + 22];
+          // Too near the scale for the left side: over the silk instead, clear of the line under it.
+          const over = [floor, Math.min(y - 20, shot.Y(at(l, shot.w(floor + tw))) - 18)];
+          const spots = id === "heron" ? [[x - 4 - tw, y - 20], over, below] : [below];
+          const free = ([tx, ty]) => tx >= floor && ty > 16 && !taken.some((o) => tx < o[0] + o[2] && o[0] < tx + tw && Math.abs(ty - o[1]) < 32);
+          const [tx, ty] = spots.find(free) || below;
+          taken.push([tx, ty, tw]);
+          mark(text, tx, ty, 18, DYE[id], 0);
         }
     sc.masts.forEach((m, i) => {
       const p = g.ghost?.mast === i ? g.ghost : set.masts[i];
@@ -772,7 +784,7 @@ export class Stage {
         if (m.reach) {
           const text = g.t("tagRail", { n: n(m.reach) });
           const low = sc.masts.some((o) => o.reach > m.reach);
-          tag(ctx, text, Math.min(shot.X(sc.W), shot.W - g.camera.cover.r - 6), shot.Y(m.reach) + (low ? 22 : -20), 18, m.peg === "swift" ? DYE.swift : m.peg === "long" ? "#ffe08a" : DYE.heron, 1);
+          mark(text, Math.min(shot.X(sc.W), shot.W - g.camera.cover.r - 6), shot.Y(m.reach) + (low ? 22 : -20), 18, m.peg === "swift" ? DYE.swift : m.peg === "long" ? "#ffe08a" : DYE.heron, 1);
         }
         return;
       }
@@ -789,7 +801,7 @@ export class Stage {
       const right = Math.min(shot.X(sc.W), shot.W - g.camera.cover.r - 6);
       const y = shot.Y(sc.shelf);
       const boxed = right - wide(ctx, text, 18) - 26 < this.board.r && y - 36 < this.board.b;
-      tag(ctx, text, right, y + (boxed ? 24 : -20), 18, "#8fe0d4", 1);
+      mark(text, right, y + (boxed ? 24 : -20), 18, "#8fe0d4", 1);
     }
     // Lesson 9-1's two names ride along with the two things they name, and trade places when the kite leads.
     if (LEVELS[w.level].id.startsWith("9-1") && w.fly && !w.fly.landed) {
@@ -807,16 +819,16 @@ export class Stage {
         const lx = Math.max(shot.X(0) + 6, Math.min(edge - tw, x + 8));
         const clear = (v) => !taken.some((o) => lx < o[0] + o[2] && o[0] < lx + tw && Math.abs(v - o[1]) < 32);
         const mid = led ? y - 54 : (shot.deck + y) / 2;
-        tag(ctx, text, lx, [0, -34, 34, -68, 68].map((d) => mid + d).find(clear) ?? mid, 18, "#f2b84b", 0);
+        mark(text, lx, [0, -34, 34, -68, 68].map((d) => mid + d).find(clear) ?? mid, 18, "#f2b84b", 0);
       }
       const text = name(led ? "varOutW" : "varIn");
       const tw = wide(ctx, text, 18) + 26;
       const right = x + 34 + tw < edge;
-      tag(ctx, text, right ? x + 34 : x - 34, shot.deck + ROAD - 22, 18, "#8fe0d4", right ? 0 : 1);
+      mark(text, right ? x + 34 : x - 34, shot.deck + ROAD - 22, 18, "#8fe0d4", right ? 0 : 1);
     }
     if (sc.k === "call") {
       const text = g.t("tagVane");
-      tag(ctx, text, shot.X(sc.W) + 12, shot.Y(sc.vane) - 38, 18, "#8fb0b2", 1);
+      mark(text, shot.X(sc.W) + 12, shot.Y(sc.vane) - 38, 18, "#8fb0b2", 1);
     }
   }
 

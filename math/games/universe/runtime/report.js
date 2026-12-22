@@ -42,6 +42,33 @@ export function showCodeNow() {
   window.dispatchEvent(new Event("nt-code-now"));
 }
 
+const codeOpen = () =>
+  !!(
+    document.getElementById("nt-canvas-code") || document.getElementById("nt-canvas-bridge-code")
+  );
+let leaving = false;
+/**
+ * Leave the ending: a code card still waiting opens first, and `next` runs once it is closed,
+ * so the card never lies over the start of a level. With no card on its way, `next` runs at once.
+ * @param {() => void} next
+ */
+export function afterCode(next) {
+  if (leaving) return; // a second press while the card is up
+  if (!waiting) return next();
+  showCodeNow();
+  leaving = true;
+  let quiet = 0;
+  const look = () => {
+    if (codeOpen()) quiet = 2;
+    else if (++quiet > 2) {
+      leaving = false;
+      return next();
+    }
+    setTimeout(look, 60);
+  };
+  look();
+}
+
 /** @param {import("./shell.js").UniverseGame} game */
 export function report(game) {
   const s = game.evidence.summary();

@@ -1453,6 +1453,66 @@ test("the catalog and the levels agree", () => {
   }
 });
 
+test("no tag covers a number on either scale, on three phone screens", async () => {
+  // A canvas that draws nothing; words are measured a little wide.
+  const ctx = new Proxy(
+    { measureText: (t) => ({ width: t.length * 11 }) },
+    { get: (o, k) => (k in o ? o[k] : () => ctx), set: () => true },
+  );
+  globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) };
+  const { Stage } = await import(at("games/skywritten/render.js"));
+  const { Shot } = await import(at("games/skywritten/view.js"));
+  const { stageLayout } = await import(at("runtime/layout.js"));
+  const stage = new Stage();
+  let tags = 0;
+  for (const [vw, vh] of [
+    [390, 844],
+    [360, 640],
+    [844, 390],
+  ])
+    for (const lang of ["en", "es"]) {
+      const view = stageLayout({ vw, vh, touch: true });
+      const cover = { r: 0, b: 0 };
+      const g = { mode: "play", lang, view, camera: { cover }, t: say(lang) };
+      each((lv, l, _sc, s) => {
+        for (let seed = 0; seed < 30; seed++) {
+          const w = stretch(l, s, seed);
+          const { sc, set } = w;
+          const shot = new Shot();
+          shot.aim(sc, view, cover, 0);
+          const check = () => {
+            stage.tags(ctx, w, shot, g);
+            for (const [x, y, wide, text] of stage.labels) {
+              const where = `${vw}x${vh} ${lang} ${lv.id}.${s + 1} seed ${seed} ${w.phase}: ${text}`;
+              assert.ok(x >= shot.X(0) - 8 || y - 16 > shot.deck + 2 || x + wide < 0, where);
+              assert.ok(y + 16 < shot.deck + 56, `${where} is over the posts`);
+              tags++;
+            }
+          };
+          check();
+          for (const far of [0.02, 0.1, 0.5, 1])
+            for (const high of [0.05, 0.5, 1]) {
+              sc.masts.forEach((m, i) => {
+                const room = sc.top - Math.max(0, ...m.bells.map((b) => b.up));
+                if (m.mw) set.masts[i].w = Math.max(0.5, far * sc.W - i);
+                if (m.mh) set.masts[i].h = Math.max(1, high * room);
+              });
+              check();
+            }
+          if (sc.k === "free") continue;
+          for (const a of solve(sc)) R.rules.apply(w, a, []);
+          for (const u of [0, 0.1, 0.5, 1]) {
+            w.p.w = u * sc.W;
+            check();
+          }
+          w.phase = "over";
+          check();
+        }
+      });
+    }
+  assert.ok(tags > 5000, `only ${tags} tags`);
+});
+
 test("rewind and replay land on the same world", () => {
   const s = sim(1, 9);
   const t = new Timeline(s);
