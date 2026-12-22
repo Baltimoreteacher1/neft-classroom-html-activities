@@ -19,11 +19,11 @@ import {
 import { meterMini } from "./meter.js";
 import { recommendedNext } from "./recommend.js";
 import { blurbOf as blurbFor, recStripHtml, titleOf as titleFor } from "./rec-view.js";
-import { loadAwards } from "./practice-cheer.js";
 import { applyPrefs, prefs, readAloudOn, setPref, setReadAloud } from "./prefs.js";
 import { keepLegible, setPanLabel } from "./legible.js";
 import { queryWords, skillMatcher } from "./search.js";
 import { stageFromParam } from "./stage-param.js";
+import { mountStudio } from "./explore-studio.js";
 import { ROOT, parsePath, skillPath, viewPath } from "./routes.js";
 import {
   esc,
@@ -151,21 +151,53 @@ function gradePicker(compact = false) {
 
 function home() {
   const last = lastVisit();
-  if (grade === null) {
-    app.innerHTML = `<section class="hero"><h1 tabindex="-1">${esc(tr("Build math facts you can trust"))}</h1>
-      <p class="hero-sub">${esc(tr("See ideas, try strategies, and remember what works."))}</p>
-      <button type="button" class="btn btn-primary btn-lg" data-choose-grade="daily">${esc(tr("Start today's workout"))}</button>
-      <button type="button" class="btn btn-link" data-choose-grade="checkup">${esc(tr("Find my starting point"))}</button></section>
-      <dialog class="grade-dialog" aria-label="${esc(tr("Choose your grade"))}"><h2>${esc(tr("Choose your grade"))}</h2>${gradePicker()}<button type="button" class="btn btn-secondary" data-close-grade>${esc(tr("Close"))}</button></dialog>`;
+  const selected = grade !== null;
+  const hero = `<section class="flagship-hero">
+    <div class="flagship-copy">
+      <p class="flagship-kicker"><span aria-hidden="true">✦</span> ${esc(tr("Math Fluency Lab"))}</p>
+      <h1 tabindex="-1">${esc(lang() === "es" ? "Mira las matemáticas. Gana fluidez." : "See the math. Build your fluency.")}</h1>
+      <p class="flagship-lead">${esc(lang() === "es" ? "Explora modelos, explica tus ideas y practica a tu ritmo." : "Explore models, explain your ideas, and practice at your own pace.")}</p>
+      <div class="flagship-actions">
+        ${selected
+          ? `<a class="btn btn-primary btn-lg" href="lab.html?grade=${grade}&start=daily">${esc(tr("Start today's workout"))}</a>`
+          : `<a class="btn btn-primary btn-lg" href="${location.pathname}#choose-grade">${esc(lang() === "es" ? "Elegir grado" : "Choose a grade")}</a>`}
+        <button type="button" class="flagship-quiet" data-checkup>${esc(tr("Find my starting point"))} <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="flagship-routine" aria-label="${esc(lang() === "es" ? "Rutina de aprendizaje" : "Learning routine")}">
+        ${(lang() === "es" ? ["Observa", "Predice", "Explica"] : ["Notice", "Predict", "Explain"]).map((word, i) => `<span><b>${i + 1}</b> ${word}</span>`).join("")}
+      </div>
+      ${selected ? `<p class="flagship-grade">${esc(gradeName(grade))} · <button type="button" class="flagship-quiet" data-change>${esc(tr("Change grade"))}</button></p>` : ""}
+    </div>
+    <div data-studio></div>
+  </section>`;
+  const dialogHtml = `<dialog class="grade-dialog" aria-label="${esc(tr("Choose your grade"))}"><h2>${esc(tr("Choose your grade"))}</h2>${gradePicker()}<button type="button" class="btn btn-secondary" data-close-grade>${esc(tr("Close"))}</button></dialog>`;
+  const bindHero = () => {
+    mountStudio(app.querySelector("[data-studio]"), { language: lang(), grade });
     const dialog = app.querySelector(".grade-dialog");
-    app.querySelectorAll("[data-choose-grade]").forEach((button) =>
-      button.addEventListener("click", () => {
-        dialog.dataset.start = button.dataset.chooseGrade;
-        dialog.showModal();
-      }),
-    );
+    app.querySelector("[data-checkup]").addEventListener("click", () => {
+      if (selected) location.assign(`${ROOT}lab.html?grade=${grade}&start=checkup`);
+      else dialog.showModal();
+    });
     app.querySelector("[data-close-grade]").addEventListener("click", () => dialog.close());
-    return bindGrades(() => location.assign(`${ROOT}lab.html?grade=${grade}&start=${dialog.dataset.start || "daily"}`));
+    dialog.querySelectorAll("[data-grade]").forEach(b => b.addEventListener("click", () => {
+      setGrade(Number(b.dataset.grade));
+      location.assign(`${ROOT}lab.html?grade=${grade}&start=checkup`);
+    }));
+  };
+  if (!selected) {
+    app.innerHTML = `${hero}
+      <section class="grade-landing" id="choose-grade" tabindex="-1">
+        <p class="studio-kicker">${esc(lang() === "es" ? "Tu ruta" : "Your learning path")}</p>
+        <h2>${esc(tr("Choose your grade"))}</h2>
+        <p>${esc(lang() === "es" ? "Elige un grado para ver habilidades y practicar." : "Choose a grade to see skills and start practicing.")}</p>
+        ${gradePicker()}
+      </section>${dialogHtml}`;
+    bindHero();
+    app.querySelector(".grade-landing").querySelectorAll("[data-grade]").forEach(b => b.addEventListener("click", () => {
+      setGrade(Number(b.dataset.grade));
+      route("home", { push: true });
+    }));
+    return;
   }
   const topics = topicsFor(grade);
   const resume = last && last.grade === grade ? last : null;
@@ -174,18 +206,20 @@ function home() {
   const start = resume?.skill || topics[0]?.skills[0];
   const summary = progressSummary(grade);
   const meters = keyed(skillMeters(grade));
+  const due = topics.flatMap(t => t.skills).filter(s => meters[`${grade}:${s.id}`]?.due);
   const recs = recommendedNext(loadTutor(), grade, {
     exclude: [`${grade}:${start.id}`],
     limit: 2,
   });
-  app.innerHTML = `<section class="hero home-intro">
-      <div class="hero-buddy" data-buddy aria-hidden="true"></div>
-      <p class="eyebrow">${esc(gradeName(grade))} · <button type="button" class="btn-link" data-change>${esc(tr("Change grade"))}</button></p>
-      <h1 tabindex="-1">${esc(tr("Build math facts you can trust"))}</h1>
-      <p class="hero-sub">${esc(tr("See ideas, try strategies, and remember what works."))}</p>
-      <a class="btn btn-primary btn-lg" href="lab.html?grade=${grade}&start=daily">${esc(tr("Start today's workout"))}</a>
-      <a class="btn btn-link" href="lab.html?grade=${grade}&start=checkup">${esc(tr("Find my starting point"))}</a>
-    </section><section class="home-next">
+  app.innerHTML = `${hero}${dialogHtml}
+    <section class="home-next">
+      ${due.length ? `<article class="review-spotlight">
+        <p class="studio-kicker">${esc(lang() === "es" ? "Repaso pendiente" : "Review due")}</p>
+        <h2>${esc(titleOf({ ...due[0], grade }))}</h2>
+        <p>${esc(lang() === "es" ? "Vuelve a practicar esta habilidad para recordarla." : "Return to this skill to keep it fresh.")}</p>
+        <a class="btn btn-secondary" href="${skillPath(grade, due[0].id, "practice")}" data-skill-link="${grade}:${esc(due[0].id)}" data-review-link>
+          ${esc(lang() === "es" ? "Empezar repaso" : "Start review")} →</a>
+      </article>` : ""}
       <article class="feature">
         <p class="feature-kicker">${esc(resume ? tr("Continue learning") : tr("Start here"))}</p>
         <h2 class="feature-title">${esc(titleOf({ ...start, grade }))}</h2>
@@ -199,11 +233,10 @@ function home() {
       ${elsewhere ? `<p class="quiet-progress">${esc(tr("Continue where you left off"))}: <a href="?grade=${elsewhere.grade}&skill=${esc(elsewhere.skillId)}${elsewhere.stage && elsewhere.stage !== "learn" ? `&stage=${esc(elsewhere.stage)}` : ""}">${esc(titleOf({ ...elsewhere.skill, grade: elsewhere.grade }))} · ${esc(gradeName(elsewhere.grade))}</a></p>` : ""}
       ${summary.practiced.length ? `<p class="quiet-progress"><a href="${viewPath("progress", grade)}" data-go="progress">${esc(tr("My Progress"))}</a> · ${summary.remembered.length} ${esc(tr("Remembered on my own").toLowerCase())} · ${summary.improving.length} ${esc(tr("What I am getting stronger at").toLowerCase())}</p>` : ""}
     </section>`;
-  app
-    .querySelector("[data-start]")
-    .addEventListener("click", () =>
-      openSkill({ ...start, grade }, resume ? stageFromParam(resume.stage) : "see"),
-    );
+  bindHero();
+  app.querySelector("[data-start]").addEventListener("click", () =>
+    openSkill({ ...start, grade }, resume ? stageFromParam(resume.stage) : "see"),
+  );
   app.querySelector("[data-change]").addEventListener("click", () => {
     grade = null;
     route("home");
@@ -219,17 +252,7 @@ function home() {
       if (html) next.insertAdjacentHTML("beforeend", html.replace("<section ", "<section data-inv-strip "));
     })
     .catch(() => {});
-  // The buddy is decoration with a word of encouragement: it loads after the screen is drawn, into a box of fixed
-  // size, so it never delays or shifts the first action.
-  const spot = app.querySelector("[data-buddy]");
-  loadAwards()
-    .then((m) => {
-      if (spot.isConnected) {
-        spot.innerHTML = m.buddyHtml(m.buddyLook(), "home", resume ? 1 : 0, "buddy-home");
-        spot.removeAttribute("aria-hidden");
-      }
-    })
-    .catch(() => {});
+
 }
 // skillMeters() is keyed by skill id; the recommendation strip and home use "grade:id".
 const keyed = (byId) => Object.fromEntries(Object.entries(byId).map(([id, m]) => [`${grade}:${id}`, m]));
@@ -415,7 +438,7 @@ document.addEventListener("click", (event) => {
     if (skill) {
       event.preventDefault();
       if (Number(g) !== grade) setGrade(Number(g));
-      return openSkill({ ...skill, grade: Number(g) });
+      return openSkill({ ...skill, grade: Number(g) }, link.hasAttribute("data-review-link") ? "practice" : "see");
     }
   }
   const go = event.target.closest("[data-go]");
