@@ -32,6 +32,9 @@ import {
   toFrac,
   toNumber,
   toSvgX,
+  oneAtATime,
+  onNarrowChange,
+  shownViews,
 } from "./core.mjs";
 
 export const id = "percent";
@@ -40,6 +43,8 @@ export const label = { en: "Percent models", es: "Modelos de porcentaje" };
 const HUNDRED = frac(100);
 const TENTH = frac(1, 10);
 const MAX_WHOLE = frac(1000000);
+/* The pictures that take turns on a phone, first one shown. */
+const SWAP = ["tape", "grid", "line"];
 const VIEW_KEYS = ["grid", "tape", "line", "read"];
 const DEFAULT_VIEWS = { grid: true, tape: true, line: false, read: true };
 const DATA_KEYS = ["whole", "unit", "percent", "decimal", "amount", "fraction"];
@@ -462,6 +467,7 @@ export function mount(root, model, { lang = "en", onChange, readonly = false } =
 
   function build(v) {
     bag = v.bag;
+    onNarrowChange(bag, () => sync(v));
     cur = v;
     L = v.lang;
     ui = {};
@@ -514,7 +520,7 @@ export function mount(root, model, { lang = "en", onChange, readonly = false } =
           "div",
           { class: "fm-row fm-toggles", role: "group", "aria-label": T("views") },
           ...VIEW_KEYS.map((k) => {
-            const b = button(bag, T(k), { pressed: state().views[k], onClick: () => model.setState({ views: { [k]: !state().views[k] } }) });
+            const b = button(bag, T(k), { pressed: state().views[k], onClick: () => toggleView(k) });
             ui[`tog_${k}`] = b;
             return b;
           }),
@@ -675,8 +681,22 @@ export function mount(root, model, { lang = "en", onChange, readonly = false } =
     ui.lineHandle?.setAttribute("transform", `translate(${x} ${LINE.bottom})`);
   }
 
+  let picked;
+  let shownView;
+  function toggleView(k) {
+    if (!oneAtATime() || !SWAP.includes(k)) {
+      model.setState({ views: { [k]: !state().views[k] } });
+      return;
+    }
+    picked = k;
+    if (!state().views[k]) model.setState({ views: { [k]: true } });
+    else sync(shownView);
+  }
+
   function sync(v, force) {
-    const d = state();
+    shownView = v;
+    const d = { ...state() };
+    d.views = shownViews(d.views, SWAP, picked, readonly);
     for (const k of VIEW_KEYS) {
       ui[`sec_${k}`].hidden = !d.views[k];
       ui[`tog_${k}`]?.setAttribute("aria-pressed", String(d.views[k]));

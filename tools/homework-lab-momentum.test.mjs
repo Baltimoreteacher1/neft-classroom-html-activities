@@ -51,9 +51,12 @@ test("Next problem sits under the explanation, below the answers, after a miss",
 test("a phone shows one picture at a time, keeps shared controls, and shows a newly added one", async () => {
   const view = (name, inner = "") =>
     `<section class="fm-view" aria-label="${name}">${inner}</section>`;
-  const w = await page(`<div id="hw_panel_explore"><div data-mission-stage>
+  const w = await page(
+    `<div id="hw_panel_explore"><div data-mission-stage id="stage">
     ${view("One")}${view("Two", "<button>play</button>")}${view("Sliders", "<input>")}
-    <section class="fm-view" aria-label="Table" id="table" hidden></section></div></div>`);
+    <section class="fm-view" aria-label="Table" id="table" hidden></section></div></div>`,
+    { stage: 2000 },
+  );
   const off = () =>
     Array.from(w.document.querySelectorAll("[data-lab-view-off]"), (v) =>
       v.getAttribute("aria-label"),
@@ -62,4 +65,49 @@ test("a phone shows one picture at a time, keeps shared controls, and shows a ne
   w.document.getElementById("table").hidden = false;
   await frame(w);
   assert.deepEqual(off(), ["One", "Two"]);
+});
+
+test("ratio and percent pictures take turns only on a narrow family page", async () => {
+  const { shownViews } = await import("../assets/family-mission/models/core.mjs");
+  const views = { tape: true, line: true, table: true, read: true };
+  const group = ["tape", "line", "table"];
+  const screen = (narrow, family) => {
+    globalThis.window = {
+      document: { documentElement: { hasAttribute: () => family } },
+      matchMedia: () => ({ matches: narrow }),
+    };
+  };
+  try {
+    screen(true, true);
+    assert.deepEqual(shownViews(views, group), { ...views, line: false, table: false });
+    assert.deepEqual(shownViews(views, group, "table"), { ...views, tape: false, line: false });
+    assert.equal(shownViews(views, group, "table", true), views, "read-only has no Show buttons");
+    screen(false, true);
+    assert.equal(shownViews(views, group), views);
+    screen(true, false);
+    assert.equal(shownViews(views, group), views);
+  } finally {
+    delete globalThis.window;
+  }
+});
+
+test("hiding the picture buttons after a rotation settles instead of redrawing forever", async () => {
+  const view = (name) => `<section class="fm-view" aria-label="${name}"></section>`;
+  const w = await page(
+    `<div id="hw_panel_explore"><div data-mission-stage id="stage">${view("One")}${view("Two")}</div></div>`,
+    { stage: 2000 },
+  );
+  w.innerWidth = 844;
+  w.dispatchEvent(new w.Event("resize"));
+  await frame(w);
+  await frame(w);
+  assert.equal(w.document.querySelector(".hw-views").hidden, true);
+  let changes = 0;
+  new w.MutationObserver((list) => {
+    changes += list.length;
+  }).observe(w.document.body, { childList: true, subtree: true, attributes: true });
+  await frame(w);
+  await frame(w);
+  w.close(); /* a redraw loop would otherwise keep the test run alive */
+  assert.equal(changes, 0);
 });

@@ -156,8 +156,9 @@ function drawTrail() {
     if (here) {
       var num = document.getElementById("fp_curr_prob_num_es");
       var total = document.getElementById("fp_total_prob_num_es");
-      if (num) num.textContent = i + 1;
-      if (total) total.textContent = list.length;
+      /* Write only on a change: rewriting the same text is still a DOM change, so the page would redraw forever. */
+      if (num && num.textContent !== String(i + 1)) num.textContent = i + 1;
+      if (total && total.textContent !== String(list.length)) total.textContent = list.length;
     }
   });
   var tally = solved

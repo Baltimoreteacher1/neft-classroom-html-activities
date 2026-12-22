@@ -31,11 +31,16 @@ import {
   toFrac,
   toNumber,
   toSvgX,
+  oneAtATime,
+  onNarrowChange,
+  shownViews,
 } from "./core.mjs";
 
 export const id = "ratio";
 export const label = { en: "Ratio models", es: "Modelos de razón" };
 
+/* The pictures that take turns on a phone, first one shown. */
+const SWAP = ["tape", "line", "table"];
 const VIEW_KEYS = ["tape", "line", "table"];
 const DEFAULT_VIEWS = { tape: true, line: true, table: true };
 const MAX_ROWS = 12;
@@ -392,6 +397,7 @@ export function mount(root, model, { lang = "en", onChange, readonly = false } =
 
   function build(v) {
     bag = v.bag;
+    onNarrowChange(bag, () => sync(v));
     cur = v;
     L = v.lang;
     const st = state();
@@ -438,7 +444,7 @@ export function mount(root, model, { lang = "en", onChange, readonly = false } =
       : h(
           "div",
           { class: "fm-row fm-toggles", role: "group", "aria-label": T("views") },
-          ...VIEW_KEYS.map((k) => (ui[`tog_${k}`] = button(bag, T(k), { pressed: st.views[k], onClick: () => model.setState({ views: { [k]: !state().views[k] } }) }))),
+          ...VIEW_KEYS.map((k) => (ui[`tog_${k}`] = button(bag, T(k), { pressed: st.views[k], onClick: () => toggleView(k) }))),
         );
     put(
       root,
@@ -561,8 +567,22 @@ export function mount(root, model, { lang = "en", onChange, readonly = false } =
     ui.lineHandle?.setAttribute("transform", `translate(${x} ${LINE.bottom})`);
   }
 
+  let picked;
+  let shownView;
+  function toggleView(k) {
+    if (!oneAtATime() || !SWAP.includes(k)) {
+      model.setState({ views: { [k]: !state().views[k] } });
+      return;
+    }
+    picked = k;
+    if (!state().views[k]) model.setState({ views: { [k]: true } });
+    else sync(shownView);
+  }
+
   function sync(v) {
-    const d = state();
+    shownView = v;
+    const d = { ...state() };
+    d.views = shownViews(d.views, SWAP, picked, readonly);
     for (const k of VIEW_KEYS) {
       ui[`sec_${k}`].hidden = !d.views[k];
       ui[`tog_${k}`]?.setAttribute("aria-pressed", String(d.views[k]));

@@ -54,10 +54,21 @@ function momentumNext() {
   });
 }
 
+/* Pictures take turns only with their neighbours: the first parent holding two or more of them. */
 function pictureViews(stage) {
-  return Array.prototype.filter.call(stage.querySelectorAll(".fm-view[aria-label]"), function (v) {
-    return v.offsetHeight > 0 && !v.querySelector(CONTROLS);
-  });
+  var all = Array.prototype.filter.call(
+    stage.querySelectorAll(".fm-view[aria-label], [data-fm-swap][aria-label]"),
+    function (v) {
+      return v.offsetHeight > 0 && !v.querySelector(CONTROLS);
+    },
+  );
+  for (var i = 0; i < all.length; i++) {
+    var group = all.filter(function (v) {
+      return v.parentNode === all[i].parentNode;
+    });
+    if (group.length > 1) return group;
+  }
+  return all.slice(0, 1);
 }
 function momentumModel(stage) {
   Array.prototype.forEach.call(stage.querySelectorAll("[data-lab-view-off]"), function (v) {
@@ -66,12 +77,11 @@ function momentumModel(stage) {
   if (!stage.offsetHeight) return;
   var bar = stage.querySelector(".hw-views");
   var views = pictureViews(stage);
-  var tall = views.reduce(function (n, v) {
-    return n + v.offsetHeight;
-  }, 0);
-  if (window.innerWidth > 700 || views.length < 2 || tall < window.innerHeight) {
+  var tall = stage.offsetHeight > window.innerHeight * 1.2;
+  if (window.innerWidth > 700 || views.length < 2 || !tall) {
     if (bar) {
-      bar.hidden = true;
+      if (!bar.hidden)
+        bar.hidden = true; /* "hidden" is observed: setting it again would redraw forever */
       bar.setAttribute(
         "data-sig",
         views

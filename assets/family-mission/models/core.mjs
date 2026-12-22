@@ -257,6 +257,28 @@ export function createStore(initial, { family = "model", reduce, validateState, 
 
 // ── DOM / SVG builders ───────────────────────────────────────────────────────
 
+/* A narrow family page shows one picture at a time: the "Show" buttons swap pictures instead of stacking them.
+   Display only. The model's own view state, print, and every other surface and screen size, is unchanged.
+   A read-only model has no "Show" buttons, so it never hides a picture. */
+const NARROW = "screen and (max-width: 700px)";
+export function oneAtATime(readonly = false) {
+  const w = globalThis.window;
+  return Boolean(
+    !readonly && w?.document?.documentElement?.hasAttribute("data-hw-momentum") && w.matchMedia?.(NARROW).matches,
+  );
+}
+export function shownViews(views, group, picked, readonly) {
+  if (!oneAtATime(readonly)) return views;
+  const on = group.filter((k) => views[k]);
+  const keep = on.includes(picked) ? picked : on[0];
+  return { ...views, ...Object.fromEntries(group.map((k) => [k, k === keep])) };
+}
+/** Redraw when the page crosses the phone width (rotation, resize, print). */
+export function onNarrowChange(bag, fn) {
+  const q = globalThis.window?.matchMedia?.(NARROW);
+  if (q?.addEventListener) bag.on(q, "change", fn);
+}
+
 export const SVG_NS = "http://www.w3.org/2000/svg";
 const BAD = /\bundefined\b|\bNaN\b|\[object /;
 
