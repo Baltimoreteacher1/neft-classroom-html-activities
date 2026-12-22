@@ -2819,11 +2819,15 @@ async function main() {
   console.log("===============================================================");
 
   if (LIST_ONLY) {
-    for (const c of checks) {
+    const lines = checks.map((c) => {
       const after = needsOf(c).filter((d) => checks.includes(d));
       const extra = checkArgs[c] ? `  [lessons: ${checkArgs[c].join(" ")}]` : "";
-      console.log(`  ${c}${extra}${after.length ? `  (after ${after.join(", ")})` : ""}`);
-    }
+      return `  ${c}${extra}${after.length ? `  (after ${after.join(", ")})` : ""}\n`;
+    });
+    // Exit only once the reader has it all: a pipe is written asynchronously, so a bare
+    // process.exit() could cut the list short on a busy machine, and gate-coverage would
+    // then report checks as unreached that are not.
+    await new Promise((done) => process.stdout.write(lines.join(""), done));
     process.exit(0);
   }
 

@@ -47,6 +47,13 @@ export async function drive({ host, u, fail, axe }) {
   };
 
   // The garden's words must be readable: the HUD's objective box may not cover the sign.
+  // Play opens on a close shot that eases back in real time, and this driver steps the world
+  // faster than that, so measure once the camera is at rest (or after 4 s, wherever it is).
+  await u(async () => {
+    const c = window.__universe.camera;
+    for (let i = 0; i < 40 && Math.abs(c.zoom - c.targetZoom) > 0.002; i++)
+      await new Promise((r) => setTimeout(r, 100));
+  });
   const gap = await u(() => {
     const g = window.__universe;
     const box = g.$("objective").getBoundingClientRect();
