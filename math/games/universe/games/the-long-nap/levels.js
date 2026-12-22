@@ -40,8 +40,19 @@ const TWO_FLOWERS = [[12, 30], [14, 35], [15, 40], [16, 56], [18, 30], [18, 45],
 const SAME_PAIR = [[12, 21], [12, 30], [14, 35], [15, 40], [16, 28], [16, 40], [18, 30], [18, 45], [21, 35], [24, 40]];
 // Mixed on purpose: twice the longer sleep, or half the product, is right less than half of the time.
 const DUET = [[4, 6], [4, 10], [6, 8], [6, 9], [6, 10], [6, 15], [8, 10], [8, 12], [9, 12], [9, 15], [9, 24], [10, 14], [10, 15], [12, 15], [12, 20]];
-// Three groups at one table: the first year of any two of them is often not enough.
-const TRIOS = [[4, 6, 10], [4, 6, 9], [6, 8, 9], [4, 10, 15], [6, 10, 15], [4, 5, 6], [3, 4, 10], [4, 6, 15], [10, 12, 15], [8, 12, 18], [6, 14, 21]];
+// Three groups at one table, sorted by the year they first meet: 30, 36, 42, 60, 70, 72, 84, 90.
+// The year is drawn first and the trio after it, so no year is the answer more often than another.
+const TABLES = [
+  [[6, 10, 15]],
+  [[4, 6, 9]],
+  [[6, 14, 21]],
+  [[4, 6, 10], [4, 6, 15], [4, 10, 15], [3, 4, 10]],
+  [[10, 14, 35]],
+  [[8, 12, 18]],
+  [[4, 6, 14], [4, 6, 21], [4, 14, 21]],
+  [[6, 9, 15], [9, 10, 15]],
+];
+const TRIOS = TABLES.flat();
 const NOTHING_SHARED = pairs(3, 12, (a, b) => gcd(a, b) === 1 && lcm(a, b) <= 72);
 // Dividing the duet year by the first sleep must not be enough: it lands on a shared factor.
 const PARTNER = [];
@@ -95,7 +106,7 @@ export const DRAW = {
     return MAKE.flowers(p, potsFor(...p, r));
   },
   duet: (r) => MAKE.feast(pick(DUET, r)),
-  three: (r) => MAKE.table3(pick(TRIOS, r)),
+  three: (r) => MAKE.table3(pick(pick(TABLES, r), r)),
   apart: (r) => MAKE.feast(pick(NOTHING_SHARED, r)),
   overlap: (r) => MAKE.feast(pick(DUET, r)),
   partner: (r) => MAKE.partner(pick(PARTNER, r)),
@@ -216,13 +227,10 @@ export function createWorld(index, seed = 1, run = 0) {
   const w = { level: index, run, rng: (seed * 7919 + run * 104729 + index * 31) >>> 0, at: 0, slots: [], tasks: [], misses: 0, tries: 0, again: 0, shown: 0, last: null, solved: 0, over: 0 };
   const { slots, first, mix } = LEVELS[index];
   w.slots = [...slots];
-  const authored = copy(first);
-  // Multiplying is enough for one of the two tables: which comes first must not say which.
-  if (mix && rand(w) < 0.5) {
-    w.slots.reverse();
-    authored.reverse();
-  }
-  w.tasks = run ? generate(index, () => rand(w), w.slots) : authored;
+  // Multiplying is enough for one of the two tables. The first play goes from the table where it
+  // works to the one where it does not; after that the order must not say which is which.
+  if (run && mix && rand(w) < 0.5) w.slots.reverse();
+  w.tasks = run ? generate(index, () => rand(w), w.slots) : copy(first);
   setUp(w);
   return w;
 }

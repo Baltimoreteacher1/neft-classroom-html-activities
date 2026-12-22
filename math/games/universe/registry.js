@@ -66,6 +66,20 @@ export const GAMES = [
     features: ["time-machine"],
   },
   {
+    id: "opposite-of-falling",
+    href: "/math/games/universe/games/opposite-of-falling/",
+    title: { en: "The Opposite of Falling", es: "Lo opuesto de caer" },
+    genre: { en: "Flying trapeze", es: "Trapecio volador" },
+    tagline: {
+      en: "Pull the bar, let go, and the swing carries you to the opposite number. Make sure someone is standing there to catch you.",
+      es: "Tira de la barra, suelta, y el columpio te lleva al número opuesto. Que haya alguien allí para atraparte.",
+    },
+    unit: 7,
+    lessons: ["7-1", "7-2", "7-3", "7-4"],
+    standards: ["6.NOS.5", "6.NOS.6", "6.NOS.8"],
+    features: ["time-machine"],
+  },
+  {
     id: "coordinate-couriers",
     href: "/math/games/universe/games/coordinate-couriers/",
     title: { en: "Coordinate Couriers", es: "Mensajeros de Coordenadas" },

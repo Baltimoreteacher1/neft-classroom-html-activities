@@ -61,6 +61,7 @@ const GAME_DIRS = [
   "math/games/universe/games/ratio-rush",
   "math/games/universe/games/small-as-a-giant",
   "math/games/universe/games/the-long-nap",
+  "math/games/universe/games/opposite-of-falling",
   "math/games/universe/games/balance-breakout",
   "math/games/universe/games/coordinate-couriers",
   "math/games/universe/games/expression-factory",

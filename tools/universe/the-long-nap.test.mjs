@@ -774,9 +774,15 @@ test("the table for three, and the two tables of level 6 in either order", () =>
   assert.equal(miss(18).key, "noFeastOne");
   assert.equal(miss(2).key, "noFeastAsleep");
   assert.equal(miss(120).key, "noFeastLate");
+  for (let seed = 1; seed <= 50; seed++)
+    assert.deepEqual(
+      createWorld(5, seed).tasks,
+      LEVELS[5].first,
+      "the first play goes from easy to hard",
+    );
   let first = 0;
   for (let seed = 1; seed <= 400; seed++) {
-    const w = createWorld(5, seed, seed % 3);
+    const w = createWorld(5, seed, seed);
     const [a, b] = w.tasks.map((k) => k.a * k.b === firstShared(k.a, k.b));
     assert.notEqual(a, b, "multiplying is right for exactly one of them");
     if (a) first++;
@@ -785,4 +791,33 @@ test("the table for three, and the two tables of level 6 in either order", () =>
     assert.equal(task(n).a * task(n).b === accepted(task(n))[0], a, "new numbers keep the idea");
   }
   assert.ok(first > 140 && first < 260, `${first} of 400`);
+});
+
+test("the table for three: over many seeds no one year is the answer more than 15% of the time", () => {
+  const N = 4000;
+  const drawn = {};
+  const fresh = {};
+  for (let seed = 1; seed <= N; seed++) {
+    const w = createWorld(3, seed, seed);
+    const k = w.tasks[1];
+    const all = [k.a, k.b, k.c];
+    assert.ok(
+      all.every((s, i) => s >= 3 && all.every((o, j) => i === j || o % s)),
+      `${all}`,
+    );
+    const [y] = accepted(k);
+    assert.ok(y <= 90, `${all} meet in ${y}`);
+    drawn[y] = (drawn[y] || 0) + 1;
+    // The numbers that come after a miss, too.
+    w.at = 1;
+    L.setUp(w);
+    L.renumber(w, seed % 97, [JSON.stringify(k)]);
+    const [z] = accepted(task(w));
+    fresh[z] = (fresh[z] || 0) + 1;
+  }
+  for (const [what, seen] of Object.entries({ drawn, fresh }))
+    for (const [y, n] of Object.entries(seen))
+      assert.ok(n / N <= 0.15, `${what}: ${y} wins ${n / N}`);
+  const top = Math.max(...Object.values(drawn)) / N;
+  assert.ok(Object.keys(drawn).length >= 8, `highest ${top}`);
 });
