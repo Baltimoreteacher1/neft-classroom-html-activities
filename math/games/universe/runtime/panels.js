@@ -7,7 +7,7 @@
 import { el } from "./chrome.js";
 import { ACTIONS, keyName } from "./input.js";
 import { Multiverse, PRIME, SHIFTED } from "./multiverse.js";
-import { finishedAll, showCodeNow } from "./report.js";
+import { afterCode, finishedAll, showCodeNow } from "./report.js";
 
 const btn = (g, cls, key, onClick, attrs) =>
   el(`button${cls}`, { type: "button", on: { click: onClick }, ...attrs }, g.t(key));
@@ -244,8 +244,8 @@ export function openComplete(g) {
         "div.row",
         null,
         last
-          ? btn(g, ".primary", "finish", () => openTitle(g))
-          : btn(g, ".primary", "next", () => g.startLevel(g.levelIndex + 1)),
+          ? btn(g, ".primary", "finish", () => afterCode(() => openTitle(g)))
+          : btn(g, ".primary", "next", () => afterCode(() => g.startLevel(g.levelIndex + 1))),
         btn(g, "", "replay", () => {
           g.closeVeil();
           startReplay(g, g.timeline.head, () => {
@@ -253,7 +253,7 @@ export function openComplete(g) {
             openComplete(g);
           });
         }),
-        btn(g, "", "replayLevel", () => g.startLevel(g.levelIndex)),
+        btn(g, "", "replayLevel", () => afterCode(() => g.startLevel(g.levelIndex))),
       ),
     ),
     "done",

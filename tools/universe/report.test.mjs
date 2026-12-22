@@ -1,7 +1,12 @@
 // What Canvas is told: extra levels never count, for or against.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishedAll, report, showCodeNow } from "../../math/games/universe/runtime/report.js";
+import {
+  afterCode,
+  finishedAll,
+  report,
+  showCodeNow,
+} from "../../math/games/universe/runtime/report.js";
 
 const core = ["a", "b", "c"];
 const levels = [
@@ -83,4 +88,40 @@ test("moving on brings the code card at once, even if its script is still loadin
   showCodeNow();
   assert.equal(card.delay, 0);
   delete globalThis.window;
+});
+test("a code card on its way is seen and closed before the next level starts", async () => {
+  let up = false;
+  globalThis.window = /** @type {any} */ ({
+    dispatchEvent: () => {
+      up = true;
+    },
+  });
+  globalThis.document = /** @type {any} */ ({ getElementById: () => (up ? {} : null) });
+  let started = 0;
+  const go = () => {
+    started++;
+  };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  report(
+    /** @type {any} */ ({
+      evidence: {
+        summary: () => ({ byLesson: {}, misconceptions: {}, decisions: 0, accepted: 0 }),
+      },
+      level: levels[0],
+      levelIndex: 0,
+      save: { completed: core },
+      def: { id: "test", levels },
+    }),
+  );
+  afterCode(go);
+  afterCode(go); // a double click
+  await wait(400);
+  assert.equal(started, 0, "the card is still open");
+  up = false;
+  await wait(200);
+  assert.equal(started, 1, "closing it starts the level, once");
+  afterCode(go);
+  assert.equal(started, 2, "with no card on its way there is no wait");
+  delete globalThis.window;
+  delete globalThis.document;
 });

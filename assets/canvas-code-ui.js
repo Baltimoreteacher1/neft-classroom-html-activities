@@ -111,6 +111,8 @@
       intro:
         "Your code is <strong>copied</strong> — just paste it into the " +
         "<strong>Canvas assignment</strong> for this activity. (Tap Copy if you need it again.)",
+      ask: "Type your name, then tap <strong>Copy</strong>.",
+      paste: "<strong>Paste</strong> the code into the text box.",
       steps: [
         "Go back to the <strong>Canvas assignment</strong> for this activity.",
         "<strong>Paste</strong> the code into the text box (it's already copied).",
@@ -129,6 +131,8 @@
       intro:
         "Tu código ya está <strong>copiado</strong>. Pégalo en la " +
         "<strong>tarea de Canvas</strong> de esta actividad. (Toca Copiar si lo necesitas otra vez.)",
+      ask: "Escribe tu nombre y luego toca <strong>Copiar</strong>.",
+      paste: "<strong>Pega</strong> el código en el cuadro de texto.",
       steps: [
         "Vuelve a la <strong>tarea de Canvas</strong> de esta actividad.",
         "<strong>Pega</strong> el código en el cuadro de texto (ya está copiado).",
@@ -161,6 +165,8 @@
       "padding:20px;font-family:system-ui,Segoe UI,sans-serif;";
 
     var needName = !String(payload.n || "").trim();
+    // The card asks for a name and has none yet: nothing is called copied until the student copies it.
+    var asking = !!remake && needName;
     var nameNote =
       needName && !remake
         ? '<p style="margin:0 0 12px;color:#b54708;font-weight:600;font-size:14px;">' +
@@ -183,7 +189,7 @@
       nameNote +
       (remake ? '<div id="nt-cc-name"></div>' : "") +
       '<p style="margin:0 0 14px;color:#334155;font-size:15px;line-height:1.5;">' +
-      T.intro +
+      (asking ? T.ask : T.intro) +
       "</p>" +
       '<div style="display:flex;gap:8px;align-items:stretch;">' +
       '<input id="nt-cc-input" readonly aria-label="' +
@@ -201,7 +207,7 @@
       "</div>" +
       '<ol style="margin:14px 0 0;padding-left:20px;color:#334155;font-size:13px;line-height:1.7;">' +
       "<li>" +
-      T.steps.join("</li><li>") +
+      (asking ? [T.steps[0], T.paste, T.steps[2]] : T.steps).join("</li><li>") +
       "</li>" +
       "</ol>" +
       '<p style="margin:10px 0 0;color:#64748b;font-size:13px;">' +
@@ -324,13 +330,13 @@
 
     // Move focus into the dialog for keyboard/screen-reader users.
     try {
-      copyBtn.focus();
+      (asking ? nameField : copyBtn).focus();
     } catch (_e) {}
 
     // Auto-copy on completion so the student only has to paste into Canvas.
     // The finish event usually follows a click, so the clipboard gesture is
     // honored; if blocked, the Copy button still works.
-    doCopy();
+    if (!asking) doCopy();
   }
 
   /**

@@ -12,6 +12,7 @@ const el = () => ({
     this.attrs[k] = v;
   },
   addEventListener() {},
+  appendChild() {},
   querySelector: () => el(),
   querySelectorAll: () => [],
   focus() {},
@@ -91,12 +92,25 @@ timers.find((t) => t.ms === 2200).fn();
 assert.equal(cards.length, before + 1, "moving on shows the card once, not again mid-level");
 assert.equal(waiting.size, 0);
 
+// The card asks for a name: until there is one, it never says that the code is copied.
+Object.assign(window.NeftCanvasCodec, { savedName: () => "", nameBox: () => el() });
+for (const [lang, ask, never] of [
+  ["en", /Type your name, then tap/, /copied/i],
+  ["es", /Escribe tu nombre y luego toca/, /copiado/i],
+]) {
+  ui.show(result, { lang, askName: true });
+  await settle();
+  assert.match(cards.at(-1).innerHTML, ask);
+  assert.ok(!never.test(cards.at(-1).innerHTML), `${lang}: nothing is called copied yet`);
+}
+const count = cards.length;
+
 // The finished-everything card is on its way: this one stands aside.
 timers.length = 0;
 window.__ntBridgeCard = true;
 ui.show(result, { lang: "es", delay: 2200 });
 await settle();
 timers.find((t) => t.ms === 2200).fn();
-assert.equal(cards.length, before + 1, "two code cards never stack");
+assert.equal(cards.length, count, "two code cards never stack");
 globalThis.setTimeout = realTimeout;
 console.log("PASS canvas code card: English unchanged, Spanish complete, score never waits");

@@ -146,6 +146,7 @@ function makeDom({ search = "", percent = 100, name = "Alex K", section = "Perio
   w.NeftCanvasBridge.complete(100, { card: { askName: true } });
   await tick();
   assert.equal(typed().n, "");
+  assert.equal(find("#nt-cb-copy").textContent, "Copy", "a nameless code is not called copied");
   find("#nt-code-name").value = "Ana R";
   find("#nt-code-name").dispatchEvent(new w.Event("input"));
   assert.equal(typed().n, "Ana R", "the code carries the typed name");

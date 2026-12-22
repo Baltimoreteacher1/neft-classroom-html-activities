@@ -600,7 +600,8 @@
       );
     }
     copyBtn.addEventListener("click", doCopy);
-    doCopy().catch(function () {});
+    // Asking for a name and none yet: nothing is copied, or called copied, before it is typed.
+    if (!remake || global.NeftCanvasCodec.savedName()) doCopy().catch(function () {});
     function close() {
       card.remove();
     }
