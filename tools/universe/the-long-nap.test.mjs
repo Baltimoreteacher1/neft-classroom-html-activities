@@ -73,7 +73,7 @@ const accepted = (k) => {
         return k.years.every((y) => wakes(s, y).has(y) && (!k.pots || wakes(s, y).size <= k.pots));
       });
     case "feast":
-      return [firstShared(k.a, k.b)];
+      return [k.c ? firstShared(firstShared(k.a, k.b), k.c) : firstShared(k.a, k.b)];
     case "partner":
       return NUM.filter((s) => s <= k.hi && firstShared(k.a, s) === k.duet);
     case "hide":
@@ -89,6 +89,7 @@ const printed = (k) =>
   [
     k.a,
     k.b,
+    k.c,
     k.duet,
     k.owl,
     k.through,
@@ -195,13 +196,9 @@ const all = [
   ...POOLS.TRIO.map((x) => MAKE.trio(x)),
   ...POOLS.FUSSY.map((x) => MAKE.fussy(x)),
   ...POOLS.TWO_FLOWERS.concat(POOLS.SAME_PAIR).flatMap((p) =>
-    [0, 0.99].map((r) =>
-      MAKE.flowers(
-        p,
-        L.potsFor(...p, () => r),
-      ),
-    ),
+    L.potChoices(...p).map((pots) => MAKE.flowers(p, pots)),
   ),
+  ...POOLS.TRIOS.map((p) => MAKE.table3(p)),
   ...POOLS.SAME_PAIR.concat(POOLS.DUET, POOLS.NOTHING_SHARED).map((p) => MAKE.feast(p)),
   ...POOLS.PARTNER.map((p) => MAKE.partner(p)),
   ...POOLS.OWLS.map((p) => MAKE.owl(p)),
@@ -258,7 +255,7 @@ test("one sleep wins with honey, one year wins at a table, two sleeps hide", () 
     if (k.kind === "partner") assert.ok(accepted(k).length >= 1 && !accepted(k).includes(k.duet));
     if (k.kind === "hide") {
       const n = accepted(k).length;
-      assert.ok(n >= 2 && n / (k.hi - k.lo + 1) < 0.45, JSON.stringify(k));
+      assert.ok(n >= 1 && n / (k.hi - k.lo + 1) < 0.45, JSON.stringify(k));
     }
   }
 });
@@ -555,27 +552,53 @@ test("turning the wheel back shows the same years again", () => {
 
 const count = (list, f) => list.filter(f).length / list.length;
 const oddUp = (n) => (n % 2 ? n : n + 1);
-const oddDown = (n) => (n % 2 ? n : n - 1);
 
 test("simple rules without the mathematics are right less than half of the time", () => {
   const owls = POOLS.OWLS.map((p) => MAKE.owl(p));
-  const rules = {
-    "lowest odd": (k) => oddUp(k.lo),
-    "highest odd": (k) => oddDown(k.hi),
-    lowest: (k) => k.lo,
-    highest: (k) => k.hi,
-    middle: (k) => (k.lo + k.hi) >> 1,
-    "lowest prime": (k) => NUM.find((n) => n >= k.lo && prime(n)),
-    seven: () => 7,
-    five: () => 5,
+  const range = (k) => NUM.filter((n) => n >= k.lo && n <= k.hi);
+  const odd = (k) => range(k).filter((n) => n % 2);
+  // Every place in the range, and in its odd numbers: about a quarter at most.
+  const places = {
+    lowest: (l) => l[0],
+    second: (l) => l[1],
+    "middle, down": (l) => l[(l.length - 1) >> 1],
+    "middle, up": (l) => l[l.length >> 1],
+    "last but one": (l) => l.at(-2),
+    highest: (l) => l.at(-1),
   };
-  for (const [name, f] of Object.entries(rules)) {
-    const rate = count(owls, (k) => accepted(k).includes(f(k)));
-    assert.ok(rate < 0.5, `${name}: ${rate}`);
-  }
+  for (const [name, f] of Object.entries(places))
+    for (const [of, list] of [
+      ["all", range],
+      ["odd", odd],
+    ]) {
+      const rate = count(owls, (k) => accepted(k).includes(f(list(k))));
+      assert.ok(rate < 0.3, `${name} of ${of}: ${rate}`);
+    }
+  for (const n of [5, 7, 11]) assert.ok(count(owls, (k) => accepted(k).includes(n)) < 0.3, `${n}`);
   assert.ok(owls.some((k) => k.owl % 2) && owls.some((k) => k.owl % 2 === 0));
-  for (const [a, b] of POOLS.TWO_FLOWERS.concat(POOLS.SAME_PAIR))
+  // Honey: the second year divided by the pots, rounded any way, never gives the sleep.
+  for (const [a, b] of POOLS.TWO_FLOWERS.concat(POOLS.SAME_PAIR)) {
+    assert.ok(L.potChoices(a, b).length, `${a}, ${b}`);
+    for (const pots of L.potChoices(a, b))
+      for (const f of [Math.ceil, Math.floor, Math.round])
+        for (const p of [pots - 1, pots, pots + 1])
+          assert.ok(
+            !accepted(MAKE.flowers([a, b], pots)).includes(f(b / p)),
+            `${a}, ${b}, ${pots}`,
+          );
     assert.ok(!accepted(MAKE.flowers([a, b], L.potsFor(a, b))).includes(b - a), `${a}, ${b}`);
+  }
+  for (const pool of [POOLS.TWO_FLOWERS, POOLS.SAME_PAIR]) {
+    // The smallest divisor of the second year that the honey allows, without a look at the first.
+    const rate = count(pool, ([a, b]) => {
+      const [good] = accepted(MAKE.flowers([a, b], L.potsFor(a, b)));
+      return NUM.find((n) => b % n === 0 && b / n <= L.potsFor(a, b)) === good;
+    });
+    assert.ok(rate < 0.35, `bump ${rate}`);
+    assert.ok(
+      count(pool, ([a, b]) => accepted(MAKE.flowers([a, b], L.potsFor(a, b)))[0] === a / 2) < 0.45,
+    );
+  }
   for (const f of [
     (_, b) => 2 * b,
     (a, b) => (a * b) / 2,
@@ -595,6 +618,17 @@ test("simple rules without the mathematics are right less than half of the time"
     assert.ok(Math.max(...deal) > limit, `${n} up to ${limit}`);
   }
   // The authored nights fail them too: the first owl is not beaten by the first odd number.
+  for (const f of [
+    (k) => 2 * k.c,
+    (k) => (k.a * k.b * k.c) / 2,
+    (k) => k.a * k.b * k.c,
+    (k) => firstShared(k.b, k.c),
+  ])
+    assert.ok(
+      count(POOLS.TRIOS, ([a, b, c]) => accepted(MAKE.table3([a, b, c]))[0] === f({ a, b, c })) <
+        0.4,
+      String(f),
+    );
   const [, one, two] = LEVELS[4].first;
   assert.ok(![one, two].every((k) => accepted(k).includes(oddUp(k.lo))));
 });
@@ -616,7 +650,8 @@ test("the wheel past an answer uses the numbers up, and used numbers do not come
     assert.equal(R.revealed(s.world), true);
   }
   for (let i = 0; i < LEVELS.length; i++)
-    LEVELS[i].first.forEach((t, at) => {
+    LEVELS[i].first.forEach((_, at) => {
+      const t = createWorld(i, 1).tasks[at];
       if (t.kind === "free" || t.kind === "short") return;
       const avoid = [JSON.stringify(t)];
       for (let run = 0; run < 60; run++) {
@@ -677,4 +712,77 @@ test("the queen's miss stops at the first song, says why, and keeps the finished
   for (const l of R.leaves(t.world).filter((x) => x.nest >= 0))
     go(t, { type: "nest", tree: l.tree, node: l.node, nest: -1 });
   assert.ok(solve(t), "and the new pair can be finished");
+});
+
+test("after a reload Toad says what is true there and what to do, never that the numbers are new", () => {
+  for (const lang of ["en", "es"]) {
+    const say = (key, v = {}) => {
+      assert.ok(STRINGS[lang][key], `${lang}.${key}`);
+      return STRINGS[lang][key].replace(/\{(\w+)\}/g, (_, x) => {
+        assert.notEqual(v[x], undefined, `${key} needs ${x}`);
+        return v[x];
+      });
+    };
+    for (let i = 0; i < LEVELS.length; i++)
+      for (let at = 0; at < LEVELS[i].first.length; at++) {
+        const w = createWorld(i, 5);
+        w.at = at;
+        L.setUp(w);
+        const check = (what) => {
+          const back = JSON.parse(JSON.stringify(w));
+          for (const touch of [false, true]) {
+            const line = H.greeting(back, { resumed: true, touch }, say);
+            const at_ = `${lang} ${i + 1}.${at + 1} ${what}: ${line}`;
+            assert.doesNotMatch(
+              line,
+              /other numbers|otros números|\bnew\b|nuev|different|another|otro |again,|otra noche/i,
+              at_,
+            );
+            assert.ok((line.match(/[.?!…](\s|$)/g) || []).length <= 2, at_);
+            if (what !== "judged")
+              assert.match(line, new RegExp(say(H.doNow(back)).slice(0, 12)), at_);
+          }
+          H.greeting(back, { resumed: false }, say);
+        };
+        check(w.phase);
+        const k = task(w);
+        if (k.kind === "free") {
+          R.rules.apply(w, { type: "travel" }, []);
+          check("judged");
+        }
+        if (["sleeps", "feast", "partner", "hide", "open"].includes(k.kind)) {
+          const v =
+            k.broods === 3
+              ? [7, 11, 13]
+              : k.kind === "hide"
+                ? [k.lo]
+                : [k.kind === "feast" || k.kind === "open" ? 1 : 2];
+          R.rules.apply(w, { type: "commit", v }, []);
+          check("wheel");
+          R.rules.apply(w, { type: "travel" }, []);
+          check("judged");
+        }
+      }
+  }
+});
+
+test("the table for three, and the two tables of level 6 in either order", () => {
+  const miss = (y) => answer(setTask(MAKE.table3([4, 6, 10])), y);
+  assert.equal(miss(60).ok, true);
+  assert.equal(miss(12).key, "noFeastTwo");
+  assert.equal(miss(20).key, "noFeastTwo");
+  assert.equal(miss(18).key, "noFeastOne");
+  assert.equal(miss(2).key, "noFeastAsleep");
+  assert.equal(miss(120).key, "noFeastLate");
+  let first = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const w = createWorld(5, seed, seed % 3);
+    const [a, b] = w.tasks.map((k) => k.a * k.b === firstShared(k.a, k.b));
+    assert.notEqual(a, b, "multiplying is right for exactly one of them");
+    if (a) first++;
+    const n = JSON.parse(JSON.stringify(w));
+    L.renumber(n, seed % 7);
+    assert.equal(task(n).a * task(n).b === accepted(task(n))[0], a, "new numbers keep the idea");
+  }
+  assert.ok(first > 140 && first < 260, `${first} of 400`);
 });

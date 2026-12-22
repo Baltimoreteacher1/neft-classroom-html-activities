@@ -257,9 +257,28 @@ export function notes(ctx, i, x, y, t, k) {
 }
 
 // ---------- husks ----------
+/** Rings, one a year; every tenth is dark, so a long sleep can still be read. */
+function rings(ctx, i, x, y, hw, hh, years) {
+  const n = Math.min(years, 99);
+  const span = hw * 1.62;
+  const gap = Math.min(hw * 0.2, span / n);
+  ctx.lineCap = "round";
+  for (let k = 1; k <= n; k++) {
+    const u = -hw * 0.86 + gap * k;
+    const e = Math.sqrt(Math.max(0.04, 1 - (u / hw) ** 2));
+    const ten = k % 10 === 0;
+    ctx.strokeStyle = ten ? "#4a200e" : COATS[i];
+    ctx.lineWidth = ten ? Math.min(4, gap * 0.8) : Math.min(3, gap * 0.55);
+    ctx.beginPath();
+    ctx.ellipse(x + u, y, Math.max(1, hw * 0.09), hh * 0.93 * e, 0, -Math.PI / 2, Math.PI / 2);
+    ctx.stroke();
+  }
+}
 /** A brood asleep: a papery husk with one ring for every year of the sleep. */
 export function husk(ctx, i, x, y, hw, hh, years, up, t, o) {
-  const s = bake.get(`husk${i}.${Math.round(hw)}`, hw * 2 + 8, hh * 2 + 8, (g) => {
+  // Once a sleep is chosen its rings are painted into the husk; while it is being chosen they are drawn live.
+  const kept = o.chosen && years > 0;
+  const s = bake.get(`husk${i}.${Math.round(hw)}${kept ? `.${years}` : ""}`, hw * 2 + 8, hh * 2 + 8, (g) => {
     const [cx, cy] = [hw + 4, hh + 4];
     const trace = () => {
       g.beginPath();
@@ -297,30 +316,13 @@ export function husk(ctx, i, x, y, hw, hh, years, up, t, o) {
     g.ellipse(cx - hw * 0.1, cy - hh * 0.62, hw * 0.6, hh * 0.12, -0.03, 0, TAU);
     g.fill();
     g.restore();
+    if (kept) rings(g, i, cx, cy, hw, hh, years);
   });
   const calm = motion.calm;
   const breath = calm || up > 0.4 ? 0 : Math.sin(t * 1.5 + i) * 0.014;
   ctx.globalAlpha = 1 - 0.55 * up;
-  if (!motion.low) glow(ctx, x, y, hw * 1.35, "rgba(255,176,84,.55)", 0.62 - 0.4 * up);
-  ctx.globalAlpha = 1 - 0.55 * up;
   putAt(ctx, s, x, y, 1 + breath, 1 + breath * 1.6);
-  if (years > 0) {
-    // Rings, one a year; every tenth is dark, so a long sleep can still be read.
-    const n = Math.min(years, 99);
-    const span = hw * 1.62;
-    const gap = Math.min(hw * 0.2, span / n);
-    ctx.lineCap = "round";
-    for (let k = 1; k <= n; k++) {
-      const u = -hw * 0.86 + gap * k;
-      const e = Math.sqrt(Math.max(0.04, 1 - (u / hw) ** 2));
-      const ten = k % 10 === 0;
-      ctx.strokeStyle = ten ? "#4a200e" : COATS[i];
-      ctx.lineWidth = ten ? Math.min(4, gap * 0.8) : Math.min(3, gap * 0.55);
-      ctx.beginPath();
-      ctx.ellipse(x + u, y, Math.max(1, hw * 0.09), hh * 0.93 * e, 0, -Math.PI / 2, Math.PI / 2);
-      ctx.stroke();
-    }
-  }
+  if (years > 0 && !kept) rings(ctx, i, x, y, hw, hh, years);
   ctx.globalAlpha = 1;
   if (up < 0.6) {
     // Three sleepy heads out of the open end.
@@ -344,14 +346,20 @@ export function husk(ctx, i, x, y, hw, hh, years, up, t, o) {
       for (let j = 0; j < 2; j++) {
         const u = calm ? 0.3 + j * 0.35 : (t * 0.28 + j * 0.5 + i * 0.2) % 1;
         ctx.globalAlpha = a * Math.sin(u * Math.PI) * 0.9;
-        ctx.fillStyle = "#ffeec2";
-        ctx.font = `800 ${11 + u * 8}px ${FONT}`;
-        ctx.textAlign = "center";
-        ctx.fillText("z", x + hw * 0.86 + u * 12, y - hh * 0.6 - u * 24);
+        const k = (11 + u * 8) / 19;
+        putAt(ctx, snore(), x + hw * 0.86 + u * 12, y - hh * 0.6 - u * 24 - 5 * k, k, k);
       }
     ctx.globalAlpha = 1;
   }
 }
+/** One sleepy z, painted once: a letter of a new size in every frame is slow. */
+const snore = () =>
+  bake.get("z", 18, 18, (g) => {
+    g.fillStyle = "#ffeec2";
+    g.font = `800 19px ${FONT}`;
+    g.textAlign = "center";
+    g.fillText("z", 9, 14);
+  });
 /** The empty shell a brood leaves on the bough each time it has sung. */
 export const relic = (i) =>
   bake.get(`relic${i}`, 15, 19, (g) => {

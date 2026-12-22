@@ -9,13 +9,15 @@
 // the wheel back shows exactly what was there.
 
 import { IN, q } from "../../runtime/sim.js";
-import { renumber, setUp } from "./levels.js";
+import { LEVELS, renumber, setUp } from "./levels.js";
 import { divides, gcd, isPrime, lcm, product, sum } from "./math.js";
 
 export const FROST = 150;
 /** Ticks a success stays on stage before the next task comes by itself. */
 export const LINGER = 420;
 const LAST = 260;
+/** The last level of all stays longer: the whole wood has its night. */
+export const FINALE = 720;
 /** Years per tick when the wheel starts to move. */
 const SLOW = 1 / 30;
 
@@ -26,11 +28,14 @@ export const nestOf = (w, i = 0) => w.nests[i].map((s) => (s.v === undefined ? w
 export function sleepsOf(w) {
   const k = task(w);
   if (k.kind === "sleeps") return w.v;
-  if (k.kind === "feast" || k.kind === "queen") return [k.a, k.b];
+  if (k.kind === "feast" || k.kind === "queen") return sleeps0(k);
   if (k.kind === "partner") return [k.a, w.v[0] || 0];
   if (k.kind === "hide") return [w.v[0] || 0];
   return [];
 }
+/** The first year every group at a table, or beside a nest, is awake. */
+export const firstOf = (k) => sleeps0(k).reduce(lcm);
+const sleeps0 = (k) => (k.c ? [k.a, k.b, k.c] : [k.a, k.b]);
 /** Pots eaten by a brood of sleep s by the end of year y. */
 export const eaten = (k, s, y) => (k.pots ? Math.min(k.pots, Math.floor(y / s)) : 0);
 /** Is a brood of sleep s awake in year y? A hungry brood stays down. */
@@ -84,14 +89,16 @@ export function judge(w) {
       return { ok: false, key: reach[0] ? "noFlowersSecond" : reach[1] ? "noFlowersFirst" : "noFlowers", vars };
     }
     case "feast": {
-      const first = lcm(k.a, k.b);
+      const first = firstOf(k);
+      const all = sleeps0(k);
       const vars = { a: k.a, b: k.b, y };
-      if (y === first) return { ok: true, key: "okFeast", vars };
+      if (y === first) return { ok: true, key: k.c ? "okFeast3" : "okFeast", vars };
       if (y % first === 0) return { ok: false, key: "noFeastLate", vars, shown: 1 };
       const shown = y > first ? 1 : 0;
-      if (y === gcd(k.a, k.b) || (y > 1 && k.a % y === 0 && k.b % y === 0)) return { ok: false, key: "noFeastAsleep", tag: "factors-multiples-confused", vars, shown };
-      if (y === k.a + k.b) return { ok: false, key: "noFeastSum", tag: "op-added-instead-of-multiplied", vars, shown };
-      return { ok: false, key: y % k.a === 0 || y % k.b === 0 ? "noFeastOne" : "noFeast", vars, shown };
+      if (all.every((s) => s % y === 0)) return { ok: false, key: "noFeastAsleep", tag: "factors-multiples-confused", vars, shown };
+      const up = all.filter((s) => y % s === 0).length;
+      if (y === sum(all)) return { ok: false, key: up > 1 ? "noFeastTwo" : up ? "noFeastOne" : "noFeastSum", tag: "op-added-instead-of-multiplied", vars, shown };
+      return { ok: false, key: up > 1 ? "noFeastTwo" : up ? "noFeastOne" : "noFeast", vars, shown };
     }
     case "partner": {
       const s = w.v[0];
@@ -135,7 +142,7 @@ export function judge(w) {
 /** Has the wheel already shown the year the task asks for? Then its numbers are used up. */
 export function revealed(w) {
   const k = task(w);
-  if (k.kind === "feast" || k.kind === "queen") return w.year >= lcm(k.a, k.b);
+  if (k.kind === "feast" || k.kind === "queen") return w.year >= firstOf(k);
   return k.kind === "open" && w.year >= product(k.shells);
 }
 /** After two misses, or once the answer was on screen, going back brings new numbers. */
@@ -283,7 +290,7 @@ function step(w, mask, prev, ev) {
     return;
   }
   if (w.phase === "judged") {
-    if (w.ok && w.t >= (w.at + 1 < w.tasks.length ? LINGER : LAST)) next(w, ev);
+    if (w.ok && w.t >= (w.at + 1 < w.tasks.length ? LINGER : w.level === LEVELS.length - 1 ? FINALE : LAST)) next(w, ev);
     return;
   }
   // Choosing: left and right move the lantern of attention between sleepers.

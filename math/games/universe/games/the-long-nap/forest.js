@@ -290,6 +290,13 @@ function room(g, x, y, hw, hh, seed) {
   v.addColorStop(1, "#1d100c");
   g.fillStyle = v;
   g.fill();
+  // The warm light of a bed, painted once: drawing it live cost a full glow for every room.
+  const warm = g.createRadialGradient(x, y - 8, 4, x, y - 8, Math.max(hw, hh));
+  warm.addColorStop(0, "rgba(255,176,84,.34)");
+  warm.addColorStop(0.5, "rgba(255,176,84,.15)");
+  warm.addColorStop(1, "rgba(255,176,84,0)");
+  g.fillStyle = warm;
+  g.fill();
   const e = g.createLinearGradient(0, y - hh, 0, y + hh);
   e.addColorStop(0, "rgba(20,8,6,.8)");
   e.addColorStop(0.55, "rgba(232,168,92,.25)");

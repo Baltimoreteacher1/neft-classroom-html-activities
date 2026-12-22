@@ -51,6 +51,17 @@ export async function drive({ page, host, u, fail, axe }) {
   if (tag !== "factors-multiples-confused") fail(`24 for year 12 was tagged "${tag}"`);
   await press("Hint");
   await axe("hint");
+  // A reload in the middle: the same numbers, a true word from Toad, and the hint still open.
+  const tasks = () => u(() => JSON.stringify(window.__universe.world.tasks));
+  const before = await tasks();
+  await page.reload({ waitUntil: "load" });
+  await page.waitForFunction(() => window.__universe?.mode === "title");
+  await host.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.waitForFunction(() => window.__universe.mode === "play");
+  if ((await tasks()) !== before) fail("a reload changed the numbers");
+  const line = await host.locator("#line").textContent();
+  if (/other numbers|new numbers/i.test(line)) fail(`after a reload Toad said "${line}"`);
+  if (!(await tray.locator(".hintbox").count())) fail("the open hint was gone after a reload");
   await press("Turn back, try again");
   await type(["3", "4", "6"]);
   await turn();

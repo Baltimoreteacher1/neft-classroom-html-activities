@@ -11,7 +11,7 @@ import * as panels from "../../runtime/panels.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
 import { IN } from "../../runtime/sim.js";
 import { CATALOG } from "./catalog.js";
-import { hintLines, pointsAtPod, unfinished } from "./hints.js";
+import { greeting, hintLines, pointsAtPod, unfinished } from "./hints.js";
 import { createWorld, LEVELS } from "./levels.js";
 import { parseWhole } from "./math.js";
 import { nestAt, nestR, place, POD, roomHalf, rooms, roomX, shellAt, TRAY, YEAR } from "./place.js";
@@ -77,7 +77,8 @@ const CSS = `
 .frame[data-view=stack] .objective,.frame[data-view=stack] .objective *{min-width:0;white-space:normal}
 .frame[data-view=stack] .caption,.frame[data-view=stack][data-strip="0"] .caption{grid-area:2/1/3/3;align-self:start;justify-self:stretch;margin:6px;pointer-events:none}
 .frame[data-view=stack] .objective{font-size:15px;line-height:1.2;padding:4px 10px}
-.frame[data-view=side] .hud>.caption#caption{pointer-events:none;top:6px;bottom:auto;left:calc((var(--sx) + 100% - 264px)/2);max-width:calc(100% - 280px - var(--sx));font-size:15px}
+.frame[data-view=side] .hud>.caption#caption{pointer-events:none;top:4px;bottom:auto;left:auto;right:58px;transform:none;width:200px;max-width:none;box-sizing:border-box;padding:5px 10px;border-radius:14px;font-size:14px;line-height:1.22;animation:none}
+.frame[data-view=side] #caption svg,.frame[data-view=side] #caption #who{display:none}
 .frame[data-view=side] .objective{font-size:14px}
 .frame[data-view=side] .nap .row2 button{padding-inline:2px;font-size:14px}
 .objective small{font-size:max(14px,.76em)}
@@ -294,25 +295,21 @@ class TheLongNap extends UniverseGame {
   onLevelStart(index, resumed) {
     // A reload in front of a question whose answer was already on the wheel asks another one.
     if (resumed && this.world.phase === "set" && this.peeked().includes(JSON.stringify(task(this.world)))) this.renumber();
+    // A hint that was open stays open.
+    const open = this.save.objects?.hint;
+    if (resumed && open?.of === this.tryKey()) this.openHints(open.n);
     this.greet(resumed);
     this.refreshTray(true);
     if (!index && !resumed)
       this.later(9, () => this.mode === "play" && this.world.phase === "set" && !this.draft.some(Boolean) && this.say("wren", this.t("hello0"), "curious"));
   }
   greet(resumed) {
+    this.say("wren", greeting(this.world, { resumed, touch: this.coarse.matches }, (key, v) => this.t(key, v)), "curious");
+  }
+  /** Which try an open hint belongs to. */
+  tryKey() {
     const w = this.world;
-    const k = task(w);
-    let key = `hello${w.level}${w.level === 6 && this.coarse.matches ? "Touch" : ""}`;
-    if (w.at || resumed) {
-      key = "helloAgain";
-      if (k.kind === "sleeps" && k.fussy) key = "helloFussy";
-      else if (k.kind === "sleeps" && LEVELS[w.level].slots[w.at] === "sameFlowers") key = "hello1";
-      else if (k.kind === "hide") key = w.at > 1 ? "helloOwl2" : "helloOwl";
-      else if (k.kind === "open") key = k.power ? "helloStack" : "helloNest";
-      else if (k.kind === "tree") key = "helloTree";
-      else if (k.kind === "short") key = "helloShort";
-    }
-    this.say("wren", this.t(key), "curious");
+    return JSON.stringify([w.level, w.at, w.phase, w.misses, w.again, task(w)]);
   }
   onRewind(node) {
     // Going back to before an answer that was already seen meets other numbers.
@@ -775,14 +772,20 @@ class TheLongNap extends UniverseGame {
     if (this.hints_ < lines.length)
       box.append(
         action(this.t(this.hints_ ? "hintMore" : "hint"), () => {
-          this.hints_++;
+          this.openHints(this.hints_ + 1);
+          (this.save.objects ||= {}).hint = { of: this.tryKey(), n: this.hints_ };
+          this.persist();
           this.support(this.hints_ > 1 ? "hint-step" : "hint-method");
-          if (this.hints_ > 1 && pointsAtPod(w, w.last)) this.ring = unfinished(w);
           this.audio.sfx("open");
           this.refreshTray();
         }),
       );
     return box;
+  }
+
+  openHints(n) {
+    this.hints_ = n;
+    if (n > 1 && pointsAtPod(this.world, this.world.last)) this.ring = unfinished(this.world);
   }
 
   // ---------- the finger and the mouse ----------
@@ -1030,6 +1033,7 @@ class TheLongNap extends UniverseGame {
         if (e.ok) {
           this.bravo(w);
           this.plant(w);
+          if (w.level === LEVELS.length - 1) this.finale();
         }
         else this.hush(e);
         this.refreshTray(true);
@@ -1095,6 +1099,13 @@ class TheLongNap extends UniverseGame {
       [1.05, () => song.forEach((i) => this.note_(i, 1.6, 0.55))],
     ]);
   }
+  /** The last night: flower after flower opens to a rising song, then Toad has a last word. */
+  finale() {
+    const t = this.show.t;
+    const song = [0, 1, 2, 1, 2, 0, 2];
+    this.cues.play(t, [...song.map((i, n) => [2.4 + n * 0.42, () => this.note_(i, 0.9, 0.42)]), [5.6, () => [0, 1, 2].forEach((i) => this.note_(i, 2.6, 0.55))]]);
+    this.later(3.4, () => this.mode === "play" && this.world.phase === "judged" && this.world.ok && this.say("wren", this.t("finale"), "celebrate"));
+  }
   /** Silence at a feast is real silence, with one cough. */
   hush(e) {
     if (e.key === "noSeam") this.audio.sfx("heavy", 0.6);
@@ -1106,6 +1117,7 @@ class TheLongNap extends UniverseGame {
   objective(w) {
     const k = task(w);
     if (w.phase === "frost") return this.t("objFrost");
+    if (w.phase === "judged" && w.ok && w.level === LEVELS.length - 1) return this.t("objFinale");
     if (w.phase === "judged" && k.kind !== "free") return this.t(w.ok ? { hide: "objSafe", short: "objFits" }[k.kind] || "objDone" : "objMiss");
     if (w.phase === "wheel" && k.kind !== "free")
       return this.t("objWheel", { then: this.t(k.kind === "feast" || k.kind === "open" ? "thenFeast" : k.roots ? "thenNest" : "thenSleep", { y: k.through || w.end }) });
@@ -1114,7 +1126,7 @@ class TheLongNap extends UniverseGame {
         if (k.broods > 1) return this.t(k.fussy ? "objFussy" : "objTrio", { y: k.years[0] });
         return this.t("objFlowers", { a: k.years[0], b: k.years[1], h: k.pots });
       case "feast":
-        return this.t("objFeast", k);
+        return this.t(k.c ? "objFeast3" : "objFeast", k);
       case "partner":
         return this.t("objPartner", { a: k.a, y: k.duet });
       case "hide":

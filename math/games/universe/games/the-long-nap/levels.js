@@ -13,28 +13,35 @@ const pairs = (lo, hi, ok) => {
   return out;
 };
 
-/** Pots so that only the longest shared sleep reaches the second flower. */
-export function potsFor(a, b, r = () => 0) {
+/**
+ * Pots of honey that make only the longest shared sleep last, and that give nothing away:
+ * dividing the second year by them, rounded any way, never lands on the sleep.
+ */
+export function potChoices(a, b) {
   const [g, next] = commonFactors(a, b);
-  const need = b / g;
-  const spoil = next ? b / next : need + 3;
-  // Anywhere up to what the next sleep would eat, so the pots do not give the sleep away.
-  const top = Math.min(spoil - 1, Math.max(need, 9));
-  return need + Math.floor(r() * (top - need + 1));
+  const out = [];
+  for (let p = b / g; p <= 12 && p * next < b; p++) {
+    const near = [p - 1, p, p + 1].flatMap((n) => [Math.floor(b / n), Math.ceil(b / n)]);
+    if (!near.includes(g)) out.push(p);
+  }
+  // Better still when the first divisor of b the honey allows is a trap that misses a.
+  const trap = out.filter((p) => factors(b).find((f) => b / f <= p) !== g);
+  return trap.length ? trap : out;
 }
+export const potsFor = (a, b, r = () => 0) => pick(potChoices(a, b), r);
 
 // ---------- the pools ----------
 const inner = (y) => factors(y).filter((f) => f > 1 && f < y);
 const TRIO = [12, 15, 16, 20, 21, 27, 28, 32, 35, 40, 42, 45];
 const FUSSY = [18, 20, 24, 28, 30, 32, 40, 42, 44, 45, 50, 63, 66, 70, 75].filter((y) => inner(y).length >= 3);
-const TWO_FLOWERS = pairs(8, 48, (a, b) => {
-  const g = gcd(a, b);
-  return g >= 4 && b / g <= 8 && b - a !== g;
-});
-// Never a pair whose difference is the answer: subtracting is not finding a common factor.
-const SAME_PAIR = [[6, 10], [10, 35], [6, 15], [6, 16], [8, 18], [8, 20], [9, 15], [9, 24], [10, 14], [10, 16], [10, 25], [12, 20], [12, 28], [12, 30], [14, 35], [15, 25]];
+// In every pair the answer is not the difference, seldom half of the first year, and the
+// honey rules out the shorter shared sleeps without giving the longest one away.
+const TWO_FLOWERS = [[12, 30], [14, 35], [15, 40], [16, 56], [18, 30], [18, 45], [18, 48], [21, 35], [24, 56], [25, 40], [27, 45], [30, 48], [32, 56], [40, 56]];
+const SAME_PAIR = [[12, 21], [12, 30], [14, 35], [15, 40], [16, 28], [16, 40], [18, 30], [18, 45], [21, 35], [24, 40]];
 // Mixed on purpose: twice the longer sleep, or half the product, is right less than half of the time.
 const DUET = [[4, 6], [4, 10], [6, 8], [6, 9], [6, 10], [6, 15], [8, 10], [8, 12], [9, 12], [9, 15], [9, 24], [10, 14], [10, 15], [12, 15], [12, 20]];
+// Three groups at one table: the first year of any two of them is often not enough.
+const TRIOS = [[4, 6, 10], [4, 6, 9], [6, 8, 9], [4, 10, 15], [6, 10, 15], [4, 5, 6], [3, 4, 10], [4, 6, 15], [10, 12, 15], [8, 12, 18], [6, 14, 21]];
 const NOTHING_SHARED = pairs(3, 12, (a, b) => gcd(a, b) === 1 && lcm(a, b) <= 72);
 // Dividing the duet year by the first sleep must not be enough: it lands on a shared factor.
 const PARTNER = [];
@@ -43,12 +50,9 @@ for (let a = 6; a <= 20; a++)
     const all = partners(a, d, d - 1);
     if (all.length && !all.includes(d / a) && (!all.includes(d / 2) || all.length > 1)) PARTNER.push([a, d]);
   }
-// [visitor, shortest, longest, through]: chosen together so that no simple rule (the lowest
-// odd number, the longest nap, one next to the owl's) is right even half of the time.
-const OWLS = [
-  [6, 9, 15, 65], [10, 10, 15, 109], [10, 4, 9, 69], [14, 6, 11, 125], [14, 4, 9, 69], [14, 7, 13, 125], [14, 5, 9, 69],
-  [15, 5, 10, 104], [15, 3, 9, 59], [15, 4, 10, 59], [15, 5, 9, 104], [21, 3, 7, 83], [21, 3, 9, 83], [21, 5, 9, 104],
-];
+// [visitor, shortest, longest, through]: chosen together so that no place in the range (lowest,
+// middle, highest, nor the same among the odd numbers) is right more than about a quarter of the time.
+const OWLS = [[6, 13, 18, 77], [6, 21, 33, 137], [6, 9, 21, 65], [10, 14, 18, 169], [15, 3, 7, 59], [15, 3, 6, 59], [18, 8, 16, 197], [21, 6, 9, 167], [21, 6, 10, 167], [21, 5, 9, 104], [22, 9, 12, 197], [30, 2, 10, 209], [30, 2, 11, 209], [42, 4, 9, 209], [42, 2, 9, 209], [42, 5, 9, 209], [45, 3, 6, 179], [45, 3, 7, 179]];
 const NESTS = [[2, 5], [3, 5], [2, 7], [3, 7], [5, 3], [5, 2], [7, 2], [3, 2], [7, 3], [5, 7]];
 const TREES = [12, 18, 20, 27, 28, 30, 42, 44, 45, 50, 52, 63, 66, 70, 75];
 // Dealing the primes out left, right, left, right never works for these; most need a trade.
@@ -65,6 +69,7 @@ const MAKE = {
   fussy: (y) => ({ kind: "sleeps", broods: 3, years: [y], pots: 0, fussy: 1 }),
   flowers: ([a, b], pots) => ({ kind: "sleeps", broods: 1, years: [a, b], pots, fussy: 0 }),
   feast: ([a, b]) => ({ kind: "feast", a, b }),
+  table3: ([a, b, c]) => ({ kind: "feast", a, b, c }),
   partner: ([a, duet]) => ({ kind: "partner", a, duet, hi: duet - 1 }),
   owl: ([owl, lo, hi, through]) => ({ kind: "hide", owl, lo, hi, through }),
   free: (shells) => ({ kind: "free", shells }),
@@ -90,6 +95,7 @@ export const DRAW = {
     return MAKE.flowers(p, potsFor(...p, r));
   },
   duet: (r) => MAKE.feast(pick(DUET, r)),
+  three: (r) => MAKE.table3(pick(TRIOS, r)),
   apart: (r) => MAKE.feast(pick(NOTHING_SHARED, r)),
   overlap: (r) => MAKE.feast(pick(DUET, r)),
   partner: (r) => MAKE.partner(pick(PARTNER, r)),
@@ -107,11 +113,11 @@ const FOLLOWS = { sameFlowers: 1, short: 1 };
 
 export const LEVELS = [
   { id: "moonflower", lesson: "6-7", slots: ["trio", "fussy"], first: [MAKE.trio(12), MAKE.fussy(20)] },
-  { id: "two-flowers", lesson: "6-7", slots: ["flowers", "flowers"], first: [MAKE.flowers([18, 30], 7), MAKE.flowers([20, 32], 9)] },
-  { id: "two-jobs", lesson: "6-7", slots: ["sameFeast", "sameFlowers"], first: [MAKE.feast([9, 15]), MAKE.flowers([9, 15], 7)] },
-  { id: "first-duet", lesson: "6-12", slots: ["duet", "duet"], first: [MAKE.feast([4, 6]), MAKE.feast([6, 10])] },
-  { id: "the-owl", lesson: "6-12", slots: ["partner", "owl", "owl"], first: [MAKE.partner([12, 24]), MAKE.owl([10, 4, 9, 69]), MAKE.owl([15, 3, 7, 59])] },
-  { id: "too-late", lesson: "6-12", slots: ["apart", "overlap"], first: [MAKE.feast([4, 9]), MAKE.feast([8, 12])] },
+  { id: "two-flowers", lesson: "6-7", slots: ["flowers", "flowers"], first: [MAKE.flowers([18, 30], 8), MAKE.flowers([14, 35], 10)] },
+  { id: "two-jobs", lesson: "6-7", slots: ["sameFeast", "sameFlowers"], first: [MAKE.feast([12, 30]), MAKE.flowers([12, 30], 9)] },
+  { id: "first-duet", lesson: "6-12", slots: ["duet", "three"], first: [MAKE.feast([4, 6]), MAKE.table3([4, 6, 10])] },
+  { id: "the-owl", lesson: "6-12", slots: ["partner", "owl", "owl"], first: [MAKE.partner([12, 24]), MAKE.owl([14, 5, 8, 69]), MAKE.owl([15, 3, 7, 59])] },
+  { id: "too-late", lesson: "6-12", mix: 1, slots: ["apart", "overlap"], first: [MAKE.feast([4, 9]), MAKE.feast([8, 12])] },
   { id: "queens-nest", lesson: "6-13", slots: ["free", "nest", "tree"], first: [MAKE.free([2, 3]), MAKE.open([2, 5]), MAKE.tree(12)] },
   { id: "two-nests", lesson: "6-13", slots: ["share", "short", "stack"], first: [MAKE.share([108, 12]), MAKE.short(108), MAKE.stack([2, 3])] },
   { id: "missed-seam", lesson: "6-13", slots: ["queen"], first: [MAKE.queen([24, 36])] },
@@ -121,9 +127,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const copy = (x) => JSON.parse(JSON.stringify(x));
 
 /** All tasks of a level with new numbers; no two tasks of one kind repeat. */
-export function generate(index, r) {
+export function generate(index, r, slots = LEVELS[index].slots) {
   const out = [];
-  for (const slot of LEVELS[index].slots) {
+  for (const slot of slots) {
     let t = DRAW[slot](r, out.at(-1));
     for (let i = 0; i < 40 && out.some((x) => same(x, t)); i++) t = DRAW[slot](r, out.at(-1));
     out.push(t);
@@ -174,7 +180,7 @@ function close(k, trees, ok) {
 export function renumber(w, salt = 0, avoid = []) {
   const r = () => rand(w);
   for (let i = 0; i < salt; i++) r();
-  const { slots } = LEVELS[w.level];
+  const { slots } = w;
   const was = w.tasks[w.at];
   const ok = (t) => !same(t, was) && !avoid.includes(JSON.stringify(t)) && !w.tasks.some((x, k) => k < w.at && same(x, t));
   const near = close(was, w.trees, ok);
@@ -207,11 +213,19 @@ export function renumber(w, salt = 0, avoid = []) {
 
 /** run 0: the authored numbers. Any other number is a seed for generate(). */
 export function createWorld(index, seed = 1, run = 0) {
-  const w = { level: index, run, rng: (seed * 7919 + run * 104729 + index * 31) >>> 0, at: 0, tasks: [], misses: 0, tries: 0, again: 0, shown: 0, last: null, solved: 0, over: 0 };
-  w.tasks = run ? generate(index, () => rand(w)) : copy(LEVELS[index].first);
+  const w = { level: index, run, rng: (seed * 7919 + run * 104729 + index * 31) >>> 0, at: 0, slots: [], tasks: [], misses: 0, tries: 0, again: 0, shown: 0, last: null, solved: 0, over: 0 };
+  const { slots, first, mix } = LEVELS[index];
+  w.slots = [...slots];
+  const authored = copy(first);
+  // Multiplying is enough for one of the two tables: which comes first must not say which.
+  if (mix && rand(w) < 0.5) {
+    w.slots.reverse();
+    authored.reverse();
+  }
+  w.tasks = run ? generate(index, () => rand(w), w.slots) : authored;
   setUp(w);
   return w;
 }
 
-export const POOLS = { TRIO, FUSSY, TWO_FLOWERS, SAME_PAIR, DUET, NOTHING_SHARED, PARTNER, OWLS, NESTS, TREES, BIG, STACKS, TWO_TREES };
+export const POOLS = { TRIO, FUSSY, TWO_FLOWERS, SAME_PAIR, TRIOS, DUET, NOTHING_SHARED, PARTNER, OWLS, NESTS, TREES, BIG, STACKS, TWO_TREES };
 export { inner, isPrime, MAKE, sum };

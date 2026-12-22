@@ -5,7 +5,7 @@
 
 import { glow } from "../../runtime/light.js";
 import { motion } from "../../runtime/cast.js";
-import { coreR, shellR, shellT } from "./place.js";
+import { coreR, nestR, shellR, shellT } from "./place.js";
 
 const TAU = Math.PI * 2;
 export const SHELL = { 2: "#e8b84f", 3: "#d9734e", 5: "#5fbdb2", 7: "#a9c97e" };
@@ -78,19 +78,46 @@ export function nestNumbers(ctx, l, x, y, vals, font) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = `800 ${font}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+  // Many thin shells: the numbers step outside, in order from the outer shell in, each on a thread to its own.
+  const side = n > 4;
   for (let i = 0; i < n; i++) {
     const r = shellR(l, n, i);
+    if (side) {
+      const row = i >> 1;
+      const rows = Math.ceil(n / 2);
+      const s = i % 2 ? 1 : -1;
+      const gap = Math.min(font * 1.42, (l.half * 1.9) / rows);
+      const ny = y + ((rows - 1) / 2 - row) * gap;
+      const nx = x + s * (nestR(l) + font * 0.95);
+      const a = Math.asin(Math.max(-0.9, Math.min(0.9, (ny - y) / nestR(l))));
+      const [ex, ey] = [x + s * Math.cos(a) * r, y + Math.sin(a) * r];
+      ctx.strokeStyle = "rgba(255,248,224,.75)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(nx, ny);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.fillStyle = "#fff8e0";
+      ctx.beginPath();
+      ctx.arc(ex, ey, 2.2, 0, TAU);
+      ctx.fill();
+      disc(ctx, nx, ny, font, vals[i]);
+      continue;
+    }
     const a = Math.PI / 2 + (i % 2 ? -0.62 : 0.62) * (n > 2 ? 1 : 0.5);
     const px = x + Math.cos(a) * r;
     const py = y + Math.sin(a) * r;
-    ctx.fillStyle = "#10241f";
-    ctx.beginPath();
-    ctx.arc(px, py, font * 0.62, 0, TAU);
-    ctx.fill();
-    ctx.lineWidth = 1.6;
-    ctx.strokeStyle = toneOf(vals[i]);
-    ctx.stroke();
-    ctx.fillStyle = "#fff3d2";
-    ctx.fillText(String(vals[i]), px, py + 1);
+    disc(ctx, px, py, font, vals[i]);
   }
+}
+function disc(ctx, x, y, font, v) {
+  ctx.fillStyle = "#10241f";
+  ctx.beginPath();
+  ctx.arc(x, y, font * 0.62, 0, TAU);
+  ctx.fill();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = toneOf(v);
+  ctx.stroke();
+  ctx.fillStyle = "#fff3d2";
+  ctx.fillText(String(v), x, y + 1);
 }

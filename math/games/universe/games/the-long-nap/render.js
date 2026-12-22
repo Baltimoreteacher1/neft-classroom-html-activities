@@ -6,10 +6,11 @@
 import { glow, pool } from "../../runtime/light.js";
 import { motion } from "../../runtime/cast.js";
 import { clamp01, ease, lerp, outBack, span, Spring } from "../../runtime/feel.js";
-import { put, putAt, rr, setLevelView, slab } from "../../runtime/materials.js";
+import { Baker, put, putAt, rr, setLevelView, slab } from "../../runtime/materials.js";
 import { crowd, crystals, FACE, feast, flower, husk, notes, owl, pod, pots, queenIn, queenUp, rehearse, relic, seed, toad } from "./folk.js";
 import { Forest } from "./forest.js";
 import { drawNest, nestNumbers, toneOf } from "./nest.js";
+import { LEVELS } from "./levels.js";
 import { boughY, boughYears, cutOf, nestR, POD, roomHalf, rooms, roomX, treeSpots, YEAR, yearX } from "./place.js";
 import { awakeAt, counts, eaten, FROST, nestOf, openShells, sleepsOf, task } from "./rules.js";
 
@@ -48,6 +49,7 @@ export class Stage {
     this.holdsAt = -9;
     this.judgedAt = -9;
     this.gladAt = -9;
+    this.finaleAt = -9;
     this.spillAt = -9;
     this.spill = null;
     this.back_ = -9;
@@ -59,6 +61,8 @@ export class Stage {
     this.pods.length = 0;
   }
   reset(_w, _t) {
+    signs.clear();
+    WIDTHS.clear();
     this.warm = 0;
     this.clear();
     this.pods.length = 0;
@@ -117,20 +121,32 @@ export class Stage {
 
 /** A small sign: dark wood, light words. Always at least 14 px on the screen. */
 function sign(ctx, text, x, y, size, edge = "#e0b45a") {
-  ctx.font = `700 ${size}px ${FONT}`;
-  const w = ctx.measureText(text).width + size * 0.9;
+  // Text is the dearest thing to draw, and a sign seldom changes: each one is painted once.
+  const key = `${text}|${size.toFixed(1)}|${edge}|${document.fonts?.status}`;
+  let wide = WIDTHS.get(key);
+  if (!wide) {
+    ctx.font = `700 ${size}px ${FONT}`;
+    wide = ctx.measureText(text).width + size * 0.9;
+    WIDTHS.set(key, wide);
+  }
   const h = size * 1.42;
-  ctx.fillStyle = "rgba(12,30,26,.9)";
-  rr(ctx, x - w / 2, y - h / 2, w, h, h * 0.36);
-  ctx.fill();
-  ctx.strokeStyle = edge;
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
-  ctx.fillStyle = "#fff3d2";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, x, y + size * 0.05);
+  const s = signs.get(key, wide + 4, h + 4, (g) => {
+    g.font = `700 ${size}px ${FONT}`;
+    g.fillStyle = "rgba(12,30,26,.9)";
+    rr(g, 2, 2, wide, h, h * 0.36);
+    g.fill();
+    g.strokeStyle = edge;
+    g.lineWidth = 1.6;
+    g.stroke();
+    g.fillStyle = "#fff3d2";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(text, 2 + wide / 2, 2 + h / 2 + size * 0.05);
+  });
+  put(ctx, s, x - wide / 2 - 2, y - h / 2 - 2);
 }
+const signs = new Baker();
+const WIDTHS = new Map();
 
 const LOOK = { x: 0, y: 0 };
 
@@ -175,6 +191,51 @@ function follow(s, w, l, v, dt) {
   s.lastYear = w.year + w.turn;
   s.faded = lerp(s.faded, w.trees.length && w.phase !== "set" && w.phase !== "frost" ? 1 : 0, slow);
   s.wheel.step(0, dt);
+  const last = w.level === LEVELS.length - 1 && w.phase === "judged" && w.ok;
+  if (!last) s.finaleAt = -9;
+  else if (s.finaleAt < 0) s.finaleAt = v.t;
+}
+
+// ---------- the last night ----------
+/** How far the closing scene has come, in seconds; under reduced motion it is simply there. */
+const closing = (s, t) => (s.finaleAt < 0 ? 0 : motion.calm ? 9 : Math.max(0, t - s.finaleAt - 2));
+/** The wood grows darker, so that what lights up can be seen. */
+function dusk(ctx, l, s, t) {
+  const u = clamp01(closing(s, t) / 1.2);
+  if (!u) return;
+  const g = ctx.createLinearGradient(0, 0, 0, l.ground + 40);
+  g.addColorStop(0, `rgba(4,24,30,${0.5 * u})`);
+  g.addColorStop(0.75, `rgba(4,24,30,${0.38 * u})`);
+  g.addColorStop(1, "rgba(4,24,30,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, l.W, l.ground + 40);
+}
+/** Moonflowers open along the whole bough, the third group joins in, and lights rise from the grass. */
+function finale(ctx, l, s, t) {
+  const at = closing(s, t);
+  if (!at) return;
+  const n = l.wide ? 7 : 5;
+  for (let i = 0; i < n; i++) {
+    const a = clamp01((at - 0.4 - i * 0.42) / 0.7);
+    if (!a) continue;
+    const x = lerp(l.x0 + 34, l.x1 - 6, i / (n - 1));
+    flower(ctx, x, boughY(l, x) + 10, a, t, (0.62 + (i % 2) * 0.16) * outBack(a, 1.2));
+  }
+  const b = clamp01((at - 1.6) / 0.8);
+  if (b > 0.03) {
+    const x = l.x0 + (l.wide ? 66 : 48);
+    const y = lerp(l.ground + 26, l.ground + 8, b);
+    if (!motion.low) glow(ctx, x, y - 26, 70, "rgba(255,222,140,.6)", 0.5 * b);
+    crowd(ctx, 2, x, y, l.wide ? 5 : 4, b, t, true, l.wide ? 0.9 : 0.86);
+    notes(ctx, 2, x, y, t, b);
+  }
+  if (motion.low) return;
+  const many = l.wide ? 16 : 11;
+  for (let i = 0; i < many; i++) {
+    const q = motion.calm ? ((i * 0.37) % 1) * 0.8 + 0.1 : (at * 0.09 + i * 0.373) % 1;
+    const k = Math.sin(q * Math.PI) * clamp01(at - 1);
+    glow(ctx, l.x0 + ((i * 83) % (l.x1 - l.x0)) + Math.sin(q * 9 + i) * 16, lerp(l.ground - 4, l.bough + 30, q), 8 + (i % 3) * 3, "rgba(255,236,150,.95)", k);
+  }
 }
 
 // ---------- the bough and its years ----------
@@ -186,19 +247,20 @@ function years(ctx, w, l, s, t, fs) {
   const gap = (l.x1 - l.x0) / total;
   ctx.lineCap = "round";
   if (w.phase !== "set" && w.phase !== "frost") {
-    for (let y = 1; y <= n; y++) {
-      const ten = y % 10 === 0;
-      const five = y % 5 === 0;
-      if (gap < 4 && !five) continue;
-      if (gap < 1 && y % 50) continue;
-      const x = yearX(l, w, y);
-      const by = boughY(l, x);
+    // One path for each kind of notch, however long the bough.
+    for (const ten of [false, true]) {
       ctx.strokeStyle = ten ? "#fff1c4" : "rgba(255,240,200,.75)";
       ctx.lineWidth = ten ? 3 : 1.7;
-      const h = ten ? 10 : five ? 8 : 5;
       ctx.beginPath();
-      ctx.moveTo(x, by + 4 - h * 0.5);
-      ctx.lineTo(x, by + 4 + h * 0.5);
+      for (let y = 1; y <= n; y++) {
+        const five = y % 5 === 0;
+        if ((y % 10 === 0) !== ten || (gap < 4 && !five) || (gap < 1 && y % 50)) continue;
+        const x = yearX(l, w, y);
+        const by = boughY(l, x) + 4;
+        const h = ten ? 5 : five ? 4 : 2.5;
+        ctx.moveTo(x, by - h);
+        ctx.lineTo(x, by + h);
+      }
       ctx.stroke();
     }
     const shells = w.nests.length && k.kind !== "queen" && k.kind !== "share" ? nestOf(w) : null;
@@ -401,7 +463,7 @@ function burrow(ctx, w, l, s, v, t, fs) {
       ctx.stroke();
       ctx.setLineDash(SOLID);
     }
-    husk(ctx, i, x - hw * 0.14, y, hw, Math.min(l.half * 0.42, 36), years, s.up[i], t, { size: l.wide ? 1 : 0.95 });
+    husk(ctx, i, x - hw * 0.14, y, hw, Math.min(l.half * 0.42, 36), years, s.up[i], t, { size: l.wide ? 1 : 0.95, chosen: w.phase !== "set" || !mine });
     if (k.pots) pots(ctx, x, l.burrow + l.half - 13, k.pots, years ? eaten(k, years, w.year) : 0, roomHalf(l, n) * 1.8);
     else sign(ctx, years ? `${years} ${v.words.years}` : "?", x, l.burrow + l.half - fs * 1.5, fs, ["#e07a55", "#4fc6bd", "#f2c15b"][i]);
     if (k.pots && years) sign(ctx, `${years} ${v.words.years}`, x + roomHalf(l, n) * 0.4, l.burrow - l.half + fs, fs, "#e07a55");
@@ -618,6 +680,7 @@ export function drawScene(ctx, w, t, l, v) {
 
   slab(ctx, s.forest.scene(l, n, v.trees), 0, 0);
   seasons(ctx, w, l, s, v, t);
+  dusk(ctx, l, s, t);
   if (w.phase !== "set" || !w.trees.length) years(ctx, w, l, s, t, fs);
 
   const list = sleepsOf(w);
@@ -662,7 +725,7 @@ export function drawScene(ctx, w, t, l, v) {
     const x = lerp(from, gx, clamp01(a * 1.25));
     const y = lerp(l.ground + 8, boughY(l, gx) - 2, motion.calm ? 1 : outBack(clamp01(a * 1.05), 0.9));
     const sing = a > 0.7 && !(w.phase === "judged" && k.kind === "hide" && !w.ok);
-    if (!motion.low && sing) glow(ctx, x, y - 26, 74, "rgba(255,222,140,.6)", 0.55 * a);
+    if (!motion.low && sing) glow(ctx, x, y - 24, 56, "rgba(255,222,140,.7)", 0.6 * a);
     crowd(ctx, i, x, y, each, a, t, sing, size);
     if (sing && (w.phase === "judged" || s.flow < 4)) notes(ctx, i, x, y, t, a);
   }
@@ -681,10 +744,11 @@ export function drawScene(ctx, w, t, l, v) {
     const top = one ? (l.bough + l.ground) / 2 - 2 : l.ground - 52;
     queenUp(ctx, roomX(l, n, i), l.burrow, top, s.queen[i], t, one ? (l.wide ? 0.82 : 0.86) : l.wide ? 0.6 : 0.5);
   }
+  finale(ctx, l, s, t);
   rewound(ctx, l, s, t);
   wheel(ctx, w, l, s, v, fs);
   setLevelView(true);
-  if (!motion.low) put(ctx, s.forest.near(l), -26, l.H - (l.wide ? 206 : 150));
+  if (!motion.low) slab(ctx, s.forest.near(l), -26, l.H - (l.wide ? 206 : 150));
   if (v.drag?.what === "pod" && v.drag.moved) {
     const p = w.trees[v.drag.tree]?.[v.drag.node];
     if (p) pod(ctx, v.drag.x, v.drag.y - (l.wide ? 0 : 26), String(p.v), { on: true, scale: 1.18 });
