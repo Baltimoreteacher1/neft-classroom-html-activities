@@ -1,255 +1,333 @@
-// Expression Factory — simulation rules. No DOM. Deterministic.
+// Expression Factory — the rules. The world is plain JSON; nothing here draws.
 //
-// Player action -> mathematics -> state change -> visible result:
-//   set the slots to × 3 then + 2 and pull the lever -> each crate's x goes
-//   through 3x + 2 one machine at a time -> its label changes at every stamp
-//   -> the truck takes it only if it carries what the order asks for at that x;
-//   a line that is right for one crate and wrong for another shows exactly
-//   which crates it fails.
+// set     the student packs, slides, sorts and writes; nothing is judged
+// show    the crate is on its way: boxes open for one x after another, trays fill,
+//         the bridge tilts. What happened is fixed when they commit.
+// judged  right: go on. Not yet: the scene stays as it is until they change something.
 
-import { stepBody } from "../../runtime/physics.js";
-import { IN, q } from "../../runtime/sim.js";
-import { stepArena, syncArena } from "./arena.js";
-import { BELT_X0, BELT_X1, FLOOR, isFixed, slotX } from "./levels.js";
-import { asLine, eqFrac, equivalent, evaluate, frac, isLinear, linear, runMachine, sameChain } from "./math.js";
+import { IN } from "../../runtime/sim.js";
+import { enter, groupsOf, LEVELS, shelfOf } from "./levels.js";
+import { asTrays, at, gcd, isFlat, isShortest, oneX, parse, same } from "./math.js";
 
-const SPEED = 3;
-const SPACING = 70;
+export const MAX = { box: 12, one: 24, cup: 12, tray: 8, x: 10, room: 60 };
+const KEY = { box: "a", one: "b", cup: "c", tray: "k" };
+/** Ticks one opening takes, and one dealing of trays. */
+export const OPEN = 132;
+export const DEAL = 170;
 
-export const built = (r) => r.line.filter(Boolean);
+export const round = (w) => w.rounds[w.at];
+/** The crate as a·x + b. */
+export const cartPoly = (c) => ({ a: c.k * c.a, b: c.k * (c.b - c.c) });
+const empty = (c) => !(c.a || c.b || c.c);
 
-export function currentRoom(w) {
-  const px = w.p.x + w.p.w / 2;
-  let best = w.rooms[0];
-  for (const r of w.rooms) if (px >= r.x0) best = r;
-  return best;
-}
-
-function newCrates(r, line) {
-  return r.xs.map((x, i) => ({ x, v: frac(x), pos: -i * SPACING, stage: 0, state: "wait", line }));
-}
-
-function stepCrates(r, crates, slotsLine, ev, ref, target) {
-  const n = slotsLine.length;
-  const len = BELT_X1 - BELT_X0;
-  for (const c of crates) {
-    if (c.state === "ok" || c.state === "reject") continue;
-    c.pos = q(c.pos + SPEED);
-    if (c.pos < 0) continue;
-    c.state = "belt";
-    // Each slot stamps the crate as it passes under it.
-    while (c.stage < n && c.pos >= (len * (c.stage + 1)) / (n + 1)) {
-      const m = slotsLine[c.stage];
-      if (m) {
-        c.v = runMachine(m, c.v, c.x);
-        ev.push({ type: "stamp", room: r.i, slot: c.stage, ref });
-      }
-      c.stage++;
-    }
-    if (c.pos >= len) {
-      const want = evaluate(target, c.x);
-      c.state = eqFrac(c.v, want) ? "ok" : "reject";
-      if (!ref) ev.push({ type: c.state === "ok" ? "crateOk" : "crateReject", room: r.i, x: c.x });
-    }
+/** What the order asks for, as a·x + b. */
+export function wanted(r) {
+  switch (r.kind) {
+    case "pack":
+      return parse(r.want);
+    case "eval":
+    case "sort":
+      return parse(r.load);
+    case "twin":
+      return parse(r.left);
+    case "fill":
+      return { a: r.k * r.a, b: r.k * r.b };
+    default:
+      return { a: r.a, b: r.b };
   }
 }
 
-/** Which slip a wrong line shows, in the site's misconception vocabulary. */
-function slipOf(t, line) {
-  if (!isLinear(t) || !isLinear(line)) return undefined;
-  const want = linear(t);
-  const got = linear(line);
-  // Most specific first: multiplied the x but not the number (k(x + c) read as kx + c).
-  if (eqFrac(want.a, got.a) && !eqFrac(want.b, got.b)) {
-    const ks = t.filter((m) => m.op === "*").map((m) => m.k);
-    if (ks.some((k) => eqFrac(frac(got.b.n * k, got.b.d), want.b) || eqFrac(frac(want.b.n, want.b.d * k), got.b)))
-      return "algebra-distributive-partial";
-  }
-  // The same machines in another order: worked left to right instead of by structure.
-  const parts = (l) => l.map((m) => `${m.op}${m.k ?? ""}`).sort().join();
-  if (line.length === t.length && parts(line) === parts(t)) return "order-of-operations-left-to-right";
-  return undefined;
-}
-
-/** A built line read in the wrong order: ×2 then +5 written as 2(x + 5). */
-const misread = (said, line) =>
-  line.length > 1 && equivalent(said, line.slice().reverse())
-    ? "order-of-operations-left-to-right"
-    : undefined;
-
-// The mechanic and lesson each kind of room is evidence for. A level that serves two
-// lessons files under the one the student came from (world.lesson, see lessonOf).
-const KIND = {
-  build: { mechanic: "write-expression", lesson: "6-5" },
-  quiz: { mechanic: "evaluate-expression", lesson: "6-5" },
-  identify: { mechanic: "match-expression", lesson: "6-5" },
-  match: { mechanic: "match-expression", lesson: "6-5" },
-  twin: { mechanic: "equivalent-expressions", lesson: "6-6" },
-  streamline: { mechanic: "simplify-expression", lesson: "6-14" },
+const form = (r, e) => {
+  if (r.form === "first") return !isFlat(e) || e.terms[0].a ? "formFirst" : isShortest(e) ? "" : "notShort";
+  if (r.form === "one") return oneX(e) && isShortest(e) ? "" : "formOne";
+  if (r.form === "trays") return asTrays(e)?.k === r.n ? "" : "formTrays";
+  return isFlat(e) ? "" : "formFlat";
 };
 
-function finishRun(w, r, ev) {
-  const { line, want } = r.run;
-  const allOk = r.run.crates.every((c) => c.state === "ok");
-  const differs = r.kind !== "twin" || !sameChain(line, r.target);
-  const ok = allOk && differs;
-  const misses = r.run.crates.filter((c) => c.state === "reject").map((c) => c.x);
-  ev.push({
-    type: "outcome",
-    ok,
-    key: ok ? `${r.kind}Ok` : !allOk ? "cratesRejected" : "twinSame",
-    vars: {
-      misses: misses.join(", "),
-      n: r.run.crates.length - misses.length,
-      total: r.run.crates.length,
-    },
-    mechanic: KIND[r.kind].mechanic,
-    lesson: w.lesson || KIND[r.kind].lesson,
-    misconception: ok || allOk ? undefined : r.kind === "identify" ? misread(want, line) : slipOf(want, line),
-    detail: { line, equivalent: equivalent(line, want), misses },
-  });
-  // The finished crates stay stacked in the truck and the chute until the next run.
-  r.lastCrates = r.run.crates;
-  r.run = null;
-  if (ok) {
-    r.done = 1;
-    w.solids[r.gate].open = 1;
-    ev.push({ type: "solved", room: r.i });
+/**
+ * Why this cannot go out yet, or "". Only what the student can see for themselves:
+ * a blank, a label that says something else than the crate, a form that was not asked for.
+ * Never whether it is right.
+ * @param {any} w @param {any} c { label } | { n } | { claim, a, b, l, r }
+ */
+export function refuse(w, c) {
+  const r = round(w);
+  const whole = (v, top) => Number.isInteger(v) && v >= 0 && v <= top;
+  if (r.kind === "eval") return whole(c.n, 999) ? "" : "noCount";
+  if (r.kind === "weigh") {
+    if (c.claim === "same") return whole(c.a, 99) && whole(c.b, 99) ? "" : "noProof";
+    if (c.claim !== "differ") return "noClaim";
+    if (w.x === null) return "noX";
+    return whole(c.l, 999) && whole(c.r, 999) ? "" : "noWeights";
+  }
+  if (r.kind !== "sort" && empty(w.cart)) return "emptyCart";
+  if (!String(c.label || "").trim()) return "noLabel";
+  const e = parse(c.label);
+  if (!e) return "badLabel";
+  if (r.kind === "sort") return isShortest(e) ? "" : "notShort";
+  if (!same(e, cartPoly(w.cart))) return "disagree";
+  if (r.kind === "twin") return form(r, e);
+  if (r.kind === "fill") return isFlat(e) ? "" : "formFlat";
+  if (r.kind === "share") {
+    if (w.cart.k < 2) return "needTrays";
+    const t = asTrays(e);
+    return t && t.k === w.cart.k ? "" : "formShare";
+  }
+  return "";
+}
+
+/** Which well-known slip this answer looks like, or "". */
+function slip(want, got, r) {
+  const src = r.kind === "pack" ? r.want : r.kind === "sort" ? r.load : r.kind === "twin" ? r.left : "";
+  const tray = src && parse(src).terms.find((p) => p.br && p.br.k > 1);
+  if (tray) {
+    // Only the first thing on each tray was multiplied.
+    const { k, a, b } = tray.br;
+    const short = { a: want.a, b: want.b - k * b + b };
+    if (same(got, short) || same(got, { a: want.a - k * a + a, b: want.b })) return "partial";
+  }
+  if (want.a !== want.b && got.a === want.b && got.b === want.a) return "swapped";
+  if (got.b === 0 && want.b && (got.a === want.a + want.b || got.a === want.a + Math.abs(want.b))) return "merged";
+  return "";
+}
+const TAG = { partial: "algebra-distributive-partial" };
+
+/**
+ * What the world will answer. `upto` is the last opening it takes to see it.
+ * @returns {{ ok: boolean, key: string, vars: any, upto: number, tag?: string, got?: any }}
+ */
+export function judge(w, c) {
+  const r = round(w);
+  const want = wanted(r);
+  switch (r.kind) {
+    case "eval": {
+      const v = at(want, r.x);
+      const vars = { x: r.x, n: c.n, v, d: Math.abs(c.n - v) };
+      if (c.n === v) return { ok: true, key: "okEval", vars, upto: 0 };
+      const br = want.terms.length === 1 && want.terms[0].br;
+      if (br && c.n === br.k * br.a * r.x + br.b) return { ok: false, key: "missPartial", vars: { ...vars, k: br.k }, upto: 0, tag: TAG.partial };
+      if (!br && c.n === want.a + r.x + want.b)
+        return { ok: false, key: "missAdded", vars: { ...vars, a: want.a }, upto: 0, tag: "op-added-instead-of-multiplied" };
+      return { ok: false, key: c.n < v ? "roomFew" : "roomMany", vars, upto: 0 };
+    }
+    case "weigh": {
+      const L = parse(r.left);
+      const R = parse(r.right);
+      const equal = same(L, R);
+      if (c.claim === "same") {
+        // Shown at an x where the loads disagree, if there is one.
+        const x = equal ? 4 : [3, 5, 1].find((v) => at(L, v) !== at(R, v));
+        const vars = { x, l: at(L, x), r: at(R, x), a: L.a, b: L.b };
+        if (!equal) return { ok: false, key: "notSame", vars, upto: 0, x };
+        const ok = c.a === L.a && c.b === L.b;
+        return { ok, key: ok ? "okSame" : "sameButNot", vars, upto: 0, x };
+      }
+      const x = w.x;
+      const vars = { x, l: at(L, x), r: at(R, x) };
+      if (vars.l === vars.r) return { ok: false, key: equal ? "noTilt" : "luckyTilt", vars, upto: 0, x };
+      const ok = c.l === vars.l && c.r === vars.r;
+      return { ok, key: ok ? "okDiffer" : "wrongWeights", vars, upto: 0, x };
+    }
+    case "fill": {
+      const got = cartPoly(w.cart);
+      const vars = { k: r.k, a: r.a, b: r.b, ga: got.a, gb: got.b };
+      if (same(got, want)) return { ok: true, key: "okFill", vars, upto: 0, got };
+      if ((got.a === want.a && got.b === r.b) || (got.b === want.b && got.a === r.a))
+        return { ok: false, key: got.b === r.b ? "fillOnes" : "fillBoxes", vars, upto: 0, got, tag: TAG.partial };
+      return { ok: false, key: got.a < want.a || got.b < want.b ? "fillShort" : "fillOver", vars, upto: 0, got };
+    }
+    case "share": {
+      const got = cartPoly(w.cart);
+      const vars = { k: w.cart.k, n: r.n, a: r.a, b: r.b, ga: got.a, gb: got.b };
+      if (!same(got, want)) {
+        const key = got.a > want.a || got.b > want.b ? "shareShort" : "shareLeft";
+        return { ok: false, key, vars, upto: 0, got, tag: got.a === want.a && w.cart.b === r.b ? TAG.partial : undefined };
+      }
+      if (r.n && w.cart.k !== r.n) return { ok: false, key: "shareWrongN", vars, upto: 0, got };
+      if (!r.n && w.cart.k !== gcd(r.a, r.b)) return { ok: false, key: "shareMore", vars, upto: 0, got, tag: "factorization-stopped-early" };
+      return { ok: true, key: "okShare", vars, upto: 0, got };
+    }
+    default: {
+      // pack, sort, twin: x takes one value after another until they part.
+      const got = r.kind === "sort" ? parse(c.label) : cartPoly(w.cart);
+      let i = r.xs.findIndex((x) => at(got, x) !== at(want, x));
+      const ok = i < 0;
+      if (ok) i = r.xs.length - 1;
+      const x = r.xs[i];
+      const vars = { x, n: Math.max(0, at(got, x)), v: at(want, x) };
+      vars.d = Math.abs(vars.n - vars.v);
+      if (ok) return { ok, key: { pack: "okPack", sort: "okSort", twin: "okTwin" }[r.kind], vars, upto: i, got: { a: got.a, b: got.b } };
+      const s = slip(want, got, r);
+      const base = r.kind === "twin" ? (vars.n < vars.v ? "light" : "heavy") : vars.n < vars.v ? "few" : "many";
+      return { ok, key: s ? `${s}${r.kind === "twin" ? "Twin" : ""}` : base, vars, upto: i, tag: TAG[s], got: { a: got.a, b: got.b } };
+    }
   }
 }
 
-/** One pick on the current crate. A right pick moves to the next step; the last step ships the crate. */
-function answer(w, r, choice, ev, slot = r.items[r.at].steps[r.step].choices.indexOf(choice)) {
-  const item = r.items[r.at];
-  const st = item.steps[r.step];
-  const ok = choice === st.answer;
-  const last = r.step === item.steps.length - 1;
-  ev.push({
-    type: "outcome",
-    ok,
-    key: !ok ? "quizMiss" : last ? "quizCrate" : "quizStep",
-    room: r.i,
-    slot,
-    vars: { n: r.at + 1, total: r.items.length },
-    mechanic: item.mechanic,
-    lesson: "6-5",
-    misconception: ok ? undefined : st.slips?.[choice],
-    detail: { prompt: item.show || item.phrase.en, ask: st.ask, choice },
-  });
-  if (!ok) {
-    r.miss++;
-    r.streak = 0;
+/** The value of x on show, or null while the boxes are shut. */
+export function shownX(w) {
+  const r = round(w);
+  if (r.kind === "eval") return r.x;
+  if (w.phase === "set") return w.x;
+  if (!w.res) return null;
+  if (w.res.x !== undefined) return w.res.x;
+  return r.xs ? r.xs[stageOf(w)] : null;
+}
+/** Which opening the show has reached, and how far into it (0 to 1). */
+export const stageOf = (w) => (w.phase === "judged" ? w.res.upto : Math.min(w.res.upto, Math.floor(w.t / OPEN)));
+export const lengthOf = (w) => {
+  const k = round(w).kind;
+  return k === "fill" || k === "share" ? DEAL : OPEN * (w.res.upto + 1);
+};
+export const mechanicOf = (r) => ({ pack: "pack-order", eval: "make-room", weigh: "weigh-loads", twin: "relabel-load", fill: "fill-trays", share: "share-pile", sort: "sort-belt" })[r.kind];
+
+/** The student touched something: a miss on show is put away, the packing stays. */
+function reopen(w) {
+  if (w.phase === "judged" && !w.res.ok) {
+    w.phase = "set";
+    w.res = null;
+    w.t = 0;
+  }
+  return w.phase === "set";
+}
+
+const editable = (w) => w.phase === "set" || (w.phase === "judged" && !w.res.ok);
+
+function setCart(w, item, v, events) {
+  const r = round(w);
+  if (!KEY[item] || !shelfOf(w).includes(item) || !editable(w)) return;
+  const low = item === "tray" ? 1 : 0;
+  const next = Math.max(low, Math.min(MAX[item], v));
+  if (!["pack", "twin", "fill", "share"].includes(r.kind) || next === w.cart[KEY[item]] || !reopen(w)) return;
+  const up = next > w.cart[KEY[item]];
+  w.cart[KEY[item]] = next;
+  events.push({ type: "packed", item, up });
+}
+
+function joinGroups(w, i, j, events) {
+  if (i === j || !w.groups[i] || !w.groups[j] || !editable(w)) return;
+  reopen(w);
+  const p = w.groups[i];
+  const q = w.groups[j];
+  const kind = (g) => (g.k > 1 ? "tray" : g.a ? "box" : "one");
+  if (kind(p) !== kind(q) || p.k > 1) {
+    events.push({ type: "bounce", i, j, tray: p.k > 1 || q.k > 1 });
     return;
   }
-  if (!last) {
-    r.step++;
-    syncArena(w, r);
-    return;
-  }
-  if (!r.miss) {
-    r.firstTry++;
-    r.streak++;
-    r.best = Math.max(r.best, r.streak);
-  }
-  r.miss = 0;
-  r.step = 0;
-  r.at++;
-  ev.push({ type: "crateOk", room: r.i, slot, streak: r.streak });
-  if (r.at === r.items.length) {
-    r.done = 1;
-    w.solids[r.gate].open = 1;
-    ev.push({ type: "solved", room: r.i });
-  }
-  syncArena(w, r);
+  q.a += p.a;
+  q.b += p.b;
+  w.groups.splice(i, 1);
+  const k = i < j ? j - 1 : j;
+  if (!q.a && !q.b) w.groups.splice(k, 1);
+  w.sel = Math.max(0, Math.min(k, w.groups.length - 1));
+  events.push({ type: "joined", i, to: k });
 }
 
-function step(w, mask, prevMask, ev) {
-  for (const r of w.rooms) {
-    if (!r.run) continue;
-    stepCrates(r, r.run.crates, r.run.slots, ev, false, r.run.want);
-    if (r.run.ref) stepCrates(r, r.run.ref, r.target, ev, true, r.target);
-    const busy =
-      r.run.crates.some((c) => c.state === "wait" || c.state === "belt") ||
-      (r.run.ref && r.run.ref.some((c) => c.state === "wait" || c.state === "belt"));
-    if (!busy) finishRun(w, r, ev);
-  }
-  const p = w.p;
-  const vyBefore = p.vy;
-  if (p.springT > 0) p.springT--;
-  const held = p.springT > 0 && p.vy < 0 ? IN.JUMP : 0;
-  stepBody(p, w.solids, mask | held, prevMask | held, ev);
-  // Word Crates: a head-bump on a block or a landing on a ledge is an answer.
-  const here = currentRoom(w);
-  if (here.kind === "quiz") {
-    const hit = stepArena(w, here, vyBefore, ev);
-    if (hit) answer(w, here, hit.choice, ev, hit.slot);
-  }
-  if (p.x < 0) p.x = 0;
-  if (p.x > w.w - p.w) p.x = w.w - p.w;
-  for (const c of w.checkpoints)
-    if (!c.hit && Math.abs(p.x + p.w / 2 - c.x) < 40) {
-      c.hit = 1;
-      ev.push({ type: "checkpoint", id: c.id });
-    }
-  const e = w.exit;
-  if (!w.done && w.rooms.every((r) => r.done) && p.x + p.w > e.x && p.x < e.x + e.w) {
-    w.done = 1;
-    ev.push({ type: "complete" });
-  }
+function pour(w, i, events) {
+  const g = w.groups[i];
+  if (!g || g.k < 2 || !editable(w)) return;
+  reopen(w);
+  w.groups.splice(i, 1, { k: 1, a: g.k * g.a, b: 0 }, { k: 1, a: 0, b: g.k * g.b });
+  w.sel = i;
+  events.push({ type: "poured", i });
 }
 
-function apply(w, a, ev) {
-  const r = a.room !== undefined ? w.rooms[a.room] : null;
-  switch (a.type) {
-    case "set":
-      if (r.run || r.done || isFixed(r)) return;
-      r.line[a.slot] = a.m ? { ...a.m } : null;
-      ev.push({ type: "setSlot", room: r.i, slot: a.slot });
-      return;
-    case "run": {
-      if (r.run || r.done || isFixed(r)) return;
-      r.runs++;
-      r.lastCrates = null;
-      const line = built(r);
-      r.run = {
-        line,
-        want: r.target,
-        slots: r.line.map((m) => m && { ...m }),
-        crates: newCrates(r, line),
-        // Twin and streamline rooms run the reference line above, crate for crate.
-        ref: r.kind === "build" || r.kind === "match" ? null : newCrates(r, r.target),
-      };
-      ev.push({ type: "lever", room: r.i });
-      return;
+/** One press of an arrow key. */
+function nudge(w, bit, events) {
+  const r = round(w);
+  const side = bit === IN.RIGHT ? 1 : bit === IN.LEFT ? -1 : 0;
+  const rise = bit === IN.UP ? 1 : bit === IN.DOWN ? -1 : 0;
+  if (r.kind === "weigh") return slide(w, (w.x ?? 0) + side + rise, events);
+  if (r.kind === "eval") return room(w, (w.n ?? 0) + side + rise * 10, events);
+  const list = r.kind === "sort" ? w.groups : shelfOf(w);
+  if (side) {
+    const s = Math.max(0, Math.min(list.length - 1, w.sel + side));
+    if (s !== w.sel) {
+      w.sel = s;
+      events.push({ type: "select" });
     }
-    case "answer":
-      if (r.kind !== "quiz" || r.done) return;
-      answer(w, r, a.choice, ev);
-      return;
-    case "write": {
-      // Identify: the built line runs, and each crate is checked against what the
-      // student's written expression (a·x + b) gives for that crate's x.
-      if (r.kind !== "identify" || r.run || r.done) return;
-      r.runs++;
-      r.lastCrates = null;
-      const line = built(r);
-      r.run = {
-        line,
-        want: asLine(a),
-        slots: r.line.map((m) => m && { ...m }),
-        crates: newCrates(r, line),
-        ref: null,
-      };
-      ev.push({ type: "lever", room: r.i });
-      return;
-    }
-    case "travel":
-      w.p.x = a.x - w.p.w / 2;
-      w.p.y = FLOOR - w.p.h;
-      w.p.vx = w.p.vy = 0;
-      return;
-  }
+  } else if (rise && r.kind !== "sort") setCart(w, list[w.sel], w.cart[KEY[list[w.sel]]] + rise, events);
+}
+function slide(w, x, events) {
+  const v = Math.max(0, Math.min(MAX.x, x));
+  if (round(w).kind !== "weigh" || !editable(w) || (v === w.x && w.phase === "set") || !reopen(w)) return;
+  w.x = v;
+  events.push({ type: "slid", x: v });
+}
+function room(w, n, events) {
+  const v = Math.max(0, Math.min(MAX.room, n));
+  if (round(w).kind !== "eval" || !editable(w) || v === w.n || !reopen(w)) return;
+  w.n = v;
+  events.push({ type: "room", n: v });
 }
 
-export const rules = { step, apply };
-export { slotX };
+const ARROWS = [IN.LEFT, IN.RIGHT, IN.UP, IN.DOWN];
+
+export const rules = {
+  step(w, mask, prev, events) {
+    if (w.phase === "show") {
+      if (w.t % OPEN === 0 && w.t < lengthOf(w)) events.push({ type: "open", i: w.t / OPEN, x: shownX(w) });
+      w.t++;
+      if (w.t < lengthOf(w)) return;
+      const { ok, key, vars, tag } = w.res;
+      w.phase = "judged";
+      if (ok) w.solved++;
+      else w.misses++;
+      events.push({ type: "outcome", ok, key, vars, misconception: tag, detail: { order: w.at } });
+      return;
+    }
+    if (w.over) return;
+    for (const bit of ARROWS) {
+      if (!(mask & bit)) continue;
+      w.hold = prev & bit ? w.hold + 1 : 0;
+      if (w.hold === 0 || (w.hold > 20 && w.hold % 6 === 0)) nudge(w, bit, events);
+    }
+  },
+
+  apply(w, a, events) {
+    switch (a.type) {
+      case "cart":
+        setCart(w, a.item, a.v, events);
+        break;
+      case "slide":
+        slide(w, a.x, events);
+        break;
+      case "room":
+        room(w, a.n, events);
+        break;
+      case "join":
+        joinGroups(w, a.i, a.j, events);
+        break;
+      case "pour":
+        pour(w, a.i, events);
+        break;
+      case "commit": {
+        if (!editable(w) || refuse(w, a.c)) return;
+        w.phase = "set";
+        w.label = a.c.label || "";
+        if (a.c.n !== undefined) w.n = a.c.n;
+        w.res = judge(w, a.c);
+        w.phase = "show";
+        w.t = 0;
+        events.push({ type: "sent" });
+        break;
+      }
+      case "skip":
+        if (w.phase === "show") w.t = Math.max(w.t, lengthOf(w) - 1);
+        break;
+      case "next":
+        if (w.phase !== "judged" || !w.res.ok || w.over) return;
+        if (w.at + 1 >= w.rounds.length) {
+          w.over = 1;
+          events.push({ type: "complete" });
+          return;
+        }
+        w.at++;
+        enter(w);
+        events.push({ type: "round" });
+        break;
+      default:
+    }
+  },
+};
+export { groupsOf, LEVELS };

@@ -55,6 +55,7 @@ import {
   saveGame,
   saveSettings,
   saveStatus,
+  settleLevels,
   siteLang,
 } from "./save.js";
 import { IN, Simulation, STEP, usesInput } from "./sim.js";
@@ -77,7 +78,7 @@ export class UniverseGame extends HTMLElement {
     /** Lesson the student launched from, e.g. "6-3"; picks the starting level. */
     this.lesson = params.get("lesson") || "";
     this.seed = Number(params.get("seed")) || 20261116;
-    this.save = loadGame(this.def.id);
+    this.save = settleLevels(loadGame(this.def.id), this.def.levels);
     this.evidence = EvidenceLog.revive(this.def.id, this.save.evidence);
     this.ori = new Apprentice(this.def.concepts || [], loadCompanion() || newCompanionState());
     this.mode = "title";
@@ -361,6 +362,7 @@ export class UniverseGame extends HTMLElement {
       this.snapCamera();
     }
     this.save.level = index;
+    this.save.levelId = this.def.levels[index].id;
     this.save.unlocked = Math.max(this.save.unlocked, index);
     this.persist();
     this.fx.clear();
@@ -382,6 +384,7 @@ export class UniverseGame extends HTMLElement {
     this.audio.startMusic(this.def.bed);
     this.warmMusic();
     this.refreshHud();
+    this.hands?.reset();
     this.onLevelStart?.(index, !!checkpoint);
     this.canvas.focus({ preventScroll: true });
     showCodeNow();
@@ -891,9 +894,10 @@ export class UniverseGame extends HTMLElement {
     this.backdrop(ctx, world);
     this.camera.begin(ctx);
     this.draw(ctx, world, t);
+    this.hands?.draw(ctx, world, dt);
     if (steps.n !== this.steps) {
       this.steps = steps.n;
-      if (this.mode === "play") this.audio.step(this.def.floor || "stone", this.audio.at(world.p.x, this.camera));
+      if (this.mode === "play" && world.p) this.audio.step(this.def.floor || "stone", this.audio.at(world.p.x, this.camera));
     }
     if (!this.lowfx) this.fx.render(ctx);
     ctx.restore();

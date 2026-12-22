@@ -1,747 +1,522 @@
-// EXPRESSION FACTORY — a real-time automation puzzle (6-5, 6-6, 6-8, 6-14, 6-15).
+// EXPRESSION FACTORY — writing, evaluating and matching expressions (6-5, 6-6, 6-8, 6-14, 6-15).
 //
-// Level 1, Word Crates (6-5): every crate carries a phrase or an expression;
-// the student packs it by picking cards: words to symbols, then substitute,
-// multiply first, solve. Level 2 builds, reads and matches machine lines.
-//
-// The line under the belt IS the expression. Walk the factory floor, install
-// a machine in each slot (one operation each), and pull the lever: crates
-// carrying values of x come down the belt, every machine stamps its operation
-// on the crate's number, and the truck takes a crate only if it carries what
-// the order asks for at that x. A line right for one crate and wrong for
-// another shows exactly which crates it fails: equivalence means every x.
+// x is a sealed box: every box in an order holds the same unknown number of chocolates.
+// The student packs boxes, loose chocolates, empty cups and trays, writes the label, and
+// sends it. Then the boxes open, for one x after another, and the count is what it is.
 
 import { el } from "../../runtime/chrome.js";
 import { action } from "../../runtime/controls.js";
+import { Hands } from "../../runtime/hands.js";
+import * as panels from "../../runtime/panels.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { BELT_X0, createWorld, FLOOR, LEVELS, lessonOf, slotX } from "./levels.js";
-import { evaluate, machineText, readExpr, simplest, write } from "./math.js";
-import { draw, drawBackdrop } from "./render.js";
-import { quizPrompt } from "./quiz.js";
-import { BLOCK, SLOT_X } from "./arena.js";
-import { built, currentRoom, rules } from "./rules.js";
+import { CATALOG } from "./catalog.js";
+import { CSS, Desk } from "./desk.js";
+import { createWorld, LEVELS, shelfOf } from "./levels.js";
+import { crateLoad, givenLoad, inside, place, roomAt, shelfSpot, slideAt, sliderX, spread, targets } from "./place.js";
+import { drawScene, Stage } from "./render.js";
+import { mechanicOf, refuse, round, rules, shownX } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
-const WORDS = [
-  "order",
-  "reference",
-  "yourLine",
-  "lever",
-  "truck",
-  "reject",
-  "twinOrder",
-  "streamOrder",
-  "identifyOrder",
-  "quizBoard",
-  "quizWhen",
-  "quizStreak",
-  "bossName",
-  "jumpHint",
-  "landHint",
-];
-const OP_KEYS = { "+": "opAdd", "-": "opSub", "*": "opMul" };
-const NUMBERS = Array.from({ length: 12 }, (_, i) => i + 1);
+const LESSONS = ["6-5", "6-6", "6-8", "6-14", "6-15"];
+const KEY = { box: "a", one: "b", cup: "c", tray: "k" };
 
-/** A box's operation and its number-or-x, as the machine the factory runs. */
-const encode = (op, operand) => (operand === "x" ? { op: `${op}x` } : { op, k: Number(operand) });
-const decode = (m) => (m.op.endsWith("x") ? { op: m.op[0], operand: "x" } : { op: m.op, operand: String(m.k) });
+const mech = (id, act, relationship, stateChange, visible, evidence) => ({ id, action: act, relationship, stateChange, visible, evidence });
 
 class ExpressionFactory extends UniverseGame {
   static def = {
     id: "expression-factory",
     title: { en: "EXPRESSION FACTORY", es: "FÁBRICA DE EXPRESIONES" },
     tagline: {
-      en: "The Algebra Works runs on expressions. Build the line, run the crates, and prove a line works for every x.",
-      es: "La Fábrica de Álgebra funciona con expresiones. Arma la línea, pasa las cajas y demuestra que una línea funciona para cada x.",
+      en: "x is a sealed box of chocolates. Pack what each customer asks for, write the label, then open the boxes and count.",
+      es: "x es una caja cerrada de chocolates. Empaca lo que pide cada cliente, escribe la etiqueta, abre las cajas y cuenta.",
     },
     bed: "factory",
-    lessons: ["6-5", "6-6", "6-8", "6-14", "6-15"],
+    lessons: LESSONS,
     uses: {},
     concepts: [],
-    levels: [
-      {
-        id: "word-crates",
-        lesson: "6-5",
-        standard: "6.AT.6a",
-        title: { en: "Word Crates", es: "Cajas de palabras" },
-        discovery: {
-          en: "Key words name operations: sum means +, product means ×. To evaluate, put the number in for the letter, multiply first, then add or subtract.",
-          es: "Las palabras clave nombran operaciones: suma significa +, producto significa ×. Para evaluar, pon el número en lugar de la letra, multiplica primero y luego suma o resta.",
-        },
-      },
-      {
-        id: "assembly-line",
-        lesson: "6-5",
-        standard: "6.AT.6a",
-        title: { en: "Assembly Line", es: "Línea de ensamblaje" },
-        discovery: {
-          en: "An expression is a set of operations done to a number. Order matters: 3x + 2 means multiply by 3 first, then add 2. A line and its expression say the same thing, so you can build one, read one, or match one to the other.",
-          es: "Una expresión es un conjunto de operaciones que se le hacen a un número. El orden importa: 3x + 2 significa multiplicar por 3 primero y luego sumar 2. Una línea y su expresión dicen lo mismo, así que puedes armar una, leerla o relacionarla con la otra.",
-        },
-      },
-      {
-        id: "twin-lines",
-        lesson: "6-6",
-        lessons: ["6-6", "6-8"],
-        standard: "6.AT.7",
-        title: { en: "Twin Lines", es: "Líneas gemelas" },
-        discovery: {
-          en: "Equivalent expressions give the same value for every x: 2(x + 3) and 2x + 6 are two lines that never disagree.",
-          es: "Las expresiones equivalentes dan el mismo valor para cada x: 2(x + 3) y 2x + 6 son dos líneas que nunca difieren.",
-        },
-      },
-      {
-        id: "streamline",
-        lesson: "6-14",
-        lessons: ["6-14", "6-15"],
-        standard: "6.AT.7",
-        title: { en: "Streamline", es: "Simplificar" },
-        discovery: {
-          en: "Combining like terms and the distributive property rebuild a long expression with fewer steps and the same value.",
-          es: "Combinar términos semejantes y la propiedad distributiva rehacen una expresión larga con menos pasos y el mismo valor.",
-        },
-      },
-    ],
+    levels: CATALOG,
     mechanics: [
-      {
-        id: "words-to-symbols",
-        action: "pick the expression a phrase names",
-        relationship: "key words name operations; fewer than and less than reverse the order",
-        stateChange: "the crate is packed and moves to the truck",
-        visible: "the crate slides into the truck and the count goes up",
-        evidence: "accuracy decision per pick; tag op-reversed-subtraction or op-reversed-division",
-      },
-      {
-        id: "evaluate-expression",
-        action: "substitute the value, multiply first, then solve, one card per step",
-        relationship: "an expression has one value for each value of its variable",
-        stateChange: "each right step writes a line of work; the last ships the crate",
-        visible: "the work grows line by line; the crate moves to the truck",
-        evidence: "accuracy decision per step; tag order-of-operations-left-to-right for adding first",
-      },
-      {
-        id: "write-expression",
-        action: "install one operation per slot, then run the line",
-        relationship:
-          "the chain of machines is the expression, evaluated left to right along the belt",
-        stateChange: "each crate's value changes at every machine",
-        visible:
-          "crate labels change at each stamp; the truck takes right crates, the chute takes wrong ones",
-        evidence:
-          "accuracy decision per run; tag order-of-operations-left-to-right for the same machines in the wrong order",
-      },
-      {
-        id: "match-expression",
-        action: "write the expression a built line makes, or build the line a phrase describes",
-        relationship: "a line of machines and its written expression give every crate the same value",
-        stateChange: "the line runs, and every crate is checked against the written expression",
-        visible: "matching crates reach the truck; crates where the two disagree go to the chute",
-        evidence: "accuracy decision per run with the student's expression; any equivalent form counts",
-      },
-      {
-        id: "equivalent-expressions",
-        action: "build a different line beside a running reference line",
-        relationship: "two expressions are equivalent when they agree for every x",
-        stateChange: "both belts run the same crates",
-        visible: "matching labels crate for crate, or the crates where they disagree",
-        evidence: "accuracy decision; tag algebra-distributive-partial (2x + 3 for 2(x + 3))",
-      },
-      {
-        id: "simplify-expression",
-        action: "rebuild a long line with fewer slots",
-        relationship: "combine like terms; distribute",
-        stateChange: "the same crates through fewer machines",
-        visible: "every crate still right",
-        evidence: "accuracy decision with the written line",
-      },
+      mech("pack-order", "pack boxes, singles, empty cups or trays, and write the label", "words become a·x + b", "the crate goes to the counter", "the boxes open for three values of x and fill the customer's table, short or over", "accuracy decision with the label; tag for partial distribution"),
+      mech("make-room", "make room for a number of chocolates", "the expression evaluated at x", "the boxes open once", "chocolates fill the places, roll off, or leave places empty", "accuracy decision; tags for adding x and for partial distribution"),
+      mech("weigh-loads", "slide x, then claim always equal or name an x that tilts", "equivalent means equal for every x", "both trucks open their boxes", "the bridge balances or tilts by the difference", "accuracy decision with the proof"),
+      mech("relabel-load", "pack the same load and write it another way", "properties of operations keep the value", "two trucks stand on one bridge", "the bridge stays level for three values of x or tilts", "accuracy decision with the label"),
+      mech("fill-trays", "load loose stock for k equal trays", "k(ax + b) = kax + kb", "the stock is dealt tray by tray", "every place filled, places left empty, or goods left over", "accuracy decision; tag for partial distribution"),
+      mech("share-pile", "choose how many trays and what one holds", "ax + b = k(cx + d)", "the pile is dealt to the trays", "full trays and an empty floor, or a rest", "accuracy decision; tag for stopping before the greatest common factor"),
+      mech("sort-belt", "drag like onto like, pour out trays, write the shortest label", "like terms combine, unlike terms do not", "groups join or bounce off", "the labelled crate and the belt are counted for three values of x", "accuracy decision with the label"),
     ],
   };
 
   static strings = STRINGS;
 
-  rules = rules;
-  said = {};
-  asked = {};
-  stamps = new Map();
-  predicted = new Set();
-
-  createWorld(index, seed) {
-    return createWorld(index, seed, this.lesson);
+  constructor() {
+    super();
+    this.rules = rules;
+    this.stage = new Stage();
+    /** What the finger carries: { item, x, y } or { group, x, y }. */
+    this.carry = null;
+    this.view_ = { stage: this.stage, t: (k, v) => this.t(k, v), carry: null, label: "", done: [], lang: "", reduced: false, lowfx: false, contrast: false, mode: "title" };
+    const css = new CSSStyleSheet();
+    css.replaceSync(CSS);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, css];
+    this.desk = new Desk(this);
+    this.$("panel").before(this.desk.node);
+    this.canvas.addEventListener("keydown", (e) => this.typeAnywhere(e));
+    this.relayout();
   }
-
-  /** The level, with the lesson it is evidence for on this launch (6-8 opens the 6-6 level). */
-  get level() {
-    const l = this.def.levels[this.levelIndex];
-    return { ...l, lesson: lessonOf(l, this.lesson) };
-  }
-
-  /** A checkpoint saved from another launch keeps its world; its evidence belongs to this one. */
-  handle(e) {
-    super.handle(e.type === "outcome" ? { ...e, lesson: this.level.lesson } : e);
-  }
-
   connectedCallback() {
-    const first = !this.started;
     super.connectedCallback();
-    // Clicking or tapping the factory opens the build panel: no walking needed.
-    if (first) this.canvas.addEventListener("click", () => this.openBuild());
-    // Number keys pick a card: 1 is the first card, 2 the second.
-    if (first)
-      this.$("panel").addEventListener("keydown", (e) => {
-        const b = this.$("panel").querySelector(`button[data-card="${e.key}"]`);
-        if (!b) return;
-        e.preventDefault();
-        b.click();
-      });
-  }
-
-  focus(w) {
-    // Word Crates: keep the arena (board, blocks, truck) framed while the player runs about.
-    const r = currentRoom(w);
-    if (r.kind === "quiz") {
-      const x = Math.min(Math.max(w.p.x + w.p.w / 2, r.x0 + 540), r.x0 + 620);
-      return { x, y: w.p.y - 160, face: w.p.face };
-    }
-    return { x: w.p.x + w.p.w / 2, y: w.p.y - 160, face: w.p.face };
-  }
-
-  bounds(w) {
-    return { x: 0, y: 0, w: w.w, h: w.h };
-  }
-
-  drawBackdrop(ctx, cam, w, t) {
-    drawBackdrop(ctx, cam, w, t, this.lowfx);
-  }
-
-  draw(ctx, w, t) {
-    if (this.wordsLang !== this.lang) {
-      this.wordsLang = this.lang;
-      this.words = Object.fromEntries(WORDS.map((k) => [k, this.t(k)]));
-    }
-    const now = this.now;
-    const press = (room, slot, ref) => {
-      const at = this.stamps.get(`${room}:${slot}:${ref ? 1 : 0}`);
-      return at === undefined ? 0 : Math.max(0, 1 - (now - at) / 0.22);
-    };
-    // Word Crates effects run on display time, so they play while a panel is open.
-    const fx = this.arena || (this.arena = { flash: {}, flying: [], hurt: {} });
-    fx.flying = fx.flying.filter((f) => now - f.at < 0.8);
-    draw(ctx, w, t, {
-      words: this.words,
-      lang: this.lang,
-      flash: (r, slot) => {
-        const f = fx.flash[r.i];
-        return f && f.slot === slot && now - f.at < 0.5 ? f : null;
-      },
-      hurt: (r) => now - (fx.hurt[r.i] ?? -9) < 0.4,
-      flying: (r) => fx.flying.filter((f) => f.room === r.i).map((f) => ({ ...f, age: now - f.at })),
-      press,
-      acting: this.mode === "panel",
-      oriMood: this.oriMood,
-      talk: this.caption?.who === "ori",
+    if (this.hands) return;
+    const point = { x: 0, y: 0, tx: undefined, ty: undefined };
+    this.hands = new Hands(this, {
+      targets: (w) => targets(this.spot(), w),
+      grab: (id, p) => this.grab(id, p),
+      move: (id, p) => this.drag(id, p),
+      drop: (id, p, undo) => this.drop(id, p, undo),
+      tap: (id, p) => this.tap(id, p),
+      gesture: (w) => this.gesture(w, point),
     });
   }
-
-  onLevelStart(index) {
-    this.said = {};
-    this.quizNote = "";
-    this.written = {};
-    this.say("ori", this.t(["helloWords", "hello", "helloTwin", "helloStream"][index]), "curious");
-    // Word Crates is played on the stage (jump, land); tapping opens the cards instead.
-    if (this.world.rooms[0].kind !== "quiz") this.later(1.2, () => this.openBuild());
+  disconnectedCallback() {
+    this.hands?.dispose();
+    this.hands = null;
+    super.disconnectedCallback();
+  }
+  spot() {
+    return place(this.view, this.world);
   }
 
-  /** Open the build panel for the room the student is in, unless it is done or running. */
-  openBuild() {
-    if (this.mode !== "play") return;
-    const r = currentRoom(this.world);
-    if (!r.done && !r.run) this.buildConsole(r);
+  // ---------- the shell, for a game without a hero ----------
+  say(who, text, mood) {
+    super.say(who, text, mood);
+    this.spoken = text;
+    this.desk?.hear();
   }
-
-  /** Move to a point on the floor as a recorded step, so it rewinds like any other. */
-  moveTo(x) {
-    this.timeline.mark("travel", { en: "Next line", es: "Siguiente línea" }, { type: "travel", x, y: FLOOR });
-    this.timeline.resolve({ ok: true, key: "" });
-    const f = this.focus(this.world);
-    this.camera.snap(f.x, f.y);
+  relayout() {
+    super.relayout();
+    const v = this.view;
+    v.sceneW = v.mode === "side" ? Math.min(v.W, (window.innerWidth - 314 - v.x) / v.scale) : 0;
+    // On an upright tablet the desk needs the foot of the scene.
+    v.sceneH = v.mode === "stack" ? Math.min(v.H, Math.max(480, (window.innerHeight - 215 - v.y) / v.scale)) : 0;
+    this.$("touch").hidden = true; // the desk and the picture are the controls
+    if (this.subject) this.camera.setBounds(0, 0, v.W, v.H);
+    this.stage?.reset();
+    if (this.desk && this.mode === "play") this.desk.build();
   }
-
-  objective(w, r = currentRoom(w)) {
-    if (w.rooms.every((x) => x.done)) return this.t("objExit");
-    if (r.done) return this.t("objNext");
-    if (r.kind === "quiz") return this.t(r.boss ? "objBoss" : "objQuiz", { n: r.at + 1, total: r.items.length });
-    if (r.run) return this.t("objRunning");
-    if (r.kind === "build") return this.t("objBuild", { expr: write(r.target) });
-    if (r.kind === "identify") return this.t("objIdentify");
-    if (r.kind === "match") return this.t("objMatch", { phrase: this.phrase(r) });
-    if (r.kind === "twin") return this.t("objTwin", { expr: write(r.target) });
-    return this.t("objStream", { n: r.target.length, expr: write(r.target), slots: r.line.length });
+  bounds() {
+    return { x: 0, y: 0, w: this.view.W, h: this.view.H };
   }
-
-  /** The words a match room's order is given in (an older checkpoint has only the target). */
-  phrase(r) {
-    return this.tx(r.phrase) || write(r.target);
+  /** What the arrow keys move: the shelf, the value of x, or the room on the table. */
+  focus(w) {
+    const c = w.cart;
+    return { x: w.at * 1000 + w.sel * 100 + (w.x ?? -1) + (w.n ?? 0), y: c.k * 1000 + c.a * 100 + c.b + c.c * 30 };
   }
-
-  describe(w) {
-    const r = currentRoom(w);
-    return [
-      this.tx(this.level.title),
-      this.objective(w),
-      // An identify room's written line is the answer, so its machines are read out instead.
-      r.kind === "identify" ? built(r).map(machineText).join(", ") : `${this.words?.yourLine || "Your line"}: ${write(built(r)) || "x"}`,
-    ]
-      .filter(Boolean)
-      .join(". ");
+  aim() {
+    return { x: this.camera.viewW / 2, y: this.camera.viewH * 0.56, face: 0 };
   }
-
-  stations(w) {
-    const out = [];
-    for (const r of w.rooms) {
-      // Word Crates is answered on the stage itself (or by tapping it), not at a station.
-      if (r.done || r.kind === "quiz") continue;
-      out.push({
-        id: `lever${r.i}`,
-        room: r.i,
-        type: "lever",
-        x: r.x0 + 100,
-        what: this.t(r.kind === "quiz" ? "useQuiz" : r.kind === "identify" ? "useWrite" : "useBuild"),
-      });
-      r.line.forEach((_, i) =>
-        out.push({
-          id: `slot${r.i}-${i}`,
-          room: r.i,
-          slot: i,
-          type: "slot",
-          x: slotX(r, i, r.line.length),
-          what: this.t(r.kind === "identify" ? "useWrite" : "useBuild"),
-        }),
-      );
-    }
-    return out;
+  titleShot(_w, wide) {
+    const { W, H } = this.view;
+    return wide ? { x: 0, y: 0, zoom: 1.02, fx: 0, fy: 0 } : { x: W / 2, y: H * 0.46, zoom: 1, fx: 0.5, fy: 0.46 };
   }
-
-  interactable(w) {
-    const px = w.p.x + w.p.w / 2;
-    if (!w.p.ground) return null;
-    let best = null;
-    for (const s of this.stations(w)) {
-      const d = Math.abs(px - s.x);
-      if (d < 56 && (!best || d < Math.abs(px - best.x))) best = s;
-    }
-    return best;
+  progress(w) {
+    return [w.solved, w.rounds.length];
   }
-
-  nextStop(w) {
-    if (w.rooms.every((r) => r.done))
-      return { id: "exit", x: w.exit.x + 60, y: FLOOR, what: this.t("whatNext") };
-    const r = w.rooms.find((x) => !x.done);
-    if (currentRoom(w).i !== r.i)
-      return { id: `room${r.i}`, x: r.x0 + 100, y: FLOOR, what: this.t("whatNext") };
+  toast(text) {
+    if (text !== this.t("checkpointHit")) super.toast(text);
+  }
+  interactable() {
     return null;
   }
 
-  interact(s) {
-    const r = this.world.rooms[s.room];
-    if (!r.run) this.buildConsole(r);
+  // ---------- worlds and fresh numbers ----------
+  createWorld(index, seed) {
+    const n = this.save?.objects?.runs?.[LEVELS[index].id] | 0;
+    return createWorld(index, seed, n && (this.seed % 9973) + n);
+  }
+  startLevel(index, checkpoint = null) {
+    // A level already finished keeps its idea and deals other numbers.
+    if (!checkpoint && this.save.completed.includes(LEVELS[index].id)) this.renew(index);
+    super.startLevel(index, checkpoint);
+  }
+  renew(index) {
+    const { id } = LEVELS[index];
+    const o = (this.save.objects ||= {});
+    o.runs ||= {};
+    o.runs[id] = (o.runs[id] | 0) + 1;
+  }
+  previewLevel(index) {
+    super.previewLevel(index);
+    this.fresh();
+  }
+  fresh() {
+    this.carry = null;
+    this.desk?.fresh();
+    this.stage?.reset();
+  }
+  onLevelStart(_index, resumed) {
+    this.fresh();
+    const w = this.world;
+    // The label that was sent comes back with a saved crate.
+    if (resumed && w.label) this.desk.draft.label = w.label;
+    this.desk.build();
+    this.greet();
+  }
+  onRewind() {
+    this.fresh();
+    if (this.world.label) this.desk.draft.label = this.world.label;
+    this.desk.build();
+    this.keep();
+  }
+  /** One short word at the start of a round: how to move things, never what to answer. */
+  greet() {
+    const w = this.world;
+    const { id } = this.level;
+    const k = round(w).kind;
+    let key = `hi${k[0].toUpperCase()}${k.slice(1)}`;
+    if (k === "pack" && id === "order-traps") key = "hiPackTray";
+    else if (k === "pack" && w.at) key = "hiPack2";
+    else if (id === "lucky-x") key = "hiLucky";
+    const before = w.at && round({ ...w, at: w.at - 1 }).kind === k;
+    this.say("wren", this.t(before && key !== "hiLucky" && !(key === "hiPack2" && w.at === 3) ? "hiNext" : key), "curious");
   }
 
-  /** One panel: every box at once, the written line under them, and the run. */
-  buildConsole(r) {
-    if (r.kind === "quiz") return this.quizConsole(r);
-    if (r.kind === "identify") return this.writeConsole(r);
-    this.openPanel(this.t("buildTitle"), (body) => {
-      const preview = el("div.math");
-      const paint = () => {
-        preview.textContent = write(built(r)) || "x";
-      };
-      body.append(
-        el("p.note", null, this.objective(this.world, r)),
-        el("p.muted", null, this.t("buildHow")),
-        ...r.line.map((_, i) => this.boxRow(r, i, paint)),
-        el("p.muted", null, this.t("yourLine")),
-        preview,
-        el("p.muted", null, this.t("leverNote", { xs: r.xs.join(", ") })),
-        this.runControls(r),
-      );
-      paint();
-    });
+  // ---------- level select: lessons first, then that lesson's three levels ----------
+  openVeil(node, cls = "") {
+    if (this.desk) this.desk.node.hidden = cls === "title" || this.mode === "done" || this.mode === "title";
+    if (cls === "title") node.querySelector('[role="group"]')?.replaceWith(this.levelPicker());
+    if (this.mode === "done") node.querySelector(".row")?.append(action(this.t("newNumbers"), () => this.startLevel(this.levelIndex)));
+    super.openVeil(node, cls);
   }
-
-  /** Big answer cards: easy to read and to tap. */
-  cards(labels, onPick) {
+  closeVeil() {
+    super.closeVeil();
+    if (this.desk) this.desk.node.hidden = false;
+  }
+  levelPicker() {
+    const here = this.level.lesson;
+    const { levels } = this.def;
+    const go = (i) => {
+      this.levelIndex = i;
+      this.previewLevel(i);
+      panels.openTitle(this);
+    };
+    const pick = (label, on, click) => el("button", { type: "button", "aria-pressed": String(on), on: { click } }, label);
+    let n = 0;
     return el(
-      "div.chips",
-      { role: "group" },
-      labels.map((label, i) =>
-        el(
-          "button",
-          {
-            type: "button",
-            "data-card": i + 1,
-            "aria-label": label,
-            style: "font-size:1.35em;padding:12px 20px;min-width:96px;min-height:56px",
-            on: { click: () => onPick(label) },
-          },
-          el("span", { "aria-hidden": "true", style: "opacity:.55;font-size:.6em;margin-right:8px" }, String(i + 1)),
-          label,
-        ),
+      "div",
+      null,
+      el(
+        "div.row.center.lessons",
+        { role: "group", "aria-label": this.t("lessons") },
+        LESSONS.map((l) => pick(this.t(`lesson${l}`), l === here, () => go(levels.findIndex((x) => x.lesson === l)))),
+      ),
+      el(
+        "div.row.center.levels",
+        { role: "group", "aria-label": this.t("mapTitle") },
+        levels.map((lv, i) => {
+          if (lv.lesson !== here) return null;
+          n++;
+          return pick(`${this.save.completed.includes(lv.id) ? "✓ " : ""}${n}. ${this.tx(lv.title)}`, i === this.levelIndex, () => go(i));
+        }),
       ),
     );
   }
 
-  /** Word Crates: the crate's prompt, the work so far, this step's cards, and help after a miss. */
-  quizConsole(r) {
-    const item = r.items[r.at];
-    if (!item) return;
-    const st = item.steps[r.step];
-    const hint = { pickExpr: "hintWords", askSub: "hintSub", askMult: "hintMult", askSolve: "hintSolve" }[st.ask];
-    const prompt = item.phrase
-      ? this.t("quizWords", { phrase: quizPrompt(item, this.lang) })
-      : this.t("quizEval", { expr: item.show, when: item.when });
-    const streak = r.streak > 1 ? ` · 🔥 ${this.t("quizStreak", { n: r.streak })}` : "";
-    this.openPanel(this.t("quizTitle"), (body) =>
-      body.append(
-        el("p.muted", null, this.t("progress", { n: r.at, total: r.items.length }) + streak),
-        el("h3", { style: "font-size:1.5em;margin:0" }, prompt),
-        r.step
-          ? el(
-              "div.stack",
-              null,
-              el("p.muted", null, this.t("quizWork")),
-              el("div.math", null, [item.show, ...item.steps.slice(0, r.step).map((x) => x.answer)].join("  →  ")),
-            )
-          : null,
-        el("p.note", null, this.t(st.ask)),
-        r.at === 0 && r.step === 0 && !r.miss && !this.coarse?.matches ? el("p.muted", null, this.t("keysTip")) : null,
-        this.cards(st.choices, (choice) => this.answerCrate(r, choice)),
-        this.quizNote ? el("p", { role: "status", style: "font-weight:700" }, this.quizNote) : null,
-        r.miss ? el("p.note", null, `💡 ${this.t(hint)}`) : null,
-        item.phrase
-          ? el(
-              "details",
-              null,
-              el("summary", null, this.t("wordBank")),
-              ["bankAdd", "bankSub", "bankMul", "bankDiv"].map((k) => el("p.muted", null, this.t(k))),
-            )
-          : null,
-      ),
-    );
-    this.$("panel").scrollTop = 0;
+  // ---------- actions ----------
+  /** Something done that is not a decision: it rewinds and replays, and is not listed. */
+  act(a, quiet = false) {
+    if (this.mode !== "play") return;
+    const was = this.world.phase;
+    this.timeline.mark("travel", { en: "Packed", es: "Empacó" }, a);
+    this.timeline.resolve({ ok: true, key: "" });
+    this.subject.drain(this.events);
+    for (let i = 0; i < this.events.length; i++) this.handle(this.events[i]);
+    this.events.length = 0;
+    this.touched(was, quiet);
   }
-
-  /** The hint for the step a room is on. */
-  hintFor(r) {
-    const st = r.items[r.at]?.steps[r.step];
-    return this.t({ pickExpr: "hintWords", askSub: "hintSub", askMult: "hintMult", askSolve: "hintSolve" }[st?.ask] || "hintSolve");
+  /** After a change by hand or key: the note goes, the numbers follow, the desk is rebuilt only if it must be. */
+  touched(was, quiet) {
+    const clean = this.desk.note && !quiet;
+    if (clean) this.desk.note = "";
+    if (was !== this.world.phase || clean || round(this.world).kind === "sort") this.desk.build();
+    else this.desk.sync();
+    if (was !== this.world.phase) this.refreshHud();
+    this.keep();
   }
-
-  answerCrate(r, choice) {
-    const before = r.at;
-    const right = choice === r.items[r.at].steps[r.step].answer;
-    this.decide(
-      "answer",
-      { en: `Picked ${choice}`, es: `Eligió ${choice}` },
-      { type: "answer", room: r.i, choice },
-      { mechanic: r.items[r.at].mechanic, detail: { choice } },
-    );
-    if (!right) this.quizNote = this.t("quizMiss");
-    else if (r.at === before) this.quizNote = this.t("quizStepOk");
-    else {
-      // Packed: close the panel so the crate is seen riding into the truck, then the next crate.
-      this.quizNote = this.t("quizCrate", { n: before + 1 });
-      this.closePanel();
-      if (r.done) {
-        this.quizNote = "";
-        if (r.firstTry === r.items.length) this.toast(this.t("perfect", { n: r.firstTry }));
-      } else {
-        this.toast(this.quizNote);
-        this.quizNote = "";
-        this.later(1, () => this.openBuild());
-      }
+  /** The label is being written: the scene shows it, and an old miss is no longer the point. */
+  typed() {
+    if (this.desk.note) {
+      this.desk.note = "";
+      this.desk.node.querySelector(".bad")?.remove();
+    }
+  }
+  commit() {
+    const w = this.world;
+    if (this.mode !== "play" || w.phase === "show") return;
+    const c = this.desk.answer();
+    const bad = refuse(w, c);
+    if (bad) {
+      this.desk.note = this.t(bad, { n: round(w).n });
+      this.audio.sfx("tick");
+      this.stage.shake(this.show.t);
+      this.desk.build();
       return;
     }
-    this.quizConsole(r);
+    this.desk.note = "";
+    this.desk.typing = false;
+    const r = round(w);
+    const text = c.label ?? (r.kind === "eval" ? String(c.n) : c.claim === "same" ? `${c.a}x + ${c.b}` : `x = ${w.x}`);
+    this.decide("commit", { en: `Sent: ${text}`, es: `Envió: ${text}` }, { type: "commit", c }, { mechanic: mechanicOf(r), lesson: this.level.lesson, support: w.misses ? "retry" : undefined });
+    this.desk.build();
+    this.keep();
+    this.canvas.focus({ preventScroll: true });
   }
-
-  /** A text field the student types mathematics into. */
-  mathField(label, attrs = {}) {
-    return el("input", {
-      type: "text",
-      autocomplete: "off",
-      autocapitalize: "off",
-      spellcheck: "false",
-      "aria-label": label,
-      style:
-        "width:100%;min-height:48px;text-align:center;font:inherit;font-size:1.3em;font-weight:700;color:var(--ink);background:var(--navy);border:2px solid var(--glow);border-radius:10px",
-      ...attrs,
-    });
-  }
-
-  /** Identify rooms: the line is built; the student writes the expression it makes and runs it. */
-  writeConsole(r) {
-    this.openPanel(this.t("writeTitle"), (body) => {
-      const field = this.mathField(this.t("writeField"), { maxlength: 40, value: this.written?.[r.i] || "" });
-      const note = el("p.note", { role: "status" }, 
-        // The method after a first miss, then one concrete step.
-        r.runs > 1
-          ? this.t("writeStep", { first: `10 ${machineText(r.line[0])}` })
-          : r.runs
-            ? this.t("writeHint")
-            : "",
-      );
-      const go = () => {
-        const text = field.value.trim();
-        const v = readExpr(text);
-        if (!v) {
-          note.textContent = this.t("writeUnread");
-          field.focus();
-          return;
-        }
-        (this.written ||= {})[r.i] = text;
-        this.closePanel();
-        this.decide(
-          "write",
-          { en: `Wrote ${text}`, es: `Escribió ${text}` },
-          { type: "write", room: r.i, a: v.a, b: v.b },
-          { mechanic: "match-expression", detail: { choice: text } },
-        );
-      };
-      field.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") go();
-      });
-      // Signs a school keyboard or a phone makes hard to find.
-      const keys = ["x", "+", "−", "×", "(", ")"].map((k) =>
-        el(
-          "button",
-          {
-            type: "button",
-            style: "min-width:48px;min-height:44px",
-            on: {
-              click: () => {
-                field.setRangeText(k, field.selectionStart, field.selectionEnd, "end");
-                field.focus();
-              },
-            },
-          },
-          k,
-        ),
-      );
-      body.append(
-        el("p.note", null, this.objective(this.world, r)),
-        el("div.math", null, ["x", ...built(r).map(machineText)].join("  →  ")),
-        el("p.muted", null, this.t("identifyHow", { xs: r.xs.join(", ") })),
-        field,
-        el("div.chips", { role: "group", "aria-label": this.t("writeKeys") }, keys),
-        note,
-        action(this.t("leverGo"), go, ".primary"),
-      );
-    });
-    this.$("panel").querySelector("input")?.focus();
-  }
-
-  /** Box `slot`: an operation and a number or x, changed in place. */
-  boxRow(r, slot, paint) {
-    const cur = r.line[slot] ? decode(r.line[slot]) : null;
-    const op = el(
-      "select",
-      { "aria-label": this.t("boxOp", { n: slot + 1 }) },
-      el("option", { value: "" }, this.t("boxEmpty")),
-      r.ops.map((o) => el("option", { value: o, selected: cur?.op === o }, this.t(OP_KEYS[o]))),
-    );
-    const num = el(
-      "select",
-      { "aria-label": this.t("boxNum", { n: slot + 1 }) },
-      ["x", ...NUMBERS].map((v) =>
-        el("option", { value: v, selected: String(v) === (cur?.operand ?? "2") }, v),
-      ),
-    );
-    const change = () => {
-      const m = op.value ? encode(op.value, num.value) : null;
-      const same = JSON.stringify(m) === JSON.stringify(r.line[slot]);
-      num.disabled = !op.value;
-      if (same) return;
-      this.decide(
-        "machine",
-        {
-          en: `Box ${slot + 1}: ${m ? machineText(m) : "empty"}`,
-          es: `Casilla ${slot + 1}: ${m ? machineText(m) : "vacía"}`,
-        },
-        { type: "set", room: r.i, slot, m },
-        { mechanic: "write-expression" },
-      );
-      paint();
-    };
-    op.addEventListener("change", change);
-    num.addEventListener("change", change);
-    num.disabled = !cur;
-    return el("div.slotrow", null, el("span", null, this.t("boxLabel", { n: slot + 1 })), op, num);
-  }
-
-  /** The run button, or, before a room's first run, the prediction that starts it. */
-  runControls(r) {
-    const start = () => {
-      const line = built(r);
-      this.closePanel();
-      this.decide(
-        "run",
-        { en: `Ran ${write(line) || "x"}`, es: `Corrió ${write(line) || "x"}` },
-        { type: "run", room: r.i },
-        {
-          mechanic:
-            r.kind === "build" || r.kind === "match"
-              ? "write-expression"
-              : r.kind === "twin"
-                ? "equivalent-expressions"
-                : "simplify-expression",
-          detail: { line: write(line), simplest: simplest(line) },
-        },
-      );
-    };
-    // Evaluate first (6-5): one prediction per room, before its first run.
-    if (r.predict === null || this.predicted.has(r.i)) return action(this.t("leverGo"), start, ".primary");
-    const x = r.predict;
-    const right = evaluate(r.target, x);
-    const field = this.mathField(this.t("predictField", { x }), { inputmode: "numeric", maxlength: 5 });
-    const note = el("p.note", { role: "status" });
-    const go = () => {
-      const v = field.value.trim().replace("−", "-");
-      if (!/^-?\d+$/.test(v)) {
-        note.textContent = this.t("predictFill");
-        field.focus();
-        return;
-      }
-      this.predicted.add(r.i);
-      this.prediction = {
-        mechanic: "evaluate-expression",
-        choice: v,
-        judge: () => Number(v) === right.n / right.d,
-      };
-      start();
-    };
-    field.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") go();
-    });
-    return el(
-      "div.stack",
-      null,
-      el("h3", null, this.t("predict", { x })),
-      field,
-      note,
-      action(this.t("leverGo"), go, ".primary"),
-    );
-  }
-
-  onEvent(e) {
-    switch (e.type) {
-      case "stamp":
-        this.stamps.set(`${e.room}:${e.slot}:${e.ref ? 1 : 0}`, this.now);
-        if (!e.ref) this.audio.sfx("lock");
-        break;
-      case "lever":
-        this.audio.sfx("power");
-        break;
-      case "gear":
-        this.audio.sfx("pickup");
-        this.fx.emit(e.x, e.y, 14, 120, 0, 0, Math.PI * 2, 0.5);
-        break;
-      case "spring":
-        this.audio.sfx("dash");
-        break;
-      case "crateOk": {
-        const r = this.world.rooms[e.room];
-        const fx = this.arena || (this.arena = { flash: {}, flying: [], hurt: {} });
-        const k = Math.max(0, e.slot ?? 1);
-        fx.flying.push({ room: e.room, x: r.x0 + SLOT_X[k], y: BLOCK.y, at: this.now });
-        delete fx.flash[e.room];
-        if (r.boss) {
-          fx.hurt[e.room] = this.now;
-          this.camera.kick(6);
-          this.audio.sfx("strain");
-        }
-        this.audio.sfx("pickup");
-        this.fx.emit(r.x0 + 1005, FLOOR - 80, 10 + Math.min(e.streak, 8) * 3, 150, 0, -Math.PI / 2, Math.PI, 0.6);
-        if (e.streak >= 3 && e.streak % 3 === 0) {
-          this.audio.sfx("discover");
-          this.say("ori", this.t("onFire", { n: e.streak }), "eureka");
-        }
-        break;
-      }
-      case "crateReject":
-        this.audio.sfx("strain");
-        break;
-      case "setSlot":
-        this.audio.sfx("tick");
-        break;
-      case "outcome":
-        // Word Crates: the stamp comes down on a right card; a wrong one rattles the crate.
-        if (e.room !== undefined && this.world.rooms[e.room]?.kind === "quiz") {
-          const fx = this.arena || (this.arena = { flash: {}, flying: [], hurt: {} });
-          fx.flash[e.room] = { slot: e.slot, ok: e.ok, at: this.now };
-          this.audio.sfx(e.ok ? "lock" : "strain");
-          if (!e.ok) {
-            this.camera.kick(3);
-            // On the stage, a miss says what to look for; in the panel the hint is already shown.
-            if (this.mode === "play") this.say("ori", this.hintFor(this.world.rooms[e.room]), "thinking");
-          }
-          break;
-        }
-        // Right for some crates and wrong for others: say once that a line must work for every x.
-        if (!e.ok && e.vars?.n > 0 && e.detail?.misses?.length && !this.said.oneRight) {
-          this.said.oneRight = 1;
-          this.later(3, () => this.say("ori", this.t("oneRight"), "thinking"));
-        }
-        // A line that missed: back to the boxes once the crates have been seen.
-        if (!e.ok) this.later(2.5, () => this.openBuild());
-        break;
-      case "solved": {
-        const r = this.world.rooms[e.room];
-        if (r.kind === "quiz") {
-          const share = r.firstTry / r.items.length;
-          const stars = share >= 0.9 ? "★★★" : share >= 0.6 ? "★★☆" : "★☆☆";
-          this.later(0.6, () => this.toast(this.t("quizStars", { stars })));
-        }
-        this.fx.emit(r.x0 + BELT_X0 + 800, 380, 30, 170, 0, -Math.PI / 2, Math.PI * 2, 0.9);
-        this.audio.sfx("discover");
-        this.later(2.5, () => this.afterSolved(e.room));
-        break;
-      }
+  /** Digits, x and signs typed while the picture has the keyboard still go to the field in hand. */
+  typeAnywhere(e) {
+    if (this.mode !== "play" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const w = this.world;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (w.phase === "judged" && w.res.ok) this.act({ type: "next" });
+      else if (w.phase === "show") this.act({ type: "skip" });
+      else this.commit();
+    } else if (/^[\dxX()]$/.test(e.key) && this.desk.last?.isConnected && w.phase !== "show") {
+      e.preventDefault();
+      this.desk.last.focus({ preventScroll: true });
+      this.desk.press(e.key);
     }
   }
 
-  /** After a room fills: the reasoning prompt once for twin and streamline, then on to the next line. */
-  async afterSolved(i) {
-    const r = this.world.rooms[i];
-    if (!r.done || this.mode !== "play") return;
-    const kind = r.kind === "twin" ? "twin" : r.kind === "streamline" ? "stream" : null;
-    if (kind) await this.askOnce(kind);
-    if (this.mode !== "play") return;
-    const next = this.world.rooms.find((x) => !x.done);
-    if (next) {
-      this.moveTo(next.x0 + 100);
-      if (next.boss) this.say("ori", this.t("bossIntro"), "worried");
-      this.openBuild();
-    } else this.moveTo(this.world.exit.x + 60);
+  // ---------- the finger and the mouse ----------
+  grab(id, p) {
+    if (id.startsWith("s:")) this.carry = { item: id.slice(2), from: "shelf", x: p.x, y: p.y };
+    else if (id.startsWith("c:")) this.carry = { item: { "c:box": "box", "c:one": "one", "c:cup": "cup" }[id], from: "crate", x: p.x, y: p.y };
+    else if (id.startsWith("g")) this.carry = { group: Number(id.slice(1)), x: p.x, y: p.y };
+    if (this.desk.typing) {
+      this.desk.typing = false;
+      this.desk.build();
+    }
+    this.audio.sfx("pickup", 0.5);
+  }
+  drag(id, p) {
+    if (this.carry) {
+      this.carry.x = p.x;
+      this.carry.y = p.y;
+      this.carry.far = true;
+    }
+    const w = this.world;
+    if (id === "slide") {
+      const x = slideAt(this.spot(), p.x);
+      if (x !== w.x) this.act({ type: "slide", x });
+    } else if (id === "room") {
+      const n = roomAt(this.spot(), p.x, p.y);
+      if (n !== w.n) this.act({ type: "room", n });
+    }
+  }
+  drop(id, p, undo) {
+    const c = this.carry;
+    this.carry = null;
+    if (undo || !c) return;
+    const w = this.world;
+    const l = this.spot();
+    if (c.group !== undefined) {
+      const s = spread(l, w, "crate");
+      const hit = s.groups.find((g) => g.of !== c.group && inside(g, p.x, p.y));
+      if (hit) this.act({ type: "join", i: c.group, j: hit.of });
+      return;
+    }
+    const over = inside(l.crate, p.x, p.y);
+    const now = w.cart[KEY[c.item]];
+    this.stage.from(c.item, p.x, p.y);
+    if (c.from === "shelf" && over) this.act({ type: "cart", item: c.item, v: now + 1 });
+    if (c.from === "crate" && !over) this.act({ type: "cart", item: c.item, v: now - 1 });
+  }
+  /** A tap does the same as the shortest drag: one more from the shelf, one less from the crate. */
+  tap(id, p) {
+    const w = this.world;
+    if (id.startsWith("s:")) {
+      const item = id.slice(2);
+      this.stage.from(item, p.x, p.y);
+      this.act({ type: "cart", item, v: w.cart[KEY[item]] + 1 });
+    } else if (id.startsWith("c:")) {
+      const item = { box: "box", one: "one", cup: "cup" }[id.slice(2)];
+      this.act({ type: "cart", item, v: w.cart[KEY[item]] - 1 });
+    } else if (id === "slide") this.act({ type: "slide", x: slideAt(this.spot(), p.x) });
+    else if (id === "room") this.act({ type: "room", n: roomAt(this.spot(), p.x, p.y) });
+    else if (id.startsWith("g") && w.groups[Number(id.slice(1))]?.k > 1) this.act({ type: "pour", i: Number(id.slice(1)) });
+  }
+  /** What the ghost hand acts out: the move, on something that gives nothing away. */
+  gesture(w, o) {
+    if (w.phase !== "set") return null;
+    const l = this.spot();
+    const { kind } = l;
+    o.tx = undefined;
+    o.ty = undefined;
+    if (kind === "weigh") {
+      if (w.x !== null && w.x !== round(w).start) return null;
+      o.x = sliderX(l, w.x ?? 0);
+      o.y = o.ty = l.slider.y;
+      o.tx = o.x + (o.x > l.S * 0.6 ? -110 : 110);
+    } else if (kind === "eval") {
+      if (w.n) return null;
+      o.x = l.rack.x + 14;
+      o.y = l.rack.y + 14;
+      o.tx = l.rack.x + l.rack.w * 0.7;
+      o.ty = o.y;
+    } else if (kind === "sort") {
+      const s = spread(l, w, "crate");
+      const tray = s.groups.find((g) => g.tray);
+      if (tray) {
+        o.x = tray.x + tray.w / 2;
+        o.y = tray.y + tray.h / 2;
+        return o;
+      }
+      const sort = (g) => (w.groups[g.of].a ? 1 : 0);
+      for (const a of s.groups)
+        for (const b of s.groups)
+          if (a.of < b.of && sort(a) === sort(b)) {
+            o.x = b.x + b.w / 2;
+            o.y = b.y + b.h / 2;
+            o.tx = a.x + a.w / 2;
+            o.ty = a.y + a.h / 2;
+            return o;
+          }
+      return null;
+    } else {
+      if (w.cart.a || w.cart.b) return null;
+      const p = shelfSpot(l, shelfOf(w).length, 0);
+      o.x = p.x + p.w / 2;
+      o.y = p.y + p.h / 2;
+      o.tx = l.crate.x + l.crate.w / 2;
+      o.ty = l.crate.y + l.crate.h * 0.45;
+    }
+    return o;
   }
 
-  askOnce(kind) {
-    if (this.asked[kind] || this.mode !== "play") return undefined;
-    this.asked[kind] = true;
-    const o = {
-      twin: {
-        prompt: this.t("explainTwin"),
-        frames: [this.t("frameTwin1"), this.t("frameTwin2")],
-        mechanic: "equivalent-expressions",
-      },
-      stream: {
-        prompt: this.t("explainStream"),
-        frames: [this.t("frameStream1"), this.t("frameStream2")],
-        mechanic: "simplify-expression",
-      },
-    }[kind];
-    return this.explain(o);
+  // ---------- events ----------
+  keep() {
+    if (this.mode !== "play" || this.world.over) return;
+    this.save.checkpoint = { level: this.levelIndex, id: `r${this.world.at}`, snapshot: this.subject.snapshot() };
+    this.persist();
+  }
+  onEvent(e) {
+    const s = this.stage;
+    const a = this.audio;
+    const t = this.show.t;
+    switch (e.type) {
+      case "packed":
+        a.sfx(e.item === "box" || e.item === "tray" ? "wood" : "tick", e.up ? 0.8 : 0.5);
+        if (!this.reduced && e.up) s.thump(t);
+        this.desk.sync();
+        break;
+      case "select":
+        a.sfx("tick", 0.6);
+        this.desk.sync();
+        break;
+      case "slid":
+        a.sfx("tick");
+        s.nudge();
+        this.desk.sync();
+        this.announce();
+        break;
+      case "room":
+        a.sfx("tick", 0.6);
+        this.desk.sync();
+        break;
+      case "joined":
+        a.sfx("wood");
+        s.thump(t);
+        break;
+      case "poured":
+        a.sfx("pour");
+        s.thump(t);
+        break;
+      case "bounce":
+        a.sfx("jump");
+        s.bounce(e.i, t);
+        this.say("wren", this.t(e.tray ? "bounceTray" : "bounce"), "worried");
+        break;
+      case "sent":
+        a.sfx("creak");
+        s.sent(t);
+        this.refreshHud();
+        break;
+      case "open":
+        a.sfx("open");
+        s.opened(t);
+        this.cues.play(t, [[0.5, () => a.sfx("pour", 0.7)]]);
+        break;
+      case "outcome":
+        s.judged(e.ok, t);
+        this.desk.build();
+        if (!this.reduced) this.party(e.ok);
+        if (!e.ok) a.sfx("heavy", 0.5);
+        this.refreshHud();
+        this.keep();
+        break;
+      case "round":
+        this.fresh();
+        if (!this.reduced) this.wipe.open(0.35, 0.5);
+        this.desk.build();
+        this.greet();
+        this.refreshHud();
+        break;
+      default:
+    }
+  }
+  party(ok) {
+    if (!ok) return;
+    const l = this.spot();
+    const x = l.kind === "weigh" || l.kind === "twin" ? l.S / 2 : l.rack.x + l.rack.w / 2;
+    this.fx.burst("confetti", x, l.H * 0.42, { count: 26, speed: 210, spread: 6, size: 6 });
+  }
+
+  // ---------- words ----------
+  objective(w) {
+    const r = round(w);
+    if (w.phase === "show") return this.t("objShow");
+    if (w.phase === "judged") return this.t(w.res.ok ? "objDone" : "objMiss");
+    if (r.kind === "twin") return this.t({ first: "objFirst", one: "objOne", trays: "objTrays", flat: "objFlat" }[r.form], { n: r.n });
+    if (r.kind === "share") return this.t(r.n ? "objShareN" : "objShare", { n: r.n });
+    return this.t({ pack: "objPack", eval: "objEval", weigh: "objWeigh", fill: "objFill", sort: "objSort" }[r.kind], { x: r.x });
+  }
+  /** The customer's own words, or "". */
+  speech(w) {
+    const r = round(w);
+    if (r.kind === "pack") return this.t(r.words, r.v);
+    if (r.kind === "eval") return this.t("evalAsk", { x: r.x });
+    return r.kind === "sort" ? this.t("sortAsk") : "";
+  }
+  describe(w) {
+    const r = round(w);
+    const names = (load) =>
+      load
+        .filter((g) => g.a || g.b || g.c)
+        .map((g) => this.desk.groupName(g))
+        .join(", ") || this.t("dNothing");
+    const out = [this.objective(w), this.speech(w), r.sign || ""];
+    const given = givenLoad(w);
+    if (given.length) out.push(this.t("dGiven", { what: names(given) }));
+    out.push(this.t("dCrate", { what: names(crateLoad(w)) }));
+    if (r.kind === "eval") out.push(this.t("dRoom", { n: w.n ?? 0 }));
+    const x = shownX(w);
+    if (x !== null) out.push(this.t("dX", { x }));
+    return out.filter(Boolean).join(" ");
+  }
+
+  // ---------- drawing ----------
+  drawBackdrop() {}
+  draw(ctx, w, t) {
+    const v = this.view_;
+    v.lang = this.lang;
+    v.carry = this.carry?.far ? this.carry : null;
+    v.label = this.desk.draft.label || "";
+    v.done = this.save.completed;
+    v.reduced = this.reduced;
+    v.lowfx = this.lowfx;
+    v.contrast = this.settings.contrast;
+    v.mode = this.mode;
+    v.speech = this.speech(w);
+    drawScene(ctx, w, t, this.spot(), v);
   }
 }
 
 define("ewl-expression-factory", ExpressionFactory);
-export { ExpressionFactory, LEVELS };

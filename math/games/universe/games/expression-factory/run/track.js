@@ -9,7 +9,7 @@
 // takes it. Nothing counts down. The last stage is the Glitch Bot chase:
 // every right gate zaps the bot.
 
-import { RUN_EXTRA, WORD_ROOMS } from "../quiz.js";
+import { RUN_EXTRA, WORD_ROOMS } from "./quiz.js";
 
 export const LANES = [-2.6, 0, 2.6];
 export const STAGES = [

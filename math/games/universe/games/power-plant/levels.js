@@ -1,412 +1,203 @@
-// Power Plant — level data and world construction. No DOM.
+// Power Plant — the rounds of every level: authored for a first play, dealt fresh after that.
 //
-// A level is authored as plain rectangles and machines; createWorld() turns it
-// into the single JSON world the simulation owns. Geometry is in pixels on a
-// 620-px-tall section: G is the lower deck, U the upper deck.
-//
-// Machines:
-//   power   a reactor: output = base^exp, shown as `exp` coils each multiplying by `base`
-//   ops     a sequencer: a fixed expression plus one optional grouping clamp
-//   combo   the Helix Core combiner: A + B × C from three reactors
-// Devices turn a machine's output into something physical:
-//   lift    rises `unit` px per unit of power; docks only at exactly `need`
-//   bridge  extends `unit` px per unit of power; spans the gap only at exactly `need`
-//   gate    opens when its feeds deliver exactly `need`
-//   core    takes a sequence of loads
+// Kinds of round:
+//   build  stand prisms in a row        { t, sup, room, live?, plate?: [b, e], way?: 1.. }
+//   write  engrave a base and exponent  { t, row: number[] | null }   (row: the old prisms to copy)
+//   fill   put parts in the gaps        { t, cells, sup }
+//   ring   slide the ring into place    { t, cells }
+//   order  write a whole expression     { t, cells, sup, story, v, want, wantRing? }
+//   guess  open windows before the light{ t, cells, ring }
 
-import { makeBody } from "../../runtime/physics.js";
+import { rand } from "../../runtime/sim.js";
+import { closes, leftToRight, opens, power, ringFits, run } from "./math.js";
 
-export const G = 520;
-export const U = 340;
-const DEEP = 100;
+/** The most windows the town has. */
+export const TOWN = 130;
+const ROOM = 6;
 
-const floor = (x, w, y = G) => ({ x, y, w, h: 620 - y + DEEP, kind: "floor" });
-const block = (x, y, w, h) => ({ x, y, w, h, kind: "block" });
-const ledge = (x, y, w) => ({ x, y, w, h: 14, kind: "ledge", oneWay: 1 });
-const gate = (id, x, y, h) => ({ x, y, w: 24, h, kind: "gate", id, open: 0 });
+const build = (t, sup, o = {}) => ({ k: "build", t, sup, room: ROOM, ...o });
+const plate = (b, e) => build(power(b, e), b < e ? [b, e] : [e, b], { plate: [b, e] });
+const write = (b, e) => ({ k: "write", t: power(b, e), row: Array(e).fill(b) });
+const free = (t) => ({ k: "write", t, row: null });
+const fill = (full, gaps, sup) => ({ k: "fill", t: run(full).v, cells: full.map((c, i) => (gaps.includes(i) ? null : c)), sup });
+const ring = (cells, at) => ({ k: "ring", t: run(cells, at).v, cells });
+const guess = (cells, at = null) => ({ k: "guess", t: run(cells, at).v, cells, ring: at });
+const order = (story, a, b, e, c) => {
+  const p = `${b}^${e}`;
+  const want = { boats: [a, "×", p, "+", c], broken: [a, "×", p, "−", c], share: [p, "÷", a, "+", c], pairs: [a, "+", c, "×", p] }[story];
+  const wantRing = story === "pairs" ? [0, 2] : null;
+  return { k: "order", t: run(want, wantRing).v, cells: want.map(() => null), sup: [a, p, c].sort((x, y) => String(x).localeCompare(String(y))), story, v: { a, b, e, c }, want, wantRing };
+};
+
+/** Every place a ring can stand on a rail. */
+export function rings(cells) {
+  const out = [];
+  for (const a of opens(cells)) for (const b of closes(cells)) if (b > a && ringFits(cells, [a, b]) && !(a === 0 && b === cells.length - 1)) out.push([a, b]);
+  return out;
+}
+
+const pick = (list, r) => list[Math.floor(r() * list.length)];
+const int = (a, b, r) => a + Math.floor(r() * (b - a + 1));
+/** Deal until the round passes its own test; every pool below passes often. */
+const deal = (make, good) => {
+  for (let i = 0; i < 4000; i++) {
+    const x = make();
+    if (x && good(x)) return x;
+  }
+  throw new Error("Power Plant: no round could be dealt");
+};
+const fits = (t) => t >= 2 && t <= TOWN;
+
+const PLATES = [[2, 4], [2, 5], [3, 4], [4, 3], [2, 6], [5, 3], [3, 5]].filter(([b, e]) => power(b, e) <= TOWN);
+const WRITES = [[2, 3], [2, 4], [2, 5], [2, 6], [3, 3], [3, 4], [4, 3], [5, 3], [4, 2], [6, 2], [7, 2]];
+const SQUARES = [25, 36, 49, 100, 121];
+const TWO_WAYS = [[16, [2, 3, 4, 8]], [81, [3, 6, 9, 27]], [8, [2, 4, 6, 8]], [9, [2, 3, 6, 9]]];
+export const SWAPS = [[2, 5], [3, 4], [2, 6], [2, 3], [2, 7]];
+const SMALL = [[2, 3], [3, 3], [4, 2], [3, 2], [2, 4]];
+const LARGE = [[10, 2], [5, 3], [3, 4], [4, 3], [11, 2]];
+const pw = ([b, e]) => [`${b}^${e}`];
+
+/** The ring shapes: a rail and where the ring belongs. */
+const RINGS = {
+  ringA: (r) => ring([int(2, 4, r), "×", int(2, 5, r), "^2"], [0, 2]),
+  ringB: (r) => ring([int(2, 8, r), "+", int(1, 6, r), "×", `${int(2, 3, r)}^2`], [0, 2]),
+  ringC: (r) => (r() < 0.5 ? ring([int(2, 9, r), "+", int(2, 4, r), "×", int(2, 3, r), "^2"], [2, 4]) : ring([int(2, 5, r), "+", int(2, 6, r), "×", int(2, 4, r), "^2"], [0, 2])),
+  ringD: (r) => ring([int(10, 40, r), "−", int(2, 12, r), "÷", "2^2"], [0, 2]),
+};
+const plain = (x) => run(x.cells).v;
+
+export const DRAW = {
+  live1: (r) => {
+    const b = pick([2, 3, 4, 5], r);
+    return build(b * b, [b], { live: 1 });
+  },
+  live2: (r, was) => {
+    const b = was ? was.sup[0] : 3;
+    return build(power(b, 3), [b], { live: 1 });
+  },
+  plate: (r, was) => deal(() => plate(...pick(PLATES, r)), (x) => x.t !== was?.t),
+  write: (r, was) => deal(() => write(...pick(WRITES, r)), (x) => x.t !== was?.t && x.row.length !== was?.row?.length),
+  one: (r) => write(int(6, 12, r), 1),
+  free: (r) => free(pick(SQUARES, r)),
+  way1: (r) => {
+    const [t, sup] = pick(TWO_WAYS, r);
+    return build(t, sup, { way: 1 });
+  },
+  again: (_r, was) => ({ ...was, way: was.way + 1 }),
+  way64: (r) => build(64, [2, pick([3, 5, 6], r), 4, 8], { way: 1 }),
+  small: (r) => guess(pw(pick(SMALL, r))),
+  swapA: (r, was) => deal(() => guess(pw(pick(SWAPS, r))), (x) => x.cells[0] !== was?.cells[0]),
+  swapB: (r, was) => {
+    const [b, e] = was ? was.cells[0].split("^") : pick(SWAPS, r);
+    return guess([`${e}^${b}`]);
+  },
+  oneG: (r) => guess([`${int(5, 12, r)}^1`]),
+  large: (r) => guess(pw(pick(LARGE, r))),
+  fillA: (r) => deal(() => fill([int(2, 6, r), "×", `${int(2, 5, r)}^2`], [0], [2, 3, 4, 5, 6]), (x) => fits(x.t)),
+  // Two numbers that would be right from left to right are on the shelf, too.
+  fillB: (r) =>
+    deal(
+      () => fill([int(2, 9, r), "+", int(2, 6, r), "×", `${int(2, 3, r)}^2`], [0, 2], [2, 3, 4, 5, 6, 8]),
+      (x) => fits(x.t) && x.sup.some((a) => x.sup.some((b) => leftToRight([a, "+", b, "×", x.cells[4]]) === x.t)) && x.sup.some((a) => x.sup.some((b) => run([a, "+", b, "×", x.cells[4]]).v === x.t)),
+    ),
+  fillC: (r) =>
+    deal(
+      () => fill([`${int(2, 5, r)}^2`, pick(["+", "−"], r), int(2, 6, r), "×", int(2, 5, r)], [1, 3], ["+", "−", "×", "÷"]),
+      (x) => fits(x.t),
+    ),
+  fillD: (r) =>
+    deal(
+      () => fill([int(6, 20, r), "−", `${pick([2, 4, 6], r)}^2`, "÷", pick([2, 4], r)], [0, 4], [2, 4, 7, 9, 12, 15]),
+      (x) => fits(x.t) && x.sup.some((a) => [2, 4].some((b) => run([a, "−", x.cells[2], "÷", b]).v === x.t)),
+    ),
+  ...Object.fromEntries(
+    Object.entries(RINGS).map(([k, make]) => [k, (r) => deal(() => make(r), (x) => x.t !== null && fits(x.t) && plain(x) !== x.t && rings(x.cells).filter((g) => run(x.cells, g).v === x.t).length === 1)]),
+  ),
+  orderA: (r) => deal(() => order("boats", int(2, 6, r), int(2, 5, r), 2, int(3, 9, r)), apart),
+  orderB: (r) => deal(() => order("broken", int(3, 10, r), 2, 3, int(4, 9, r)), apart),
+  orderC: (r) => deal(() => order("share", pick([2, 3, 4, 6], r), pick([4, 6, 8, 9], r), 2, int(2, 9, r)), apart),
+  orderD: (r) => deal(() => order("pairs", int(2, 7, r), pick([2, 3], r), 2, int(3, 8, r)), apart),
+  guessA: (r) => tempting(() => guess([int(2, 5, r), "×", `${int(2, 5, r)}^2`])),
+  guessB: (r) => tempting(() => guess([int(2, 9, r), "+", int(2, 6, r), "×", `${int(2, 4, r)}^2`])),
+  /** The same rail with a ring on it. */
+  guessC: (r, was) => {
+    const same = was?.cells.length === 5 && was.cells[1] === "+" && guess(was.cells, [0, 2]);
+    return same && fits(same.t) ? same : deal(() => guess([int(2, 7, r), "+", int(2, 5, r), "×", `${int(2, 3, r)}^2`], [0, 2]), (x) => fits(x.t));
+  },
+  guessD: (r) => tempting(() => guess([int(20, 60, r), "−", `${int(2, 3, r)}^${int(2, 3, r)}`, "×", int(2, 4, r)])),
+  guessE: (r) => tempting(() => guess([int(4, 20, r), "+", `${pick([4, 6, 8], r)}^2`, "÷", pick([2, 4], r)])),
+};
+const apart = (x) => fits(x.t) && new Set([x.v.a, x.v.c, x.v.b, power(x.v.b, x.v.e)]).size === 4;
+const tempting = (make) => deal(make, (x) => x.t !== null && fits(x.t) && (x.cells.length < 5 || leftToRight(x.cells) !== x.t));
 
 export const LEVELS = [
-  {
-    id: "cold-start",
-    lesson: "6-3",
-    w: 2760,
-    spawn: [90, G],
-    solids: [
-      floor(0, 560),
-      floor(640, 260),
-      block(330, G - 40, 70, 40),
-      floor(1020, 560, U),
-      gate("g1", 1020, 90, U - 90),
-      floor(1850, 910, U),
-      gate("g2", 2420, 90, U - 90),
-    ],
-    machines: [
-      {
-        id: "r1",
-        kind: "power",
-        x: 800,
-        y: G,
-        bases: [2],
-        base: 2,
-        exp: 1,
-        maxExp: 5,
-        target: 8,
-        drives: "lift1",
-        by: "wren",
-      },
-      {
-        id: "r2",
-        kind: "power",
-        x: 1500,
-        y: 210,
-        bases: [3],
-        base: 3,
-        exp: 1,
-        maxExp: 5,
-        target: 9,
-        drives: "bridge1",
-        by: "ori",
-        concept: "exp-repeat",
-      },
-      {
-        id: "r3",
-        kind: "power",
-        x: 2110,
-        y: U,
-        bases: [2, 4],
-        base: 2,
-        exp: 1,
-        maxExp: 5,
-        target: 16,
-        drives: "door2",
-        by: "wren",
-      },
-      {
-        id: "r4",
-        kind: "power",
-        x: 2250,
-        y: 210,
-        bases: [2, 4],
-        base: 4,
-        exp: 1,
-        maxExp: 5,
-        target: 16,
-        drives: "door2",
-        by: "twin",
-      },
-    ],
-    devices: [
-      { id: "lift1", kind: "lift", x: 900, y: G, w: 120, need: 8, unit: 22.5, gate: "g1" },
-      { id: "bridge1", kind: "bridge", x: 1580, y: U, span: 270, need: 9 },
-      { id: "door2", kind: "gate", need: 32, feeds: ["r3", "r4"], gate: "g2" },
-    ],
-    benches: [{ id: "coil", kind: "coil", x: 1240, y: U }],
-    calls: [{ id: "call1", machine: "r2", x: 1535, y: U }],
-    checkpoints: [
-      { id: "cp1", x: 1090, y: U },
-      { id: "cp2", x: 1910, y: U },
-    ],
-    triggers: [
-      { id: "hello", x: 150, say: "l1Hello", who: "ori", mood: "curious" },
-      { id: "jump", x: 250, say: "l1Jump", who: "ori", mood: "curious" },
-      { id: "reactor", x: 700, say: "l1Reactor", who: "ori", mood: "focused" },
-      { id: "oriGoes", x: 1400, ori: "r2" },
-      { id: "twin", x: 2000, say: "l1Twin", who: "ori", mood: "curious" },
-    ],
-    exit: { x: 2600, y: U - 120, w: 120, h: 120 },
-    vents: [],
-    bots: [],
-    movers: [],
-    coils: -1,
-  },
+  { id: "cold-start", slots: ["live1", "live2", "plate", "plate"], first: [build(9, [3], { live: 1 }), build(27, [3], { live: 1 }), plate(2, 4), plate(3, 4)] },
+  { id: "brass-plate", slots: ["write", "write", "one", "free"], first: [write(5, 3), write(2, 5), write(7, 1), free(49)] },
   {
     id: "coil-budget",
-    lesson: "6-3",
-    w: 3080,
-    spawn: [90, G],
-    solids: [
-      floor(0, 760),
-      floor(880, 300, U),
-      gate("g1", 880, 90, U - 90),
-      floor(1500, 420, U),
-      floor(1920, 500, G),
-      floor(2540, 540, U),
-      gate("g3", 2540, 90, U - 90),
-    ],
-    machines: [
-      {
-        id: "r1",
-        kind: "power",
-        x: 650,
-        y: G,
-        bases: [2, 4, 8],
-        base: 2,
-        exp: 1,
-        maxExp: 6,
-        target: 64,
-        drives: "lift1",
-        by: "wren",
-      },
-      {
-        id: "r2",
-        kind: "power",
-        x: 1100,
-        y: U,
-        bases: [3, 9],
-        base: 3,
-        exp: 1,
-        maxExp: 4,
-        target: 81,
-        drives: "bridge1",
-        by: "wren",
-      },
-      {
-        id: "r3",
-        kind: "power",
-        x: 2330,
-        y: G,
-        bases: [2],
-        base: 2,
-        exp: 1,
-        maxExp: 6,
-        target: 32,
-        drives: "lift3",
-        by: "wren",
-      },
-    ],
-    devices: [
-      { id: "lift1", kind: "lift", x: 760, y: G, w: 120, need: 64, unit: 2.8125, gate: "g1" },
-      { id: "bridge1", kind: "bridge", x: 1180, y: U, span: 320, need: 81 },
-      { id: "lift3", kind: "lift", x: 2420, y: G, w: 120, need: 32, unit: 5.625, gate: "g3" },
-    ],
-    benches: [{ id: "coil", kind: "coil", x: 980, y: U }],
-    calls: [],
-    checkpoints: [
-      { id: "cp1", x: 930, y: U },
-      { id: "cp2", x: 1560, y: U },
-      { id: "cp3", x: 2600, y: U },
-    ],
-    triggers: [
-      { id: "budget", x: 420, say: "l2Budget", who: "ori", mood: "focused" },
-      { id: "vents", x: 1540, say: "l2Vents", who: "ori", mood: "worried" },
-      { id: "last", x: 2100, say: "l2Last", who: "ori", mood: "thinking" },
-    ],
-    exit: { x: 2940, y: U - 120, w: 120, h: 120 },
-    vents: [
-      { x: 1640, y: U, w: 44, period: 210, phase: 0 },
-      { x: 1790, y: U, w: 44, period: 210, phase: 105 },
-    ],
-    bots: [{ x: 2020, y: G, x0: 1960, x1: 2260, dir: 1 }],
-    movers: [],
-    coils: 9,
+    slots: ["way1", "again", "way64", "again", "again"],
+    first: [1, 2].map((way) => build(16, [2, 3, 4, 8], { way })).concat([1, 2, 3].map((way) => build(64, [2, 3, 4, 8], { way }))),
   },
+  { id: "swapped", slots: ["small", "swapA", "swapB", "oneG", "large"], first: [guess(["2^3"]), guess(["2^5"]), guess(["5^2"]), guess(["9^1"]), guess(["10^2"])] },
   {
     id: "sequencer-hall",
-    lesson: "6-4",
-    w: 2900,
-    spawn: [90, G],
-    solids: [
-      floor(0, 760),
-      floor(880, 520, U),
-      gate("g1", 880, 90, U - 90),
-      floor(1680, 500, U),
-      floor(2180, 220, G),
-      floor(2520, 380, U),
-      gate("g3", 2520, 90, U - 90),
-    ],
-    machines: [
-      {
-        id: "s1",
-        kind: "ops",
-        x: 650,
-        y: G,
-        tokens: [2, "+", 3, "×", 4],
-        target: 20,
-        drives: "lift1",
-        by: "wren",
-      },
-      {
-        id: "s2",
-        kind: "ops",
-        x: 1320,
-        y: 210,
-        tokens: [3, "×", 2, "^", 2],
-        target: 36,
-        drives: "bridge1",
-        by: "ori",
-        concept: "ops-order",
-      },
-      {
-        id: "s3",
-        kind: "ops",
-        x: 2290,
-        y: G,
-        tokens: [2, "+", 3, "×", 4, "^", 2],
-        target: 80,
-        drives: "lift3",
-        by: "wren",
-      },
-    ],
-    devices: [
-      { id: "lift1", kind: "lift", x: 760, y: G, w: 120, need: 20, unit: 9, gate: "g1" },
-      { id: "bridge1", kind: "bridge", x: 1400, y: U, span: 280, need: 36 },
-      { id: "lift3", kind: "lift", x: 2400, y: G, w: 120, need: 80, unit: 2.25, gate: "g3" },
-    ],
-    benches: [{ id: "order", kind: "order", x: 1060, y: U }],
-    calls: [{ id: "call1", machine: "s2", x: 1350, y: U }],
-    checkpoints: [
-      { id: "cp1", x: 930, y: U },
-      { id: "cp2", x: 1740, y: U },
-    ],
-    triggers: [
-      { id: "hall", x: 380, say: "l3Hall", who: "ori", mood: "curious" },
-      { id: "oriGoes", x: 1220, ori: "s2" },
-      { id: "big", x: 2200, say: "l3Big", who: "ori", mood: "focused" },
-    ],
-    exit: { x: 2760, y: U - 120, w: 120, h: 120 },
-    vents: [{ x: 1860, y: U, w: 44, period: 240, phase: 0 }],
-    bots: [{ x: 1980, y: U, x0: 1930, x1: 2140, dir: 1 }],
-    movers: [],
-    coils: -1,
+    slots: ["fillA", "fillB", "fillC", "fillD"],
+    first: [fill([2, "×", "3^2"], [0], [2, 3, 4, 5, 6]), fill([4, "+", 4, "×", "2^2"], [0, 2], [2, 3, 4, 5, 6, 8]), fill(["3^2", "+", 3, "×", 2], [1, 3], ["+", "−", "×", "÷"]), fill([12, "−", "4^2", "÷", 2], [0, 4], [2, 4, 7, 9, 12, 15])],
   },
   {
+    id: "bracket-ring",
+    slots: ["ringA", "ringB", "ringC", "ringD"],
+    first: [ring([2, "×", 3, "^2"], [0, 2]), ring([5, "+", 1, "×", "3^2"], [0, 2]), ring([2, "+", 3, "×", 2, "^2"], [2, 4]), ring([20, "−", 8, "÷", "2^2"], [0, 2])],
+  },
+  { id: "harbor-orders", slots: ["orderA", "orderB", "orderC", "orderD"], first: [order("boats", 3, 4, 2, 5), order("broken", 10, 2, 3, 6), order("share", 4, 6, 2, 3), order("pairs", 5, 3, 2, 4)] },
+  {
     id: "helix-core",
-    lesson: "6-4",
-    w: 1500,
-    spawn: [120, G],
-    solids: [
-      floor(0, 1500),
-      ledge(180, 400, 190),
-      ledge(1130, 400, 190),
-      ledge(560, 300, 380),
-      gate("g9", 1380, 90, G - 90),
-    ],
-    machines: [
-      {
-        id: "a",
-        kind: "power",
-        x: 275,
-        y: 400,
-        bases: [2, 3],
-        base: 2,
-        exp: 0,
-        maxExp: 5,
-        target: 0,
-        drives: "core",
-        by: "wren",
-        minExp: 0,
-        tag: "A",
-      },
-      {
-        id: "b",
-        kind: "power",
-        x: 750,
-        y: 300,
-        bases: [2, 5],
-        base: 2,
-        exp: 0,
-        maxExp: 5,
-        target: 0,
-        drives: "core",
-        by: "wren",
-        minExp: 0,
-        tag: "B",
-      },
-      {
-        id: "c",
-        kind: "power",
-        x: 1225,
-        y: 400,
-        bases: [2, 3, 4],
-        base: 2,
-        exp: 0,
-        maxExp: 5,
-        target: 0,
-        drives: "core",
-        by: "wren",
-        minExp: 0,
-        tag: "C",
-      },
-      {
-        id: "core",
-        kind: "combo",
-        x: 750,
-        y: G,
-        parts: ["a", "b", "c"],
-        loads: [40, 100, 31],
-        drives: "core",
-        by: "wren",
-      },
-    ],
-    devices: [{ id: "core", kind: "core", x: 750, y: 150, gate: "g9" }],
-    benches: [],
-    calls: [],
-    checkpoints: [{ id: "cp1", x: 120, y: G }],
-    triggers: [{ id: "core", x: 200, say: "l4Core", who: "ori", mood: "worried" }],
-    exit: { x: 1410, y: G - 120, w: 90, h: 120 },
-    vents: [],
-    bots: [],
-    movers: [],
-    pulse: { period: 300, speed: 4.5 },
-    coils: 8,
+    slots: ["guessA", "guessB", "guessC", "guessD", "guessE"],
+    first: [guess([2, "×", "3^2"]), guess([5, "+", 2, "×", "3^2"]), guess([5, "+", 2, "×", "3^2"], [0, 2]), guess([40, "−", "2^3", "×", 3]), guess([4, "+", "6^2", "÷", 2])],
   },
 ];
 
-/**
- * Build the world for a level.
- * @param {number} index @param {number} seed
- * @param {{exp: boolean, ops: boolean, twin: boolean}} know what Ori already holds (from the save)
- */
-export function createWorld(index, seed, know) {
-  const L = LEVELS[index];
-  const solids = L.solids.map((s) => ({ dx: 0, dy: 0, ...s }));
-  const devices = L.devices.map((d) => {
-    const dev = { value: 0, goal: 0, phase: "idle", out: 0, solid: -1, gateSolid: -1, ...d };
-    if (d.kind === "lift") {
-      dev.solid = solids.length;
-      solids.push({ x: d.x, y: d.y, w: d.w, h: 16, kind: "lift", dx: 0, dy: 0 });
-    } else if (d.kind === "bridge") {
-      dev.unit = d.span / d.need;
-      dev.solid = solids.length;
-      solids.push({ x: d.x, y: d.y, w: 0, h: 14, kind: "bridge", dx: 0, dy: 0, open: 1 });
-    } else if (d.kind === "core") {
-      dev.phaseIndex = 0;
-      dev.load = 0;
-    }
-    if (d.gate) dev.gateSolid = solids.findIndex((s) => s.id === d.gate);
-    return dev;
-  });
-  return {
-    rng: seed >>> 0 || 1,
-    tick: 0,
-    level: index,
-    w: L.w,
-    h: 620,
-    p: makeBody(L.spawn[0], L.spawn[1] - 40),
-    safe: { x: L.spawn[0], y: L.spawn[1] - 40 },
-    stun: 0,
-    ori: { x: L.spawn[0] - 40, y: L.spawn[1] - 90, mode: "follow", at: "", busy: 0 },
-    know: { exp: !!know.exp, ops: !!know.ops, twin: !!know.twin },
-    solids,
-    devices,
-    machines: L.machines.map((m) => ({
-      state: "idle",
-      t: 0,
-      out: 0,
-      held: 0,
-      group: null,
-      tries: 0,
-      ...m,
-    })),
-    benches: L.benches,
-    calls: L.calls,
-    checkpoints: L.checkpoints.map((c) => ({ ...c, hit: 0 })),
-    triggers: L.triggers.map((t) => ({ ...t, done: 0 })),
-    exit: L.exit,
-    vents: L.vents.map((v) => ({ ...v })),
-    bots: L.bots.map((b) => ({ ...b, w: 34, h: 30 })),
-    pulse: L.pulse ? { ...L.pulse, x: -1, dir: 1, t: 0 } : null,
-    coils: L.coils,
-    done: 0,
-  };
+export function generate(index, r) {
+  const out = [];
+  for (const slot of LEVELS[index].slots) out.push(DRAW[slot](r, out.at(-1)));
+  return out;
+}
+
+/** Everything the student has set, cleared for the round in hand. */
+export function setUp(w) {
+  const k = w.rounds[w.at];
+  w.phase = "set";
+  w.t = 0;
+  w.end = 0;
+  w.marks = [];
+  w.ok = 0;
+  w.light = 0;
+  w.row = [];
+  w.cells = k.cells ? [...k.cells] : [];
+  w.ring = k.ring ? [...k.ring] : null;
+  w.n = 0;
+  w.b = 0;
+  w.e = 0;
+  w.sel = 0;
+  if (!(k.way > 1)) w.used = [];
+}
+
+/** run 0: the authored rounds. Any other number deals fresh ones. */
+export function createWorld(index, seed = 1, deals = 0) {
+  const w = { game: 2, level: index, deals, rng: (seed * 7919 + deals * 104729 + index * 31) >>> 0, at: 0, rounds: [], misses: 0, solved: 0, over: 0, used: [], hold: 0 };
+  w.rounds = deals ? generate(index, () => rand(w)) : JSON.parse(JSON.stringify(LEVELS[index].first));
+  setUp(w);
+  return w;
+}
+
+/** A guess that was missed has shown its value: ask the same idea with other numbers. */
+export function redeal(w) {
+  const slots = LEVELS[w.level].slots;
+  const old = JSON.stringify(w.rounds[w.at].cells);
+  const r = () => rand(w);
+  // A partner round depends on the one before it, so it is dealt on its own here.
+  for (let i = 0; i < 60 && JSON.stringify(w.rounds[w.at].cells) === old; i++) w.rounds[w.at] = DRAW[slots[w.at]](r, null);
+  if (slots[w.at] === "swapA") w.rounds[w.at + 1] = DRAW.swapB(r, w.rounds[w.at]);
+  if (slots[w.at] === "guessB") w.rounds[w.at + 1] = DRAW.guessC(r, w.rounds[w.at]);
+  setUp(w);
 }

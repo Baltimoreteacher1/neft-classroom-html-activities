@@ -2,7 +2,7 @@
 // Rules live in track.js (pure); the 3D view in scene.js.
 
 import { createFeel } from "../../../../../../games/engine3d/feel.js";
-import { quizPrompt } from "../quiz.js";
+import { quizPrompt } from "./quiz.js";
 import { createWorld } from "./scene.js";
 import { STRINGS } from "./strings.js";
 import { FEEL, input, newRun, setBoost, STAGES, stars, stepOf, tick } from "./track.js";
@@ -55,7 +55,7 @@ try {
   world = createWorld($("stage"), { skin: save.skin, hat: save.hat, reduced });
 } catch {
   $("menu").innerHTML =
-    `<div class="card"><p>${t("noWebgl")}</p><a class="btn primary" href="../?classic=1">${t("classic")}</a></div>`;
+    `<div class="card"><p>${t("noWebgl")}</p><a class="btn primary" href="../">${t("classic")}</a></div>`;
 }
 
 let run = null;

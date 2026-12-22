@@ -1,116 +1,103 @@
-// Browser driver for The Final Reality: level 1 "The Unraveling" through the
-// real interface. Wren climbs the arena by real jumps (via the step ledges)
-// while the Engine's pulses run; every ring is set at its console with real
-// clicks. A one-sided move on the shutdown equation is tried first.
+// Browser driver for The Final Reality: level 1, "Four wheels at dawn", through the real
+// interface. Each wheel is worked another way: a mouse on the knob, the typed field, the
+// plus button and the arrow keys. The first throw misses on purpose (beam at 3, mean 5).
 
-const MOVE = `(tx, ty) => {
-  const g = window.__universe;
-  for (let i = 0; i < 2400 && g.mode === "play"; i++) {
-    const p = g.world.p;
-    const cx = p.x + p.w / 2;
-    const feet = p.y + p.h;
-    if (Math.abs(cx - tx) < 10 && p.ground && Math.abs(feet - ty) < 4) return true;
-    let m = cx < tx - 8 ? 2 : cx > tx + 8 ? 1 : 0;
-    if (ty < feet - 4 && Math.abs(cx - tx) < 160 && p.ground) m |= 16;
-    if (!p.ground && ty < feet - 4) m |= 16;
-    if (ty > feet + 4 && p.ground && Math.abs(cx - tx) < 200) m |= 8;
-    g.stepFrames(1, m);
-  }
-  return false;
-}`;
-
-export async function drive({ host, u, fail, axe }) {
-  await u(`window.moveTo = ${MOVE}`);
-  const go = async (...points) => {
-    for (const [x, y] of points) await u(`window.moveTo(${x}, ${y})`);
+export async function drive({ page, host, u, fail, axe }) {
+  const tray = host.locator("#tray");
+  const button = (name) => tray.getByRole("button", { name, exact: true });
+  const press = (name) => button(name).click();
+  const phase = () => u(() => window.__universe.world.phase);
+  const draft = () => u(() => window.__universe.draft.join());
+  /** Let the machine finish what the lever started. */
+  const settle = () =>
+    u(() => {
+      const g = window.__universe;
+      for (let i = 0; i < 400 && g.world.phase === "run"; i++) g.stepFrames(1, 0);
+      g.stepFrames(20, 0);
+    });
+  const zoomed = () => page.waitForFunction(() => window.__universe.stage.z === 1);
+  /** Drag knob 0 with a real mouse by (dx, dy) scene units. */
+  const drag = async (dx, dy) => {
+    await zoomed();
+    const at = await u(() => {
+      const g = window.__universe;
+      const s = g.targets(g.world).find((o) => o.id === "k0");
+      const box = g.canvas.getBoundingClientRect();
+      const { x, y, scale } = g.view;
+      return {
+        x: box.left + x + (s.x + s.w / 2) * scale,
+        y: box.top + y + (s.y + s.h / 2) * scale,
+        scale,
+      };
+    });
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.mouse.move(at.x + (dx * at.scale) / 2, at.y + (dy * at.scale) / 2, { steps: 4 });
+    await page.mouse.move(at.x + dx * at.scale, at.y + dy * at.scale, { steps: 4 });
+    await page.mouse.up();
   };
-  const open = async (stage) => {
-    await u(() => window.__universe.tryInteract());
-    if ((await u(() => window.__universe.mode)) !== "panel") {
-      const at = await u(() => [
-        Math.round(window.__universe.world.p.x),
-        Math.round(window.__universe.world.p.y),
-      ]);
-      fail(`ring ${stage + 1}'s console did not open (Wren at ${at})`);
-      return false;
-    }
-    return true;
+  const wins = async (what) => {
+    await press("Pull the lever");
+    await settle();
+    if ((await phase()) !== "won") fail(`${what} did not turn the wheel`);
   };
-  const setStep = async (i, v) => {
-    const out = host.locator("#panel .stepper output").nth(i);
-    let now = Number(await out.innerText());
-    while (now < v) {
-      await host
-        .locator("#panel .stepper")
-        .nth(i)
-        .getByRole("button", { name: "One more" })
-        .click();
-      now++;
-    }
-    while (now > v) {
-      await host
-        .locator("#panel .stepper")
-        .nth(i)
-        .getByRole("button", { name: "One fewer" })
-        .click();
-      now--;
-    }
-  };
-  const stage = () => u(() => window.__universe.world.stage);
 
-  await go([180, 520]);
-  if (!(await open(0))) return;
-  await setStep(0, 3);
-  await host.getByRole("button", { name: "Set it" }).click();
-  if ((await stage()) !== 1) return fail("height 3 did not drop the housing ring");
-
-  await go([525, 470], [330, 400]);
-  if (!(await open(1))) return;
-  await axe("conduit console");
-  await setStep(0, 3);
-  await setStep(1, 12);
-  await host.getByRole("button", { name: "Set it" }).click();
-  if ((await stage()) !== 2) return fail("3x + 12 did not drop the power ring");
-
-  await go([1250, 520]);
-  if (!(await open(2))) return;
-  await setStep(0, 3);
-  await host.getByRole("button", { name: "Set it" }).click();
-  if ((await stage()) !== 3) return fail("3 miles per minute did not drop the transport ring");
-
-  await go([915, 470], [1120, 400]);
-  if (!(await open(3))) return;
-  const note = await host.locator("#panel .note").innerText();
-  if (!/at least 7 and less than 12/.test(note))
-    fail(`the barrier does not say its rule: "${note}"`);
-  await host
-    .locator("#panel .chips")
-    .nth(0)
-    .getByRole("button", { name: "≥", exact: true })
-    .click();
-  await setStep(0, 7);
-  await host
-    .locator("#panel .chips")
-    .nth(1)
-    .getByRole("button", { name: "<", exact: true })
-    .click();
-  await setStep(1, 12);
-  await host.getByRole("button", { name: "Set it" }).click();
-  if ((await stage()) !== 4) return fail("7 ≤ x < 12 did not drop the barrier ring");
-
-  await go([915, 470], [835, 380], [720, 290]);
-  if (!(await open(4))) return;
-  await setStep(0, 6);
-  await host.getByRole("button", { name: "Subtract from the left side only" }).click();
-  const eq = await u(() => window.__universe.world.stages[4].eq);
-  if (eq.b !== 6) fail("a one-sided move was not undone");
-  if (!(await open(4))) return;
-  await setStep(0, 6);
-  await host.getByRole("button", { name: "Subtract from both sides" }).click();
-  if (!(await open(4))) return;
-  await setStep(0, 4);
-  await host.getByRole("button", { name: "Divide both sides" }).click();
-  if (!(await u(() => window.__universe.world.done)))
-    return fail("x = 6 did not shut the Engine down");
-  await u(() => window.__universe.stepFrames(10, 0));
+  await axe("a wheel and its controls");
+  // Towers: a real mouse first, then a miss.
+  await drag(0, -80);
+  if ((await draft()) === "0") fail("dragging the gold knob did not move the beam");
+  const field = tray.getByLabel("Beam height", { exact: true });
+  await field.fill("40");
+  await press("Pull the lever");
+  if ((await phase()) !== "set") fail("a number that is not on the dial was used");
+  await field.fill("3");
+  await press("Pull the lever");
+  await settle();
+  if ((await phase()) !== "miss") fail("a beam at 3 leveled towers with a mean of 5");
+  await press("Hint");
+  await axe("hint");
+  // A reload in the middle keeps the wheel, its numbers and the miss.
+  const tasks = () =>
+    u(() =>
+      JSON.stringify([
+        window.__universe.world.tasks,
+        window.__universe.world.at,
+        window.__universe.world.misses,
+      ]),
+    );
+  const before = await tasks();
+  await page.reload({ waitUntil: "load" });
+  await page.waitForFunction(() => window.__universe?.mode === "title");
+  await host.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.waitForFunction(() => window.__universe.mode === "play");
+  if ((await tasks()) !== before) fail("a reload changed the wheel");
+  await tray.getByLabel("Beam height", { exact: true }).fill("5");
+  await wins("a beam at 5");
+  await press("Go on");
+  if ((await phase()) !== "hall") fail("Go on did not step back to the whole machine");
+  await axe("the whole machine");
+  // Gears, with the plus button.
+  await press("Ratios");
+  for (let i = 0; i < 20 && Number(await draft()) < 12; i++)
+    await tray.locator('[data-k="plus0"]').click();
+  await wins("12 teal teeth");
+  await press("Go on");
+  // The tank, with the arrow keys and Enter on the picture itself.
+  await press("Percents");
+  await host.locator("canvas").focus();
+  for (let i = 0; i < 40 && Number(await draft()) < 12; i++) await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await settle();
+  if ((await phase()) !== "won") fail("12 liters did not fill 30% of 40");
+  await press("Go on");
+  // The box, by hand.
+  await press("Shapes");
+  await tray.getByLabel("Height", { exact: true }).fill("3");
+  await wins("a height of 3");
+  await press("Wake the machine");
+  if ((await phase()) !== "finale") fail("the machine did not wake after four wheels");
+  await u(() => {
+    const g = window.__universe;
+    for (let i = 0; i < 2400 && g.mode === "play"; i++) g.stepFrames(1, 0);
+  });
 }

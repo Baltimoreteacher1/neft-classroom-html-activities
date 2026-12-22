@@ -1,479 +1,568 @@
-// POWER PLANT — an exponents action platformer (lessons 6-3 and 6-4).
+// POWER PLANT — exponents and the order of operations, made of light (6-3 and 6-4).
 //
-// Wren and Ori restart Helix Station. Running, jumping and dashing get you to
-// the machines; understanding the expression is what makes them work. A
-// reactor's output is base^exp and a lift or bridge moves by exactly that
-// much, so a wrong expression is a lift at the wrong height, not a red X.
-// Every setting is a turning point on the Time Machine, and Ori starts out
-// believing an exponent is plain multiplication until the student shows
-// otherwise by building, not telling.
+// One beam leaves the lighthouse. A prism of 3 splits every beam that reaches it into
+// three, so four of them make 3 × 3 × 3 × 3 lights, and each light belongs to one window
+// of the town. On the brass rail an expression is a row of parts, and the parts always
+// slide into the beam in the true order of operations.
 
-import { STATUS } from "../../runtime/apprentice.js";
+import { el } from "../../runtime/chrome.js";
+import { action } from "../../runtime/controls.js";
+import { Hands } from "../../runtime/hands.js";
+import * as panels from "../../runtime/panels.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import {
-  openCoilBench,
-  openCore,
-  openOrderBench,
-  openReactor,
-  openSequencer,
-  orderShows,
-} from "./consoles.js";
-import { createWorld, LEVELS } from "./levels.js";
-import { evaluate, leftToRight, show } from "./math.js";
-import { draw, drawBackdrop, drawOverlay } from "./render.js";
-import { busy, deviceOf, machineOf, reachable, rules, solveClamp } from "./rules.js";
-import { CONCEPTS, STRINGS } from "./strings.js";
+import { CATALOG } from "./catalog.js";
+import { createWorld, LEVELS, TOWN } from "./levels.js";
+import { face, kindOf, parseWhole, show, sup } from "./math.js";
+import { along, axisX, axisY, cellAt, countAt, gapAt, place, targets, winX, winY } from "./place.js";
+import { drawScene, Stage } from "./render.js";
+import { holes, isLast, mechanicOf, partsFor, plan, refuse, ringTo, round, rules, written } from "./rules.js";
+import { STRINGS } from "./strings.js";
+import { CSS, FACE } from "./style.js";
 
-// Held-out tasks for Ori. The first one the student has NOT used at the bench is chosen.
-const EXP_TASKS = [
-  { base: 3, target: 9, exp: 2 },
-  { base: 2, target: 8, exp: 3 },
-  { base: 5, target: 25, exp: 2 },
-  { base: 4, target: 16, exp: 2 },
-  { base: 2, target: 16, exp: 4 },
-  { base: 3, target: 27, exp: 3 },
-];
-const OPS_TASKS = [
-  { tokens: [3, "×", 2, "^", 2], target: 36 },
-  { tokens: [5, "+", 2, "×", 3], target: 21 },
-  { tokens: [1, "+", 4, "×", 5], target: 25 },
-  { tokens: [2, "×", 3, "^", 2], target: 36 },
-];
+const LESSONS = ["6-3", "6-4"];
+const power = (p) => face(p.join("^"));
+const SOUND = { lamp: "pickup", split: "glass", copy: "metal", join: "pickup", shade: "wood", share: "creak" };
 
 class PowerPlant extends UniverseGame {
   static def = {
     id: "power-plant",
     title: { en: "POWER PLANT", es: "PLANTA DE ENERGÍA" },
     tagline: {
-      en: "Helix Station is dark. Every lift, bridge and door runs on an expression. Wake it up.",
-      es: "La Estación Hélice está a oscuras. Cada elevador, puente y puerta funciona con una expresión. Despiértala.",
+      en: "One beam, a row of prisms, a whole town to light. Every prism splits every beam. Build the power and pull the lever.",
+      es: "Un rayo, una fila de prismas y todo un pueblo por iluminar. Cada prisma divide todos los rayos. Arma la potencia y baja la palanca.",
     },
     bed: "plant",
-    lessons: ["6-3", "6-4"],
+    lessons: LESSONS,
     uses: {},
-    concepts: CONCEPTS,
-    levels: [
-      {
-        id: "cold-start",
-        lesson: "6-3",
-        standard: "6.AT.5",
-        title: { en: "Cold Start", es: "Arranque en frío" },
-        discovery: {
-          en: "An exponent counts how many times the base is used as a factor. Ori knows it now, too.",
-          es: "Un exponente cuenta cuántas veces se usa la base como factor. Ahora Ori también lo sabe.",
-        },
-      },
-      {
-        id: "coil-budget",
-        lesson: "6-3",
-        standard: "6.AT.5",
-        title: { en: "Coil Budget", es: "Presupuesto de bobinas" },
-        discovery: {
-          en: "Different bases and exponents can make the same power: 2⁶, 4³ and 8² are all 64.",
-          es: "Bases y exponentes distintos pueden dar la misma potencia: 2⁶, 4³ y 8² son 64.",
-        },
-      },
-      {
-        id: "sequencer-hall",
-        lesson: "6-4",
-        standard: "6.AT.6c",
-        title: { en: "Sequencer Hall", es: "Sala de secuenciadores" },
-        discovery: {
-          en: "Powers first, then × and ÷, then + and −. Grouping symbols change what goes first.",
-          es: "Primero las potencias, luego × y ÷, luego + y −. Los símbolos de agrupación cambian lo que va primero.",
-        },
-      },
-      {
-        id: "helix-core",
-        lesson: "6-4",
-        standard: "6.AT.6c",
-        title: { en: "The Helix Core", es: "El Núcleo Hélice" },
-        discovery: {
-          en: "Three powers, one expression: A + B × C. You chose every base and exponent to hit each load.",
-          es: "Tres potencias, una expresión: A + B × C. Elegiste cada base y exponente para lograr cada carga.",
-        },
-      },
-    ],
-    // Player action -> mathematics -> state change -> visible result -> evidence.
+    concepts: [],
+    levels: CATALOG,
     mechanics: [
-      {
-        id: "exponent-power",
-        action: "set a reactor's base and number of coils",
-        relationship: "output = base^exponent (repeated multiplication)",
-        stateChange: "the device's goal becomes that many units",
-        visible:
-          "coils fire one factor at a time; the lift or bridge moves exactly that far and docks only at the needed power",
-        evidence:
-          "accuracy decision with the expression; tag exponent-as-multiplication when base × exponent would have matched; after a miss, the student's written running products",
-      },
-      {
-        id: "equivalent-powers",
-        action: "re-form a docked reactor with a different base",
-        relationship: "two powers are equivalent when their values are equal (8² = 4³ = 2⁶)",
-        stateChange: "coils return to or leave the shared budget; the structure does not move",
-        visible: "the coil ring redraws with fewer coils and the budget counter changes",
-        evidence: "accuracy decision; a non-equivalent form is refused by the structure",
-      },
-      {
-        id: "order-of-operations",
-        action: "place (or leave off) a grouping clamp around any part of a fixed expression",
-        relationship: "powers, then × ÷, then + −; grouping first",
-        stateChange: "the sequencer's output and its device's goal",
-        visible:
-          "stage lamps light in the order the machine evaluates; the device moves to the result",
-        evidence:
-          "accuracy decision; tag order-of-operations-left-to-right when the left-to-right value would have matched",
-      },
-      {
-        id: "core-combiner",
-        action: "set three reactors, predict, then engage",
-        relationship: "load = A + B × C with A, B, C powers under a shared coil budget",
-        stateChange: "the core accepts the load or rejects it; three loads in sequence",
-        visible: "the core ring locks a segment, or flickers / vents",
-        evidence: "accuracy decision plus a prediction (under / exact / over)",
-      },
+      { id: "stand-prisms", action: "stand prisms in the beam", relationship: "n prisms of b make b × b × ... = bⁿ beams", stateChange: "every beam splits at every prism", visible: "as many windows light up as there are beams; the rest stay dark, or extra beams wake the gulls", evidence: "accuracy decision; tag for base times exponent" },
+      { id: "engrave-plate", action: "write a base and an exponent", relationship: "the exponent counts equal factors", stateChange: "the crew stands that many prisms of that kind", visible: "the row the plate asked for lights the town, or not", evidence: "accuracy decision; tag for base times exponent" },
+      { id: "place-parts", action: "put numbers or signs in the gaps of a rail", relationship: "powers, then × and ÷, then + and −", stateChange: "parts enter the beam in the true order", visible: "the light changes step by step until it reaches the town", evidence: "accuracy decision; tag for left to right" },
+      { id: "slide-ring", action: "move the ends of the ring", relationship: "grouping symbols go first", stateChange: "what the ring holds becomes one number", visible: "the same parts light a different number of windows", evidence: "accuracy decision; tag for left to right" },
+      { id: "write-rail", action: "write a whole expression for a story", relationship: "groups × size, then more or fewer", stateChange: "the rail runs the expression", visible: "every lamp in the story finds its window, or not", evidence: "accuracy decision" },
+      { id: "open-windows", action: "open as many windows as an expression will light", relationship: "one expression has one value", stateChange: "the rail runs and its beams fly to the open windows", visible: "open windows stay dark, or beams find no window", evidence: "accuracy decision; tags for left to right and for base times exponent" },
     ],
   };
 
   static strings = STRINGS;
 
-  rules = rules;
-  asked = {};
-
-  createWorld(index, seed) {
-    const exp = this.ori.has("exp-repeat");
-    return createWorld(index, seed, { exp, ops: this.ori.has("ops-order"), twin: exp });
+  constructor() {
+    super();
+    // A saved spot from the game that stood here before has another kind of world.
+    if (this.save.checkpoint && !String(this.save.checkpoint.snapshot).includes('"game":2')) this.save.checkpoint = null;
+    this.rules = rules;
+    this.stage = new Stage();
+    this.note = "";
+    this.tip = 0;
+    this.v = { stage: this.stage, held: null, n: -1, be: null, mode: "title", reduced: false, lowfx: false, contrast: false, boats: 0, text: this.t.bind(this) };
+    const css = new CSSStyleSheet();
+    css.replaceSync(CSS);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, css];
+    const svg = this.shadowRoot.querySelector("svg.fWren");
+    if (svg) svg.innerHTML = FACE;
+    this.bar = el("section.bar", { id: "bar", hidden: true });
+    this.$("panel").before(this.bar);
+    this.canvas.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || this.mode !== "play") return;
+      e.preventDefault();
+      if (!e.repeat) this.main();
+    });
+    this.relayout();
+  }
+  connectedCallback() {
+    super.connectedCallback();
+    this.hands = new Hands(this, {
+      targets: (w) => targets(w, this.at(w)),
+      grab: (id, p) => this.grab(id, p),
+      move: (id, p) => this.drag(id, p),
+      drop: (id, p, undo) => this.drop(id, p, undo),
+      tap: (id, p) => this.tapped(id, p),
+      gesture: (w) => this.gesture(w),
+    });
+  }
+  disconnectedCallback() {
+    this.hands?.dispose();
+    super.disconnectedCallback();
+  }
+  at(w) {
+    return place(this.view, w, this.mode === "title");
+  }
+  /** Outcome lines carry a second sentence by name, so it is translated here. */
+  t(key, vars) {
+    return super.t(key, vars?.more ? { ...vars, more: super.t(vars.more) } : vars).trim();
   }
 
+  // ---------- the shell, for a game without a hero ----------
+  relayout() {
+    super.relayout();
+    this.$("touch").hidden = true;
+    if (this.subject) this.camera.setBounds(0, 0, this.view.W, this.view.H);
+    if (this.bar && this.mode === "play") this.refreshBar();
+  }
+  bounds() {
+    return { x: 0, y: 0, w: this.view.W, h: this.view.H };
+  }
   focus(w) {
-    return { x: w.p.x + w.p.w / 2, y: w.p.y + w.p.h / 2, face: w.p.face };
+    return { x: w.n + w.b * 10 + w.e + w.row.length * 100 + w.sel * 1000, y: 0, set: `${w.cells}|${w.ring}` };
+  }
+  aim() {
+    return { x: this.camera.viewW / 2, y: this.camera.viewH * 0.56, face: 0 };
+  }
+  titleShot() {
+    const { W, H } = this.view;
+    return { x: W / 2, y: H / 2, zoom: 1, fx: 0.5, fy: 0.5 };
+  }
+  progress(w) {
+    return [w.solved, w.rounds.length];
+  }
+  toast(text) {
+    if (text !== this.t("checkpointHit")) super.toast(text);
   }
 
-  bounds(w) {
-    return { x: 0, y: 0, w: w.w, h: w.h };
+  // ---------- worlds and fresh numbers ----------
+  dealsOf(index) {
+    const n = this.save.objects?.runs?.[LEVELS[index].id] | 0;
+    return n && (this.seed % 9973) + n;
   }
-
-  drawBackdrop(ctx, cam, w, t) {
-    drawBackdrop(ctx, cam, w, t, this.lowfx);
+  bump(index) {
+    const runs = ((this.save.objects ||= {}).runs ||= {});
+    runs[LEVELS[index].id] = (runs[LEVELS[index].id] | 0) + 1;
+    this.save.objects.used = { ...this.save.objects.used, [LEVELS[index].id]: 0 };
   }
-
-  draw(ctx, w, t) {
-    this.words ||= {};
-    for (const k of ["needs", "coils", "bench", "load", "stable"]) this.words[k] = this.t(k);
-    draw(ctx, w, t, {
-      words: this.words,
-      oriMood: this.oriMood,
-      lowfx: this.lowfx,
-      acting: this.mode === "panel",
-      talk: this.caption?.who === "ori",
-    });
+  createWorld(index, seed) {
+    return createWorld(index, seed, this.dealsOf(index));
   }
-
-  drawOverlay(ctx, w) {
-    drawOverlay(ctx, w, this.words);
+  previewLevel(index) {
+    super.previewLevel(index);
+    this.letGo();
+    this.stage?.reset();
   }
-
+  startLevel(index, checkpoint = null) {
+    if (!checkpoint && this.save.objects?.used?.[LEVELS[index].id]) this.bump(index);
+    super.startLevel(index, checkpoint);
+  }
+  newNumbers() {
+    this.bump(this.levelIndex);
+    this.save.checkpoint = null;
+    super.startLevel(this.levelIndex);
+  }
+  letGo() {
+    this.note = "";
+    this.tip = 0;
+    if (!this.v) return;
+    this.v.held = null;
+    this.v.n = -1;
+    this.v.be = null;
+  }
   onLevelStart() {
-    this.oriMood = "curious";
+    this.v.boats = this.save.completed.length;
+    this.greet();
+    this.refreshBar();
   }
-
-  // ---------- what the student is working toward ----------
-  objective(w) {
-    const d = w.devices.find((x) => x.phase !== "dock");
-    if (!d) return this.t("objExit");
-    const m = w.machines.find((x) => x.drives === d.id);
-    if (d.kind === "core")
-      return this.t("objCore", { need: machineOf(w, "core").loads[d.phaseIndex] });
-    if (m.jam) return this.t("objReset");
-    if (d.kind === "gate") return this.t("objDoor", { need: d.need });
-    if (m.by === "ori" && m.tries > 0)
-      return this.t(this.ori.status(m.concept) === STATUS.READY ? "objCall" : "objOri");
-    return this.t(d.kind === "lift" ? "objLift" : "objBridge", { need: d.need });
-  }
-
-  describe(w) {
-    const parts = [this.tx(this.level.title), this.objective(w)];
-    for (const m of w.machines) {
-      if (m.kind === "power")
-        parts.push(`${this.t("useReactor")} ${m.tag || m.id}: ${m.base}^${m.exp}`);
-      if (m.kind === "ops") parts.push(`${this.t("useSequencer")}: ${show(m.tokens, m.group)}`);
-    }
-    if (w.coils >= 0) parts.push(`${this.t("coils")}: ${w.coils}`);
-    return parts.join(". ");
-  }
-
-  // ---------- reach ----------
-  stops(w) {
-    const out = [];
-    for (const m of w.machines) {
-      const d = deviceOf(w, m.drives);
-      if (m.state !== "idle" || busy(d)) continue;
-      if (m.kind === "combo") {
-        if (d.phase !== "dock")
-          out.push({ id: m.id, type: "core", ref: m, x: m.x, y: m.y, what: this.t("useCore") });
-      } else if (m.by === "wren" && (d.phase !== "dock" || (w.coils >= 0 && m.kind === "power")))
-        out.push({
-          id: m.id,
-          type: m.kind,
-          ref: m,
-          x: m.x,
-          y: m.y,
-          open: d.phase !== "dock",
-          what: this.t(m.kind === "power" ? "useReactor" : "useSequencer"),
-        });
-    }
-    for (const b of w.benches)
-      out.push({ id: b.id, type: `bench-${b.kind}`, x: b.x, y: b.y, what: this.t("useBench") });
-    for (const c of w.calls) {
-      const m = machineOf(w, c.machine);
-      const d = deviceOf(w, m.drives);
-      if (m.tries > 0 && m.state === "idle" && !busy(d) && d.phase !== "dock")
-        out.push({ id: c.id, type: "call", ref: m, x: c.x, y: c.y, what: this.t("useCall") });
-    }
-    return out;
-  }
-
-  interactable(w) {
-    const px = w.p.x + w.p.w / 2;
-    const feet = w.p.y + w.p.h;
-    let best = null;
-    for (const s of this.stops(w)) {
-      const dx = Math.abs(px - s.x);
-      if (dx < 52 && Math.abs(feet - s.y) < 60 && (!best || dx < Math.abs(px - best.x))) best = s;
-    }
-    return best;
-  }
-
-  /** "Guide me there": the next stop that matters and can be reached. */
-  nextStop(w) {
-    const all = this.stops(w).filter((s) => reachable(w, s.x));
-    const oriMachine = w.machines.find(
-      (m) => m.by === "ori" && m.tries > 0 && deviceOf(w, m.drives).phase !== "dock",
-    );
-    if (oriMachine) {
-      const ready = this.ori.status(oriMachine.concept) === STATUS.READY;
-      return all.find((s) => (ready ? s.type === "call" : s.type.startsWith("bench"))) || null;
-    }
-    const open = all.filter((s) => s.open || s.type === "core").sort((a, b) => a.x - b.x)[0];
-    if (open) return open;
-    const e = w.exit;
-    if (w.devices.every((d) => d.phase === "dock") && reachable(w, e.x))
-      return { id: "exit", x: e.x + e.w / 2, y: e.y + e.h, what: this.t("whatExit") };
-    // Not there yet: walk Wren up to the trigger that sends Ori to its reactor.
-    const t = w.triggers.find((x) => !x.done && x.ori);
-    return t && reachable(w, t.x + 30)
-      ? { id: t.id, x: t.x + 30, y: 340, what: this.t("oriName") }
-      : null;
-  }
-
-  interact(target) {
+  greet() {
     const w = this.world;
-    if (target.type === "power") openReactor(this, target.ref);
-    else if (target.type === "ops") openSequencer(this, target.ref);
-    else if (target.type === "core") openCore(this, target.ref);
-    else if (target.type === "bench-coil") openCoilBench(this);
-    else if (target.type === "bench-order") openOrderBench(this);
-    else if (target.type === "call") this.callOri(w, target.ref);
+    const k = round(w);
+    const key = {
+      build: k.way ? (k.way > 1 ? "hWay2" : "hWay") : k.live ? (w.at ? "hBuild2" : "hBuild") : "hPlate",
+      write: k.row ? (k.row.length > 1 ? "hWrite" : "hOne") : "hFree",
+      fill: "hFill",
+      ring: "hRing",
+      order: k.story === "pairs" ? "hRingToo" : "hOrder",
+      guess: k.ring ? "hGuessRing" : LEVELS[w.level].slots[w.at] === "swapB" ? "hSwap" : "hGuess",
+    }[k.k];
+    this.say("wren", this.t(key), "curious");
+  }
+  onRewind() {
+    this.letGo();
+    this.stage.reset();
+    this.keep();
+    this.refreshBar();
+  }
+  keep() {
+    if (this.mode !== "play" || this.world.over) return;
+    this.save.checkpoint = { level: this.levelIndex, id: `r${this.world.at}`, snapshot: this.subject.snapshot() };
+    this.persist();
   }
 
-  // ---------- Ori ----------
-  afterTeach(conceptId) {
-    if (this.ori.status(conceptId) === STATUS.READY)
-      this.later(3.4, () =>
-        this.say(
-          "ori",
-          this.t(conceptId === "exp-repeat" ? "oriReadyExp" : "oriReadyOps"),
-          "eureka",
-        ),
-      );
-    this.refreshHud();
+  // ---------- level select: lessons first, then that lesson's levels ----------
+  openVeil(node, cls = "") {
+    if (this.bar) this.bar.hidden = cls === "title" || this.mode === "done" || this.mode === "title";
+    if (cls === "title") node.querySelector('[role="group"]')?.replaceWith(this.levelPicker());
+    if (this.mode === "done") node.querySelector(".row")?.append(action(this.t("newNumbers"), () => this.newNumbers()));
+    super.openVeil(node, cls);
   }
-
-  /** Ori tries a task it has not been shown. The apprentice model decides how it answers. */
-  async callOri(w, m) {
-    const id = m.concept;
-    if (this.ori.status(id) === STATUS.HOLDS)
-      return this.say("ori", this.t("oriNeedsBench"), "confused");
-    const seen = this.ori.seen(id);
-    const needs = CONCEPTS.find((c) => c.id === id).distinctions.map((d) => d.id);
-    let task;
-    let action;
-    if (id === "exp-repeat") {
-      const pick = EXP_TASKS.find((t) => !seen.includes(`${t.base}^${t.exp}`)) || EXP_TASKS[0];
-      const wrong = Math.min(m.maxExp, Math.max(1, Math.round(pick.target / pick.base)));
-      task = {
-        needs,
-        correct: pick.exp,
-        misconceived: wrong,
-        signature: `${pick.base}^${pick.exp}`,
-        ...pick,
-      };
-    } else {
-      const withClamp = OPS_TASKS.map((t) => ({
-        ...t,
-        group: solveClamp(t.tokens, t.target) || null,
-      }));
-      const pick = withClamp.find((t) => !seen.includes(show(t.tokens, t.group))) || withClamp[0];
-      // Left to right, the bare expression already "equals" the target, so the misconception adds no clamp.
-      task = {
-        needs,
-        correct: pick.group,
-        misconceived: null,
-        signature: show(pick.tokens, pick.group),
-        ...pick,
-      };
-    }
-    await this.predict({
-      prompt: this.t(id === "exp-repeat" ? "callPredict" : "callPredictOps", task),
-      mechanic: id,
-      options: [
-        { label: this.t("yes"), value: "yes" },
-        { label: this.t("no"), value: "no" },
-      ],
-      expectOk: (v) => v === "yes",
-    });
-    const r = this.transfer(id, task);
-    if (id === "exp-repeat")
-      action = {
-        type: "oriRun",
-        id: m.id,
-        base: task.base,
-        target: task.target,
-        exp: r.answer,
-        learned: r.passed,
-        know: "exp",
-      };
-    else
-      action = {
-        type: "oriRun",
-        id: m.id,
-        tokens: task.tokens,
-        target: task.target,
-        group: r.answer,
-        learned: r.passed,
-        know: "ops",
-      };
-    this.oriResult = r;
-    this.say("ori", this.t(id === "exp-repeat" ? "oriTask" : "oriTaskOps", task), "focused");
-    this.decide(
-      "teach",
-      { en: `Ori tries ${task.signature}`, es: `Ori prueba ${task.signature}` },
-      action,
-      { mechanic: id, lesson: m.kind === "power" ? "6-3" : "6-4", ori: true },
+  levelPicker() {
+    const here = this.level.lesson;
+    const { levels } = this.def;
+    const pick = (label, on, i) =>
+      el("button", { type: "button", "aria-pressed": String(on), on: { click: () => {
+        this.levelIndex = i;
+        this.previewLevel(i);
+        panels.openTitle(this);
+      } } }, label);
+    let n = 0;
+    return el(
+      "div",
+      null,
+      el("div.row.center.lessons", { role: "group", "aria-label": this.t("lessons") }, LESSONS.map((l) => pick(this.t(`lesson${l}`), l === here, levels.findIndex((x) => x.lesson === l)))),
+      el("div.row.center.levels", { role: "group", "aria-label": this.t("mapTitle") }, levels.map((lv, i) => (lv.lesson === here ? pick(`${this.save.completed.includes(lv.id) ? "✓ " : ""}${++n}. ${this.tx(lv.title)}`, i === this.levelIndex, i) : null))),
     );
   }
-
-  // ---------- presentation for simulation events ----------
-  onEvent(e) {
-    const w = this.world;
-    switch (e.type) {
-      case "fired":
-        this.audio.sfx("power");
-        break;
-      case "vent":
-        this.audio.sfx("brake");
-        break;
-      case "pulse":
-        this.audio.sfx("whistle");
-        break;
-      case "bump":
-        this.audio.sfx("strain");
-        this.camera.kick(4);
-        this.fx.emit(e.x, e.y, 10, 120, 3, 0, Math.PI * 2, 0.4);
-        this.toast(this.t("bumped"));
-        break;
-      case "respawn":
-        this.sweep();
-        this.toast(this.t("bumped"));
-        break;
-      case "refuse":
-        this.timeline.resolve({ ok: false, key: e.key });
-        this.say("wren", this.t(e.key), "worried");
-        break;
-      case "outcome":
-        this.onOutcome(w, e);
-        break;
-    }
+  interactable() {
+    return null;
   }
 
-  onOutcome(w, e) {
-    const m = e.machine ? machineOf(w, e.machine) : null;
-    if (e.ok && e.x === undefined && m)
-      this.fx.emit(m.x, m.y - 96, 24, 160, 0, 0, Math.PI * 2, 0.8);
-    // Working out a setting that missed: no device moved, so there is nothing more to show.
-    if (e.reset) return;
-    if (e.byOri) {
-      const r = this.oriResult;
-      this.oriResult = null;
-      if (e.ok && r?.passed) {
-        this.later(3.2, () =>
-          this.say(
-            "ori",
-            this.t(m.concept === "exp-repeat" ? "oriLearned" : "oriLearnedOps"),
-            "celebrate",
-          ),
-        );
-        this.later(7, () => this.askOnce(m.concept));
-      } else if (!e.ok) {
-        const missing = r?.missing || this.ori.missing(m.concept)[0];
-        const taught = this.ori.status(m.concept) !== STATUS.HOLDS;
-        this.later(3.6, () =>
-          this.say(
-            "ori",
-            taught && missing
-              ? this.t("oriMissing", { label: this.tx(missing.label) })
-              : this.t("oriNeedsBench"),
-            "confused",
-          ),
-        );
-      }
+  // ---------- actions ----------
+  /** Setting a part is not a decision yet: it rewinds and replays, and is not listed. */
+  act(a, quiet = false) {
+    this.timeline.mark("travel", { en: "Set a part", es: "Puso una pieza" }, a);
+    this.timeline.resolve({ ok: true, key: "" });
+    this.subject.drain(this.events);
+    for (let i = 0; i < this.events.length; i++) this.handle(this.events[i]);
+    this.events.length = 0;
+    this.keep();
+    if (!quiet) this.refreshBar();
+  }
+  /** The one big button, whatever it does now. */
+  main() {
+    const w = this.world;
+    if (w.phase === "run") return this.act({ type: "fast" });
+    if (w.phase === "judged" && w.ok) return this.act({ type: "next" });
+    if (w.phase === "judged" && round(w).k === "guess") return this.act({ type: "again" });
+    if (w.phase === "judged") this.act({ type: "again" }, true);
+    const no = refuse(this.world);
+    if (no) {
+      this.note = this.t(no);
+      this.audio.sfx("tick");
+      this.$("polite").textContent = this.note;
+      return this.refreshBar();
+    }
+    this.note = "";
+    const text = written(this.world);
+    this.decide("lever", { en: `Lever: ${text}`, es: `Palanca: ${text}` }, { type: "commit" }, { mechanic: mechanicOf(round(this.world)), lesson: this.level.lesson, support: this.world.misses ? "retry" : undefined });
+    this.keep();
+    this.refreshBar();
+  }
+
+  // ---------- hands ----------
+  grab(id, p) {
+    const w = this.world;
+    if (w.phase === "judged") {
+      this.act({ type: "again" });
+      if (this.world.phase !== "set" || id === "town") return;
+    }
+    this.note = "";
+    const h = (this.v.held = { id, v: null, x: p.x, y: p.y, x0: p.x, y0: p.y, from: -1, b: this.world.b, e: this.world.e });
+    if (id.startsWith("part")) h.v = this.at(this.world).shelf[+id.slice(4)].v;
+    else if (id.startsWith("row")) {
+      h.from = +id.slice(3);
+      h.v = this.world.row[h.from];
+    } else if (id.startsWith("cell")) {
+      h.from = +id.slice(4);
+      h.v = this.world.cells[h.from];
+    } else if (id === "town") this.v.n = countAt(this.at(this.world), p.x, p.y);
+    this.audio.sfx("pickup", 0.5);
+  }
+  drag(id, p) {
+    const h = this.v.held;
+    if (!h) return;
+    h.x = p.x;
+    h.y = p.y;
+    h.far = true;
+    const w = this.world;
+    const l = this.at(w);
+    if (id === "town") {
+      const n = countAt(l, p.x, p.y);
+      if (n !== this.v.n) this.audio.sfx("tick", 0.4);
+      this.v.n = n;
+    } else if (id === "b" || id === "e") {
+      const d = Math.round((h.y0 - p.y) / 15);
+      const be = { b: id === "b" ? Math.max(1, Math.min(20, h.b + d)) : h.b, e: id === "e" ? Math.max(1, Math.min(9, h.e + d)) : h.e };
+      if (be.b !== this.v.be?.b || be.e !== this.v.be?.e) this.audio.sfx("tick", 0.6);
+      this.v.be = be;
+    } else if (id === "open" || id === "close") h.ring = ringTo(w, id, cellAt(l, p.x));
+  }
+  inBeam(l, p) {
+    return l.wide ? p.y < l.shelf[0].y - 14 && p.x > l.lamp.x : p.x < l.shelf[0].x - 10;
+  }
+  drop(id, p, undo) {
+    const h = this.v.held;
+    const w = this.world;
+    const l = this.at(w);
+    const { n, be } = this.v;
+    this.v.held = null;
+    this.v.n = -1;
+    this.v.be = null;
+    if (!h || undo) return;
+    if (id === "town") return this.act({ type: "n", n });
+    if (be) return this.act({ type: "be", ...be });
+    if (id === "open" || id === "close") return h.ring !== undefined && this.act({ type: "ring", ring: h.ring });
+    if (round(w).k === "build") {
+      if (h.from < 0 && this.inBeam(l, p)) this.act({ type: "add", v: h.v });
+      else if (h.from >= 0 && !(l.wide ? Math.abs(p.y - l.lamp.y) < 120 : Math.abs(p.x - l.lamp.x) < 130)) this.act({ type: "take", i: h.from });
       return;
     }
-    // The student's own correct sequencer run is itself a demonstration Ori watches.
-    if (e.ok && m?.kind === "ops") {
-      const shows = orderShows(m.tokens, m.group);
-      const differs = evaluate(m.tokens, m.group).value !== leftToRight(m.tokens);
-      if (shows.length && (differs || m.group))
-        this.teach("ops-order", {
-          kind: "simulation",
-          valid: true,
-          shows,
-          signature: show(m.tokens, m.group),
-        });
-      if (m.group) this.later(4, () => this.askOnce("clamp"));
+    const i = gapAt(w, l, p.x, p.y, kindOf(h.v) === "o");
+    if (i >= 0 && i !== h.from) this.act({ type: "cell", i, v: h.v, from: h.from });
+    else if (i < 0 && h.from >= 0) this.act({ type: "cell", i: h.from, v: null });
+  }
+  /** A tap does the plain thing: a part goes to the first free place, a set part comes back. */
+  tapped(id, p) {
+    const w = this.world;
+    const k = round(w);
+    if (w.phase !== "set") return;
+    if (id === "town") return this.act({ type: "n", n: countAt(this.at(w), p.x, p.y) });
+    if (id === "b" || id === "e") return this.bar.querySelector(`[data-k="${id}"]`)?.focus({ preventScroll: true });
+    if (id.startsWith("row")) return this.act({ type: "take", i: +id.slice(3) });
+    if (id.startsWith("cell")) return this.act({ type: "cell", i: +id.slice(4), v: null });
+    if (!id.startsWith("part")) return;
+    const { v } = this.at(w).shelf[+id.slice(4)];
+    if (k.k === "build") return this.act({ type: "add", v });
+    const i = holes(w).find((j) => w.cells[j] === null && partsFor(k, j).includes(v));
+    if (i !== undefined) this.act({ type: "cell", i, v });
+  }
+  gesture(w) {
+    if (w.phase !== "set" || this.bar.contains(this.shadowRoot.activeElement)) return null;
+    const k = round(w);
+    const l = this.at(w);
+    const mid = (s) => ({ x: s.x + s.w / 2, y: s.y + s.h / 2 });
+    if (k.k === "build") {
+      if (w.row.length) return null;
+      const u = along(l, k.room, 1);
+      return { ...mid(l.shelf[0]), tx: axisX(l, u, 0), ty: axisY(l, u, 0) };
     }
-    if (e.key === "reformed") this.later(3.5, () => this.askOnce("coils"));
+    if (k.k === "write") return w.b ? null : { x: l.plate.x - 32, y: l.plate.y + 22, tx: l.plate.x - 32, ty: l.plate.y - 40 };
+    if (k.k === "guess") return w.n ? null : { x: winX(l, 0), y: winY(l, 0), tx: winX(l, l.town.cols + 3), ty: winY(l, l.town.cols + 3) };
+    if (k.k === "ring") return w.ring ? null : { x: l.rail.x[0] - 10, y: l.rail.up, tx: l.rail.x[2] - 10, ty: l.rail.up };
+    const i = holes(w).find((j) => w.cells[j] === null);
+    const part = i === undefined ? null : l.shelf.findLast((s) => partsFor(k, i).includes(s.v));
+    return part && holes(w).every((j) => w.cells[j] === null) ? { ...mid(part), tx: l.rail.x[i] + l.rail.w[i] / 2, ty: l.rail.up } : null;
   }
 
-  /** One short explanation prompt per idea, tied to the change the student just caused. */
-  askOnce(what) {
-    if (this.asked[what] || this.mode !== "play") return;
-    this.asked[what] = true;
-    const o = {
-      "exp-repeat": {
-        prompt: this.t("explainExp", { base: 3, n: 3 }),
-        frames: [this.t("frameExp1"), this.t("frameExp2")],
-        mechanic: "exponent-power",
-      },
-      "ops-order": {
-        prompt: this.t("explainOps"),
-        frames: [this.t("frameOps1"), this.t("frameOps2")],
-        mechanic: "order-of-operations",
-      },
-      clamp: {
-        prompt: this.t("explainOps"),
-        frames: [this.t("frameOps1"), this.t("frameOps2")],
-        mechanic: "order-of-operations",
-      },
-      coils: {
-        prompt: this.t("explainCoils"),
-        frames: [this.t("frameCoils1"), this.t("frameCoils2")],
-        mechanic: "equivalent-powers",
-      },
-    }[what];
-    if (o) this.explain(o);
+  // ---------- the bar: everything again as native controls ----------
+  refreshBar() {
+    const bar = this.bar;
+    if (!bar || !this.subject || this.mode === "title" || this.mode === "done") return;
+    const w = this.world;
+    const k = round(w);
+    const inBar = bar.contains(this.shadowRoot.activeElement);
+    const held = this.shadowRoot.activeElement?.dataset?.k;
+    bar.hidden = false;
+    bar.textContent = "";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", this.t("barTitle"));
+    const add = (...kids) => bar.append(...kids.filter(Boolean));
+    const btn = (key, label, fn, cls = "", aria = "") => {
+      const b = action(label, fn, cls);
+      b.dataset.k = key;
+      if (aria) b.setAttribute("aria-label", aria);
+      return b;
+    };
+    if (this.note) add(el("p.bad", { role: "status" }, this.note));
+    const done = w.phase === "judged";
+    if (done) add(this.trail(w));
+    if (w.phase === "run") add(btn("go", this.t("skip"), () => this.main()));
+    else if (done && w.ok) add(btn("go", this.t(w.at + 1 < w.rounds.length ? "goNext" : "goLast"), () => this.main(), ".gold"));
+    else {
+      if (!(done && k.k === "guess")) this.controls(add, btn, w, k);
+      if (w.misses && !this.tip) add(btn("hint", this.t("hint"), () => this.openTip()));
+      if (this.tip) add(el("p.tip", { role: "status" }, this.tipText(w, k)));
+      add(btn("go", this.t(done && k.k === "guess" ? "goAgain" : "lever"), () => this.main(), ".gold.go"));
+    }
+    if (inBar) (bar.querySelector(`[data-k="${held}"]`) || bar.querySelector('[data-k="go"]'))?.focus({ preventScroll: true });
+  }
+  controls(add, btn, w, k) {
+    const less = (what, n, fn, key) => btn(key, `−${n > 1 ? n : ""}`, fn, "", this.t("lessOf", { what, n }));
+    const more = (what, n, fn, key) => btn(key, `+${n > 1 ? n : ""}`, fn, "", this.t("moreOf", { what, n }));
+    const entry = (key, what, value, max, put) =>
+      el("input", { type: "text", inputmode: "numeric", autocomplete: "off", maxlength: String(max), "aria-label": what, "data-k": key, value: value || "", on: {
+        input: (e) => {
+          e.target.value = e.target.value.replace(/\D/g, "").slice(0, max);
+          this.note = "";
+          this.act({ type: "again" }, true);
+          this.act(put(parseWhole(e.target.value, 0)), true);
+        },
+        keydown: (e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          this.main();
+        },
+      } });
+    if (k.k === "build") {
+      const set = el("div.set");
+      k.sup.forEach((n, i) => set.append(btn(`add${i}`, `+ ${n}`, () => this.act({ type: "add", v: n }), "", this.t("addPrism", { n }))));
+      const out = btn("out", this.t("takeOut"), () => this.act({ type: "take", i: this.world.row.length - 1 }));
+      out.disabled = !w.row.length;
+      return add(set, out);
+    }
+    if (k.k === "write") {
+      const dial = (key, what, max) => {
+        const go = (d) => () => this.act({ type: "be", b: this.world.b, e: this.world.e, [key]: Math.max(1, Math.min(max, this.world[key] + d)) });
+        return el("div.set", null, el("span", { "aria-hidden": "true" }, what), less(what, 1, go(-1), `${key}-`), entry(key, what, w[key], key === "b" ? 2 : 1, (n) => ({ type: "be", b: this.world.b, e: this.world.e, [key]: n })), more(what, 1, go(1), `${key}+`));
+      };
+      return add(dial("b", this.t("base"), 99), dial("e", this.t("exponent"), 9));
+    }
+    if (k.k === "guess") {
+      const what = this.t("windows");
+      const go = (d) => () => this.act({ type: "n", n: Math.max(0, Math.min(TOWN, this.world.n + d)) });
+      const put = (n) => ({ type: "n", n: Math.min(TOWN, n) });
+      return add(el("div.set", null, el("span", { "aria-hidden": "true" }, what), less(what, 10, go(-10), "n--"), less(what, 1, go(-1), "n-"), entry("n", what, w.n, 3, put), more(what, 1, go(1), "n+"), more(what, 10, go(10), "n++")));
+    }
+    if (k.k === "fill" || k.k === "order") {
+      const set = el("div.set");
+      holes(w).forEach((i, g) => {
+        const s = el("select", { "aria-label": this.t("gap", { i: g + 1 }), "data-k": `c${i}`, on: { change: (e) => this.act({ type: "cell", i, v: partsFor(k, i)[+e.target.value] ?? null }) } }, el("option", { value: "-1", "aria-label": this.t("empty") }, "–"), partsFor(k, i).map((p, j) => el("option", { value: String(j), selected: p === w.cells[i] }, face(p))));
+        set.append(s);
+      });
+      add(set);
+    }
+    if (k.k === "ring" || k.k === "order") {
+      const go = (end, d) => () => {
+        const now = this.world;
+        const at = (now.ring || [0, now.cells.length - 1])[end === "open" ? 0 : 1];
+        for (let i = at + d; i >= 0 && i < now.cells.length; i += d) {
+          const r = ringTo(now, end, i);
+          if (String(r) !== String(now.ring) && (r || [0, now.cells.length - 1])[end === "open" ? 0 : 1] !== at) return this.act({ type: "ring", ring: r });
+        }
+      };
+      for (const [end, sign] of [["open", "("], ["close", ")"]]) {
+        const what = this.t(end === "open" ? "ringOpen" : "ringClose");
+        add(el("div.set", null, btn(`${end}-`, "◀", go(end, -1), "", this.t("left", { what })), el("span", { "aria-hidden": "true" }, sign), btn(`${end}+`, "▶", go(end, 1), "", this.t("right", { what }))));
+      }
+    }
+  }
+  /** What the station just did, as one line of mathematics. */
+  trail(w) {
+    const k = round(w);
+    const res = plan(w);
+    let text;
+    if (k.k === "build" || k.k === "write") {
+      const row = k.k === "build" ? w.row : Array(w.e).fill(w.b);
+      const same = new Set(row).size === 1;
+      text = `${same ? `${row[0]}${sup(row.length)} = ` : ""}${row.length > 1 ? `${row.join(" × ")} = ` : ""}${res.light}`;
+    } else text = [show(w.cells, w.ring), ...res.steps.map((s) => s.after)].filter(Boolean).join(" = ");
+    return el("p.trail", null, text);
+  }
+  openTip() {
+    this.tip = 1;
+    this.support("hint-method");
+    this.audio.sfx("open");
+    this.refreshBar();
+  }
+  tipText(w, k) {
+    if (k.k === "build" && k.plate) return this.t("tipPlate", { p: power(k.plate), b: k.plate[0] });
+    if (k.k === "build") return this.t("tipBuild", { b: w.row[0] || k.sup[0] });
+    if (k.k === "write") return this.t(k.row ? "tipWrite" : "tipFree", k);
+    return this.t({ fill: "tipFill", ring: "tipRing", order: "tipOrder", guess: "tipGuess" }[k.k], k);
+  }
+
+  // ---------- events ----------
+  onEvent(e) {
+    const w = this.world;
+    const a = this.audio;
+    const s = this.stage;
+    const t = this.show.t;
+    switch (e.type) {
+      case "set":
+        this.note = "";
+        s.placed(e, t);
+        a.sfx(e.what === "take" || e.v === null ? "tick" : e.what === "add" ? "glass" : "metal", 0.6);
+        if (e.what === "add" && round(w).live) a.sfx("power", 0.3);
+        this.announce();
+        this.follow();
+        break;
+      case "select":
+        a.sfx("tick");
+        break;
+      case "full":
+        this.note = this.t("full");
+        a.sfx("wood");
+        break;
+      case "lever":
+        s.lever(t);
+        this.caption = null;
+        this.$("caption").hidden = true;
+        a.sfx("lock");
+        a.sfx("machine-start", 0.6);
+        break;
+      case "part": {
+        a.sfx(SOUND[s.partAt(w, e.i)?.op] || "glass", 0.55 + 0.08 * Math.min(5, e.i));
+        if (e.last) this.cues.play(t, [[0.42, () => a.sfx("whoosh", 0.8)]]);
+        break;
+      }
+      case "again":
+        s.again(t);
+        this.caption = null;
+        this.$("caption").hidden = true;
+        break;
+      case "round":
+        this.letGo();
+        s.reset(t);
+        if (!this.reduced) this.wipe.open(0.35, 0.5);
+        if (e.fresh) this.say("wren", this.t("fresh"), "curious");
+        else this.greet();
+        this.refreshHud();
+        this.refreshBar();
+        break;
+      case "outcome":
+        s.judged(e, w, t);
+        if (e.ok) {
+          this.cheer(w);
+          if (w.at === w.rounds.length - 1) (this.save.objects ||= {}).used = { ...this.save.objects?.used, [this.level.id]: 1 };
+        } else if (e.key === "many" || e.key === "openFew") a.sfx("whoosh", 1, { size: "large" });
+        this.refreshBar();
+        break;
+    }
+  }
+  /** Keys pressed on the picture change the world inside a tick; the bar follows. */
+  follow() {
+    if (!this.bar.contains(this.shadowRoot.activeElement)) this.refreshBar();
+  }
+  cheer(w) {
+    const l = this.at(w);
+    const x = l.town.x + l.town.w / 2;
+    const y = l.town.y + l.town.h * 0.4;
+    this.fx.burst("confetti", x, y, { count: isLast(w) ? 60 : 26, speed: 260, spread: 2.6 });
+    this.fx.burst("spark", l.lamp.x, l.lamp.y, { count: 14, speed: 160, spread: 6 });
+  }
+
+  // ---------- words ----------
+  objective(w) {
+    const k = round(w);
+    if (k.k === "build") return k.plate ? this.t("oPlate", { p: power(k.plate) }) : this.t(k.way ? (k.way > 1 ? "oWay2" : "oWay1") : "oLight", k);
+    if (k.k === "write") return this.t(k.row ? "oWrite" : "oFree", k);
+    if (k.k === "order") return this.t(k.story, { a: k.v.a, p: power([k.v.b, k.v.e]), c: k.v.c });
+    if (k.k === "guess") return this.t("oGuess", { x: show(k.cells, k.ring) });
+    return this.t(k.k === "fill" ? "oFill" : "oRing", k);
+  }
+  describe(w) {
+    const k = round(w);
+    const out = [this.objective(w)];
+    if (k.k === "build") out.push(w.row.length ? this.t("dRow", { list: w.row.join(", ") }) : this.t("dNoRow"));
+    else if (k.k === "write") {
+      if (k.row) out.push(this.t("dOld", { list: k.row.join(", ") }));
+      out.push(this.t("dPlate", { b: w.b || "–", e: w.e || "–" }));
+    } else {
+      const gap = this.t("dGap");
+      out.push(this.t("dRail", { x: w.cells.map((c, i) => `${w.ring?.[0] === i ? "(" : ""}${c === null ? gap : face(c)}${w.ring?.[1] === i ? ")" : ""}`).join(" ") }));
+    }
+    if (k.k === "guess") out.push(this.t("dOpen", { n: w.n }));
+    if (w.phase === "judged" && !plan(w).err) out.push(this.t("dMade", { l: w.light }));
+    return out.join(" ");
+  }
+
+  // ---------- drawing ----------
+  drawBackdrop() {}
+  draw(ctx, w, t) {
+    const v = this.v;
+    v.mode = this.mode;
+    v.reduced = this.reduced;
+    v.lowfx = this.lowfx;
+    v.contrast = this.settings.contrast;
+    drawScene(ctx, w, t, this.at(w), v);
   }
 }
 
 define("ewl-power-plant", PowerPlant);
-export { LEVELS, PowerPlant };

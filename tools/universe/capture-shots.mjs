@@ -21,7 +21,6 @@ const only = (process.argv.find((a) => a.startsWith("--only=")) || "")
   .filter(Boolean);
 /** Ticks of travel before the picture, where the opening view is not the game's best. */
 const TRAVEL = {
-  "power-plant": 150,
   "balance-breakout": 120,
   "data-chase": 120,
   "ratio-rush": 200,
