@@ -13,7 +13,7 @@ import { splitSentences } from "./sentences.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, hashFile, html, PL_LABEL, raw, words } from "./util.mjs";
 import { vizMount } from "./visualize.mjs";
 import { buildWordLab, seededShuffle } from "./wordlab.mjs";
-import { setGlossary, vocabCards, wordEntries } from "./words.mjs";
+import { keyWordsIn, setGlossary, vocabCards, wordEntries } from "./words.mjs";
 
 // docs/fluency-lab-crosswalk.json: the Math Fluency Lab has no "cluster" of its own on this site, so these
 // practice pages point to it by matching grade band instead.
@@ -298,11 +298,60 @@ const markConnectors = (text) =>
   raw(esc(text).replace(CONNECTORS, '<mark class="lang-conn">$1</mark>'));
 const connLegend = html`<p class="muted conn-legend"><mark class="lang-conn" data-i18n="stage.connWord">connecting words</mark> <span data-i18n="stage.connLegend">join ideas. Stronger answers use more of them.</span></p>`;
 
-function itemCard(item, n, total, kind = "") {
+/** ESOL support under a question or task: the words in it that this set teaches, with Spanish. Tap to hear. */
+function keyWordsLine(text, glossary) {
+  const found = keyWordsIn(text, glossary);
+  if (!found.length) return "";
+  return html`<p class="esol-words no-print no-read" data-no-wordpop><span class="esol-words-label" data-i18n="esol.keyWords">Key words</span>${found.map(
+    (w) =>
+      html`<button type="button" class="esol-chip" data-say="${w.term}"><strong>${w.term}</strong><span lang="es">${w.es}</span>${raw(icon("speaker"))}<span class="visually-hidden" data-i18n="speak.hearIt"> (hear it)</span></button>`,
+  )}</p>`;
+}
+
+/** Question words with Spanish: the first thing an English learner needs to read a question. Same for every set. */
+const QUESTION_WORDS = [
+  ["Who", "¿Quién?"],
+  ["What", "¿Qué?"],
+  ["Where", "¿Dónde?"],
+  ["When", "¿Cuándo?"],
+  ["Why", "¿Por qué?"],
+  ["How", "¿Cómo?"],
+];
+const questionWords = () =>
+  html`<details class="accordion esol-qwords no-print no-read" data-no-wordpop><summary><span data-i18n="esol.qwords">Question words</span></summary><div class="body"><ul class="esol-chips">${QUESTION_WORDS.map(
+    ([en, es]) =>
+      html`<li><button type="button" class="esol-chip" data-say="${en}"><strong>${en}</strong><span lang="es">${es}</span>${raw(icon("speaker"))}</button></li>`,
+  )}</ul></div></details>`;
+
+/** Connecting words with Spanish. In writing a tap adds the word to the draft; in speaking a tap says it. */
+const CONNECTOR_BANK = [
+  ["first", "primero"],
+  ["next", "luego"],
+  ["because", "porque"],
+  ["but", "pero"],
+  ["so", "así que"],
+  ["also", "también"],
+  ["for example", "por ejemplo"],
+  ["finally", "finalmente"],
+];
+const connectorBank = (mode) =>
+  html`<div class="field esol-bank no-print no-read" data-no-wordpop><p class="label" data-i18n="esol.connectors">Connecting words</p><div class="btn-row">${CONNECTOR_BANK.map(
+    ([en, es]) =>
+      mode === "write"
+        ? html`<button type="button" class="esol-chip" data-frame="${en}"><strong>${en}</strong><span lang="es">${es}</span></button>`
+        : html`<button type="button" class="esol-chip" data-say="${en}"><strong>${en}</strong><span lang="es">${es}</span>${raw(icon("speaker"))}</button>`,
+  )}</div></div>`;
+
+/** Home-language planning is allowed, and says so. */
+const planTip = () =>
+  html`<p class="esol-tip no-print no-read" data-i18n="esol.planTip">You can plan in Spanish or your home language first. Then say or write it in English.</p>`;
+
+function itemCard(item, n, total, kind = "", gloss = []) {
   return html`<li class="q-card" data-item="${item.id}" id="${item.id}">
   <p class="muted"><span>Question ${n} of ${total}</span>${teacherChips(PL_LABEL[item.pl])}</p>
   ${picture(item)}
   <p class="q-stem">${item.stem}</p>
+  ${keyWordsLine(item.stem, gloss)}
   ${kind === "listening" || kind === "reading" ? html`<p class="no-print no-read q-tools"><button type="button" class="btn small ghost" data-hear-q>${raw(icon("speaker"))}<span data-i18n="stage.hearQ">Hear the question</span></button></p>` : ""}
   <ul class="choices">${item.choices.map(
     (c, i) =>
@@ -389,7 +438,7 @@ function readingSet(set) {
   <details class="accordion no-print"><summary><span data-i18n="practice.wordHelp">Word help</span></summary><div class="body"><dl class="kv">${g.map((x) => html`<dt>${x.term}</dt><dd>${x.definition} <span class="muted" lang="es" data-es-gloss>(${x.es}: ${x.esDefinition})</span></dd>`)}</dl></div></details>
 </section>
 ${vizMount(set)}
-<div class="q-col">${readPlan()}<ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length, "reading"))}</ol></div>
+<div class="q-col">${readPlan()}${questionWords()}<ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length, "reading", g))}</ol></div>
 </div>`;
 }
 
@@ -409,6 +458,7 @@ function listeningSet(set) {
     <li data-pass="1"><span class="pass-n" aria-hidden="true">1</span><span><strong data-i18n="stage.pass1">First listen: the big idea.</strong> <span data-i18n="stage.pass1Text">Who is talking? What are they talking about?</span></span></li>
     <li data-pass="2"><span class="pass-n" aria-hidden="true">2</span><span><strong data-i18n="stage.pass2">Second listen: the details.</strong> <span data-i18n="stage.pass2Text">Listen for names, numbers and reasons. Write key words.</span></span></li>
   </ol>
+  ${questionWords()}
   <div class="stage-controls no-print" data-audio>
     <div class="btn-row">
       <button type="button" class="btn" data-play>${raw(icon("play"))}<span data-i18n="practice.play">Play</span></button>
@@ -444,7 +494,7 @@ function listeningSet(set) {
   </div></details>
   <details class="accordion no-print class-voices" data-class-voices hidden><summary><span data-i18n="stage.classTitle">Class voices: record this story with real people</span></summary><div class="body" data-class-body></div></details>
 </section>
-<div class="q-col"><ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length, "listening"))}</ol></div>
+<div class="q-col"><ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length, "listening", setGlossary(set)))}</ol></div>
 </div>`;
 }
 
@@ -494,10 +544,12 @@ function speakingSet(set) {
     <div class="sp-task-pic">${task.scene || !set.cover ? picture(task) : raw(renderScene({ kind: "picture", src: set.cover.src, title: "", captions: [set.cover.alt] }, set.cover.alt))}</div>
     <div class="sp-task-body">
       <p class="q-stem">${task.prompt}</p>
+      ${keyWordsLine(task.prompt, set.glossary)}
       <div class="recorder no-print" data-recorder data-think="${task.thinkSeconds}" data-respond="${task.responseSeconds}"></div>
       <p class="sp-time"><span class="sp-time-chip">${raw(icon("clock"))}Think: ${task.thinkSeconds} seconds</span><span class="sp-time-chip">${raw(icon("mic"))}Speak: about ${task.responseSeconds} seconds</span></p>
       <p class="sp-privacy no-print">${raw(icon("mic"))}<span data-i18n="practice.recordingPrivate">Your recording stays on this device. It is never uploaded.</span></p>
       ${speakSupport(task.support)}
+      ${connectorBank("say")}${planTip()}
     </div>
   </div>
   <details class="accordion"><summary><span data-i18n="practice.models">Hear sample answers</span></summary><div class="body">${connLegend}
@@ -515,12 +567,15 @@ function writingSet(set) {
       return html`<li class="q-card task" data-task="${task.id}" id="${task.id}" data-min="${task.wordTarget[0]}" data-max="${task.wordTarget[1]}">
   <p class="muted"><span>Task ${i + 1} of ${set.tasks.length}</span> · <span class="chip">${task.wordTarget[0]}–${task.wordTarget[1]} words</span>${teacherChips(PL_LABEL[task.pl], task.klu)}</p>
   <p class="q-stem">${task.prompt}</p>
+  ${keyWordsLine(task.prompt, set.glossary)}
   ${task.scene ? html`<div class="w-task-pic">${picture(task)}</div>` : ""}
   <p class="no-print no-read q-tools"><button type="button" class="btn small ghost" data-say="${task.prompt}">${raw(icon("speaker"))}<span data-i18n="stage.hearPrompt">Hear the task</span></button></p>
   <details class="accordion" open><summary><span data-i18n="practice.plan">Plan</span></summary><div class="body organizer" data-organizer="${task.organizer.type}">
   ${task.organizer.fields.map((f, j) => html`<div class="field"><label for="${task.id}-o${j}">${f}</label><input type="text" id="${task.id}-o${j}" data-org="${j}"><span class="print-only write-lines"></span></div>`)}
   </div></details>
+  ${planTip()}
   <div class="field"><p class="label" data-i18n="practice.frames">Sentence starters</p><div class="btn-row">${task.frames.map((f) => html`<button type="button" class="chip" data-frame="${f}">${f}</button>`)}</div></div>
+  ${connectorBank("write")}
   <div class="field"><label for="${task.id}-text" data-i18n="practice.write">Write</label><textarea id="${task.id}-text" data-text rows="9" spellcheck="true"></textarea>
   <span class="print-only write-lines"></span><span class="print-only write-lines"></span>
   <p class="word-count no-print" aria-live="polite" data-count>0 <span data-i18n="practice.words">words</span> (goal: ${task.wordTarget[0]}–${task.wordTarget[1]})</p></div>
