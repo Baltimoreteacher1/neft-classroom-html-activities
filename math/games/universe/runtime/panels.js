@@ -15,9 +15,10 @@ const btn = (g, cls, key, onClick, attrs) =>
 export function openTitle(g) {
   g.mode = "title";
   g.$("hud").hidden = true;
+  g.snapCamera();
   const hasSave = g.save.completed.length > 0 || g.save.checkpoint;
   const levels = el(
-    "div.row.center",
+    "div.row.center.levels",
     { role: "group", "aria-label": g.t("mapTitle") },
     g.def.levels.map((lv, i) => {
       const open = i <= g.save.unlocked || lv.lesson === g.lesson;
@@ -45,8 +46,10 @@ export function openTitle(g) {
   const block = el(
     "div.titleblock",
     null,
-    el("h1", null, g.tx(g.def.title)),
-    el("p", null, g.tx(g.def.tagline)),
+    el("div", null, el("h1", null, g.tx(g.def.title)), el("p", null, g.tx(g.def.tagline))),
+    el(
+      "div",
+      null,
     el(
       "div.row.center",
       null,
@@ -73,9 +76,9 @@ export function openTitle(g) {
         g.t("lang"),
       ),
     ),
-    el("p.muted", null, g.t("calm")),
-    hasSave || g.def.levels.length > 1 ? levels : null,
-    el("p.muted", null, g.storageNote),
+      hasSave || g.def.levels.length > 1 ? levels : null,
+      el("p.muted", null, `${g.t("calm")} ${g.storageNote}`),
+    ),
   );
   g.openVeil(block, "title");
 }
@@ -215,13 +218,17 @@ function openControls(g, back) {
 export function openComplete(g) {
   const s = g.evidence.summary();
   const last = g.levelIndex >= g.def.levels.length - 1;
-  const line = (key, n) => (n > 0 ? el("p", null, g.t(key, { n })) : null);
+  const line = (key, n) => (n > 0 ? el("li", null, g.t(key, { n })) : null);
   g.openVeil(
     el(
       "div.card",
       { role: "dialog", "aria-modal": "true", "aria-label": g.t("levelDone") },
-      el("h2", null, `${g.t("levelDone")} · ${g.tx(g.level.title)}`),
-      g.level.discovery ? el("p", null, g.tx(g.level.discovery)) : null,
+      el("p.eyebrow", null, g.tx(g.level.title)),
+      el("h2.big", null, g.t("levelDone")),
+      g.level.discovery ? el("p.found", null, g.tx(g.level.discovery)) : null,
+      el(
+        "ul.tally",
+        null,
       line("evDecisions", s.decisions),
       line("evRevised", s.revised),
       line("evPredict", s.predictions),
@@ -229,6 +236,7 @@ export function openComplete(g) {
       line("evTransfer", s.transferPassed),
       line("evExplain", s.explanations),
       line("evIndependent", s.independent),
+      ),
       last ? el("p", null, g.t("allDone")) : null,
       el(
         "div.row",
@@ -246,6 +254,7 @@ export function openComplete(g) {
         btn(g, "", "replayLevel", () => g.startLevel(g.levelIndex)),
       ),
     ),
+    "done",
   );
 }
 
@@ -289,6 +298,7 @@ export function openTimeline(g) {
     g.refreshHud();
     g.toast(g.t("rewound"));
     g.onRewind?.(node);
+    g.warmMusic();
   };
   const others = leaves.filter((id) => id !== tl.head);
   g.openVeil(
