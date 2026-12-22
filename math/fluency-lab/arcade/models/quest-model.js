@@ -24,7 +24,7 @@ function numberSlips(item, grade) {
   }
   if (digits) out.push(answer * 10, answer / 10);
   if (grade >= 6 && answer) out.push(-answer);
-  out.push(answer + unit, answer - unit, answer + 2 * unit);
+  out.push(answer + unit, answer - unit, answer + 2 * unit, answer - 2 * unit, answer - 3 * unit);
   if (Math.abs(answer) >= 20) out.push(answer + 10 * unit, answer - 10 * unit);
   return out
     .filter((v) => Number.isFinite(v) && (grade >= 6 || v >= 0))
@@ -37,7 +37,7 @@ function fractionSlips(text) {
   const n = (m[4] ? Number(m[3]) + Number(m[2] || 0) * d : Number(m[3])) * (m[1] ? -1 : 1);
   // An improper-fraction answer gets improper-fraction choices, so the form never gives it away.
   const form = m[4] && !m[2] && Math.abs(n) > d ? (a, b) => `${a < 0 ? "−" : ""}${Math.abs(a)}/${b}` : fractionText;
-  const tries = d === 1 ? [[n + 1, 1], [2 * n + 1, 2], [n - 1, 1], [1, Math.abs(n) + 1]] : [[n + 1, d], [n - 1, d], [d, Math.abs(n)], [n, d + 1], [2 * n, d], [n + d, d]];
+  const tries = d === 1 ? [[n + 1, 1], [2 * n + 1, 2], [n - 1, 1], [1, Math.abs(n) + 1], [n + 2, 1], [n - 2, 1]] : [[n + 1, d], [n - 1, d], [d, Math.abs(n)], [n, d + 1], [2 * n, d], [n + d, d], [2 * n + 1, 2 * d], [2 * n - 1, 2 * d], [n - d, d]];
   return tries.filter(([a, b]) => b > 0 && (n < 0 || a > 0)).map(([a, b]) => form(a, b));
 }
 function timeSlips(text) {
@@ -83,6 +83,32 @@ const safeWrong = (item, text) => {
   }
 };
 
+const formOf = (text) => (/\d \d+\/\d+/.test(text) ? "mixed" : text.includes("/") ? "fraction" : "plain");
+export function valueOf(text) {
+  const m = String(text).replaceAll("−", "-").replaceAll(",", "").match(/^(-?)(?:(\d+) )?(\d+(?:\.\d+)?)(?:\/(\d+))?$/);
+  return m ? (m[1] ? -1 : 1) * (Number(m[2] || 0) + Number(m[3]) / Number(m[4] || 1)) : null;
+}
+// Picks wrong numbers from both sides of the answer, so "take the smallest" never works, and keeps at least
+// one in the answer's own form, so a lone fraction or mixed number never points at itself.
+function fair(right, wrong, need, rng) {
+  const at = valueOf(right);
+  if (at === null || wrong.some((w) => valueOf(w) === null)) return wrong.slice(0, need);
+  const below = wrong.filter((w) => valueOf(w) < at);
+  const above = wrong.filter((w) => valueOf(w) >= at);
+  const low = Math.max(need - above.length, Math.min(below.length, Math.floor(rng() * (need + 1))));
+  const out = [...below.slice(0, low), ...above.slice(0, need - low)];
+  const form = formOf(right);
+  if (!out.some((w) => formOf(w) === form)) {
+    const spare = wrong.filter((w) => formOf(w) === form && !out.includes(w));
+    const match = spare.find((w) => out.some((o) => valueOf(o) < at === valueOf(w) < at)) ?? spare[0];
+    if (match !== undefined) {
+      const slot = out.findIndex((o) => valueOf(o) < at === valueOf(match) < at);
+      out[slot < 0 ? out.length - 1 : slot] = match;
+    }
+  }
+  return out;
+}
+
 // Up to `count` choices with exactly one right answer, or null when the item cannot give fair wrong ones.
 export function choicesFor(item, grade, rng = Math.random, count = 3) {
   const right = minus(item.displayAnswer);
@@ -99,7 +125,7 @@ export function choicesFor(item, grade, rng = Math.random, count = 3) {
   for (const text of pool.map(minus)) if (text !== right && !wrong.includes(text) && safeWrong(item, text)) wrong.push(text);
   if (!wrong.length || (!item.choices && wrong.length < count - 1)) return null;
   // Symbols and yes/no read best in the order the bank gives them.
-  const keep = [right, ...wrong.slice(0, count - 1)];
+  const keep = [right, ...(item.choices ? wrong.slice(0, count - 1) : fair(right, wrong, count - 1, rng))];
   const order = item.choices ? item.choices.map(minus).filter((c) => keep.includes(c)) : shuffled(keep, rng);
   const spanish = item.choices ? choicesEs(item) : null;
   return order.map((text) => {

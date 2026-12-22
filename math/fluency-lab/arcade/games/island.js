@@ -119,6 +119,12 @@ export function play(ctx) {
       dz = hero.goal[1] - hero.z;
       if (Math.hypot(dx, dz) < 0.15) { hero.goal = null; dx = 0; dz = 0; }
     }
+    // A walk that stops getting closer is stuck between two things; put the explorer where it was going.
+    if (hero.goal) {
+      const left = Math.hypot(hero.goal[0] - hero.x, hero.goal[1] - hero.z);
+      if (hero.goal !== hero.aim || left < hero.best - 0.05) [hero.aim, hero.best, hero.stall] = [hero.goal, left, 0];
+      else if ((hero.stall += dt) > 0.7) { [hero.x, hero.z] = hero.goal; hero.goal = null; dx = 0; dz = 0; }
+    }
     const far = Math.hypot(dx, dz);
     hero.moving = far > 0;
     if (stage) stage.live = hero.moving;

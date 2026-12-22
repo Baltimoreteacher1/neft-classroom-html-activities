@@ -155,7 +155,7 @@ test("claim: rolls fit the grade, footprints cover the area, the robot only play
     for (let seed = 1; seed <= 60; seed += 1) {
       const rng = seededRandom(seed);
       let city = C.emptyCity();
-      for (let turn = 0; turn < C.TURNS * 2; turn += 1) {
+      for (let turn = 0; turn < C.turnsFor(grade) * 2; turn += 1) {
         const roll = C.rollFor(grade, rng);
         const prints = C.footprints(roll);
         assert.ok(prints.length);
@@ -167,4 +167,42 @@ test("claim: rolls fit the grade, footprints cover the area, the robot only play
       assert.ok(C.score(city, 1) + C.score(city, 2) <= C.CITY ** 2);
     }
   assert.throws(() => C.claim(C.claim(C.emptyCity(), 0, 0, 2, 2, 1), 1, 1, 2, 2, 2));
+});
+
+test("questions: the right number cannot be picked by size or by its form", () => {
+  for (const id of ["subtract-large", "decimal-sub", "subtract-10", "subtract-100", "decimal-add"]) {
+    const skill = ALL_SKILLS.find((s) => s.id === id);
+    const rank = [0, 0, 0];
+    for (let seed = 1; seed <= 300; seed += 1) {
+      const q = Q.askFrom(skill, seededRandom(seed));
+      const sorted = q.choices.map((c) => ({ v: Q.valueOf(c.text.en), right: c.right })).sort((a, b) => a.v - b.v);
+      if (sorted.length === 3) rank[sorted.findIndex((c) => c.right)] += 1;
+    }
+    const total = rank[0] + rank[1] + rank[2];
+    for (const n of rank) assert.ok(n < total * 0.6, `${id}: right answer by rank ${rank}`);
+  }
+  for (const skill of ALL_SKILLS.filter((s) => ["volume-fractional", "line-plots", "fraction-line", "mixed-numbers"].includes(s.id)))
+    for (let seed = 1; seed <= 150; seed += 1) {
+      const q = Q.askFrom(skill, seededRandom(seed));
+      if (q.item.choices || q.item.kind !== "fraction") continue;
+      const form = (t) => (/\d \d+\/\d+/.test(t) ? "mixed" : t.includes("/") ? "fraction" : "plain");
+      const right = q.choices.find((c) => c.right).text.en;
+      assert.ok(q.choices.filter((c) => form(c.text.en) === form(right)).length > 1, `${skill.id}: ${q.choices.map((c) => c.text.en)}`);
+    }
+});
+
+test("claim: arrays lie as rows by squares, and a roll is offered whenever any would fit", () => {
+  assert.deepEqual(C.footprints({ mode: "array", a: 4, b: 6 })[0], [6, 4]);
+  assert.deepEqual(C.footprints({ mode: "strip", a: 2, b: 3 })[0], [5, 1]);
+  // A city with a single open 2 by 1 gap still offers grade 3 a building, and a full one offers nothing.
+  const city = C.emptyCity().map((row) => row.map(() => 1));
+  assert.equal(C.fittingRoll(3, city), null);
+  city[0][0] = city[1][0] = 0;
+  const roll = C.fittingRoll(3, city);
+  assert.equal(C.rollArea(roll), 2);
+});
+
+test("saved hearts for 3D worlds survive a reload", async () => {
+  const { cleanShelf } = await import("../save.js");
+  assert.deepEqual(cleanShelf({ favorites: ["3d:glider", "match", "<b>"] }).favorites, ["3d:glider", "match"]);
 });

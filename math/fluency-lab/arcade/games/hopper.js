@@ -155,7 +155,7 @@ export function play(ctx) {
       render();
       (ctx.panel.querySelector("[data-card]:not(:disabled)") || ctx.panel.querySelector("[data-go]")).focus({ preventScroll: true });
     }));
-    ctx.panel.querySelector("[data-undo]").addEventListener("click", () => { path.pop(); render(); ctx.panel.querySelector("[data-card]:not(:disabled)")?.focus({ preventScroll: true }); });
+    ctx.panel.querySelector("[data-undo]").addEventListener("click", () => { if (busy) return; path.pop(); render(); ctx.panel.querySelector("[data-card]:not(:disabled)")?.focus({ preventScroll: true }); });
     ctx.panel.querySelector("[data-go]").addEventListener("click", go);
     ctx.panel.querySelector("[data-hint]").addEventListener("click", hint);
   }
@@ -180,7 +180,9 @@ export function play(ctx) {
     if (end === "goal") {
       ctx.sound("good");
       ctx.banner(L("Landed!", "¡Llegó!"));
-      ctx.say(L(`${level.text(level.start)} ${travelLabel().join(" ")} lands on ${level.text(level.goal)}.`, `${level.text(level.start)} ${travelLabel().join(" ")} llega a ${level.text(level.goal)}.`), "good");
+      // One equation per jump: cards apply in order, so they are never strung into one expression.
+      const sentence = path.map((card, i) => `${level.text(stops[i])} ${level.cards[card].label} = ${level.text(stops[i + 1])}`).join("; ");
+      ctx.say(L(`${sentence}. The frog reached the flag.`, `${sentence}. La rana llegó a la bandera.`), "good");
       if (world) await burst(stage, [X(last), 1, 0]);
       await ctx.wait(1100);
       if (!ctx.alive) return;

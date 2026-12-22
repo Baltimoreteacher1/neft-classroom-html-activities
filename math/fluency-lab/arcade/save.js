@@ -7,7 +7,7 @@ import { ARCADE_GAME_IDS, rewardId } from "./game-ids.js";
 
 const KEY = "ewl-fluency-arcade-v1";
 const key = () => profileKey(KEY, activeProfile().active);
-const names = (list, max) => (Array.isArray(list) ? [...new Set(list.filter((id) => typeof id === "string" && /^[\w-]{1,40}$/.test(id)))].slice(0, max) : []);
+const names = (list, max) => (Array.isArray(list) ? [...new Set(list.filter((id) => typeof id === "string" && /^[\w:-]{1,40}$/.test(id)))].slice(0, max) : []);
 
 export function cleanShelf(saved) {
   const focus = {};

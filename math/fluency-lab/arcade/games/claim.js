@@ -1,12 +1,14 @@
 // City Claim: take turns covering a 10 by 10 city. Placing well is the strategy; the area is the mathematics.
 import { THREE } from "../engine/stage3.js";
 import { Box, Cone, burst, cloud, group, island, mat, mesh, tree } from "../art/props.js";
-import { CITY, TURNS, canPlay, claim, emptyCity, fits, footprints, places, robotMove, rollArea, rollFor, score } from "../models/claim-model.js";
+import { CITY, claim, emptyCity, fittingRoll, fits, footprints, places, robotMove, rollArea, score, turnsFor } from "../models/claim-model.js";
 import { L, esc, pick } from "../kit.js";
 
 const COLORS = ["", "#f07a3a", "#2f78d0"];
 
 export function play(ctx) {
+  const TURNS = turnsFor(ctx.grade);
+  let skipped = 0;
   let friend = null;
   let city = emptyCity();
   let turn = 0;
@@ -103,7 +105,7 @@ export function play(ctx) {
   }
 
   function choose() {
-    ctx.panel.innerHTML = `<h2>${esc(pick(L("Who is playing?", "¿Quién juega?")))}</h2><div class="ar-choices two"><button type="button" class="ar-btn primary" data-mode="0">${esc(pick(L("Me and the robot", "Yo y el robot")))}</button><button type="button" class="ar-btn" data-mode="1">${esc(pick(L("Two players", "Dos jugadores")))}</button></div><p>${esc(pick(L(`Each side gets up to ${TURNS} turns. Cover the most squares. The game ends early if the city is full.`, `Cada lado tiene hasta ${TURNS} turnos. Cubre más cuadrados. El juego termina antes si la ciudad se llena.`)))}</p>`;
+    ctx.panel.innerHTML = `<h2>${esc(pick(L("Who is playing?", "¿Quién juega?")))}</h2><div class="ar-choices two"><button type="button" class="ar-btn primary" data-mode="0">${esc(pick(L("Me and the robot", "Yo y el robot")))}</button><button type="button" class="ar-btn" data-mode="1">${esc(pick(L("Two players", "Dos jugadores")))}</button></div><p>${esc(pick(L(`Each side gets up to ${TURNS} turns. Cover the most squares. The game ends early if nobody can build.`, `Cada lado tiene hasta ${TURNS} turnos. Cubre más cuadrados. El juego termina antes si nadie puede construir.`)))}</p>`;
     ctx.panel.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { friend = b.dataset.mode === "1"; ctx.progress(0, TURNS); begin(true); }));
     show();
   }
@@ -112,9 +114,16 @@ export function play(ctx) {
   async function begin(focus = false) {
     phase = "place";
     tries = 0;
-    // A few fresh rolls look for something that still fits; a full city ends the game early.
-    for (let i = 0; i < 30; i += 1) { roll = rollFor(ctx.grade, ctx.rng); if (canPlay(city, roll)) break; }
-    if (!canPlay(city, roll)) return end();
+    roll = fittingRoll(ctx.grade, city, ctx.rng);
+    if (!roll) {
+      // Only when neither side can build does the game stop early.
+      skipped += 1;
+      if (skipped > 1) return end();
+      ctx.say(L(`${nameOf(who).en}: nothing fits this turn.`, `${nameOf(who).es}: no cabe nada en este turno.`));
+      await ctx.wait(1200);
+      return ctx.alive ? pass() : undefined;
+    }
+    skipped = 0;
     const area = roll.mode === "area";
     shape = area ? [2, 2] : footprints(roll)[0];
     if (!places(city, ...shape).length && !area) shape = footprints(roll).at(-1);
@@ -205,7 +214,8 @@ export function play(ctx) {
     if (world) world.plan.visible = false;
     ctx.panel.querySelectorAll("button, input").forEach((b) => (b.disabled = true));
     ctx.sound("good");
-    const made = roll.mode === "strip" ? `${roll.a} + ${roll.b} = ${rollArea(roll)}` : `${l} × ${w} = ${l * w}`;
+    // Arrays read rows × squares in a row, matching the task.
+    const made = roll.mode === "strip" ? `${roll.a} + ${roll.b} = ${rollArea(roll)}` : roll.mode === "array" ? `${w} × ${l} = ${l * w}` : `${l} × ${w} = ${l * w}`;
     ctx.banner(made);
     ctx.say(L(`Built! ${made} squares.`, `¡Construido! ${made} cuadrados.`), "good");
     await raise(...spot, l, w, who);
@@ -220,7 +230,7 @@ export function play(ctx) {
     await ctx.wait(900);
     if (!ctx.alive) return;
     const m = robotMove(city, roll, ctx.rng);
-    const made = roll.mode === "strip" ? `${roll.a} + ${roll.b} = ${rollArea(roll)}` : `${m.l} × ${m.w} = ${m.l * m.w}`;
+    const made = roll.mode === "strip" ? `${roll.a} + ${roll.b} = ${rollArea(roll)}` : roll.mode === "array" ? `${m.w} × ${m.l} = ${m.l * m.w}` : `${m.l} × ${m.w} = ${m.l * m.w}`;
     ctx.say(L(`The robot built ${made} squares.`, `El robot construyó ${made} cuadrados.`));
     await raise(m.x, m.z, m.l, m.w, 2);
     show();

@@ -127,6 +127,8 @@ export function play(ctx) {
     if (busy || !button || button.disabled) return;
     busy = true;
     lane = i;
+    // Disabling the gates drops keyboard focus, so remember to hand it to the next question.
+    const held = ctx.panel.contains(document.activeElement);
     const choice = q.choices[i];
     const firstTry = tries === 0;
     ctx.answered(q, { correct: choice.right, firstTry, raw: choice.text.en });
@@ -153,6 +155,7 @@ export function play(ctx) {
     index += 1;
     if (index >= GATES) return end();
     ask();
+    if (held) ctx.panel.querySelector("[data-gate]")?.focus({ preventScroll: true });
   }
   async function bump(i) {
     const gate = world.gates[i];
