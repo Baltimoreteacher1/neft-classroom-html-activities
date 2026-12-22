@@ -30,24 +30,87 @@ export function stateOf(w, s) {
   return null;
 }
 
+// ---------- the writing layer ----------
+// No sign or number is ever covered: scenes only queue their writing, and it is
+// painted after the whole world (trains, crews, confetti included). Only the
+// signal being worked writes anything, so two signals' signs never pile up.
+
+/** Queued writing and judged badges, with the world box each one takes. */
+export const ink = [];
+let writing = true;
+export function startInk() {
+  ink.length = 0;
+}
+export function setWriting(on) {
+  writing = on;
+}
+export function flush(ctx) {
+  for (const item of ink) item.paint?.(ctx);
+}
+
+/** Something countable that writing must stay off. */
+function thing(x, y, w, h, name) {
+  if (writing) ink.push({ x, y, w, h, thing: true, name });
+}
+
+/** A line of text on its own dark chip. */
+function text(ctx, str, x, y, size = 16, color = PAL.cream) {
+  if (!writing) return;
+  ctx.save();
+  ctx.font = `700 ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+  const w = ctx.measureText(str).width + 6;
+  ctx.restore();
+  const h = size + 2;
+  ink.push({
+    x: x - w / 2,
+    y: y - h / 2,
+    w,
+    h,
+    name: str,
+    paint(c) {
+      c.fillStyle = "rgba(6,27,39,0.82)";
+      rr(c, x - w / 2, y - h / 2, w, h, 4);
+      c.fill();
+      label(c, str, x, y, size, color);
+    },
+  });
+}
+
 /** A sign board: enamel on posts, with lines of text centred on it. */
 function board(ctx, x, y, w, h, lines, o = {}) {
-  const s = bake.get(`board:${w}x${h}:${o.tone || ""}:${o.legs || 0}`, w + 12, h + (o.legs || 0) + 12, (g) => {
-    if (o.legs)
-      for (const lx of [w * 0.18, w * 0.82]) paint(g, "wood", (c) => c.rect(lx, h, 8, o.legs), lx, h, 8, o.legs, { tone: "#6d4a30" });
+  if (o.legs) {
+    ctx.fillStyle = "#6d4a30";
+    for (const lx of [w * 0.18, w * 0.82]) ctx.fillRect(x - w / 2 + lx, y + h - 2, 8, o.legs);
+  }
+  if (!writing) return;
+  const s = bake.get(`board:${w}x${h}:${o.tone || ""}`, w + 12, h + 12, (g) => {
     paint(g, "brass", (c) => rr(c, 2, 2, w, h, 10), 2, 2, w, h, { drop: 3 });
     paint(g, "enamel", (c) => rr(c, 7, 7, w - 10, h - 10, 7), 7, 7, w - 10, h - 10, { tone: o.tone || "#123a4a" });
   });
-  put(ctx, s, x - w / 2 - 2, y - 2);
   const size = o.size || 18;
   const step = size + 7;
-  lines.forEach((line, i) =>
-    label(ctx, line, x, y + h / 2 + (i - (lines.length - 1) / 2) * step, size, i && o.second ? o.second : o.color || PAL.cream),
-  );
+  ink.push({
+    x: x - w / 2,
+    y,
+    w,
+    h,
+    name: lines.join(" / "),
+    paint(c) {
+      put(c, s, x - w / 2 - 2, y - 2);
+      lines.forEach((line, i) =>
+        label(c, line, x, y + h / 2 + (i - (lines.length - 1) / 2) * step, size, i && o.second ? o.second : o.color || PAL.cream),
+      );
+    },
+  });
 }
 
 /** A tick or cross badge for one judged thing. */
 function mark(ctx, x, y, ok) {
+  if (!writing) return;
+  ink.push({ x: x - 15, y: y - 15, w: 30, h: 30, name: ok ? "tick" : "cross", paint: (c) => badge(c, x, y, ok) });
+}
+
+function badge(ctx, x, y, ok) {
   ctx.fillStyle = ok ? "#2f8f6a" : "#c2562f";
   ctx.beginPath();
   ctx.arc(x, y, 15, 0, Math.PI * 2);
@@ -74,8 +137,13 @@ function miles(ctx, ox, span, y, words) {
     const x = ox + m * MI;
     ctx.fillStyle = "#e9dfc4";
     ctx.fillRect(x - 2.5, y + 42, 5, 10);
-    label(ctx, m === span ? `${m} ${words.mi}` : String(m), x, y + 64, 16, PAL.cream);
+    text(ctx, m === span ? `${m} ${words.mi}` : String(m), x, y + 64, 16, PAL.cream);
   }
+}
+
+/** Minutes gone by in a run: it counts up, never down. */
+function clock(ctx, st, x, y, words) {
+  if (st?.live && st.out === undefined) text(ctx, `${Math.floor(st.m)} ${words.min}`, x, y, 22, PAL.tealGlow);
 }
 
 function crane(ctx, x, drop, lit) {
@@ -117,6 +185,7 @@ function couple(ctx, { s, st, ox, t, view }) {
   board(ctx, ox + 170, UPPER - 150, 280, 74, [view.name(s.id), ratio(f.partner.d, words.mi, f.partner.t, words.min)], { second: PAL.gold, legs: 0 });
   if (st) board(ctx, ox + 170, RAIL + 80, 250, 44, [`${words.you}: ${ratio(num(st.v.d), words.mi, num(st.v.t), words.min)}`], { tone: "#0f4f4c" });
   miles(ctx, ox, s.span, RAIL, words);
+  clock(ctx, st, ox + 500, UPPER - 118, words);
   crane(ctx, end + 40, st?.out !== undefined ? (st.out ? 180 : 40) : 30, st?.out === 1 || (s.done && !st));
   hand(ctx, s.i, end + 160, RAIL, t, st?.out === 1 ? "glad" : st?.out === 0 ? "sad" : "wait");
 }
@@ -162,6 +231,7 @@ function junction(ctx, { s, st, ox, t, view }) {
     }
   }
   if (!st) engine(ctx, ox + 190, LOWER, { t, tone: "#24506b", trim: "#d9734e", scale: 0.62 });
+  clock(ctx, st, ox + 450, UPPER - 120, words);
   const house = bake.get("station", 190, 200, (g) => {
     paint(g, "plaster", (c) => c.rect(20, 70, 150, 128), 20, 70, 150, 128, { tone: "#e3d3b0" });
     paint(g, "enamel", (c) => {
@@ -200,6 +270,7 @@ function depot(ctx, { s, st, ox, t, view }) {
   }
   // The rack: every cell the depot has, lit ones loaded.
   const loaded = st ? st.v.cells.n : 0;
+  thing(ox + 70, RAIL - 200, 12 * 30, Math.ceil(f.rack / 12) * 44, "rack");
   for (let i = 0; i < f.rack; i++) {
     const x = ox + 70 + (i % 12) * 30;
     const y = RAIL - 196 + Math.floor(i / 12) * 44;
@@ -207,15 +278,15 @@ function depot(ctx, { s, st, ox, t, view }) {
     ctx.fillStyle = i < loaded ? "#d8fff8" : "#8ea4a6";
     ctx.fillRect(x + 6, y - 4, 10, 5);
   }
-  label(ctx, `${words.rack}: ${view.count(f.rack, "cell")}`, ox + 230, RAIL - 206, 17, PAL.cream);
-  label(ctx, `${words.charger}: ${f.span} ${words.mi}`, ox + 230, RAIL + 52, 19, PAL.gold);
+  text(ctx, `${words.rack}: ${view.count(f.rack, "cell")}`, ox + 230, RAIL - 214, 16, PAL.cream);
+  text(ctx, `${words.charger}: ${f.span} ${words.mi}`, ox + 230, RAIL + 52, 19, PAL.gold);
   const tower = bake.get("charger", 70, 220, (g) => {
     paint(g, "metal", (c) => rr(c, 20, 40, 30, 178, 8), 20, 40, 30, 178, { tone: "#35606e", round: "x" });
     paint(g, "brass", (c) => rr(c, 4, 6, 62, 40, 14), 4, 6, 62, 40, { drop: 3 });
   });
   put(ctx, tower, end - 35, RAIL - 216);
   if (st?.out === 1 || (s.done && !st)) glow(ctx, end, RAIL - 190, 70, PAL.ok, 0.8);
-  label(ctx, words.charger, end, RAIL - 232, 17, PAL.cream);
+  text(ctx, words.charger, end, RAIL - 232, 17, PAL.cream);
   hand(ctx, s.i + 2, ox + 440, RAIL, t, st?.out === 1 ? "glad" : st?.out === 0 ? "gasp" : "wait");
 }
 
@@ -268,6 +339,9 @@ function yard(ctx, { s, st, ox, t, view }) {
     const k0 = f.variant === 2 ? 0.56 : 0.66;
     const per = f.variant === 2 ? 12 : 10;
     ctx.scale(k0, k0);
+    const lift = RAIL - (f.variant === 2 ? 66 : 80);
+    const rows = Math.ceil(built.length / per);
+    if (rows) thing(x0, lift - ((rows - 1) * 68 + 52) * k0, Math.min(built.length, per) * 58 * k0, ((rows - 1) * 68 + 52) * k0, "cars");
     built.forEach((k, i) => {
       const cx = (i % per) * 58;
       const cy = Math.floor(i / per) * -68;
@@ -277,11 +351,11 @@ function yard(ctx, { s, st, ox, t, view }) {
       if (g < done) {
         ctx.fillStyle = g % 2 ? "rgba(111,227,216,0.95)" : "rgba(255,209,102,0.95)";
         ctx.fillRect(cx + 4, cy + 4, 46, 7);
-        label(ctx, String(g + 1), cx + 28, cy - 62, 19, PAL.cream);
-      } else if (st.p >= 0.9 && !st.out) mark(ctx, cx + 28, cy - 66, false);
+      } else if (st.p >= 0.9 && !st.out) badge(ctx, cx + 28, cy - 54, false);
     });
     ctx.restore();
-    label(ctx, `${view.count(x, X)} · ${view.count(y, Y)}`, ox + 230, RAIL + 52, 19, PAL.gold);
+    text(ctx, `${view.count(x, X)} · ${view.count(y, Y)}`, ox + 230, RAIL + 52, 19, PAL.gold);
+    if (st.p >= 0.9) text(ctx, view.tr("groupsMade", { n: done }), ox + 230, RAIL + 78, 19, PAL.cream);
   }
   crane(ctx, ox + 500, st && st.p < 0.9 && !motion.calm ? 30 + Math.abs(Math.sin(st.p * 18)) * 150 : 40, st?.out === 1);
   hand(ctx, s.i + 3, ox + 590, RAIL, t, st?.out === 1 ? "glad" : st?.out === 0 ? "gasp" : "wait");
@@ -358,7 +432,7 @@ function market(ctx, o) {
     const right = total.n === f[id].c * total.d;
     const x = ox + 140 + i * 215;
     board(ctx, x, RAIL + 30, 196, 48, [`${f[id].q} × $${money(v)} = $${money(total)}`], { tone: right ? "#1d5a45" : "#7a3420", size: 17 });
-    if (st.p > 0.35) mark(ctx, x + 88, RAIL + 30, right);
+    if (st.p > 0.35) mark(ctx, x, RAIL + 98, right);
   });
 }
 
@@ -382,8 +456,8 @@ function coal(ctx, o) {
     if (i < shown) barrel(ctx, x, y, true);
   }
   // Only so many fit in the picture: the rest are counted, never left out.
-  if (got > 30 && st.p > 0.77) label(ctx, `+${got - 30}`, ox + 70 + 30 * 24, RAIL + 110, 19, PAL.gold);
-  label(ctx, `$${money(st.v.cost)} · ${view.tr("tender", { n: view.count(f.need, "sack") })}`, ox + 250, RAIL + 42, 19, PAL.gold);
+  if (got > 30 && st.p > 0.77) text(ctx, `+${got - 30}`, ox + 70 + 30 * 24, RAIL + 110, 19, PAL.gold);
+  text(ctx, `$${money(st.v.cost)} · ${view.tr("tender", { n: view.count(f.need, "sack") })}`, ox + 250, RAIL + 42, 19, PAL.gold);
 }
 
 // ---------- the drawbridge ----------
@@ -391,6 +465,7 @@ function bridge(ctx, { s, st, ox, t, view }) {
   const { words } = view;
   const f = st?.form || s.form;
   const end = ox + s.span * MI;
+  clock(ctx, st, ox + 480, RAIL - 262, words);
   // The stretch to the bridge, one lamp for every mile of this trip.
   const mile = (s.span * MI - 40) / f.len;
   board(ctx, ox + 230, RAIL - 300, 360, 76, [`${words.pace}: ${ratio(f.rate.d, words.mi, f.rate.t, words.min)}`, `${words.bridge}: ${f.len} ${words.mi}`], {
@@ -408,7 +483,7 @@ function bridge(ctx, { s, st, ox, t, view }) {
     ctx.arc(x, RAIL - 48, 7, 0, Math.PI * 2);
     ctx.fill();
     if (lit && !motion.low) glow(ctx, x, RAIL - 48, 18, "#ffd166", 0.7);
-    label(ctx, String(i), x, RAIL + 48, 15, PAL.cream);
+    text(ctx, String(i), x, RAIL + 48, 15, PAL.cream);
   }
   const total = st?.v.total;
   const trip = (f.len * f.rate.t) / f.rate.d;
@@ -436,10 +511,10 @@ function graph(ctx, { s, st, ox, t, view }) {
   const gy = PLOT.y;
   const cx = PLOT.w / GRID;
   const cy = PLOT.h / GRID;
-  const back = bake.get("plot", PLOT.w + 70, PLOT.h + 90, (g) => {
-    for (const lx of [40, PLOT.w]) paint(g, "wood", (c) => c.rect(lx, PLOT.h + 40, 10, 50), lx, PLOT.h + 40, 10, 50, { tone: "#6d4a30" });
-    paint(g, "brass", (c) => rr(c, 2, 2, PLOT.w + 64, PLOT.h + 56, 12), 2, 2, PLOT.w + 64, PLOT.h + 56, { drop: 4 });
-    paint(g, "enamel", (c) => rr(c, 8, 8, PLOT.w + 52, PLOT.h + 44, 8), 8, 8, PLOT.w + 52, PLOT.h + 44, { tone: "#0e2f3b" });
+  const back = bake.get("plot", PLOT.w + 70, PLOT.h + 100, (g) => {
+    for (const lx of [40, PLOT.w]) paint(g, "wood", (c) => c.rect(lx, PLOT.h + 48, 10, 50), lx, PLOT.h + 48, 10, 50, { tone: "#6d4a30" });
+    paint(g, "brass", (c) => rr(c, 2, 2, PLOT.w + 64, PLOT.h + 64, 12), 2, 2, PLOT.w + 64, PLOT.h + 64, { drop: 4 });
+    paint(g, "enamel", (c) => rr(c, 8, 8, PLOT.w + 52, PLOT.h + 52, 8), 8, 8, PLOT.w + 52, PLOT.h + 52, { tone: "#0e2f3b" });
   });
   put(ctx, back, gx - 44, gy - 20);
   ctx.strokeStyle = "rgba(169,194,205,0.35)";
@@ -460,11 +535,11 @@ function graph(ctx, { s, st, ox, t, view }) {
   ctx.lineTo(gx + PLOT.w, gy + PLOT.h);
   ctx.stroke();
   for (let i = 0; i <= GRID; i += 2) {
-    label(ctx, String(i), gx + i * cx, gy + PLOT.h + 13, 14, PAL.cream);
-    if (i) label(ctx, String(i), gx - 14, gy + PLOT.h - i * cy, 14, PAL.cream);
+    text(ctx, String(i), gx + i * cx, gy + PLOT.h + 13, 14, PAL.cream);
+    if (i) text(ctx, String(i), gx - 14, gy + PLOT.h - i * cy, 14, PAL.cream);
   }
-  label(ctx, `x: ${words.min}`, gx + PLOT.w - 34, gy + PLOT.h - 10, 14, PAL.gold);
-  label(ctx, `y: ${words.mi}`, gx + 30, gy + 9, 14, PAL.gold);
+  text(ctx, `x: ${words.min}`, gx + PLOT.w - 34, gy + PLOT.h + 32, 14, PAL.gold);
+  text(ctx, `y: ${words.mi}`, gx + 30, gy - 11, 14, PAL.gold);
   const at = (x, y) => [gx + x * cx, gy + PLOT.h - y * cy];
   const dot = (x, y, color) => {
     ctx.fillStyle = color;
@@ -550,16 +625,15 @@ function missing(ctx, { s, st, ox, t, view }) {
   const f = st?.form || s.form;
   const row = (y, a, b, tone) => {
     board(ctx, ox + 160, y, 120, 62, [String(a)], { size: 30, tone });
-    label(ctx, ":", ox + 240, y + 30, 34, PAL.cream);
+    text(ctx, ":", ox + 240, y + 30, 34, PAL.cream);
     board(ctx, ox + 320, y, 120, 62, [String(b)], { size: 30, tone });
   };
-  label(ctx, words.gearA, ox + 240, RAIL - 312, 18, PAL.cream);
+  text(ctx, words.gearA, ox + 240, RAIL - 312, 18, PAL.cream);
   row(RAIL - 296, f.from[0], f.from[1], "#123a4a");
   row(RAIL - 156, f.to, st ? amountText(st.v.term) : "?", st?.out !== undefined ? (st.out ? "#1d5a45" : "#7a3420") : "#123a4a");
   const step = st ? `${st.v.op === "mul" ? "×" : "÷"} ${amountText(st.v.k)}` : "?";
   for (const x of [160, 320]) {
-    label(ctx, "▼", ox + x, RAIL - 196, 20, PAL.gold);
-    label(ctx, step, ox + x + 30, RAIL - 196, 20, PAL.gold);
+    text(ctx, `▼ ${step}`, ox + x + 16, RAIL - 196, 20, PAL.gold);
   }
   engine(ctx, ox + 560, RAIL, { t, tone: "#b9572f", scale: 0.6 });
   hand(ctx, s.i + 1, ox + 660, RAIL, t, st?.out === 1 ? "glad" : st?.out === 0 ? "sad" : "wait");
@@ -578,7 +652,7 @@ function pairs(ctx, { s, st, ox, t, view }) {
     const b = st ? amountText(st.v[kb]) : "?";
     const good = st && st.v[ka].n * q === st.v[kb].n * p;
     board(ctx, ox + 240, y, 290, 78, [name, `${a} : ${b}`], { size: 20, second: PAL.gold, tone: st && st.p > 0.5 ? (good ? "#1d5a45" : "#7a3420") : "#123a4a" });
-    if (st && st.p > 0.5) mark(ctx, ox + 396, y + 39, good);
+    if (st && st.p > 0.5) mark(ctx, ox + 408, y + 39, good);
   });
   crane(ctx, ox + 520, st?.out === 1 ? 180 : 40, st?.out === 1);
   hand(ctx, s.i + 2, ox + 620, RAIL, t, st?.out === 1 ? "glad" : st?.out === 0 ? "sad" : "wait");
@@ -619,17 +693,18 @@ export const SCENES = {
   },
   /** A notch in each rail where each train was at minute m. */
   minuteMarks(ctx, w, r, m) {
-    // A number on every mark while they stand apart; every fifth when they crowd.
-    const gap = (MI * Math.max(num(r.v.d) / num(r.v.t), 0.01));
-    const numbered = gap >= 22 || m % 5 === 0;
     const s = w.stops.find((x) => x.id === r.stop);
-    const you = (m * num(r.v.d)) / num(r.v.t);
-    const them = (m * r.form.partner.d) / r.form.partner.t;
-    for (const [miles, y, color] of [[you, RAIL, PAL.tealGlow], [them, UPPER, "#ef8a62"]]) {
-      if (miles > s.span) continue;
+    for (const [speed, y, color] of [
+      [num(r.v.d) / num(r.v.t), RAIL, PAL.tealGlow],
+      [r.form.partner.d / r.form.partner.t, UPPER, "#ef8a62"],
+    ]) {
+      const at = m * speed;
+      if (at > s.span) continue;
+      // Number only as often as the numbers can stand apart.
+      const every = [1, 2, 5, 10, 20, 30].find((n) => n * speed * MI >= 34) || 60;
       ctx.fillStyle = color;
-      ctx.fillRect(s.x * MI + miles * MI - 3, y + 6, 6, 20);
-      if (numbered) label(ctx, String(m), s.x * MI + miles * MI, y + 36, 14, color);
+      ctx.fillRect(s.x * MI + at * MI - 3, y + 6, 6, 20);
+      if (m % every === 0) text(ctx, String(m), s.x * MI + at * MI, y + 36, 14, color);
     }
   },
 };

@@ -17,9 +17,9 @@ import { ACTS, GRID, money } from "./acts.js";
 import { amountField, notice } from "./field.js";
 import { createWorld, dealKey, LEVELS, MI, RAIL } from "./levels.js";
 import { amountText, parseAmount } from "./math.js";
-import { draw, drawBackdrop, drawOverlay } from "./render.js";
+import { draw, drawBackdrop, drawOverlay, signed } from "./render.js";
 import { focusStop, nextStop, rules, standingAt, stopAt } from "./rules.js";
-import { sampleCars, SCENES, stateOf } from "./scenes.js";
+import { flush, ink, sampleCars, SCENES, setWriting, startInk, stateOf } from "./scenes.js";
 import { NOUNS, STRINGS } from "./strings.js";
 
 const WORDS = ["mi", "min", "you", "upper", "lower", "limit", "station", "charger", "motor", "rack", "opensAt", "dropsAt", "pace", "bridge", "order", "sample", "seller", "onLine", "lineRatio", "gearA", "bigger", "smaller"];
@@ -63,6 +63,8 @@ const CATALOG = [
 const mech = (id, action, relationship, stateChange, visible, evidence) => ({ id, action, relationship, stateChange, visible, evidence });
 
 const SHEET = `
+.frame:not([data-view=stack]) .toast{top:8px}
+.frame:has(.panel:not([hidden])) .caption{display:none}
 .entry{display:grid;grid-template-columns:1fr 6em;gap:8px;align-items:center;font-weight:700}
 .entries{display:grid;gap:8px}
 .entries.two{grid-template-columns:1fr 1fr}
@@ -142,30 +144,63 @@ class RatioRush extends UniverseGame {
   }
 
   // ---------- picture ----------
+  /**
+   * Frame everything the signal writes inside the part of the stage that the
+   * bar, the tools, the toast, the prompt, the captions and a console leave free.
+   */
   focus(w) {
-    const view = this.camera;
-    const r = w.run;
-    const s = r ? stopAt(w, r.stop) : standingAt(w);
-    const free = view.w - view.cover.r;
-    const tall = view.h - view.cover.b;
-    let need = 0;
-    let x = w.train.x * MI + 40;
-    if (s) {
-      need = WIDE[s.kind];
-      x = s.x * MI + need / 2 - (s.kind === "junction" ? 150 : 40);
+    const cam = this.camera;
+    const { mode, scale } = this.view;
+    const s = signed(w);
+    if (!s) {
+      cam.targetZoom = Math.min(1, Math.max(0.6, (cam.w - cam.cover.r) / 620));
+      const h = (cam.h - cam.cover.b) / cam.targetZoom;
+      return { x: w.train.x * MI + 40, y: RAIL + 80 - h * 0.44, face: 0 };
     }
-    const zoom = s ? Math.max(0.48, Math.min(1, free / (need + 60), tall / 470)) : Math.min(1, Math.max(0.6, free / 620));
-    view.targetZoom = zoom;
-    const vh = tall / zoom;
-    // Keep the line and what hangs over it in frame, whatever height is left. A
-    // junction has a second line below, so its frame sits lower.
-    const top = Math.max(s?.kind === "junction" ? 70 : 40, RAIL + 80 - vh);
-    const y = top + vh * 0.56 - 28;
-    return { x, y, face: 0 };
+    const ox = s.x * MI;
+    let x0 = ox + 20;
+    let x1 = ox + 420;
+    let y0 = RAIL - 240;
+    let y1 = RAIL + 20;
+    for (const i of signed(w) === this.inkStop ? ink : []) {
+      x0 = Math.min(x0, i.x);
+      x1 = Math.max(x1, i.x + i.w);
+      y0 = Math.min(y0, i.y);
+      y1 = Math.max(y1, i.y + i.h);
+    }
+    // Keep the engine in the picture where there is width to spare.
+    if (mode !== "stack") x0 = Math.min(x0, ox - 220);
+    const slack = cam.cover.b ? 4 : 30;
+    y0 -= slack;
+    y1 += slack;
+    // On a wide screen the console lies over the stage without the camera knowing.
+    const panel = this.$("panel");
+    const { x: sx, w: sw } = this.view;
+    const beside = mode !== "stack" && !panel.hidden ? Math.max(0, sx + sw - panel.offsetLeft) / scale : 0;
+    const under = Math.max(cam.cover.r, beside);
+    const free = cam.w - under;
+    const tall = cam.h - cam.cover.b;
+    // A console that has grown since it was measured still counts in full.
+    const { y: sy, h: sh } = this.view;
+    const over = mode === "stack" && !panel.hidden ? Math.max(0, sy + sh - panel.offsetTop) / scale : 0;
+    const clear = cam.h - Math.max(cam.cover.b, over);
+    // CSS px taken above and below the stage by what lies over it.
+    const [above, below] = mode === "stack" ? (cam.cover.b || over ? [62, 8] : [120, 80]) : mode === "side" ? [58, 122] : [92, 172];
+    const top = above / scale;
+    const room = Math.max(60, clear - top - below / scale);
+    const zoom = Math.max(0.12, Math.min(1, free / (x1 - x0 + 30), room / (y1 - y0)));
+    cam.targetZoom = zoom;
+    const y = (y0 + y1) / 2 - (top + room / 2) / zoom;
+    return { x: (x0 + x1) / 2 + (under - cam.cover.r) / 2 / zoom, y: y + (tall / zoom) * 0.56, face: 0 };
+  }
+
+  /** The focus is exact: no pull back toward the player on a small screen. */
+  aim() {
+    return this.focus(this.world);
   }
 
   bounds(w) {
-    return { x: -240, y: 0, w: w.len * MI + 760, h: 640 };
+    return { x: -4000, y: -3000, w: w.len * MI + 8000, h: 7000 };
   }
 
   titleShot(world, wide) {
@@ -204,10 +239,11 @@ class RatioRush extends UniverseGame {
 
   draw(ctx, w, t) {
     draw(ctx, w, this.reduced ? 0 : t, this.picture);
+    this.inkStop = signed(w);
   }
 
-  drawOverlay(ctx, w) {
-    drawOverlay(ctx, w, this.picture.words);
+  drawOverlay(ctx) {
+    drawOverlay(ctx, this.picture);
   }
 
   /** Both realities' versions of the signal in question, one above the other. */
@@ -228,7 +264,10 @@ class RatioRush extends UniverseGame {
       ctx.translate(30 * k, i * h + h - (RAIL + 62) * k);
       ctx.scale(k, k);
       const st = s.last ? { v: s.last.v, form: s.last.form, p: 1, m: 999, out: s.last.ok ? 1 : 0 } : stateOf(w, s);
+      startInk();
+      setWriting(true);
       if (st) SCENES[s.kind](ctx, { w, s, st, ox: 0, t: 0, view });
+      flush(ctx);
       ctx.restore();
       ctx.font = '700 14px "Atkinson Hyperlegible", system-ui, sans-serif';
       ctx.textAlign = "left";

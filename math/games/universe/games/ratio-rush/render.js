@@ -9,10 +9,10 @@ import { label, PAL } from "../../runtime/art.js";
 import { drawOri, drawWren, motion, Person } from "../../runtime/cast.js";
 import { H, W } from "../../runtime/chrome.js";
 import { glow, pool, shaft } from "../../runtime/light.js";
-import { Baker, contact, paint, put, rivet, rr, slab } from "../../runtime/materials.js";
+import { Baker, contact, paint, put, rivet, rr, setLevelView, slab } from "../../runtime/materials.js";
 import { MI, RAIL } from "./levels.js";
 import { minutesAt, nextStop } from "./rules.js";
-import { SCENES, stateOf } from "./scenes.js";
+import { flush, ink, SCENES, setWriting, startInk, stateOf } from "./scenes.js";
 
 const bake = new Baker();
 
@@ -432,10 +432,14 @@ export function draw(ctx, w, t, view) {
   const right = cam.x + cam.viewW + 100;
   for (let x = 200; x < w.len * MI; x += 440) if (x > left && x < right) lamp(ctx, x, RAIL);
   const active = nextStop(w);
+  // Signs stand up for the signal being worked, and for the one just solved.
+  const focus = signed(w);
+  startInk();
   for (const s of w.stops) {
     const ox = s.x * MI;
     if (ox > right || ox + (s.span + 1) * MI < cam.x - 100) continue;
     const st = stateOf(w, s);
+    setWriting(s === focus);
     SCENES[s.kind](ctx, { w, s, st, ox, t, view, active: s === active });
     signal(ctx, ox + 34, RAIL, !!s.done || st?.out === 1);
   }
@@ -454,6 +458,7 @@ export function draw(ctx, w, t, view) {
     lamp: true,
     pose: run && run.out !== undefined ? (run.out ? "celebrate" : "worry") : "",
   });
+  setWriting(true);
   // Minute marks: where each train was at each whole minute of a paced run.
   if (run?.kind === "couple") {
     const whole = Math.floor(minutesAt(run, w.tick - run.t0));
@@ -461,25 +466,19 @@ export function draw(ctx, w, t, view) {
   }
 }
 
-/** Screen space: the run's own clock — minutes gone by, never a countdown. */
-export function drawOverlay(ctx, w, words) {
-  if (!w.run || w.run.out !== undefined || !["couple", "junction", "bridge"].includes(w.run.kind)) return;
-  const m = minutesAt(w.run, w.tick - w.run.t0);
-  const x = 66;
-  const y = H - 70;
-  ctx.fillStyle = "rgba(6,27,39,0.92)";
-  ctx.beginPath();
-  ctx.arc(x, y, 46, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "#c9932f";
-  ctx.lineWidth = 5;
-  ctx.stroke();
-  const a = -Math.PI / 2 + (m % 1) * Math.PI * 2;
-  ctx.strokeStyle = PAL.tealGlow;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x + Math.cos(a) * 30, y + Math.sin(a) * 30);
-  ctx.stroke();
-  label(ctx, `${Math.floor(m)} ${words.min}`, x, y + 22, 16, PAL.cream);
+/** The signal whose signs are up. */
+export function signed(w) {
+  if (w.run) return w.stops.find((s) => s.id === w.run.stop);
+  return w.stops.find((s) => Math.abs(w.train.x - s.x) < (s.done ? 0.5 : 0.06));
+}
+
+/** Over everything in the world, confetti too: the signs and numbers. */
+export function drawOverlay(ctx, view) {
+  const cam = view.cam;
+  cam.begin(ctx);
+  flush(ctx);
+  ctx.restore();
+  setLevelView(true);
+  const k = cam.scale;
+  view.boxes = ink.map((i) => ({ name: i.name, thing: !!i.thing, x: (i.x - cam.x) * k, y: (i.y - cam.y) * k, w: i.w * k, h: i.h * k }));
 }

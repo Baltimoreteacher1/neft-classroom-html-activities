@@ -28,6 +28,26 @@ export async function drive({ host, u, fail, axe }) {
         g.stepFrames(1, g.world.train.mode === "drive" ? 2 : 0);
       }
     });
+  /** No sign or number may lie on another, on something countable, or off the stage. */
+  const uncovered = async (when) => {
+    const bad = await u(() => {
+      const g = window.__universe;
+      for (let i = 0; i < 6; i++) g.render(1);
+      const all = g.picture.boxes || [];
+      const hit = (a, b) =>
+        Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 &&
+        Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
+      return all.flatMap((a, i) => [
+        ...(!a.thing && (a.x < 0 || a.y < 0 || a.x + a.w > g.view.W + 1 || a.y + a.h > g.view.H + 1)
+          ? [`${a.name} off the stage`]
+          : []),
+        ...all
+          .filter((b, j) => j !== i && !a.thing && (b.thing || j > i) && hit(a, b))
+          .map((b) => `${a.name} under ${b.name}`),
+      ]);
+    });
+    if (bad.length) fail(`covered writing ${when}: ${bad.slice(0, 4).join(", ")}`);
+  };
   const open = async () => {
     await u(() => window.__universe.mode === "panel" && window.__universe.closePanel());
     await u(() => window.__universe.tryInteract());
@@ -56,7 +76,9 @@ export async function drive({ host, u, fail, axe }) {
   };
 
   await go();
+  await uncovered("at the first signal");
   await open();
+  await uncovered("beside the console");
   await axe("gear console");
   if (
     (await host.locator("#panel input").evaluateAll((all) => all.map((i) => i.value))).some(Boolean)
@@ -120,6 +142,7 @@ export async function drive({ host, u, fail, axe }) {
   for (let i = 0; i < 3; i++) {
     await go();
     s = await stop();
+    await uncovered(`at ${s.id}`);
     await gear(...right(s));
     if (!(await u((id) => window.__universe.world.stops.find((x) => x.id === id).done, s.id)))
       return fail(`a right gear did not couple at ${s.id}`);
