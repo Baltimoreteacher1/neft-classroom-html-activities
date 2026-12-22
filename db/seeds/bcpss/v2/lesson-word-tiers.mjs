@@ -110,7 +110,8 @@ export const LESSON_WORD_TIERS = {
     2: ["average", "predict"],
   },
   "g3-ss-u1": {
-    2: ["opinion", "right"],
+    1: ["right"],
+    2: ["opinion"],
   },
   "g3-ss-u2": {
     2: ["population"],
