@@ -17,6 +17,8 @@ import {
   mean,
   median,
   range,
+  TYPE_PAUSE,
+  typeKey,
 } from "../../math/games/universe/games/data-chase/math.js";
 import {
   deskOpen,
@@ -169,7 +171,7 @@ each(2, "front", (data) => {
   const tight = n < s ? "north" : "south";
   const loose = n < s ? "south" : "north";
   assert.ok(Math.abs(n - s) >= 3);
-  assert.ok(range(data[tight]) > range(data[loose]), "the range trap is real");
+  assert.ok(Math.abs(range(data[tight]) - range(data[loose])) >= 4);
   const claim = { type: "compare", iqr: { north: n, south: s }, pick: tight };
   const ok = right(data, claim);
   assert.ok(Number(ok.vars.a) < Number(ok.vars.b));
@@ -180,6 +182,49 @@ each(2, "front", (data) => {
       "compareIqrNo",
     );
 });
+
+{
+  // Whisker length must not decide the front page: each way round about half the time.
+  let longer = 0;
+  let total = 0;
+  each(2, "front", (d) => {
+    const [t, w] = iqr(d.north) < iqr(d.south) ? [d.north, d.south] : [d.south, d.north];
+    longer += range(t) > range(w) ? 1 : 0;
+    total++;
+  });
+  assert.ok(longer / total > 0.45 && longer / total < 0.55, `longer range wins ${longer / total}`);
+}
+
+// ---------- typing on a dial: the dial never shows a number that was not typed ----------
+function typed(keys, max, start = { buffer: "", value: null }) {
+  let { buffer, value } = start;
+  for (const k of keys) {
+    buffer = typeKey(buffer, k, { max, value });
+    value = buffer === "" ? null : Number.parseFloat(buffer);
+  }
+  return { buffer, value };
+}
+assert.equal(typed("12", 40, typed("11", 40)).value, 12);
+assert.equal(typed("7", 40, typed("8", 40)).value, 7);
+assert.equal(typed("22", 100, typed("24", 100)).value, 22);
+assert.equal(typed("4.4", 40).value, 4.4);
+assert.equal(typed("2.8", 40, typed("4.4", 40)).value, 2.8);
+assert.equal(typed("10", 30).value, 10);
+assert.equal(typeKey("8", "7", { max: 100, value: 8, idle: true }), "7", "a pause starts again");
+assert.equal(typeKey("8", "7", { max: 100, value: 9 }), "7", "a turned dial starts again");
+assert.equal(typeKey("12", "Backspace", { max: 40, value: 12, idle: true }), "1");
+assert.ok(TYPE_PAUSE >= 1000);
+for (const max of [30, 40, 100])
+  for (let was = 0; was <= max; was++)
+    for (let now = 0; now <= max; now++) {
+      const v = typed(String(now), max, typed(String(was), max)).value;
+      // Never a digit that was not just typed: the dial reads the end of what was typed,
+      // and all of the latest number is in it.
+      assert.ok(
+        `${v}`.endsWith(`${now}`) && `${was}${now}`.endsWith(`${v}`),
+        `${was} then ${now} on ${max}: ${v}`,
+      );
+    }
 
 // ---------- Steady Shots: balance point, distances, mean absolute deviation ----------
 each(3, "games", (data) => {
@@ -349,6 +394,11 @@ function share(level, set, test) {
   return n / 4000;
 }
 const rates = {
+  "front page, pick the longer whiskers": share(
+    2,
+    "front",
+    (d) => iqr(d.north) < iqr(d.south) === range(d.north) > range(d.south),
+  ),
   "stamps, best fixed pattern": constant(0, "cards", (ids) => ids.map(manyAnswers)),
   "typical commute, best fixed value": constant(1, "work", median),
   "typical commute, 5th as heard": share(1, "work", (d) => d[4] === median(d)),
@@ -372,7 +422,7 @@ const rates = {
 };
 for (const [what, rate] of Object.entries(rates)) {
   // A pick between two districts is one part of a claim that also needs both IQRs.
-  if (what !== "steadier district, fixed pick") assert.ok(rate <= 0.2, `${what}: ${rate}`);
+  if (!/fixed pick|longer whiskers/.test(what)) assert.ok(rate <= 0.2, `${what}: ${rate}`);
   if (process.argv.includes("--rates")) console.log(`${what}: ${(rate * 100).toFixed(1)}%`);
 }
 

@@ -109,7 +109,7 @@ export function judge(data, a) {
       const byRange = range(north) < range(south) ? "north" : "south";
       const usedRange = near(a.iqr.north, range(north)) || near(a.iqr.south, range(south)) || a.pick === byRange;
       const ok = !bad && a.pick === steadier;
-      return verdict(ok, ok ? "compareOk" : bad ? "compareIqrNo" : "compareNo", ok ? { a: num(iqr(data[steadier])), b: num(iqr(data[steadier === "north" ? "south" : "north"])) } : {}, bad ? ["hintIqr", `hintIqr_${bad}`] : ["hintPick", "hintPickStep"], usedRange ? "stat-range-for-iqr" : undefined, "2-5", "compare-spread");
+      return verdict(ok, ok ? (range(data[steadier]) > range(data[steadier === "north" ? "south" : "north"]) ? "compareOk" : "compareOkShort") : bad ? "compareIqrNo" : "compareNo", ok ? { a: num(iqr(data[steadier])), b: num(iqr(data[steadier === "north" ? "south" : "north"])) } : {}, bad ? ["hintIqr", `hintIqr_${bad}`] : ["hintPick", "hintPickStep"], usedRange ? "stat-range-for-iqr" : undefined, "2-5", "compare-spread");
     }
     case "beam": {
       const m = mean(data);

@@ -39,5 +39,5 @@ universe links. `steady-shots` is `extra`, so finishing only it reports no Canva
 
 ## Measured (4,000 seeds, `node tools/universe/data-chase.test.mjs --rates`)
 Best constant guess: stamps 7.9%, commute 13.7%, tip line 15.2%, balance point 13.4%, MAD 11.2%.
-Shortcuts: midrange 11.4%, unsorted box plot 0.3%. District pick alone 50.6%, but the claim also needs
-both IQRs (best fixed pair 0.8%). A miss deals new numbers.
+Shortcuts: midrange 11.4%, unsorted box plot 0.3%. District pick alone 50.0% (longer whiskers 49.9%), and the claim also needs
+both IQRs (best fixed pair 0.5%). A miss deals new numbers.

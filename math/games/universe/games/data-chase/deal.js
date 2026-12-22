@@ -75,18 +75,23 @@ const district = (r) =>
     (v) => unsorted(v) && iqr(v) >= 3 && range(v) > iqr(v) + 3 && new Set(v).size >= 7,
   );
 
-/** The front page's two districts: the smaller IQR belongs to the one with the larger range. */
+/**
+ * The front page's two districts. The smaller IQR has the larger range in half of the deals
+ * and the smaller range in the other half, so whisker length never decides it.
+ */
 function front(r) {
+  const longTail = int(r, 0, 1);
   return until(
     () => {
-      const tight = [...many(r, 7, 14, 22), int(r, 2, 8), int(r, 31, 39)];
-      const wide = many(r, 9, 8, 30);
+      const tight = longTail ? [...many(r, 7, 14, 22), int(r, 2, 8), int(r, 31, 39)] : many(r, 9, 13, 25);
+      const wide = longTail ? many(r, 9, 8, 30) : many(r, 9, 4, 38);
       const pair = int(r, 0, 1) ? { north: tight, south: wide } : { north: wide, south: tight };
       return { north: shuffle(r, pair.north), south: shuffle(r, pair.south) };
     },
     ({ north, south }) => {
       const [t, w] = iqr(north) < iqr(south) ? [north, south] : [south, north];
-      return iqr(w) - iqr(t) >= 3 && range(t) - range(w) >= 4 && iqr(t) >= 1;
+      const gap = longTail ? range(t) - range(w) : range(w) - range(t);
+      return iqr(w) - iqr(t) >= 3 && gap >= 4 && iqr(t) >= 1 && unsorted(north) && unsorted(south);
     },
   );
 }

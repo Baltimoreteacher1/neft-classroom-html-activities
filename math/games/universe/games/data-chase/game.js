@@ -358,6 +358,7 @@ class DataChase extends UniverseGame {
     if (!d.done) out.push({ id: "back", cls: "wood", ...L.back, text: this.t("stepBack"), tap: () => this.closeDesk() });
     const wide = L.narrow ? { ...L.back, w: L.act.x + L.act.w - L.back.x } : L.back;
     out.push({ id: "act", ...(d.done ? wide : L.act), text: this.t(main), tap: () => this.press() });
+    this.spots.words = { done: this.t("padDone"), del: this.t("padDelete") };
     this.spots.sync(out);
   }
 

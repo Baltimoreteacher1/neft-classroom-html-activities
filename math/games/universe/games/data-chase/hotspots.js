@@ -3,6 +3,7 @@
 // tapped, dragged, tabbed to and typed into. Positions are in stage units.
 
 import { el } from "../../runtime/chrome.js";
+import { TYPE_PAUSE, typeKey } from "./math.js";
 
 export const DESKCSS = `
 .desk{position:absolute;left:0;top:0;pointer-events:none;z-index:2;font-weight:700;line-height:1.2}
@@ -30,11 +31,17 @@ export const DESKCSS = `
 .desk .slip{pointer-events:auto;overflow:auto;background:#fffaee;color:#24323f;border-radius:6px;border-left:8px solid var(--c,#c7643f);padding:4px 10px;box-shadow:0 8px 20px rgba(2,13,18,.55);display:flex;flex-direction:column;justify-content:center}
 .desk .slip.ok{--c:#1fa6a2}
 .desk .slip p{margin:0}
+.desk .keys{pointer-events:auto;left:50%;bottom:4px;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:repeat(3,64px);grid-auto-rows:minmax(46px,auto);gap:6px;padding:10px;background:#0b2233;border:2px solid #c9932f;border-radius:14px;box-shadow:0 10px 30px rgba(2,13,18,.7);font-size:20px}
+.desk .keys p{grid-column:1/-1;margin:0;max-width:204px;color:#f7f4ec;font-size:14px;line-height:1.25;text-align:center;align-self:center}
+.desk .keys output{grid-column:1/3;grid-row:2;display:flex;align-items:center;justify-content:center;color:#ffe9b8;background:#02090d;border-radius:8px;font-size:24px}
+.desk .keys [data-key=OK]{grid-column:3;grid-row:2}
+@media (max-height:460px){.desk .keys{grid-template-columns:repeat(4,60px);grid-auto-rows:46px}.desk .keys output{grid-column:1/4}.desk .keys [data-key=OK]{grid-column:4}}
+@media (max-width:1000px){.frame[data-desk] .tools button span{display:none}}
 .frame[data-desk] .objective,.frame[data-desk] .caption,.frame[data-desk] .prompt,.frame[data-desk] .touch,.frame[data-desk] .toast{display:none!important}
 .desk .paper.tag{color:#24323f;text-shadow:none}
 .desk .wood.tag{color:#fff2dc}
 :host([data-contrast]) .desk .paper,:host([data-contrast]) .desk .slip{background:#fff;color:#000;border:2px solid #000}
-:host([data-contrast]) .desk .brass,:host([data-contrast]) .desk .wood,:host([data-contrast]) .desk .ink,:host([data-contrast]) .desk .dial{background:#000;color:#fff;border:2px solid #fff}
+:host([data-contrast]) .desk .keys,:host([data-contrast]) .desk .brass,:host([data-contrast]) .desk .wood,:host([data-contrast]) .desk .ink,:host([data-contrast]) .desk .dial{background:#000;color:#fff;border:2px solid #fff}
 :host([data-contrast]) .desk [aria-pressed=true]{background:#ff0;color:#000}
 `;
 
@@ -45,9 +52,13 @@ export class Hotspots {
     frame.append(this.root);
     this.nodes = new Map();
     this.typed = "";
+    this.typedAt = 0;
+    this.pad = null;
+    this.words = {};
   }
 
   clear() {
+    this.closePad();
     this.root.textContent = "";
     this.nodes.clear();
   }
@@ -95,6 +106,11 @@ export class Hotspots {
       // Kept in list order, so Tab walks the desk the way it reads.
       if (this.root.children[seen.size - 1] !== e) this.root.insertBefore(e, this.root.children[seen.size - 1] || null);
     }
+    if (this.pad) {
+      const s = list.find((x) => x.id === this.pad.id);
+      if (!s || s.disabled) this.closePad();
+      else this.pad.out.textContent = this.typed || (s.value === null ? "—" : String(s.value));
+    }
     for (const [id, node] of this.nodes)
       if (!seen.has(id)) {
         node.el.remove();
@@ -127,6 +143,51 @@ export class Hotspots {
     return node;
   }
 
+  type(node, key, idle) {
+    const s = node.spec;
+    this.typed = typeKey(this.typed, key, { max: s.max, value: s.value, idle });
+    const v = Number.parseFloat(this.typed);
+    // Typed values are kept as typed, never rounded to the dial's step.
+    s.set(Number.isNaN(v) ? null : v);
+  }
+
+  /** Number keys over the desk, writing straight onto one dial. */
+  openPad(node) {
+    this.closePad();
+    const s = node.spec;
+    const box = el("div.keys", { role: "group" });
+    box.setAttribute("aria-label", s.label);
+    const out = el("output");
+    out.textContent = s.value === null ? "—" : String(s.value);
+    box.append(el("p", {}, s.label), out);
+    this.typed = "";
+    let fresh = true;
+    for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "Backspace", "OK"]) {
+      const b = el("button.brass", { type: "button" }, k === "Backspace" ? "⌫" : k === "OK" ? "✓" : k);
+      b.dataset.key = k;
+      if (k === "Backspace") b.setAttribute("aria-label", this.words.del);
+      if (k === "OK") b.setAttribute("aria-label", this.words.done);
+      b.addEventListener("click", () => {
+        if (k === "OK") return this.closePad();
+        this.type(node, k, false);
+        fresh = false;
+      });
+      // The first digit replaces what the dial held.
+      b.addEventListener("pointerdown", () => {
+        if (fresh) this.typed = "";
+      });
+      box.append(b);
+    }
+    this.root.append(box);
+    this.pad = { id: s.id, box, out };
+  }
+
+  closePad() {
+    this.pad?.box.remove();
+    this.pad = null;
+    this.typed = "";
+  }
+
   /** Dials turn (drag up and down), posts slide along their rail; both take arrows and typed digits. */
   slider(node) {
     const e = node.el;
@@ -146,14 +207,21 @@ export class Hotspots {
       e.focus({ preventScroll: true });
       e.setPointerCapture?.(ev.pointerId);
       this.typed = "";
-      from = { y: ev.clientY, v: node.spec.value };
+      from = { y: ev.clientY, v: node.spec.value, moved: false };
       if (node.spec.line) along(ev);
     });
     e.addEventListener("pointermove", (ev) => {
       if (!from) return;
       if (node.spec.line) return along(ev);
       const steps = Math.round((from.y - ev.clientY) / 9);
-      if (steps) set((from.v ?? node.spec.min) + steps * node.spec.step);
+      if (steps) {
+        from.moved = true;
+        set((from.v ?? node.spec.min) + steps * node.spec.step);
+      }
+    });
+    // A finger that taps a dial without turning it gets number keys: no long run of taps.
+    e.addEventListener("pointerup", (ev) => {
+      if (from && !from.moved && !node.spec.line && ev.pointerType !== "mouse") this.openPad(node);
     });
     for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) e.addEventListener(n, () => (from = null));
     e.addEventListener("focus", () => (this.typed = ""));
@@ -165,12 +233,13 @@ export class Hotspots {
         this.typed = "";
         set(s.value === null ? (dir > 0 ? s.min : s.max) : s.value + dir * s.step);
       } else if (/^[0-9.,]$/.test(ev.key) || ev.key === "Backspace") {
-        this.typed = ev.key === "Backspace" ? this.typed.slice(0, -1) : (this.typed + ev.key.replace(",", ".")).slice(-5);
-        const v = Number.parseFloat(this.typed);
-        // Typed values are kept as typed, never rounded to the dial's step.
-        if (Number.isNaN(v)) s.set(null);
-        else if (v <= s.max) s.set(v);
-        else this.typed = "";
+        this.type(node, ev.key, ev.timeStamp - this.typedAt > TYPE_PAUSE);
+        this.typedAt = ev.timeStamp;
+      } else if (ev.key === "Enter" || ev.key === "Escape") {
+        // The number is finished: the next digit starts a new one.
+        this.typed = "";
+        if (!this.pad) return;
+        this.closePad();
       } else return;
       ev.preventDefault();
       ev.stopPropagation();

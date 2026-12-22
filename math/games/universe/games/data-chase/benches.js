@@ -417,15 +417,19 @@ const tips = {
     }
     if (b.shown && rest > 1e-9) {
       // One heap, whatever is left: its size is not an answer to read off.
+      const { fs } = b.L;
+      const cx = art.x + Math.max(48, (art.w - 260) / 4);
+      const base = art.y + art.h - 10;
       ctx.fillStyle = "#e0a93f";
       for (const [dx, dy] of [[-18, 0], [-6, 0], [6, 0], [18, 0], [-12, -9], [0, -9], [12, -9], [0, -18]]) {
         ctx.beginPath();
-        ctx.arc(art.x + art.w - 40 + dx, y + h + 8 + dy, 7, 0, Math.PI * 2);
+        ctx.arc(cx + dx, base + dy, 7, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.fillStyle = "#f7f4ec";
-      ctx.textAlign = "right";
-      ctx.fillText(b.t("leftOver"), art.x + art.w - 66, y + h + 14);
+      ctx.textAlign = "center";
+      ctx.font = `700 ${fs}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+      ctx.fillText(b.t("leftOver"), cx, base - 32);
     }
   },
 };
@@ -587,29 +591,31 @@ const beam = {
       const pull = b.desk.answer.data.reduce((s, v) => s + (v - value), 0);
       tilt = Math.max(-0.14, Math.min(0.14, pull * 0.006)) * b.rise;
     }
+    const deep = fs * 1.15 + 18;
+    const foot = y + deep + 40;
     // The stand holds the beam level until it is let go.
     ctx.fillStyle = "#c9932f";
     ctx.beginPath();
-    ctx.moveTo(at(pivot), y + 12);
-    ctx.lineTo(at(pivot) - 22, y + 52);
-    ctx.lineTo(at(pivot) + 22, y + 52);
+    ctx.moveTo(at(pivot), y + deep);
+    ctx.lineTo(at(pivot) - 22, foot);
+    ctx.lineTo(at(pivot) + 22, foot);
     ctx.fill();
     ctx.fillStyle = "#35200f";
-    ctx.fillRect(x - 10, y + 52, w + 20, 8);
+    ctx.fillRect(x - 10, foot, w + 20, 8);
     if (!b.shown)
       for (const e of [0, BOX_MAX]) {
         ctx.fillStyle = "#6d8078";
-        ctx.fillRect(at(e) - 6, y + 12, 12, 40);
+        ctx.fillRect(at(e) - 6, y + deep, 12, 40);
       }
     ctx.save();
-    ctx.translate(at(pivot), y);
+    ctx.translate(at(pivot), y + deep);
     ctx.rotate(tilt);
-    ctx.translate(-at(pivot), -y);
-    ctx.fillStyle = "#9a6638";
-    ctx.fillRect(x - 8, y, w + 16, 12);
+    ctx.translate(-at(pivot), -y - deep);
+    ctx.fillStyle = "#6c4222";
+    ctx.fillRect(x - 14, y, w + 28, deep);
     ctx.fillStyle = "#ffe2b4";
-    ctx.fillRect(x - 8, y, w + 16, 2);
-    numberLine(ctx, x, y + 12, w, 0, BOX_MAX, 5, 1, fs * 0.9);
+    ctx.fillRect(x - 14, y, w + 28, 2);
+    numberLine(ctx, x, y + 5, w, 0, BOX_MAX, 5, 1, fs * 0.9);
     if (b.shown) {
       // Crates too close to stand side by side are stacked.
       const s = Math.max(26, fs * 1.6);
@@ -735,7 +741,7 @@ const build = {
   widgets(b, out) {
     const { art, T, fs } = b.L;
     const d = b.draft;
-    const padH = Math.max(T, fs * 3.2);
+    const padH = Math.max(T, fs * (b.L.narrow ? 4.4 : 3.2));
     out.push({ id: "coach", kind: "tag", cls: "paper tag", x: art.x, y: art.y, w: art.w - 2 * T - 14, h: padH, html: `<span style="text-shadow:none">${esc(b.t("coach", { mean: num(b.data.mean), mad: num(b.data.mad) }))}</span>` });
     const names = [1, 2, 3, 4, 5].map((n) => b.t("ball", { n }));
     const setAt = (i, v) => {
