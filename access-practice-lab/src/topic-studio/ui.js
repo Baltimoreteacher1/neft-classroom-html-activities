@@ -3,6 +3,7 @@
 import { html, icon } from "../util.js";
 import { BANDS, KLUS, MAX_WORDS, SAMPLES, SUBJECT_IDS } from "./model.js";
 import { lessonHTML, sourcesHTML } from "./parts.js";
+import { studentHTML } from "./student.js";
 
 let I;
 let state;
@@ -265,8 +266,9 @@ export function saveHTML() {
   const saved = Object.keys(readStore().saved);
   return html`<section class="tps-keep" aria-labelledby="tps-keep-title">
     <h3 id="tps-keep-title">${I.T("Keep and share", "Guardar y compartir")}</h3>
+    <div class="tps-keep-row" data-ts-student role="group" aria-labelledby="tps-student-title">${studentHTML(I, state.student)}</div>
     <div class="tps-keep-row">
-      <label class="field" for="tps-share">${I.T("Share link", "Enlace para compartir")}</label>
+      <label class="field" for="tps-share">${I.T("Link to this plan, for teachers", "Enlace a este plan, para docentes")}</label>
       <div class="tps-inline">
         <input id="tps-share" type="url" readonly value="${shareUrl()}" data-ts-share />
         <button type="button" class="btn btn-secondary" data-ts-action="copy">
