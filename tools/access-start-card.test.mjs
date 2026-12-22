@@ -140,6 +140,12 @@ test("a card for the teacher's own lesson carries that lesson: a code, no typed 
 });
 
 test("a card only ever opens a lesson link of this site", () => {
-  for (const lesson of ["https://x.org/#l=zabc", "/access-practice-lab/my-lesson", "/access-practice-lab/my-lesson#l=z<b>", "javascript:alert(1)", "/access-practice-lab/my-lesson?x=1#l=zabc"])
+  for (const lesson of [
+    "https://x.org/#l=zabc",
+    "/access-practice-lab/my-lesson",
+    "/access-practice-lab/my-lesson#l=z<b>",
+    "javascript:alert(1)",
+    "/access-practice-lab/my-lesson?x=1#l=zabc",
+  ])
     assert.deepEqual(ok({ lesson }), { ok: false, error: "lesson" }, lesson);
 });

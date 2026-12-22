@@ -32,7 +32,8 @@ test("every version from 1 to 15 reads back, at its smallest and its fullest", (
   for (let version = 1; version <= 15; version++) {
     const size = 17 + 4 * version;
     let most = from;
-    while (most < MAX_BYTES_LARGE && qrModules(textOf(most + 1), { large: true }).length === size) most++;
+    while (most < MAX_BYTES_LARGE && qrModules(textOf(most + 1), { large: true }).length === size)
+      most++;
     for (const n of new Set([from, most])) {
       const m = qrModules(textOf(n), { large: true });
       assert.equal(m.length, size, `${n} bytes uses version ${version}`);
@@ -53,8 +54,14 @@ test("a long run of digits at the end is stored as numbers: it reads back the sa
     const m = qrModules(text, { large: true });
     assert.equal(read(m)?.data, text, `${n} digits`);
     // Never bigger than the same length as letters, and clearly smaller once the digits are a real share of the link.
-    const asLetters = qrModules(textOf(Math.min(text.length, MAX_BYTES_LARGE)), { large: true }).length;
-    if (text.length <= MAX_BYTES_LARGE) assert.ok(n >= 200 ? m.length < asLetters : m.length <= asLetters, `${n} digits: ${m.length} vs ${asLetters}`);
+    const asLetters = qrModules(textOf(Math.min(text.length, MAX_BYTES_LARGE)), {
+      large: true,
+    }).length;
+    if (text.length <= MAX_BYTES_LARGE)
+      assert.ok(
+        n >= 200 ? m.length < asLetters : m.length <= asLetters,
+        `${n} digits: ${m.length} vs ${asLetters}`,
+      );
   }
   assert.ok(!fitsLarge(head + "9".repeat(1200)));
   assert.throws(() => qrModules(head + "9".repeat(1200), { large: true }), /does not fit/);
