@@ -23,6 +23,13 @@ export function completion(levels, completed) {
   return { done: core.filter((l) => completed.includes(l.id)).length, total: core.length };
 }
 
+/**
+ * True only when every level, extras too, has been finished. Opening the last level from a
+ * lesson link and finishing it is not finishing the game.
+ * @param {{ id: string }[]} levels @param {string[]} completed
+ */
+export const finishedAll = (levels, completed) => levels.every((l) => completed.includes(l.id));
+
 /** @param {import("./shell.js").UniverseGame} game */
 export function report(game) {
   const s = game.evidence.summary();

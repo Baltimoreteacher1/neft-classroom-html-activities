@@ -1,7 +1,7 @@
 // What Canvas is told: extra levels never count, for or against.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { report } from "../../math/games/universe/runtime/report.js";
+import { finishedAll, report } from "../../math/games/universe/runtime/report.js";
 
 const core = ["a", "b", "c"];
 const levels = [
@@ -45,4 +45,15 @@ test("finishing only an extra sends no score", () => {
 });
 test("a level id no longer in the game is not counted", () => {
   assert.deepEqual(sent(["a", "retired", "gone"]), [["score", 33]]);
+});
+test("the game is finished only when every level is, not when the last one is", () => {
+  assert.equal(finishedAll(levels, ["x8"]), false, "last level opened from a lesson link");
+  assert.equal(finishedAll(levels, core), false, "extras are still there to play");
+  assert.equal(
+    finishedAll(
+      levels,
+      levels.map((l) => l.id),
+    ),
+    true,
+  );
 });

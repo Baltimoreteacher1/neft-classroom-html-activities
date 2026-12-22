@@ -7,6 +7,7 @@
 import { el } from "./chrome.js";
 import { ACTIONS, keyName } from "./input.js";
 import { Multiverse, PRIME, SHIFTED } from "./multiverse.js";
+import { finishedAll } from "./report.js";
 
 const btn = (g, cls, key, onClick, attrs) =>
   el(`button${cls}`, { type: "button", on: { click: onClick }, ...attrs }, g.t(key));
@@ -237,7 +238,7 @@ export function openComplete(g) {
       line("evExplain", s.explanations),
       line("evIndependent", s.independent),
       ),
-      last ? el("p", null, g.t("allDone")) : null,
+      finishedAll(g.def.levels, g.save.completed) ? el("p", null, g.t("allDone")) : null,
       el(
         "div.row",
         null,
