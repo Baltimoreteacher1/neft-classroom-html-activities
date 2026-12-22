@@ -15,6 +15,8 @@ If Joel types "continue": read this, then carry on with **Next**. Joel makes onl
 - **Long Legs, Low Tide** (2-6, 2-7, 2-11, 2-12), shipped 2026-12-22 as main d44277b3f, with a shared phone fix. 63 of 84 lessons.
 - LATEST: Ratio Rush rebuild (+3-1,3-2,3-4,3-9) LIVE (adf98e373), 72 of 84 lessons. Report.js review-level score fix LIVE (ff54a6962).
 - Another session of the owner's rebuilt Power Plant, Expression Factory, Final Reality on main (3c5040e25). Do not ship over it without the owner's yes. Tests: all three live fail the standard; this branch's Final Reality and Expression Factory pass; this branch's Power Plant fails (level 4 cannot be finished). Question put to the owner.
+- Owner said yes: this run's Final Reality and Expression Factory replaced those rebuilds, LIVE (a22a662a4), both played on the site. Power Plant stays as the other session left it (it fails the miss rules; this branch's version cannot be finished at level 4).
+- Open: main's GitHub quality gate has 10 failing test scripts (same without our change); data/test-reads.json not re-recorded (npm run test:reads takes over 15 min); Units 1/10 suggestions and outclassed-games list not written.
 - LIVE 2026-12-22: Data Chase rebuild (+2-9, main 4a584b637 and pad fix 945b5b5fe), Coordinate Couriers rebuild (+7-7, ea0d42e8a), Fathom (3-6, 3-7, 3-10, af7ce8e97). 68 of 84 lessons.
 - Ratio Rush rebuild: failed its test, being fixed, then retest. Next: studio rebuilds of Expression Factory, Power Plant, Final Reality.
 - Browser drivers must not import game source files (dist bundles them).
