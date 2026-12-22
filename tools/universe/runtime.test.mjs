@@ -4,6 +4,7 @@
 // condition and everything else stays invariant. Apprentice: knowledge only
 // advances on defined evidence. Evidence: no speed measure can be recorded.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { Apprentice, STATUS, TELL } from "../../math/games/universe/runtime/apprentice.js";
 import { EvidenceLog } from "../../math/games/universe/runtime/evidence.js";
 import { fitFocus, stageLayout } from "../../math/games/universe/runtime/layout.js";
@@ -408,6 +409,15 @@ assert.equal(usesInput(rules, fresh(), IN.UP), false);
   input.release();
   assert.equal(input.mask(), 0, "letting go of everything also forgets taps");
   if (!hadWindow) delete globalThis.window;
+}
+
+// Keyboard focus on something below the stage used to scroll the whole picture away.
+{
+  const css = readFileSync(
+    new URL("../../math/games/universe/runtime/chrome.js", import.meta.url),
+    "utf8",
+  );
+  assert.match(css, /\n\.frame\{[^}]*overflow:clip/, "the stage cannot be scrolled by focus");
 }
 
 console.log("PASS universe runtime: timeline, multiverse, apprentice, evidence, language, layout");
