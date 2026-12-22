@@ -1058,6 +1058,18 @@ async function render({
         if (token !== app.rendering) return;
         const entry = lumaEntry(location.pathname, { lang: app.prefs.lang, grades: route.grades });
         if (!entry) return;
+        // The Future Language Lab keeps one quiet row of links on its front page. Its other pages stay on the task.
+        const foot = route.view === "future-language" ? root.querySelector(".fl-foot") : null;
+        if (route.view === "future-language") {
+          if (foot) {
+            const quiet = document.createElement("a");
+            quiet.dataset.lumaHandoff = "";
+            quiet.href = entry.href;
+            quiet.textContent = app.prefs.lang === "es" ? entry.es : entry.en;
+            foot.append(quiet);
+          }
+          return;
+        }
         const container = document.createElement("p");
         container.className = "panel";
         const link = document.createElement("a");
@@ -1491,7 +1503,9 @@ function interceptLink(e) {
     url.pathname === location.pathname &&
     url.search !== location.search &&
     !url.hash &&
-    !a.hasAttribute("data-scroll-top");
+    !a.hasAttribute("data-scroll-top") &&
+    // A hub door (?door=) is its own page, so it opens at its heading.
+    url.searchParams.get("door") === new URLSearchParams(location.search).get("door");
   navigate(url.pathname + url.search + url.hash, sameView ? { keepScroll: true } : {});
   return true;
 }

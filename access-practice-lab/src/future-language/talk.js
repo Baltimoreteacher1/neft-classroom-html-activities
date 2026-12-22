@@ -12,6 +12,7 @@ import { html, icon, raw } from "../util.js";
 import { parseLanguageActions, wordsThatDidIt } from "./action-engine.js";
 import { renderArchetypePortraitSVG } from "./character-archetypes.js";
 import { listenerFor } from "./listeners.js";
+import { faceHTML } from "./mission-art.js";
 
 export const MAX_TURNS = 6;
 
@@ -85,10 +86,9 @@ const idsIn = (text, mission) => (text ? parseLanguageActions(text, mission).tri
 
 /**
  * The talk for a mission.
- * @param {{ I: object, evalRes: object|null, turns: string[], ownPortrait?: boolean }} o
- *   ownPortrait: false when the stage already shows this listener full size (encounters), so the head is a small still.
+ * @param {{ I: object, evalRes: object|null, turns: string[] }} o
  */
-export function talkHTML(mission, { I, evalRes = null, turns = [], ownPortrait = true }) {
+export function talkHTML(mission, { I, evalRes = null, turns = [] }) {
   const who = listenerFor(mission);
   const mood = evalRes?.characterMood || "curious";
   const last = evalRes ? turns[turns.length - 1] || "" : "";
@@ -105,7 +105,7 @@ export function talkHTML(mission, { I, evalRes = null, turns = [], ownPortrait =
   </li>`;
   return html`<section class="fl-talk" aria-labelledby="flTalkTitle" data-fl-talk data-state="${evalRes?.worldState || "open"}">
     <div class="fl-talk-head fl-char-strip">
-      ${renderArchetypePortraitSVG(who, mood, 72, { host: ownPortrait })}
+      ${faceHTML(mission.id, { mood, solved: evalRes?.worldState === "resolved" }) || renderArchetypePortraitSVG(who, mood, 72)}
       <div class="fl-char-bubble">
         <h2 id="flTalkTitle">${who.name}</h2>
         <p>${I.T(who.roleEn, who.roleEs)}</p>

@@ -53,6 +53,7 @@ import {
   loadLines,
   saveLines,
 } from "../future-language/keep-lines.js";
+import { missionHasArt, sceneHTML } from "../future-language/mission-art.js";
 import { bindDepth } from "../future-language/depth.js";
 import {
   curveballHTML,
@@ -256,6 +257,12 @@ function getBeats(mission, savedDraft) {
   return ui.directorBeats[mission.id];
 }
 
+/** The painted opening scene, for missions whose stage is a working model. Shown on Look; the model takes over on Write. */
+function openingSceneHTML(I, mission) {
+  if (mission.system === "encounters" || (mission.system === "worlds" && !mission.interaction)) return "";
+  return missionHasArt(mission.id) ? html`<div class="fl-scene">${sceneHTML(mission.id, { I })}</div>` : "";
+}
+
 function stageForMissionHTML(mission, I, savedDraft, evalRes) {
   const triggered = evalRes?.actions?.triggeredActions?.map((a) => a.id) || [];
 
@@ -283,6 +290,7 @@ function stageForMissionHTML(mission, I, savedDraft, evalRes) {
       discovered: ui.discoveredClues[mission.id] || [],
       summary: `${I.S(mission.title.en, mission.title.es)}: ${worldSummary(mission, evalRes, I, {})}`,
       grow: reducedMotion() ? [] : grow,
+      state: evalRes?.worldState || "initial",
     })}${raw(evalRes ? benchHTML(mission, I) : "")}`;
   }
 
@@ -930,7 +938,9 @@ function activeMissionViewHTML(I, mission, state) {
       ${stepTrackerHTML(I, steps, stepAt)}
     </header>
 
-    <div class="fl-stage-row">${stageForMissionHTML(mission, I, savedDraft, evalRes)}</div>
+    <div class="fl-stage-row">
+      ${openingSceneHTML(I, mission)}${stageForMissionHTML(mission, I, savedDraft, evalRes)}
+    </div>
 
     <div class="fl-mission-layout">
       <div class="fl-mission-main">
@@ -960,7 +970,6 @@ function activeMissionViewHTML(I, mission, state) {
           I,
           evalRes,
           turns: evalRes ? savedDraft.turns || [ui.lastDraft[mission.id] || ""] : [],
-          ownPortrait: mission.system !== "encounters",
         })}
         ${liveCardHTML(mission, {
           I,
@@ -1261,7 +1270,9 @@ export async function render(ctx) {
         ? missionBar(sfxToggleHTML(I))
         : door
           ? labBarHTML(I, { back: { href: labHref(band), en: "Back to the lab", es: "Volver al laboratorio" }, trail: trailTo(I.S(...door.name)) })
-          : crumbsHTML([trailTo("")[0], [labCrumb[0], null]])
+          : ui.tab === "passport"
+            ? labBarHTML(I, { back: { href: labHref(band), en: "Back to the lab", es: "Volver al laboratorio" }, trail: trailTo(I.S("My Passport", "Mi Pasaporte")) })
+            : crumbsHTML([trailTo("")[0], [labCrumb[0], null]])
     }
       <div class="fl-page${inMission ? " is-mission" : ""}" data-fl-root data-fl-band="${band}">
         ${
@@ -1280,12 +1291,12 @@ export async function render(ctx) {
                         ${sfxToggleHTML(I)}
                       </div>
                       <h1 tabindex="-1">
-                        ${I.T("Use language to change the world.", "Usa el lenguaje para transformar el mundo.")}
+                        ${I.T("My Passport", "Mi Pasaporte")}
                       </h1>
                       <p>
                         ${I.T(
-                          "Pick a mission. Write or say your idea, and watch the world change because of your words.",
-                          "Elige una misión. Escribe o di tu idea y mira cómo cambia el mundo con tus palabras.",
+                          "Your missions, your words and your stamps are all here.",
+                          "Aquí están tus misiones, tus palabras y tus sellos.",
                         )}
                       </p>
                     </div>
@@ -2481,10 +2492,12 @@ export async function onClick(e, ctx) {
       `${liveAnnouncement(mission, result, I, {})} ${I.S(`Ideas ${result.contentScore} percent, language ${result.languageScore} percent.`, `Ideas ${result.contentScore} por ciento, lenguaje ${result.languageScore} por ciento.`)}`,
       { toast: false }, // the same words are on the Test step, so nothing pops up over the picture
     );
-    // Bring the result into view so the student sees what their words did.
-    document
-      .querySelector(".fl-stage-row")
-      ?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    // Bring the result into view. Side by side, the picture follows the page by itself, so go to the student's message and
+    // the answer to it; stacked on a phone, start at the picture.
+    const picture = document.querySelector(".fl-stage-row");
+    const mine = [...document.querySelectorAll("[data-fl-talk] > .fl-turns > .is-me")].at(-1);
+    const beside = mine && mine.getBoundingClientRect().left >= (picture?.getBoundingClientRect().right ?? Infinity);
+    (beside ? mine : picture)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
     return true;
   }
 
