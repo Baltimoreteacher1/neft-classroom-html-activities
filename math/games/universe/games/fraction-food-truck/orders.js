@@ -207,7 +207,10 @@ export function plan(o, a) {
       if (right) return counted(o, t, p, a.count);
       const c = mul(a.keep, a.flip);
       const r = counted(o, t, p, min(c, F(MOST)));
-      return { ...r, ok: false, bad: "keep", key: r.ok ? "noteOdd" : "noteProduct", vars: { a: { num: a.keep }, b: { num: a.flip }, c: cnt(c) } };
+      // Blame the number that is wrong: the flip, the other one, or both.
+      const flipped = eq(a.keep, flip) || eq(a.flip, flip);
+      const kept = eq(a.keep, t) || eq(a.flip, t);
+      return { ...r, ok: false, bad: "keep", key: r.ok ? "noteOdd" : flipped ? "noteKeep" : kept ? "noteProduct" : "noteBoth", vars: { a: { num: a.keep }, b: { num: a.flip }, c: cnt(c) } };
     }
     case "one": {
       if (eq(a.per, div(ONE, p))) return counted(o, t, p, a.count);
@@ -221,14 +224,16 @@ export function plan(o, a) {
     }
     case "check": {
       if (eq(a.uses, mul(F(o.cook), p))) return counted(o, t, p, a.count);
-      return { ...counted(o, t, p, F(o.cook)), ok: false, bad: "uses", key: "usesMiss", vars: { c: cnt(F(o.cook)), u: amt(a.uses) } };
+      const r = counted(o, t, p, F(o.cook));
+      return { ...r, ok: false, bad: "uses", key: isZero(r.rest) ? "usesShort" : "usesMiss", vars: { c: cnt(F(o.cook)), u: amt(a.uses) } };
     }
     case "scoops": {
       const s = o.scoop;
       const inPot = div(t, s);
       if (!eq(a.pot, inPot)) {
         const n = ceil(a.pot);
-        const r = serveCount(t, s, n);
+        // 9 1/2 scoops is nine full ones and half a scoop.
+        const r = cmp(a.pot, inPot) > 0 ? serveCount(t, s, n) : portionOut(t, s, a.pot);
         return { total: t, got: r.got, fulls: list(n, s), rest: r.rest, bad: "pot", ok: false, key: cmp(a.pot, inPot) > 0 ? "scoopPotHigh" : "scoopPotLow", vars: { n: { scoops: a.pot } } };
       }
       const jar = div(p, s);

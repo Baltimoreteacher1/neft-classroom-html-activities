@@ -18,7 +18,8 @@ import { cookNote, hint, numbers, ticket } from "./words.js";
 export const FLOOR = 520;
 export const STATIONS = { pantry: 360, serve: 640 };
 
-const RACK = [F(1, 6), F(1, 4), F(1, 3), F(1, 2), F(2, 3), F(3, 4)];
+// From the smallest ladle up. A 1/n ladle empties any whole pot, so most racks have none.
+const RACK = [F(1, 6), F(1, 4), F(1, 3), F(2, 5), F(1, 2), F(3, 5), F(2, 3), F(3, 4), F(4, 5), F(5, 6)];
 
 const LINES = {
   "soup-station": ["soup", "count", "count", "share", "count"],
@@ -28,7 +29,7 @@ const LINES = {
   "party-platter": ["pizza", "mix", "mixSame", "mixBig"],
   "flipped-card": ["pizza", "note", "note", "note"],
   "first-cup": ["lemon", "one", "one", "one"],
-  "fill-the-cooler": ["lemon", "wholeUnit", "whole", "whole"],
+  "fill-the-cooler": ["lemon", "whole", "whole", "whole"],
   "cook-counts": ["lemon", "checkWrong", "checkBoth", "checkBoth"],
   "small-scoop": ["sauce", "scoops", "scoops", "scoops"],
   "drawn-order": ["sauce", "model", "model", "model"],
@@ -78,9 +79,9 @@ const unevens = (kind, dens, hi) =>
     return whole >= 2 && whole <= 9 && !isZero(left) && lcm(total.d, portion.d) <= 12 && { kind, total, portion };
   });
 const ladles = (wish) =>
-  each(wholes(1, 6), fourOf(RACK), (total, rack) => {
+  each(wholes(1, 12), fourOf(RACK), (total, rack) => {
     const all = answers({ kind: "ladle", total, rack }).map((a) => a.count.n);
-    if (all.length < 2 || all.length > 3 || Math.max(...all) > 12) return null;
+    if (all.length < 2 || all.length > 3 || all.length === 4) return null;
     if (!wish) return { kind: "ladle", total, rack };
     // The wish rules out at least one ladle that would empty the pot, and leaves one or more.
     return [4, 5, 7, 9, 10]
@@ -105,7 +106,7 @@ const mixes = (wish) =>
   );
 
 const POOLS = {
-  count: () => counts(wholes(1, 9), amounts([2, 3, 4, 5, 6], 0.2, 0.9), 3, 12),
+  count: () => counts(wholes(1, 12), amounts([2, 3, 4, 5, 6, 7], 0.2, 0.9), 3, 16),
   share: () => shares(amounts([2, 3, 4, 5], 0.4, 0.9), [2, 3, 4, 5, 6]),
   ladle: () => ladles(),
   ladleLeast: () => ladles("least"),
@@ -123,8 +124,7 @@ const POOLS = {
   note: () =>
     each(amounts([2, 3, 4, 5, 6], 0.5, 5), PART(), (total, portion) => !eq(div(F(1), total), portion) && total.d !== portion.d && fits(total, portion, 2, 12) && { kind: "note", total, portion }),
   one: () => each(wholes(2, 10), amounts([3, 4, 5, 6, 7], 0.2, 0.9), (total, portion) => portion.n > 1 && fits(total, portion, 3, 16) && { kind: "one", total, portion }),
-  wholeUnit: () => each(wholes(2, 6), amounts([3, 4, 5, 6], 0.1, 0.4), (total, portion) => portion.n === 1 && total.n * portion.d <= 24 && { kind: "whole", total, portion }),
-  whole: () => each(wholes(2, 15), amounts([3, 4, 5, 6], 0.4, 0.9), (total, portion) => portion.n > 1 && fits(total, portion, 3, 24) && { kind: "whole", total, portion }),
+  whole: () => each(wholes(2, 15), amounts([3, 4, 5, 6], 0.1, 0.9), (total, portion) => fits(total, portion, 3, 24) && { kind: "whole", total, portion }),
   checkWrong: () =>
     each(wholes(2, 12), amounts([3, 4, 5, 6], 0.4, 0.9), (total, portion) => {
       const cook = floor(mul(total, portion));
@@ -175,36 +175,37 @@ const whole = (s) => (s.match(/\d+/g) || []).map(Number);
  */
 export function givesNothingAway(o, food) {
   const hidden = secrets(o);
+  // Two sizes, no wish: the hint puts one big slice down, so what then finishes it is hidden.
+  const mixed = o.kind === "mix" ? answers(o).filter((a) => o.wish || a.big.n === 1).map((a) => a.small) : [];
+  const counts = [...hidden, ...mixed].filter((x) => x.d === 1).map((x) => x.n);
   for (const lang of ["en", "es"]) {
     const lines = [...ticket(o, food, lang), ...(cookNote(o, food, lang) || []), hint(o, 1, food, lang), hint(o, 2, food, lang)];
     if (o.kind === "ladle") lines.push(...o.rack.map((x) => text(x)));
     if (lines.some((l) => numbers(l).some((x) => hidden.some((h) => eq(h, x))))) return false;
-    if (whole(hint(o, 2, food, lang)).some((n) => hidden.some((h) => h.d === 1 && h.n === n))) return false;
+    if (whole(hint(o, 2, food, lang)).some((n) => counts.includes(n))) return false;
   }
   return !isZero(inVessel(o));
 }
 
 const made = new Map();
-/** Every fresh order for a slot, grouped by its answer so that no answer is the usual one. */
+/** Every fresh order for a slot. */
 export function pool(name, food) {
-  let groups = made.get(name);
-  if (!groups) {
-    const by = new Map();
-    for (const o of POOLS[name]()) {
-      if (!givesNothingAway(o, food)) continue;
-      const a = answers(o);
-      const key = Object.values(a[a.length - 1]).map((x) => text(x)).join();
-      // Several ladles are right for one pot, so there the pot is what must not repeat.
-      const last = o.kind === "ladle" ? text(o.total) : o.kind === "mix" ? key : key.split(",").at(-1);
-      if (!by.has(last)) by.set(last, []);
-      by.get(last).push(o);
-    }
-    groups = [...by.values()];
-    made.set(name, groups);
-  }
-  return groups;
+  let all = made.get(name);
+  if (!all) made.set(name, (all = POOLS[name]().filter((o) => givesNothingAway(o, food))));
+  return all;
 }
 
+/** What two orders can have in common that a guess could live on: the answer, and how it is made. */
+function traits(o) {
+  const a = answers(o);
+  if (o.kind === "ladle") return a.map((x) => `${text(x.ladle)} ${x.count.n}`).concat(`t${text(o.total)}`);
+  const last = Object.values(a.at(-1));
+  const out = [`a${text(last.at(-1))}`];
+  if (o.kind === "mix") out[0] = `a${last.map((x) => text(x))}`;
+  // "Double the bottom number" is right whenever the total is twice the top number.
+  if (["count", "whole", "note", "setup"].includes(o.kind)) out.push(`k${text(div(last.at(-1), F(o.portion.d)))}`);
+  return out;
+}
 /** The numbers of an order, whatever else it asks: what a student would recognise. */
 export const same = (o) => [o.total, o.portion || o.plates, o.small, ...(o.rack || [])].filter(Boolean).map((x) => (x.d ? `${x.n}/${x.d}` : x)).join(" ");
 
@@ -213,37 +214,60 @@ export const same = (o) => [o.total, o.portion || o.plates, o.small, ...(o.rack 
  * for the top number. The lessons need such orders, but only one in six is one.
  */
 const UNIT = 1 / 6;
-const isUnit = (o) => ["count", "note", "setup"].includes(o.kind) && o.portion.n === 1;
+const isUnit = (o) => (o.kind === "ladle" ? o.rack.some((x) => x.n === 1) : ["count", "note", "setup", "whole"].includes(o.kind) && o.portion.n === 1);
 /** Small numbers to start with. */
 const gentle = (o) => {
   const last = Object.values(answers(o)[0]).at(-1);
-  return val(o.total) <= 6 && last.n <= 12 && [o.total, o.portion, o.small].every((x) => !x || x.d <= 5);
+  const most = o.kind === "whole" ? [15, 24] : [9, 15];
+  return val(o.total) <= most[0] && last.n <= most[1] && [o.total, o.portion, o.small].every((x) => !x || x.d <= 5);
 };
+
+const chances = new Map();
+/** Chances that make every trait about as likely as the next, so none of them is a good guess. */
+function weigh(list) {
+  const w = list.map(() => 1);
+  const kinds = list.map(traits);
+  for (let round = 0; round < 40; round++) {
+    const mass = {};
+    kinds.forEach((ks, i) => {
+      for (const k of ks) mass[k] = (mass[k] || 0) + w[i];
+    });
+    kinds.forEach((ks, i) => {
+      w[i] = Math.min(6, Math.max(0.1, w[i] / Math.max(...ks.map((k) => mass[k])) ** 0.4));
+    });
+    const mean = w.reduce((x, y) => x + y, 0) / w.length;
+    for (let i = 0; i < w.length; i++) w[i] /= mean;
+  }
+  list.forEach((o, i) => {
+    chances.set(o, w[i]);
+  });
+}
 
 /** One new order for slot i of level `index`, from the world's own dice. */
 export function fresh(w, index, i, easy) {
   const L = LEVELS[index];
   // A level saved before orders were remembered starts to remember now.
   w.used ||= w.orders.map(same);
-  const groups = pool(L.slots[i], L.food);
-  const left = (ok) => groups.map((g) => g.filter(ok)).filter((g) => g.length);
+  const all = pool(L.slots[i], L.food);
   const unused = (o) => !w.used.includes(same(o));
-  let from = left(unused);
+  let from = all.filter(unused);
   if (!from.length) {
     // Every order there is has been here today: still not the latest one, nor one in the line.
     w.used = w.orders.slice(i).map(same);
-    from = left(unused);
+    from = all.filter(unused);
   }
   const want = rand(w) < UNIT;
-  const kind = from.map((g) => g.filter((o) => isUnit(o) === want)).filter((g) => g.length);
+  const kind = from.filter((o) => isUnit(o) === want);
   if (kind.length) from = kind;
   if (easy) {
-    const soft = from.flat().filter(gentle);
-    // Enough of them that neighbours do not all start with the same one; each as likely.
-    if (soft.length > (index ? 5 : 3)) from = soft.map((o) => [o]);
+    const soft = from.filter(gentle);
+    // Enough of them that neighbours do not all start with the same one.
+    if (soft.length > 5) from = soft;
   }
-  const g = from[Math.floor(rand(w) * from.length)];
-  const o = g[Math.floor(rand(w) * g.length)];
+  if (!chances.has(all[0])) for (const unit of [true, false]) weigh(all.filter((o) => isUnit(o) === unit));
+  const chance = from.map((o) => chances.get(o));
+  let x = rand(w) * chance.reduce((a, b) => a + b, 0);
+  const o = from[Math.max(0, chance.findIndex((c) => (x -= c) < 0))];
   w.used.push(same(o));
   return JSON.parse(JSON.stringify(o));
 }

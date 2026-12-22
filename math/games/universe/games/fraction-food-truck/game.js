@@ -47,6 +47,8 @@ const SHEET = `
 .frame[data-view=stack] .entry input,.frame[data-view=side] .entry input{min-height:44px}
 .frame[data-view=stack] .chalked,.frame[data-view=side] .chalked{padding:3px 10px;border-width:2px;font-size:16px}
 .frame[data-view=stack] .tip,.frame[data-view=side] .tip{padding:2px 8px;font-size:15px;line-height:1.25}
+.frame[data-view=stack] .rack,.frame[data-view=side] .rack{gap:4px}
+.frame[data-view=stack] .chips,.frame[data-view=side] .chips{display:grid;grid-template-columns:repeat(4,1fr)}
 .frame[data-view=stack] .say:empty,.frame[data-view=side] .say:empty{display:none}
 .panel canvas.drawn{position:static;display:block;width:100%;max-width:300px;height:auto;aspect-ratio:250/106;margin:0 auto;border:3px solid #9a6a3e;border-radius:6px;background:#17393a}
 .frame[data-view=stack] .panel canvas.drawn,.frame[data-view=side] .panel canvas.drawn{max-width:236px;border-width:2px}
@@ -566,7 +568,7 @@ class FractionFoodTruck extends UniverseGame {
         if (is === "rack") {
           const row = el("div.chips", { role: "group", "aria-label": label });
           for (const f of o.rack) {
-            const b = el("button", { type: "button", "aria-pressed": "false" }, this.amountOf(f));
+            const b = el("button", { type: "button", "aria-pressed": "false", "aria-label": this.amountOf(f) }, wide ? this.amountOf(f) : text(f));
             b.addEventListener("click", () => {
               ladle = f;
               for (const x of row.children) x.setAttribute("aria-pressed", String(x === b));
@@ -576,7 +578,9 @@ class FractionFoodTruck extends UniverseGame {
             row.append(b);
           }
           inputs[i] = row.firstChild;
-          return el("div.stack", null, el("b", null, label), row);
+          // On a phone the unit stands once, in the title, so the four ladles share one line.
+          const { [this.lang]: noun } = NOUNS[this.food];
+          return el("div.stack.rack", null, el("b", null, wide ? label : `${label} (${noun[5]})`), row);
         }
         const input = el("input", {
           type: "text",
@@ -815,7 +819,7 @@ class FractionFoodTruck extends UniverseGame {
   }
 
   askOnce(kind) {
-    if (this.asked[kind] || this.mode !== "play" || this.world.serving || this.world.lost) return;
+    if (this.asked[kind] || this.mode !== "play" || this.world.serving || this.world.lost || !order(this.world)) return;
     this.asked[kind] = true;
     const o = {
       count: { prompt: this.t("explainCount"), frames: [this.t("frameCount1"), this.t("frameCount2")], mechanic: "measurement-division" },

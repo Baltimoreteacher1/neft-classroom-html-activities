@@ -22,6 +22,7 @@ import {
 } from "../../math/games/universe/games/fraction-food-truck/levels.js";
 import {
   add,
+  cmp,
   div,
   eq,
   F,
@@ -379,7 +380,7 @@ for (const [i, L] of LEVELS.entries())
   for (let run = 1; run <= 60; run++) {
     const w = createWorld(i, 1, run);
     const met = new Set(w.orders.map(same));
-    const all = new Set(pool(L.slots[0], L.food).flat().map(same)).size;
+    const all = new Set(pool(L.slots[0], L.food).map(same)).size;
     for (let n = 0; n < 40; n++) {
       const before = same(order(w));
       const { kind } = order(w);
@@ -405,6 +406,182 @@ for (const i of [0, 3, 5, 14]) {
     console.log(LEVELS[i].id, "total × bottom", ((100 * right) / n).toFixed(1));
   assert.ok(right / n < 0.25, `${LEVELS[i].id}: total × bottom is right on ${right} of ${n}`);
 }
+// Three rules of thumb that skip the thinking: "double the bottom number" (right whenever the
+// total is twice the top one), "total times bottom" on level 8, and "the smallest ladle, and
+// the total times its bottom number".
+for (const [name, i, most, right] of [
+  ["double the bottom", 0, 0.35, (o) => o.portion && eq(F(2 * o.portion.d), answers(o)[0].count)],
+  ["total × bottom", 7, 0.25, (o) => eq(mul(o.total, F(o.portion.d)), answers(o)[0].all)],
+  ["double the bottom", 7, 0.35, (o) => eq(F(2 * o.portion.d), answers(o)[0].all)],
+  [
+    "smallest ladle × bottom",
+    1,
+    0.25,
+    (o) =>
+      answers(o).some((a) => eq(a.ladle, o.rack[0]) && eq(a.count, mul(o.total, F(o.rack[0].d)))),
+  ],
+])
+  for (const slot of LEVELS[i].slots.keys()) {
+    let n = 0;
+    for (let run = 1; run <= 1000; run++) if (right(createWorld(i, 1, run).orders[slot])) n++;
+    if (process.env.SHOW_RATES)
+      console.log(`${LEVELS[i].id} order ${slot + 1}: ${name} ${n / 10}%`);
+    assert.ok(
+      n / 1000 < most,
+      `${LEVELS[i].id} order ${slot + 1}: ${name} is right ${n / 10}% of the time`,
+    );
+  }
+
+// ---------- what Wren says after a miss is what stands on the counter ----------
+{
+  const cup = (x) => cmp(x, F(0)) > 0;
+  /** What each line claims, read from the kitchen after the pour: bowls `g` of lines `f`, `rest`. */
+  const look = (w) => {
+    const { got, fulls, rest, had = 0, fill } = w.last;
+    const at = got.map((g, k) => cmp(g, fulls[k]));
+    const fresh = at.slice(had);
+    return {
+      left: cup(rest),
+      allShort: fresh.length > 0 && fresh.every((x) => x < 0),
+      allFull: at.every((x) => x >= 0),
+      lastShort: at.at(-1) < 0,
+      someShort: at.some((x) => x < 0),
+      over: at.some((x) => x > 0),
+      level: fill ? cmp(fill.to, F(1)) : 0,
+    };
+  };
+  const both = (c) => c.keep && c.flip && [c.keep, c.flip];
+  const has = (a, x) => both(a).some((y) => eq(x, y));
+  const claims = {
+    short: (k) => k.allShort && !k.left,
+    shortMore: (k) => k.allShort && !k.left,
+    leftover: (k) => k.allFull && k.left,
+    fits: (k, w) => k.allFull && cmp(w.last.rest, w.last.o.portion) >= 0,
+    part: (k) => k.lastShort,
+    shortShare: (k) => k.someShort && !k.left,
+    leftShare: (k) => k.allFull && k.left,
+    wishLeast: (k, w, a) => k.allFull && !k.left && v(a.count) < w.last.o.k,
+    wishMost: (k, w, a) => k.allFull && !k.left && v(a.count) > w.last.o.k,
+    mixShort: (k) => k.someShort && !k.left,
+    mixLeft: (k) => k.allFull && k.left,
+    mixSame: (k, _w, a) => k.allFull && !k.left && !eq(a.big, a.small),
+    mixBig: (k, w, a) => k.allFull && !k.left && !eq(a.big, F(w.last.o.k)),
+    mixPart: (_k, _w, a) => a.big.d > 1 || a.small.d > 1,
+    // The number that is blamed is the one that is wrong.
+    noteProduct: (_k, w, a) => has(a, w.last.o.total) && !has(a, div(F(1), w.last.o.portion)),
+    noteKeep: (_k, w, a) => has(a, div(F(1), w.last.o.portion)) && !has(a, w.last.o.total),
+    noteBoth: (_k, w, a) => !has(a, w.last.o.total) && !has(a, div(F(1), w.last.o.portion)),
+    noteOdd: (k, w, a) =>
+      k.allFull && !k.left && eq(mul(a.keep, a.flip), div(w.last.o.total, w.last.o.portion)),
+    oneShort: (k) => k.allShort && !k.left,
+    oneLeft: (k) => k.left,
+    wholeLow: (k) => k.level < 0,
+    wholeHigh: (k) => k.level > 0,
+    usesMiss: (k) => k.allFull && k.left,
+    usesShort: (k) => k.allShort && !k.left,
+    scoopPotLow: (k) => k.left,
+    scoopPotHigh: (k) => k.lastShort && !k.left,
+    scoopJarLow: (k) => k.allShort,
+    scoopJarHigh: (k) => k.over,
+    modelTotal: (_k, w, a) => !eq(a.total, w.last.o.total),
+    addLow: (k) => k.lastShort && !k.left,
+    addHigh: (k) => k.allFull && k.left,
+    setupSwap: (k, _w, a) => k.allShort && cmp(a.each, a.pot) > 0,
+    setupMiss: (_k, w, a) => !eq(a.pot, w.last.o.total) || !eq(a.each, w.last.o.portion),
+  };
+  // The words that make each claim, so that a line cannot be reworded into a false one.
+  const SAYS = [
+    [
+      /look at what is left|still .* left|lemonade left|mira lo que queda|todavía queda|sobra/i,
+      (k) => k.left,
+    ],
+    [
+      /ran out|runs out|nothing is left|not enough, so|se acab|no queda nada|no alcanza,/i,
+      (k) => !k.left,
+    ],
+    [
+      /every \p{L}+ is (full|completo)|todos los platos están completos|cada \p{L}+ está lleno/iu,
+      (k) => k.allFull,
+    ],
+    [
+      /(every|each) (new )?\p{L}+ (is short|gets less)|a cada \p{L}+ le falta|cada \p{L}+ (nuevo )?recibe menos/iu,
+      (k) => k.allShort,
+    ],
+    [/the last \p{L}+ is (not full|short)|último/iu, (k) => k.lastShort && !k.allShort],
+  ];
+  const heard = new Set();
+  const cooks = { many: 0, few: 0 };
+  for (const [i, L] of LEVELS.entries())
+    for (let run = 1; run <= 250; run++)
+      for (const slot of L.slots.keys()) {
+        const start = createWorld(i, 1, run);
+        const o = start.orders[slot];
+        const right = answers(o)[0];
+        const tries = [];
+        // Each entry wrong by itself, up and down, whole and in part, and all of them wrong.
+        for (const [k, is] of ASKS[o.kind]) {
+          if (is === "rack") {
+            for (const x of o.rack)
+              for (const c of [2, 3, 5, 7, 12]) tries.push({ ladle: x, count: F(c) });
+            for (const x of o.rack)
+              if (div(o.total, x).d === 1) tries.push({ ladle: x, count: div(o.total, x) });
+            continue;
+          }
+          const x = right[k];
+          for (const y of [
+            add(x, F(1)),
+            sub(x, F(1)),
+            mul(x, F(1, 2)),
+            mul(x, F(2)),
+            add(x, F(1, 3)),
+            F(1),
+            F(3, 2),
+          ])
+            if (y.n > 0) tries.push({ ...right, [k]: y });
+        }
+        for (const x of [F(1), F(2), F(3, 2), F(7)])
+          tries.push(
+            Object.fromEntries(ASKS[o.kind].map(([k, is]) => [k, is === "rack" ? o.rack[1] : x])),
+          );
+        if (o.kind === "note")
+          tries.push(
+            { keep: o.portion, flip: div(F(1), o.total), count: F(3) },
+            { keep: o.total, flip: o.portion, count: F(3) },
+            { keep: F(1), flip: right.count, count: right.count },
+          );
+        if (o.kind === "setup") tries.push({ pot: o.portion, each: o.total, count: right.count });
+        if (o.kind === "mix")
+          for (let big = 1; big < 6; big++)
+            for (let small = 1; small < 8; small++) tries.push({ big: F(big), small: F(small) });
+        for (const a of tries) {
+          const w = JSON.parse(JSON.stringify(start));
+          w.current = slot;
+          const e = serve(w, a);
+          if (!e || e.ok) continue;
+          const k = look(w);
+          const where = `${L.id} ${JSON.stringify(o)} ${JSON.stringify(a)} ${e.key}`;
+          assert.ok(claims[e.key], `${e.key} has no check`);
+          assert.ok(
+            claims[e.key](k, w, a),
+            `${where} is not what is on the counter: ${JSON.stringify(k)}`,
+          );
+          heard.add(e.key);
+          if (o.kind === "check" && e.key.startsWith("uses")) cooks[k.left ? "few" : "many"]++;
+          for (const lang of ["en", "es"]) {
+            const line = say(e.key, e.vars, L.food, lang);
+            for (const [words, holds] of SAYS)
+              if (words.test(line)) assert.ok(holds(k), `${where}: "${line}" ${JSON.stringify(k)}`);
+          }
+        }
+      }
+  assert.deepEqual(
+    Object.keys(claims).filter((k) => !heard.has(k)),
+    [],
+    "every line after a miss was heard",
+  );
+  assert.ok(cooks.many > 100 && cooks.few > 100, "the cook set out too many, and too few");
+}
+
 // The cook's card is never the count, neither as it stands nor turned over.
 for (const [i, L] of LEVELS.entries())
   for (let run = 1; run <= 400; run++)
@@ -421,7 +598,7 @@ for (const [i, L] of LEVELS.entries())
 // The very first order is a gentle one, and two students do not get the same line.
 for (let run = 1; run <= 400; run++) {
   const o = createWorld(0, 1, run).orders[0];
-  assert.ok(v(o.total) <= 6 && o.portion.d <= 5 && v(answers(o)[0].count) <= 12, JSON.stringify(o));
+  assert.ok(v(o.total) <= 9 && o.portion.d <= 5 && v(answers(o)[0].count) <= 15, JSON.stringify(o));
 }
 // Spanish: one of something is singular, and part of a cup is "de taza".
 for (const s of Object.values(STRINGS.es))
@@ -488,6 +665,7 @@ const rates = {};
 for (const [name, play] of Object.entries(guess)) {
   rates[name] = LEVELS.map((L, i) => {
     let won = 0;
+    const usual = L.slots.map((_, slot) => (name === "usual" ? mode(i, slot) : null));
     for (let run = 1; run <= SEEDS; run++) {
       const w = createWorld(i, 1, run);
       let s = {};
@@ -495,7 +673,7 @@ for (const [name, play] of Object.entries(guess)) {
       for (let n = 0; n < CAP && order(w); n++) {
         if (slot !== w.current) {
           slot = w.current;
-          s = { usual: mode(L.slots[slot], L.food) };
+          s = { usual: usual[slot] };
         }
         const e = serve(w, play(order(w), s));
         if (!e || e.ok) s = { usual: s.usual };
@@ -509,15 +687,12 @@ for (const [name, play] of Object.entries(guess)) {
     return won / SEEDS;
   });
 }
-function mode(name, food) {
-  const groups = pool(name, food);
+/** The answer that comes most often in this slot. */
+function mode(i, slot) {
   const by = new Map();
-  for (const g of groups)
-    for (const o of g)
-      for (const a of answers(o)) {
-        const k = JSON.stringify(a);
-        by.set(k, (by.get(k) || 0) + 1 / groups.length / g.length);
-      }
+  for (let run = 1; run <= 300; run++)
+    for (const a of answers(createWorld(i, 1, run).orders[slot]))
+      by.set(JSON.stringify(a), (by.get(JSON.stringify(a)) || 0) + 1);
   return JSON.parse([...by].sort((a, b) => b[1] - a[1])[0][0]);
 }
 if (process.env.SHOW_RATES)
@@ -543,8 +718,7 @@ for (let n = 1; n <= MOST; n++) {
       if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 20, `${n} servings can be counted`);
 }
 for (const L of LEVELS)
-  for (const s of L.slots)
-    for (const o of pool(s, L.food).flat()) assert.ok((setOut(o)?.n || 0) <= MOST);
+  for (const s of L.slots) for (const o of pool(s, L.food)) assert.ok((setOut(o)?.n || 0) <= MOST);
 
 // ---------- saves and scores ----------
 const OLD = [["6-1", "6-9"], ["6-2", "6-10"], ["6-11"]];
