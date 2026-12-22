@@ -86,6 +86,25 @@ export async function drive({ host, u, fail, axe }) {
   if (!(await room(1)).solved) return fail("x = 5 did not open the second door");
   const e = await u(() => window.__universe.world.exit);
   await u(`window.moveTo(${e.x + 60}, 520)`);
+  await lastDoor({ u, fail });
+}
+
+/** The last door: progress is kept at once, the card waits for the scene, and Enter goes straight to it. */
+async function lastDoor({ u, fail }) {
+  const seen = await u(() => {
+    const g = window.__universe;
+    // Level 1's own finish is already stored: nothing here is saved over it.
+    const kept = JSON.stringify(g.save);
+    g.persist = () => {};
+    g.startLevel(8);
+    g.completeLevel();
+    const out = [g.save.completed.includes("overload"), g.$("veil").hidden];
+    g.dispatchEvent(new KeyboardEvent("keydown", { code: "Enter" }));
+    out.push(!g.$("veil").hidden, g.mode);
+    g.save = JSON.parse(kept);
+    return out.join();
+  });
+  if (seen !== "true,true,true,done") fail(`the last door: kept, waiting, card, mode = ${seen}`);
 }
 
 /** What later levels show: checked on their own, then level 1 starts afresh. */
@@ -141,6 +160,30 @@ async function screens({ host, u, fail }) {
   if (!(await op.evaluate((b) => b.isConnected && b.getRootNode().activeElement === b)))
     fail("choosing an operation drops the keyboard focus");
   await close();
+
+  // Each vault opens with its own line.
+  const hellos = await u(() => {
+    const g = window.__universe;
+    const lines = [];
+    const { say } = g;
+    g.say = (_who, text) => lines.push(text);
+    for (const l of [3, 4, 5, 6, 7, 8]) g.startLevel(l);
+    g.say = say;
+    return lines;
+  });
+  if (new Set(hellos).size !== 6) fail(`vaults share an opening line: ${hellos.join(" / ")}`);
+
+  // A legal move that does not help leaves no mark on the record.
+  const marks = await u(() => {
+    const g = window.__universe;
+    g.startLevel(8);
+    const n = () => g.evidence.events.filter((e) => e.strand === "accuracy").length;
+    const before = n();
+    g.act({ en: "t", es: "t" }, { type: "double", room: 0, k: 6, right: 36 });
+    return n() - before;
+  });
+  if (marks) fail("x/3 = 6 times 6 was marked as a decision got wrong");
+
   await u(() => {
     const g = window.__universe;
     delete g.save.objects.tries;

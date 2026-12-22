@@ -418,7 +418,7 @@ function paintHalf(g) {
   box(g, "metal", 3, 3, 10, 10, 2, { tone: IRON });
   box(g, "metal", 3, CRATE - 7, 10, 10, 2, { tone: IRON });
   box(g, "enamel", 5, 14, 30, 22, 5, { tone: "#1f9c98", wear: 0 });
-  words(g, "x/2", 20, 25.5, 19, "#fff6e0");
+  words(g, "x/2", 20, 25.5, 21, "#fff6e0");
 }
 export const half = () => bake.get("half", HALF_W + 7, CRATE + 7, paintHalf);
 
@@ -431,7 +431,7 @@ function paintPart(g) {
   box(g, "wood", x, 3, wide, CRATE, 2, { tone: "#b4763c", plank: 9, drop: 3 });
   box(g, "wood", x + wide - 4, 3, 5, CRATE, 1, { tone: "#e6c083", plank: 4 });
   box(g, "enamel", 4, 13, PART_W - 2, 23, 5, { tone: "#1f9c98", wear: 0 });
-  words(g, `${n > 1 ? n : ""}x/${d}`, 3 + PART_W / 2, 25, 18, "#fff6e0");
+  words(g, `${n > 1 ? n : ""}x/${d}`, 3 + PART_W / 2, 25, 21, "#fff6e0");
 }
 const partKeys = [];
 export function part(n, d) {
@@ -506,7 +506,7 @@ let waferArg = 0;
 function paintWafer(g) {
   box(g, "brass", 4, 30, 52, 10, 3, { drop: 2 });
   box(g, "enamel", 5, 4, 50, 25, 6, { tone: "#1f9c98", wear: 0 });
-  words(g, `${waferArg} ÷ x`, 30, 17, 18, "#fff6e0");
+  words(g, `${waferArg} ÷ x`, 30, 17, 21, "#fff6e0");
 }
 const waferKeys = [];
 export function wafer(v) {
@@ -683,7 +683,7 @@ export const wheel = () => bake.get("wheel", 68, 68, paintWheel);
 function paintReader(g) {
   box(g, "brass", 2, 4, 58, 76, 8, { drop: 5 });
   box(g, "enamel", 6, 10, 50, 30, 4, { tone: "#0f3441", wear: 0 });
-  words(g, "x = ?", 31, 26, 18, "#ffd98a");
+  words(g, "x = ?", 31, 26, 21, "#ffd98a");
   for (let i = 0; i < 9; i++) disc(g, "metal", 19 + (i % 3) * 12, 50 + Math.floor(i / 3) * 10, 3.6, { tone: "#cfd8d4" });
 }
 export const reader = () => bake.get("reader", 66, 86, paintReader);
@@ -751,3 +751,78 @@ function paintPlaque(g) {
 }
 export const plaque = () => bake.get("plaque", 200, 66, paintPlaque);
 
+
+/* ---------- the way out: the great round door of the last vault ---------- */
+export const ROUND = 130;
+/** Morning outside: what the whole breakout was for. */
+function paintDawn(g) {
+  const r = ROUND;
+  g.save();
+  g.beginPath();
+  g.arc(r, r, r - 2, 0, 7);
+  g.clip();
+  const s = g.createLinearGradient(0, 0, 0, r * 2);
+  s.addColorStop(0, "#1c5a72");
+  s.addColorStop(0.45, "#7fc4b8");
+  s.addColorStop(0.7, "#ffe2a0");
+  g.fillStyle = s;
+  g.fillRect(0, 0, r * 2, r * 2);
+  pool(g, r + 14, r * 1.36, 120, "#fff2c4", 0.95);
+  g.fillStyle = "#fffbe6";
+  g.beginPath();
+  g.arc(r + 14, r * 1.36, 24, 0, 7);
+  g.fill();
+  for (const [y, h, tone] of [
+    [1.42, 26, "#5fa79d"],
+    [1.56, 20, "#2f7f7c"],
+    [1.74, 12, "#1b5a60"],
+  ]) {
+    g.fillStyle = tone;
+    g.beginPath();
+    g.moveTo(0, r * 2);
+    for (let x = 0; x <= r * 2; x += 8) g.lineTo(x, r * y + Math.sin(x / (h * 1.7) + y * 9) * h * 0.5);
+    g.lineTo(r * 2, r * 2);
+    g.fill();
+  }
+  // The path out.
+  g.fillStyle = "#f2c98a";
+  g.beginPath();
+  g.moveTo(r - 46, r * 2);
+  g.quadraticCurveTo(r + 6, r * 1.76, r + 10, r * 1.62);
+  g.lineTo(r + 18, r * 1.62);
+  g.quadraticCurveTo(r + 26, r * 1.8, r + 52, r * 2);
+  g.fill();
+  g.restore();
+}
+export const dawn = () => bake.get("dawn", ROUND * 2, ROUND * 2, paintDawn);
+function paintRound(g) {
+  const c = ROUND + 4;
+  disc(g, "metal", c, c, ROUND, { tone: IRON, drop: 6 });
+  disc(g, "metal", c, c, ROUND - 22, { tone: "#36545c" });
+  disc(g, "brass", c, c, 62);
+  disc(g, "metal", c, c, 50, { tone: IRON });
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    rivet(g, c + Math.cos(a) * (ROUND - 11), c + Math.sin(a) * (ROUND - 11), 5, "#f6dda0");
+  }
+  for (let i = 0; i < 6; i++) {
+    g.save();
+    g.translate(c, c);
+    g.rotate((i / 6) * Math.PI * 2);
+    box(g, "brass", 60, -7, 42, 14, 4);
+    g.restore();
+  }
+}
+export const roundDoor = () => bake.get("round", ROUND * 2 + 8, ROUND * 2 + 12, paintRound);
+function paintRing(g) {
+  const c = ROUND + 26;
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    g.save();
+    g.translate(c + Math.cos(a) * (ROUND + 12), c + Math.sin(a) * (ROUND + 12));
+    g.rotate(a + Math.PI / 2);
+    box(g, "stone", -24, -12, 48, 24, 3, { tone: i % 2 ? "#738c8d" : "#647d80" });
+    g.restore();
+  }
+}
+export const roundFrame = () => bake.get("ring", ROUND * 2 + 52, ROUND * 2 + 52, paintRing);

@@ -200,14 +200,19 @@ function stamp(d) {
   return d.remove ? `−${d.remove}` : d.add ? `+${d.add}` : d.balloon ? `−${d.balloon}` : d.divide ? `÷${d.divide}` : `×${d.multiply}`;
 }
 
-/** A legal move on both pans: `useful` when it brings x closer to standing alone. */
+/** Something true that is not a right or wrong answer: told, never counted. It opens the hints. */
+function note(r, ev, key, vars) {
+  r.tried = (r.tried || 0) + 1;
+  ev.push({ type: "note", room: r.i, key, vars });
+}
+
+/** A legal move on both pans: `useful` when it brings x closer. One that does not is still legal, so it is no miss. */
 function moved(w, r, ev, useful, key, away, vars, detail) {
   // On a tipped beam nothing is "still level": the same change twice keeps it tipped.
-  if (!isLevel(r)) return miss(w, r, ev, "stillTipped", { eq: beamText(r.left, r.right, r.x) }, detail);
-  if (!useful)
-    return miss(w, r, ev, away, vars, detail, { misconception: "equation-not-inverse-operation" });
+  if (!isLevel(r)) return note(r, ev, "stillTipped", { eq: beamText(r.left, r.right, r.x) });
   if (r.trail) r.trail.push(stamp(detail));
   if (r.trail?.length > 6) r.trail.shift();
+  if (!useful) return note(r, ev, away, vars);
   ev.push({
     type: "outcome",
     ok: true,
@@ -420,6 +425,8 @@ function apply(w, a, ev) {
       const ok = saysClue(clue, said);
       const eq = roomShows(r);
       ev.push({ type: "build", room: r.i });
+      // True for this crate, in words the clue did not use: nothing was got wrong.
+      if (!ok && isLevel(r)) return note(r, ev, "forgeTrue", { eq });
       let key = "forgeOk";
       let misconception;
       if (!ok) {
@@ -442,7 +449,6 @@ function apply(w, a, ev) {
       });
       if (ok) r.built = 1;
       else if (key === "forgeSwap") swap(w, r, ev);
-      // A wrong sentence may weigh the same by chance: the words still do not say it.
       return;
     }
     case "change": {

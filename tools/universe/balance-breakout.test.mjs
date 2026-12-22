@@ -159,7 +159,8 @@ function play(index) {
     }
   };
   const last = () => log.filter((e) => e.type === "outcome").at(-1);
-  return { sim, tl, log, act, last, w: () => sim.world };
+  const note = () => log.filter((e) => e.type === "note").at(-1);
+  return { sim, tl, log, act, last, note, w: () => sim.world };
 }
 
 // Level 1: Counterweight (8-1)
@@ -214,7 +215,7 @@ function play(index) {
 // Level 2: Twin Crane (8-2)
 {
   const g = play(1);
-  const { act, w, last, tl, sim } = g;
+  const { act, w, last, note, tl, sim } = g;
   const before = sim.snapshot();
   // One-sided: lift the 3 off the left only. The beam tips; the move is the outcome.
   const slip = tl.mark(
@@ -258,7 +259,7 @@ function play(index) {
   );
   // Room 2: x − 2 = 6. Adding 3 to both is valid but leads away; adding 2 cancels the balloon.
   act({ type: "craneAdd", room: 2, v: 3 });
-  assert.deepEqual([last().ok, last().misconception], [false, "equation-not-inverse-operation"]);
+  assert.deepEqual([note().key, last()?.ok !== false], ["craneAddedAway", true]);
   assert.ok(isLevel(w().rooms[2]));
   act({ type: "craneRemove", room: 2, v: 3 });
   act({ type: "craneAdd", room: 2, v: 2 });
@@ -273,7 +274,7 @@ function play(index) {
 // Level 3: Splitter (8-3)
 {
   const g = play(2);
-  const { act, w, last } = g;
+  const { act, w, last, note } = g;
   const eq = (i) => equationText(w().rooms[i].left, w().rooms[i].right);
   // 3x = 12, divided by 3: the right inverse operation, with its result worked out, runs.
   act({ type: "divide", room: 0, k: 3, right: 5 });
@@ -287,7 +288,7 @@ function play(index) {
   assert.equal(last().key, "cannotCut", "12 makes 4 groups; it is the 3 crates that do not");
   // Dividing by 2 is legal and unhelpful: it cuts a crate, and it can be undone.
   act({ type: "divide", room: 0, k: 2, right: 6 });
-  assert.deepEqual([last().ok, last().key, eq(0)], [false, "dividedAway", "3x/2 = 6"]);
+  assert.deepEqual([note().key, eq(0)], ["dividedAway", "3x/2 = 6"]);
   assert.ok(isLevel(w().rooms[0]));
   act({ type: "double", room: 0, k: 2, right: 12 });
   assert.equal(eq(0), "3x = 12");
@@ -300,7 +301,7 @@ function play(index) {
   act({ type: "double", room: 1, k: 2, right: 5 });
   assert.deepEqual([last().ok, last().key], [false, "copiesWrong"]);
   act({ type: "double", room: 1, k: 3, right: 15 });
-  assert.deepEqual([last().key, eq(1)], ["multipliedAway", "3x/2 = 15"]);
+  assert.deepEqual([note().key, eq(1)], ["multipliedAway", "3x/2 = 15"]);
   act({ type: "double", room: 1, k: 2, right: 30 });
   act({ type: "divide", room: 1, k: 3, right: 10 });
   assert.equal(eq(1), "x = 10");
@@ -732,6 +733,22 @@ for (const [li, L] of LEVELS.entries()) {
   g.act({ type: "forge", room: 1, text: "4 ÷ x = 6" });
   assert.equal(roomShows(r(1)), "4 ÷ x < 6");
   assert.equal(g.last().misconception, "op-reversed-division");
+  // True, in other words than the clue's: said so, not marked, and the clue stays.
+  {
+    const h = play(4);
+    const f = () => h.w().rooms[0];
+    for (const text of ["5 + 8 = x", "x = 13", "x − 5 = 8", "13 − x = 5 − 5"]) {
+      if (readEquation(text).error) continue;
+      h.act({ type: "forge", room: 0, text });
+      assert.deepEqual([h.note()?.key, h.last()], ["forgeTrue", undefined], text);
+      assert.ok(isLevel(f()));
+    }
+    assert.deepEqual([f().x, f().crate, f().slips, f().misses, f().built], [13, 0, {}, 0, 0]);
+    h.act({ type: "forge", room: 0, text: "5 + 9 = x" });
+    assert.deepEqual([h.last().ok, f().misses], [false, 1], "a false one still counts");
+    h.act({ type: "forge", room: 0, text: "x − 8 = 5" });
+    assert.equal(f().built, 1);
+  }
   const old = { ...r(1).clue };
   g.act({ type: "forge", room: 1, text: "4x = 6" });
   assert.deepEqual([g.last().key, g.last().vars.eq], ["forgeSwap", "4x > 6"]);
@@ -776,8 +793,8 @@ for (const [li, L] of LEVELS.entries()) {
   const g = play(6);
   g.act({ type: "craneBalloon", room: 0, v: 4 });
   assert.deepEqual(
-    [g.last().ok, g.last().misconception],
-    [false, "equation-not-inverse-operation"],
+    [g.note().key, g.w().rooms[0].misses, g.last()],
+    ["balloonAddedAway", 0, undefined],
   );
   assert.equal(equationText(g.w().rooms[0].left, g.w().rooms[0].right), "x − 4 − 4 = 9 − 4");
   assert.ok(isLevel(g.w().rooms[0]));
@@ -794,8 +811,8 @@ for (const [li, L] of LEVELS.entries()) {
   const r = (i) => g.w().rooms[i];
   g.act({ type: "divide", room: 0, k: 3, right: 2 });
   assert.deepEqual(
-    [g.last().ok, g.last().key, equationText(r(0).left, r(0).right)],
-    [false, "dividedAway", "x/9 = 2"],
+    [g.note().key, r(0).misses, equationText(r(0).left, r(0).right)],
+    ["dividedAway", 0, "x/9 = 2"],
   );
   assert.ok(isLevel(r(0)));
   g.act({ type: "double", room: 0, k: 9, right: 18 });
@@ -803,8 +820,8 @@ for (const [li, L] of LEVELS.entries()) {
   assert.equal(r(0).solved, 1);
   g.act({ type: "double", room: 1, k: 4, right: 80 });
   assert.deepEqual(
-    [g.last().ok, g.last().misconception, equationText(r(1).left, r(1).right)],
-    [false, "equation-not-inverse-operation", "16x = 80"],
+    [g.note().key, r(1).misses, equationText(r(1).left, r(1).right)],
+    ["multipliedAway", 0, "16x = 80"],
   );
   g.act({ type: "divide", room: 1, k: 8, right: 10 });
   g.act({ type: "divide", room: 1, k: 2, right: 5 });
@@ -1016,7 +1033,19 @@ for (const [li, L] of LEVELS.entries())
   // Past one whole crate is not closer.
   const h = play(7);
   h.act({ type: "double", room: 2, k: 8, right: 24 });
-  assert.equal(h.last().misconception, "equation-not-inverse-operation");
+  assert.deepEqual([h.note().key, h.last()], ["multipliedAway", undefined]);
+  // x/3 = 6 times 6 is a legal move: the beam shows 2x = 36, and it is no miss.
+  const six = play(8);
+  six.act({ type: "double", room: 0, k: 6, right: 36 });
+  const rr = six.w().rooms[0];
+  assert.deepEqual([equationText(rr.left, rr.right), isLevel(rr)], ["2x = 36", true]);
+  assert.deepEqual([rr.misses, rr.slips, rr.tried, six.last()], [0, {}, 1, undefined]);
+  six.act({ type: "divide", room: 0, k: 2, right: 18 });
+  six.act({ type: "keypad", room: 0, value: 18 });
+  assert.deepEqual(
+    [rr.solved || six.w().rooms[0].solved, six.w().rooms[0].trail],
+    [1, ["×6", "÷2"]],
+  );
   // The same for a balloon: x − 2 needs 2 more, in one block or in two.
   const c = play(1);
   c.act({ type: "craneAdd", room: 2, v: 1 });
@@ -1035,7 +1064,7 @@ for (const [li, L] of LEVELS.entries())
   const g = play(1);
   g.act({ type: "take", room: 0, pan: "left", index: 1 });
   g.act({ type: "craneAdd", room: 0, v: 2 });
-  assert.deepEqual([g.last().ok, g.last().key], [false, "stillTipped"]);
+  assert.deepEqual([g.note().key, g.w().rooms[0].misses], ["stillTipped", 1]);
   assert.ok(!isLevel(g.w().rooms[0]));
 }
 // 5 and 6. The second wrong number of a kind changes the numbers; an honest slip of each kind does not.

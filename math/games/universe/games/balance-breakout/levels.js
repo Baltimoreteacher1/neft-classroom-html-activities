@@ -245,6 +245,7 @@ export function createWorld(index, seed, run = 0) {
       solved: 0,
       alone: 0, // 1 while the crate stands alone on a level beam
       misses: 0, // opens the hints
+      tried: 0, // legal moves that did not help: they open the hints too
       slips: {}, // wrong numbers with these numbers, by kind of move
       crate: 0, // how many times the room has changed its numbers
       angle: 0,

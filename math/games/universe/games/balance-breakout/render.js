@@ -10,10 +10,10 @@ import { motion } from "../../runtime/cast.js";
 import { H, W } from "../../runtime/chrome.js";
 import { clamp01, inCubic, inOut, outBack, span } from "../../runtime/feel.js";
 import { tag } from "../../runtime/labels.js";
-import { glow } from "../../runtime/light.js";
+import { glow, pool } from "../../runtime/light.js";
 import { contact, put, slab } from "../../runtime/materials.js";
-import { DOOR_DX, FLOOR, PAN_DX, ROOM, TOOL_DX } from "./levels.js";
-import { compare, weight as weigh } from "./math.js";
+import { DOOR_DX, FLOOR, LEVELS, PAN_DX, ROOM, TOOL_DX } from "./levels.js";
+import { compare, equationText, weight as weigh } from "./math.js";
 import { isLevel, roomShows } from "./rules.js";
 import * as V from "./vault.js";
 
@@ -28,8 +28,20 @@ const LOAD_W = 190;
 const WREN = 1.04;
 const FONT = '"Atkinson Hyperlegible", system-ui, sans-serif';
 const EQ_FONT = `700 28px ${FONT}`;
-const EQ_SMALL = `700 21px ${FONT}`;
-const WORD_FONT = `700 19px ${FONT}`;
+/** Text in the vault is never under 14 CSS px: on a small stage it is drawn larger. */
+let EQ_SMALL = "";
+let WORD_FONT = "";
+let WORD = 19;
+let fontScale = 0;
+function setFonts(scale) {
+  if (scale === fontScale) return false;
+  fontScale = scale;
+  const least = Math.ceil(14.4 / scale);
+  WORD = Math.max(19, least);
+  WORD_FONT = `700 ${WORD}px ${FONT}`;
+  EQ_SMALL = `700 ${Math.max(21, least)}px ${FONT}`;
+  return true;
+}
 
 /** The beam's true set: which side is down, never less than can be seen. */
 export function tiltFor(r) {
@@ -98,6 +110,8 @@ export class Stage {
     this.glad = -99;
     this.sorry = -99;
     this.words = "";
+    /** show-clock time the last door began to open; null before that */
+    this.finaleAt = null;
   }
   room(r) {
     let s = this.rooms[r.i];
@@ -543,7 +557,7 @@ function door(ctx, w, r, s, t, dt, view) {
       s.trailW = ctx.measureText(s.trail).width + 28;
     }
     const tx = Math.min(x, r.x0 + ROOM - 12 - s.trailW / 2);
-    tag(ctx, tx, 176, s.trailW, 32, PAL.gold);
+    tag(ctx, tx, 176, s.trailW, WORD + 13, PAL.gold);
     ctx.font = WORD_FONT;
     ctx.fillStyle = "#fff6e0";
     ctx.textAlign = "center";
@@ -556,18 +570,19 @@ function door(ctx, w, r, s, t, dt, view) {
 function boltPlate(ctx, r, t) {
   const cx = r.bx + DOOR_DX - 40;
   r.bolts.forEach((b, i) => {
-    const y = FLOOR - 236 + i * 40;
+    const k = WORD / 19;
+    const y = FLOOR - 236 + i * 40 * k;
     const met = i < r.drawn;
-    tag(ctx, cx, y, 92, 34, met ? PAL.ok : i === r.drawn ? PAL.gold : PAL.muted);
+    tag(ctx, cx, y, 92 * k, 34 * k, met ? PAL.ok : i === r.drawn ? PAL.gold : PAL.muted);
     ctx.font = WORD_FONT;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = met ? PAL.ok : "#fff6e0";
     ctx.fillText(met ? "✓" : `${b.k === "more" ? ">" : "<"} ${b.v}`, cx, y + 1);
     ctx.fillStyle = "#c9932f";
-    ctx.fillRect(cx + 46, y - 6, met ? 6 : 26, 12);
+    ctx.fillRect(cx + 46 * k, y - 6, met ? 6 : 26, 12);
   });
-  if (r.drawn < r.bolts.length && !motion.low) glow(ctx, cx, FLOOR - 236 + r.drawn * 40, 60, "rgba(255,206,110,.6)", motion.calm ? 0.4 : 0.35 + Math.sin(t * 2) * 0.12);
+  if (r.drawn < r.bolts.length && !motion.low) glow(ctx, cx, FLOOR - 236 + r.drawn * 40 * (WORD / 19), 60, "rgba(255,206,110,.6)", motion.calm ? 0.4 : 0.35 + Math.sin(t * 2) * 0.12);
 }
 
 /** Lamps and a gear that come alive once a room is solved, and stay so. */
@@ -594,6 +609,75 @@ function lamps(ctx, r, s, t) {
   }
 }
 
+/* ---------- the last door ---------- */
+/**
+ * The way out of the last vault: a round door held by three bolts, one for each room's
+ * own equation. When the last level is done each equation shows the x that makes it
+ * true, its bolt draws back, and the door rolls aside on the morning.
+ */
+export const FINALE = { bolt: 0.5, step: 0.65, turn: 2.45, roll: 3, open: 3.9, end: 5.4 };
+export const exitDoorX = (w) => w.exit.x + w.exit.w / 2;
+export const isLast = (w) => w.level === LEVELS.length - 1;
+const plates = [];
+function lastDoor(ctx, w, S, t) {
+  const calm = motion.calm;
+  const x = exitDoorX(w);
+  const y = FLOOR - V.ROUND;
+  const age = S.finaleAt === null ? -1 : t - S.finaleAt;
+  const roll = calm ? 0 : inOut(span(age, FINALE.roll, FINALE.open));
+  const open = calm ? span(age, FINALE.roll, FINALE.open) : roll;
+  put(ctx, V.roundFrame(), x - V.ROUND - 26, y - V.ROUND - 26);
+  put(ctx, V.dawn(), x - V.ROUND, y - V.ROUND);
+  // Rolling: it turns exactly as far as it travels.
+  const far = roll * (V.ROUND * 2 + 24);
+  const d = V.roundDoor();
+  if (open < 1 || !calm) {
+    ctx.save();
+    if (calm) ctx.globalAlpha = 1 - open;
+    ctx.translate(x + far, y);
+    ctx.rotate(far / V.ROUND);
+    ctx.drawImage(d.img, -V.ROUND - 4, -V.ROUND - 4, d.w, d.h);
+    const wheel = V.wheel();
+    ctx.rotate(calm ? 0 : inOut(span(age, FINALE.turn, FINALE.roll)) * Math.PI * 1.5);
+    ctx.drawImage(wheel.img, -44, -44, 88, 88);
+    ctx.restore();
+  }
+  for (let i = 0; i < w.rooms.length; i++) {
+    const r = w.rooms[i];
+    const p = (plates[i] ||= {});
+    if (p.init !== r.init || p.x !== r.x) {
+      p.init = r.init;
+      p.x = r.x;
+      p.eq = equationText(r.init.left, r.init.right);
+      p.is = `x = ${r.x}`;
+    }
+    const at = age - FINALE.bolt - i * FINALE.step;
+    const free = at >= 0;
+    const h = WORD * 2 + 28;
+    const py = FLOOR - 300 + i * (h + 12);
+    const px = x + V.ROUND + 108;
+    const drawn = free ? (calm ? 1 : outBack(clamp01(at / 0.3))) : 0;
+    // The bolt runs from the plate into the door's rim.
+    ctx.fillStyle = "#c9932f";
+    ctx.fillRect(px - 100 + drawn * 34, py - 8, 60, 16);
+    ctx.fillStyle = "#f6dda0";
+    ctx.fillRect(px - 100 + drawn * 34, py - 8, 60, 4);
+    tag(ctx, px, py, 146, h, free ? PAL.ok : PAL.gold);
+    if (free && !motion.low) glow(ctx, px, py, 110, "rgba(123,220,143,.8)", calm ? 0.25 : 0.25 + (1 - clamp01(at / 0.7)) * 0.6);
+    ctx.font = WORD_FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff6e0";
+    ctx.fillText(p.eq, px, py - WORD * 0.62);
+    ctx.fillStyle = free ? PAL.ok : "#ffd98a";
+    ctx.fillText(free ? p.is : "x = ?", px, py + WORD * 0.66);
+  }
+  if (open > 0 && !motion.low) {
+    glow(ctx, x, y, 330, "rgba(255,222,150,.8)", open * 0.55);
+    pool(ctx, x, FLOOR + 4, 260, "rgba(255,206,120,.8)", open * 0.5, 0.16);
+  }
+}
+
 /* ---------- the whole frame ---------- */
 const wren = { x: 0, y: 0, face: 1, vx: 0, vy: 0, ground: 1, dash: 0, landed: 99, t: 0, scale: WREN, pose: "", hand: null, look: null, acting: false };
 const orion = { x: 0, y: 0, face: 1, mood: "", t: 0, talk: 0, scale: 1.15 };
@@ -602,11 +686,13 @@ const handAt = { x: 0, y: 0 };
 
 export function draw(ctx, w, t, view) {
   const S = view.stage;
+  if (setFonts(view.scale)) for (const s of S.rooms) if (s) s.print = s.trailOf = null;
   const calm = motion.calm;
   // A new level or a rewind changes the world without events: settle to what it says.
   if (w.level !== S.level || w.tick < S.tick) {
     S.rooms.length = 0;
     S.glad = S.sorry = -99;
+    S.finaleAt = null;
     S.t = t;
   }
   S.level = w.level;
@@ -629,7 +715,9 @@ export function draw(ctx, w, t, view) {
   }
 
   const e = w.exit;
-  if (e.x < right) {
+  if (isLast(w)) {
+    if (e.x - V.ROUND < right) lastDoor(ctx, w, S, t);
+  } else if (e.x < right) {
     if (!motion.low) glow(ctx, e.x + e.w / 2, FLOOR - 80, 200, "rgba(255,214,140,.8)", w.rooms.every(allSolved) ? 0.8 : 0.35);
     put(ctx, V.exitArch(), e.x - 13, FLOOR - 174);
   }
@@ -678,7 +766,7 @@ export function draw(ctx, w, t, view) {
   wren.t = t;
   wren.acting = view.acting;
   // The world waits while a console is open, so Wren comes to a stop instead of freezing mid-stride.
-  if (view.acting && p.ground) wren.vx = 0;
+  if (view.still && p.ground) wren.vx = 0;
   const busy = Math.abs(wren.vx) > 0.4 || !p.ground;
   wren.pose = busy ? (w.carry ? "carry" : "") : t - S.glad < 2.2 ? "celebrate" : t - S.sorry < 2 ? "worry" : w.carry ? "carry" : view.acting ? "operate" : "";
   if (wren.pose === "operate") {
@@ -686,8 +774,18 @@ export function draw(ctx, w, t, view) {
     handAt.y = py - 56;
     wren.hand = handAt;
   } else wren.hand = null;
+  if (S.finaleAt !== null) {
+    const age = t - S.finaleAt;
+    wren.vx = 0;
+    wren.pose = age > FINALE.open ? "celebrate" : "";
+  }
   lookAt.x = here.bx + (t - S.sorry < 3 ? -Math.sign(S.room(here).a) * PAN_DX : 0);
   lookAt.y = t - S.sorry < 3 ? FLOOR - 40 : PIVOT - 60;
+  if (S.finaleAt !== null) {
+    lookAt.x = exitDoorX(w) + 60;
+    lookAt.y = FLOOR - 180;
+    wren.face = 1;
+  }
   wren.look = busy ? null : lookAt;
   if (view.title) {
     wren.x = here.bx + 84;

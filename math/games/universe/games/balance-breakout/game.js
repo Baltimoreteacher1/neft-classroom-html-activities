@@ -17,7 +17,7 @@ import { define, UniverseGame } from "../../runtime/shell.js";
 import { choice, hotBar, notice, wholeField } from "./field.js";
 import { createWorld, DOOR_DX, FLOOR, LEVELS, PAN_DX, TOOL_DX } from "./levels.js";
 import { isolated, known, nextMove, readEquation, units } from "./math.js";
-import { draw, drawBackdrop, Stage } from "./render.js";
+import { draw, drawBackdrop, exitDoorX, FINALE, isLast, Stage } from "./render.js";
 import {
   CRANE_MAX,
   currentRoom,
@@ -42,7 +42,11 @@ const SHEET = `
 .frame[data-view=wide] .toast{left:auto;right:16px;top:76px;transform:none;animation:none}
 .frame[data-view=wide] .objective{max-width:37cqw}
 .frame[data-view=stack] .toast{top:calc(var(--sy) + var(--sh) * .76)}
+/* Phone on its side: the notice goes in the column under the objective, clear of the stage. */
+.frame[data-view=side] .toast{left:8px;right:auto;top:54%;transform:none;animation:none;width:calc(var(--sx) - 14px);padding:6px 8px;font-size:14px;line-height:1.25;text-align:center}
 .frame:has(.panel:not([hidden])) .toast{display:none}
+.frame[data-closing] :is(.objective,.tools,.prompt,.toast){display:none}
+.frame[data-closing] .touch{visibility:hidden}
 /* Nothing under 14 px. */
 .objective small,.node small,small{font-size:14px}
 .tools button,.prompt{font-size:clamp(14px,1.6cqw,16px)}
@@ -54,6 +58,15 @@ const SHEET = `
 :host([data-contrast]) .bar{background:#000;border-color:#fff;color:#fff;text-shadow:none;box-shadow:none}
 `;
 const OPS = { "+": "opPlus", "-": "opMinus", "*": "opTimes", "/": "opShare" };
+/** What Ori says on the way in, where a vault has its own idea. */
+const HELLO = {
+  lockmaker: "helloMake",
+  "clue-forge": "helloForge",
+  "far-side": "helloFar",
+  backfire: "helloBackfire",
+  "press-room": "helloPress",
+  overload: "helloOverload",
+};
 /** How long the camera stays on the balance after something happens to it. */
 const WATCH = 3.2;
 
@@ -189,7 +202,7 @@ class BalanceBreakout extends UniverseGame {
         visible:
           "the beam stays level, or tips and jams the lock; a machine given a result the pans do not make does not run",
         evidence:
-          "accuracy decision per move; tag equation-not-inverse-operation for a valid but backwards move",
+          "accuracy decision per move that brings x closer, or that the pans refuse; a legal move that does not help is shown, not marked",
       },
       {
         id: "isolate-x",
@@ -305,9 +318,98 @@ class BalanceBreakout extends UniverseGame {
 
   // ---------- level select: lessons first, then that lesson's three levels ----------
   openVeil(node, cls = "") {
+    if (this.closing && this.mode === "done") {
+      this.closing.card = [node, cls];
+      return;
+    }
     if (cls === "title") node.querySelector('[role="group"]')?.replaceWith(this.levelPicker());
     if (this.mode === "done") node.querySelector(".row")?.append(this.newButton());
     super.openVeil(node, cls);
+  }
+
+  // ---------- the last door ----------
+  /** Everything is saved and reported first; the last level then shows its door open before the card. */
+  completeLevel() {
+    if (this.mode === "done") return;
+    const last = isLast(this.world);
+    if (last) this.closing = { card: null };
+    super.completeLevel();
+    if (last) this.finale();
+  }
+
+  /** While the door opens nothing covers the stage. */
+  measureCover() {
+    super.measureCover();
+    if (!this.closing) return;
+    this.camera.cover.r = this.camera.cover.b = 0;
+    this.$("frame").style.setProperty("--cover", "0px");
+  }
+
+  finale() {
+    // Only Ori's line stays of what lies over the picture.
+    this.$("frame").toggleAttribute("data-closing", true);
+    this.$("hud").hidden = false;
+    this.measureCover();
+    const t0 = this.show.t;
+    const x = exitDoorX(this.world);
+    this.stage.finaleAt = t0;
+    this.canvas.focus({ preventScroll: true });
+    const F = FINALE;
+    const marks = this.world.rooms.map((_r, i) => [
+      F.bolt + i * F.step,
+      () => {
+        this.audio.sfx("lock");
+        this.camera.kick(2);
+        this.fx.burst("spark", x + 134, FLOOR - 300 + i * 78, { count: 12, speed: 170, color: 4, angle: Math.PI, spread: 1.8 });
+      },
+    ]);
+    marks.push(
+      [F.turn, () => this.audio.sfx("creak")],
+      [
+        F.roll,
+        () => {
+          this.audio.sfx("heavy");
+          this.camera.kick(5);
+          this.fx.burst("dust", x, FLOOR - 6, { count: 14, speed: 120, spread: 2.8, size: 9 });
+        },
+      ],
+      [
+        F.open,
+        () => {
+          this.audio.sfx("discover");
+          this.fx.burst("confetti", x, FLOOR - 200, { count: 46, speed: 260, spread: 3 });
+          this.say("ori", this.t("finale"), "celebrate");
+        },
+      ],
+    );
+    this.cues.play(t0, marks);
+    const skip = (e) => {
+      if (e.type === "keydown" && (e.repeat || !["Enter", "Space", "Escape"].includes(e.code))) return;
+      this.endFinale();
+    };
+    this.closing.skip = skip;
+    this.addEventListener("keydown", skip);
+    this.addEventListener("pointerdown", skip);
+    const run = this.closing;
+    this.later(F.end, () => this.closing === run && this.endFinale());
+  }
+
+  /** Show the card that waited for the door. */
+  endFinale() {
+    const { card, skip } = this.closing || {};
+    if (!card) return;
+    this.closing = null;
+    this.$("frame").toggleAttribute("data-closing", false);
+    this.$("hud").hidden = true;
+    this.measureCover();
+    this.removeEventListener("keydown", skip);
+    this.removeEventListener("pointerdown", skip);
+    // Skipped: the door is simply open, and nothing more goes off behind the card.
+    this.stage.finaleAt = Math.min(this.stage.finaleAt, this.show.t - FINALE.end);
+    this.cues.clear?.();
+    this.caption = null;
+    this.$("caption").hidden = true;
+    this.openVeil(...card);
   }
 
   newButton() {
@@ -370,6 +472,11 @@ class BalanceBreakout extends UniverseGame {
     const w = this.world;
     const r = currentRoom(w);
     const { viewW, viewH } = this.camera;
+    if (this.stage.finaleAt !== null) {
+      // The door and its three plates; then, on a phone, as much of them as the card leaves.
+      const top = this.view.mode === "stack" ? (this.closing ? 0 : 100) : null;
+      return { x: exitDoorX(w) + 78, y: top === null ? f.y : top + viewH * 0.56, face: 0 };
+    }
     if (this.mode === "panel") {
       const top = this.view.mode === "stack" ? 97 : 0;
       const slack = this.camera.cover.b ? 0 : 28;
@@ -396,7 +503,8 @@ class BalanceBreakout extends UniverseGame {
   }
 
   bounds(w) {
-    return { x: 0, y: 0, w: w.w, h: w.h };
+    // The last door is wider than the way out of the other vaults.
+    return { x: 0, y: 0, w: w.w + (isLast(w) ? 210 : 0), h: w.h };
   }
 
   drawBackdrop(ctx, cam, w, t) {
@@ -414,7 +522,9 @@ class BalanceBreakout extends UniverseGame {
     v.cam = this.camera;
     v.fx = this.fx;
     v.lit = this.save.completed;
+    v.scale = this.view.scale;
     v.acting = this.mode === "panel";
+    v.still = v.acting || this.mode === "done";
     v.title = this.mode === "title";
     v.oriMood = this.oriMood;
     v.talk = this.caption?.who === "ori";
@@ -424,7 +534,7 @@ class BalanceBreakout extends UniverseGame {
   onLevelStart() {
     this.said = {};
     const r = this.world.rooms[0];
-    const hello = r.mode === "make" ? "helloMake" : r.mode === "forge" ? "helloForge" : r.balloons ? "helloBalloons" : r.racks.length ? "hello" : "helloSolve";
+    const hello = HELLO[this.level.id] || (r.racks.length ? "hello" : "helloSolve");
     this.recallTries();
     this.refreshHud();
     this.say("ori", this.t(hello), "curious");
@@ -566,7 +676,8 @@ class BalanceBreakout extends UniverseGame {
 
   /** The hint ladder: the method after one miss, one step (never its result) after two. */
   hints(r) {
-    if (r.solved || !r.misses) return null;
+    const tries = (r.misses || 0) + (r.tried || 0);
+    if (r.solved || !tries) return null;
     const out = el("div.stack", { "aria-live": "polite" });
     const show = (name, text) => () => {
       this.support(name);
@@ -591,7 +702,7 @@ class BalanceBreakout extends UniverseGame {
         "div.row",
         null,
         action(this.t("hintMethod"), show("method-hint", method)),
-        r.misses > 1 ? action(this.t("hintStep"), show("worked-step", step)) : null,
+        tries > 1 ? action(this.t("hintStep"), show("worked-step", step)) : null,
       ),
       out,
     );
@@ -1000,13 +1111,21 @@ class BalanceBreakout extends UniverseGame {
   onEvent(e) {
     const w = this.world;
     this.stage.event(e, w, this.show.t);
-    if (e.type === "outcome" || e.type === "tilt" || e.type === "solved" || e.type === "swap" || e.type === "crane") this.watchUntil = this.show.t + WATCH;
+    if (e.type === "outcome" || e.type === "tilt" || e.type === "solved" || e.type === "swap" || e.type === "crane" || e.type === "note") this.watchUntil = this.show.t + WATCH;
     const live = this.mode !== "replay";
     switch (e.type) {
       case "outcome":
         if (!live) break;
         if (!e.ok) this.noteTries();
         else if (e.key === "forgeOk") this.keepRoom("forged");
+        break;
+      case "note":
+        // Legal, or true: the picture shows what it did, and no miss goes on the record.
+        this.say("wren", this.t(e.key, e.vars), "curious");
+        this.announce();
+        if (!live) break;
+        this.timeline.resolve({ ok: true, key: e.key, vars: e.vars });
+        this.persist();
         break;
       case "complete":
         // A level played to its end starts with a clean slate next time.
