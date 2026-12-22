@@ -15,8 +15,8 @@ import { SPOT, spot } from "./food.js";
 import { createWorld, FLOOR, LEVELS, STATIONS } from "./levels.js";
 import { F, parse, text } from "./math.js";
 import { ASKS, setOut, tooMany, typed } from "./orders.js";
-import { draw, drawBackdrop, drawing, Stage } from "./render.js";
-import { mechanicOf, missesOn, order, rules } from "./rules.js";
+import { CLEAR, draw, drawBackdrop, drawing, FEAST, feastSpot, Stage } from "./render.js";
+import { isFinale, mechanicOf, missesOn, order, rules } from "./rules.js";
 import { STRINGS } from "./strings.js";
 import { TANK } from "./truck.js";
 import { cookNote, hint, NOUNS, say, ticket, word } from "./words.js";
@@ -37,12 +37,27 @@ const SHEET = `
 .numpad .wide{grid-column:span 2}
 .chalked{margin:0;padding:8px 14px;background:linear-gradient(160deg,#1e4440,#10302f);border:3px solid #9a6a3e;border-radius:6px;color:#f4ecd8;font-weight:700;font-size:1.1em}
 .chalked small{display:block;color:var(--gold);font-size:15px}
-.panel canvas.drawn{position:static;display:block;width:100%;max-width:300px;height:auto;aspect-ratio:25/14;margin:0 auto;border:3px solid #9a6a3e;border-radius:6px;background:#17393a}
+.entries{display:grid;gap:8px}
+.frame[data-view=stack] .entries,.frame[data-view=side] .entries{grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:end}
+.frame[data-view=stack] .numpad,.frame[data-view=side] .numpad{margin-top:10px}
+.frame[data-view=stack] .entries .entry,.frame[data-view=side] .entries .entry{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.frame[data-view] .entry span{line-height:1.15}
+.frame[data-view=stack] .entry span,.frame[data-view=side] .entry span{grid-column:1/-1;font-size:15px}
+.frame[data-view=stack] .entry b,.frame[data-view=side] .entry b{min-width:0;font-size:14px}
+.frame[data-view=stack] .entry input,.frame[data-view=side] .entry input{min-height:44px}
+.frame[data-view=stack] .chalked,.frame[data-view=side] .chalked{padding:3px 10px;border-width:2px;font-size:16px}
+.frame[data-view=stack] .tip,.frame[data-view=side] .tip{padding:2px 8px;font-size:15px;line-height:1.25}
+.frame[data-view=stack] .say:empty,.frame[data-view=side] .say:empty{display:none}
+.panel canvas.drawn{position:static;display:block;width:100%;max-width:300px;height:auto;aspect-ratio:250/106;margin:0 auto;border:3px solid #9a6a3e;border-radius:6px;background:#17393a}
+.frame[data-view=stack] .panel canvas.drawn,.frame[data-view=side] .panel canvas.drawn{max-width:236px;border-width:2px}
 .order{margin:0;font-size:1.1em;font-weight:700}
 .say{min-height:1.4em;margin:0;color:#ffb08f;font-weight:700}
 .tip{margin:0;border-left:4px solid var(--teal);padding:4px 10px;background:#0b2636}
 :host([data-contrast]) .entry input,:host([data-contrast]) .chalked,:host([data-contrast]) .tip{background:#000;color:#fff}
 `;
+
+/** How far from the station the cook can still reach the lever. */
+const REACH = 120;
 
 class FractionFoodTruck extends UniverseGame {
   static def = {
@@ -135,11 +150,15 @@ class FractionFoodTruck extends UniverseGame {
   }
 
   // ---------- fresh numbers ----------
-  /** 0: the hand-written line. A level played again, or a page opened with ?seed, has its own. */
+  /**
+   * Which line of customers this student gets: their own device picks it, so answers cannot
+   * be passed along, and ?seed= picks the same line for everyone. Played again, it is new.
+   */
   runOf(index) {
-    const n = this.save.objects?.runs?.[LEVELS[index].id] | 0;
+    const n = this.save.objects.runs?.[LEVELS[index].id] | 0;
     const given = new URLSearchParams(location.search).has("seed");
-    return n || given ? (this.seed % 9973) + n + 1 : 0;
+    this.save.objects.device ||= (crypto.getRandomValues(new Uint32Array(1))[0] >>> 8) + 1;
+    return (given ? (this.seed % 9973) + 1 : this.save.objects.device) + n;
   }
 
   bump(id) {
@@ -156,17 +175,49 @@ class FractionFoodTruck extends UniverseGame {
   startLevel(index, checkpoint = null) {
     // Numbers that have been tried do not come back: starting over keeps the ideas only.
     const { id, lesson } = LEVELS[index];
+    this.met = new Set();
     if (!checkpoint) {
+      this.settle();
       if (this.save.objects.seen?.[id]) this.bump(id);
       this.save.checkpoint = null;
     }
     openDoor(this.save, lesson, false);
     super.startLevel(index, checkpoint);
+    // A pour that is come back to has no turning point of its own: it is judged on this one.
+    const w = this.world;
+    this.pendingMeta = w.serving ? { id: this.timeline.head, mechanic: mechanicOf(order(w)), support: w.misses ? "retry" : undefined } : null;
+  }
+
+  /**
+   * An order counts from the moment the lever is pulled. When the student leaves in the
+   * middle of a pour, and not to come back to it, the pour is finished here and recorded.
+   */
+  settle() {
+    const cp = this.save.checkpoint;
+    if (!cp?.snapshot || !LEVELS[cp.level]) return null;
+    const w = JSON.parse(cp.snapshot);
+    if (!w.serving) return null;
+    const support = w.misses ? "retry" : undefined;
+    const slot = w.current;
+    const ev = [];
+    for (let i = 0; w.serving && i < 2000; i++) rules.step(w, 0, 0, ev);
+    const e = ev.find((x) => x.type === "outcome");
+    this.save.checkpoint = null;
+    if (!e) return null;
+    this.evidence.decision(LEVELS[cp.level].id, e.lesson, e.mechanic, e.ok, { support, misconception: e.misconception, detail: e.detail });
+    return { ...e, slot };
   }
 
   completeLevel() {
     if (this.mode !== "done") openDoor(this.save, this.level.lesson, true);
     super.completeLevel();
+  }
+
+  /** The save at the start of a pour, or for a new customer, makes no sound. */
+  handle(e) {
+    if (e.type !== "checkpoint" || !e.quiet) return super.handle(e);
+    this.save.checkpoint = { level: this.levelIndex, id: e.id, snapshot: this.subject.snapshot() };
+    this.persist();
   }
 
   /** Every order is saved quietly: a toast would cover the counter. */
@@ -228,13 +279,14 @@ class FractionFoodTruck extends UniverseGame {
     const f = super.aim();
     const w = this.world;
     const o = order(w);
-    if (Math.abs(w.p.x + w.p.w / 2 - STATIONS.serve) > 70) return f;
+    if (isFinale(w) && this.mode === "play") return this.view.mode === "wide" ? { x: 780, y: f.y - 14, face: 0 } : { x: 940, y: f.y, face: 0 };
+    if (Math.abs(w.p.x + w.p.w / 2 - STATIONS.serve) > REACH) return f;
     const onBoard = o && (this.groups || o.kind === "ladle" || o.kind === "model" || cookNote(o, w.food, "en"));
     if (this.view.mode === "wide") return { x: this.mode === "panel" && onBoard ? 520 : 676, y: f.y - 14, face: 0 };
     // A phone cannot hold it all: the board while the numbers are typed, then the vessel
     // with every serving beside it.
     if (this.mode === "panel") return { x: onBoard ? 430 : 690, y: f.y, face: 0 };
-    const shown = w.serving || (w.last && (!w.last.ok || this.show.t - this.stage.at < 3.4) ? w.last : null);
+    const shown = w.serving || (w.last && (!w.last.ok || this.show.t - this.stage.at < CLEAR) ? w.last : null);
     if (shown) return { x: shown.fill ? 690 : 836, y: f.y, face: 0 };
     return { x: o && setOut(o) ? 836 : 690, y: f.y, face: 0 };
   }
@@ -262,7 +314,7 @@ class FractionFoodTruck extends UniverseGame {
     if (this.wordsLang !== this.lang || this.wordsFood !== w.food) {
       this.wordsLang = this.lang;
       this.wordsFood = w.food;
-      this.words = Object.fromEntries(["ticket", "groups", "left", "noteTitle", "drawing"].map((k) => [k, this.t(k)]));
+      this.words = Object.fromEntries(["ticket", "groups", "left", "noteTitle", "drawing", "sign"].map((k) => [k, this.t(k)]));
       this.amounts.clear();
       this.notes = new WeakMap();
     }
@@ -355,14 +407,20 @@ class FractionFoodTruck extends UniverseGame {
   }
 
   /** Going back to before an order that was tried meets a customer with other numbers. */
-  onRewind(node) {
+  onRewind() {
     this.audio.machine("pump", false, { quiet: true });
     this.groups = false;
     this.stage.reset(this.world);
-    if (node.action?.type !== "serve") return;
+    // A pour that was cut short is judged first, on its own turning point.
+    const cut = this.settle();
+    const w = this.world;
+    if (w.serving || !order(w)) return;
     const { nodes } = this.timeline;
-    const missed = nodes.filter((n) => n.action?.type === "serve" && n.action.slot === node.action.slot && n.outcome && !n.outcome.ok).length;
-    this.act("New numbers", "Números nuevos", { type: "renumber", salt: nodes.length, missed });
+    const served = nodes.filter((n) => n.action?.type === "serve");
+    const open = served.findLast((n) => !n.outcome);
+    if (cut && open) this.timeline.resolve({ ok: cut.ok, key: cut.key, vars: cut.vars }, open.id);
+    const missed = served.filter((n) => n.action.slot === w.current && n.outcome && !n.outcome.ok).length;
+    this.act("New numbers", "Números nuevos", { type: "renumber", salt: nodes.length, missed, used: [...this.met] });
     this.stage.reset(this.world);
   }
 
@@ -379,9 +437,15 @@ class FractionFoodTruck extends UniverseGame {
     const o = order(w);
     if (!o) return this.t("objDone");
     if (w.serving) return this.t("objServing");
+    if (this.cheering()) return this.t("objServed");
     // On a phone the ticket can be out of the picture, so the bar on top carries it.
     if (this.view.mode !== "wide" && !w.lost) return ticket(o, w.food, this.lang).join(" ");
     return this.t(w.lost ? "objBack" : w.misses && w.need === 1 ? "objMore" : "objOrder", { i: w.current + 1, n: w.orders.length });
+  }
+
+  /** The last order is still on the counter, and its ticket on the clip. */
+  cheering() {
+    return !!this.world.last?.ok && this.show.t - this.stage.at < CLEAR;
   }
 
   describe(w) {
@@ -406,7 +470,7 @@ class FractionFoodTruck extends UniverseGame {
     const o = order(w);
     if (w.serving || !o || !w.p.ground) return null;
     const px = w.p.x + w.p.w / 2;
-    if (Math.abs(px - STATIONS.serve) < 70) return { id: `serve${w.slip}${w.lost}`, type: "serve", what: this.t(w.lost ? "useNext" : "useServe") };
+    if (Math.abs(px - STATIONS.serve) < REACH) return { id: `serve${w.slip}${w.lost}`, type: "serve", what: this.t(w.lost ? "useNext" : "useServe") };
     // The measuring board is help, so it opens only after a miss.
     if (Math.abs(px - STATIONS.pantry) < 70 && !w.lost && missesOn(w) > 0 && ["count", "full", "top"].includes(o.kind))
       return { id: "pantry", type: "pantry", what: this.t("usePantry") };
@@ -422,6 +486,8 @@ class FractionFoodTruck extends UniverseGame {
 
   interact(s) {
     if (s.type === "pantry") return this.groupsConsole();
+    // Whoever is ready early clears the counter early.
+    this.stage.clear();
     if (this.world.lost) this.act("Next customer", "Siguiente cliente", { type: "next" });
     this.serveConsole(order(this.world));
   }
@@ -456,8 +522,14 @@ class FractionFoodTruck extends UniverseGame {
     return [this.t(name, vars), unit];
   }
 
+  /** At a finger's screen the stage shows the ticket and the board: the panel is for typing. */
   serveConsole(o) {
     const touch = this.coarse.matches;
+    const wide = this.view.mode === "wide";
+    // Three boxes side by side: the question above a count already names the unit.
+    const crowded = !wide && ASKS[o.kind].length > 2;
+    // The bar on top carries the ticket on a phone: it changes with the customer.
+    this.refreshHud();
     this.openPanel(this.t("serveTitle"), (body) => {
       const inputs = [];
       let into = null;
@@ -515,7 +587,10 @@ class FractionFoodTruck extends UniverseGame {
           "aria-label": unit ? `${label} (${unit})` : label,
           on: {
             input: quiet,
-            focus: () => (into = input),
+            focus: () => {
+              into = input;
+              input.scrollIntoView({ block: "nearest" });
+            },
             keydown: (e) => {
               if (e.key !== "Enter") return;
               const next = inputs.slice(i + 1).find((x) => x.tagName === "INPUT" && !x.value);
@@ -525,16 +600,18 @@ class FractionFoodTruck extends UniverseGame {
           },
         });
         inputs[i] = input;
-        return el("label.entry", null, el("span", null, label), input, el("b", null, unit));
+        return el("label.entry", null, el("span", null, label), input, crowded && is !== "amount" ? null : el("b", null, unit));
       });
       const note = cookNote(o, this.food, this.lang);
+      const typedRows = rows.filter((r) => r.tagName === "LABEL");
       body.append(
-        el("p.order", null, ticket(o, this.food, this.lang).filter((l) => !rows.some((r) => r.textContent.startsWith(l))).join(" ")),
+        wide ? el("p.order", null, ticket(o, this.food, this.lang).join(" ")) : null,
         o.kind === "model" ? this.drawnOrder(o) : null,
-        note ? el("p.chalked", null, el("small", null, this.t("noteTitle")), note.join(this.view.mode === "wide" || note.length < 3 ? "  ·  " : " · ")) : null,
+        note ? el("p.chalked", null, wide ? el("small", null, this.t("noteTitle")) : null, note.join(" · ")) : null,
         this.tip(o),
-        ...rows,
-        touch ? this.numpad(() => into || inputs.find((x) => x.tagName === "INPUT"), quiet) : el("p.muted", null, this.t("howType")),
+        ...rows.filter((r) => r.tagName !== "LABEL"),
+        el("div.entries", { style: `--n:${typedRows.length}` }, typedRows),
+        touch ? this.numpad(() => into || inputs.find((x) => x.tagName === "INPUT"), quiet) : wide ? el("p.muted", null, this.t("howType")) : null,
         say,
         action(this.t("serveGo"), send, ".primary"),
       );
@@ -544,7 +621,7 @@ class FractionFoodTruck extends UniverseGame {
   }
 
   numpad(target, quiet) {
-    const pad = el("div.numpad", { role: "group", "aria-label": this.t("keypad") });
+    const pad = el("div.numpad", { "data-keys": "", role: "group", "aria-label": this.t("keypad") });
     const name = { "⌫": "erase", "␣": "space", "/": "slash" };
     for (const k of ["1", "2", "3", "4", "5", "/", "⌫", "6", "7", "8", "9", "0", "␣"])
       pad.append(
@@ -570,10 +647,10 @@ class FractionFoodTruck extends UniverseGame {
 
   /** The customer's drawing, close at hand. */
   drawnOrder(o) {
-    const c = el("canvas.drawn", { width: 500, height: 280, role: "img", "aria-label": this.barWords(o) });
+    const c = el("canvas.drawn", { width: 500, height: 212, role: "img", "aria-label": this.barWords(o) });
     const g = c.getContext("2d");
     g.scale(2, 2);
-    g.translate(-183, -168);
+    g.translate(-183, -199);
     drawing(g, o, this.food, this.picture);
     return c;
   }
@@ -590,6 +667,10 @@ class FractionFoodTruck extends UniverseGame {
   onEvent(e) {
     switch (e.type) {
       case "serve":
+        // From here on the order is used: starting over, now or after a reload, brings new ones.
+        this.save.objects.seen ||= {};
+        this.save.objects.seen[this.level.id] = 1;
+        for (const k of this.world.used || []) this.met.add(k);
         this.stage.serve(this.show.t);
         this.audio.sfx("lock", 1, this.audio.at(STATIONS.serve + 64, this.camera));
         if (this.world.food !== "pizza") this.pump(0);
@@ -601,8 +682,6 @@ class FractionFoodTruck extends UniverseGame {
       case "outcome":
         this.stage.outcome(e, this.show.t);
         this.audio.machine("pump", false);
-        this.save.objects.seen ||= {};
-        this.save.objects.seen[this.level.id] = 1;
         if (e.ok) this.orderUp();
         else this.letDown();
         if (!e.ok) {
@@ -610,13 +689,22 @@ class FractionFoodTruck extends UniverseGame {
             this.said.next = 1;
             this.later(4.6, () => this.mode === "play" && this.world.lost && this.say("ori", this.t("nextOne"), "thinking"));
           }
-        } else if (this.world.misses) this.later(3, () => this.mode === "play" && !this.world.serving && this.say("ori", this.t("oneMore"), "happy"));
-        else if (!this.level.extra && order(this.world)) {
-          if (e.key === "served") this.later(4.2, () => this.askOnce("count"));
-          if (e.key === "servedShare") this.later(4.2, () => this.askOnce("share"));
+        } else {
+          if (this.world.misses) this.later(3, () => this.mode === "play" && !this.world.serving && this.say("ori", this.t("oneMore"), "happy"));
+          const ask = this.level.extra || this.world.misses ? "" : { served: "count", servedShare: "share" }[e.key];
+          if (!order(this.world)) return;
+          if (ask && !this.asked[ask]) this.later(4.2, () => this.askOnce(ask));
+          else this.later(CLEAR + 0.3, () => this.nextUp());
         }
         break;
     }
+  }
+
+  /** The next customer orders at once: a cook who stayed at the station only has to work it out. */
+  nextUp() {
+    const w = this.world;
+    if (this.mode !== "play" || w.serving || w.lost || !order(w) || Math.abs(w.p.vx) > 0.5) return;
+    if (this.interactable(w)?.type === "serve") this.serveConsole(order(w));
   }
 
   /** The pump runs while food moves, a little higher as the vessel empties, over the bowl it fills. */
@@ -657,6 +745,7 @@ class FractionFoodTruck extends UniverseGame {
   orderUp() {
     const n = this.world.last.got.length;
     const all = !order(this.world);
+    if (isFinale(this.world)) this.feast();
     const party = (count) => {
       for (const x of [812, 934, 1058]) this.fx.burst("confetti", x, 300, { count, speed: 230, spread: 2 });
     };
@@ -675,6 +764,27 @@ class FractionFoodTruck extends UniverseGame {
         if (all) party(18);
       }],
     ]);
+  }
+
+  /** The last order of the last level: every food of the night goes out, and the street cheers. */
+  feast() {
+    const marks = [[2.2, () => this.say("wren", this.t("finale"), "celebrate")]];
+    for (let i = 0; i < 5; i++)
+      marks.push([FEAST.from + FEAST.gap * i + 0.5, () => {
+        feastSpot(i);
+        this.fx.burst("spark", SPOT.x, SPOT.y - 44, { count: 9, speed: 190, color: i % 3, spread: 2.2 });
+        this.audio.sfx("success", 0.5, this.audio.at(SPOT.x, this.camera));
+      }]);
+    for (let i = 0; i < 7; i++)
+      marks.push([3 + i * 0.66, () => {
+        const x = 800 + ((i * 137) % 320);
+        const y = 214 + ((i * 53) % 60);
+        this.fx.burst("ring", x, y, { count: 1, speed: 0, color: i % 3 });
+        this.fx.burst("confetti", x, y, { count: 16, speed: 260, spread: 6.3 });
+        this.fx.burst("spark", x, y, { count: 12, speed: 240, color: (i + 1) % 3, spread: 6.3 });
+        this.audio.sfx("steam", 0.4, this.audio.at(x, this.camera));
+      }]);
+    for (const [at, run] of marks) this.later(at, run);
   }
 
   /** Not right: the machine says so with its whole body. */

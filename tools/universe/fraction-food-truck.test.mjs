@@ -18,6 +18,7 @@ import {
   createWorld,
   LEVELS,
   pool,
+  same,
 } from "../../math/games/universe/games/fraction-food-truck/levels.js";
 import {
   add,
@@ -41,7 +42,12 @@ import {
   slipIn,
   tooMany,
 } from "../../math/games/universe/games/fraction-food-truck/orders.js";
-import { BOW, order, rules } from "../../math/games/universe/games/fraction-food-truck/rules.js";
+import {
+  BOW,
+  FINALE,
+  order,
+  rules,
+} from "../../math/games/universe/games/fraction-food-truck/rules.js";
 import { STRINGS } from "../../math/games/universe/games/fraction-food-truck/strings.js";
 import {
   cookNote,
@@ -89,14 +95,15 @@ for (const no of ["", " ", "0", "-2", "3/0", "a", "1/", "/2", "1 2", "3/4/5"])
 
 // ---------- the levels ----------
 assert.equal(LEVELS.length, 15);
+const lineOf = (l) => createWorld(LEVELS.indexOf(l), 1, 1).orders;
 for (const l of LESSONS)
   assert.equal(CATALOG.filter((x) => x.lesson === l).length, 3, `three levels for ${l}`);
 assert.equal(
-  new Set(LEVELS.flatMap((l) => l.slots.map((s) => s.first.kind))).size,
+  new Set(LEVELS.flatMap((l) => lineOf(l).map((o) => o.kind))).size,
   Object.keys(ASKS).length,
   "every kind of order is played",
 );
-const kindsOf = (l) => [...new Set(l.slots.map((s) => s.first.kind))].join();
+const kindsOf = (l) => [...new Set(lineOf(l).map((o) => o.kind))].join();
 for (const l of LESSONS) {
   const ids = LEVELS.filter((x) => x.lesson === l);
   assert.equal(new Set(ids.map(kindsOf)).size, 3, `${l}: each level asks for something else`);
@@ -169,7 +176,6 @@ function lookAt(o, food, where) {
     assert.ok(plan(o, a).ok, `${where} is accepted`);
     assert.equal(slipIn(o, a), undefined);
   }
-  if (o.kind === "check" && o.right) assert.equal(o.cook, v(right[0].count));
   const key = food + JSON.stringify(o);
   if (seen.has(key)) return;
   seen.add(key);
@@ -180,9 +186,17 @@ function lookAt(o, food, where) {
     for (const s of [facts, ask, ...hints, ...note]) plain(s, where);
     for (const h of hints)
       assert.ok(sentences(h) <= 2, `${where}: a hint is two sentences at most: ${h}`);
+    assert.ok(
+      sentences(`${facts} ${ask}`) <= 2,
+      `${where}: a ticket is two at most: ${facts} ${ask}`,
+    );
+    // The second hint is a step: no number in it, top and bottom of a fraction included, is
+    // a count that has to be found. "2 cups is 6/3 cups" said 6 bowls of 1/3 cup.
+    for (const n of (hints[1].match(/\d+/g) || []).map(Number))
+      assert.ok(!hidden.some((h) => eq(h, F(n))), `${where}: the hint prints ${n}: ${hints[1]}`);
     assert.notEqual(hints[0], hints[1]);
     // Nothing on paper, on the board or in the help is what has to be worked out.
-    for (const s of [facts, ask, ...hints, ...(o.right ? [] : note)])
+    for (const s of [facts, ask, ...hints, ...note])
       for (const n of numbers(s))
         assert.ok(!hidden.some((h) => eq(h, n)), `${where} gives away ${text(n)}: ${s}`);
     // Amounts carry a unit.
@@ -217,7 +231,7 @@ function lookAt(o, food, where) {
 }
 for (const [i, L] of LEVELS.entries()) {
   const lines = new Set();
-  for (let run = 0; run <= SEEDS; run++) {
+  for (let run = 1; run <= SEEDS; run++) {
     const w = createWorld(i, 1, run);
     assert.deepEqual(createWorld(i, 1, run), w, "the same numbers for the same run");
     lines.add(JSON.stringify(w.orders));
@@ -265,7 +279,7 @@ for (const [food, wrong] of [
 ])
   for (const lang of ["en", "es"])
     for (const L of LEVELS.filter((l) => l.food === food))
-      for (const { first: o } of L.slots)
+      for (const o of lineOf(L))
         for (const a of [answers(o)[0], { ...answers(o)[0], [ASKS[o.kind].at(-1)[0]]: F(1) }])
           assert.doesNotMatch(
             [...ticket(o, food, lang), say(plan(o, a).key, plan(o, a).vars, food, lang)].join(" "),
@@ -314,7 +328,7 @@ for (let i = 0; i < LEVELS.length; i++) {
     const e = [];
     rules.step(w, 0, 0, e);
     done = e.some((x) => x.type === "complete");
-    assert.ok(ticks < 400);
+    assert.ok(ticks <= FINALE);
   }
   assert.ok(ticks >= BOW - 1 && BOW >= 120, "two seconds at least for the last order");
 }
@@ -323,6 +337,12 @@ for (let i = 0; i < LEVELS.length; i++) {
   const w = createWorld(0, 1);
   const ev = [];
   rules.apply(w, { type: "serve", answer: { count: F(4) } }, ev);
+  // Leaving in the middle of the pour does not bring the order back: it is saved as used.
+  assert.ok(
+    ev.some((e) => e.type === "checkpoint") && JSON.parse(JSON.stringify(w)).serving,
+    "saved the moment the pour starts",
+  );
+  ev.length = 0;
   for (let i = 0; i < 400 && w.serving; i++) rules.step(w, 0, 0, ev);
   assert.equal(ev.filter((e) => e.type === "ladle").length, 4 + 0);
   assert.ok(
@@ -353,6 +373,63 @@ for (let i = 0; i < LEVELS.length; i++) {
   assert.equal(w.need, 2);
   assert.equal(w.misses, 1);
 }
+// An order that was lost does not come back while the level has others: 40 misses in a row,
+// and before the pool is empty no ticket is seen twice.
+for (const [i, L] of LEVELS.entries())
+  for (let run = 1; run <= 60; run++) {
+    const w = createWorld(i, 1, run);
+    const met = new Set(w.orders.map(same));
+    const all = new Set(pool(L.slots[0], L.food).flat().map(same)).size;
+    for (let n = 0; n < 40; n++) {
+      const before = same(order(w));
+      const { kind } = order(w);
+      serve(w, { ...answers(order(w))[0], [ASKS[kind].at(-1)[0]]: F(1, 7) });
+      rules.apply(w, { type: "next" }, []);
+      const k = same(order(w));
+      assert.notEqual(k, before);
+      if (n < all - L.slots.length) assert.ok(!met.has(k), `${L.id}: ${k} came back`);
+      met.add(k);
+    }
+  }
+// "The total times the bottom number" is right only for unit fractions: they are few.
+for (const i of [0, 3, 5, 14]) {
+  let right = 0;
+  let n = 0;
+  for (let run = 1; run <= 2000; run++)
+    for (const o of createWorld(i, 1, run).orders)
+      if (["count", "note", "setup"].includes(o.kind)) {
+        n++;
+        if (eq(mul(o.total, F(o.portion.d)), answers(o)[0].count)) right++;
+      }
+  if (process.env.SHOW_RATES)
+    console.log(LEVELS[i].id, "total × bottom", ((100 * right) / n).toFixed(1));
+  assert.ok(right / n < 0.25, `${LEVELS[i].id}: total × bottom is right on ${right} of ${n}`);
+}
+// The cook's card is never the count, neither as it stands nor turned over.
+for (const [i, L] of LEVELS.entries())
+  for (let run = 1; run <= 400; run++)
+    for (const o of createWorld(i, 1, run).orders) {
+      const c = answers(o)[0].count;
+      if (!c || o.kind === "more") continue;
+      for (const line of cookNote(o, L.food, "en") || [])
+        for (const x of numbers(line.split("=").at(-1)))
+          assert.ok(
+            !eq(x, c) && !eq(div(F(1), x), c),
+            `${L.id}: the card gives ${text(c)}: ${line}`,
+          );
+    }
+// The very first order is a gentle one, and two students do not get the same line.
+for (let run = 1; run <= 400; run++) {
+  const o = createWorld(0, 1, run).orders[0];
+  assert.ok(v(o.total) <= 6 && o.portion.d <= 5 && v(answers(o)[0].count) <= 12, JSON.stringify(o));
+}
+// Spanish: one of something is singular, and part of a cup is "de taza".
+for (const s of Object.values(STRINGS.es))
+  assert.doesNotMatch(s, /\{[cnk]\}[^.]*\bson (muy )?(pocos|muchos)/);
+for (const l of CATALOG)
+  for (const s of [l.discovery.es, l.goal?.es].filter(Boolean))
+    assert.doesNotMatch(s, /(^|[^ \d] |\D )\d\/\d (taza|molde|pizza)/, s);
+
 // The recorded session replays to the same kitchen.
 {
   const sim = new Simulation(rules, createWorld(0, 11, 6));
@@ -418,7 +495,7 @@ for (const [name, play] of Object.entries(guess)) {
       for (let n = 0; n < CAP && order(w); n++) {
         if (slot !== w.current) {
           slot = w.current;
-          s = { usual: mode(L.slots[slot].pool, L.food) };
+          s = { usual: mode(L.slots[slot], L.food) };
         }
         const e = serve(w, play(order(w), s));
         if (!e || e.ok) s = { usual: s.usual };
@@ -465,7 +542,9 @@ for (let n = 1; n <= MOST; n++) {
     for (const b of at)
       if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 20, `${n} servings can be counted`);
 }
-for (const L of LEVELS) for (const { first } of L.slots) assert.ok((setOut(first)?.n || 0) <= MOST);
+for (const L of LEVELS)
+  for (const s of L.slots)
+    for (const o of pool(s, L.food).flat()) assert.ok((setOut(o)?.n || 0) <= MOST);
 
 // ---------- saves and scores ----------
 const OLD = [["6-1", "6-9"], ["6-2", "6-10"], ["6-11"]];

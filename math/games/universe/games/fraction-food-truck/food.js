@@ -2,7 +2,8 @@
 // level in the vessel falls by exactly what lands in each bowl, a pizza portion is
 // a sector of that many pans, and an amount that is short is drawn short.
 
-import { ease, inCubic, inOut, outBack, span } from "../../runtime/feel.js";
+import { rr } from "../../runtime/art.js";
+import { ease, inCubic, inOut, lerp, outBack, span } from "../../runtime/feel.js";
 import { glow } from "../../runtime/light.js";
 import { put } from "../../runtime/materials.js";
 import { motion } from "../../runtime/cast.js";
@@ -227,14 +228,16 @@ export function serving(ctx, food, x, y, k, amount, full, short, t) {
     ctx.restore();
     if (amount > 0) slicePie(ctx, 0, -9, 27, amount, 0.5);
   } else {
-    const h = BOWL.h * 0.84 * Math.min(1.12, frac);
+    // Over its line it is full to the brim, with a dome on top, and runs down the glass.
+    const over = frac > 1.001;
+    const h = over ? BOWL.h * lerp(0.9, 1, Math.min(1, (frac - 1) * 3)) : BOWL.h * 0.84 * frac;
     if (h > 0.3) {
       const b = broth(food);
       const kk = b.img.height / b.h;
       ctx.drawImage(b.img, 8 * kk, 34 * kk, 88 * kk, h * 2 * kk, -21, -1.5 - h, 42, h);
       ctx.fillStyle = SURF[food];
       ctx.beginPath();
-      ctx.ellipse(0, -1.5 - h, 21, 2.6, 0, 0, 7);
+      ctx.ellipse(0, -1.5 - h, 21, over ? 6.5 : 2.6, 0, 0, 7);
       ctx.fill();
     }
     put(ctx, bowlFront(food), -32, -46);
@@ -242,6 +245,7 @@ export function serving(ctx, food, x, y, k, amount, full, short, t) {
     const ly = -1.5 - BOWL.h * 0.84;
     ctx.fillStyle = short ? "#ff7a4e" : "#ffd98a";
     ctx.fillRect(-21, ly - 0.9, 42, short ? 2.6 : 1.8);
+    if (over) spillOver(ctx, food, h, t);
     if (short) {
       // The gap it should have filled, plain to see.
       ctx.globalAlpha = 0.24 + (motion.calm ? 0 : Math.sin(t * 5) * 0.08);
@@ -251,6 +255,27 @@ export function serving(ctx, food, x, y, k, amount, full, short, t) {
     }
   }
   ctx.restore();
+}
+/** Too much for the jar: runs down both sides into a puddle, over the line for all to see. */
+function spillOver(ctx, food, h, t) {
+  ctx.fillStyle = STREAM[food];
+  ctx.beginPath();
+  ctx.ellipse(0, 1, 34, 5, 0, 0, 7);
+  ctx.fill();
+  for (let i = 0; i < 4; i++) {
+    const x = [-24, -17, 18, 24][i];
+    const len = [30, 15, 21, 33][i] + (motion.calm ? 0 : Math.sin(t * 2.2 + i * 2) * 3);
+    ctx.fillStyle = STREAM[food];
+    rr(ctx, x - 2.6, -h - 3, 5.2, len, 2.6);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, -h - 3 + len, 3.6, 0, 7);
+    ctx.fill();
+  }
+  ctx.fillStyle = SURF[food];
+  ctx.beginPath();
+  ctx.ellipse(0, -h - 2.5, 25, 6, 0, Math.PI, 0);
+  ctx.fill();
 }
 const DASH = [5, 4];
 const NONE = [];

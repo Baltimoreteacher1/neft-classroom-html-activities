@@ -5,6 +5,7 @@
 
 import { add, div, eq, F, lcm, mul, portions, sub, text } from "./math.js";
 import { STRINGS } from "./strings.js";
+import { answers } from "./orders.js";
 
 /** Each food with its container, vessel and unit. Spanish containers are all masculine. */
 export const NOUNS = {
@@ -79,18 +80,17 @@ export function cookNote(o, food, lang) {
     case "more":
       return [`${text(t)} ÷ ${p.d} = ${text(div(t, F(p.d)))}`, so(F(o.had))];
     case "note":
-      return [`${text(t)} ÷ ${text(p)}`, `${text(div(F(1), t), false)} × ${text(p)} = ${text(div(p, t))}`];
+      // Unfinished on purpose: the turned-over answer of a turned-over card is the count.
+      return [`${text(t)} ÷ ${text(p)}`, `${text(div(F(1), t), false)} × ${text(p)}`];
     case "check":
-      return o.right
-        ? [`${text(t)} × ${text(div(F(1), p), false)} = ${text(div(t, p))}`, so(F(o.cook))]
-        : [`${text(t)} × ${text(p)} = ${text(mul(t, p))}`, so(F(o.cook))];
+      return [o.way ? `${text(t)} × ${p.d} = ${o.cook}` : `${text(t)} × ${text(p)} = ${text(mul(t, p))}`, so(F(o.cook))];
     case "rescue": {
       const [a, b] = [Math.floor(t.n / t.d), Math.floor(p.n / p.d)];
       const [x, y] = [sub(t, F(a)), sub(p, F(b))];
       return [`${a} ÷ ${b} = ${text(F(a, b))}`, `${text(x)} ÷ ${text(y)} = ${text(div(x, y))}`, so(F(o.cook))];
     }
     case "setup":
-      return [`${text(p)} ÷ ${text(t)} = ${text(div(p, t))}`];
+      return [`${text(p)} ÷ ${text(t)}`];
   }
   return null;
 }
@@ -103,22 +103,21 @@ export function hint(o, step, food, lang) {
   const v = facts(o);
   const { total: t, portion: p } = o;
   if (step < 2) return say(`h1_${o.kind}`, v, food, lang);
-  /** The whole amount and one serving written with one denominator. */
-  const same = (a, b) => {
-    const d = lcm(a.d, b.d);
-    const as = (f) => ({ amt: f, as: d === 1 ? text(f) : `${(f.n * d) / f.d}/${d}` });
-    return { ta: as(a), pa: as(b) };
-  };
+  /** Pieces of one size that both amounts are made of. The student counts them. */
+  const d = p && lcm(t.d, p.d);
+  const u = p && { amt: F(1, d) };
   switch (o.kind) {
     case "count":
     case "full":
     case "top":
-      return say("h2_same", { ...v, ...same(t, p) }, food, lang);
+      return say("h2_pieces", { ...v, u, m: String((p.n * d) / p.d) }, food, lang);
     case "share":
-      return say("h2_share", { ...v, a: `${t.n * o.plates}/${t.d * o.plates}`, m: `${t.n * o.plates}`, u: `${t.d * o.plates}` }, food, lang);
+      return say("h2_share", { ...v, u: { amt: F(1, t.d) }, m: String(o.plates) }, food, lang);
     case "ladle": {
-      const l = o.rack.find((x) => !eq(x, F(1, 2))) || o.rack[0];
-      return say("h2_ladle", { ...v, ...same(t, l), l: { amt: l } }, food, lang);
+      // One to try, never one that works: the same test sorts out the others.
+      const right = answers(o).map((a) => a.ladle);
+      const l = o.rack.find((x) => !right.some((r) => eq(r, x)));
+      return say("h2_ladle", { ...v, l: { amt: l }, w: { amt: F(l.n) } }, food, lang);
     }
     case "more":
       return say("h2_more", { ...v, one: { cnt: F(p.d) } }, food, lang);
@@ -137,7 +136,7 @@ export function hint(o, step, food, lang) {
     case "model":
       return say("h2_model", { ...v, u: String(t.d) }, food, lang);
     case "rescue":
-      return say("h2_same", { ...v, ...same(t, p) }, food, lang);
+      return say("h2_rescue", { ...v, u }, food, lang);
     default:
       return say("h2_setup", v, food, lang);
   }

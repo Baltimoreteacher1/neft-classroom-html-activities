@@ -17,12 +17,12 @@ import { Arm, drawCase, drawTank, flying, gauge, inBowl, LAND, partMarks, readSe
 import { FLOOR, STATIONS } from "./levels.js";
 import { eq, text } from "./math.js";
 import { inVessel, setOut } from "./orders.js";
-import { BOW, FILL, missesOn, order } from "./rules.js";
+import { FILL, isFinale, missesOn, order } from "./rules.js";
 import { board, broth, counter, COUNTER_Y, hanging, interior, lamp, nearCrate, sketch, slip, street, TANK, WINDOW, windowLight } from "./truck.js";
 
 export const TALL = 1.42;
 /** How long a good order stays on the counter before the customers carry it off. */
-const CLEAR = 3.4;
+export const CLEAR = 3.4;
 const SEATS = [812, 934, 1058];
 const QUEUE = [
   { skin: "#8d5a3a", coat: "#c7643f", trim: "#f2b84b", hair: "scarf", hairTone: "#1f9c98", glasses: true, build: 1.12, seed: 1, habit: "sway" },
@@ -50,12 +50,15 @@ export class Stage {
     this.level = -1;
     this.key = "";
     this.no = w ? w.slip : 0;
-    this.paper = w ? order(w) : null;
     this.slipY.set(0);
     this.slosh.set(0);
   }
   serve(t) {
     this.pull = t;
+    this.at = -99;
+  }
+  /** The next order is asked for: what is on the counter goes, and its ticket with it. */
+  clear() {
     this.at = -99;
   }
   outcome(e, t) {
@@ -103,7 +106,11 @@ export function draw(ctx, w, t, view) {
   const since = t - S.at;
   const good = !s.active && last?.ok && since < CLEAR;
   const bad = !s.active && last && !last.ok;
-  const shown = s.active ? w.serving : good || bad ? last : null;
+  // The street's party after the last order of the last level.
+  const party = !s.active && isFinale(w) && last?.ok ? Math.max(0, since - FEAST.from) : 0;
+  const shown = s.active ? w.serving : (good && !party) || bad ? last : null;
+  // The counter still belongs to the order just served; the new ticket waits for a clear one.
+  const now = good && !party ? last.o : o;
   const fill = shown?.fill;
   const left = bad && !fill && last.rest.n > 0;
   const tail = bad && last.got.length ? last.got[last.got.length - 1] : null;
@@ -147,8 +154,9 @@ export function draw(ctx, w, t, view) {
     g.clip();
     slab(g, st, WINDOW.x - 70 + drift, WINDOW.y - 8);
     passers(g, t, drift);
-    bulbs(g, t, view.title || w.done ? 1 : 0.2 + (0.8 * w.current) / w.orders.length, low);
-    const mood = good ? (since < 0.7 ? "gasp" : "glad") : bad ? (since < 1 ? "gasp" : "sad") : s.active ? "watch" : view.title || w.done ? "glad" : "wait";
+    if (party) crowd(g, t);
+    bulbs(g, t, view.title || w.done || party ? 1 : 0.2 + (0.8 * w.current) / w.orders.length, low);
+    const mood = party ? "glad" : good ? (since < 0.7 ? "gasp" : "glad") : bad ? (since < 1 ? "gasp" : "sad") : s.active ? "watch" : view.title || w.done ? "glad" : "wait";
     for (let i = 0; i < 3; i++) {
       if (view.title && i === 0) continue;
       seat.x = SEATS[i];
@@ -185,8 +193,9 @@ export function draw(ctx, w, t, view) {
   slab(ctx, counter(), 0, 424);
   burner(ctx, t, low);
   slab(ctx, board(), 174, 148);
-  if (!view.title) ticket(ctx, S, w, o, t, dt, view);
-  chalk(ctx, w, view.title ? null : bad ? last.o : o, food, view);
+  if (party) marquee(ctx, party, t, view);
+  if (!view.title) ticket(ctx, S, w, now, t, dt, view);
+  chalk(ctx, w, view.title ? null : bad ? last.o : now, food, view);
 
   /* ---------- the batch ---------- */
   S.slosh.step(s.active && (fill || s.u > 0.3) ? 0.9 : 0, dt);
@@ -215,6 +224,7 @@ export function draw(ctx, w, t, view) {
     const carry = good ? inOut(span(since, 1.5, 2.3)) : 0;
     const fade = good && w.bow === 0 && !w.done ? 1 - span(since, 2.7, 3.3) : 1;
     let first = 0;
+    let edge = -1e9;
     for (let i = 0; i < n; i++) {
       spot(i, n);
       const x = SPOT.x;
@@ -234,8 +244,12 @@ export function draw(ctx, w, t, view) {
           const words = view.amount(shown.fulls[i]);
           const x0 = spot(first, n).x;
           const cx = n > 6 && first === 0 && i === n - 1 ? 920 : (x0 + x) / 2;
-          tag(ctx, cx, COUNTER_Y + 45, view.wide(words, 19), 29, PAL.gold);
-          label(ctx, words, cx, COUNTER_Y + 46, 19, PAL.cream);
+          const wide = view.wide(words, 19);
+          // Two sizes side by side: the second tag hangs lower when it would cover the first.
+          const drop = cx - wide / 2 < edge + 4 ? 32 : 0;
+          edge = cx + wide / 2;
+          tag(ctx, cx, COUNTER_Y + 45 + drop, wide, 29, PAL.gold);
+          label(ctx, words, cx, COUNTER_Y + 46 + drop, 19, PAL.cream);
         }
         first = i + 1;
       }
@@ -243,7 +257,8 @@ export function draw(ctx, w, t, view) {
     }
     if (thin && tail.n > 0) lens(ctx, last, food, since, t);
     if (tail && tail.n === 0) moth(ctx, n, since, t);
-  } else if (o && !view.title) {
+  } else if (party) feast(ctx, party, t, low);
+  else if (o && !view.title) {
     // What already stands on the counter: empty for the people waiting, or what the cook did.
     const out = setOut(o);
     for (let i = 0; out && i < out.n; i++) {
@@ -341,19 +356,83 @@ export function draw(ctx, w, t, view) {
 const TANKEYE = { x: TANK.x + 56, y: TANK.y + 80 };
 const GAUGE = '700 19px "Atkinson Hyperlegible", system-ui, sans-serif';
 
+/* ---------- the party ---------- */
+export const FEAST = { from: 2.5, gap: 0.55 };
+const DISHES = ["soup", "pizza", "lemon", "sauce", "cake"];
+export function feastSpot(i) {
+  return spot(i, DISHES.length);
+}
+/** One of every food of the night slides along the counter and hops into its place. */
+function feast(ctx, since, t, low) {
+  for (let i = 0; i < DISHES.length; i++) {
+    const u = motion.calm ? 1 : span(since, i * FEAST.gap, i * FEAST.gap + 0.5);
+    if (u <= 0) continue;
+    feastSpot(i);
+    const x = lerp(SPOT.x - 260, SPOT.x, inOut(u));
+    const hop = motion.calm ? 0 : u < 1 ? Math.abs(Math.sin(u * Math.PI * 2)) * 12 : Math.max(0, Math.sin(t * 6 - i * 0.9)) * 7;
+    serving(ctx, DISHES[i], x, SPOT.y - hop, SPOT.k * 1.08, 1, 1, false, t);
+    if (u === 1 && !low && !motion.calm && i < 2) steam(ctx, x, SPOT.y - 44, t + i, 1);
+  }
+}
+/** The people of the whole street, arms up. */
+function crowd(ctx, t) {
+  for (let i = 0; i < 11; i++) {
+    const x = WINDOW.x + 24 + i * 39;
+    const jump = motion.calm ? (i % 3) * 3 : Math.abs(Math.sin(t * 5 + i * 1.3)) * 13;
+    const y = WINDOW.y + 262 - (i % 2) * 16 - jump;
+    ctx.fillStyle = ctx.strokeStyle = CROWD[i % CROWD.length];
+    ctx.lineCap = "round";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    const wave = motion.calm ? 4 : Math.sin(t * 8 + i) * 6;
+    ctx.moveTo(x - 9, y - 12);
+    ctx.lineTo(x - 15 + wave, y - 42);
+    ctx.moveTo(x + 9, y - 12);
+    ctx.lineTo(x + 15 + wave, y - 42);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(x, y + 12, 13, 28, 0, 0, 7);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, y - 26, 9.5, 0, 7);
+    ctx.fill();
+  }
+}
+const CROWD = ["#24505a", "#8a4a2a", "#2d5a4c", "#a8662f", "#1c6a68"];
+/** The sign over the window, with its lamps running around it. */
+function marquee(ctx, since, t, view) {
+  const words = view.words.sign;
+  const w = view.wide(words, 30) + 40;
+  const y = WINDOW.y + 34 - (motion.calm ? 0 : (1 - settle(since)) * 90);
+  const x = 960 - w / 2;
+  ctx.fillStyle = "#4a2413";
+  rr(ctx, x - 5, y - 29, w + 10, 60, 13);
+  ctx.fill();
+  ctx.fillStyle = "#a8432a";
+  rr(ctx, x, y - 24, w, 50, 9);
+  ctx.fill();
+  label(ctx, words, 960, y + 1, 30, "#fff3cf");
+  const n = 2 * Math.round(w / 24);
+  for (let i = 0; i < n; i++) {
+    const top = i < n / 2;
+    const bx = x + 12 + ((top ? i : n - 1 - i) * (w - 24)) / (n / 2 - 1);
+    const on = motion.calm || (i + Math.floor(t * 7)) % 3 !== 0;
+    ctx.fillStyle = on ? "#ffe08a" : "#7a4a24";
+    ctx.beginPath();
+    ctx.arc(bx, top ? y - 26 : y + 28, 3.6, 0, 7);
+    ctx.fill();
+  }
+}
+
 /* ---------- the ticket ---------- */
 function ticket(ctx, S, w, o, t, dt, view) {
-  if (w.slip !== S.no) {
-    // The next order drops onto the clip and swings.
-    if (t - S.at < CLEAR && S.at > 0 && S.paper) {
-      const out = span(t - S.at, 0.6, 1.1);
-      slipAt(ctx, S.paper, out * -300, out * -0.5, view);
-      if (out < 1) return;
-    }
+  // The ticket of a good order hangs until the counter is clear. Then the next one drops
+  // onto the clip and swings.
+  const kept = o && w.last?.ok && o === w.last.o;
+  if (w.slip !== S.no && !kept) {
     S.no = w.slip;
     S.slipY.set(motion.calm ? 0 : -190);
   }
-  S.paper = o;
   S.slipY.step(0, dt);
   if (!o) return;
   // A missed order hangs by one corner until the next customer steps up.
@@ -819,4 +898,3 @@ function moth(ctx, n, since, t) {
   ctx.fill();
 }
 const outRise = (u) => 1 - Math.exp(-u * 0.9);
-export { BOW };

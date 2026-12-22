@@ -138,7 +138,7 @@ test("the kit palette cannot make violet, even in its shadows", () => {
 
 test("drawing the food truck leaves its world, and its replay, exactly as they were", () => {
   const run = (draws) => {
-    const w = createWorld(0, 7);
+    const w = createWorld(0, 7, 1);
     const stage = new truck.Stage();
     const ctx = sheet(1, 1).getContext("2d");
     const view = {

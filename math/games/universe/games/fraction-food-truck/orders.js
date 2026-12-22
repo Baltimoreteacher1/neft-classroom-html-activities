@@ -114,7 +114,7 @@ export function secrets(o) {
     case "note":
       return [a[0].flip, a[0].count];
     case "check":
-      return eq(a[0].count, F(o.cook)) ? [] : Object.values(a[0]);
+      return Object.values(a[0]);
     case "setup":
       return [a[0].count];
     default:

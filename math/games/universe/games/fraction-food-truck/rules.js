@@ -7,6 +7,7 @@
 //
 // A miss loses the order. The next customer brings new numbers of the same kind, and it
 // takes two right orders in a row to go on, so trying numbers one by one gets nowhere.
+// An order is used, and saved as used, when the pour starts and not when it ends.
 
 import { stepBody } from "../../runtime/physics.js";
 import { FLOOR, fresh, LEVELS } from "./levels.js";
@@ -15,6 +16,9 @@ import { ASKS, plan, slipIn, tooMany } from "./orders.js";
 
 /** The street's cheer after the last order, before the level ends (2.8 s). */
 export const BOW = 168;
+/** After the last order of the last level the whole street has a party (8 s). */
+export const FINALE = 480;
+export const isFinale = (w) => w.level === LEVELS.length - 1 && !order(w);
 /** Ticks for the cooler to fill. */
 export const FILL = 110;
 
@@ -69,18 +73,19 @@ function finish(w, ev) {
       w.current++;
       w.need = 1;
       w.misses = 0;
-    } else w.orders[w.current] = fresh(w, w.level, w.current, [o]);
+    } else w.orders[w.current] = fresh(w, w.level, w.current);
     w.slip++;
     ev.push({ type: "nextOrder" });
-    if (!order(w)) w.bow = BOW;
+    if (!order(w)) w.bow = isFinale(w) ? FINALE : BOW;
   } else {
     w.need = 2;
     w.misses++;
     w.lost = 1;
   }
   // Every order is a place to come back to: a missed one comes back with new numbers.
-  ev.push({ type: "checkpoint", id: `o${w.current}.${w.slip}.${w.misses}` });
+  save(w, ev);
 }
+const save = (w, ev, quiet) => ev.push({ type: "checkpoint", quiet, id: `${w.serving ? "s" : "o"}${w.current}.${w.slip}.${w.misses}.${w.rng}` });
 
 const spin = (w, salt) => {
   w.rng = (w.rng ^ Math.imul((salt | 0) + 1, 2654435761)) >>> 0 || 1;
@@ -109,6 +114,8 @@ function apply(w, a, ev) {
       };
       w.last = null;
       ev.push({ type: "serve" });
+      // Used from this moment: whoever comes back, comes back to this pour.
+      save(w, ev, true);
       return;
     }
     // The missed order is gone; somebody else steps up to the window.
@@ -116,9 +123,10 @@ function apply(w, a, ev) {
       if (!w.lost || !o || w.serving) return;
       w.lost = 0;
       w.last = null;
-      w.orders[w.current] = fresh(w, w.level, w.current, [o]);
+      w.orders[w.current] = fresh(w, w.level, w.current);
       w.slip++;
       ev.push({ type: "customer" });
+      save(w, ev, true);
       return;
     // Going back in time to before a serve does not bring back numbers already tried.
     case "renumber":
@@ -130,8 +138,11 @@ function apply(w, a, ev) {
         w.need = 2;
         w.misses = Math.max(w.misses, a.missed);
       }
-      w.orders[w.current] = fresh(w, w.level, w.current, [o]);
+      for (const k of a.used || []) if (!w.used.includes(k)) w.used.push(k);
+      // The customers further down the line may have been met already too.
+      for (let i = w.current; i < w.orders.length; i++) w.orders[i] = fresh(w, w.level, i);
       w.slip++;
+      save(w, ev, true);
       return;
     case "travel":
       w.p.x = a.x - w.p.w / 2;

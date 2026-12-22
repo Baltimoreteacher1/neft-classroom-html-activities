@@ -1,109 +1,46 @@
 // Fraction Food Truck — the kitchens, their orders, and fresh numbers for all of them. No DOM.
 //
-// Each level is a line of three or four customers. A slot says what kind of order comes
-// next; `first` is the one written by hand, and pool() lists every other one that is
-// solvable, on grade and gives nothing away. A missed order is lost: the next customer
-// in that slot has new numbers, and then two right orders in a row close the slot. So
-// "too many, too few" is worth nothing, and working it out costs one more order at most.
+// Each level is a line of three or four customers. A slot names the kind of order that
+// comes next, and pool() lists every order of that kind that is solvable, on grade and
+// gives nothing away. Numbers come from the student's own device, the first order of a
+// level is a gentle one, and no order comes twice in a level while the pool has others.
+// A missed order is lost: the next customer in that slot has new numbers, and then two
+// right orders in a row close the slot. So "too many, too few" is worth nothing, and
+// working it out costs one more order at most.
 
 import { makeBody } from "../../runtime/physics.js";
 import { rand } from "../../runtime/sim.js";
 import { CATALOG } from "./catalog.js";
-import { add, cmp, div, eq, F, floor, isZero, lcm, mul, portions, sub, text, val } from "./math.js";
+import { add, div, eq, F, floor, isZero, lcm, mul, portions, sub, text, val } from "./math.js";
 import { answers, inVessel, secrets } from "./orders.js";
 import { cookNote, hint, numbers, ticket } from "./words.js";
 
 export const FLOOR = 520;
 export const STATIONS = { pantry: 360, serve: 640 };
 
-const half = F(1, 2);
-const third = F(1, 3);
-const quarter = F(1, 4);
-const RACK = [F(1, 6), quarter, third, half, F(2, 3), F(3, 4)];
+const RACK = [F(1, 6), F(1, 4), F(1, 3), F(1, 2), F(2, 3), F(3, 4)];
 
 const LINES = {
-  "soup-station": ["soup", [
-    ["count", { kind: "count", total: F(3), portion: F(3, 4) }],
-    ["count", { kind: "count", total: F(2), portion: third }],
-    ["share", { kind: "share", total: F(3, 4), plates: 3 }],
-    ["count", { kind: "count", total: F(6), portion: F(3, 4) }],
-  ]],
-  "ladle-rack": ["soup", [
-    ["ladle", { kind: "ladle", total: F(3), rack: [F(1, 6), quarter, F(2, 3), F(3, 4)] }],
-    ["ladleLeast", { kind: "ladle", total: F(2), rack: [quarter, third, half, F(3, 4)], wish: "least", k: 5 }],
-    ["ladleMost", { kind: "ladle", total: F(4), rack: [third, half, F(2, 3), F(3, 4)], wish: "most", k: 7 }],
-  ]],
-  "half-served": ["soup", [
-    ["more", { kind: "more", total: F(3), portion: quarter, had: 1 }],
-    ["more", { kind: "more", total: F(2), portion: F(1, 5), had: 1 }],
-    ["more", { kind: "more", total: F(4), portion: third, had: 1 }],
-  ]],
-  "pizza-line": ["pizza", [
-    ["pizza", { kind: "count", total: F(9, 4), portion: F(3, 4) }],
-    ["pizza", { kind: "count", total: F(7, 2), portion: half }],
-    ["pizzaShare", { kind: "share", total: F(3, 2), plates: 3 }],
-    ["pizza", { kind: "count", total: F(10, 3), portion: F(5, 6) }],
-  ]],
-  "party-platter": ["pizza", [
-    ["mix", { kind: "mix", total: F(9, 4), portion: half, small: quarter }],
-    ["mixSame", { kind: "mix", total: F(5, 2), portion: half, small: F(1, 8), wish: "same" }],
-    ["mixBig", { kind: "mix", total: F(3), portion: F(3, 4), small: F(3, 8), wish: "big", k: 2 }],
-  ]],
-  "flipped-card": ["pizza", [
-    ["note", { kind: "note", total: F(3, 4), portion: F(1, 8) }],
-    ["note", { kind: "note", total: F(3, 2), portion: F(3, 8) }],
-    ["note", { kind: "note", total: F(5, 3), portion: F(5, 6) }],
-  ]],
-  "first-cup": ["lemon", [
-    ["one", { kind: "one", total: F(3), portion: F(3, 4) }],
-    ["one", { kind: "one", total: F(4), portion: F(2, 3) }],
-    ["one", { kind: "one", total: F(6), portion: F(3, 5) }],
-  ]],
-  "fill-the-cooler": ["lemon", [
-    ["wholeUnit", { kind: "whole", total: F(2), portion: third }],
-    ["whole", { kind: "whole", total: F(6), portion: F(3, 4) }],
-    ["whole", { kind: "whole", total: F(4), portion: F(2, 5) }],
-  ]],
-  "cook-counts": ["lemon", [
-    ["checkWrong", { kind: "check", total: F(6), portion: F(3, 4), cook: 4 }],
-    ["check", { kind: "check", total: F(4), portion: F(2, 3), cook: 6, right: 1 }],
-    ["checkWrong", { kind: "check", total: F(8), portion: F(4, 5), cook: 6 }],
-  ]],
-  "small-scoop": ["sauce", [
-    ["scoops", { kind: "scoops", total: F(9, 4), portion: F(3, 4), scoop: quarter }],
-    ["scoops", { kind: "scoops", total: F(5, 2), portion: F(5, 4), scoop: quarter }],
-    ["scoops", { kind: "scoops", total: F(8, 3), portion: F(2, 3), scoop: third }],
-  ]],
-  "drawn-order": ["sauce", [
-    ["model", { kind: "model", total: F(5, 2), plates: 5 }],
-    ["model", { kind: "model", total: F(9, 4), plates: 3 }],
-    ["model", { kind: "model", total: F(10, 3), plates: 4 }],
-  ]],
-  "too-many-jars": ["sauce", [
-    ["rescue", { kind: "rescue", total: F(9, 2), portion: F(3, 2), cook: 5 }],
-    ["rescue", { kind: "rescue", total: F(20, 3), portion: F(4, 3), cook: 8 }],
-    ["rescue", { kind: "rescue", total: F(16, 3), portion: F(4, 3), cook: 6 }],
-  ]],
-  catering: ["cake", [
-    ["full", { kind: "full", total: F(5), portion: F(2, 3) }],
-    ["full", { kind: "full", total: F(7, 2), portion: F(3, 4) }],
-    ["cakeShare", { kind: "share", total: F(5, 2), plates: 5 }],
-  ]],
-  "one-more-tin": ["cake", [
-    ["top", { kind: "top", total: F(5, 2), portion: F(3, 4) }],
-    ["top", { kind: "top", total: F(4), portion: F(3, 5) }],
-    ["top", { kind: "top", total: F(11, 4), portion: half }],
-  ]],
-  "which-comes-first": ["cake", [
-    ["setup", { kind: "setup", total: F(3, 4), portion: F(1, 8) }],
-    ["setup", { kind: "setup", total: F(5, 2), portion: F(5, 6), flip: 1 }],
-    ["setup", { kind: "setup", total: F(2, 3), portion: F(1, 6) }],
-  ]],
+  "soup-station": ["soup", "count", "count", "share", "count"],
+  "ladle-rack": ["soup", "ladle", "ladleLeast", "ladleMost"],
+  "half-served": ["soup", "more", "more", "more"],
+  "pizza-line": ["pizza", "pizza", "pizza", "pizzaShare", "pizza"],
+  "party-platter": ["pizza", "mix", "mixSame", "mixBig"],
+  "flipped-card": ["pizza", "note", "note", "note"],
+  "first-cup": ["lemon", "one", "one", "one"],
+  "fill-the-cooler": ["lemon", "wholeUnit", "whole", "whole"],
+  "cook-counts": ["lemon", "checkWrong", "checkBoth", "checkBoth"],
+  "small-scoop": ["sauce", "scoops", "scoops", "scoops"],
+  "drawn-order": ["sauce", "model", "model", "model"],
+  "too-many-jars": ["sauce", "rescue", "rescue", "rescue"],
+  catering: ["cake", "full", "full", "cakeShare"],
+  "one-more-tin": ["cake", "top", "top", "top"],
+  "which-comes-first": ["cake", "setup", "setup", "setup"],
 };
 
 export const LEVELS = CATALOG.map(({ id, lesson, extra }) => {
-  const [food, slots] = LINES[id];
-  return { id, lesson, extra, food, slots: slots.map(([pool, first]) => ({ pool, first })) };
+  const [food, ...slots] = LINES[id];
+  return { id, lesson, extra, food, slots };
 });
 
 /* ---------- every order there is ---------- */
@@ -168,7 +105,7 @@ const mixes = (wish) =>
   );
 
 const POOLS = {
-  count: () => counts(wholes(1, 6), amounts([2, 3, 4, 5], 0.2, 0.8), 3, 12),
+  count: () => counts(wholes(1, 9), amounts([2, 3, 4, 5, 6], 0.2, 0.9), 3, 12),
   share: () => shares(amounts([2, 3, 4, 5], 0.4, 0.9), [2, 3, 4, 5, 6]),
   ladle: () => ladles(),
   ladleLeast: () => ladles("least"),
@@ -184,8 +121,8 @@ const POOLS = {
   mixSame: () => mixes("same"),
   mixBig: () => mixes("big"),
   note: () =>
-    each(amounts([2, 3, 4, 5], 0.5, 2.9), PART(), (total, portion) => !eq(div(F(1), total), portion) && total.d !== portion.d && fits(total, portion, 2, 12) && { kind: "note", total, portion }),
-  one: () => each(wholes(2, 8), amounts([3, 4, 5], 0.4, 0.9), (total, portion) => portion.n > 1 && fits(total, portion, 3, 12) && { kind: "one", total, portion }),
+    each(amounts([2, 3, 4, 5, 6], 0.5, 5), PART(), (total, portion) => !eq(div(F(1), total), portion) && total.d !== portion.d && fits(total, portion, 2, 12) && { kind: "note", total, portion }),
+  one: () => each(wholes(2, 10), amounts([3, 4, 5, 6, 7], 0.2, 0.9), (total, portion) => portion.n > 1 && fits(total, portion, 3, 16) && { kind: "one", total, portion }),
   wholeUnit: () => each(wholes(2, 6), amounts([3, 4, 5, 6], 0.1, 0.4), (total, portion) => portion.n === 1 && total.n * portion.d <= 24 && { kind: "whole", total, portion }),
   whole: () => each(wholes(2, 15), amounts([3, 4, 5, 6], 0.4, 0.9), (total, portion) => portion.n > 1 && fits(total, portion, 3, 24) && { kind: "whole", total, portion }),
   checkWrong: () =>
@@ -193,10 +130,14 @@ const POOLS = {
       const cook = floor(mul(total, portion));
       return portion.n > 1 && fits(total, portion, 3, 16) && cook > 0 && { kind: "check", total, portion, cook };
     }),
-  check: () => {
-    const sound = each(wholes(2, 9), amounts([3, 4, 5], 0.4, 0.9), (total, portion) => portion.n > 1 && fits(total, portion, 3, 12) && { kind: "check", total, portion, cook: div(total, portion).n, right: 1 });
-    return [...sound, ...POOLS.checkWrong()];
-  },
+  // Two ways to go wrong: multiplied by the serving, or only by its bottom number.
+  checkBoth: () => [
+    ...POOLS.checkWrong(),
+    ...each([...wholes(2, 6), ...MIXED([2, 3, 4, 5], 5)], amounts([3, 4, 5, 6, 8], 0.3, 0.9), (total, portion) => {
+      const cook = mul(total, F(portion.d));
+      return portion.n > 1 && cook.d === 1 && cook.n <= 16 && fits(total, portion, 2, 12) && { kind: "check", total, portion, cook: cook.n, way: "bottom" };
+    }),
+  ],
   scoops: () =>
     each(MIXED([2, 3, 4, 5, 6], 5), amounts([2, 3, 4, 5, 6], 0.3, 2.6), (total, portion) => {
       const d = lcm(total.d, portion.d);
@@ -221,18 +162,24 @@ const POOLS = {
   cakeShare: () => shares(MIXED([2, 3, 4], 5), [2, 3, 4, 5, 6]),
   top: () => unevens("top", [2, 3, 4], 5),
   setup: () =>
-    each([...amounts([2, 3, 4, 5], 0.4, 0.9), ...MIXED([2, 3, 4], 3)], PART(), (total, portion) =>
-      total.d !== portion.d && fits(total, portion, 2, 12) ? [{ kind: "setup", total, portion }, { kind: "setup", total, portion, flip: 1 }] : null,
+    each([...amounts([2, 3, 4, 5, 6], 0.4, 0.9), ...MIXED([2, 3, 4, 5, 6], 4.5)], PART(), (total, portion) =>
+      total.d !== portion.d && !eq(mul(total, total), portion) && fits(total, portion, 2, 12) ? [{ kind: "setup", total, portion }, { kind: "setup", total, portion, flip: 1 }] : null,
     ),
 };
 
-/** No ticket, cook's card or hint for this order says, or happens to equal, what must be worked out. */
+const whole = (s) => (s.match(/\d+/g) || []).map(Number);
+/**
+ * No ticket, cook's card or hint for this order says, or happens to equal, what must be
+ * worked out. The second hint is held to more: no number in it, not even the top or the
+ * bottom of a fraction, is a count the student has to find.
+ */
 export function givesNothingAway(o, food) {
   const hidden = secrets(o);
   for (const lang of ["en", "es"]) {
-    const lines = [...ticket(o, food, lang), ...(o.kind === "check" && o.right ? [] : cookNote(o, food, lang) || []), hint(o, 1, food, lang), hint(o, 2, food, lang)];
+    const lines = [...ticket(o, food, lang), ...(cookNote(o, food, lang) || []), hint(o, 1, food, lang), hint(o, 2, food, lang)];
     if (o.kind === "ladle") lines.push(...o.rack.map((x) => text(x)));
     if (lines.some((l) => numbers(l).some((x) => hidden.some((h) => eq(h, x))))) return false;
+    if (whole(hint(o, 2, food, lang)).some((n) => hidden.some((h) => h.d === 1 && h.n === n))) return false;
   }
   return !isZero(inVessel(o));
 }
@@ -258,26 +205,54 @@ export function pool(name, food) {
   return groups;
 }
 
-const same = (a, b) => a && b && a.kind === b.kind && cmp(a.total, b.total) === 0 && a.plates === b.plates && (!a.portion || eq(a.portion, b.portion)) && String(a.rack?.map(text)) === String(b.rack?.map(text));
+/** The numbers of an order, whatever else it asks: what a student would recognise. */
+export const same = (o) => [o.total, o.portion || o.plates, o.small, ...(o.rack || [])].filter(Boolean).map((x) => (x.d ? `${x.n}/${x.d}` : x)).join(" ");
 
-/** One fresh order for slot i of level `index`, from the world's own dice; never one of `not`. */
-export function fresh(w, index, i, not = []) {
+/**
+ * With 1/4 of something in each serving, "the total times 4" is right without a thought
+ * for the top number. The lessons need such orders, but only one in six is one.
+ */
+const UNIT = 1 / 6;
+const isUnit = (o) => ["count", "note", "setup"].includes(o.kind) && o.portion.n === 1;
+/** Small numbers to start with. */
+const gentle = (o) => {
+  const last = Object.values(answers(o)[0]).at(-1);
+  return val(o.total) <= 6 && last.n <= 12 && [o.total, o.portion, o.small].every((x) => !x || x.d <= 5);
+};
+
+/** One new order for slot i of level `index`, from the world's own dice. */
+export function fresh(w, index, i, easy) {
   const L = LEVELS[index];
-  const groups = pool(L.slots[i].pool, L.food);
-  let o = null;
-  for (let tries = 0; tries < 40; tries++) {
-    const g = groups[Math.floor(rand(w) * groups.length)];
-    o = g[Math.floor(rand(w) * g.length)];
-    if (!not.some((x) => same(x, o))) break;
+  // A level saved before orders were remembered starts to remember now.
+  w.used ||= w.orders.map(same);
+  const groups = pool(L.slots[i], L.food);
+  const left = (ok) => groups.map((g) => g.filter(ok)).filter((g) => g.length);
+  const unused = (o) => !w.used.includes(same(o));
+  let from = left(unused);
+  if (!from.length) {
+    // Every order there is has been here today: still not the latest one, nor one in the line.
+    w.used = w.orders.slice(i).map(same);
+    from = left(unused);
   }
+  const want = rand(w) < UNIT;
+  const kind = from.map((g) => g.filter((o) => isUnit(o) === want)).filter((g) => g.length);
+  if (kind.length) from = kind;
+  if (easy) {
+    const soft = from.flat().filter(gentle);
+    // Enough of them that neighbours do not all start with the same one; each as likely.
+    if (soft.length > (index ? 5 : 3)) from = soft.map((o) => [o]);
+  }
+  const g = from[Math.floor(rand(w) * from.length)];
+  const o = g[Math.floor(rand(w) * g.length)];
+  w.used.push(same(o));
   return JSON.parse(JSON.stringify(o));
 }
 
-/** `run` 0 is the hand-written line of customers; any other number seeds fresh ones. */
-export function createWorld(index, seed, run = 0) {
+/** `run` seeds the line of customers: the same run is always the same line. */
+export function createWorld(index, _seed, run = 1) {
   const L = LEVELS[index];
   const w = {
-    rng: seed >>> 0 || 1,
+    rng: (Math.imul(run, 2654435761) ^ (index * 7919 + 17)) >>> 0 || 1,
     tick: 0,
     level: index,
     run,
@@ -290,7 +265,9 @@ export function createWorld(index, seed, run = 0) {
       { x: 0, y: 0, w: 20, h: FLOOR, kind: "wall" },
       { x: 1180, y: 0, w: 20, h: FLOOR, kind: "wall" },
     ],
-    orders: L.slots.map((s) => JSON.parse(JSON.stringify(s.first))),
+    orders: [],
+    /** Every order that has been on a ticket in this level: none comes back. */
+    used: [],
     current: 0,
     /** Right orders in a row that close this slot: 1, or 2 after a miss. */
     need: 1,
@@ -306,11 +283,6 @@ export function createWorld(index, seed, run = 0) {
     bow: 0,
     done: 0,
   };
-  if (run) {
-    w.rng = (Math.imul(run, 2654435761) ^ (index * 7919 + 17)) >>> 0 || 1;
-    const out = [];
-    for (let i = 0; i < L.slots.length; i++) out.push(fresh(w, index, i, out));
-    w.orders = out;
-  }
+  for (let i = 0; i < L.slots.length; i++) w.orders.push(fresh(w, index, i, i === 0));
   return w;
 }
