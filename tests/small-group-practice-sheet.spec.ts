@@ -34,13 +34,15 @@ test("student can read a matching example, choose an answer by keyboard, and res
   await answer.getByRole("radio").first().press("ArrowDown");
   await expect(answer.getByRole("radio").nth(1)).toBeChecked();
   await page.getByRole("textbox", { name: "Show your work for problem 1", exact: true }).fill("I compared the two sums.");
+  await page.getByRole("tab", { name: /Part 3/ }).click();
   await page.getByRole("textbox", { name: /^Blank 1\./ }).fill("value");
   await expect(page.locator("#sp-save-indicator")).toHaveText("Saved on this device");
 
   await page.reload();
+  await expect(page.getByRole("textbox", { name: /^Blank 1\./ })).toHaveValue("value");
+  await page.getByRole("tab", { name: /Part 1/ }).click();
   await expect(answer.getByRole("radio").nth(1)).toBeChecked();
   await expect(page.getByRole("textbox", { name: "Show your work for problem 1", exact: true })).toHaveValue("I compared the two sums.");
-  await expect(page.getByRole("textbox", { name: /^Blank 1\./ })).toHaveValue("value");
   const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   expect(noOverflow).toBe(true);
 
@@ -54,15 +56,16 @@ test("student can read a matching example, choose an answer by keyboard, and res
 test("the printable sorting activity takes the categories from its lesson", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(SORT);
-  const first = page.getByRole("combobox", { name: /How many points does each player/ });
+  await page.getByRole("tab", { name: /Part 2/ }).click();
+  const first = page.getByRole("radiogroup", { name: /How many points does each player/ });
   await expect(first).toBeVisible();
-  const options = first.locator("option");
-  await expect(options).toHaveCount(3);
-  await expect(options.nth(1)).toHaveText(/Statistical/i);
-  await first.selectOption({ index: 1 });
-  const value = await first.inputValue();
+  const options = first.getByRole("radio");
+  await expect(options).toHaveCount(2);
+  await expect(first.locator("label").first()).toHaveText(/Statistical/i);
+  await options.first().check();
+  const value = await options.first().inputValue();
   await page.reload();
-  await expect(first).toHaveValue(value);
+  await expect(options.first()).toBeChecked();
 
   await page.emulateMedia({ media: "print" });
   await expect(first).toBeHidden();
@@ -109,4 +112,38 @@ test("a scratchpad sketch survives reload and Escape returns focus", async ({ pa
     const context = el.getContext("2d");
     return context?.getImageData(0, 0, 70, 70).data.some((value) => value > 0);
   })).toBe(true);
+});
+
+test("a guided step keeps its answer hidden until asked, and paper still prints it", async ({ page }) => {
+  await page.goto("/lessons/4-3-group2/practice.html");
+  const check = page.getByRole("button", { name: /^Check this step: Divide 100% and 220 by 10/ });
+  const answer = page.locator(`#${await check.getAttribute("aria-controls")}`);
+  await expect(answer).toBeHidden();
+  await check.press("Enter");
+  await expect(answer).toHaveText("(22)");
+  await expect(answer).toBeVisible();
+  await page.reload();
+  await page.emulateMedia({ media: "print" });
+  await expect(answer).toBeVisible();
+});
+
+test("tapping a bank word fills the next blank and saves it", async ({ page }) => {
+  await page.goto("/lessons/4-3-group2/practice.html");
+  await page.getByRole("tab", { name: /Part 3/ }).click();
+  await page.getByRole("button", { name: /^estimate/ }).click();
+  const blanks = page.locator(".sp-cloze-input");
+  await expect(blanks.nth(0)).toHaveValue("estimate");
+  await blanks.nth(2).focus();
+  await page.getByRole("button", { name: /^compatible numbers/ }).click();
+  await expect(blanks.nth(2)).toHaveValue("compatible numbers");
+  await page.reload();
+  await expect(blanks.nth(0)).toHaveValue("estimate");
+  await expect(blanks.nth(2)).toHaveValue("compatible numbers");
+});
+
+test("a carried question shows the story it depends on", async ({ page }) => {
+  await page.goto("/lessons/4-3-group2/practice.html");
+  await page.getByRole("tab", { name: /Part 4/ }).click();
+  const task = page.locator(".sp-task", { hasText: "So what do you actually pay for the game?" });
+  await expect(task.locator(".sp-story")).toContainText("$40");
 });
