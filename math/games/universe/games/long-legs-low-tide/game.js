@@ -90,6 +90,8 @@ class LongLegs extends UniverseGame {
       e.preventDefault();
       e.stopPropagation();
     }, true);
+    // A held button or rope can outlive the level: letting go must not press the end card that came up under the finger.
+    for (const held of [this.$("touch"), this.canvas]) held.addEventListener("touchend", (e) => e.cancelable && e.preventDefault(), { passive: false });
     this.pointing();
     this.applySettings();
   }
@@ -368,7 +370,7 @@ class LongLegs extends UniverseGame {
       list = [["each", "fEach", true, ""], ...(a.load ? [["load", "fLoad", true, ""]] : [])];
       label = "send";
       const go = (v) => {
-        if (v.each > MOST) return tell(t("eNine"));
+        if (v.each > MOST) return tell(t(place_ ? "eNine" : "eTray"));
         const have = set.have[place_];
         if (v.load !== undefined && v.load > have) return tell(t("eTray"));
         this.dealOut({ type: "deal", each: v.each, ...(a.load ? { load: v.load } : {}) });
@@ -403,7 +405,7 @@ class LongLegs extends UniverseGame {
         }
         if (!v.Q || v.S === 0) return tell(t("eZero"));
         if (a.pick) {
-          if (v.S % 1000) return tell(t("eFine"));
+          if (v.S % 100) return tell(t("eFine"));
           if (v.S > a.hi * 1000) return tell(t("eReach"));
           if (v.Q > a.max) return tell(t("eBoards"));
           return this.launch({ S: v.S, Q: v.Q * MICRO }, `${v.Q} × ${show(v.S)} m`);

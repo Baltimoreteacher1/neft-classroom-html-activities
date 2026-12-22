@@ -103,8 +103,8 @@ const H2 = [12, 14, 15, 16, 18, 24, 25, 32, 35, 36, 45].map((x) => x * 10);
 export const coils = (a) => (a.only ? [] : a.room ? [30, 40, 50] : [100, 10]);
 /** The cords that measure the stride with a whole number of pins the drum has room for. */
 export const measures = (a) => coils(a).filter((e) => a.S % e === 0 && a.S / e >= (a.room ? 3 : 1) && a.S / e <= (a.room || 900));
-/** Boards and strides that fit a channel when the student decides the stride: [stride in mm, boards]. */
-export const treads = (a) => span(1, a.max).map((q) => [a.C / q, q]).filter(([s]) => s % 10 === 0 && s <= a.hi);
+/** Boards and strides that fit a channel when the student decides the stride: [stride in mm, boards]. The bench cuts to a tenth of a millimetre. */
+export const treads = (a) => span(1, a.max).map((q) => [a.C / q, q]).filter(([s, q]) => (a.C * 10) % q === 0 && s <= a.hi);
 const tread = (C, hi, max) => strides(C, 0, { only: 1, pick: 1, hi, max });
 /** Strides in hundredths that go evenly into whole metres. */
 const WHOLE = [12, 15, 16, 24, 25, 35, 36, 45, 55, 65, 75, 85, 95].map((x) => x * 10);
@@ -121,6 +121,15 @@ const amongOk = (a) => {
   const ok = duos(a);
   const sums = PAIRS.map(([i, j]) => a.from[i] + a.from[j]);
   return ok.length === 2 && ok.every(([i, j]) => i < 2 && j > 1 && joinBig(join([a.from[i], a.from[j]], 1))) && sums.every((s) => (s >= a.lo && s <= a.hi) || s < a.lo - 15 || s > a.hi + 15) && new Set(a.from).size === 4;
+};
+/** By eye, the longest part with the shortest one is right about half of the time, as is any other fair guess. */
+const ends = (a) => {
+  const o = [...a.from].sort((x, y) => x - y);
+  return o[0] + o[3] >= a.lo && o[0] + o[3] <= a.hi;
+};
+const amongs = (r) => {
+  const outer = r() < 0.56;
+  return until(r, amongR, (a) => amongOk(a) && ends(a) === outer);
 };
 const amongR = (r) => {
   const lo = 50 * int(r, 14, 20);
@@ -142,7 +151,12 @@ const offers = (r) => {
 };
 const offersOk = (a) => {
   const ps = a.frames.map(([x, y]) => x * y);
-  return suits(a).length === 2 && new Set(ps).size === 4 && ps.every((p) => p !== a.lo && p !== a.hi) && ps.some((p) => p < a.lo) && ps.some((p) => p > a.hi) && a.frames.every(([x, y]) => x % 1000 && (x * y) % 1e5 && x * y <= 99e4);
+  return suits(a).length === 2 && new Set(ps).size === 4 && ps.every((p) => p !== a.lo && p !== a.hi) && a.frames.every(([x, y]) => x % 1000 && (x * y) % 1e5 && x * y <= 99e4);
+};
+/** The two that suit are the smaller two or the larger two, as often one as the other: only the area tells. */
+const framesR = (r) => {
+  const large = r() < 0.5;
+  return until(r, offers, (a) => offersOk(a) && a.frames.filter(([x, y]) => (large ? x * y < a.lo : x * y > a.hi)).length === 2);
 };
 /** Exact sides in whole centimetres that pass between the rocks. */
 export function sides(a) {
@@ -183,7 +197,7 @@ export const LEVELS = [
   ],
   // 2-7 One Board, One Stride
   [
-    { first: tread(8400, 1300, 9), make: (r) => until(r, () => tread(100 * int(r, 41, 113), 100 * int(r, 10, 13), int(r, 7, 9)), (a) => a.C % 1000 && treads(a).filter(([s]) => s % 1000).length >= 2) },
+    { first: tread(8400, 1300, 9), make: (r) => until(r, () => tread(100 * int(r, 41, 113), 100 * int(r, 10, 13), int(r, 7, 9)), (a) => a.C % 1000 && treads(a).filter(([s]) => s % 1000 && s % 10 === 0).length >= 2) },
     { first: strides(7200, 600), make: (r) => until(r, () => run(r, T1, 8, 19), (a) => a.C % 1000 && a.C >= 4000 && a.C <= 10800) },
     { first: strides(3250, 250), make: (r) => until(r, () => run(r, H2, 11, 26), (a) => places(a.C) === 2 && a.C >= 2800 && a.C <= 7000 && a.C >= 10 * a.S) },
   ],
@@ -206,7 +220,7 @@ export const LEVELS = [
   ],
   // 2-11 Neck and Back
   [
-    { first: among([640, 460, 275, 487], 900, 1000), make: (r) => until(r, amongR, amongOk) },
+    { first: among([640, 460, 275, 487], 900, 1000), make: amongs },
     { first: saw(1260, 835), make: (r) => until(r, () => saw(int(r, 91, 139) * 10, int(r, 611, 949)), sawOk) },
   ],
   // 2-11 Same Spine, Two Ways
@@ -222,7 +236,7 @@ export const LEVELS = [
   ],
   // 2-12 Count the Patches
   [
-    { first: offer([[1300, 200], [1200, 300], [1800, 400], [1400, 300]], 3e5, 45e4), make: (r) => until(r, offers, offersOk) },
+    { first: offer([[1300, 200], [1200, 300], [1400, 200], [1400, 300]], 3e5, 45e4), make: framesR },
     { first: mat(1300, 250), make: (r) => until(r, () => mat(int(r, 11, 19) * 100, int(r, 12, 46) * 10), (a) => a.b % 100 && patches(a) >= 200 && patches(a) <= 640) },
   ],
   // 2-12 A Mat to Suit

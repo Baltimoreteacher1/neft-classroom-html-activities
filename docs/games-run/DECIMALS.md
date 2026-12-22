@@ -191,3 +191,16 @@ Two other new games are about wind, so this one is not. The creatures, trays, mi
   Gulls carry the glass floats. Beside a calf the picture is ten times closer, so the crab does the walking and riding instead of Wren.
   The stride is only drawn on the channel after the student lets go, so the answer cannot be stepped off on the screen.
 - **2-6, one more rule.** A dealt size that gives nothing is the only case in which a card without its zero gets the missing-zero tag; a student may also deal fewer canes and snap more.
+
+## Changes after the independent test
+
+- **The first act of every "Meet" level is now a decision.** 2-6: how many front legs the cane becomes (two is easy, more legs earn more glass floats, too many are shorter than the water is deep).
+  2-7: which stride and how many boards for the channel, with a longest stride and a number of boards. 2-11: which two of four parts fill a coat that stretches between two lengths. 2-12: which of four frames makes a mat in the range.
+  In each more than one answer works, and a choice that does not suit is built exactly as worked out and fails on its own length or area. A student who takes any two parts or any frame and calculates without a miss is right about a third or half of the time in that one act: the calculation is still theirs.
+- **Teeth have a length.** The student takes a cord (0.1 m or 0.01 m teeth; 0.03, 0.04 or 0.05 m for the small drum). Pins times tooth must be the stride and teeth times tooth the channel. One pin with "quotient" teeth makes a step of one tooth and misses the board.
+- **At most nine canes of one size for a leg.** More is refused with the reason, and the cane can be gathered back.
+- **The frame** on the bench has one scale: sides, marks and one patch. There is no square meter beside it; at another scale it made 0.36 m² look larger than 1 m².
+- **No choice by eye.** The two frames that suit are the smaller two or the larger two, equally often; the longest and shortest parts are right about half of the time.
+- **Strides** may have four decimals, so 5.7 m in 8 strides of 0.7125 m is accepted.
+- No string has more than two sentences. Counted words agree with their number: `{n|stride|strides}` in strings.js.
+- Masts are at most 14.5 m, so they fit the picture. The calf's parent is two lashed legs with a label.

@@ -7,7 +7,7 @@ import { alpha } from "../../runtime/palette.js";
 import { bake } from "./scenery.js";
 import { canes, CANE, DYES, Head } from "./creature.js";
 import { settled } from "./acts.js";
-import { digits, metres, places } from "./math.js";
+import { digits, metres } from "./math.js";
 
 const TAU = Math.PI * 2;
 const friend = new Head();
@@ -329,10 +329,6 @@ function spineDesk(ctx, a, _set, b, t, draft) {
   });
 }
 
-/** What one square meter shows: its side on the screen and one patch at true size in it. No lines to count. */
-export function meter(a, s) {
-  return { s, w: s / 10 ** places(a.a), h: s / 10 ** places(a.b) };
-}
 export function matDesk(ctx, a, _set, b, t, draft, say) {
   if (a.frames && !a.a) {
     // The frames on offer, all at one scale.
@@ -368,7 +364,7 @@ export function matDesk(ctx, a, _set, b, t, draft, say) {
     return;
   }
   if (b.h > 260) watch(ctx, b, t, draft.p > 0);
-  // The frame with its cut marks, next to one square meter.
+  // The frame with its cut marks. One patch, at the frame's own scale, is all that is woven.
   const u = a.calf ? 0.1 : 1;
   const [m, n] = [digits(a.a), digits(a.b)];
   const k = Math.min((b.w - 70) / Math.max(a.a, 1), (b.h - 40) / Math.max(a.b, 260 * u));
@@ -397,25 +393,9 @@ export function matDesk(ctx, a, _set, b, t, draft, say) {
   ctx.stroke();
   // One patch, tied in the corner.
   ctx.fillStyle = "#d8b062";
-  ctx.fillRect(x + 1, y + 1, Math.max(2, fw / m - 1), Math.max(2, fh / n - 1));
+  ctx.fillRect(x, y, fw / m, fh / n);
   words(ctx, `${metres(a.a)} m`, x + fw / 2, b.y + 8);
   words(ctx, `${metres(a.b)} m`, b.x + 24, y + fh / 2, { s: 14, max: 48 });
-  // What a square meter is, at a scale of its own.
-  const left = b.y + b.h - (y + fh) - 34;
-  if (left > 56) {
-    const s = Math.min(left, 150, b.w * 0.4);
-    const sy = b.y + b.h - s - 2;
-    ctx.fillStyle = alpha("#d8b062", 0.28);
-    ctx.fillRect(x, sy, s, s);
-    ctx.strokeStyle = "#f2c15b";
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(x - 1.5, sy - 1.5, s + 3, s + 3); // around the square, not over its edge
-    words(ctx, "1 m²", x + s / 2, sy - 12);
-    // One patch at its true size, alone: how many of them there are is the student's to say.
-    const one = meter(a, s);
-    ctx.fillStyle = "#fff4d6";
-    ctx.fillRect(x, sy, one.w, one.h);
-  }
 }
 function weave(ctx, x, y, w, h, s) {
   ctx.fillStyle = "rgba(216,176,98,.86)";

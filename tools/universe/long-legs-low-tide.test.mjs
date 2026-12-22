@@ -124,6 +124,7 @@ function truth(act, s) {
     if (a.depth && q <= a.depth) return false;
     return !a.branch || (q < a.branch && s.rest === a.N % s.n);
   }
+  if (act.pick) return !!s.S && B(s.S) * B(s.Q) === B(a.C) * 1000n * B(M);
   if (a.k === "strides")
     return (
       B(s.Q) * B(a.S) === B(a.C) * B(M) &&
@@ -956,45 +957,104 @@ test("pins and teeth have a length: the right ratio alone does not walk", () => 
     }
 });
 
-test("the picture of one square meter is true and has nothing to count", async () => {
-  const { matDesk, meter } = await import(`${DIR}desk.js`);
+test("the frame on the bench has one scale: sides, marks and the one patch", async () => {
+  const { matDesk } = await import(`${DIR}desk.js`);
   for (const [l, i] of [
     [9, 0],
     [9, 1],
     [11, 0],
     [11, 1],
   ])
-    for (let s = 0; s < 60; s++) {
-      const act = draw(LEVELS[l][i], s);
-      const a = settled(act, right(act));
-      const one = meter(a, 150);
-      // Patches in a square meter, from the printed places: 100 for tenths by tenths, 1000 for 0.1 by 0.01.
-      const per = (mm) => 10 ** (String(mm / 1000).split(".")[1] || "").length;
-      assert.ok(eq((one.s / one.w) * (one.s / one.h), per(a.a) * per(a.b)), sign(a));
-      const rects = [];
-      const lines = [];
-      const ctx = new Proxy(
-        {},
-        {
-          get: (_, k) =>
-            k === "fillRect"
-              ? (...x) => rects.push(x)
-              : k === "moveTo" || k === "lineTo"
-                ? (...p) => lines.push(p)
-                : k === "measureText"
-                  ? () => ({ width: 10 })
-                  : () => {},
-          set: () => true,
-        },
-      );
-      matDesk(ctx, a, {}, { x: 0, y: 0, w: 500, h: 480 }, 0, {}, () => "");
-      const at = rects.findIndex(([, , w, h]) => w === h && w > 50);
-      assert.ok(at > 0, "the square is there");
-      const [x, y, side] = rects[at];
-      const inside = rects.slice(at + 1).filter((q) => q[0] >= x && q[1] >= y);
-      assert.equal(inside.length, 1, "one patch, alone");
-      const m = meter(a, side);
-      assert.deepEqual(inside[0], [x, y, m.w, m.h], "at its true size");
-      assert.ok(!lines.some(([p, v]) => v > y && p > x && p < x + side), "no grid over the square");
+    for (let s = 0; s < 60; s++)
+      for (const [w, h] of [
+        [820, 560],
+        [330, 90],
+      ]) {
+        const act = draw(LEVELS[l][i], s);
+        const a = settled(act, right(act));
+        const rects = [];
+        const words = [];
+        const ctx = new Proxy(
+          {},
+          {
+            get: (_, k) =>
+              k === "fillRect"
+                ? (...x) => rects.push(x)
+                : k === "fillText"
+                  ? (x) => words.push(x)
+                  : k === "measureText"
+                    ? () => ({ width: 10 })
+                    : () => {},
+            set: () => true,
+          },
+        );
+        matDesk(ctx, a, {}, { x: 0, y: 0, w, h }, 0, {}, () => "");
+        // Whatever stands for an area shares the frame's pixels per metre; a lone "1 m²" beside it would not.
+        assert.equal(rects.length, 2, "the frame and one patch, nothing at another scale");
+        assert.ok(!words.some((x) => x.includes("m²")));
+        const [frame, patch] = rects;
+        const k = frame[2] / a.a;
+        assert.ok(Math.abs(frame[3] / a.b - k) < 1e-9 && k > 0, "both sides at one scale");
+        const small = (mm) => 1000 / 10 ** (String(mm / 1000).split(".")[1] || "").length;
+        assert.ok(Math.abs(patch[2] / k - small(a.a)) < 1e-6, "patch length");
+        assert.ok(Math.abs(patch[3] / k - small(a.b)) < 1e-6, "patch width");
+        assert.ok(frame[0] + frame[2] <= w && frame[1] + frame[3] <= h, "it fits");
+      }
+});
+
+test("which frames and parts are right cannot be told by looking", () => {
+  const rate = (l, pick, ok) => {
+    let n = 0;
+    for (let s = 1; s <= 2000; s++) {
+      const a = LEVELS[l][0].make(rng(s * 7919 + 13));
+      if (ok(a).includes(pick(a))) n++;
     }
+    return n / 2000;
+  };
+  const size = ([x, y]) => x * y;
+  for (const [name, by] of Object.entries({
+    area: size,
+    length: (f) => f[0],
+    width: (f) => f[1],
+    round: (f) => f[0] + f[1],
+  }))
+    for (let k = 0; k < 4; k++) {
+      const x = rate(9, (a) => [...a.frames].sort((p, q) => by(p) - by(q))[k], suits);
+      assert.ok(x < 0.62, `frame ${k + 1} by ${name}: ${(x * 100).toFixed(0)}%`);
+    }
+  for (let k = 0; k < 4; k++) assert.ok(rate(9, (a) => a.frames[k], suits) < 0.62, `button ${k}`);
+  const both = (a) => duos(a).map((d) => [...d].sort().join());
+  for (const [i, j] of [
+    [0, 1],
+    [0, 2],
+    [0, 3],
+    [1, 2],
+    [1, 3],
+    [2, 3],
+  ]) {
+    const ranked = (a) => {
+      const o = [0, 1, 2, 3].sort((x, y) => a.from[x] - a.from[y]);
+      return [o[i], o[j]].sort().join();
+    };
+    const x = rate(6, ranked, both);
+    assert.ok(x < 0.62, `parts ${i + 1} and ${j + 1} by length: ${(x * 100).toFixed(0)}%`);
+    assert.ok(rate(6, () => `${i},${j}`, both) < 0.62, `buttons ${i} and ${j}`);
+  }
+});
+
+test("every exact stride for a channel can be typed", () => {
+  for (let s = 0; s < 400; s++) {
+    const a = draw(LEVELS[3][0], s);
+    for (let q = 1; q <= a.max; q++) {
+      const stride = a.C / q;
+      // A stride whose decimal ends is one the bench cuts and the judge accepts.
+      if (stride > a.hi || !Number.isInteger((a.C * 1000) / q)) continue;
+      const typed = parse(String(Number((stride / 1000).toFixed(6)))).v;
+      assert.equal(typed % 100, 0, `${a.C} / ${q}: the bench refuses ${typed}`);
+      assert.ok(judge(a, { S: typed, Q: q * M }).ok, `${a.C} / ${q}`);
+      assert.ok(treads(a).some(([, b]) => b === q));
+    }
+  }
+  const a = { ...LEVELS[3][0].first, C: 5700 };
+  assert.ok(judge(a, { S: parse("0.7125").v, Q: 8 * M }).ok, "5.7 m in 8 strides");
 });
