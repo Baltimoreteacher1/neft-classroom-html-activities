@@ -12,6 +12,17 @@ import { ART_NAMES, art, mapTree } from "./scene-art.mjs";
 /* Which drawing a label gets: an explicit `art` wins, else the first rule whose pattern matches the label (and, for
  * map places, the icon). No match falls back to the line icon, so new data never renders blank. */
 const ART_RULES = [
+  [/^in the sun$/i, "ice-sun"],
+  [/^in the shade$/i, "ice-shade"],
+  [/plant helper/i, "plant-helper"],
+  [/paper helper/i, "paper-helper"],
+  [/fish helper/i, "fish-helper"],
+  [/once a year/i, "calendar-year"],
+  [/every month/i, "calendar-month"],
+  [/^plan a\b/i, "plan-plants"],
+  [/stone wall/i, "plan-wall"],
+  [/\bwalks?$/i, "walk"],
+  [/\bbikes?$/i, "bike"],
   [/\bnew houses|\bhouses\b/i, "houses"],
   [/\bhouse\b|^house$/i, "house"],
   [/school/i, "school"],
@@ -94,6 +105,19 @@ export function pictureSvg(text, s, alt) {
   }
   if (alt) out = out.replace(/<title>[\s\S]*?<\/title>/, `<title>${e(alt)}</title>`);
   return out;
+}
+/** A set's cover: the illustration that shows what the whole set is about (`cover` on the set, else the first library
+ *  picture one of its tasks shows). Returns { file, alt } for the served copy in lp/assets/pictures/, or null. */
+export function coverOf(set) {
+  if (set.cover) return { file: set.cover.src, alt: set.cover.alt, src: set.cover.src };
+  for (const x of [...(set.tasks || []), ...(set.items || [])])
+    if (x.scene?.kind === "picture" && !x.scene.crop)
+      return {
+        file: pictureFile(x.scene),
+        alt: x.visual?.alt || x.scene.title || "",
+        src: x.scene.src,
+      };
+  return null;
 }
 const pictureSize = (s) => (s.crop ? [s.crop[2], s.crop[3]] : [640, 400]);
 

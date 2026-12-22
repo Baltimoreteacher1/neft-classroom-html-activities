@@ -70,7 +70,8 @@ export function heroBand(h, crumbsHtml = "") {
     h.mini ? "at-hero--mini" : "",
     h.variant ? `at-hero--${h.variant}` : "",
     h.noPrint ? "at-hero--noprint" : "",
-    h.scene ? "has-scene" : "",
+    h.scene || h.cover ? "has-scene" : "",
+    h.cover ? "has-cover" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -85,7 +86,13 @@ export function heroBand(h, crumbsHtml = "") {
         ${h.actions?.length ? html`<div class="btn-row at-actions">${h.actions.map(action)}</div>` : ""}
         ${h.extra ? html`<div class="at-hero-extra">${h.extra}</div>` : ""}
       </div>
-      ${h.scene ? html`<div class="at-hero-scene atlas-rise">${art(h.scene, { eager: true })}</div>` : ""}
+      ${
+        h.cover
+          ? html`<div class="at-hero-scene at-hero-cover atlas-rise"><img class="at-art at-cover" src="/lp/assets/pictures/${h.cover.file}" width="640" height="400" alt="${h.cover.alt}" fetchpriority="high" decoding="async"></div>`
+          : h.scene
+            ? html`<div class="at-hero-scene atlas-rise">${art(h.scene, { eager: true })}</div>`
+            : ""
+      }
     </div>
   </div>
   <div class="atlas-edge atlas-edge--from-band" aria-hidden="true"></div>

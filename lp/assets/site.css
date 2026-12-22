@@ -3462,6 +3462,62 @@ main.has-hero {
   font-weight: 700;
   color: var(--text);
 }
+
+/* A set card leads with its cover: a small window onto the set's picture, the list number on its corner. */
+.at-row-thumb {
+  position: relative;
+  display: block;
+  inline-size: 8.5rem;
+  min-inline-size: 0;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm, 10px);
+  overflow: hidden;
+  background: var(--room-soft, var(--paper));
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 3px 8px rgba(23, 50, 77, 0.14);
+}
+.at-row-thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.at-row:hover .at-row-thumb img {
+  transform: scale(1.04);
+}
+.at-row-thumb b {
+  position: absolute;
+  inset-block-end: 5px;
+  inset-inline-end: 5px;
+  box-shadow: 0 0 0 2px #fff;
+  min-inline-size: 1.9rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--harbor-900, #10243a);
+  color: #fff;
+  font-size: var(--fs-sm);
+  text-align: center;
+  line-height: 1.5;
+}
+@media (max-width: 40rem) {
+  .at-row-thumb {
+    inline-size: 5.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .at-row-thumb img,
+  .at-row:hover .at-row-thumb img {
+    transition: none;
+    transform: none;
+  }
+}
+@media print {
+  .at-row-thumb {
+    display: none;
+  }
+}
 /* ---- practice set page ---- */
 .practice-shell.split {
   gap: var(--s4);
@@ -3714,6 +3770,49 @@ main.has-hero {
 .w-task-pic {
   margin: var(--s2) 0;
   max-width: 44rem;
+}
+
+/* The set cover in the page header: the whole picture, never cropped, at every width. On a phone it sits under the
+   title at a modest height so the activity still starts near the top. */
+.at-hero--mini.has-cover .at-hero-scene {
+  display: block;
+}
+.at-hero-cover .at-cover {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  background: var(--paper, #f7f4ec);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+}
+@media (min-width: 56rem) {
+  .at-hero--mini.has-cover .at-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .at-hero--mini.has-cover .at-hero-scene img {
+    block-size: auto;
+    object-fit: contain;
+  }
+}
+@media (max-width: 55.99rem) {
+  .at-hero-cover {
+    max-inline-size: 30rem;
+  }
+}
+@media print {
+  .at-hero-cover {
+    display: none;
+  }
+}
+/* The cover stays still: it sits beside the reading and questions, where motion pulls the eye. */
+.at-hero-scene.at-hero-cover .at-art {
+  animation: none;
+}
+@media (max-width: 40rem) {
+  .at-hero-cover {
+    max-inline-size: 19rem;
+  }
 }
 /* ---- Teacher Tools: quick-start bento, class panel, tool ledger ---- */
 .at-bento {

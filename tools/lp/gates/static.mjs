@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { loadData } from "../site/data.mjs";
-import { PICTURE_SRC_DIR, SCENE_ART, wrap as sceneWrap } from "../site/scenes.mjs";
+import { coverOf, PICTURE_SRC_DIR, SCENE_ART, wrap as sceneWrap } from "../site/scenes.mjs";
 
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
 
@@ -285,6 +285,26 @@ export function validateSet(set, errs) {
     errs.push(`${id}: id must be <cluster>-<domain>-<1..6>`);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+){1,5}$/.test(set.slug || ""))
     errs.push(`${id}: slug must be kebab-case`);
+  // Every set opens on a picture of what it is about: its own `cover`, or a library picture one of its tasks shows.
+  if (set.cover) {
+    const src = String(set.cover.src || "");
+    if (!/^[\w.-]+\.svg$/.test(src) || !fs.existsSync(path.join(REPO, PICTURE_SRC_DIR, src)))
+      errs.push(`${id}: cover "${src}" is not in ${PICTURE_SRC_DIR}/`);
+    else {
+      // A tag with the same attribute twice is not XML: the browser shows a broken image.
+      const svgText = fs.readFileSync(path.join(REPO, PICTURE_SRC_DIR, src), "utf8");
+      for (const [tag] of svgText.matchAll(/<[a-zA-Z][^>]*>/g)) {
+        const names = [...tag.matchAll(/\s([\w:-]+)=/g)].map((m) => m[1]);
+        if (new Set(names).size !== names.length) {
+          errs.push(`${id}: cover "${src}" repeats an attribute in ${tag.slice(0, 60)}`);
+          break;
+        }
+      }
+    }
+    const alt = String(set.cover.alt || "");
+    if (alt.length < 30 || alt.length > 320)
+      errs.push(`${id}: cover alt must describe the picture in 30-320 characters`);
+  } else if (!coverOf(set)) errs.push(`${id}: no cover picture (add "cover": { "src", "alt" })`);
   if (!ELD.has(set.eld)) errs.push(`${id}: eld "${set.eld}" is not an ELD Standard`);
   if (!KLU.has(set.klu)) errs.push(`${id}: klu "${set.klu}" is not a Key Language Use`);
   if (!AREAS.has(set.contentArea)) errs.push(`${id}: contentArea "${set.contentArea}" not allowed`);

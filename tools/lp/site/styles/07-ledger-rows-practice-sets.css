@@ -419,3 +419,59 @@
   font-weight: 700;
   color: var(--text);
 }
+
+/* A set card leads with its cover: a small window onto the set's picture, the list number on its corner. */
+.at-row-thumb {
+  position: relative;
+  display: block;
+  inline-size: 8.5rem;
+  min-inline-size: 0;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm, 10px);
+  overflow: hidden;
+  background: var(--room-soft, var(--paper));
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 3px 8px rgba(23, 50, 77, 0.14);
+}
+.at-row-thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.at-row:hover .at-row-thumb img {
+  transform: scale(1.04);
+}
+.at-row-thumb b {
+  position: absolute;
+  inset-block-end: 5px;
+  inset-inline-end: 5px;
+  box-shadow: 0 0 0 2px #fff;
+  min-inline-size: 1.9rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--harbor-900, #10243a);
+  color: #fff;
+  font-size: var(--fs-sm);
+  text-align: center;
+  line-height: 1.5;
+}
+@media (max-width: 40rem) {
+  .at-row-thumb {
+    inline-size: 5.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .at-row-thumb img,
+  .at-row:hover .at-row-thumb img {
+    transition: none;
+    transform: none;
+  }
+}
+@media print {
+  .at-row-thumb {
+    display: none;
+  }
+}

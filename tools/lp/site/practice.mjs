@@ -8,7 +8,7 @@ import { DISCLAIMER } from "./layout.mjs";
 import { castOf, strategyFor } from "./listen-cast.mjs";
 import { postcardPanel, practiceEntry } from "./postcards.mjs";
 import { retellPanel, retellSheet } from "./retell.mjs";
-import { renderScene } from "./scenes.mjs";
+import { coverOf, renderScene } from "./scenes.mjs";
 import { splitSentences } from "./sentences.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, hashFile, html, PL_LABEL, raw, words } from "./util.mjs";
 import { vizMount } from "./visualize.mjs";
@@ -55,12 +55,21 @@ const CHECK_LABEL = { Discourse: "Whole piece", Sentence: "Sentences", "Word/Phr
 
 // A set as a ledger row: the heading is one level below the heading it sits under (h2 straight after the page h1,
 // h3 under a section h2). The whole row is one link target; data-set-card/.meta are read by site.js (Done chip).
+/** The left slot of a set card: the set's cover as a thumbnail (decorative: the title is the link), with the list
+ *  number on it, or the skill emblem when a set has no cover. */
+function rowLead(s, n, slug) {
+  const c = coverOf(s);
+  const num = n ? String(n).padStart(2, "0") : "";
+  if (!c) return html`<span class="at-row-n" aria-hidden="true">${num || emblem(slug)}</span>`;
+  return html`<span class="at-row-n at-row-thumb" aria-hidden="true"><img src="/lp/assets/pictures/${c.file}" width="640" height="400" alt="" loading="lazy" decoding="async">${num ? html`<b>${num}</b>` : ""}</span>`;
+}
+
 function setCard(s, level = 3, n = 0) {
   const h = `h${level}`;
   const d = domain(s.domain);
   if (s.domain === "speaking") return speakingCard(s, h, level, n);
   return html`<article class="at-row ${DOMAIN_CLASS[s.domain]}" data-set-card="${s.id}">
-  <span class="at-row-n" aria-hidden="true">${n ? String(n).padStart(2, "0") : emblem(d.slug)}</span>
+  ${rowLead(s, n, d.slug)}
   <div class="at-row-main">
   ${raw(`<${h}${level === 2 ? ' class="h3"' : ""}>`)}<a class="card-link" href="${setPath(s)}">${s.title}</a>${raw(`</${h}>`)}
   <p>${s.studentSummary}</p>
@@ -74,7 +83,7 @@ function setCard(s, level = 3, n = 0) {
  *  time, and one Start. ELD and Key Language Use stay on the set page, in the teacher view. */
 function speakingCard(s, h, level, n) {
   return html`<article class="at-row at-row--speak ${DOMAIN_CLASS[s.domain]}" data-set-card="${s.id}">
-  <span class="at-row-n" aria-hidden="true">${n ? String(n).padStart(2, "0") : emblem("speaking")}</span>
+  ${rowLead(s, n, "speaking")}
   <div class="at-row-main">
   ${raw(`<${h}${level === 2 ? ' class="h3"' : ""}>`)}<a class="card-link" href="${setPath(s)}">${s.title}</a>${raw(`</${h}>`)}
   <p>${s.studentSummary}</p>
@@ -482,7 +491,7 @@ function speakingSet(set) {
     (task, i) => html`<li class="q-card task" data-task="${task.id}" id="${task.id}">
   <p class="muted sp-task-n"><span>Task ${i + 1} of ${set.tasks.length}</span><span class="sp-t-only"> · <span class="chip">${PL_LABEL[task.pl]}</span> · <span class="chip">${task.klu}</span></span></p>
   <div class="sp-task">
-    <div class="sp-task-pic">${picture(task)}</div>
+    <div class="sp-task-pic">${task.scene || !set.cover ? picture(task) : raw(renderScene({ kind: "picture", src: set.cover.src, title: "", captions: [set.cover.alt] }, set.cover.alt))}</div>
     <div class="sp-task-body">
       <p class="q-stem">${task.prompt}</p>
       <div class="recorder no-print" data-recorder data-think="${task.thinkSeconds}" data-respond="${task.responseSeconds}"></div>
@@ -612,6 +621,7 @@ export function setHero(set) {
     lede: set.studentSummary,
     extra: chips(set),
     scene: `scene-${d.slug}`,
+    cover: coverOf(set),
   };
 }
 
@@ -634,6 +644,7 @@ export function setClientData(set) {
         tip: c.correct ? null : strategyFor(c.misconception),
       })),
     })),
+    cover: coverOf(set)?.file || null,
     script: set.script?.lines,
     cast: set.script ? castOf(set.script.lines) : undefined,
     // Language Lens (writing) and the speaking self-check: the task's Key Language Use, its checklist, and the

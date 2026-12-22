@@ -39,6 +39,7 @@ original sets; sets 4-6 add a second round on new topics, so no two sets in one 
 | `klu` | KLU | the set's main Key Language Use |
 | `contentArea` | string | `"Math"`, `"Science"`, `"Social Studies"`, `"Language Arts"` or `"School life"` |
 | `minutes` | integer | realistic time to finish, 8-25 |
+| `cover` | object | `{ "src": "cov-<slug>.svg", "alt": "<30-320 characters>" }`: the illustration at the top of the set page, on its card and behind the Listening Room. Drawn by `tools/lp-art/scenes/cov-<slug>.mjs` (`node tools/lp-art/build.mjs --only=cov-<slug>`). Shows the setup, never an answer. Optional only when a task already shows an uncropped library picture (that picture becomes the cover). |
 
 ### Listening and Reading SETs add
 
