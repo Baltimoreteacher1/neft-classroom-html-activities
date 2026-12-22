@@ -650,8 +650,14 @@ for (const [input, expected] of [
   ["-1 1/2", -1.5],
   ["−3", -3],
   ["1,200", 1200],
+  ["1,200/3", 400],
+  ["1,200 1/2", 1200.5],
+  ["-12,000,000.5", -12000000.5],
 ])
   close(numericAnswer(input), expected);
+// A comma only counts as thousands grouping: "3,5" is a decimal comma, never 35.
+for (const input of ["3,5", "12,5", "1,2,3", "0,500", ",5", "1,000,00", "1,2000"])
+  assert.ok(Number.isNaN(numericAnswer(input)), `"${input}" must not be read as a number`);
 // Wrong-answer diagnostics: authored mistakes win; shapes of common slips otherwise.
 {
   const q = { answer: 2.5, tolerance: 0.000051, mistakes: [{ answer: 3.7, feedback: "added" }] };

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { grab, isDirect, move } from "../curriculum/learning-labs/shared/direct.mjs";
 import { controls, evaluate, puzzle } from "../curriculum/learning-labs/shared/math.mjs";
+import { cardBoxes } from "../curriculum/learning-labs/shared/rate-pictures.mjs";
 import { exponentModel } from "../shared/motion/exponent-copies.mjs";
 import { renderExponent } from "../shared/motion/exponent-copies-render.mjs";
 
@@ -92,13 +93,14 @@ assert.equal(
 );
 
 const dec = { kind: "decimal", mode: "receipt", values: [2, 3] };
+const [priceCard, countCard] = cardBoxes(400); // the width drag() assumes when there is no drawn picture
 assert.deepEqual(
-  drag(dec, [2, 3], { x: 45 + 210 * 0.5, y: 100 }),
+  drag(dec, [2, 3], { x: priceCard.x + priceCard.w * 0.5, y: 30 }),
   [5.25, 3],
   "left box slides the price (quarter-dollar steps)",
 );
 assert.deepEqual(
-  drag(dec, [2, 3], { x: 345 + 210, y: 100 }),
+  drag(dec, [2, 3], { x: countCard.x + countCard.w, y: 30 }),
   [2, 12],
   "right box slides the count to its max",
 );

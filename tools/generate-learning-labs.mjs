@@ -70,6 +70,7 @@ const version = createHash("sha256")
       "progress.mjs",
       "math.mjs",
       "model.mjs",
+      "rate-pictures.mjs",
       "games.mjs",
       "unit2.mjs",
       "unit3.mjs",

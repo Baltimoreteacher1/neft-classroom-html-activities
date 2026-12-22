@@ -139,7 +139,13 @@ export function predictItem(model, values, lessonId) {
     tolerance,
     unit: r.unit || '',
     explanation: `${r.equation}. ${r.note}`,
-    hints: [`Use the same relationship the readout used: ${r.label.toLowerCase()}.`, `Work it out: ${r.equation.split('=')[0].trim()}.`],
+    hints: [
+      `Use the same relationship the readout used: ${r.label.toLowerCase()}.`,
+      // A data readout lists the statistics themselves, so its second hint orders the values instead.
+      model.kind === 'data'
+        ? `Put the values in order: ${[...values].sort((a, b) => a - b).map(fmt).join(', ')}.`
+        : `Work it out: ${r.equation.split(/[=≈]/)[0].trim()}.`,
+    ],
     mistakes: [],
   });
 }

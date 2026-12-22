@@ -465,7 +465,7 @@ export function practice(ctx, host) {
     }
     if (q.type === 'explain') { record.attempts++; record.reviewed = false; status.className = 'practice-feedback saved'; status.textContent = 'Draft saved. Compare it with the model response and name the mathematical evidence before you finish.'; const button = host.querySelector(`[data-question="${index}"]`); button.className = 'is-tried'; button.setAttribute('aria-label', `Activity ${index + 1}, draft saved`); explain(); save(); refresh(); return; }
     const number = q.type === 'number' ? numericAnswer(record.input) : Number(record.input);
-    if (!Number.isFinite(number)) { status.className = 'practice-feedback'; status.textContent = 'Use a number, fraction, or mixed number. For example: 0.5, 1/2, or 2 1/2.'; return; }
+    if (!Number.isFinite(number)) { status.className = 'practice-feedback'; status.textContent = `Use a number, fraction, or mixed number. For example: 0.5, 1/2, or 2 1/2.${String(record.input).includes(',') ? ' For a decimal, type a period: 3.5, not 3,5.' : ''}`; return; }
     const ok = q.type === 'number' ? Math.abs(number - q.answer) <= q.tolerance : number === q.answer;
     if (ok && q.id.includes('original') && record.attempts > 0 && !record.correct && String(previousInput) !== String(record.input) && !record.hints && !record.modelUsed) record.independentRevision = true;
     record.lastSubmittedInput = String(record.input);

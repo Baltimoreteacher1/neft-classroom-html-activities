@@ -2127,7 +2127,7 @@ const COVERAGE = [
   // Learning Labs (77 labs in Chromium, ~35s) — runs when learning lab pages,
   // data, generator, or verifier change. Must precede /^curriculum\// and /^data\//.
   [
-    /^(curriculum\/learning-labs\/|data\/learning-labs\.json$|tools\/(learning-labs\/|generate-learning-labs\.mjs$|learning-labs(-lens|-bridge)?\.test\.mjs$|verify-learning-labs(-bridge)?-browser\.mjs$))/,
+    /^(curriculum\/learning-labs\/|data\/learning-labs\.json$|tools\/(learning-labs\/|generate-learning-labs\.mjs$|learning-labs(-lens|-bridge|-pictures)?\.test\.mjs$|verify-learning-labs(-bridge)?-browser\.mjs$))/,
     [
       "validate:math-museum",
       "validate:math-museum-browser",

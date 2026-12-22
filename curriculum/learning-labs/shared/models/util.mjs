@@ -1,6 +1,8 @@
 // Pure helpers shared by math.mjs and the registered models. No imports, so a model can load them without a cycle.
 export const fmt = (n) => Number.isInteger(n) ? String(n) : Number(n.toFixed(4)).toLocaleString('en-US', { maximumFractionDigits: 4 });
-export const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+/** "=" when the printed number is the number; "≈" when fmt() had to round it. */
+export const rel = (n) => (Math.abs(Number(fmt(n).replace(/,/g, '')) - n) < 1e-9 ? '=' : '≈');
+export const gcd =(a, b) => b ? gcd(b, a % b) : Math.abs(a);
 export const median = (values) => {
   const s = [...values].sort((a, b) => a - b), n = s.length;
   return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;

@@ -151,30 +151,41 @@
   .page-shell[data-stage="investigate"] .save-tools button { flex: 1; padding-inline: 6px; }
 }
 
-/* At phone width, keep non-data controls beside the picture so the first
-   manipulation is reachable without scrolling past a full-height diagram. */
+/* At phone width the picture takes the full width, so its labels stay readable, and the fields sit under it
+   (lab.css stacks them two to a row). Notes and buttons take a whole row. */
 @media (max-width: 600px) {
-  .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) {
+  .page-shell[data-stage="investigate"] .studio-stage .model-controls > :not(label) { grid-column: 1 / -1; }
+  .page-shell[data-stage="investigate"] .studio-stage .model-controls :is(input, select) { min-height: 44px; }
+  /* These pictures are drawn 600 units wide and show at about half that, so their text is set larger. */
+  .page-shell[data-stage="investigate"] .studio-stage .model-workspace:is([data-kind="expression"], [data-kind="balance"], [data-kind="inequality"], [data-kind="data"], [data-kind="line"], [data-kind="factors"], [data-kind="area"], [data-kind="fraction"], [data-kind="growth"], [data-kind="array"], [data-kind="percent"], [data-kind="solid"], [data-kind="ratio"]) .model-picture svg { font-size: 22px; }
+  .page-shell[data-stage="investigate"] .studio-stage .model-picture text.bin-label { font-size: 21px; }
+  /* The power picture is taller than a phone screen, so its fields come first. */
+  .page-shell[data-stage="investigate"] .studio-stage .model-workspace[data-kind="power"] .model-controls { order: -1; }
+}
+
+/* Units 1 and 10 keep the side-by-side layout and text size they had. They change only when Joel says so. */
+@media (max-width: 600px) {
+  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) {
     grid-template-columns: minmax(0, 1.2fr) minmax(132px, .8fr);
     align-items: stretch;
   }
-  .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-picture {
+  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-picture {
     min-width: 0;
     min-height: 150px;
   }
-  .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-controls {
+  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-picture svg { font-size: 18px; }
+  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-controls {
     display: block;
     min-width: 0;
     padding: 6px;
   }
-  .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-controls label {
+  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-controls label {
     display: block;
     margin: 0 0 6px;
     font-size: .82rem;
     line-height: 1.2;
   }
-  .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-controls input,
-  .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-controls select {
+  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-controls :is(input, select) {
     width: 100%;
     min-width: 0;
     min-height: 44px;

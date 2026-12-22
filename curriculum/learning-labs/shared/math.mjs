@@ -1,5 +1,5 @@
 // Pure mathematical contracts shared by the model, puzzle game, and tests.
-import { fmt, gcd, median, statistics, control } from './models/util.mjs';
+import { fmt, rel, gcd, median, statistics, control } from './models/util.mjs';
 import { registered } from './models/index.mjs';
 export { fmt, gcd, median, statistics };
 /** A whole-number exponent in raised digits (5⁴), so a readout never shows calculator notation like 5^4. */
@@ -56,16 +56,16 @@ export function evaluate(model, values = model.values, options = {}) {
       break;
     }
     case 'decimal': value = a * b; label = 'Order total'; unit = 'dollars'; equation = `$${a.toFixed(2)} × ${b} = $${value.toFixed(2)}`; note = `Change from $50: $${(50 - value).toFixed(2)}. A negative result means more money is needed.`; break;
-    case 'division': value = a / b; label = 'Equal shipments'; unit = 'shipments'; equation = `${fmt(a)} ÷ ${fmt(b)} = ${fmt(value)}`; note = `Check: ${fmt(value)} × ${fmt(b)} = ${fmt(a)}. The displayed quotient may be rounded.`; break;
+    case 'division': value = a / b; label = 'Equal shipments'; unit = 'shipments'; equation = `${fmt(a)} ÷ ${fmt(b)} ${rel(value)} ${fmt(value)}`; note = `Check: ${fmt(value)} × ${fmt(b)} ${rel(value)} ${fmt(a)}.${rel(value) === '≈' ? ' The quotient is rounded to four decimal places.' : ''}`; break;
     case 'ratio': value = a / b; label = model.mode === 'compare' ? 'Color per cup of white' : 'Juice per cup of water'; unit = 'cups per cup'; equation = `${a}:${b} = ${a / gcd(a, b)}:${b / gcd(a, b)}`; note = `First ingredient to whole: ${a}:${a + b}. ${model.mode === 'compare' ? 'Reference mixture: 3:5 = 0.6 cups per cup. Compare using the same second quantity.' : 'The whole includes both ingredients. Scaling both amounts by the same factor keeps the recipe equivalent.'}`; break;
-    case 'rate': value = a / b; label = 'Unit price'; unit = 'dollars per item'; equation = `$${a} ÷ ${b} = $${fmt(value)} per item`; note = `Reference offer: 6 items for $10 → $${fmt(10 / 6)} per item. Compare unrounded values when prices are close.`; break;
+    case 'rate': value = a / b; label = 'Unit price'; unit = 'dollars per item'; equation = `$${Number.isInteger(a) ? a : a.toFixed(2)} ÷ ${b} ${rel(value)} $${Math.abs(value * 100 - Math.round(value * 100)) < 1e-7 ? value.toFixed(2) : fmt(value)} per item`; note = `Reference offer: 6 items for $10 → ${rel(10 / 6) === '≈' ? '≈ ' : ''}$${fmt(10 / 6)} per item. Compare unrounded values when prices are close.`; break;
     case 'conversion': value = a * b; label = 'Converted length'; unit = model.mode === 'scale' ? 'inches' : 'centimeters'; equation = `${fmt(a)} × ${b} = ${fmt(value)}`; note = model.mode === 'scale' ? '1 foot = exactly 12 inches. Divide inches by 12 to convert back.' : '1 inch = exactly 2.54 centimeters. Divide centimeters by 2.54 to convert back.'; break;
     case 'growth': value = a * c + b; label = 'Output'; equation = `y = ${a}x + ${b}; when x = ${c}, y = ${value}`; note = `At x = 0, y = ${b}. Every increase of 1 in x adds ${a} to y.`; extra = { points: Array.from({ length: 7 }, (_, x) => [x, a * x + b]) }; break;
     case 'percent':
       if (model.mode === 'whole' && a === 0) throw new Error('A known part cannot determine a whole from 0%.');
       value = model.mode === 'whole' ? b / (a / 100) : a / 100 * b;
       label = model.mode === 'whole' ? 'Recovered whole' : model.mode === 'discount' ? 'Discount' : 'Shaded amount';
-      equation = model.mode === 'whole' ? `${b} ÷ (${a} ÷ 100) = ${fmt(value)}` : `${a}% of ${b} = ${fmt(value)}`;
+      equation = model.mode === 'whole' ? `${b} ÷ (${a} ÷ 100) ${rel(value)} ${fmt(value)}` : `${a}% of ${b} ${rel(value)} ${fmt(value)}`;
       note = model.mode === 'discount' ? `Final price: $${fmt(b - value)}. The discount is subtracted from the original price.` : `${a}% = ${a / 100} = ${a / gcd(a, 100)}/${100 / gcd(a, 100)}. ${model.mode === 'whole' ? 'Check the part by multiplying the whole by the decimal percent.' : 'Each hundred grid is one whole. A percent above 100 uses a second grid; changing the whole amount changes the corresponding part.'}`; break;
     case 'area':
       if (model.mode === 'trapezoid') { value = (a + b) * c / 2; equation = `(${a} + ${b}) × ${c} ÷ 2 = ${fmt(value)}`; }
@@ -87,7 +87,7 @@ export function evaluate(model, values = model.values, options = {}) {
         note = extra.validShape ? `One square base and four congruent triangular faces. Each triangle has base ${a} and perpendicular slant height ${c}; slant height is not the vertical height of the solid.` : `Choose a slant height greater than half the base side (${fmt(a / 2)}).`;
       }
       break;
-    case 'fraction': value = a / (b / c); label = 'Number of portions'; unit = 'portions'; equation = `${fmt(a)} ÷ (${b}/${c}) = ${fmt(value)}`; extra = { full: Math.floor(value + 1e-10), remainder: a - Math.floor(value + 1e-10) * b / c }; note = `${extra.full} complete ${portionNoun(model.mode)}s; ${fmt(extra.remainder)} units remain. Check: quotient × ${b}/${c} = ${fmt(a)}. A fractional quotient is meaningful even when only whole ${portionNoun(model.mode)}s are usable.`; break;
+    case 'fraction': value = a / (b / c); label = 'Number of portions'; unit = 'portions'; equation = `${fmt(a)} ÷ (${b}/${c}) ${rel(value)} ${fmt(value)}`; extra = { full: Math.floor(value + 1e-10), remainder: a - Math.floor(value + 1e-10) * b / c }; note = `${extra.full} complete ${portionNoun(model.mode)}s; ${rel(extra.remainder) === '≈' ? '≈ ' : ''}${fmt(extra.remainder)} units remain. Check: quotient × ${b}/${c} = ${fmt(a)}. A fractional quotient is meaningful even when only whole ${portionNoun(model.mode)}s are usable.`; break;
     case 'power': value = a ** b + c; label = 'Expression value'; equation = `${c ? `${c} + ` : ''}${a}${sup(b)} = ${fmt(value)}`; note = `${a}${sup(b)} means ${Array(b).fill(a).join(' × ')} = ${a ** b}.${c ? ` Evaluate the power before adding ${c}.` : ''}`; break;
     case 'expression': value = a * (c + b); label = 'Both expression values'; equation = `${a}(${c} + ${b}) = ${a}×${c} + ${a}×${b} = ${value}`; note = `a(x + b) = ax + ab. Here a = ${a}, b = ${b}, x = ${c}. Distribution changes the form, not the value.`; break;
     case 'factors':
@@ -184,7 +184,9 @@ export function puzzle(model, round, level) {
 }
 
 export function numericAnswer(value) {
-  const s = String(value).trim().replace(/−/g, '-').replace(/,/g, '');
+  let s = String(value).trim().replace(/−/g, '-');
+  // Commas are accepted only as thousands grouping (1,200). "3,5" is a decimal comma, not thirty-five.
+  s = s.replace(/(?<![\d,.])[1-9]\d{0,2}(?:,\d{3})+(?![\d,])/g, (group) => group.replace(/,/g, ''));
   if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) return Number(s);
   const mixed = s.match(/^([+-]?\d+)\s+(\d+)\/(\d+)$/);
   if (mixed && Number(mixed[3])) return Number(mixed[1]) + (mixed[1].startsWith('-') ? -1 : 1) * Number(mixed[2]) / Number(mixed[3]);
