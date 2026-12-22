@@ -176,3 +176,24 @@ sail can lift, and fly free. Leaning the sail steers it and changes nothing else
 Weakest part: one invented rule to accept, and crossings lean toward calculate-and-enter.
 
 **Verdict.** Glasshouse fails the second test, Ink Terraces is weak on the first, Borrowed Wind passes both with the repairs above.
+
+## Build notes: Borrowed Wind (2026-12-22)
+
+Folder `math/games/universe/games/borrowed-wind/`. 15 levels, 31 acts, three levels per lesson.
+
+- **One rule.** One square foot of sail lifts one link of chain; one link is a third of a foot. Sails, perches,
+  rock openings and hanging chain are drawn at one scale, and a test measures the corners of every sail.
+- **Two kinds of act.** Climb: set a sail to hang at a perch (sometimes two, with a furl cord between).
+  Cross: haul exactly the chain a sewn sail lifts, then fly. The flight cannot be lost.
+- **New numbers after every miss.** They are saved when the sail is let go, so a reload, a restart and the
+  Time Machine all bring other numbers (`seen.js`). First-visit numbers are the designed ones, the same for everyone.
+- **Regular polygons (5-9).** Printed heights are rounded and marked "about". Either the printed or the
+  true height is accepted (within one link). The screen never shows what one triangle lifts.
+- **Trapezoid slot (level 8).** Either parallel edge may go into the slot: the sail is turned over.
+- **Speed.** Scenery that stands still is painted once on one plate and copied (`Stage.still`).
+
+To do when the game is registered: the registry entry; move `theme.js` into `runtime/music-themes.js` as
+`wind` (and the theme count in `audio.test.mjs` from 14 to 15); add the folder to `GAME_DIRS` in
+`tools/validate-game-rules.mjs`; screenshot and SCORM catalog. `data/misconception-labels.json` has no tag for
+using the slanted edge as a height, a trapezoid without the half, a hole left in, or one triangle of a polygon,
+so those misses are described to the student but not tagged.

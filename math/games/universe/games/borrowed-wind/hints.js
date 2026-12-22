@@ -1,0 +1,38 @@
+// Borrowed Wind — help: a method first, then one step that still stops before the answer.
+// No DOM, so a test can read every line. A hint never carries a number of its own.
+
+const LINES = {
+  riseH: ["h1Rows", "h2Rise"],
+  slant: ["h1Rows", "h2Slant"],
+  routes: ["h1Route", "h2Route"],
+  rhombus: ["h1Rhombus", "h2Rise"],
+  pole: ["h1Pole", "h2Plumb"],
+  boats: ["h1Pole", "h2Boats"],
+  torn: ["h1Half", "h2Torn"],
+  triRise: ["h1Half", "h2TriRise"],
+  triRoutes: ["h1Half", "h2TriRoute"],
+  triFurl: ["h1Furl", "h2Furl"],
+  triPole: ["h1Half", "h2Plumb"],
+  triBase: ["h1Half", "h2TriBase"],
+  linked: ["h1Linked", "h2Linked"],
+  parted: ["h1Twin", "h2Trap"],
+  trapCross: ["h1Twin", "h2Trap"],
+  trapOther: ["h1Twin", "h2TrapBack"],
+  trapRoutes: ["h1Twin", "h2TrapRoute"],
+  trapFurl: ["h1TrapFurl", "h2TrapFurl"],
+  trapPole: ["h1Twin", "h2PlumbTrap"],
+  trapLong: ["h1Twin", "h2TrapBack"],
+  house: ["h1Pieces", "h2House"],
+  ell: ["h1Pieces", "h2Ell"],
+  window: ["h1Window", "h2Window"],
+  houseFurl: ["h1HouseFurl", "h2HouseFurl"],
+  bite: ["h1Holes", "h2Bite"],
+  patch: ["h1Holes", "h2Patch"],
+  wheelFirst: ["h1Wheel", "h2Wheel"],
+  wheel: ["h1Wheel", "h2Wheel"],
+  panels: ["h1Panels", "h2Panels"],
+  twoWheels: ["h1TwoWheels", "h2TwoWheels"],
+  wheelLast: ["h1Wheel", "h2Wheel"],
+  star: ["h1Star", "h2Star"],
+};
+export const hintKeys = (act) => LINES[act.key];
