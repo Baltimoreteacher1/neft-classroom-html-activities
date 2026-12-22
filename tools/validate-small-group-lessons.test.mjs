@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { listLessonDirs } from "./lib/curriculum-source.mjs";
 import { validateSmallGroups } from "./validate-small-group-lessons.mjs";
 
 /* The detector under test reads the unit/lesson markup, which now lives on the
@@ -12,10 +13,7 @@ const readLessonConfig = (lessonId) =>
 const ok = validateSmallGroups({ html, rows });
 /* Counts come from the lesson folders on disk, an independent source from the rows file the
    validator reads, so adding a lesson needs no edit here and a missing variant still fails. */
-const lessonsDir = new URL("../lessons/", import.meta.url);
-const variantDirs = readdirSync(lessonsDir).filter(
-  (name) => /-group[12]$/.test(name) && existsSync(new URL(`${name}/config.json`, lessonsDir)),
-);
+const variantDirs = listLessonDirs({ filter: /-group[12]$/ });
 const group1Dirs = variantDirs.filter((name) => name.endsWith("-group1"));
 assert.ok(group1Dirs.length > 0, "no small-group lesson folders found; the count check is blind");
 assert.equal(ok.variants, variantDirs.length, "variants must match the group lesson folders");

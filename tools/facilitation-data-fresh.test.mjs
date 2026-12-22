@@ -26,9 +26,9 @@
  */
 import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
-import { readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { listLessonDirs } from "./lib/curriculum-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -60,7 +60,7 @@ assert.match(
 );
 const counted = Number(/facilitation freshness: (\d+)/.exec(output)?.[1] || 0);
 // The floor is the number of small-group lesson folders, so a new lesson raises it by itself.
-const expected = readdirSync(resolve(ROOT, "lessons")).filter((n) => /-group[12]$/.test(n)).length;
+const expected = listLessonDirs({ filter: /-group[12]$/ }).length;
 assert.ok(
   expected > 0 && counted >= expected,
   `--check compared ${counted} of ${expected} small-group lessons; a sweep that small has verified almost nothing`,
