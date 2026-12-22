@@ -10,6 +10,8 @@ import {
 } from "../../math/games/universe/games/coordinate-couriers/levels.js";
 import {
   absDifference,
+  firstStep,
+  follow,
   gridDistance,
   pointText,
   quadrant,
@@ -17,11 +19,13 @@ import {
   slipOf,
 } from "../../math/games/universe/games/coordinate-couriers/math.js";
 import {
+  blocked,
   connected,
   here,
   rules,
   spot,
 } from "../../math/games/universe/games/coordinate-couriers/rules.js";
+import { STRINGS } from "../../math/games/universe/games/coordinate-couriers/strings.js";
 import { IN, Simulation } from "../../math/games/universe/runtime/sim.js";
 import { Timeline } from "../../math/games/universe/runtime/timeline.js";
 
@@ -161,6 +165,61 @@ function play(index) {
   assert.deepEqual(spot(sim.world), goal, "the car drove the streets to (−2, −3)");
 }
 
+// A miss never says where you are: the caption is a method hint in both languages, and the
+// evidence keeps a copy of the address (not the live delivery).
+{
+  for (const at of [P(2, 3), P(1, 1), P(-3, -2), P(3, 0)]) {
+    const g = play(0);
+    g.act({ type: "deliver", at });
+    const o = g.last();
+    assert.equal(o.ok, false);
+    assert.equal(o.vars.at, undefined, "the outcome carries no reading of the point");
+    for (const lang of ["en", "es"]) {
+      const text = STRINGS[lang][o.key].replace("{address}", o.vars.address);
+      assert.ok(!text.includes(pointText(at)), `${lang}: a miss does not state ${pointText(at)}`);
+      assert.ok(!/\{/.test(text), `${lang}: every placeholder is filled`);
+    }
+    assert.deepEqual(o.detail.address, P(3, 2));
+  }
+  const g = play(0);
+  g.act({ type: "deliver", at: P(-3, 2) });
+  assert.equal(g.last().key, "wrongDoorSign", "a sign slip gets the sign hint");
+}
+
+// The one concrete step is the first number only: it never names the second number.
+for (const L of LEVELS)
+  for (const d of L.deliveries) {
+    const { key, n } = firstStep(d);
+    assert.equal(n, Math.abs(d.x));
+    assert.equal(key, d.x > 0 ? "stepRight" : d.x < 0 ? "stepLeft" : "stepZero");
+    for (const lang of ["en", "es"]) assert.ok(!STRINGS[lang][key].includes("{address}"));
+  }
+
+// "Guide me there": the student's own directions are followed exactly, right or wrong.
+{
+  const g = play(0);
+  const ride = (across, dx, along, dy) => {
+    const to = follow({ across, dx, along, dy });
+    g.act({ type: "travel", ...to });
+    return spot(g.w());
+  };
+  assert.deepEqual(ride("right", 2, "up", 3), P(2, 3), "a swap is followed, not corrected");
+  g.act({ type: "deliver", at: spot(g.w()) });
+  assert.equal(g.last().misconception, "coord-xy-swapped");
+  assert.deepEqual(ride("left", 1.5, "up", 3), P(-1.5, 3), "half blocks count");
+  assert.deepEqual(ride("", 0, "down", 5), P(0, -5));
+  assert.equal(blocked(g.w(), P(1.5, 2.5)), "noStreet");
+  assert.equal(blocked(g.w(), P(7, 0)), "offMap");
+  g.act({ type: "travel", x: 1.5, y: 2.5 });
+  assert.deepEqual(spot(g.w()), P(0, -5), "a point with no street is refused");
+  // Every address can be reached this way on the level's own terms, and never by crossing water or walls.
+  const river = createWorld(1, 1);
+  assert.equal(blocked(river, P(1, -5)), "noRoad", "directions do not cross the river");
+  assert.equal(blocked(river, P(-3, 0.5)), "", "half a block short of the river is a street");
+  assert.equal(blocked(river, P(-3, -0.5)), "noRoad", "and the far bank is not reachable");
+  assert.equal(blocked(createWorld(2, 1), P(-4, -3)), "noRoad", "nor into a walled district");
+}
+
 // Level 2: cable cars. The |a| − |b| slip stops the car over the river.
 {
   const g = play(1);
@@ -221,6 +280,19 @@ function play(index) {
   assert.ok(r.verify());
   r.end();
 }
+
+// Captions name the control as {use} or {jump}, so a phone shows its button and a remapped key its key.
+for (const [lang, table] of Object.entries(STRINGS))
+  for (const [k, v] of Object.entries(table))
+    assert.ok(
+      !/\b(press|presiona) e\b|\bspace\b|\bespacio\b/i.test(v),
+      `${lang}.${k} names a key: ${v}`,
+    );
+assert.deepEqual(
+  Object.keys(STRINGS.es).sort(),
+  Object.keys(STRINGS.en).sort(),
+  "both languages, same strings",
+);
 
 console.log(
   "PASS coordinate couriers: mathematics, design forces the math, three levels played, a real drive",

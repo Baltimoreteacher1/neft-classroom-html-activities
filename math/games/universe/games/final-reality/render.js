@@ -8,7 +8,7 @@ import { H, W } from "../../runtime/chrome.js";
 import { FLOOR } from "./levels.js";
 import { current } from "./rules.js";
 
-const RING = [PAL.gold, PAL.tealGlow, PAL.terra, PAL.sage, "#9fb4ff"];
+const RING = [PAL.gold, PAL.tealGlow, PAL.terra, PAL.sage, PAL.cream];
 const GLYPH = { structure: "▣", power: "ƒ", transport: "⇄", barrier: "≤", shutdown: "=" };
 
 export function drawBackdrop(ctx, cam, w, t) {
@@ -18,7 +18,7 @@ export function drawBackdrop(ctx, cam, w, t) {
     W,
     H,
     "#070b16",
-    calm > 0.99 ? "#1f4a46" : "#2a1630",
+    calm > 0.99 ? "#1f4a46" : "#3a1f1c",
     `rgba(${calm > 0.99 ? "111,227,216" : "217,115,78"},${0.25 - calm * 0.1})`,
   );
   // Distant fractured reality: slow drifting shards.

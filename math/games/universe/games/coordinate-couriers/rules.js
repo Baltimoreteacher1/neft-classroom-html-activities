@@ -3,7 +3,7 @@
 // Player action -> mathematics -> state change -> visible result:
 //   drive to the street corner you read as (−3, 4) and deliver -> the address
 //   is compared with the point you are standing on -> the customer takes the
-//   parcel, or tells you which point you are really at.
+//   parcel, or nobody there ordered one (where you really are is yours to read).
 //   set a cable car to 6 units between (−3, 2) and (−3, −4) -> the car runs
 //   exactly 6 units along the street -> it docks, or stops over the river.
 //   step on the mirror pad at (4, −3) and reflect across the y-axis -> you
@@ -11,7 +11,7 @@
 
 import { overlaps, stepTopDown } from "../../runtime/physics.js";
 import { q } from "../../runtime/sim.js";
-import { fromPx, toPx, UNIT, wet } from "./levels.js";
+import { fromPx, N, toPx, UNIT, wet } from "./levels.js";
 import { absDifference, gridDistance, pointText, reflect, same, slipOf } from "./math.js";
 
 const FEEL = { accel: 0.42, friction: 0.84, max: 3.8 };
@@ -34,8 +34,18 @@ export function spot(w) {
   return { x, y };
 }
 
-const roundPoint = (p) => ({ x: Math.round(p.x), y: Math.round(p.y) });
 const key = (p) => `${p.x},${p.y}`;
+
+/** The corners a street point can be driven to or from: itself, or both ends of its half block. */
+function corners(w, p, fenced) {
+  const whole = Number.isInteger(p.x) && Number.isInteger(p.y);
+  if (whole) return [{ x: p.x, y: p.y }];
+  if (wet(w.water, p)) return [];
+  return [
+    { x: Math.floor(p.x), y: Math.floor(p.y) },
+    { x: Math.ceil(p.x), y: Math.ceil(p.y) },
+  ].filter((c) => !wet(w.water, c) && !fenced.has(key(c)));
+}
 
 /**
  * Can you drive from street point a to street point b? Breadth-first over the
@@ -44,14 +54,14 @@ const key = (p) => `${p.x},${p.y}`;
  */
 export function connected(w, a, b) {
   const fenced = new Set(w.fences.map(key));
-  const start = roundPoint(a);
-  const goal = roundPoint(b);
-  if (fenced.has(key(goal)) || fenced.has(key(start))) return key(start) === key(goal);
-  const seen = new Set([key(start)]);
-  const queue = [start];
+  if (same(a, b)) return true;
+  if (fenced.has(key(a)) || fenced.has(key(b))) return false;
+  const goals = new Set(corners(w, b, fenced).map(key));
+  const queue = corners(w, a, fenced);
+  const seen = new Set(queue.map(key));
   while (queue.length) {
     const p = queue.shift();
-    if (key(p) === key(goal)) return true;
+    if (goals.has(key(p))) return true;
     for (const [dx, dy] of [
       [1, 0],
       [-1, 0],
@@ -66,6 +76,20 @@ export function connected(w, a, b) {
     }
   }
   return false;
+}
+
+/** The street point nearest the scooter, for when it is between two points. */
+export function nearest(w) {
+  const h = here(w);
+  return spot(w) || { x: Math.round(h.x) + 0, y: Math.round(h.y) + 0 };
+}
+
+/** Why a point cannot be driven to: "offMap", "noStreet", "noRoad" (water or walls), or "" when it can. */
+export function blocked(w, p) {
+  if (Math.abs(p.x) > N || Math.abs(p.y) > N) return "offMap";
+  if (!Number.isInteger(p.x * 2) || !Number.isInteger(p.y * 2)) return "noStreet";
+  if (!Number.isInteger(p.x) && !Number.isInteger(p.y)) return "noStreet";
+  return connected(w, nearest(w), p) ? "" : "noRoad";
 }
 
 export const nextDelivery = (w) => w.deliveries.find((d) => !d.done) || null;
@@ -206,11 +230,13 @@ function apply(w, a, ev) {
       const d = nextDelivery(w);
       if (!d) return;
       const ok = same(d, a.at);
+      const slip = ok ? undefined : slipOf(d, a.at) || undefined;
       ev.push({
         type: "outcome",
         ok,
-        key: ok ? "delivered" : "wrongDoor",
-        vars: { at: pointText(a.at), address: pointText(d) },
+        // A miss names the method, never the point you are on: reading that is the skill.
+        key: ok ? "delivered" : slip === "sign-dropped" ? "wrongDoorSign" : "wrongDoor",
+        vars: { address: pointText(d) },
         mechanic: "ordered-pairs",
         lesson:
           w.level === 0
@@ -220,8 +246,8 @@ function apply(w, a, ev) {
             : w.level === 1
               ? "7-6"
               : "7-9",
-        misconception: ok ? undefined : slipOf(d, a.at) || undefined,
-        detail: { address: d, at: a.at },
+        misconception: slip,
+        detail: { address: { x: d.x, y: d.y }, at: a.at },
       });
       if (ok) {
         d.done = 1;
@@ -260,9 +286,9 @@ function apply(w, a, ev) {
       return;
     }
     case "travel": {
-      // "Guide me there" only drives the streets: it never crosses water or a fence.
-      const from = spot(w) || roundPoint(here(w));
-      if (w.ride || w.warp || !connected(w, from, a)) return;
+      // "Guide me there": the student gave the directions, the scooter does the driving,
+      // right or wrong. It keeps to the streets: it never crosses water or a fence.
+      if (w.ride || w.warp || blocked(w, a)) return;
       place(w, { x: a.x, y: a.y });
       return;
     }

@@ -12,10 +12,10 @@
 // another shows exactly which crates it fails: equivalence means every x.
 
 import { el } from "../../runtime/chrome.js";
-import { action, chips } from "../../runtime/controls.js";
+import { action } from "../../runtime/controls.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { BELT_X0, createWorld, FLOOR, isPick, LEVELS, slotX } from "./levels.js";
-import { evaluate, fracText, machineText, simplest, write } from "./math.js";
+import { BELT_X0, createWorld, FLOOR, LEVELS, lessonOf, slotX } from "./levels.js";
+import { evaluate, machineText, readExpr, simplest, write } from "./math.js";
 import { draw, drawBackdrop } from "./render.js";
 import { quizPrompt } from "./quiz.js";
 import { BLOCK, SLOT_X } from "./arena.js";
@@ -132,11 +132,11 @@ class ExpressionFactory extends UniverseGame {
       },
       {
         id: "match-expression",
-        action: "pick the expression a built line makes, or the line that makes an expression",
+        action: "write the expression a built line makes, or build the line a phrase describes",
         relationship: "a line of machines and its written expression give every crate the same value",
-        stateChange: "the picked card is run against the line, crate for crate",
+        stateChange: "the line runs, and every crate is checked against the written expression",
         visible: "matching crates reach the truck; crates where the two disagree go to the chute",
-        evidence: "accuracy decision per pick with the written choice",
+        evidence: "accuracy decision per run with the student's expression; any equivalent form counts",
       },
       {
         id: "equivalent-expressions",
@@ -166,7 +166,18 @@ class ExpressionFactory extends UniverseGame {
   predicted = new Set();
 
   createWorld(index, seed) {
-    return createWorld(index, seed);
+    return createWorld(index, seed, this.lesson);
+  }
+
+  /** The level, with the lesson it is evidence for on this launch (6-8 opens the 6-6 level). */
+  get level() {
+    const l = this.def.levels[this.levelIndex];
+    return { ...l, lesson: lessonOf(l, this.lesson) };
+  }
+
+  /** A checkpoint saved from another launch keeps its world; its evidence belongs to this one. */
+  handle(e) {
+    super.handle(e.type === "outcome" ? { ...e, lesson: this.level.lesson } : e);
   }
 
   connectedCallback() {
@@ -234,6 +245,7 @@ class ExpressionFactory extends UniverseGame {
   onLevelStart(index) {
     this.said = {};
     this.quizNote = "";
+    this.written = {};
     this.say("ori", this.t(["helloWords", "hello", "helloTwin", "helloStream"][index]), "curious");
     // Word Crates is played on the stage (jump, land); tapping opens the cards instead.
     if (this.world.rooms[0].kind !== "quiz") this.later(1.2, () => this.openBuild());
@@ -261,9 +273,14 @@ class ExpressionFactory extends UniverseGame {
     if (r.run) return this.t("objRunning");
     if (r.kind === "build") return this.t("objBuild", { expr: write(r.target) });
     if (r.kind === "identify") return this.t("objIdentify");
-    if (r.kind === "match") return this.t("objMatch", { expr: write(r.target) });
+    if (r.kind === "match") return this.t("objMatch", { phrase: this.phrase(r) });
     if (r.kind === "twin") return this.t("objTwin", { expr: write(r.target) });
     return this.t("objStream", { n: r.target.length, expr: write(r.target), slots: r.line.length });
+  }
+
+  /** The words a match room's order is given in (an older checkpoint has only the target). */
+  phrase(r) {
+    return this.tx(r.phrase) || write(r.target);
   }
 
   describe(w) {
@@ -271,8 +288,8 @@ class ExpressionFactory extends UniverseGame {
     return [
       this.tx(this.level.title),
       this.objective(w),
-      // An identify room's written line is the answer, so it is not read out.
-      r.kind === "identify" ? "" : `${this.words?.yourLine || "Your line"}: ${write(built(r)) || "x"}`,
+      // An identify room's written line is the answer, so its machines are read out instead.
+      r.kind === "identify" ? built(r).map(machineText).join(", ") : `${this.words?.yourLine || "Your line"}: ${write(built(r)) || "x"}`,
     ]
       .filter(Boolean)
       .join(". ");
@@ -288,7 +305,7 @@ class ExpressionFactory extends UniverseGame {
         room: r.i,
         type: "lever",
         x: r.x0 + 100,
-        what: this.t(r.kind === "quiz" ? "useQuiz" : isPick(r) ? "usePick" : "useBuild"),
+        what: this.t(r.kind === "quiz" ? "useQuiz" : r.kind === "identify" ? "useWrite" : "useBuild"),
       });
       r.line.forEach((_, i) =>
         out.push({
@@ -297,7 +314,7 @@ class ExpressionFactory extends UniverseGame {
           slot: i,
           type: "slot",
           x: slotX(r, i, r.line.length),
-          what: this.t(isPick(r) ? "usePick" : "useBuild"),
+          what: this.t(r.kind === "identify" ? "useWrite" : "useBuild"),
         }),
       );
     }
@@ -332,7 +349,7 @@ class ExpressionFactory extends UniverseGame {
   /** One panel: every box at once, the written line under them, and the run. */
   buildConsole(r) {
     if (r.kind === "quiz") return this.quizConsole(r);
-    if (isPick(r)) return this.pickConsole(r);
+    if (r.kind === "identify") return this.writeConsole(r);
     this.openPanel(this.t("buildTitle"), (body) => {
       const preview = el("div.math");
       const paint = () => {
@@ -396,7 +413,7 @@ class ExpressionFactory extends UniverseGame {
             )
           : null,
         el("p.note", null, this.t(st.ask)),
-        r.at === 0 && r.step === 0 && !r.miss ? el("p.muted", null, this.t("keysTip")) : null,
+        r.at === 0 && r.step === 0 && !r.miss && !this.coarse?.matches ? el("p.muted", null, this.t("keysTip")) : null,
         this.cards(st.choices, (choice) => this.answerCrate(r, choice)),
         this.quizNote ? el("p", { role: "status", style: "font-weight:700" }, this.quizNote) : null,
         r.miss ? el("p.note", null, `💡 ${this.t(hint)}`) : null,
@@ -447,30 +464,80 @@ class ExpressionFactory extends UniverseGame {
     this.quizConsole(r);
   }
 
-  /** Identify and match rooms: cards to pick from instead of boxes to fill. */
-  pickConsole(r) {
-    const card = (line) =>
-      r.kind === "identify" ? write(line) : line.map(machineText).join("  →  ");
-    this.openPanel(this.t("pickTitle"), (body) =>
+  /** A text field the student types mathematics into. */
+  mathField(label, attrs = {}) {
+    return el("input", {
+      type: "text",
+      autocomplete: "off",
+      autocapitalize: "off",
+      spellcheck: "false",
+      "aria-label": label,
+      style:
+        "width:100%;min-height:48px;text-align:center;font:inherit;font-size:1.3em;font-weight:700;color:var(--ink);background:var(--navy);border:2px solid var(--glow);border-radius:10px",
+      ...attrs,
+    });
+  }
+
+  /** Identify rooms: the line is built; the student writes the expression it makes and runs it. */
+  writeConsole(r) {
+    this.openPanel(this.t("writeTitle"), (body) => {
+      const field = this.mathField(this.t("writeField"), { maxlength: 40, value: this.written?.[r.i] || "" });
+      const note = el("p.note", { role: "status" }, 
+        // The method after a first miss, then one concrete step.
+        r.runs > 1
+          ? this.t("writeStep", { first: `10 ${machineText(r.line[0])}` })
+          : r.runs
+            ? this.t("writeHint")
+            : "",
+      );
+      const go = () => {
+        const text = field.value.trim();
+        const v = readExpr(text);
+        if (!v) {
+          note.textContent = this.t("writeUnread");
+          field.focus();
+          return;
+        }
+        (this.written ||= {})[r.i] = text;
+        this.closePanel();
+        this.decide(
+          "write",
+          { en: `Wrote ${text}`, es: `Escribió ${text}` },
+          { type: "write", room: r.i, a: v.a, b: v.b },
+          { mechanic: "match-expression", detail: { choice: text } },
+        );
+      };
+      field.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") go();
+      });
+      // Signs a school keyboard or a phone makes hard to find.
+      const keys = ["x", "+", "−", "×", "(", ")"].map((k) =>
+        el(
+          "button",
+          {
+            type: "button",
+            style: "min-width:48px;min-height:44px",
+            on: {
+              click: () => {
+                field.setRangeText(k, field.selectionStart, field.selectionEnd, "end");
+                field.focus();
+              },
+            },
+          },
+          k,
+        ),
+      );
       body.append(
         el("p.note", null, this.objective(this.world, r)),
-        el("p.muted", null, this.t(r.kind === "identify" ? "identifyHow" : "matchHow", { xs: r.xs.join(", ") })),
-        chips(
-          r.options.map((line, i) => ({ label: card(line), value: i })),
-          () => false,
-          (o) => {
-            this.closePanel();
-            const text = card(r.options[o.value]);
-            this.decide(
-              "pick",
-              { en: `Picked ${text}`, es: `Eligió ${text}` },
-              { type: "pick", room: r.i, i: o.value },
-              { mechanic: "match-expression", detail: { choice: text } },
-            );
-          },
-        ),
-      ),
-    );
+        el("div.math", null, ["x", ...built(r).map(machineText)].join("  →  ")),
+        el("p.muted", null, this.t("identifyHow", { xs: r.xs.join(", ") })),
+        field,
+        el("div.chips", { role: "group", "aria-label": this.t("writeKeys") }, keys),
+        note,
+        action(this.t("leverGo"), go, ".primary"),
+      );
+    });
+    this.$("panel").querySelector("input")?.focus();
   }
 
   /** Box `slot`: an operation and a number or x, changed in place. */
@@ -522,7 +589,7 @@ class ExpressionFactory extends UniverseGame {
         { type: "run", room: r.i },
         {
           mechanic:
-            r.kind === "build"
+            r.kind === "build" || r.kind === "match"
               ? "write-expression"
               : r.kind === "twin"
                 ? "equivalent-expressions"
@@ -535,27 +602,33 @@ class ExpressionFactory extends UniverseGame {
     if (r.predict === null || this.predicted.has(r.i)) return action(this.t("leverGo"), start, ".primary");
     const x = r.predict;
     const right = evaluate(r.target, x);
-    const opts = [right, evaluate([...r.target].reverse(), x), { n: right.n + 1, d: 1 }]
-      .map(fracText)
-      .filter((v, i, a) => a.indexOf(v) === i)
-      .sort((a, b) => Number(a) - Number(b));
+    const field = this.mathField(this.t("predictField", { x }), { inputmode: "numeric", maxlength: 5 });
+    const note = el("p.note", { role: "status" });
+    const go = () => {
+      const v = field.value.trim().replace("−", "-");
+      if (!/^-?\d+$/.test(v)) {
+        note.textContent = this.t("predictFill");
+        field.focus();
+        return;
+      }
+      this.predicted.add(r.i);
+      this.prediction = {
+        mechanic: "evaluate-expression",
+        choice: v,
+        judge: () => Number(v) === right.n / right.d,
+      };
+      start();
+    };
+    field.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") go();
+    });
     return el(
       "div.stack",
       null,
       el("h3", null, this.t("predict", { x })),
-      chips(
-        opts.map((v) => ({ label: v, value: v })),
-        () => false,
-        (o) => {
-          this.predicted.add(r.i);
-          this.prediction = {
-            mechanic: "evaluate-expression",
-            choice: o.value,
-            judge: () => o.value === fracText(right),
-          };
-          start();
-        },
-      ),
+      field,
+      note,
+      action(this.t("leverGo"), go, ".primary"),
     );
   }
 

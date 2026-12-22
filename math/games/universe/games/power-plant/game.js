@@ -104,7 +104,7 @@ class PowerPlant extends UniverseGame {
         visible:
           "coils fire one factor at a time; the lift or bridge moves exactly that far and docks only at the needed power",
         evidence:
-          "accuracy decision with the expression; tag exponent-as-multiplication when base × exponent would have matched",
+          "accuracy decision with the expression; tag exponent-as-multiplication when base × exponent would have matched; after a miss, the student's written running products",
       },
       {
         id: "equivalent-powers",
@@ -116,7 +116,7 @@ class PowerPlant extends UniverseGame {
       },
       {
         id: "order-of-operations",
-        action: "place (or leave off) a grouping clamp on a fixed expression",
+        action: "place (or leave off) a grouping clamp around any part of a fixed expression",
         relationship: "powers, then × ÷, then + −; grouping first",
         stateChange: "the sequencer's output and its device's goal",
         visible:
@@ -184,6 +184,7 @@ class PowerPlant extends UniverseGame {
     const m = w.machines.find((x) => x.drives === d.id);
     if (d.kind === "core")
       return this.t("objCore", { need: machineOf(w, "core").loads[d.phaseIndex] });
+    if (m.jam) return this.t("objReset");
     if (d.kind === "gate") return this.t("objDoor", { need: d.need });
     if (m.by === "ori" && m.tries > 0)
       return this.t(this.ori.status(m.concept) === STATUS.READY ? "objCall" : "objOri");
@@ -399,6 +400,8 @@ class PowerPlant extends UniverseGame {
     const m = e.machine ? machineOf(w, e.machine) : null;
     if (e.ok && e.x === undefined && m)
       this.fx.emit(m.x, m.y - 96, 24, 160, 0, 0, Math.PI * 2, 0.8);
+    // Working out a setting that missed: no device moved, so there is nothing more to show.
+    if (e.reset) return;
     if (e.byOri) {
       const r = this.oriResult;
       this.oriResult = null;

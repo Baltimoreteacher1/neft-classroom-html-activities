@@ -55,6 +55,17 @@ export function serveCount(t, p, count) {
   return { got, rest };
 }
 
+/**
+ * Portion a batch into `count` servings. When the batch cannot fill them all it
+ * is split evenly, so every serving gets the same amount and every one is under
+ * the portion. (Filling bowls until the pot runs dry would show the quotient:
+ * it is the number of full bowls.)
+ */
+export function portionOut(t, p, count) {
+  if (cmp(mul(p, F(count)), t) <= 0) return serveCount(t, p, count);
+  return { got: Array.from({ length: count }, () => div(t, F(count))), rest: F(0) };
+}
+
 /** Share a batch t on `plates` plates at `each` per plate (same report). */
 export function serveShare(t, each, plates) {
   return serveCount(t, each, plates);

@@ -251,7 +251,8 @@ function drawSequencer(ctx, m, t) {
     ctx.fill();
     label(ctx, glyph, x - 25 + i * 25, y - 26, 9, on || now ? "#2a1a02" : PAL.muted);
   });
-  if (done > 0) {
+  // While a miss is being worked out, its steps are the student's to write.
+  if (done > 0 && !m.jam) {
     const s = steps[Math.min(done, steps.length) - 1];
     label(ctx, `${s.a} ${s.op} ${s.b} = ${s.result}`, x, y - 112, 14, PAL.tealGlow);
   }

@@ -1,0 +1,48 @@
+// What Canvas is told: extra levels never count, for or against.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { report } from "../../math/games/universe/runtime/report.js";
+
+const core = ["a", "b", "c"];
+const levels = [
+  ...core.map((id) => ({ id })),
+  ...Array.from({ length: 9 }, (_, i) => ({ id: `x${i}`, extra: true })),
+];
+/** Run the real report() with a recording Canvas bridge; returns the calls it made. */
+function sent(completed, at = 0) {
+  const calls = [];
+  globalThis.window = /** @type {any} */ ({
+    NeftCanvasBridge: {
+      complete: (p) => calls.push(["complete", p]),
+      reportScore: (p) => calls.push(["score", p]),
+    },
+  });
+  const summary = { byLesson: {}, misconceptions: {}, decisions: 0, accepted: 0 };
+  report(
+    /** @type {any} */ ({
+      evidence: { summary: () => summary },
+      level: levels[at],
+      levelIndex: at,
+      save: { completed },
+      def: { id: "test", levels },
+    }),
+  );
+  delete globalThis.window;
+  return calls;
+}
+
+test("the original levels alone are 100%", () => {
+  assert.deepEqual(sent(core), [["complete", 100]]);
+});
+test("extras do not raise a partial score", () => {
+  assert.deepEqual(sent(["a", "x0", "x1", "x2", "x3"], 4), [["score", 33]]);
+});
+test("extras do not lower a finished one", () => {
+  assert.deepEqual(sent([...core, "x0"], 3), [["complete", 100]]);
+});
+test("finishing only an extra sends no score", () => {
+  assert.deepEqual(sent(["x0"], 3), []);
+});
+test("a level id no longer in the game is not counted", () => {
+  assert.deepEqual(sent(["a", "retired", "gone"]), [["score", 33]]);
+});

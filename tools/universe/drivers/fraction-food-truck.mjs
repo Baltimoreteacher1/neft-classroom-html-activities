@@ -1,8 +1,11 @@
 // Browser driver for Fraction Food Truck: level 1 "Soup Station" through the
 // real interface. Walking is real ticks; every serving is a real console click.
-// The first order is served with one bowl too many (the fifth comes up empty),
-// then correctly; the share order is first answered with the reciprocal slip
+// The measuring board is shut before a miss. The first order is served with one
+// bowl too many (every bowl is under its line), then correctly; the share order is first answered with the reciprocal slip
 // (3/4 × 3 = 9/4), then with 1/4.
+
+import { PNG } from "pngjs";
+import { hasForbiddenPixels } from "../../validate-no-purple.mjs";
 
 const WALK = `(tx) => {
   const g = window.__universe;
@@ -15,7 +18,13 @@ const WALK = `(tx) => {
   return false;
 }`;
 
-export async function drive({ host, u, fail, axe }) {
+export async function drive({ page, host, u, fail, axe }) {
+  // The palette rule on what is really on screen: blended light and shadow, not just the source.
+  const noPurple = async (where) => {
+    await page.waitForTimeout(400);
+    if (hasForbiddenPixels(PNG.sync.read(await page.screenshot()).data))
+      fail(`violet or purple on screen: ${where}`);
+  };
   await u(`window.walkTo = ${WALK}`);
   const settle = () =>
     u(() => {
@@ -23,6 +32,9 @@ export async function drive({ host, u, fail, axe }) {
       for (let i = 0; i < 900 && g.world.serving; i++) g.stepFrames(1, 0);
     });
   const open = async () => {
+    // Ori may ask for an explanation a few seconds after a good order: decline it as a student can.
+    const later = host.getByRole("button", { name: "Not now" });
+    if (await later.isVisible()) await later.click();
     await u("window.walkTo(640)");
     await u(() => window.__universe.tryInteract());
     if ((await u(() => window.__universe.mode)) !== "panel") {
@@ -66,13 +78,24 @@ export async function drive({ host, u, fail, axe }) {
   };
   const current = () => u(() => window.__universe.world.current);
 
+  await noPurple("the truck before the first order");
+  await u("window.walkTo(360)");
+  if (await u(() => window.__universe.interactable(window.__universe.world)))
+    fail("the measuring board is open before any miss");
   await serveCount(5);
   const short = await u(() => window.__universe.world.served.at(-1));
-  if (short.ok || short.got.at(-1).n !== 0)
-    fail("five bowls of 3/4 from 3 cups did not leave the fifth bowl empty");
+  if (short.ok || short.got.some((g) => g.n !== 3 || g.d !== 5))
+    fail("five bowls from 3 cups did not get 3/5 of a cup each");
+  await noPurple("too many bowls");
+  await u("window.walkTo(360)");
+  await u(() => window.__universe.tryInteract());
+  if ((await u(() => window.__universe.mode)) !== "panel")
+    fail("the measuring board did not open after a miss");
+  await host.getByRole("button", { name: "Show one serving" }).click();
   await axe("kitchen");
   await serveCount(4);
   if ((await current()) !== 1) return fail("4 bowls did not fill the first order");
+  await noPurple("a good order");
   await serveCount(6);
   if ((await current()) !== 2)
     return fail("6 servings of 1/3 from 2 did not fill the second order");
@@ -81,6 +104,7 @@ export async function drive({ host, u, fail, axe }) {
     () => window.__universe.evidence.events.filter((e) => e.misconception).at(-1)?.misconception,
   );
   if (tag !== "fraction-no-reciprocal") fail(`9/4 for 3/4 ÷ 3 was tagged "${tag}"`);
+  await noPurple("plates left empty");
   await serveShare(1, 4);
   if ((await current()) !== 3) return fail("1/4 each did not fill the share order");
   await serveCount(6);

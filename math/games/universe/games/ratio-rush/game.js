@@ -4,9 +4,9 @@
 // crossovers to get round maintenance carts. At each signal the mathematics
 // takes over. A gear ratio d : t sets how far the train goes each minute, and
 // only an equivalent ratio keeps you side by side with the partner train to the
-// coupling crane. At a junction the posted rate and length of each branch
-// decide who reaches the station first. At a depot the efficiency decides how
-// far the charge you load will carry you.
+// coupling crane. At a junction you work out how long each branch takes and post
+// both times: each branch's gate opens at exactly the minute you posted. At a
+// depot the efficiency decides how far the charge you load will carry you.
 //
 // Reality Shift: at any signal, open a second reality with one condition
 // changed (a different gear, the other branch, a different charge). Both
@@ -18,21 +18,25 @@ import { chips, stepper } from "../../runtime/controls.js";
 import { Multiverse, PRIME } from "../../runtime/multiverse.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
 import { createWorld, LANE_Y, LEVELS, MI } from "./levels.js";
-import { compare, equivalent, fracText, table, timeFor } from "./math.js";
+import { amountField, notice } from "./field.js";
+import { amountText, compare, equivalent, fracText, table } from "./math.js";
 import {
   draw,
   drawBackdrop,
   drawInvestigation,
   drawOverlay,
 } from "./render.js";
-import { nextStop, rules, standingAt, stopAt } from "./rules.js";
+import { needsSupply, nextStop, rules, standingAt, stopAt } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
 const WORDS = [
   "mi",
   "min",
+  "cell",
   "cells",
   "cellsLeft",
+  "opensAt",
+  "runFirst",
   "upper",
   "lower",
   "limit",
@@ -44,13 +48,6 @@ const WORDS = [
   "realityA",
   "realityB",
 ];
-
-/** 1 when the upper branch is faster, 2 when the lower is. */
-export function fasterBranch(s) {
-  const tu = timeFor(s.upper.rate, s.upper.len);
-  const tl = timeFor(s.lower.rate, s.lower.len);
-  return tu.n * tl.d < tl.n * tu.d ? 1 : 2;
-}
 
 class RatioRush extends UniverseGame {
   static def = {
@@ -112,22 +109,23 @@ class RatioRush extends UniverseGame {
       {
         id: "compare-rates",
         action:
-          "choose the upper or lower branch (after predicting which is faster)",
+          "work out and post the minutes each branch takes, then set the lever",
         relationship: "time = length ÷ rate for each branch",
         stateChange:
-          "you and the rival courier run the two branches at their posted rates",
+          "each branch's gate is set to open at the posted minute; both trains run at their limits",
         visible:
-          "whoever reaches the station first; the gate opens for you only if you win",
-        evidence: "accuracy decision with the branch data; a prediction",
+          "each train meets its gate as it opens, or finds it shut; the station lets in whoever is first",
+        evidence:
+          "accuracy decision with both posted times and the branch; tags rate-not-per-one, ratio-inverted and ratio-compared-without-common-basis",
       },
       {
         id: "unit-rate",
         action: "load charge cells from a shared budget",
         relationship:
           "reach = cells × d ÷ t miles; cells needed = distance × t ÷ d",
-        stateChange: "the train runs until the charge is spent",
+        stateChange: "the train rolls until the charge is spent",
         visible:
-          "it reaches the charger, or coasts to a stop short of it; extra charge is released and lost",
+          "it stops at the charger, short of it, or past it; a supply car restocks a line that has run too low",
         evidence: "accuracy decision; tag rate-not-per-one",
       },
       {
@@ -195,7 +193,8 @@ class RatioRush extends UniverseGame {
   }
 
   fmt(key, v) {
-    if (key === "branch") return this.t(v);
+    if (v === undefined) return this.t("notRun");
+    if (key === "branch" || key === "first") return this.t(v);
     return String(v);
   }
 
@@ -226,7 +225,7 @@ class RatioRush extends UniverseGame {
         pt: s.partner.t,
       });
     if (s.kind === "junction") return this.t("objJunction");
-    return this.t("objDepot", { span: s.span });
+    return this.t(needsSupply(w) ? "objSupply" : "objDepot", { span: s.span });
   }
 
   describe(w) {
@@ -279,16 +278,21 @@ class RatioRush extends UniverseGame {
 
   // ---------- consoles ----------
   gearConsole(s) {
-    let d = s.gear.d;
-    let t = s.gear.t;
+    let d = s.tries ? s.gear.d : 0;
+    let t = s.tries ? s.gear.t : 0;
     let support = "";
     this.openPanel(this.t("gearTitle"), (body) => {
       const math = el("div.math", { "aria-live": "polite" });
       const tbl = el("div");
+      const note = notice();
+      const minutes = amountField(this.t("gearT"), t || "", () => {
+        t = minutes.whole() || 0;
+        refresh();
+      });
       const refresh = () => {
-        math.textContent = `${d} ${this.t("mi")} : ${t} ${this.t("min")}`;
+        math.textContent = `${d || "?"} ${this.t("mi")} : ${t || "?"} ${this.t("min")}`;
         tbl.textContent = "";
-        if (support) {
+        if (support && d && t) {
           const rows = table({ d, t }, 4);
           tbl.append(
             el("p.muted", null, this.t("tableNote")),
@@ -342,16 +346,7 @@ class RatioRush extends UniverseGame {
             refresh();
           },
         ),
-        stepper(this, 
-          this.t("gearT"),
-          () => t,
-          (v) => {
-            t = v;
-            refresh();
-          },
-          1,
-          s.tMax,
-        ),
+        minutes.row,
         s.tries > 0
           ? el(
               "button",
@@ -369,12 +364,17 @@ class RatioRush extends UniverseGame {
             )
           : null,
         tbl,
+        note,
         el(
           "button.primary",
           {
             type: "button",
             on: {
               click: () => {
+                if (!d || !t) {
+                  note.textContent = this.t("gearMissing");
+                  return;
+                }
                 this.closePanel();
                 const label = {
                   en: `Gear ${d}:${t} vs ${s.name} ${s.partner.d}:${s.partner.t}`,
@@ -405,65 +405,73 @@ class RatioRush extends UniverseGame {
     });
   }
 
-  junctionConsole(s) {
-    let branch = 0;
-    let guess = 0;
-    this.openPanel(this.t("juncTitle"), (body) => {
-      const go = el(
-        "button.primary",
-        {
-          type: "button",
-          disabled: true,
-          on: {
-            click: () => {
-              this.closePanel();
-              const fast = fasterBranch(s);
-              this.prediction = {
-                mechanic: "compare-rates",
-                choice: guess,
-                judge: () => guess === fast,
-              };
-              const name = branch === 1 ? "upper" : "lower";
-              this.decide(
-                "ratio",
-                {
-                  en: `Junction: ${name} branch`,
-                  es: `Cambio: ramal ${branch === 1 ? "superior" : "inferior"}`,
-                },
-                { type: "branch", stop: s.id, branch, only: this.only },
-                {
-                  mechanic: "compare-rates",
-                  lesson: "3-5",
-                  detail: { branch, predicted: guess },
-                },
-              );
+  /** The hint ladder: the method after one miss, one worked step after two. */
+  hints(s, method, step) {
+    if (!s.misses) return null;
+    const out = el("div.stack", { "aria-live": "polite" });
+    const row = el("div.row");
+    const add = (label, support, text) =>
+      row.append(
+        el(
+          "button",
+          {
+            type: "button",
+            on: {
+              click: () => {
+                this.support(support);
+                out.textContent = "";
+                out.append(el("p.note", null, text));
+              },
             },
           },
-        },
-        this.t("goJunction"),
+          this.t(label),
+        ),
       );
-      const ready = () => {
-        go.disabled = !(branch && guess);
+    add("hintMethod", "method-hint", method);
+    if (s.misses > 1) add("hintStep", "worked-step", step);
+    return el("div.stack", null, row, out);
+  }
+
+  junctionConsole(s) {
+    let branch = 0;
+    this.openPanel(this.t("juncTitle"), (body) => {
+      const was = s.posted;
+      const upper = amountField(this.t("timeUpper"), was ? amountText(was.upper) : "");
+      const lower = amountField(this.t("timeLower"), was ? amountText(was.lower) : "");
+      const note = notice();
+      const go = () => {
+        const times = { upper: upper.read(), lower: lower.read() };
+        if (!times.upper?.n || !times.lower?.n) {
+          note.textContent = this.t("timesMissing");
+          return;
+        }
+        if (!branch) {
+          note.textContent = this.t("leverMissing");
+          return;
+        }
+        this.closePanel();
+        const tu = amountText(times.upper);
+        const tl = amountText(times.lower);
+        this.decide(
+          "ratio",
+          {
+            en: `Posted ${tu} and ${tl} min, took the ${branch === 1 ? "upper" : "lower"} branch`,
+            es: `Puso ${tu} y ${tl} min, ramal ${branch === 1 ? "superior" : "inferior"}`,
+          },
+          { type: "branch", stop: s.id, branch, ...times, only: this.only },
+          { mechanic: "compare-rates", lesson: "3-5", detail: { branch, ...times } },
+        );
       };
       const line = (b, tag) =>
         `${tag}: ${b.len} ${this.t("mi")} · ${this.t("limit")} ${b.rate.d} ${this.t("mi")} : ${b.rate.t} ${this.t("min")}`;
+      const { len, rate } = s.upper;
       body.append(
         el("p.note", null, this.t("juncNote")),
         el("p", null, line(s.upper, this.t("upper"))),
+        upper.row,
         el("p", null, line(s.lower, this.t("lower"))),
-        el("h3", null, this.t("juncPredict")),
-        chips(
-          [
-            { label: this.t("upper"), value: 1 },
-            { label: this.t("lower"), value: 2 },
-          ],
-          (o) => o.value === guess,
-          (o) => {
-            guess = o.value;
-            ready();
-          },
-        ),
-        el("h3", null, this.t("juncTitle")),
+        lower.row,
+        el("h3", null, this.t("juncLever")),
         chips(
           [
             { label: this.t("pickUpper"), value: 1 },
@@ -472,117 +480,88 @@ class RatioRush extends UniverseGame {
           (o) => o.value === branch,
           (o) => {
             branch = o.value;
-            ready();
           },
         ),
-        go,
+        this.hints(
+          s,
+          this.t("juncMethod"),
+          this.t("juncStep", { len, d: rate.d, t: rate.t, k: amountText({ n: len, d: rate.d }) }),
+        ),
+        note,
+        el("button.primary", { type: "button", on: { click: go } }, this.t("goJunction")),
       );
     });
   }
 
+  /** "1 cell", "3 cells". */
+  cellText(n) {
+    return `${n} ${this.t(n === 1 ? "cell" : "cells")}`;
+  }
+
   depotConsole(s) {
     const w = this.world;
-    let cells = Math.min(w.budget, s.cells || 1);
-    let support = "";
+    const { d, t } = s.rate;
     this.openPanel(this.t("depotTitle"), (body) => {
-      const math = el("div.math", { "aria-live": "polite" });
-      const tbl = el("div");
-      const refresh = () => {
-        math.textContent = `${cells} ${this.t("cells")}`;
-        tbl.textContent = "";
-        if (support)
-          tbl.append(
-            el(
-              "table",
-              null,
-              el(
-                "thead",
-                null,
-                el(
-                  "tr",
-                  null,
-                  el("th", { scope: "col" }, this.t("cells")),
-                  el("th", { scope: "col" }, this.t("mi")),
-                ),
-              ),
-              el(
-                "tbody",
-                null,
-                table(s.rate, 4).map((r) =>
-                  el(
-                    "tr",
-                    null,
-                    el("td", null, String(r.t)),
-                    el("td", null, String(r.d)),
-                  ),
-                ),
-              ),
-            ),
-          );
+      const cells = amountField(this.t("depotCells"));
+      const note = notice();
+      const go = () => {
+        const n = cells.whole();
+        if (!n) {
+          note.textContent = this.t("cellsMissing");
+          return;
+        }
+        if (n > w.budget) {
+          note.textContent = this.t("noCells");
+          return;
+        }
+        this.closePanel();
+        this.decide(
+          "ratio",
+          {
+            en: `Loaded ${n} ${n === 1 ? "cell" : "cells"} for ${s.span} mi`,
+            es: `Cargó ${n} ${n === 1 ? "celda" : "celdas"} para ${s.span} mi`,
+          },
+          { type: "load", stop: s.id, cells: n, only: this.only },
+          { mechanic: "unit-rate", lesson: "3-8", detail: { cells: n, span: s.span, rate: s.rate } },
+        );
       };
       body.append(
-        el(
-          "p.note",
-          null,
-          this.t("depotNote", { d: s.rate.d, t: s.rate.t, span: s.span }),
-        ),
-        math,
-        stepper(this, 
-          this.t("depotCells"),
-          () => cells,
-          (v) => {
-            cells = v;
-            refresh();
-          },
-          1,
-          Math.max(1, w.budget),
-        ),
+        el("p.note", null, this.t(t === 1 ? "depotNote1" : "depotNote", { d, t, span: s.span })),
         el("p.muted", null, `${this.t("cellsLeft")}: ${w.budget}`),
-        s.tries > 0
-          ? el(
-              "button",
-              {
-                type: "button",
-                on: {
-                  click: () => {
-                    support = "rate-table";
-                    this.support(support);
-                    refresh();
-                  },
+      );
+      if (needsSupply(w))
+        body.append(
+          el("p.note", null, this.t("supplyNote")),
+          el(
+            "button.gold",
+            {
+              type: "button",
+              on: {
+                click: () => {
+                  this.closePanel();
+                  this.support("supply-car");
+                  this.decide(
+                    "supply",
+                    { en: "Called the supply car", es: "Llamó al vagón de suministro" },
+                    { type: "resupply" },
+                    { mechanic: "unit-rate", lesson: "3-8" },
+                  );
                 },
               },
-              this.t("gearTable"),
-            )
-          : null,
-        tbl,
-        el(
-          "button.primary",
-          {
-            type: "button",
-            on: {
-              click: () => {
-                this.closePanel();
-                this.decide(
-                  "ratio",
-                  {
-                    en: `Loaded ${cells} cells for ${s.span} mi`,
-                    es: `Cargó ${cells} celdas para ${s.span} mi`,
-                  },
-                  { type: "load", stop: s.id, cells, only: this.only },
-                  {
-                    mechanic: "unit-rate",
-                    lesson: "3-8",
-                    support,
-                    detail: { cells, span: s.span, rate: s.rate },
-                  },
-                );
-              },
             },
-          },
-          this.t("loadGo"),
+            this.t("supplyGo"),
+          ),
+        );
+      body.append(
+        cells.row,
+        this.hints(
+          s,
+          this.t("depotMethod"),
+          this.t(t === 1 ? "depotStep1" : "depotStep", { d, t, span: s.span, k: s.span / d }),
         ),
+        note,
+        el("button.primary", { type: "button", on: { click: go } }, this.t("loadGo")),
       );
-      refresh();
     });
   }
 
@@ -635,7 +614,7 @@ class RatioRush extends UniverseGame {
       let cells = (s.cells || 1) + 1;
       const math = el("div.math");
       const show = () => {
-        math.textContent = `${cells} ${this.t("cells")}`;
+        math.textContent = this.cellText(cells);
       };
       const setCells = (v) => {
         cells = v;
@@ -646,7 +625,10 @@ class RatioRush extends UniverseGame {
         math,
         stepper(this, this.t("depotCells"), () => cells, setCells, 1, 20),
         el("p.muted", null, this.t("shiftHint")),
-        openBtn(() => go("cells", s.cells, cells, { en: `Shift: ${cells} cells`, es: `Cambio: ${cells} celdas` })),
+        openBtn(() => go("cells", s.cells, cells, {
+          en: `Shift: ${cells} ${cells === 1 ? "cell" : "cells"}`,
+          es: `Cambio: ${cells} ${cells === 1 ? "celda" : "celdas"}`,
+        })),
       );
       show();
     }
@@ -701,7 +683,16 @@ class RatioRush extends UniverseGame {
       case "refuse":
         this.say("wren", this.t(e.key), "worried");
         break;
+      case "newNumbers":
+        this.toast(this.t("newNumbers"));
+        break;
+      case "resupply":
+        this.audio.sfx("power");
+        this.say(this.t("dispatch"), this.t("supplied", { n: w.budget }));
+        break;
       case "stopDone": {
+        // Solved only in the reality the student is not in: nothing to explain here.
+        if ((e.reality ?? PRIME) !== this.subject.active) break;
         const s = stopAt(w, e.stop);
         this.fx.emit(
           s.x * MI + s.span * MI,

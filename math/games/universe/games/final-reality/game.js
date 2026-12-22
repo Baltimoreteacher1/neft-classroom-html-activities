@@ -13,11 +13,11 @@ import { define, UniverseGame } from "../../runtime/shell.js";
 import { SYMBOLS } from "../inequality-invasion/math.js";
 import { createWorld, FLOOR, LEVELS } from "./levels.js";
 import { draw, drawBackdrop } from "./render.js";
-import { current, rules } from "./rules.js";
+import { current, eqText, rules } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
-const eqText = (e) =>
-  `${e.a === 1 ? "" : e.a}x${e.b ? (e.b > 0 ? ` + ${e.b}` : ` − ${-e.b}`) : ""} = ${e.c}`;
+/** The barrier's rule is said in words; writing it with symbols is the student's work. */
+const WORDS = { "<": "lessThan", "≤": "atMost", ">": "moreThan", "≥": "atLeast" };
 
 class FinalReality extends UniverseGame {
   static def = {
@@ -72,7 +72,7 @@ class FinalReality extends UniverseGame {
       },
       {
         id: "unit-rate",
-        action: "choose the shuttle's unit rate",
+        action: "set the shuttle's unit rate",
         relationship: "rate = distance ÷ time",
         stateChange: "the shuttle meets the platform or misses it",
         visible: "ring 3 collapses",
@@ -146,7 +146,10 @@ class FinalReality extends UniverseGame {
     if (s.kind === "structure") return this.t("objStructure", { l: s.l, w: s.w, v: s.volume });
     if (s.kind === "power") return this.t("objPower", { k: s.k, c: s.c });
     if (s.kind === "transport") return this.t("objTransport", { d: s.d, t: s.t });
-    if (s.kind === "barrier") return this.t("objBarrier");
+    if (s.kind === "barrier") {
+      const [a, b] = s.want.map((r) => this.t(WORDS[r.sym], { k: r.k }));
+      return this.t("objBarrier", { a, b });
+    }
     return this.t("objShutdown", { eq: eqText(s.eq) });
   }
 
@@ -252,29 +255,33 @@ class FinalReality extends UniverseGame {
         );
         paint();
       } else if (s.kind === "transport") {
-        const options = [
-          { n: s.t, d: s.d },
-          { n: s.d / s.t, d: 1 },
-          { n: s.d, d: 1 },
-          { n: s.d - s.t, d: 1 },
-        ];
+        let n = 1;
         body.append(
-          el("p.muted", null, this.t("rateOptions")),
-          chips(
-            options.map((o) => ({ label: o.d === 1 ? String(o.n) : `${o.n}/${o.d}`, value: o })),
-            () => false,
-            (o) =>
+          stepper(
+            this,
+            this.t("rateLabel"),
+            () => n,
+            (v) => {
+              n = v;
+            },
+            1,
+            40,
+          ),
+          action(
+            this.t("set"),
+            () =>
               this.submit(
-                { en: `Rate ${o.label}`, es: `Tasa ${o.label}` },
-                { type: "transport", stage: s.i, n: o.value.n, d: o.value.d },
+                { en: `Rate ${n}`, es: `Tasa ${n}` },
+                { type: "transport", stage: s.i, n, d: 1 },
                 "unit-rate",
               ),
+            ".primary",
           ),
         );
       } else if (s.kind === "barrier") {
         const dials = [
-          { sym: "≥", k: 0 },
-          { sym: "<", k: 20 },
+          { sym: "<", k: 0 },
+          { sym: "<", k: 0 },
         ];
         body.append(el("p.muted", null, this.t("codes", { codes: s.codes.join(", ") })));
         dials.forEach((d, i) => {
@@ -336,6 +343,7 @@ class FinalReality extends UniverseGame {
           ),
           action(this.t("subBoth"), move("sub", "both")),
           action(this.t("addBoth"), move("add", "both")),
+          action(this.t("mulBoth"), move("mul", "both")),
           action(this.t("divBoth"), move("div", "both")),
           action(this.t("subLeft"), move("sub", "left"), ".ghost"),
         );

@@ -6,10 +6,21 @@
 //   time) -> the lift rises / the bridge extends by exactly that many units ->
 //   it docks only if the power is exactly what the structure needs; too little
 //   stops short, too much trips the breaker and it comes back down.
+//
+// Trying every setting in turn is a poor plan here: a setting that missed locks
+// its machine until the student has worked out, step by step, what it made.
 
 import { overlaps, stepBody } from "../../runtime/physics.js";
 import { q } from "../../runtime/sim.js";
-import { asMultiplication, clamps, evaluate, leftToRight, power } from "./math.js";
+import {
+  asMultiplication,
+  clamps,
+  evaluate,
+  leftToRight,
+  legalClamp,
+  power,
+  workOf,
+} from "./math.js";
 
 export const COIL_TICKS = 22;
 const TRIP_WAIT = 45;
@@ -86,6 +97,36 @@ function place(w, d) {
   }
 }
 
+/** No clamp, or one that changes nothing: the machine's own order decided the result. */
+const noClampEffect = (m) => !m.group || evaluate(m.tokens, m.group).value === evaluate(m.tokens).value;
+
+/** The student's written work for the setting that missed. Right work unlocks the machine. */
+function clearJam(m, work, ev) {
+  const jam = m.jam;
+  if (!jam) return;
+  const want = workOf(jam);
+  const ok = work.length === want.length && work.every((v, i) => v === want[i]);
+  const kind = jam.tokens ? "Ops" : "Exp";
+  const first = jam.tokens ? evaluate(jam.tokens, jam.group).steps[0] : null;
+  const added = !ok && !jam.tokens && work.every((v, i) => v === asMultiplication(jam.base, i + 1));
+  ev.push({
+    type: "outcome",
+    ok,
+    // First miss: the method. After that: the first step, set up but not worked out.
+    key: ok ? "resetOk" : `${jam.tries ? "resetStep" : "resetHint"}${kind}`,
+    vars: jam.tokens ? { first: `${first.a} ${first.op} ${first.b}` } : { base: jam.base },
+    mechanic: jam.tokens ? "order-of-operations" : "exponent-power",
+    lesson: jam.tokens ? "6-4" : "6-3",
+    misconception: added ? "exponent-as-multiplication" : undefined,
+    settles: false,
+    reset: 1,
+    machine: m.id,
+    detail: { work: work.slice() },
+  });
+  if (ok) m.jam = null;
+  else jam.tries++;
+}
+
 function outcome(ev, w, d, ok, side) {
   const m =
     w.machines.find((x) => x.drives === d.id && x.state === "fire") ||
@@ -93,12 +134,17 @@ function outcome(ev, w, d, ok, side) {
   let misconception;
   if (!ok && m.kind === "power" && asMultiplication(m.base, m.exp) === m.target)
     misconception = "exponent-as-multiplication";
-  if (!ok && m.kind === "ops" && !m.group && leftToRight(m.tokens) === m.target)
+  if (!ok && m.kind === "ops" && noClampEffect(m) && leftToRight(m.tokens) === m.target)
     misconception = "order-of-operations-left-to-right";
   if (!ok && m.kind === "combo") {
     const [a, b, c] = m.parts.map((id) => output(w, machineOf(w, id)));
     if ((a + b) * c === d.need) misconception = "order-of-operations-left-to-right";
   }
+  if (!ok && m.by === "wren" && m.kind !== "combo")
+    m.jam =
+      m.kind === "power"
+        ? { base: m.base, exp: m.exp, tries: 0 }
+        : { tokens: m.tokens.slice(), group: m.group, tries: 0 };
   ev.push({
     type: "outcome",
     ok,
@@ -385,6 +431,10 @@ function retarget(w, m, target) {
 
 function apply(w, a, ev) {
   const m = a.id ? machineOf(w, a.id) : null;
+  if ((a.type === "run" || a.type === "runOps") && m.jam) {
+    ev.push({ type: "refuse", key: "jammed" });
+    return;
+  }
   switch (a.type) {
     case "run":
     case "set": {
@@ -394,6 +444,7 @@ function apply(w, a, ev) {
       const d = deviceOf(w, m.drives);
       if (a.type === "run" && d.phase === "dock") {
         if (power(a.base, a.exp) !== d.need) {
+          m.jam = { base: a.base, exp: a.exp, tries: 0 };
           ev.push({
             type: "outcome",
             ok: false,
@@ -437,7 +488,11 @@ function apply(w, a, ev) {
       }
       break;
     }
+    case "clear":
+      clearJam(m, a.work, ev);
+      break;
     case "runOps":
+      if (!legalClamp(m.tokens, a.group)) return;
       m.group = a.group;
       m.state = "charge";
       m.t = 0;
