@@ -7,7 +7,7 @@
 // say what a hand can pull.
 
 import { fieldsOf, linksOf } from "./acts.js";
-import { apothem, ONE, panel, para, trap, tri } from "./math.js";
+import { apothem, ONE, para, printed, trap, tri } from "./math.js";
 
 const T = (v) => v / 10;
 const poly = (p, part = 0, more) => ({ p, part, ...more });
@@ -310,7 +310,7 @@ function finish(act, set, list) {
 
 /**
  * How many links each part of a climbing sail lifts, exactly where that is possible.
- * Returns { unit, whole, parts } with areas in 200ths of a square foot, or `about` for wheels.
+ * Returns { unit, whole, parts } with areas in 200ths of a square foot; a wheel lifts by its printed height.
  */
 export function lifts(act, set) {
   const v = set;
@@ -350,18 +350,15 @@ export function lifts(act, set) {
     case "roofHole":
       return { whole: para(F(act.W), F(act.H)) + tri(F(act.W), v.t) - para(v.w, F(act.u)) };
     case "skirt":
-      return { whole: ONE * v.k * panel(act.n, act.s) + para(F(act.s), v.d), about: 1 };
+      return { whole: v.k * printed(act.s, act.a) + para(F(act.s), v.d) };
     case "star":
-      return { whole: ONE * act.n * panel(act.n, act.s) + v.m * tri(F(act.s), v.t), about: 1 };
+      return { whole: act.n * printed(act.s, act.a) + v.m * tri(F(act.s), v.t) };
     case "panels":
-      return { whole: ONE * v.k * panel(act.n, act.s), then: ONE * v.m * panel(act.n, act.s), about: 1 };
+      return { whole: v.k * printed(act.s, act.a), then: v.m * printed(act.s, act.a) };
     case "twoWheels":
-      return { whole: ONE * (v.k * panel(act.n, act.s) + v.m * panel(act.n2, act.s2)), about: 1 };
-    default: {
-      // Crossings: whole feet throughout; wheels at their true size.
-      const one = act.open ? act.open * panel(act.n, act.s) : linksOf(act);
-      return { whole: ONE * one, about: act.open ? 1 : 0 };
-    }
+      return { whole: v.k * printed(act.s, act.a) + v.m * printed(act.s2, act.a2) };
+    default:
+      return { whole: ONE * linksOf(act) };
   }
 }
 export { box, fieldsOf };

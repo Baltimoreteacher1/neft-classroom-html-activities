@@ -334,7 +334,7 @@ class BorrowedWind extends UniverseGame {
       const f = desk.field(need);
       this.audio.sfx("lock");
       this.select(need);
-      this.say("ori", desk.bad[need] ? this.t(f.kind === "ft" ? "badFt" : "badCount") : f.kind === "links" && desk.fields.length < 2 ? this.t("needChain") : this.t("needSail", { what: this.fieldName(need) }));
+      this.say("ori", desk.bad[need] ? (desk.out[need] ? this.t("badRange", { what: this.fieldName(need), a: desk.limit(f, f.min), b: desk.limit(f, f.max) }) : this.t(f.kind === "ft" ? "badFt" : "badCount")) : f.kind === "links" && desk.fields.length < 2 ? this.t("needChain") : this.t("needSail", { what: this.fieldName(need) }));
       if (!this.coarse.matches) this.dock.boxes[need].focus({ preventScroll: true });
       return;
     }

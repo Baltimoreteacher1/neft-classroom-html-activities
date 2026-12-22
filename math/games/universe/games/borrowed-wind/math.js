@@ -2,7 +2,8 @@
 //
 // A length is a whole number of tenths of a foot. An area is kept in 200ths of a square
 // foot, so half of a product of tenths is still a whole number and nothing is rounded.
-// Only the wheel sails of 5-9 use their true (irrational) area, with a tolerance.
+// The wheel sails of 5-9 lift by their printed height, so the numbers shown add up to exactly
+// what is accepted. The cloth is drawn at its true size, less than one square foot away.
 
 /** 200ths of a square foot in one square foot, and so in one link of chain. */
 export const ONE = 200;
@@ -14,6 +15,9 @@ export const trap = (p, q, h) => (p + q) * h;
 export const apothem = (n, s) => s / (2 * Math.tan(Math.PI / n));
 /** One triangle of that wheel, true area. */
 export const panel = (n, s) => (s * apothem(n, s)) / 2;
+
+/** The same triangle from its printed height, in 200ths: what it lifts. */
+export const printed = (s, a) => tri(s * 10, Math.round(a * 10));
 
 /** "4.8", "4,8", ".5", "9.0" -> tenths of a foot; anything finer or not a length -> null. */
 export function parseFt(text) {

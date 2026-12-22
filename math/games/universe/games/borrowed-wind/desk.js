@@ -20,6 +20,7 @@ export class Desk {
     this.set = { lean: 0, tri: 0 };
     this.moved = {};
     this.bad = {};
+    this.out = {};
     this.springs = {};
     this.plumb = false;
     this.cut = 0;
@@ -52,8 +53,13 @@ export class Desk {
     const ok = v !== null && v >= f.min && v <= f.max;
     this.moved[id] = true;
     this.bad[id] = !ok;
+    // A good number that this part cannot take is told apart from one that cannot be read.
+    this.out[id] = v !== null && !ok;
     if (ok) this.set[id] = v;
     return ok;
+  }
+  limit(f, v) {
+    return f.kind === "ft" ? ft(v) : String(v);
   }
   text(id) {
     return this.field(id).kind === "ft" ? ft(this.set[id]) : String(this.set[id]);

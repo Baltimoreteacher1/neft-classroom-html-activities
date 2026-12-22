@@ -31,7 +31,6 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 // ---------- an independent answer, in square feet, from the numbers a student reads ----------
 /** Lift of the whole sail for a climb with values `v` in feet, or of a sewn sail. */
 function area(a, v = {}) {
-  const wheel = (n, s) => (n * s * s) / (4 * Math.tan(Math.PI / n)) / n; // one triangle, true size
   switch (a.key) {
     case "riseH":
       return a.b * v.h;
@@ -74,7 +73,7 @@ function area(a, v = {}) {
     case "roofHole":
       return a.W * a.H + (a.W * v.t) / 2 - v.w * a.u;
     case "skirt":
-      return v.k * wheel(a.n, a.s) + a.s * v.d;
+      return v.k * panelOf(a.s, a.a) + a.s * v.d;
     case "window":
       return a.W * a.H - v.w * v.h * (v.tri ? 0.5 : 1);
     case "houseFurl":
@@ -83,15 +82,18 @@ function area(a, v = {}) {
       return a.W * a.H - a.v * a.u;
     case "wheelFirst":
     case "wheelLast":
-      return a.open * wheel(a.n, a.s);
+      return a.open * panelOf(a.s, a.a);
     case "star":
-      return a.n * wheel(a.n, a.s) + (v.m * a.s * v.t) / 2;
+      return a.n * panelOf(a.s, a.a) + (v.m * a.s * v.t) / 2;
     case "panels":
-      return v.k * wheel(a.n, a.s);
+      return v.k * panelOf(a.s, a.a);
     case "twoWheels":
-      return v.k * wheel(a.n, a.s) + v.m * wheel(a.n2, a.s2);
+      return v.k * panelOf(a.s, a.a) + v.m * panelOf(a.s2, a.a2);
   }
 }
+/** One triangle of a wheel, from the numbers on the screen. */
+const panelOf = (s, a) => (s * a) / 2;
+/** Sails that show an "about" height; their cloth is drawn at the true size. */
 const ROUND = new Set(["wheelFirst", "skirt", "wheelLast", "star", "panels", "twoWheels"]);
 const feet = (a, set) =>
   Object.fromEntries(
@@ -102,7 +104,7 @@ const feet = (a, set) =>
 /** Is this setting right? */
 function right(a, set) {
   const v = feet(a, set);
-  const hits = (x, goal) => (ROUND.has(a.key) ? Math.abs(x - goal) <= 1 : near(x, goal));
+  const hits = near;
   if (!A.isBuilt(a)) return A.fieldsOf(a).every((f) => hits(area(a), set[f.id]));
   if (!hits(area(a, v), a.at)) return false;
   if (a.key === "poleRoof") return v.h <= a.tall && v.h <= a.s && v.b <= a.beam;
@@ -224,7 +226,7 @@ test("the drawing is to scale: corners give the same area as the rule", () => {
       for (const s of G.sails(a, set)) {
         const cloth = s.parts.reduce((t, q) => t + (q.off ? 0 : q.hole ? -1 : 1) * shoe(q.p), 0);
         assert.ok(
-          near(cloth, G.lifts(a, set).whole / M.ONE, 1e-6),
+          near(cloth, G.lifts(a, set).whole / M.ONE, ROUND.has(a.key) ? 1 : 1e-6),
           `${a.key} ${JSON.stringify(set)}: ${cloth}`,
         );
         // Every printed length is the length of the edge that is drawn.
@@ -249,9 +251,72 @@ test("a printed wheel height gives whole links, within one link of the true whee
     if (ROUND.has(a.key) && !A.isBuilt(a)) {
       const by = (a.open * a.s * a.a) / 2;
       assert.ok(near(by, Math.round(by)), a.key);
-      assert.ok(Math.abs(by - area(a)) <= 1, `${a.key} ${by} ${area(a)}`);
+      assert.ok(Math.abs(by - a.open * M.panel(a.n, a.s)) <= 1, `${a.key} ${by} ${area(a)}`);
       assert.ok(R.judge(a, R.clean(a, { n: Math.round(by), lean: 0 })).ok);
     }
+});
+
+test("about: the numbers shown add up to exactly what is accepted", () => {
+  const T = (s, a) => (s * a) / 2;
+  let n = 0;
+  for (const a of ALL.filter((q) => ROUND.has(q.key))) {
+    const F = A.fieldsOf(a);
+    if (!A.isBuilt(a)) {
+      for (let k = 0; k <= 200; k++)
+        assert.equal(R.judge(a, R.clean(a, { n: k })).ok, near(k, a.open * T(a.s, a.a)));
+      continue;
+    }
+    let wins = 0;
+    for (let x = F[0].min; x <= F[0].max; x++)
+      for (let y = F[1].min; y <= F[1].max; y++) {
+        const sums = {
+          skirt: () => [x * T(a.s, a.a) + (a.s * y) / 10],
+          star: () => [a.n * T(a.s, a.a) + (x * a.s * y) / 20],
+          panels: () => [x * T(a.s, a.a), y * T(a.s, a.a)],
+          twoWheels: () => [x * T(a.s, a.a) + y * T(a.s2, a.a2)],
+        }[a.key]();
+        const want = near(sums[0], a.at) && (sums.length < 2 || near(sums[1], a.at2));
+        const got = R.judge(a, R.clean(a, { [F[0].id]: x, [F[1].id]: y })).ok;
+        assert.equal(got, want, `${a.key} ${x} ${y}: ${sums} for ${a.at}`);
+        wins += got ? 1 : 0;
+        n++;
+      }
+    assert.ok(wins, `${A.keyOf(a)} cannot be won`);
+  }
+  assert.ok(n > 20000, `${n}`);
+  // The tester's case: 21 + 28 is 49, not 48.
+  const skirt = { key: "skirt", n: 6, s: 4, a: 3.5, at: 48 };
+  assert.equal(R.judge(skirt, R.clean(skirt, { k: 3, d: 70 })).ok, false);
+});
+
+test("every limit is said truly, and a number past it is not called unreadable", async () => {
+  const { Desk } = await game("desk");
+  const roof = A.firstAct("poleRoof");
+  assert.match(STRINGS.en["goal-poleRoof"], /base is \{beam\} ft at most/);
+  assert.match(STRINGS.es["goal-poleRoof"], /base mide \{beam\} pies como máximo/);
+  for (const lang of ["en", "es"])
+    assert.ok(
+      !/\b(beam|viga)\b/i.test(Object.values(STRINGS[lang]).join(" ").replaceAll("{beam}", "")),
+    );
+  // The base is what is capped, not the width of the leaning sail.
+  for (const a of [roof, ...A.pool("poleRoof")]) {
+    assert.ok(R.clean(a, { b: a.beam * 10, h: 20 }));
+    assert.equal(R.clean(a, { b: a.beam * 10 + 1, h: 20 }), null);
+  }
+  for (const [k, id] of [
+    ["skirt", "d"],
+    ["star", "t"],
+  ]) {
+    const max = A.fieldsOf(A.firstAct(k)).find((f) => f.id === id).max / 10;
+    assert.ok(STRINGS.en[`goal-${k}`].includes(`${max} ft at most`));
+    assert.ok(STRINGS.es[`goal-${k}`].includes(`${max} pies como máximo`));
+    const d = new Desk();
+    d.load(A.firstAct(k));
+    assert.equal(d.type(id, String(max + 1)), false);
+    assert.equal(d.out[id], true);
+    d.type(id, "2.55");
+    assert.equal(d.out[id], false);
+  }
 });
 
 // ---------- what is said after a miss ----------
@@ -283,10 +348,10 @@ const say = {
   cWheelAdd: (a, _s, n) => near(n, (a.s * a.a) / 2 + a.open),
   cNoTall: (a, _s, n) => n === a.open * a.s,
   cNoSide: (a, _s, n) => near(n, a.open * a.a),
-  sHigh: (a, s) => area(a, feet(a, s)) < a.at - 1,
-  sLow: (a, s) => area(a, feet(a, s)) > a.at + 1,
+  sHigh: (a, s) => area(a, feet(a, s)) < a.at,
+  sLow: (a, s) => area(a, feet(a, s)) > a.at,
   sHalf: (a, s) =>
-    area(a, feet(a, s)) < a.at - 1 && near((a.n * a.s * a.a) / 2 + (s.m * a.s * s.t) / 10, a.at),
+    area(a, feet(a, s)) < a.at && near((a.n * a.s * a.a) / 2 + (s.m * a.s * s.t) / 10, a.at),
   kLow: (a, s) => area(a, feet(a, s)) < a.at,
   kHigh: (a, s) => area(a, feet(a, s)) > a.at,
   kRock: (a, s) => wide(a, s) > a.wide && s.h / 10 > a.tall && area(a, feet(a, s)) > 0,
@@ -303,7 +368,7 @@ const say = {
     s.tri === 1 && area(a, feet(a, s)) < a.at && near(a.w * a.r + (s.v * s.u) / 100, a.at),
   kHoleSkip: (a, s) => area(a, feet(a, s)) < a.at && near(a.W * a.H + (a.W * s.t) / 20, a.at),
   kSkirtHalf: (a, s) =>
-    area(a, feet(a, s)) < a.at - 1 && near(s.k * a.s * a.a + (a.s * s.d) / 10, a.at),
+    area(a, feet(a, s)) < a.at && near(s.k * a.s * a.a + (a.s * s.d) / 10, a.at),
   kDouble: (a, s) => near(area(a, feet(a, s)), 2 * a.at),
   kHalf: (a, s) => near(area(a, feet(a, s)) * 2, a.at),
   kTrapHalf: (a, s) => near(area(a, feet(a, s)) * 2, a.at),
@@ -316,13 +381,13 @@ const say = {
     a.key === "roofHole"
       ? area(a, feet(a, s)) !== a.at && near(a.W * a.H + (a.W * s.t) / 10 - (s.w * a.u) / 10, a.at)
       : area(a, feet(a, s)) < a.at && near((a.w * (s.r + s.t)) / 10, a.at),
-  kPanelHalf: (a, s) => area(a, feet(a, s)) < a.at - 1 && near(s.k * a.s * a.a, a.at),
+  kPanelHalf: (a, s) => area(a, feet(a, s)) < a.at && near(s.k * a.s * a.a, a.at),
   kPanelHalf2: (a, s) =>
-    first(a, s) && near(s.m * a.s * a.a, a.at2) && s.m * M.panel(a.n, a.s) < a.at2 - 1,
-  kMany: (a, s) => area(a, feet(a, s)) > a.at + 1,
-  kFew: (a, s) => area(a, feet(a, s)) < a.at - 1,
-  kMany2: (a, s) => first(a, s) && s.m * M.panel(a.n, a.s) > a.at2 + 1,
-  kFew2: (a, s) => first(a, s) && s.m * M.panel(a.n, a.s) < a.at2 - 1,
+    first(a, s) && near(s.m * a.s * a.a, a.at2) && s.m * panelOf(a.s, a.a) < a.at2,
+  kMany: (a, s) => area(a, feet(a, s)) > a.at,
+  kFew: (a, s) => area(a, feet(a, s)) < a.at,
+  kMany2: (a, s) => first(a, s) && s.m * panelOf(a.s, a.a) > a.at2,
+  kFew2: (a, s) => first(a, s) && s.m * panelOf(a.s, a.a) < a.at2,
   kSeamHigh: (a, s) => first(a, s) && left(a, s) > a.at2,
   kSeamLow: (a, s) => first(a, s) && left(a, s) < a.at2,
   kSeamHalf: (a, s) => first(a, s) && near(left(a, s) * 2, a.at2),
@@ -342,14 +407,12 @@ const shoe = (p) =>
 const cloth = (a, s) =>
   G.sails(a, s)[0].parts.reduce((n, q) => n + (q.off ? 0 : q.hole ? -1 : 1) * shoe(q.p), 0);
 const sails = (a, s) =>
-  A.fieldsOf(a).map((f) =>
-    Math.abs(s[f.id] - area(a)) <= (ROUND.has(a.key) ? 1 : 1e-6) ? 0 : s[f.id] - area(a),
-  );
+  A.fieldsOf(a).map((f) => (Math.abs(s[f.id] - area(a)) <= 1e-6 ? 0 : s[f.id] - area(a)));
 const wide = (a, s) =>
   (a.key === "routes"
     ? s.b + Math.abs(s.lean)
     : Math.max(s.b / 2, s.lean) - Math.min(-s.b / 2, s.lean)) / 10;
-const first = (a, s) => Math.abs(area(a, feet(a, s)) - a.at) <= (a.key === "panels" ? 1 : 1e-6);
+const first = (a, s) => Math.abs(area(a, feet(a, s)) - a.at) <= 1e-6;
 /** What still lifts after the cord: the first part unless only the second would do. */
 const left = (a, s) => {
   const v = feet(a, s);

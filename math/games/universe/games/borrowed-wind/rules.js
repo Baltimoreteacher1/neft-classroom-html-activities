@@ -57,8 +57,8 @@ export function passage(act, set) {
   return { way, fits: false, cap: Math.max(0.3, top - RIG - tall / 10) };
 }
 
-/** Is a lift what a perch or a chain asks for? Exact, except for wheels ("about"). */
-const meets = (lift, about, links) => (about ? Math.abs(lift / ONE - links) <= 1 : lift === ONE * links);
+/** Is a lift what a perch or a chain asks for? Exactly. */
+const meets = (lift, links) => lift === ONE * links;
 
 /** What the mathematics makes of a setting. */
 export function judge(act, set) {
@@ -66,7 +66,7 @@ export function judge(act, set) {
   if (!isClimb(act)) {
     // The chain is hauled for the sail, or (the star) the sail is built for the chain.
     const n = set.n ?? act.at;
-    const d = meets(L.whole, L.about, n) ? 0 : n * ONE > L.whole ? 1 : -1;
+    const d = meets(L.whole, n) ? 0 : n * ONE > L.whole ? 1 : -1;
     return { ok: d === 0, sails: [{ n, lift: L.whole / ONE, d }] };
   }
   const go = passage(act, set);
@@ -74,16 +74,16 @@ export function judge(act, set) {
   // `cap` is in feet; the bird rises three links to a foot.
   const jam = go.cap !== null && lift > go.cap * 3 + 1e-9;
   const at = jam ? go.cap * 3 : lift;
-  const one = meets(L.whole, L.about, act.at) && !jam;
+  const one = meets(L.whole, act.at) && !jam;
   const stages = [{ at, ok: one, d: one ? 0 : Math.sign(at - act.at) || -1, want: act.at }];
   if (act.at2) {
     let next = L.then;
     let open = 0;
     if (L.parts) {
-      open = meets(L.parts[0], 0, act.at2) ? 0 : meets(L.parts[1], 0, act.at2) ? 1 : 0;
+      open = meets(L.parts[0], act.at2) ? 0 : meets(L.parts[1], act.at2) ? 1 : 0;
       next = L.parts[open];
     }
-    const two = meets(next, L.about, act.at2);
+    const two = meets(next, act.at2);
     stages.push({ at: next / ONE, ok: two, d: two ? 0 : Math.sign(next / ONE - act.at2), want: act.at2, open });
   }
   return { ok: stages.every((s) => s.ok), stages, way: go.way, jam: jam ? 1 : 0, fits: go.fits ? 1 : 0, lift };
