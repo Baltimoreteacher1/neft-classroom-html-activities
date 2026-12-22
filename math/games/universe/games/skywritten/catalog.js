@@ -1,0 +1,45 @@
+// Skywritten — the twelve levels as the title screen and the reports see them:
+// name, lesson and the idea each one leaves behind. The numbers are in levels.js.
+
+const level = (id, lesson, en, es, foundEn, foundEs) => ({
+  id, lesson, standard: "6.AT.11", title: { en, es }, discovery: { en: foundEn, es: foundEs },
+});
+
+export const CATALOG = [
+  level("9-1-meet", "9-1", "It Follows You", "Te sigue",
+    "You choose how far to walk. The kite's height answers, so the height depends on the walk.",
+    "Tú decides cuánto caminar. La altura de la cometa responde, así que depende de la caminata."),
+  level("9-1-stretch", "9-1", "A Kite Flies a Kite", "Una cometa lleva a otra",
+    "A kite can answer Nela and lead another kite. Leading is a job, not a name.",
+    "Una cometa puede responder a Nela y guiar a otra. Guiar es un trabajo, no un nombre."),
+  level("9-1-catch", "9-1", "Who Is Flying Whom?", "¿Quién lleva a quién?",
+    "The number you hear first is not always the one that leads. Ask which one answers.",
+    "El número que oyes primero no siempre es el que guía. Pregunta cuál responde."),
+  level("9-2-meet", "9-2", "Into the Cloud", "Dentro de la nube",
+    "Every point on the silk is a pair: how far across, then how far up.",
+    "Cada punto de la seda es un par: cuánto a lo largo y luego cuánto hacia arriba."),
+  level("9-2-stretch", "9-2", "Two Silks", "Dos sedas",
+    "Two lines from one start spread apart by the same amount at every post.",
+    "Dos líneas que salen del mismo inicio se separan lo mismo en cada poste."),
+  level("9-2-catch", "9-2", "Across, Then Up", "A lo largo, luego arriba",
+    "(4, 12) and (12, 4) are two different places. The walk comes first in the pair.",
+    "(4, 12) y (12, 4) son dos lugares distintos. En el par, primero va la caminata."),
+  level("9-3-meet", "9-3", "Write It on the Ribbon", "Escríbelo en la cinta",
+    "One equation holds every row of the table, even rows nobody has written yet.",
+    "Una ecuación guarda todas las filas de la tabla, hasta las que nadie ha escrito."),
+  level("9-3-stretch", "9-3", "Four Bells, Two Kites", "Cuatro campanas",
+    "Bells share a kite when height divided by post gives the same number.",
+    "Dos campanas comparten cometa cuando altura entre poste da el mismo número."),
+  level("9-3-catch", "9-3", "The First Bell Rings", "La primera campana suena",
+    "One point can fit many rules. Test a second point before you trust the rule.",
+    "Un punto cabe en muchas reglas. Prueba otro punto antes de confiar en la regla."),
+  level("9-4-meet", "9-4", "Before You Leave", "Antes de salir",
+    "Put what you know into the equation. What is left to find is how far to walk.",
+    "Pon en la ecuación lo que sabes. Lo que falta es cuánto caminar."),
+  level("9-4-stretch", "9-4", "From the Roof", "Desde el tejado",
+    "A head start wins on a short walk. A bigger rate wins on a long one.",
+    "La ventaja del inicio gana en una caminata corta. La tasa mayor gana en una larga."),
+  level("9-4-catch", "9-4", "Every Bell", "Todas las campanas",
+    "For \"at least\", the last whole post may still be too low. Check the next one.",
+    "Para «por lo menos», el último poste entero puede quedar bajo. Revisa el siguiente."),
+];

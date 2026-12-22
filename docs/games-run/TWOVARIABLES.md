@@ -143,3 +143,14 @@ Twist: a second suit with a starting cost but a lower rate. Two solutions: heavy
 | Salvage Line | strong: budgets and risk | yes, but one multiplication each time | carry the most | poorly |
 
 A wins on the second and fourth columns and on the fun of the first ten seconds. C beats it on resource decisions, so its scarcity came along (silk, ceiling).
+
+## Changes made while building (2026-12-22)
+
+- **9-3 Stretch grey-box:** walking under your own line read clearly in the first test, so the scene stands as designed. The whole stretch is always in the shot (no camera pan): the sky is one true graph with even scales.
+- **9-4 Stretch, rope day:** the rope now hangs past one kite's reach and inside the other's (first numbers: h = 1.5w + 15 and h = 2.5w, cloud at 45, rope at post 19). With the old numbers both kites reached the rope, so planting the peg at the printed post won without any math.
+- **9-4 Stretch, cloud days:** judged exactly. The peg must be the farthest whole post that either kite allows. The posts run to 31 so the same two kites have a second fair cloud height.
+- **After one miss** the bell (or cloud) takes a new notch with the same kite; after two, all numbers change. Looking ahead and rewinding twice also changes the numbers. The old silk stays up dashed as a graph to read, except in the cloud scenes and all of 9-4, where it would do the solving.
+- **9-3 and 9-4 ribbons:** the letter after = decides who leads, so s = 3h ties Swift to Heron. There is no separate cord step.
+- **9-4 Catch, first scene** is hoist only (the mast is stuck at its post).
+- **9-2 Stretch** uses rate pairs whose gap has at least two fair places for the bar. Its bar may start at post 7 or 8, never at the answer.
+- A kite above the picture is marked with an arrow at the edge; the camera does not follow it.
