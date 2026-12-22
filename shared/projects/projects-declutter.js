@@ -404,13 +404,13 @@
       milestone.innerHTML =
         '<div class="dc-milestone-icon">🏁</div>' +
         '<div class="dc-milestone-body">' +
-        "  <h4>" +
+        "  <h3>" +
         '    <span class="en-text">Session 1 Milestone Reached!</span>' +
         '    <span class="es-text">¡Meta de la Sesión 1 Alcanzada!</span>' +
-        "  </h4>" +
+        "  </h3>" +
         "  <p>" +
-        '    <span class="en-text">Great work completing your setup and core calculations! Your progress is saved automatically. Pick up tomorrow at Step 4 for your comparison and mathematical defense.</span>' +
-        '    <span class="es-text">¡Excelente trabajo completando tu configuración y cálculos clave! Tu progreso se guarda automáticamente. Continúa mañana en el Paso 4 para tu comparación y defensa matemática.</span>' +
+        '    <span class="en-text">You finished your setup and main calculations. Before you leave, get your save code. Next time, enter the code to open your answers and go on to Step 4.</span>' +
+        '    <span class="es-text">Terminaste la preparación y los cálculos principales. Antes de salir, obtén tu código de guardado. La próxima vez, escribe el código para abrir tus respuestas y seguir con el Paso 4.</span>' +
         "  </p>" +
         '  <div class="dc-milestone-actions">' +
         '    <button type="button" class="dc-milestone-savebtn">' +
@@ -426,23 +426,21 @@
 
       var sBtn = milestone.querySelector(".dc-milestone-savebtn");
       sBtn.addEventListener("click", function () {
-        if (window.SaveResume && typeof window.SaveResume.openModal === "function") {
-          window.SaveResume.openModal();
-        } else {
-          var code =
-            (typeof window !== "undefined" && window.localStorage
-              ? window.localStorage.getItem("nt-student-save-code")
-              : null) || "WORK-SAVED";
-          var notify = /** @type {any} */ (window).NTNotify;
-          if (notify) {
-            notify.toast(
-              notify.t(
-                "Your work is saved in this browser. Checkpoint save code: " + code,
-                "Tu trabajo está guardado en este navegador. Código de punto de control: " + code,
-              ),
-              { tone: "success" },
-            );
-          }
+        /* Never show a made-up code. The save panel is the only place a real one comes from. */
+        var saver = /** @type {any} */ (window).NeftSaveResume;
+        if (saver && typeof saver.open === "function") {
+          saver.open();
+          return;
+        }
+        var notify = /** @type {any} */ (window).NTNotify;
+        if (notify) {
+          notify.toast(
+            notify.t(
+              "Saving is not ready yet. Wait a moment and try again.",
+              "El guardado todavía no está listo. Espera un momento e inténtalo otra vez.",
+            ),
+            { tone: "error" },
+          );
         }
       });
 

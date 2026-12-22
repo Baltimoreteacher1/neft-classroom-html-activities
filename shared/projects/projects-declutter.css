@@ -521,7 +521,7 @@ body.declutter-projects .dc-milestone-icon {
   flex-shrink: 0;
 }
 
-body.declutter-projects .dc-milestone-body h4 {
+body.declutter-projects .dc-milestone-body h3 {
   font-size: 18px;
   font-weight: 800;
   color: #065f46;
@@ -543,7 +543,7 @@ body.declutter-projects .dc-milestone-actions {
 }
 
 body.declutter-projects .dc-milestone-savebtn {
-  background: #059669;
+  background: #047857;
   color: #ffffff;
   border: none;
   border-radius: 10px;
@@ -557,7 +557,7 @@ body.declutter-projects .dc-milestone-savebtn {
 }
 
 body.declutter-projects .dc-milestone-savebtn:hover {
-  background: #047857;
+  background: #065f46;
   transform: translateY(-1px);
 }
 
@@ -682,6 +682,8 @@ body.declutter-projects .dc-teacher-exemplar-btn:focus-visible {
 /* ---- 12. 1-Page Printable Companion Sheet ---- */
 body.declutter-projects .dc-print-companion-btn {
   display: inline-flex;
+  min-height: 44px;
+  margin-top: 10px;
   align-items: center;
   gap: 6px;
   background: #ffffff;
@@ -746,3 +748,33 @@ body.declutter-projects .dc-print-companion-btn:hover {
 }
 
 
+
+/* Laptop screens: keep the step list visible without scrolling. */
+@media (min-width: 900px) and (max-height: 860px) {
+  body.declutter-projects.declutter-projects .hero {
+    min-height: 0;
+    padding-top: 18px;
+    padding-bottom: 14px;
+  }
+  body.declutter-projects.declutter-projects .hero .hero-emoji {
+    width: 44px;
+    height: 44px;
+    font-size: 26px;
+    margin: 0 0 6px;
+  }
+  body.declutter-projects.declutter-projects .hero h1 {
+    font-size: 2.3rem;
+    margin: 0 0 8px;
+  }
+  body.declutter-projects.declutter-projects .hero .studio-entry {
+    margin: 0 0 10px;
+    padding: 8px 16px;
+  }
+  body.declutter-projects.declutter-projects .hero .hero-sub {
+    margin: 0 0 10px;
+  }
+  body.declutter-projects.declutter-projects .hero .hero-tags,
+  body.declutter-projects.declutter-projects .hero .level-bar {
+    margin: 0 0 10px;
+  }
+}
