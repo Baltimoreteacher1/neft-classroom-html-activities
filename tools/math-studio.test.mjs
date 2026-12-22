@@ -1,9 +1,9 @@
 // Math Studio logic and data, in Node: contracts, the support ladder, answer checking, the model <-> practice adapters
 // (every lesson's model, many settings), saved-state migration, the registry, and generated-file freshness.
 import assert from "node:assert/strict";
-import { join } from "node:path";
-import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { areas } from "../assets/math-studio/composite.mjs";
 import {
   analyzeReasoning,

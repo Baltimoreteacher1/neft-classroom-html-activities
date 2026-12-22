@@ -49,7 +49,8 @@ test("Next problem sits under the explanation, below the answers, after a miss",
 });
 
 test("a phone shows one picture at a time, keeps shared controls, and shows a newly added one", async () => {
-  const view = (name, inner = "") => `<section class="fm-view" aria-label="${name}">${inner}</section>`;
+  const view = (name, inner = "") =>
+    `<section class="fm-view" aria-label="${name}">${inner}</section>`;
   const w = await page(`<div id="hw_panel_explore"><div data-mission-stage>
     ${view("One")}${view("Two", "<button>play</button>")}${view("Sliders", "<input>")}
     <section class="fm-view" aria-label="Table" id="table" hidden></section></div></div>`);

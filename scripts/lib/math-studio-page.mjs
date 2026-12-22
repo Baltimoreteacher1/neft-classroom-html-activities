@@ -568,7 +568,13 @@ export function lessonPage(L, stamp) {
   const questionsLead = L.id === "6-8";
   const levels = [
     ["regular", "Regular", "Regular", "Core lesson practice", "Práctica central de la lección"],
-    ["challenge", "Challenge", "Reto", "Harder thinking, new situations", "Más difícil, situaciones nuevas"],
+    [
+      "challenge",
+      "Challenge",
+      "Reto",
+      "Harder thinking, new situations",
+      "Más difícil, situaciones nuevas",
+    ],
     ...(L.practice.urls.part2
       ? [["part2", "Part II", "Parte II", "Algebraic expressions", "Expresiones algebraicas"]]
       : []),
