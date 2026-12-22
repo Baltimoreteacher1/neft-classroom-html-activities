@@ -186,17 +186,6 @@ body.ms .ms-hero h1 {
   color: #d6e2ee;
   max-width: 26ch;
 }
-.ms-entry {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 18px;
-}
-.ms-entry__or {
-  color: #d6e2ee;
-  font-size: 0.95rem;
-}
 body.ms .ms-hero .ms-btn {
   border-color: #fff;
 }
@@ -524,19 +513,6 @@ body.ms .ms-dot[data-result="trying"] {
   margin-inline-start: 8px;
   color: var(--ms-muted);
   font-size: 0.92rem;
-}
-.ms-full {
-  margin-top: 18px;
-  padding: 16px 20px;
-  border-radius: var(--ms-radius);
-  background: var(--ms-sage-soft);
-}
-.ms-full h3 {
-  margin: 0 0 4px;
-  font-size: 1.1rem;
-}
-.ms-full p {
-  margin: 0;
 }
 .ms-embed-wrap {
   margin-top: 14px;
@@ -892,7 +868,6 @@ body.ms .skip-link:focus {
 }
 @media print {
   .ms-stagebar,
-  .ms-entry,
   .ms-hero__tools {
     display: none;
   }
@@ -939,23 +914,6 @@ body.ms .ms-h1-sub {
   }
   .ms-saved {
     font-size: 0.8rem;
-  }
-  .ms-entry {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .ms-entry #ms-start,
-  .ms-entry__or {
-    grid-column: 1 / -1;
-  }
-  .ms-entry__or {
-    font-size: 0.9rem;
-  }
-  body.ms .ms-entry .ms-btn {
-    min-height: 44px;
-    padding: 8px 12px;
   }
   .ms-stagebar__home {
     display: none;
@@ -1648,11 +1606,6 @@ body.ms .ms-flip:hover, body.ms .ms-flip:focus-visible { background: var(--ms-te
   .ms-ep__fbar i { transition: width 0.4s ease; }
 }
 
-/* A route through the lesson. Visited stages are navigation cues, not grades. */
-.ms-route-map { margin:1.4rem 0; padding:clamp(1rem,2.5vw,1.6rem); border-radius:20px; background:linear-gradient(120deg,#11364b,#17655e); color:#fff; box-shadow:0 16px 35px #143b4633; }
-.ms-route-intro { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }body.ms .ms-route-map h2 { margin:.2rem 0; color:#fff; font-size:clamp(1.35rem,2.5vw,1.8rem); }.ms-route-eyebrow { color:#c5f0e4; letter-spacing:.12em; font-size:.75rem; font-weight:900; }.ms-route-count { border:1px solid #b8e2d9; border-radius:99px; padding:.4rem .8rem; font-weight:800; }.ms-route-map p { margin:.9rem 0 0; color:#e6f5f1; }.ms-route-stops { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem; }.ms-route-stops button { display:inline-flex; align-items:center; gap:.5rem; min-height:48px; padding:.4rem .75rem; border:1px solid #a8d7cb; border-radius:12px; background:#ffffff15; color:#fff; font-weight:800; }.ms-route-stops button.is-visited { background:#c8ecdb; color:#123f39; }.ms-route-stops button[aria-current=step] { outline:3px solid #ffe093; outline-offset:2px; }.ms-route-number { display:grid; place-items:center; width:1.8rem; height:1.8rem; border-radius:50%; background:#fff; color:#12483e; }.ms-route-stops button:focus-visible { outline:3px solid #ffe093; outline-offset:3px; }
-@media(prefers-reduced-motion:reduce) { .ms-journey-meter span { transition:none; } }
-
 /* Matched Interactive Learning Lab companion card */
 .ms-lab-card { margin: 1rem 0 1.25rem; padding: 1rem 1.15rem; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--lab-accent, #0d7a74) 35%, #cbd5e1); border-left: 5px solid var(--lab-accent, #0d7a74); background: linear-gradient(120deg, #f8fafc, #ecfdf5); color: #0f172a; }
 .ms-lab-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
@@ -1737,7 +1690,6 @@ body.ms .ms-choices input[type="radio"] { width: 24px; height: 24px; }
 .ms-hero__row { align-items: stretch; }
 .ms-hero__text { min-width: 0; flex: 1 1 auto; }
 .ms-hero__side { display: grid; justify-items: end; align-content: space-between; gap: 12px; flex: 0 0 auto; }
-.ms-hero__art { width: min(340px, 30vw); }
 .ms-hero__svg { display: block; width: 100%; height: auto; }
 .ms-objective { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 10px; }
 .ms-objective__tag {
@@ -1751,15 +1703,6 @@ body.ms .ms-choices input[type="radio"] { width: 24px; height: 24px; }
   text-transform: uppercase;
 }
 .ms-objective__tag .t-es { color: var(--ms-navy); }
-.ms-hero__words { margin-top: 16px; }
-.ms-hero__words-label {
-  margin: 0 0 6px;
-  color: #cfe6e2;
-  font: 800 0.8rem/1.4 "Nunito", sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.ms-hero__words ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 body.ms .ms-hero-word {
   display: inline-grid;
   justify-items: start;
@@ -1776,11 +1719,9 @@ body.ms .ms-hero-word:hover { background: rgb(255 255 255 / 18%); border-color: 
 .ms-hero-word__es { font-weight: 600; font-size: 0.85rem; color: #d6e2ee; }
 body.ms #ms-lang { gap: 8px; }
 @media (max-width: 860px) {
-  .ms-hero__art { display: none; }
   .ms-hero__side { align-content: start; }
 }
 @media (max-width: 640px) {
-  .ms-hero__words ul { gap: 6px; }
   body.ms .ms-hero-word { padding: 6px 10px; }
 }
 
@@ -1835,7 +1776,6 @@ body.ms .ms-stagebar li a[data-stage-link="reflect"][aria-current] { background:
 body.ms .ms-stagebar li a[aria-current] .ms-step { background: var(--ms-navy); color: #fff; border-color: var(--ms-navy); }
 
 /* Journey trail (static SVG; the Rive canvas draws over it) */
-.ms-route-map { position: relative; overflow: hidden; }
 .ms-jr { max-width: 640px; margin: 12px auto 4px; }
 .ms-jr__svg { display: block; width: 100%; height: auto; }
 .ms-jr__halo { opacity: 0; transition: opacity 0.4s ease; }
@@ -1845,11 +1785,6 @@ body.ms .ms-stagebar li a[aria-current] .ms-step { background: var(--ms-navy); c
 .ms-jr__st--apply .ms-jr__halo { fill: #f09a72; }
 .ms-jr__st--reflect .ms-jr__halo { fill: #b5d3ae; }
 .ms-jr__ring { transition: cx 0.5s ease; }
-.ms-route-stops { justify-content: center; }
-body.ms .ms-route-stops button { cursor: pointer; font-family: "Nunito", sans-serif; font-size: 1rem; }
-body.ms .ms-route-stops button:hover { background: #ffffff2b; }
-body.ms .ms-route-stops button.is-visited:hover { background: #e3f7ee; }
-.ms-route-map > p { text-align: center; }
 @media (prefers-reduced-motion: reduce) {
   .ms-jr__halo, .ms-jr__ring { transition: none; }
 }

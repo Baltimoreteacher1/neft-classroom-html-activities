@@ -1,0 +1,119 @@
+/* The Practice Studio inside the Learning Lab's Practice stage (assets/math-studio/practice-frame.mjs adds this sheet to
+   the frame and the class to its body). The studio's own tokens take the lab's colours, and what the lab page already
+   shows (title, goal, word bank, language, footer, the link to the lab) is not shown twice. Screen and print. */
+html:root,
+html:root body.lab-skin {
+  --ps-navy: #1d3557;
+  --ps-navy-2: #274a72;
+  --ps-cobalt: #23625e;
+  --ps-cobalt-ink: #23625e;
+  --ps-cyan: #1fa6a2;
+  --ps-indigo: #1d3557;
+  --ps-accent: #23625e;
+  --ps-world: #1fa6a2;
+  --ps-bg: transparent;
+  --ps-line: #d9d3c6;
+  --ps-ink: #1f2a37;
+  --ps-ink-2: #3d4a59;
+  --ps-ink-3: #566170;
+  --ps-font: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --ps-font-display: "Nunito", "Atkinson Hyperlegible", sans-serif;
+  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-display: "Nunito", "Atkinson Hyperlegible", sans-serif;
+  --brand: #23625e;
+  --brand-dark: #1d3557;
+  --brand-tint: #e3f0ee;
+  --brand-line: #a9cfca;
+  --border: #d9d3c6;
+  --paper: transparent;
+  --ink: #1f2a37;
+}
+html:root,
+html:root body.lab-skin.lab-skin {
+  height: auto !important;
+  min-height: 0 !important;
+  background: transparent !important;
+}
+html:root body.lab-skin.lab-skin { display: flow-root; margin: 0; padding: 0 0 4px; overflow: hidden; }
+html:root body.lab-skin.lab-skin::before,
+html:root body.lab-skin.lab-skin::after { content: none; }
+html:root body.lab-skin.lab-skin :is(.app-header, .app-footer, .focus-progress, .ms-stagebar, .ms-bgcard, .studio-context, .ps-lab-card, .part-switcher-bar, .stage-eyebrow) { display: none !important; }
+
+/* Steps of the practice: a row of quiet pills on the lab's paper */
+html:root body.lab-skin.lab-skin .tab-bar {
+  position: static;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html:root body.lab-skin.lab-skin .tab-bar::before,
+html:root body.lab-skin.lab-skin .tab-bar::after { content: none; }
+html:root body.lab-skin.lab-skin .tab-bar .tab-list {
+  max-width: none;
+  margin: 0;
+  padding: 4px 4px 8px;
+  justify-content: flex-start;
+  gap: 8px;
+}
+html:root body.lab-skin.lab-skin .tab-bar .tab-list::after { content: none; }
+html:root body.lab-skin.lab-skin .tab-bar .tab-btn {
+  padding: 5px 14px 5px 6px;
+  border: 1.5px solid var(--ps-line);
+  border-radius: 999px;
+  background: #fff;
+}
+html:root body.lab-skin.lab-skin .tab-bar .tab-btn[aria-selected="true"] {
+  border-color: #b98a1f;
+  background: #fbf1d8;
+  box-shadow: none;
+}
+html:root body.lab-skin.lab-skin .tab-bar .tab-btn .tab-name { background: none; color: #1d3557; }
+html:root body.lab-skin.lab-skin .tab-bar .tab-btn[aria-selected="true"] [id^="badge-"] { background: #1d3557; color: #fff; box-shadow: none; }
+html:root body.lab-skin.lab-skin .tab-bar .tab-btn.tab-complete [id^="badge-"] { background: #3f6340; color: #fff; border-color: #3f6340; }
+
+html:root body.lab-skin.lab-skin .main-container { max-width: none; margin: 0; padding: 0 2px 8px; }
+html:root body.lab-skin.lab-skin .focus-more-btn {
+  float: inline-end;
+  min-height: 44px;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: #23625e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html:root body.lab-skin.lab-skin :is(.stage-card, .two-col-stage > *) { border-radius: 20px; }
+html:root body.lab-skin.lab-skin .stage-card {
+  border: 1px solid var(--ps-line);
+  box-shadow: 0 2px 4px rgb(29 53 87 / 6%), 0 10px 24px rgb(29 53 87 / 7%);
+}
+html:root body.lab-skin.lab-skin :is(.btn-primary, .btn-go):not(:disabled) {
+  background: #23625e;
+  color: #fff;
+  border-color: #23625e;
+  box-shadow: 0 3px 0 #163f3c;
+}
+html:root body.lab-skin.lab-skin :is(.btn-primary, .btn-go):not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #163f3c; }
+
+/* Unit 4: the workspace goes under the picture and the question, so the question sits beside its picture */
+html:root body.lab-skin.lab-skin .two-col-stage > .item-workspace { grid-column: 1 / -1; order: 9; }
+@media (max-width: 560px) {
+  html:root body.lab-skin.lab-skin .tab-bar .tab-btn { padding-inline-end: 6px; }
+  html:root body.lab-skin.lab-skin .stage-card { padding-inline: 12px; }
+}
+
+/* Anything that opens over the page opens where the student is looking (the frame is taller than the screen) */
+html:root body.lab-skin.lab-skin dialog:modal {
+  position: absolute;
+  inset: calc(var(--lab-view-top, 0px) + 8px) 0 auto;
+  margin: 0 auto;
+  max-height: calc(var(--lab-view-h, 600px) - 16px);
+  overflow: auto;
+}
+html:root body.lab-skin.lab-skin dialog.focus-sheet:modal { height: calc(var(--lab-view-h, 600px) - 16px); width: calc(100% - 16px); max-width: none; }
+html:root body.lab-skin.lab-skin .u4-toast { position: absolute; top: calc(var(--lab-view-top, 0px) + 16px); bottom: auto; }
+html:root body.lab-skin.lab-skin #u4-fx { position: absolute; inset: var(--lab-view-top, 0px) 0 auto; height: var(--lab-view-h, 100%); }
+@media (prefers-reduced-motion: reduce) {
+  html:root body.lab-skin.lab-skin .btn { transition: none; }
+}

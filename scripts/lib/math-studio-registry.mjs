@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { hasRealVocabImage, resolveVocabImage } from "@eduwonderlab/engine/core/vocab-images.js";
 import { controls, evaluate } from "../../curriculum/learning-labs/shared/math.mjs";
+import { practiceTool } from "../../assets/math-studio/practice-tools.mjs";
 import { questionModel } from "../../curriculum/learning-labs/shared/practice-model.mjs";
 import { blueprints } from "../../tools/learning-labs/blueprints.mjs";
 import { loadLessonConfig, REPO_ROOT } from "../../tools/lib/curriculum-source.mjs";
@@ -13,6 +14,7 @@ import { studioUrls } from "../generate-lesson-paths.mjs";
 import { workedFigure } from "./learn-figures.mjs";
 import { renderDiagram } from "./math-studio-figures.mjs";
 import { kcfExamples } from "./math-studio-kcf.mjs";
+import { repeatedIds, studioContent } from "./math-studio-overlap.mjs";
 
 /**
  * A word's picture, found the way every other page finds it (engine/core/vocab-images.js): the lesson's own pinned
@@ -316,6 +318,20 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
         })
       : undefined;
   const [practiceUrl, challengeUrl] = studioUrls(id);
+  const partTwo = `/math/practice-studio/${id}/part-2/`;
+  const urls = clean({
+    regular: practiceUrl,
+    challenge: challengeUrl,
+    part2: has(partTwo) ? partTwo : undefined,
+  });
+  // 6-8 keeps all of its hand-picked questions; the studio is the optional second set there.
+  const inStudio =
+    id === "6-8"
+      ? []
+      : repeatedIds([...regular, ...challenge], studioContent(Object.values(urls))).filter(
+          // A question with its own built-in tool stays: the studio's copy does not have the tool.
+          (itemId) => !practiceTool(id, itemId),
+        );
   const wFig = workedFigure(cfg);
 
   const record = clean({
@@ -375,7 +391,7 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
       frame: cfg.explore?.discourse?.sentenceFrame,
       frameEs: cfg.explore?.discourse?.sentenceFrameEs,
     }),
-    practice: { regular, challenge, urls: { regular: practiceUrl, challenge: challengeUrl } },
+    practice: { regular, challenge, urls, inStudio },
     apply: clean({
       wordProblem: wpPrimary
         ? clean({

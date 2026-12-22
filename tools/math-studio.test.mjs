@@ -1,6 +1,8 @@
 // Math Studio logic and data, in Node: contracts, the support ladder, answer checking, the model <-> practice adapters
 // (every lesson's model, many settings), saved-state migration, the registry, and generated-file freshness.
 import assert from "node:assert/strict";
+import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { areas } from "../assets/math-studio/composite.mjs";
 import {
@@ -36,6 +38,7 @@ import { expForm, factorize } from "../assets/math-studio/prime-tree.mjs";
 import { MOVES, text as propText, value as propValue } from "../assets/math-studio/properties.mjs";
 import { controls, evaluate } from "../curriculum/learning-labs/shared/math.mjs";
 import { kcfExamples, kcfFigure } from "../scripts/lib/math-studio-kcf.mjs";
+import { sameQuestion } from "../scripts/lib/math-studio-overlap.mjs";
 import { buildRegistry } from "../scripts/lib/math-studio-registry.mjs";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 
@@ -693,6 +696,23 @@ t("journeyValues lights visited stations and ends the trail at the furthest one"
   assert.equal(all.count, 4);
   assert.equal(all.trail, 1);
   assert.equal(journeyValues(S, ["properties"], "properties").current, 1); // 6-6's extra stage sits on station 1
+});
+
+// ---- A lab question is hidden only when a student is really shown it in a studio ----
+t("every question the lab leaves to the studio is in a studio section's own items", () => {
+  for (const L of lessons) {
+    const shown = Object.values(L.practice.urls).flatMap((url) => {
+      const html = readFileSync(join(REPO_ROOT, url, "index.html"), "utf8");
+      const data = /id="studio-data"[^>]*>([\s\S]*?)<\/script>/.exec(html);
+      return data ? JSON.parse(data[1]).sections.flatMap((sec) => sec.items || []) : [];
+    });
+    const all = [...L.practice.regular, ...L.practice.challenge];
+    for (const id of L.practice.inStudio)
+      assert.ok(
+        all.some((it) => it.id === id && shown.some((q) => sameQuestion(it, q))),
+        `${L.id} ${id} is hidden in the lab but no studio shows it`,
+      );
+  }
 });
 
 // ---- Generated files are current ----

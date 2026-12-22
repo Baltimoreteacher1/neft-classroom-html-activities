@@ -366,7 +366,7 @@ export function outputs(opts = {}) {
     if (!pattern.test(hub)) throw new Error(`Missing curriculum lesson anchor: ${id}`);
     hub = hub.replace(
       pattern,
-      `$1\n                <!-- practice-studio:${id} -->${STUDIO_LINK(id)}${PATH_LINK(id)}<a class="res" href="/math/practice-studio/${id}/">HTML practice</a><a class="res" href="/math/practice-studio/${id}/challenge/">HTML practice (Challenge)</a>${SEE_IT_MOVE_LINK(id)}<!-- /practice-studio -->`,
+      `$1\n                <!-- practice-studio:${id} -->${STUDIO_LINK(id)}${PATH_LINK(id)}${SEE_IT_MOVE_LINK(id)}<!-- /practice-studio -->`,
     );
   }
   hub = hub.replace(MARK_PATH, "");

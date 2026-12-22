@@ -1,6 +1,7 @@
 // One question card for every Math Studio item kind (mc, num, ea), with the support ladder from core.mjs: an attention
 // cue, the model or a visual hint, structured guidance, then a complete worked example and a different question.
 import { checkChoice, checkNumber, checkStep, freshRecord, nextSupport, recordAttempt, revealWorked } from './core.mjs';
+import { burst, mathKeys, wireKeys } from './delight.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const bi = (en, es) => `<span class="t-en">${esc(en)}</span>${es && es !== en ? `<span class="t-es" lang="es">${esc(es)}</span>` : ''}`;
@@ -28,14 +29,14 @@ export function renderItem(host, item, opts = {}) {
       : '';
   const body =
     item.kind === 'mc'
-      ? `<fieldset class="ms-choices"><legend class="sr-only">Choose one answer</legend>${item.choices
+      ? `<fieldset class="ms-choices${item.choices.every((c, i) => Math.max(String(c).length, String(item.choicesEs?.[i] ?? '').length) <= 16) ? ' ms-choices--short' : ''}"><legend class="sr-only">Choose one answer</legend>${item.choices
           .map((c, i) => `<label class="ms-choice"><input type="radio" name="ms-q${n}" value="${i}"><span>${bi(c, item.choicesEs?.[i])}</span></label>`)
           .join('')}</fieldset>`
       : item.kind === 'ea'
         ? `<fieldset class="ms-choices ms-steps"><legend>${bi('Which step has the mistake?', '¿Qué paso tiene el error?')}</legend>${item.steps
             .map((s, i) => `<label class="ms-choice"><input type="radio" name="ms-q${n}" value="${i}"><span><strong>${bi(`Step ${i + 1}: ${s.label}`, s.labelEs ? `Paso ${i + 1}: ${s.labelEs}` : '')}</strong> ${bi(s.work, s.workEs)}</span></label>`)
             .join('')}</fieldset>`
-        : `<label class="ms-label" for="ms-in${n}">${bi('Your answer', 'Tu respuesta')}${item.unit ? ` <span class="ms-muted">(${esc(item.unit)})</span>` : ''}</label><input id="ms-in${n}" class="ms-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">`;
+        : `<label class="ms-label" for="ms-in${n}">${bi('Your answer', 'Tu respuesta')}${item.unit ? ` <span class="ms-muted">(${esc(item.unit)})</span>` : ''}</label><input id="ms-in${n}" class="ms-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">${mathKeys()}`;
   host.innerHTML = `<article class="ms-item" data-item="${esc(item.id)}">
     ${opts.label ? `<p class="ms-eyebrow">${Array.isArray(opts.label) ? bi(...opts.label) : esc(opts.label)}</p>` : ''}
     <p class="ms-prompt" tabindex="-1">${bi(item.prompt, item.promptEs)}</p>
@@ -67,6 +68,7 @@ export function renderItem(host, item, opts = {}) {
       change();
     }
   });
+  if (item.kind === 'num') wireKeys($('.ms-keys'), $('.ms-item > .ms-input'));
   const response = () => {
     if (item.kind === 'num') return $('input').value.trim();
     const picked = host.querySelector('input[type=radio]:checked');
@@ -79,6 +81,8 @@ export function renderItem(host, item, opts = {}) {
     $('[data-act="check"]').disabled = true;
     hintBtn.disabled = true;
     $('.ms-item').dataset.result = rec.result;
+    host.querySelectorAll('.ms-keys button').forEach((el) => { el.disabled = true; });
+    if (rec.result !== 'revealed') host.querySelector('input[type=radio]:checked')?.closest('.ms-choice').classList.add('is-right');
     if (opts.onNext && !$('[data-act="next"]')) {
       const next = document.createElement('button');
       next.type = 'button'; next.className = 'ms-btn'; next.dataset.act = 'next';
@@ -151,6 +155,7 @@ export function renderItem(host, item, opts = {}) {
     if (res.correct) {
       say('ms-ok', `<strong>${bi(rec.result === 'independent' ? 'Correct on your own.' : 'Correct with support.', rec.result === 'independent' ? 'Correcto por tu cuenta.' : 'Correcto con apoyo.')}</strong> ${bi(item.explanation || '', item.explanationEs)}`);
       lockIfDone();
+      burst($('.ms-choice.is-right') || fb);
     } else {
       if (item.kind !== 'num') {
         rec.ruledOut = [...new Set([...(rec.ruledOut || []), r])];

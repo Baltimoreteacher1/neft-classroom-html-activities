@@ -163,7 +163,7 @@ function wordCards(list, { flip = false } = {}) {
     return `<ul class="ms-words ms-words--flip">${list
       .map(
         (v, i) =>
-          `<li><button type="button" class="ms-flip" data-word="${i}" aria-haspopup="dialog"><strong>${bi(v.term, v.termEs)}</strong><span class="ms-flip__hint">${bi("Tap to see the picture and meaning", "Toca para ver la imagen y el significado")}</span></button></li>`,
+          `<li><button type="button" class="ms-flip" data-word="${i}" aria-haspopup="dialog">${v.image ? `<img class="ms-flip__img" src="${esc(v.image)}" alt="" width="72" height="72" loading="lazy">` : ""}<strong>${bi(v.term, v.termEs)}</strong><span class="ms-flip__hint">${bi("Tap to see the picture and meaning", "Toca para ver la imagen y el significado")}</span></button></li>`,
       )
       .join("")}</ul>`;
   return `<ul class="ms-words">${list
@@ -564,7 +564,33 @@ export function lessonPage(L, stamp) {
   const total = list.length;
   const stageNum = (key) => list.findIndex(([k]) => k === key) + 1;
   const hasKitchenArcade = L.id === "6-8";
-  const hideFullPractice = L.id === "6-8";
+  // 6-8 leads with its own hand-picked questions; every other lesson leads with the Practice Studio.
+  const questionsLead = L.id === "6-8";
+  const levels = [
+    ["regular", "Regular", "Regular", "Core lesson practice", "Práctica central de la lección"],
+    ["challenge", "Challenge", "Reto", "Harder thinking, new situations", "Más difícil, situaciones nuevas"],
+    ...(L.practice.urls.part2
+      ? [["part2", "Part II", "Parte II", "Algebraic expressions", "Expresiones algebraicas"]]
+      : []),
+  ];
+  const studioPanel = `<section class="ms-studio" id="ms-studio"${questionsLead ? "" : ' role="tabpanel" aria-labelledby="tab-regular"'} data-state="idle">
+      <div class="ms-studio__wait" data-studio-wait><span class="ms-studio__dots" aria-hidden="true"><i></i><i></i><i></i></span><p>${bi("Getting your practice ready…", "Preparando tu práctica…")}</p><p class="ms-studio__slow">${bi("This is taking a while. You can also open the practice on its own page:", "Está tardando un poco. También puedes abrir la práctica en su propia página:")} ${levels.map(([k, en, es]) => `<a href="${esc(L.practice.urls[k])}">${bi(en, es)}</a>`).join(" · ")}</p></div>
+      <noscript><p>${levels.map(([k, en, es]) => `<a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls[k])}">${bi(`Open ${en} practice`, `Abrir práctica: ${es}`)}</a>`).join(" ")}</p></noscript>
+    </section>
+    <p class="ms-studio__tools"><a data-studio-own href="${esc(L.practice.urls.regular)}">${bi("Open this practice on its own page (save with a code)", "Abrir esta práctica en su propia página (guardar con un código)")}</a> <a href="/curriculum/math-workbench/" target="_blank" rel="noopener">${bi("Math Workbench", "Mesa de matemáticas")}</a></p>`;
+  const runnerPanel = `<div class="ms-practice-layout" id="ms-practice-layout">
+      <div id="ms-runner" class="ms-runner"${questionsLead ? ' role="tabpanel" aria-labelledby="tab-regular"' : ""}><p class="ms-muted">${bi("Loading questions…", "Cargando preguntas…")}</p></div>
+      ${visualBench("practice", "Model for this question", "Modelo de esta pregunta")}
+    </div>`;
+  const practiceBody = questionsLead
+    ? `<div id="ms-more">${runnerPanel}</div>
+    <details class="ms-more"><summary><strong>${bi("More hands-on practice", "Más práctica interactiva")}</strong><span class="ms-more__tag">${bi("Optional", "Opcional")}</span></summary>
+    ${studioPanel}
+    </details>`
+    : `${studioPanel}
+    <details class="ms-more" id="ms-more"><summary><strong>${bi("Extra questions", "Preguntas extra")} (<span data-more-count></span>)</strong><span class="ms-more__tag">${bi("Optional", "Opcional")}</span></summary>
+    ${runnerPanel}
+    </details>`;
   const embedWrap = (href, title) => `<div class="ms-embed-wrap" id="ms-embed-wrap" hidden>
         <div class="ms-embed-bar">
           <a class="ms-btn ms-btn--link" id="ms-embed-external" href="${esc(href)}">${bi("Open full page", "Abrir página completa")}</a>
@@ -599,31 +625,29 @@ export function lessonPage(L, stamp) {
 <link rel="canonical" href="https://eduwonderlab.com/math/studio/${esc(L.id)}/">
 <link rel="stylesheet" href="/curriculum/learning-labs/shared/lab.css?v=${stamp}">
 <link rel="stylesheet" href="/assets/math-studio/stage-bar.css?v=${stamp}">
-<link rel="stylesheet" href="${css}">${hasKitchenArcade ? `\n<link rel="stylesheet" href="/assets/studio/kitchen-arcade.css?v=${stamp}">` : ""}
+<link rel="stylesheet" href="${css}">
+<link rel="stylesheet" href="/assets/math-studio/experience.css?v=${stamp}">${hasKitchenArcade ? `\n<link rel="stylesheet" href="/assets/studio/kitchen-arcade.css?v=${stamp}">` : ""}
 </head>
 <body class="ms" data-lesson="${esc(L.id)}">
 <header class="ms-hero ms-hero--u${esc(L.unit)}">
   <div class="ms-wrap">
     <div class="ms-hero__row">
       <div class="ms-hero__text">
-        <p class="ms-eyebrow">Learning Lab (Practice HTML) · Unit ${esc(L.unit)} · Lesson ${esc(L.id)}${L.standard ? ` · ${esc(L.standard)}` : ""}</p>
+        <p class="ms-eyebrow">Learning Lab (Practice HTML) · Lesson ${esc(L.id)}${L.standard ? ` · ${esc(L.standard)}` : ""}</p>
         <h1>${esc(L.title)}</h1>
         ${L.objective ? `<p class="ms-objective"><span class="ms-objective__tag">${bi("Today's goal", "Meta de hoy")}</span> ${esc(L.objective)}</p>` : ""}
         ${heroWords(L)}
       </div>
       <div class="ms-hero__side">
         <div class="ms-hero__tools">
-          <button type="button" class="ms-btn ms-btn--quiet" id="ms-lang" aria-pressed="false"><span aria-hidden="true">🌐</span> Español</button>
           <p class="ms-saved" id="ms-saved" role="status">${bi("Your work saves on this device.", "Tu trabajo se guarda en este dispositivo.")}</p>
+          <button type="button" class="ms-btn ms-btn--quiet" id="ms-lang" aria-pressed="false"><span aria-hidden="true">🌐</span> Español</button>
         </div>
-        <div class="ms-hero__art" aria-hidden="true">${unitArt(L.unit)}</div>
+        <figure class="ms-picture-fill" id="ms-picture">
+          <div class="ms-picture-fill__art" aria-hidden="true"><div class="ms-picture-fill__base">${unitArt(L.unit)}</div><div class="ms-picture-fill__color">${unitArt(L.unit)}</div></div>
+          <figcaption data-picture-label>${bi("Your work colors this picture.", "Tu trabajo colorea este dibujo.")}</figcaption>
+        </figure>
       </div>
-    </div>
-    <div class="ms-entry">
-      <a class="ms-btn" href="#${firstStage}" data-goto="${firstStage}" id="ms-start">${bi("Start the Learning Lab", "Empezar el Learning Lab")}</a>
-      <span class="ms-entry__or">${bi("or go straight to practice:", "o ve directo a practicar:")}</span>
-      <a class="ms-btn ms-btn--quiet" href="#practice" data-goto="practice" data-level="regular">${bi("Regular", "")}</a>
-      <a class="ms-btn ms-btn--quiet" href="#practice" data-goto="practice" data-level="challenge">${bi("Challenge", "Reto")}</a>
     </div>
   </div>
 </header>
@@ -637,31 +661,17 @@ ${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}` })}
     ${understand(L)}
   </section>
   <section class="ms-stage" id="practice" data-stage="practice" aria-labelledby="h-practice">
-    ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Solve one question at a time. Open a hint or a tool if you get stuck.", "Resuelve una pregunta a la vez. Si te atascas, abre una pista o una herramienta.")}
+    ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Pick a level and solve one question at a time. Open a hint if you get stuck.", "Elige un nivel y resuelve una pregunta a la vez. Si te atascas, abre una pista.")}
     <div class="ms-levels" role="tablist" aria-label="Practice level">
-      <button type="button" role="tab" id="tab-regular" aria-controls="ms-runner" aria-selected="true" data-level="regular"><strong>${bi("Regular", "Regular")}</strong><span>${bi("Core lesson questions", "Preguntas centrales")}</span></button>
-      <button type="button" role="tab" id="tab-challenge" aria-controls="ms-runner" aria-selected="false" data-level="challenge"><strong>${bi("Challenge", "Reto")}</strong><span>${bi("Reasoning, transfer and error analysis", "Razonamiento, transferencia y análisis de errores")}</span></button>
+${levels
+  .map(
+    ([key, en, es, sub, subEs], i) =>
+      `      <button type="button" role="tab" id="tab-${key}" aria-controls="${questionsLead ? "ms-runner" : "ms-studio"}" aria-selected="${i === 0}" data-level="${key}"><strong>${bi(en, es)}</strong><span>${bi(sub, subEs)}</span><span class="ms-levels__progress" data-level-progress></span></button>`,
+  )
+  .join("\n")}
     </div>
-    <div class="ms-practice-layout" id="ms-practice-layout">
-      <div id="ms-runner" class="ms-runner" role="tabpanel" aria-labelledby="tab-regular"><p class="ms-muted">Loading practice…</p></div>
-      ${visualBench("practice", "Model for this question", "Modelo de esta pregunta")}
-    </div>
-${
-  hideFullPractice
-    ? ""
-    : `    <aside class="ms-full">
-      <h3>${bi("Full lesson practice", "Práctica completa de la lección")}</h3>
-      <p class="ms-muted">${bi("Choose regular or challenge practice. Your work stays on this device when saving is available.", "Elige práctica regular o de reto. Tu trabajo se guarda en este dispositivo cuando se puede guardar.")}</p>
-      <div class="ms-row">
-        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.practice.urls.regular)}">${bi("Open regular practice", "Abrir práctica regular")}</button>
-${L.id === "6-5" ? `        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="/math/practice-studio/6-5/part-2/">${bi("Part II: Algebraic Expressions", "Parte II: Expresiones algebraicas")}</button>` : ""}
-        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.practice.urls.challenge)}">${bi("Open challenge practice", "Abrir práctica de reto")}</button>
-${L.lab?.href ? `        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.lab.href)}">${bi(`Open ${L.lab.title} Lab`, `Abrir laboratorio: ${L.lab.title}`)}</button>` : ""}
-      </div>
-      ${embedWrap(L.practice.urls.regular, "Full practice studio")}
-      <noscript><div class="ms-row"><a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.regular)}">${bi("Open regular practice", "Abrir el estudio de práctica Regular")}</a>${L.id === "6-5" ? `<a class="ms-btn ms-btn--quiet" href="/math/practice-studio/6-5/part-2/">${bi("Open Part II: Algebraic Expressions", "Abrir Parte II: Expresiones algebraicas")}</a>` : ""}<a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.challenge)}">${bi("Open challenge practice", "Abrir el estudio de práctica de Reto")}</a></div></noscript>
-    </aside>\n`
-}    ${mathStudioLabCard(L.lab)}${hideFullPractice && L.lab?.href ? `\n    ${embedWrap(L.lab.href, `Interactive Learning Lab: ${L.lab.title}`)}` : ""}
+    ${practiceBody}
+    ${mathStudioLabCard(L.lab)}${L.lab?.href ? `\n    ${embedWrap(L.lab.href, `Interactive Learning Lab: ${L.lab.title}`)}` : ""}
 ${kitchenArcadeCard ? `\n${kitchenArcadeCard}` : ""}
   </section>
   <section class="ms-stage" id="apply" data-stage="apply" aria-labelledby="h-apply">
@@ -671,6 +681,7 @@ ${kitchenArcadeCard ? `\n${kitchenArcadeCard}` : ""}
   <section class="ms-stage" id="reflect" data-stage="reflect" aria-labelledby="h-reflect">
     ${stageHead(stageNum("reflect"), total, "reflect", "Reflect", "Reflexiona", "Answer on your own. Your first try counts as independent evidence; you can still revise.", "Responde por tu cuenta. Tu primer intento cuenta como evidencia independiente; todavía puedes revisar.")}
     <div id="ms-reflect"><p class="ms-muted">Loading…</p></div>
+    <section class="ms-trail" id="ms-trail" aria-labelledby="h-trail"><h3 id="h-trail">${bi("Your lesson trail", "Tu camino en la lección")}</h3><p>${bi("A stop lights up when you visit that stage.", "Cada parada se enciende cuando visitas esa etapa.")}</p><div class="ms-jr" data-journey></div></section>
     <div id="ms-evidence" class="ms-evidence"></div>
   </section>
 </main>

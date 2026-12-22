@@ -1,0 +1,170 @@
+/* The Learning Lab experience layer (2026-12-22): one accent per unit, a compact hero whose picture takes colour as the
+   student works, one Practice (the Practice Studio in the page), answer cards, math keys, and the lesson trail.
+   Loaded after studio.css. Motion here is decoration only and stops for reduced motion and calm mode. */
+.ms-hero--u2 { --unit: #5fa8dd; }
+.ms-hero--u3 { --unit: #f0956a; }
+.ms-hero--u4 { --unit: #f28b76; }
+.ms-hero--u5 { --unit: #55c4c0; }
+.ms-hero--u6 { --unit: #edbd57; }
+.ms-hero--u7 { --unit: #86aef0; }
+.ms-hero--u8 { --unit: #ec93b2; }
+.ms-hero--u9 { --unit: #a5cd76; }
+
+/* ---- Hero ---- */
+.ms-hero {
+  padding: 16px 0 18px;
+  background:
+    radial-gradient(46rem 20rem at 92% 0%, color-mix(in srgb, var(--unit, #1fa6a2) 38%, transparent), transparent 62%),
+    var(--ms-navy);
+  border-bottom: 5px solid var(--unit, #1fa6a2);
+}
+body.ms .ms-hero h1 { font-size: clamp(1.6rem, 3.1vw, 2.3rem); margin: 2px 0 6px; text-wrap: balance; }
+.ms-hero__row { align-items: center; }
+.ms-hero__words { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; }
+.ms-hero__words-label { margin: 0; color: #cfe6e2; font: 800 0.9rem/1.4 "Nunito", sans-serif; }
+.ms-hero__words ul { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
+body.ms .ms-hero-word { border-radius: 999px; font-size: 0.95rem; align-content: center; }
+.ms-hero__side { gap: 8px; }
+.ms-hero__tools { grid-auto-flow: column; align-items: center; gap: 12px; }
+.ms-picture-fill { position: relative; margin: 0; width: min(230px, 24vw); }
+.ms-picture-fill__art { position: relative; }
+.ms-picture-fill__base { filter: grayscale(1) brightness(0.72); opacity: 0.55; }
+.ms-picture-fill__color { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--done, 0%)) 0 0); transition: clip-path 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ms-picture-fill figcaption { margin-top: 2px; color: #d6e2ee; font-size: 0.85rem; text-align: center; }
+
+/* Spanish on a dark or filled surface reads as strongly as the English beside it. */
+body.ms .ms-hero .t-es, body.ms .ms-btn .t-es, .ms-trail .t-es { color: inherit; opacity: 1; }
+
+/* The supports button sits on the right: on the left it covered the Check button and the start of each line. */
+body.ms :is(.ls-launcher, .ls-panel) { left: auto; right: max(12px, env(safe-area-inset-right)); }
+/* Room under the last control, so the fixed button never sits on "Next" at the bottom of a stage. */
+body.ms #ms-main { padding-bottom: 96px; }
+
+/* ---- Stages ---- */
+.ms-stage { padding-top: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ms-stage:not([hidden]) > .ms-wrap { animation: ms-arrive 0.38s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @keyframes ms-arrive { from { opacity: 0.35; transform: translateY(12px); } }
+}
+
+/* ---- One Practice ---- */
+body.ms .ms-levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+body.ms .ms-levels [role="tab"] { margin: 0; max-width: none; width: 100%; }
+.ms-levels__progress:empty { display: none; }
+body.ms .ms-levels .ms-levels__progress { font-weight: 800; color: var(--ms-sage-ink); }
+body.ms .ms-studio { position: relative; min-height: 340px; margin: 8px 0 0; padding: 0; }
+body.ms .ms-levels button { min-height: 58px; padding: 8px 16px; align-content: center; }
+body.ms .ms-levels button strong span { color: var(--ms-navy); font-size: 1.1rem; }
+.ms-studio__frame { display: block; width: 100%; height: 640px; border: 0; background: transparent; color-scheme: light; }
+.ms-studio:not([data-state="ready"]) .ms-studio__frame { position: absolute; inset: 0; height: 340px; opacity: 0; pointer-events: none; }
+.ms-studio[data-state="slow"] .ms-studio__frame { display: none; }
+.ms-studio__wait { display: grid; place-content: center; justify-items: center; gap: 10px; min-height: 340px; padding: 20px; border: 2px dashed var(--ms-line); border-radius: 20px; text-align: center; }
+.ms-studio__wait[hidden], .ms-studio:not([data-state="slow"]) .ms-studio__slow { display: none; }
+.ms-studio__wait p { margin: 0; }
+.ms-studio__dots { display: flex; gap: 10px; }
+.ms-studio__dots i { width: 16px; height: 16px; border-radius: 50%; background: var(--ms-st-practice); }
+.ms-studio__dots i:nth-child(2) { background: var(--ms-st-understand); }
+.ms-studio__dots i:nth-child(3) { background: var(--ms-st-apply); }
+@media (prefers-reduced-motion: no-preference) {
+  .ms-studio[data-state="loading"] .ms-studio__dots i { animation: ms-hop 0.9s ease-in-out infinite alternate; }
+  .ms-studio__dots i:nth-child(2) { animation-delay: 0.2s !important; }
+  .ms-studio__dots i:nth-child(3) { animation-delay: 0.4s !important; }
+  @keyframes ms-hop { from { transform: translateY(5px); } to { transform: translateY(-7px); } }
+}
+.ms-studio__tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 22px; margin: 6px 0 0; }
+body.ms .ms-studio__tools a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ms-teal-ink); }
+.ms-more { margin-top: 18px; border: 1.5px solid var(--ms-line); border-radius: 18px; background: var(--ms-paper); }
+.ms-more[hidden] { display: none; }
+.ms-more > summary { flex-wrap: wrap; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 18px; cursor: pointer; font: 700 1.05rem/1.3 "Nunito", sans-serif; color: var(--ms-navy); }
+.ms-more > summary::before { content: "▸"; transition: transform 0.2s; }
+.ms-more[open] > summary::before { transform: rotate(90deg); }
+.ms-more__tag { margin-inline-start: auto; padding: 2px 10px; border-radius: 999px; background: var(--ms-st-practice-soft); color: var(--ms-navy); font-size: 0.85rem; }
+.ms-more > :not(summary) { margin: 0 14px 14px; }
+
+/* ---- Answer cards: A, B, C, D; the letter becomes a check mark on the right answer ---- */
+.ms-choices { counter-reset: choice; }
+.ms-choice { position: relative; align-items: center; box-shadow: 0 2px 0 var(--ms-line); }
+.ms-choice::after {
+  counter-increment: choice;
+  content: counter(choice, upper-alpha);
+  order: -1;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--ms-st-practice-soft);
+  color: var(--ms-navy);
+  font: 800 1rem/1 "Nunito", sans-serif;
+}
+.ms-choice:has(input:checked)::after { background: var(--ms-teal-ink); color: #fff; }
+.ms-choice.is-wrong::after { background: var(--ms-terra-ink) !important; color: #fff; }
+.ms-choice.is-right { border-color: var(--ms-sage-ink) !important; background: var(--ms-sage-soft) !important; }
+.ms-choice.is-right::after { content: "✓"; background: var(--ms-sage-ink) !important; color: #fff; }
+/* The radio keeps its size, focus and name; the letter tile is what is drawn. */
+body.ms .ms-choice input[type="radio"] { position: absolute; inset-inline-start: 21px; opacity: 0; }
+.ms-choice:has(input:focus-visible) { outline: 3px solid var(--ms-navy); outline-offset: 3px; }
+@media (forced-colors: active) {
+  body.ms .ms-choice input[type="radio"] { position: static; opacity: 1; }
+}
+@media (min-width: 560px) {
+  .ms-choices--short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ms-choices--short legend { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ms-choice:active { transform: translateY(2px); box-shadow: none; }
+  .ms-choice.is-right::after { animation: ms-stamp 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+  .ms-feedback.ms-ok::before { animation: ms-stamp 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+  .ms-choice.is-wrong { animation: ms-settle 0.4s ease-out; }
+  @keyframes ms-stamp { from { transform: scale(2.1) rotate(-18deg); opacity: 0; } }
+  @keyframes ms-settle { 30% { transform: translateX(-5px); } 65% { transform: translateX(4px); } }
+}
+.ms-choice, .ms-feedback { overflow: visible; }
+.ms-burst { position: absolute; inset-inline-start: 30px; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.ms-burst i { position: absolute; width: 10px; height: 10px; margin: -5px; }
+
+/* ---- Math keys: only where there is a touch screen ---- */
+.ms-keys { display: none; gap: 8px; }
+@media (pointer: coarse) { .ms-keys { display: flex; } }
+body.ms .ms-keys button { min-width: 52px; min-height: 48px; border: 1.5px solid var(--ms-line); border-radius: 12px; background: #fff; color: var(--ms-navy); font: 800 1.25rem/1 "Nunito", sans-serif; box-shadow: 0 3px 0 var(--ms-line); cursor: pointer; }
+body.ms .ms-keys button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ms-line); }
+body.ms .ms-keys button:disabled { opacity: 0.5; }
+
+/* ---- Worked examples: each step is a card that arrives, with the newest one marked ---- */
+.ms-worked ol { display: grid; gap: 8px; }
+.ms-worked ol > li:not([hidden]) { padding: 8px 14px; border-inline-start: 5px solid var(--ms-st-understand-soft); border-radius: 0 12px 12px 0; background: #fff; }
+.ms-worked ol > li:not([hidden]):not(:has(~ li:not([hidden]))) { border-inline-start-color: var(--ms-st-understand); }
+@media (prefers-reduced-motion: no-preference) {
+  .ms-worked ol > li:not([hidden]) { animation: ms-step 0.4s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  @keyframes ms-step { from { opacity: 0; transform: translateX(-16px); } }
+}
+
+/* ---- Word cards keep their picture once opened ---- */
+.ms-flip__img { display: none; width: 72px; height: 72px; object-fit: contain; border-radius: 12px; background: #fff; }
+.ms-flip.is-collected .ms-flip__img { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .ms-flip.is-collected .ms-flip__img { animation: ms-stamp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+}
+
+/* ---- Lesson trail in Reflect ---- */
+.ms-trail { margin: 20px 0; padding: 18px clamp(14px, 3vw, 28px); border-radius: 22px; background: linear-gradient(120deg, #11364b, #17655e); color: #fff; }
+body.ms .ms-trail h3 { margin: 0; color: #fff; }
+.ms-trail p { margin: 4px 0 0; color: #e6f5f1; }
+
+@media (max-width: 860px) {
+  .ms-hero__row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .ms-hero__side { order: -1; display: flex; justify-content: space-between; align-items: center; }
+  .ms-hero__tools { justify-items: start; text-align: start; }
+  .ms-picture-fill { width: 116px; }
+  .ms-hero__words ul { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 4px 16px; scrollbar-width: none; }
+  .ms-hero__words { display: block; margin-top: 8px; }
+  .ms-hero__words li { flex: 0 0 auto; }
+  .ms-picture-fill figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media print {
+  .ms-keys, .ms-picture-fill, .ms-studio, .ms-trail { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-picture-fill__color, .ms-more > summary::before { transition: none; }
+}

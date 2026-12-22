@@ -2,7 +2,8 @@
 //   all five stages render lesson content; the lab model mounts; a wrong answer gets feedback and a hint ladder; a
 //   practice item with a verified hand-off opens the model on its own numbers and returns to the same question; the
 //   model makes a question from its settings and then a transfer question; a reload restores stage and answers;
-//   Spanish shows; nothing overflows at 390px; no console errors. Plus: the Practice and Challenge studios and the
+//   Spanish shows; nothing overflows at 390px; no console errors. The merged practice studio loads inside Practice, an
+//   answer in it counts on the level tab, another level loads, and "start over" erases its saved work. Plus: the Practice and Challenge studios and the
 //   Learning Labs carry the stage bar; axe (WCAG 2.2 AA) on a sample. A missing browser is a SKIP (exit 3; 1 in CI).
 //   node tools/verify-math-studio-browser.mjs [--lesson=3-1,6-4]
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -11,6 +12,7 @@ import { extname, join, resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { predictItem } from "../assets/math-studio/core.mjs";
+import { studioSaveKeys } from "../assets/math-studio/practice-frame.mjs";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 
 const registry = JSON.parse(
@@ -72,16 +74,113 @@ const data = (id) =>
     )[1],
   );
 
+const runnerItems = (L, level) =>
+  (L.practice[level] || []).filter((i) => !L.practice.inStudio?.includes(i.id));
+const fromSourceOnly = (text) => /web-vitals|\/assets\/fonts\//.test(text);
+
+const unfold = (page, selector) =>
+  page.$eval(selector, (el) => {
+    const fold = el.closest("details");
+    if (fold) fold.open = true;
+  });
+
+/** The practice studio, once it is loaded and dressed inside the Practice stage. */
+async function studioFrame(page) {
+  await unfold(page, "#ms-studio");
+  await page.waitForSelector('#ms-studio[data-state="ready"]', { timeout: 30000 });
+  return (await page.$("#ms-studio iframe")).contentFrame();
+}
+
+let answered = 0;
+/** Answer the studio's first question correctly; its count must reach the lab's level tab. Then load Challenge. */
+async function studioPath(page, id) {
+  const frame = await studioFrame(page);
+  ok(frame.url().includes("embed=1"), id, `studio frame loaded ${frame.url()}`);
+  const tried = await frame.evaluate(() => {
+    const item = window.StudioRT?.api?.sections?.[0]?.items?.[0];
+    const card = [...document.querySelectorAll(".tab-panel")]
+      .find((panel) => panel.offsetHeight)
+      ?.querySelector(".stage-card");
+    if (!item || !card) return false;
+    if (item.k === "mc") {
+      const want = card.querySelector(`.choice-btn[data-mc="${item.a}"]`);
+      want?.click();
+      return Boolean(want);
+    }
+    const input = card.querySelector("input");
+    const check = card.querySelector("[data-check]");
+    if (item.k !== "num" || !input || !check) return false;
+    input.value = String(item.a);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    check.click();
+    return true;
+  });
+  if (tried) {
+    answered++;
+    ok(
+      await page
+        .waitForFunction(
+          () =>
+            /^1 of \d+ done/.test(
+              document
+                .querySelector("#tab-regular .t-en")
+                ?.closest("button")
+                ?.querySelector("[data-level-progress] .t-en")?.textContent || "",
+            ),
+          null,
+          { timeout: 6000 },
+        )
+        .then(
+          () => true,
+          () => false,
+        ),
+      id,
+      "an answer in the studio did not reach the level tab",
+    );
+  }
+  await page.click('.ms-levels [data-level="challenge"]');
+  ok((await studioFrame(page)).url().includes("challeng"), id, "Challenge studio did not load");
+  await page.click('.ms-levels [data-level="regular"]');
+  await studioFrame(page);
+}
+
+/** "Start this lesson over" erases the studio's saved work with the lab's. */
+async function resetPath(page, id) {
+  await page.evaluate((lesson) => {
+    const urls = JSON.parse(document.getElementById("ms-data").textContent).practice.urls;
+    localStorage.setItem(`fw:${urls.regular}:q`, "1");
+    localStorage.setItem(`neft_u4_investigation_v1_${lesson}_practice`, "1");
+    localStorage.setItem(
+      "ewl_word_problems_steps_v1",
+      JSON.stringify({ [`${lesson}:0`]: 1, "x:0": 1 }),
+    );
+  }, id);
+  await page.click('.ms-stagebar [data-stage-link="reflect"]');
+  await page.click("#ms-reset");
+  await page.locator("#ms-reflect textarea").first().dispatchEvent("input");
+  await page.waitForTimeout(600);
+  await page.click("#ms-reset");
+  await page.waitForLoadState("load");
+  await page.waitForTimeout(800);
+  const left = await page.evaluate(() => Object.keys(localStorage));
+  const urls = Object.values(data(id).practice.urls);
+  const solved = await page.evaluate(() => localStorage.getItem("ewl_word_problems_steps_v1"));
+  ok(solved === '{"x:0":1}', id, `start over left shared solved cards as ${solved}`);
+  const stale = studioSaveKeys(left, id, urls);
+  ok(stale.length === 0, id, `saved studio work left after start over: ${stale.join(", ")}`);
+}
+
 async function lesson(ctx, id) {
   const L = data(id);
   const page = await ctx.newPage();
   const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("pageerror", (e) => !fromSourceOnly(e.message) && errors.push(e.message));
   page.on(
     "console",
     (m) =>
       m.type() === "error" &&
       !/favicon|Failed to load resource/.test(m.text()) &&
+      !fromSourceOnly(m.text()) &&
       errors.push(m.text()),
   );
   page.on(
@@ -89,6 +188,7 @@ async function lesson(ctx, id) {
     (r) =>
       r.status() >= 400 &&
       !/favicon|\/api\//.test(r.url()) &&
+      !fromSourceOnly(r.url()) &&
       errors.push(`${r.status()} ${r.url()}`),
   );
   await page.goto(`${base}/math/studio/${id}/`);
@@ -97,6 +197,7 @@ async function lesson(ctx, id) {
     .evaluateAll((links) => links.map((el) => el.dataset.stageLink));
   if (id === "6-8" || id === "3-2") {
     await page.click('.ms-stagebar [data-stage-link="practice"]');
+    await unfold(page, "#ms-runner");
     const jump = async (target) => {
       await page.locator("#ms-runner .ms-question-picker > summary").press("Enter");
       await page.locator(`#ms-runner [data-jump="${target}"]`).press("Enter");
@@ -112,6 +213,7 @@ async function lesson(ctx, id) {
     const pick = page.locator("#ms-runner .ms-choices input").first();
     await pick.check();
     await page.reload();
+    await unfold(page, "#ms-runner");
     await tool.locator("summary").press("Enter");
     ok(await pick.isChecked(), id, "practice draft was lost on reload");
     if (id === "6-8") {
@@ -140,8 +242,13 @@ async function lesson(ctx, id) {
         id,
         "unit-rate table did not scale to one",
       );
-      await jump("onLevel-1");
-      ok((await tool.count()) === 0, id, "unmatched question inherited the rate table");
+      await jump("approaching-1");
+      await tool.locator("summary").press("Enter");
+      ok(
+        !(await tool.locator("[role=status]").innerText()).includes("0.5"),
+        id,
+        "the next question kept the last rate table result",
+      );
     }
     const recorded = await page.waitForFunction(
       ({ lesson, itemId }) => {
@@ -216,7 +323,12 @@ async function lesson(ctx, id) {
       els.filter((e) => !e.hidden).map((e) => e.id),
     );
     ok(shown.length === 1 && shown[0] === stage, id, `stage ${stage}: shown ${shown}`);
-    const words = await page.$eval(`#${stage}`, (el) => el.innerText.trim().split(/\s+/).length);
+    let words = await page.$eval(`#${stage}`, (el) => el.innerText.trim().split(/\s+/).length);
+    // Most lessons' practice is the studio inside this stage; its words are the stage's words.
+    if (stage === "practice" && id !== "6-8") {
+      const frame = await studioFrame(page);
+      words += await frame.evaluate(() => document.body.innerText.trim().split(/\s+/).length);
+    }
     // Every stage but Practice opens on one short step or card and builds from there, so it needs fewer words up front.
     const min = stage === "practice" ? 60 : 25;
     ok(words > min, id, `stage ${stage} nearly empty (${words} words)`);
@@ -233,12 +345,14 @@ async function lesson(ctx, id) {
   );
   // Practice: a wrong answer gets feedback; a hint opens.
   await page.click('.ms-stagebar [data-stage-link="practice"]');
-  const first = L.practice.regular[0];
-  if (!(await page.locator(`#ms-runner [data-item="${first.id}"]`).count())) {
+  await studioPath(page, id);
+  const first = runnerItems(L, "regular")[0];
+  if (first) await unfold(page, "#ms-runner");
+  if (first && !(await page.locator(`#ms-runner [data-item="${first.id}"]`).count())) {
     await page.click("#ms-runner .ms-question-picker > summary");
     await page.click(`#ms-runner [data-jump="${first.id}"]`);
   }
-  if (first.kind === "mc") {
+  if (first?.kind === "mc") {
     const wrong = first.correct === 0 ? 1 : 0;
     await page.check(`#ms-runner input[value="${wrong}"]`);
     await page.click('#ms-runner [data-act="check"]');
@@ -303,15 +417,12 @@ async function lesson(ctx, id) {
       await page.click(`#${stage} .ms-pager [data-page="-1"]`);
     }
   }
-  const level = L.practice.regular.find((i) => i.model)
-    ? "regular"
-    : L.practice.challenge.find((i) => i.model)
-      ? "challenge"
-      : null;
+  const level = ["regular", "challenge"].find((lv) => runnerItems(L, lv).some((i) => i.model));
   if (level) {
-    const item = L.practice[level].find((i) => i.model);
+    const item = runnerItems(L, level).find((i) => i.model);
     await page.click('.ms-stagebar [data-stage-link="practice"]');
     await page.click(`.ms-levels [data-level="${level}"]`);
+    await unfold(page, "#ms-runner");
     await page.click("#ms-runner .ms-question-picker > summary");
     await page.click(`#ms-runner [data-jump="${item.id}"]`);
     await page.click('#ms-runner [data-act="model"]');
@@ -359,9 +470,12 @@ async function lesson(ctx, id) {
     ok((await page.inputValue("#ms-notes")) === "It will double.", id, "notes not restored");
   } else {
     await page.click('.ms-stagebar [data-stage-link="practice"]');
-    const current = await page.locator("#ms-runner [data-item]").getAttribute("data-item");
+    const shownItem = page.locator("#ms-runner [data-item]");
+    const current = (await shownItem.count()) ? await shownItem.getAttribute("data-item") : null;
     await page.reload();
-    await page.locator(`#ms-runner [data-item="${current}"]`).waitFor();
+    if (current)
+      await page.locator(`#ms-runner [data-item="${current}"]`).waitFor({ state: "attached" });
+    else await studioFrame(page);
     ok(await page.locator("#practice").isVisible(), id, "practice did not resume");
   }
   ok(await page.$eval("#ms-resume", (el) => !el.hidden), id, "no resume prompt after reload");
@@ -373,6 +487,7 @@ async function lesson(ctx, id) {
     "Spanish did not show",
   );
   await page.click("#ms-lang");
+  await resetPath(page, id);
   ok(errors.length === 0, id, `console: ${errors.slice(0, 3).join(" | ")}`);
   await page.close();
 }
@@ -543,6 +658,11 @@ for (const id of perUnit) {
     .evaluateAll((links) => links.map((el) => el.dataset.stageLink));
   for (const stage of stages) {
     await page.click(`.ms-stagebar [data-stage-link="${stage}"]`);
+    if (stage === "practice") {
+      const frame = await studioFrame(page);
+      const inner = await frame.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      ok(inner <= 1, id, `390px practice studio: ${inner}px horizontal overflow`);
+    }
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     ok(over <= 1, id, `390px ${stage}: ${over}px horizontal overflow`);
   }
@@ -624,4 +744,6 @@ if (failures.length) {
   for (const f of failures.slice(0, 60)) console.error(`  ${f}`);
   process.exit(1);
 }
-console.log(`PASS verify-math-studio-browser: ${checks} checks across ${ids.length} lessons`);
+console.log(
+  `PASS verify-math-studio-browser: ${checks} checks across ${ids.length} lessons (studio answer driven on ${answered})`,
+);

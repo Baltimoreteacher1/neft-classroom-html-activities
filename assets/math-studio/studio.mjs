@@ -6,6 +6,8 @@ import { mountVocab, openWord } from './vocab.mjs';
 import { mountBackground } from './background.mjs';
 import { practiceTool } from './practice-tools.mjs';
 import { journeyValues, mountJourney } from './journey.mjs';
+import { lessonProgress, paintPicture } from './delight.mjs';
+import { eraseStudioWork, mountStudio } from './practice-frame.mjs';
 
 const L = JSON.parse(document.getElementById('ms-data').textContent);
 const $ = (s, root = document) => root.querySelector(s);
@@ -29,9 +31,11 @@ const save = () => {
     const ok = saveState(storage, state);
     $('#ms-saved').innerHTML = ok && storage === localStorage ? bi('Saved on this device.', 'Guardado en este dispositivo.') : bi('Saving is off on this device; your work stays until you close the page.', 'No se puede guardar en este dispositivo; tu trabajo se queda hasta que cierres la página.');
     renderEvidence();
+    updatePicture();
   }, 150);
 };
-addEventListener('pagehide', () => { clearTimeout(saveTimer); saveState(storage, state); });
+let erased = false;
+addEventListener('pagehide', () => { clearTimeout(saveTimer); if (!erased) saveState(storage, state); });
 
 // ---- Language ----
 const LANG_KEY = 'ewl:math-studio:lang';
@@ -45,6 +49,7 @@ $('#ms-lang').addEventListener('click', () => {
   try { localStorage.setItem(LANG_KEY, lang); } catch { /* preference only */ }
   applyLang();
   updateDots();
+  studio?.syncLang();
 });
 applyLang();
 
@@ -66,24 +71,19 @@ document.querySelectorAll('[data-hero-word]').forEach((b) => b.addEventListener(
   if (v) openWord(v, b);
 }));
 
-// A live route map reflects visited stages; it never labels a visit as mastery.
-const routeMap = document.createElement('section');
-routeMap.className = 'ms-route-map';
-routeMap.setAttribute('aria-label', 'Lesson route / Ruta de la lección');
-routeMap.innerHTML = `<div class="ms-route-intro"><div><span class="ms-route-eyebrow">${bi('YOUR LEARNING ROUTE', 'TU RUTA DE APRENDIZAJE')}</span><h2>${bi('Choose your next stop', 'Elige tu próxima parada')}</h2></div><span class="ms-route-count"></span></div><div class="ms-jr" data-journey></div><div class="ms-route-stops">${PAGE_STAGES.map((stage, i) => `<button type="button" data-goto="${stage}" data-route-stop="${stage}"><span class="ms-route-number" aria-hidden="true">${i + 1}</span><span>${bi(...STAGE_NAMES[stage])}</span></button>`).join('')}</div><p>${bi('Visit the stages in any order. Your work is saved on this device when browser storage is available.', 'Visita las etapas en el orden que quieras. Tu trabajo se guarda en este dispositivo cuando el almacenamiento del navegador está disponible.')}</p>`;
-$('#ms-resume').after(routeMap);
+// The lesson trail in Reflect lights the stages the student opened; it never labels a visit as mastery.
 // The four core stages, in order, whatever extra stage a lesson adds (6-6 opens with Properties).
 const JOURNEY_STAGES = ['understand', 'practice', 'apply', 'reflect'];
-const journeyNow = () => journeyValues(JOURNEY_STAGES, state.visited, state.stage);
-const updateJourney = mountJourney(routeMap.querySelector('[data-journey]'), journeyNow());
-function updateRoute(stage) {
-  routeMap.querySelector('.ms-route-count').innerHTML = bi(`${state.visited.filter((s) => PAGE_STAGES.includes(s)).length} of ${PAGE_STAGES.length} visited`, `${state.visited.filter((s) => PAGE_STAGES.includes(s)).length} de ${PAGE_STAGES.length} visitadas`);
-  routeMap.querySelectorAll('[data-route-stop]').forEach((button) => {
-    button.classList.toggle('is-visited', state.visited.includes(button.dataset.routeStop));
-    if (button.dataset.routeStop === stage) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
-  });
-  updateJourney(journeyNow());
+let updateJourney = null;
+function updateTrail(stage) {
+  const now = journeyValues(JOURNEY_STAGES, state.visited, stage);
+  // Drawn the first time Reflect opens: a hidden panel has no size to draw into.
+  if (!updateJourney && stage === 'reflect') updateJourney = mountJourney($('#ms-trail [data-journey]'), now);
+  else updateJourney?.(now);
 }
+/** The hero picture takes its colour from finished work in the four stages. */
+const lessonSize = { steps: $$('#understand [data-ustep]').length, tasks: $$('#apply .ms-task').length, checks: (L.reflect.checks || []).length + (L.reflect.errorAnalysis ? 1 : 0) };
+const updatePicture = () => paintPicture($('#ms-picture'), lessonProgress(state, lessonSize));
 
 // ---- Stages ----
 function setStage(stage, { focus = true } = {}) {
@@ -95,7 +95,8 @@ function setStage(stage, { focus = true } = {}) {
     if (a.dataset.stageLink === stage) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
     a.closest('li').dataset.visited = String(state.visited.includes(a.dataset.stageLink));
   });
-  updateRoute(stage);
+  updateTrail(stage);
+  if (stage === 'practice') openStudio();
   if (focus) $(`#h-${stage}`)?.focus({ preventScroll: true });
   if (focus) $('.ms-stagebar').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   save();
@@ -373,6 +374,7 @@ function setupUnderstand() {
   const score = $('#understand .ms-flip__score');
   cards.forEach((b) => b.addEventListener('click', () => {
     b.dataset.seen = 'true';
+    b.classList.add('is-collected');
     openWord(L.understand.vocabulary[Number(b.dataset.word)], b);
     const seen = cards.filter((c) => c.dataset.seen).length;
     if (score) score.innerHTML = bi(`${seen} of ${cards.length} words checked`, `${seen} de ${cards.length} palabras revisadas`);
@@ -395,7 +397,7 @@ function setupUnderstand() {
         // A practice question already answered here counts in Practice too, so it is not asked twice.
         if (rec.result && host.dataset.ucheck !== 'words' && !state.practice.items[it.id]?.result) {
           state.practice.items[it.id] = rec;
-          for (const lv of ['regular', 'challenge']) if (state.practice.current[lv] === it.id) state.practice.current[lv] = null;
+          for (const lv of LEVELS) if (state.practice.current[lv] === it.id) state.practice.current[lv] = null;
           renderRunner();
         }
         gate(sec); save();
@@ -464,21 +466,55 @@ function setupUnderstand() {
 const counter = (done, total) => bi(`${done} of ${total} done`, `${done} de ${total} hechas`);
 let activePracticeItem;
 const levelOf = (id) => (L.practice.challenge.some((it) => it.id === id) ? 'challenge' : 'regular');
+// The Practice Studio is the lesson's practice; it asks most of the lab's own questions already. The lab's runner keeps
+// the ones the studio does not have, plus any this student already started, so no saved work disappears.
+const questionsFor = (level) => (L.practice[level] || []).filter((it) => !L.practice.inStudio?.includes(it.id) || (state.practice.items[it.id] && !state.understand.checks[it.id]));
+const levelTabs = $$('.ms-levels [role=tab]');
+const LEVELS = levelTabs.map((t) => t.dataset.level);
+const studioHost = $('#ms-studio');
+const studio = studioHost && mountStudio(studioHost, {
+  urls: L.practice.urls,
+  isEs: () => lang === 'es',
+  title: (level) => `Practice for lesson ${L.id}: ${levelTabs.find((t) => t.dataset.level === level)?.querySelector('.t-en')?.textContent || level}`,
+  onLevel: (level) => { setLevel(level); studioHost.scrollIntoView({ block: 'start' }); },
+  onProgress: (level, p) => { state.practice.studio = { ...state.practice.studio, [level]: p }; updateLevelTabs(); save(); },
+});
+/** The studio loads only when Practice is on screen (and, where it follows the lesson's questions, when it is opened). */
+function openStudio() {
+  const fold = studioHost?.closest('details');
+  if (studio && state.stage === 'practice' && (!fold || fold.open)) studio.show(state.practice.level);
+}
+studioHost?.closest('details')?.addEventListener('toggle', openStudio);
+function updateLevelTabs() {
+  levelTabs.forEach((t) => {
+    const p = state.practice.studio?.[t.dataset.level], out = t.querySelector('[data-level-progress]');
+    if (out) out.innerHTML = !p || !p.done ? '' : p.complete ? `✓ ${bi('Finished', 'Terminada')}` : bi(`${p.done} of ${p.total} done`, `${p.done} de ${p.total} hechas`);
+    t.dataset.complete = String(Boolean(p?.complete));
+  });
+}
 function setLevel(level) {
+  if (!LEVELS.includes(level)) level = LEVELS[0];
   state.practice.level = level;
-  $$('.ms-levels [role=tab]').forEach((t) => {
+  levelTabs.forEach((t) => {
     const selected = t.dataset.level === level;
     t.setAttribute('aria-selected', String(selected));
     t.tabIndex = selected ? 0 : -1;
   });
-  $('#ms-runner').setAttribute('aria-labelledby', `tab-${level}`);
+  $$('#ms-main [role=tabpanel][aria-labelledby^="tab-"]').forEach((panel) => panel.setAttribute('aria-labelledby', `tab-${level}`));
+  updateLevelTabs();
   renderRunner();
+  openStudio();
   save();
 }
 function renderRunner() {
   const level = state.practice.level;
-  const items = L.practice[level];
+  const items = questionsFor(level);
   const recs = state.practice.items;
+  const more = $('#ms-more');
+  more.hidden = !items.length;
+  if (!items.length) { activePracticeItem = null; $('#ms-runner').textContent = ''; return; }
+  const total = more.querySelector('[data-more-count]');
+  if (total) total.textContent = String(items.length);
   const current = items.find((it) => it.id === state.practice.current[level]) || items.find((it) => !recs[it.id]?.result) || items[0];
   state.practice.current[level] = current.id;
   activePracticeItem = current;
@@ -533,22 +569,21 @@ function updateDots() {
     const number = button.textContent.trim();
     button.setAttribute('aria-label', lang === 'es' ? `Pregunta ${number}, ${result[1]}` : `Question ${number}, ${result[0]}`);
   });
-  const items = L.practice[state.practice.level];
+  const items = questionsFor(state.practice.level);
   const c = $('#ms-runner .ms-dots__count');
   const done = items.filter((it) => recs[it.id]?.result).length;
   if (c) c.innerHTML = counter(done, items.length);
 }
 function finishLevel(level) {
-  const e = evidence(state, L)[level];
+  const e = evidence(state, { ...L, practice: { [level]: questionsFor(level) } })[level];
   const bench = $('#ms-practice-bench');
   if (bench) { bench.open = false; bench.hidden = true; }
-  $('.ms-card-host').innerHTML = `<div class="ms-done"><h3>${bi(level === 'challenge' ? 'Challenge complete' : 'Practice complete', level === 'challenge' ? 'Reto completo' : 'Práctica completa')}</h3><p>${bi(`${e.independent} on your own · ${e.supported} with support · ${e.revealed} from a worked example.`, `${e.independent} por tu cuenta · ${e.supported} con apoyo · ${e.revealed} con un ejemplo resuelto.`)}</p><div class="ms-row">${level === 'regular' ? `<button type="button" class="ms-btn" data-level="challenge" data-goto="practice">${bi('Try Challenge', 'Probar el reto')}</button>` : ''}<button type="button" class="ms-btn ms-btn--quiet" data-goto="apply">${bi('Go to Apply', 'Ir a Aplica')}</button></div></div>`;
+  $('.ms-card-host').innerHTML = `<div class="ms-done"><h3>${bi('Extra questions finished', 'Preguntas extra terminadas')}</h3><p>${bi(`${e.independent} on your own · ${e.supported} with support · ${e.revealed} from a worked example.`, `${e.independent} por tu cuenta · ${e.supported} con apoyo · ${e.revealed} con un ejemplo resuelto.`)}</p><div class="ms-row"><button type="button" class="ms-btn" data-goto="apply">${bi('Go to Apply', 'Ir a Aplica')}</button></div></div>`;
 }
-const levelTabs = $$('.ms-levels [role=tab]');
 levelTabs.forEach((tab, i) => {
   tab.addEventListener('click', () => setLevel(tab.dataset.level));
   tab.addEventListener('keydown', (event) => {
-    const dest = { ArrowLeft: 1 - i, ArrowRight: 1 - i, Home: 0, End: levelTabs.length - 1 }[event.key];
+    const dest = { ArrowLeft: (i + levelTabs.length - 1) % levelTabs.length, ArrowRight: (i + 1) % levelTabs.length, Home: 0, End: levelTabs.length - 1 }[event.key];
     if (dest === undefined) return;
     event.preventDefault();
     const next = levelTabs[dest];
@@ -798,39 +833,53 @@ function renderReflect() {
 }
 
 // ---- Evidence: participation, completion, supported and independent, kept apart ----
+let resetArmed = false; // The panel redraws on every save, so the first press of "Start over" is remembered here.
+const resetLabel = () => resetArmed
+  ? bi('Press again to erase this lesson’s saved work, practice answers too', 'Presiona otra vez para borrar el trabajo guardado de esta lección, también las respuestas de práctica')
+  : bi('Start this lesson over', 'Empezar esta lección de nuevo');
 function renderEvidence() {
   const host = $('#ms-evidence');
   if (!host) return;
-  const e = evidence(state, L);
+  const e = evidence(state, { ...L, practice: { regular: questionsFor('regular'), challenge: questionsFor('challenge') } });
+  const studioRows = LEVELS.map((lv) => [levelTabs[LEVELS.indexOf(lv)].querySelector('strong').innerHTML, state.practice.studio?.[lv]]).filter(([, p]) => p?.done)
+    .map(([name, p]) => `<li data-on="${p.complete}">${name}: ${bi(`${p.done} of ${p.total} done`, `${p.done} de ${p.total} hechas`)}</li>`).join('');
   // Evidence re-renders on every save; keep the Details fold the way the student left it.
   const open = $('.ms-evidence__more', host)?.open || false;
   const row = (en, es, lv) => `<tr><th scope="row">${bi(en, es)}</th><td>${bi(`${lv.tried} of ${lv.total}`, `${lv.tried} de ${lv.total}`)}</td><td>${lv.independent}</td><td>${lv.supported}</td><td>${lv.revealed}</td><td>${lv.hints}</td><td>${lv.model}</td></tr>`;
   const next = e.reflect.independent === e.reflect.total && e.reflect.total
     ? ['You showed this on your own. Try the Challenge practice or the reasoning task in Apply.', 'Lo demostraste por tu cuenta. Prueba la práctica de Reto o la tarea de razonamiento en Aplica.']
-    : e.regular.revealed || e.reflect.notYet ? ['Work on next: reread the worked examples in Understand, then try new Regular questions.', 'Para seguir: vuelve a leer los ejemplos resueltos en Comprende y luego prueba preguntas Regulares nuevas.']
-      : ['Keep going: finish the Regular questions, then answer the Reflect checks on your own.', 'Sigue adelante: termina las preguntas Regulares y luego responde las revisiones de Reflexiona por tu cuenta.'];
+    : e.regular.revealed || e.reflect.notYet ? ['Work on next: reread the worked examples in Understand, then try a new practice question.', 'Para seguir: vuelve a leer los ejemplos resueltos en Comprende y luego prueba una pregunta nueva.']
+      : ['Keep going: finish your practice, then answer the Reflect checks on your own.', 'Sigue adelante: termina tu práctica y luego responde las revisiones de Reflexiona por tu cuenta.'];
   const th = (en, es) => `<th scope="col">${bi(en, es)}</th>`;
   host.innerHTML = `<h3>${bi('My evidence', 'Mi evidencia')}</h3>
-    <ul class="ms-badges"><li data-on="${e.explored}">${bi('Explored', 'Exploré')}</li><li data-on="${e.understood}">${bi('Understand visited', 'Visité Comprende')}</li><li data-on="${e.applied > 0}">${bi(`Applied (${e.applied})`, `Apliqué (${e.applied})`)}</li><li data-on="${e.reflect.wrote}">${bi('Explained in writing', 'Expliqué por escrito')}</li></ul>
-    <details class="ms-support ms-evidence__more"${open ? ' open' : ''}><summary>${bi('Details', 'Detalles')}</summary><div class="ms-table-wrap"><table class="ms-table"><caption class="sr-only">Practice evidence</caption><thead><tr>${th('Practice', 'Práctica')}${th('Tried', 'Intenté')}${th('On my own', 'Por mi cuenta')}${th('With help', 'Con ayuda')}${th('Worked example', 'Ejemplo resuelto')}${th('Hints', 'Pistas')}${th('Used model', 'Usé el modelo')}</tr></thead><tbody>${row('Regular', 'Regular', e.regular)}${row('Challenge', 'Reto', e.challenge)}</tbody></table></div></details>
+    <ul class="ms-badges"><li data-on="${e.explored}">${bi('Explored', 'Exploré')}</li><li data-on="${e.understood}">${bi('Understand visited', 'Visité Comprende')}</li><li data-on="${e.applied > 0}">${bi(`Applied (${e.applied})`, `Apliqué (${e.applied})`)}</li><li data-on="${e.reflect.wrote}">${bi('Explained in writing', 'Expliqué por escrito')}</li>${studioRows}</ul>
+    <details class="ms-support ms-evidence__more"${open ? ' open' : ''}><summary>${bi('Details', 'Detalles')}</summary><div class="ms-table-wrap"><table class="ms-table"><caption class="sr-only">Practice evidence</caption><thead><tr>${th('Practice', 'Práctica')}${th('Tried', 'Intenté')}${th('On my own', 'Por mi cuenta')}${th('With help', 'Con ayuda')}${th('Worked example', 'Ejemplo resuelto')}${th('Hints', 'Pistas')}${th('Used model', 'Usé el modelo')}</tr></thead><tbody>${row('Extra questions', 'Preguntas extra', e.regular)}${row('Extra challenge', 'Reto extra', e.challenge)}</tbody></table></div></details>
     <p>${bi(`Reflect: ${e.reflect.independent} of ${e.reflect.total} right on the first try · ${e.reflect.revised} revised to correct.`, `Reflexiona: ${e.reflect.independent} de ${e.reflect.total} correctas al primer intento · ${e.reflect.revised} corregidas al revisar.`)}</p>
     <p class="ms-next">${bi(...next)}</p>
-    <div class="ms-row"><button type="button" class="ms-btn ms-btn--quiet" id="ms-download">${bi('Download my evidence', 'Descargar mi evidencia')}</button><button type="button" class="ms-btn ms-btn--link" id="ms-reset">${bi('Start this lesson over', 'Empezar esta lección de nuevo')}</button></div>
+    <div class="ms-row"><button type="button" class="ms-btn ms-btn--quiet" id="ms-download">${bi('Download my evidence', 'Descargar mi evidencia')}</button><button type="button" class="ms-btn ms-btn--link" id="ms-reset">${resetLabel()}</button></div>
     <p class="ms-muted">${bi('Stored only on this device. No name is saved.', 'Se guarda solo en este dispositivo. No se guarda ningún nombre.')}</p>`;
   $('#ms-download').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify({ lesson: L.id, title: L.title, savedAt: new Date().toISOString(), evidence: e }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ lesson: L.id, title: L.title, savedAt: new Date().toISOString(), evidence: { ...e, practiceStudio: state.practice.studio || {} } }, null, 2)], { type: 'application/json' });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `math-studio-${L.id}-evidence.json` });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
   $('#ms-reset').addEventListener('click', (ev) => {
     const b = ev.currentTarget;
-    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.innerHTML = bi('Press again to erase this lesson’s saved work', 'Presiona otra vez para borrar el trabajo guardado de esta lección'); return; }
-    try { storage.removeItem(`ewl:math-studio:v1:${L.id}`); } catch { /* nothing saved */ }
+    if (!resetArmed) { resetArmed = true; b.innerHTML = resetLabel(); return; }
+    // Leaving the page saves: without this the old work would be written straight back.
+    erased = true;
+    clearTimeout(saveTimer);
+    studio?.close();
+    try {
+      storage.removeItem(`ewl:math-studio:v1:${L.id}`);
+      if (storage === localStorage) eraseStudioWork(localStorage, L.id, Object.values(L.practice.urls));
+    } catch { /* nothing saved */ }
     location.replace(location.pathname + '#' + DEFAULT_STAGE); location.reload();
   });
 }
 
-function setupStudioEmbed() {
+/** The hands-on lab card opens the lab inside this page. */
+function setupLabEmbed() {
   const wrap = $('#ms-embed-wrap');
   const frame = $('#ms-embed-frame');
   const ext = $('#ms-embed-external');
@@ -867,7 +916,7 @@ if (resumed) {
 }
 setupApply();
 setupUnderstand();
-setupStudioEmbed();
+setupLabEmbed();
 setLevel(state.practice.level);
 renderReflect();
 showHandoff();

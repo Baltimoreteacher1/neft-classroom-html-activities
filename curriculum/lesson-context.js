@@ -327,12 +327,8 @@ window.LESSON_PROJECTS = {
       "href": "/math/unit-4/projects/"
     },
     {
-      "text": "🧮 Percent & Equivalent Ratios Practice Studio",
-      "href": "/math/unit-4/percent-practice-studio/index.html"
-    },
-    {
-      "text": "🔥 Version 2: Challenging",
-      "href": "/math/unit-4/percent-practice-studio-challenging/index.html"
+      "text": "🧮 Learning Lab (Practice HTML)",
+      "href": "/math/studio/4-1/"
     },
     {
       "text": "🎯 Percent Shadow-Caster",
@@ -349,12 +345,8 @@ window.LESSON_PROJECTS = {
       "href": "/math/unit-4/projects/"
     },
     {
-      "text": "🧮 HTML practice",
-      "href": "/math/unit-4/4-2-practice-studio/index.html"
-    },
-    {
-      "text": "🔥 HTML practice (Challenge)",
-      "href": "/math/unit-4/4-2-practice-studio-challenging/index.html"
+      "text": "🧮 Learning Lab (Practice HTML)",
+      "href": "/math/studio/4-2/"
     },
     {
       "text": "🎯 Percent Shadow-Caster",
@@ -371,12 +363,8 @@ window.LESSON_PROJECTS = {
       "href": "/math/unit-4/projects/"
     },
     {
-      "text": "🧮 HTML practice",
-      "href": "/math/unit-4/4-3-practice-studio/index.html"
-    },
-    {
-      "text": "🔥 HTML practice (Challenge)",
-      "href": "/math/unit-4/4-3-practice-studio-challenging/index.html"
+      "text": "🧮 Learning Lab (Practice HTML)",
+      "href": "/math/studio/4-3/"
     }
   ],
   "4-4": [
@@ -385,12 +373,8 @@ window.LESSON_PROJECTS = {
       "href": "/math/unit-4/projects/"
     },
     {
-      "text": "🧮 HTML practice",
-      "href": "/math/unit-4/4-4-practice-studio/index.html"
-    },
-    {
-      "text": "🔥 HTML practice (Challenge)",
-      "href": "/math/unit-4/4-4-practice-studio-challenging/index.html"
+      "text": "🧮 Learning Lab (Practice HTML)",
+      "href": "/math/studio/4-4/"
     },
     {
       "text": "🎯 Percent Shadow-Caster",
@@ -407,12 +391,8 @@ window.LESSON_PROJECTS = {
       "href": "/math/unit-4/projects/"
     },
     {
-      "text": "🧮 HTML practice",
-      "href": "/math/unit-4/4-5-practice-studio/index.html"
-    },
-    {
-      "text": "🔥 HTML practice (Challenge)",
-      "href": "/math/unit-4/4-5-practice-studio-challenging/index.html"
+      "text": "🧮 Learning Lab (Practice HTML)",
+      "href": "/math/studio/4-5/"
     },
     {
       "text": "🏷️ Discount Dash",
