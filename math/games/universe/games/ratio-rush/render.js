@@ -11,6 +11,7 @@ import { H, W } from "../../runtime/chrome.js";
 import { glow, pool, shaft } from "../../runtime/light.js";
 import { Baker, contact, paint, put, rivet, rr, setLevelView, slab } from "../../runtime/materials.js";
 import { MI, RAIL } from "./levels.js";
+import { place, signScale } from "./place.js";
 import { minutesAt, nextStop } from "./rules.js";
 import { flush, ink, SCENES, setWriting, startInk, stateOf } from "./scenes.js";
 
@@ -472,13 +473,53 @@ export function signed(w) {
   return w.stops.find((s) => Math.abs(w.train.x - s.x) < (s.done ? 0.5 : 0.06));
 }
 
-/** Over everything in the world, confetti too: the signs and numbers. */
+/** Over everything in the world, confetti too: the student's work, then the signs and numbers. */
 export function drawOverlay(ctx, view) {
   const cam = view.cam;
+  const k = cam.scale;
+  const screen = (i) => ({ name: i.name, thing: !!i.thing, tick: !!i.tick, x: (i.x - cam.x) * k, y: (i.y - cam.y) * k, w: i.w * k, h: i.h * k });
+  const things = ink.filter((i) => i.thing);
+  // Beside a console on a small screen the console says it all, readably.
+  const signs = view.hush ? [] : ink.filter((i) => !i.thing);
+  const min = signScale(view.cssPerUnit);
   cam.begin(ctx);
-  flush(ctx);
+  for (const i of things) i.paint?.(ctx);
+  if (k >= min) for (const i of signs) i.paint(ctx);
   ctx.restore();
   setLevelView(true);
-  const k = cam.scale;
-  view.boxes = ink.map((i) => ({ name: i.name, thing: !!i.thing, x: (i.x - cam.x) * k, y: (i.y - cam.y) * k, w: i.w * k, h: i.h * k }));
+  view.waiting = 0;
+  if (k >= min) {
+    view.boxes = [...things, ...signs].map(screen);
+    return;
+  }
+  // Too small to read at the world's size: each sign keeps its own, and finds room.
+  const at = ink.map(screen);
+  const mid = (get, size) => (Math.min(...at.map(get)) + Math.max(...at.map((b) => get(b) + size(b)))) / 2;
+  const cx = mid((b) => b.x, (b) => b.w);
+  const cy = mid((b) => b.y, (b) => b.h);
+  const grow = min / k;
+  const wished = signs.map((i) => {
+    const b = screen(i);
+    const spread = i.tick ? 1 : grow;
+    const x = i.tick ? b.x + b.w / 2 : cx + (b.x + b.w / 2 - cx) * spread;
+    const y = i.tick ? b.y + b.h / 2 : cy + (b.y + b.h / 2 - cy) * spread;
+    return { x: x - (i.w * min) / 2, y: y - (i.h * min) / 2, w: i.w * min, h: i.h * min, tick: i.tick };
+  });
+  const spots = place(wished, view.safe, things.map(screen));
+  view.boxes = things.map(screen);
+  // Signs still waiting for room; none once the picture has settled.
+  view.waiting = spots.filter((spot, n) => !spot && !signs[n].tick).length;
+  setLevelView(false);
+  signs.forEach((i, n) => {
+    const spot = spots[n];
+    if (!spot) return;
+    ctx.save();
+    ctx.translate(spot.x, spot.y);
+    ctx.scale(min, min);
+    ctx.translate(-i.x, -i.y);
+    i.paint(ctx);
+    ctx.restore();
+    view.boxes.push({ name: i.name, thing: false, tick: !!i.tick, ...spot });
+  });
+  setLevelView(true);
 }

@@ -25,3 +25,10 @@ problems with unit rates · 3-9 find and check equivalent ratios by × and ÷.
 - A value the engine cannot take (breaks the stated dial, siding or rack limit) is refused: no run, no miss.
 - Hints: none before a miss; method after one; one concrete step after two. Neither prints an answer.
 - Reality Shift: a second reality with one of your values changed; both run at once.
+
+## After the independent playtest
+
+- Below a readable size, signs keep their own size and find free room (`place.js`); beside an open console on such a screen the console states them.
+- The sample train is wrapped into rows that stop short of the crane.
+- Money is typed in dollars and cents and fractions in simplest form, so the dividing is the student's.
+- A Reality Shift never changes a choice between two; a miss message leaves with its numbers.

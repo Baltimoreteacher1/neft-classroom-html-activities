@@ -164,6 +164,8 @@ export const STRINGS = {
     // refusals: the engine cannot take it, so nothing runs
     rWhole: "Use whole numbers, 1 or more.",
     rBig: "That number is too big for this signal.",
+    rMoney: "Write money in dollars and cents, not as a division.",
+    rSimplest: "Finish the division: write the fraction in simplest form.",
     rZero: "Use a number more than 0.",
     rMore: "Use more miles than the partner's gear.",
     rFewer: "Use fewer miles than the partner's gear.",
@@ -413,6 +415,8 @@ export const STRINGS = {
     more: "Uno más",
     rWhole: "Usa números enteros, desde 1.",
     rBig: "Ese número es demasiado grande para esta señal.",
+    rMoney: "Escribe el dinero en dólares y centavos, no como una división.",
+    rSimplest: "Termina la división: escribe la fracción en su forma más simple.",
     rZero: "Usa un número mayor que 0.",
     rMore: "Usa más millas que el otro tren.",
     rFewer: "Usa menos millas que el otro tren.",

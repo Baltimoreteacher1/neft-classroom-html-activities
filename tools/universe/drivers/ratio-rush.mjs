@@ -42,7 +42,7 @@ export async function drive({ host, u, fail, axe }) {
           ? [`${a.name} off the stage`]
           : []),
         ...all
-          .filter((b, j) => j !== i && !a.thing && (b.thing || j > i) && hit(a, b))
+          .filter((b, j) => j !== i && !a.thing && (b.thing ? !a.tick : j > i) && hit(a, b))
           .map((b) => `${a.name} under ${b.name}`),
       ]);
     });

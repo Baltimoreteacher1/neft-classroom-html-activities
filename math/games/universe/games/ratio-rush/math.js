@@ -103,3 +103,16 @@ export function amountText(f) {
   const hundredths = (f.n * 100) / f.d;
   return Number.isInteger(hundredths) ? String(hundredths / 100) : fracText(f, true);
 }
+
+/**
+ * Typed words that would leave the arithmetic to the game: money written as a
+ * division or finer than a cent, or a fraction that still has dividing to do.
+ * @returns the message key, or null
+ */
+export function typedProblem(money, raw) {
+  const value = parseAmount(raw);
+  if (!value) return null;
+  if (money) return String(raw).includes("/") || (value.n * 100) % value.d ? "rMoney" : null;
+  const m = /(\d+)\s*\/\s*(\d+)\s*$/.exec(String(raw));
+  return m && (Number(m[2]) === 1 || gcd(Number(m[1]), Number(m[2])) > 1) ? "rSimplest" : null;
+}

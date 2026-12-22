@@ -16,9 +16,10 @@ import { define, UniverseGame } from "../../runtime/shell.js";
 import { ACTS, GRID, money } from "./acts.js";
 import { amountField, notice } from "./field.js";
 import { createWorld, dealKey, LEVELS, MI, RAIL } from "./levels.js";
-import { amountText, parseAmount } from "./math.js";
+import { amountText, parseAmount, typedProblem } from "./math.js";
 import { draw, drawBackdrop, drawOverlay, signed } from "./render.js";
 import { focusStop, nextStop, rules, standingAt, stopAt } from "./rules.js";
+import { signScale } from "./place.js";
 import { flush, ink, sampleCars, SCENES, setWriting, startInk, stateOf } from "./scenes.js";
 import { NOUNS, STRINGS } from "./strings.js";
 
@@ -63,6 +64,8 @@ const CATALOG = [
 const mech = (id, action, relationship, stateChange, visible, evidence) => ({ id, action, relationship, stateChange, visible, evidence });
 
 const SHEET = `
+.frame[data-view=stack] #hud{grid-template-columns:minmax(0,1fr) auto}
+.frame[data-view=stack] .objective{min-width:0}
 .frame:not([data-view=stack]) .toast{top:8px}
 .frame:has(.panel:not([hidden])) .caption{display:none}
 .entry{display:grid;grid-template-columns:1fr 6em;gap:8px;align-items:center;font-weight:700}
@@ -158,38 +161,51 @@ class RatioRush extends UniverseGame {
       return { x: w.train.x * MI + 40, y: RAIL + 80 - h * 0.44, face: 0 };
     }
     const ox = s.x * MI;
-    let x0 = ox + 20;
-    let x1 = ox + 420;
-    let y0 = RAIL - 240;
-    let y1 = RAIL + 20;
-    for (const i of signed(w) === this.inkStop ? ink : []) {
-      x0 = Math.min(x0, i.x);
-      x1 = Math.max(x1, i.x + i.w);
-      y0 = Math.min(y0, i.y);
-      y1 = Math.max(y1, i.y + i.h);
-    }
-    // Keep the engine in the picture where there is width to spare.
-    if (mode !== "stack") x0 = Math.min(x0, ox - 220);
-    const slack = cam.cover.b ? 4 : 30;
-    y0 -= slack;
-    y1 += slack;
-    // On a wide screen the console lies over the stage without the camera knowing.
     const panel = this.$("panel");
-    const { x: sx, w: sw } = this.view;
+    // A console just closed must not squeeze the signs for a frame.
+    this.measureCover();
+    // On a wide screen the console lies over the stage without the camera knowing.
+    const { x: sx, y: sy, w: sw, h: sh } = this.view;
     const beside = mode !== "stack" && !panel.hidden ? Math.max(0, sx + sw - panel.offsetLeft) / scale : 0;
     const under = Math.max(cam.cover.r, beside);
     const free = cam.w - under;
     const tall = cam.h - cam.cover.b;
     // A console that has grown since it was measured still counts in full.
-    const { y: sy, h: sh } = this.view;
     const over = mode === "stack" && !panel.hidden ? Math.max(0, sy + sh - panel.offsetTop) / scale : 0;
     const clear = cam.h - Math.max(cam.cover.b, over);
     // CSS px taken above and below the stage by what lies over it.
     const [above, below] = mode === "stack" ? (cam.cover.b || over ? [62, 8] : [120, 80]) : mode === "side" ? [58, 122] : [92, 172];
     const top = above / scale;
     const room = Math.max(60, clear - top - below / scale);
-    const zoom = Math.max(0.12, Math.min(1, free / (x1 - x0 + 30), room / (y1 - y0)));
+    const slack = cam.cover.b ? 4 : 30;
+    const written = signed(w) === this.inkStop ? ink : [];
+    const fit = (items, engine) => {
+      let x0 = ox + 20;
+      let x1 = ox + 420;
+      let y0 = RAIL - 240;
+      let y1 = RAIL + 20;
+      for (const i of items) {
+        x0 = Math.min(x0, i.x);
+        x1 = Math.max(x1, i.x + i.w);
+        y0 = Math.min(y0, i.y);
+        y1 = Math.max(y1, i.y + i.h);
+      }
+      // Keep the engine in the picture where there is width to spare.
+      if (engine && mode !== "stack") x0 = Math.min(x0, ox - 220);
+      y0 -= slack;
+      y1 += slack;
+      const zoom = Math.max(0.12, Math.min(1, free / (x1 - x0 + 30), room / (y1 - y0)));
+      return { x0, x1, y0, y1, zoom };
+    };
+    let shot = fit(written, true);
+    // Too small to read the world's signs beside a console: it states them, so
+    // the picture closes in on what has to be counted.
+    const hush = !panel.hidden && shot.zoom < signScale(scale);
+    if (hush) shot = fit(written.filter((i) => i.thing), false);
+    const { x0, x1, y0, y1, zoom } = shot;
     cam.targetZoom = zoom;
+    // Signs may stand higher than the picture is framed: up to the message strip.
+    Object.assign(this.picture, { hush, cssPerUnit: scale, safe: { x0: 2, x1: free - 2, y0: mode === "stack" ? 56 / scale : top, y1: top + room } });
     const y = (y0 + y1) / 2 - (top + room / 2) / zoom;
     return { x: (x0 + x1) / 2 + (under - cam.cover.r) / 2 / zoom, y: y + (tall / zoom) * 0.56, face: 0 };
   }
@@ -469,6 +485,8 @@ class RatioRush extends UniverseGame {
       } else {
         const v = parseAmount(values[f.key] ?? "");
         if (!v) return { error: "missingValues" };
+        const bad = typedProblem(f.money, values[f.key]);
+        if (bad) return { error: bad };
         out[f.key] = v;
       }
     }
@@ -583,7 +601,7 @@ class RatioRush extends UniverseGame {
       body.append(el("p.note", null, this.t("shiftNeedStop")));
       return;
     }
-    const fields = ACTS[s.kind].fields(s.form);
+    const fields = ACTS[s.kind].fields(s.form).filter((f) => !f.pick);
     let pick = fields[0];
     const values = {};
     const slot = el("div.stack");
@@ -635,10 +653,17 @@ class RatioRush extends UniverseGame {
   }
 
   // ---------- presentation ----------
+  /** A caption about the last numbers never stands beside new ones. */
+  clearCaption() {
+    this.caption = null;
+    this.$("caption").hidden = true;
+  }
+
   onEvent(e) {
     const w = this.world;
     switch (e.type) {
       case "launch": {
+        this.clearCaption();
         const key = dealKey(this.levelIndex, e.stop);
         this.dealt[key] = Math.max(this.dealt[key] | 0, e.n + 1);
         this.persist();
@@ -656,6 +681,7 @@ class RatioRush extends UniverseGame {
         this.say("wren", this.t(e.key), "worried");
         break;
       case "newNumbers":
+        this.clearCaption();
         this.toast(this.t("newNumbers"));
         break;
       case "stopDone": {

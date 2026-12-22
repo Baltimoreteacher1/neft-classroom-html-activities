@@ -22,6 +22,8 @@ const txt = amountText;
 /** Money as a student writes it: "2.50" for two and a half. */
 export const money = (f) => (Number.isInteger(num(f)) ? String(num(f)) : num(f).toFixed(2));
 
+/** Finer than a cent: printed as money it would read as something else. */
+const finer = (x) => (x.n * 100) % x.d !== 0;
 const pickOf = (rnd, list) => list[Math.floor(rnd() * list.length)];
 const between = (rnd, a, b) => a + Math.floor(rnd() * (b - a + 1));
 
@@ -322,11 +324,12 @@ const market = {
     }, (f) => `${money(f.A.u)}/${money(f.B.u)}`);
   },
   fields: () => [
-    { key: "ua", label: "fPriceA" },
-    { key: "ub", label: "fPriceB" },
+    { key: "ua", label: "fPriceA", money: true },
+    { key: "ub", label: "fPriceB", money: true },
     { key: "pick", label: "fBuy", pick: SELLER },
   ],
-  refuse: (f, v) => (!v.ua.n || !v.ub.n ? "rZero" : num(v.ua) > 99 || num(v.ub) > 99 ? "rBig" : null),
+  refuse: (f, v) =>
+    !v.ua.n || !v.ub.n ? "rZero" : num(v.ua) > 99 || num(v.ub) > 99 ? "rBig" : finer(v.ua) || finer(v.ub) ? "rMoney" : null,
   judge(f, v) {
     for (const [key, s] of [["ua", "A"], ["ub", "B"]]) {
       if (same(v[key], f[s].u)) continue;
@@ -368,9 +371,9 @@ const coal = {
   },
   fields: () => [
     { key: "pick", label: "fBuy", pick: SELLER },
-    { key: "cost", label: "fCost" },
+    { key: "cost", label: "fCost", money: true },
   ],
-  refuse: (f, v) => (!v.cost.n ? "rZero" : num(v.cost) > 999 ? "rBig" : null),
+  refuse: (f, v) => (!v.cost.n ? "rZero" : num(v.cost) > 999 ? "rBig" : finer(v.cost) ? "rMoney" : null),
   judge(f, v) {
     const s = f[v.pick];
     if (v.pick !== cheaper(f))

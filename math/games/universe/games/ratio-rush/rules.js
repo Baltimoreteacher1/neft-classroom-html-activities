@@ -18,6 +18,8 @@ const ZONE = 0.5; // miles either side of a signal where the train can use it
 /** Ticks a run that is not a race takes, and how long its end is held. */
 export const PLAY = 180;
 export const HOLD = 150;
+/** A miss is held longer: its message is read beside the numbers it speaks of. */
+export const MISS_HOLD = 330;
 const RACE_MAX = 6 * TICKS_PER_MIN;
 
 export const stopAt = (w, id) => w.stops.find((s) => s.id === id);
@@ -78,7 +80,7 @@ function stepRun(w, ev) {
   const r = w.run;
   const el = w.tick - r.t0;
   if (r.out === undefined && el >= r.dur) judge(w, ev);
-  if (el < r.dur + HOLD) return;
+  if (el < r.dur + (r.out ? HOLD : MISS_HOLD)) return;
   const s = stopAt(w, r.stop);
   if (r.out) {
     w.train.mode = "depart";
@@ -171,7 +173,9 @@ function applyChange(w, change) {
   w.reality = 1;
   const s = stopAt(w, change.stop);
   s.last = null;
-  s.shifted = { key: change.variable, value: change.to };
+  // A choice between two is never shifted: that would hand over both answers.
+  const choice = ACTS[s.kind].fields(s.form).some((f) => f.key === change.variable && f.pick);
+  s.shifted = choice ? null : { key: change.variable, value: change.to };
 }
 
 export function focusStop(w) {

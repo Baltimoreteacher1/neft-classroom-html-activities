@@ -13,6 +13,7 @@ import { branchTime, F, GRID, money } from "./acts.js";
 import { amountText, timeFor } from "./math.js";
 import { LOWER, MI, RAIL, UPPER } from "./levels.js";
 import { minutesAt } from "./rules.js";
+import { SAMPLE, sampleBox } from "./place.js";
 import { car, engine, hand, track } from "./render.js";
 
 const bake = new Baker();
@@ -48,13 +49,17 @@ export function flush(ctx) {
   for (const item of ink) item.paint?.(ctx);
 }
 
-/** Something countable that writing must stay off. */
-function thing(x, y, w, h, name) {
-  if (writing) ink.push({ x, y, w, h, thing: true, name });
+/**
+ * Something countable that writing must stay off. With a picture it is also
+ * painted over the world, so the engine never stands on the student's work.
+ */
+function thing(ctx, x, y, w, h, name, paint) {
+  if (writing) ink.push({ x, y, w, h, thing: true, name, paint });
+  else paint(ctx);
 }
 
 /** A line of text on its own dark chip. */
-function text(ctx, str, x, y, size = 16, color = PAL.cream) {
+function text(ctx, str, x, y, size = 16, color = PAL.cream, tick = false) {
   if (!writing) return;
   ctx.save();
   ctx.font = `700 ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;
@@ -67,6 +72,7 @@ function text(ctx, str, x, y, size = 16, color = PAL.cream) {
     w,
     h,
     name: str,
+    tick,
     paint(c) {
       c.fillStyle = "rgba(6,27,39,0.82)";
       rr(c, x - w / 2, y - h / 2, w, h, 4);
@@ -105,9 +111,10 @@ function board(ctx, x, y, w, h, lines, o = {}) {
 }
 
 /** A tick or cross badge for one judged thing. */
-function mark(ctx, x, y, ok) {
+/** `pinned`: it marks one spot in a picture, and stays on that spot. */
+function mark(ctx, x, y, ok, pinned = false) {
   if (!writing) return;
-  ink.push({ x: x - 15, y: y - 15, w: 30, h: 30, name: ok ? "tick" : "cross", paint: (c) => badge(c, x, y, ok) });
+  ink.push({ x: x - 15, y: y - 15, w: 30, h: 30, name: ok ? "tick" : "cross", tick: pinned, paint: (c) => badge(c, x, y, ok) });
 }
 
 function badge(ctx, x, y, ok) {
@@ -137,7 +144,7 @@ function miles(ctx, ox, span, y, words) {
     const x = ox + m * MI;
     ctx.fillStyle = "#e9dfc4";
     ctx.fillRect(x - 2.5, y + 42, 5, 10);
-    text(ctx, m === span ? `${m} ${words.mi}` : String(m), x, y + 64, 16, PAL.cream);
+    text(ctx, m === span ? `${m} ${words.mi}` : String(m), x, y + 64, 16, PAL.cream, true);
   }
 }
 
@@ -270,14 +277,15 @@ function depot(ctx, { s, st, ox, t, view }) {
   }
   // The rack: every cell the depot has, lit ones loaded.
   const loaded = st ? st.v.cells.n : 0;
-  thing(ox + 70, RAIL - 200, 12 * 30, Math.ceil(f.rack / 12) * 44, "rack");
-  for (let i = 0; i < f.rack; i++) {
-    const x = ox + 70 + (i % 12) * 30;
-    const y = RAIL - 196 + Math.floor(i / 12) * 44;
-    paint(ctx, "metal", (c) => rr(c, x, y, 22, 36, 5), x, y, 22, 36, { tone: i < loaded ? "#2fb8b0" : "#3a545e", seed: 3 });
-    ctx.fillStyle = i < loaded ? "#d8fff8" : "#8ea4a6";
-    ctx.fillRect(x + 6, y - 4, 10, 5);
-  }
+  thing(ctx, ox + 70, RAIL - 200, 12 * 30, Math.ceil(f.rack / 12) * 44, "rack", (c) => {
+    for (let i = 0; i < f.rack; i++) {
+      const x = ox + 70 + (i % 12) * 30;
+      const y = RAIL - 196 + Math.floor(i / 12) * 44;
+      paint(c, "metal", (p) => rr(p, x, y, 22, 36, 5), x, y, 22, 36, { tone: i < loaded ? "#2fb8b0" : "#3a545e", seed: 3 });
+      c.fillStyle = i < loaded ? "#d8fff8" : "#8ea4a6";
+      c.fillRect(x + 6, y - 4, 10, 5);
+    }
+  });
   text(ctx, `${words.rack}: ${view.count(f.rack, "cell")}`, ox + 230, RAIL - 214, 16, PAL.cream);
   text(ctx, `${words.charger}: ${f.span} ${words.mi}`, ox + 230, RAIL + 52, 19, PAL.gold);
   const tower = bake.get("charger", 70, 220, (g) => {
@@ -305,13 +313,17 @@ function yard(ctx, { s, st, ox, t, view }) {
   if (f.variant === 2) {
     // The sample train: read it. Nothing about it is written down.
     const fair = sampleCars(f);
-    track(ctx, x0 - 6, x0 + 9 * 42 + 20, RAIL - 244);
-    ctx.save();
-    ctx.translate(x0, RAIL - 244);
-    ctx.scale(0.88, 0.88);
-    fair.forEach((k, i) => car(ctx, (i % 9) * 56, -Math.floor(i / 9) * 62, k));
-    ctx.restore();
-    board(ctx, ox + 235, RAIL - 226, 200, 36, [words.sample], { size: 16 });
+    const box = sampleBox(fair.length);
+    thing(ctx, ox + box.x, RAIL + box.y, box.w, box.h, "sample train", (c) => {
+      const { per, scale, step, row, rail } = SAMPLE;
+      track(c, x0 - 6, x0 + box.w + 8, RAIL - rail);
+      c.save();
+      c.translate(x0, RAIL - rail);
+      c.scale(scale, scale);
+      fair.forEach((k, i) => car(c, (i % per) * step, -Math.floor(i / per) * row, k));
+      c.restore();
+    });
+    board(ctx, ox + 235, RAIL + box.y - 46, 200, 36, [words.sample], { size: 16 });
   } else {
     board(
       ctx,
@@ -332,28 +344,30 @@ function yard(ctx, { s, st, ox, t, view }) {
     // The gantry lifts one group of the order at a time; cars with no group are left over.
     const groups = Math.min(Math.floor(x / f.a), Math.floor(y / f.b));
     const done = Math.floor(clamp(st.p * 1.4) * groups + 1e-9);
-    let ux = 0;
-    let uy = 0;
-    ctx.save();
-    ctx.translate(x0, RAIL - (f.variant === 2 ? 66 : 80));
     const k0 = f.variant === 2 ? 0.56 : 0.66;
-    const per = f.variant === 2 ? 12 : 10;
-    ctx.scale(k0, k0);
+    const per = f.variant === 2 ? 11 : 10;
     const lift = RAIL - (f.variant === 2 ? 66 : 80);
     const rows = Math.ceil(built.length / per);
-    if (rows) thing(x0, lift - ((rows - 1) * 68 + 52) * k0, Math.min(built.length, per) * 58 * k0, ((rows - 1) * 68 + 52) * k0, "cars");
-    built.forEach((k, i) => {
-      const cx = (i % per) * 58;
-      const cy = Math.floor(i / per) * -68;
-      car(ctx, cx, cy, k);
-      const nth = k === X ? ux++ : uy++;
-      const g = Math.floor(nth / (k === X ? f.a : f.b));
-      if (g < done) {
-        ctx.fillStyle = g % 2 ? "rgba(111,227,216,0.95)" : "rgba(255,209,102,0.95)";
-        ctx.fillRect(cx + 4, cy + 4, 46, 7);
-      } else if (st.p >= 0.9 && !st.out) badge(ctx, cx + 28, cy - 54, false);
+    const tall = ((Math.max(1, rows) - 1) * 68 + 66) * k0;
+    thing(ctx, x0, lift - tall, Math.min(built.length, per) * 58 * k0, tall, "cars", (c) => {
+      let ux = 0;
+      let uy = 0;
+      c.save();
+      c.translate(x0, lift);
+      c.scale(k0, k0);
+      built.forEach((k, i) => {
+        const cx = (i % per) * 58;
+        const cy = Math.floor(i / per) * -68;
+        car(c, cx, cy, k);
+        const nth = k === X ? ux++ : uy++;
+        const g = Math.floor(nth / (k === X ? f.a : f.b));
+        if (g < done) {
+          c.fillStyle = g % 2 ? "rgba(111,227,216,0.95)" : "rgba(255,209,102,0.95)";
+          c.fillRect(cx + 4, cy + 4, 46, 7);
+        } else if (st.p >= 0.9 && !st.out) badge(c, cx + 28, cy - 54, false);
+      });
+      c.restore();
     });
-    ctx.restore();
     text(ctx, `${view.count(x, X)} · ${view.count(y, Y)}`, ox + 230, RAIL + 52, 19, PAL.gold);
     if (st.p >= 0.9) text(ctx, view.tr("groupsMade", { n: done }), ox + 230, RAIL + 78, 19, PAL.cream);
   }
@@ -444,17 +458,20 @@ function coal(ctx, o) {
   const unit = f[st.v.pick].u;
   const got = Math.floor((num(st.v.cost) * unit.d) / unit.n + 1e-9);
   const shown = Math.floor(clamp(st.p * 1.3) * Math.min(got, 30) + 1e-9);
-  for (let i = 0; i < Math.max(f.need, shown); i++) {
-    const x = ox + 70 + (i % 16) * 24;
-    const y = RAIL + 92 + Math.floor(i / 16) * 32;
-    if (i < f.need) {
-      ctx.strokeStyle = "rgba(244,236,216,.8)";
-      ctx.lineWidth = 1.5;
-      rr(ctx, x - 10, y - 28, 20, 28, 5);
-      ctx.stroke();
+  const sacks = Math.max(f.need, shown);
+  thing(ctx, ox + 58, RAIL + 62, 16 * 24, Math.ceil(sacks / 16) * 32, "sacks", (c) => {
+  for (let i = 0; i < sacks; i++) {
+      const x = ox + 70 + (i % 16) * 24;
+      const y = RAIL + 92 + Math.floor(i / 16) * 32;
+      if (i < f.need) {
+        c.strokeStyle = "rgba(244,236,216,.8)";
+        c.lineWidth = 1.5;
+        rr(c, x - 10, y - 28, 20, 28, 5);
+        c.stroke();
+      }
+      if (i < shown) barrel(c, x, y, true);
     }
-    if (i < shown) barrel(ctx, x, y, true);
-  }
+  });
   // Only so many fit in the picture: the rest are counted, never left out.
   if (got > 30 && st.p > 0.77) text(ctx, `+${got - 30}`, ox + 70 + 30 * 24, RAIL + 110, 19, PAL.gold);
   text(ctx, `$${money(st.v.cost)} · ${view.tr("tender", { n: view.count(f.need, "sack") })}`, ox + 250, RAIL + 42, 19, PAL.gold);
@@ -483,7 +500,7 @@ function bridge(ctx, { s, st, ox, t, view }) {
     ctx.arc(x, RAIL - 48, 7, 0, Math.PI * 2);
     ctx.fill();
     if (lit && !motion.low) glow(ctx, x, RAIL - 48, 18, "#ffd166", 0.7);
-    text(ctx, String(i), x, RAIL + 48, 15, PAL.cream);
+    text(ctx, String(i), x, RAIL + 48, 15, PAL.cream, true);
   }
   const total = st?.v.total;
   const trip = (f.len * f.rate.t) / f.rate.d;
@@ -516,38 +533,71 @@ function graph(ctx, { s, st, ox, t, view }) {
     paint(g, "brass", (c) => rr(c, 2, 2, PLOT.w + 64, PLOT.h + 64, 12), 2, 2, PLOT.w + 64, PLOT.h + 64, { drop: 4 });
     paint(g, "enamel", (c) => rr(c, 8, 8, PLOT.w + 52, PLOT.h + 52, 8), 8, 8, PLOT.w + 52, PLOT.h + 52, { tone: "#0e2f3b" });
   });
-  put(ctx, back, gx - 44, gy - 20);
-  ctx.strokeStyle = "rgba(169,194,205,0.35)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let i = 0; i <= GRID; i++) {
-    ctx.moveTo(gx + i * cx, gy);
-    ctx.lineTo(gx + i * cx, gy + PLOT.h);
-    ctx.moveTo(gx, gy + i * cy);
-    ctx.lineTo(gx + PLOT.w, gy + i * cy);
-  }
-  ctx.stroke();
-  ctx.strokeStyle = PAL.cream;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(gx, gy);
-  ctx.lineTo(gx, gy + PLOT.h);
-  ctx.lineTo(gx + PLOT.w, gy + PLOT.h);
-  ctx.stroke();
-  for (let i = 0; i <= GRID; i += 2) {
-    text(ctx, String(i), gx + i * cx, gy + PLOT.h + 13, 14, PAL.cream);
-    if (i) text(ctx, String(i), gx - 14, gy + PLOT.h - i * cy, 14, PAL.cream);
-  }
-  text(ctx, `x: ${words.min}`, gx + PLOT.w - 34, gy + PLOT.h + 32, 14, PAL.gold);
-  text(ctx, `y: ${words.mi}`, gx + 30, gy - 11, 14, PAL.gold);
   const at = (x, y) => [gx + x * cx, gy + PLOT.h - y * cy];
-  const dot = (x, y, color) => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(...at(x, y), 7, 0, Math.PI * 2);
-    ctx.fill();
+  const dot = (c, x, y, color) => {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(...at(x, y), 7, 0, Math.PI * 2);
+    c.fill();
   };
-  if (f.variant === 1) dot(f.seen * mins, f.seen * d, "#ef8a62");
+  const pts = st ? [1, 2, 3].map((i) => [num(st.v[`x${i}`]), num(st.v[`y${i}`])]) : null;
+  // The board with the student's own points and path on it.
+  thing(ctx, gx - 44, gy - 20, PLOT.w + 68, PLOT.h + 68, "plot", (c) => {
+    put(c, back, gx - 44, gy - 20);
+    c.strokeStyle = "rgba(169,194,205,0.35)";
+    c.lineWidth = 1;
+    c.beginPath();
+    for (let i = 0; i <= GRID; i++) {
+      c.moveTo(gx + i * cx, gy);
+      c.lineTo(gx + i * cx, gy + PLOT.h);
+      c.moveTo(gx, gy + i * cy);
+      c.lineTo(gx + PLOT.w, gy + i * cy);
+    }
+    c.stroke();
+    c.strokeStyle = PAL.cream;
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.moveTo(gx, gy);
+    c.lineTo(gx, gy + PLOT.h);
+    c.lineTo(gx + PLOT.w, gy + PLOT.h);
+    c.stroke();
+    if (f.variant === 1) dot(c, f.seen * mins, f.seen * d, "#ef8a62");
+    if (!pts) return;
+    const line = [[0, 0], ...[...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1])];
+    const reach = clamp(st.p * 1.2) * GRID;
+    c.strokeStyle = PAL.tealGlow;
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(...at(0, 0));
+    let last = line[0];
+    for (const p of line.slice(1)) {
+      if (p[0] <= reach) c.lineTo(...at(...p));
+      else if (p[0] > last[0]) {
+        const k = clamp((reach - last[0]) / (p[0] - last[0]));
+        c.lineTo(...at(last[0] + (p[0] - last[0]) * k, last[1] + (p[1] - last[1]) * k));
+        break;
+      }
+      last = p;
+    }
+    c.stroke();
+    for (const [x, y] of pts) dot(c, x, y, PAL.tealGlow);
+    // The ratio's own line appears only when the run is over.
+    if (st.p > 0.85 && st.out) {
+      const top = Math.min(GRID, (GRID * d) / mins);
+      c.strokeStyle = PAL.ok;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(...at(0, 0));
+      c.lineTo(...at((top * mins) / d, top));
+      c.stroke();
+    }
+  });
+  for (let i = 0; i <= GRID; i += 2) {
+    text(ctx, String(i), gx + i * cx, gy + PLOT.h + 13, 14, PAL.cream, true);
+    if (i) text(ctx, String(i), gx - 14, gy + PLOT.h - i * cy, 14, PAL.cream, true);
+  }
+  text(ctx, `x: ${words.min}`, gx + PLOT.w - 34, gy + PLOT.h + 54, 14, PAL.gold, true);
+  text(ctx, `y: ${words.mi}`, gx + 30, gy - 38, 14, PAL.gold, true);
   // The table (or the one point) the signal gives.
   if (f.variant !== 1) {
     const flip = f.variant === 2;
@@ -561,44 +611,12 @@ function graph(ctx, { s, st, ox, t, view }) {
   } else {
     board(ctx, ox + 540, RAIL - 290, 170, 74, [words.onLine, `(${f.seen * mins}, ${f.seen * d})`], { size: 18, second: PAL.gold, legs: 190 });
   }
-  if (st) {
-    const pts = [1, 2, 3].map((i) => [num(st.v[`x${i}`]), num(st.v[`y${i}`])]);
-    const line = [[0, 0], ...[...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1])];
-    const reach = clamp(st.p * 1.2) * GRID;
-    ctx.strokeStyle = PAL.tealGlow;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(...at(0, 0));
-    let last = line[0];
-    for (const p of line.slice(1)) {
-      if (p[0] <= reach) ctx.lineTo(...at(...p));
-      else if (p[0] > last[0]) {
-        const k = clamp((reach - last[0]) / (p[0] - last[0]));
-        ctx.lineTo(...at(last[0] + (p[0] - last[0]) * k, last[1] + (p[1] - last[1]) * k));
-        break;
-      }
-      last = p;
-    }
-    ctx.stroke();
-    for (const [x, y] of pts) dot(x, y, PAL.tealGlow);
-    // The ratio's own line appears only when the run is over.
-    if (st.p > 0.85) {
-      const top = Math.min(GRID, (GRID * d) / mins);
-      ctx.strokeStyle = st.out ? PAL.ok : "#ef8a62";
-      ctx.lineWidth = 2;
-      if (st.out) {
-        ctx.beginPath();
-        ctx.moveTo(...at(0, 0));
-        ctx.lineTo(...at((top * mins) / d, top));
-        ctx.stroke();
-      }
-      pts.forEach(([x, y], i) => {
-        const good = f.variant === 1 ? y * mins === x * d : x === f.ks[i] * mins && y === f.ks[i] * d;
-        const [px, py] = at(x, y);
-        if (!good) mark(ctx, px, py - 20, false);
-      });
-    }
-  }
+  if (pts && st.p > 0.85)
+    pts.forEach(([x, y], i) => {
+      const good = f.variant === 1 ? y * mins === x * d : x === f.ks[i] * mins && y === f.ks[i] * d;
+      const [px, py] = at(x, y);
+      if (!good) mark(ctx, px, py - 20, false, true);
+    });
   hand(ctx, s.i + 2, ox + 640, RAIL, t, st?.out === 1 ? "glad" : st?.out === 0 ? "sad" : "wait");
 }
 
@@ -704,7 +722,7 @@ export const SCENES = {
       const every = [1, 2, 5, 10, 20, 30].find((n) => n * speed * MI >= 34) || 60;
       ctx.fillStyle = color;
       ctx.fillRect(s.x * MI + at * MI - 3, y + 6, 6, 20);
-      if (m % every === 0) text(ctx, String(m), s.x * MI + at * MI, y + 36, 14, color);
+      if (m % every === 0) text(ctx, String(m), s.x * MI + at * MI, y + 36, 14, color, true);
     }
   },
 };

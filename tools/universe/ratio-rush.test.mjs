@@ -15,7 +15,14 @@ import {
   compare,
   equivalent,
   parseAmount,
+  typedProblem,
 } from "../../math/games/universe/games/ratio-rush/math.js";
+import {
+  place,
+  SAMPLE,
+  sampleBox,
+  signScale,
+} from "../../math/games/universe/games/ratio-rush/place.js";
 import { rules, standingAt, stopAt } from "../../math/games/universe/games/ratio-rush/rules.js";
 import { NOUNS, STRINGS } from "../../math/games/universe/games/ratio-rush/strings.js";
 import { Multiverse, PRIME, SHIFTED } from "../../math/games/universe/runtime/multiverse.js";
@@ -150,6 +157,16 @@ function wrongs(kind, _f, good) {
     }
   }
   return out;
+}
+
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 const fill = (s, vars = {}) =>
@@ -418,6 +435,105 @@ for (let i = 0; i < LEVELS.length; i++)
         (text.match(/[.?!](\s|$)/g) || []).length <= 2,
         `${k} is at most two sentences: ${text}`,
       );
+}
+
+// ---------- the student does the dividing ----------
+for (let seed = 1; seed <= 6; seed++) {
+  const form = ACTS.market.pool(0, mulberry(seed))[0];
+  for (const side of ["A", "B"]) {
+    const { c, q } = form[side];
+    assert.equal(typedProblem(true, `${c}/${q}`), "rMoney", "cost over barrels is not a price");
+  }
+}
+assert.equal(typedProblem(true, "2.75"), null);
+assert.equal(typedProblem(true, "2,50"), null);
+assert.equal(typedProblem(true, "2.7499"), "rMoney", "finer than a cent");
+assert.equal(typedProblem(false, "30/5"), "rSimplest");
+assert.equal(typedProblem(false, "6/4"), "rSimplest");
+assert.equal(typedProblem(false, "3/4"), null, "a unit rate in simplest form is an answer");
+assert.equal(typedProblem(false, "1 1/2"), null);
+// Money that would be printed rounded never reaches a run: 4 × $2.7499 is not $11.00.
+{
+  const form = {
+    variant: 0,
+    A: { q: 4, c: 11, u: parseAmount("2.75") },
+    B: { q: 2, c: 7, u: parseAmount("3.5") },
+  };
+  const near = parseAmount("2.7499");
+  assert.equal(ACTS.market.refuse(form, { ua: near, ub: form.B.u, pick: "A" }), "rMoney");
+  assert.equal(ACTS.market.refuse(form, { ua: form.A.u, ub: form.B.u, pick: "A" }), null);
+  assert.equal(ACTS.coal.refuse(form, { pick: "A", cost: near }), "rMoney");
+}
+
+// A Reality Shift cannot flip which stall is bought from.
+for (let seed = 1; seed <= 6; seed++) {
+  const world = createWorld(
+    LEVELS.findIndex((l) => l.stops.some((s) => s.kind === "market")),
+    {},
+  );
+  const stop = world.stops.find((s) => s.kind === "market");
+  rules.applyChange(world, {
+    stop: stop.id,
+    variable: "pick",
+    from: null,
+    to: seed % 2 ? "A" : "B",
+  });
+  assert.equal(stop.shifted, null, "the seller is the student's own choice");
+}
+
+// ---------- the sample train is all there to be counted ----------
+for (let seed = 1; seed <= 400; seed++)
+  for (const f of ACTS.yard.pool(2, mulberry(seed))) {
+    const count = (f.a + f.b) * f.k;
+    const box = sampleBox(count);
+    assert.ok(
+      box.x >= 0 && box.x + box.w <= 425,
+      `the sample stops short of the crane: ${count} cars`,
+    );
+    assert.ok(
+      Math.min(count, SAMPLE.per) * Math.ceil(count / SAMPLE.per) >= count,
+      "every car has a place",
+    );
+  }
+
+// ---------- signs on a small screen ----------
+{
+  const area = { x0: 0, x1: 500, y0: 80, y1: 400 };
+  const things = [{ x: 100, y: 150, w: 250, h: 60 }];
+  const signs = Array.from({ length: 6 }, (_, i) => ({
+    x: 120 + i * 9,
+    y: 160 + i * 4,
+    w: 180,
+    h: 40,
+  }));
+  const spots = place(signs, area, things);
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  spots.forEach((a, i) => {
+    assert.ok(
+      a.x >= area.x0 && a.x + a.w <= area.x1 && a.y >= area.y0 && a.y + a.h <= area.y1,
+      "on the stage",
+    );
+    for (const b of [...things, ...spots.slice(i + 1)])
+      assert.ok(!hit(a, b), "no sign covers anything");
+  });
+  assert.equal(
+    place([signs[0]], area, [{ x: 0, y: 0, w: 500, h: 400 }])[0],
+    null,
+    "with no room a sign waits",
+  );
+  assert.equal(
+    place(
+      [
+        { x: 10, y: 90, w: 20, h: 20, tick: true },
+        { x: 14, y: 90, w: 20, h: 20, tick: true },
+      ],
+      area,
+    )[1],
+    null,
+    "a crowded tick is left out, not moved",
+  );
+  for (const css of [360 / 500, 390 / 540])
+    assert.ok(16 * signScale(css) * css >= 12, "16-unit lettering stays 12 px");
 }
 
 console.log(
