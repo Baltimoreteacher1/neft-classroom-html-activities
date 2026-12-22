@@ -66,7 +66,7 @@
 
 /* Step 1: the lesson */
 .lc-form { display: grid; gap: var(--s-4); padding: var(--s-5); border: 1px solid var(--line-strong); border-radius: var(--r-lg, 14px); background: var(--surface); }
-.lc-form-row { display: grid; grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--s-3); }
+.lc-form-row { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--s-3); }
 @media (max-width: 760px) { .lc-form-row { grid-template-columns: minmax(0, 1fr); } }
 .lc-field { display: grid; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
 .lc-field > span, .lc-field > legend { padding: 0; font-weight: 700; color: var(--ink); }
@@ -75,7 +75,6 @@
 .lc-field input, .lc-field select { width: 100%; min-height: 2.9rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line-strong); border-radius: var(--r-sm, 8px); font: inherit; background: var(--surface); color: var(--ink); }
 .lc-use-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-2); }
 @media (max-width: 900px) { .lc-use-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 420px) { .lc-use-row { grid-template-columns: minmax(0, 1fr); } }
 .lc-use { position: relative; display: block; cursor: pointer; }
 .lc-use input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .lc-use > span { display: grid; gap: 0.15rem; height: 100%; min-height: 4.5rem; padding: 0.65rem 0.8rem; border: 1px solid var(--line-strong); border-radius: var(--r-sm, 8px); background: var(--surface); }
@@ -83,7 +82,73 @@
 .lc-use input:checked + span { border: 2px solid var(--ink); background: var(--brand-soft); }
 .lc-use input:focus-visible + span { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
 
+.lc-form-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); }
+.lc-form-head h2 { margin: 0; }
+.lc-saved { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s-2); }
+.lc-saved:empty { display: none; }
+.lc-saved label { font-weight: 700; white-space: nowrap; }
+.lc-saved select { min-width: 0; max-width: 15rem; min-height: 2.75rem; padding: 0.4rem 0.6rem; border: 1px solid var(--line-strong); border-radius: var(--r-sm, 8px); background: var(--surface); color: var(--ink); font: inherit; }
+.lc-form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+.lc-form-foot .fine { margin: 0; }
+.lc-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.35rem; }
+.lc-suggest[hidden] { display: none; }
+.lc-suggest > span { color: var(--ink-2); font-weight: 600; }
+.lc-add { min-height: 2.75rem; padding: 0.3rem 0.85rem; border: 1px dashed var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 1.0625rem/1 var(--font, inherit); cursor: pointer; }
+.lc-add:hover { border-style: solid; border-color: var(--ink); background: var(--brand-soft); }
+/* What students will see: one row per word, like a small table the teacher can type in. */
+.lc-means { display: grid; gap: var(--s-2); }
+.lc-means[hidden] { display: none; }
+.lc-means-head { display: grid; gap: 0.1rem; margin: 0; max-width: none; }
+#lcMeanRows { border: 1px solid var(--line-strong); border-radius: var(--r-md, 10px); overflow: hidden; }
+.lc-mean-row { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 13rem 2.75rem; align-items: center; background: var(--surface); }
+.lc-mean-cols { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 13rem 2.75rem; background: var(--brand-soft); font-weight: 700; }
+.lc-mean-cols span { padding: 0.35rem 0.9rem; }
+.lc-mean-row + .lc-mean-row { border-top: 1px solid var(--line); }
+.lc-mean-word { padding: 0.5rem 0.9rem; font: 700 1.0625rem/1.25 var(--font-display, inherit); overflow-wrap: anywhere; }
+.lc-mean-row label { display: block; }
+.lc-mean-row label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lc-mean-row input { width: 100%; min-height: 2.9rem; padding: 0.4rem 0.75rem; border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; }
+.lc-mean-row input:hover { background: var(--bg); }
+.lc-mean-row input:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: -3px; }
+.lc-mean-x { width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--ink-2); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.lc-mean-x:hover { color: var(--ink); background: var(--bg); }
+@media (max-width: 760px) {
+  .lc-mean-cols { display: none; }
+  .lc-mean-row { grid-template-columns: minmax(0, 1fr) 2.75rem; padding-bottom: 0.6rem; }
+  .lc-mean-word { grid-row: 1; }
+  .lc-mean-x { grid-row: 1; grid-column: 2; }
+  .lc-mean-row label { grid-column: 1 / -1; display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; padding: 0.15rem 0.9rem; }
+  .lc-mean-row label > span { position: static; width: auto; height: auto; clip-path: none; color: var(--ink-2); }
+  .lc-mean-row input { border: 1px solid var(--line-strong); border-radius: var(--r-sm, 8px); }
+}
+
 /* Step 2: the kit */
+.lc-status { min-height: 1.5em; margin: 0; font-weight: 600; }
+.lc-status:empty { display: none; }
+/* The student lesson: what students do on the left, the code they scan on the right. */
+.lc-sec-actions .btn[hidden] { display: none; }
+.lc-share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--s-5); }
+.lc-share-main { display: grid; gap: var(--s-4); min-width: 0; }
+.lc-share-qr { display: grid; justify-items: center; gap: 0.4rem; margin: 0; padding: var(--s-3); border: 2px solid var(--ink); border-radius: var(--r-md, 10px); background: #fff; font-weight: 700; }
+.lc-share-qr[hidden] { display: none; }
+.lc-share-qr svg { display: block; width: 14rem; height: 14rem; }
+.lc-path { display: grid; margin: 0; padding: 0; list-style: none; }
+.lc-path li { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.8rem; max-width: none; padding-bottom: 0.85rem; line-height: 1.4; }
+.lc-path li:last-child { padding-bottom: 0; }
+.lc-path li:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: calc(1rem - 1px); top: 2rem; bottom: 0; width: 2px; background: var(--line-strong); }
+.lc-path-n { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--harbor-900); color: #fff; font-weight: 700; }
+.lc-path strong { display: block; font-size: 1.0625rem; }
+.lc-path span > span { color: var(--ink-2); }
+.lc-ready { padding: var(--s-3) var(--s-4); border-inline-start: 5px solid var(--on-dark-write); background: #fdf3dc; color: var(--ink); }
+.lc-ready p, .lc-ready ul { margin: 0; max-width: none; }
+.lc-ready ul { padding-inline-start: 1.2rem; }
+@media (max-width: 560px) {
+  .lc-saved { flex-wrap: wrap; }
+  .lc-use-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lc-use > span { min-height: 2.75rem; align-content: center; }
+  .lc-use > span > span { display: none; }
+}
+@media (max-width: 760px) { .lc-share { grid-template-columns: minmax(0, 1fr); } .lc-share-qr { justify-self: start; } }
 .lc-kit { display: grid; gap: var(--s-4); }
 .lc-kit > h2 { margin: 0; }
 .lc-jump { display: flex; flex-wrap: wrap; gap: var(--s-2); }
@@ -101,7 +166,7 @@
 .lc-move-group .lc-label { margin: 0 0 0.35rem; color: var(--ink-2); }
 .lc-move-list { display: grid; gap: var(--s-2); margin: 0; padding-left: 1.2rem; line-height: 1.45; }
 .lc-practice { display: grid; gap: var(--s-2); }
-.lc-link { display: block; padding: 0.6rem 0.8rem; border: 1px dashed var(--line-strong); border-radius: var(--r-sm, 8px); overflow-wrap: anywhere; font-size: 1.0625rem; }
+.lc-link { display: block; padding: 0.6rem 0.8rem; border: 1px dashed var(--line-strong); border-radius: var(--r-sm, 8px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.0625rem; }
 .lc-empty { margin: 0; color: var(--ink-2); }
 /* The frame card: what prints. */
 .lc-card { display: grid; gap: var(--s-4); padding: var(--s-5); border: 2px solid var(--ink); border-radius: var(--r-lg, 14px); background: var(--surface); color: var(--ink); }
@@ -131,6 +196,8 @@
 .lc-word { display: grid; gap: 0.5rem; padding: var(--s-3); border: 2px solid var(--ink); border-radius: var(--r-md, 10px); }
 .lc-word p { margin: 0; }
 .lc-word-term { font: 700 1.5rem/1.1 var(--font-display, inherit); overflow-wrap: anywhere; }
+.lc-word-es { font-weight: 600; color: var(--ink-2); }
+.lc-word-mean { font-size: 1.0625rem; line-height: 1.35; }
 .lc-word-topic { font-size: 1rem; color: var(--ink-2); }
 .lc-word-draw { display: grid; place-items: center; min-height: 6rem; border: 1px dashed var(--line-strong); border-radius: var(--r-sm, 8px); color: var(--ink-2); font-size: 1rem; }
 .lc-word-label { font-weight: 600; }
@@ -153,6 +220,8 @@
 .lc-start-go { display: grid; gap: 0.5rem; }
 .lc-start-qr { display: grid; justify-items: start; }
 .lc-start-qr svg { width: 9rem; height: 9rem; border: 1px solid var(--line-strong); }
+.lc-start-title::first-letter, .lc-card-topic::first-letter { text-transform: uppercase; }
+.lc-start-card.is-lesson .lc-start-qr svg { width: 12rem; height: 12rem; }
 .lc-start-noqr, .lc-start-note { font-size: 1.0625rem; color: var(--ink-2); }
 
 @media print {
@@ -177,6 +246,13 @@
   .lc-start-go { grid-template-columns: 1fr auto; align-items: center; gap: 0.1in; }
   .lc-start-noqr { grid-column: 1 / -1; }
   .lc-start-qr svg { width: 1.4in; height: 1.4in; }
+  /* A lesson code holds the whole lesson, so it is dense: print it as large as the card allows. */
+  .lc-start-card.is-lesson .lc-start-go { grid-template-columns: 1fr; justify-items: center; }
+  .lc-start-card.is-lesson .lc-start-qr svg { width: 2.15in; height: 2.15in; }
+  .lc-start-sheet[data-cards="2"] .lc-start-card.is-lesson { grid-template-columns: 1fr 2.5in; column-gap: 0.25in; }
+  .lc-start-sheet[data-cards="2"] .lc-start-card.is-lesson > * { grid-column: 1; }
+  .lc-start-sheet[data-cards="2"] .lc-start-card.is-lesson .lc-start-go { grid-column: 2; grid-row: 1 / span 6; align-self: center; }
+  .lc-start-sheet[data-cards="2"] .lc-start-card.is-lesson .lc-start-qr svg { width: 2.4in; height: 2.4in; }
   .lc-card { border-width: 1.5pt; break-inside: avoid; }
   .lc-levels { grid-template-columns: repeat(var(--cols, 3), 1fr); }
   .lc-levels[data-count="1"] { --cols: 1; }

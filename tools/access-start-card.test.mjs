@@ -123,3 +123,23 @@ test("cleanOrigin keeps an origin and nothing else", () => {
   assert.equal(cleanOrigin("https://thelanguagepage.com/"), ORIGIN);
   assert.equal(cleanOrigin("https://thelanguagepage.com/a"), "");
 });
+
+test("a card for the teacher's own lesson carries that lesson: a code, no typed address, three steps", () => {
+  const link = `/access-practice-lab/my-lesson#n=${"0123456789".repeat(40)}`;
+  const m = ok({ topic: "photosynthesis", question: "How do plants make food?", lesson: link });
+  assert.equal(m.ok && m.lesson, true);
+  assert.equal(m.url, ORIGIN + link);
+  assert.equal(m.steps.length, 3);
+  const html = startCardHTML(m, { qr: "<svg></svg>", spanish: true });
+  assert.ok(html.includes("lc-start-qr") && html.includes("How do plants make food?"));
+  assert.ok(!html.includes(link), "the address is the whole lesson, so it is never printed");
+  const long = ok({ lesson: link, fits: () => false });
+  assert.equal(long.qrFits, false);
+  assert.match(long.steps[0][0], /link your teacher shared/);
+  assert.ok(!startCardHTML(long).includes("camera"));
+});
+
+test("a card only ever opens a lesson link of this site", () => {
+  for (const lesson of ["https://x.org/#l=zabc", "/access-practice-lab/my-lesson", "/access-practice-lab/my-lesson#l=z<b>", "javascript:alert(1)", "/access-practice-lab/my-lesson?x=1#l=zabc"])
+    assert.deepEqual(ok({ lesson }), { ok: false, error: "lesson" }, lesson);
+});
