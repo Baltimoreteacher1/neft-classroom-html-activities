@@ -147,10 +147,17 @@ A wins on the second and fourth columns and on the fun of the first ten seconds.
 ## Changes made while building (2026-12-22)
 
 - **9-3 Stretch grey-box:** walking under your own line read clearly in the first test, so the scene stands as designed. The whole stretch is always in the shot (no camera pan): the sky is one true graph with even scales.
-- **9-4 Stretch, rope day:** the rope now hangs past one kite's reach and inside the other's (first numbers: h = 1.5w + 15 and h = 2.5w, cloud at 45, rope at post 19). With the old numbers both kites reached the rope, so planting the peg at the printed post won without any math.
+- **9-4 Stretch, third day:** the rope is gone. Planting a peg at its printed post won half the time. Now one bell stands at a fixed post under the cloud: the student picks the kite that is still below the cloud there and raises the bell to that kite's height.
 - **9-4 Stretch, cloud days:** judged exactly. The peg must be the farthest whole post that either kite allows. The posts run to 31 so the same two kites have a second fair cloud height.
-- **After one miss** the bell (or cloud) takes a new notch with the same kite; after two, all numbers change. Looking ahead and rewinding twice also changes the numbers. The old silk stays up dashed as a graph to read, except in the cloud scenes and all of 9-4, where it would do the solving.
+- **After any miss all numbers change**, and the answers just watched are never dealt again. This holds for "Back to checkpoint", Time Machine, restart and reload too (the save remembers which stretches were flown). The gap stays in the sky until the kite comes down. Only the torn list of 9-2 Catch keeps its old silk: reading new pairs off a graph is its lesson.
+- **No answer is likely enough to guess.** Rates run from 1.5 to 7.5 (single rules) and posts are drawn evenly, so the likeliest answer of any stretch comes up less than one time in ten. The unit test plays five strategies that skip the math on every stretch: each must win under 10% of first flights and under 25% within three.
+- **9-4 Catch, lanterns and the great lantern** ask for the first whole post that works. The basket of silk is gone: its total gave the answer away.
+- **Bare numbers (h = 20) are refused** with a reason, and 9-4 Meet needs the stated rate even when the bell happens to ring.
+- **Nothing flies until each bell or peg has been moved.** The stand then says "Go to the bell", keeps the rule or the cord, and walks her there.
+- **Less walking:** she runs whenever no kite is up, runs back by herself after a miss, runs every flight after the first of a level, and Use takes her on. At a peg the kite is reeled in, so nothing flies through the white cloud after a win.
+- **9-1 names its two variables in play:** tags ride on the string and beside Nela, and trade places when the kite leads.
+- **Finale:** a bell at every post of the last silk rings in turn.
 - **9-3 and 9-4 ribbons:** the letter after = decides who leads, so s = 3h ties Swift to Heron. There is no separate cord step.
-- **9-4 Catch, first scene** is hoist only (the mast is stuck at its post).
+- **9-4 Catch, first scene** only raises the bell (its post is fixed).
 - **9-2 Stretch** uses rate pairs whose gap has at least two fair places for the bar. Its bar may start at post 7 or 8, never at the answer.
 - A kite above the picture is marked with an arrow at the edge; the camera does not follow it.

@@ -32,112 +32,154 @@ function until(r, draw, ok) {
 /** Draw a list of numbers that passes, and build the scene from it. */
 const drawn = (r, build, draw, ok) => build(...until(r, draw, ok));
 
-const RATES = [1.5, 2, 2.5, 3, 4];
+/** A target drawn evenly first, then the rest around it: no one answer comes up often enough to guess. */
+function evenly(r, targets, draw, ok, build) {
+  for (let i = 0; i < 200; i++) {
+    const t = pick(r, targets);
+    for (let j = 0; j < 60; j++) {
+      const d = draw(t);
+      if (ok(d)) return build(...d);
+    }
+  }
+  throw new Error("skywritten: no numbers found");
+}
+/** The same for short lists of sets: every one that fits, sorted by what it answers, once. */
+function byAnswer(sets, build) {
+  const groups = {};
+  for (const d of sets) (groups[answer(build(...d))] ||= []).push(d);
+  const all = Object.values(groups);
+  return (r) => build(...pick(r, pick(r, all)));
+}
+/** Every way to take one value from each list. */
+const mix = (...lists) => lists.reduce((all, l) => all.flatMap((a) => l.map((x) => [...a, x])), [[]]);
+const span = (lo, hi, step = 1) => Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
+/** Thirteen rates, so the usual guesses (2, 2.5, 3) are right about one time in thirteen each. */
+const WIDE = span(1.5, 7.5, 0.5);
+/** The height scale's numbered step, and the small marks between. */
+const marks = (top) => (top > 80 ? { hl: 10, hs: 5 } : top > 30 ? { hl: 5, hs: 1 } : { hl: 2 });
+
+/** Sky enough that a bell at height h hangs clear of the board of rates, one line of it or two. */
+const roof = (h, lines = 1) => Math.ceil(h * (lines > 1 ? 1.36 : 1.24)) + 1;
 
 // ---------- 9-1 ----------
 const free = (a, w) => ({
   k: "free", W: 7, top: 18, wl: 1, hl: 2, kites: { heron: kite(a, "nela") }, masts: [mast(w, a * w, "")], d: { a },
 });
-const findPost = (a, w, tie) => ({
-  k: "post", W: 12, top: Math.max(20, a * w + 6), wl: 1, hl: 2,
-  kites: { heron: kite(a, tie ? "" : "nela") }, masts: [mast(1, a * w, "w")], tie, d: { a, w, h: a * w },
-});
-const findKnot = (a, w, tie) => ({
-  k: "knot", W: 12, top: Math.max(20, a * w + 6), wl: 1, hl: 2,
-  kites: { heron: kite(a, tie ? "" : "nela") }, masts: [mast(w, 1, "h")], tie, d: { a, w, h: a * w },
-});
+const findPost = (a, w, W = 12) => {
+  const top = Math.max(20, roof(a * w));
+  return {
+    k: "post", W, top, wl: 1, ...marks(top), kites: { heron: kite(a, "nela") }, masts: [mast(1, a * w, "w")], d: { a, w, h: a * w },
+  };
+};
+const findKnot = (a, w, tie) => {
+  const top = Math.max(20, roof(a * w));
+  return {
+    k: "knot", W: 12, top, wl: 1, ...marks(top), kites: { heron: kite(a, tie ? "" : "nela") }, masts: [mast(w, 1, "h")], tie, d: { a, w, h: a * w },
+  };
+};
 // No draw where adding the rate, swapping the pair or turning the rule over also works.
 const fair = (a, w) => a * w !== w + a && w !== a * w - a && a * a * w !== w && half(a * w) && a !== w && a * w !== w / a;
-const rateAndPost = (r) => [pick(r, RATES), int(r, 3, 9)];
-const drawPost = (r) => drawn(r, findPost, rateAndPost, ([a, w]) => fair(a, w) && a * w <= 24 && Number.isInteger(a * w));
-const drawKnot = (r, tie) => drawn(r, (a, w) => findKnot(a, w, tie), rateAndPost, ([a, w]) => fair(a, w) && a * w <= 24 && a * w >= 6);
+const whole = (a, w, most) => fair(a, w) && a * w <= most && Number.isInteger(a * w);
+const drawPost = (r) => evenly(r, span(3, 15), (w) => [pick(r, [1.5, 2, 2.5, 3]), w, 16], ([a, w]) => whole(a, w, 45), findPost);
+const drawKnot = (r, tie) =>
+  evenly(r, span(8, 36), (h) => ((w) => [h / w, w, tie])(int(r, 3, 11)), ([a, w]) => half(a) && a >= 1.5 && a <= 5 && whole(a, w, 36), findKnot);
 
-const twoBells = (a1, a2, w) => ({
-  k: "chain", W: 6, top: a1 * a2 * w + 12, wl: 1, hl: 2,
-  kites: { heron: kite(a1), swift: kite(a2) },
-  masts: [mast(1, 0, "w", [bell("heron", a1 * w), bell("swift", a1 * a2 * w)])],
-  tie: ["nela", "swift", "heron"], d: { a1, a2, w, h1: a1 * w, h2: a1 * a2 * w },
-});
-const topBell = (a1, a2, w) => ({
-  k: "top", W: 6, top: a1 * a2 * w + 12, wl: 1, hl: 2,
-  kites: { heron: kite(a1), swift: kite(a2) },
-  masts: [mast(1, 0, "w", [bell("any", a1 * a2 * w), bell("heron", a1 * w, false), bell("swift", a2 * w, false)])],
-  tie: ["nela", "heron", "swift"], d: { a1, a2, w, h2: a1 * a2 * w },
-});
-/** Whole or half heights inside the sky; for the top bell, out of reach of either kite alone. */
-const chainFits = (a, b, w, high) =>
-  w >= 2 && w <= 5 && a !== b && a * b * w <= 36 && a * b * w >= 12 && half(a * w) && half(b * w) && half(a * b * w) && a + b !== a * b &&
-  (!high || Math.max(a, b) * 6 < a * b * w);
-// The bell must have a second place it can move to with the same two kites.
-const drawChain = (r, build, high) =>
-  drawn(
+/** Two kites in a chain: a1 is the rate of the kite that answers Nela, a2 of the one flown from it. */
+const pairOf = (a1, a2, first) => (first === "heron" ? { heron: kite(a1), swift: kite(a2) } : { heron: kite(a2), swift: kite(a1) });
+const twoBells = (a1, a2, w, first = "heron", W = 6) => {
+  const top = Math.max(a1 * a2 * w + 12, roof(a1 * a2 * w, 2));
+  return {
+    k: "chain", W, top, wl: 1, ...marks(top), kites: pairOf(a1, a2, first),
+    masts: [mast(1, 0, "w", [bell(first, a1 * w), bell(first === "heron" ? "swift" : "heron", a1 * a2 * w)])],
+    tie: ["nela", "swift", "heron"], d: { a1, a2, w, h1: a1 * w, h2: a1 * a2 * w, first },
+  };
+};
+const topBell = (a1, a2, w, W = 6) => {
+  const top = Math.max(a1 * a2 * w + 12, roof(a1 * a2 * w, 2));
+  return {
+    k: "top", W, top, wl: 1, ...marks(top), kites: pairOf(a1, a2, "heron"),
+    masts: [mast(1, 0, "w", [bell("any", a1 * a2 * w), bell("heron", a1 * w, false), bell("swift", a2 * w, false)])],
+    tie: ["nela", "heron", "swift"], d: { a1, a2, w, h2: a1 * a2 * w, first: "heron" },
+  };
+};
+const chainFits = (a, b, w, most) => a !== b && a * b * w <= most && half(a * w) && half(b * w) && half(a * b * w) && a + b !== a * b;
+const drawChain = (r) =>
+  evenly(
     r,
-    build,
-    () => [pick(r, [1.5, 2, 2.5, 3]), pick(r, [1.5, 2, 2.5, 3, 4]), int(r, 2, 5)],
-    ([a, b, w]) => chainFits(a, b, w, high) && [2, 3, 4, 5].some((v) => v !== w && chainFits(a, b, v, high)),
+    span(2, 13),
+    (w) => [pick(r, [1.5, 2, 2.5, 3]), pick(r, [1.5, 2, 2.5, 3]), w, pick(r, ["heron", "swift"]), 14],
+    ([a, b, w]) => chainFits(a, b, w, 62),
+    twoBells,
   );
+// Past the middle of the bridge neither kite could reach the top bell alone.
+const drawTop = (r) =>
+  evenly(r, span(8.5, 15.5, 0.5), (w) => [pick(r, [2, 2.5, 3]), pick(r, [2, 2.5, 3]), w, 16], ([a, b, w]) => chainFits(a, b, w, 100), topBell);
 
-const calling = (a, w, who, back, W) => ({
-  k: "call", W, top: a * w + 7, wl: 1, hl: 2,
-  kites: { [who]: kite(a) }, masts: [mast(2, a * w, "w")], vane: a * w,
-  tie: [who, "nela", "vane"], start: back ? [[who, "nela"]] : [], d: { a, w, h: a * w },
-});
+const calling = (a, w, who, back, W) => {
+  const top = Math.max(a * w + 7, roof(a * w));
+  return {
+    k: "call", W, top, wl: 1, ...marks(top), kites: { [who]: kite(a) }, masts: [mast(2, a * w, "w")], vane: a * w,
+    tie: [who, "nela", "vane"], start: back ? [[who, "nela"]] : [], d: { a, w, h: a * w },
+  };
+};
 const drawCall = (r, who, back) =>
-  drawn(
-    r,
-    (a, w) => calling(a, w, who, back, who === "swift" ? 15 : 12),
-    () => [pick(r, who === "swift" ? [3, 4, 5] : [1.5, 2, 2.5]), int(r, 3, 8)],
-    ([a, w]) => fair(a, w) && a * w <= 24 && Number.isInteger(a * w),
-  );
+  evenly(r, span(3, 14), (w) => [pick(r, who === "swift" ? [2, 2.5, 3, 4] : [1.5, 2, 2.5, 3]), w, who, back, 15], ([a, w]) => whole(a, w, 45), calling);
 
 // ---------- 9-2 ----------
 const cloud = (a, seen = 2) => ({
-  k: "cloud", W: 9, top: 9 * a + 3, wl: 1, hl: 9 * a > 30 ? 5 : 2, cloud: [seen + 1, 8], show: { heron: seen },
+  k: "cloud", W: 9, top: 9 * a + 3, wl: 1, ...marks(9 * a + 3), cloud: [seen + 1, 8], show: { heron: seen },
   kites: { heron: kite(a, "nela") }, masts: [mast(4, 1, "wh"), mast(7, 1, "wh")], d: { a, seen, h1: a, h2: 2 * a },
 });
-const bar = (a1, a2, w) => ({
-  k: "bar", W: 8, top: a1 * 8 + 10, wl: 2, hl: 10, snapW: 1, snapH: 5, cloud: [4.4, 8.4], show: { heron: 4, swift: 4 },
+const drawCloud = (r) => cloud(pick(r, WIDE), int(r, 2, 3));
+const bar = (a1, a2, w, W = 8) => ({
+  k: "bar", W, top: a1 * W + 10, wl: 2, hl: a1 * W > 120 ? 20 : 10, snapW: 1, snapH: 5, cloud: [4.4, W + 0.4], show: { heron: 4, swift: 4 },
   kites: { heron: kite(a1, "nela"), swift: kite(a2, "nela") },
-  masts: [mast(w === 7 ? 8 : 7, 10, "wh", [bell("heron", (a1 - a2) * w), bell("swift", 0)])],
+  masts: [mast(w === W - 1 ? W : W - 1, 10, "wh", [bell("heron", (a1 - a2) * w), bell("swift", 0)])],
   d: { a1, a2, w, gap: (a1 - a2) * w, h1: a1 * w, h2: a2 * w },
 });
-const drawBar = (r) =>
-  drawn(
-    r,
-    bar,
-    () => [...pick(r, [[15, 10], [10, 5], [20, 5], [20, 10], [15, 5]]), int(r, 5, 8)],
-    ([a, b, w]) => a * w <= 120 && a - b !== w,
-  );
+const drawBar = byAnswer(
+  mix([10, 15, 20], [5, 10, 15], span(5, 10), [10]).filter(([a, b, w]) => a > b && a - b !== w),
+  bar,
+);
 const list = (a, w1, w2) => ({
-  k: "list", W: 12, top: Math.min(40, Math.max(w1, w2) * a * a + 2), wl: 1, hl: 2,
-  kites: { heron: kite(a, "nela") }, masts: [mast(1, 1, "wh"), mast(11, 1, "wh")], asks: [{ w: w1 }, { h: a * w2 }],
+  k: "list", W: 16, top: Math.min(40, Math.max(w1, w2) * a * a + 2), wl: 1, hl: 2,
+  kites: { heron: kite(a, "nela") }, masts: [mast(1, 1, "wh"), mast(15, 1, "wh")], asks: [{ w: w1 }, { h: a * w2 }],
   d: { a, w1, h1: a * w1, w2, h2: a * w2 },
 });
-const drawList = (r) =>
-  drawn(
-    r,
-    list,
-    () => [pick(r, [2, 3, 4]), int(r, 2, 6), int(r, 2, 6)],
-    ([a, w, v]) => w !== v && a * w <= 12 && a * v <= 12 && a * v !== w && a * w !== v && fair(a, w) && fair(a, v),
-  );
+const LISTS = Object.fromEntries(
+  [2, 3, 4].map((a) => [
+    a,
+    byAnswer(
+      mix([a], span(2, 10), span(2, 10)).filter(
+        ([, w, v]) => w !== v && a * w <= 24 && a * v <= 24 && a * v !== w && a * w !== v && fair(a, w) && fair(a, v),
+      ),
+      list,
+    ),
+  ]),
+);
+/** `was`: the numbers just flown. The same kite again, so the old silk is a graph to read new pairs from. */
+const drawList = (r, was) => LISTS[was?.a || pick(r, [2, 2, 3, 4])](r);
 
 // ---------- 9-3 ----------
 const log = (a, ws, last) => ({
-  k: "log", W: Math.max(8, last + 1), top: a * last + 6, wl: 1, hl: a * last > 24 ? 5 : 2,
+  k: "log", W: Math.max(8, last + 1), top: a * last + 6, wl: 1, ...marks(a * last + 6),
   kites: { heron: kite(0) }, write: ["heron"], letters: ["w"],
   masts: [...ws, last].map((w) => mast(w, a * w, "")), log: ws.map((w) => [w, a * w]), d: { a, ws, last },
 });
+// No row for post 1: there the rate would be printed.
 const drawLog = (r) => {
-  const a = pick(r, [1.5, 2, 2.5, 3, 4]);
-  const ws = pick(r, [[1, 2, 4], [2, 3, 5], [1, 3, 4], [2, 4, 5], [1, 2, 3]]);
-  return log(a, ws, Math.min(8, ws[2] + int(r, 2, 3)));
+  const ws = pick(r, [[2, 3, 5], [2, 4, 5], [3, 4, 6], [2, 5, 6], [3, 5, 6]]);
+  return log(pick(r, WIDE), ws, ws[2] + int(r, 2, 3));
 };
-const four = (a, b, [w1, w2, w3, w4]) => ({
-  k: "four", W: 10, top: Math.max(a * w2, b * w4) + 6, wl: 1, hl: 2,
-  kites: { heron: kite(0), swift: kite(0) }, write: ["heron", "swift"], letters: ["w"],
-  masts: [[w1, a], [w2, a], [w3, b], [w4, b]].sort((p, q) => p[0] - q[0]).map(([w, x]) => mast(w, x * w, "")),
-  d: { a, b, pts: [[w1, a * w1], [w2, a * w2], [w3, b * w3], [w4, b * w4]] },
-});
+const four = (a, b, [w1, w2, w3, w4]) => {
+  const top = Math.max(a * w2, b * w4) + 6;
+  return {
+    k: "four", W: 10, top, wl: 1, ...marks(top),
+    kites: { heron: kite(0), swift: kite(0) }, write: ["heron", "swift"], letters: ["w"],
+    masts: [[w1, a], [w2, a], [w3, b], [w4, b]].sort((p, q) => p[0] - q[0]).map(([w, x]) => mast(w, x * w, "")),
+    d: { a, b, pts: [[w1, a * w1], [w2, a * w2], [w3, b * w3], [w4, b * w4]] },
+  };
+};
 /** The two bells that look closest together must not share a kite. */
 export function nearestPairMisleads(sc) {
   const p = sc.masts;
@@ -156,33 +198,30 @@ export function nearestPairMisleads(sc) {
 const drawFour = (r) =>
   until(
     r,
-    () => four(pick(r, [1, 1.5, 2, 2.5]), pick(r, [1.5, 2, 2.5, 3]), [int(r, 1, 9), int(r, 1, 9), int(r, 1, 9), int(r, 1, 9)]),
+    () => four(pick(r, [1.5, 2, 2.5, 3]), pick(r, [2, 2.5, 3, 3.5, 4, 4.5]), [int(r, 2, 9), int(r, 2, 9), int(r, 2, 9), int(r, 2, 9)]),
     (sc) => {
       const { a, b, pts } = sc.d;
       const ws = pts.map((p) => p[0]);
       return (
-        a < b && new Set(ws).size === 4 && ws[0] < ws[1] && ws[2] < ws[3] && b * ws[3] <= 24 && a !== 1 &&
-        ws[1] - ws[0] >= 2 && ws[3] - ws[2] >= 2 && nearestPairMisleads(sc) &&
-        // no "w plus something" goes through two bells of one kite, or any two that would look like success
-        Math.abs(ws[1] - ws[2]) > 0
+        a < b && new Set(ws).size === 4 && ws[1] - ws[0] >= 2 && ws[3] - ws[2] >= 2 && b * ws[3] <= 36 && nearestPairMisleads(sc)
       );
     },
   );
 const pair = (a, w1, w2) => ({
-  k: "pair", W: w2 + 1, top: a * w2 + 5, wl: 1, hl: a * w2 > 24 ? 5 : 2,
+  k: "pair", W: w2 + 1, top: a * w2 + 5, wl: 1, ...marks(a * w2 + 5),
   kites: { heron: kite(0), swift: kite(0) }, write: ["heron", "swift"], letters: ["w", "h", "s"], some: true,
   masts: [mast(w1, a * w1, ""), mast(w2, a * w2, "")], d: { a, w1, w2, h1: a * w1, h2: a * w2 },
 });
+const drawPair = (r) => pair(pick(r, span(3, 15, 0.5)), ...pick(r, [[2, 4], [2, 3], [3, 5], [2, 5], [3, 4]]));
 const tempt = (a, ws) => ({
-  k: "tempt", W: ws[2] + 2, top: a * ws[2] + 5, wl: 1, hl: 2,
+  k: "tempt", W: ws[2] + 2, top: a * ws[2] + 5, wl: 1, ...marks(a * ws[2] + 5),
   kites: { heron: kite(0) }, write: ["heron"], letters: ["w"], masts: ws.map((w) => mast(w, a * w, "")),
   d: { a, ws, k: a * ws[0] - ws[0] },
 });
 const drawTempt = (r) => {
-  const a = pick(r, [1.5, 2, 2.5, 3]);
-  const w = a % 1 ? 2 : pick(r, a === 3 ? [1, 2] : [2, 3]);
+  const w = int(r, 2, 3);
   const m = w + int(r, 2, 3);
-  return tempt(a, [w, m, Math.min(9, m + int(r, 2, 3))]);
+  return tempt(pick(r, WIDE), [w, m, m + int(r, 2, 3)]);
 };
 
 // ---------- 9-4 ----------
@@ -191,11 +230,13 @@ const solve = (a, w) => ({
   kites: { heron: kite(0) }, write: ["heron"], letters: ["w"], masts: [mast(1, a * w, "w")], d: { a, w, h: a * w },
 });
 const drawSolve = (r) =>
-  drawn(r, solve, () => [pick(r, [1.5, 2, 2.5, 3, 4, 5]), int(r, 6, 22) / 2], ([a, w]) => fair(a, w) && Number.isInteger(a * w) && a * w <= 40 && a * w >= 12);
-const shelf = (a1, b, a2, h, w = 0) => ({
-  k: w ? "rope" : "shelf", W: 31, top: h + 14, wl: h > 0 ? 5 : 1, hl: 10, snapW: 1, shelf: h, rope: w,
-  kites: { heron: kite(a1, "nela", b), swift: kite(a2, "nela") }, choose: true,
-  masts: [{ w: 3, h: 0, mw: true, mh: false, peg: "any", bells: [] }], d: { a1, b, a2, h, w },
+  evenly(r, span(3, 11.5, 0.5), (w) => [pick(r, [1.5, 2, 2.5, 3, 4, 5, 6]), w], ([a, w]) => whole(a, w, 60) && a * w >= 12, solve);
+const sky2 = (a1, b, a2, h) => ({
+  W: 31, top: h + 14, wl: 5, hl: 10, shelf: h, kites: { heron: kite(a1, "nela", b), swift: kite(a2, "nela") }, choose: true,
+});
+const shelf = (a1, b, a2, h) => ({
+  k: "shelf", ...sky2(a1, b, a2, h), snapW: 1,
+  masts: [{ w: 3, h: 0, mw: true, mh: false, peg: "any", bells: [] }], d: { a1, b, a2, h },
 });
 const far = (a, b, h) => (h - b) / a;
 const shelfFits = (a, b, c, h, longer) => {
@@ -206,27 +247,36 @@ const shelfFits = (a, b, c, h, longer) => {
     (longer === "heron" ? p > q : q > p) && far(a, 0, h) !== q
   );
 };
-const CLOUDS = Array.from({ length: 12 }, (_, i) => 5 * (i + 4));
-// The cloud must have a second height it can move to with the same two kites.
-const drawShelf = (r, longer) =>
+const drawSky = (r) => [pick(r, [1, 1.5, 2, 2.5]), pick(r, [5, 10, 15, 20]), pick(r, [2, 2.5, 3, 4, 5]), pick(r, span(20, 80, 5))];
+/** Either kite may be the one that gets farthest. */
+const drawShelf = byAnswer(
+  mix([1, 1.5, 2, 2.5], [5, 10, 15, 20], [2, 2.5, 3, 4, 5], span(20, 80, 5)).filter((d) => ["heron", "swift"].some((id) => shelfFits(...d, id))),
+  shelf,
+);
+/** The same white cloud over one bell: at its post one kite is still below, the other already lost. */
+const under = (a1, b, a2, h, w) => {
+  const pick = a1 * w + b <= h ? "heron" : "swift";
+  return {
+    k: "under", ...sky2(a1, b, a2, h), snapH: 1, masts: [mast(w, 4, "h")],
+    d: { a1, b, a2, h, w, pick, up: pick === "heron" ? a1 * w + b : a2 * w },
+  };
+};
+const drawUnder = (r) =>
   drawn(
     r,
-    shelf,
-    () => [pick(r, [1.5, 2, 2.5]), pick(r, [5, 10, 15]), pick(r, [2.5, 3, 4, 5]), pick(r, CLOUDS)],
-    ([a, b, c, h]) => shelfFits(a, b, c, h, longer) && CLOUDS.some((o) => o !== h && shelfFits(a, b, c, o, longer)),
+    under,
+    () => [...drawSky(r), int(r, 8, 28)],
+    ([a, b, c, h, w]) => {
+      const p = a * w + b;
+      const q = c * w;
+      return Number.isInteger(p) && Number.isInteger(q) && p <= h !== q <= h && Math.min(p, q) >= 12 && Math.min(p, q) !== h;
+    },
   );
-/** The rope hangs past the end of one kite's reach and inside the other's. */
-const drawRope = (r) => {
-  const { a1, b, a2, h } = drawShelf(r, r() < 0.5 ? "heron" : "swift").d;
-  const p = far(a1, b, h);
-  const q = far(a2, 0, h);
-  return shelf(a1, b, a2, h, int(r, Math.min(p, q) + 1, Math.max(p, q)));
-};
 const lanterns = (a1, n1, a2, n2) => {
   const p = Math.ceil(n1 / a1);
   const q = Math.ceil(n2 / a2);
   return {
-    k: "lantern", W: 9, top: Math.max(a1 * 9, a2 * 9) > 96 ? 96 : Math.max(a1, a2) * 9, wl: 1, hl: 10, snapW: 1, silk: p + q,
+    k: "lantern", W: 9, top: Math.min(96, Math.max(a1, a2) * 9), wl: 1, hl: 10, snapW: 1,
     kites: { heron: kite(a1, "nela"), swift: kite(a2, "nela") },
     masts: [
       { w: 1, h: 0, mw: true, mh: false, peg: "heron", reach: n1, bells: [] },
@@ -239,8 +289,12 @@ const drawLanterns = (r) =>
   drawn(
     r,
     lanterns,
-    () => [pick(r, [10, 12, 15]), 5 * int(r, 7, 14), pick(r, [10, 12, 15]), 5 * int(r, 7, 14)],
-    ([a, n, b, m]) => a !== b && n !== m && n % a && m % b && Math.ceil(n / a) !== Math.ceil(m / b) && Math.ceil(n / a) <= 8 && Math.ceil(m / b) <= 8 && Math.ceil(n / a) >= 3 && Math.ceil(m / b) >= 3,
+    () => [pick(r, [8, 10, 12, 15]), 5 * int(r, 6, 14), pick(r, [8, 10, 12, 15]), 5 * int(r, 6, 14)],
+    ([a, n, b, m]) => {
+      const p = Math.ceil(n / a);
+      const q = Math.ceil(m / b);
+      return a !== b && n !== m && n % a && m % b && p !== q && Math.max(p, q) <= 8 && Math.min(p, q) >= 3;
+    },
   );
 const great = (a, b, n) => ({
   k: "great", W: 11, top: Math.min(130, a * b * 11 + 4), wl: 1, hl: 10, snapW: 1,
@@ -251,11 +305,11 @@ const drawGreat = (r) =>
   drawn(
     r,
     great,
-    () => [pick(r, [1.5, 2, 2.5, 3]), pick(r, [2, 3, 4, 5]), 5 * int(r, 8, 21)],
+    () => [pick(r, [1.5, 2, 2.5, 3]), pick(r, [2, 3, 4, 5]), 5 * int(r, 7, 21)],
     ([a, b, n]) => {
       const m = a * b;
       const w = Math.ceil(n / m);
-      return Number.isInteger(m) && m >= 6 && m <= 12 && a + b !== m && n % m && w >= 6 && w <= 10;
+      return m >= 6 && m <= 12 && a + b !== m && n % m && w >= 5 && w <= 10;
     },
   );
 
@@ -268,16 +322,16 @@ export const LEVELS = [
     { first: () => findKnot(2, 6, TIE2), make: (r) => drawKnot(r, TIE2) },
   ] },
   { id: "9-1-stretch", light: 0.08, scenes: [
-    { first: () => twoBells(2, 3, 3), make: (r) => drawChain(r, twoBells) },
-    { first: () => topBell(2, 3, 4), make: (r) => drawChain(r, topBell, true) },
+    { first: () => twoBells(2, 3, 3), make: drawChain },
+    { first: () => topBell(2, 3, 4), make: drawTop },
   ] },
   { id: "9-1-catch", light: 0.16, scenes: [
     { first: () => calling(3, 5, "swift", false, 15), make: (r) => drawCall(r, "swift", false) },
     { first: () => calling(2.5, 4, "heron", true, 12), make: (r) => drawCall(r, "heron", true) },
   ] },
   { id: "9-2-meet", light: 0.25, scenes: [
-    { first: () => cloud(3), make: (r) => cloud(pick(r, [2, 3, 4, 5]), int(r, 2, 3)) },
-    { first: () => cloud(2.5), make: (r) => cloud(pick(r, [1.5, 2.5, 3.5, 4.5]), int(r, 2, 3)) },
+    { first: () => cloud(3), make: drawCloud },
+    { first: () => cloud(4.5), make: drawCloud },
   ] },
   { id: "9-2-stretch", light: 0.33, scenes: [
     { first: () => bar(15, 10, 6), make: drawBar },
@@ -288,25 +342,25 @@ export const LEVELS = [
     { first: () => list(2, 5, 3), make: drawList },
   ] },
   { id: "9-3-meet", light: 0.5, scenes: [
-    { first: () => log(2.5, [1, 2, 4], 6), make: drawLog },
-    { first: () => log(1.5, [2, 4, 5], 8), make: drawLog },
+    { first: () => log(3.5, [2, 4, 5], 7), make: drawLog },
+    { first: () => log(5.5, [2, 3, 6], 8), make: drawLog },
   ] },
   { id: "9-3-stretch", light: 0.58, scenes: [
     { first: () => four(1.5, 2.5, [4, 8, 2, 6]), make: drawFour },
-    { first: () => pair(6, 2, 4), make: (r) => pair(pick(r, [4, 6, 8, 9, 10]), ...pick(r, [[2, 4], [1, 3], [2, 3], [1, 4]])) },
+    { first: () => pair(7.5, 2, 4), make: drawPair },
   ] },
   { id: "9-3-catch", light: 0.66, scenes: [
-    { first: () => tempt(2, [2, 5, 8]), make: drawTempt },
-    { first: () => tempt(1.5, [2, 6, 9]), make: drawTempt },
+    { first: () => tempt(3.5, [2, 5, 8]), make: drawTempt },
+    { first: () => tempt(4.5, [2, 6, 9]), make: drawTempt },
   ] },
   { id: "9-4-meet", light: 0.75, scenes: [
     { first: () => solve(2.5, 8), make: drawSolve },
     { first: () => solve(4, 4.5), make: drawSolve },
   ] },
   { id: "9-4-stretch", light: 0.86, scenes: [
-    { first: () => shelf(2, 10, 2.5, 30), make: (r) => drawShelf(r, "swift") },
-    { first: () => shelf(2, 10, 2.5, 60), make: (r) => drawShelf(r, "heron") },
-    { first: () => shelf(1.5, 15, 2.5, 45, 19), make: drawRope },
+    { first: () => shelf(2, 10, 2.5, 30), make: drawShelf },
+    { first: () => shelf(2, 10, 2.5, 60), make: drawShelf },
+    { first: () => under(1.5, 15, 2.5, 46, 20), make: drawUnder },
   ] },
   { id: "9-4-catch", light: 1, scenes: [
     { first: () => findKnot(2.5, 8), make: (r) => drawKnot(r) },
@@ -321,7 +375,7 @@ export function freshSet(sc) {
   for (const id in sc.kites) lead[id] = sc.kites[id].lead;
   lead.nela = "";
   for (const [from, to] of sc.start || []) lead[to] = from;
-  return { lead, rules: {}, text: {}, pick: "", masts: sc.masts.map((m) => ({ w: m.w, h: m.h })) };
+  return { lead, rules: {}, text: {}, draft: {}, pick: "", masts: sc.masts.map((m) => ({ w: m.w, h: m.h })) };
 }
 
 /** Would a student who did nothing already have it? (Starts are never answers.) */
@@ -334,13 +388,58 @@ export function startsSolved(sc) {
   );
 }
 
-/** Put scene `i` of the level into the world: the authored numbers, or new ones. */
-export function setScene(w, i, fresh) {
+/** The set-up that wins, as one string: what a student who has seen a flight could copy. */
+export function answer(sc) {
+  const { d } = sc;
+  switch (sc.k) {
+    case "knot":
+      return `${d.h}`;
+    case "chain":
+      return `${d.first} ${d.w}`;
+    case "bar":
+      return `${d.w} ${d.h2}`;
+    case "list":
+      return `${d.h1} ${d.w2}`;
+    case "cloud":
+    case "log":
+    case "tempt":
+    case "pair":
+      return `${d.a}`;
+    case "four":
+      return `${d.a} ${d.b}`;
+    case "shelf": {
+      const p = far(d.a1, d.b, d.h);
+      const q = far(d.a2, 0, d.h);
+      return p > q ? `heron ${p}` : `swift ${q}`;
+    }
+    case "under":
+      return `${d.pick} ${d.up}`;
+    case "lantern":
+      return `${d.p} ${d.q}`;
+    case "great":
+      return `${d.r} ${d.w}`;
+  }
+  return `${d.w ?? d.a}`;
+}
+
+/**
+ * Put scene `i` of the level into the world: the authored numbers, or new ones.
+ * Numbers whose answer was just seen (w.old, written at every launch) never come straight back.
+ */
+export function setScene(w, i, fresh, was) {
   const spec = LEVELS[w.level].scenes[i];
+  const old = w.old[i] || [];
   w.si = i;
-  w.sc = fresh ? spec.make(() => rand(w)) : spec.first();
+  if (fresh || old.length) {
+    for (let n = 0; n < 60; n++) {
+      w.sc = spec.make(() => rand(w), was);
+      if (!old.includes(answer(w.sc))) break;
+    }
+  } else w.sc = spec.first();
   resetStretch(w);
 }
+/** The two newest answers a student has watched on this stretch. */
+export const remember = (old, sc) => [answer(sc), ...(old || []).filter((x) => x !== answer(sc))].slice(0, 2);
 export function resetStretch(w) {
   w.set = freshSet(w.sc);
   w.phase = w.sc.k === "free" ? "fly" : "set";
@@ -348,23 +447,11 @@ export function resetStretch(w) {
   w.silks = [];
   w.grab = -1;
 }
-/** One more bell notch with the same kites: the old gap no longer says how far to move. */
-export function newNotch(w) {
-  const spec = LEVELS[w.level].scenes[w.si];
-  // "The same kite" is its rate, whether the kite carries it or the student's ribbon will.
-  const key = (sc) => JSON.stringify([sc.k === "solve" ? sc.d.a : 0, ...Object.values(sc.kites).map((k) => [k.a, k.b])]);
-  const old = w.sc;
-  for (let i = 0; i < 400; i++) {
-    const sc = spec.make(() => rand(w));
-    if (key(sc) === key(old) && JSON.stringify(sc.d) !== JSON.stringify(old.d) && (!old.d.w || sc.d.w !== old.d.w)) return sc;
-  }
-  return spec.make(() => rand(w));
-}
 
 export function createWorld(level, seed) {
   const w = {
     rng: seed >>> 0, tick: 0, prevMask: 0, level, si: 0, sc: null, set: null, phase: "set", fly: null, silks: [], grab: -1,
-    misses: 0, all: 0, rung: [], end: 0, hold: 0, auto: null, fresh: 0, sky: [],
+    misses: 0, all: 0, flights: 0, old: {}, rung: [], end: 0, hold: 0, auto: null, fresh: 0, sky: [],
     p: { w: LEVELS[level].scenes[0].first().k === "free" ? 0.2 : -0.9, v: 0, face: 1, x: 0, y: 0, vx: 0, side: 1, ground: 1 },
   };
   setScene(w, 0, false);

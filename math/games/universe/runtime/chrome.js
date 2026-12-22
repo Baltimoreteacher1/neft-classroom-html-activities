@@ -241,7 +241,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .caption:not(.ori):not(.wren){padding-left:1.6cqw}
 .caption b{color:var(--gold);white-space:nowrap}
 .caption.ori b{color:var(--glow)}
-.prompt{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);background:linear-gradient(180deg,#1d4a61,#0b2a3a);border:2px solid var(--gold);border-radius:999px;padding:6px 20px;font-weight:700;font-size:clamp(13px,1.6cqw,16px);pointer-events:auto;cursor:pointer;color:var(--ink)}
+.prompt{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);background:linear-gradient(180deg,#1d4a61,#0b2a3a);border:2px solid var(--gold);border-radius:999px;padding:6px 20px;font-weight:700;font-size:clamp(14px,1.6cqw,16px);pointer-events:auto;cursor:pointer;color:var(--ink)}
 .toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(7,27,38,.92);border:1px solid var(--gold);border-radius:12px;padding:8px 18px;font-weight:700;color:var(--gold)}
 /* Touch controls */
 .touch{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:2cqw;pointer-events:none}

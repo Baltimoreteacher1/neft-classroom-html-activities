@@ -11,7 +11,7 @@ import { alpha, darken, lighten } from "../../runtime/palette.js";
 import { LEVELS } from "./levels.js";
 import { at, show, val } from "./math.js";
 import { Nela } from "./nela.js";
-import { basket, bell, board, DYE, foot, gate, goatBody, goatHead, heron, lantern, pole, roll, stake, swift, tag, vane, wide, word } from "./props.js";
+import { bell, board, DYE, foot, gate, goatBody, goatHead, heron, lantern, pole, stake, swift, tag, vane, wide, word } from "./props.js";
 import { stride } from "./rules.js";
 import { bake, bankCloud, bridgeLayer, driftCloud, farLayer, midLayer, nearLayer, shelfCloud, tones } from "./scenery.js";
 
@@ -20,7 +20,7 @@ const ROAD = 44; // how far below the parapet's cap she walks
 export const PREVIEW = 2.4;
 const TAU = Math.PI * 2;
 const BODY = { heron: 0.72, swift: 0.74, long: 0.8 };
-const KNOWN = ["cloud", "bar", "list", "knot", "log", "four", "pair", "tempt"]; // bells that carry a whole pair
+const KNOWN = ["cloud", "bar", "list", "knot", "under", "log", "four", "pair", "tempt"]; // bells that carry a whole pair
 
 export class Stage {
   title = { x: 0, y: 0 };
@@ -36,6 +36,9 @@ export class Stage {
   lit = 0;
   wonAt = -99;
   sat = -99;
+  pealed = 0;
+  /** Where the board of rates ends, right and below. */
+  board = { r: 0, b: 0 };
 
   reset(level = this.level) {
     if (level !== this.level) bake.clear();
@@ -52,6 +55,7 @@ export class Stage {
     this.kites = {};
     this.wonAt = this.sat = -99;
     this.doneAt = undefined;
+    this.pealed = 0;
   }
   pose(shot) {
     this.title.x = shot.X(PREVIEW);
@@ -192,12 +196,13 @@ export class Stage {
       const x1 = Math.min(W + 40, shot.X(sc.cloud[1]) + 34);
       this.soft("bank", ctx, shot, x0, D + 26, x1 - x0, Math.max(80, D + 20), bankCloud);
     }
-    this.scale(ctx, w, shot, live);
     const hb = Math.max(0, ...Object.values(sc.kites).map((k) => val(k.b)));
     if (hb) {
       const s = gate(hb * shot.K, c.stone, c.roof);
       ctx.drawImage(s.img, shot.X(0) - 41, D - hb * shot.K - 29, s.w, s.h);
     }
+    // After the gatehouse, so its roof never covers a number.
+    this.scale(ctx, w, shot, live);
     if (sc.k === "call") this.vane(ctx, w, shot, g);
     this.rails(ctx, w, shot, g);
     this.silks(ctx, w, shot, t);
@@ -208,10 +213,10 @@ export class Stage {
       ctx.fillRect(0, D - 8 + way.h - 1, W, H - (D - 8 + way.h) + 2);
     }
     this.posts(ctx, w, shot, g);
-    if (sc.rope) this.rope(ctx, w, shot, t);
     this.goat(ctx, w, shot, t, calm);
     this.masts(ctx, w, shot, t, g);
     this.gaps(ctx, w, shot, t);
+    if (sc.k === "great" && w.phase === "won") this.peal(ctx, w, shot, t, g);
     this.people(ctx, w, shot, t, dt, g);
     this.tags(ctx, w, shot, g);
     if (!g.lowfx && !shot.stack && g.mode !== "panel") {
@@ -427,24 +432,6 @@ export class Stage {
     ctx.fillRect(x - 1.5, y, 1.6, shot.deck - y + 4);
     putAt(ctx, vane(), x, y, 0.9, 0.9);
   }
-  rope(ctx, w, shot, t) {
-    const x = shot.X(w.sc.rope);
-    const sway = motion.calm ? 0 : Math.sin(t * 1.3) * 3;
-    ctx.lineCap = "round";
-    for (const [lw, tone] of [[7, "#4a2d14"], [4, "#e6c88a"]]) {
-      ctx.strokeStyle = tone;
-      ctx.lineWidth = lw;
-      ctx.beginPath();
-      ctx.moveTo(x, shot.Y(w.sc.shelf) - 4);
-      ctx.quadraticCurveTo(x + sway * 2, shot.deck - 80, x + sway, shot.deck + 6);
-      ctx.stroke();
-    }
-    ctx.fillStyle = DYE.heron;
-    ctx.beginPath();
-    ctx.arc(x + sway, shot.deck + 8, 7, 0, TAU);
-    ctx.fill();
-  }
-
   goat(ctx, w, shot, t, calm) {
     if (!["free", "cloud", "shelf", "log"].includes(w.sc.k)) return;
     const s = 0.66;
@@ -530,6 +517,32 @@ export class Stage {
       if (held) this.arrows(ctx, x, shot.Y(top), m);
     });
   }
+  /** The last silk is hung with a bell at every post, and they ring one after another. */
+  peal(ctx, w, shot, t, g) {
+    const l = w.fly?.ls?.long;
+    if (!l) return;
+    const n = w.set.masts[0].w;
+    for (let i = 1; i <= n; i++) {
+      const age = t - this.wonAt - 0.5 - (i - 1) * 0.24;
+      if (age < 0 && !motion.calm) break;
+      if (i > this.pealed) {
+        this.pealed = i;
+        this.note(g.audio, i / n);
+      }
+      // Every few seconds the whole line rings again.
+      const u = motion.calm ? 9 : age % 5;
+      const x = shot.X(i);
+      const y = shot.Y(at(l, i));
+      const k = 0.62 * (motion.calm ? 1 : outBack(clamp01(age / 0.35), 1.6));
+      const s = bell("any");
+      pool(ctx, x, y, 40, "#ffd772", 0.45 + 0.5 * Math.max(0, 1 - u));
+      ctx.save();
+      ctx.translate(x, y - 20 * k);
+      ctx.rotate(u < 2.4 ? Math.sin(u * 15) * 0.5 * Math.exp(-u * 1.7) : 0);
+      ctx.drawImage(s.img, -26 * k, -8 * k, s.w * k, s.h * k);
+      ctx.restore();
+    }
+  }
   /** Which ways a held mast goes. */
   arrows(ctx, x, y, m) {
     const tri = (dx, dy) => {
@@ -591,8 +604,8 @@ export class Stage {
   people(ctx, w, shot, t, dt, g) {
     const { sc, fly, p } = w;
     const calm = motion.calm;
-    const flying = !!fly?.ls;
-    const drag = w.phase === "drag" || (w.phase === "over" && fly && !fly.ls);
+    const flying = !!fly?.ls && !fly.landed;
+    const drag = w.phase === "drag" || (w.phase === "over" && !!fly && !fly.ls);
     const x = shot.X(p.w);
     const joy = t - this.wonAt < 1.8 && Math.abs(p.vx) < 0.2;
     const sitting = drag && this.sat > 0;
@@ -619,7 +632,7 @@ export class Stage {
       k.s += (to.s - k.s) * (calm ? 1 : ease(7, dt));
       const vx = dt ? (k.x - px) / dt : 0;
       k.dir += (Math.max(-0.3, Math.min(0.3, vx * 0.0011)) - k.dir) * ease(6, dt || 0.016);
-      if (goal || w.phase === "set") spots.push({ id, k, goal });
+      if (goal || w.phase === "set" || fly?.landed) spots.push({ id, k, goal });
     });
     const gone = sc.shelf && fly?.lost;
     const hand = this.nela.hand;
@@ -650,7 +663,6 @@ export class Stage {
       ctx.globalAlpha = 1;
     }
     this.nela.draw(ctx, { x, y: shot.deck + ROAD - 6, s: S, face: pose === "drag" || sitting ? 1 : p.face, t, pose, calm, up }, dt);
-    if (sc.silk) this.basket(ctx, w, shot, g);
   }
   kite(ctx, { id, k, goal }, S, t, calm, x) {
     const sway = calm ? 0 : Math.sin(t * 2.1 + (id === "swift" ? 1.4 : 0)) * 0.05;
@@ -696,18 +708,6 @@ export class Stage {
     }
     putAt(ctx, id === "heron" ? heron() : swift(), k.x, k.y, s, s, rot);
   }
-  /** Rolls left in the basket: one for each post of silk not yet given to a peg. */
-  basket(ctx, w, shot) {
-    const { sc, set } = w;
-    const left = sc.silk - set.masts.reduce((n, m) => n + m.w, 0);
-    const x = shot.stack ? 4 : 8;
-    const y = shot.deck + 4;
-    const B = basket();
-    const R = roll();
-    for (let i = 0; i < left; i++) ctx.drawImage(R.img, x + 6 + (i % 5) * 9.6, y - 14 - Math.floor(i / 5) * 14, R.w * 0.8, R.h * 0.8);
-    ctx.drawImage(B.img, x, y, B.w * 0.62, B.h * 0.7);
-  }
-
   // ---------- words in the world ----------
   tags(ctx, w, shot, g) {
     if (g.mode === "title" || g.mode === "done") return;
@@ -719,11 +719,35 @@ export class Stage {
       const right = x + 15 + tw < shot.W - g.camera.cover.r;
       const x0 = right ? x + 15 : x - 15 - tw;
       let y = Math.min(bellY + 25, shot.deck - 32);
-      // Two bells close together: the second one's tag goes above it.
-      if (taken.some((o) => x0 < o[0] + o[2] && o[0] < x0 + tw && Math.abs(y - o[1]) < 34)) y = bellY - 22;
+      // A tag never covers another: above the bell, then farther out, until there is room.
+      const hit = (v) => taken.some((o) => x0 < o[0] + o[2] && o[0] < x0 + tw && Math.abs(v - o[1]) < 32);
+      const spots = [y, bellY - 22, bellY - 54, bellY + 57, bellY - 86].filter((v) => v > 16 && v < shot.deck - 20);
+      y = spots.find((v) => !hit(v)) ?? y;
       taken.push([x0, y, tw]);
       tag(ctx, text, right ? x + 15 : x - 15, y, 18, edge, right ? 0 : 1);
     };
+    if (sc.show && w.phase === "set")
+      for (const id in sc.show)
+        for (let i = sc.wl; i <= sc.show[id]; i += sc.wl) {
+          const l = sc.kites[id];
+          const x = shot.X(i);
+          const y = shot.Y(at(l, i));
+          ctx.fillStyle = "#fff4d6";
+          ctx.strokeStyle = "#0a2a36";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, TAU);
+          ctx.fill();
+          ctx.stroke();
+          // The upper silk is named on its upper side, the lower one below.
+          const text = g.t("tagAt", { w: n(i), h: n(at(l, i)) });
+          const above = id === "heron";
+          const tx = x + (above ? -4 : 8);
+          const ty = y + (above ? -20 : 22);
+          const tw = wide(ctx, text, 18) + 26;
+          taken.push([above ? tx - tw : tx, ty, tw]);
+          tag(ctx, text, tx, ty, 18, DYE[id], above ? 1 : 0);
+        }
     sc.masts.forEach((m, i) => {
       const p = g.ghost?.mast === i ? g.ghost : set.masts[i];
       const x = shot.X(p.w);
@@ -742,25 +766,37 @@ export class Stage {
         put(KNOWN.includes(sc.k) || sc.k === "free" ? g.t("tagAt", { w: n(p.w), h: n(p.h + b.up) }) : g.t("tagBell", { h: n(p.h + b.up) }), x, y, DYE[b.who] || "#f2b84b");
       }
     });
-    if (sc.show && w.phase === "set")
-      for (const id in sc.show)
-        for (let i = sc.wl; i <= sc.show[id]; i += sc.wl) {
-          const l = sc.kites[id];
-          const x = shot.X(i);
-          const y = shot.Y(at(l, i));
-          ctx.fillStyle = "#fff4d6";
-          ctx.strokeStyle = "#0a2a36";
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.arc(x, y, 5, 0, TAU);
-          ctx.fill();
-          ctx.stroke();
-          // The upper silk is named on its upper side, the lower one below.
-          const text = g.t("tagAt", { w: n(i), h: n(at(l, i)) });
-          const above = id === "heron";
-          tag(ctx, text, x + (above ? -4 : 8), y + (above ? -20 : 22), 18, DYE[id], above ? 1 : 0);
-        }
-    if (sc.shelf) tag(ctx, g.t("sShelf", { h: n(sc.shelf) }), Math.min(shot.X(sc.W), shot.W - g.camera.cover.r - 6), shot.Y(sc.shelf) - 20, 18, "#8fe0d4", 1);
+    if (sc.shelf) {
+      // In the white, clear of any bell; under it only when the board of rates is in the way.
+      const text = g.t("sShelf", { h: n(sc.shelf) });
+      const right = Math.min(shot.X(sc.W), shot.W - g.camera.cover.r - 6);
+      const y = shot.Y(sc.shelf);
+      const boxed = right - wide(ctx, text, 18) - 26 < this.board.r && y - 36 < this.board.b;
+      tag(ctx, text, right, y + (boxed ? 24 : -20), 18, "#8fe0d4", 1);
+    }
+    // Lesson 9-1's two names ride along with the two things they name, and trade places when the kite leads.
+    if (LEVELS[w.level].id.startsWith("9-1") && w.fly && !w.fly.landed) {
+      const led = !w.fly.ls;
+      const x = shot.X(w.p.w);
+      const h = led ? w.fly.h : Math.max(...Object.values(w.fly.ls).map((l) => at(l, w.p.w)));
+      const y = Math.max(40, shot.Y(h));
+      // On a phone the word "variable" is left to Nela's own line; the tags have to fit beside her.
+      const name = (key) => (shot.stack ? g.t(key).replace(/ ?variable ?/, "") : g.t(key));
+      const edge = shot.W - g.camera.cover.r - 6;
+      if (led || shot.deck - y > 60) {
+        // Tied on the string itself, and never past the edge of the picture.
+        const text = name(led ? "varInH" : "varOut");
+        const tw = wide(ctx, text, 18) + 26;
+        const lx = Math.max(shot.X(0) + 6, Math.min(edge - tw, x + 8));
+        const clear = (v) => !taken.some((o) => lx < o[0] + o[2] && o[0] < lx + tw && Math.abs(v - o[1]) < 32);
+        const mid = led ? y - 54 : (shot.deck + y) / 2;
+        tag(ctx, text, lx, [0, -34, 34, -68, 68].map((d) => mid + d).find(clear) ?? mid, 18, "#f2b84b", 0);
+      }
+      const text = name(led ? "varOutW" : "varIn");
+      const tw = wide(ctx, text, 18) + 26;
+      const right = x + 34 + tw < edge;
+      tag(ctx, text, right ? x + 34 : x - 34, shot.deck + ROAD - 22, 18, "#8fe0d4", right ? 0 : 1);
+    }
     if (sc.k === "call") {
       const text = g.t("tagVane");
       tag(ctx, text, shot.X(sc.W) + 12, shot.Y(sc.vane) - 38, 18, "#8fb0b2", 1);
@@ -776,7 +812,7 @@ export class Stage {
     const y = shot.stack ? 6 : g.view.mode === "side" ? 8 : 62;
     const size = 18;
     if (sc.log) {
-      const cell = 46;
+      const cell = 50;
       const lab = Math.max(wide(ctx, g.t("sAcross"), size), wide(ctx, g.t("sUp"), size)) + 22;
       const bw = Math.max(lab + sc.log.length * cell + 14, wide(ctx, g.t("sLog"), size) + 36);
       const s = board(bw, 98, true);
@@ -803,18 +839,19 @@ export class Stage {
         if (id === "long" || (sc.k === "solve")) continue;
         lines.push([id, g.kiteLine(id)]);
       }
-    if (sc.silk) lines.push(["roll", g.t("sSilk", { n: n(sc.silk) })]);
     if (!lines.length || sc.k === "free") return;
     const room = shot.W - g.camera.cover.r - x - 18;
     const bw = Math.min(room, Math.max(...lines.map(([id, s]) => wide(ctx, s, size) + (id ? 30 : 0))) + 34);
     const bh = lines.length * 25 + 18;
     const s = board(bw, bh, !!sc.asks);
     // Where a white shelf hangs low in the sky, the board steps down under the road's edge instead.
+    this.board.r = x + bw;
+    this.board.b = y + bh;
     ctx.drawImage(s.img, x, y, s.w, s.h);
     lines.forEach(([id, text], i) => {
       const ly = y + 28 + i * 25;
       let lx = x + 20;
-      if (id && id !== "roll") {
+      if (id) {
         ctx.fillStyle = DYE[id];
         ctx.strokeStyle = "#fff1cf";
         ctx.lineWidth = 1.6;
@@ -826,11 +863,8 @@ export class Stage {
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-      } else if (id) {
-        const R = roll();
-        ctx.drawImage(R.img, lx + 2, ly - 11, R.w * 0.8, R.h * 0.8);
+        lx += 28;
       }
-      if (id) lx += 28;
       word(ctx, text, lx, ly, size, sc.asks ? "#24323f" : "#fff4d6", 0);
     });
   }

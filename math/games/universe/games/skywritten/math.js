@@ -78,7 +78,7 @@ const flat = (e) => Object.values(e.k).every((f) => f[0] === 0);
  * Read a typed equation as a linear rule for `me` (the follower's letter).
  * @param {string} text @param {string} me @param {string[]} letters what this ribbon knows
  * @returns {{ rule?: {a: number[], b: number[]}, lead?: string, error?: string }}
- *   error: "empty" | "equals" | "letter" | "read" | "two" | "self"
+ *   error: "empty" | "equals" | "letter" | "read" | "two" | "self" | "const"
  */
 export function parseRule(text, me, letters) {
   const s = String(text).toLowerCase().replace(/\s+/g, " ").trim();
@@ -114,6 +114,8 @@ export function parseRule(text, me, letters) {
     if (t.o === "-") return scale(atom(), [-1, 1]);
     return bad();
   };
+  // "h/w = 2.5" says the same as h = 2.5w wherever there is a w to divide by.
+  let under = null;
   const times = (p, q) => (flat(p) ? scale(q, p.c) : flat(q) ? scale(p, q.c) : bad());
   const product = () => {
     let e = atom();
@@ -126,7 +128,12 @@ export function parseRule(text, me, letters) {
       } else if (t.o === "/") {
         i++;
         const q = atom();
-        if (!flat(q) || q.c[0] === 0) bad();
+        if (!flat(q)) {
+          if (under || q.c[0]) bad();
+          under = { q, side: i };
+          return e;
+        }
+        if (q.c[0] === 0) bad();
         e = scale(e, div([1, 1], q.c));
       } else {
         // "2 5" is not twenty-five and not ten: a number never sits right after a number.
@@ -145,10 +152,21 @@ export function parseRule(text, me, letters) {
     return e;
   };
   try {
-    const left = sum();
+    // A letter under the bar has to be the end of its side, with only a number across from it.
+    const side = () => {
+      const from = i;
+      const e = sum();
+      const mine = under && under.side > from;
+      if (mine && (under.side !== i || e.c[0] || toks.slice(from, i).some((t) => t.o === "+" || t.o === "-"))) bad();
+      return mine ? { e, q: under.q } : { e };
+    };
+    const p = side();
     if (toks[i++]?.o !== "=") bad();
-    const right = sum();
+    const o = side();
     if (i !== toks.length) bad();
+    if ((p.q && !flat(o.e)) || (o.q && !flat(p.e))) bad();
+    const left = o.q ? scale(o.q, p.e.c) : p.e;
+    const right = p.q ? scale(p.q, o.e.c) : o.e;
     const all = plus(left, scale(right, [-1, 1]));
     const mine = all.k[me];
     if (!mine || mine[0] === 0) return { error: "self" };
@@ -156,7 +174,9 @@ export function parseRule(text, me, letters) {
     if (others.length > 1) return { error: "two" };
     const f = div([-1, 1], mine);
     const lead = others[0] || "";
-    const rule = { a: lead ? mul(all.k[lead], f) : [0, 1], b: mul(all.c, f) };
+    // "h = 20" answers nobody: a kite needs a leader's letter.
+    if (!lead) return { error: "const" };
+    const rule = { a: mul(all.k[lead], f), b: mul(all.c, f) };
     for (const v of [...rule.a, ...rule.b]) if (!Number.isSafeInteger(v) || Math.abs(v) > LIMIT) return { error: "read" };
     return { rule, lead };
   } catch {

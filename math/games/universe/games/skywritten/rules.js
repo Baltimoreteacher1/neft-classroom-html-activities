@@ -6,7 +6,7 @@
 
 import { IN, q, rand } from "../../runtime/sim.js";
 import { at, chain, hits, parseRule, val } from "./math.js";
-import { LEVELS, newNotch, resetStretch, setScene } from "./levels.js";
+import { LEVELS, remember, setScene } from "./levels.js";
 
 export const STAND = -0.9; // where the kites wait, a step before post 0
 const REACH = 0.62; // how close, in steps, Nela has to be to a mast
@@ -25,7 +25,7 @@ export function lines(sc, set) {
     const r = rule(id);
     if (!r || seen.includes(id)) return null;
     const lead = set.lead[id];
-    if (lead === "nela" || lead === "sky") return { a: r.a, b: r.b };
+    if (lead === "nela") return { a: r.a, b: r.b };
     const up = lead && lead !== "vane" ? find(lead, [...seen, id]) : null;
     return up && chain(r, up);
   };
@@ -51,8 +51,17 @@ export function dragged(sc, set) {
   return id ? null : { kite: set.lead.nela, k };
 }
 
+/** The first bell or peg still where the student found it, or -1. Starts are never right. */
+export const untouched = (sc, set) => sc.masts.findIndex((m, i) => (m.mw || m.mh) && set.masts[i].w === m.w && set.masts[i].h === m.h);
+
 /** What still has to be set before a walk: a string key, or "" when ready. */
 export function missing(sc, set) {
+  const need = unset(sc, set);
+  if (need) return need;
+  const i = untouched(sc, set);
+  return i < 0 ? "" : sc.masts[i].peg ? "needPeg" : "needPlace";
+}
+function unset(sc, set) {
   if (sc.choose && !set.pick) return "needPick";
   if (sc.write && !sc.write.some((id) => set.rules[id])) return "needRule";
   if (sc.write && !sc.some && sc.write.some((id) => !set.rules[id])) return "needBoth";
@@ -78,19 +87,19 @@ export function judge(sc, set) {
   const M = set.masts;
   if (dragged(sc, set)) return { ok: false, key: "whyDragged" };
   if (!ids.length) return { ok: false, key: "whyStill" };
-  if (sc.k === "shelf" || sc.k === "rope") {
+  if (sc.k === "shelf") {
     const id = set.pick;
     const peg = M[0].w;
     if (at(ls[id], peg) > sc.shelf + 1e-9) return { ok: false, key: "whyWhite", tag: peg === sc.shelf * val(ls[id].a) ? "op-multiplied-instead-of-divided" : undefined };
-    if (sc.rope) return peg >= sc.rope ? { ok: true, key: "ropeOk" } : { ok: false, key: "whyRopeShort" };
     const mine = limit(sc.kites[id], sc.shelf);
     const best = Math.max(...Object.values(sc.kites).map((k) => limit(k, sc.shelf)));
     if (peg < mine) return { ok: false, key: "whyRoom" };
     return mine === best ? { ok: true, key: "shelfOk" } : { ok: false, key: "whyOther" };
   }
+  if (sc.k === "under" && at(ls[ids[0]], M[0].w) > sc.shelf + 1e-9) return { ok: false, key: "whyWhiteBell" };
   if (sc.k === "lantern") {
     const short = sc.masts.findIndex((m, i) => at(ls[m.peg], M[i].w) < m.reach);
-    if (short < 0) return { ok: true, key: "lanternOk" };
+    if (short < 0) return sc.masts.some((m, i) => at(ls[m.peg], M[i].w - 1) >= m.reach) ? { ok: false, key: "whyFar" } : { ok: true, key: "lanternOk" };
     return { ok: false, key: at(ls[sc.masts[short].peg], M[short].w + 1) >= sc.masts[short].reach ? "whyRail" : "whyLow" };
   }
   if (sc.k === "great") {
@@ -99,34 +108,46 @@ export function judge(sc, set) {
       const plus = val(r.a) === d.a + d.b && !r.b[0];
       return { ok: false, key: plus ? "whyRibbonAdd" : "whyRibbon", tag: plus ? "op-added-instead-of-multiplied" : undefined };
     }
+    if (at(ls.long, M[0].w - 1) >= sc.masts[0].reach) return { ok: false, key: "whyFarOne" };
     return at(ls.long, M[0].w) >= sc.masts[0].reach ? { ok: true, key: "greatOk" } : { ok: false, key: at(ls.long, M[0].w + 1) >= sc.masts[0].reach ? "whyRail" : "whyLow" };
   }
   const need = [];
   sc.masts.forEach((m, i) => m.bells.forEach((b) => b.need && need.push({ m: { w: M[i].w, h: M[i].h }, b, i })));
   const silent = need.filter(({ m, b }) => !ids.some((id) => rings(ls[id], id, m, b)));
   if (sc.k === "cloud" && M.some((m) => m.w < sc.cloud[0] || m.w > sc.cloud[1])) return { ok: false, key: "whyOutside" };
-  if (sc.asks && !silent.length && !sc.asks.every((a, i) => (a.w === undefined || M[i].w === a.w) && (a.h === undefined || M[i].h === a.h)))
-    return { ok: false, key: "whyList" };
-  if (!silent.length) return { ok: true, key: `${sc.k}Ok`, vars: { chain: ids.length > 1 && ids.some((id) => set.lead[id] !== "nela") } };
-  return { ok: false, ...why(sc, set, ls, ids, silent, need.length) };
+  if (!silent.length) {
+    // Two pairs, two bells: either bell may take either pair.
+    const fits = (a, m) => (a.w === undefined || m.w === a.w) && (a.h === undefined || m.h === a.h);
+    if (sc.asks && !(fits(sc.asks[0], M[0]) && fits(sc.asks[1], M[1])) && !(fits(sc.asks[0], M[1]) && fits(sc.asks[1], M[0]))) return { ok: false, key: "whyList" };
+    // A bell can ring by luck; the rule still has to be this kite's own.
+    if (sc.k === "solve" && (val(set.rules.heron.a) !== d.a || set.rules.heron.b[0])) return { ok: false, key: "whyRate" };
+    const one = ids.find((id) => need.every(({ m, b, i }) => rings(ls[id], id, m, b, i)));
+    if (sc.k === "pair" && !one) return { ok: false, key: "whyTwoSilks" };
+    return { ok: true, key: `${sc.k}Ok`, vars: { chain: sc.k === "pair" && set.lead[one] !== "nela" } };
+  }
+  return { ok: false, ...why(sc, set, ls, ids, silent, need) };
 }
 
 /** Name the slip when the set-up shows it; otherwise say only where the kite went. */
-function why(sc, set, ls, ids, silent, total) {
+function why(sc, set, ls, ids, silent, need) {
   const d = sc.d;
+  const total = need.length;
   const { m, b } = silent[0];
   const h = m.h + b.up;
   if (sc.write) {
     const rs = sc.write.map((id) => set.rules[id]).filter(Boolean);
     const rates = sc.k === "four" ? [d.a, d.b] : [d.a];
-    // h = w + 2: the first bell rings and the rest do not.
-    if (rs.some((r) => val(r.a) === 1 && r.b[0] > 0)) return { key: silent.length < total ? "whyAddFirst" : "whyAdd", tag: "op-added-instead-of-multiplied" };
+    // h = w + 2 can ring one bell. Say "the first" only when it was the first.
+    const first = need.reduce((p, n) => (n.m.w < p.m.w ? n : p));
+    const some = silent.includes(first) ? "whyAddSome" : "whyAddFirst";
+    if (rs.some((r) => val(r.a) === 1 && r.b[0] > 0)) return { key: silent.length < total ? some : "whyAdd", tag: "op-added-instead-of-multiplied" };
     if (rs.some((r) => !r.b[0] && r.a[0] && rates.some((a) => Math.abs(val(r.a) - 1 / a) < 1e-9))) return { key: "whyFlip", tag: "ratio-inverted" };
     if (sc.k === "solve" && rs.some((r) => val(r.a) === d.a && !r.b[0])) {
       const w = silent[0].m.w;
       if (w === d.h - d.a) return { key: "whyPostMinus" };
       return { key: over(ls, ids, b, m, h) ? "whyOver" : "whyUnder" };
     }
+    if (sc.k === "solve" && rs.some((r) => val(r.a) !== d.a || r.b[0])) return { key: "whyRateMiss" };
     if (silent.length < total) return { key: "whySome" };
     return { key: over(ls, ids, b, m, h) ? "whyOver" : "whyUnder" };
   }
@@ -156,6 +177,8 @@ function launch(w, events) {
   w.auto = null;
   w.p.v = 0;
   w.p.face = 1;
+  w.flights++;
+  w.old[w.si] = remember(w.old[w.si], sc);
   if (back) {
     // The gust picks the kite's height, and Nela answers it.
     const g = Math.max(2, Math.min(5, Math.floor(sc.W / back.k)));
@@ -198,6 +221,8 @@ function settle(w, events, res = judge(w.sc, w.set)) {
   const last = w.si === LEVELS[w.level].scenes.length - 1;
   w.phase = res.ok ? "won" : "over";
   if (res.ok) {
+    // At a peg the string is reeled in: the way onward is not part of the flight.
+    if (w.sc.shelf || pegs(w.sc).length) w.fly.landed = 1;
     w.rung.push(w.si);
     w.misses = 0;
   } else {
@@ -228,21 +253,25 @@ function step(w, mask, prev, events) {
   const s = stride(sc);
   const from = p.w;
   if (w.phase === "drag") return drag(w, events);
+  // The first flight of a level is unhurried. After that she runs the way she already
+  // knows, and she always runs when nothing is flying.
+  const known = w.phase === "fly" && w.flights > 1;
   let dir = (mask & IN.RIGHT ? 1 : 0) - (mask & IN.LEFT ? 1 : 0);
   if (w.grab >= 0) return push(w, mask, prev, events);
-  let fast = 1;
+  let fast = w.phase === "set" ? 2 : w.phase === "won" ? 2.6 : known ? 1.6 : 1;
   if (w.auto !== null) {
     if (dir) w.auto = null;
     else {
       const d = w.auto - p.w;
-      if (Math.abs(d) < pace(sc) * 3) {
+      if (Math.abs(d) < pace(sc) * 6) {
         p.w = q(w.auto);
         w.auto = null;
         p.v = 0;
+        // The last stride of a launched walk still goes through the bells below.
         events.push({ type: "there" });
       } else {
         dir = Math.sign(d);
-        fast = 3;
+        fast = w.phase === "fly" ? 3 : 6;
       }
     }
   }
@@ -253,11 +282,12 @@ function step(w, mask, prev, events) {
   const left = flying ? 0 : STAND * s;
   let to = Math.max(left, Math.min(rightEdge(w), p.w + p.v));
   // A walk to a peg or a bell ends exactly there, so the last bell is never half passed.
+  if (w.phase === "fly" && sc.k !== "free" && from < w.fly.end) to = Math.min(to, w.fly.end);
   to = q(to);
   if (to === from) p.v = 0;
   p.w = to;
   p.vx = q((to - from) / (pace(sc) || 1));
-  if (!flying || to === from) return;
+  if (!flying || w.fly?.landed || to === from) return onOut(w, to, events);
   const f = w.fly || (w.fly = { ls: lines(sc, w.set), max: 0, end: finish(sc, w.set), done: [], lost: 0 });
   pass(w, from, to, events);
   f.max = Math.max(f.max, to);
@@ -273,7 +303,10 @@ function step(w, mask, prev, events) {
       }
     } else if (to >= f.end - 1e-9) settle(w, events);
   }
-  if ((w.phase === "won" || sc.k === "free") && to >= sc.W + s) onward(w, events);
+  onOut(w, to, events);
+}
+function onOut(w, to, events) {
+  if ((w.phase === "won" || (w.phase === "fly" && w.sc.k === "free")) && to >= w.sc.W + stride(w.sc)) onward(w, events);
 }
 
 function onward(w, events) {
@@ -287,6 +320,7 @@ function onward(w, events) {
   // The silk of this stretch stays in the far sky.
   for (const id in w.fly.ls) w.sky.push({ id, a: val(w.fly.ls[id].a), b: val(w.fly.ls[id].b), W: w.sc.W, top: w.sc.top });
   setScene(w, w.si + 1, w.fresh);
+  w.misses = 0;
   w.p.w = STAND * stride(w.sc);
   w.p.v = 0;
   events.push({ type: "stretch", i: w.si });
@@ -321,7 +355,6 @@ export function place(w, i, x, h) {
   if (spec.mw) {
     const g = snapW(sc);
     let t = Math.max(g, Math.min(sc.W, Math.round(x / g) * g));
-    if (sc.silk) t = Math.min(t, sc.silk - set.masts.reduce((n, o, j) => n + (j === i ? 0 : o.w), 0));
     if (spec.peg || !set.masts.some((o, j) => j !== i && o.w === t)) m.w = t;
   }
   if (spec.mh) {
@@ -352,7 +385,7 @@ function push(w, mask, prev, events) {
   const dx = (go(IN.RIGHT) ? 1 : 0) - (go(IN.LEFT) ? 1 : 0);
   const dy = (go(IN.UP) ? 1 : 0) - (go(IN.DOWN) ? 1 : 0);
   if (dx || dy) {
-    const moved = nudge(w, i, dx, dy * (w.hold > 90 ? 2 : 1));
+    const moved = nudge(w, i, dx, dy * (w.hold > 54 ? 4 : 1));
     if (dx) p.face = dx;
     events.push({ type: moved ? (dx ? "shove" : "hoist") : "stuck" });
   }
@@ -413,6 +446,7 @@ function apply(w, a, events) {
       break;
     case "rule": {
       const own = { heron: "h", swift: "s", long: "s" }[a.kite];
+      if (w.phase !== "set") break;
       const r = parseRule(a.text, own, sc.letters);
       if (r.error) {
         delete set.rules[a.kite];
@@ -421,7 +455,7 @@ function apply(w, a, events) {
       }
       set.rules[a.kite] = r.rule;
       set.text[a.kite] = a.text;
-      set.lead[a.kite] = { w: "nela", h: "heron", s: "swift", "": "sky" }[r.lead];
+      set.lead[a.kite] = { w: "nela", h: "heron", s: "swift" }[r.lead];
       break;
     }
     case "pick":
@@ -430,6 +464,13 @@ function apply(w, a, events) {
     case "stand":
       w.auto = STAND * stride(sc);
       w.grab = -1;
+      break;
+    case "goto":
+      w.auto = q(Math.max(STAND * stride(sc), set.masts[a.mast].w - stride(sc) * 0.42));
+      break;
+    case "draft":
+      // What is on the ribbons when the stand closes is still there when it opens.
+      set.draft = { ...a.text };
       break;
     case "travel":
       w.p.w = q(a.x);
@@ -443,44 +484,37 @@ function apply(w, a, events) {
       break;
     case "down":
       if (w.phase === "over") {
-        const kept = { set: { ...set }, silks: Object.values(w.fly?.ls || {}) };
-        const two = w.misses >= 2;
-        const notch = !two && sc.masts.some((m) => m.mw || m.mh) && sc.k !== "cloud" && sc.k !== "lantern";
-        if (two) {
-          setScene(w, w.si, true);
-          w.misses = 0;
-        } else {
-          if (notch) w.sc = newNotch(w);
-          resetStretch(w);
-          // The cord and the ribbon are where the student left them; only the bell moved.
-          w.set.lead = kept.set.lead;
-          w.set.rules = kept.set.rules;
-          w.set.text = kept.set.text;
-          w.set.pick = kept.set.pick;
-          if (!notch) w.set.masts = kept.set.masts;
-          // The silk stays up as a graph, except where the graph would do the solving (clouds and 9-4).
-          if (!sc.cloud && LEVELS[w.level].id < "9-4") w.silks = kept.silks;
-        }
-        events.push({ type: "down", changed: two ? 2 : notch ? 1 : 0 });
+        const { lead } = set;
+        const ls = Object.values(w.fly?.ls || {});
+        const reads = sc.k === "list";
+        setScene(w, w.si, true, reads ? sc.d : undefined);
+        // The cord stays where the student tied it. Only the torn list keeps its silk too:
+        // there, reading new pairs off a graph is the lesson. Anywhere else it would be the answer.
+        if (sc.tie) w.set.lead = lead;
+        if (reads) w.silks = ls;
+        events.push({ type: "down", graph: reads ? 1 : 0 });
+        w.p.w = Math.min(w.p.w, w.sc.W);
+        w.auto = STAND * stride(w.sc);
       }
-      w.p.w = Math.min(w.p.w, w.sc.W);
-      w.auto = null;
       break;
     case "walk":
-      w.auto = w.phase === "won" || sc.k === "free" ? sc.W + stride(sc) * 1.05 : w.fly.end;
+      if (w.fly || sc.k === "free") w.auto = w.phase === "won" || sc.k === "free" ? sc.W + stride(sc) * 1.05 : w.fly.end;
+      break;
+    case "known":
+      // Coming back to a level: answers already watched are never dealt again.
+      w.old = a.old;
       break;
     case "again":
-      // Someone looked ahead and came back: the same idea with other numbers.
-      w.rng = (w.rng + 7919 * a.salt) >>> 0;
-      setScene(w, w.si, true);
-      w.misses = 1;
-      w.p.w = STAND * stride(w.sc);
-      break;
     case "renumber":
+      // a.old: every answer watched so far; a.salt never repeats (game.js keeps count).
       w.rng = (w.rng + 7919 * (a.salt || 1)) >>> 0;
       rand(w);
       w.fresh = 1;
+      if (a.old) w.old = a.old;
       setScene(w, w.si, true);
+      w.misses = a.type === "again" ? 1 : 0;
+      w.auto = null;
+      w.p.v = 0;
       w.p.w = w.sc.k === "free" ? 0.2 : STAND * stride(w.sc);
       break;
   }

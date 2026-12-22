@@ -33,8 +33,8 @@ export function answers(sc) {
       return [d.a, d.b];
     case "shelf":
       return Object.values(sc.kites).map((k) => limit(k, sc.shelf));
-    case "rope":
-      return [];
+    case "under":
+      return [d.up];
     case "lantern":
       return [d.p, d.q];
     case "great":
@@ -77,8 +77,13 @@ export function hintLines({ sc, lang, say }) {
       return [say("h1Tempt"), step(...d.ws.slice(1).map((w) => say("h2Log", near(d.a, w))))];
     case "solve":
       return [say("h1Solve"), step(say("h2Solve", { h: n(d.h), a: n(d.a) }))];
+    case "under": {
+      const id = d.pick;
+      const k = sc.kites[id];
+      const at = (w) => (k.a[0] / k.a[1]) * w + k.b[0] / k.b[1];
+      return [say("h1Under"), step(...[4, 2, 6].map((w) => say("h2At", { w: n(w), who: say(id), h: n(at(w)) })))];
+    }
     case "shelf":
-    case "rope":
       return [say("h1Shelf"), step(say("h2Shelf", { h: n(d.h), a: n(d.a1), b: n(d.b) }))];
     case "lantern":
       return [say("h1Least"), step(...[2, 3, 1].map((w) => say("h2Climb", near(d.a1, w))))];

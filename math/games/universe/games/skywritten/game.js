@@ -12,7 +12,7 @@ import { hintLines } from "./hints.js";
 import { createWorld, LEVELS } from "./levels.js";
 import { parseRule, ruleText, show } from "./math.js";
 import { PREVIEW, Stage } from "./render.js";
-import { lines, missing, nearMast, rules, STAND, stride } from "./rules.js";
+import { lines, missing, nearMast, rules, STAND, stride, untouched } from "./rules.js";
 import { STRINGS } from "./strings.js";
 import { Shot, SkyCamera } from "./view.js";
 import { FACE, ICON } from "./icons.js";
@@ -27,17 +27,18 @@ const CSS = `.eqpad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.eq
 .cords{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cords li{display:flex;align-items:center;gap:8px;font-weight:700;background:#061b27;border-radius:10px;padding:4px 12px}.cords i{flex:0 0 34px;height:4px;border-radius:3px;background:repeating-linear-gradient(90deg,#f2b84b 0 6px,#c98a1f 6px 9px)}
 .takes{display:grid;gap:8px}.takes button{display:flex;align-items:center;gap:10px;text-align:left}.takes svg{width:38px;height:38px;flex:0 0 auto}
 .panel .note.bad{color:#ffb08f;font-weight:700;margin:0}.hintbox{margin:0;border-left:4px solid var(--teal);padding:4px 10px;background:#0b2636}
-.frame[data-view=wide] .prompt{left:auto;right:14px;transform:none;bottom:20px}.frame[data-view=stack] .prompt{white-space:nowrap;max-width:96%;bottom:calc(var(--vh) - var(--sy) - var(--sh) + 6px)}
+.frame[data-view=wide] .prompt{left:auto;right:14px;transform:none;bottom:20px}.frame[data-view=stack] .prompt{white-space:nowrap;max-width:96%;font-size:15px;bottom:calc(var(--vh) - var(--sy) - var(--sh) + 6px)}
+.frame[data-view=wide] .caption{justify-self:start;margin-left:14px;max-width:calc(100cqw - 392px)}
 .frame[data-view=stack] .panel{max-height:70%}.frame[data-view=stack] .objective small{font-size:14px;white-space:normal}.frame[data-view=stack] .objective{min-width:0}canvas.over{cursor:grab}canvas.drag{cursor:grabbing}canvas{touch-action:none}`;
 
 const DYE = { heron: "#d9734e", swift: "#c98a1f", long: "#1fa6a2" };
 const MECH = {
   post: "find-post", solve: "rule-and-post", knot: "find-height", call: "who-leads", chain: "kite-from-kite", top: "kite-from-kite", cloud: "plot-pairs", bar: "plot-pairs",
-  list: "plot-pairs", log: "write-rule", four: "write-rule", pair: "write-rule", tempt: "write-rule", shelf: "compare-kites", rope: "compare-kites", lantern: "at-least", great: "at-least",
+  list: "plot-pairs", log: "write-rule", four: "write-rule", pair: "write-rule", tempt: "write-rule", shelf: "compare-kites", under: "compare-kites", lantern: "at-least", great: "at-least",
 };
 const HELLO = {
   post: "helloPost", chain: "helloChain", top: "helloTop", cloud: "helloCloud", bar: "helloBar", list: "helloList", log: "helloLog", four: "helloFour",
-  pair: "helloPair", tempt: "helloTempt", solve: "helloSolve", rope: "helloRope", lantern: "helloLantern", great: "helloGreat",
+  pair: "helloPair", tempt: "helloTempt", solve: "helloSolve", under: "helloUnder", lantern: "helloLantern", great: "helloGreat",
 };
 const OWN = { heron: "h", swift: "s", long: "s" };
 const mech = (id, action, relationship, stateChange, visible, evidence) => ({ id, action, relationship, stateChange, visible, evidence });
@@ -56,14 +57,14 @@ class Skywritten extends UniverseGame {
     concepts: [],
     levels: CATALOG,
     mechanics: [
-      mech("find-post", "push a bell mast along the parapet, then walk", "post = height divided by the rate", "the bell stands at the chosen post", "the silk passes through the bell, or misses it by the true gap", "accuracy decision with the chosen post"),
-      mech("find-height", "hoist a bell at a fixed post, then walk", "height = rate times post", "the bell hangs at the chosen height", "the silk passes through the bell, or misses it by the true gap", "accuracy decision with the chosen height"),
+      mech("find-post", "push a bell pole along the parapet, then walk", "post = height divided by the rate", "the bell stands at the chosen post", "the silk passes through the bell, or misses it by the true gap", "accuracy decision with the chosen post"),
+      mech("find-height", "raise a bell at a fixed post, then walk", "height = rate times post", "the bell hangs at the chosen height", "the silk passes through the bell, or misses it by the true gap", "accuracy decision with the chosen height"),
       mech("who-leads", "tie a cord from the leader to the follower", "the dependent quantity answers the independent one", "the follower moves only when its leader does", "a kite rises over Nela, or a gust walks Nela", "accuracy decision with the ties"),
       mech("kite-from-kite", "tie the second kite to the first", "rates multiply along a chain", "one kite answers Nela, the next answers that kite", "two silks, and both bells ring or stay silent", "accuracy decision with the order and the post"),
       mech("plot-pairs", "put bells at (across, up)", "a point is on the graph when it fits the rule", "bells hang at the chosen pairs", "the silk rings the pairs that fit", "accuracy decision; tag for swapped pairs"),
       mech("write-rule", "write a whole equation on the kite's ribbon", "h = rate times w for every row", "the kite flies by that equation, right or wrong", "the silk draws the written line past every bell", "accuracy decision with the equation; tags for additive and inverted rules"),
       mech("rule-and-post", "write the rule and place the bell before walking", "substitute the known height and solve for w", "rule and post are fixed before the first step", "the bell rings or the kite passes at the true height", "accuracy decision with rule and post"),
-      mech("compare-kites", "choose a kite and plant the farthest peg", "compare two rules at the same height", "Nela stops at the peg", "the silk touches the cloud, stops short, or is lost in it", "accuracy decision with the kite and the peg"),
+      mech("compare-kites", "choose a kite and plant the farthest peg, or raise a bell to meet it", "compare two rules at the same height", "Nela stops at the peg", "the silk touches the cloud, stops short, or is lost in it", "accuracy decision with the kite and the peg"),
       mech("at-least", "plant pegs on whole posts so each lantern is high enough", "the smallest whole post that meets the minimum", "lanterns float from the pegs", "a lantern clears the rail or bumps it", "accuracy decision with the pegs"),
     ],
   };
@@ -160,6 +161,7 @@ class Skywritten extends UniverseGame {
     return wide ? { x, y, zoom: 1.5, fx: 0.24, fy: 0.68 } : { x, y, zoom: 1.12, fx: 0.46, fy: 0.62 };
   }
   previewLevel(index) {
+    this.drafts = null;
     super.previewLevel(index);
     this.shot.ready = false;
     this.stage.reset(index);
@@ -174,9 +176,11 @@ class Skywritten extends UniverseGame {
     this.ghost = null;
     this.stage.reset(index);
     const id = this.level.id;
-    const past = this.evidence.events.filter((e) => e.level === id && (e.strand === "accuracy" || e.strand === "completion")).length;
-    // A level played again keeps its idea and changes its numbers.
-    if (!resumed && (this.tries[index] || past)) this.shuffle((this.tries[index] || 0) + past);
+    const old = this.watched();
+    const past = Object.keys(old).length || this.evidence.events.some((e) => e.level === id && (e.strand === "accuracy" || e.strand === "completion"));
+    // A level played again keeps its idea and changes its numbers, whichever way she comes back.
+    if (resumed) this.comeBack();
+    else if (this.tries[index] || past) this.deal("renumber");
     this.tries[index] = (this.tries[index] || 0) + 1;
     if (this.world.sc.k === "free") {
       const move = () => this.say("wren", this.t(this.coarse.matches ? "helloTouch" : "helloKeys"), "curious");
@@ -184,8 +188,32 @@ class Skywritten extends UniverseGame {
       this.later(9, () => this.mode === "play" && this.world.p.w < 1 && move());
     } else this.greet();
   }
-  shuffle(salt) {
-    this.act({ type: "renumber", salt: salt + this.levelIndex * 17 }, "New numbers", "Números nuevos");
+  /** Kept with the save: the answers a flight has shown on each stretch of this level, and how often numbers were dealt. */
+  sky() {
+    const o = this.save.objects;
+    o.sky ||= { dealt: 0, watched: {} };
+    return o.sky;
+  }
+  watched() {
+    const all = this.sky().watched;
+    all[this.level.id] ||= {};
+    return all[this.level.id];
+  }
+  /** New numbers: a deal never used before, and none of the answers already watched. */
+  deal(type) {
+    const salt = ++this.sky().dealt + this.levelIndex * 1009;
+    this.act({ type, salt, old: structuredClone(this.watched()) }, "New numbers", "Números nuevos");
+    this.persist();
+  }
+  /** Checkpoint, reload or Time Machine: a stretch that has been flown is dealt again. */
+  comeBack() {
+    const old = this.watched();
+    if (old[this.world.si]) {
+      this.deal("again");
+      return true;
+    }
+    if (Object.keys(old).length) this.act({ type: "known", old: structuredClone(old) }, "Came back", "Volvió");
+    return false;
   }
   greet() {
     const { sc, set } = this.world;
@@ -195,17 +223,10 @@ class Skywritten extends UniverseGame {
     if (sc.k === "knot" && Object.values(set.lead).some(Boolean)) key = "helloKnotTied";
     this.say("wren", this.t(key, v), "curious");
   }
-  /** Looking ahead and coming back is one try: after two, the numbers change. */
-  onRewind(node) {
+  onRewind() {
     this.stage.reset(this.levelIndex);
     this.ghost = null;
-    if (node.action?.type !== "fly") return;
-    const n = this.timeline.nodes.filter((x) => x.action?.type === "fly" && x.outcome && x.si === node.si).length;
-    if (n >= 2) this.later(2.8, () => this.say("wren", this.t("downNew"), "curious"));
-    if (n >= 2) this.shuffleHere(n);
-  }
-  shuffleHere(salt) {
-    this.act({ type: "again", salt }, "New numbers", "Números nuevos");
+    if (this.comeBack()) this.later(2.8, () => this.say("wren", this.t("downNew"), "curious"));
   }
 
   /** A small step of play that is not a mathematical decision: recorded, never listed. */
@@ -260,13 +281,22 @@ class Skywritten extends UniverseGame {
   interactable(w) {
     const { sc } = w;
     if (w.phase === "over") return { id: "down", what: this.t(Object.keys(w.fly?.ls || {}).length > 1 ? "againTwo" : "again"), do: "down" };
-    if (w.phase !== "set" || w.auto !== null) return null;
+    if (w.auto !== null) return null;
+    if (w.phase === "won") return { id: "on", what: this.t(w.end ? "goTower" : "goOn"), do: "walk" };
+    // A way she has flown before can be run. The kite is up, so nothing is left to peek at.
+    if (w.phase === "fly" && w.flights > 1 && sc.k !== "free") return { id: "run", what: this.t("runOn"), do: "walk" };
+    if (w.phase !== "set") return null;
     if (w.grab >= 0) return { id: "drop", what: this.t("letGo"), do: "drop" };
     const guide = this.settings.guide;
     const i = nearMast(w);
     if (i >= 0) return { id: `m${i}`, what: this.mastName(i), do: "grab", mast: i };
+    const far = untouched(sc, w.set);
+    if (w.p.w < stride(sc) * 0.5 && !this.console() && far >= 0) return { id: "tobell", what: this.toPlace(far), do: "goto", mast: far };
     if (w.p.w < stride(sc) * 0.5) return { id: `stand${this.console() ? 1 : 0}`, what: this.t(this.console() ? "kites" : "fly"), do: "stand" };
     return guide ? null : { id: "back", what: this.t("toKites"), do: "back" };
+  }
+  toPlace(i) {
+    return this.t(this.world.sc.masts[i].peg ? "toPeg" : "toBell");
   }
   mastName(i) {
     const m = this.world.sc.masts[i];
@@ -295,6 +325,8 @@ class Skywritten extends UniverseGame {
   interact(t) {
     if (t.do === "down") return this.act({ type: "down" });
     if (t.do === "drop") return this.act({ type: "drop" });
+    if (t.do === "walk") return this.act({ type: "walk" });
+    if (t.do === "goto") return this.act({ type: "goto", mast: t.mast });
     if (t.do === "back") return this.act({ type: "stand" });
     if (t.do === "grab") return this.settings.guide ? this.openMast(t.mast) : this.act({ type: "grab", mast: t.mast });
     if (this.console()) this.openStand();
@@ -354,13 +386,20 @@ class Skywritten extends UniverseGame {
       if (!g) return;
       this.ghost = null;
       c.classList.remove("drag");
-      if (this.world.phase === "set") this.act({ type: "place", mast: g.mast, w: g.w, h: g.h }, "Placed a mast", "Colocó un mástil");
+      if (this.world.phase === "set") this.act({ type: "place", mast: g.mast, w: g.w, h: g.h }, "Placed a bell", "Colocó una campana");
     };
     c.addEventListener("pointerup", end);
     c.addEventListener("pointercancel", end);
   }
 
   // ---------- consoles ----------
+  /** Closing the stand never throws away what was typed. */
+  closePanel() {
+    const d = this.drafts;
+    this.drafts = null;
+    if (d && this.mode === "panel" && this.world.phase === "set") this.act({ type: "draft", text: d }, "Wrote on a ribbon", "Escribió en una cinta");
+    super.closePanel();
+  }
   open(title, build) {
     this.armed = !this.coarse.matches;
     this.audio.sfx("open");
@@ -414,8 +453,17 @@ class Skywritten extends UniverseGame {
         this.audio.sfx("tick");
       };
       const parts = [];
+      // Everything at the stand is ready but a bell or a peg still has to be placed: keep it, and go there.
+      const place = untouched(sc, w.set);
+      const goPlace = (typed) => {
+        for (const x of typed) this.act({ type: "rule", ...x }, x.text, x.text);
+        this.closePanel();
+        this.act({ type: "goto", mast: untouched(this.world.sc, this.world.set) });
+      };
+      const later = (need) => need === "needPlace" || need === "needPeg";
       let send = () => {
         const need = missing(this.world.sc, this.world.set);
+        if (later(need)) return goPlace([]);
         if (need) return tell(this.t(need));
         this.launch({});
       };
@@ -438,18 +486,22 @@ class Skywritten extends UniverseGame {
       }
       if (sc.write) {
         const inputs = {};
+        const keep = () => {
+          note.hidden = true;
+          this.drafts = Object.fromEntries(sc.write.map((id) => [id, inputs[id].value]));
+        };
         let into = null;
         const rows = sc.write.map((id) => {
           const label = id === "long" ? this.t("long") : this.t("ribbonOf", { who: this.t(id) });
           const input = el("input", {
             type: "text", inputmode: coarse ? "none" : "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: "18",
-            "aria-label": label, value: w.set.text[id] || "",
+            "aria-label": label, value: w.set.draft[id] ?? w.set.text[id] ?? "",
             on: {
               focus: () => {
                 if (this.armed || !into) into = input;
                 else into.focus();
               },
-              input: () => (note.hidden = true),
+              input: keep,
               keydown: (e) => {
                 if (e.key === "Enter") send();
               },
@@ -470,7 +522,7 @@ class Skywritten extends UniverseGame {
             pad.append(
               el(`button${/[\d.,⌫]/.test(k) ? "" : ".sym"}`, { type: "button", "aria-label": k === "⌫" ? this.t("erase") : k, on: { click: () => {
                 into.value = k === "⌫" ? into.value.slice(0, -1) : (into.value + k).slice(0, 18);
-                note.hidden = true;
+                keep();
                 this.audio.sfx("tick");
               } } }, k),
             );
@@ -494,11 +546,12 @@ class Skywritten extends UniverseGame {
           const probe = JSON.parse(JSON.stringify(this.world));
           for (const r of typed) rules.apply(probe, { type: "rule", ...r }, []);
           const need = missing(probe.sc, probe.set);
+          if (later(need)) return goPlace(typed);
           if (need) return tell(this.t(need));
           this.launch({ rules: typed });
         };
       }
-      parts.push(note, action(this.t(kites.length > 1 && !sc.choose ? "flyTwo" : "fly"), () => send(), ".primary"));
+      parts.push(note, action(place >= 0 ? this.toPlace(place) : this.t(kites.length > 1 && !sc.choose ? "flyTwo" : "fly"), () => send(), ".primary"));
       body.append(...parts);
       if (w.misses) body.append(this.hints());
       if (this.settings.guide) body.append(...this.ways(-1));
@@ -541,6 +594,8 @@ class Skywritten extends UniverseGame {
       list.textContent = "";
       const cords = Object.keys(lead).filter((k) => lead[k]);
       for (const k of cords) list.append(el("li", null, el("i"), this.t("tieLine", { lead: name(lead[k]), foll: name(k) })));
+      // With one kite, the cord itself says which is which.
+      if (cords.length === 1 && Object.keys(sc.kites).length < 2 && lead[cords[0]] !== "vane") list.append(el("li", null, this.t("tieVars", { lead: name(lead[cords[0]]), foll: name(cords[0]) })));
       if (!cords.length) list.append(el("li", null, this.t("tieNone")));
     };
     paint();
@@ -609,8 +664,17 @@ class Skywritten extends UniverseGame {
         this.greet();
         this.persist();
         break;
+      case "example":
+        say("exampleOk", "celebrate");
+        break;
+      case "launch":
+      case "gust":
+        // From the first step on, this day's answer is being drawn in the sky.
+        this.watched()[w.si] = w.old[w.si];
+        this.persist();
+        break;
       case "down":
-        say(e.changed === 2 ? "downNew" : e.changed ? (w.sc.shelf ? "downShelf" : "downNotch") : "downSame");
+        say(e.graph ? "downGraph" : "downNew");
         break;
       case "lamp":
         this.later(3.4, () => say(e.bell === 1 ? "lampOwl" : "lampFox", "celebrate"));
