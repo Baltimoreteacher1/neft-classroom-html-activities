@@ -1,0 +1,3755 @@
+{
+  "unit": 2,
+  "items": [
+    {
+      "id": "2-1-a",
+      "lesson": "2-1",
+      "level": 1,
+      "trap": "stat-question-judged-by-surface",
+      "who": "Nova",
+      "title": "The soccer team question",
+      "titleEs": "La pregunta del equipo de fútbol",
+      "problem": "Is this a statistical question? “How many players are on the Hawks soccer team this season?” The team list has 18 names.",
+      "problemEs": "¿Es esta una pregunta estadística? “¿Cuántos jugadores hay en el equipo de fútbol Hawks esta temporada?” La lista del equipo tiene 18 nombres.",
+      "studentAnswer": "statistical",
+      "studentAnswerEs": "estadística",
+      "checks": [
+        "max(18, 18, 18) - min(18, 18, 18) == 0",
+        "range(18, 18, 18, 18) == 0"
+      ],
+      "steps": [
+        {
+          "work": "The question asks for the number of players on one team.",
+          "workEs": "La pregunta pide el número de jugadores de un equipo."
+        },
+        {
+          "work": "Sports use statistics, and the answer is a number. So this is a statistical question.",
+          "workEs": "Los deportes usan estadísticas y la respuesta es un número. Entonces esta es una pregunta estadística."
+        },
+        {
+          "work": "I can ask several people on the team and make a dot plot of their answers.",
+          "workEs": "Puedo preguntar a varias personas del equipo y hacer un diagrama de puntos con sus respuestas."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "This step reads the question correctly.",
+        null,
+        "A dot plot can show any answers. This step only follows the decision made one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso lee bien la pregunta.",
+        null,
+        "Un diagrama de puntos puede mostrar cualquier respuesta. Este paso solo sigue la decisión del paso anterior."
+      ],
+      "why": "A statistical question expects answers that vary. The team list has 18 names, so everyone who counts gets 18.",
+      "whyEs": "Una pregunta estadística espera respuestas que varían. La lista del equipo tiene 18 nombres, así que todos los que cuentan obtienen 18.",
+      "fixed": "The question has one fixed answer, 18 players. It is not a statistical question.",
+      "fixedEs": "La pregunta tiene una sola respuesta fija, 18 jugadores. No es una pregunta estadística.",
+      "model": {
+        "t": "dots",
+        "data": [
+          18,
+          18,
+          18,
+          18,
+          18,
+          18
+        ],
+        "min": 15,
+        "max": 21,
+        "label": "players counted"
+      },
+      "modelNote": "Six people count the same list. All the dots land on 18, so there is no variability.",
+      "modelNoteEs": "Seis personas cuentan la misma lista. Todos los puntos caen en 18, así que no hay variabilidad.",
+      "repair": {
+        "prompt": "Repair step 2. What should Nova check to decide if a question is statistical?",
+        "promptEs": "Arregla el paso 2. ¿Qué debe revisar Nova para decidir si una pregunta es estadística?",
+        "choices": [
+          "Whether the topic is sports",
+          "Whether we expect the answers to vary",
+          "Whether the answer is a number"
+        ],
+        "choicesEs": [
+          "Si el tema es deportes",
+          "Si esperamos que las respuestas varíen",
+          "Si la respuesta es un número"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Any topic can give a statistical question or a question with one answer.",
+          "",
+          "A fact such as a team size is a number, but it does not vary."
+        ],
+        "feedbackEs": [
+          "Cualquier tema puede dar una pregunta estadística o una pregunta con una sola respuesta.",
+          "",
+          "Un dato como el tamaño de un equipo es un número, pero no varía."
+        ],
+        "hints": [
+          "Think about what a dot plot of the answers would look like.",
+          "Look for answers that are different from each other."
+        ],
+        "hintsEs": [
+          "Piensa en cómo se vería un diagrama de puntos de las respuestas.",
+          "Busca respuestas que sean diferentes entre sí."
+        ],
+        "explanation": "A question is statistical when we expect variability in the answers.",
+        "explanationEs": "Una pregunta es estadística cuando esperamos variabilidad en las respuestas."
+      },
+      "explain": {
+        "prompt": "Why is a number answer not enough to make a question statistical?",
+        "promptEs": "¿Por qué una respuesta numérica no basta para que una pregunta sea estadística?",
+        "frame": "A question is statistical when ___, not just because ___.",
+        "frameEs": "Una pregunta es estadística cuando ___, no solo porque ___.",
+        "words": [
+          "variability",
+          "data",
+          "vary"
+        ],
+        "wordsEs": [
+          "variabilidad",
+          "datos",
+          "variar"
+        ]
+      },
+      "transfer": {
+        "prompt": "Kip asks 30 students, “On what day of the week is the school picnic?” Is this a statistical question?",
+        "promptEs": "Kip pregunta a 30 estudiantes: “¿Qué día de la semana es el pícnic de la escuela?” ¿Es una pregunta estadística?",
+        "choices": [
+          "Yes, because Kip asks 30 students.",
+          "Yes, because it is about a school event.",
+          "No, because there is one correct day."
+        ],
+        "choicesEs": [
+          "Sí, porque Kip pregunta a 30 estudiantes.",
+          "Sí, porque trata de un evento escolar.",
+          "No, porque hay un solo día correcto."
+        ],
+        "correct": 2,
+        "feedback": [
+          "Asking many people does not make the answer vary. The picnic is on one day.",
+          "The topic does not decide it. Look for answers that vary.",
+          ""
+        ],
+        "feedbackEs": [
+          "Preguntar a muchas personas no hace que la respuesta varíe. El pícnic es un solo día.",
+          "El tema no lo decide. Busca respuestas que varíen.",
+          ""
+        ],
+        "hints": [
+          "Ask what answer a student who knows the date would give.",
+          "Would the correct answers be different?"
+        ],
+        "hintsEs": [
+          "Pregunta qué respuesta daría un estudiante que sabe la fecha.",
+          "¿Serían diferentes las respuestas correctas?"
+        ],
+        "explanation": "The picnic has one date. The correct answers do not vary, so the question is not statistical.",
+        "explanationEs": "El pícnic tiene una sola fecha. Las respuestas correctas no varían, así que la pregunta no es estadística."
+      }
+    },
+    {
+      "id": "2-1-b",
+      "lesson": "2-1",
+      "level": 1,
+      "trap": "stat-question-no-variability",
+      "who": "Tavi",
+      "title": "The trip to school",
+      "titleEs": "El viaje a la escuela",
+      "problem": "Is this a statistical question? “How many minutes does it take the students in our class to get to school?”",
+      "problemEs": "¿Es esta una pregunta estadística? “¿Cuántos minutos tardan los estudiantes de nuestra clase en llegar a la escuela?”",
+      "studentAnswer": "not statistical",
+      "studentAnswerEs": "no es estadística",
+      "checks": [
+        "range(5, 8, 12, 12, 15, 25) > 0",
+        "max(5, 8, 12, 12, 15, 25) != min(5, 8, 12, 12, 15, 25)"
+      ],
+      "steps": [
+        {
+          "work": "The question is about the travel times of the students in our class.",
+          "workEs": "La pregunta trata del tiempo de viaje de los estudiantes de nuestra clase."
+        },
+        {
+          "work": "One classmate tells me that the trip takes 12 minutes.",
+          "workEs": "Una persona de la clase me dice que su viaje dura 12 minutos."
+        },
+        {
+          "work": "We all go to the same school, so every student takes about 12 minutes.",
+          "workEs": "Todos vamos a la misma escuela, así que cada estudiante tarda unos 12 minutos."
+        },
+        {
+          "work": "There is only one answer, so the question is not statistical.",
+          "workEs": "Solo hay una respuesta, así que la pregunta no es estadística."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This step names the group and the measurement correctly.",
+        "This is one real value from one student.",
+        null,
+        "This conclusion only follows the idea that all the times match."
+      ],
+      "stepHelpEs": [
+        "Este paso nombra bien el grupo y la medida.",
+        "Este es un valor real de un estudiante.",
+        null,
+        "Esta conclusión solo sigue la idea de que todos los tiempos son iguales."
+      ],
+      "why": "Students go to the same school from different places. Their travel times vary, so one time cannot answer for the class.",
+      "whyEs": "Los estudiantes van a la misma escuela desde lugares diferentes. Sus tiempos de viaje varían, así que un solo tiempo no responde por la clase.",
+      "fixed": "Travel times vary from student to student. It is a statistical question.",
+      "fixedEs": "El tiempo de viaje varía de un estudiante a otro. Es una pregunta estadística.",
+      "model": {
+        "t": "dots",
+        "data": [
+          5,
+          8,
+          12,
+          12,
+          15,
+          25
+        ],
+        "min": 0,
+        "max": 30,
+        "label": "minutes to school"
+      },
+      "modelNote": "Here is one possible set of times for 6 students. The dots are spread out from 5 to 25 minutes.",
+      "modelNoteEs": "Este es un posible grupo de tiempos de 6 estudiantes. Los puntos se extienden de 5 a 25 minutos.",
+      "repair": {
+        "prompt": "Repair step 3. What is true about the travel times in the class?",
+        "promptEs": "Arregla el paso 3. ¿Qué es verdad sobre los tiempos de viaje de la clase?",
+        "choices": [
+          "All the times are the same because the school is the same.",
+          "The times can be different from student to student.",
+          "The times cannot be collected."
+        ],
+        "choicesEs": [
+          "Todos los tiempos son iguales porque la escuela es la misma.",
+          "Los tiempos pueden ser diferentes de un estudiante a otro.",
+          "Los tiempos no se pueden recoger."
+        ],
+        "correct": 1,
+        "feedback": [
+          "The school is the same, but homes and ways of traveling are not.",
+          "",
+          "Each student can time the trip, so the data can be collected."
+        ],
+        "feedbackEs": [
+          "La escuela es la misma, pero las casas y las formas de viajar no.",
+          "",
+          "Cada estudiante puede medir su viaje, así que los datos se pueden recoger."
+        ],
+        "hints": [
+          "Think about where different students live.",
+          "Some students walk and some ride a bus."
+        ],
+        "hintsEs": [
+          "Piensa en dónde viven los distintos estudiantes.",
+          "Algunos caminan y otros van en autobús."
+        ],
+        "explanation": "Different homes and ways of traveling give different times. The answers vary.",
+        "explanationEs": "Las distintas casas y formas de viajar dan tiempos diferentes. Las respuestas varían."
+      },
+      "explain": {
+        "prompt": "Why can one student's answer not stand for the whole class here?",
+        "promptEs": "¿Por qué aquí la respuesta de un estudiante no representa a toda la clase?",
+        "frame": "The answers vary because ___, so we need ___.",
+        "frameEs": "Las respuestas varían porque ___, así que necesitamos ___.",
+        "words": [
+          "vary",
+          "collect",
+          "data set"
+        ],
+        "wordsEs": [
+          "variar",
+          "recoger",
+          "conjunto de datos"
+        ]
+      },
+      "transfer": {
+        "prompt": "A class flies paper airplanes. Which statement is right about “How far do our paper airplanes fly?”",
+        "promptEs": "Una clase lanza aviones de papel. ¿Qué oración es correcta sobre “¿Qué distancia vuelan nuestros aviones de papel?”",
+        "choices": [
+          "It is statistical because the distances can be different.",
+          "It is not statistical because all the planes are made of paper.",
+          "It is not statistical because every answer is in meters."
+        ],
+        "choicesEs": [
+          "Es estadística porque las distancias pueden ser diferentes.",
+          "No es estadística porque todos los aviones son de papel.",
+          "No es estadística porque cada respuesta está en metros."
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "Planes made of the same material still fly different distances.",
+          "Using the same unit does not make the distances equal."
+        ],
+        "feedbackEs": [
+          "",
+          "Aviones del mismo material igual vuelan distancias diferentes.",
+          "Usar la misma unidad no hace que las distancias sean iguales."
+        ],
+        "hints": [
+          "Picture several planes landing on the floor.",
+          "Do the planes all land in the same spot?"
+        ],
+        "hintsEs": [
+          "Imagina varios aviones cayendo al piso.",
+          "¿Caen todos los aviones en el mismo lugar?"
+        ],
+        "explanation": "The planes fly different distances. The answers vary, so the question is statistical.",
+        "explanationEs": "Los aviones vuelan distancias diferentes. Las respuestas varían, así que la pregunta es estadística."
+      }
+    },
+    {
+      "id": "2-2-a",
+      "lesson": "2-2",
+      "level": 1,
+      "trap": "stat-histogram-bin-misread",
+      "who": "Quill",
+      "title": "Thirty points or more",
+      "titleEs": "Treinta puntos o más",
+      "problem": "The histogram shows the points scored by players in a game. All scores are whole numbers. How many players scored 30 points or more?",
+      "problemEs": "El histograma muestra los puntos que anotaron los jugadores en un juego. Todos los puntajes son números enteros. ¿Cuántos jugadores anotaron 30 puntos o más?",
+      "figure": {
+        "t": "hist",
+        "bins": [
+          {
+            "from": 10,
+            "to": 19,
+            "n": 3
+          },
+          {
+            "from": 20,
+            "to": 29,
+            "n": 7
+          },
+          {
+            "from": 30,
+            "to": 39,
+            "n": 5
+          },
+          {
+            "from": 40,
+            "to": 49,
+            "n": 2
+          }
+        ],
+        "xlabel": "Points",
+        "ylabel": "Players"
+      },
+      "answer": "7",
+      "verify": "5 + 2",
+      "studentAnswer": "5",
+      "checks": [
+        "5 + 2 == 7",
+        "3 + 7 + 5 + 2 == 17"
+      ],
+      "steps": [
+        {
+          "work": "The bars show the intervals 10–19, 20–29, 30–39 and 40–49.",
+          "workEs": "Las barras muestran los intervalos 10–19, 20–29, 30–39 y 40–49."
+        },
+        {
+          "work": "Scores of 30 points or more are in the bar that starts at 30, so I only need the 30–39 bar.",
+          "workEs": "Los puntajes de 30 puntos o más están en la barra que empieza en 30, así que solo necesito la barra 30–39."
+        },
+        {
+          "work": "The 30–39 bar has a height of 5.",
+          "workEs": "La barra 30–39 tiene una altura de 5."
+        },
+        {
+          "work": "So 5 players scored 30 points or more.",
+          "workEs": "Entonces 5 jugadores anotaron 30 puntos o más."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "This step reads the four intervals correctly.",
+        null,
+        "The height of that bar is 5. The step reads it correctly.",
+        "This answer only counts the one bar chosen earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso lee bien los cuatro intervalos.",
+        null,
+        "La altura de esa barra es 5. El paso la lee bien.",
+        "Esta respuesta solo cuenta la barra elegida antes."
+      ],
+      "why": "“30 or more” includes every score from 30 upward. The 40–49 bar holds scores that are more than 30 too.",
+      "whyEs": "“30 o más” incluye todos los puntajes desde 30 en adelante. La barra 40–49 también tiene puntajes mayores que 30.",
+      "fixed": "Add the 30–39 bar and the 40–49 bar: 5 + 2 = 7 players.",
+      "fixedEs": "Suma la barra 30–39 y la barra 40–49: 5 + 2 = 7 jugadores.",
+      "model": {
+        "t": "tape",
+        "parts": [
+          {
+            "v": 5,
+            "l": "30–39"
+          },
+          {
+            "v": 2,
+            "l": "40–49"
+          }
+        ],
+        "total": "7 players"
+      },
+      "modelNote": "The players who scored 30 or more come from two bars.",
+      "modelNoteEs": "Los jugadores que anotaron 30 o más vienen de dos barras.",
+      "repair": {
+        "prompt": "Repair step 2. Which bars hold the scores of 30 points or more?",
+        "promptEs": "Arregla el paso 2. ¿Qué barras tienen los puntajes de 30 puntos o más?",
+        "choices": [
+          "Only the 30–39 bar",
+          "The 20–29 bar and the 30–39 bar",
+          "The 30–39 bar and the 40–49 bar"
+        ],
+        "choicesEs": [
+          "Solo la barra 30–39",
+          "La barra 20–29 y la barra 30–39",
+          "La barra 30–39 y la barra 40–49"
+        ],
+        "correct": 2,
+        "feedback": [
+          "Scores such as 42 are also more than 30.",
+          "The 20–29 bar holds scores that are less than 30.",
+          ""
+        ],
+        "feedbackEs": [
+          "Puntajes como 42 también son mayores que 30.",
+          "La barra 20–29 tiene puntajes menores que 30.",
+          ""
+        ],
+        "hints": [
+          "Name a score greater than 39. Where is it?",
+          "Check each interval: can it hold a score of 30 or more?"
+        ],
+        "hintsEs": [
+          "Di un puntaje mayor que 39. ¿Dónde está?",
+          "Revisa cada intervalo: ¿puede tener un puntaje de 30 o más?"
+        ],
+        "explanation": "Both the 30–39 bar and the 40–49 bar hold only scores of 30 or more.",
+        "explanationEs": "La barra 30–39 y la barra 40–49 solo tienen puntajes de 30 o más."
+      },
+      "explain": {
+        "prompt": "How do you decide which bars to include?",
+        "promptEs": "¿Cómo decides qué barras incluir?",
+        "frame": "I include a bar when its interval ___.",
+        "frameEs": "Incluyo una barra cuando su intervalo ___.",
+        "words": [
+          "interval",
+          "at least",
+          "frequency"
+        ],
+        "wordsEs": [
+          "intervalo",
+          "al menos",
+          "frecuencia"
+        ]
+      },
+      "transfer": {
+        "prompt": "The histogram shows the heights of seedlings, measured to the nearest centimeter. How many seedlings are shorter than 10 centimeters?",
+        "promptEs": "El histograma muestra las alturas de unas plántulas, medidas al centímetro más cercano. ¿Cuántas plántulas miden menos de 10 centímetros?",
+        "figure": {
+          "t": "hist",
+          "bins": [
+            {
+              "from": 0,
+              "to": 4,
+              "n": 2
+            },
+            {
+              "from": 5,
+              "to": 9,
+              "n": 6
+            },
+            {
+              "from": 10,
+              "to": 14,
+              "n": 4
+            },
+            {
+              "from": 15,
+              "to": 19,
+              "n": 3
+            }
+          ],
+          "xlabel": "Height (cm)",
+          "ylabel": "Seedlings"
+        },
+        "answer": "8",
+        "verify": "2 + 6",
+        "hints": [
+          "Heights shorter than 10 centimeters can be in more than one interval.",
+          "Add the bars for 0–4 and 5–9."
+        ],
+        "hintsEs": [
+          "Las alturas menores de 10 centímetros pueden estar en más de un intervalo.",
+          "Suma las barras de 0–4 y 5–9."
+        ],
+        "explanation": "The bars 0–4 and 5–9 are both below 10: 2 + 6 = 8 seedlings.",
+        "explanationEs": "Las barras 0–4 y 5–9 están debajo de 10: 2 + 6 = 8 plántulas.",
+        "mistake": {
+          "answer": "6",
+          "feedback": "6 counts only the bar next to 10. The 0–4 bar is also below 10.",
+          "feedbackEs": "6 cuenta solo la barra que está junto a 10. La barra 0–4 también está debajo de 10."
+        }
+      }
+    },
+    {
+      "id": "2-2-b",
+      "lesson": "2-2",
+      "level": 1,
+      "trap": "stat-data-miscounted",
+      "who": "Bex",
+      "title": "Who is in the data?",
+      "titleEs": "¿Quién está en los datos?",
+      "problem": "The histogram shows how many minutes students read last night. How many students are in the data set?",
+      "problemEs": "El histograma muestra cuántos minutos leyeron unos estudiantes anoche. ¿Cuántos estudiantes hay en el conjunto de datos?",
+      "figure": {
+        "t": "hist",
+        "bins": [
+          {
+            "from": 0,
+            "to": 9,
+            "n": 4
+          },
+          {
+            "from": 10,
+            "to": 19,
+            "n": 6
+          },
+          {
+            "from": 20,
+            "to": 29,
+            "n": 8
+          },
+          {
+            "from": 30,
+            "to": 39,
+            "n": 3
+          }
+        ],
+        "xlabel": "Minutes of reading",
+        "ylabel": "Students"
+      },
+      "answer": "21",
+      "verify": "4 + 6 + 8 + 3",
+      "studentAnswer": "4",
+      "checks": [
+        "4 + 6 + 8 + 3 == 21"
+      ],
+      "steps": [
+        {
+          "work": "Each bar in the histogram stands for one student.",
+          "workEs": "Cada barra del histograma representa a un estudiante."
+        },
+        {
+          "work": "I count the bars. There are 4 bars.",
+          "workEs": "Cuento las barras. Hay 4 barras."
+        },
+        {
+          "work": "So there are 4 students in the data set.",
+          "workEs": "Entonces hay 4 estudiantes en el conjunto de datos."
+        }
+      ],
+      "errorStep": 0,
+      "stepHelp": [
+        null,
+        "The histogram does have 4 bars. The count of bars is correct.",
+        "This answer only follows the meaning given to a bar at the start."
+      ],
+      "stepHelpEs": [
+        null,
+        "El histograma sí tiene 4 barras. El conteo de barras es correcto.",
+        "Esta respuesta solo sigue el significado que se le dio a la barra al principio."
+      ],
+      "why": "A bar stands for an interval of minutes. The height of the bar tells how many students are in that interval.",
+      "whyEs": "Una barra representa un intervalo de minutos. La altura de la barra dice cuántos estudiantes hay en ese intervalo.",
+      "fixed": "Add the heights: 4 + 6 + 8 + 3 = 21 students.",
+      "fixedEs": "Suma las alturas: 4 + 6 + 8 + 3 = 21 estudiantes.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Minutes",
+          "Students"
+        ],
+        "rows": [
+          [
+            "0–9",
+            4
+          ],
+          [
+            "10–19",
+            6
+          ],
+          [
+            "20–29",
+            8
+          ],
+          [
+            "30–39",
+            3
+          ],
+          [
+            "Total",
+            21
+          ]
+        ]
+      },
+      "modelNote": "The table lists the height of each bar. The heights add to 21.",
+      "modelNoteEs": "La tabla muestra la altura de cada barra. Las alturas suman 21.",
+      "repair": {
+        "prompt": "Repair step 1. What does the height of one bar tell you?",
+        "promptEs": "Arregla el paso 1. ¿Qué te dice la altura de una barra?",
+        "choices": [
+          "The number of students in that interval",
+          "The number of minutes one student read",
+          "The number of intervals"
+        ],
+        "choicesEs": [
+          "El número de estudiantes en ese intervalo",
+          "El número de minutos que leyó un estudiante",
+          "El número de intervalos"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "Minutes are on the horizontal axis. The height counts students.",
+          "The number of intervals is the number of bars, not the height of one."
+        ],
+        "feedbackEs": [
+          "",
+          "Los minutos están en el eje horizontal. La altura cuenta estudiantes.",
+          "El número de intervalos es el número de barras, no la altura de una."
+        ],
+        "hints": [
+          "Read the label on the vertical axis.",
+          "The vertical axis says what is being counted."
+        ],
+        "hintsEs": [
+          "Lee el nombre del eje vertical.",
+          "El eje vertical dice qué se está contando."
+        ],
+        "explanation": "The vertical axis counts students, so a height is a number of students.",
+        "explanationEs": "El eje vertical cuenta estudiantes, así que una altura es un número de estudiantes."
+      },
+      "explain": {
+        "prompt": "What is the difference between a bar and a data value?",
+        "promptEs": "¿Cuál es la diferencia entre una barra y un dato?",
+        "frame": "A bar shows ___, and its height shows ___.",
+        "frameEs": "Una barra muestra ___ y su altura muestra ___.",
+        "words": [
+          "bar",
+          "interval",
+          "frequency"
+        ],
+        "wordsEs": [
+          "barra",
+          "intervalo",
+          "frecuencia"
+        ]
+      },
+      "transfer": {
+        "prompt": "The histogram shows the masses of the apples picked from one tree. How many apples were measured?",
+        "promptEs": "El histograma muestra la masa de las manzanas recogidas de un árbol. ¿Cuántas manzanas se midieron?",
+        "figure": {
+          "t": "hist",
+          "bins": [
+            {
+              "from": 100,
+              "to": 129,
+              "n": 5
+            },
+            {
+              "from": 130,
+              "to": 159,
+              "n": 9
+            },
+            {
+              "from": 160,
+              "to": 189,
+              "n": 6
+            }
+          ],
+          "xlabel": "Mass (grams)",
+          "ylabel": "Apples"
+        },
+        "answer": "20",
+        "verify": "5 + 9 + 6",
+        "hints": [
+          "Each bar holds more than one apple.",
+          "Read the height of every bar and combine them."
+        ],
+        "hintsEs": [
+          "Cada barra tiene más de una manzana.",
+          "Lee la altura de cada barra y júntalas."
+        ],
+        "explanation": "The heights are 5, 9 and 6, and 5 + 9 + 6 = 20 apples.",
+        "explanationEs": "Las alturas son 5, 9 y 6, y 5 + 9 + 6 = 20 manzanas.",
+        "mistake": {
+          "answer": "3",
+          "feedback": "3 is the number of bars. Add the heights to count the apples.",
+          "feedbackEs": "3 es el número de barras. Suma las alturas para contar las manzanas."
+        }
+      }
+    },
+    {
+      "id": "2-3-a",
+      "lesson": "2-3",
+      "level": 1,
+      "trap": "stat-data-not-ordered",
+      "who": "Juno",
+      "title": "The middle number of laps",
+      "titleEs": "El número de vueltas del centro",
+      "problem": "Seven students ran laps. Their lap counts are 8, 3, 9, 4, 12, 6 and 5. What is the median number of laps?",
+      "problemEs": "Siete estudiantes corrieron vueltas. Sus números de vueltas son 8, 3, 9, 4, 12, 6 y 5. ¿Cuál es la mediana de las vueltas?",
+      "answer": "6",
+      "verify": "median(8, 3, 9, 4, 12, 6, 5)",
+      "studentAnswer": "4",
+      "checks": [
+        "median(8, 3, 9, 4, 12, 6, 5) == 6",
+        "min(8, 3, 9, 4, 12, 6, 5) == 3"
+      ],
+      "steps": [
+        {
+          "work": "There are 7 values, one for each student.",
+          "workEs": "Hay 7 valores, uno por cada estudiante."
+        },
+        {
+          "work": "With 7 values, the median sits in the 4th position, with 3 values on each side.",
+          "workEs": "Con 7 valores, la mediana está en la 4.ª posición, con 3 valores a cada lado."
+        },
+        {
+          "work": "I count along the list as it is written: 8, 3, 9, 4. The 4th number is 4.",
+          "workEs": "Cuento en la lista como está escrita: 8, 3, 9, 4. El 4.º número es 4."
+        },
+        {
+          "work": "So the median is 4 laps.",
+          "workEs": "Entonces la mediana es 4 vueltas."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "Counting 7 values is correct.",
+        "Position 4 is the middle of 7 positions. This is correct.",
+        null,
+        "This answer only uses the number picked one step earlier."
+      ],
+      "stepHelpEs": [
+        "Contar 7 valores es correcto.",
+        "La posición 4 es la mitad de 7 posiciones. Esto es correcto.",
+        null,
+        "Esta respuesta solo usa el número elegido en el paso anterior."
+      ],
+      "why": "The median is the middle of the data in order. The list as written is not in order, so its 4th number is not the middle value.",
+      "whyEs": "La mediana es el centro de los datos en orden. La lista escrita no está en orden, así que su 4.º número no es el valor del centro.",
+      "fixed": "In order: 3, 4, 5, 6, 8, 9, 12. The 4th value is 6, so the median is 6 laps.",
+      "fixedEs": "En orden: 3, 4, 5, 6, 8, 9, 12. El 4.º valor es 6, así que la mediana es 6 vueltas.",
+      "model": {
+        "t": "dots",
+        "data": [
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          12
+        ],
+        "min": 2,
+        "max": 13,
+        "label": "laps"
+      },
+      "modelNote": "On the dot plot, 3 values are below 6 and 3 values are above 6.",
+      "modelNoteEs": "En el diagrama de puntos, hay 3 valores debajo de 6 y 3 valores arriba de 6.",
+      "repair": {
+        "prompt": "Repair step 3. Put the values in order first. What is the 4th value?",
+        "promptEs": "Arregla el paso 3. Primero ordena los valores. ¿Cuál es el 4.º valor?",
+        "answer": "6",
+        "verify": "median(3, 4, 5, 6, 8, 9, 12)",
+        "hints": [
+          "Start with the least number of laps.",
+          "The ordered list begins 3, 4, 5."
+        ],
+        "hintsEs": [
+          "Empieza con el menor número de vueltas.",
+          "La lista ordenada empieza 3, 4, 5."
+        ],
+        "explanation": "The ordered list is 3, 4, 5, 6, 8, 9, 12, so the 4th value is 6.",
+        "explanationEs": "La lista ordenada es 3, 4, 5, 6, 8, 9, 12, así que el 4.º valor es 6."
+      },
+      "explain": {
+        "prompt": "Why must the data be in order before you find the middle?",
+        "promptEs": "¿Por qué los datos deben estar en orden antes de hallar el centro?",
+        "frame": "The median is the middle only when ___ because ___.",
+        "frameEs": "La mediana es el centro solo cuando ___ porque ___.",
+        "words": [
+          "order",
+          "least",
+          "greatest"
+        ],
+        "wordsEs": [
+          "orden",
+          "menor",
+          "mayor"
+        ]
+      },
+      "transfer": {
+        "prompt": "The table shows how many minutes a rider waited for the bus on five days. What is the median waiting time?",
+        "promptEs": "La tabla muestra cuántos minutos esperó una persona el autobús en cinco días. ¿Cuál es la mediana del tiempo de espera?",
+        "figure": {
+          "t": "table",
+          "hd": [
+            "Day",
+            "Minutes"
+          ],
+          "rows": [
+            [
+              "Mon",
+              14
+            ],
+            [
+              "Tue",
+              6
+            ],
+            [
+              "Wed",
+              18
+            ],
+            [
+              "Thu",
+              9
+            ],
+            [
+              "Fri",
+              11
+            ]
+          ]
+        },
+        "answer": "11",
+        "verify": "median(14, 6, 18, 9, 11)",
+        "hints": [
+          "The days are in order, but the times are not.",
+          "Order the five times from least to greatest."
+        ],
+        "hintsEs": [
+          "Los días están en orden, pero los tiempos no.",
+          "Ordena los cinco tiempos de menor a mayor."
+        ],
+        "explanation": "In order: 6, 9, 11, 14, 18. The middle value is 11 minutes.",
+        "explanationEs": "En orden: 6, 9, 11, 14, 18. El valor del centro es 11 minutos.",
+        "mistake": {
+          "answer": "18",
+          "feedback": "18 is the time in the middle row. Order the times first, then find the middle.",
+          "feedbackEs": "18 es el tiempo de la fila del centro. Primero ordena los tiempos y luego halla el centro."
+        }
+      }
+    },
+    {
+      "id": "2-3-b",
+      "lesson": "2-3",
+      "level": 2,
+      "trap": "stat-median-middle-wrong",
+      "who": "Orla",
+      "title": "Two values in the middle",
+      "titleEs": "Dos valores en el centro",
+      "problem": "In a free-throw contest, eight players made these numbers of baskets: 7, 3, 9, 1, 6, 2, 8 and 3. What is the median?",
+      "problemEs": "En un concurso de tiros libres, ocho jugadores encestaron estas cantidades: 7, 3, 9, 1, 6, 2, 8 y 3. ¿Cuál es la mediana?",
+      "answer": "4.5",
+      "verify": "median(7, 3, 9, 1, 6, 2, 8, 3)",
+      "studentAnswer": "3",
+      "checks": [
+        "(3 + 6) / 2 == 4.5",
+        "median(7, 3, 9, 1, 6, 2, 8, 3) == 4.5"
+      ],
+      "steps": [
+        {
+          "work": "In order, the values are 1, 2, 3, 3, 6, 7, 8, 9.",
+          "workEs": "En orden, los valores son 1, 2, 3, 3, 6, 7, 8, 9."
+        },
+        {
+          "work": "There are 8 values, so I look at the middle of the list.",
+          "workEs": "Hay 8 valores, así que miro el centro de la lista."
+        },
+        {
+          "work": "The 4th value is 3 and the 5th value is 6.",
+          "workEs": "El 4.º valor es 3 y el 5.º valor es 6."
+        },
+        {
+          "work": "Half of 8 is 4, so the median is the 4th value, 3.",
+          "workEs": "La mitad de 8 es 4, así que la mediana es el 4.º valor, 3."
+        }
+      ],
+      "errorStep": 3,
+      "stepHelp": [
+        "All eight values are there, from least to greatest.",
+        "Looking at the middle of an ordered list is correct.",
+        "These are the 4th and 5th values. Both are read correctly.",
+        null
+      ],
+      "stepHelpEs": [
+        "Están los ocho valores, de menor a mayor.",
+        "Mirar el centro de una lista ordenada es correcto.",
+        "Estos son el 4.º y el 5.º valor. Los dos están bien leídos.",
+        null
+      ],
+      "why": "With an even number of values, two values share the middle. The median is halfway between them.",
+      "whyEs": "Con un número par de valores, dos valores comparten el centro. La mediana está a la mitad entre ellos.",
+      "fixed": "The middle values are 3 and 6: (3 + 6) ÷ 2 = 4.5 baskets.",
+      "fixedEs": "Los valores del centro son 3 y 6: (3 + 6) ÷ 2 = 4.5 canastas.",
+      "model": {
+        "t": "dots",
+        "data": [
+          1,
+          2,
+          3,
+          3,
+          6,
+          7,
+          8,
+          9
+        ],
+        "min": 0,
+        "max": 10,
+        "label": "baskets made"
+      },
+      "modelNote": "The point 4.5 has 4 dots on its left and 4 dots on its right.",
+      "modelNoteEs": "El punto 4.5 tiene 4 puntos a la izquierda y 4 puntos a la derecha.",
+      "repair": {
+        "prompt": "Repair step 4. How do you get the median from the two middle values, 3 and 6?",
+        "promptEs": "Arregla el paso 4. ¿Cómo obtienes la mediana con los dos valores del centro, 3 y 6?",
+        "choices": [
+          "Choose the smaller one, 3",
+          "Choose the larger one, 6",
+          "Find the number halfway between them"
+        ],
+        "choicesEs": [
+          "Elegir el menor, 3",
+          "Elegir el mayor, 6",
+          "Hallar el número que está a la mitad entre ellos"
+        ],
+        "correct": 2,
+        "feedback": [
+          "Choosing one side leaves more values above the median than below it.",
+          "6 leaves 5 values below it and only 3 above it.",
+          ""
+        ],
+        "feedbackEs": [
+          "Elegir un lado deja más valores arriba de la mediana que abajo.",
+          "6 deja 5 valores abajo y solo 3 arriba.",
+          ""
+        ],
+        "hints": [
+          "Think of a number line from 3 to 6.",
+          "Add the two middle values, then divide by 2."
+        ],
+        "hintsEs": [
+          "Piensa en una recta numérica de 3 a 6.",
+          "Suma los dos valores del centro y divide entre 2."
+        ],
+        "explanation": "Halfway between 3 and 6 is (3 + 6) ÷ 2 = 4.5.",
+        "explanationEs": "A la mitad entre 3 y 6 está (3 + 6) ÷ 2 = 4.5."
+      },
+      "explain": {
+        "prompt": "Why can the median be a number that is not in the data?",
+        "promptEs": "¿Por qué la mediana puede ser un número que no está en los datos?",
+        "frame": "The median can be a new number when ___ because ___.",
+        "frameEs": "La mediana puede ser un número nuevo cuando ___ porque ___.",
+        "words": [
+          "middle",
+          "even",
+          "halfway"
+        ],
+        "wordsEs": [
+          "centro",
+          "par",
+          "a la mitad"
+        ]
+      },
+      "transfer": {
+        "prompt": "Six seedlings have heights of 12, 15, 9, 20, 11 and 18 centimeters. What is the median height?",
+        "promptEs": "Seis plántulas miden 12, 15, 9, 20, 11 y 18 centímetros. ¿Cuál es la mediana de las alturas?",
+        "answer": "13.5",
+        "verify": "median(12, 15, 9, 20, 11, 18)",
+        "hints": [
+          "Order the six heights first.",
+          "Six values have two middle values."
+        ],
+        "hintsEs": [
+          "Primero ordena las seis alturas.",
+          "Seis valores tienen dos valores en el centro."
+        ],
+        "explanation": "In order: 9, 11, 12, 15, 18, 20. The median is (12 + 15) ÷ 2 = 13.5 centimeters.",
+        "explanationEs": "En orden: 9, 11, 12, 15, 18, 20. La mediana es (12 + 15) ÷ 2 = 13.5 centímetros.",
+        "mistake": {
+          "answer": "12",
+          "feedback": "12 is only one of the two middle values. Find the number halfway between both.",
+          "feedbackEs": "12 es solo uno de los dos valores del centro. Halla el número a la mitad entre los dos."
+        }
+      }
+    },
+    {
+      "id": "2-4-a",
+      "lesson": "2-4",
+      "level": 2,
+      "trap": "stat-box-plot-misread",
+      "who": "Rio",
+      "title": "The long whisker",
+      "titleEs": "El bigote largo",
+      "problem": "The box plot shows the minutes of homework for 20 students. Did more students spend 30 to 60 minutes than 10 to 20 minutes?",
+      "problemEs": "El diagrama de caja muestra los minutos de tarea de 20 estudiantes. ¿Dedicaron más estudiantes de 30 a 60 minutos a la tarea que de 10 a 20 minutos?",
+      "figure": {
+        "t": "box",
+        "min": 10,
+        "q1": 20,
+        "med": 25,
+        "q3": 30,
+        "max": 60,
+        "scale": {
+          "min": 0,
+          "max": 70,
+          "step": 5
+        },
+        "label": "minutes of homework"
+      },
+      "studentAnswer": "yes, the longer whisker holds more students",
+      "studentAnswerEs": "sí, el bigote más largo tiene más estudiantes",
+      "checks": [
+        "60 - 30 > 20 - 10",
+        "20 / 4 == 5"
+      ],
+      "steps": [
+        {
+          "work": "The left whisker goes from 10 to 20 minutes, so it is 10 minutes long.",
+          "workEs": "El bigote izquierdo va de 10 a 20 minutos, así que mide 10 minutos."
+        },
+        {
+          "work": "The right whisker goes from 30 to 60 minutes, so it is 30 minutes long.",
+          "workEs": "El bigote derecho va de 30 a 60 minutos, así que mide 30 minutos."
+        },
+        {
+          "work": "A longer whisker holds more students, so the right whisker has more students.",
+          "workEs": "Un bigote más largo tiene más estudiantes, así que el bigote derecho tiene más estudiantes."
+        },
+        {
+          "work": "So more students spent 30 to 60 minutes than 10 to 20 minutes.",
+          "workEs": "Entonces más estudiantes dedicaron de 30 a 60 minutos a la tarea que de 10 a 20 minutos."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "20 − 10 = 10. This length is correct.",
+        "60 − 30 = 30. This length is correct.",
+        null,
+        "This answer only repeats the idea about whisker length."
+      ],
+      "stepHelpEs": [
+        "20 − 10 = 10. Esta longitud es correcta.",
+        "60 − 30 = 30. Esta longitud es correcta.",
+        null,
+        "Esta respuesta solo repite la idea sobre la longitud del bigote."
+      ],
+      "why": "Each of the four parts of a box plot holds about one fourth of the data. A longer part means the values are more spread out, not that there are more of them.",
+      "whyEs": "Cada una de las cuatro partes de un diagrama de caja tiene cerca de un cuarto de los datos. Una parte más larga significa que los valores están más dispersos, no que hay más.",
+      "fixed": "No. Each whisker holds about one fourth of the 20 students, which is about 5 students.",
+      "fixedEs": "No. Cada bigote tiene cerca de un cuarto de los 20 estudiantes, o sea unos 5 estudiantes.",
+      "model": {
+        "t": "tape",
+        "parts": [
+          {
+            "v": 5,
+            "l": "10–20"
+          },
+          {
+            "v": 5,
+            "l": "20–25"
+          },
+          {
+            "v": 5,
+            "l": "25–30"
+          },
+          {
+            "v": 5,
+            "l": "30–60"
+          }
+        ],
+        "total": "20 students"
+      },
+      "modelNote": "The four parts of the box plot hold equal shares of the students, about 5 each.",
+      "modelNoteEs": "Las cuatro partes del diagrama de caja tienen partes iguales de los estudiantes, unos 5 cada una.",
+      "repair": {
+        "prompt": "Repair step 3. What does the long right whisker tell you?",
+        "promptEs": "Arregla el paso 3. ¿Qué te dice el bigote derecho largo?",
+        "choices": [
+          "The top quarter has more students than the bottom quarter.",
+          "The times in the top quarter are spread over more minutes.",
+          "Half of the students spent more than 30 minutes."
+        ],
+        "choicesEs": [
+          "El cuarto superior tiene más estudiantes que el cuarto inferior.",
+          "Los tiempos del cuarto superior están repartidos en más minutos.",
+          "La mitad de los estudiantes dedicó más de 30 minutos a la tarea."
+        ],
+        "correct": 1,
+        "feedback": [
+          "Each quarter holds about the same number of students.",
+          "",
+          "30 is the third quartile, so only about one fourth are above it."
+        ],
+        "feedbackEs": [
+          "Cada cuarto tiene cerca del mismo número de estudiantes.",
+          "",
+          "30 es el tercer cuartil, así que solo cerca de un cuarto está arriba."
+        ],
+        "hints": [
+          "A quartile splits off one fourth of the data.",
+          "Compare how many minutes each whisker covers."
+        ],
+        "hintsEs": [
+          "Un cuartil separa un cuarto de los datos.",
+          "Compara cuántos minutos cubre cada bigote."
+        ],
+        "explanation": "The right whisker covers more minutes with about the same number of students, so those times are more spread out.",
+        "explanationEs": "El bigote derecho cubre más minutos con cerca del mismo número de estudiantes, así que esos tiempos están más dispersos."
+      },
+      "explain": {
+        "prompt": "What does the length of a part of a box plot measure?",
+        "promptEs": "¿Qué mide la longitud de una parte de un diagrama de caja?",
+        "frame": "A longer part shows ___, but each part holds ___.",
+        "frameEs": "Una parte más larga muestra ___, pero cada parte tiene ___.",
+        "words": [
+          "spread",
+          "quartile",
+          "one fourth"
+        ],
+        "wordsEs": [
+          "dispersión",
+          "cuartil",
+          "un cuarto"
+        ]
+      },
+      "transfer": {
+        "prompt": "The box plot shows the lengths of 40 fish. Which statement is true?",
+        "promptEs": "El diagrama de caja muestra las longitudes de 40 peces. ¿Qué oración es verdadera?",
+        "figure": {
+          "t": "box",
+          "min": 12,
+          "q1": 14,
+          "med": 15,
+          "q3": 22,
+          "max": 45,
+          "scale": {
+            "min": 10,
+            "max": 50,
+            "step": 5
+          },
+          "label": "length in centimeters"
+        },
+        "choices": [
+          "About the same number of fish are from 14 to 15 cm as from 22 to 45 cm.",
+          "Many more fish are from 22 to 45 cm than from 14 to 15 cm.",
+          "Most of the fish are from 22 to 45 cm."
+        ],
+        "choicesEs": [
+          "Hay cerca del mismo número de peces de 14 a 15 cm que de 22 a 45 cm.",
+          "Hay muchos más peces de 22 a 45 cm que de 14 a 15 cm.",
+          "La mayoría de los peces mide de 22 a 45 cm."
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "The long whisker is wider, but it still holds about one fourth of the fish.",
+          "Only about one fourth of the fish are above the third quartile."
+        ],
+        "feedbackEs": [
+          "",
+          "El bigote largo es más ancho, pero igual tiene cerca de un cuarto de los peces.",
+          "Solo cerca de un cuarto de los peces está arriba del tercer cuartil."
+        ],
+        "hints": [
+          "Name the quartile at each end of the two parts.",
+          "Each part of a box plot holds about one fourth of the data."
+        ],
+        "hintsEs": [
+          "Nombra el cuartil en cada extremo de las dos partes.",
+          "Cada parte de un diagrama de caja tiene cerca de un cuarto de los datos."
+        ],
+        "explanation": "Both parts hold about one fourth of the 40 fish, about 10 fish each.",
+        "explanationEs": "Las dos partes tienen cerca de un cuarto de los 40 peces, unos 10 peces cada una."
+      }
+    },
+    {
+      "id": "2-4-b",
+      "lesson": "2-4",
+      "level": 2,
+      "trap": "stat-median-middle-wrong",
+      "who": "Lumo",
+      "title": "Where the box begins",
+      "titleEs": "Dónde empieza la caja",
+      "problem": "A team scored these points in 8 games: 3, 5, 9, 11, 12, 15, 18, 20. You are making a box plot. What is Q1, the first quartile?",
+      "problemEs": "Un equipo anotó estos puntos en 8 juegos: 3, 5, 9, 11, 12, 15, 18, 20. Vas a hacer un diagrama de caja. ¿Cuál es Q1, el primer cuartil?",
+      "answer": "7",
+      "verify": "q1(3, 5, 9, 11, 12, 15, 18, 20)",
+      "studentAnswer": "9",
+      "checks": [
+        "(5 + 9) / 2 == 7",
+        "median(3, 5, 9, 11, 12, 15, 18, 20) == 11.5"
+      ],
+      "steps": [
+        {
+          "work": "The data are already in order: 3, 5, 9, 11, 12, 15, 18, 20.",
+          "workEs": "Los datos ya están en orden: 3, 5, 9, 11, 12, 15, 18, 20."
+        },
+        {
+          "work": "The median is halfway between 11 and 12, so it is 11.5.",
+          "workEs": "La mediana está a la mitad entre 11 y 12, así que es 11.5."
+        },
+        {
+          "work": "The lower half is 3, 5, 9, 11.",
+          "workEs": "La mitad inferior es 3, 5, 9, 11."
+        },
+        {
+          "work": "Q1 is the middle of the lower half, so I pick the 3rd value, 9.",
+          "workEs": "Q1 es el centro de la mitad inferior, así que elijo el 3.er valor, 9."
+        }
+      ],
+      "errorStep": 3,
+      "stepHelp": [
+        "The values go from least to greatest.",
+        "11 and 12 are the two middle values, so 11.5 is correct.",
+        "These are the four values below the median.",
+        null
+      ],
+      "stepHelpEs": [
+        "Los valores van de menor a mayor.",
+        "11 y 12 son los dos valores del centro, así que 11.5 es correcto.",
+        "Estos son los cuatro valores debajo de la mediana.",
+        null
+      ],
+      "why": "The lower half has four values, so it has two middle values, 5 and 9. Q1 is halfway between them.",
+      "whyEs": "La mitad inferior tiene cuatro valores, así que tiene dos valores centrales, 5 y 9. Q1 está a la mitad entre ellos.",
+      "fixed": "(5 + 9) ÷ 2 = 7, so Q1 is 7 points.",
+      "fixedEs": "(5 + 9) ÷ 2 = 7, así que Q1 es 7 puntos.",
+      "model": {
+        "t": "box",
+        "min": 3,
+        "q1": 7,
+        "med": 11.5,
+        "q3": 16.5,
+        "max": 20,
+        "scale": {
+          "min": 0,
+          "max": 22,
+          "step": 1
+        },
+        "label": "points"
+      },
+      "modelNote": "The box starts at 7, halfway between 5 and 9.",
+      "modelNoteEs": "La caja empieza en 7, a la mitad entre 5 y 9.",
+      "repair": {
+        "prompt": "Repair step 4. Which calculation gives Q1?",
+        "promptEs": "Arregla el paso 4. ¿Qué cálculo da Q1?",
+        "choices": [
+          "(3 + 11) ÷ 2",
+          "(9 + 11) ÷ 2",
+          "(5 + 9) ÷ 2"
+        ],
+        "choicesEs": [
+          "(3 + 11) ÷ 2",
+          "(9 + 11) ÷ 2",
+          "(5 + 9) ÷ 2"
+        ],
+        "correct": 2,
+        "feedback": [
+          "This uses the two ends of the lower half, not its two middle values.",
+          "9 and 11 are the last two values of the lower half, not the middle two.",
+          ""
+        ],
+        "feedbackEs": [
+          "Esto usa los dos extremos de la mitad inferior, no sus dos valores centrales.",
+          "9 y 11 son los dos últimos valores de la mitad inferior, no los del centro.",
+          ""
+        ],
+        "hints": [
+          "Cross off one value from each end of 3, 5, 9, 11.",
+          "Two values are left in the middle."
+        ],
+        "hintsEs": [
+          "Tacha un valor en cada extremo de 3, 5, 9, 11.",
+          "Quedan dos valores en el centro."
+        ],
+        "explanation": "The two middle values of the lower half are 5 and 9, and (5 + 9) ÷ 2 = 7.",
+        "explanationEs": "Los dos valores centrales de la mitad inferior son 5 y 9, y (5 + 9) ÷ 2 = 7."
+      },
+      "explain": {
+        "prompt": "How is finding Q1 like finding a median?",
+        "promptEs": "¿En qué se parece hallar Q1 a hallar una mediana?",
+        "frame": "Q1 is the median of ___, so when it has ___ values I ___.",
+        "frameEs": "Q1 es la mediana de ___, así que cuando tiene ___ valores yo ___.",
+        "words": [
+          "lower half",
+          "median",
+          "halfway"
+        ],
+        "wordsEs": [
+          "mitad inferior",
+          "mediana",
+          "a la mitad"
+        ]
+      },
+      "transfer": {
+        "prompt": "The dot plot shows the number of shells that 8 students collected. What is Q3, the third quartile?",
+        "promptEs": "El diagrama de puntos muestra cuántas conchas recogieron 8 estudiantes. ¿Cuál es Q3, el tercer cuartil?",
+        "figure": {
+          "t": "dots",
+          "data": [
+            2,
+            4,
+            4,
+            6,
+            7,
+            9,
+            13,
+            15
+          ],
+          "min": 0,
+          "max": 16,
+          "label": "shells"
+        },
+        "answer": "11",
+        "verify": "q3(2, 4, 4, 6, 7, 9, 13, 15)",
+        "hints": [
+          "The upper half is the four greatest values.",
+          "The upper half is 7, 9, 13, 15."
+        ],
+        "hintsEs": [
+          "La mitad superior son los cuatro valores mayores.",
+          "La mitad superior es 7, 9, 13, 15."
+        ],
+        "explanation": "The middle values of 7, 9, 13, 15 are 9 and 13, and (9 + 13) ÷ 2 = 11.",
+        "explanationEs": "Los valores centrales de 7, 9, 13, 15 son 9 y 13, y (9 + 13) ÷ 2 = 11.",
+        "mistake": {
+          "answer": "13",
+          "feedback": "13 is only the 3rd value of the upper half. Use both middle values.",
+          "feedbackEs": "13 es solo el 3.er valor de la mitad superior. Usa los dos valores centrales."
+        }
+      }
+    },
+    {
+      "id": "2-5-a",
+      "lesson": "2-5",
+      "level": 1,
+      "trap": "stat-range-for-iqr",
+      "who": "Zorin",
+      "title": "Spread of the puzzle times",
+      "titleEs": "Dispersión de los tiempos del rompecabezas",
+      "problem": "Eight students solved a puzzle. Their times in minutes are 12, 15, 16, 20, 22, 25, 27 and 33. What is the interquartile range (IQR)?",
+      "problemEs": "Ocho estudiantes resolvieron un rompecabezas. Sus tiempos en minutos son 12, 15, 16, 20, 22, 25, 27 y 33. ¿Cuál es el rango intercuartílico (RIC)?",
+      "answer": "10.5",
+      "verify": "iqr(12, 15, 16, 20, 22, 25, 27, 33)",
+      "studentAnswer": "21",
+      "checks": [
+        "range(12, 15, 16, 20, 22, 25, 27, 33) == 21",
+        "q3(12, 15, 16, 20, 22, 25, 27, 33) - q1(12, 15, 16, 20, 22, 25, 27, 33) == 10.5"
+      ],
+      "steps": [
+        {
+          "work": "The IQR tells how spread out the data are, so I use the smallest value and the largest value.",
+          "workEs": "El RIC dice qué tan dispersos están los datos, así que uso el valor menor y el valor mayor."
+        },
+        {
+          "work": "The smallest value is 12 and the largest value is 33.",
+          "workEs": "El valor menor es 12 y el valor mayor es 33."
+        },
+        {
+          "work": "33 − 12 = 21, so the IQR is 21 minutes.",
+          "workEs": "33 − 12 = 21, así que el RIC es 21 minutos."
+        }
+      ],
+      "errorStep": 0,
+      "stepHelp": [
+        null,
+        "12 and 33 are the two ends of the data. This is read correctly.",
+        "The subtraction is correct. It only uses the values chosen at the start."
+      ],
+      "stepHelpEs": [
+        null,
+        "12 y 33 son los dos extremos de los datos. Está bien leído.",
+        "La resta es correcta. Solo usa los valores elegidos al principio."
+      ],
+      "why": "The range uses the two ends of the data. The IQR uses Q1 and Q3, so it measures the spread of the middle half.",
+      "whyEs": "El rango usa los dos extremos de los datos. El RIC usa Q1 y Q3, así que mide la dispersión de la mitad central.",
+      "fixed": "Q1 is 15.5 and Q3 is 26. The IQR is 26 − 15.5 = 10.5 minutes.",
+      "fixedEs": "Q1 es 15.5 y Q3 es 26. El RIC es 26 − 15.5 = 10.5 minutos.",
+      "model": {
+        "t": "box",
+        "min": 12,
+        "q1": 15.5,
+        "med": 21,
+        "q3": 26,
+        "max": 33,
+        "scale": {
+          "min": 10,
+          "max": 35,
+          "step": 1
+        },
+        "label": "minutes"
+      },
+      "modelNote": "The box goes from 15.5 to 26. Its width is the IQR. The distance from 12 to 33 is the range.",
+      "modelNoteEs": "La caja va de 15.5 a 26. Su ancho es el RIC. La distancia de 12 a 33 es el rango.",
+      "repair": {
+        "prompt": "Repair step 1. Which two values does the IQR use?",
+        "promptEs": "Arregla el paso 1. ¿Qué dos valores usa el RIC?",
+        "choices": [
+          "The smallest value and Q1",
+          "Q1 and Q3",
+          "The median and the largest value"
+        ],
+        "choicesEs": [
+          "El valor menor y Q1",
+          "Q1 y Q3",
+          "La mediana y el valor mayor"
+        ],
+        "correct": 1,
+        "feedback": [
+          "That distance is only the lower whisker.",
+          "",
+          "That distance is the upper half of the data, not the middle half."
+        ],
+        "feedbackEs": [
+          "Esa distancia es solo el bigote inferior.",
+          "",
+          "Esa distancia es la mitad superior de los datos, no la mitad central."
+        ],
+        "hints": [
+          "Think about the two ends of the box in a box plot.",
+          "The word interquartile means between quartiles."
+        ],
+        "hintsEs": [
+          "Piensa en los dos extremos de la caja en un diagrama de caja.",
+          "La palabra intercuartílico significa entre cuartiles."
+        ],
+        "explanation": "IQR = Q3 − Q1. It is the width of the box.",
+        "explanationEs": "RIC = Q3 − Q1. Es el ancho de la caja."
+      },
+      "explain": {
+        "prompt": "How are the range and the IQR different?",
+        "promptEs": "¿En qué se diferencian el rango y el RIC?",
+        "frame": "The range measures ___, but the IQR measures ___.",
+        "frameEs": "El rango mide ___, pero el RIC mide ___.",
+        "words": [
+          "range",
+          "quartile",
+          "middle half"
+        ],
+        "wordsEs": [
+          "rango",
+          "cuartil",
+          "mitad central"
+        ]
+      },
+      "transfer": {
+        "prompt": "The box plot shows the heights of sunflowers in a garden. What is the IQR in centimeters?",
+        "promptEs": "El diagrama de caja muestra las alturas de los girasoles de un jardín. ¿Cuál es el RIC en centímetros?",
+        "figure": {
+          "t": "box",
+          "min": 40,
+          "q1": 50,
+          "med": 60,
+          "q3": 70,
+          "max": 90,
+          "scale": {
+            "min": 30,
+            "max": 100,
+            "step": 10
+          },
+          "label": "height in centimeters"
+        },
+        "answer": "20",
+        "verify": "70 - 50",
+        "hints": [
+          "The IQR is the width of the box.",
+          "Read the two ends of the box, not the ends of the whiskers."
+        ],
+        "hintsEs": [
+          "El RIC es el ancho de la caja.",
+          "Lee los dos extremos de la caja, no los de los bigotes."
+        ],
+        "explanation": "The box goes from 50 to 70, so the IQR is 70 − 50 = 20 centimeters.",
+        "explanationEs": "La caja va de 50 a 70, así que el RIC es 70 − 50 = 20 centímetros.",
+        "mistake": {
+          "answer": "50",
+          "feedback": "50 is the distance between the whisker ends, which is the range. Use the ends of the box.",
+          "feedbackEs": "50 es la distancia entre las puntas de los bigotes, que es el rango. Usa los extremos de la caja."
+        }
+      }
+    },
+    {
+      "id": "2-5-b",
+      "lesson": "2-5",
+      "level": 1,
+      "trap": "stat-spread-misjudged",
+      "who": "Fenn",
+      "title": "Which bed varies more?",
+      "titleEs": "¿Qué cantero varía más?",
+      "problem": "Plant heights in Bed A are 42, 43, 44, 45 and 46 cm. Heights in Bed B are 8, 12, 15, 20 and 25 cm. Which bed has heights that are more spread out?",
+      "problemEs": "Las plantas del cantero A miden 42, 43, 44, 45 y 46 cm. Las del cantero B miden 8, 12, 15, 20 y 25 cm. ¿En qué cantero están más dispersas las alturas?",
+      "figure": {
+        "t": "table",
+        "hd": [
+          "Bed A (cm)",
+          "Bed B (cm)"
+        ],
+        "rows": [
+          [
+            42,
+            8
+          ],
+          [
+            43,
+            12
+          ],
+          [
+            44,
+            15
+          ],
+          [
+            45,
+            20
+          ],
+          [
+            46,
+            25
+          ]
+        ]
+      },
+      "studentAnswer": "Bed A",
+      "studentAnswerEs": "cantero A",
+      "checks": [
+        "range(42, 43, 44, 45, 46) == 4",
+        "range(8, 12, 15, 20, 25) == 17",
+        "17 > 4"
+      ],
+      "steps": [
+        {
+          "work": "Bed A goes from 42 to 46 cm, and Bed B goes from 8 to 25 cm.",
+          "workEs": "El cantero A va de 42 a 46 cm y el cantero B va de 8 a 25 cm."
+        },
+        {
+          "work": "The plants in Bed A are taller, so Bed A has bigger numbers.",
+          "workEs": "Las plantas del cantero A son más altas, así que A tiene números más grandes."
+        },
+        {
+          "work": "Bigger numbers mean more spread, so Bed A is more spread out.",
+          "workEs": "Los números más grandes significan más dispersión, así que las alturas del cantero A están más dispersas."
+        },
+        {
+          "work": "So the heights in Bed A vary more.",
+          "workEs": "Entonces las alturas del cantero A varían más."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "These are the least and greatest heights in each bed.",
+        "Every height in Bed A is greater than every height in Bed B. This is true.",
+        null,
+        "This conclusion only follows the idea about big numbers."
+      ],
+      "stepHelpEs": [
+        "Estas son la menor y la mayor altura de cada cantero.",
+        "Cada altura de A es mayor que cada altura de B. Esto es verdad.",
+        null,
+        "Esta conclusión solo sigue la idea sobre los números grandes."
+      ],
+      "why": "Spread tells how far apart the values are, not how large they are. The range of Bed A is 4 cm and the range of Bed B is 17 cm.",
+      "whyEs": "La dispersión dice qué tan separados están los valores, no qué tan grandes son. El rango de A es 4 cm y el rango de B es 17 cm.",
+      "fixed": "Bed A: 46 − 42 = 4. Bed B: 25 − 8 = 17. Bed B is more spread out.",
+      "fixedEs": "Cantero A: 46 − 42 = 4. Cantero B: 25 − 8 = 17. El cantero B está más disperso.",
+      "model": {
+        "t": "box",
+        "plots": [
+          {
+            "label": "Bed A",
+            "min": 42,
+            "q1": 42.5,
+            "med": 44,
+            "q3": 45.5,
+            "max": 46
+          },
+          {
+            "label": "Bed B",
+            "min": 8,
+            "q1": 10,
+            "med": 15,
+            "q3": 22.5,
+            "max": 25
+          }
+        ],
+        "scale": {
+          "min": 0,
+          "max": 50,
+          "step": 5
+        },
+        "label": "height in centimeters"
+      },
+      "modelNote": "On the same scale, the plot for Bed B stretches much farther than the plot for Bed A.",
+      "modelNoteEs": "En la misma escala, el diagrama de B se estira mucho más que el de A.",
+      "repair": {
+        "prompt": "Repair step 3. Find the range of Bed B in centimeters.",
+        "promptEs": "Arregla el paso 3. Halla el rango del cantero B en centímetros.",
+        "answer": "17",
+        "verify": "range(8, 12, 15, 20, 25)",
+        "hints": [
+          "Range means the greatest value minus the least value.",
+          "Use 25 and 8."
+        ],
+        "hintsEs": [
+          "El rango es el valor mayor menos el valor menor.",
+          "Usa 25 y 8."
+        ],
+        "explanation": "25 − 8 = 17, which is more than the range of 4 cm in Bed A.",
+        "explanationEs": "25 − 8 = 17, que es más que el rango de 4 cm del cantero A."
+      },
+      "explain": {
+        "prompt": "Why can a group with small numbers have a large spread?",
+        "promptEs": "¿Por qué un grupo de números pequeños puede tener mucha dispersión?",
+        "frame": "Spread depends on ___, not on ___.",
+        "frameEs": "La dispersión depende de ___, no de ___.",
+        "words": [
+          "apart",
+          "range",
+          "vary"
+        ],
+        "wordsEs": [
+          "separados",
+          "rango",
+          "variar"
+        ]
+      },
+      "transfer": {
+        "prompt": "Daily highs in Week 1 were 81, 82, 80, 83 and 82 degrees. In Week 2 they were 35, 44, 50, 39 and 47 degrees. Which week's temperatures were more spread out?",
+        "promptEs": "Las máximas de la semana 1 fueron 81, 82, 80, 83 y 82 grados. En la semana 2 fueron 35, 44, 50, 39 y 47 grados. ¿En qué semana estuvieron más dispersas?",
+        "choices": [
+          "Week 1, because the temperatures are higher",
+          "Week 2, because its values are farther apart",
+          "Neither, because each week has 5 values"
+        ],
+        "choicesEs": [
+          "La semana 1, porque las temperaturas son más altas",
+          "La semana 2, porque sus valores están más separados",
+          "Ninguna, porque cada semana tiene 5 valores"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Higher temperatures can still be very close together.",
+          "",
+          "The number of values does not tell how far apart they are."
+        ],
+        "feedbackEs": [
+          "Las temperaturas altas también pueden estar muy juntas.",
+          "",
+          "La cantidad de valores no dice qué tan separados están."
+        ],
+        "hints": [
+          "Find the greatest minus the least for each week.",
+          "Compare 83 − 80 with 50 − 35."
+        ],
+        "hintsEs": [
+          "Halla el mayor menos el menor de cada semana.",
+          "Compara 83 − 80 con 50 − 35."
+        ],
+        "explanation": "Week 1 has a range of 83 − 80 = 3 degrees. Week 2 has a range of 50 − 35 = 15 degrees.",
+        "explanationEs": "La semana 1 tiene un rango de 83 − 80 = 3 grados. La semana 2 tiene un rango de 50 − 35 = 15 grados."
+      }
+    },
+    {
+      "id": "2-6-a",
+      "lesson": "2-6",
+      "level": 1,
+      "trap": "division-quotient-missing-zero",
+      "who": "Moss",
+      "title": "Boxes of apples",
+      "titleEs": "Cajas de manzanas",
+      "problem": "A farm packs 4,824 apples into boxes of 12. How many boxes does the farm fill?",
+      "problemEs": "Una granja empaca 4,824 manzanas en cajas de 12. ¿Cuántas cajas llena la granja?",
+      "answer": "402",
+      "verify": "4824 / 12",
+      "studentAnswer": "42",
+      "checks": [
+        "12 * 402 == 4824",
+        "12 * 42 < 4824"
+      ],
+      "steps": [
+        {
+          "work": "12 goes into 48 four times. I write 4 in the hundreds place, and 48 − 48 = 0.",
+          "workEs": "12 cabe cuatro veces en 48. Escribo 4 en las centenas, y 48 − 48 = 0."
+        },
+        {
+          "work": "I bring down the 2. 12 does not go into 2, so I write nothing and bring down the 4.",
+          "workEs": "Bajo el 2. 12 no cabe en 2, así que no escribo nada y bajo el 4."
+        },
+        {
+          "work": "Now I have 24. 12 goes into 24 two times, so I write 2 next to the 4.",
+          "workEs": "Ahora tengo 24. 12 cabe dos veces en 24, así que escribo 2 al lado del 4."
+        },
+        {
+          "work": "So the farm fills 42 boxes.",
+          "workEs": "Entonces la granja llena 42 cajas."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "48 hundreds ÷ 12 is 4 hundreds. This step is correct.",
+        null,
+        "24 ÷ 12 = 2 is correct. The digit was placed after the earlier slip.",
+        "This only reads the digits that were written."
+      ],
+      "stepHelpEs": [
+        "48 centenas ÷ 12 son 4 centenas. Este paso es correcto.",
+        null,
+        "24 ÷ 12 = 2 es correcto. La cifra se colocó después del error anterior.",
+        "Esto solo lee las cifras que se escribieron."
+      ],
+      "why": "Each place in the dividend needs a digit in the quotient after the first one. A 0 in the tens place keeps the 4 in the hundreds place.",
+      "whyEs": "Después de la primera, cada posición del dividendo necesita una cifra en el cociente. Un 0 en las decenas mantiene el 4 en las centenas.",
+      "fixed": "4,824 ÷ 12 = 402. Check: 12 × 402 = 4,824.",
+      "fixedEs": "4,824 ÷ 12 = 402. Comprueba: 12 × 402 = 4,824.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Hundreds",
+          "Tens",
+          "Ones"
+        ],
+        "rows": [
+          [
+            4,
+            0,
+            2
+          ]
+        ]
+      },
+      "modelNote": "The quotient is 4 hundreds, 0 tens and 2 ones.",
+      "modelNoteEs": "El cociente es 4 centenas, 0 decenas y 2 unidades.",
+      "repair": {
+        "prompt": "Repair step 2. 12 does not go into the 2 tens. What do you write in the quotient?",
+        "promptEs": "Arregla el paso 2. 12 no cabe en las 2 decenas. ¿Qué escribes en el cociente?",
+        "choices": [
+          "A 0 in the tens place",
+          "Nothing, then bring down the next digit",
+          "A 1 in the tens place"
+        ],
+        "choicesEs": [
+          "Un 0 en las decenas",
+          "Nada, y luego bajas la siguiente cifra",
+          "Un 1 en las decenas"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "Writing nothing moves the next digit into the tens place.",
+          "1 ten of boxes would need 120 apples, and only 24 are left."
+        ],
+        "feedbackEs": [
+          "",
+          "Si no escribes nada, la siguiente cifra cae en las decenas.",
+          "1 decena de cajas necesitaría 120 manzanas, y solo quedan 24."
+        ],
+        "hints": [
+          "Ask how many tens of boxes you can fill now.",
+          "Every place needs a digit, even when the group count is zero."
+        ],
+        "hintsEs": [
+          "Pregunta cuántas decenas de cajas puedes llenar ahora.",
+          "Cada posición necesita una cifra, aunque el número de grupos sea cero."
+        ],
+        "explanation": "There are no tens of boxes, so a 0 goes in the tens place.",
+        "explanationEs": "No hay decenas de cajas, así que va un 0 en las decenas."
+      },
+      "explain": {
+        "prompt": "How can an estimate show that 42 boxes is not reasonable?",
+        "promptEs": "¿Cómo muestra una estimación que 42 cajas no es razonable?",
+        "frame": "42 boxes hold about ___ apples, so ___.",
+        "frameEs": "42 cajas tienen cerca de ___ manzanas, así que ___.",
+        "words": [
+          "estimate",
+          "quotient",
+          "place value"
+        ],
+        "wordsEs": [
+          "estimación",
+          "cociente",
+          "valor posicional"
+        ]
+      },
+      "transfer": {
+        "prompt": "A library moves 3,535 books on carts. Each cart holds 35 books. How many carts are full?",
+        "promptEs": "Una biblioteca mueve 3,535 libros en carritos. En cada carrito caben 35 libros. ¿Cuántos carritos quedan llenos?",
+        "answer": "101",
+        "verify": "3535 / 35",
+        "hints": [
+          "Estimate first: 100 carts hold 3,500 books.",
+          "Write a digit for every place after the first."
+        ],
+        "hintsEs": [
+          "Primero estima: en 100 carritos caben 3,500 libros.",
+          "Escribe una cifra en cada posición después de la primera."
+        ],
+        "explanation": "3,535 ÷ 35 = 101, because 35 × 101 = 3,535.",
+        "explanationEs": "3,535 ÷ 35 = 101, porque 35 × 101 = 3,535.",
+        "mistake": {
+          "answer": "11",
+          "feedback": "11 carts hold only 385 books. A 0 is missing in the tens place.",
+          "feedbackEs": "En 11 carritos caben solo 385 libros. Falta un 0 en las decenas."
+        }
+      }
+    },
+    {
+      "id": "2-6-b",
+      "lesson": "2-6",
+      "level": 1,
+      "trap": "remainder-misused",
+      "who": "Sable",
+      "title": "Seats for everyone",
+      "titleEs": "Asientos para todos",
+      "problem": "275 students are going on a trip. Each bus holds 48 students. How many buses does the school need?",
+      "problemEs": "275 estudiantes van a un paseo. En cada autobús caben 48 estudiantes. ¿Cuántos autobuses necesita la escuela?",
+      "answer": "6",
+      "verify": "(275 - 35) / 48 + 1",
+      "studentAnswer": "5",
+      "checks": [
+        "48 * 5 + 35 == 275",
+        "48 * 5 < 275",
+        "48 * 6 > 275"
+      ],
+      "steps": [
+        {
+          "work": "I divide 275 by 48 to find how many groups of 48 fit.",
+          "workEs": "Divido 275 entre 48 para ver cuántos grupos de 48 caben."
+        },
+        {
+          "work": "48 × 5 = 240 and 275 − 240 = 35, so the quotient is 5 with remainder 35.",
+          "workEs": "48 × 5 = 240 y 275 − 240 = 35, así que el cociente es 5 con residuo 35."
+        },
+        {
+          "work": "The remainder is extra, so I drop it.",
+          "workEs": "El residuo es algo que sobra, así que lo quito."
+        },
+        {
+          "work": "The school needs 5 buses.",
+          "workEs": "La escuela necesita 5 autobuses."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "Division finds how many groups of 48 are in 275.",
+        "The multiplication, subtraction and remainder are correct.",
+        null,
+        "This answer only uses the quotient that was kept."
+      ],
+      "stepHelpEs": [
+        "La división halla cuántos grupos de 48 hay en 275.",
+        "La multiplicación, la resta y el residuo son correctos.",
+        null,
+        "Esta respuesta solo usa el cociente que se dejó."
+      ],
+      "why": "The remainder 35 means 35 students do not fit on 5 buses. They still need a ride, so the school needs one more bus.",
+      "whyEs": "El residuo 35 significa que 35 estudiantes no caben en 5 autobuses. Ellos todavía necesitan transporte, así que falta un autobús más.",
+      "fixed": "5 full buses carry 240 students. The other 35 need a 6th bus. The school needs 6 buses.",
+      "fixedEs": "5 autobuses llenos llevan 240 estudiantes. Los otros 35 necesitan un 6.º autobús. La escuela necesita 6 autobuses.",
+      "model": {
+        "t": "tape",
+        "parts": [
+          {
+            "v": 48
+          },
+          {
+            "v": 48
+          },
+          {
+            "v": 48
+          },
+          {
+            "v": 48
+          },
+          {
+            "v": 48
+          },
+          {
+            "v": 35,
+            "l": "6th bus"
+          }
+        ],
+        "total": "275 students"
+      },
+      "modelNote": "Five full parts of 48 and one more part of 35 make 275.",
+      "modelNoteEs": "Cinco partes llenas de 48 y una parte más de 35 forman 275.",
+      "repair": {
+        "prompt": "Repair step 3. What does the remainder 35 mean here?",
+        "promptEs": "Arregla el paso 3. ¿Qué significa aquí el residuo 35?",
+        "choices": [
+          "35 students still need seats",
+          "35 buses are left over",
+          "Each bus has 35 empty seats"
+        ],
+        "choicesEs": [
+          "35 estudiantes todavía necesitan asientos",
+          "Sobran 35 autobuses",
+          "Cada autobús tiene 35 asientos vacíos"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "The remainder counts students, not buses.",
+          "The first 5 buses are full. The 35 students are not seated yet."
+        ],
+        "feedbackEs": [
+          "",
+          "El residuo cuenta estudiantes, no autobuses.",
+          "Los primeros 5 autobuses están llenos. Los 35 estudiantes todavía no tienen asiento."
+        ],
+        "hints": [
+          "Ask what was being divided into groups.",
+          "275 counts students, so the leftover also counts students."
+        ],
+        "hintsEs": [
+          "Pregunta qué se estaba dividiendo en grupos.",
+          "275 cuenta estudiantes, así que lo que sobra también cuenta estudiantes."
+        ],
+        "explanation": "The remainder is 35 students who are not on a bus yet.",
+        "explanationEs": "El residuo son 35 estudiantes que todavía no están en un autobús."
+      },
+      "explain": {
+        "prompt": "How do you decide what to do with a remainder?",
+        "promptEs": "¿Cómo decides qué hacer con un residuo?",
+        "frame": "The remainder means ___, so in this story I ___.",
+        "frameEs": "El residuo significa ___, así que en esta historia yo ___.",
+        "words": [
+          "remainder",
+          "quotient",
+          "left over"
+        ],
+        "wordsEs": [
+          "residuo",
+          "cociente",
+          "sobrante"
+        ]
+      },
+      "transfer": {
+        "prompt": "A club of 130 people rents round tables that seat 8 people each. How many tables does the club need so everyone can sit?",
+        "promptEs": "Un club de 130 personas alquila mesas redondas de 8 puestos cada una. ¿Cuántas mesas necesita para que todos se sienten?",
+        "answer": "17",
+        "verify": "(130 - 2) / 8 + 1",
+        "hints": [
+          "Find how many full tables there are and how many people remain.",
+          "Every remaining person needs a seat."
+        ],
+        "hintsEs": [
+          "Halla cuántas mesas se llenan y cuántas personas quedan.",
+          "Cada persona que queda necesita un asiento."
+        ],
+        "explanation": "8 × 16 = 128, and 2 people remain. They need one more table, so 17 tables.",
+        "explanationEs": "8 × 16 = 128, y quedan 2 personas. Necesitan una mesa más, así que son 17 mesas.",
+        "mistake": {
+          "answer": "16",
+          "feedback": "16 tables seat only 128 people. The 2 people left still need a table.",
+          "feedbackEs": "16 mesas tienen puestos para 128 personas. Las 2 que quedan todavía necesitan mesa."
+        }
+      }
+    },
+    {
+      "id": "2-7-a",
+      "lesson": "2-7",
+      "level": 1,
+      "trap": "decimal-division-unequal-shift",
+      "who": "Wren",
+      "title": "Oil for the robot arms",
+      "titleEs": "Aceite para los brazos del robot",
+      "problem": "Each robot arm needs 0.06 liter of oil. There are 4.2 liters of oil. How many arms can get oil?",
+      "problemEs": "Cada brazo de robot necesita 0.06 litro de aceite. Hay 4.2 litros de aceite. ¿Cuántos brazos pueden recibir aceite?",
+      "answer": "70",
+      "verify": "4.2 / 0.06",
+      "studentAnswer": "0.7",
+      "checks": [
+        "0.06 * 70 == 4.2",
+        "420 / 6 == 70"
+      ],
+      "steps": [
+        {
+          "work": "I need to know how many groups of 0.06 are in 4.2, so I divide 4.2 ÷ 0.06.",
+          "workEs": "Necesito saber cuántos grupos de 0.06 hay en 4.2, así que divido 4.2 ÷ 0.06."
+        },
+        {
+          "work": "To make the divisor a whole number, I multiply 0.06 by 100 and get 6.",
+          "workEs": "Para que el divisor sea entero, multiplico 0.06 por 100 y obtengo 6."
+        },
+        {
+          "work": "4.2 is not the divisor, so I keep it as 4.2.",
+          "workEs": "4.2 no es el divisor, así que lo dejo como 4.2."
+        },
+        {
+          "work": "4.2 ÷ 6 = 0.7, so 0.7 of one arm can get oil.",
+          "workEs": "4.2 ÷ 6 = 0.7, así que 0.7 de un brazo puede recibir aceite."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This division matches the story.",
+        "0.06 × 100 = 6. This is correct.",
+        null,
+        "The quotient of 4.2 ÷ 6 is correct. It is just not the same problem."
+      ],
+      "stepHelpEs": [
+        "Esta división corresponde a la historia.",
+        "0.06 × 100 = 6. Esto es correcto.",
+        null,
+        "El cociente de 4.2 ÷ 6 está bien. Pero ya no es el mismo problema."
+      ],
+      "why": "The quotient stays the same only when both numbers are multiplied by the same number.",
+      "whyEs": "El cociente se mantiene solo cuando los dos números se multiplican por el mismo número.",
+      "fixed": "4.2 ÷ 0.06 = 420 ÷ 6 = 70 arms.",
+      "fixedEs": "4.2 ÷ 0.06 = 420 ÷ 6 = 70 brazos.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Division",
+          "Quotient"
+        ],
+        "rows": [
+          [
+            "4.2 ÷ 0.06",
+            70
+          ],
+          [
+            "420 ÷ 6",
+            70
+          ]
+        ]
+      },
+      "modelNote": "Both numbers were multiplied by 100. The quotient did not change.",
+      "modelNoteEs": "Los dos números se multiplicaron por 100. El cociente no cambió.",
+      "repair": {
+        "prompt": "Repair step 3. The divisor was multiplied by 100. What do you do to 4.2?",
+        "promptEs": "Arregla el paso 3. El divisor se multiplicó por 100. ¿Qué haces con 4.2?",
+        "choices": [
+          "Keep it as 4.2",
+          "Multiply it by 10 to get 42",
+          "Multiply it by 100 to get 420"
+        ],
+        "choicesEs": [
+          "Dejarlo como 4.2",
+          "Multiplicarlo por 10 para obtener 42",
+          "Multiplicarlo por 100 para obtener 420"
+        ],
+        "correct": 2,
+        "feedback": [
+          "Changing only one number changes the quotient.",
+          "The divisor was multiplied by 100, not by 10.",
+          ""
+        ],
+        "feedbackEs": [
+          "Cambiar solo un número cambia el cociente.",
+          "El divisor se multiplicó por 100, no por 10.",
+          ""
+        ],
+        "hints": [
+          "Both numbers must change in the same way.",
+          "Move the decimal point the same number of places in both numbers."
+        ],
+        "hintsEs": [
+          "Los dos números deben cambiar igual.",
+          "Mueve el punto decimal la misma cantidad de lugares en los dos números."
+        ],
+        "explanation": "4.2 × 100 = 420, so the new problem is 420 ÷ 6.",
+        "explanationEs": "4.2 × 100 = 420, así que el nuevo problema es 420 ÷ 6."
+      },
+      "explain": {
+        "prompt": "How can you tell that 0.7 arms is not reasonable?",
+        "promptEs": "¿Cómo sabes que 0.7 brazos no es razonable?",
+        "frame": "4.2 liters is much more than ___, so the answer should be ___.",
+        "frameEs": "4.2 litros es mucho más que ___, así que la respuesta debe ser ___.",
+        "words": [
+          "divisor",
+          "dividend",
+          "quotient"
+        ],
+        "wordsEs": [
+          "divisor",
+          "dividendo",
+          "cociente"
+        ]
+      },
+      "transfer": {
+        "prompt": "A ribbon is 7.5 meters long. You cut it into pieces that are 0.25 meter long. How many pieces do you get?",
+        "promptEs": "Una cinta mide 7.5 metros. La cortas en pedazos de 0.25 metro. ¿Cuántos pedazos obtienes?",
+        "answer": "30",
+        "verify": "7.5 / 0.25",
+        "hints": [
+          "Make 0.25 a whole number first.",
+          "Multiply both 7.5 and 0.25 by 100."
+        ],
+        "hintsEs": [
+          "Primero convierte 0.25 en un número entero.",
+          "Multiplica 7.5 y 0.25 por 100."
+        ],
+        "explanation": "7.5 ÷ 0.25 = 750 ÷ 25 = 30 pieces.",
+        "explanationEs": "7.5 ÷ 0.25 = 750 ÷ 25 = 30 pedazos.",
+        "mistake": {
+          "answer": "0.3",
+          "feedback": "0.3 comes from moving the point only in 0.25. Multiply 7.5 by 100 too.",
+          "feedbackEs": "0.3 sale de mover el punto solo en 0.25. Multiplica también 7.5 por 100."
+        }
+      }
+    },
+    {
+      "id": "2-7-b",
+      "lesson": "2-7",
+      "level": 2,
+      "trap": "op-reversed-division",
+      "who": "Pixel",
+      "title": "The price of one kilogram",
+      "titleEs": "El precio de un kilogramo",
+      "problem": "A bag of nuts has a mass of 0.8 kilogram and costs $5. What is the price of 1 kilogram, in dollars?",
+      "problemEs": "Una bolsa de nueces tiene una masa de 0.8 kilogramo y cuesta $5. ¿Cuál es el precio de 1 kilogramo, en dólares?",
+      "answer": "6.25",
+      "verify": "5 / 0.8",
+      "studentAnswer": "0.16",
+      "checks": [
+        "0.8 * 6.25 == 5",
+        "50 / 8 == 6.25"
+      ],
+      "steps": [
+        {
+          "work": "I want the number of dollars for 1 kilogram.",
+          "workEs": "Quiero saber cuántos dólares cuesta 1 kilogramo."
+        },
+        {
+          "work": "To find it, I divide the kilograms by the dollars: 0.8 ÷ 5.",
+          "workEs": "Para hallarlo, divido los kilogramos entre los dólares: 0.8 ÷ 5."
+        },
+        {
+          "work": "0.8 ÷ 5 = 0.16.",
+          "workEs": "0.8 ÷ 5 = 0.16."
+        },
+        {
+          "work": "So 1 kilogram costs $0.16.",
+          "workEs": "Entonces 1 kilogramo cuesta $0.16."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "This names the unit price correctly.",
+        null,
+        "The division is correct. It answers a different question.",
+        "This only labels the quotient from the step before."
+      ],
+      "stepHelpEs": [
+        "Esto nombra bien el precio unitario.",
+        null,
+        "La división está bien. Responde otra pregunta.",
+        "Esto solo nombra el cociente del paso anterior."
+      ],
+      "why": "Dollars per kilogram means dollars divided by kilograms. 0.8 ÷ 5 gives kilograms for each dollar.",
+      "whyEs": "Dólares por kilogramo significa dólares divididos entre kilogramos. 0.8 ÷ 5 da kilogramos por cada dólar.",
+      "fixed": "5 ÷ 0.8 = 50 ÷ 8 = 6.25, so 1 kilogram costs $6.25.",
+      "fixedEs": "5 ÷ 0.8 = 50 ÷ 8 = 6.25, así que 1 kilogramo cuesta $6.25.",
+      "model": {
+        "t": "dnl",
+        "top": {
+          "label": "Kilograms",
+          "vals": [
+            0,
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1
+          ]
+        },
+        "bottom": {
+          "label": "Dollars",
+          "vals": [
+            0,
+            1.25,
+            2.5,
+            3.75,
+            5,
+            6.25
+          ]
+        }
+      },
+      "modelNote": "Each jump is 0.2 kilogram and $1.25. At 1 kilogram the cost is $6.25.",
+      "modelNoteEs": "Cada salto es 0.2 kilogramo y $1.25. En 1 kilogramo el costo es $6.25.",
+      "repair": {
+        "prompt": "Repair step 2. Which expression gives the price of 1 kilogram?",
+        "promptEs": "Arregla el paso 2. ¿Qué expresión da el precio de 1 kilogramo?",
+        "choices": [
+          "5 ÷ 0.8",
+          "0.8 ÷ 5",
+          "0.8 × 5"
+        ],
+        "choicesEs": [
+          "5 ÷ 0.8",
+          "0.8 ÷ 5",
+          "0.8 × 5"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "This shares the kilograms among the dollars.",
+          "Multiplying does not find the amount for one kilogram."
+        ],
+        "feedbackEs": [
+          "",
+          "Esto reparte los kilogramos entre los dólares.",
+          "Multiplicar no halla la cantidad para un kilogramo."
+        ],
+        "hints": [
+          "Say the units: dollars per kilogram.",
+          "The first unit you say is the number being divided."
+        ],
+        "hintsEs": [
+          "Di las unidades: dólares por kilogramo.",
+          "La primera unidad que dices es el número que se divide."
+        ],
+        "explanation": "Price per kilogram is dollars ÷ kilograms, so it is 5 ÷ 0.8.",
+        "explanationEs": "El precio por kilogramo es dólares ÷ kilogramos, así que es 5 ÷ 0.8."
+      },
+      "explain": {
+        "prompt": "How can you check if a price for 1 kilogram makes sense here?",
+        "promptEs": "¿Cómo puedes comprobar si un precio por 1 kilogramo tiene sentido aquí?",
+        "frame": "1 kilogram is more than 0.8 kilogram, so the price must be ___ than ___.",
+        "frameEs": "1 kilogramo es más que 0.8 kilogramo, así que el precio debe ser ___ que ___.",
+        "words": [
+          "unit price",
+          "per",
+          "divide"
+        ],
+        "wordsEs": [
+          "precio unitario",
+          "por",
+          "dividir"
+        ]
+      },
+      "transfer": {
+        "prompt": "A printer uses 3.2 grams of ink to print 8 posters. How many grams of ink does it use for each poster?",
+        "promptEs": "Una impresora usa 3.2 gramos de tinta para imprimir 8 carteles. ¿Cuántos gramos de tinta usa por cada cartel?",
+        "answer": "0.4",
+        "verify": "3.2 / 8",
+        "hints": [
+          "You are sharing the grams among the posters.",
+          "The number being shared goes first."
+        ],
+        "hintsEs": [
+          "Estás repartiendo los gramos entre los carteles.",
+          "El número que se reparte va primero."
+        ],
+        "explanation": "3.2 ÷ 8 = 0.4 gram of ink for each poster.",
+        "explanationEs": "3.2 ÷ 8 = 0.4 gramo de tinta por cada cartel.",
+        "mistake": {
+          "answer": "2.5",
+          "feedback": "8 ÷ 3.2 gives posters for each gram. Divide the grams by the posters.",
+          "feedbackEs": "8 ÷ 3.2 da carteles por cada gramo. Divide los gramos entre los carteles."
+        }
+      }
+    },
+    {
+      "id": "2-8-a",
+      "lesson": "2-8",
+      "level": 2,
+      "trap": "u2-mean-of-known-only",
+      "who": "Tavi",
+      "title": "The fourth quiz",
+      "titleEs": "La cuarta prueba",
+      "problem": "Tavi scored 80, 82 and 90 on three quizzes. Tavi wants a mean of 85 on four quizzes. What score does Tavi need on the fourth quiz?",
+      "problemEs": "Tavi sacó 80, 82 y 90 en tres pruebas. Tavi quiere una media de 85 en cuatro pruebas. ¿Qué puntaje necesita en la cuarta prueba?",
+      "answer": "88",
+      "verify": "85 * 4 - 80 - 82 - 90",
+      "studentAnswer": "84",
+      "checks": [
+        "mean(80, 82, 90, 88) == 85",
+        "mean(80, 82, 90, 84) == 84"
+      ],
+      "steps": [
+        {
+          "work": "My three scores are 80, 82 and 90, and I want a mean of 85.",
+          "workEs": "Mis tres puntajes son 80, 82 y 90, y quiero una media de 85."
+        },
+        {
+          "work": "The mean of the three scores is (80 + 82 + 90) ÷ 3 = 84.",
+          "workEs": "La media de los tres puntajes es (80 + 82 + 90) ÷ 3 = 84."
+        },
+        {
+          "work": "The missing score should match my other work, so the fourth score is 84.",
+          "workEs": "El puntaje que falta debe parecerse a los demás, así que el cuarto es 84."
+        },
+        {
+          "work": "I need an 84 on the fourth quiz.",
+          "workEs": "Necesito un 84 en la cuarta prueba."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This step lists the information correctly.",
+        "The sum is 252 and 252 ÷ 3 = 84. This is correct.",
+        null,
+        "This repeats the score chosen one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso anota bien la información.",
+        "La suma es 252 y 252 ÷ 3 = 84. Esto es correcto.",
+        null,
+        "Esto repite el puntaje elegido en el paso anterior."
+      ],
+      "why": "A score equal to the current mean keeps the mean at 84. To raise the mean to 85, the total of four scores must be 4 × 85 = 340.",
+      "whyEs": "Un puntaje igual a la media actual deja la media en 84. Para subir la media a 85, el total de cuatro puntajes debe ser 4 × 85 = 340.",
+      "fixed": "4 × 85 = 340 and 80 + 82 + 90 = 252. The fourth score is 340 − 252 = 88.",
+      "fixedEs": "4 × 85 = 340 y 80 + 82 + 90 = 252. El cuarto puntaje es 340 − 252 = 88.",
+      "model": {
+        "t": "tape",
+        "parts": [
+          {
+            "v": 80,
+            "l": "quiz 1"
+          },
+          {
+            "v": 82,
+            "l": "quiz 2"
+          },
+          {
+            "v": 90,
+            "l": "quiz 3"
+          },
+          {
+            "v": 88,
+            "l": "quiz 4"
+          }
+        ],
+        "total": "340 points"
+      },
+      "modelNote": "Four scores with a mean of 85 must add to 340.",
+      "modelNoteEs": "Cuatro puntajes con una media de 85 deben sumar 340.",
+      "repair": {
+        "prompt": "Repair step 3. What total must the four quiz scores have?",
+        "promptEs": "Arregla el paso 3. ¿Qué total deben tener los cuatro puntajes?",
+        "answer": "340",
+        "verify": "85 * 4",
+        "hints": [
+          "A mean of 85 is like four scores of 85.",
+          "Multiply the target mean by the number of quizzes."
+        ],
+        "hintsEs": [
+          "Una media de 85 es como cuatro puntajes de 85.",
+          "Multiplica la media deseada por el número de pruebas."
+        ],
+        "explanation": "4 × 85 = 340 points in all.",
+        "explanationEs": "4 × 85 = 340 puntos en total."
+      },
+      "explain": {
+        "prompt": "Why does a score of 84 not raise the mean to 85?",
+        "promptEs": "¿Por qué un puntaje de 84 no sube la media a 85?",
+        "frame": "To raise the mean, the new score must be ___ because ___.",
+        "frameEs": "Para subir la media, el nuevo puntaje debe ser ___ porque ___.",
+        "words": [
+          "mean",
+          "total",
+          "target"
+        ],
+        "wordsEs": [
+          "media",
+          "total",
+          "meta"
+        ]
+      },
+      "transfer": {
+        "prompt": "A runner ran 9, 11, 10 and 14 miles in four weeks. The goal is a mean of 12 miles per week for five weeks. How many miles must the runner run in week 5?",
+        "promptEs": "Alguien corrió 9, 11, 10 y 14 millas en cuatro semanas. La meta es una media de 12 millas por semana en cinco semanas. ¿Cuántas millas debe correr en la semana 5?",
+        "answer": "16",
+        "verify": "12 * 5 - (9 + 11 + 10 + 14)",
+        "hints": [
+          "Find the total miles for five weeks first.",
+          "Then subtract the miles already run."
+        ],
+        "hintsEs": [
+          "Primero halla el total de millas de cinco semanas.",
+          "Luego resta las millas ya corridas."
+        ],
+        "explanation": "5 × 12 = 60 and 9 + 11 + 10 + 14 = 44, so week 5 needs 60 − 44 = 16 miles.",
+        "explanationEs": "5 × 12 = 60 y 9 + 11 + 10 + 14 = 44, así que en la semana 5 faltan 60 − 44 = 16 millas.",
+        "mistake": {
+          "answer": "11",
+          "feedback": "11 is the mean of the first four weeks. It does not reach a mean of 12.",
+          "feedbackEs": "11 es la media de las primeras cuatro semanas. No alcanza una media de 12."
+        }
+      }
+    },
+    {
+      "id": "2-8-b",
+      "lesson": "2-8",
+      "level": 1,
+      "trap": "stat-fair-share-misread",
+      "who": "Kip",
+      "title": "Sharing stickers",
+      "titleEs": "Repartir pegatinas",
+      "problem": "Friends A, B, C and D have 9, 3, 6 and 2 stickers. They share so that each one has the same number. How many stickers must Friend A give away?",
+      "problemEs": "Los amigos A, B, C y D tienen 9, 3, 6 y 2 pegatinas. Las reparten para que cada uno tenga la misma cantidad. ¿Cuántas pegatinas debe dar el amigo A?",
+      "figure": {
+        "t": "bars",
+        "labels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "values": [
+          9,
+          3,
+          6,
+          2
+        ],
+        "ylabel": "Stickers",
+        "show": true
+      },
+      "answer": "4",
+      "verify": "9 - 20 / 4",
+      "studentAnswer": "5",
+      "checks": [
+        "mean(9, 3, 6, 2) == 5",
+        "9 - 4 == 5",
+        "(9 - 5) + (6 - 5) == (5 - 3) + (5 - 2)"
+      ],
+      "steps": [
+        {
+          "work": "All together there are 9 + 3 + 6 + 2 = 20 stickers.",
+          "workEs": "En total hay 9 + 3 + 6 + 2 = 20 pegatinas."
+        },
+        {
+          "work": "20 ÷ 4 = 5, so each friend ends with 5 stickers.",
+          "workEs": "20 ÷ 4 = 5, así que cada amigo termina con 5 pegatinas."
+        },
+        {
+          "work": "The fair share is 5, so Friend A gives away 5 stickers.",
+          "workEs": "El reparto justo es 5, así que el amigo A da 5 pegatinas."
+        },
+        {
+          "work": "Friend A must give away 5 stickers.",
+          "workEs": "El amigo A debe dar 5 pegatinas."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "The total is correct.",
+        "The fair share is 5. This is correct.",
+        null,
+        "This only repeats the choice from the step before."
+      ],
+      "stepHelpEs": [
+        "El total es correcto.",
+        "El reparto justo es 5. Esto es correcto.",
+        null,
+        "Esto solo repite la decisión del paso anterior."
+      ],
+      "why": "The fair share is the number each friend ends with. The number given away is the extra above the fair share.",
+      "whyEs": "El reparto justo es la cantidad con la que termina cada amigo. Lo que se da es lo que sobra por encima del reparto justo.",
+      "fixed": "Each friend ends with 5. Friend A gives away 9 − 5 = 4 stickers.",
+      "fixedEs": "Cada amigo termina con 5. El amigo A da 9 − 5 = 4 pegatinas.",
+      "model": {
+        "t": "bars",
+        "labels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "values": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "ylabel": "Stickers",
+        "show": true,
+        "max": 9
+      },
+      "modelNote": "After sharing, every bar is 5. Friend A gave 4 and Friend C gave 1. Friends B and D received 2 and 3.",
+      "modelNoteEs": "Después de repartir, cada barra es 5. El amigo A dio 4 y el amigo C dio 1. Los amigos B y D recibieron 2 y 3.",
+      "repair": {
+        "prompt": "Repair step 3. Friend A starts with 9 and ends with 5. How many stickers move away from Friend A?",
+        "promptEs": "Arregla el paso 3. El amigo A empieza con 9 y termina con 5. ¿Cuántas pegatinas salen del amigo A?",
+        "answer": "4",
+        "verify": "9 - 5",
+        "hints": [
+          "Compare the start amount with the end amount.",
+          "Subtract the fair share from 9."
+        ],
+        "hintsEs": [
+          "Compara la cantidad inicial con la final.",
+          "Resta el reparto justo de 9."
+        ],
+        "explanation": "9 − 5 = 4 stickers leave Friend A.",
+        "explanationEs": "9 − 5 = 4 pegatinas salen del amigo A."
+      },
+      "explain": {
+        "prompt": "How do the stickers above the mean compare with the stickers below the mean?",
+        "promptEs": "¿Cómo se comparan las pegatinas que están arriba de la media con las que faltan debajo?",
+        "frame": "The amount above the mean is ___ the amount below, so ___.",
+        "frameEs": "La cantidad arriba de la media es ___ la cantidad que falta abajo, así que ___.",
+        "words": [
+          "mean",
+          "fair share",
+          "balance"
+        ],
+        "wordsEs": [
+          "media",
+          "reparto justo",
+          "equilibrio"
+        ]
+      },
+      "transfer": {
+        "prompt": "Three jars hold 15, 4 and 5 marbles. The marbles are shared equally among the jars. How many marbles must move out of the first jar?",
+        "promptEs": "Tres frascos tienen 15, 4 y 5 canicas. Las canicas se reparten por igual entre los frascos. ¿Cuántas canicas deben salir del primer frasco?",
+        "answer": "7",
+        "verify": "15 - (15 + 4 + 5) / 3",
+        "hints": [
+          "Find how many marbles each jar will hold.",
+          "Then compare that number with 15."
+        ],
+        "hintsEs": [
+          "Halla cuántas canicas tendrá cada frasco.",
+          "Luego compara ese número con 15."
+        ],
+        "explanation": "15 + 4 + 5 = 24 and 24 ÷ 3 = 8. The first jar gives 15 − 8 = 7 marbles.",
+        "explanationEs": "15 + 4 + 5 = 24 y 24 ÷ 3 = 8. El primer frasco da 15 − 8 = 7 canicas.",
+        "mistake": {
+          "answer": "8",
+          "feedback": "8 is what each jar ends with. Find how many leave the first jar.",
+          "feedbackEs": "8 es lo que queda en cada frasco. Halla cuántas salen del primero."
+        }
+      }
+    },
+    {
+      "id": "2-9-a",
+      "lesson": "2-9",
+      "level": 1,
+      "trap": "absolute-value-misread",
+      "who": "Vee",
+      "title": "Distances from the mean",
+      "titleEs": "Distancias a la media",
+      "problem": "Five students read 4, 6, 8, 10 and 12 pages. What is the mean absolute deviation (MAD)?",
+      "problemEs": "Cinco estudiantes leyeron 4, 6, 8, 10 y 12 páginas. ¿Cuál es la desviación media absoluta (DAM)?",
+      "answer": "2.4",
+      "verify": "mad(4, 6, 8, 10, 12)",
+      "studentAnswer": "0",
+      "checks": [
+        "mean(4, 6, 8, 10, 12) == 8",
+        "mad(4, 6, 8, 10, 12) > 0"
+      ],
+      "steps": [
+        {
+          "work": "The mean is (4 + 6 + 8 + 10 + 12) ÷ 5 = 8.",
+          "workEs": "La media es (4 + 6 + 8 + 10 + 12) ÷ 5 = 8."
+        },
+        {
+          "work": "The distances from the mean are −4, −2, 0, 2 and 4.",
+          "workEs": "Las distancias a la media son −4, −2, 0, 2 y 4."
+        },
+        {
+          "work": "When I add them, I get 0.",
+          "workEs": "Cuando las sumo, obtengo 0."
+        },
+        {
+          "work": "0 ÷ 5 = 0, so the MAD is 0 pages.",
+          "workEs": "0 ÷ 5 = 0, así que la DAM es 0 páginas."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "The sum is 40 and 40 ÷ 5 = 8. This is correct.",
+        null,
+        "The sum of those five numbers is 0. The problem is in the numbers being added.",
+        "The division is correct. It uses the sum from the step before."
+      ],
+      "stepHelpEs": [
+        "La suma es 40 y 40 ÷ 5 = 8. Esto es correcto.",
+        null,
+        "La suma de esos cinco números es 0. El problema está en los números que se suman.",
+        "La división está bien. Usa la suma del paso anterior."
+      ],
+      "why": "A distance is never negative. A value 4 below the mean is 4 away from it, just like a value 4 above.",
+      "whyEs": "Una distancia nunca es negativa. Un valor 4 debajo de la media está a 4 de ella, igual que uno 4 arriba.",
+      "fixed": "The distances are 4, 2, 0, 2 and 4. Their sum is 12, and 12 ÷ 5 = 2.4 pages.",
+      "fixedEs": "Las distancias son 4, 2, 0, 2 y 4. Su suma es 12, y 12 ÷ 5 = 2.4 páginas.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Pages",
+          "Distance from 8"
+        ],
+        "rows": [
+          [
+            4,
+            4
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            12,
+            4
+          ]
+        ]
+      },
+      "modelNote": "Every distance is 0 or more. The five distances add to 12.",
+      "modelNoteEs": "Cada distancia es 0 o más. Las cinco distancias suman 12.",
+      "repair": {
+        "prompt": "Repair step 2. Which list shows the distances from the mean?",
+        "promptEs": "Arregla el paso 2. ¿Qué lista muestra las distancias a la media?",
+        "choices": [
+          "4, 6, 8, 10, 12",
+          "−4, −2, 0, 2, 4",
+          "4, 2, 0, 2, 4"
+        ],
+        "choicesEs": [
+          "4, 6, 8, 10, 12",
+          "−4, −2, 0, 2, 4",
+          "4, 2, 0, 2, 4"
+        ],
+        "correct": 2,
+        "feedback": [
+          "These are the data values, not their distances from 8.",
+          "A minus sign shows a side, not a distance.",
+          ""
+        ],
+        "feedbackEs": [
+          "Estos son los datos, no sus distancias a 8.",
+          "El signo menos muestra un lado, no una distancia.",
+          ""
+        ],
+        "hints": [
+          "Count the steps from each value to 8 on a number line.",
+          "A number of steps is never negative."
+        ],
+        "hintsEs": [
+          "Cuenta los pasos de cada valor a 8 en una recta numérica.",
+          "Un número de pasos nunca es negativo."
+        ],
+        "explanation": "The steps from each value to 8 are 4, 2, 0, 2 and 4.",
+        "explanationEs": "Los pasos de cada valor a 8 son 4, 2, 0, 2 y 4."
+      },
+      "explain": {
+        "prompt": "What would a MAD of 0 say about the data?",
+        "promptEs": "¿Qué diría una DAM de 0 sobre los datos?",
+        "frame": "A MAD of 0 means ___, but these data ___.",
+        "frameEs": "Una DAM de 0 significa ___, pero estos datos ___.",
+        "words": [
+          "distance",
+          "absolute value",
+          "mean"
+        ],
+        "wordsEs": [
+          "distancia",
+          "valor absoluto",
+          "media"
+        ]
+      },
+      "transfer": {
+        "prompt": "The high temperatures on four days were 17, 19, 23 and 21 degrees. What is the MAD in degrees?",
+        "promptEs": "Las temperaturas máximas de cuatro días fueron 17, 19, 23 y 21 grados. ¿Cuál es la DAM en grados?",
+        "answer": "2",
+        "verify": "mad(17, 19, 23, 21)",
+        "hints": [
+          "Find the mean temperature first.",
+          "The mean is 20 degrees. Find how far each day is from it."
+        ],
+        "hintsEs": [
+          "Primero halla la temperatura media.",
+          "La media es 20 grados. Halla a qué distancia está cada día."
+        ],
+        "explanation": "The distances from 20 are 3, 1, 3 and 1. Their mean is 8 ÷ 4 = 2 degrees.",
+        "explanationEs": "Las distancias a 20 son 3, 1, 3 y 1. Su media es 8 ÷ 4 = 2 grados.",
+        "mistake": {
+          "answer": "0",
+          "feedback": "A result of 0 comes from keeping minus signs. Use distances.",
+          "feedbackEs": "El resultado 0 sale de dejar los signos menos. Usa distancias."
+        }
+      }
+    },
+    {
+      "id": "2-9-b",
+      "lesson": "2-9",
+      "level": 2,
+      "trap": "stat-mad-misread",
+      "who": "Quill",
+      "title": "What the MAD promises",
+      "titleEs": "Lo que promete la DAM",
+      "problem": "A coach reports race times with a mean of 30 seconds and a MAD of 2 seconds. Must every time be between 28 and 32 seconds?",
+      "problemEs": "Una entrenadora informa tiempos de carrera con una media de 30 segundos y una DAM de 2 segundos. ¿Todos los tiempos deben estar entre 28 y 32 segundos?",
+      "studentAnswer": "yes, every time is from 28 to 32 seconds",
+      "studentAnswerEs": "sí, cada tiempo está entre 28 y 32 segundos",
+      "checks": [
+        "mean(26, 29, 30, 31, 34) == 30",
+        "mad(26, 29, 30, 31, 34) == 2",
+        "34 > 32"
+      ],
+      "steps": [
+        {
+          "work": "The mean is 30 seconds, so 30 is the center of the times.",
+          "workEs": "La media es 30 segundos, así que 30 es el centro de los tiempos."
+        },
+        {
+          "work": "The MAD of 2 seconds is about the distance of the times from 30.",
+          "workEs": "La DAM de 2 segundos habla de la distancia de los tiempos a 30."
+        },
+        {
+          "work": "So each time is 2 seconds or less from 30.",
+          "workEs": "Entonces cada tiempo está a 2 segundos o menos de 30."
+        },
+        {
+          "work": "All the times must be between 28 and 32 seconds.",
+          "workEs": "Todos los tiempos deben estar entre 28 y 32 segundos."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "The mean is a measure of center. This is correct.",
+        "The MAD does describe distances from the mean.",
+        null,
+        "These limits only follow the idea from the step before."
+      ],
+      "stepHelpEs": [
+        "La media es una medida de centro. Esto es correcto.",
+        "La DAM sí describe distancias a la media.",
+        null,
+        "Estos límites solo siguen la idea del paso anterior."
+      ],
+      "why": "The MAD is the mean of the distances. Some distances can be greater than the MAD and some can be smaller.",
+      "whyEs": "La DAM es la media de las distancias. Algunas distancias pueden ser mayores que la DAM y otras menores.",
+      "fixed": "No. On average, a time is 2 seconds from 30. Some times can be farther than that.",
+      "fixedEs": "No. En promedio, un tiempo está a 2 segundos de 30. Algunos tiempos pueden estar más lejos.",
+      "model": {
+        "t": "dots",
+        "data": [
+          26,
+          29,
+          30,
+          31,
+          34
+        ],
+        "min": 24,
+        "max": 36,
+        "label": "seconds"
+      },
+      "modelNote": "These 5 times have a mean of 30 and a MAD of 2. The times 26 and 34 are 4 seconds from the mean.",
+      "modelNoteEs": "Estos 5 tiempos tienen media de 30 y DAM de 2. Los tiempos 26 y 34 están a 4 segundos de la media.",
+      "repair": {
+        "prompt": "Repair step 3. What does a MAD of 2 seconds tell you?",
+        "promptEs": "Arregla el paso 3. ¿Qué te dice una DAM de 2 segundos?",
+        "choices": [
+          "On average, a time is 2 seconds from the mean.",
+          "Each time is exactly 2 seconds from the mean.",
+          "The slowest and fastest times differ by 2 seconds."
+        ],
+        "choicesEs": [
+          "En promedio, un tiempo está a 2 segundos de la media.",
+          "Cada tiempo está exactamente a 2 segundos de la media.",
+          "El tiempo más lento y el más rápido difieren en 2 segundos."
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "An average distance does not say that every distance is the same.",
+          "That would describe the range, not the MAD."
+        ],
+        "feedbackEs": [
+          "",
+          "Una distancia promedio no dice que todas las distancias sean iguales.",
+          "Eso describiría el rango, no la DAM."
+        ],
+        "hints": [
+          "The letter M in MAD stands for mean.",
+          "Think of an average of several distances."
+        ],
+        "hintsEs": [
+          "La letra M de DAM significa media.",
+          "Piensa en un promedio de varias distancias."
+        ],
+        "explanation": "The MAD is a typical distance from the mean, not a limit.",
+        "explanationEs": "La DAM es una distancia típica a la media, no un límite."
+      },
+      "explain": {
+        "prompt": "How can a time be far from the mean when the MAD is small?",
+        "promptEs": "¿Cómo puede un tiempo estar lejos de la media cuando la DAM es pequeña?",
+        "frame": "The MAD is an average, so some distances are ___ and others are ___.",
+        "frameEs": "La DAM es un promedio, así que unas distancias son ___ y otras son ___.",
+        "words": [
+          "average",
+          "deviation",
+          "typical"
+        ],
+        "wordsEs": [
+          "promedio",
+          "desviación",
+          "típico"
+        ]
+      },
+      "transfer": {
+        "prompt": "Two archers each have a mean score of 8 points. Archer A has a MAD of 0.5 point. Archer B has a MAD of 2 points. Which statement is true?",
+        "promptEs": "Dos arqueros tienen una puntuación media de 8 puntos. El arquero A tiene una DAM de 0.5 punto. El arquero B tiene una DAM de 2 puntos. ¿Qué oración es verdadera?",
+        "choices": [
+          "Every score of Archer A is from 7.5 to 8.5 points.",
+          "The scores of Archer B are usually farther from the mean.",
+          "The highest and lowest scores of Archer B differ by 2 points."
+        ],
+        "choicesEs": [
+          "Cada puntuación del arquero A va de 7.5 a 8.5 puntos.",
+          "Las puntuaciones del arquero B suelen estar más lejos de la media.",
+          "La puntuación más alta y la más baja del arquero B difieren en 2 puntos."
+        ],
+        "correct": 1,
+        "feedback": [
+          "A MAD is an average distance, so one score can be farther away.",
+          "",
+          "The MAD is not the range."
+        ],
+        "feedbackEs": [
+          "La DAM es una distancia promedio, así que una puntuación puede estar más lejos.",
+          "",
+          "La DAM no es el rango."
+        ],
+        "hints": [
+          "A larger MAD means values are more spread out.",
+          "Choose the statement about what is usual, not about every score."
+        ],
+        "hintsEs": [
+          "Una DAM mayor significa que los valores están más dispersos.",
+          "Elige la oración sobre lo usual, no sobre cada puntuación."
+        ],
+        "explanation": "A MAD of 2 is greater than 0.5, so Archer B is usually farther from 8.",
+        "explanationEs": "Una DAM de 2 es mayor que 0.5, así que el arquero B suele estar más lejos de 8."
+      }
+    },
+    {
+      "id": "2-10-a",
+      "lesson": "2-10",
+      "level": 2,
+      "trap": "stat-mean-skewed-by-outlier",
+      "who": "Zorin",
+      "title": "A typical amount saved",
+      "titleEs": "Una cantidad ahorrada típica",
+      "problem": "Six students saved $5, $6, $6, $7, $8 and $58. Which number, the mean or the median, better describes a typical student? Give its value in dollars.",
+      "problemEs": "Seis estudiantes ahorraron $5, $6, $6, $7, $8 y $58. ¿Qué número, la media o la mediana, describe mejor a un estudiante típico? Da su valor en dólares.",
+      "figure": {
+        "t": "dots",
+        "data": [
+          5,
+          6,
+          6,
+          7,
+          8,
+          58
+        ],
+        "min": 0,
+        "max": 60,
+        "label": "dollars saved"
+      },
+      "answer": "6.5",
+      "verify": "median(5, 6, 6, 7, 8, 58)",
+      "studentAnswer": "15",
+      "checks": [
+        "mean(5, 6, 6, 7, 8, 58) == 15",
+        "median(5, 6, 6, 7, 8, 58) == 6.5"
+      ],
+      "steps": [
+        {
+          "work": "The mean uses every value, so it is always the best measure of center.",
+          "workEs": "La media usa todos los valores, así que siempre es la mejor medida de centro."
+        },
+        {
+          "work": "The total is 5 + 6 + 6 + 7 + 8 + 58 = 90.",
+          "workEs": "El total es 5 + 6 + 6 + 7 + 8 + 58 = 90."
+        },
+        {
+          "work": "The mean is 90 ÷ 6 = 15, so a typical student saved $15.",
+          "workEs": "La media es 90 ÷ 6 = 15, así que un estudiante típico ahorró $15."
+        }
+      ],
+      "errorStep": 0,
+      "stepHelp": [
+        null,
+        "The sum is correct.",
+        "The mean is calculated correctly. The choice of measure was made at the start."
+      ],
+      "stepHelpEs": [
+        null,
+        "La suma es correcta.",
+        "La media está bien calculada. La medida se eligió al principio."
+      ],
+      "why": "One very large value pulls the mean away from most of the data. Five students saved less than $15. The median stays near them.",
+      "whyEs": "Un valor muy grande aleja la media de la mayoría de los datos. Cinco estudiantes ahorraron menos de $15. La mediana se queda cerca de ellos.",
+      "fixed": "The median is (6 + 7) ÷ 2 = 6.5, so a typical student saved $6.50.",
+      "fixedEs": "La mediana es (6 + 7) ÷ 2 = 6.5, así que un estudiante típico ahorró $6.50.",
+      "model": {
+        "t": "nline",
+        "min": 0,
+        "max": 60,
+        "step": 5,
+        "marks": [
+          {
+            "v": 6.5,
+            "l": "median"
+          },
+          {
+            "v": 15,
+            "l": "mean"
+          }
+        ]
+      },
+      "modelNote": "The median, 6.5, sits with most of the data. The value 58 pulls the mean to 15.",
+      "modelNoteEs": "La mediana, 6.5, queda junto a la mayoría de los datos. El valor 58 jala la media hasta 15.",
+      "repair": {
+        "prompt": "Repair step 1. Which measure of center fits data with one very large value?",
+        "promptEs": "Arregla el paso 1. ¿Qué medida de centro conviene a datos con un valor muy grande?",
+        "choices": [
+          "The median",
+          "The mean",
+          "The largest value"
+        ],
+        "choicesEs": [
+          "La mediana",
+          "La media",
+          "El valor mayor"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "The large value changes the mean a lot.",
+          "The largest value is not a measure of center."
+        ],
+        "feedbackEs": [
+          "",
+          "El valor grande cambia mucho la media.",
+          "El valor mayor no es una medida de centro."
+        ],
+        "hints": [
+          "Look at where most of the dots are.",
+          "Which measure depends on the middle position, not on the size of every value?"
+        ],
+        "hintsEs": [
+          "Mira dónde está la mayoría de los puntos.",
+          "¿Qué medida depende de la posición central y no del tamaño de cada valor?"
+        ],
+        "explanation": "The median depends on the middle position, so one large value changes it very little.",
+        "explanationEs": "La mediana depende de la posición central, así que un valor grande la cambia muy poco."
+      },
+      "explain": {
+        "prompt": "When is the mean a good choice, and when is it not?",
+        "promptEs": "¿Cuándo es buena opción la media y cuándo no?",
+        "frame": "The mean works well when the data are ___, but not when ___.",
+        "frameEs": "La media funciona bien cuando los datos son ___, pero no cuando ___.",
+        "words": [
+          "outlier",
+          "symmetric",
+          "skewed"
+        ],
+        "wordsEs": [
+          "valor atípico",
+          "simétrico",
+          "sesgado"
+        ]
+      },
+      "transfer": {
+        "prompt": "A player's game scores are 44, 41, 47, 2, 45 and 43. The score of 2 came from a game that stopped early. Which better describes a typical score, the mean or the median? Give its value.",
+        "promptEs": "Las puntuaciones de una persona son 44, 41, 47, 2, 45 y 43. El 2 salió de un juego que se detuvo antes. ¿Qué describe mejor una puntuación típica, la media o la mediana? Da su valor.",
+        "answer": "43.5",
+        "verify": "median(44, 41, 47, 2, 45, 43)",
+        "hints": [
+          "One score is far below the others.",
+          "Order the scores and use the middle."
+        ],
+        "hintsEs": [
+          "Una puntuación está muy por debajo de las demás.",
+          "Ordena las puntuaciones y usa el centro."
+        ],
+        "explanation": "In order: 2, 41, 43, 44, 45, 47. The median is (43 + 44) ÷ 2 = 43.5.",
+        "explanationEs": "En orden: 2, 41, 43, 44, 45, 47. La mediana es (43 + 44) ÷ 2 = 43.5.",
+        "mistake": {
+          "answer": "37",
+          "feedback": "37 is the mean, pulled down by the score of 2. Choose the median.",
+          "feedbackEs": "37 es la media, jalada hacia abajo por el 2. Elige la mediana."
+        }
+      }
+    },
+    {
+      "id": "2-10-b",
+      "lesson": "2-10",
+      "level": 2,
+      "trap": "stat-outlier-moves-wrong-measure",
+      "who": "Orla",
+      "title": "One very long trip",
+      "titleEs": "Un viaje muy largo",
+      "problem": "Five friends travel 10, 11, 12, 13 and 14 minutes to practice. A sixth friend travels 60 minutes. When that time is added, which changes more, the mean or the median?",
+      "problemEs": "Cinco amigos tardan 10, 11, 12, 13 y 14 minutos en llegar a la práctica. Un sexto amigo tarda 60 minutos. Al añadir ese tiempo, ¿qué cambia más, la media o la mediana?",
+      "figure": {
+        "t": "dots",
+        "data": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          60
+        ],
+        "min": 0,
+        "max": 60,
+        "label": "minutes"
+      },
+      "studentAnswer": "the median changes more",
+      "studentAnswerEs": "la mediana cambia más",
+      "checks": [
+        "mean(10, 11, 12, 13, 14, 60) == 20",
+        "median(10, 11, 12, 13, 14, 60) == 12.5",
+        "20 - 12 > 12.5 - 12"
+      ],
+      "steps": [
+        {
+          "work": "For the five times, the mean is 12 and the median is 12.",
+          "workEs": "Con los cinco tiempos, la media es 12 y la mediana es 12."
+        },
+        {
+          "work": "Now I put 60 at the end of the ordered list.",
+          "workEs": "Ahora pongo 60 al final de la lista ordenada."
+        },
+        {
+          "work": "The new value is huge, so it pulls the middle of the list far toward 60.",
+          "workEs": "El nuevo valor es enorme, así que jala el centro de la lista muy cerca de 60."
+        },
+        {
+          "work": "So the median changes much more than the mean.",
+          "workEs": "Entonces la mediana cambia mucho más que la media."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "60 ÷ 5 = 12, and the middle value is 12. Both are correct.",
+        "60 is the greatest value, so it belongs at the end.",
+        null,
+        "This conclusion only follows the idea about the middle."
+      ],
+      "stepHelpEs": [
+        "60 ÷ 5 = 12, y el valor central es 12. Las dos son correctas.",
+        "60 es el valor mayor, así que va al final.",
+        null,
+        "Esta conclusión solo sigue la idea sobre el centro."
+      ],
+      "why": "The median depends on position. One new value moves the middle by only half a position. The mean uses the size of 60, so it moves much more.",
+      "whyEs": "La mediana depende de la posición. Un valor nuevo mueve el centro solo media posición. La media usa el tamaño de 60, así que se mueve mucho más.",
+      "fixed": "The new median is (12 + 13) ÷ 2 = 12.5. The new mean is 120 ÷ 6 = 20. The mean changes more.",
+      "fixedEs": "La nueva mediana es (12 + 13) ÷ 2 = 12.5. La nueva media es 120 ÷ 6 = 20. La media cambia más.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Measure",
+          "Before",
+          "After"
+        ],
+        "rows": [
+          [
+            "Mean",
+            12,
+            20
+          ],
+          [
+            "Median",
+            12,
+            12.5
+          ]
+        ]
+      },
+      "modelNote": "The mean rises by 8 minutes. The median rises by 0.5 minute.",
+      "modelNoteEs": "La media sube 8 minutos. La mediana sube 0.5 minuto.",
+      "repair": {
+        "prompt": "Repair step 3. What is the median of all six times?",
+        "promptEs": "Arregla el paso 3. ¿Cuál es la mediana de los seis tiempos?",
+        "answer": "12.5",
+        "verify": "median(10, 11, 12, 13, 14, 60)",
+        "hints": [
+          "Six values have two middle values.",
+          "The middle values are 12 and 13."
+        ],
+        "hintsEs": [
+          "Seis valores tienen dos valores en el centro.",
+          "Los valores del centro son 12 y 13."
+        ],
+        "explanation": "(12 + 13) ÷ 2 = 12.5 minutes.",
+        "explanationEs": "(12 + 13) ÷ 2 = 12.5 minutos."
+      },
+      "explain": {
+        "prompt": "Why does a very large value affect the mean and the median differently?",
+        "promptEs": "¿Por qué un valor muy grande afecta de forma distinta a la media y a la mediana?",
+        "frame": "The mean changes a lot because ___, but the median ___.",
+        "frameEs": "La media cambia mucho porque ___, pero la mediana ___.",
+        "words": [
+          "position",
+          "total",
+          "outlier"
+        ],
+        "wordsEs": [
+          "posición",
+          "total",
+          "valor atípico"
+        ]
+      },
+      "transfer": {
+        "prompt": "Five jumps measure 150, 152, 155, 158 and 160 centimeters. Then a jump of 20 centimeters is added. Which stays closest to its old value: the range, the median or the mean?",
+        "promptEs": "Cinco saltos miden 150, 152, 155, 158 y 160 centímetros. Luego se añade un salto de 20 centímetros. ¿Qué se queda más cerca de su valor anterior: el rango, la mediana o la media?",
+        "choices": [
+          "The range",
+          "The mean",
+          "The median"
+        ],
+        "choicesEs": [
+          "El rango",
+          "La media",
+          "La mediana"
+        ],
+        "correct": 2,
+        "feedback": [
+          "The range grows from 10 to 140 centimeters.",
+          "The mean drops from 155 to 132.5 centimeters.",
+          ""
+        ],
+        "feedbackEs": [
+          "El rango crece de 10 a 140 centímetros.",
+          "La media baja de 155 a 132.5 centímetros.",
+          ""
+        ],
+        "hints": [
+          "Find each measure before and after the short jump.",
+          "The median depends only on the middle of the ordered list."
+        ],
+        "hintsEs": [
+          "Halla cada medida antes y después del salto corto.",
+          "La mediana depende solo del centro de la lista ordenada."
+        ],
+        "explanation": "The median changes from 155 to 153.5 centimeters, which is much less than the other changes.",
+        "explanationEs": "La mediana cambia de 155 a 153.5 centímetros, mucho menos que los otros cambios."
+      }
+    },
+    {
+      "id": "2-11-a",
+      "lesson": "2-11",
+      "level": 1,
+      "trap": "decimal-not-lined-up",
+      "who": "Moss",
+      "title": "Two parts of a hike",
+      "titleEs": "Dos partes de una caminata",
+      "problem": "A hiker walks 3.5 kilometers before lunch and 12.48 kilometers after lunch. How many kilometers does the hiker walk in all?",
+      "problemEs": "Alguien camina 3.5 kilómetros antes del almuerzo y 12.48 kilómetros después. ¿Cuántos kilómetros camina en total?",
+      "answer": "15.98",
+      "verify": "3.5 + 12.48",
+      "studentAnswer": "12.83",
+      "checks": [
+        "3.50 + 12.48 == 15.98",
+        "12.48 + 0.35 == 12.83"
+      ],
+      "steps": [
+        {
+          "work": "I need the total distance, so I add 3.5 and 12.48.",
+          "workEs": "Necesito la distancia total, así que sumo 3.5 y 12.48."
+        },
+        {
+          "work": "I write the numbers so their last digits line up: the 5 goes under the 8.",
+          "workEs": "Escribo los números de modo que sus últimas cifras queden alineadas: el 5 va debajo del 8."
+        },
+        {
+          "work": "Adding each column and placing the point gives 12.83.",
+          "workEs": "Al sumar cada columna y poner el punto obtengo 12.83."
+        },
+        {
+          "work": "The hiker walks 12.83 kilometers in all.",
+          "workEs": "Camina 12.83 kilómetros en total."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "Adding the two parts gives the total.",
+        null,
+        "The columns are added correctly for the way they were written.",
+        "This only reports the sum from the step before."
+      ],
+      "stepHelpEs": [
+        "Sumar las dos partes da el total.",
+        null,
+        "Las columnas están bien sumadas según como se escribieron.",
+        "Esto solo informa la suma del paso anterior."
+      ],
+      "why": "Digits can be added only when they have the same place value. The decimal points must line up, so tenths go under tenths.",
+      "whyEs": "Las cifras solo se suman cuando tienen el mismo valor posicional. Los puntos decimales deben alinearse, así que las décimas van bajo las décimas.",
+      "fixed": "3.50 + 12.48 = 15.98 kilometers.",
+      "fixedEs": "3.50 + 12.48 = 15.98 kilómetros.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Tens",
+          "Ones",
+          "Tenths",
+          "Hundredths"
+        ],
+        "rows": [
+          [
+            0,
+            3,
+            5,
+            0
+          ],
+          [
+            1,
+            2,
+            4,
+            8
+          ],
+          [
+            1,
+            5,
+            9,
+            8
+          ]
+        ]
+      },
+      "modelNote": "Each column holds one place. The last row is the sum, 15.98.",
+      "modelNoteEs": "Cada columna tiene una posición. La última fila es la suma, 15.98.",
+      "repair": {
+        "prompt": "Repair step 2. What should line up when you add decimals?",
+        "promptEs": "Arregla el paso 2. ¿Qué debe alinearse cuando sumas decimales?",
+        "choices": [
+          "The last digits",
+          "The decimal points",
+          "The first digits"
+        ],
+        "choicesEs": [
+          "Las últimas cifras",
+          "Los puntos decimales",
+          "Las primeras cifras"
+        ],
+        "correct": 1,
+        "feedback": [
+          "The last digits can have different place values.",
+          "",
+          "3 is in the ones place and 1 is in the tens place."
+        ],
+        "feedbackEs": [
+          "Las últimas cifras pueden tener distinto valor posicional.",
+          "",
+          "El 3 está en las unidades y el 1 en las decenas."
+        ],
+        "hints": [
+          "Name the place of the 5 in 3.5.",
+          "Tenths must go under tenths."
+        ],
+        "hintsEs": [
+          "Di la posición del 5 en 3.5.",
+          "Las décimas deben ir bajo las décimas."
+        ],
+        "explanation": "Lining up the decimal points puts each place in its own column.",
+        "explanationEs": "Alinear los puntos decimales pone cada posición en su columna."
+      },
+      "explain": {
+        "prompt": "Why does writing 3.5 as 3.50 help?",
+        "promptEs": "¿Por qué ayuda escribir 3.5 como 3.50?",
+        "frame": "3.50 has the same value as 3.5, and it helps me ___.",
+        "frameEs": "3.50 tiene el mismo valor que 3.5 y me ayuda a ___.",
+        "words": [
+          "decimal point",
+          "tenths",
+          "place value"
+        ],
+        "wordsEs": [
+          "punto decimal",
+          "décimas",
+          "valor posicional"
+        ]
+      },
+      "transfer": {
+        "prompt": "A package weighs 8.75 kilograms. You take out a book that weighs 2.3 kilograms. How many kilograms does the package weigh now?",
+        "promptEs": "Un paquete pesa 8.75 kilogramos. Sacas un libro que pesa 2.3 kilogramos. ¿Cuántos kilogramos pesa ahora el paquete?",
+        "answer": "6.45",
+        "verify": "8.75 - 2.3",
+        "hints": [
+          "Write 2.3 as 2.30.",
+          "Line up the decimal points before you subtract."
+        ],
+        "hintsEs": [
+          "Escribe 2.3 como 2.30.",
+          "Alinea los puntos decimales antes de restar."
+        ],
+        "explanation": "8.75 − 2.30 = 6.45 kilograms.",
+        "explanationEs": "8.75 − 2.30 = 6.45 kilogramos.",
+        "mistake": {
+          "answer": "8.52",
+          "feedback": "8.52 comes from putting the 3 under the 5. Put it under the 7.",
+          "feedbackEs": "8.52 sale de poner el 3 debajo del 5. Ponlo debajo del 7."
+        }
+      }
+    },
+    {
+      "id": "2-11-b",
+      "lesson": "2-11",
+      "level": 2,
+      "trap": "regroup-slip",
+      "who": "Sable",
+      "title": "Water left in the tank",
+      "titleEs": "El agua que queda en el tanque",
+      "problem": "A tank holds 20 liters of water. A gardener uses 7.46 liters. How many liters are left?",
+      "problemEs": "Un tanque tiene 20 litros de agua. Se usan 7.46 litros para el jardín. ¿Cuántos litros quedan?",
+      "answer": "12.54",
+      "verify": "20 - 7.46",
+      "studentAnswer": "13.54",
+      "checks": [
+        "20 - 7.46 == 12.54",
+        "13.54 + 7.46 == 21"
+      ],
+      "steps": [
+        {
+          "work": "I write 20 as 20.00 and put 7.46 under it with the points lined up.",
+          "workEs": "Escribo 20 como 20.00 y pongo 7.46 debajo con los puntos alineados."
+        },
+        {
+          "work": "I regroup the 2 tens into 1 ten, 9 ones, 9 tenths and 10 hundredths.",
+          "workEs": "Reagrupo las 2 decenas en 1 decena, 9 unidades, 9 décimas y 10 centésimas."
+        },
+        {
+          "work": "In the hundredths, 10 − 6 = 4. In the tenths, 9 − 4 = 5.",
+          "workEs": "En las centésimas, 10 − 6 = 4. En las décimas, 9 − 4 = 5."
+        },
+        {
+          "work": "In the ones, I borrowed a whole ten, so I do 10 − 7 = 3.",
+          "workEs": "En las unidades, pedí prestada una decena entera, así que hago 10 − 7 = 3."
+        },
+        {
+          "work": "The tens digit is 1, so 13.54 liters are left.",
+          "workEs": "La cifra de las decenas es 1, así que quedan 13.54 litros."
+        }
+      ],
+      "errorStep": 3,
+      "stepHelp": [
+        "The setup matches the place values.",
+        "1 ten, 9 ones, 9 tenths and 10 hundredths still make 20.",
+        "Both subtractions are correct.",
+        null,
+        "The tens digit is correct. The answer carries the ones digit from before."
+      ],
+      "stepHelpEs": [
+        "La colocación respeta el valor posicional.",
+        "1 decena, 9 unidades, 9 décimas y 10 centésimas siguen siendo 20.",
+        "Las dos restas son correctas.",
+        null,
+        "La cifra de las decenas está bien. La respuesta arrastra la cifra anterior de las unidades."
+      ],
+      "why": "The borrowed ten was split up. One of the ones became tenths and hundredths, so only 9 ones are left.",
+      "whyEs": "La decena prestada se repartió. Una de las unidades se convirtió en décimas y centésimas, así que quedan solo 9 unidades.",
+      "fixed": "In the ones, 9 − 7 = 2. So 20.00 − 7.46 = 12.54 liters.",
+      "fixedEs": "En las unidades, 9 − 7 = 2. Así que 20.00 − 7.46 = 12.54 litros.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Row",
+          "Tens",
+          "Ones",
+          "Tenths",
+          "Hundredths"
+        ],
+        "rows": [
+          [
+            "20 regrouped",
+            1,
+            9,
+            9,
+            10
+          ],
+          [
+            "Take away",
+            0,
+            7,
+            4,
+            6
+          ],
+          [
+            "Left",
+            1,
+            2,
+            5,
+            4
+          ]
+        ]
+      },
+      "modelNote": "After regrouping, subtract each column: 1 ten, 2 ones, 5 tenths and 4 hundredths are left.",
+      "modelNoteEs": "Después de reagrupar, resta cada columna: quedan 1 decena, 2 unidades, 5 décimas y 4 centésimas.",
+      "repair": {
+        "prompt": "Repair step 4. How many ones are there after the regrouping, before you subtract?",
+        "promptEs": "Arregla el paso 4. ¿Cuántas unidades hay después de reagrupar, antes de restar?",
+        "answer": "9",
+        "verify": "20 - 10 - 0.9 - 0.10",
+        "hints": [
+          "Look at the list of places made in the regrouping.",
+          "One of the 10 ones was changed into tenths."
+        ],
+        "hintsEs": [
+          "Mira la lista de posiciones que se hizo al reagrupar.",
+          "Una de las 10 unidades se cambió por décimas."
+        ],
+        "explanation": "The regrouping gives 9 ones, because 1 one became 9 tenths and 10 hundredths.",
+        "explanationEs": "Al reagrupar quedan 9 unidades, porque 1 unidad pasó a ser 9 décimas y 10 centésimas."
+      },
+      "explain": {
+        "prompt": "How can you use addition to check this subtraction?",
+        "promptEs": "¿Cómo puedes usar la suma para comprobar esta resta?",
+        "frame": "The amount used plus the amount left should equal ___, but ___.",
+        "frameEs": "La cantidad usada más la que queda debe ser ___, pero ___.",
+        "words": [
+          "regroup",
+          "difference",
+          "check"
+        ],
+        "wordsEs": [
+          "reagrupar",
+          "diferencia",
+          "comprobar"
+        ]
+      },
+      "transfer": {
+        "prompt": "A bakery has 40 pounds of flour and uses 16.25 pounds. How many pounds of flour are left?",
+        "promptEs": "Una panadería tiene 40 libras de harina y usa 16.25 libras. ¿Cuántas libras de harina quedan?",
+        "answer": "23.75",
+        "verify": "40 - 16.25",
+        "hints": [
+          "Write 40 with two decimal places.",
+          "After regrouping, the ones place holds 9, not 10."
+        ],
+        "hintsEs": [
+          "Escribe 40 con dos lugares decimales.",
+          "Después de reagrupar, en las unidades queda 9, no 10."
+        ],
+        "explanation": "40.00 − 16.25 = 23.75 pounds.",
+        "explanationEs": "40.00 − 16.25 = 23.75 libras.",
+        "mistake": {
+          "answer": "24.75",
+          "feedback": "24.75 keeps 10 ones after some were regrouped into tenths and hundredths.",
+          "feedbackEs": "24.75 deja 10 unidades aunque una parte se reagrupó en décimas y centésimas."
+        }
+      }
+    },
+    {
+      "id": "2-12-a",
+      "lesson": "2-12",
+      "level": 1,
+      "trap": "u2-decimal-places-one-factor",
+      "who": "Juno",
+      "title": "The mass of a short wire",
+      "titleEs": "La masa de un cable corto",
+      "problem": "Each meter of wire has a mass of 0.45 kilogram. What is the mass, in kilograms, of 0.6 meter of the wire?",
+      "problemEs": "Cada metro de cable tiene una masa de 0.45 kilogramo. ¿Cuál es la masa, en kilogramos, de 0.6 metro de cable?",
+      "answer": "0.27",
+      "verify": "0.45 * 0.6",
+      "studentAnswer": "2.70",
+      "checks": [
+        "45 * 6 == 270",
+        "270 / 1000 == 0.27",
+        "0.27 < 0.45"
+      ],
+      "steps": [
+        {
+          "work": "I multiply the mass of 1 meter by the number of meters: 0.45 × 0.6.",
+          "workEs": "Multiplico la masa de 1 metro por el número de metros: 0.45 × 0.6."
+        },
+        {
+          "work": "First I multiply the whole numbers: 45 × 6 = 270.",
+          "workEs": "Primero multiplico los números enteros: 45 × 6 = 270."
+        },
+        {
+          "work": "0.45 has 2 decimal places, so the product has 2 decimal places.",
+          "workEs": "0.45 tiene 2 lugares decimales, así que el producto tiene 2 lugares decimales."
+        },
+        {
+          "work": "The mass is 2.70 kilograms.",
+          "workEs": "La masa es 2.70 kilogramos."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "Multiplication matches this story.",
+        "45 × 6 = 270 is correct.",
+        null,
+        "This places the point the way the step before decided."
+      ],
+      "stepHelpEs": [
+        "La multiplicación corresponde a esta historia.",
+        "45 × 6 = 270 es correcto.",
+        null,
+        "Esto pone el punto como decidió el paso anterior."
+      ],
+      "why": "Both factors have decimal places. The product needs the places from both of them.",
+      "whyEs": "Los dos factores tienen lugares decimales. El producto necesita los lugares de ambos.",
+      "fixed": "0.45 has 2 places and 0.6 has 1, so the product has 3 places: 0.45 × 0.6 = 0.270 kilogram.",
+      "fixedEs": "0.45 tiene 2 lugares y 0.6 tiene 1, así que el producto tiene 3 lugares: 0.45 × 0.6 = 0.270 kilogramo.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Number",
+          "Decimal places"
+        ],
+        "rows": [
+          [
+            "0.45",
+            2
+          ],
+          [
+            "0.6",
+            1
+          ],
+          [
+            "Product 0.270",
+            3
+          ]
+        ]
+      },
+      "modelNote": "The decimal places of the factors add: 2 and 1 make 3.",
+      "modelNoteEs": "Los lugares decimales de los factores se suman: 2 y 1 dan 3.",
+      "repair": {
+        "prompt": "Repair step 3. How many decimal places does the product of 0.45 and 0.6 need before you drop any zero?",
+        "promptEs": "Arregla el paso 3. ¿Cuántos lugares decimales necesita el producto de 0.45 y 0.6 antes de quitar ceros?",
+        "choices": [
+          "1",
+          "2",
+          "3"
+        ],
+        "choicesEs": [
+          "1",
+          "2",
+          "3"
+        ],
+        "correct": 2,
+        "verify": "2 + 1",
+        "feedback": [
+          "This counts only the places in 0.6.",
+          "This counts only the places in 0.45.",
+          ""
+        ],
+        "feedbackEs": [
+          "Esto cuenta solo los lugares de 0.6.",
+          "Esto cuenta solo los lugares de 0.45.",
+          ""
+        ],
+        "hints": [
+          "Count the digits after the point in each factor.",
+          "Put both counts together."
+        ],
+        "hintsEs": [
+          "Cuenta las cifras después del punto en cada factor.",
+          "Junta las dos cuentas."
+        ],
+        "explanation": "0.45 has 2 places and 0.6 has 1 place, and 2 + 1 = 3.",
+        "explanationEs": "0.45 tiene 2 lugares y 0.6 tiene 1 lugar, y 2 + 1 = 3."
+      },
+      "explain": {
+        "prompt": "How do you know the mass of 0.6 meter is less than 0.45 kilogram?",
+        "promptEs": "¿Cómo sabes que la masa de 0.6 metro es menor que 0.45 kilogramo?",
+        "frame": "0.6 meter is less than ___, so its mass must be ___.",
+        "frameEs": "0.6 metro es menos que ___, así que su masa debe ser ___.",
+        "words": [
+          "factor",
+          "product",
+          "decimal places"
+        ],
+        "wordsEs": [
+          "factor",
+          "producto",
+          "lugares decimales"
+        ]
+      },
+      "transfer": {
+        "prompt": "A rectangular tile is 1.2 feet long and 0.35 foot wide. What is its area in square feet?",
+        "promptEs": "Una loseta rectangular mide 1.2 pies de largo y 0.35 pie de ancho. ¿Cuál es su área en pies cuadrados?",
+        "answer": "0.42",
+        "verify": "1.2 * 0.35",
+        "hints": [
+          "Multiply 12 by 35 first.",
+          "Count the decimal places in both factors."
+        ],
+        "hintsEs": [
+          "Primero multiplica 12 por 35.",
+          "Cuenta los lugares decimales de los dos factores."
+        ],
+        "explanation": "12 × 35 = 420, and the factors have 1 and 2 places, so the area is 0.420 square foot.",
+        "explanationEs": "12 × 35 = 420, y los factores tienen 1 y 2 lugares, así que el área es 0.420 pie cuadrado.",
+        "mistake": {
+          "answer": "4.2",
+          "feedback": "4.2 uses the places of only one factor. Count the places in both.",
+          "feedbackEs": "4.2 usa los lugares de un solo factor. Cuenta los lugares de los dos."
+        }
+      }
+    },
+    {
+      "id": "2-12-b",
+      "lesson": "2-12",
+      "level": 2,
+      "trap": "op-size-rule-overgeneralized",
+      "who": "Rio",
+      "title": "Less than a pound",
+      "titleEs": "Menos de una libra",
+      "problem": "Ground beef costs $6.40 per pound. You buy 0.75 pound. How much does it cost, in dollars?",
+      "problemEs": "La carne molida cuesta $6.40 por libra. Compras 0.75 libra. ¿Cuánto cuesta, en dólares?",
+      "answer": "4.8",
+      "verify": "6.40 * 0.75",
+      "studentAnswer": "48",
+      "checks": [
+        "640 * 75 == 48000",
+        "0.75 < 1",
+        "6.40 * 0.75 < 6.40"
+      ],
+      "steps": [
+        {
+          "work": "The cost is the price per pound times the pounds: 6.40 × 0.75.",
+          "workEs": "El costo es el precio por libra por las libras: 6.40 × 0.75."
+        },
+        {
+          "work": "Without the points, 640 × 75 = 48,000.",
+          "workEs": "Sin los puntos, 640 × 75 = 48,000."
+        },
+        {
+          "work": "Multiplying always makes a number bigger, so the cost must be more than $6.40.",
+          "workEs": "Multiplicar siempre hace un número más grande, así que el costo debe ser más de $6.40."
+        },
+        {
+          "work": "I place the point to get 48.000, so the beef costs $48.",
+          "workEs": "Pongo el punto para obtener 48.000, así que la carne cuesta $48."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This multiplication matches the story.",
+        "The whole-number product is correct.",
+        null,
+        "The point was placed to fit the idea from the step before."
+      ],
+      "stepHelpEs": [
+        "Esta multiplicación corresponde a la historia.",
+        "El producto entero es correcto.",
+        null,
+        "El punto se puso para que encajara con la idea del paso anterior."
+      ],
+      "why": "Multiplying by a number less than 1 gives a product smaller than the other factor. Less than a pound costs less than a whole pound.",
+      "whyEs": "Multiplicar por un número menor que 1 da un producto menor que el otro factor. Menos de una libra cuesta menos que una libra entera.",
+      "fixed": "The factors have 2 and 2 decimal places, so 6.40 × 0.75 = 4.8000. The cost is $4.80.",
+      "fixedEs": "Los factores tienen 2 y 2 lugares decimales, así que 6.40 × 0.75 = 4.8000. El costo es $4.80.",
+      "model": {
+        "t": "dnl",
+        "top": {
+          "label": "Pounds",
+          "vals": [
+            0,
+            0.25,
+            0.5,
+            0.75,
+            1
+          ]
+        },
+        "bottom": {
+          "label": "Dollars",
+          "vals": [
+            0,
+            1.6,
+            3.2,
+            4.8,
+            6.4
+          ]
+        }
+      },
+      "modelNote": "0.75 pound comes before 1 pound, so its cost comes before $6.40.",
+      "modelNoteEs": "0.75 libra está antes de 1 libra, así que su costo está antes de $6.40.",
+      "repair": {
+        "prompt": "Repair step 3. You buy less than 1 pound. What must be true about the cost?",
+        "promptEs": "Arregla el paso 3. Compras menos de 1 libra. ¿Qué debe ser verdad sobre el costo?",
+        "choices": [
+          "It is less than $6.40.",
+          "It is more than $6.40.",
+          "It is exactly $6.40."
+        ],
+        "choicesEs": [
+          "Es menor que $6.40.",
+          "Es mayor que $6.40.",
+          "Es exactamente $6.40."
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "You would pay more than the price of a full pound for less meat.",
+          "$6.40 buys a full pound."
+        ],
+        "feedbackEs": [
+          "",
+          "Pagarías más que el precio de una libra entera por menos carne.",
+          "Con $6.40 se compra una libra entera."
+        ],
+        "hints": [
+          "Compare 0.75 pound with 1 pound.",
+          "What does 1 full pound cost?"
+        ],
+        "hintsEs": [
+          "Compara 0.75 libra con 1 libra.",
+          "¿Cuánto cuesta 1 libra entera?"
+        ],
+        "explanation": "1 pound costs $6.40, so less than 1 pound costs less than $6.40.",
+        "explanationEs": "1 libra cuesta $6.40, así que menos de 1 libra cuesta menos de $6.40."
+      },
+      "explain": {
+        "prompt": "When does multiplying give a smaller number?",
+        "promptEs": "¿Cuándo da un número más pequeño la multiplicación?",
+        "frame": "The product is smaller than ___ when ___.",
+        "frameEs": "El producto es menor que ___ cuando ___.",
+        "words": [
+          "factor",
+          "product",
+          "less than"
+        ],
+        "wordsEs": [
+          "factor",
+          "producto",
+          "menor que"
+        ]
+      },
+      "transfer": {
+        "prompt": "A bike trail is 18.6 miles long. Nova rides 0.5 of the trail. How many miles does Nova ride?",
+        "promptEs": "Un sendero para bicicletas mide 18.6 millas. Nova recorre 0.5 del sendero. ¿Cuántas millas recorre Nova?",
+        "answer": "9.3",
+        "verify": "18.6 * 0.5",
+        "hints": [
+          "0.5 of the trail is half of it.",
+          "The answer must be less than 18.6 miles."
+        ],
+        "hintsEs": [
+          "0.5 del sendero es la mitad.",
+          "La respuesta debe ser menor que 18.6 millas."
+        ],
+        "explanation": "18.6 × 0.5 = 9.3 miles.",
+        "explanationEs": "18.6 × 0.5 = 9.3 millas.",
+        "mistake": {
+          "answer": "93",
+          "feedback": "93 miles is longer than the whole trail. A part of the trail must be shorter.",
+          "feedbackEs": "93 millas es más largo que todo el sendero. Una parte debe ser más corta."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+/* Math World. Cards, buttons and language rules come from studio.css; the shared layout from investigations.css. */
+#mw-root { padding-block: 20px 48px; font-size: 1.0625rem; line-height: 1.6; }
+.mw-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 22px 18px; }
+.mw-stop { position: relative; display: flex; }
+.mw-stop + .mw-stop::before { content: ""; position: absolute; left: -18px; top: 50%; width: 18px; border-top: 4px dotted var(--ms-teal); }
+.mw-stop a { flex: 1; display: grid; gap: 4px; justify-items: start; align-content: start; padding: 16px; border: 2px solid var(--ms-line); border-radius: var(--ms-radius); background: var(--ms-paper); box-shadow: var(--ms-shadow); text-decoration: none; color: var(--ms-ink); }
+.mw-stop a:hover { border-color: var(--ms-teal-ink); }
+body.ms .mw-stop strong { color: var(--ms-navy); font-size: 1.2rem; }
+.mw-motif { width: 120px; height: 80px; }
+.mw-stop__n { font-size: 0.85rem; font-weight: 800; color: var(--ms-teal-ink); }
+.mw-meter { font-size: 0.9rem; }
+.mw-meter progress { width: 100%; height: 10px; accent-color: var(--ms-teal-ink); display: block; }
+.mw-next, .mw-toy, .mw-banner, .mw-teacher { background: var(--ms-paper); border: 1px solid var(--ms-line); border-radius: var(--ms-radius); padding: 16px 20px; margin-block: 14px; box-shadow: var(--ms-shadow); }
+.mw-next h2, .mw-toy h2, .mw-banner h2 { font-size: 1.2rem; margin: 0 0 8px; }
+.mw-next ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mw-next li { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.mw-banner { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+.mw-banner > div { flex: 1 1 260px; }
+.mw-slider { display: grid; gap: 4px; font-weight: 700; max-width: 420px; margin-block: 8px; }
+.mw-slider input { min-height: 44px; accent-color: var(--ms-teal-ink); }
+.mw-say { font-weight: 700; font-size: 1.15rem; }
+.mw-lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mw-lesson { background: var(--ms-paper); border: 1px solid var(--ms-line); border-radius: var(--ms-radius); padding: 12px 16px; }
+.mw-lesson h3 { font-size: 1.05rem; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.mw-lesson__id { color: var(--ms-teal-ink); }
+.mw-stations { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.mw-stations a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px; border: 2px solid var(--ms-teal-ink); border-radius: 10px; font-weight: 700; text-decoration: none; }
+.mw-level { font-size: 0.8rem; font-weight: 700; border: 1px solid var(--ms-line); border-radius: 999px; padding: 1px 10px; color: var(--ms-muted); }
+.mw-level[data-level="independent"], .mw-level[data-level="transfer"] { border-color: var(--ms-sage-ink); color: var(--ms-sage-ink); }
+.mw-teacher summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+.mw-teacher li a { display: inline-flex; min-height: 44px; align-items: center; }
+.mw-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-block: 10px; }
+.mw-pick label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.mw-pick input { width: 24px; height: 24px; flex: none; }
+.mw-teacher fieldset { border: 1px solid var(--ms-line); border-radius: 10px; min-width: 0; }
+#mw-path-out { overflow-wrap: anywhere; }
+.mw-level-pick { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; }
+.mw-level-pick select { min-height: 44px; font: inherit; padding: 4px 10px; }
+.mw-board #mw-root { font-size: 1.35rem; }
+/* In two languages a button or station link stacks: English, then Spanish under it. */
+body.ms.ms-es #mw-root :is(.ms-btn, .mw-stations a) { flex-wrap: wrap; column-gap: 0; row-gap: 0; }
+body.ms.ms-es #mw-root :is(.ms-btn, .mw-stations a) > span.t-es { flex-basis: 100%; margin-inline-start: 0; text-align: center; }
+/* The trail between stops must not stick out past the first card of a row. */
+.mw-map { overflow-x: clip; }
+@media (max-width: 620px) {
+  .mw-stop + .mw-stop::before { left: 24px; top: -22px; width: 0; height: 22px; border-top: 0; border-left: 4px dotted var(--ms-teal); }
+}

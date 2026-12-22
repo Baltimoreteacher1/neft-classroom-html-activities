@@ -1,0 +1,2049 @@
+{
+  "unit": 8,
+  "items": [
+    {
+      "id": "8-1-a",
+      "lesson": "8-1",
+      "level": 1,
+      "trap": "solution-not-substituted",
+      "who": "Zorin",
+      "title": "Checking a value",
+      "titleEs": "Comprobar un valor",
+      "problem": "Is m = 9 a solution of the equation m − 4 = 13?",
+      "problemEs": "¿Es m = 9 una solución de la ecuación m − 4 = 13?",
+      "studentAnswer": "yes",
+      "studentAnswerEs": "sí",
+      "checks": [
+        "9 - 4 == 5",
+        "5 != 13",
+        "17 - 4 == 13"
+      ],
+      "steps": [
+        {
+          "work": "The equation is m − 4 = 13, and the value to check is m = 9.",
+          "workEs": "La ecuación es m − 4 = 13 y el valor que compruebo es m = 9."
+        },
+        {
+          "work": "To check it, I work with the other numbers: 13 − 4 = 9.",
+          "workEs": "Para comprobarlo, trabajo con los otros números: 13 − 4 = 9."
+        },
+        {
+          "work": "I got 9, so 9 is a solution.",
+          "workEs": "Obtuve 9, así que 9 es una solución."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "This step copies the equation and the value correctly.",
+        null,
+        "This step compares 9 with 9. The check was set up wrong one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso copia bien la ecuación y el valor.",
+        null,
+        "Este paso compara 9 con 9. La comprobación se planteó mal en el paso anterior."
+      ],
+      "why": "To check a value, put it where the variable is: 9 − 4 = 5. 5 is not 13, so 9 is not a solution.",
+      "whyEs": "Para comprobar un valor, ponlo donde está la variable: 9 − 4 = 5. 5 no es 13, así que 9 no es una solución.",
+      "fixed": "Substitute 9 for m: 9 − 4 = 5 and 5 ≠ 13. So m = 9 is not a solution.",
+      "fixedEs": "Sustituye m por 9: 9 − 4 = 5 y 5 ≠ 13. Entonces m = 9 no es una solución.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Value of m",
+          "m − 4",
+          "Equals 13?"
+        ],
+        "rows": [
+          [
+            9,
+            5,
+            "no"
+          ],
+          [
+            17,
+            13,
+            "yes"
+          ]
+        ]
+      },
+      "modelNote": "A solution makes both sides equal. The value 17 works and the value 9 does not.",
+      "modelNoteEs": "Una solución hace que los dos lados sean iguales. El valor 17 funciona y el valor 9 no.",
+      "repair": {
+        "prompt": "Repair step 2. Which check is correct?",
+        "promptEs": "Arregla el paso 2. ¿Qué comprobación es correcta?",
+        "choices": [
+          "13 − 4 = 9, so 9 works",
+          "9 − 4 = 5, and 5 ≠ 13",
+          "9 + 4 = 13, so 9 works"
+        ],
+        "choicesEs": [
+          "13 − 4 = 9, así que 9 sirve",
+          "9 − 4 = 5 y 5 ≠ 13",
+          "9 + 4 = 13, así que 9 sirve"
+        ],
+        "correct": 1,
+        "feedback": [
+          "This does not put 9 in place of m in the equation.",
+          "",
+          "The equation says m − 4, not m + 4."
+        ],
+        "feedbackEs": [
+          "Esto no pone 9 en el lugar de m en la ecuación.",
+          "",
+          "La ecuación dice m − 4, no m + 4."
+        ],
+        "hints": [
+          "Replace the letter m with 9.",
+          "Work out the left side. Then compare it with 13."
+        ],
+        "hintsEs": [
+          "Cambia la letra m por 9.",
+          "Calcula el lado izquierdo. Luego compáralo con 13."
+        ],
+        "explanation": "9 − 4 = 5, and 5 is not 13.",
+        "explanationEs": "9 − 4 = 5 y 5 no es 13."
+      },
+      "explain": {
+        "prompt": "How do you check if a value is a solution?",
+        "promptEs": "¿Cómo compruebas si un valor es una solución?",
+        "frame": "I replace ___ with ___ and check if ___.",
+        "frameEs": "Cambio ___ por ___ y reviso si ___.",
+        "words": [
+          "substitute",
+          "solution",
+          "both sides"
+        ],
+        "wordsEs": [
+          "sustituir",
+          "solución",
+          "los dos lados"
+        ]
+      },
+      "transfer": {
+        "prompt": "Which value makes 5h = 45 true: h = 5, h = 9 or h = 40?",
+        "promptEs": "¿Qué valor hace verdadera 5h = 45: h = 5, h = 9 o h = 40?",
+        "answer": "9",
+        "verify": "45 / 5",
+        "hints": [
+          "Try each value in place of h.",
+          "5h means 5 times h."
+        ],
+        "hintsEs": [
+          "Prueba cada valor en el lugar de h.",
+          "5h significa 5 por h."
+        ],
+        "explanation": "5 × 9 = 45, so h = 9 is the solution.",
+        "explanationEs": "5 × 9 = 45, así que h = 9 es la solución.",
+        "mistake": {
+          "answer": "40",
+          "feedback": "40 comes from 45 − 5. Put each value in place of h and multiply by 5.",
+          "feedbackEs": "40 sale de 45 − 5. Pon cada valor en el lugar de h y multiplica por 5."
+        }
+      }
+    },
+    {
+      "id": "8-1-b",
+      "lesson": "8-1",
+      "level": 2,
+      "trap": "equal-sign-misread",
+      "who": "Nova",
+      "title": "What the equal sign says",
+      "titleEs": "Lo que dice el signo igual",
+      "problem": "What value of k makes 9 + 6 = k + 4 true?",
+      "problemEs": "¿Qué valor de k hace verdadera 9 + 6 = k + 4?",
+      "answer": "11",
+      "verify": "9 + 6 - 4",
+      "studentAnswer": "15",
+      "checks": [
+        "9 + 6 == 11 + 4",
+        "9 + 6 != 15 + 4"
+      ],
+      "steps": [
+        {
+          "work": "The left side of the equation is 9 + 6.",
+          "workEs": "El lado izquierdo de la ecuación es 9 + 6."
+        },
+        {
+          "work": "9 + 6 = 15.",
+          "workEs": "9 + 6 = 15."
+        },
+        {
+          "work": "The equal sign means the answer comes next, so k = 15.",
+          "workEs": "El signo igual significa que después viene la respuesta, así que k = 15."
+        },
+        {
+          "work": "The value of k is 15.",
+          "workEs": "El valor de k es 15."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This step picks out the left side correctly.",
+        "The sum is correct.",
+        null,
+        "This step repeats the value chosen one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso identifica bien el lado izquierdo.",
+        "La suma está bien.",
+        null,
+        "Este paso repite el valor elegido en el paso anterior."
+      ],
+      "why": "The equal sign says that both sides have the same value. The right side is k + 4, and it must also be worth 15.",
+      "whyEs": "El signo igual dice que los dos lados tienen el mismo valor. El lado derecho es k + 4 y también debe valer 15.",
+      "fixed": "Left side: 9 + 6 = 15. Right side: k + 4 = 15, so k = 11.",
+      "fixedEs": "Lado izquierdo: 9 + 6 = 15. Lado derecho: k + 4 = 15, así que k = 11.",
+      "model": {
+        "t": "tape",
+        "rows": [
+          {
+            "label": "9 + 6",
+            "parts": [
+              {
+                "v": 9
+              },
+              {
+                "v": 6
+              }
+            ]
+          },
+          {
+            "label": "k + 4",
+            "parts": [
+              {
+                "v": 11,
+                "l": "k"
+              },
+              {
+                "v": 4
+              }
+            ]
+          }
+        ]
+      },
+      "modelNote": "The two bars have the same length. That is what the equal sign means.",
+      "modelNoteEs": "Las dos barras tienen el mismo largo. Eso significa el signo igual.",
+      "repair": {
+        "prompt": "Repair step 3. What must the right side, k + 4, equal?",
+        "promptEs": "Arregla el paso 3. ¿Cuánto debe valer el lado derecho, k + 4?",
+        "answer": "15",
+        "verify": "9 + 6",
+        "hints": [
+          "Both sides of an equation have the same value.",
+          "Find the value of the left side."
+        ],
+        "hintsEs": [
+          "Los dos lados de una ecuación tienen el mismo valor.",
+          "Halla el valor del lado izquierdo."
+        ],
+        "explanation": "Both sides must equal 15, so k + 4 = 15.",
+        "explanationEs": "Los dos lados deben valer 15, así que k + 4 = 15."
+      },
+      "explain": {
+        "prompt": "What does the equal sign tell you about the two sides of an equation?",
+        "promptEs": "¿Qué te dice el signo igual sobre los dos lados de una ecuación?",
+        "frame": "The equal sign means ___ and ___ have the same ___.",
+        "frameEs": "El signo igual significa que ___ y ___ tienen el mismo ___.",
+        "words": [
+          "equal",
+          "value",
+          "both sides"
+        ],
+        "wordsEs": [
+          "igual",
+          "valor",
+          "los dos lados"
+        ]
+      },
+      "transfer": {
+        "prompt": "Which value of p makes 20 − 5 = 3 + p true?",
+        "promptEs": "¿Qué valor de p hace verdadera 20 − 5 = 3 + p?",
+        "choices": [
+          "18",
+          "12",
+          "15"
+        ],
+        "choicesEs": [
+          "18",
+          "12",
+          "15"
+        ],
+        "correct": 1,
+        "verify": "20 - 5 - 3",
+        "feedback": [
+          "18 is 15 + 3. The 3 is already on the right side, so do not add it again.",
+          "",
+          "15 is the value of the left side. The right side is 3 + p, not only p."
+        ],
+        "feedbackEs": [
+          "18 es 15 + 3. El 3 ya está en el lado derecho, así que no lo sumes otra vez.",
+          "",
+          "15 es el valor del lado izquierdo. El lado derecho es 3 + p, no solo p."
+        ],
+        "hints": [
+          "Find the value of the left side first.",
+          "Then find the number to add to 3 to get that value."
+        ],
+        "hintsEs": [
+          "Primero halla el valor del lado izquierdo.",
+          "Luego halla el número que se suma a 3 para obtener ese valor."
+        ],
+        "explanation": "20 − 5 = 15 and 3 + 12 = 15, so p = 12.",
+        "explanationEs": "20 − 5 = 15 y 3 + 12 = 15, así que p = 12."
+      }
+    },
+    {
+      "id": "8-2-a",
+      "lesson": "8-2",
+      "level": 1,
+      "trap": "op-added-instead-of-subtracted",
+      "who": "Pixel",
+      "title": "How much it grew",
+      "titleEs": "Cuánto creció",
+      "problem": "A plant was 17 cm tall. Now it is 42 cm tall. Solve 17 + x = 42 to find how many centimeters it grew.",
+      "problemEs": "Una planta medía 17 cm. Ahora mide 42 cm. Resuelve 17 + x = 42 para hallar cuántos centímetros creció.",
+      "answer": "25",
+      "verify": "42 - 17",
+      "studentAnswer": "59",
+      "checks": [
+        "17 + 25 == 42",
+        "42 - 17 == 25"
+      ],
+      "steps": [
+        {
+          "work": "The equation is 17 + x = 42.",
+          "workEs": "La ecuación es 17 + x = 42."
+        },
+        {
+          "work": "The letter x stands for the growth that I need to find.",
+          "workEs": "La letra x representa el crecimiento que debo hallar."
+        },
+        {
+          "work": "To find x, I add the two numbers: x = 42 + 17.",
+          "workEs": "Para hallar x, sumo los dos números: x = 42 + 17."
+        },
+        {
+          "work": "The plant grew 59 cm.",
+          "workEs": "La planta creció 59 cm."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This step copies the equation correctly.",
+        "This step explains the variable correctly.",
+        null,
+        "This step reports the sum chosen one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso copia bien la ecuación.",
+        "Este paso explica bien la variable.",
+        null,
+        "Este paso da la suma elegida en el paso anterior."
+      ],
+      "why": "17 + x = 42 means that 17 plus the growth is 42. The growth is the missing part, so subtract 17 from both sides.",
+      "whyEs": "17 + x = 42 significa que 17 más el crecimiento es 42. El crecimiento es la parte que falta, así que resta 17 a los dos lados.",
+      "fixed": "Subtract 17 from both sides: x = 42 − 17 = 25.",
+      "fixedEs": "Resta 17 a los dos lados: x = 42 − 17 = 25.",
+      "model": {
+        "t": "tape",
+        "parts": [
+          {
+            "v": 17,
+            "l": "before"
+          },
+          {
+            "v": 25,
+            "l": "growth x"
+          }
+        ],
+        "total": "42 cm"
+      },
+      "modelNote": "The whole bar is 42 cm. Take away the 17 cm part and 25 cm is left.",
+      "modelNoteEs": "Toda la barra mide 42 cm. Al quitar la parte de 17 cm quedan 25 cm.",
+      "repair": {
+        "prompt": "Repair step 3. Which operation undoes adding 17?",
+        "promptEs": "Arregla el paso 3. ¿Qué operación deshace sumar 17?",
+        "choices": [
+          "Add 17 to both sides",
+          "Multiply both sides by 17",
+          "Subtract 17 from both sides"
+        ],
+        "choicesEs": [
+          "Sumar 17 a los dos lados",
+          "Multiplicar los dos lados por 17",
+          "Restar 17 a los dos lados"
+        ],
+        "correct": 2,
+        "feedback": [
+          "Adding makes the left side 34 + x, so x is not alone.",
+          "Multiplying does not undo addition.",
+          ""
+        ],
+        "feedbackEs": [
+          "Al sumar, el lado izquierdo queda 34 + x y x no queda sola.",
+          "Multiplicar no deshace una suma.",
+          ""
+        ],
+        "hints": [
+          "Find the opposite of adding.",
+          "Do the same thing to both sides."
+        ],
+        "hintsEs": [
+          "Busca la operación opuesta a sumar.",
+          "Haz lo mismo en los dos lados."
+        ],
+        "explanation": "Subtracting 17 leaves x alone: 42 − 17 = 25.",
+        "explanationEs": "Al restar 17, x queda sola: 42 − 17 = 25."
+      },
+      "explain": {
+        "prompt": "How can you check your value of x?",
+        "promptEs": "¿Cómo puedes comprobar tu valor de x?",
+        "frame": "I substitute ___ for x and get ___, which ___.",
+        "frameEs": "Sustituyo x por ___ y obtengo ___, que ___.",
+        "words": [
+          "inverse",
+          "subtract",
+          "substitute"
+        ],
+        "wordsEs": [
+          "inversa",
+          "restar",
+          "sustituir"
+        ]
+      },
+      "transfer": {
+        "prompt": "After 8 more riders got on, a bus has 31 riders. Solve r + 8 = 31 to find the number of riders before.",
+        "promptEs": "Después de que subieron 8 pasajeros más, un autobús tiene 31 pasajeros. Resuelve r + 8 = 31 para hallar cuántos había antes.",
+        "answer": "23",
+        "verify": "31 - 8",
+        "hints": [
+          "Subtract 8 from both sides.",
+          "31 − 8 gives the number of riders before."
+        ],
+        "hintsEs": [
+          "Resta 8 a los dos lados.",
+          "31 − 8 da la cantidad de pasajeros de antes."
+        ],
+        "explanation": "31 − 8 = 23, and 23 + 8 = 31.",
+        "explanationEs": "31 − 8 = 23 y 23 + 8 = 31.",
+        "mistake": {
+          "answer": "39",
+          "feedback": "39 adds 8 again. To undo adding 8, subtract 8.",
+          "feedbackEs": "39 vuelve a sumar 8. Para deshacer la suma de 8, resta 8."
+        }
+      }
+    },
+    {
+      "id": "8-2-b",
+      "lesson": "8-2",
+      "level": 1,
+      "trap": "u8-equation-one-side",
+      "who": "Quill",
+      "title": "Only one side",
+      "titleEs": "Solo un lado",
+      "problem": "Solve the equation m − 9 = 24. What is the value of m?",
+      "problemEs": "Resuelve la ecuación m − 9 = 24. ¿Cuál es el valor de m?",
+      "answer": "33",
+      "verify": "24 + 9",
+      "studentAnswer": "24",
+      "checks": [
+        "33 - 9 == 24",
+        "24 - 9 != 24"
+      ],
+      "steps": [
+        {
+          "work": "I want to get m alone on the left side.",
+          "workEs": "Quiero dejar la m sola en el lado izquierdo."
+        },
+        {
+          "work": "I add 9 to the left side to cancel the − 9. The right side stays 24.",
+          "workEs": "Sumo 9 al lado izquierdo para cancelar el − 9. El lado derecho se queda en 24."
+        },
+        {
+          "work": "−9 + 9 = 0, so I have m = 24.",
+          "workEs": "−9 + 9 = 0, así que tengo m = 24."
+        },
+        {
+          "work": "The value of m is 24.",
+          "workEs": "El valor de m es 24."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "Getting m alone is the correct goal.",
+        null,
+        "The sum −9 + 9 = 0 is correct. It only follows the change made one step earlier.",
+        "This step repeats the value from one step earlier."
+      ],
+      "stepHelpEs": [
+        "Dejar la m sola es la meta correcta.",
+        null,
+        "La suma −9 + 9 = 0 está bien. Solo sigue el cambio del paso anterior.",
+        "Este paso repite el valor del paso anterior."
+      ],
+      "why": "An equation stays true only when both sides change in the same way. If you add 9 on the left, you must add 9 on the right too.",
+      "whyEs": "Una ecuación sigue siendo verdadera solo cuando los dos lados cambian igual. Si sumas 9 a la izquierda, también debes sumar 9 a la derecha.",
+      "fixed": "m − 9 + 9 = 24 + 9, so m = 33. Check: 33 − 9 = 24.",
+      "fixedEs": "m − 9 + 9 = 24 + 9, así que m = 33. Comprobación: 33 − 9 = 24.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Step",
+          "Left side",
+          "Right side"
+        ],
+        "rows": [
+          [
+            "Start",
+            "m − 9",
+            "24"
+          ],
+          [
+            "Add 9 to both",
+            "m − 9 + 9",
+            "24 + 9"
+          ],
+          [
+            "Result",
+            "m",
+            "33"
+          ]
+        ]
+      },
+      "modelNote": "The same 9 is added on both sides, so the two sides stay equal.",
+      "modelNoteEs": "Se suma el mismo 9 en los dos lados, así que los lados siguen iguales.",
+      "repair": {
+        "prompt": "Repair step 2. What number should the right side become?",
+        "promptEs": "Arregla el paso 2. ¿Qué número debe quedar en el lado derecho?",
+        "answer": "33",
+        "verify": "24 + 9",
+        "hints": [
+          "Do the same thing to the right side.",
+          "Add 9 to 24."
+        ],
+        "hintsEs": [
+          "Haz lo mismo en el lado derecho.",
+          "Suma 9 a 24."
+        ],
+        "explanation": "24 + 9 = 33.",
+        "explanationEs": "24 + 9 = 33."
+      },
+      "explain": {
+        "prompt": "Why must both sides change in the same way?",
+        "promptEs": "¿Por qué los dos lados deben cambiar de la misma manera?",
+        "frame": "If I change only one side, then ___ because ___.",
+        "frameEs": "Si cambio solo un lado, entonces ___ porque ___.",
+        "words": [
+          "balance",
+          "both sides",
+          "inverse"
+        ],
+        "wordsEs": [
+          "equilibrio",
+          "los dos lados",
+          "inversa"
+        ]
+      },
+      "transfer": {
+        "prompt": "On Tuesday a ticket costs $7 less than usual. The Tuesday price is $5. Solve p − 7 = 5 to find the usual price p.",
+        "promptEs": "Los martes un boleto cuesta $7 menos que de costumbre. El precio del martes es $5. Resuelve p − 7 = 5 para hallar el precio usual p.",
+        "answer": "12",
+        "verify": "5 + 7",
+        "hints": [
+          "Undo the subtraction of 7.",
+          "Add 7 to both sides."
+        ],
+        "hintsEs": [
+          "Deshaz la resta de 7.",
+          "Suma 7 en los dos lados."
+        ],
+        "explanation": "p = 5 + 7 = 12, and 12 − 7 = 5.",
+        "explanationEs": "p = 5 + 7 = 12 y 12 − 7 = 5.",
+        "mistake": {
+          "answer": "5",
+          "feedback": "5 keeps the right side the same. Add 7 to both sides.",
+          "feedbackEs": "5 deja igual el lado derecho. Suma 7 en los dos lados."
+        }
+      }
+    },
+    {
+      "id": "8-3-a",
+      "lesson": "8-3",
+      "level": 1,
+      "trap": "op-subtracted-instead-of-divided",
+      "who": "Bex",
+      "title": "Cards in each pack",
+      "titleEs": "Tarjetas en cada paquete",
+      "problem": "4 packs of trading cards hold 52 cards in all. Every pack has c cards. Solve 4c = 52.",
+      "problemEs": "4 paquetes de tarjetas tienen 52 tarjetas en total. Cada paquete tiene c tarjetas. Resuelve 4c = 52.",
+      "answer": "13",
+      "verify": "52 / 4",
+      "studentAnswer": "48",
+      "checks": [
+        "52 / 4 == 13",
+        "4 * 13 == 52",
+        "4 * 48 != 52"
+      ],
+      "steps": [
+        {
+          "work": "The equation 4c = 52 means that 4 packs hold 52 cards.",
+          "workEs": "La ecuación 4c = 52 significa que 4 paquetes tienen 52 tarjetas."
+        },
+        {
+          "work": "To get c alone, I subtract 4 from 52.",
+          "workEs": "Para dejar la c sola, le resto 4 a 52."
+        },
+        {
+          "work": "52 − 4 = 48.",
+          "workEs": "52 − 4 = 48."
+        },
+        {
+          "work": "Each pack has 48 cards.",
+          "workEs": "Cada paquete tiene 48 tarjetas."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "This step explains the equation correctly.",
+        null,
+        "The subtraction is correct. It follows the plan chosen one step earlier.",
+        "This step reports the difference from one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso explica bien la ecuación.",
+        null,
+        "La resta está bien. Sigue el plan elegido en el paso anterior.",
+        "Este paso da la diferencia del paso anterior."
+      ],
+      "why": "4c means 4 groups of c. To undo multiplying by 4, divide both sides by 4.",
+      "whyEs": "4c significa 4 grupos de c. Para deshacer la multiplicación por 4, divide los dos lados entre 4.",
+      "fixed": "4c ÷ 4 = 52 ÷ 4, so c = 13. Check: 4 × 13 = 52.",
+      "fixedEs": "4c ÷ 4 = 52 ÷ 4, así que c = 13. Comprobación: 4 × 13 = 52.",
+      "model": {
+        "t": "tape",
+        "parts": [
+          {
+            "v": 13,
+            "l": "c"
+          },
+          {
+            "v": 13,
+            "l": "c"
+          },
+          {
+            "v": 13,
+            "l": "c"
+          },
+          {
+            "v": 13,
+            "l": "c"
+          }
+        ],
+        "total": "52 cards"
+      },
+      "modelNote": "The 52 cards split into 4 equal packs. Each pack has 13 cards.",
+      "modelNoteEs": "Las 52 tarjetas se reparten en 4 paquetes iguales. Cada paquete tiene 13 tarjetas.",
+      "repair": {
+        "prompt": "Repair step 2. Which operation undoes multiplying by 4?",
+        "promptEs": "Arregla el paso 2. ¿Qué operación deshace multiplicar por 4?",
+        "choices": [
+          "Divide both sides by 4",
+          "Subtract 4 from both sides",
+          "Multiply both sides by 4"
+        ],
+        "choicesEs": [
+          "Dividir los dos lados entre 4",
+          "Restar 4 a los dos lados",
+          "Multiplicar los dos lados por 4"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "Subtracting 4 does not split the cards into 4 equal packs.",
+          "Multiplying again makes the left side 16 times c."
+        ],
+        "feedbackEs": [
+          "",
+          "Restar 4 no reparte las tarjetas en 4 paquetes iguales.",
+          "Si multiplicas otra vez, el lado izquierdo queda 16 veces c."
+        ],
+        "hints": [
+          "Think about 4 equal groups.",
+          "Undo multiplication with its opposite operation."
+        ],
+        "hintsEs": [
+          "Piensa en 4 grupos iguales.",
+          "Deshaz la multiplicación con su operación opuesta."
+        ],
+        "explanation": "Dividing both sides by 4 gives c = 13.",
+        "explanationEs": "Al dividir los dos lados entre 4 queda c = 13."
+      },
+      "explain": {
+        "prompt": "Why is 4c different from 4 + c?",
+        "promptEs": "¿Por qué 4c es diferente de 4 + c?",
+        "frame": "4c means ___, so I undo it by ___.",
+        "frameEs": "4c significa ___, así que lo deshago al ___.",
+        "words": [
+          "groups",
+          "divide",
+          "equal"
+        ],
+        "wordsEs": [
+          "grupos",
+          "dividir",
+          "iguales"
+        ]
+      },
+      "transfer": {
+        "prompt": "A garden has 84 seeds planted in 7 equal rows. Solve 7s = 84 to find the number of seeds in each row.",
+        "promptEs": "En un huerto hay 84 semillas sembradas en 7 filas iguales. Resuelve 7s = 84 para hallar las semillas de cada fila.",
+        "answer": "12",
+        "verify": "84 / 7",
+        "hints": [
+          "7s means 7 groups of s.",
+          "Divide both sides by 7."
+        ],
+        "hintsEs": [
+          "7s significa 7 grupos de s.",
+          "Divide los dos lados entre 7."
+        ],
+        "explanation": "84 ÷ 7 = 12 seeds, and 7 × 12 = 84.",
+        "explanationEs": "84 ÷ 7 = 12 semillas y 7 × 12 = 84.",
+        "mistake": {
+          "answer": "77",
+          "feedback": "77 comes from 84 − 7. Split the seeds into 7 equal rows instead.",
+          "feedbackEs": "77 sale de 84 − 7. Reparte las semillas en 7 filas iguales."
+        }
+      }
+    },
+    {
+      "id": "8-3-b",
+      "lesson": "8-3",
+      "level": 2,
+      "trap": "equation-not-inverse-operation",
+      "who": "Tavi",
+      "title": "The whole ribbon",
+      "titleEs": "La cinta completa",
+      "problem": "A ribbon is cut into 6 equal pieces. Each piece is 9 cm long. Solve n ÷ 6 = 9 to find the length n of the whole ribbon in centimeters.",
+      "problemEs": "Se corta una cinta en 6 partes iguales. Cada parte mide 9 cm. Resuelve n ÷ 6 = 9 para hallar el largo n de toda la cinta en centímetros.",
+      "answer": "54",
+      "verify": "9 * 6",
+      "studentAnswer": "1.5",
+      "checks": [
+        "54 / 6 == 9",
+        "9 * 6 == 54",
+        "1.5 / 6 != 9"
+      ],
+      "steps": [
+        {
+          "work": "The equation is n ÷ 6 = 9.",
+          "workEs": "La ecuación es n ÷ 6 = 9."
+        },
+        {
+          "work": "The letter n is the length of the whole ribbon.",
+          "workEs": "La letra n es el largo de toda la cinta."
+        },
+        {
+          "work": "The equation has ÷ 6, so I divide by 6: n = 9 ÷ 6.",
+          "workEs": "La ecuación tiene ÷ 6, así que divido entre 6: n = 9 ÷ 6."
+        },
+        {
+          "work": "The ribbon is 1.5 cm long.",
+          "workEs": "La cinta mide 1.5 cm."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This step copies the equation correctly.",
+        "This step explains the variable correctly.",
+        null,
+        "This step reports the result of the division chosen one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso copia bien la ecuación.",
+        "Este paso explica bien la variable.",
+        null,
+        "Este paso da el resultado de la división elegida en el paso anterior."
+      ],
+      "why": "The equation already divides n by 6. To undo that, multiply both sides by 6. Also, a 1.5 cm ribbon cannot make 6 pieces of 9 cm.",
+      "whyEs": "La ecuación ya divide n entre 6. Para deshacerlo, multiplica los dos lados por 6. Además, de una cinta de 1.5 cm no salen 6 partes de 9 cm.",
+      "fixed": "Multiply both sides by 6: n = 9 × 6 = 54. Check: 54 ÷ 6 = 9.",
+      "fixedEs": "Multiplica los dos lados por 6: n = 9 × 6 = 54. Comprobación: 54 ÷ 6 = 9.",
+      "model": {
+        "t": "tape",
+        "parts": [
+          {
+            "v": 9
+          },
+          {
+            "v": 9
+          },
+          {
+            "v": 9
+          },
+          {
+            "v": 9
+          },
+          {
+            "v": 9
+          },
+          {
+            "v": 9
+          }
+        ],
+        "total": "n = 54 cm"
+      },
+      "modelNote": "6 equal pieces of 9 cm make the whole ribbon, which is 54 cm long.",
+      "modelNoteEs": "6 partes iguales de 9 cm forman toda la cinta, que mide 54 cm.",
+      "repair": {
+        "prompt": "Repair step 3. What should you do to both sides?",
+        "promptEs": "Arregla el paso 3. ¿Qué debes hacer en los dos lados?",
+        "choices": [
+          "Divide by 6",
+          "Multiply by 6",
+          "Subtract 6"
+        ],
+        "choicesEs": [
+          "Dividir entre 6",
+          "Multiplicar por 6",
+          "Restar 6"
+        ],
+        "correct": 1,
+        "feedback": [
+          "That divides n a second time, into even smaller parts.",
+          "",
+          "Subtracting does not undo division."
+        ],
+        "feedbackEs": [
+          "Eso divide n una segunda vez, en partes todavía más pequeñas.",
+          "",
+          "Restar no deshace una división."
+        ],
+        "hints": [
+          "Think about the opposite of dividing.",
+          "The whole ribbon is longer than one piece."
+        ],
+        "hintsEs": [
+          "Piensa en la operación opuesta a dividir.",
+          "Toda la cinta es más larga que una parte."
+        ],
+        "explanation": "Multiplying by 6 gives n = 9 × 6 = 54.",
+        "explanationEs": "Al multiplicar por 6 queda n = 9 × 6 = 54."
+      },
+      "explain": {
+        "prompt": "How can you tell that 1.5 cm is not a reasonable length?",
+        "promptEs": "¿Cómo sabes que 1.5 cm no es un largo razonable?",
+        "frame": "The whole ribbon must be ___ than one piece because ___.",
+        "frameEs": "Toda la cinta debe ser ___ que una parte porque ___.",
+        "words": [
+          "multiply",
+          "whole",
+          "pieces"
+        ],
+        "wordsEs": [
+          "multiplicar",
+          "todo",
+          "partes"
+        ]
+      },
+      "transfer": {
+        "prompt": "4 friends split a bill equally, and each friend pays $12. Solve b ÷ 4 = 12 to find the whole bill, b.",
+        "promptEs": "4 personas se reparten una cuenta en partes iguales y cada una paga $12. Resuelve b ÷ 4 = 12 para hallar la cuenta completa, b.",
+        "answer": "48",
+        "verify": "12 * 4",
+        "hints": [
+          "Undo the division by 4.",
+          "Multiply both sides by 4."
+        ],
+        "hintsEs": [
+          "Deshaz la división entre 4.",
+          "Multiplica los dos lados por 4."
+        ],
+        "explanation": "b = 12 × 4 = 48, and 48 ÷ 4 = 12.",
+        "explanationEs": "b = 12 × 4 = 48 y 48 ÷ 4 = 12.",
+        "mistake": {
+          "answer": "3",
+          "feedback": "3 comes from 12 ÷ 4. The bill is already split, so multiply to put it back together.",
+          "feedbackEs": "3 sale de 12 ÷ 4. La cuenta ya está repartida, así que multiplica para juntarla."
+        }
+      }
+    },
+    {
+      "id": "8-4-a",
+      "lesson": "8-4",
+      "level": 1,
+      "trap": "inequality-direction-flipped",
+      "who": "Wren",
+      "title": "Tall enough to ride",
+      "titleEs": "La estatura para subir",
+      "problem": "A sign says riders must be at least 48 inches tall. Write an inequality for the height h of a rider.",
+      "problemEs": "Un letrero dice que para subir hay que medir al menos 48 pulgadas. Escribe una desigualdad para la estatura h de quien sube.",
+      "studentAnswer": "h ≤ 48",
+      "checks": [
+        "52 >= 48",
+        "46 < 48"
+      ],
+      "steps": [
+        {
+          "work": "The letter h is the height of a rider in inches.",
+          "workEs": "La letra h es la estatura en pulgadas de quien sube."
+        },
+        {
+          "work": "The number on the sign is 48.",
+          "workEs": "El número del letrero es 48."
+        },
+        {
+          "work": "The words \"at least 48\" mean that 48 is the most you can be.",
+          "workEs": "Las palabras \"al menos 48\" significan que 48 es lo máximo."
+        },
+        {
+          "work": "So the inequality is h ≤ 48.",
+          "workEs": "Entonces la desigualdad es h ≤ 48."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This step explains the variable correctly.",
+        "This step finds the boundary number correctly.",
+        null,
+        "This step writes the symbol for the meaning chosen one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso explica bien la variable.",
+        "Este paso halla bien el número límite.",
+        null,
+        "Este paso escribe el símbolo del significado elegido en el paso anterior."
+      ],
+      "why": "\"At least 48\" means 48 or more. 48 is the smallest height allowed, so h ≥ 48.",
+      "whyEs": "\"Al menos 48\" significa 48 o más. 48 es la estatura mínima permitida, así que h ≥ 48.",
+      "fixed": "At least 48 means 48 or more: h ≥ 48.",
+      "fixedEs": "Al menos 48 significa 48 o más: h ≥ 48.",
+      "model": {
+        "t": "nline",
+        "min": 44,
+        "max": 54,
+        "step": 1,
+        "ray": {
+          "from": 48,
+          "dir": "right",
+          "open": false
+        }
+      },
+      "modelNote": "The closed circle shows that 48 is allowed. The shading shows that greater heights are allowed too.",
+      "modelNoteEs": "El círculo relleno muestra que 48 se permite. El sombreado muestra que las estaturas mayores también se permiten.",
+      "repair": {
+        "prompt": "Repair step 3. Which inequality matches \"at least 48\"?",
+        "promptEs": "Arregla el paso 3. ¿Qué desigualdad corresponde a \"al menos 48\"?",
+        "choices": [
+          "h ≤ 48",
+          "h > 48",
+          "h ≥ 48"
+        ],
+        "choicesEs": [
+          "h ≤ 48",
+          "h > 48",
+          "h ≥ 48"
+        ],
+        "correct": 2,
+        "feedback": [
+          "This allows heights under 48, which are too short.",
+          "This leaves out 48, but a rider exactly 48 inches tall may ride.",
+          ""
+        ],
+        "feedbackEs": [
+          "Esto permite estaturas menores que 48, que no alcanzan.",
+          "Esto deja fuera el 48, pero quien mide justo 48 pulgadas puede subir.",
+          ""
+        ],
+        "hints": [
+          "Test a height of 50 inches. Is it allowed?",
+          "\"At least\" gives the smallest value."
+        ],
+        "hintsEs": [
+          "Prueba una estatura de 50 pulgadas. ¿Se permite?",
+          "\"Al menos\" da el valor mínimo."
+        ],
+        "explanation": "48 inches or more is allowed, so h ≥ 48.",
+        "explanationEs": "Se permite 48 pulgadas o más, así que h ≥ 48."
+      },
+      "explain": {
+        "prompt": "How are \"at least\" and \"at most\" different?",
+        "promptEs": "¿En qué se diferencian \"al menos\" y \"como máximo\"?",
+        "frame": "At least ___ means ___ or ___.",
+        "frameEs": "Al menos ___ significa ___ o ___.",
+        "words": [
+          "at least",
+          "at most",
+          "boundary"
+        ],
+        "wordsEs": [
+          "al menos",
+          "como máximo",
+          "límite"
+        ]
+      },
+      "transfer": {
+        "prompt": "A bridge can hold at most 8,000 pounds. Which inequality shows the weight w that the bridge can hold?",
+        "promptEs": "Un puente soporta como máximo 8,000 libras. ¿Qué desigualdad muestra el peso w que puede soportar el puente?",
+        "choices": [
+          "w ≤ 8,000",
+          "w ≥ 8,000",
+          "w < 8,000"
+        ],
+        "choicesEs": [
+          "w ≤ 8,000",
+          "w ≥ 8,000",
+          "w < 8,000"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "This allows weights heavier than the limit.",
+          "This leaves out 8,000, but the bridge can hold exactly that much."
+        ],
+        "feedbackEs": [
+          "",
+          "Esto permite pesos mayores que el límite.",
+          "Esto deja fuera 8,000, pero el puente soporta justo esa cantidad."
+        ],
+        "hints": [
+          "Can the bridge hold 9,000 pounds?",
+          "\"At most\" gives the greatest value."
+        ],
+        "hintsEs": [
+          "¿Puede el puente soportar 9,000 libras?",
+          "\"Como máximo\" da el valor mayor."
+        ],
+        "explanation": "The weight can be 8,000 pounds or less, so w ≤ 8,000.",
+        "explanationEs": "El peso puede ser de 8,000 libras o menos, así que w ≤ 8,000."
+      }
+    },
+    {
+      "id": "8-4-b",
+      "lesson": "8-4",
+      "level": 2,
+      "trap": "inequality-boundary-inclusion",
+      "who": "Orla",
+      "title": "Keeping food cold",
+      "titleEs": "Mantener fría la comida",
+      "problem": "A refrigerator must be no warmer than 40°F. Write an inequality for its temperature t.",
+      "problemEs": "Un refrigerador debe estar a no más de 40°F. Escribe una desigualdad para su temperatura t.",
+      "studentAnswer": "t < 40",
+      "checks": [
+        "40 <= 40",
+        "41 > 40"
+      ],
+      "steps": [
+        {
+          "work": "The letter t is the temperature inside the refrigerator.",
+          "workEs": "La letra t es la temperatura dentro del refrigerador."
+        },
+        {
+          "work": "No warmer than 40°F means the temperature must be below 40.",
+          "workEs": "No más de 40°F significa que la temperatura debe estar por debajo de 40."
+        },
+        {
+          "work": "So the inequality is t < 40.",
+          "workEs": "Entonces la desigualdad es t < 40."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "This step explains the variable correctly.",
+        null,
+        "This step writes the symbol for the meaning chosen one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso explica bien la variable.",
+        null,
+        "Este paso escribe el símbolo del significado elegido en el paso anterior."
+      ],
+      "why": "40°F is not warmer than 40°F, so 40°F is allowed. The boundary is one of the solutions: t ≤ 40.",
+      "whyEs": "40°F no es más caliente que 40°F, así que 40°F está permitido. El límite es una de las soluciones: t ≤ 40.",
+      "fixed": "No warmer than 40 means 40 or colder: t ≤ 40.",
+      "fixedEs": "No más de 40 significa 40 o más frío: t ≤ 40.",
+      "model": {
+        "t": "nline",
+        "min": 34,
+        "max": 44,
+        "step": 1,
+        "ray": {
+          "from": 40,
+          "dir": "left",
+          "open": false
+        }
+      },
+      "modelNote": "The closed circle at 40 shows that 40°F is safe. The shading goes toward colder temperatures.",
+      "modelNoteEs": "El círculo relleno en 40 muestra que 40°F es seguro. El sombreado va hacia las temperaturas más frías.",
+      "repair": {
+        "prompt": "Repair step 2. Is a temperature of exactly 40°F allowed?",
+        "promptEs": "Arregla el paso 2. ¿Se permite una temperatura de justo 40°F?",
+        "choices": [
+          "No, it must be below 40",
+          "Only if it is warmer than 40",
+          "Yes, because 40 is not warmer than 40"
+        ],
+        "choicesEs": [
+          "No, debe estar por debajo de 40",
+          "Solo si está más caliente que 40",
+          "Sí, porque 40 no es más caliente que 40"
+        ],
+        "correct": 2,
+        "feedback": [
+          "The rule says no warmer than 40, and 40 is not warmer than 40.",
+          "Temperatures warmer than 40 are not allowed.",
+          ""
+        ],
+        "feedbackEs": [
+          "La regla dice no más de 40, y 40 no es más que 40.",
+          "No se permiten temperaturas de más de 40.",
+          ""
+        ],
+        "hints": [
+          "Ask yourself if 40 is warmer than 40.",
+          "The words \"no warmer than\" keep the number in."
+        ],
+        "hintsEs": [
+          "Pregúntate si 40 es más caliente que 40.",
+          "Las palabras \"no más de\" incluyen el número."
+        ],
+        "explanation": "40 is allowed, so the symbol must include 40.",
+        "explanationEs": "40 está permitido, así que el símbolo debe incluir el 40."
+      },
+      "explain": {
+        "prompt": "When does an inequality use ≤ and not <?",
+        "promptEs": "¿Cuándo usa una desigualdad ≤ y no <?",
+        "frame": "I use ___ when the boundary ___.",
+        "frameEs": "Uso ___ cuando el límite ___.",
+        "words": [
+          "boundary",
+          "included",
+          "inequality"
+        ],
+        "wordsEs": [
+          "límite",
+          "incluido",
+          "desigualdad"
+        ]
+      },
+      "transfer": {
+        "prompt": "You must be older than 9 to join the chess club. Which inequality shows the age g of a member?",
+        "promptEs": "Para entrar al club de ajedrez debes tener más de 9 años. ¿Qué desigualdad muestra la edad g de quien entra?",
+        "choices": [
+          "g ≥ 9",
+          "g > 9",
+          "g ≤ 9"
+        ],
+        "choicesEs": [
+          "g ≥ 9",
+          "g > 9",
+          "g ≤ 9"
+        ],
+        "correct": 1,
+        "feedback": [
+          "This allows age 9, but you must be older than 9.",
+          "",
+          "This allows younger ages, but you must be older than 9."
+        ],
+        "feedbackEs": [
+          "Esto permite la edad de 9, pero debes tener más de 9.",
+          "",
+          "Esto permite edades menores, pero debes tener más de 9."
+        ],
+        "hints": [
+          "Can someone who is exactly 9 join?",
+          "\"Older than\" does not include the number."
+        ],
+        "hintsEs": [
+          "¿Puede entrar alguien de justo 9 años?",
+          "\"Más de\" no incluye el número."
+        ],
+        "explanation": "9 is not older than 9, so 9 is left out: g > 9.",
+        "explanationEs": "9 no es más que 9, así que 9 queda fuera: g > 9."
+      }
+    },
+    {
+      "id": "8-5-a",
+      "lesson": "8-5",
+      "level": 1,
+      "trap": "inequality-graph-direction",
+      "who": "Rio",
+      "title": "Which way to shade",
+      "titleEs": "Hacia dónde sombrear",
+      "problem": "A medicine must stay colder than 4°C. Graph the inequality t < 4 on a number line.",
+      "problemEs": "Una medicina debe estar a menos de 4°C. Grafica la desigualdad t < 4 en una recta numérica.",
+      "studentAnswer": "shade to the right of 4",
+      "studentAnswerEs": "sombrear a la derecha del 4",
+      "checks": [
+        "2 < 4",
+        "6 > 4"
+      ],
+      "steps": [
+        {
+          "work": "To graph t < 4, I need the numbers t where 4 is less than t.",
+          "workEs": "Para graficar t < 4, necesito los números t tales que 4 sea menor que t."
+        },
+        {
+          "work": "The number 4 is not a solution, so I draw an open circle at 4.",
+          "workEs": "El 4 no es una solución, así que dibujo un círculo abierto en 4."
+        },
+        {
+          "work": "I shade to the right of 4.",
+          "workEs": "Sombreo a la derecha del 4."
+        }
+      ],
+      "errorStep": 0,
+      "stepHelp": [
+        null,
+        "The open circle is correct because 4 is not included.",
+        "This shading follows the numbers chosen in the first step."
+      ],
+      "stepHelpEs": [
+        null,
+        "El círculo abierto está bien porque 4 no se incluye.",
+        "Este sombreado sigue los números elegidos en el primer paso."
+      ],
+      "why": "t < 4 is read as \"t is less than 4\". The solutions are numbers smaller than 4, which are to the left of 4.",
+      "whyEs": "t < 4 se lee \"t es menor que 4\". Las soluciones son números menores que 4, que están a la izquierda del 4.",
+      "fixed": "Draw an open circle at 4 and shade to the left.",
+      "fixedEs": "Dibuja un círculo abierto en 4 y sombrea hacia la izquierda.",
+      "model": {
+        "t": "nline",
+        "min": -2,
+        "max": 8,
+        "step": 1,
+        "ray": {
+          "from": 4,
+          "dir": "left",
+          "open": true
+        }
+      },
+      "modelNote": "Every point on the shaded part is a temperature colder than 4°C.",
+      "modelNoteEs": "Cada punto de la parte sombreada es una temperatura menor que 4°C.",
+      "repair": {
+        "prompt": "Repair step 1. Which temperature belongs on the shaded part?",
+        "promptEs": "Arregla el paso 1. ¿Qué temperatura va en la parte sombreada?",
+        "choices": [
+          "6°C",
+          "4°C",
+          "2°C"
+        ],
+        "choicesEs": [
+          "6°C",
+          "4°C",
+          "2°C"
+        ],
+        "correct": 2,
+        "feedback": [
+          "6 is not less than 4, so t = 6 does not make the inequality true.",
+          "4 is not less than 4. It is the boundary, not a solution.",
+          ""
+        ],
+        "feedbackEs": [
+          "6 no es menor que 4, así que t = 6 no hace verdadera la desigualdad.",
+          "4 no es menor que 4. Es el límite, no una solución.",
+          ""
+        ],
+        "hints": [
+          "Test a number in t < 4.",
+          "A solution makes the inequality true."
+        ],
+        "hintsEs": [
+          "Prueba un número en t < 4.",
+          "Una solución hace verdadera la desigualdad."
+        ],
+        "explanation": "2 is less than 4, so 2°C belongs on the shaded part.",
+        "explanationEs": "2 es menor que 4, así que 2°C va en la parte sombreada."
+      },
+      "explain": {
+        "prompt": "How does testing a number help you choose which way to shade?",
+        "promptEs": "¿Cómo te ayuda probar un número a saber hacia dónde sombrear?",
+        "frame": "I test ___. If it makes the inequality true, I shade ___.",
+        "frameEs": "Pruebo ___. Si hace verdadera la desigualdad, sombreo ___.",
+        "words": [
+          "test",
+          "less than",
+          "shade"
+        ],
+        "wordsEs": [
+          "probar",
+          "menor que",
+          "sombrear"
+        ]
+      },
+      "transfer": {
+        "prompt": "Which inequality matches this graph?",
+        "promptEs": "¿Qué desigualdad representa esta gráfica?",
+        "figure": {
+          "t": "nline",
+          "min": -4,
+          "max": 4,
+          "step": 1,
+          "ray": {
+            "from": -1,
+            "dir": "right",
+            "open": false
+          }
+        },
+        "choices": [
+          "n ≤ −1",
+          "n > −1",
+          "n ≥ −1"
+        ],
+        "choicesEs": [
+          "n ≤ −1",
+          "n > −1",
+          "n ≥ −1"
+        ],
+        "correct": 2,
+        "feedback": [
+          "This shades numbers to the left of −1, but the graph goes right.",
+          "This needs an open circle at −1, but the circle is filled in.",
+          ""
+        ],
+        "feedbackEs": [
+          "Esto sombrea los números a la izquierda de −1, pero la gráfica va a la derecha.",
+          "Esto necesita un círculo abierto en −1, pero el círculo está relleno.",
+          ""
+        ],
+        "hints": [
+          "Look at the circle first. Then look at the direction.",
+          "A filled circle means the boundary is included."
+        ],
+        "hintsEs": [
+          "Mira primero el círculo. Luego mira la dirección.",
+          "Un círculo relleno significa que el límite se incluye."
+        ],
+        "explanation": "The filled circle includes −1 and the shading goes right, so n ≥ −1.",
+        "explanationEs": "El círculo relleno incluye −1 y el sombreado va a la derecha, así que n ≥ −1."
+      }
+    },
+    {
+      "id": "8-5-b",
+      "lesson": "8-5",
+      "level": 2,
+      "trap": "solution-set-misjudged",
+      "who": "Sable",
+      "title": "Dots or a shaded line",
+      "titleEs": "Puntos o una línea sombreada",
+      "problem": "A plant needs more than 2 liters of water each week. Graph the inequality w > 2 for the amount of water w.",
+      "problemEs": "Una planta necesita más de 2 litros de agua cada semana. Grafica la desigualdad w > 2 para la cantidad de agua w.",
+      "studentAnswer": "dots at 3, 4, 5",
+      "studentAnswerEs": "puntos en 3, 4 y 5",
+      "checks": [
+        "2.5 > 2",
+        "2 >= 2"
+      ],
+      "steps": [
+        {
+          "work": "The letter w is the liters of water in one week.",
+          "workEs": "La letra w son los litros de agua en una semana."
+        },
+        {
+          "work": "The value 2 is not a solution, because w must be more than 2.",
+          "workEs": "El valor 2 no es una solución porque w debe ser mayor que 2."
+        },
+        {
+          "work": "The solutions are 3, 4, 5 and so on, so I draw dots only on whole numbers.",
+          "workEs": "Las soluciones son 3, 4, 5 y así sucesivamente, así que pongo puntos solo en números enteros."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This step explains the variable correctly.",
+        "This step is correct, because 2 is not more than 2.",
+        null
+      ],
+      "stepHelpEs": [
+        "Este paso explica bien la variable.",
+        "Este paso está bien, porque 2 no es mayor que 2.",
+        null
+      ],
+      "why": "Numbers like 2.5 and 3.1 are also more than 2. There are solutions between the whole numbers, so shade the whole line past 2.",
+      "whyEs": "Números como 2.5 y 3.1 también son mayores que 2. Hay soluciones entre los números enteros, así que sombrea toda la recta después del 2.",
+      "fixed": "Draw an open circle at 2. Then shade the whole line to the right.",
+      "fixedEs": "Dibuja un círculo abierto en 2. Luego sombrea toda la recta hacia la derecha.",
+      "model": {
+        "t": "nline",
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "ray": {
+          "from": 2,
+          "dir": "right",
+          "open": true
+        },
+        "marks": [
+          {
+            "v": 2.5,
+            "l": "2.5"
+          }
+        ]
+      },
+      "modelNote": "The shading holds every number past 2, such as 2.5. The open circle leaves out 2.",
+      "modelNoteEs": "El sombreado tiene todos los números mayores que 2, como 2.5. El círculo abierto deja fuera el 2.",
+      "repair": {
+        "prompt": "Repair step 3. Is 2.5 liters a solution?",
+        "promptEs": "Arregla el paso 3. ¿Son 2.5 litros una solución?",
+        "choices": [
+          "No, it is not a whole number",
+          "Yes, because 2.5 > 2",
+          "No, only 3 or more works"
+        ],
+        "choicesEs": [
+          "No, no es un número entero",
+          "Sí, porque 2.5 > 2",
+          "No, solo sirve 3 o más"
+        ],
+        "correct": 1,
+        "feedback": [
+          "A solution does not have to be a whole number.",
+          "",
+          "2.5 liters is more than 2 liters, so it also works."
+        ],
+        "feedbackEs": [
+          "Una solución no tiene que ser un número entero.",
+          "",
+          "2.5 litros es más que 2 litros, así que también sirve."
+        ],
+        "hints": [
+          "Compare 2.5 with 2.",
+          "An amount of water can have a decimal part."
+        ],
+        "hintsEs": [
+          "Compara 2.5 con 2.",
+          "Una cantidad de agua puede tener parte decimal."
+        ],
+        "explanation": "2.5 > 2, so 2.5 liters is a solution.",
+        "explanationEs": "2.5 > 2, así que 2.5 litros es una solución."
+      },
+      "explain": {
+        "prompt": "Why can an inequality have more solutions than you can list?",
+        "promptEs": "¿Por qué una desigualdad puede tener más soluciones de las que puedes escribir?",
+        "frame": "The solutions of w > 2 include ___ and ___, so ___.",
+        "frameEs": "Las soluciones de w > 2 incluyen ___ y ___, así que ___.",
+        "words": [
+          "solutions",
+          "decimals",
+          "shade"
+        ],
+        "wordsEs": [
+          "soluciones",
+          "decimales",
+          "sombrear"
+        ]
+      },
+      "transfer": {
+        "prompt": "The graph shows the lengths h, in kilometers, of the hikes that earn a badge. Which sentence describes all of these lengths?",
+        "promptEs": "La gráfica muestra las longitudes h, en kilómetros, de las caminatas que ganan una insignia. ¿Qué oración describe todas estas longitudes?",
+        "figure": {
+          "t": "nline",
+          "min": 6,
+          "max": 16,
+          "step": 1,
+          "ray": {
+            "from": 10,
+            "dir": "right",
+            "open": false
+          }
+        },
+        "choices": [
+          "Only 10 km",
+          "Only the whole numbers 10, 11, 12 and so on",
+          "Every number 10 or greater, including 10.5"
+        ],
+        "choicesEs": [
+          "Solo 10 km",
+          "Solo los números enteros 10, 11, 12 y así sucesivamente",
+          "Todo número igual o mayor que 10, incluido 10.5"
+        ],
+        "correct": 2,
+        "feedback": [
+          "10 km earns a badge, but longer hikes earn one too.",
+          "A hike can be 10.5 km long, which is not a whole number.",
+          ""
+        ],
+        "feedbackEs": [
+          "10 km gana una insignia, pero las caminatas más largas también.",
+          "Una caminata puede medir 10.5 km, que no es un número entero.",
+          ""
+        ],
+        "hints": [
+          "Does a 10.5 km hike earn the badge?",
+          "Read the circle at 10. Then see what the shading covers between the whole numbers."
+        ],
+        "hintsEs": [
+          "¿Una caminata de 10.5 km gana la insignia?",
+          "Lee el círculo en 10. Luego mira qué cubre el sombreado entre los números enteros."
+        ],
+        "explanation": "The filled circle includes 10, and the shading covers every number to the right, such as 10.5.",
+        "explanationEs": "El círculo relleno incluye 10 y el sombreado cubre todos los números a la derecha, como 10.5."
+      }
+    },
+    {
+      "id": "8-6-a",
+      "lesson": "8-6",
+      "level": 1,
+      "trap": "equation-not-inverse-operation",
+      "who": "Kip",
+      "title": "Distance still to go",
+      "titleEs": "La distancia que falta",
+      "problem": "Kip has biked 6 km and wants to bike more than 15 km in all. Solve d + 6 > 15 to find the distance d in kilometers that Kip still has to bike.",
+      "problemEs": "Kip ya recorrió 6 km en bicicleta y quiere recorrer más de 15 km en total. Resuelve d + 6 > 15 para hallar la distancia d en kilómetros que le falta.",
+      "studentAnswer": "d > 21",
+      "checks": [
+        "10 + 6 > 15",
+        "9 + 6 == 15"
+      ],
+      "steps": [
+        {
+          "work": "The inequality is d + 6 > 15.",
+          "workEs": "La desigualdad es d + 6 > 15."
+        },
+        {
+          "work": "The letter d is the distance that is still left.",
+          "workEs": "La letra d es la distancia que todavía falta."
+        },
+        {
+          "work": "The left side adds 6 to d.",
+          "workEs": "El lado izquierdo suma 6 a d."
+        },
+        {
+          "work": "So I add 6 to both sides: d > 15 + 6.",
+          "workEs": "Entonces sumo 6 en los dos lados: d > 15 + 6."
+        },
+        {
+          "work": "That gives d > 21, so Kip needs more than 21 km.",
+          "workEs": "Eso da d > 21, así que a Kip le faltan más de 21 km."
+        }
+      ],
+      "errorStep": 3,
+      "stepHelp": [
+        "This step copies the inequality correctly.",
+        "This step explains the variable correctly.",
+        "This step reads the operation on d correctly.",
+        null,
+        "This step simplifies the sum chosen one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso copia bien la desigualdad.",
+        "Este paso explica bien la variable.",
+        "Este paso lee bien la operación sobre d.",
+        null,
+        "Este paso simplifica la suma elegida en el paso anterior."
+      ],
+      "why": "To undo adding 6, subtract 6 from both sides. d > 9 makes sense: with 10 more km, Kip reaches 16 km, which is more than 15.",
+      "whyEs": "Para deshacer la suma de 6, resta 6 en los dos lados. d > 9 tiene sentido: con 10 km más, Kip llega a 16 km, que es más que 15.",
+      "fixed": "Subtract 6 from both sides: d > 9.",
+      "fixedEs": "Resta 6 en los dos lados: d > 9.",
+      "model": {
+        "t": "nline",
+        "min": 5,
+        "max": 15,
+        "step": 1,
+        "ray": {
+          "from": 9,
+          "dir": "right",
+          "open": true
+        }
+      },
+      "modelNote": "The open circle at 9 shows that 9 km is not enough. Every distance greater than 9 km works.",
+      "modelNoteEs": "El círculo abierto en 9 muestra que 9 km no alcanzan. Toda distancia mayor que 9 km sirve.",
+      "repair": {
+        "prompt": "Repair step 4. What is the boundary number after you undo adding 6?",
+        "promptEs": "Arregla el paso 4. ¿Cuál es el número límite después de deshacer la suma de 6?",
+        "answer": "9",
+        "verify": "15 - 6",
+        "hints": [
+          "Use the inverse of adding 6.",
+          "Subtract 6 from 15."
+        ],
+        "hintsEs": [
+          "Usa la operación inversa de sumar 6.",
+          "Resta 6 a 15."
+        ],
+        "explanation": "15 − 6 = 9, so d > 9.",
+        "explanationEs": "15 − 6 = 9, así que d > 9."
+      },
+      "explain": {
+        "prompt": "How can you test if d > 9 makes sense?",
+        "promptEs": "¿Cómo puedes probar si d > 9 tiene sentido?",
+        "frame": "If d = ___, then ___ + 6 = ___, which is ___ than 15.",
+        "frameEs": "Si d = ___, entonces ___ + 6 = ___, que es ___ que 15.",
+        "words": [
+          "inverse",
+          "boundary",
+          "test"
+        ],
+        "wordsEs": [
+          "inversa",
+          "límite",
+          "probar"
+        ]
+      },
+      "transfer": {
+        "prompt": "Solve k − 5 ≤ 8. Which answer is correct?",
+        "promptEs": "Resuelve k − 5 ≤ 8. ¿Qué respuesta es correcta?",
+        "choices": [
+          "k ≤ 3",
+          "k ≤ 13",
+          "k ≥ 13"
+        ],
+        "choicesEs": [
+          "k ≤ 3",
+          "k ≤ 13",
+          "k ≥ 13"
+        ],
+        "correct": 1,
+        "feedback": [
+          "3 comes from subtracting 5 again. Undo subtraction by adding.",
+          "",
+          "The number is right, but adding 5 to both sides does not change the symbol."
+        ],
+        "feedbackEs": [
+          "3 sale de restar 5 otra vez. Una resta se deshace al sumar.",
+          "",
+          "El número está bien, pero sumar 5 en los dos lados no cambia el símbolo."
+        ],
+        "hints": [
+          "Undo the subtraction of 5.",
+          "Add 5 to both sides."
+        ],
+        "hintsEs": [
+          "Deshaz la resta de 5.",
+          "Suma 5 en los dos lados."
+        ],
+        "explanation": "k − 5 + 5 ≤ 8 + 5, so k ≤ 13.",
+        "explanationEs": "k − 5 + 5 ≤ 8 + 5, así que k ≤ 13."
+      }
+    },
+    {
+      "id": "8-6-b",
+      "lesson": "8-6",
+      "level": 2,
+      "trap": "inequality-boundary-inclusion",
+      "who": "Moss",
+      "title": "Open or filled circle",
+      "titleEs": "¿Círculo abierto o relleno?",
+      "problem": "Solve 3m ≤ 18. Then graph the solutions on a number line.",
+      "problemEs": "Resuelve 3m ≤ 18. Luego grafica las soluciones en una recta numérica.",
+      "studentAnswer": "open circle at 6",
+      "studentAnswerEs": "un círculo abierto en 6",
+      "checks": [
+        "3 * 6 <= 18",
+        "3 * 7 > 18"
+      ],
+      "steps": [
+        {
+          "work": "I divide both sides by 3 to get m alone.",
+          "workEs": "Divido los dos lados entre 3 para dejar la m sola."
+        },
+        {
+          "work": "18 ÷ 3 = 6, so m ≤ 6.",
+          "workEs": "18 ÷ 3 = 6, así que m ≤ 6."
+        },
+        {
+          "work": "6 is the edge of the solutions, so I draw an open circle at 6.",
+          "workEs": "El 6 es el borde de las soluciones, así que dibujo un círculo abierto en 6."
+        },
+        {
+          "work": "I shade to the left of 6.",
+          "workEs": "Sombreo a la izquierda del 6."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "Dividing both sides by 3 is the correct move.",
+        "The division and the inequality m ≤ 6 are correct.",
+        null,
+        "Shading to the left is correct, because m is 6 or less."
+      ],
+      "stepHelpEs": [
+        "Dividir los dos lados entre 3 es el paso correcto.",
+        "La división y la desigualdad m ≤ 6 están bien.",
+        null,
+        "Sombrear a la izquierda está bien, porque m es 6 o menos."
+      ],
+      "why": "The symbol ≤ means \"less than or equal to\". 6 makes 3m ≤ 18 true, so 6 is a solution and needs a filled circle.",
+      "whyEs": "El símbolo ≤ significa \"menor o igual que\". El 6 hace verdadera 3m ≤ 18, así que el 6 es una solución y necesita un círculo relleno.",
+      "fixed": "m ≤ 6: draw a filled circle at 6 and shade to the left.",
+      "fixedEs": "m ≤ 6: dibuja un círculo relleno en 6 y sombrea hacia la izquierda.",
+      "model": {
+        "t": "nline",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "ray": {
+          "from": 6,
+          "dir": "left",
+          "open": false
+        }
+      },
+      "modelNote": "The filled circle shows that 6 is a solution. Every number to its left is a solution too.",
+      "modelNoteEs": "El círculo relleno muestra que 6 es una solución. Todos los números a su izquierda también lo son.",
+      "repair": {
+        "prompt": "Repair step 3. Which circle belongs at 6, and why?",
+        "promptEs": "Arregla el paso 3. ¿Qué círculo va en 6 y por qué?",
+        "choices": [
+          "Open, because 6 is the edge",
+          "No circle, because 6 is only the boundary",
+          "Filled, because 3 × 6 ≤ 18 is true"
+        ],
+        "choicesEs": [
+          "Abierto, porque 6 es el borde",
+          "Ningún círculo, porque 6 solo es el límite",
+          "Relleno, porque 3 × 6 ≤ 18 es verdadero"
+        ],
+        "correct": 2,
+        "feedback": [
+          "A number can be at the edge and still be a solution. Test whether 6 works.",
+          "The boundary needs a circle, either open or filled.",
+          ""
+        ],
+        "feedbackEs": [
+          "Un número puede estar en el borde y aun así ser solución. Prueba si 6 sirve.",
+          "El límite necesita un círculo, abierto o relleno.",
+          ""
+        ],
+        "hints": [
+          "Substitute 6 into the inequality.",
+          "Check whether the symbol includes equal."
+        ],
+        "hintsEs": [
+          "Sustituye 6 en la desigualdad.",
+          "Revisa si el símbolo incluye el igual."
+        ],
+        "explanation": "3 × 6 = 18 and 18 ≤ 18 is true, so 6 is a solution.",
+        "explanationEs": "3 × 6 = 18 y 18 ≤ 18 es verdadero, así que 6 es una solución."
+      },
+      "explain": {
+        "prompt": "What does the symbol ≤ tell you about the boundary?",
+        "promptEs": "¿Qué te dice el símbolo ≤ sobre el límite?",
+        "frame": "The boundary is ___ because the symbol ___.",
+        "frameEs": "El límite está ___ porque el símbolo ___.",
+        "words": [
+          "filled circle",
+          "boundary",
+          "included"
+        ],
+        "wordsEs": [
+          "círculo relleno",
+          "límite",
+          "incluido"
+        ]
+      },
+      "transfer": {
+        "prompt": "Solve 4k < 20. Is k = 5 a solution?",
+        "promptEs": "Resuelve 4k < 20. ¿Es k = 5 una solución?",
+        "choices": [
+          "Yes, because 5 is the boundary",
+          "No, because 4 × 5 = 20 and 20 is not less than 20",
+          "Yes, because 4 × 5 = 20"
+        ],
+        "choicesEs": [
+          "Sí, porque 5 es el límite",
+          "No, porque 4 × 5 = 20 y 20 no es menor que 20",
+          "Sí, porque 4 × 5 = 20"
+        ],
+        "correct": 1,
+        "feedback": [
+          "A boundary is a solution only when the symbol includes it. The symbol < does not.",
+          "",
+          "4 × 5 = 20 is true, but the inequality asks for less than 20."
+        ],
+        "feedbackEs": [
+          "Un límite es solución solo si el símbolo lo incluye. El símbolo < no lo incluye.",
+          "",
+          "4 × 5 = 20 es cierto, pero la desigualdad pide menos que 20."
+        ],
+        "hints": [
+          "Substitute 5 for k.",
+          "Compare the result with 20 using the symbol <."
+        ],
+        "hintsEs": [
+          "Sustituye k por 5.",
+          "Compara el resultado con 20 usando el símbolo <."
+        ],
+        "explanation": "4 × 5 = 20, and 20 is not less than 20, so 5 is not a solution.",
+        "explanationEs": "4 × 5 = 20 y 20 no es menor que 20, así que 5 no es una solución."
+      }
+    },
+    {
+      "id": "8-7-a",
+      "lesson": "8-7",
+      "level": 2,
+      "trap": "rounded-wrong-for-story",
+      "who": "Lumo",
+      "title": "Rides with $50",
+      "titleEs": "Vueltas con $50",
+      "problem": "Lumo has $50 to spend on rides. Each ride costs $8. What is the greatest number of rides Lumo can pay for?",
+      "problemEs": "Lumo tiene $50 para gastar en juegos mecánicos. Cada vuelta cuesta $8. ¿Cuál es el mayor número de vueltas que Lumo puede pagar?",
+      "answer": "6",
+      "verify": "(50 - 2) / 8",
+      "studentAnswer": "7",
+      "checks": [
+        "6 * 8 <= 50",
+        "7 * 8 > 50",
+        "50 - 6 * 8 == 2"
+      ],
+      "steps": [
+        {
+          "work": "The letter r is the number of rides, so 8r ≤ 50.",
+          "workEs": "La letra r es el número de vueltas, así que 8r ≤ 50."
+        },
+        {
+          "work": "50 ÷ 8 = 6.25, so r ≤ 6.25.",
+          "workEs": "50 ÷ 8 = 6.25, así que r ≤ 6.25."
+        },
+        {
+          "work": "6.25 is more than 6, so I round up to 7 rides.",
+          "workEs": "6.25 es más que 6, así que redondeo hacia arriba a 7 vueltas."
+        },
+        {
+          "work": "Lumo can pay for 7 rides.",
+          "workEs": "Lumo puede pagar 7 vueltas."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This step writes the inequality correctly.",
+        "The division is correct.",
+        null,
+        "This step repeats the number chosen one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso escribe bien la desigualdad.",
+        "La división está bien.",
+        null,
+        "Este paso repite el número elegido en el paso anterior."
+      ],
+      "why": "7 rides cost 7 × 8 = $56, which is more than $50. A ride cannot be split and the money limit cannot be passed, so round down.",
+      "whyEs": "7 vueltas cuestan 7 × 8 = $56, que es más que $50. Una vuelta no se divide y no se puede pasar del dinero disponible, así que redondea hacia abajo.",
+      "fixed": "8r ≤ 50 gives r ≤ 6.25. The greatest whole number of rides is 6.",
+      "fixedEs": "8r ≤ 50 da r ≤ 6.25. El mayor número entero de vueltas es 6.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Rides",
+          "Cost ($)",
+          "Within $50?"
+        ],
+        "rows": [
+          [
+            5,
+            40,
+            "yes"
+          ],
+          [
+            6,
+            48,
+            "yes"
+          ],
+          [
+            7,
+            56,
+            "no"
+          ]
+        ]
+      },
+      "modelNote": "6 rides cost $48 and fit the money. 7 rides cost $56 and do not.",
+      "modelNoteEs": "6 vueltas cuestan $48 y alcanza el dinero. 7 vueltas cuestan $56 y no alcanza.",
+      "repair": {
+        "prompt": "Repair step 3. What is the greatest whole number that is not more than 6.25?",
+        "promptEs": "Arregla el paso 3. ¿Cuál es el mayor número entero que no pasa de 6.25?",
+        "answer": "6",
+        "verify": "6.25 - 0.25",
+        "hints": [
+          "Only full rides count.",
+          "A number above 6.25 breaks the inequality."
+        ],
+        "hintsEs": [
+          "Solo cuentan las vueltas completas.",
+          "Un número mayor que 6.25 no cumple la desigualdad."
+        ],
+        "explanation": "6 is the greatest whole number that is not more than 6.25.",
+        "explanationEs": "6 es el mayor número entero que no pasa de 6.25."
+      },
+      "explain": {
+        "prompt": "How does the story tell you whether to round up or down?",
+        "promptEs": "¿Cómo te dice la situación si debes redondear hacia arriba o hacia abajo?",
+        "frame": "I round ___ because ___ cannot be passed.",
+        "frameEs": "Redondeo hacia ___ porque no se puede pasar de ___.",
+        "words": [
+          "money limit",
+          "whole number",
+          "at most"
+        ],
+        "wordsEs": [
+          "límite de dinero",
+          "número entero",
+          "como máximo"
+        ]
+      },
+      "transfer": {
+        "prompt": "A club needs to move 40 students. Each van holds 7 students. Solve 7v ≥ 40. What is the fewest vans the club needs?",
+        "promptEs": "Un club necesita trasladar a 40 estudiantes. En cada camioneta caben 7 estudiantes. Resuelve 7v ≥ 40. ¿Cuál es el menor número de camionetas que necesita el club?",
+        "answer": "6",
+        "verify": "(40 + 2) / 7",
+        "hints": [
+          "Find 40 ÷ 7 and think about the students left over.",
+          "Every student needs a seat."
+        ],
+        "hintsEs": [
+          "Halla 40 ÷ 7 y piensa en los estudiantes que sobran.",
+          "Cada estudiante necesita un asiento."
+        ],
+        "explanation": "40 ÷ 7 is about 5.71, so 5 vans are not enough. 6 vans hold 6 × 7 = 42 students.",
+        "explanationEs": "40 ÷ 7 es aproximadamente 5.71, así que 5 camionetas no alcanzan. En 6 camionetas caben 6 × 7 = 42 estudiantes.",
+        "mistake": {
+          "answer": "5",
+          "feedback": "5 vans hold only 35 students, so some students have no seat.",
+          "feedbackEs": "En 5 camionetas caben solo 35 estudiantes, así que algunos se quedan sin asiento."
+        }
+      }
+    },
+    {
+      "id": "8-7-b",
+      "lesson": "8-7",
+      "level": 2,
+      "trap": "expression-quantities-swapped",
+      "who": "Fenn",
+      "title": "Cards at the start",
+      "titleEs": "Las tarjetas del principio",
+      "problem": "Fenn had some trading cards. Fenn gave 18 cards away and now has 25. How many cards did Fenn start with?",
+      "problemEs": "Fenn tenía algunas tarjetas. Fenn regaló 18 tarjetas y ahora tiene 25. ¿Con cuántas tarjetas empezó Fenn?",
+      "answer": "43",
+      "verify": "25 + 18",
+      "studentAnswer": "7",
+      "checks": [
+        "43 - 18 == 25",
+        "25 - 7 == 18",
+        "7 < 18"
+      ],
+      "steps": [
+        {
+          "work": "The letter c is the number of cards Fenn had at the start.",
+          "workEs": "La letra c es la cantidad de tarjetas que Fenn tenía al principio."
+        },
+        {
+          "work": "Fenn has 25 now and gave 18 away, so I write 25 − c = 18.",
+          "workEs": "Fenn tiene 25 ahora y regaló 18, así que escribo 25 − c = 18."
+        },
+        {
+          "work": "c = 25 − 18 = 7.",
+          "workEs": "c = 25 − 18 = 7."
+        },
+        {
+          "work": "Fenn started with 7 cards.",
+          "workEs": "Fenn empezó con 7 tarjetas."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "This step names the unknown correctly.",
+        null,
+        "This step correctly solves the equation written one step earlier.",
+        "This step reports the value found one step earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso nombra bien la incógnita.",
+        null,
+        "Este paso resuelve bien la ecuación escrita en el paso anterior.",
+        "Este paso da el valor hallado en el paso anterior."
+      ],
+      "why": "Fenn could not start with 7 cards and then give 18 away. The start amount goes first: c − 18 = 25.",
+      "whyEs": "Fenn no pudo empezar con 7 tarjetas y después regalar 18. La cantidad inicial va primero: c − 18 = 25.",
+      "fixed": "c − 18 = 25. Add 18 to both sides: c = 43. Check: 43 − 18 = 25.",
+      "fixedEs": "c − 18 = 25. Suma 18 en los dos lados: c = 43. Comprobación: 43 − 18 = 25.",
+      "model": {
+        "t": "tape",
+        "parts": [
+          {
+            "v": 18,
+            "l": "gave away"
+          },
+          {
+            "v": 25,
+            "l": "left"
+          }
+        ],
+        "total": "c = 43"
+      },
+      "modelNote": "The whole bar is the start amount. It is the two parts together: 43 cards.",
+      "modelNoteEs": "Toda la barra es la cantidad inicial. Son las dos partes juntas: 43 tarjetas.",
+      "repair": {
+        "prompt": "Repair step 2. Which equation matches the story?",
+        "promptEs": "Arregla el paso 2. ¿Qué ecuación corresponde a la historia?",
+        "choices": [
+          "25 − c = 18",
+          "18 − c = 25",
+          "c − 18 = 25"
+        ],
+        "choicesEs": [
+          "25 − c = 18",
+          "18 − c = 25",
+          "c − 18 = 25"
+        ],
+        "correct": 2,
+        "feedback": [
+          "This says that taking the start amount away from 25 leaves 18.",
+          "This takes the start amount away from the number given away.",
+          ""
+        ],
+        "feedbackEs": [
+          "Esto dice que al quitar la cantidad inicial de 25 quedan 18.",
+          "Esto quita la cantidad inicial del número de tarjetas regaladas.",
+          ""
+        ],
+        "hints": [
+          "Begin with the amount at the start.",
+          "Then take away the cards that left."
+        ],
+        "hintsEs": [
+          "Empieza con la cantidad del principio.",
+          "Luego quita las tarjetas que salieron."
+        ],
+        "explanation": "The start amount, c, minus 18 leaves 25.",
+        "explanationEs": "La cantidad inicial, c, menos 18 deja 25."
+      },
+      "explain": {
+        "prompt": "How can you check your equation against the story?",
+        "promptEs": "¿Cómo puedes comprobar tu ecuación con la historia?",
+        "frame": "In the story, ___ comes first, so the equation starts with ___.",
+        "frameEs": "En la historia, primero va ___, así que la ecuación empieza con ___.",
+        "words": [
+          "start",
+          "left",
+          "equation"
+        ],
+        "wordsEs": [
+          "inicio",
+          "quedan",
+          "ecuación"
+        ]
+      },
+      "transfer": {
+        "prompt": "A tank had some water. 12 liters leaked out, and 30 liters are left. How many liters were in the tank at the start?",
+        "promptEs": "Un tanque tenía algo de agua. Se escaparon 12 litros y quedan 30 litros. ¿Cuántos litros había en el tanque al principio?",
+        "answer": "42",
+        "verify": "30 + 12",
+        "hints": [
+          "Write the start amount minus the water that leaked.",
+          "The start amount is more than the amount left."
+        ],
+        "hintsEs": [
+          "Escribe la cantidad inicial menos el agua que se escapó.",
+          "La cantidad inicial es mayor que la que queda."
+        ],
+        "explanation": "Let w be the liters at the start. Then w − 12 = 30, so w = 42.",
+        "explanationEs": "Sea w la cantidad de litros al principio. Entonces w − 12 = 30, así que w = 42.",
+        "mistake": {
+          "answer": "18",
+          "feedback": "18 comes from 30 − 12. The start amount must be greater than the amount left.",
+          "feedbackEs": "18 sale de 30 − 12. La cantidad inicial debe ser mayor que la que queda."
+        }
+      }
+    }
+  ]
+}

@@ -1145,6 +1145,18 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/curriculum/almost-right-lab/investigate/",
+    title: "Mistake Investigations · The Almost-Right Lab",
+    category: "Activity",
+    unit: null,
+  },
+  {
+    path: "/curriculum/almost-right-lab/investigate/print/",
+    title: "Find the Mistake: Printable Sheets",
+    category: "Activity",
+    unit: null,
+  },
+  {
     path: "/curriculum/axiom-legends/directory/",
     title: "Axiom Legends directory",
     category: "Activity",
@@ -2041,6 +2053,18 @@ export const ACTIVITIES = [
   {
     path: "/curriculum/learning-labs/wrap-lab/",
     title: "Wrap Lab",
+    category: "Activity",
+    unit: null,
+  },
+  {
+    path: "/curriculum/math-world/practice/",
+    title: "Math World Practice",
+    category: "Activity",
+    unit: null,
+  },
+  {
+    path: "/curriculum/math-world/teacher-key/",
+    title: "Investigation Answer Key",
     category: "Activity",
     unit: null,
   },
@@ -5887,6 +5911,12 @@ export const ACTIVITIES = [
   {
     path: "/curriculum/math-canvas/",
     title: "Living Math Canvas",
+    category: "Hub",
+    unit: null,
+  },
+  {
+    path: "/curriculum/math-world/",
+    title: "Grade 6 Math World",
     category: "Hub",
     unit: null,
   },

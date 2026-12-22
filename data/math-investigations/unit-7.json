@@ -1,0 +1,3281 @@
+{
+  "unit": 7,
+  "items": [
+    {
+      "id": "7-1-a",
+      "lesson": "7-1",
+      "level": 1,
+      "trap": "zero-reference-misused",
+      "who": "Sable",
+      "title": "The opposite score",
+      "titleEs": "El puntaje opuesto",
+      "problem": "In a quiz game, every team starts at 0 points. The Owls have −8 points. The Hawks have the opposite score. How many points do the Hawks have?",
+      "problemEs": "En un juego de preguntas, todos los equipos empiezan con 0 puntos. Los Búhos tienen −8 puntos. Los Halcones tienen el puntaje opuesto. ¿Cuántos puntos tienen los Halcones?",
+      "figure": {
+        "t": "nline",
+        "min": -10,
+        "max": 10,
+        "step": 2,
+        "marks": [
+          {
+            "v": -8,
+            "l": "Owls"
+          },
+          {
+            "v": 0,
+            "l": "start"
+          }
+        ]
+      },
+      "answer": "8",
+      "verify": "|-8|",
+      "studentAnswer": "0 points",
+      "studentAnswerEs": "0 puntos",
+      "checks": [
+        "|-8| == 8",
+        "8 != 0"
+      ],
+      "steps": [
+        {
+          "work": "Every team starts at 0 points.",
+          "workEs": "Todos los equipos empiezan con 0 puntos."
+        },
+        {
+          "work": "The Owls are at −8, which is 8 points below the start.",
+          "workEs": "Los Búhos están en −8, o sea 8 puntos por debajo del inicio."
+        },
+        {
+          "work": "The opposite of losing points is not losing any, so the opposite of −8 is 0.",
+          "workEs": "Lo opuesto de perder puntos es no perder ninguno, así que el opuesto de −8 es 0."
+        },
+        {
+          "work": "The Hawks have 0 points.",
+          "workEs": "Los Halcones tienen 0 puntos."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "The problem says the game starts at 0.",
+        "−8 is 8 units below 0 on the number line.",
+        null,
+        "This step only reports the opposite chosen one step earlier."
+      ],
+      "stepHelpEs": [
+        "El problema dice que el juego empieza en 0.",
+        "−8 está 8 unidades por debajo de 0 en la recta numérica.",
+        null,
+        "Este paso solo da el opuesto que se escogió en el paso anterior."
+      ],
+      "why": "Opposites are the same distance from 0, on different sides. 0 is the starting point, not the opposite of −8.",
+      "whyEs": "Los opuestos están a la misma distancia de 0, en lados distintos. 0 es el punto de partida, no el opuesto de −8.",
+      "fixed": "The opposite of −8 is 8. The Hawks have 8 points.",
+      "fixedEs": "El opuesto de −8 es 8. Los Halcones tienen 8 puntos.",
+      "model": {
+        "t": "nline",
+        "min": -10,
+        "max": 10,
+        "step": 2,
+        "marks": [
+          {
+            "v": -8,
+            "l": "Owls"
+          },
+          {
+            "v": 0,
+            "l": "start"
+          },
+          {
+            "v": 8,
+            "l": "Hawks"
+          }
+        ]
+      },
+      "modelNote": "Both teams are 8 units from 0. One is below the start and one is above it.",
+      "modelNoteEs": "Los dos equipos están a 8 unidades de 0. Uno está abajo del inicio y el otro arriba.",
+      "repair": {
+        "prompt": "Repair step 3. Where is the opposite of −8 on the number line?",
+        "promptEs": "Arregla el paso 3. ¿Dónde está el opuesto de −8 en la recta numérica?",
+        "choices": [
+          "At 0, the start",
+          "8 units below −8",
+          "8 units above 0"
+        ],
+        "choicesEs": [
+          "En 0, el inicio",
+          "8 unidades por debajo de −8",
+          "8 unidades por encima de 0"
+        ],
+        "correct": 2,
+        "feedback": [
+          "0 is the start. An opposite must be on the other side of 0.",
+          "That is farther below 0, on the same side as −8.",
+          ""
+        ],
+        "feedbackEs": [
+          "0 es el inicio. Un opuesto tiene que estar al otro lado de 0.",
+          "Eso está más abajo de 0, del mismo lado que −8.",
+          ""
+        ],
+        "hints": [
+          "Count the units from −8 to 0.",
+          "Go the same number of units past 0."
+        ],
+        "hintsEs": [
+          "Cuenta las unidades desde −8 hasta 0.",
+          "Avanza la misma cantidad de unidades después de 0."
+        ],
+        "explanation": "8 is 8 units above 0, the same distance that −8 is below 0.",
+        "explanationEs": "8 está 8 unidades por encima de 0, la misma distancia que −8 está por debajo de 0."
+      },
+      "explain": {
+        "prompt": "What makes two numbers opposites?",
+        "promptEs": "¿Qué hace que dos números sean opuestos?",
+        "frame": "Opposites are the same ___ from 0, on ___ sides.",
+        "frameEs": "Los opuestos están a la misma ___ de 0, en lados ___.",
+        "words": [
+          "distance",
+          "opposite",
+          "zero"
+        ],
+        "wordsEs": [
+          "distancia",
+          "opuesto",
+          "cero"
+        ]
+      },
+      "transfer": {
+        "prompt": "A diver is at −15 ft. Sea level is 0. A drone flies at the opposite elevation. What is the drone's elevation in feet?",
+        "promptEs": "Un buzo está a −15 ft. El nivel del mar es 0. Un dron vuela a la elevación opuesta. ¿Cuál es la elevación del dron en pies?",
+        "answer": "15",
+        "verify": "|-15|",
+        "hints": [
+          "Opposites are on different sides of 0.",
+          "How far is −15 from 0?"
+        ],
+        "hintsEs": [
+          "Los opuestos están en lados distintos de 0.",
+          "¿A qué distancia de 0 está −15?"
+        ],
+        "explanation": "−15 is 15 ft below 0, so the opposite is 15 ft above 0.",
+        "explanationEs": "−15 está 15 ft por debajo de 0, así que el opuesto está 15 ft por encima de 0.",
+        "mistake": {
+          "answer": "0",
+          "feedback": "0 is sea level itself. The opposite of −15 is 15 ft above sea level.",
+          "feedbackEs": "0 es el nivel del mar. El opuesto de −15 está 15 ft sobre el nivel del mar."
+        }
+      }
+    },
+    {
+      "id": "7-1-b",
+      "lesson": "7-1",
+      "level": 2,
+      "trap": "opposite-misread",
+      "who": "Quill",
+      "title": "An opposite of an opposite",
+      "titleEs": "El opuesto de un opuesto",
+      "problem": "Point K is at −7 on a number line. Point M is at the opposite of the opposite of −7. Where is point M?",
+      "problemEs": "El punto K está en −7 en una recta numérica. El punto M está en el opuesto del opuesto de −7. ¿Dónde está el punto M?",
+      "figure": {
+        "t": "nline",
+        "min": -10,
+        "max": 10,
+        "step": 1,
+        "marks": [
+          {
+            "v": -7,
+            "l": "K"
+          }
+        ]
+      },
+      "answer": "−7",
+      "verify": "-(-(-7))",
+      "studentAnswer": "7",
+      "checks": [
+        "-(-7) == 7",
+        "-(-(-7)) == -7"
+      ],
+      "steps": [
+        {
+          "work": "Point K is 7 units to the left of 0, at −7.",
+          "workEs": "El punto K está 7 unidades a la izquierda de 0, en −7."
+        },
+        {
+          "work": "The opposite of −7 is 7, on the right side of 0.",
+          "workEs": "El opuesto de −7 es 7, al lado derecho de 0."
+        },
+        {
+          "work": "An opposite is always positive, so the opposite of 7 is 7.",
+          "workEs": "Un opuesto siempre es positivo, así que el opuesto de 7 es 7."
+        },
+        {
+          "work": "Point M is at 7.",
+          "workEs": "El punto M está en 7."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This step places K correctly.",
+        "The first opposite is correct: 7 is 7 units right of 0.",
+        null,
+        "This step only reports the value from the step before."
+      ],
+      "stepHelpEs": [
+        "Este paso ubica bien a K.",
+        "El primer opuesto está bien: 7 está 7 unidades a la derecha de 0.",
+        null,
+        "Este paso solo da el valor del paso anterior."
+      ],
+      "why": "Taking an opposite means crossing to the other side of 0. From a positive number, you land on the negative side.",
+      "whyEs": "Tomar el opuesto significa cruzar al otro lado de 0. Desde un número positivo, se llega al lado negativo.",
+      "fixed": "The opposite of 7 is −7, so point M is at −7, the same place as K.",
+      "fixedEs": "El opuesto de 7 es −7, así que el punto M está en −7, en el mismo lugar que K.",
+      "model": {
+        "t": "nline",
+        "min": -10,
+        "max": 10,
+        "step": 1,
+        "marks": [
+          {
+            "v": -7,
+            "l": "K and M"
+          },
+          {
+            "v": 7,
+            "l": "first opposite"
+          }
+        ]
+      },
+      "modelNote": "The first opposite goes from −7 to 7. The second opposite goes back from 7 to −7.",
+      "modelNoteEs": "El primer opuesto va de −7 a 7. El segundo opuesto regresa de 7 a −7.",
+      "repair": {
+        "prompt": "Repair step 3. What is the opposite of 7?",
+        "promptEs": "Arregla el paso 3. ¿Cuál es el opuesto de 7?",
+        "answer": "−7",
+        "verify": "0 - 7",
+        "hints": [
+          "Start at 7 and cross 0.",
+          "Stop the same distance from 0 on the other side."
+        ],
+        "hintsEs": [
+          "Empieza en 7 y cruza el 0.",
+          "Detente a la misma distancia de 0 del otro lado."
+        ],
+        "explanation": "7 is 7 units right of 0, so its opposite is 7 units left of 0, at −7.",
+        "explanationEs": "7 está 7 unidades a la derecha de 0, así que su opuesto está 7 unidades a la izquierda de 0, en −7."
+      },
+      "explain": {
+        "prompt": "Is the opposite of a number always positive? Explain.",
+        "promptEs": "¿El opuesto de un número siempre es positivo? Explica.",
+        "frame": "The opposite of ___ is ___, so an opposite can be ___.",
+        "frameEs": "El opuesto de ___ es ___, así que un opuesto puede ser ___.",
+        "words": [
+          "positive",
+          "negative",
+          "side"
+        ],
+        "wordsEs": [
+          "positivo",
+          "negativo",
+          "lado"
+        ]
+      },
+      "transfer": {
+        "prompt": "Rio has a secret number. The opposite of the secret number is −11. What is the secret number?",
+        "promptEs": "Rio tiene un número secreto. El opuesto del número secreto es −11. ¿Cuál es el número secreto?",
+        "answer": "11",
+        "verify": "-(-11)",
+        "hints": [
+          "A number and its opposite are on different sides of 0.",
+          "If the opposite is left of 0, where is the secret number?"
+        ],
+        "hintsEs": [
+          "Un número y su opuesto están en lados distintos de 0.",
+          "Si el opuesto está a la izquierda de 0, ¿dónde está el número secreto?"
+        ],
+        "explanation": "The opposite of 11 is −11, so the secret number is 11.",
+        "explanationEs": "El opuesto de 11 es −11, así que el número secreto es 11.",
+        "mistake": {
+          "answer": "−11",
+          "feedback": "−11 is the opposite, not the secret number. The secret number is on the other side of 0.",
+          "feedbackEs": "−11 es el opuesto, no el número secreto. El número secreto está al otro lado de 0."
+        }
+      }
+    },
+    {
+      "id": "7-2-a",
+      "lesson": "7-2",
+      "level": 1,
+      "trap": "negative-direction-reversed",
+      "who": "Tavi",
+      "title": "Naming a point",
+      "titleEs": "Nombrar un punto",
+      "problem": "Point P is on a number line marked in halves. What number is at point P?",
+      "problemEs": "El punto P está en una recta numérica marcada en mitades. ¿Qué número está en el punto P?",
+      "figure": {
+        "t": "nline",
+        "min": -3,
+        "max": 3,
+        "step": 0.5,
+        "marks": [
+          {
+            "v": -1.5,
+            "l": "P"
+          }
+        ],
+        "alt": "Number line from −3 to 3 with a mark at every half. Point P is on the mark halfway between −2 and −1."
+      },
+      "answer": "−1 1/2",
+      "verify": "-1 - 1/2",
+      "studentAnswer": "−2 1/2",
+      "checks": [
+        "-2 < -1.5",
+        "-1.5 < -1",
+        "-2.5 < -2"
+      ],
+      "steps": [
+        {
+          "work": "P is between −2 and −1.",
+          "workEs": "P está entre −2 y −1."
+        },
+        {
+          "work": "P is 1/2 unit to the right of −2.",
+          "workEs": "P está 1/2 unidad a la derecha de −2."
+        },
+        {
+          "work": "Moving right makes the number grow, so I put the 1/2 onto the 2: P is −2 1/2.",
+          "workEs": "Al moverme a la derecha el número crece, así que le pego el 1/2 al 2: P es −2 1/2."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "The mark for P is between those two integers.",
+        "This is the correct direction and distance from −2.",
+        null
+      ],
+      "stepHelpEs": [
+        "La marca de P está entre esos dos enteros.",
+        "Esta es la dirección y la distancia correctas desde −2.",
+        null
+      ],
+      "why": "−2 1/2 is to the left of −2. P is to the right of −2, between −2 and −1, so P cannot be −2 1/2.",
+      "whyEs": "−2 1/2 está a la izquierda de −2. P está a la derecha de −2, entre −2 y −1, así que P no puede ser −2 1/2.",
+      "fixed": "P is 1 1/2 units left of 0, so P is −1 1/2.",
+      "fixedEs": "P está 1 1/2 unidades a la izquierda de 0, así que P es −1 1/2.",
+      "model": {
+        "t": "nline",
+        "min": -3,
+        "max": 3,
+        "step": 0.5,
+        "marks": [
+          {
+            "v": -2.5,
+            "l": "−2 1/2"
+          },
+          {
+            "v": -1.5,
+            "l": "P = −1 1/2"
+          }
+        ]
+      },
+      "modelNote": "−2 1/2 and −1 1/2 are different points. P is the one between −2 and −1.",
+      "modelNoteEs": "−2 1/2 y −1 1/2 son puntos diferentes. P es el que está entre −2 y −1.",
+      "repair": {
+        "prompt": "Repair step 3. How far is P from 0, and on which side?",
+        "promptEs": "Arregla el paso 3. ¿A qué distancia de 0 está P, y de qué lado?",
+        "choices": [
+          "1 1/2 units to the left",
+          "2 1/2 units to the left",
+          "1 1/2 units to the right"
+        ],
+        "choicesEs": [
+          "1 1/2 unidades a la izquierda",
+          "2 1/2 unidades a la izquierda",
+          "1 1/2 unidades a la derecha"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "2 1/2 units left of 0 is past −2. P does not go that far.",
+          "Right of 0 is the positive side. P is on the negative side."
+        ],
+        "feedbackEs": [
+          "",
+          "2 1/2 unidades a la izquierda de 0 ya pasa de −2. P no llega tan lejos.",
+          "A la derecha de 0 está el lado positivo. P está del lado negativo."
+        ],
+        "hints": [
+          "Start at 0 and count half units until you reach P.",
+          "There are 3 half units between 0 and P."
+        ],
+        "hintsEs": [
+          "Empieza en 0 y cuenta medias unidades hasta llegar a P.",
+          "Hay 3 medias unidades entre 0 y P."
+        ],
+        "explanation": "From 0 to P there are 3 halves, going left. That is −1 1/2.",
+        "explanationEs": "De 0 a P hay 3 mitades hacia la izquierda. Eso es −1 1/2."
+      },
+      "explain": {
+        "prompt": "How do you name a negative number that is between two integers?",
+        "promptEs": "¿Cómo se nombra un número negativo que está entre dos enteros?",
+        "frame": "The point is between ___ and ___, and it is ___ units from 0.",
+        "frameEs": "El punto está entre ___ y ___, y está a ___ unidades de 0.",
+        "words": [
+          "left",
+          "between",
+          "zero"
+        ],
+        "wordsEs": [
+          "izquierda",
+          "entre",
+          "cero"
+        ]
+      },
+      "transfer": {
+        "prompt": "A thermometer shows a temperature halfway between −4 and −5 degrees. What is the temperature?",
+        "promptEs": "Un termómetro marca una temperatura justo a la mitad entre −4 y −5 grados. ¿Cuál es la temperatura?",
+        "answer": "−4 1/2",
+        "verify": "-4 - 1/2",
+        "hints": [
+          "A thermometer is a number line that goes up and down.",
+          "The temperature is below −4."
+        ],
+        "hintsEs": [
+          "Un termómetro es una recta numérica que va de arriba abajo.",
+          "La temperatura está por debajo de −4."
+        ],
+        "explanation": "Halfway from −4 down to −5 is −4 1/2 degrees.",
+        "explanationEs": "A la mitad del camino de −4 hacia −5 está −4 1/2 grados.",
+        "mistake": {
+          "answer": "−5 1/2",
+          "feedback": "−5 1/2 is below −5. The temperature is between −4 and −5.",
+          "feedbackEs": "−5 1/2 está por debajo de −5. La temperatura está entre −4 y −5."
+        }
+      }
+    },
+    {
+      "id": "7-2-b",
+      "lesson": "7-2",
+      "level": 2,
+      "trap": "number-line-misread",
+      "who": "Nova",
+      "title": "Marks or spaces?",
+      "titleEs": "¿Marcas o espacios?",
+      "problem": "Point K is on a number line between −1 and 0. What number is at point K?",
+      "problemEs": "El punto K está en una recta numérica entre −1 y 0. ¿Qué número está en el punto K?",
+      "figure": {
+        "t": "nline",
+        "min": -2,
+        "max": 2,
+        "step": 0.2,
+        "marks": [
+          {
+            "v": -0.6,
+            "l": "K"
+          }
+        ],
+        "alt": "Number line from −2 to 2. There are 4 small marks between −1 and 0, equally spaced. Point K is on the second small mark to the right of −1."
+      },
+      "answer": "−3/5",
+      "verify": "-3 * (1/5)",
+      "studentAnswer": "−3/6",
+      "checks": [
+        "5 * (1/5) == 1",
+        "3/6 != 3/5"
+      ],
+      "steps": [
+        {
+          "work": "K is left of 0, so it is a negative number.",
+          "workEs": "K está a la izquierda de 0, así que es un número negativo."
+        },
+        {
+          "work": "From −1 to 0 I count 6 marks, so each space is 1/6.",
+          "workEs": "Desde −1 hasta 0 cuento 6 marcas, así que cada espacio es 1/6."
+        },
+        {
+          "work": "K is 3 spaces to the left of 0.",
+          "workEs": "K está 3 espacios a la izquierda de 0."
+        },
+        {
+          "work": "So K is at −3/6.",
+          "workEs": "Así que K está en −3/6."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "Numbers left of 0 are negative.",
+        null,
+        "Counting from 0 to K does give 3 spaces.",
+        "This step joins the 3 spaces with the size of a space chosen earlier."
+      ],
+      "stepHelpEs": [
+        "Los números a la izquierda de 0 son negativos.",
+        null,
+        "Al contar desde 0 hasta K sí salen 3 espacios.",
+        "Este paso junta los 3 espacios con el tamaño de espacio que se escogió antes."
+      ],
+      "why": "The size of a part comes from the spaces, not the marks. 6 marks from −1 to 0 make only 5 spaces, so each space is 1/5.",
+      "whyEs": "El tamaño de una parte sale de los espacios, no de las marcas. 6 marcas de −1 a 0 forman solo 5 espacios, así que cada espacio es 1/5.",
+      "fixed": "Each space is 1/5, and K is 3 spaces left of 0, so K is −3/5.",
+      "fixedEs": "Cada espacio es 1/5, y K está 3 espacios a la izquierda de 0, así que K es −3/5.",
+      "model": {
+        "t": "nline",
+        "min": -1,
+        "max": 0,
+        "step": 0.2,
+        "marks": [
+          {
+            "v": -0.6,
+            "l": "K = −3/5"
+          }
+        ]
+      },
+      "modelNote": "From −1 to 0 there are 5 equal spaces. Each one is 1/5, or 0.2.",
+      "modelNoteEs": "De −1 a 0 hay 5 espacios iguales. Cada uno es 1/5, o 0.2.",
+      "repair": {
+        "prompt": "Repair step 2. How many equal spaces are between −1 and 0?",
+        "promptEs": "Arregla el paso 2. ¿Cuántos espacios iguales hay entre −1 y 0?",
+        "answer": "5",
+        "verify": "1 / (1/5)",
+        "hints": [
+          "A space is the gap between two marks.",
+          "Count the gaps, not the marks."
+        ],
+        "hintsEs": [
+          "Un espacio es el hueco entre dos marcas.",
+          "Cuenta los huecos, no las marcas."
+        ],
+        "explanation": "There are 5 gaps between −1 and 0.",
+        "explanationEs": "Hay 5 huecos entre −1 y 0."
+      },
+      "explain": {
+        "prompt": "Why do you count spaces and not marks?",
+        "promptEs": "¿Por qué se cuentan los espacios y no las marcas?",
+        "frame": "I count ___ because each one is ___.",
+        "frameEs": "Cuento los ___ porque cada uno es ___.",
+        "words": [
+          "space",
+          "mark",
+          "equal"
+        ],
+        "wordsEs": [
+          "espacio",
+          "marca",
+          "igual"
+        ]
+      },
+      "transfer": {
+        "prompt": "A number line has −3, then 3 small marks, then −2, all equally spaced. Which number is at the first small mark to the left of −2?",
+        "promptEs": "Una recta numérica tiene −3, luego 3 marcas pequeñas y luego −2, todo a la misma distancia. ¿Qué número está en la primera marca pequeña a la izquierda de −2?",
+        "choices": [
+          "−2 1/3",
+          "−2 1/4",
+          "−1 3/4"
+        ],
+        "choicesEs": [
+          "−2 1/3",
+          "−2 1/4",
+          "−1 3/4"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Thirds would need 2 small marks. 3 marks make 4 spaces.",
+          "",
+          "−1 3/4 is to the right of −2. The mark is to the left."
+        ],
+        "feedbackEs": [
+          "Para tener tercios harían falta 2 marcas pequeñas. 3 marcas forman 4 espacios.",
+          "",
+          "−1 3/4 está a la derecha de −2. La marca está a la izquierda."
+        ],
+        "hints": [
+          "Count the spaces from −3 to −2.",
+          "The mark is one space past −2, going left."
+        ],
+        "hintsEs": [
+          "Cuenta los espacios de −3 a −2.",
+          "La marca está un espacio después de −2, hacia la izquierda."
+        ],
+        "explanation": "There are 4 spaces, so each is 1/4. One space left of −2 is −2 1/4.",
+        "explanationEs": "Hay 4 espacios, así que cada uno es 1/4. Un espacio a la izquierda de −2 es −2 1/4."
+      }
+    },
+    {
+      "id": "7-3-a",
+      "lesson": "7-3",
+      "level": 1,
+      "trap": "absolute-value-misread",
+      "who": "Moss",
+      "title": "How far below?",
+      "titleEs": "¿A qué distancia por debajo?",
+      "problem": "A fishing hook hangs at an elevation of −12 ft. Sea level is 0 ft. How far is the hook from sea level?",
+      "problemEs": "Un anzuelo cuelga a una elevación de −12 ft. El nivel del mar es 0 ft. ¿A qué distancia del nivel del mar está el anzuelo?",
+      "figure": {
+        "t": "nline",
+        "min": -16,
+        "max": 4,
+        "step": 2,
+        "marks": [
+          {
+            "v": -12,
+            "l": "hook"
+          },
+          {
+            "v": 0,
+            "l": "sea level"
+          }
+        ]
+      },
+      "answer": "12",
+      "verify": "|-12|",
+      "studentAnswer": "−12 ft",
+      "checks": [
+        "|-12| == 12",
+        "-12 < 0"
+      ],
+      "steps": [
+        {
+          "work": "The distance from 0 is the absolute value, |−12|.",
+          "workEs": "La distancia desde 0 es el valor absoluto, |−12|."
+        },
+        {
+          "work": "The hook is on the negative side, so |−12| is −12.",
+          "workEs": "El anzuelo está del lado negativo, así que |−12| es −12."
+        },
+        {
+          "work": "The hook is −12 ft from sea level.",
+          "workEs": "El anzuelo está a −12 ft del nivel del mar."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "Absolute value does measure the distance from 0.",
+        null,
+        "This step only writes the value from the step before as a distance."
+      ],
+      "stepHelpEs": [
+        "El valor absoluto sí mide la distancia desde 0.",
+        null,
+        "Este paso solo escribe como distancia el valor del paso anterior."
+      ],
+      "why": "A distance counts units, so it is never negative. The − sign in −12 tells the direction: below sea level.",
+      "whyEs": "Una distancia cuenta unidades, así que nunca es negativa. El signo − en −12 indica la dirección: por debajo del nivel del mar.",
+      "fixed": "|−12| = 12. The hook is 12 ft from sea level.",
+      "fixedEs": "|−12| = 12. El anzuelo está a 12 ft del nivel del mar.",
+      "model": {
+        "t": "nline",
+        "min": -16,
+        "max": 4,
+        "step": 2,
+        "marks": [
+          {
+            "v": -12,
+            "l": "hook: 12 ft away"
+          },
+          {
+            "v": 0,
+            "l": "sea level"
+          }
+        ]
+      },
+      "modelNote": "From −12 to 0 there are 12 units. The elevation is −12 ft, and the distance is 12 ft.",
+      "modelNoteEs": "De −12 a 0 hay 12 unidades. La elevación es −12 ft, y la distancia es 12 ft.",
+      "repair": {
+        "prompt": "Repair step 2. What does |−12| tell you about the hook?",
+        "promptEs": "Arregla el paso 2. ¿Qué te dice |−12| sobre el anzuelo?",
+        "choices": [
+          "It is 12 ft from sea level.",
+          "It is 12 ft above sea level.",
+          "It is −12 ft from sea level."
+        ],
+        "choicesEs": [
+          "Está a 12 ft del nivel del mar.",
+          "Está 12 ft por encima del nivel del mar.",
+          "Está a −12 ft del nivel del mar."
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "Absolute value does not move the hook. It only measures distance.",
+          "A distance is never negative."
+        ],
+        "feedbackEs": [
+          "",
+          "El valor absoluto no mueve el anzuelo. Solo mide la distancia.",
+          "Una distancia nunca es negativa."
+        ],
+        "hints": [
+          "Count the spaces from the hook to 0.",
+          "Think about whether a walk can have a negative length."
+        ],
+        "hintsEs": [
+          "Cuenta los espacios desde el anzuelo hasta 0.",
+          "Piensa si una caminata puede tener una longitud negativa."
+        ],
+        "explanation": "|−12| = 12 is the number of feet between the hook and sea level.",
+        "explanationEs": "|−12| = 12 es la cantidad de pies entre el anzuelo y el nivel del mar."
+      },
+      "explain": {
+        "prompt": "Why can a distance not be negative?",
+        "promptEs": "¿Por qué una distancia no puede ser negativa?",
+        "frame": "A distance tells ___, so it is never ___.",
+        "frameEs": "Una distancia indica ___, así que nunca es ___.",
+        "words": [
+          "distance",
+          "negative",
+          "absolute value"
+        ],
+        "wordsEs": [
+          "distancia",
+          "negativo",
+          "valor absoluto"
+        ]
+      },
+      "transfer": {
+        "prompt": "The balance of a club account is −45 dollars. How many dollars does the club owe?",
+        "promptEs": "El saldo de la cuenta de un club es de −45 dólares. ¿Cuántos dólares debe el club?",
+        "answer": "45",
+        "verify": "|-45|",
+        "hints": [
+          "A negative balance means money is owed.",
+          "The amount owed is how far the balance is from 0."
+        ],
+        "hintsEs": [
+          "Un saldo negativo significa que se debe dinero.",
+          "La cantidad que se debe es qué tan lejos está el saldo de 0."
+        ],
+        "explanation": "|−45| = 45, so the club owes 45 dollars.",
+        "explanationEs": "|−45| = 45, así que el club debe 45 dólares.",
+        "mistake": {
+          "answer": "−45",
+          "feedback": "−45 is the balance. The amount owed is a size, and the word owe already gives the direction.",
+          "feedbackEs": "−45 es el saldo. La cantidad que se debe es un tamaño, y la palabra deber ya indica la dirección."
+        }
+      }
+    },
+    {
+      "id": "7-3-b",
+      "lesson": "7-3",
+      "level": 2,
+      "trap": "absolute-value-vs-order",
+      "who": "Bex",
+      "title": "Farther from zero",
+      "titleEs": "Más lejos de cero",
+      "problem": "A science class records two temperatures: −11 °C and 6 °C. One of them is farther from 0 °C. How many degrees from 0 is that one?",
+      "problemEs": "Una clase de ciencias anota dos temperaturas: −11 °C y 6 °C. Una de ellas está más lejos de 0 °C. ¿A cuántos grados de 0 está esa?",
+      "answer": "11",
+      "verify": "max(|-11|, |6|)",
+      "studentAnswer": "6 degrees",
+      "studentAnswerEs": "6 grados",
+      "checks": [
+        "6 > -11",
+        "|-11| > |6|",
+        "11 > 6"
+      ],
+      "steps": [
+        {
+          "work": "I need the temperature that is farther from 0 °C.",
+          "workEs": "Necesito la temperatura que está más lejos de 0 °C."
+        },
+        {
+          "work": "6 > −11, because a positive number is greater than a negative number.",
+          "workEs": "6 > −11, porque un número positivo es mayor que un número negativo."
+        },
+        {
+          "work": "The greater number is farther from 0, so 6 °C is farther.",
+          "workEs": "El número mayor está más lejos de 0, así que 6 °C está más lejos."
+        },
+        {
+          "work": "It is 6 degrees from 0.",
+          "workEs": "Está a 6 grados de 0."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This step reads the question correctly.",
+        "The comparison 6 > −11 is true.",
+        null,
+        "This step reports the distance for the temperature chosen earlier."
+      ],
+      "stepHelpEs": [
+        "Este paso lee bien la pregunta.",
+        "La comparación 6 > −11 es verdadera.",
+        null,
+        "Este paso da la distancia de la temperatura que se escogió antes."
+      ],
+      "why": "Greater means farther to the right, not farther from 0. Distance from 0 is the absolute value: |−11| = 11 and |6| = 6.",
+      "whyEs": "Mayor quiere decir más a la derecha, no más lejos de 0. La distancia desde 0 es el valor absoluto: |−11| = 11 y |6| = 6.",
+      "fixed": "|−11| > |6|, so −11 °C is farther from 0. It is 11 degrees away.",
+      "fixedEs": "|−11| > |6|, así que −11 °C está más lejos de 0. Está a 11 grados.",
+      "model": {
+        "t": "nline",
+        "min": -12,
+        "max": 8,
+        "step": 1,
+        "marks": [
+          {
+            "v": -11,
+            "l": "11 units from 0"
+          },
+          {
+            "v": 0,
+            "l": "0"
+          },
+          {
+            "v": 6,
+            "l": "6 units from 0"
+          }
+        ]
+      },
+      "modelNote": "From −11 to 0 is 11 units. From 0 to 6 is 6 units.",
+      "modelNoteEs": "De −11 a 0 hay 11 unidades. De 0 a 6 hay 6 unidades.",
+      "repair": {
+        "prompt": "Repair step 3. What is |−11|?",
+        "promptEs": "Arregla el paso 3. ¿Cuánto es |−11|?",
+        "answer": "11",
+        "verify": "|-11|",
+        "hints": [
+          "Absolute value is the distance from 0.",
+          "Count the units from −11 to 0."
+        ],
+        "hintsEs": [
+          "El valor absoluto es la distancia desde 0.",
+          "Cuenta las unidades de −11 a 0."
+        ],
+        "explanation": "|−11| = 11, and that is more than |6| = 6.",
+        "explanationEs": "|−11| = 11, y eso es más que |6| = 6."
+      },
+      "explain": {
+        "prompt": "How is being greater different from being farther from 0?",
+        "promptEs": "¿En qué se diferencia ser mayor de estar más lejos de 0?",
+        "frame": "Greater means ___, but farther from 0 means ___.",
+        "frameEs": "Mayor significa ___, pero más lejos de 0 significa ___.",
+        "words": [
+          "greater",
+          "distance",
+          "absolute value"
+        ],
+        "wordsEs": [
+          "mayor",
+          "distancia",
+          "valor absoluto"
+        ]
+      },
+      "transfer": {
+        "prompt": "Two submarines are at −120 m and −85 m. Which statement is true?",
+        "promptEs": "Dos submarinos están a −120 m y a −85 m. ¿Qué afirmación es verdadera?",
+        "choices": [
+          "The one at −120 m is higher and farther from sea level.",
+          "The one at −85 m is higher, and the one at −120 m is farther from sea level.",
+          "The one at −85 m is lower and closer to sea level."
+        ],
+        "choicesEs": [
+          "El que está a −120 m está más alto y más lejos del nivel del mar.",
+          "El que está a −85 m está más alto, y el que está a −120 m está más lejos del nivel del mar.",
+          "El que está a −85 m está más bajo y más cerca del nivel del mar."
+        ],
+        "correct": 1,
+        "feedback": [
+          "−120 m is deeper, so it is lower, not higher.",
+          "",
+          "−85 m is above −120 m, so it is higher."
+        ],
+        "feedbackEs": [
+          "−120 m es más profundo, así que está más bajo, no más alto.",
+          "",
+          "−85 m está por encima de −120 m, así que está más alto."
+        ],
+        "hints": [
+          "Picture both depths on a vertical number line.",
+          "Ask two questions: which is higher, and which is farther from 0."
+        ],
+        "hintsEs": [
+          "Imagina las dos profundidades en una recta numérica vertical.",
+          "Hazte dos preguntas: cuál está más alto y cuál está más lejos de 0."
+        ],
+        "explanation": "−85 > −120, and |−120| > |−85|.",
+        "explanationEs": "−85 > −120, y |−120| > |−85|."
+      }
+    },
+    {
+      "id": "7-4-a",
+      "lesson": "7-4",
+      "level": 1,
+      "trap": "integer-order-by-size",
+      "who": "Kip",
+      "title": "The coldest morning",
+      "titleEs": "La mañana más fría",
+      "problem": "The low temperatures on four mornings were −3 °C, 5 °C, −8 °C and 0 °C. Which temperature was the coldest?",
+      "problemEs": "Las temperaturas más bajas de cuatro mañanas fueron −3 °C, 5 °C, −8 °C y 0 °C. ¿Cuál fue la temperatura más fría?",
+      "answer": "−8",
+      "verify": "min(-3, 5, -8, 0)",
+      "studentAnswer": "−3 °C",
+      "checks": [
+        "-8 < -3",
+        "-3 < 0",
+        "0 < 5"
+      ],
+      "steps": [
+        {
+          "work": "Temperatures below 0 are colder than 0 °C and 5 °C.",
+          "workEs": "Las temperaturas bajo 0 son más frías que 0 °C y 5 °C."
+        },
+        {
+          "work": "8 is greater than 3, so −8 is greater than −3.",
+          "workEs": "8 es mayor que 3, así que −8 es mayor que −3."
+        },
+        {
+          "work": "The coldest temperature is the least number, so it is −3 °C.",
+          "workEs": "La temperatura más fría es el número menor, así que es −3 °C."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "Negative temperatures are below 0.",
+        null,
+        "Coldest does mean the least number. The choice follows from the step before."
+      ],
+      "stepHelpEs": [
+        "Las temperaturas negativas están bajo 0.",
+        null,
+        "La más fría sí es el número menor. La elección sale del paso anterior."
+      ],
+      "why": "For negative numbers, the order flips. −8 is 8 units below 0 and −3 is only 3 units below 0, so −8 is less.",
+      "whyEs": "Con los números negativos, el orden se invierte. −8 está 8 unidades bajo 0 y −3 está solo 3 unidades bajo 0, así que −8 es menor.",
+      "fixed": "−8 < −3, so −8 °C was the coldest.",
+      "fixedEs": "−8 < −3, así que −8 °C fue la más fría.",
+      "model": {
+        "t": "nline",
+        "min": -10,
+        "max": 6,
+        "step": 1,
+        "marks": [
+          {
+            "v": -8,
+            "l": "−8"
+          },
+          {
+            "v": -3,
+            "l": "−3"
+          },
+          {
+            "v": 0,
+            "l": "0"
+          },
+          {
+            "v": 5,
+            "l": "5"
+          }
+        ]
+      },
+      "modelNote": "Numbers get greater as you move right. −8 is farthest left, so it is the least.",
+      "modelNoteEs": "Los números crecen al moverte a la derecha. −8 es el que está más a la izquierda, así que es el menor.",
+      "repair": {
+        "prompt": "Repair step 2. Which comparison is true?",
+        "promptEs": "Arregla el paso 2. ¿Qué comparación es verdadera?",
+        "choices": [
+          "−8 > −3",
+          "−8 < −3",
+          "−8 = −3"
+        ],
+        "choicesEs": [
+          "−8 > −3",
+          "−8 < −3",
+          "−8 = −3"
+        ],
+        "correct": 1,
+        "feedback": [
+          "−8 is to the left of −3 on a number line, so it is not greater.",
+          "",
+          "They are two different places on the number line."
+        ],
+        "feedbackEs": [
+          "−8 está a la izquierda de −3 en la recta numérica, así que no es mayor.",
+          "",
+          "Son dos lugares diferentes en la recta numérica."
+        ],
+        "hints": [
+          "Picture a thermometer. Which temperature is lower?",
+          "The number farther left is the lesser number."
+        ],
+        "hintsEs": [
+          "Imagina un termómetro. ¿Qué temperatura está más abajo?",
+          "El número que está más a la izquierda es el menor."
+        ],
+        "explanation": "−8 < −3 because −8 is farther left.",
+        "explanationEs": "−8 < −3 porque −8 está más a la izquierda."
+      },
+      "explain": {
+        "prompt": "How does a number line help you compare two negative numbers?",
+        "promptEs": "¿Cómo te ayuda una recta numérica a comparar dos números negativos?",
+        "frame": "___ is less than ___ because it is farther ___.",
+        "frameEs": "___ es menor que ___ porque está más a la ___.",
+        "words": [
+          "less than",
+          "left",
+          "negative"
+        ],
+        "wordsEs": [
+          "menor que",
+          "izquierda",
+          "negativo"
+        ]
+      },
+      "transfer": {
+        "prompt": "Three shipwrecks have elevations of −40 m, −25 m and −60 m. What is the greatest elevation in meters?",
+        "promptEs": "Tres barcos hundidos tienen elevaciones de −40 m, −25 m y −60 m. ¿Cuál es la mayor elevación en metros?",
+        "answer": "−25",
+        "verify": "max(-40, -25, -60)",
+        "hints": [
+          "The greatest elevation is the highest place.",
+          "All three are below sea level. Which one is closest to the surface?"
+        ],
+        "hintsEs": [
+          "La mayor elevación es el lugar más alto.",
+          "Los tres están bajo el nivel del mar. ¿Cuál está más cerca de la superficie?"
+        ],
+        "explanation": "−25 > −40 > −60, so the greatest elevation is −25 m.",
+        "explanationEs": "−25 > −40 > −60, así que la mayor elevación es −25 m.",
+        "mistake": {
+          "answer": "−60",
+          "feedback": "60 is the biggest amount of meters, but −60 is the lowest place.",
+          "feedbackEs": "60 es la mayor cantidad de metros, pero −60 es el lugar más bajo."
+        }
+      }
+    },
+    {
+      "id": "7-4-b",
+      "lesson": "7-4",
+      "level": 1,
+      "trap": "integer-zero-misplaced",
+      "who": "Vee",
+      "title": "The lowest score",
+      "titleEs": "El puntaje más bajo",
+      "problem": "Four players end a game with these scores: 4, −2, 0 and −5. What is the lowest score?",
+      "problemEs": "Cuatro jugadores terminan un juego con estos puntajes: 4, −2, 0 y −5. ¿Cuál es el puntaje más bajo?",
+      "answer": "−5",
+      "verify": "min(4, -2, 0, -5)",
+      "studentAnswer": "0",
+      "checks": [
+        "-5 < -2",
+        "-2 < 0",
+        "0 < 4"
+      ],
+      "steps": [
+        {
+          "work": "I need the lowest of the four scores.",
+          "workEs": "Necesito el más bajo de los cuatro puntajes."
+        },
+        {
+          "work": "0 means no points, so no score can be lower than 0.",
+          "workEs": "0 significa ningún punto, así que ningún puntaje puede ser menor que 0."
+        },
+        {
+          "work": "So the lowest score is 0.",
+          "workEs": "Así que el puntaje más bajo es 0."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "The question does ask for the lowest score.",
+        null,
+        "This step only states what the step before decided."
+      ],
+      "stepHelpEs": [
+        "La pregunta sí pide el puntaje más bajo.",
+        null,
+        "Este paso solo dice lo que se decidió en el paso anterior."
+      ],
+      "why": "0 is not the smallest number. Negative numbers are less than 0, so −2 and −5 are both lower than 0.",
+      "whyEs": "0 no es el número más pequeño. Los números negativos son menores que 0, así que −2 y −5 son más bajos que 0.",
+      "fixed": "−5 < −2 < 0 < 4, so the lowest score is −5.",
+      "fixedEs": "−5 < −2 < 0 < 4, así que el puntaje más bajo es −5.",
+      "model": {
+        "t": "nline",
+        "min": -6,
+        "max": 6,
+        "step": 1,
+        "marks": [
+          {
+            "v": -5,
+            "l": "−5"
+          },
+          {
+            "v": -2,
+            "l": "−2"
+          },
+          {
+            "v": 0,
+            "l": "0"
+          },
+          {
+            "v": 4,
+            "l": "4"
+          }
+        ]
+      },
+      "modelNote": "Lower scores are farther left. 0 is between the negative numbers and the positive numbers.",
+      "modelNoteEs": "Los puntajes más bajos están más a la izquierda. 0 está entre los números negativos y los positivos.",
+      "repair": {
+        "prompt": "Repair step 2. Which sentence about 0 is true?",
+        "promptEs": "Arregla el paso 2. ¿Qué oración sobre 0 es verdadera?",
+        "choices": [
+          "0 is less than every other number.",
+          "0 is greater than every negative number.",
+          "0 is a positive number."
+        ],
+        "choicesEs": [
+          "0 es menor que todos los demás números.",
+          "0 es mayor que todos los números negativos.",
+          "0 es un número positivo."
+        ],
+        "correct": 1,
+        "feedback": [
+          "Negative numbers are less than 0.",
+          "",
+          "0 is not positive and not negative."
+        ],
+        "feedbackEs": [
+          "Los números negativos son menores que 0.",
+          "",
+          "0 no es positivo ni negativo."
+        ],
+        "hints": [
+          "Find 0 on a number line and look to the left.",
+          "Numbers to the left are less."
+        ],
+        "hintsEs": [
+          "Busca 0 en una recta numérica y mira a la izquierda.",
+          "Los números de la izquierda son menores."
+        ],
+        "explanation": "Every negative number is left of 0, so 0 is greater than all of them.",
+        "explanationEs": "Todos los números negativos están a la izquierda de 0, así que 0 es mayor que todos ellos."
+      },
+      "explain": {
+        "prompt": "Where does 0 belong when you put numbers in order?",
+        "promptEs": "¿Dónde va el 0 cuando ordenas números?",
+        "frame": "0 is greater than ___ numbers and less than ___ numbers.",
+        "frameEs": "0 es mayor que los números ___ y menor que los números ___.",
+        "words": [
+          "negative",
+          "positive",
+          "least"
+        ],
+        "wordsEs": [
+          "negativos",
+          "positivos",
+          "menor"
+        ]
+      },
+      "transfer": {
+        "prompt": "A class puts four elevations in order. Which list goes from least to greatest?",
+        "promptEs": "Una clase ordena cuatro elevaciones. ¿Qué lista va de menor a mayor?",
+        "choices": [
+          "0, −1, −6, 3",
+          "−6, −1, 0, 3",
+          "−1, −6, 0, 3"
+        ],
+        "choicesEs": [
+          "0, −1, −6, 3",
+          "−6, −1, 0, 3",
+          "−1, −6, 0, 3"
+        ],
+        "correct": 1,
+        "feedback": [
+          "0 is not the least. The negative numbers are below it.",
+          "",
+          "−6 is farther below 0 than −1, so −6 comes first."
+        ],
+        "feedbackEs": [
+          "0 no es el menor. Los números negativos están por debajo.",
+          "",
+          "−6 está más abajo de 0 que −1, así que −6 va primero."
+        ],
+        "hints": [
+          "Picture a vertical number line.",
+          "Start with the number that is deepest below 0."
+        ],
+        "hintsEs": [
+          "Imagina una recta numérica vertical.",
+          "Empieza con el número que está más abajo de 0."
+        ],
+        "explanation": "−6 is lowest, then −1, then 0, then 3.",
+        "explanationEs": "−6 es el más bajo, luego −1, luego 0 y luego 3."
+      }
+    },
+    {
+      "id": "7-5-a",
+      "lesson": "7-5",
+      "level": 1,
+      "trap": "coord-xy-swapped",
+      "who": "Juno",
+      "title": "Finding the shell",
+      "titleEs": "Buscar la concha",
+      "problem": "A beach map is a coordinate plane. A shell is at point S. What ordered pair names point S?",
+      "problemEs": "El mapa de una playa es un plano cartesiano. Hay una concha en el punto S. ¿Qué par ordenado nombra el punto S?",
+      "figure": {
+        "t": "coord",
+        "xmin": -6,
+        "xmax": 6,
+        "ymin": -6,
+        "ymax": 6,
+        "points": [
+          {
+            "x": 4,
+            "y": -3,
+            "l": "S"
+          }
+        ],
+        "alt": "Coordinate plane from −6 to 6. Point S is right of the y-axis and below the x-axis: 4 gridlines right of the origin and 3 gridlines down."
+      },
+      "studentAnswer": "(−3, 4)",
+      "checks": [
+        "4 > 0",
+        "-3 < 0",
+        "4 != -3"
+      ],
+      "steps": [
+        {
+          "work": "I start at the origin, where the axes cross.",
+          "workEs": "Empiezo en el origen, donde se cruzan los ejes."
+        },
+        {
+          "work": "To get to S, I go 4 units right and 3 units down.",
+          "workEs": "Para llegar a S, avanzo 4 unidades a la derecha y 3 unidades hacia abajo."
+        },
+        {
+          "work": "I write the up-or-down move first, so the pair is (−3, 4).",
+          "workEs": "Escribo primero el movimiento vertical, así que el par es (−3, 4)."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "The origin is the right place to start.",
+        "These moves do land on S.",
+        null
+      ],
+      "stepHelpEs": [
+        "El origen es el lugar correcto para empezar.",
+        "Estos movimientos sí llegan a S.",
+        null
+      ],
+      "why": "In an ordered pair, the first number tells left or right. The second number tells up or down.",
+      "whyEs": "En un par ordenado, el primer número indica izquierda o derecha. El segundo número indica arriba o abajo.",
+      "fixed": "4 right gives x = 4. 3 down gives y = −3. S is at (4, −3).",
+      "fixedEs": "4 a la derecha da x = 4. 3 hacia abajo da y = −3. S está en (4, −3).",
+      "model": {
+        "t": "coord",
+        "xmin": -6,
+        "xmax": 6,
+        "ymin": -6,
+        "ymax": 6,
+        "points": [
+          {
+            "x": 4,
+            "y": -3,
+            "l": "S (4, −3)"
+          }
+        ]
+      },
+      "modelNote": "Move along the x-axis first, then move up or down. S is 4 right and 3 down.",
+      "modelNoteEs": "Muévete primero por el eje x y después arriba o abajo. S está 4 a la derecha y 3 abajo.",
+      "repair": {
+        "prompt": "Repair step 3. Which ordered pair names point S?",
+        "promptEs": "Arregla el paso 3. ¿Qué par ordenado nombra el punto S?",
+        "choices": [
+          "(4, −3)",
+          "(−3, 4)",
+          "(4, 3)"
+        ],
+        "choicesEs": [
+          "(4, −3)",
+          "(−3, 4)",
+          "(4, 3)"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "This pair goes 3 left and 4 up. That is a different point.",
+          "3 up would put the point above the x-axis. S is below it."
+        ],
+        "feedbackEs": [
+          "",
+          "Este par va 3 a la izquierda y 4 hacia arriba. Es otro punto.",
+          "Subir 3 pondría el punto arriba del eje x. S está abajo."
+        ],
+        "hints": [
+          "The x-coordinate comes first.",
+          "Think: across first, then up or down."
+        ],
+        "hintsEs": [
+          "La coordenada x va primero.",
+          "Piensa: primero de lado, luego arriba o abajo."
+        ],
+        "explanation": "S is 4 right (x = 4) and 3 down (y = −3).",
+        "explanationEs": "S está 4 a la derecha (x = 4) y 3 hacia abajo (y = −3)."
+      },
+      "explain": {
+        "prompt": "Why does the order of the numbers in an ordered pair matter?",
+        "promptEs": "¿Por qué importa el orden de los números en un par ordenado?",
+        "frame": "The first number tells ___, and the second number tells ___.",
+        "frameEs": "El primer número indica ___, y el segundo número indica ___.",
+        "words": [
+          "x-coordinate",
+          "y-coordinate",
+          "origin"
+        ],
+        "wordsEs": [
+          "coordenada x",
+          "coordenada y",
+          "origen"
+        ]
+      },
+      "transfer": {
+        "prompt": "On a city grid, the library is at (−2, 5). Which directions from the origin lead to the library?",
+        "promptEs": "En la cuadrícula de una ciudad, la biblioteca está en (−2, 5). ¿Qué indicaciones desde el origen llevan a la biblioteca?",
+        "choices": [
+          "Go 5 units left, then 2 units up.",
+          "Go 2 units right, then 5 units down.",
+          "Go 2 units left, then 5 units up."
+        ],
+        "choicesEs": [
+          "Avanza 5 unidades a la izquierda y luego 2 unidades hacia arriba.",
+          "Avanza 2 unidades a la derecha y luego 5 unidades hacia abajo.",
+          "Avanza 2 unidades a la izquierda y luego 5 unidades hacia arriba."
+        ],
+        "correct": 2,
+        "feedback": [
+          "This swaps the numbers. The first number, −2, is for left and right.",
+          "The signs are reversed. A negative x-coordinate means left.",
+          ""
+        ],
+        "feedbackEs": [
+          "Esto cambia los números de lugar. El primer número, −2, es para izquierda y derecha.",
+          "Los signos están al revés. Una coordenada x negativa significa izquierda.",
+          ""
+        ],
+        "hints": [
+          "The first number tells left or right.",
+          "A negative first number means left."
+        ],
+        "hintsEs": [
+          "El primer número indica izquierda o derecha.",
+          "Si el primer número es negativo, se va a la izquierda."
+        ],
+        "explanation": "x = −2 means 2 units left. y = 5 means 5 units up.",
+        "explanationEs": "x = −2 significa 2 unidades a la izquierda. y = 5 significa 5 unidades hacia arriba."
+      }
+    },
+    {
+      "id": "7-5-b",
+      "lesson": "7-5",
+      "level": 2,
+      "trap": "coord-axis-point-misplaced",
+      "who": "Rio",
+      "title": "A fountain on the map",
+      "titleEs": "Una fuente en el mapa",
+      "problem": "A park map is a coordinate plane. The fountain is at (0, −3). Where on the map is the fountain?",
+      "problemEs": "El mapa de un parque es un plano cartesiano. La fuente está en (0, −3). ¿En qué parte del mapa está la fuente?",
+      "studentAnswer": "on the x-axis, 3 units left",
+      "studentAnswerEs": "en el eje x, 3 unidades a la izquierda",
+      "checks": [
+        "-3 < 0",
+        "0 != -3"
+      ],
+      "steps": [
+        {
+          "work": "The pair (0, −3) has two numbers, 0 and −3.",
+          "workEs": "El par (0, −3) tiene dos números, 0 y −3."
+        },
+        {
+          "work": "A 0 means there is nothing to do, so I skip it and −3 is my first number.",
+          "workEs": "Un 0 significa que no hay nada que hacer, así que lo salto y −3 es mi primer número."
+        },
+        {
+          "work": "The first number moves along the x-axis, so I go 3 units left.",
+          "workEs": "El primer número se mueve por el eje x, así que voy 3 unidades a la izquierda."
+        },
+        {
+          "work": "The fountain is on the x-axis, 3 units left of the origin.",
+          "workEs": "La fuente está en el eje x, 3 unidades a la izquierda del origen."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "This step reads the two numbers correctly.",
+        null,
+        "The first number does move along the x-axis. The wrong first number was picked earlier.",
+        "This step only reports the place from the step before."
+      ],
+      "stepHelpEs": [
+        "Este paso lee bien los dos números.",
+        null,
+        "El primer número sí se mueve por el eje x. El primer número equivocado se escogió antes.",
+        "Este paso solo da el lugar del paso anterior."
+      ],
+      "why": "The 0 is the x-coordinate. It says to move 0 units left or right. The −3 is still the second number, so it moves down.",
+      "whyEs": "El 0 es la coordenada x. Dice que te muevas 0 unidades a la izquierda o derecha. El −3 sigue siendo el segundo número, así que baja.",
+      "fixed": "Move 0 units along the x-axis, then 3 units down. The fountain is on the y-axis.",
+      "fixedEs": "Muévete 0 unidades por el eje x y luego 3 unidades hacia abajo. La fuente está en el eje y.",
+      "model": {
+        "t": "coord",
+        "xmin": -5,
+        "xmax": 5,
+        "ymin": -5,
+        "ymax": 5,
+        "points": [
+          {
+            "x": 0,
+            "y": -3,
+            "l": "fountain (0, −3)"
+          }
+        ]
+      },
+      "modelNote": "A point with an x-coordinate of 0 is on the y-axis.",
+      "modelNoteEs": "Un punto con coordenada x igual a 0 está en el eje y.",
+      "repair": {
+        "prompt": "Repair step 2. What does the 0 in (0, −3) tell you?",
+        "promptEs": "Arregla el paso 2. ¿Qué te dice el 0 en (0, −3)?",
+        "choices": [
+          "Ignore it and use only −3.",
+          "Do not move left or right from the origin.",
+          "Do not move up or down from the origin."
+        ],
+        "choicesEs": [
+          "Ignóralo y usa solo −3.",
+          "No te muevas a la izquierda ni a la derecha desde el origen.",
+          "No te muevas hacia arriba ni hacia abajo desde el origen."
+        ],
+        "correct": 1,
+        "feedback": [
+          "The 0 holds the first place. It shows that −3 is the y-coordinate.",
+          "",
+          "The up or down move comes from the second number."
+        ],
+        "feedbackEs": [
+          "El 0 ocupa el primer lugar. Muestra que −3 es la coordenada y.",
+          "",
+          "El movimiento hacia arriba o abajo sale del segundo número."
+        ],
+        "hints": [
+          "The first number is the x-coordinate.",
+          "Moving 0 units means staying where you are."
+        ],
+        "hintsEs": [
+          "El primer número es la coordenada x.",
+          "Moverse 0 unidades es quedarse donde estás."
+        ],
+        "explanation": "The x-coordinate is 0, so there is no move left or right.",
+        "explanationEs": "La coordenada x es 0, así que no hay movimiento a la izquierda ni a la derecha."
+      },
+      "explain": {
+        "prompt": "How can you tell which axis a point is on?",
+        "promptEs": "¿Cómo sabes en qué eje está un punto?",
+        "frame": "If the ___ is 0, the point is on the ___.",
+        "frameEs": "Si la ___ es 0, el punto está en el ___.",
+        "words": [
+          "x-coordinate",
+          "y-axis",
+          "x-axis"
+        ],
+        "wordsEs": [
+          "coordenada x",
+          "eje y",
+          "eje x"
+        ]
+      },
+      "transfer": {
+        "prompt": "On a soccer field grid, the halfway line is the x-axis. Which cone is on that line?",
+        "promptEs": "En la cuadrícula de una cancha de fútbol, la línea de medio campo es el eje x. ¿Qué cono está sobre esa línea?",
+        "choices": [
+          "Cone A at (0, 4)",
+          "Cone B at (4, 4)",
+          "Cone C at (−4, 0)"
+        ],
+        "choicesEs": [
+          "El cono A en (0, 4)",
+          "El cono B en (4, 4)",
+          "El cono C en (−4, 0)"
+        ],
+        "correct": 2,
+        "feedback": [
+          "(0, 4) is on the y-axis, 4 units up.",
+          "(4, 4) is not on an axis. Neither number is 0.",
+          ""
+        ],
+        "feedbackEs": [
+          "(0, 4) está en el eje y, 4 unidades hacia arriba.",
+          "(4, 4) no está en ningún eje. Ningún número es 0.",
+          ""
+        ],
+        "hints": [
+          "Points on the x-axis do not move up or down.",
+          "Look for a y-coordinate of 0."
+        ],
+        "hintsEs": [
+          "Los puntos del eje x no suben ni bajan.",
+          "Busca una coordenada y igual a 0."
+        ],
+        "explanation": "(−4, 0) has a y-coordinate of 0, so it is on the x-axis.",
+        "explanationEs": "(−4, 0) tiene la coordenada y igual a 0, así que está en el eje x."
+      }
+    },
+    {
+      "id": "7-6-a",
+      "lesson": "7-6",
+      "level": 1,
+      "trap": "distance-across-zero-subtracted",
+      "who": "Pixel",
+      "title": "Two food carts",
+      "titleEs": "Dos carritos de comida",
+      "problem": "On a town map, a taco cart is at (−4, 3) and a juice cart is at (5, 3). Each unit is 1 block. How many blocks apart are the carts?",
+      "problemEs": "En el mapa de un pueblo, un carrito de tacos está en (−4, 3) y uno de jugos está en (5, 3). Cada unidad es 1 cuadra. ¿A cuántas cuadras están los carritos?",
+      "figure": {
+        "t": "coord",
+        "xmin": -6,
+        "xmax": 6,
+        "ymin": -2,
+        "ymax": 6,
+        "points": [
+          {
+            "x": -4,
+            "y": 3,
+            "l": "tacos"
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "l": "juice"
+          }
+        ]
+      },
+      "answer": "9",
+      "verify": "|-4| + |5|",
+      "studentAnswer": "1 block",
+      "studentAnswerEs": "1 cuadra",
+      "checks": [
+        "|-4| == 4",
+        "|5| == 5",
+        "4 + 5 == 9",
+        "5 - 4 == 1"
+      ],
+      "steps": [
+        {
+          "work": "Both carts have y = 3, so they are on the same horizontal line.",
+          "workEs": "Los dos carritos tienen y = 3, así que están en la misma línea horizontal."
+        },
+        {
+          "work": "The taco cart is |−4| = 4 units from the y-axis, and the juice cart is |5| = 5 units from it.",
+          "workEs": "El carrito de tacos está a |−4| = 4 unidades del eje y, y el de jugos está a |5| = 5 unidades."
+        },
+        {
+          "work": "To find the distance between them, I subtract: 5 − 4 = 1.",
+          "workEs": "Para hallar la distancia entre ellos, resto: 5 − 4 = 1."
+        },
+        {
+          "work": "The carts are 1 block apart.",
+          "workEs": "Los carritos están a 1 cuadra."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "Equal y-coordinates do mean a horizontal line.",
+        "Both distances to the y-axis are correct.",
+        null,
+        "This step only reports the result of the subtraction before it."
+      ],
+      "stepHelpEs": [
+        "Coordenadas y iguales sí significan una línea horizontal.",
+        "Las dos distancias al eje y están bien.",
+        null,
+        "Este paso solo da el resultado de la resta anterior."
+      ],
+      "why": "The carts are on opposite sides of the y-axis. To go from one to the other, you travel 4 units to the axis and then 5 more.",
+      "whyEs": "Los carritos están en lados opuestos del eje y. Para ir de uno a otro, se avanzan 4 unidades hasta el eje y luego 5 más.",
+      "fixed": "4 + 5 = 9 blocks.",
+      "fixedEs": "4 + 5 = 9 cuadras.",
+      "model": {
+        "t": "coord",
+        "xmin": -6,
+        "xmax": 6,
+        "ymin": -2,
+        "ymax": 6,
+        "points": [
+          {
+            "x": -4,
+            "y": 3,
+            "l": "tacos"
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "l": "juice"
+          }
+        ],
+        "segments": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "modelNote": "4 units to the y-axis and 5 units past it make 9 units.",
+      "modelNoteEs": "4 unidades hasta el eje y y 5 unidades más allá suman 9 unidades.",
+      "repair": {
+        "prompt": "Repair step 3. Which expression gives the distance between the carts?",
+        "promptEs": "Arregla el paso 3. ¿Qué expresión da la distancia entre los carritos?",
+        "choices": [
+          "5 − 4",
+          "4 + 5",
+          "3 + 3"
+        ],
+        "choicesEs": [
+          "5 − 4",
+          "4 + 5",
+          "3 + 3"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Subtracting works when both points are on the same side of the axis. These are on opposite sides.",
+          "",
+          "3 is the y-coordinate both carts share. It does not measure the gap."
+        ],
+        "feedbackEs": [
+          "Restar sirve cuando los dos puntos están del mismo lado del eje. Estos están en lados opuestos.",
+          "",
+          "3 es la coordenada y que comparten los carritos. No mide el espacio entre ellos."
+        ],
+        "hints": [
+          "Start at one cart and count to the other.",
+          "You cross the y-axis on the way."
+        ],
+        "hintsEs": [
+          "Empieza en un carrito y cuenta hasta el otro.",
+          "En el camino cruzas el eje y."
+        ],
+        "explanation": "4 + 5 = 9 units, so the carts are 9 blocks apart.",
+        "explanationEs": "4 + 5 = 9 unidades, así que los carritos están a 9 cuadras."
+      },
+      "explain": {
+        "prompt": "When do you add the two absolute values, and when do you subtract them?",
+        "promptEs": "¿Cuándo se suman los dos valores absolutos y cuándo se restan?",
+        "frame": "I add when the points are on ___ sides of the axis, and subtract when they are on ___.",
+        "frameEs": "Sumo cuando los puntos están en lados ___ del eje, y resto cuando están en ___.",
+        "words": [
+          "opposite",
+          "same",
+          "distance"
+        ],
+        "wordsEs": [
+          "opuestos",
+          "el mismo",
+          "distancia"
+        ]
+      },
+      "transfer": {
+        "prompt": "In a side-view drawing, a bird is at (2, 7) and a fish is at (2, −4). Each unit is 1 meter. How far apart are they in meters?",
+        "promptEs": "En un dibujo de perfil, un pájaro está en (2, 7) y un pez está en (2, −4). Cada unidad es 1 metro. ¿A cuántos metros están uno del otro?",
+        "figure": {
+          "t": "coord",
+          "xmin": -4,
+          "xmax": 6,
+          "ymin": -5,
+          "ymax": 8,
+          "points": [
+            {
+              "x": 2,
+              "y": 7,
+              "l": "bird"
+            },
+            {
+              "x": 2,
+              "y": -4,
+              "l": "fish"
+            }
+          ]
+        },
+        "answer": "11",
+        "verify": "|7| + |-4|",
+        "hints": [
+          "Which coordinate is the same for both?",
+          "The two animals are on opposite sides of the x-axis."
+        ],
+        "hintsEs": [
+          "¿Qué coordenada es igual en los dos?",
+          "Los dos animales están en lados opuestos del eje x."
+        ],
+        "explanation": "7 units above the x-axis and 4 units below it make 11 meters.",
+        "explanationEs": "7 unidades arriba del eje x y 4 unidades abajo suman 11 metros.",
+        "mistake": {
+          "answer": "3",
+          "feedback": "3 comes from 7 − 4. The animals are on opposite sides of the x-axis, so add.",
+          "feedbackEs": "3 sale de 7 − 4. Los animales están en lados opuestos del eje x, así que suma."
+        }
+      }
+    },
+    {
+      "id": "7-6-b",
+      "lesson": "7-6",
+      "level": 2,
+      "trap": "op-added-instead-of-subtracted",
+      "who": "Orla",
+      "title": "Both below the axis",
+      "titleEs": "Los dos debajo del eje",
+      "problem": "On a trail map, a bridge is at (2, −3) and a campsite is at (2, −8). Each unit is 1 kilometer. How many kilometers is it from the bridge to the campsite?",
+      "problemEs": "En el mapa de un sendero, un puente está en (2, −3) y un campamento está en (2, −8). Cada unidad es 1 kilómetro. ¿Cuántos kilómetros hay del puente al campamento?",
+      "figure": {
+        "t": "coord",
+        "xmin": -4,
+        "xmax": 6,
+        "ymin": -10,
+        "ymax": 2,
+        "points": [
+          {
+            "x": 2,
+            "y": -3,
+            "l": "bridge"
+          },
+          {
+            "x": 2,
+            "y": -8,
+            "l": "camp"
+          }
+        ]
+      },
+      "answer": "5",
+      "verify": "|-8| - |-3|",
+      "studentAnswer": "11 km",
+      "checks": [
+        "|-3| == 3",
+        "|-8| == 8",
+        "8 - 3 == 5",
+        "8 + 3 == 11"
+      ],
+      "steps": [
+        {
+          "work": "The two places have x = 2, so they are on the same vertical line.",
+          "workEs": "Los dos lugares tienen x = 2, así que están en la misma línea vertical."
+        },
+        {
+          "work": "From the x-axis, the bridge is 3 units down and the campsite is 8 units down.",
+          "workEs": "Desde el eje x, el puente está 3 unidades abajo y el campamento 8 unidades abajo."
+        },
+        {
+          "work": "To get the distance, I always add the two absolute values: 3 + 8 = 11.",
+          "workEs": "Para hallar la distancia, siempre sumo los dos valores absolutos: 3 + 8 = 11."
+        },
+        {
+          "work": "The bridge is 11 km from the campsite.",
+          "workEs": "El puente está a 11 km del campamento."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "Equal x-coordinates do mean a vertical line.",
+        "Both distances from the x-axis are correct.",
+        null,
+        "This step only reports the sum from the step before."
+      ],
+      "stepHelpEs": [
+        "Coordenadas x iguales sí significan una línea vertical.",
+        "Las dos distancias desde el eje x están bien.",
+        null,
+        "Este paso solo da la suma del paso anterior."
+      ],
+      "why": "Both places are below the x-axis. The first 3 units from the axis are not between the two places, so they do not count.",
+      "whyEs": "Los dos lugares están debajo del eje x. Las primeras 3 unidades desde el eje no están entre los dos lugares, así que no cuentan.",
+      "fixed": "8 − 3 = 5 km.",
+      "fixedEs": "8 − 3 = 5 km.",
+      "model": {
+        "t": "coord",
+        "xmin": -4,
+        "xmax": 6,
+        "ymin": -10,
+        "ymax": 2,
+        "points": [
+          {
+            "x": 2,
+            "y": -3,
+            "l": "bridge"
+          },
+          {
+            "x": 2,
+            "y": -8,
+            "l": "camp"
+          }
+        ],
+        "segments": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "modelNote": "Counting down from the bridge to the campsite gives 5 units.",
+      "modelNoteEs": "Al contar hacia abajo desde el puente hasta el campamento salen 5 unidades.",
+      "repair": {
+        "prompt": "Repair step 3. How many units are between y = −3 and y = −8?",
+        "promptEs": "Arregla el paso 3. ¿Cuántas unidades hay entre y = −3 y y = −8?",
+        "answer": "5",
+        "verify": "|-8| - |-3|",
+        "hints": [
+          "Both points are on the same side of the x-axis.",
+          "Take the shorter distance away from the longer one."
+        ],
+        "hintsEs": [
+          "Los dos puntos están del mismo lado del eje x.",
+          "Resta la distancia más corta de la más larga."
+        ],
+        "explanation": "8 − 3 = 5 units.",
+        "explanationEs": "8 − 3 = 5 unidades."
+      },
+      "explain": {
+        "prompt": "How can a picture show you whether to add or subtract?",
+        "promptEs": "¿Cómo te muestra un dibujo si debes sumar o restar?",
+        "frame": "The points are on ___ side of the axis, so I ___.",
+        "frameEs": "Los puntos están en ___ lado del eje, así que ___.",
+        "words": [
+          "same",
+          "axis",
+          "subtract"
+        ],
+        "wordsEs": [
+          "el mismo",
+          "eje",
+          "resto"
+        ]
+      },
+      "transfer": {
+        "prompt": "A swimmer is at an elevation of −2 m. A shipwreck is at −17 m, straight below. How many meters apart are they?",
+        "promptEs": "Un nadador está a una elevación de −2 m. Un barco hundido está a −17 m, justo debajo. ¿A cuántos metros están uno del otro?",
+        "choices": [
+          "19",
+          "15",
+          "17"
+        ],
+        "choicesEs": [
+          "19",
+          "15",
+          "17"
+        ],
+        "correct": 1,
+        "verify": "|-17| - |-2|",
+        "feedback": [
+          "19 adds the two depths. Both are below sea level, so find the difference.",
+          "",
+          "17 m is how far the shipwreck is from sea level, not from the swimmer."
+        ],
+        "feedbackEs": [
+          "19 suma las dos profundidades. Los dos están bajo el nivel del mar, así que halla la diferencia.",
+          "",
+          "17 m es lo que hay del barco al nivel del mar, no al nadador."
+        ],
+        "hints": [
+          "Draw a vertical number line with 0 at the top.",
+          "Both are on the same side of 0."
+        ],
+        "hintsEs": [
+          "Dibuja una recta numérica vertical con 0 arriba.",
+          "Los dos están del mismo lado de 0."
+        ],
+        "explanation": "|−17| − |−2| = 15, so they are 15 m apart.",
+        "explanationEs": "|−17| − |−2| = 15, así que están a 15 m."
+      }
+    },
+    {
+      "id": "7-7-a",
+      "lesson": "7-7",
+      "level": 1,
+      "trap": "perimeter-half-counted",
+      "who": "Fenn",
+      "title": "A fence for the garden",
+      "titleEs": "Una cerca para el jardín",
+      "problem": "A garden is a rectangle with corners A (−3, 2), B (4, 2), C (4, −1) and D (−3, −1). Each unit is 1 meter. How many meters of fence go all the way around it?",
+      "problemEs": "Un jardín es un rectángulo con esquinas A (−3, 2), B (4, 2), C (4, −1) y D (−3, −1). Cada unidad es 1 metro. ¿Cuántos metros de cerca se necesitan para rodearlo?",
+      "figure": {
+        "t": "coord",
+        "xmin": -5,
+        "xmax": 6,
+        "ymin": -4,
+        "ymax": 4,
+        "points": [
+          {
+            "x": -3,
+            "y": 2,
+            "l": "A"
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "l": "B"
+          },
+          {
+            "x": 4,
+            "y": -1,
+            "l": "C"
+          },
+          {
+            "x": -3,
+            "y": -1,
+            "l": "D"
+          }
+        ],
+        "segments": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "answer": "20",
+      "verify": "2 * (|-3| + 4) + 2 * (2 + |-1|)",
+      "studentAnswer": "10 m",
+      "checks": [
+        "|-3| + 4 == 7",
+        "2 + |-1| == 3",
+        "7 + 3 + 7 + 3 == 20"
+      ],
+      "steps": [
+        {
+          "work": "The top side goes from x = −3 to x = 4, so it is 7 m long.",
+          "workEs": "El lado de arriba va de x = −3 a x = 4, así que mide 7 m."
+        },
+        {
+          "work": "The right side goes from y = 2 to y = −1, so it is 3 m long.",
+          "workEs": "El lado derecho va de y = 2 a y = −1, así que mide 3 m."
+        },
+        {
+          "work": "The bottom matches the top, and the left side matches the right side.",
+          "workEs": "El lado de abajo es igual al de arriba, y el izquierdo es igual al derecho."
+        },
+        {
+          "work": "So the only lengths are 7 m and 3 m, and the fence is 7 + 3 = 10 m.",
+          "workEs": "Así que las únicas longitudes son 7 m y 3 m, y la cerca mide 7 + 3 = 10 m."
+        }
+      ],
+      "errorStep": 3,
+      "stepHelp": [
+        "From −3 to 4 there are 7 units.",
+        "From −1 to 2 there are 3 units.",
+        "Opposite sides of a rectangle are the same length.",
+        null
+      ],
+      "stepHelpEs": [
+        "De −3 a 4 hay 7 unidades.",
+        "De −1 a 2 hay 3 unidades.",
+        "Los lados opuestos de un rectángulo miden lo mismo.",
+        null
+      ],
+      "why": "A fence goes along all 4 sides. A length that appears on 2 sides has to be added 2 times.",
+      "whyEs": "La cerca recorre los 4 lados. Una longitud que está en 2 lados se tiene que sumar 2 veces.",
+      "fixed": "7 + 3 + 7 + 3 = 20 m.",
+      "fixedEs": "7 + 3 + 7 + 3 = 20 m.",
+      "model": {
+        "t": "shape",
+        "s": "figure",
+        "unit": "m",
+        "dims": {
+          "name": "Rectangle with all four side lengths labelled",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "right": [
+            [
+              0,
+              0,
+              1,
+              -1
+            ],
+            [
+              7,
+              0,
+              -1,
+              -1
+            ],
+            [
+              7,
+              3,
+              -1,
+              1
+            ],
+            [
+              0,
+              3,
+              1,
+              1
+            ]
+          ],
+          "marks": [
+            {
+              "at": [
+                3.5,
+                3
+              ],
+              "t": 7,
+              "dy": -9,
+              "name": "top"
+            },
+            {
+              "at": [
+                3.5,
+                0
+              ],
+              "t": 7,
+              "dy": 24,
+              "name": "bottom"
+            },
+            {
+              "at": [
+                0,
+                1.5
+              ],
+              "t": 3,
+              "dx": -8,
+              "a": "end",
+              "name": "left"
+            },
+            {
+              "at": [
+                7,
+                1.5
+              ],
+              "t": 3,
+              "dx": 8,
+              "a": "start",
+              "name": "right"
+            }
+          ]
+        }
+      },
+      "modelNote": "All 4 sides belong to the fence: two sides of 7 m and two sides of 3 m.",
+      "modelNoteEs": "Los 4 lados son parte de la cerca: dos lados de 7 m y dos lados de 3 m.",
+      "repair": {
+        "prompt": "Repair step 4. Which sum gives the distance all the way around?",
+        "promptEs": "Arregla el paso 4. ¿Qué suma da la distancia alrededor de todo el jardín?",
+        "choices": [
+          "7 + 3",
+          "7 + 7 + 3",
+          "7 + 3 + 7 + 3"
+        ],
+        "choicesEs": [
+          "7 + 3",
+          "7 + 7 + 3",
+          "7 + 3 + 7 + 3"
+        ],
+        "correct": 2,
+        "feedback": [
+          "That covers only 2 of the 4 sides.",
+          "That leaves 1 side without a fence.",
+          ""
+        ],
+        "feedbackEs": [
+          "Eso cubre solo 2 de los 4 lados.",
+          "Así queda 1 lado sin cerca.",
+          ""
+        ],
+        "hints": [
+          "Trace the garden with your finger.",
+          "Count each side you touch."
+        ],
+        "hintsEs": [
+          "Recorre el jardín con el dedo.",
+          "Cuenta cada lado que tocas."
+        ],
+        "explanation": "There are 4 sides, so the sum has 4 lengths.",
+        "explanationEs": "Hay 4 lados, así que la suma tiene 4 longitudes."
+      },
+      "explain": {
+        "prompt": "What does perimeter measure?",
+        "promptEs": "¿Qué mide el perímetro?",
+        "frame": "Perimeter is the distance ___ a figure, so I add ___.",
+        "frameEs": "El perímetro es la distancia ___ de una figura, así que sumo ___.",
+        "words": [
+          "perimeter",
+          "side",
+          "around"
+        ],
+        "wordsEs": [
+          "perímetro",
+          "lado",
+          "alrededor"
+        ]
+      },
+      "transfer": {
+        "prompt": "A poster frame has corners at (1, 1), (1, 9), (6, 9) and (6, 1). Each unit is 1 foot. How many feet of wood make the frame?",
+        "promptEs": "El marco de un cartel tiene esquinas en (1, 1), (1, 9), (6, 9) y (6, 1). Cada unidad es 1 pie. ¿Cuántos pies de madera forman el marco?",
+        "answer": "26",
+        "verify": "2 * (6 - 1) + 2 * (9 - 1)",
+        "hints": [
+          "Find the width and the height of the frame first.",
+          "The frame has 4 sides."
+        ],
+        "hintsEs": [
+          "Primero halla el ancho y la altura del marco.",
+          "El marco tiene 4 lados."
+        ],
+        "explanation": "The sides are 5 ft, 8 ft, 5 ft and 8 ft, so the total is 26 ft.",
+        "explanationEs": "Los lados miden 5 ft, 8 ft, 5 ft y 8 ft, así que el total es 26 ft.",
+        "mistake": {
+          "answer": "13",
+          "feedback": "13 adds one width and one height. A frame has 4 sides.",
+          "feedbackEs": "13 suma un ancho y una altura. Un marco tiene 4 lados."
+        }
+      }
+    },
+    {
+      "id": "7-7-b",
+      "lesson": "7-7",
+      "level": 2,
+      "trap": "distance-coordinate-used-as-length",
+      "who": "Wren",
+      "title": "The dance floor",
+      "titleEs": "La pista de baile",
+      "problem": "A dance floor is drawn on a coordinate plane. Its corners are (2, 3), (9, 3), (9, 8) and (2, 8). Each unit is 1 yard. What is the area of the floor in square yards?",
+      "problemEs": "Una pista de baile está dibujada en un plano cartesiano. Sus esquinas son (2, 3), (9, 3), (9, 8) y (2, 8). Cada unidad es 1 yarda. ¿Cuál es el área de la pista en yardas cuadradas?",
+      "figure": {
+        "t": "coord",
+        "xmin": 0,
+        "xmax": 12,
+        "ymin": 0,
+        "ymax": 10,
+        "points": [
+          {
+            "x": 2,
+            "y": 3,
+            "l": "(2, 3)"
+          },
+          {
+            "x": 9,
+            "y": 3,
+            "l": "(9, 3)"
+          },
+          {
+            "x": 9,
+            "y": 8,
+            "l": "(9, 8)"
+          },
+          {
+            "x": 2,
+            "y": 8,
+            "l": "(2, 8)"
+          }
+        ],
+        "polygon": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "answer": "35",
+      "verify": "(9 - 2) * (8 - 3)",
+      "studentAnswer": "72 yd²",
+      "checks": [
+        "9 - 2 == 7",
+        "8 - 3 == 5",
+        "7 * 5 == 35",
+        "9 * 8 == 72"
+      ],
+      "steps": [
+        {
+          "work": "The floor is a rectangle, so its area is length × width.",
+          "workEs": "La pista es un rectángulo, así que su área es largo × ancho."
+        },
+        {
+          "work": "The bottom side ends at x = 9, so the length is 9 yd.",
+          "workEs": "El lado de abajo termina en x = 9, así que el largo es 9 yd."
+        },
+        {
+          "work": "The left side ends at y = 8, so the width is 8 yd.",
+          "workEs": "El lado izquierdo termina en y = 8, así que el ancho es 8 yd."
+        },
+        {
+          "work": "9 × 8 = 72, so the area is 72 yd².",
+          "workEs": "9 × 8 = 72, así que el área es 72 yd²."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "Length × width is correct for a rectangle.",
+        null,
+        "This step repeats the idea used for the length, in the other direction.",
+        "The product 9 × 8 = 72 is correct. The side lengths were chosen earlier."
+      ],
+      "stepHelpEs": [
+        "Largo × ancho es correcto para un rectángulo.",
+        null,
+        "Este paso repite la idea usada para el largo, en la otra dirección.",
+        "El producto 9 × 8 = 72 está bien. Las longitudes se escogieron antes."
+      ],
+      "why": "A coordinate tells a position, not a length. The bottom side starts at x = 2, not at 0, so its length is 9 − 2.",
+      "whyEs": "Una coordenada indica una posición, no una longitud. El lado de abajo empieza en x = 2, no en 0, así que mide 9 − 2.",
+      "fixed": "Length: 9 − 2 = 7 yd. Width: 8 − 3 = 5 yd. Area: 7 × 5 = 35 yd².",
+      "fixedEs": "Largo: 9 − 2 = 7 yd. Ancho: 8 − 3 = 5 yd. Área: 7 × 5 = 35 yd².",
+      "model": {
+        "t": "shape",
+        "s": "figure",
+        "unit": "yd",
+        "dims": {
+          "name": "Rectangle with corners (2, 3), (9, 3), (9, 8) and (2, 8). The length is 9 − 2 = 7 yd and the width is 8 − 3 = 5 yd.",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              0,
+              5
+            ]
+          ],
+          "right": [
+            [
+              0,
+              0,
+              1,
+              -1
+            ],
+            [
+              7,
+              0,
+              -1,
+              -1
+            ],
+            [
+              7,
+              5,
+              -1,
+              1
+            ],
+            [
+              0,
+              5,
+              1,
+              1
+            ]
+          ],
+          "marks": [
+            {
+              "at": [
+                3.5,
+                0
+              ],
+              "t": "9 − 2 = 7 yd",
+              "dy": 24,
+              "name": "length"
+            },
+            {
+              "at": [
+                7,
+                2.5
+              ],
+              "t": "8 − 3 = 5 yd",
+              "dx": 8,
+              "a": "start",
+              "name": "width"
+            },
+            {
+              "at": [
+                0,
+                0
+              ],
+              "t": "(2, 3)",
+              "dx": -6,
+              "dy": 6,
+              "a": "end",
+              "name": "corner"
+            },
+            {
+              "at": [
+                7,
+                0
+              ],
+              "t": "(9, 3)",
+              "dx": 8,
+              "dy": 6,
+              "a": "start",
+              "name": "corner"
+            },
+            {
+              "at": [
+                7,
+                5
+              ],
+              "t": "(9, 8)",
+              "dx": 8,
+              "a": "start",
+              "name": "corner"
+            },
+            {
+              "at": [
+                0,
+                5
+              ],
+              "t": "(2, 8)",
+              "dx": -6,
+              "a": "end",
+              "name": "corner"
+            }
+          ]
+        }
+      },
+      "modelNote": "Count along the bottom from x = 2 to x = 9: 7 units. Count up from y = 3 to y = 8: 5 units.",
+      "modelNoteEs": "Cuenta por abajo desde x = 2 hasta x = 9: 7 unidades. Cuenta hacia arriba desde y = 3 hasta y = 8: 5 unidades.",
+      "repair": {
+        "prompt": "Repair step 2. How many yards long is the bottom side?",
+        "promptEs": "Arregla el paso 2. ¿Cuántas yardas mide el lado de abajo?",
+        "answer": "7",
+        "verify": "9 - 2",
+        "hints": [
+          "Count from the left corner to the right corner.",
+          "Subtract the two x-coordinates."
+        ],
+        "hintsEs": [
+          "Cuenta desde la esquina izquierda hasta la esquina derecha.",
+          "Resta las dos coordenadas x."
+        ],
+        "explanation": "9 − 2 = 7 yd.",
+        "explanationEs": "9 − 2 = 7 yd."
+      },
+      "explain": {
+        "prompt": "Why is a coordinate not the same as a side length?",
+        "promptEs": "¿Por qué una coordenada no es lo mismo que la longitud de un lado?",
+        "frame": "A coordinate tells ___, but a length tells ___.",
+        "frameEs": "Una coordenada indica ___, pero una longitud indica ___.",
+        "words": [
+          "coordinate",
+          "distance",
+          "side"
+        ],
+        "wordsEs": [
+          "coordenada",
+          "distancia",
+          "lado"
+        ]
+      },
+      "transfer": {
+        "prompt": "A triangle has vertices at (1, 2), (7, 2) and (1, 6). What is its area in square units?",
+        "promptEs": "Un triángulo tiene vértices en (1, 2), (7, 2) y (1, 6). ¿Cuál es su área en unidades cuadradas?",
+        "figure": {
+          "t": "coord",
+          "xmin": 0,
+          "xmax": 9,
+          "ymin": 0,
+          "ymax": 8,
+          "points": [
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 6
+            }
+          ],
+          "polygon": [
+            0,
+            1,
+            2
+          ]
+        },
+        "answer": "12",
+        "verify": "1/2 * (7 - 1) * (6 - 2)",
+        "hints": [
+          "Find the lengths of the two sides that meet at (1, 2).",
+          "A triangle is half of a rectangle."
+        ],
+        "hintsEs": [
+          "Halla las longitudes de los dos lados que se juntan en (1, 2).",
+          "Un triángulo es la mitad de un rectángulo."
+        ],
+        "explanation": "The sides are 6 and 4 units, so 1/2 × 6 × 4 = 12.",
+        "explanationEs": "Los lados miden 6 y 4 unidades, así que 1/2 × 6 × 4 = 12.",
+        "mistake": {
+          "answer": "21",
+          "feedback": "21 uses the coordinates 7 and 6 as side lengths. Subtract to find the lengths.",
+          "feedbackEs": "21 usa las coordenadas 7 y 6 como longitudes. Resta para hallar las longitudes."
+        }
+      }
+    },
+    {
+      "id": "7-8-a",
+      "lesson": "7-8",
+      "level": 1,
+      "trap": "coord-quadrant-mixup",
+      "who": "Zorin",
+      "title": "Where is the drone?",
+      "titleEs": "¿Dónde está el dron?",
+      "problem": "A game screen is a coordinate plane with the origin in the center. A drone is at (−5, 4). In which quadrant is the drone?",
+      "problemEs": "La pantalla de un juego es un plano cartesiano con el origen en el centro. Un dron está en (−5, 4). ¿En qué cuadrante está el dron?",
+      "studentAnswer": "Quadrant IV",
+      "studentAnswerEs": "Cuadrante IV",
+      "checks": [
+        "-5 < 0",
+        "4 > 0"
+      ],
+      "steps": [
+        {
+          "work": "x = −5 is to the left of the y-axis.",
+          "workEs": "x = −5 está a la izquierda del eje y."
+        },
+        {
+          "work": "y = 4 is above the x-axis, so the drone is in the top left part.",
+          "workEs": "y = 4 está arriba del eje x, así que el dron está en la parte de arriba a la izquierda."
+        },
+        {
+          "work": "Quadrants are numbered like a clock, starting at the top right: I, II, III, IV.",
+          "workEs": "Los cuadrantes se numeran como en un reloj, empezando arriba a la derecha: I, II, III, IV."
+        },
+        {
+          "work": "So the top left part is Quadrant IV.",
+          "workEs": "Así que la parte de arriba a la izquierda es el Cuadrante IV."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "A negative x-coordinate is left of the y-axis.",
+        "A positive y-coordinate is above the x-axis.",
+        null,
+        "This step uses the numbering from the step before."
+      ],
+      "stepHelpEs": [
+        "Una coordenada x negativa está a la izquierda del eje y.",
+        "Una coordenada y positiva está arriba del eje x.",
+        null,
+        "Este paso usa la numeración del paso anterior."
+      ],
+      "why": "Quadrant numbers go counterclockwise, the opposite way from clock hands. After the top right comes the top left.",
+      "whyEs": "Los números de los cuadrantes van al revés de las manecillas del reloj. Después de arriba a la derecha sigue arriba a la izquierda.",
+      "fixed": "The top left quadrant is II, so the drone is in Quadrant II.",
+      "fixedEs": "El cuadrante de arriba a la izquierda es el II, así que el dron está en el Cuadrante II.",
+      "model": {
+        "t": "shape",
+        "s": "figure",
+        "dims": {
+          "name": "Coordinate plane split by the axes into four numbered quadrants, with the drone in Quadrant II",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              22,
+              0
+            ],
+            [
+              22,
+              12
+            ],
+            [
+              0,
+              12
+            ]
+          ],
+          "cuts": [
+            [
+              [
+                11,
+                0
+              ],
+              [
+                11,
+                12
+              ]
+            ],
+            [
+              [
+                0,
+                6
+              ],
+              [
+                22,
+                6
+              ]
+            ]
+          ],
+          "marks": [
+            {
+              "at": [
+                16.5,
+                8.5
+              ],
+              "t": "I",
+              "dy": 5,
+              "name": "top right"
+            },
+            {
+              "at": [
+                5.5,
+                7.6
+              ],
+              "t": "II",
+              "dy": 5,
+              "name": "top left"
+            },
+            {
+              "at": [
+                5.5,
+                3
+              ],
+              "t": "III",
+              "dy": 5,
+              "name": "bottom left"
+            },
+            {
+              "at": [
+                16.5,
+                3
+              ],
+              "t": "IV",
+              "dy": 5,
+              "name": "bottom right"
+            },
+            {
+              "at": [
+                5.5,
+                10.2
+              ],
+              "t": "drone (−5, 4)",
+              "dy": 5,
+              "name": "drone"
+            },
+            {
+              "at": [
+                22,
+                6
+              ],
+              "t": "x",
+              "dx": 9,
+              "dy": 5,
+              "a": "start",
+              "name": "axis"
+            },
+            {
+              "at": [
+                11,
+                12
+              ],
+              "t": "y",
+              "dy": -8,
+              "name": "axis"
+            }
+          ]
+        }
+      },
+      "modelNote": "Start in Quadrant I at the top right and go counterclockwise: I, II, III, IV.",
+      "modelNoteEs": "Empieza en el Cuadrante I arriba a la derecha y avanza contra las manecillas del reloj: I, II, III, IV.",
+      "repair": {
+        "prompt": "Repair step 3. Which quadrant is at the top left?",
+        "promptEs": "Arregla el paso 3. ¿Qué cuadrante está arriba a la izquierda?",
+        "choices": [
+          "Quadrant II",
+          "Quadrant III",
+          "Quadrant IV"
+        ],
+        "choicesEs": [
+          "Cuadrante II",
+          "Cuadrante III",
+          "Cuadrante IV"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "Quadrant III is at the bottom left, where both numbers are negative.",
+          "Quadrant IV is at the bottom right."
+        ],
+        "feedbackEs": [
+          "",
+          "El Cuadrante III está abajo a la izquierda, donde los dos números son negativos.",
+          "El Cuadrante IV está abajo a la derecha."
+        ],
+        "hints": [
+          "Quadrant I is at the top right.",
+          "Count counterclockwise from Quadrant I."
+        ],
+        "hintsEs": [
+          "El Cuadrante I está arriba a la derecha.",
+          "Cuenta contra las manecillas del reloj desde el Cuadrante I."
+        ],
+        "explanation": "The order is top right, top left, bottom left, bottom right. Top left is II.",
+        "explanationEs": "El orden es arriba a la derecha, arriba a la izquierda, abajo a la izquierda, abajo a la derecha. Arriba a la izquierda es II."
+      },
+      "explain": {
+        "prompt": "How do the signs of the coordinates tell you the quadrant?",
+        "promptEs": "¿Cómo te indican el cuadrante los signos de las coordenadas?",
+        "frame": "If x is ___ and y is ___, the point is in Quadrant ___.",
+        "frameEs": "Si x es ___ y y es ___, el punto está en el Cuadrante ___.",
+        "words": [
+          "positive",
+          "negative",
+          "quadrant"
+        ],
+        "wordsEs": [
+          "positiva",
+          "negativa",
+          "cuadrante"
+        ]
+      },
+      "transfer": {
+        "prompt": "A point is in Quadrant IV. Which ordered pair could name it?",
+        "promptEs": "Un punto está en el Cuadrante IV. ¿Qué par ordenado podría nombrarlo?",
+        "choices": [
+          "(−7, 2)",
+          "(7, −2)",
+          "(−7, −2)"
+        ],
+        "choicesEs": [
+          "(−7, 2)",
+          "(7, −2)",
+          "(−7, −2)"
+        ],
+        "correct": 1,
+        "feedback": [
+          "(−7, 2) is in Quadrant II.",
+          "",
+          "(−7, −2) is in Quadrant III."
+        ],
+        "feedbackEs": [
+          "(−7, 2) está en el Cuadrante II.",
+          "",
+          "(−7, −2) está en el Cuadrante III."
+        ],
+        "hints": [
+          "Quadrant IV is at the bottom right.",
+          "Right means x is positive, and down means y is negative."
+        ],
+        "hintsEs": [
+          "El Cuadrante IV está abajo a la derecha.",
+          "A la derecha, x es positiva. Hacia abajo, y es negativa."
+        ],
+        "explanation": "Quadrant IV has a positive x and a negative y, such as (7, −2).",
+        "explanationEs": "El Cuadrante IV tiene x positiva y y negativa, como (7, −2)."
+      }
+    },
+    {
+      "id": "7-8-b",
+      "lesson": "7-8",
+      "level": 2,
+      "trap": "coord-moves-combined",
+      "who": "Lumo",
+      "title": "The robot's two moves",
+      "titleEs": "Los dos movimientos del robot",
+      "problem": "A robot starts at (−2, 3) on a coordinate grid. It moves 4 units right and then 5 units down. Where does the robot stop?",
+      "problemEs": "Un robot empieza en (−2, 3) en una cuadrícula. Se mueve 4 unidades a la derecha y luego 5 unidades hacia abajo. ¿Dónde se detiene el robot?",
+      "figure": {
+        "t": "coord",
+        "xmin": -4,
+        "xmax": 8,
+        "ymin": -4,
+        "ymax": 6,
+        "points": [
+          {
+            "x": -2,
+            "y": 3,
+            "l": "start"
+          }
+        ]
+      },
+      "studentAnswer": "(7, 3)",
+      "checks": [
+        "-2 + 4 == 2",
+        "3 - 5 == -2",
+        "4 + 5 == 9"
+      ],
+      "steps": [
+        {
+          "work": "The robot moves 4 + 5 = 9 units, so I can do it all as one move.",
+          "workEs": "El robot se mueve 4 + 5 = 9 unidades, así que puedo hacerlo en un solo movimiento."
+        },
+        {
+          "work": "The first direction is right, so I move 9 units right.",
+          "workEs": "La primera dirección es a la derecha, así que avanzo 9 unidades a la derecha."
+        },
+        {
+          "work": "Starting at (−2, 3), I end at (7, 3).",
+          "workEs": "Empiezo en (−2, 3) y termino en (7, 3)."
+        }
+      ],
+      "errorStep": 0,
+      "stepHelp": [
+        null,
+        "This step carries out the single move chosen one step earlier.",
+        "Counting 9 units right from (−2, 3) does reach (7, 3)."
+      ],
+      "stepHelpEs": [
+        null,
+        "Este paso hace el movimiento único que se decidió en el paso anterior.",
+        "Contando 9 unidades a la derecha desde (−2, 3) sí se llega a (7, 3)."
+      ],
+      "why": "A move right changes only x. A move down changes only y. The two moves cannot be joined into one move.",
+      "whyEs": "Un movimiento a la derecha cambia solo x. Un movimiento hacia abajo cambia solo y. Los dos no se pueden juntar en uno.",
+      "fixed": "4 right changes x from −2 to 2. 5 down changes y from 3 to −2. The robot stops at (2, −2).",
+      "fixedEs": "4 a la derecha cambia x de −2 a 2. 5 hacia abajo cambia y de 3 a −2. El robot se detiene en (2, −2).",
+      "model": {
+        "t": "coord",
+        "xmin": -4,
+        "xmax": 8,
+        "ymin": -4,
+        "ymax": 6,
+        "points": [
+          {
+            "x": -2,
+            "y": 3,
+            "l": "start"
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": -2,
+            "l": "stop"
+          }
+        ],
+        "segments": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "modelNote": "First go 4 units right to (2, 3). Then go 5 units down to (2, −2).",
+      "modelNoteEs": "Primero avanza 4 unidades a la derecha hasta (2, 3). Luego baja 5 unidades hasta (2, −2).",
+      "repair": {
+        "prompt": "Repair step 1. Which coordinate does the move of 5 units down change?",
+        "promptEs": "Arregla el paso 1. ¿Qué coordenada cambia al bajar 5 unidades?",
+        "choices": [
+          "Only the x-coordinate",
+          "Both coordinates",
+          "Only the y-coordinate"
+        ],
+        "choicesEs": [
+          "Solo la coordenada x",
+          "Las dos coordenadas",
+          "Solo la coordenada y"
+        ],
+        "correct": 2,
+        "feedback": [
+          "The x-coordinate tells left and right. Moving down does not change it.",
+          "A straight move down keeps the robot on the same vertical line.",
+          ""
+        ],
+        "feedbackEs": [
+          "La coordenada x indica izquierda y derecha. Bajar no la cambia.",
+          "Al bajar en línea recta, el robot sigue en la misma línea vertical.",
+          ""
+        ],
+        "hints": [
+          "Picture the robot going straight down.",
+          "Which number tells up or down?"
+        ],
+        "hintsEs": [
+          "Imagina que el robot baja en línea recta.",
+          "¿Qué número indica arriba o abajo?"
+        ],
+        "explanation": "Up and down moves change y. The x-coordinate stays the same.",
+        "explanationEs": "Subir y bajar cambia y. La coordenada x queda igual."
+      },
+      "explain": {
+        "prompt": "Why should you keep left-right moves and up-down moves separate?",
+        "promptEs": "¿Por qué hay que separar los movimientos de lado y los movimientos verticales?",
+        "frame": "A move right or left changes ___, and a move up or down changes ___.",
+        "frameEs": "Moverse a la derecha o izquierda cambia ___, y subir o bajar cambia ___.",
+        "words": [
+          "x-coordinate",
+          "y-coordinate",
+          "separate"
+        ],
+        "wordsEs": [
+          "coordenada x",
+          "coordenada y",
+          "separado"
+        ]
+      },
+      "transfer": {
+        "prompt": "A game piece starts at (3, −1). It moves 6 units left and then 4 units up. Where does it land?",
+        "promptEs": "Una ficha empieza en (3, −1). Se mueve 6 unidades a la izquierda y luego 4 unidades hacia arriba. ¿Dónde cae?",
+        "choices": [
+          "(−3, 3)",
+          "(−7, −1)",
+          "(9, 3)"
+        ],
+        "choicesEs": [
+          "(−3, 3)",
+          "(−7, −1)",
+          "(9, 3)"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "This puts all 10 units into one move to the left. Only 6 units go left.",
+          "The first move is to the left, so x gets smaller."
+        ],
+        "feedbackEs": [
+          "",
+          "Esto pone las 10 unidades en un solo movimiento a la izquierda. Solo 6 unidades van a la izquierda.",
+          "El primer movimiento es a la izquierda, así que x disminuye."
+        ],
+        "hints": [
+          "Do the left move first.",
+          "Then change only the y-coordinate."
+        ],
+        "hintsEs": [
+          "Haz primero el movimiento a la izquierda.",
+          "Después cambia solo la coordenada y."
+        ],
+        "explanation": "x goes from 3 to −3. y goes from −1 to 3.",
+        "explanationEs": "x pasa de 3 a −3. y pasa de −1 a 3."
+      }
+    },
+    {
+      "id": "7-9-a",
+      "lesson": "7-9",
+      "level": 1,
+      "trap": "u7-reflect-both-flipped",
+      "who": "Quill",
+      "title": "A mirror on the x-axis",
+      "titleEs": "Un espejo en el eje x",
+      "problem": "Point A is at (3, −4). Reflect point A across the x-axis. What are the coordinates of the image?",
+      "problemEs": "El punto A está en (3, −4). Refleja el punto A sobre el eje x. ¿Cuáles son las coordenadas de la imagen?",
+      "figure": {
+        "t": "coord",
+        "xmin": -6,
+        "xmax": 6,
+        "ymin": -6,
+        "ymax": 6,
+        "points": [
+          {
+            "x": 3,
+            "y": -4,
+            "l": "A"
+          }
+        ]
+      },
+      "studentAnswer": "(−3, 4)",
+      "checks": [
+        "-(-4) == 4",
+        "3 != -3"
+      ],
+      "steps": [
+        {
+          "work": "The x-axis is the mirror line.",
+          "workEs": "El eje x es el espejo."
+        },
+        {
+          "work": "A is 4 units below the x-axis.",
+          "workEs": "A está 4 unidades debajo del eje x."
+        },
+        {
+          "work": "A reflection gives the opposite point, so I change both signs: (−3, 4).",
+          "workEs": "Una reflexión da el punto opuesto, así que cambio los dos signos: (−3, 4)."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "The problem says to reflect across the x-axis.",
+        "The y-coordinate −4 puts A 4 units below the axis.",
+        null
+      ],
+      "stepHelpEs": [
+        "El problema dice que se refleje sobre el eje x.",
+        "La coordenada y −4 pone a A 4 unidades debajo del eje.",
+        null
+      ],
+      "why": "A reflection across the x-axis flips only up and down. A stays 3 units to the right of the y-axis.",
+      "whyEs": "Una reflexión sobre el eje x solo cambia arriba por abajo. A sigue 3 unidades a la derecha del eje y.",
+      "fixed": "Only y changes sign, so the image is (3, 4).",
+      "fixedEs": "Solo y cambia de signo, así que la imagen es (3, 4).",
+      "model": {
+        "t": "coord",
+        "xmin": -6,
+        "xmax": 6,
+        "ymin": -6,
+        "ymax": 6,
+        "points": [
+          {
+            "x": 3,
+            "y": -4,
+            "l": "A"
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "l": "image"
+          }
+        ],
+        "segments": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "modelNote": "Both points are 4 units from the x-axis, one below it and one above it.",
+      "modelNoteEs": "Los dos puntos están a 4 unidades del eje x, uno abajo y el otro arriba.",
+      "repair": {
+        "prompt": "Repair step 3. Which coordinate stays the same?",
+        "promptEs": "Arregla el paso 3. ¿Qué coordenada queda igual?",
+        "choices": [
+          "The y-coordinate, −4",
+          "Neither coordinate",
+          "The x-coordinate, 3"
+        ],
+        "choicesEs": [
+          "La coordenada y, −4",
+          "Ninguna coordenada",
+          "La coordenada x, 3"
+        ],
+        "correct": 2,
+        "feedback": [
+          "The y-coordinate is the one that flips across the x-axis.",
+          "If both change, the point moves across both axes.",
+          ""
+        ],
+        "feedbackEs": [
+          "La coordenada y es la que cambia al reflejar sobre el eje x.",
+          "Si cambian las dos, el punto cruza los dos ejes.",
+          ""
+        ],
+        "hints": [
+          "Imagine folding the grid along the x-axis.",
+          "Does the point move left or right when you fold?"
+        ],
+        "hintsEs": [
+          "Imagina que doblas la cuadrícula por el eje x.",
+          "¿El punto se mueve a la izquierda o a la derecha al doblar?"
+        ],
+        "explanation": "Folding along the x-axis does not move a point left or right, so x stays 3.",
+        "explanationEs": "Doblar por el eje x no mueve el punto a la izquierda ni a la derecha, así que x sigue siendo 3."
+      },
+      "explain": {
+        "prompt": "What changes and what stays the same when you reflect across the x-axis?",
+        "promptEs": "¿Qué cambia y qué queda igual al reflejar sobre el eje x?",
+        "frame": "The ___ stays the same, and the ___ changes to its ___.",
+        "frameEs": "La ___ queda igual, y la ___ cambia a su ___.",
+        "words": [
+          "x-coordinate",
+          "y-coordinate",
+          "opposite"
+        ],
+        "wordsEs": [
+          "coordenada x",
+          "coordenada y",
+          "opuesto"
+        ]
+      },
+      "transfer": {
+        "prompt": "In a room plan, a lamp is at (−5, 2). A second lamp is its mirror image across the y-axis. Where is the second lamp?",
+        "promptEs": "En el plano de un cuarto, hay una lámpara en (−5, 2). Otra lámpara es su imagen reflejada sobre el eje y. ¿Dónde está la otra lámpara?",
+        "choices": [
+          "(5, 2)",
+          "(5, −2)",
+          "(−5, −2)"
+        ],
+        "choicesEs": [
+          "(5, 2)",
+          "(5, −2)",
+          "(−5, −2)"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "This changes both signs. A reflection across the y-axis changes only x.",
+          "This reflects across the x-axis instead."
+        ],
+        "feedbackEs": [
+          "",
+          "Esto cambia los dos signos. Una reflexión sobre el eje y cambia solo x.",
+          "Esto refleja sobre el eje x."
+        ],
+        "hints": [
+          "The mirror is the vertical axis.",
+          "The lamp crosses from left to right and stays at the same height."
+        ],
+        "hintsEs": [
+          "El espejo es el eje vertical.",
+          "La lámpara pasa de la izquierda a la derecha y queda a la misma altura."
+        ],
+        "explanation": "Only x changes sign, so (−5, 2) goes to (5, 2).",
+        "explanationEs": "Solo x cambia de signo, así que (−5, 2) pasa a (5, 2)."
+      }
+    },
+    {
+      "id": "7-9-b",
+      "lesson": "7-9",
+      "level": 2,
+      "trap": "figure-vertices-mishandled",
+      "who": "Bex",
+      "title": "Reflecting a triangle",
+      "titleEs": "Reflejar un triángulo",
+      "problem": "A triangle has vertices A (1, 1), B (4, 1) and C (4, 5). Reflect the whole triangle across the y-axis. What are the vertices of the image?",
+      "problemEs": "Un triángulo tiene vértices A (1, 1), B (4, 1) y C (4, 5). Refleja todo el triángulo sobre el eje y. ¿Cuáles son los vértices de la imagen?",
+      "figure": {
+        "t": "coord",
+        "xmin": -6,
+        "xmax": 6,
+        "ymin": -2,
+        "ymax": 7,
+        "points": [
+          {
+            "x": 1,
+            "y": 1,
+            "l": "A"
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "l": "B"
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "l": "C"
+          }
+        ],
+        "polygon": [
+          0,
+          1,
+          2
+        ]
+      },
+      "studentAnswer": "(−1, 1), (4, 1), (4, 5)",
+      "checks": [
+        "-(1) == -1",
+        "-(4) == -4",
+        "4 != -4"
+      ],
+      "steps": [
+        {
+          "work": "To reflect a figure, I only need to move its first vertex.",
+          "workEs": "Para reflejar una figura, solo necesito mover su primer vértice."
+        },
+        {
+          "work": "Across the y-axis the sign of x changes, so A moves to (−1, 1).",
+          "workEs": "Al reflejar sobre el eje y cambia el signo de x, así que A pasa a (−1, 1)."
+        },
+        {
+          "work": "B and C are not the first vertex, so they stay at (4, 1) and (4, 5).",
+          "workEs": "B y C no son el primer vértice, así que se quedan en (4, 1) y (4, 5)."
+        }
+      ],
+      "errorStep": 0,
+      "stepHelp": [
+        null,
+        "A does move to (−1, 1).",
+        "This step follows the plan made in the first step."
+      ],
+      "stepHelpEs": [
+        null,
+        "A sí pasa a (−1, 1).",
+        "Este paso sigue el plan del primer paso."
+      ],
+      "why": "A reflection moves every point of the figure. B and C must cross the y-axis too, or the shape changes.",
+      "whyEs": "Una reflexión mueve todos los puntos de la figura. B y C también tienen que cruzar el eje y, o la figura cambia de forma.",
+      "fixed": "The image has vertices (−1, 1), (−4, 1) and (−4, 5).",
+      "fixedEs": "La imagen tiene vértices (−1, 1), (−4, 1) y (−4, 5).",
+      "model": {
+        "t": "coord",
+        "xmin": -6,
+        "xmax": 6,
+        "ymin": -2,
+        "ymax": 7,
+        "points": [
+          {
+            "x": 1,
+            "y": 1,
+            "l": "A"
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "l": "B"
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "l": "C"
+          },
+          {
+            "x": -1,
+            "y": 1,
+            "l": "(−1, 1)"
+          },
+          {
+            "x": -4,
+            "y": 1,
+            "l": "(−4, 1)"
+          },
+          {
+            "x": -4,
+            "y": 5,
+            "l": "(−4, 5)"
+          }
+        ],
+        "segments": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "modelNote": "Each vertex lands the same distance from the y-axis, on the other side.",
+      "modelNoteEs": "Cada vértice queda a la misma distancia del eje y, del otro lado.",
+      "repair": {
+        "prompt": "Repair step 1. Every vertex has to move. Where does vertex C (4, 5) go?",
+        "promptEs": "Arregla el paso 1. Todos los vértices se tienen que mover. ¿Adónde va el vértice C (4, 5)?",
+        "choices": [
+          "(4, −5)",
+          "(−4, −5)",
+          "(−4, 5)"
+        ],
+        "choicesEs": [
+          "(4, −5)",
+          "(−4, −5)",
+          "(−4, 5)"
+        ],
+        "correct": 2,
+        "feedback": [
+          "This reflects across the x-axis.",
+          "This changes both signs. Only x changes for the y-axis.",
+          ""
+        ],
+        "feedbackEs": [
+          "Esto refleja sobre el eje x.",
+          "Esto cambia los dos signos. Para el eje y solo cambia x.",
+          ""
+        ],
+        "hints": [
+          "Use the same rule you used for A.",
+          "Change the sign of the x-coordinate only."
+        ],
+        "hintsEs": [
+          "Usa la misma regla que usaste con A.",
+          "Cambia solo el signo de la coordenada x."
+        ],
+        "explanation": "C (4, 5) goes to (−4, 5).",
+        "explanationEs": "C (4, 5) pasa a (−4, 5)."
+      },
+      "explain": {
+        "prompt": "How can you check that you reflected the whole figure?",
+        "promptEs": "¿Cómo puedes comprobar que reflejaste toda la figura?",
+        "frame": "Each image vertex is ___ from the ___ as the vertex it came from.",
+        "frameEs": "Cada vértice de la imagen está a ___ del ___ que el vértice original.",
+        "words": [
+          "vertex",
+          "mirror line",
+          "distance"
+        ],
+        "wordsEs": [
+          "vértice",
+          "eje de reflexión",
+          "distancia"
+        ]
+      },
+      "transfer": {
+        "prompt": "A kite design has a triangle with vertices (−6, −1), (−2, −1) and (−2, −3). It is reflected across the x-axis. Which vertices does the image have?",
+        "promptEs": "El diseño de una cometa tiene un triángulo con vértices (−6, −1), (−2, −1) y (−2, −3). Se refleja sobre el eje x. ¿Qué vértices tiene la imagen?",
+        "choices": [
+          "(−6, 1), (−2, −1), (−2, −3)",
+          "(6, −1), (2, −1), (2, −3)",
+          "(−6, 1), (−2, 1), (−2, 3)"
+        ],
+        "choicesEs": [
+          "(−6, 1), (−2, −1), (−2, −3)",
+          "(6, −1), (2, −1), (2, −3)",
+          "(−6, 1), (−2, 1), (−2, 3)"
+        ],
+        "correct": 2,
+        "feedback": [
+          "Only one vertex moved. Every vertex must be reflected.",
+          "This reflects across the y-axis.",
+          ""
+        ],
+        "feedbackEs": [
+          "Solo se movió un vértice. Hay que reflejar todos los vértices.",
+          "Esto refleja sobre el eje y.",
+          ""
+        ],
+        "hints": [
+          "For the x-axis, change the sign of y.",
+          "Do it for all of the vertices, one at a time."
+        ],
+        "hintsEs": [
+          "Para el eje x, cambia el signo de y.",
+          "Hazlo con todos los vértices, uno por uno."
+        ],
+        "explanation": "Each y-coordinate changes sign: (−6, 1), (−2, 1), (−2, 3).",
+        "explanationEs": "Cada coordenada y cambia de signo: (−6, 1), (−2, 1), (−2, 3)."
+      }
+    }
+  ]
+}

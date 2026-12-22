@@ -1,0 +1,1623 @@
+{
+  "unit": 4,
+  "items": [
+    {
+      "id": "4-1-a",
+      "lesson": "4-1",
+      "level": 1,
+      "trap": "percent-part-count-as-percent",
+      "who": "Kip",
+      "title": "Blue tiles in the bag",
+      "titleEs": "Fichas azules en la bolsa",
+      "problem": "A bag has 25 tiles. 8 of the tiles are blue. What percent of the tiles are blue?",
+      "problemEs": "Una bolsa tiene 25 fichas. 8 de las fichas son azules. ¿Qué porcentaje de las fichas son azules?",
+      "figure": {
+        "t": "bar1",
+        "n": 8,
+        "d": 25
+      },
+      "answer": "32",
+      "verify": "8 / 25 * 100",
+      "studentAnswer": "8",
+      "checks": [
+        "8 / 25 == 32 / 100",
+        "4 * 25 == 100"
+      ],
+      "steps": [
+        {
+          "work": "The part is 8 blue tiles and the whole is 25 tiles.",
+          "workEs": "La parte son 8 fichas azules y el todo son 25 fichas."
+        },
+        {
+          "work": "There are 8 blue tiles, so 8% of the tiles are blue.",
+          "workEs": "Hay 8 fichas azules, así que el 8% de las fichas son azules."
+        },
+        {
+          "work": "That means 8 out of every 100 tiles would be blue.",
+          "workEs": "Eso significa que 8 de cada 100 fichas serían azules."
+        },
+        {
+          "work": "My answer is 8%.",
+          "workEs": "Mi respuesta es 8%."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "The part and the whole are named correctly.",
+        null,
+        "This is what 8% means. It only explains the percent chosen earlier.",
+        "This repeats the percent from step 2."
+      ],
+      "stepHelpEs": [
+        "La parte y el todo están bien nombrados.",
+        null,
+        "Eso significa 8%. Solo explica el porcentaje elegido antes.",
+        "Esto repite el porcentaje del paso 2."
+      ],
+      "why": "A percent is a rate per 100. The whole here is 25 tiles, not 100, so the count 8 is not the percent.",
+      "whyEs": "Un porcentaje es una razón por cada 100. Aquí el todo son 25 fichas, no 100, así que el conteo 8 no es el porcentaje.",
+      "fixed": "Four groups of 25 make 100. 4 × 8 = 32, so 32% of the tiles are blue.",
+      "fixedEs": "Cuatro grupos de 25 forman 100. 4 × 8 = 32, así que el 32% de las fichas son azules.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Blue tiles",
+          "All tiles"
+        ],
+        "rows": [
+          [
+            8,
+            25
+          ],
+          [
+            32,
+            100
+          ]
+        ]
+      },
+      "modelNote": "Both numbers are multiplied by 4. The second row shows 32 out of 100.",
+      "modelNoteEs": "Los dos números se multiplican por 4. La segunda fila muestra 32 de 100.",
+      "repair": {
+        "prompt": "Repair step 2. What must the whole become before you name the percent?",
+        "promptEs": "Arregla el paso 2. ¿En qué debe convertirse el todo antes de decir el porcentaje?",
+        "choices": [
+          "8",
+          "25",
+          "100"
+        ],
+        "choicesEs": [
+          "8",
+          "25",
+          "100"
+        ],
+        "correct": 2,
+        "verify": "25 * 4",
+        "feedback": [
+          "8 is the part, not the size of the whole for a percent.",
+          "25 is the whole now, but a percent compares with 100.",
+          ""
+        ],
+        "feedbackEs": [
+          "8 es la parte, no el tamaño del todo para un porcentaje.",
+          "25 es el todo ahora, pero un porcentaje compara con 100.",
+          ""
+        ],
+        "hints": [
+          "The word percent tells you the number.",
+          "Cent means one hundred."
+        ],
+        "hintsEs": [
+          "La palabra porcentaje te dice el número.",
+          "Ciento quiere decir cien."
+        ],
+        "explanation": "A percent compares with 100, so 25 tiles is scaled to 100 tiles.",
+        "explanationEs": "Un porcentaje compara con 100, así que 25 fichas se escalan a 100 fichas."
+      },
+      "explain": {
+        "prompt": "When is the count of the part equal to the percent?",
+        "promptEs": "¿Cuándo el conteo de la parte es igual al porcentaje?",
+        "frame": "The count equals the percent only when the whole is ___ because ___.",
+        "frameEs": "El conteo es igual al porcentaje solo cuando el todo es ___ porque ___.",
+        "words": [
+          "percent",
+          "whole",
+          "per hundred"
+        ],
+        "wordsEs": [
+          "porcentaje",
+          "todo",
+          "por cada cien"
+        ]
+      },
+      "transfer": {
+        "prompt": "A team has 10 players. 3 players are new this year. What percent of the team is new?",
+        "promptEs": "Un equipo tiene 10 jugadores. 3 jugadores son nuevos este año. ¿Qué porcentaje del equipo es nuevo?",
+        "answer": "30",
+        "verify": "3 / 10 * 100",
+        "hints": [
+          "How many groups of 10 players make 100 players?",
+          "Scale both 3 and 10 by the same number."
+        ],
+        "hintsEs": [
+          "¿Cuántos grupos de 10 jugadores forman 100 jugadores?",
+          "Multiplica 3 y 10 por el mismo número."
+        ],
+        "explanation": "3 out of 10 is 30 out of 100, which is 30%.",
+        "explanationEs": "3 de 10 es 30 de 100, o sea 30%.",
+        "mistake": {
+          "answer": "3",
+          "feedback": "3 is the number of new players. Make the whole 100 first.",
+          "feedbackEs": "3 es el número de jugadores nuevos. Primero haz que el todo sea 100."
+        }
+      }
+    },
+    {
+      "id": "4-1-b",
+      "lesson": "4-1",
+      "level": 2,
+      "trap": "percent-extra-part-only",
+      "who": "Pixel",
+      "title": "More than the goal",
+      "titleEs": "Más que la meta",
+      "problem": "A class has a fundraising goal of $40. The class raises $50. What percent of the goal did the class raise?",
+      "problemEs": "Una clase tiene una meta de $40 para recaudar. La clase recauda $50. ¿Qué porcentaje de la meta recaudó?",
+      "figure": {
+        "t": "tape",
+        "rows": [
+          {
+            "label": "Goal",
+            "parts": [
+              {
+                "v": 40,
+                "l": "dollars"
+              }
+            ]
+          },
+          {
+            "label": "Raised",
+            "parts": [
+              {
+                "v": 50,
+                "l": "dollars"
+              }
+            ]
+          }
+        ]
+      },
+      "answer": "125",
+      "verify": "50 / 40 * 100",
+      "studentAnswer": "25",
+      "checks": [
+        "10 / 40 == 25 / 100",
+        "50 / 40 == 125 / 100"
+      ],
+      "steps": [
+        {
+          "work": "The goal is $40, so $40 is 100%.",
+          "workEs": "La meta es $40, así que $40 es el 100%."
+        },
+        {
+          "work": "The class raised $10 more than the goal, and $10 is one fourth of $40, or 25%.",
+          "workEs": "La clase recaudó $10 más que la meta, y $10 es un cuarto de $40, o 25%."
+        },
+        {
+          "work": "So the class raised 25% of the goal.",
+          "workEs": "Entonces la clase recaudó el 25% de la meta."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "The goal is the whole. This is correct.",
+        "$10 is one fourth of $40. The extra amount is 25% of the goal.",
+        null
+      ],
+      "stepHelpEs": [
+        "La meta es el todo. Esto es correcto.",
+        "$10 es un cuarto de $40. La cantidad extra es el 25% de la meta.",
+        null
+      ],
+      "why": "The question asks about all the money raised. $50 includes the whole goal, which is 100%, and 25% more.",
+      "whyEs": "La pregunta es sobre todo el dinero recaudado. $50 incluye la meta completa, que es el 100%, y un 25% más.",
+      "fixed": "100% + 25% = 125%. The class raised 125% of the goal.",
+      "fixedEs": "100% + 25% = 125%. La clase recaudó el 125% de la meta.",
+      "model": {
+        "t": "dnl",
+        "top": {
+          "label": "Dollars",
+          "vals": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50
+          ]
+        },
+        "bottom": {
+          "label": "Percent",
+          "vals": [
+            "0%",
+            "25%",
+            "50%",
+            "75%",
+            "100%",
+            "125%"
+          ]
+        }
+      },
+      "modelNote": "$40 lines up with 100%. $50 is one jump past it, at 125%.",
+      "modelNoteEs": "$40 se alinea con 100%. $50 está un salto más allá, en 125%.",
+      "repair": {
+        "prompt": "Repair step 3. Which amount should you compare with the goal?",
+        "promptEs": "Arregla el paso 3. ¿Qué cantidad debes comparar con la meta?",
+        "choices": [
+          "All $50 that the class raised",
+          "Only the extra $10",
+          "Only the $40 goal"
+        ],
+        "choicesEs": [
+          "Los $50 que recaudó la clase",
+          "Solo los $10 de más",
+          "Solo la meta de $40"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "That answers what percent the extra money is, not all the money raised.",
+          "Comparing the goal with itself always gives 100%."
+        ],
+        "feedbackEs": [
+          "",
+          "Eso responde qué porcentaje es el dinero extra, no todo el dinero recaudado.",
+          "Comparar la meta consigo misma siempre da 100%."
+        ],
+        "hints": [
+          "Read the question again. What did the class raise?",
+          "Raised money includes the part up to the goal."
+        ],
+        "hintsEs": [
+          "Lee otra vez la pregunta. ¿Cuánto recaudó la clase?",
+          "El dinero recaudado incluye la parte hasta la meta."
+        ],
+        "explanation": "All $50 was raised, so $50 is the amount compared with $40.",
+        "explanationEs": "Se recaudaron los $50, así que $50 es la cantidad que se compara con $40."
+      },
+      "explain": {
+        "prompt": "What does a percent greater than 100% tell you?",
+        "promptEs": "¿Qué te dice un porcentaje mayor que 100%?",
+        "frame": "A percent greater than 100% means the amount is ___ than ___.",
+        "frameEs": "Un porcentaje mayor que 100% significa que la cantidad es ___ que ___.",
+        "words": [
+          "whole",
+          "more than",
+          "goal"
+        ],
+        "wordsEs": [
+          "todo",
+          "más que",
+          "meta"
+        ]
+      },
+      "transfer": {
+        "prompt": "A small cake uses 2 cups of flour. A large cake uses 5 cups. The flour for the large cake is what percent of the flour for the small cake?",
+        "promptEs": "Un pastel pequeño lleva 2 tazas de harina. Un pastel grande lleva 5 tazas. ¿Qué porcentaje de la harina del pastel pequeño es la harina del grande?",
+        "answer": "250",
+        "verify": "5 / 2 * 100",
+        "hints": [
+          "The small cake is the whole: 2 cups is 100%.",
+          "1 cup is 50% of the small cake's flour."
+        ],
+        "hintsEs": [
+          "El pastel pequeño es el todo: 2 tazas es el 100%.",
+          "1 taza es el 50% de la harina del pastel pequeño."
+        ],
+        "explanation": "1 cup is 50%, so 5 cups is 5 × 50% = 250%.",
+        "explanationEs": "1 taza es 50%, así que 5 tazas son 5 × 50% = 250%.",
+        "mistake": {
+          "answer": "150",
+          "feedback": "150 counts only the flour beyond the small cake. Compare all 5 cups.",
+          "feedbackEs": "150 cuenta solo la harina de más. Compara las 5 tazas completas."
+        }
+      }
+    },
+    {
+      "id": "4-2-a",
+      "lesson": "4-2",
+      "level": 1,
+      "trap": "equiv-denominator-treated-as-100",
+      "who": "Bex",
+      "title": "Seven twentieths as a percent",
+      "titleEs": "Siete veinteavos como porcentaje",
+      "problem": "Write 7/20 as a decimal and as a percent. What is the percent?",
+      "problemEs": "Escribe 7/20 como decimal y como porcentaje. ¿Cuál es el porcentaje?",
+      "figure": {
+        "t": "bar1",
+        "n": 7,
+        "d": 20
+      },
+      "answer": "35",
+      "verify": "7 / 20 * 100",
+      "studentAnswer": "7",
+      "checks": [
+        "7 / 20 == 35 / 100",
+        "7 / 20 == 0.35"
+      ],
+      "steps": [
+        {
+          "work": "7/20 means 7 parts out of 20 equal parts.",
+          "workEs": "7/20 significa 7 partes de 20 partes iguales."
+        },
+        {
+          "work": "A percent tells how many parts out of 100.",
+          "workEs": "Un porcentaje dice cuántas partes de 100."
+        },
+        {
+          "work": "The top number is 7, so 7/20 is 7 out of 100.",
+          "workEs": "El número de arriba es 7, así que 7/20 es 7 de 100."
+        },
+        {
+          "work": "So 7/20 is 0.07, which is 7%.",
+          "workEs": "Entonces 7/20 es 0.07, o sea 7%."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "This reads the fraction correctly.",
+        "That is the meaning of percent.",
+        null,
+        "0.07 and 7% do match each other. They come from the step before."
+      ],
+      "stepHelpEs": [
+        "Esto lee bien la fracción.",
+        "Ese es el significado de porcentaje.",
+        null,
+        "0.07 y 7% sí son iguales entre sí. Vienen del paso anterior."
+      ],
+      "why": "The top number is the percent only when the bottom number is 100. With 20 parts, each part is 5 hundredths.",
+      "whyEs": "El número de arriba es el porcentaje solo cuando el de abajo es 100. Con 20 partes, cada parte son 5 centésimas.",
+      "fixed": "7/20 = 35/100 = 0.35, which is 35%.",
+      "fixedEs": "7/20 = 35/100 = 0.35, o sea 35%.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Fraction",
+          "Decimal",
+          "Percent"
+        ],
+        "rows": [
+          [
+            "7/20",
+            0.35,
+            "35%"
+          ],
+          [
+            "35/100",
+            0.35,
+            "35%"
+          ]
+        ]
+      },
+      "modelNote": "Both rows name the same amount.",
+      "modelNoteEs": "Las dos filas nombran la misma cantidad.",
+      "repair": {
+        "prompt": "Repair step 3. Which fraction has a denominator of 100 and is equal to 7/20?",
+        "promptEs": "Arregla el paso 3. ¿Qué fracción tiene denominador 100 y es igual a 7/20?",
+        "choices": [
+          "7/100",
+          "87/100",
+          "35/100"
+        ],
+        "choicesEs": [
+          "7/100",
+          "87/100",
+          "35/100"
+        ],
+        "correct": 2,
+        "verify": "7 / 20",
+        "feedback": [
+          "Only the bottom number changed, so the value changed.",
+          "Adding 80 to the top and the bottom does not keep the same value.",
+          ""
+        ],
+        "feedbackEs": [
+          "Solo cambió el número de abajo, así que cambió el valor.",
+          "Sumar 80 arriba y abajo no mantiene el mismo valor.",
+          ""
+        ],
+        "hints": [
+          "What number times 20 makes 100?",
+          "Multiply the top and the bottom by 5."
+        ],
+        "hintsEs": [
+          "¿Qué número por 20 da 100?",
+          "Multiplica arriba y abajo por 5."
+        ],
+        "explanation": "20 × 5 = 100 and 7 × 5 = 35, so 7/20 = 35/100.",
+        "explanationEs": "20 × 5 = 100 y 7 × 5 = 35, así que 7/20 = 35/100."
+      },
+      "explain": {
+        "prompt": "How can a benchmark fraction show that 7% is too small?",
+        "promptEs": "¿Cómo muestra una fracción de referencia que 7% es muy poco?",
+        "frame": "7/20 is close to ___, but 7% is close to ___.",
+        "frameEs": "7/20 está cerca de ___, pero 7% está cerca de ___.",
+        "words": [
+          "equivalent",
+          "denominator",
+          "benchmark"
+        ],
+        "wordsEs": [
+          "equivalente",
+          "denominador",
+          "referencia"
+        ]
+      },
+      "transfer": {
+        "prompt": "A jar of paint is 3/4 full. Write that amount as a decimal.",
+        "promptEs": "Un frasco de pintura está lleno hasta 3/4. Escribe esa cantidad como decimal.",
+        "figure": {
+          "t": "bar1",
+          "n": 3,
+          "d": 4
+        },
+        "answer": "0.75",
+        "verify": "3 / 4",
+        "hints": [
+          "Change the fraction to hundredths.",
+          "What number times 4 makes 100?"
+        ],
+        "hintsEs": [
+          "Cambia la fracción a centésimas.",
+          "¿Qué número por 4 da 100?"
+        ],
+        "explanation": "3/4 = 75/100 = 0.75.",
+        "explanationEs": "3/4 = 75/100 = 0.75.",
+        "mistake": {
+          "answer": "0.03",
+          "feedback": "0.03 treats the 3 as 3 hundredths. The bottom number is 4, not 100.",
+          "feedbackEs": "0.03 trata el 3 como 3 centésimas. El número de abajo es 4, no 100."
+        }
+      }
+    },
+    {
+      "id": "4-2-b",
+      "lesson": "4-2",
+      "level": 1,
+      "trap": "equiv-forms-compared-unconverted",
+      "who": "Orla",
+      "title": "Who has finished the most?",
+      "titleEs": "¿Quién ha terminado más?",
+      "problem": "Three students work on posters of the same size. Lumo has finished 0.7, Fenn 65% and Sable 3/4. What is the greatest amount finished?",
+      "problemEs": "Tres estudiantes hacen carteles del mismo tamaño. Lumo ha terminado 0.7, Fenn 65% y Sable 3/4. ¿Cuál es la mayor cantidad terminada?",
+      "figure": {
+        "t": "table",
+        "hd": [
+          "Student",
+          "Finished"
+        ],
+        "rows": [
+          [
+            "Lumo",
+            "0.7"
+          ],
+          [
+            "Fenn",
+            "65%"
+          ],
+          [
+            "Sable",
+            "3/4"
+          ]
+        ]
+      },
+      "answer": "3/4",
+      "verify": "max(0.7, 65%, 3/4)",
+      "studentAnswer": "65%",
+      "checks": [
+        "3/4 > 0.7",
+        "0.7 > 65%"
+      ],
+      "steps": [
+        {
+          "work": "The three amounts are 0.7, 65% and 3/4.",
+          "workEs": "Las tres cantidades son 0.7, 65% y 3/4."
+        },
+        {
+          "work": "To find the greatest, I compare the numbers I see: 0.7, 65 and 3.",
+          "workEs": "Para hallar la mayor, comparo los números que veo: 0.7, 65 y 3."
+        },
+        {
+          "work": "65 is much bigger than 0.7 and 3.",
+          "workEs": "65 es mucho más grande que 0.7 y 3."
+        },
+        {
+          "work": "So 65% is the greatest amount.",
+          "workEs": "Entonces 65% es la mayor cantidad."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "All three amounts are copied correctly.",
+        null,
+        "65 is greater than those two numbers. The comparison was set up one step earlier.",
+        "This follows from the numbers compared before."
+      ],
+      "stepHelpEs": [
+        "Las tres cantidades están bien copiadas.",
+        null,
+        "65 sí es mayor que esos dos números. La comparación se planteó en el paso anterior.",
+        "Esto sale de los números comparados antes."
+      ],
+      "why": "0.7, 65% and 3/4 are written in different forms. The digits can be compared only after all three are in the same form.",
+      "whyEs": "0.7, 65% y 3/4 están escritas en formas diferentes. Las cifras solo se comparan cuando las tres están en la misma forma.",
+      "fixed": "0.7 is 70% and 3/4 is 75%. The greatest is 3/4, which is 75%.",
+      "fixedEs": "0.7 es 70% y 3/4 es 75%. La mayor es 3/4, o sea 75%.",
+      "model": {
+        "t": "nline",
+        "min": 0.5,
+        "max": 1,
+        "step": 0.05,
+        "marks": [
+          {
+            "v": 0.65,
+            "l": "65%"
+          },
+          {
+            "v": 0.7,
+            "l": "0.7"
+          },
+          {
+            "v": 0.75,
+            "l": "3/4"
+          }
+        ]
+      },
+      "modelNote": "On one number line, 3/4 is farthest to the right.",
+      "modelNoteEs": "En una misma recta numérica, 3/4 está más a la derecha.",
+      "repair": {
+        "prompt": "Repair step 2. What should you do before you compare?",
+        "promptEs": "Arregla el paso 2. ¿Qué debes hacer antes de comparar?",
+        "choices": [
+          "Write all three amounts in the same form",
+          "Compare only the first digit of each amount",
+          "Add the three amounts together"
+        ],
+        "choicesEs": [
+          "Escribir las tres cantidades en la misma forma",
+          "Comparar solo la primera cifra de cada cantidad",
+          "Sumar las tres cantidades"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "A first digit can stand for tenths, hundredths or a count of fourths.",
+          "A total does not tell which amount is greatest."
+        ],
+        "feedbackEs": [
+          "",
+          "Una primera cifra puede representar décimas, centésimas o una cantidad de cuartos.",
+          "Un total no dice qué cantidad es la mayor."
+        ],
+        "hints": [
+          "Are the three amounts written the same way?",
+          "Try writing each one as a percent."
+        ],
+        "hintsEs": [
+          "¿Las tres cantidades están escritas de la misma manera?",
+          "Intenta escribir cada una como porcentaje."
+        ],
+        "explanation": "In percent form the amounts are 70%, 65% and 75%.",
+        "explanationEs": "En forma de porcentaje las cantidades son 70%, 65% y 75%."
+      },
+      "explain": {
+        "prompt": "Why can a bigger-looking number stand for a smaller amount?",
+        "promptEs": "¿Por qué un número que parece más grande puede representar una cantidad menor?",
+        "frame": "65 looks bigger than 0.7, but 65% means ___, so ___.",
+        "frameEs": "65 parece mayor que 0.7, pero 65% significa ___, así que ___.",
+        "words": [
+          "percent",
+          "decimal",
+          "same form"
+        ],
+        "wordsEs": [
+          "porcentaje",
+          "decimal",
+          "misma forma"
+        ]
+      },
+      "transfer": {
+        "prompt": "Three cups of the same size are partly full: 2/5 full, 0.45 full and 38% full. Which cup has the least water?",
+        "promptEs": "Tres vasos del mismo tamaño tienen agua: uno está lleno hasta 2/5, otro hasta 0.45 y otro hasta 38%. ¿Qué vaso tiene menos agua?",
+        "choices": [
+          "The 2/5 cup",
+          "The 0.45 cup",
+          "The 38% cup"
+        ],
+        "choicesEs": [
+          "El vaso de 2/5",
+          "El vaso de 0.45",
+          "El vaso de 38%"
+        ],
+        "correct": 2,
+        "feedback": [
+          "2/5 is 40%, which is more than 38%.",
+          "0.45 is 45%. It is the fullest cup, although its digits look small.",
+          ""
+        ],
+        "feedbackEs": [
+          "2/5 es 40%, que es más que 38%.",
+          "0.45 es 45%. Es el vaso más lleno, aunque sus cifras parezcan pequeñas.",
+          ""
+        ],
+        "hints": [
+          "Write all three as percents.",
+          "2/5 is the same as 4 tenths."
+        ],
+        "hintsEs": [
+          "Escribe las tres como porcentajes.",
+          "2/5 es lo mismo que 4 décimas."
+        ],
+        "explanation": "The cups are 40%, 45% and 38% full, so the 38% cup has the least.",
+        "explanationEs": "Los vasos están al 40%, 45% y 38%, así que el de 38% tiene menos."
+      }
+    },
+    {
+      "id": "4-3-a",
+      "lesson": "4-3",
+      "level": 1,
+      "trap": "pest-benchmark-percent-mixed",
+      "who": "Wren",
+      "title": "About how much is the deposit?",
+      "titleEs": "¿Cuánto es el depósito, más o menos?",
+      "problem": "A bike costs $198. A store asks for a 20% deposit. Round the price to $200 and use 10% to estimate the deposit, in dollars.",
+      "problemEs": "Una bicicleta cuesta $198. La tienda pide un depósito del 20%. Redondea el precio a $200 y usa el 10% para estimar el depósito, en dólares.",
+      "answer": "40",
+      "verify": "200 / 10 * 2",
+      "studentAnswer": "4",
+      "checks": [
+        "200 / 10 == 20",
+        "20 * 2 == 40"
+      ],
+      "steps": [
+        {
+          "work": "I round $198 to $200.",
+          "workEs": "Redondeo $198 a $200."
+        },
+        {
+          "work": "To find 10% of $200, I divide by 100 and get $2.",
+          "workEs": "Para hallar el 10% de $200, divido entre 100 y obtengo $2."
+        },
+        {
+          "work": "20% is two 10% parts, so 2 × 2 = 4.",
+          "workEs": "20% son dos partes de 10%, así que 2 × 2 = 4."
+        },
+        {
+          "work": "The deposit is about $4.",
+          "workEs": "El depósito es de unos $4."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "$200 is close to $198 and easy to use.",
+        null,
+        "Two parts of 10% make 20%. This idea is correct.",
+        "This reports the result from the step before."
+      ],
+      "stepHelpEs": [
+        "$200 está cerca de $198 y es fácil de usar.",
+        null,
+        "Dos partes de 10% forman 20%. Esta idea es correcta.",
+        "Esto informa el resultado del paso anterior."
+      ],
+      "why": "10% is one tenth, so you divide by 10. Dividing by 100 finds 1%.",
+      "whyEs": "10% es un décimo, así que se divide entre 10. Dividir entre 100 halla el 1%.",
+      "fixed": "10% of $200 is $20, and 2 × 20 = 40. The deposit is about $40.",
+      "fixedEs": "El 10% de $200 es $20, y 2 × 20 = 40. El depósito es de unos $40.",
+      "model": {
+        "t": "tape",
+        "parts": [
+          {
+            "v": 20
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 20
+          },
+          {
+            "v": 20
+          }
+        ],
+        "total": "200 dollars"
+      },
+      "modelNote": "Ten equal parts make 100%. Each part is $20, so two parts are $40.",
+      "modelNoteEs": "Diez partes iguales forman el 100%. Cada parte es $20, así que dos partes son $40.",
+      "repair": {
+        "prompt": "Repair step 2. What is 10% of $200?",
+        "promptEs": "Arregla el paso 2. ¿Cuál es el 10% de $200?",
+        "choices": [
+          "$2",
+          "$20",
+          "$190"
+        ],
+        "choicesEs": [
+          "$2",
+          "$20",
+          "$190"
+        ],
+        "correct": 1,
+        "feedback": [
+          "$2 is 1% of $200.",
+          "",
+          "This takes away 10 dollars. 10% is one of ten equal parts."
+        ],
+        "feedbackEs": [
+          "$2 es el 1% de $200.",
+          "",
+          "Esto quita 10 dólares. El 10% es una de diez partes iguales."
+        ],
+        "hints": [
+          "How many groups of 10% make 100%?",
+          "Split $200 into 10 equal parts."
+        ],
+        "hintsEs": [
+          "¿Cuántos grupos de 10% forman 100%?",
+          "Divide $200 en 10 partes iguales."
+        ],
+        "explanation": "$200 ÷ 10 = $20.",
+        "explanationEs": "$200 ÷ 10 = $20."
+      },
+      "explain": {
+        "prompt": "How are 1% and 10% of a number different?",
+        "promptEs": "¿En qué se diferencian el 1% y el 10% de un número?",
+        "frame": "To find 10% I divide by ___, but to find 1% I divide by ___.",
+        "frameEs": "Para hallar el 10% divido entre ___, pero para el 1% divido entre ___.",
+        "words": [
+          "benchmark",
+          "tenth",
+          "estimate"
+        ],
+        "wordsEs": [
+          "referencia",
+          "décimo",
+          "estimación"
+        ]
+      },
+      "transfer": {
+        "prompt": "A school has 802 students. About 30% of them ride the bus. Round to 800. About how many students ride the bus?",
+        "promptEs": "Una escuela tiene 802 estudiantes. Cerca del 30% va en autobús. Redondea a 800. ¿Cuántos estudiantes van en autobús, más o menos?",
+        "answer": "240",
+        "verify": "800 / 10 * 3",
+        "hints": [
+          "Find 10% of 800 first.",
+          "30% is three parts of 10%."
+        ],
+        "hintsEs": [
+          "Primero halla el 10% de 800.",
+          "30% son tres partes de 10%."
+        ],
+        "explanation": "10% of 800 is 80, and 3 × 80 = 240 students.",
+        "explanationEs": "El 10% de 800 es 80, y 3 × 80 = 240 estudiantes.",
+        "mistake": {
+          "answer": "24",
+          "feedback": "24 comes from dividing by 100 for 10%. Divide 800 by 10.",
+          "feedbackEs": "24 sale de dividir entre 100 para el 10%. Divide 800 entre 10."
+        }
+      }
+    },
+    {
+      "id": "4-3-b",
+      "lesson": "4-3",
+      "level": 2,
+      "trap": "pest-rounding-direction-ignored",
+      "who": "Lumo",
+      "title": "Is the estimate high or low?",
+      "titleEs": "¿La estimación es alta o baja?",
+      "problem": "A jacket costs $41 and is 26% off. You estimate the discount with 25% of $40, which is $10. Is the real discount more or less than $10?",
+      "problemEs": "Una chaqueta cuesta $41 y tiene 26% de descuento. Estimas el descuento con el 25% de $40, que es $10. ¿El descuento real es más o menos que $10?",
+      "studentAnswer": "less than $10",
+      "studentAnswerEs": "menos de $10",
+      "checks": [
+        "26% * 41 > 10",
+        "25% * 40 == 10"
+      ],
+      "steps": [
+        {
+          "work": "I changed 26% to 25% and $41 to $40.",
+          "workEs": "Cambié 26% por 25% y $41 por $40."
+        },
+        {
+          "work": "25% is one fourth, and one fourth of $40 is $10.",
+          "workEs": "25% es un cuarto, y un cuarto de $40 es $10."
+        },
+        {
+          "work": "Rounding always makes numbers bigger, so $10 is too high.",
+          "workEs": "Redondear siempre agranda los números, así que $10 es demasiado."
+        },
+        {
+          "work": "The real discount is less than $10.",
+          "workEs": "El descuento real es menor que $10."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "These are the friendly numbers in the estimate.",
+        "$40 ÷ 4 = $10. The estimate is calculated correctly.",
+        null,
+        "This conclusion only follows the idea about rounding."
+      ],
+      "stepHelpEs": [
+        "Estos son los números fáciles de la estimación.",
+        "$40 ÷ 4 = $10. La estimación está bien calculada.",
+        null,
+        "Esta conclusión solo sigue la idea sobre el redondeo."
+      ],
+      "why": "Rounding can go up or down. Here both numbers went down, so the estimate is smaller than the real discount.",
+      "whyEs": "Al redondear se puede subir o bajar. Aquí los dos números bajaron, así que la estimación es menor que el descuento real.",
+      "fixed": "26% is more than 25% and $41 is more than $40. The real discount is more than $10.",
+      "fixedEs": "26% es más que 25% y $41 es más que $40. El descuento real es mayor que $10.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Value",
+          "Percent",
+          "Price"
+        ],
+        "rows": [
+          [
+            "Real",
+            "26%",
+            "$41"
+          ],
+          [
+            "Estimate",
+            "25%",
+            "$40"
+          ],
+          [
+            "Change",
+            "down",
+            "down"
+          ]
+        ]
+      },
+      "modelNote": "Both numbers in the estimate are smaller than the real ones.",
+      "modelNoteEs": "Los dos números de la estimación son menores que los reales.",
+      "repair": {
+        "prompt": "Repair step 3. Both 26% and $41 were rounded down. What does that mean?",
+        "promptEs": "Arregla el paso 3. Tanto 26% como $41 se redondearon hacia abajo. ¿Qué significa?",
+        "choices": [
+          "The real discount is more than $10.",
+          "The real discount is less than $10.",
+          "The real discount is exactly $10."
+        ],
+        "choicesEs": [
+          "El descuento real es mayor que $10.",
+          "El descuento real es menor que $10.",
+          "El descuento real es exactamente $10."
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "Smaller numbers give a smaller estimate, so the real amount is larger.",
+          "An estimate with changed numbers is not exact here."
+        ],
+        "feedbackEs": [
+          "",
+          "Con números menores sale una estimación menor, así que la cantidad real es mayor.",
+          "Una estimación con números cambiados no es exacta aquí."
+        ],
+        "hints": [
+          "Compare each rounded number with the real number.",
+          "You took a smaller percent of a smaller price."
+        ],
+        "hintsEs": [
+          "Compara cada número redondeado con el real.",
+          "Tomaste un porcentaje menor de un precio menor."
+        ],
+        "explanation": "A smaller percent of a smaller price is less than the real discount.",
+        "explanationEs": "Un porcentaje menor de un precio menor es menos que el descuento real."
+      },
+      "explain": {
+        "prompt": "How can you tell if an estimate is high or low without finding the exact value?",
+        "promptEs": "¿Cómo sabes si una estimación es alta o baja sin hallar el valor exacto?",
+        "frame": "The estimate is ___ because I rounded ___.",
+        "frameEs": "La estimación es ___ porque redondeé ___.",
+        "words": [
+          "round up",
+          "round down",
+          "compatible numbers"
+        ],
+        "wordsEs": [
+          "redondear hacia arriba",
+          "redondear hacia abajo",
+          "números compatibles"
+        ]
+      },
+      "transfer": {
+        "prompt": "Nova estimates 19% of $298 as 20% of $300, which is $60. Without multiplying exactly, what can you say about the real amount?",
+        "promptEs": "Nova estima el 19% de $298 como el 20% de $300, que es $60. Sin multiplicar exactamente, ¿qué puedes decir de la cantidad real?",
+        "choices": [
+          "It is more than $60.",
+          "It is less than $60.",
+          "It is exactly $60."
+        ],
+        "choicesEs": [
+          "Es mayor que $60.",
+          "Es menor que $60.",
+          "Es exactamente $60."
+        ],
+        "correct": 1,
+        "feedback": [
+          "Both rounded numbers are bigger than the real ones.",
+          "",
+          "The numbers were changed, so this is an estimate."
+        ],
+        "feedbackEs": [
+          "Los dos números redondeados son mayores que los reales.",
+          "",
+          "Los números se cambiaron, así que es una estimación."
+        ],
+        "hints": [
+          "Did 19% go up or down to 20%?",
+          "Did $298 go up or down to $300?"
+        ],
+        "hintsEs": [
+          "¿El 19% subió o bajó a 20%?",
+          "¿Los $298 subieron o bajaron a $300?"
+        ],
+        "explanation": "Both numbers were rounded up, so the estimate of $60 is higher than the real amount.",
+        "explanationEs": "Los dos números se redondearon hacia arriba, así que la estimación de $60 es mayor que la cantidad real."
+      }
+    },
+    {
+      "id": "4-4-a",
+      "lesson": "4-4",
+      "level": 1,
+      "trap": "pof-compared-percents-only",
+      "who": "Fenn",
+      "title": "Which shirt saves more?",
+      "titleEs": "¿Qué camisa ahorra más?",
+      "problem": "Shirt A costs $30 and is 40% off. Shirt B costs $60 and is 25% off. One of these discounts takes off more money. How many dollars does it take off?",
+      "problemEs": "La camisa A cuesta $30 con 40% de descuento. La camisa B cuesta $60 con 25% de descuento. Uno de estos descuentos quita más dinero. ¿Cuántos dólares quita?",
+      "figure": {
+        "t": "table",
+        "hd": [
+          "Shirt",
+          "Price",
+          "Discount"
+        ],
+        "rows": [
+          [
+            "A",
+            "$30",
+            "40% off"
+          ],
+          [
+            "B",
+            "$60",
+            "25% off"
+          ]
+        ]
+      },
+      "answer": "15",
+      "verify": "max(40% * 30, 25% * 60)",
+      "studentAnswer": "12",
+      "checks": [
+        "40% * 30 == 12",
+        "25% * 60 == 15",
+        "15 > 12"
+      ],
+      "steps": [
+        {
+          "work": "A bigger percent off always takes off more money.",
+          "workEs": "Un porcentaje de descuento mayor siempre quita más dinero."
+        },
+        {
+          "work": "40% is greater than 25%.",
+          "workEs": "40% es mayor que 25%."
+        },
+        {
+          "work": "So the discount on Shirt A takes off more money.",
+          "workEs": "Entonces el descuento de la camisa A quita más dinero."
+        },
+        {
+          "work": "40% of $30 is $12, so the most money off is $12.",
+          "workEs": "El 40% de $30 es $12, así que lo máximo que se descuenta es $12."
+        }
+      ],
+      "errorStep": 0,
+      "stepHelp": [
+        null,
+        "The comparison of the two percents is correct.",
+        "This only applies the rule from the start.",
+        "40% of $30 is $12. The shirt was chosen earlier."
+      ],
+      "stepHelpEs": [
+        null,
+        "La comparación de los dos porcentajes es correcta.",
+        "Esto solo aplica la regla del principio.",
+        "El 40% de $30 es $12. La camisa se eligió antes."
+      ],
+      "why": "A percent is taken from a price. A smaller percent of a larger price can be more money.",
+      "whyEs": "Un porcentaje se toma de un precio. Un porcentaje menor de un precio mayor puede ser más dinero.",
+      "fixed": "40% of $30 is $12. 25% of $60 is $15. Shirt B takes off more: $15.",
+      "fixedEs": "El 40% de $30 es $12. El 25% de $60 es $15. La camisa B quita más: $15.",
+      "model": {
+        "t": "tape",
+        "rows": [
+          {
+            "label": "Shirt A",
+            "parts": [
+              {
+                "v": 12,
+                "l": "off"
+              },
+              {
+                "v": 18,
+                "l": "pay"
+              }
+            ]
+          },
+          {
+            "label": "Shirt B",
+            "parts": [
+              {
+                "v": 15,
+                "l": "off"
+              },
+              {
+                "v": 45,
+                "l": "pay"
+              }
+            ]
+          }
+        ]
+      },
+      "modelNote": "The bars use one scale. The money off is 12 dollars for A and 15 dollars for B.",
+      "modelNoteEs": "Las barras usan una misma escala. El descuento es 12 dólares en A y 15 dólares en B.",
+      "repair": {
+        "prompt": "Repair step 1. What do you need besides the percent to compare the money off?",
+        "promptEs": "Arregla el paso 1. ¿Qué necesitas además del porcentaje para comparar el dinero descontado?",
+        "choices": [
+          "The color of each shirt",
+          "The price that each percent is taken from",
+          "Nothing, because the percent is enough"
+        ],
+        "choicesEs": [
+          "El color de cada camisa",
+          "El precio del que se toma cada porcentaje",
+          "Nada, porque el porcentaje basta"
+        ],
+        "correct": 1,
+        "feedback": [
+          "The color does not change the amount of money.",
+          "",
+          "The two prices are different, so the percent alone is not enough."
+        ],
+        "feedbackEs": [
+          "El color no cambia la cantidad de dinero.",
+          "",
+          "Los dos precios son distintos, así que el porcentaje solo no basta."
+        ],
+        "hints": [
+          "A percent of what?",
+          "The two shirts do not cost the same."
+        ],
+        "hintsEs": [
+          "¿Un porcentaje de qué?",
+          "Las dos camisas no cuestan lo mismo."
+        ],
+        "explanation": "Each percent is taken from its own price, so you need both prices.",
+        "explanationEs": "Cada porcentaje se toma de su propio precio, así que necesitas los dos precios."
+      },
+      "explain": {
+        "prompt": "When would the bigger percent always mean more money off?",
+        "promptEs": "¿Cuándo un porcentaje mayor siempre significaría más dinero de descuento?",
+        "frame": "The bigger percent takes off more when the prices are ___ because ___.",
+        "frameEs": "El porcentaje mayor quita más cuando los precios son ___ porque ___.",
+        "words": [
+          "percent",
+          "price",
+          "whole"
+        ],
+        "wordsEs": [
+          "porcentaje",
+          "precio",
+          "todo"
+        ]
+      },
+      "transfer": {
+        "prompt": "Rio earned 90% on a quiz worth 20 points and 60% on a test worth 40 points. Rio earned more points on one of them. How many points did Rio earn on that one?",
+        "promptEs": "Rio sacó 90% en una prueba corta de 20 puntos y 60% en un examen de 40 puntos. En una de las dos, Rio ganó más puntos. ¿Cuántos puntos ganó en esa?",
+        "answer": "24",
+        "verify": "max(90% * 20, 60% * 40)",
+        "hints": [
+          "Find the points for each score.",
+          "Find 90% of 20 and 60% of 40."
+        ],
+        "hintsEs": [
+          "Halla los puntos de cada puntuación.",
+          "Halla el 90% de 20 y el 60% de 40."
+        ],
+        "explanation": "90% of 20 is 18 points. 60% of 40 is 24 points.",
+        "explanationEs": "El 90% de 20 es 18 puntos. El 60% de 40 es 24 puntos.",
+        "mistake": {
+          "answer": "18",
+          "feedback": "18 comes from picking the bigger percent. Find the points for both.",
+          "feedbackEs": "18 sale de elegir el porcentaje mayor. Halla los puntos de los dos."
+        }
+      }
+    },
+    {
+      "id": "4-4-b",
+      "lesson": "4-4",
+      "level": 2,
+      "trap": "pof-second-percent-from-original",
+      "who": "Zorin",
+      "title": "A sale and a coupon",
+      "titleEs": "Una rebaja y un cupón",
+      "problem": "Headphones cost $80 and are 25% off. Then a coupon takes 10% off the sale price. What is the final price, in dollars?",
+      "problemEs": "Unos audífonos cuestan $80 y tienen 25% de descuento. Después un cupón quita el 10% del precio rebajado. ¿Cuál es el precio final, en dólares?",
+      "answer": "54",
+      "verify": "80 * 75% * 90%",
+      "studentAnswer": "52",
+      "checks": [
+        "80 - 20 == 60",
+        "60 - 6 == 54"
+      ],
+      "steps": [
+        {
+          "work": "25% of $80 is $20.",
+          "workEs": "El 25% de $80 es $20."
+        },
+        {
+          "work": "The sale price is $80 − $20 = $60.",
+          "workEs": "El precio rebajado es $80 − $20 = $60."
+        },
+        {
+          "work": "The coupon is 10% of $80, so it takes off $8.",
+          "workEs": "El cupón es el 10% de $80, así que quita $8."
+        },
+        {
+          "work": "The final price is $60 − $8 = $52.",
+          "workEs": "El precio final es $60 − $8 = $52."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "One fourth of $80 is $20. This is correct.",
+        "The first discount is taken off correctly.",
+        null,
+        "The subtraction is correct. It uses the coupon amount from before."
+      ],
+      "stepHelpEs": [
+        "Un cuarto de $80 es $20. Esto es correcto.",
+        "El primer descuento está bien restado.",
+        null,
+        "La resta es correcta. Usa la cantidad del cupón de antes."
+      ],
+      "why": "The coupon applies to the sale price, $60. After the first discount, the whole for the coupon is $60, not $80.",
+      "whyEs": "El cupón se aplica al precio rebajado, $60. Después del primer descuento, el todo para el cupón es $60, no $80.",
+      "fixed": "10% of $60 is $6. The final price is $60 − $6 = $54.",
+      "fixedEs": "El 10% de $60 es $6. El precio final es $60 − $6 = $54.",
+      "model": {
+        "t": "table",
+        "hd": [
+          "Step",
+          "Money off",
+          "Price"
+        ],
+        "rows": [
+          [
+            "Start",
+            0,
+            80
+          ],
+          [
+            "25% of 80",
+            20,
+            60
+          ],
+          [
+            "10% of 60",
+            6,
+            54
+          ]
+        ]
+      },
+      "modelNote": "Each percent uses the price in the row above it.",
+      "modelNoteEs": "Cada porcentaje usa el precio de la fila de arriba.",
+      "repair": {
+        "prompt": "Repair step 3. How many dollars does the coupon take off?",
+        "promptEs": "Arregla el paso 3. ¿Cuántos dólares quita el cupón?",
+        "answer": "6",
+        "verify": "10% * 60",
+        "hints": [
+          "Which price does the coupon use?",
+          "Find 10% of the sale price."
+        ],
+        "hintsEs": [
+          "¿Qué precio usa el cupón?",
+          "Halla el 10% del precio rebajado."
+        ],
+        "explanation": "10% of $60 is $6.",
+        "explanationEs": "El 10% de $60 es $6."
+      },
+      "explain": {
+        "prompt": "Why is 25% off and then 10% off not the same as 35% off?",
+        "promptEs": "¿Por qué 25% de descuento y luego 10% no es lo mismo que 35% de descuento?",
+        "frame": "The second percent is taken from ___, which is ___ than the first price.",
+        "frameEs": "El segundo porcentaje se toma de ___, que es ___ que el primer precio.",
+        "words": [
+          "sale price",
+          "discount",
+          "whole"
+        ],
+        "wordsEs": [
+          "precio rebajado",
+          "descuento",
+          "todo"
+        ]
+      },
+      "transfer": {
+        "prompt": "A game club has 200 members. First, 20% of the members leave. Later, 10% of the members who are still there leave. How many members are left?",
+        "promptEs": "Un club de juegos tiene 200 miembros. Primero se va el 20% de los miembros. Más tarde se va el 10% de los que quedan. ¿Cuántos miembros quedan?",
+        "answer": "144",
+        "verify": "200 * 80% * 90%",
+        "hints": [
+          "Find how many members are left after the first group leaves.",
+          "Take 10% of that new number."
+        ],
+        "hintsEs": [
+          "Halla cuántos miembros quedan después de que se va el primer grupo.",
+          "Toma el 10% de ese nuevo número."
+        ],
+        "explanation": "200 − 40 = 160, then 10% of 160 is 16, and 160 − 16 = 144.",
+        "explanationEs": "200 − 40 = 160, luego el 10% de 160 es 16, y 160 − 16 = 144.",
+        "mistake": {
+          "answer": "140",
+          "feedback": "140 takes both percents from 200. The second percent is of the members still there.",
+          "feedbackEs": "140 toma los dos porcentajes de 200. El segundo porcentaje es de los que quedan."
+        }
+      }
+    },
+    {
+      "id": "4-5-a",
+      "lesson": "4-5",
+      "level": 1,
+      "trap": "whole-percent-taken-of-part",
+      "who": "Juno",
+      "title": "How big is the club?",
+      "titleEs": "¿Qué tan grande es el club?",
+      "problem": "24 students in a club chose soccer. That is 60% of the club. How many students are in the club?",
+      "problemEs": "24 estudiantes de un club eligieron fútbol. Eso es el 60% del club. ¿Cuántos estudiantes hay en el club?",
+      "figure": {
+        "t": "dnl",
+        "top": {
+          "label": "Students",
+          "vals": [
+            0,
+            null,
+            null,
+            24,
+            null,
+            null
+          ]
+        },
+        "bottom": {
+          "label": "Percent",
+          "vals": [
+            "0%",
+            "20%",
+            "40%",
+            "60%",
+            "80%",
+            "100%"
+          ]
+        }
+      },
+      "answer": "40",
+      "verify": "24 / 60%",
+      "studentAnswer": "14.4",
+      "checks": [
+        "60% * 40 == 24",
+        "40 > 24"
+      ],
+      "steps": [
+        {
+          "work": "The 24 students are the ones who chose soccer, and they are 60% of the club.",
+          "workEs": "Los 24 estudiantes son quienes eligieron fútbol, y son el 60% del club."
+        },
+        {
+          "work": "To find the whole club, I take 60% of 24.",
+          "workEs": "Para hallar todo el club, tomo el 60% de 24."
+        },
+        {
+          "work": "0.6 × 24 = 14.4.",
+          "workEs": "0.6 × 24 = 14.4."
+        },
+        {
+          "work": "The club has 14.4 students.",
+          "workEs": "El club tiene 14.4 estudiantes."
+        }
+      ],
+      "errorStep": 1,
+      "stepHelp": [
+        "24 goes with 60%. This is correct.",
+        null,
+        "The multiplication is correct. It answers a different question.",
+        "This reports the product from the step before."
+      ],
+      "stepHelpEs": [
+        "24 va con 60%. Esto es correcto.",
+        null,
+        "La multiplicación está bien. Responde otra pregunta.",
+        "Esto informa el producto del paso anterior."
+      ],
+      "why": "24 is already the 60% part. The whole is the unknown number whose 60% is 24, so it must be greater than 24.",
+      "whyEs": "24 ya es la parte del 60%. El todo es el número desconocido cuyo 60% es 24, así que debe ser mayor que 24.",
+      "fixed": "0.6 × n = 24, so n = 24 ÷ 0.6 = 40 students.",
+      "fixedEs": "0.6 × n = 24, así que n = 24 ÷ 0.6 = 40 estudiantes.",
+      "model": {
+        "t": "dnl",
+        "top": {
+          "label": "Students",
+          "vals": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40
+          ]
+        },
+        "bottom": {
+          "label": "Percent",
+          "vals": [
+            "0%",
+            "20%",
+            "40%",
+            "60%",
+            "80%",
+            "100%"
+          ]
+        }
+      },
+      "modelNote": "Each jump of 20% is 8 students. 100% is 40 students.",
+      "modelNoteEs": "Cada salto de 20% son 8 estudiantes. El 100% son 40 estudiantes.",
+      "repair": {
+        "prompt": "Repair step 2. Which equation fits, where n is the number of students in the club?",
+        "promptEs": "Arregla el paso 2. ¿Qué ecuación corresponde, si n es el número de estudiantes del club?",
+        "choices": [
+          "0.6 × 24 = n",
+          "0.6 × n = 24",
+          "n + 0.6 = 24"
+        ],
+        "choicesEs": [
+          "0.6 × 24 = n",
+          "0.6 × n = 24",
+          "n + 0.6 = 24"
+        ],
+        "correct": 1,
+        "feedback": [
+          "This takes 60% of the soccer group. 24 is the part.",
+          "",
+          "A percent of a number is found by multiplying, not by adding."
+        ],
+        "feedbackEs": [
+          "Esto toma el 60% del grupo de fútbol. 24 es la parte.",
+          "",
+          "Un porcentaje de un número se halla multiplicando, no sumando."
+        ],
+        "hints": [
+          "60% of which number is 24?",
+          "The unknown number is the whole club."
+        ],
+        "hintsEs": [
+          "¿El 60% de qué número es 24?",
+          "El número desconocido es todo el club."
+        ],
+        "explanation": "60% of the club is 24, so 0.6 × n = 24.",
+        "explanationEs": "El 60% del club es 24, así que 0.6 × n = 24."
+      },
+      "explain": {
+        "prompt": "How do you decide if a number is the part or the whole?",
+        "promptEs": "¿Cómo decides si un número es la parte o el todo?",
+        "frame": "24 is the ___ because ___, so the whole must be ___.",
+        "frameEs": "24 es la ___ porque ___, así que el todo debe ser ___.",
+        "words": [
+          "part",
+          "whole",
+          "percent"
+        ],
+        "wordsEs": [
+          "parte",
+          "todo",
+          "porcentaje"
+        ]
+      },
+      "transfer": {
+        "prompt": "Rio has read 45 pages of a book. That is 30% of the book. How many pages does the book have?",
+        "promptEs": "Rio ha leído 45 páginas de un libro. Eso es el 30% del libro. ¿Cuántas páginas tiene el libro?",
+        "answer": "150",
+        "verify": "45 / 30%",
+        "hints": [
+          "45 pages is the part.",
+          "Find 10% first, then 100%."
+        ],
+        "hintsEs": [
+          "45 páginas es la parte.",
+          "Primero halla el 10% y después el 100%."
+        ],
+        "explanation": "10% is 45 ÷ 3 = 15 pages, so 100% is 15 × 10 = 150 pages.",
+        "explanationEs": "El 10% es 45 ÷ 3 = 15 páginas, así que el 100% es 15 × 10 = 150 páginas.",
+        "mistake": {
+          "answer": "13.5",
+          "feedback": "13.5 is 30% of 45. Here 45 is already the 30%.",
+          "feedbackEs": "13.5 es el 30% de 45. Aquí 45 ya es el 30%."
+        }
+      }
+    },
+    {
+      "id": "4-5-b",
+      "lesson": "4-5",
+      "level": 2,
+      "trap": "whole-percent-added-to-part",
+      "who": "Vee",
+      "title": "A full battery",
+      "titleEs": "Una batería llena",
+      "problem": "A phone has 36 minutes of battery left. That is 45% of a full charge. How many minutes does a full charge give?",
+      "problemEs": "A un teléfono le quedan 36 minutos de batería. Eso es el 45% de una carga completa. ¿Cuántos minutos da una carga completa?",
+      "answer": "80",
+      "verify": "36 / 45%",
+      "studentAnswer": "55.8",
+      "checks": [
+        "45% * 80 == 36",
+        "55% * 80 == 44",
+        "36 + 44 == 80"
+      ],
+      "steps": [
+        {
+          "work": "36 minutes is 45% of a full charge.",
+          "workEs": "36 minutos es el 45% de una carga completa."
+        },
+        {
+          "work": "A full charge is 100%, so 55% is missing.",
+          "workEs": "Una carga completa es el 100%, así que falta el 55%."
+        },
+        {
+          "work": "The missing time is 55% of 36, which is 19.8 minutes.",
+          "workEs": "El tiempo que falta es el 55% de 36, o sea 19.8 minutos."
+        },
+        {
+          "work": "A full charge is 36 + 19.8 = 55.8 minutes.",
+          "workEs": "Una carga completa es 36 + 19.8 = 55.8 minutos."
+        }
+      ],
+      "errorStep": 2,
+      "stepHelp": [
+        "The part and its percent are matched correctly.",
+        "100 − 45 = 55. This is correct.",
+        null,
+        "The addition is correct. It uses the missing time from before."
+      ],
+      "stepHelpEs": [
+        "La parte y su porcentaje están bien relacionados.",
+        "100 − 45 = 55. Esto es correcto.",
+        null,
+        "La suma está bien. Usa el tiempo que falta de antes."
+      ],
+      "why": "All the percents here are percents of the full charge. The missing 55% is 55% of the full charge, not 55% of 36 minutes.",
+      "whyEs": "Todos los porcentajes aquí son de la carga completa. El 55% que falta es el 55% de la carga completa, no el 55% de 36 minutos.",
+      "fixed": "0.45 × n = 36, so n = 36 ÷ 0.45 = 80 minutes.",
+      "fixedEs": "0.45 × n = 36, así que n = 36 ÷ 0.45 = 80 minutos.",
+      "model": {
+        "t": "tape",
+        "parts": [
+          {
+            "v": 36,
+            "l": "45% left"
+          },
+          {
+            "v": 44,
+            "l": "55% used"
+          }
+        ],
+        "total": "80 minutes"
+      },
+      "modelNote": "The full charge is 80 minutes. The 55% that is missing is 44 minutes.",
+      "modelNoteEs": "La carga completa es de 80 minutos. El 55% que falta son 44 minutos.",
+      "repair": {
+        "prompt": "Repair step 3. The missing 55% is 55% of what?",
+        "promptEs": "Arregla el paso 3. ¿El 55% que falta es el 55% de qué?",
+        "choices": [
+          "Of the full charge",
+          "Of the 36 minutes that are left",
+          "Of 45 minutes"
+        ],
+        "choicesEs": [
+          "De la carga completa",
+          "De los 36 minutos que quedan",
+          "De 45 minutos"
+        ],
+        "correct": 0,
+        "feedback": [
+          "",
+          "36 minutes is only the part that is left.",
+          "45 is a percent in this problem, not a number of minutes."
+        ],
+        "feedbackEs": [
+          "",
+          "36 minutos es solo la parte que queda.",
+          "45 es un porcentaje en este problema, no un número de minutos."
+        ],
+        "hints": [
+          "Find what 100% stands for in this story.",
+          "45% and 55% make one whole together."
+        ],
+        "hintsEs": [
+          "Halla qué representa el 100% en esta historia.",
+          "45% y 55% juntos forman un entero."
+        ],
+        "explanation": "Both 45% and 55% are parts of the same whole, the full charge.",
+        "explanationEs": "Tanto 45% como 55% son partes del mismo todo, la carga completa."
+      },
+      "explain": {
+        "prompt": "How can you check a whole that you found?",
+        "promptEs": "¿Cómo puedes comprobar un todo que hallaste?",
+        "frame": "I check by taking ___ of ___, and I should get ___.",
+        "frameEs": "Compruebo tomando el ___ de ___, y debo obtener ___.",
+        "words": [
+          "whole",
+          "part",
+          "check"
+        ],
+        "wordsEs": [
+          "todo",
+          "parte",
+          "comprobar"
+        ]
+      },
+      "transfer": {
+        "prompt": "A savings jar holds $18. That is 20% of the goal. How many dollars is the goal?",
+        "promptEs": "Una alcancía tiene $18. Eso es el 20% de la meta. ¿De cuántos dólares es la meta?",
+        "answer": "90",
+        "verify": "18 / 20%",
+        "hints": [
+          "$18 is 20% of the goal.",
+          "How many groups of 20% make 100%?"
+        ],
+        "hintsEs": [
+          "$18 es el 20% de la meta.",
+          "¿Cuántos grupos de 20% forman 100%?"
+        ],
+        "explanation": "5 groups of 20% make 100%, and 5 × 18 = 90 dollars.",
+        "explanationEs": "5 grupos de 20% forman 100%, y 5 × 18 = 90 dólares.",
+        "mistake": {
+          "answer": "32.4",
+          "feedback": "32.4 adds 80% of $18 to $18. The missing 80% is part of the goal, not of $18.",
+          "feedbackEs": "32.4 suma el 80% de $18 a $18. El 80% que falta es de la meta, no de $18."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+/* Student sheets and teacher key, on screen and on paper. */
+.sh-page, .sh-key { background: #fff; color: #24323f; border: 1px solid var(--ms-line); border-radius: var(--ms-radius); padding: 20px 26px; margin-block: 18px; max-width: 8.5in; }
+.sh-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; border-bottom: 2px solid #17324d; padding-bottom: 6px; font-weight: 700; }
+.sh-page h2, .sh-key h2 { font-size: 1.25rem; margin: 10px 0 4px; }
+.sh-page h3 { font-size: 1.05rem; margin: 14px 0 4px; }
+.sh-page p { margin-block: 4px; }
+.sh-steps li { margin-block: 3px; }
+.sh-lines span { display: block; height: 30px; border-bottom: 1px solid #8a96a3; }
+.sh-choices { list-style: none; padding: 0; margin: 4px 0; display: flex; flex-wrap: wrap; gap: 6px 28px; }
+.sh-box { display: inline-block; width: 14px; height: 14px; border: 2px solid #17324d; border-radius: 3px; vertical-align: -2px; }
+.sh-frame { font-style: italic; }
+.sh-words { font-size: 0.95rem; }
+.sh-page .ar-figure { max-width: 420px; }
+.sh-key dt { font-weight: 800; margin-top: 8px; }
+.sh-key dd { margin: 0; }
+@media print {
+  @page { margin: 0.55in; }
+  body.ms { background: #fff; }
+  .ms-hero, .sh-tools, .ewl-skip, [data-ewl-chrome] { display: none !important; }
+  #mw-root { padding: 0; max-width: none; font-size: 10.5pt; line-height: 1.3; }
+  .sh-page h2 { margin: 6px 0 2px; }
+  .sh-page h3 { margin: 8px 0 2px; }
+  .sh-page p { margin-block: 2px; }
+  .sh-page ol, .sh-page ul { margin-block: 2px; }
+  .sh-page .ar-figure { margin-block: 4px; }
+  .sh-page .ar-figure svg { max-height: 1.55in; }
+  .sh-page, .sh-key { border: 0; border-radius: 0; padding: 0; margin: 0; max-width: none; box-shadow: none; }
+  .sh-page + .sh-page { break-before: page; }
+  /* two languages need two pages: repair and the new problem start the second one */
+  body.ms-es .sh-part2 { break-before: page; }
+  /* two figures in the last two questions sit side by side so one language still fits one page */
+  body:not(.ms-es) .sh-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
+  .sh-key { break-inside: avoid; margin-bottom: 14pt; }
+  .sh-page h3 { break-after: avoid; }
+  .sh-lines span { height: 21px; }
+  .sh-page .ar-figure { max-width: 3.4in; }
+}
