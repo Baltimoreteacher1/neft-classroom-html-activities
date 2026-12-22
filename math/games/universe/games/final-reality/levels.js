@@ -105,14 +105,17 @@ const MAKE = {
   },
 };
 
-/** The numbers of ring `i` on its `go`-th deal. */
-export function deal(level, i, go) {
+/**
+ * The numbers of ring `i` on its `go`-th deal. `salt` is the link's ?seed (0 without one):
+ * it gives a class its own numbers from the first deal on.
+ */
+export function deal(level, i, go, salt = 0) {
   const base = LEVELS[level].stages[i];
-  if (!go) return JSON.parse(JSON.stringify(base));
-  const before = JSON.stringify(deal(level, i, go - 1));
+  if (!go && !salt) return JSON.parse(JSON.stringify(base));
+  const before = go ? JSON.stringify(deal(level, i, go - 1, salt)) : "";
   const first = JSON.stringify(base);
-  for (let salt = 0; ; salt++) {
-    const made = MAKE[base.kind](dice((level + 1) * 1e6 + i * 1e5 + go * 977 + salt * 31), level);
+  for (let n = 0; ; n++) {
+    const made = MAKE[base.kind](dice((level + 1) * 1e6 + i * 1e5 + go * 977 + n * 31 + (salt % 100003) * 7919), level);
     if (!made) continue;
     const next = { kind: base.kind, ...made };
     const text = JSON.stringify(next);
@@ -121,20 +124,21 @@ export function deal(level, i, go) {
 }
 
 /** A ring as the world holds it. */
-export function ring(level, i, go) {
-  const p = deal(level, i, go);
+export function ring(level, i, go, salt = 0) {
+  const p = deal(level, i, go, salt);
   const eq = p.kind === "shutdown" ? { a: p.a, b: p.b, c: p.c } : null;
   return { ...p, i, go, done: 0, eq, rhs: eq ? `${p.c}` : "" };
 }
 
 /** @param {number[]} [deals] how many times each ring has already been missed */
-export function createWorld(index, seed, deals = []) {
+export function createWorld(index, seed, deals = [], salt = 0) {
   return {
     rng: seed >>> 0 || 1,
     tick: 0,
     level: index,
+    salt,
     p: { x: 0, y: 0, w: 0, h: 0 },
-    stages: LEVELS[index].stages.map((_, i) => ring(index, i, deals[i] | 0)),
+    stages: LEVELS[index].stages.map((_, i) => ring(index, i, deals[i] | 0, salt)),
     stage: 0,
     show: null,
     done: 0,

@@ -3,7 +3,7 @@
 
 import { glow, PAL, rr } from "../../runtime/art.js";
 import { Baker, paint, put, rivet } from "../../runtime/materials.js";
-import { num, probes, targetAt, targetText } from "./rules.js";
+import { crates, num, probes, targetAt, targetText, tiltOf } from "./rules.js";
 
 export const RIG = { w: 500, h: 390 };
 const bake = new Baker();
@@ -211,7 +211,8 @@ const structure = {
         ctx.setLineDash([]);
       }
     }
-    sign(ctx, L, v.t("length", { n: num(s.l) }), (x0 + x1) / 2, BASE.y + 24, 110, 28, 15);
+    // Left of the grip, which sits past the box's front corner.
+    sign(ctx, L, v.t("length", { n: num(s.l) }), Math.min((x0 + x1) / 2, x1 - 62), BASE.y + 24, 110, 28, 15);
     sign(ctx, L, v.t("width", { n: num(s.w) }), x0 - 62, BASE.y - 20, 104, 28, 15);
     const g = grip(s, h);
     ctx.strokeStyle = "#f2b84b";
@@ -258,14 +259,14 @@ const power = {
         if (v.p < 0.15 + i * 0.25) return;
         const want = targetAt(s, x);
         const got = a * x + b;
-        const y = 290 + i * 36;
+        const y = 286 + i * 36;
         sign(
           ctx,
           L,
           `${v.t("probe", { x })}:  ${v.t("engine")} ${want}  ${want === got ? "=" : "≠"}  ${v.t("yours")} ${got}`,
-          235,
+          215,
           y,
-          300,
+          270,
           32,
           17,
           want === got ? PAL.ok : PAL.warn,
@@ -455,6 +456,20 @@ const cmp = (r, v) =>
   r.sym === "<" ? v < r.k : r.sym === "≤" ? v <= r.k : r.sym === ">" ? v > r.k : v >= r.k;
 
 // ---------- ring 5: the balance lock ----------
+function balloons(ctx, x, y) {
+  for (const k of [0, 1]) {
+    ctx.strokeStyle = PAL.cream;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x + k * 18, y);
+    ctx.lineTo(x + k * 18, y - 40 - k * 8);
+    ctx.stroke();
+    ctx.fillStyle = "#d9734e";
+    ctx.beginPath();
+    ctx.ellipse(x + k * 18, y - 52 - k * 8, 11, 14, 0, 0, 7);
+    ctx.fill();
+  }
+}
 export const PAN = { L: 112, R: 388 };
 const shutdown = {
   controls() {
@@ -473,11 +488,7 @@ const shutdown = {
     const eq = s.eq;
     const den = eq.d || 1;
     const x = v.show && !v.move ? v.action.x : d.x;
-    let tilt = 0;
-    if (v.show && v.move && !v.ok)
-      tilt = (v.action.side === "left" ? -1 : 1) * (v.action.op === "add" ? -1 : 1);
-    else if (v.show && !v.move)
-      tilt = Math.sign(s.c - (s.a * x + s.b));
+    const tilt = !v.show || (v.move && v.ok) ? 0 : tiltOf(s, v.move ? v.action : { type: "open", x });
     const swing = v.show
       ? tilt * 0.09 * ease(v.p * 3) * (v.move && v.p > 0.7 ? ease((1 - v.p) / 0.3) : 1)
       : 0;
@@ -500,36 +511,26 @@ const shutdown = {
       ctx.stroke();
       block(ctx, "pan", "brass", side - 90, y, 180, 20, { r: 9 });
       if (side === PAN.L) {
-        // One crate for each x while x's number is whole and small enough to count.
-        const crates = eq.a / den;
-        if (Number.isInteger(crates) && crates <= 10)
-          for (let i = 0; i < crates; i++)
-            block(ctx, "crate", "wood", side - 78 + (i % 5) * 27, y - 26 - Math.floor(i / 5) * 27, 24, 24, {
-              r: 3,
-              plank: 8,
-              tone: "#a06a3c",
-              drop: 2,
-            });
+        // One crate for each x, and the part of a crate that a split leaves.
+        const { full, part } = crates(eq);
+        for (let i = 0; i < full + (part ? 1 : 0); i++) {
+          const wide = i < full ? 24 : Math.max(6, Math.round(24 * part));
+          block(ctx, "crate", "wood", side - 78 + (i % 5) * 27, y - 26 - Math.floor(i / 5) * 27, wide, 24, {
+            r: 3,
+            plank: 8,
+            tone: "#a06a3c",
+            drop: 2,
+          });
+        }
         const b = eq.b / den;
         if (b > 0) {
           block(ctx, "weight", "metal", side + 54, y - 34, 34, 34, { r: 5 });
-        } else if (b < 0) {
-          for (const k of [0, 1]) {
-            ctx.strokeStyle = PAL.cream;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(side + 62 + k * 18, y);
-            ctx.lineTo(side + 62 + k * 18, y - 40 - k * 8);
-            ctx.stroke();
-            ctx.fillStyle = "#d9734e";
-            ctx.beginPath();
-            ctx.ellipse(side + 62 + k * 18, y - 52 - k * 8, 11, 14, 0, 0, 7);
-            ctx.fill();
-          }
-        }
+        } else if (b < 0) balloons(ctx, side + 62, y);
         sign(ctx, L, leftOf(eq), side, y + 38, 170, 32, 22, PAL.tealGlow);
       } else {
-        block(ctx, "sum", "metal", side - 66, y - 40, 132, 40, { r: 8 });
+        // What the right pan really holds: a weight, balloons when below zero, or nothing.
+        if (eq.c > 0) block(ctx, "sum", "metal", side - 66, y - 40, 132, 40, { r: 8 });
+        else if (eq.c < 0) balloons(ctx, side - 9, y);
         sign(ctx, L, s.rhs.replaceAll("-", "−"), side, y + 38, 170, 32, 22, PAL.tealGlow);
       }
     }

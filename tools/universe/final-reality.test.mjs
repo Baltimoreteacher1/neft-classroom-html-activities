@@ -4,11 +4,13 @@
 import assert from "node:assert/strict";
 import { createWorld, deal, LEVELS } from "../../math/games/universe/games/final-reality/levels.js";
 import {
+  crates,
   eqText,
   probes,
   rules,
   SHOW,
   targetAt,
+  tiltOf,
 } from "../../math/games/universe/games/final-reality/rules.js";
 import { STRINGS } from "../../math/games/universe/games/final-reality/strings.js";
 import { passesAll, SYMBOLS } from "../../math/games/universe/games/inequality-invasion/math.js";
@@ -265,6 +267,57 @@ for (let seed = 1; seed <= 60; seed++)
   assert.equal(g.w().stage, 4, "the student still says what a crate holds");
   assert.equal(g.act({ type: "open", stage: 4, x: 6 }).ok, true);
   assert.equal(SHOW.ok > 0, true);
+}
+
+// ---------- the balance's picture ----------
+// Every move, each side: the heavier pan is the one that sinks (1 right, -1 left).
+{
+  const s = { a: 4, b: 6, c: 30, eq: { a: 4, b: 6, c: 30 } };
+  const tip = (op, side, k = 6, of = s) => tiltOf(of, { op, side, k });
+  for (const [op, side, want] of [
+    ["sub", "left", 1],
+    ["add", "left", -1],
+    ["div", "left", 1],
+    ["sub", "right", -1],
+    ["add", "right", 1],
+    ["div", "right", -1],
+    ["sub", "both", 0],
+    ["add", "both", 0],
+    ["div", "both", 0],
+  ])
+    assert.equal(tip(op, side), want, `${op} on ${side}`);
+  assert.equal(tip("div", "left", 1), 0, "split into 1 changes nothing");
+  assert.equal(tip("div", "left", 2, { eq: { a: 1, b: 0, c: -8 } }), -1, "half a lift is heavier");
+  assert.equal(tiltOf(s, { type: "open", x: 7 }), -1, "too much in each crate sinks the crates");
+  assert.equal(tiltOf(s, { type: "open", x: 5 }), 1);
+  assert.equal(tiltOf(s, { type: "open", x: 6 }), 0);
+}
+// The left pan always holds as much crate as the equation says, fractions included.
+for (let a = 1; a <= 10; a++)
+  for (let d = 1; d <= 12; d++) {
+    const { full, part } = crates({ a, d });
+    assert.ok(
+      part >= 0 && part < 1 && Math.abs(full + part - a / d) < 1e-9 && full + part > 0,
+      `${a}/${d}`,
+    );
+  }
+assert.deepEqual(crates({ a: 4, d: 3 }).full, 1);
+
+// ---------- a miss is spoken over new numbers, so it cites none ----------
+for (const s of [STRINGS.en, STRINGS.es])
+  for (const [k, v] of Object.entries(s))
+    if (/^(structure|power|transport|barrier|shutdown)(No|Step)$/.test(k))
+      assert.ok(!v.includes("{") && !/\d(?! minut)/.test(v.replace("x = 0", "")), `${k}: ${v}`);
+
+// ---------- a link's ?seed gives other numbers, and keeps them ----------
+for (let level = 0; level < LEVELS.length; level++) {
+  const plain = createWorld(level, 9).stages;
+  const linked = createWorld(level, 9, [], 3).stages;
+  assert.ok(linked.filter((s, i) => JSON.stringify(s) !== JSON.stringify(plain[i])).length >= 4);
+  assert.deepEqual(createWorld(level, 9, [], 3).stages, linked);
+  const g = new Simulation(rules, createWorld(level, 9, [], 3));
+  g.apply({ type: "redeal", stage: 0, go: 2 });
+  assert.equal(g.world.stages[0].volume, deal(level, 0, 2, 3).volume);
 }
 
 // ---------- words ----------

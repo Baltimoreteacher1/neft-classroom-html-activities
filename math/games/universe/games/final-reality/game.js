@@ -9,7 +9,7 @@
 import { define, UniverseGame } from "../../runtime/shell.js";
 import { createWorld, LEVELS } from "./levels.js";
 import { lineK, lineX, MACHINES } from "./machines.js";
-import { draw, drawTitle, layout } from "./render.js";
+import { draw, drawTitle, isShort, layout } from "./render.js";
 import { current, eqText, num, onStage, rules, targetText } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
@@ -29,9 +29,10 @@ const CSS = `
 .frame[data-view=stack] .objective small{font-size:13px}
 .frame[data-view=stack] .hud{grid-template-columns:minmax(0,1fr) auto}
 .frame[data-view=stack] .objective{min-width:0}
-.frame[data-view=wide] .toast{left:12%;top:36%}
-.frame[data-view=side] .toast{left:calc(var(--sx) + 62px);top:36%}
-.frame[data-view=stack] .toast{top:auto;bottom:10px}
+.frame[data-short="1"] .objective{max-width:37cqw;font-size:13px;line-height:1.25;padding:5px 8px}
+.frame[data-short="1"] .tools{grid-area:2/1/3/2;justify-self:start;align-self:start}
+.frame[data-short="1"] .tools button span{display:none}
+.frame[data-short="1"] .hud>.caption#caption{grid-area:3/1/4/2;justify-self:start;max-width:38cqw;font-size:13px;line-height:1.25;padding:5px 8px;gap:6px}
 `;
 
 class FinalReality extends UniverseGame {
@@ -86,6 +87,7 @@ class FinalReality extends UniverseGame {
     this.asked = {};
     this.sel = "go";
     this.typed = "";
+    this.typedAt = 0;
     this.drag = null;
     this.held = null;
     this.hints = 0;
@@ -103,7 +105,8 @@ class FinalReality extends UniverseGame {
     return LEVELS[level].stages.map((_, i) => this.save.objects?.deals?.[`${LEVELS[level].id}/${i}`] || 0);
   }
   createWorld(index, seed) {
-    return createWorld(index, seed, this.deals(index));
+    const linked = new URLSearchParams(location.search).get("seed");
+    return createWorld(index, seed, this.deals(index), linked ? seed : 0);
   }
   /** A ring that was missed once never asks the same numbers again, however it is reached. */
   freshen() {
@@ -117,6 +120,9 @@ class FinalReality extends UniverseGame {
     this.subject.drain(this.events);
     this.events.length = 0;
     this.load();
+    // What was said about the old numbers goes with them.
+    this.caption = null;
+    this.$("caption").hidden = true;
     this.refreshHud();
   }
   /** Empty hands for a ring's new numbers: nothing starts near an answer. */
@@ -153,6 +159,7 @@ class FinalReality extends UniverseGame {
   relayout() {
     super.relayout();
     if (this.subject) this.camera.setBounds(0, 0, this.view.W, this.view.H);
+    this.relayoutShort?.();
   }
   measureCover() {
     super.measureCover();
@@ -171,6 +178,21 @@ class FinalReality extends UniverseGame {
   titleShot() {
     this.camera.setBounds(-2000, -2000, 5000, 5000);
     return { x: this.view.W / 2, y: this.view.H / 2, zoom: 1, fx: 0.5, fy: 0.5 };
+  }
+  relayoutShort() {
+    this.$("frame").dataset.short = isShort(this.view) ? "1" : "0";
+  }
+  /** Status goes to screen readers and the goal's small line: a floating plate would cover signs. */
+  toast(text) {
+    this.$("polite").textContent = text;
+  }
+  refreshHud() {
+    super.refreshHud();
+    if (this.mode === "title" || !this.world) return;
+    const s = onStage(this.world);
+    const small = this.$("objective").querySelector("small");
+    if (small && s.go && !this.world.done && !this.world.show)
+      small.textContent = `${this.t("fresh")} ${this.t("levelOf", { n: this.levelIndex + 1, total: this.def.levels.length })}`;
   }
   progress(w) {
     return [w.stage, w.stages.length];
@@ -273,6 +295,7 @@ class FinalReality extends UniverseGame {
     this.spoken();
   }
   nudge(id, by) {
+    this.typed = "";
     if (id[0] === "p") return this.set(id, this.desk.posts[id[1]].k + by);
     if (id in RANGE) return this.set(id, (this.desk[id] ?? 0) + by * RANGE[id][2]);
     if (id !== "go" && id !== "hint" && !"LBR".includes(id)) this.press(id);
@@ -298,6 +321,7 @@ class FinalReality extends UniverseGame {
   release(label, action, mechanic) {
     this.held = null;
     this.drag = null;
+    this.typed = "";
     this.decide("go", label, action, { mechanic, support: this.hints ? `hint-${this.hints > 1 ? "step" : "method"}` : undefined, detail: action });
     // Written down before anything can be seen, so leaving in mid-air changes nothing.
     const deals = (this.save.objects.deals ||= {});
@@ -357,7 +381,7 @@ class FinalReality extends UniverseGame {
     const up = { ArrowUp: 1, ArrowDown: -1, KeyW: 1, KeyS: -1 }[e.code];
     if (side) this.choose(ids[(at + side + ids.length) % ids.length]);
     else if (up) this.nudge(id, up * big);
-    else if (/^[0-9.]$/.test(e.key) && (id in RANGE || id[0] === "p")) this.type(this.typed + e.key);
+    else if (/^[0-9.]$/.test(e.key) && (id in RANGE || id[0] === "p")) this.type((e.timeStamp - this.typedAt < 1200 ? this.typed : "") + e.key);
     else if (e.key === "-" && id[0] === "p") this.set(id, -this.desk.posts[id[1]].k);
     else if (e.code === "Backspace") this.type(this.typed.slice(0, -1));
     else if ((e.code === "Space" || e.code === "Enter") && !e.repeat) {
@@ -368,6 +392,7 @@ class FinalReality extends UniverseGame {
     e.preventDefault();
   }
   type(text) {
+    this.typedAt = performance.now();
     this.typed = text.slice(-4);
     const v = Number(this.typed);
     if (!Number.isFinite(v)) return;
@@ -408,6 +433,7 @@ class FinalReality extends UniverseGame {
       const p = this.point(e);
       if (!d.moved && Math.hypot(p.x - d.p.x, p.y - d.p.y) < 9) return;
       d.moved = true;
+      this.typed = "";
       const { hit } = d;
       if (hit.type === "post") this.set(hit.id, lineK(onStage(this.world), p.x));
       else if (hit.type === "grip") this.set(hit.id, d.from + (d.p.y - p.y) / (hit.unit * 2));
@@ -473,7 +499,7 @@ class FinalReality extends UniverseGame {
         this.speakHeld();
         if (!e.move) this.since = e.ok ? 0 : 9;
         this.load();
-        if (!e.move && !e.ok) this.toast(this.t("fresh"));
+        if (!e.move && !e.ok) this.$("polite").textContent = this.t("fresh");
         this.refreshHud();
         break;
       case "refuse":

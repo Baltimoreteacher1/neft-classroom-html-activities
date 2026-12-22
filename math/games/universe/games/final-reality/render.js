@@ -9,17 +9,21 @@ import { onStage } from "./rules.js";
 const RING = [PAL.gold, PAL.tealGlow, PAL.terra, PAL.sage, PAL.cream];
 const bake = new Baker();
 
+export const isShort = (view) => view.mode === "wide" && view.scale < 0.85;
+
 /**
  * Where the machine, Wren and the Engine go. `view` is the shell's stage in units; on a
  * wide screen the top holds the goal and the bottom the words being said.
  */
 export function layout(view) {
   const { W, H, mode, scale } = view;
-  const top = mode === "wide" ? 76 : 6;
-  const bottom = mode === "stack" ? H - 6 : H - 74;
+  // A short, wide window (a phone on its side with a mouse): words left, machine right.
+  const short = isShort(view);
+  const top = mode === "wide" && !short ? 76 : 6;
+  const bottom = mode === "stack" || short ? H - 6 : H - 74;
   const s = Math.min(1.12, (W - 10) / RIG.w, (bottom - top) / RIG.h);
   const room = W - RIG.w * s;
-  const ox = mode === "stack" ? room / 2 : Math.min(room - 12, room * 0.64);
+  const ox = mode === "stack" ? room / 2 : short ? room - 6 : Math.min(room - 12, room * 0.64);
   const oy = mode === "stack" ? Math.max(top, (bottom - RIG.h * s) * 0.42) : top;
   const floor = Math.min(H - 14, mode === "stack" ? oy + RIG.h * s + 112 : H - 84);
   const wren =
@@ -27,7 +31,7 @@ export function layout(view) {
       ? floor - (oy + RIG.h * s) > 70
         ? { x: W * 0.2, y: floor, scale: Math.min(0.9, (floor - oy - RIG.h * s - 4) / 105), low: true }
         : null
-      : ox > 150
+      : ox > 150 && !short
         ? { x: ox * 0.56, y: floor, scale: 1 }
         : null;
   const engine =
@@ -35,7 +39,7 @@ export function layout(view) {
       ? { x: W / 2, y: oy + RIG.h * s * 0.42, k: 1.15 }
       : { x: W - 150, y: top + 130, k: 1.25 };
   // Letters stay readable: at least 12 px on the glass.
-  return { s, ox, oy, floor, wren, engine, W, H, mode, min: 12 / (scale * s) };
+  return { s, ox, oy, floor, wren, engine, W, H, mode, short, min: 12 / (scale * s) };
 }
 
 function chamber(W, H, floor, fixed) {

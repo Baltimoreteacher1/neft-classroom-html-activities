@@ -79,7 +79,7 @@ function judge(w, s, ok, action, ev, o) {
     w.show.was = w.stages[s.i];
     w.stage++;
     ev.push({ type: "ringDown", stage: s.i });
-  } else w.stages[s.i] = ring(w.level, s.i, s.go + 1);
+  } else w.stages[s.i] = ring(w.level, s.i, s.go + 1, w.salt);
 }
 
 const JUDGE = {
@@ -87,7 +87,6 @@ const JUDGE = {
     if (!(a.h > 0)) return ev.push({ type: "refuse", key: "needValue" });
     const ok = Math.abs(s.l * s.w * a.h - s.volume) < 1e-9;
     judge(w, s, ok, a, ev, {
-      vars: { l: num(s.l), w: num(s.w), h: num(a.h) },
       mechanic: "volume",
       lesson: "5-5",
       misconception:
@@ -100,7 +99,6 @@ const JUDGE = {
     if (!(a.a > 0)) return ev.push({ type: "refuse", key: "needValue" });
     const ok = a.a === s.k + s.m && a.b === s.k * s.c;
     judge(w, s, ok, a, ev, {
-      vars: { a: a.a, b: a.b },
       mechanic: "equivalent-expressions",
       lesson: "6-14",
       misconception: !ok && a.b === s.c ? "algebra-distributive-partial" : undefined,
@@ -112,7 +110,6 @@ const JUDGE = {
     const paced = Math.abs(a.r - rate) < 1e-9;
     const ok = paced && Math.abs(a.r * a.T - s.far) < 1e-9;
     judge(w, s, ok, a, ev, {
-      vars: { r: num(a.r), T: num(a.T) },
       mechanic: "unit-rate",
       lesson: "3-8",
       misconception: paced
@@ -132,10 +129,6 @@ const JUDGE = {
       slip = slipOf(s.want[i], mine || a.rules[i]);
     }
     judge(w, s, wrong.length === 0, a, ev, {
-      vars: {
-        v: num(wrong[0] ?? 0),
-        rules: a.rules.map((r) => ruleText(r)).join(", "),
-      },
       mechanic: "compound-inequality",
       lesson: "8-7",
       misconception: slip,
@@ -146,18 +139,37 @@ const JUDGE = {
     if (a.x === null || !Number.isFinite(a.x))
       return ev.push({ type: "refuse", key: "needValue" });
     judge(w, s, s.a * a.x + s.b === s.c, a, ev, {
-      vars: { x: num(a.x) },
       mechanic: "solve-equation",
       lesson: "8-3",
     });
   },
 };
 
+/**
+ * Which pan sinks: 1 the right, -1 the left, 0 neither. `s` is the ring before the release.
+ * A one-sided move makes that pan heavier or lighter by what it really does to its total.
+ */
+export function tiltOf(s, a) {
+  if (a.type === "open") return Math.sign(s.c - (s.a * a.x + s.b));
+  if (a.side === "both") return 0;
+  const total = s.eq.c / (s.eq.d || 1);
+  const after = a.op === "add" ? total + a.k : a.op === "sub" ? total - a.k : total / a.k;
+  return Math.sign(after - total) * (a.side === "left" ? -1 : 1) || 0;
+}
+
+/** The crates on the left pan: whole ones, and the part of one left after a split. */
+export function crates(eq) {
+  const n = eq.a / (eq.d || 1);
+  return { full: Math.floor(n), part: n - Math.floor(n) };
+}
+
 /** One move on the balance. On both sides it stays true; on one side the scale tips. */
 function move(w, s, a, ev) {
   if (!(a.k > 0)) return ev.push({ type: "refuse", key: "needValue" });
   const meta = { mechanic: "solve-equation", lesson: "8-3", detail: a };
   if (a.side !== "both") {
+    // Splitting by 1, or splitting nothing, changes no pan: it is not a tipped scale.
+    if (!tiltOf(s, a)) return outcome(ev, { ok: false, key: "moveSame", vars: { eq: eqText(s) }, ...meta });
     w.show = { stage: s.i, t: 0, len: SHOW.tip, ok: false, move: true, action: a, was: s };
     outcome(ev, { ok: false, key: "moveBroke", vars: {}, ...meta });
     return;
@@ -196,7 +208,7 @@ function apply(w, a, ev) {
   if (a.type === "redeal") {
     const s = w.stages[a.stage];
     if (!s || s.done || a.go <= s.go) return;
-    w.stages[a.stage] = ring(w.level, a.stage, a.go);
+    w.stages[a.stage] = ring(w.level, a.stage, a.go, w.salt);
     if (w.show?.stage === a.stage) w.show = null;
     return;
   }
