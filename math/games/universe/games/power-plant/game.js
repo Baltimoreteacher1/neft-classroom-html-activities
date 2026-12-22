@@ -10,6 +10,7 @@
 
 import { STATUS } from "../../runtime/apprentice.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
+import { RIG_CSS, placeRig } from "./rig.js";
 import {
   openCoilBench,
   openCore,
@@ -19,9 +20,9 @@ import {
   orderShows,
 } from "./consoles.js";
 import { createWorld, LEVELS } from "./levels.js";
-import { evaluate, leftToRight, show } from "./math.js";
-import { draw, drawBackdrop, drawOverlay } from "./render.js";
-import { busy, deviceOf, machineOf, reachable, rules, solveClamp } from "./rules.js";
+import { evaluate, leftToRight, show, workOf } from "./math.js";
+import { draw, drawBackdrop, drawOverlay, Stage } from "./render.js";
+import { busy, dealable, deviceOf, machineOf, reachable, rules, solveClamp, solveExp } from "./rules.js";
 import { CONCEPTS, STRINGS } from "./strings.js";
 
 // Held-out tasks for Ori. The first one the student has NOT used at the bench is chosen.
@@ -139,6 +140,121 @@ class PowerPlant extends UniverseGame {
 
   rules = rules;
   asked = {};
+  /** Where the open machine face stands in the world, or null. */
+  anchor = null;
+
+  constructor() {
+    super();
+    this.stage = new Stage();
+    const css = new CSSStyleSheet();
+    css.replaceSync(RIG_CSS);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, css];
+    // Keys typed into a machine face are the face's, not Wren's. Escape still leaves.
+    this.$("panel").addEventListener("keydown", (e) => {
+      if (e.code !== "Escape") e.stopPropagation();
+    });
+  }
+
+  // ---------- machine faces ----------
+  rigUp() {
+    const panel = this.$("panel");
+    panel.classList.add("rig");
+    this.measureCover();
+    if (this.reduced) this.snapCamera();
+    placeRig(this);
+  }
+
+  closePanel() {
+    super.closePanel();
+    this.anchor = null;
+    const panel = this.$("panel");
+    panel.classList.remove("rig");
+    panel.removeAttribute("style");
+    if (this.camera) this.measureCover();
+  }
+
+  openPanel(title, build) {
+    // Ori's prediction and other shell dialogs are ordinary panels again.
+    this.$("panel").classList.remove("rig");
+    this.$("panel").removeAttribute("style");
+    super.openPanel(title, build);
+  }
+
+  /** On a wide screen the face stands to the left of its machine, clear of what it drives. */
+  measureCover() {
+    super.measureCover();
+    if (this.anchor && this.view.mode === "wide" && this.mode !== "done") {
+      this.camera.cover.r = this.camera.cover.b = 0;
+      this.$("frame").style.setProperty("--cover", "0px");
+    }
+  }
+
+  aim() {
+    if (!this.anchor) return super.aim();
+    const { x, y } = this.anchor;
+    const wide = this.view.mode === "wide";
+    return { x: x - (wide ? this.camera.viewW * 0.08 : 0), y: y - 80, face: 0 };
+  }
+
+  render(dt) {
+    super.render(dt);
+    if (this.anchor) placeRig(this);
+  }
+
+  // ---------- fresh numbers ----------
+  /** How many times each machine has been dealt, kept with the save so it outlives a rewind. */
+  get dealsSaved() {
+    const o = (this.save.objects ||= {});
+    o.deals ||= {};
+    o.dealSeed ||= (Math.imul(this.seed + 1, 2654435761) >>> 0) || 1;
+    return (o.deals[this.level.id] ||= {});
+  }
+
+  /** A miss: this machine has new numbers coming, whatever is rewound or reloaded. */
+  missed(m) {
+    this.dealsSaved[m.id] = (m.deal | 0) + 1;
+    this.persist();
+  }
+
+  /** Bring the world up to the numbers the save says it is on. */
+  sync() {
+    if (this.mode === "title" || this.mode === "done") return;
+    const want = this.dealsSaved;
+    const w = this.world;
+    if (!w.machines.some((m) => (want[m.id] | 0) > (m.deal | 0) && dealable(w, m))) return;
+    this.timeline.mark(
+      "travel",
+      { en: "New numbers", es: "Números nuevos" },
+      { type: "deal", deals: { ...want }, seed: this.save.objects.dealSeed },
+    );
+    this.timeline.resolve({ ok: true, key: "" });
+    this.save.timeline = null;
+    this.subject.drain(this.events);
+    for (let i = 0; i < this.events.length; i++) this.handle(this.events[i]);
+    this.events.length = 0;
+    this.refreshHud();
+  }
+
+  onRewind() {
+    this.stage.reset();
+    this.sync();
+  }
+
+  /** For tests and the browser driver: what solves a machine right now (no source imports needed). */
+  answer(id) {
+    const w = this.world;
+    const m = machineOf(w, id);
+    if (m.jam) return { work: workOf(m.jam) };
+    if (m.kind === "ops") return { group: solveClamp(m.tokens, m.target) ?? null };
+    if (m.kind === "combo") return { load: m.loads[deviceOf(w, "core").phaseIndex] };
+    const d = deviceOf(w, m.drives);
+    const target = d.kind === "gate" ? d.need / d.feeds.length : d.need;
+    for (const base of m.bases) {
+      const exp = solveExp(base, target, m.maxExp);
+      if (exp) return { base, exp };
+    }
+    return null;
+  }
 
   createWorld(index, seed) {
     const exp = this.ori.has("exp-repeat");
@@ -161,6 +277,8 @@ class PowerPlant extends UniverseGame {
     this.words ||= {};
     for (const k of ["needs", "coils", "bench", "load", "stable"]) this.words[k] = this.t(k);
     draw(ctx, w, t, {
+      stage: this.stage,
+      calm: this.reduced,
       words: this.words,
       oriMood: this.oriMood,
       lowfx: this.lowfx,
@@ -175,6 +293,16 @@ class PowerPlant extends UniverseGame {
 
   onLevelStart() {
     this.oriMood = "curious";
+    this.anchor = null;
+    this.stage.reset();
+    this.camera.targetZoom = 1.08;
+    this.sync();
+  }
+
+  titleShot(w, wide) {
+    const p = w.p;
+    const x = p.x + p.w / 2;
+    return wide ? { x: x + 40, y: p.y, zoom: 1.25, fx: 0.24, fy: 0.66 } : { x, y: p.y, zoom: 1.2, fx: 0.5, fy: 0.62 };
   }
 
   // ---------- what the student is working toward ----------
@@ -267,7 +395,9 @@ class PowerPlant extends UniverseGame {
   }
 
   interact(target) {
+    this.sync();
     const w = this.world;
+    if (target.ref) target = { ...target, ref: machineOf(w, target.ref.id) };
     if (target.type === "power") openReactor(this, target.ref);
     else if (target.type === "ops") openSequencer(this, target.ref);
     else if (target.type === "core") openCore(this, target.ref);
@@ -367,6 +497,10 @@ class PowerPlant extends UniverseGame {
   onEvent(e) {
     const w = this.world;
     switch (e.type) {
+      case "dealt":
+        this.toast(this.t("newNumbers"));
+        this.audio.sfx("lock");
+        break;
       case "fired":
         this.audio.sfx("power");
         break;
@@ -402,6 +536,11 @@ class PowerPlant extends UniverseGame {
       this.fx.emit(m.x, m.y - 96, 24, 160, 0, 0, Math.PI * 2, 0.8);
     // Working out a setting that missed: no device moved, so there is nothing more to show.
     if (e.reset) return;
+    // A missed setting of the student's: the machine will not ask the same thing again.
+    if (!e.ok && !e.byOri && m && e.key !== "keepDock") {
+      this.missed(m);
+      if (m.kind === "combo") queueMicrotask(() => this.sync());
+    }
     if (e.byOri) {
       const r = this.oriResult;
       this.oriResult = null;

@@ -3,6 +3,13 @@
 // stop short or trip and are recoverable, Ori's knowledge changes what Ori
 // does, and a rewind restores the exact world.
 import assert from "node:assert/strict";
+import {
+  coreDeal,
+  dealt,
+  opsDeal,
+  outcomes,
+  placements,
+} from "../../math/games/universe/games/power-plant/deals.js";
 import { createWorld, LEVELS } from "../../math/games/universe/games/power-plant/levels.js";
 import {
   asMultiplication,
@@ -19,6 +26,7 @@ import {
 import {
   deviceOf,
   machineOf,
+  minCoils,
   reachable,
   rules,
   solveClamp,
@@ -536,3 +544,112 @@ assert.deepEqual(
 );
 
 console.log("PASS power plant: mathematics, four levels played, rewind and replay");
+
+// ---------- fresh numbers after a miss, over many seeds ----------
+{
+  const share = {}; // machine -> answer -> times it was right
+  const add = (key, ...answers) => {
+    share[key] ||= { n: 0, by: {} };
+    share[key].n++;
+    for (const a of answers) share[key].by[a] = (share[key].by[a] || 0) + 1;
+  };
+  for (let seed = 1; seed <= 600; seed++) {
+    for (const [levelId, id, authored] of [
+      ["cold-start", "r1", 8],
+      ["cold-start", "r3", 16],
+      ["coil-budget", "r1", 64],
+      ["coil-budget", "r2", 81],
+      ["coil-budget", "r3", 32],
+    ]) {
+      let prev = authored;
+      for (let n = 1; n <= 4; n++) {
+        const d = dealt(levelId, { id, kind: "power", authored }, n, seed * 7919);
+        assert.notEqual(d.target, prev, "a miss changes the number");
+        prev = d.target;
+        const ways = d.bases.flatMap((b) => {
+          const e = solveExp(b, d.target, 6);
+          return e ? [{ b, e }] : [];
+        });
+        assert.ok(ways.length, `${levelId}/${id}: ${d.target} is reachable`);
+        // The standing guess: what a student would type without reading the machine.
+        // With one core only the exponent is typed; otherwise a base and an exponent.
+        add(`${levelId}/${id}`, ...ways.map((x) => (d.bases.length === 1 ? x.e : `${x.b}^${x.e}`)));
+      }
+    }
+    for (const id of ["s1", "s3"])
+      for (let n = 1; n <= 3; n++) {
+        const d = opsDeal(id, n, seed * 104729);
+        assert.ok(d, `${id} deals`);
+        const options = placements(d.tokens);
+        const right = options.flatMap((g, i) =>
+          evaluate(d.tokens, g).value === d.target ? [i] : [],
+        );
+        assert.ok(right.length, "a placement makes the target");
+        assert.ok(
+          outcomes(d.tokens).length >= 4,
+          "at least four different results to choose between",
+        );
+        assert.equal(reference(d.tokens), evaluate(d.tokens).value);
+        add(id, ...right);
+      }
+    for (let n = 1; n <= 3; n++) add("core", coreDeal(n, seed * 31, 40));
+  }
+  for (const [key, { n, by }] of Object.entries(share)) {
+    const best = Math.max(...Object.values(by)) / n;
+    console.log(`constant-guess ${key}: ${(best * 100).toFixed(0)}%`);
+    assert.ok(best <= 0.45, `${key}: one standing answer wins ${best}`);
+  }
+
+  // Through the rules: a deal gives an untouched structure new numbers, and nothing else.
+  for (let seed = 1; seed <= 60; seed++)
+    for (let level = 0; level < LEVELS.length; level++) {
+      const sim = new Simulation(rules, createWorld(level, seed, {}));
+      const w = sim.world;
+      const deals = Object.fromEntries(w.machines.map((m) => [m.id, 2]));
+      sim.apply({ type: "deal", deals, seed });
+      const now = sim.world;
+      for (const m of now.machines) {
+        if (m.by !== "wren" || !m.deal) continue;
+        if (m.kind === "power") assert.ok(m.bases.some((b) => solveExp(b, m.target, m.maxExp)));
+        if (m.kind === "ops") assert.notEqual(solveClamp(m.tokens, m.target), undefined);
+      }
+      if (now.coils >= 0)
+        assert.equal(
+          now.coils,
+          now.machines.filter((m) => m.kind === "power").reduce((s, m) => s + minCoils(m), 0),
+        );
+      assert.equal(
+        LEVELS[level].machines.find((m) => m.kind === "combo")?.loads[0] ?? 40,
+        40,
+        "level data is not mutated",
+      );
+    }
+  console.log("PASS power plant: fresh numbers");
+}
+
+// A new number mid-budget never leaves the coil count negative, and stays solvable.
+for (let seed = 1; seed <= 200; seed++)
+  for (const spent of [
+    [["r2", 3, 4]],
+    [["r1", 2, 6]],
+    [
+      ["r1", 4, 3],
+      ["r2", 3, 4],
+    ],
+  ]) {
+    const sim = new Simulation(rules, createWorld(1, seed, {}));
+    for (const [id, base, exp] of spent) {
+      sim.apply({ type: "run", id, base, exp });
+      for (let i = 0; i < 600; i++) sim.step(0);
+    }
+    sim.apply({ type: "deal", deals: { r1: 1, r2: 1, r3: 1 }, seed });
+    const w = sim.world;
+    assert.ok(w.coils >= 0, "the budget never turns into no budget");
+    const reactors = w.machines.filter((m) => m.kind === "power");
+    const total = w.coils + reactors.reduce((s, m) => s + m.held, 0);
+    assert.ok(
+      total >= reactors.reduce((s, m) => s + minCoils(m), 0),
+      "re-forming can still solve it",
+    );
+  }
+console.log("PASS power plant: coil budget survives new numbers");

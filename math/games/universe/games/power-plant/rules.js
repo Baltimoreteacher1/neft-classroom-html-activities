@@ -21,6 +21,8 @@ import {
   power,
   workOf,
 } from "./math.js";
+import { coreDeal, dealt } from "./deals.js";
+import { LEVELS } from "./levels.js";
 
 export const COIL_TICKS = 22;
 const TRIP_WAIT = 45;
@@ -429,6 +431,73 @@ function retarget(w, m, target) {
   if (d.kind === "bridge") d.unit = d.span / target;
 }
 
+/** Fewest coils that make this reactor's target with one of its cores. */
+export const minCoils = (m) => Math.min(...m.bases.map((b) => solveExp(b, m.target, 6) || Infinity));
+
+/** Has this machine's structure already been built, or is it mid-move? */
+export function dealable(w, m) {
+  if (m.by !== "wren" || m.state !== "idle" || m.jam) return false;
+  if (m.kind === "combo") return deviceOf(w, m.drives).phase !== "dock";
+  const d = deviceOf(w, m.drives);
+  return !!m.target && d.phase !== "dock" && !busy(d);
+}
+
+/** Put a machine on its nth set of numbers (see deals.js). */
+function redeal(w, m, n, seed) {
+  const d = deviceOf(w, m.drives);
+  if (m.kind === "combo") {
+    m.loads = m.loads.slice();
+    m.loads[d.phaseIndex] = coreDeal(n, seed, m.loads[d.phaseIndex]);
+    m.deal = n;
+    return true;
+  }
+  const level = LEVELS[w.level];
+  const authored = level.machines.find((x) => x.id === m.id).target;
+  const next = dealt(level.id, { id: m.id, kind: m.kind, authored }, n, seed);
+  if (!next) return false;
+  const feeds = d.kind === "gate" ? d.feeds.map((id) => machineOf(w, id)) : [m];
+  for (const x of feeds) {
+    x.target = next.target;
+    x.out = 0;
+    x.deal = n;
+    // Its coils come out: the new number is set from the start.
+    x.held = 0;
+    if (next.tokens) {
+      x.tokens = next.tokens.slice();
+      x.group = null;
+    } else {
+      x.bases = next.bases.slice();
+      x.base = next.bases[0];
+      x.exp = 1;
+      x.maxExp = 6;
+    }
+  }
+  d.need = next.target * feeds.length;
+  d.phase = "idle";
+  d.value = d.goal = d.out = 0;
+  if (d.kind === "bridge") d.unit = d.span / d.need;
+  if (d.kind === "lift") d.unit = 180 / d.need;
+  place(w, d);
+  return true;
+}
+
+function deal(w, a, ev) {
+  let changed = false;
+  for (const m of w.machines) {
+    const n = a.deals[m.id] | 0;
+    if (n <= (m.deal | 0) || !dealable(w, m)) continue;
+    changed = redeal(w, m, n, a.seed) || changed;
+  }
+  if (!changed) return;
+  if (w.coils >= 0) {
+    const reactors = w.machines.filter((m) => m.kind === "power");
+    const budget = reactors.reduce((sum, m) => sum + minCoils(m), 0);
+    // Never below zero (that means "no budget"): re-forming a docked reactor frees more.
+    w.coils = Math.max(0, budget - reactors.reduce((sum, m) => sum + m.held, 0));
+  }
+  ev.push({ type: "dealt" });
+}
+
 function apply(w, a, ev) {
   const m = a.id ? machineOf(w, a.id) : null;
   if ((a.type === "run" || a.type === "runOps") && m.jam) {
@@ -436,8 +505,15 @@ function apply(w, a, ev) {
     return;
   }
   switch (a.type) {
+    case "deal":
+      deal(w, a, ev);
+      break;
     case "run":
     case "set": {
+      if (!m.bases.includes(a.base)) {
+        ev.push({ type: "refuse", key: "noCore" });
+        return;
+      }
       // A docked structure keeps its power: its reactor may only be re-formed
       // into an EQUIVALENT power (same output, different coils), which frees or
       // takes coils without moving anything.

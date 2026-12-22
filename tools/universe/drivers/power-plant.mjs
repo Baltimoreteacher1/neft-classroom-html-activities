@@ -51,7 +51,7 @@ async function sequencer({ page, fail }) {
     const panel = host.locator("#panel");
     if (/\([^)]*[+×]/.test(await panel.innerText()))
       fail("the sequencer lists a grouped expression");
-    const run = panel.getByRole("button", { name: "Run the sequencer" });
+    const run = panel.getByRole("button", { name: "Pull: run the sequencer" });
     const shown = () => panel.locator(".math").innerText();
     const wrap = async (a, b) => {
       await panel.getByRole("button", { name: a }).click();
@@ -78,68 +78,81 @@ export async function drive({ page, host, u, fail, axe }) {
   await installWalker(u);
   const world = (fn) => u(fn);
   const use = () => u(() => window.__universe.tryInteract());
-  const more = (n) => async () => {
-    for (let i = 0; i < n; i++) await host.getByRole("button", { name: "One more" }).click();
-  };
+  const panel = host.locator("#panel");
+  const box = (name) => panel.getByRole("textbox", { name, exact: true });
+  const exponent = () => box("Exponent (number of coils)");
+  const press = (name) => panel.getByRole("button", { name }).click();
+  const runReactor = () => press("Pull: run the reactor");
+  const need = () => u(() => window.__universe.world.devices[0].need);
 
   // A wrong setting: 2 with 4 coils overshoots 8 and trips.
   await u(() => window.walkTo(800));
   await use();
   if ((await u(() => window.__universe.mode)) !== "panel")
-    return fail("the reactor console did not open");
-  await axe("reactor console");
-  if (await host.locator("#panel").getByText(/= ?\d/).count())
-    fail("the reactor console prints a result before it runs");
-  await more(3)();
-  await host.getByRole("button", { name: "Run the reactor" }).click();
+    return fail("the reactor's face did not open");
+  await axe("reactor face");
+  if (await panel.getByText(/= ?\d/).count()) fail("the face prints a result before it runs");
+  if ((await exponent().inputValue()) !== "")
+    fail("the exponent slot is filled in for the student");
+  await exponent().fill("4");
+  await runReactor();
   await u(() => window.waitTicks(520));
   if ((await world(() => window.__universe.world.devices[0].phase)) !== "idle")
     fail("an overshoot did not trip the lift back down");
+  if (/\b16\b/.test(await host.locator("#line").innerText()))
+    fail("the miss line states the output");
 
-  // Stepping to the next setting is not open yet: the student works out what 2^4 made.
+  // The machine is locked until the student works out what 2^4 made.
   await use();
-  if (await host.getByRole("button", { name: "Run the reactor" }).count())
+  if (await panel.getByRole("button", { name: "Pull: run the reactor" }).count())
     fail("a reactor that missed can be rerun without working out the miss");
   await axe("work out the miss");
-  const boxes = host.locator("#panel input");
+  const boxes = panel.locator("input");
   if ((await boxes.count()) !== 4) fail(`2^4 asks for ${await boxes.count()} products, not 4`);
   const fillWork = async (v) => {
     for (let i = 0; i < v.length; i++) await boxes.nth(i).fill(String(v[i]));
-    await host.getByRole("button", { name: "Unlock", exact: true }).click();
+    await press("Pull: unlock");
   };
   await fillWork([2, 4, 6, 8]);
-  if (/\b16\b/.test(await host.locator("#panel").innerText()))
-    fail("the hint gives the product away");
+  if (/\b16\b/.test(await panel.innerText())) fail("the hint gives the product away");
   await fillWork([2, 4, 8, 16]);
-  if (!(await host.getByRole("button", { name: "Run the reactor" }).count()))
+  if (!(await panel.getByRole("button", { name: "Pull: run the reactor" }).count()))
     fail("right work did not unlock the reactor");
-  await host.locator("#panel").getByRole("button", { name: "Close" }).click();
+  const dealt = await need();
+  if (dealt === 8) fail("a miss did not deal new numbers");
+  await panel.getByRole("button", { name: "Close" }).click();
 
-  // Time Machine: rewind to before that decision.
+  // Time Machine: rewinding does not bring the answered numbers back.
   await host.locator("#btnTime").click();
-  const marks = host.getByRole("button", { name: /Rewind to before/ });
-  if ((await marks.count()) !== 3) fail("the Time Machine does not list the decision and the work");
-  if (!(await host.getByText("This is the step that changed the result.").count()))
-    fail("the failing step is not identified");
-  await marks.first().click();
-  if ((await world(() => window.__universe.world.machines[0].exp)) !== 1)
-    fail("rewind did not restore the reactor's exponent");
+  await host
+    .getByRole("button", { name: /Rewind to before/ })
+    .first()
+    .click();
+  if ((await world(() => window.__universe.world.machines[0].out)) !== 0)
+    fail("rewind did not restore the reactor");
+  if ((await need()) !== dealt) fail("rewind brought back the old numbers");
   if ((await world(() => window.__universe.timeline.leaves().length)) < 1)
     fail("the first path was not kept");
+
+  // A reload keeps them too.
+  await page.reload();
+  await page.waitForFunction(() => window.__universe?.mode === "title");
+  await host.locator("#start").click();
+  if ((await need()) !== dealt) fail("a reload brought back the old numbers");
+  await installWalker(u);
 
   // The right setting, riding the lift.
   await u(() => window.walkTo(800));
   await use();
-  await more(2)();
-  await host.getByRole("button", { name: "Run the reactor" }).click();
+  const a = await u(() => window.__universe.answer("r1"));
+  await exponent().fill(String(a.exp));
+  await runReactor();
   await u(() => {
     window.walkTo(960);
     window.waitTicks(320);
   });
   if ((await world(() => window.__universe.world.devices[0].phase)) !== "dock")
-    return fail("2^3 did not dock the lift");
-  if ((await world(() => window.__universe.timeline.leaves().length)) !== 2)
-    fail("the rewound path is not a second branch");
+    return fail("the right power did not dock the lift");
 
   // Ori's own try (3 x 3 = 9, so 3 coils) overshoots.
   await u(() => {
@@ -154,20 +167,26 @@ export async function drive({ page, host, u, fail, axe }) {
   // Telling Ori changes nothing; building a model and a counterexample does.
   await u(() => window.walkTo(1240));
   await use();
-  await host.getByRole("button", { name: /Add a ×2 coil/ }).click();
-  await host.getByRole("button", { name: /Add a ×2 coil/ }).click();
-  await host.getByRole("button", { name: "Just tell Ori the answer" }).click();
+  await axe("teaching bench");
+  await press("Add a coil");
+  await press("Add a coil");
+  await press("Just tell Ori the answer");
   if ((await world(() => window.__universe.ori.status("exp-repeat"))) !== "holds")
     fail("telling Ori the answer changed its knowledge");
-  await host.getByRole("button", { name: "Show Ori this chain" }).click();
+  await press("Show Ori this chain");
   if ((await world(() => window.__universe.ori.status("exp-repeat"))) !== "challenged")
     fail("a model did not challenge the misconception");
-  await host.getByRole("button", { name: "Run both for Ori" }).click();
+  await box("Value of the power").fill("6");
+  await box("Value of the product").fill("6");
+  await press("Run both for Ori");
+  if (/\b8\b/.test(await panel.innerText())) fail("the bench computes the power for the student");
+  await box("Value of the power").fill("8");
+  await press("Run both for Ori");
   if ((await world(() => window.__universe.ori.status("exp-repeat"))) !== "ready")
     fail("model + counterexample did not make Ori ready");
-  await host.locator("#panel").getByRole("button", { name: "Close" }).click();
+  await panel.getByRole("button", { name: "Close" }).click();
 
-  // Ori attempts a reactor it was not shown (2^3 was used at the bench, so not 8 base 2).
+  // Ori attempts a reactor it was not shown (2^3 was used at the bench).
   await u(() => window.walkTo(1535));
   await use();
   await host.getByRole("button", { name: "Yes, Ori has it" }).click();
@@ -182,9 +201,9 @@ export async function drive({ page, host, u, fail, axe }) {
   // Twin door: Wren's 4^2 and Ori's equivalent 2^4.
   await u(() => window.walkTo(2110));
   await use();
-  await host.locator("#panel").getByRole("button", { name: "4", exact: true }).click();
-  await more(1)();
-  await host.getByRole("button", { name: "Run the reactor" }).click();
+  await box("Base").fill("4");
+  await exponent().fill("2");
+  await runReactor();
   await u(() => window.waitTicks(320));
   const twin = await world(() => window.__universe.world.machines[3]);
   if (twin.base !== 2 || twin.exp !== 4)

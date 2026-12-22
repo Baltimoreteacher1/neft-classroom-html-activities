@@ -1,420 +1,630 @@
 // Power Plant — drawing. Reads the world, never writes it.
-// Helix Station: a dark energy facility that lights up as it is repaired.
-// The mathematics is drawn INTO the machinery: a reactor's coils are its
-// repeated factors and count up the running product as they fire; a lift
-// shaft is a ruler in units of power with the dock line at the power it needs.
+// Helix Station: a boiler hall at dusk that comes back to light as it is repaired.
+// The mathematics is built INTO the machinery: a reactor's plate is its expression,
+// its coils are its factors, a lift docks on the line cast for the power it needs.
+// No machine prints what it put out: the structure shows that.
 
-import {
-  drawOri,
-  drawWren,
-  glow,
-  label,
-  layer,
-  PAL,
-  plate,
-  rr,
-  shadow,
-  silhouette,
-  sky,
-  tile,
-} from "../../runtime/art.js";
+import { drawOri, drawWren, glow, label, PAL, rr, shadow, sky } from "../../runtime/art.js";
 import { H, W } from "../../runtime/chrome.js";
-import { evaluate, running, show, stageOf } from "./math.js";
-import { COIL_TICKS, deviceOf, ventActive, ventWarn } from "./rules.js";
+import { pool, shaft, skyline } from "../../runtime/light.js";
+import { Baker, contact, paint, put, rivet, slab } from "../../runtime/materials.js";
+import { COIL_TICKS, ventActive, ventWarn } from "./rules.js";
 
-let far;
-let mid;
-let floorTex;
+const bake = new Baker();
+const STEEL = "#56707a";
+const BRASS = "#c9932f";
+const COPPER = "#b86a3a";
+const DECK = "#2d4a58";
 
-function assets() {
-  if (far) return;
-  far = silhouette(
-    640,
-    260,
-    "#0f2038",
-    16,
-    (i) => 0.35 + ((i * 37) % 11) / 22,
-    "rgba(111,227,216,0.22)",
-  );
-  mid = silhouette(
-    520,
-    200,
-    "#132a47",
-    13,
-    (i) => 0.25 + ((i * 53) % 7) / 12,
-    "rgba(242,184,75,0.18)",
-  );
-  floorTex = layer(80, 40, (g) => {
-    g.fillStyle = "#1a2f4f";
-    g.fillRect(0, 0, 80, 40);
-    g.fillStyle = "#14263f";
-    g.fillRect(0, 20, 80, 20);
-    g.fillStyle = "rgba(255,255,255,0.05)";
-    g.fillRect(0, 0, 80, 2);
-    g.fillStyle = "#0e1c30";
-    for (const x of [8, 40, 72]) g.fillRect(x, 8, 3, 3);
-  });
+/** What is only seen: doors sliding, lamps warming. */
+export class Stage {
+  constructor() {
+    this.open = new Map();
+    this.last = 0;
+    this.dt = 0;
+  }
+  reset() {
+    this.open.clear();
+    this.last = 0;
+  }
+  step(t) {
+    this.dt = Math.max(0, Math.min(0.05, t - this.last));
+    this.last = t;
+  }
+  /** Ease a value toward 0 or 1. */
+  ease(key, to, calm) {
+    let v = this.open.get(key);
+    if (v === undefined || calm) v = to;
+    v += (to - v) * Math.min(1, this.dt * 5);
+    this.open.set(key, v);
+    return v;
+  }
 }
+
+// ---------- the hall ----------
+const far = () =>
+  bake.get("far", 1200, 300, (g, w, h) => {
+    skyline(g, w, h, { tone: "#2b5560", seed: 11, width: 90, lights: "#ffd98a", min: 0.12, max: 0.34 });
+    // Cooling towers and tanks: this skyline is a power station, not a city.
+    const tower = (x, s) => {
+      paint(
+        g,
+        "plaster",
+        (c) => {
+          c.beginPath();
+          c.moveTo(x - 80 * s, h);
+          c.bezierCurveTo(x - 40 * s, h - 110 * s, x - 42 * s, h - 170 * s, x - 52 * s, h - 230 * s);
+          c.lineTo(x + 52 * s, h - 230 * s);
+          c.bezierCurveTo(x + 42 * s, h - 170 * s, x + 40 * s, h - 110 * s, x + 80 * s, h);
+          c.closePath();
+        },
+        x - 80 * s,
+        h - 230 * s,
+        160 * s,
+        230 * s,
+        { tone: "#3b6068" },
+      );
+      g.fillStyle = "rgba(244,236,216,.14)";
+      for (let i = 0; i < 7; i++) {
+        g.beginPath();
+        g.arc(x + i * 14 * s - 20, h - 240 * s - i * 7 * s, (22 + i * 6) * s, 0, 7);
+        g.fill();
+      }
+    };
+    tower(190, 1);
+    tower(345, 0.78);
+    tower(960, 0.92);
+    for (const [x, r] of [[640, 46], [735, 34]]) {
+      paint(g, "metal", (c) => (c.beginPath(), c.arc(x, h - r - 30, r, 0, 7)), x - r, h - 2 * r - 30, 2 * r, 2 * r, { tone: "#436b73" });
+      g.fillStyle = "#24464f";
+      g.fillRect(x - r * 0.7, h - 36, 6, 36);
+      g.fillRect(x + r * 0.7 - 6, h - 36, 6, 36);
+    }
+    g.fillStyle = "rgba(214,150,96,.16)";
+    g.fillRect(0, h - 120, w, 120);
+  });
+
+const truss = () =>
+  bake.get("truss", 640, 420, (g, w, h) => {
+    const beam = (x, y, bw, bh, tone = "#1f3d47") => paint(g, "metal", (c) => rr(c, x, y, bw, bh, 3), x, y, bw, bh, { tone });
+    g.strokeStyle = "#1c3741";
+    g.lineWidth = 6;
+    for (let x = 0; x < w; x += 80) {
+      g.beginPath();
+      g.moveTo(x, 34);
+      g.lineTo(x + 40, 74);
+      g.lineTo(x + 80, 34);
+      g.stroke();
+    }
+    beam(0, 24, w, 14);
+    beam(0, 72, w, 12);
+    for (const x of [40, 360]) {
+      beam(x, 0, 26, h);
+      for (let y = 20; y < h; y += 46) rivet(g, x + 13, y, 2.4, "#7fa3a8");
+    }
+    // Pipe runs with flanges.
+    for (const [y, r, tone] of [[210, 14, "#356069"], [242, 8, "#8a5634"], [330, 20, "#2e545e"]]) {
+      paint(g, "metal", (c) => rr(c, 0, y, w, r * 1.6, 2), 0, y, w, r * 1.6, { tone, round: "y" });
+      for (let x = 100; x < w; x += 170) beam(x, y - 3, 10, r * 1.6 + 6, "#456d74");
+    }
+  });
 
 export function drawBackdrop(ctx, cam, w, t, lowfx) {
-  assets();
   const restored = w.devices.filter((d) => d.phase === "dock").length / w.devices.length;
-  sky(ctx, W, H, "#081425", "#10233d", `rgba(31,166,162,${0.12 + restored * 0.22})`);
+  sky(ctx, W, H, "#0d2434", "#1f5560", `rgba(236,160,88,${0.26 + restored * 0.3})`);
   if (lowfx) return;
-  tile(ctx, far, cam.parallax(0.18), 150, W);
-  tile(ctx, mid, cam.parallax(0.42), 250, W);
-  // Light shafts sweep slowly; they brighten as power comes back.
-  ctx.globalAlpha = 0.05 + restored * 0.08;
-  ctx.fillStyle = PAL.tealGlow;
-  for (let i = 0; i < 4; i++) {
-    const x = ((i * 310 + cam.parallax(0.3) + Math.sin(t * 0.2 + i) * 30) % (W + 200)) - 100;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x + 60, 0);
-    ctx.lineTo(x - 40, H);
-    ctx.lineTo(x - 140, H);
-    ctx.fill();
-  }
+  const f = far();
+  for (let x = (cam.parallax(0.12) % f.w) - f.w; x < W; x += f.w) slab(ctx, f, x, H - f.h - 40);
+  const m = truss();
+  ctx.globalAlpha = 0.85;
+  for (let x = (cam.parallax(0.45) % m.w) - m.w; x < W; x += m.w) slab(ctx, m, x, 60);
   ctx.globalAlpha = 1;
-}
-
-function drawSolid(ctx, s, t) {
-  if (s.kind === "floor" || s.kind === "block") {
-    ctx.fillStyle = ctx.createPattern(floorTex, "repeat");
-    ctx.save();
-    ctx.translate(s.x, s.y);
-    ctx.fillRect(0, 0, s.w, s.h);
-    ctx.restore();
-    ctx.fillStyle = PAL.teal;
-    ctx.fillRect(s.x, s.y, s.w, 4);
-    ctx.fillStyle = "rgba(111,227,216,0.25)";
-    ctx.fillRect(s.x, s.y + 4, s.w, 2);
-  } else if (s.kind === "ledge") {
-    ctx.fillStyle = "#24406b";
-    rr(ctx, s.x, s.y, s.w, s.h, 5);
+  // Hanging lamps wake as the station does.
+  for (let i = 0; i < 6; i++) {
+    const x = ((((i * 270 + cam.parallax(0.6)) % 1620) + 1620) % 1620) - 160;
+    const on = i / 6 < restored + 0.2;
+    ctx.fillStyle = "#0c202a";
+    ctx.fillRect(x - 1.5, 0, 3, 74);
+    ctx.fillStyle = on ? "#ffdf9c" : "#4a6a70";
+    rr(ctx, x - 14, 72, 28, 12, 6);
     ctx.fill();
-    ctx.fillStyle = PAL.gold;
-    ctx.fillRect(s.x + 6, s.y, s.w - 12, 3);
-  } else if (s.kind === "gate") {
-    const open = s.open ? 1 : 0;
-    ctx.fillStyle = "#1c3357";
-    ctx.fillRect(s.x, s.y, s.w, 14);
-    if (open) {
-      glow(ctx, s.x + s.w / 2, s.y + s.h - 30, 46, PAL.ok, 0.35);
-      return;
-    }
-    for (let y = s.y + 14; y < s.y + s.h; y += 18) {
-      ctx.fillStyle = `rgba(217,115,78,${0.55 + 0.25 * Math.sin(t * 4 + y * 0.1)})`;
-      ctx.fillRect(s.x + 4, y, s.w - 8, 10);
-    }
-    ctx.strokeStyle = PAL.terra;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(s.x + 1, s.y + 14, s.w - 2, s.h - 14);
+    if (on) shaft(ctx, x, 84, 90, 340, "#ffcf86", 0.22 + 0.02 * Math.sin(t + i));
   }
 }
 
-function drawLift(ctx, w, d, need) {
-  const s = w.solids[d.solid];
-  const top = d.y - d.need * 1.2 * d.unit - 20;
-  // Shaft rails and the power ruler.
-  ctx.strokeStyle = "rgba(169,182,211,0.35)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(d.x + 8, d.y);
-  ctx.lineTo(d.x + 8, top);
-  ctx.moveTo(d.x + d.w - 8, d.y);
-  ctx.lineTo(d.x + d.w - 8, top);
-  ctx.stroke();
-  const every = d.need <= 10 ? 1 : d.need <= 40 ? 4 : d.need <= 100 ? 8 : 16;
-  ctx.fillStyle = "rgba(169,182,211,0.6)";
-  for (let u = every; u <= d.need * 1.2; u += every) ctx.fillRect(d.x - 6, d.y - u * d.unit, 12, 2);
-  // The dock line: the power this structure needs.
-  const dockY = d.y - d.need * d.unit;
-  ctx.fillStyle = d.phase === "dock" ? PAL.ok : PAL.gold;
-  ctx.fillRect(d.x - 12, dockY - 2, d.w + 24, 4);
-  plate(ctx, d.x - 96, dockY - 16, 80, 30, d.phase === "dock" ? PAL.ok : PAL.gold);
-  label(ctx, `${need} ${d.need}`, d.x - 56, dockY, 14, PAL.cream);
-  // Platform.
-  ctx.fillStyle = "#2c4d80";
-  rr(ctx, s.x, s.y, s.w, s.h, 6);
-  ctx.fill();
-  ctx.fillStyle = d.phase === "short" || d.phase === "trip" ? PAL.terra : PAL.tealGlow;
-  ctx.fillRect(s.x + 8, s.y + 3, s.w - 16, 3);
-  if (d.value > 0) {
-    plate(ctx, s.x + s.w / 2 - 26, s.y + 22, 52, 24);
-    label(ctx, String(Math.round(d.value)), s.x + s.w / 2, s.y + 34, 14, PAL.tealGlow);
-  }
-}
-
-function drawBridge(ctx, w, d, need) {
-  const s = w.solids[d.solid];
-  const seg = d.unit;
-  const n = Math.floor(d.value + 1e-6);
-  // Far-side anchor shows where the span has to reach.
-  ctx.fillStyle = d.phase === "dock" ? PAL.ok : PAL.gold;
-  ctx.fillRect(d.x + d.span - 3, d.y - 26, 6, 26);
-  plate(ctx, d.x + d.span / 2 - 46, d.y - 74, 92, 30, d.phase === "dock" ? PAL.ok : PAL.gold);
-  label(ctx, `${need} ${d.need}`, d.x + d.span / 2, d.y - 59, 14, PAL.cream);
-  if (s.w <= 0) return;
-  ctx.fillStyle = d.phase === "trip" ? PAL.terraDeep : "#2c4d80";
-  ctx.fillRect(s.x, s.y, s.w, s.h);
-  ctx.fillStyle = d.phase === "trip" ? PAL.terra : PAL.tealGlow;
-  const stride = seg < 6 ? Math.ceil(6 / seg) : 1;
-  for (let i = 0; i <= n; i += stride) ctx.fillRect(s.x + i * seg, s.y, 1.5, s.h);
-  plate(ctx, s.x + s.w - 20, s.y + 20, 44, 24);
-  label(ctx, String(n), s.x + s.w + 2, s.y + 32, 14, PAL.tealGlow);
-}
-
-function drawReactor(ctx, w, m, t, lowfx) {
-  const x = m.x;
-  const y = m.y;
-  const charging = m.state === "charge";
-  const lit = charging
-    ? Math.min(m.exp, Math.floor(m.t / COIL_TICKS) + 1)
-    : m.state === "fire" || m.out
-      ? m.exp
-      : 0;
-  // Console body.
-  shadow(ctx, x, y, 34);
-  ctx.fillStyle = "#1c3357";
-  rr(ctx, x - 26, y - 46, 52, 46, 8);
-  ctx.fill();
-  ctx.fillStyle = m.by === "wren" ? PAL.teal : PAL.sage;
-  ctx.fillRect(x - 26, y - 46, 52, 5);
-  // Coil ring: one coil per factor. Each lit coil multiplies by the base once more.
-  const products = running(m.base, m.exp);
-  const r = 34;
-  const cy = y - 96;
-  if (!lowfx && lit > 0) glow(ctx, x, cy, 56, PAL.tealGlow, 0.25 + 0.1 * Math.sin(t * 6));
-  ctx.strokeStyle = "rgba(169,182,211,0.3)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(x, cy, r, 0, Math.PI * 2);
-  ctx.stroke();
-  for (let i = 0; i < m.exp; i++) {
-    const a = -Math.PI / 2 + (i / Math.max(1, m.exp)) * Math.PI * 2;
-    const cx = x + Math.cos(a) * r;
-    const cyy = cy + Math.sin(a) * r;
-    ctx.fillStyle = i < lit ? PAL.gold : "#2c4d80";
-    ctx.beginPath();
-    ctx.arc(cx, cyy, 11, 0, Math.PI * 2);
-    ctx.fill();
-    label(ctx, `×${m.base}`, cx, cyy, 10, i < lit ? "#2a1a02" : PAL.muted);
-  }
-  // Centre: the running product while coils fire, the expression otherwise.
-  const centre = lit > 0 ? String(products[lit - 1]) : m.exp === 0 ? "1" : "·";
-  label(ctx, centre, x, cy, 17, lit > 0 ? PAL.tealGlow : PAL.muted);
-  plate(ctx, x - 34, y - 38, 68, 26, m.by === "wren" ? PAL.teal : PAL.sage);
-  ctx.font = '700 15px "Atkinson Hyperlegible", system-ui, sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = PAL.ink;
-  const bw = ctx.measureText(String(m.base)).width;
-  ctx.fillText(String(m.base), x - 4, y - 24);
-  ctx.font = '700 11px "Atkinson Hyperlegible", system-ui, sans-serif';
-  ctx.fillStyle = PAL.gold;
-  ctx.fillText(String(m.exp), x - 4 + bw / 2 + 6, y - 31);
-  if (m.tag) label(ctx, m.tag, x, y - 150, 16, PAL.gold);
-}
-
-function drawSequencer(ctx, m, t) {
-  const x = m.x;
-  const y = m.y;
-  shadow(ctx, x, y, 44);
-  ctx.fillStyle = "#1c3357";
-  rr(ctx, x - 40, y - 46, 80, 46, 8);
-  ctx.fill();
-  ctx.fillStyle = m.by === "wren" ? PAL.teal : PAL.sage;
-  ctx.fillRect(x - 40, y - 46, 80, 5);
-  const text = show(m.tokens, m.group).replaceAll("^", "^");
-  const width = Math.max(120, text.length * 10 + 24);
-  plate(ctx, x - width / 2, y - 92, width, 32, PAL.gold);
-  label(ctx, text, x, y - 76, 16, PAL.cream);
-  // Stage lamps light in the order the machine actually works: powers, then × ÷, then + −.
-  const steps = evaluate(m.tokens, m.group).steps;
-  const done =
-    m.state === "charge" ? Math.floor(m.t / 30) : m.state === "fire" || m.out ? steps.length : 0;
-  const lamps = [
-    ["power", "xⁿ"],
-    ["times", "× ÷"],
-    ["plus", "+ −"],
-  ];
-  lamps.forEach(([stage, glyph], i) => {
-    const on = steps.slice(0, done).some((s) => stageOf(s.op) === stage);
-    const now = m.state === "charge" && steps[done] && stageOf(steps[done].op) === stage;
-    ctx.fillStyle = on
-      ? PAL.gold
-      : now
-        ? `rgba(242,184,75,${0.5 + 0.4 * Math.sin(t * 12)})`
-        : "#2c4d80";
-    rr(ctx, x - 36 + i * 25, y - 36, 22, 20, 5);
-    ctx.fill();
-    label(ctx, glyph, x - 25 + i * 25, y - 26, 9, on || now ? "#2a1a02" : PAL.muted);
+// ---------- structure ----------
+const wall = () =>
+  bake.get("wall", 160, 160, (g) => {
+    paint(g, "metal", (c) => rr(c, 0, 0, 160, 160, 0), 0, 0, 160, 160, { tone: DECK, seed: 4 });
+    g.fillStyle = "rgba(3,14,20,.45)";
+    g.fillRect(0, 0, 160, 2);
+    g.fillRect(0, 80, 160, 2);
+    g.fillRect(0, 0, 2, 80);
+    g.fillRect(80, 80, 2, 80);
+    g.fillStyle = "rgba(255,240,205,.08)";
+    g.fillRect(0, 2, 160, 2);
+    g.fillRect(0, 82, 160, 2);
+    for (const [x, y] of [[9, 10], [151, 10], [9, 70], [151, 70], [89, 90], [71, 90], [89, 150], [71, 150]]) rivet(g, x, y, 2.2, "#8fb0b2");
   });
-  // While a miss is being worked out, its steps are the student's to write.
-  if (done > 0 && !m.jam) {
-    const s = steps[Math.min(done, steps.length) - 1];
-    label(ctx, `${s.a} ${s.op} ${s.b} = ${s.result}`, x, y - 112, 14, PAL.tealGlow);
-  }
+const lip = () =>
+  bake.get("lip", 160, 22, (g) => {
+    paint(g, "brass", (c) => rr(c, 0, 0, 160, 9, 1), 0, 0, 160, 9, { seed: 9 });
+    g.fillStyle = "#0b1d26";
+    for (let x = 4; x < 160; x += 12) g.fillRect(x, 3, 6, 3);
+    const v = g.createLinearGradient(0, 9, 0, 22);
+    v.addColorStop(0, "rgba(2,13,18,.6)");
+    v.addColorStop(1, "rgba(2,13,18,0)");
+    g.fillStyle = v;
+    g.fillRect(0, 9, 160, 13);
+  });
+
+/** Repeat a tile across a rectangle, cut at the edges. */
+function fill(ctx, s, x, y, w, h) {
+  const k = s.img.width / s.w;
+  for (let dy = 0; dy < h; dy += s.h)
+    for (let dx = 0; dx < w; dx += s.w) {
+      const cw = Math.min(s.w, w - dx);
+      const ch = Math.min(s.h, h - dy);
+      ctx.drawImage(s.img, 0, 0, cw * k, ch * k, x + dx, y + dy, cw, ch);
+    }
 }
 
-function drawCore(ctx, w, d, m, t, words, lowfx) {
+function drawSolid(ctx, s, view) {
+  if (s.kind === "floor" || s.kind === "block") {
+    fill(ctx, wall(), s.x, s.y, s.w, Math.min(s.h, 620 - s.y));
+    fill(ctx, lip(), s.x, s.y, s.w, 22);
+    ctx.fillStyle = "rgba(255,228,170,.18)";
+    ctx.fillRect(s.x, s.y, 2, Math.min(s.h, 620 - s.y));
+    ctx.fillStyle = "rgba(2,13,18,.5)";
+    ctx.fillRect(s.x + s.w - 4, s.y, 4, Math.min(s.h, 620 - s.y));
+  } else if (s.kind === "ledge") {
+    put(ctx, bake.get(`ledge${s.w}`, s.w, 30, (g) => {
+      paint(g, "brass", (c) => rr(c, 0, 0, s.w, 12, 4), 0, 0, s.w, 12, { seed: s.w });
+      g.strokeStyle = "#24434d";
+      g.lineWidth = 4;
+      g.beginPath();
+      for (const x of [14, s.w - 14]) {
+        g.moveTo(x, 12);
+        g.lineTo(x + (x < s.w / 2 ? 18 : -18), 30);
+      }
+      g.stroke();
+    }), s.x, s.y);
+  } else if (s.kind === "gate") drawGate(ctx, s, view);
+}
+
+function drawGate(ctx, s, view) {
+  const door = bake.get(`door${s.h}`, s.w, s.h, (g, w, h) => {
+    paint(g, "metal", (c) => rr(c, 1, 0, w - 2, h, 3), 1, 0, w - 2, h, { tone: "#8b4a36", round: "x" });
+    for (let y = 16; y < h - 10; y += 34) {
+      paint(g, "metal", (c) => rr(c, 0, y, w, 10, 2), 0, y, w, 10, { tone: "#5d3326" });
+      rivet(g, 5, y + 5);
+      rivet(g, w - 5, y + 5);
+    }
+    g.fillStyle = PAL.gold;
+    for (let y = h - 26; y < h; y += 10) g.fillRect(3, y, w - 6, 4);
+  });
+  const up = view.stage.ease(s.id, s.open ? 1 : 0, view.calm);
+  const lift = up * (s.h - 16);
+  const k = door.img.width / door.w;
+  ctx.drawImage(door.img, 0, lift * k, door.img.width, (s.h - lift) * k, s.x, s.y, s.w, s.h - lift);
+  put(ctx, bake.get("housing", 52, 24, (g) => {
+    paint(g, "metal", (c) => rr(c, 0, 0, 52, 22, 5), 0, 0, 52, 22, { tone: "#2a4a55" });
+    for (const x of [7, 45]) rivet(g, x, 11);
+  }), s.x + s.w / 2 - 26, s.y - 8);
+  lamp(ctx, s.x + s.w / 2, s.y + 3, s.open ? PAL.ok : PAL.terra, view);
+}
+
+function lamp(ctx, x, y, color, view) {
+  if (!view.lowfx) glow(ctx, x, y, 18, color, 0.7);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, 4.5, 0, 7);
+  ctx.fill();
+}
+
+/** A cast brass sign: what a structure needs, or what a machine is. */
+function sign(ctx, x, y, text, size, ok) {
+  ctx.font = `700 ${size}px system-ui,sans-serif`;
+  const w = Math.ceil((ctx.measureText(text).width + 22) / 4) * 4;
+  const h = size + 14;
+  put(ctx, bake.get(`sign${w}x${h}${ok ? "ok" : ""}`, w, h + 3, (g) => {
+    paint(g, "brass", (c) => rr(c, 0, 0, w, h, 6), 0, 0, w, h, { tone: ok ? "#7fae6a" : BRASS, drop: 2, seed: w });
+    g.fillStyle = "#0b222c";
+    rr(g, 4, 4, w - 8, h - 8, 4);
+    g.fill();
+  }), x - w / 2, y - h / 2);
+  label(ctx, text, x, y + 1, size, PAL.cream);
+}
+
+function drawLift(ctx, w, d, view) {
+  const s = w.solids[d.solid];
+  const top = d.y - 216 - 16;
+  for (const x of [d.x + 4, d.x + d.w - 12])
+    put(ctx, bake.get("rail", 8, 232, (g) => {
+      paint(g, "metal", (c) => rr(c, 0, 0, 8, 232, 3), 0, 0, 8, 232, { tone: STEEL, round: "x" });
+      for (let y = 12; y < 232; y += 20) rivet(g, 4, y, 1.8);
+    }), x, top);
+  // The hydraulic ram under the platform.
+  const cx = d.x + d.w / 2;
+  const tall = d.y + 40 - s.y;
+  ctx.fillStyle = "#a9bcc0";
+  ctx.fillRect(cx - 7, s.y + 12, 14, tall);
+  ctx.fillStyle = "#e8f1ee";
+  ctx.fillRect(cx - 4, s.y + 12, 3, tall);
+  put(ctx, bake.get("ram", 36, 44, (g) => paint(g, "copper", (c) => rr(c, 0, 0, 36, 44, 4), 0, 0, 36, 44, { tone: COPPER, round: "x" })), cx - 18, d.y + 30);
+  put(ctx, bake.get(`plat${s.w}`, s.w, 20, (g) => {
+    paint(g, "metal", (c) => rr(c, 0, 0, s.w, 16, 4), 0, 0, s.w, 16, { tone: "#6b868d" });
+    g.fillStyle = PAL.gold;
+    for (let x = 6; x < s.w - 10; x += 18) {
+      g.beginPath();
+      g.moveTo(x, 14);
+      g.lineTo(x + 7, 4);
+      g.lineTo(x + 13, 4);
+      g.lineTo(x + 6, 14);
+      g.fill();
+    }
+  }), s.x, s.y);
+  // The dock line: where the power this structure needs puts the platform.
+  const dockY = d.y - d.need * d.unit;
+  const ok = d.phase === "dock";
+  ctx.fillStyle = ok ? PAL.ok : PAL.gold;
+  for (let x = d.x - 14; x < d.x + d.w + 10; x += 14) ctx.fillRect(x, dockY - 2, 9, 3);
+  lamp(ctx, d.x + d.w + 16, dockY, ok ? PAL.ok : d.phase === "trip" ? PAL.terra : PAL.gold, view);
+  sign(ctx, d.x + d.w / 2, dockY - 26, `${view.words.needs} ${d.need}`, 18, ok);
+}
+
+function drawBridge(ctx, w, d, view) {
+  const s = w.solids[d.solid];
+  const ok = d.phase === "dock";
+  const anchor = (x) =>
+    put(ctx, bake.get("anchor", 26, 60, (g) => {
+      paint(g, "metal", (c) => rr(c, 3, 8, 20, 52, 4), 3, 8, 20, 52, { tone: "#3d5f68", round: "x" });
+      paint(g, "brass", (c) => rr(c, 0, 0, 26, 12, 3), 0, 0, 26, 12);
+    }), x - 13, d.y - 8);
+  anchor(d.x - 6);
+  anchor(d.x + d.span + 6);
+  lamp(ctx, d.x + d.span + 6, d.y - 16, ok ? PAL.ok : d.phase === "trip" ? PAL.terra : PAL.gold, view);
+  sign(ctx, d.x + d.span / 2, d.y - 92, `${view.words.needs} ${d.need}`, 18, ok);
+  if (s.w <= 1) return;
+  // Girder: structural panels of one length, whatever the power units are.
+  const girder = bake.get("girder", 30, 34, (g) => {
+    paint(g, "metal", (c) => rr(c, 0, 0, 30, 10, 1), 0, 0, 30, 10, { tone: "#7b969c" });
+    g.strokeStyle = "#4e6d75";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(0, 10);
+    g.lineTo(15, 30);
+    g.lineTo(30, 10);
+    g.stroke();
+    g.fillStyle = "#4e6d75";
+    g.fillRect(0, 28, 30, 4);
+    rivet(g, 4, 5, 1.8);
+  });
+  fill(ctx, girder, s.x, s.y, s.w, girder.h);
+  ctx.fillStyle = d.phase === "trip" ? PAL.terra : PAL.tealGlow;
+  ctx.fillRect(s.x + s.w - 5, s.y - 2, 6, 14);
+}
+
+// ---------- machines ----------
+const vessel = (by) =>
+  bake.get(`vessel${by}`, 76, 108, (g) => {
+    const tone = by === "wren" ? COPPER : "#6f8d74";
+    paint(g, "copper", (c) => rr(c, 8, 10, 60, 92, 24), 8, 10, 60, 92, { tone, round: "x", drop: 3 });
+    for (const y of [26, 84]) {
+      paint(g, "brass", (c) => rr(c, 4, y, 68, 9, 3), 4, y, 68, 9, { round: "x" });
+      for (const x of [12, 38, 64]) rivet(g, x, y + 4.5, 2);
+    }
+    paint(g, "metal", (c) => rr(c, 0, 98, 76, 10, 3), 0, 98, 76, 10, { tone: "#35525b" });
+    paint(g, "brass", (c) => rr(c, 30, 0, 16, 14, 4), 30, 0, 16, 14, { round: "x" });
+  });
+
+/** One coil: windings of copper on a brass former, `×base` stamped beside it. */
+const coil = (lit) =>
+  bake.get(`coil${lit ? 1 : 0}`, 44, 14, (g) => {
+    paint(g, "brass", (c) => rr(c, 0, 1, 44, 12, 5), 0, 1, 44, 12, { tone: lit ? "#ffc861" : "#7a6a4c" });
+    g.strokeStyle = lit ? "#8a4618" : "#3d3426";
+    g.lineWidth = 2;
+    for (let x = 6; x < 42; x += 5) {
+      g.beginPath();
+      g.moveTo(x, 2);
+      g.lineTo(x - 3, 12);
+      g.stroke();
+    }
+  });
+
+/** The expression on a plate, exponent raised. An untried machine shows an empty slot. */
+function exprPlate(ctx, x, y, base, exp) {
+  put(ctx, bake.get("expr", 84, 46, (g) => {
+    paint(g, "brass", (c) => rr(c, 0, 0, 84, 42, 8), 0, 0, 84, 42, { drop: 2 });
+    g.fillStyle = "#08202a";
+    rr(g, 5, 5, 74, 32, 5);
+    g.fill();
+    for (const sx of [3, 81]) rivet(g, sx, 21, 1.8);
+  }), x - 42, y - 21);
+  label(ctx, String(base), x - 9, y + 3, 24, PAL.cream);
+  if (exp === null) {
+    ctx.strokeStyle = PAL.gold;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 3]);
+    ctx.strokeRect(x + 7, y - 14, 14, 16);
+    ctx.setLineDash([]);
+  } else label(ctx, String(exp), x + 15, y - 6, 18, PAL.gold);
+}
+
+/** A pipe that carries a high-mounted machine down to the deck. */
+function strut(ctx, x, y, h) {
+  put(ctx, bake.get(`strut${h}`, 18, h, (g) => paint(g, "metal", (c) => rr(c, 0, 0, 18, h, 3), 0, 0, 18, h, { tone: "#35525b", round: "x" })), x - 9, y);
+}
+
+function drawReactor(ctx, w, m, view) {
+  const { x, y } = m;
+  const charging = m.state === "charge";
+  const ran = charging || m.state === "fire" || m.out > 0 || !!m.jam || m.held > 0;
+  const base = m.jam ? m.jam.base : m.base;
+  const exp = m.jam ? m.jam.exp : m.exp;
+  // A feed of the core shows its setting always: it is set, not run.
+  const shown = ran || m.target === 0;
+  const lit = charging ? Math.min(exp, Math.floor(m.t / COIL_TICKS) + 1) : ran ? exp : 0;
+  contact(ctx, x, y, 44);
+  if (m.drives === "bridge1" && y < 300) strut(ctx, x, y, 340 - y);
+  put(ctx, vessel(m.by), x - 38, y - 108);
+  if (!view.lowfx && charging) glow(ctx, x, y - 78, 60, "rgba(255,190,90,1)", 0.45);
+  // The coil rail above: one coil per factor, lit in the order it multiplies.
+  if (shown && exp > 0) {
+    ctx.fillStyle = "#8ea6aa";
+    ctx.fillRect(x - 2, y - 112 - exp * 16, 4, exp * 16 + 8);
+    for (let i = 0; i < exp; i++) {
+      const cy = y - 122 - i * 16;
+      const on = i < lit;
+      put(ctx, coil(on), x - 22, cy - 7);
+      if (on) {
+        if (!view.lowfx && charging && i === lit - 1) glow(ctx, x, cy, 30, PAL.gold, 0.7);
+        label(ctx, `×${base}`, x + 40, cy, 14, PAL.gold);
+      }
+    }
+  }
+  // A porthole with the furnace inside.
+  ctx.fillStyle = "#1a0f0a";
+  ctx.beginPath();
+  ctx.arc(x, y - 66, 13, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = charging ? "#ffd58a" : ran ? "#d97a3f" : "#3a4a4e";
+  ctx.beginPath();
+  ctx.arc(x, y - 66, 9 + (charging && !view.calm ? Math.sin(m.t * 0.5) * 2 : 0), 0, 7);
+  ctx.fill();
+  exprPlate(ctx, x, y + 36, base, shown ? exp : null);
+  if (m.jam) lamp(ctx, x + 30, y - 96, PAL.terra, view);
+}
+
+function drawSequencer(ctx, m, view) {
+  const { x, y } = m;
+  const tokens = m.jam ? m.jam.tokens : m.tokens;
+  const group = m.jam ? m.jam.group : m.group;
+  contact(ctx, x, y, 80);
+  strut(ctx, x - 80, y - 130, (y < 300 ? 340 : y) - y + 130);
+  strut(ctx, x + 80, y - 130, (y < 300 ? 340 : y) - y + 130);
+  put(ctx, bake.get("seqbody", 180, 52, (g) => {
+    paint(g, "copper", (c) => rr(c, 2, 2, 176, 44, 22), 2, 2, 176, 44, { tone: "#3f7a7c", round: "y", drop: 3 });
+    for (const bx of [20, 154]) paint(g, "brass", (c) => rr(c, bx, 0, 8, 48, 2), bx, 0, 8, 48, { round: "y" });
+  }), x - 90, y - 172);
+  // The expression, stamped along the pipe; the clamp is a pair of brass jaws.
+  const widths = tokens.map((t, k) => (tokens[k - 1] === "^" ? 12 : t === "^" ? 2 : 18));
+  let cx = x - widths.reduce((a, b) => a + b, 0) / 2;
+  const at = [];
+  tokens.forEach((t, k) => {
+    at.push(cx);
+    const mid = cx + widths[k] / 2;
+    cx += widths[k];
+    if (t === "^") return;
+    const up = tokens[k - 1] === "^";
+    label(ctx, String(t), mid, y - (up ? 156 : 148), up ? 15 : 21, PAL.cream);
+  });
+  if (group) {
+    const a = at[group[0]] - 1;
+    const b = at[group[1]] + widths[group[1]] + 1;
+    ctx.strokeStyle = PAL.gold;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (const [px, dir] of [[a, 1], [b, -1]]) {
+      ctx.moveTo(px + dir * 6, y - 168);
+      ctx.lineTo(px, y - 162);
+      ctx.lineTo(px, y - 134);
+      ctx.lineTo(px + dir * 6, y - 128);
+    }
+    ctx.stroke();
+  }
+  // Stage lamps: one per operation, lighting in the machine's own order.
+  const ops = tokens.filter((t) => typeof t !== "number").length;
+  const done = m.state === "charge" ? Math.floor(m.t / 30) + 1 : m.out ? ops : 0;
+  for (let i = 0; i < ops; i++) lamp(ctx, x + (i - (ops - 1) / 2) * 22, y - 116, i < done ? PAL.tealGlow : "#40585e", view);
+  if (m.jam) lamp(ctx, x + 84, y - 176, PAL.terra, view);
+}
+
+function drawCore(ctx, w, d, m, t, view) {
   const x = d.x;
   const y = d.y;
   const stable = d.phase === "dock";
-  if (!lowfx) glow(ctx, x, y, 150, stable ? PAL.ok : PAL.terra, 0.22 + 0.08 * Math.sin(t * 3));
-  ctx.lineWidth = 8;
+  if (!view.lowfx) glow(ctx, x, y, 170, stable ? PAL.ok : PAL.terra, 0.3 + (view.calm ? 0 : 0.08 * Math.sin(t * 3)));
+  put(ctx, bake.get("core", 160, 160, (g) => {
+    paint(g, "metal", (c) => (c.beginPath(), c.arc(80, 80, 76, 0, 7)), 4, 4, 152, 152, { tone: "#42646c", drop: 4 });
+    paint(g, "brass", (c) => (c.beginPath(), c.arc(80, 80, 56, 0, 7)), 24, 24, 112, 112);
+    g.fillStyle = "#08202a";
+    g.beginPath();
+    g.arc(80, 80, 46, 0, 7);
+    g.fill();
+    for (let i = 0; i < 12; i++) rivet(g, 80 + Math.cos(i * 0.5236) * 68, 80 + Math.sin(i * 0.5236) * 68, 2.6);
+  }), x - 80, y - 80);
+  ctx.lineWidth = 7;
   for (let i = 0; i < m.loads.length; i++) {
-    ctx.strokeStyle = i < d.phaseIndex ? PAL.ok : i === d.phaseIndex ? PAL.gold : "#2c4d80";
+    ctx.strokeStyle = i < d.phaseIndex ? PAL.ok : i === d.phaseIndex ? PAL.gold : "#284a54";
     ctx.beginPath();
-    const a0 = -Math.PI / 2 + (i / m.loads.length) * Math.PI * 2 + 0.08 + (stable ? 0 : t * 0.3);
+    const a0 = -Math.PI / 2 + (i / m.loads.length) * Math.PI * 2 + 0.08;
     ctx.arc(x, y, 62, a0, a0 + (Math.PI * 2) / m.loads.length - 0.16);
     ctx.stroke();
   }
-  ctx.fillStyle = "#0e1c30";
-  ctx.beginPath();
-  ctx.arc(x, y, 46, 0, Math.PI * 2);
-  ctx.fill();
-  const load = stable ? "✓" : String(m.loads[d.phaseIndex]);
-  label(ctx, load, x, y - 4, 30, stable ? PAL.ok : PAL.gold);
-  label(ctx, stable ? words.stable : words.load, x, y + 22, 12, PAL.muted);
-  // The combiner's own wiring, written where the three feeds meet.
-  plate(ctx, x - 96, m.y - 96, 192, 34, PAL.gold);
-  label(ctx, "A + B × C", x, m.y - 79, 18, PAL.cream);
-  shadow(ctx, m.x, m.y, 40);
-  ctx.fillStyle = "#1c3357";
-  rr(ctx, m.x - 30, m.y - 46, 60, 46, 8);
-  ctx.fill();
-  ctx.fillStyle = PAL.gold;
-  ctx.fillRect(m.x - 30, m.y - 46, 60, 5);
-  if (m.state === "charge") label(ctx, "…", m.x, m.y - 22, 22, PAL.gold);
-  else if (m.out) label(ctx, String(m.out), m.x, m.y - 22, 18, PAL.tealGlow);
+  label(ctx, stable ? "✓" : String(m.loads[d.phaseIndex]), x, y - 6, 34, stable ? PAL.ok : PAL.gold);
+  label(ctx, stable ? view.words.stable : view.words.load, x, y + 24, 16, PAL.muted);
+  contact(ctx, m.x, m.y, 100);
+  put(ctx, bake.get("combiner", 210, 80, (g) => {
+    paint(g, "metal", (c) => rr(c, 5, 6, 200, 72, 12), 5, 6, 200, 72, { tone: "#2f515a", drop: 3 });
+    for (const rx of [14, 196]) for (const ry of [15, 69]) rivet(g, rx, ry);
+  }), m.x - 105, m.y - 78);
+  sign(ctx, m.x, m.y + 36, "A + B × C", 22, stable);
+  // One dial lamp per load, green once the core has taken it.
+  for (let i = 0; i < m.loads.length; i++)
+    lamp(ctx, m.x + (i - 1) * 40, m.y - 40, i < d.phaseIndex ? PAL.ok : "#7b9296", view);
+  for (const [i, part] of m.parts.entries()) {
+    const p = w.machines.find((q) => q.id === part);
+    label(ctx, "ABC"[i], p.x - 34, p.y - 66, 22, PAL.gold);
+  }
 }
 
-/** @param {{words: Record<string, string>, oriMood: string, lowfx: boolean, acting: boolean, talk: boolean}} view */
-export function draw(ctx, w, t, view) {
-  const { words, lowfx } = view;
-  for (const d of w.devices) {
-    if (d.kind === "lift") drawLift(ctx, w, d, words.needs);
-    if (d.kind === "bridge") drawBridge(ctx, w, d, words.needs);
-  }
-  for (const s of w.solids) drawSolid(ctx, s, t);
-
-  // Exit: a lit doorway.
+// ---------- the small things ----------
+function drawProps(ctx, w, t, view) {
   const e = w.exit;
-  if (!lowfx) glow(ctx, e.x + e.w / 2, e.y + e.h / 2, 90, PAL.gold, 0.3);
-  ctx.strokeStyle = PAL.gold;
-  ctx.lineWidth = 4;
-  rr(ctx, e.x + 20, e.y + 10, e.w - 40, e.h - 10, 14);
-  ctx.stroke();
-  label(ctx, "➜", e.x + e.w / 2, e.y + e.h / 2 + 6, 28, PAL.gold);
-
+  if (!view.lowfx) glow(ctx, e.x + e.w / 2, e.y + e.h / 2 + 10, 100, PAL.gold, 0.45);
+  put(ctx, bake.get("exit", 100, 124, (g) => {
+    paint(g, "brass", (c) => rr(c, 6, 4, 88, 120, 34), 6, 4, 88, 120, { drop: 3 });
+    const v = g.createLinearGradient(0, 20, 0, 124);
+    v.addColorStop(0, "#ffe6ad");
+    v.addColorStop(1, "#e0913f");
+    g.fillStyle = v;
+    rr(g, 18, 16, 64, 108, 26);
+    g.fill();
+  }), e.x + e.w / 2 - 50, e.y + e.h - 124);
+  label(ctx, "➜", e.x + e.w / 2, e.y + e.h - 56, 30, "#5a3208");
   for (const c of w.checkpoints) {
-    ctx.fillStyle = c.hit ? PAL.ok : PAL.muted;
-    ctx.fillRect(c.x - 2, c.y - 54, 4, 54);
-    if (c.hit && !lowfx) glow(ctx, c.x, c.y - 58, 24, PAL.ok, 0.6);
-    ctx.beginPath();
-    ctx.arc(c.x, c.y - 58, 7, 0, Math.PI * 2);
-    ctx.fill();
+    put(ctx, bake.get("post", 16, 60, (g) => paint(g, "metal", (p) => rr(p, 5, 6, 6, 54, 2), 5, 6, 6, 54, { tone: STEEL, round: "x" })), c.x - 8, c.y - 60);
+    lamp(ctx, c.x, c.y - 56, c.hit ? PAL.ok : "#7b9296", view);
   }
   for (const b of w.benches) {
-    shadow(ctx, b.x, b.y, 46);
-    ctx.fillStyle = "#24406b";
-    rr(ctx, b.x - 44, b.y - 30, 88, 30, 6);
-    ctx.fill();
-    ctx.fillStyle = PAL.sage;
-    ctx.fillRect(b.x - 44, b.y - 30, 88, 5);
-    label(ctx, b.kind === "coil" ? "× × ×" : "( )", b.x, b.y - 13, 13, PAL.cream);
-    label(ctx, words.bench, b.x, b.y - 44, 12, PAL.sage);
+    contact(ctx, b.x, b.y, 56);
+    put(ctx, bake.get(`bench${b.kind}`, 110, 56, (g) => {
+      for (const lx of [10, 92]) paint(g, "wood", (c) => rr(c, lx, 22, 9, 34, 2), lx, 22, 9, 34, { tone: "#6d4527" });
+      paint(g, "wood", (c) => rr(c, 2, 20, 106, 14, 4), 2, 20, 106, 14, { tone: "#a8723f", plank: 30, drop: 3 });
+      // The crate of coils, or a rack of clamps.
+      paint(g, "wood", (c) => rr(c, 14, 4, 34, 18, 3), 14, 4, 34, 18, { tone: "#8a5a30", plank: 9 });
+      g.strokeStyle = BRASS;
+      g.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath();
+        if (b.kind === "coil") g.ellipse(64 + i * 13, 13, 5, 7, 0, 0, 7);
+        else {
+          g.moveTo(68 + i * 12, 4);
+          g.arc(70 + i * 12, 12, 8, -2.2, 2.2, true);
+        }
+        g.stroke();
+      }
+    }), b.x - 55, b.y - 56);
+    sign(ctx, b.x, b.y - 74, view.words.bench, 16, false);
   }
   for (const c of w.calls) {
-    ctx.fillStyle = "#24406b";
-    rr(ctx, c.x - 10, c.y - 40, 20, 40, 5);
-    ctx.fill();
-    ctx.fillStyle = PAL.sage;
-    ctx.beginPath();
-    ctx.arc(c.x, c.y - 28, 6 + Math.sin(t * 4), 0, Math.PI * 2);
-    ctx.fill();
+    put(ctx, bake.get("call", 28, 50, (g) => {
+      paint(g, "metal", (p) => rr(p, 4, 6, 20, 44, 6), 4, 6, 20, 44, { tone: "#4f7a68", round: "x" });
+      paint(g, "brass", (p) => rr(p, 6, 0, 16, 16, 8), 6, 0, 16, 16);
+    }), c.x - 14, c.y - 50);
+    lamp(ctx, c.x, c.y - 42, PAL.sage, view);
   }
-  for (const m of w.machines) {
-    if (m.kind === "power") drawReactor(ctx, w, m, t, lowfx);
-    else if (m.kind === "ops") drawSequencer(ctx, m, t);
-    else drawCore(ctx, w, deviceOf(w, m.drives), m, t, words, lowfx);
-  }
-  // Hazards, each with a clear tell before it acts.
+}
+
+function drawHazards(ctx, w, t, view) {
   for (const v of w.vents) {
-    ctx.fillStyle = "#0e1c30";
-    ctx.fillRect(v.x, v.y - 4, v.w, 8);
+    put(ctx, bake.get(`grate${v.w}`, v.w + 8, 12, (g) => {
+      paint(g, "metal", (c) => rr(c, 0, 0, v.w + 8, 10, 3), 0, 0, v.w + 8, 10, { tone: "#46626a" });
+      g.fillStyle = "#08161c";
+      for (let x = 6; x < v.w; x += 9) g.fillRect(x, 2, 4, 6);
+    }), v.x - 4, v.y - 6);
     if (ventWarn(v)) {
-      ctx.fillStyle = `rgba(242,180,90,${0.4 + 0.4 * Math.sin(t * 18)})`;
-      ctx.fillRect(v.x, v.y - 8, v.w, 6);
+      lamp(ctx, v.x - 8, v.y - 4, PAL.gold, view);
+      if (!view.lowfx) glow(ctx, v.x + v.w / 2, v.y - 6, 30, PAL.gold, view.calm ? 0.6 : 0.4 + 0.3 * Math.sin(t * 16));
     }
     if (ventActive(v)) {
-      const g = ctx.createLinearGradient(0, v.y - 130, 0, v.y);
-      g.addColorStop(0, "rgba(244,236,216,0)");
-      g.addColorStop(1, "rgba(244,236,216,0.75)");
-      ctx.fillStyle = g;
-      ctx.fillRect(v.x + 4 + Math.sin(t * 30) * 2, v.y - 130, v.w - 8, 130);
+      ctx.fillStyle = "rgba(244,236,216,.3)";
+      for (let i = 0; i < 9; i++) {
+        const k = view.calm ? i / 9 : (i / 9 + t * 1.6) % 1;
+        ctx.beginPath();
+        ctx.arc(v.x + v.w / 2 + Math.sin(i * 2.4) * 8 * k, v.y - k * 118, 8 + k * 15, 0, 7);
+        ctx.fill();
+      }
     }
   }
   for (const b of w.bots) {
-    shadow(ctx, b.x + b.w / 2, b.y, 20);
-    ctx.fillStyle = PAL.terraDeep;
-    rr(ctx, b.x, b.y - b.h, b.w, b.h - 6, 9);
-    ctx.fill();
-    ctx.fillStyle = PAL.cream;
-    ctx.beginPath();
-    ctx.arc(b.x + b.w / 2 + b.dir * 7, b.y - b.h / 2 - 4, 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = PAL.navy;
-    ctx.beginPath();
-    ctx.arc(b.x + 8, b.y - 5, 5, 0, Math.PI * 2);
-    ctx.arc(b.x + b.w - 8, b.y - 5, 5, 0, Math.PI * 2);
-    ctx.fill();
+    contact(ctx, b.x + b.w / 2, b.y, 22);
+    put(ctx, bake.get("bot", 40, 36, (g) => {
+      paint(g, "metal", (c) => rr(c, 3, 2, 34, 26, 10), 3, 2, 34, 26, { tone: "#c4663c", drop: 2 });
+      for (const x of [11, 29]) {
+        g.fillStyle = "#122630";
+        g.beginPath();
+        g.arc(x, 29, 7, 0, 7);
+        g.fill();
+        rivet(g, x, 29, 2.6);
+      }
+    }), b.x - 3, b.y - b.h - 4);
+    lamp(ctx, b.x + b.w / 2 + b.dir * 8, b.y - b.h / 2 - 5, PAL.cream, view);
   }
   const s = w.pulse;
   if (s?.period) {
-    if (s.t > s.period - 70) {
-      ctx.fillStyle = `rgba(242,180,90,${0.3 + 0.3 * Math.sin(t * 18)})`;
-      ctx.fillRect(0, 512, 60, 8);
-    }
+    if (s.t > s.period - 70) lamp(ctx, 14, 506, PAL.gold, view);
     if (s.x >= 0) {
-      if (!lowfx) glow(ctx, s.x, 506, 40, PAL.terra, 0.6);
-      ctx.fillStyle = PAL.terra;
-      rr(ctx, s.x - 8, 494, 16, 26, 6);
+      if (!view.lowfx) glow(ctx, s.x, 506, 44, PAL.terra, 0.8);
+      ctx.fillStyle = "#ffc08a";
+      rr(ctx, s.x - 6, 494, 12, 26, 6);
       ctx.fill();
     }
   }
+}
+
+const hero = { x: 0, y: 0, face: 1, vx: 0, vy: 0, ground: 1, dash: 0, landed: 99, t: 0, scale: 1.1, acting: false };
+const helper = { x: 0, y: 0, face: 1, mood: "curious", t: 0, talk: 0, scale: 1.05 };
+
+/** @param {{words: Record<string, string>, oriMood: string, lowfx: boolean, calm: boolean, acting: boolean, talk: boolean, stage: Stage}} view */
+export function draw(ctx, w, t, view) {
+  view.stage.step(t);
+  for (const d of w.devices) {
+    if (d.kind === "lift") drawLift(ctx, w, d, view);
+    if (d.kind === "bridge") drawBridge(ctx, w, d, view);
+  }
+  for (const s of w.solids) if (s.kind !== "lift" && s.kind !== "bridge") drawSolid(ctx, s, view);
+  for (const d of w.devices) {
+    if (d.kind !== "gate") continue;
+    const s = w.solids[d.gateSolid];
+    sign(ctx, s.x - 52, s.y + 96, `${view.words.needs} ${d.need}`, 18, d.phase === "dock");
+  }
+  if (!view.lowfx) for (const m of w.machines) if (m.kind !== "combo") pool(ctx, m.x, m.y, 90, "rgba(255,196,120,1)", 0.16, 0.24);
+  drawProps(ctx, w, t, view);
+  for (const m of w.machines) {
+    if (m.kind === "power") drawReactor(ctx, w, m, view);
+    else if (m.kind === "ops") drawSequencer(ctx, m, view);
+    else drawCore(ctx, w, w.devices.find((d) => d.id === m.drives), m, t, view);
+  }
+  drawHazards(ctx, w, t, view);
 
   const p = w.p;
-  shadow(ctx, p.x + p.w / 2, p.y + p.h, 16, p.ground ? 0.35 : 0.15);
-  if (w.stun > 0 && Math.floor(t * 20) % 2 === 0) ctx.globalAlpha = 0.5;
-  drawWren(ctx, {
-    x: p.x + p.w / 2,
-    y: p.y + p.h,
-    face: p.face,
-    vx: p.vx,
-    vy: p.vy,
-    ground: p.ground,
-    dash: p.dashT,
-    landed: p.landed,
-    t,
-    acting: view.acting,
-  });
+  shadow(ctx, p.x + p.w / 2, p.y + p.h, 18, p.ground ? 0.35 : 0.15);
+  if (w.stun > 0 && !view.calm && Math.floor(t * 20) % 2 === 0) ctx.globalAlpha = 0.5;
+  hero.x = p.x + p.w / 2;
+  hero.y = p.y + p.h;
+  hero.face = p.face;
+  hero.vx = p.vx;
+  hero.vy = p.vy;
+  hero.ground = p.ground;
+  hero.dash = p.dashT;
+  hero.landed = p.landed;
+  hero.t = t;
+  hero.acting = view.acting;
+  drawWren(ctx, hero);
   ctx.globalAlpha = 1;
-  drawOri(ctx, {
-    x: w.ori.x,
-    y: w.ori.y,
-    face: p.x > w.ori.x ? 1 : -1,
-    mood: view.oriMood,
-    t,
-    talk: view.talk ? 1 : 0,
-  });
+  helper.x = w.ori.x;
+  helper.y = w.ori.y - 8;
+  helper.face = p.x > w.ori.x ? 1 : -1;
+  helper.mood = view.oriMood;
+  helper.t = t;
+  helper.talk = view.talk ? 1 : 0;
+  drawOri(ctx, helper);
 }
 
 /** Screen-space: the coil budget, when the level has one. */
 export function drawOverlay(ctx, w, words) {
   if (w.coils < 0) return;
-  plate(ctx, W - 170, H - 46, 158, 34, PAL.gold);
-  label(ctx, `${words.coils}: ${w.coils}`, W - 91, H - 29, 15, PAL.cream);
+  sign(ctx, W - 90, H - 30, `${words.coils}: ${w.coils}`, 18, false);
 }

@@ -1,107 +1,111 @@
-// Power Plant — the instrument panels: where the student sets the mathematics.
-// Native controls only (see runtime/shell.js openPanel). The simulation waits
-// while a console is open, and a console never prints what a setting will
-// produce: the facility shows that.
+// Power Plant — the machine faces. At a console the camera frames the machine and
+// its face opens beside it: slots engraved in the expression, coils to seat, one
+// brass lever. The student writes every number. A face never prints what a
+// setting will produce: the structure shows that.
 
 import { el } from "../../runtime/chrome.js";
-import { chips, stepper } from "../../runtime/controls.js";
-import { evaluate, factors, leftToRight, legalClamp, power, running, show, workOf } from "./math.js";
+import { evaluate, factors, leftToRight, legalClamp, power, show, workOf } from "./math.js";
 import { deviceOf, machineOf } from "./rules.js";
 
-const sup = (base, exp) => [String(base), el("sup", null, String(exp))];
+/** A whole number a student typed, or null. */
+export const whole = (text, lo = 0, hi = 999999) => {
+  const v = String(text).trim();
+  if (!/^\d{1,6}$/.test(v)) return null;
+  const n = Number(v);
+  return n >= lo && n <= hi ? n : null;
+};
 
-function chain(base, n) {
-  const row = el("div.model", { role: "img", "aria-label": factors(base, n).join(" × ") || "1" });
-  if (n === 0) row.append(el("i.op", null, "1"));
-  factors(base, n).forEach((f, i) => {
-    if (i) row.append(el("i.op", null, "×"));
-    row.append(el("i", null, String(f)));
+/** A slot cut into the machine. */
+function slot(label, value = "", cls = "") {
+  return el(`input.slot${cls}`, {
+    type: "text",
+    inputmode: "numeric",
+    autocomplete: "off",
+    maxlength: 6,
+    value,
+    "aria-label": label,
   });
+}
+
+const note = (text = "") => el("p.says", { role: "status" }, text);
+const lever = (label, pull) => el("button.lever", { type: "button", on: { click: pull } }, label);
+const badge = (text) => el("p.gauge", null, text);
+
+/** Coils seated on a rail: a count, with no numbers on it. */
+function rail(n) {
+  const row = el("div.rail", { "aria-hidden": "true" });
+  for (let i = 0; i < n; i++) row.append(el("span.coil"));
   return row;
 }
 
-/** Boxes for the student's own written work, one per coil or per operation. */
-function workRow(g, n, label, start = []) {
-  const boxes = Array.from({ length: n }, (_, i) =>
-    el("input", {
-      type: "text",
-      inputmode: "numeric",
-      autocomplete: "off",
-      maxlength: 6,
-      value: start[i] ?? "",
-      "aria-label": g.t(label, { n: i + 1 }),
-      style:
-        "width:4.2em;min-height:44px;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:var(--navy);border:2px solid var(--glow);border-radius:10px",
-    }),
-  );
-  const node = el("div.row");
-  boxes.forEach((b, i) => {
-    if (i) node.append(el("span", { "aria-hidden": "true" }, "→"));
-    node.append(b);
+/** Open a face at a machine. `anchor` is where it stands in the world. */
+function face(g, anchor, title, build) {
+  g.anchor = { x: anchor.x, y: anchor.y };
+  g.openPanel(title, (body) => {
+    build(body);
+    // Enter pulls the lever, as a key in the machine would.
+    body.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+      e.preventDefault();
+      body.querySelector(".lever")?.click();
+    });
   });
-  return {
-    node,
-    text: () => boxes.map((b) => b.value),
-    /** Whole numbers only; null while any box is empty or not a number. */
-    read: () => {
-      const v = boxes.map((b) => b.value.trim().replace("−", "-"));
-      return v.every((x) => /^-?\d+$/.test(x)) ? v.map(Number) : null;
-    },
-  };
+  g.rigUp();
+  const first = g.$("panel").querySelector("input, .plate, .lever");
+  first?.focus({ preventScroll: true });
 }
 
 /**
  * A setting missed: before the machine runs again, the student works out what that
- * setting made, one coil or one operation at a time. Stepping blindly through the
- * settings therefore costs a page of work; thinking first costs nothing.
+ * setting made, one coil or one operation at a time.
  */
 function openReset(g, m, typed = [], hint = "") {
   const jam = m.jam;
   const n = workOf(jam).length;
-  g.openPanel(g.t("resetTitle"), (body) => {
-    const note = el("p.note", { role: "status" }, hint);
-    const math = el("div.math");
+  face(g, m, g.t("resetTitle"), (body) => {
+    const says = note(hint);
+    const math = el("div.engraved");
     if (jam.tokens) math.append(show(jam.tokens, jam.group));
-    else math.append(...sup(jam.base, jam.exp));
-    const row = workRow(g, n, jam.tokens ? "resetOp" : "resetCoil", typed);
-    body.append(
-      el("p.note", null, g.t(jam.tokens ? "resetNoteOps" : "resetNoteExp")),
-      math,
-      jam.tokens ? null : chain(jam.base, jam.exp),
-      row.node,
-      note,
-      el(
-        "button.primary",
-        {
-          type: "button",
-          on: {
-            click: () => {
-              const work = row.read();
-              if (!work) {
-                note.textContent = g.t("resetFill");
-                return;
-              }
-              const text = row.text();
-              g.closePanel();
-              g.decide(
-                "work",
-                { en: `Worked it out: ${work.join(", ")}`, es: `Lo calculó: ${work.join(", ")}` },
-                { type: "clear", id: m.id, work },
-                { mechanic: jam.tokens ? "order-of-operations" : "exponent-power" },
-              );
-              const now = machineOf(g.world, m.id);
-              if (now.jam) openReset(g, now, text, g.caption?.text || "");
-              else if (now.kind === "ops") openSequencer(g, now);
-              else openReactor(g, now);
-            },
-          },
-        },
-        g.t("resetGo"),
+    else math.append(String(jam.base), el("sup", null, String(jam.exp)));
+    const boxes = Array.from({ length: n }, (_, i) =>
+      slot(g.t(jam.tokens ? "resetOp" : "resetCoil", { n: i + 1 }), typed[i] ?? ""),
+    );
+    const row = el(
+      "div.steps",
+      null,
+      boxes.map((b, i) =>
+        el("label.step", null, el("span", { "aria-hidden": "true" }, jam.tokens ? `${g.t("step")} ${i + 1}` : `×${jam.base}`), b),
       ),
     );
+    body.append(
+      el("p.says", null, g.t(jam.tokens ? "resetNoteOps" : "resetNoteExp")),
+      math,
+      row,
+      says,
+      lever(g.t("resetGo"), () => {
+        const work = boxes.map((b) => whole(b.value));
+        if (work.some((v) => v === null)) {
+          says.textContent = g.t("resetFill");
+          return;
+        }
+        const text = boxes.map((b) => b.value);
+        g.closePanel();
+        g.decide(
+          "work",
+          { en: `Worked it out: ${work.join(", ")}`, es: `Lo calculó: ${work.join(", ")}` },
+          { type: "clear", id: m.id, work },
+          { mechanic: jam.tokens ? "order-of-operations" : "exponent-power" },
+        );
+        let now = machineOf(g.world, m.id);
+        if (now.jam) return openReset(g, now, text, g.caption?.text || "");
+        // Worked out: the machine takes its new numbers, and its face opens again.
+        g.sync();
+        now = machineOf(g.world, m.id);
+        if (now.kind === "ops") openSequencer(g, now);
+        else openReactor(g, now);
+      }),
+    );
   });
-  // Start typing at once: the first box, not the button.
-  g.$("panel").querySelector("input")?.focus();
 }
 
 // ---------- reactor ----------
@@ -109,140 +113,54 @@ export function openReactor(g, m) {
   if (m.jam) return openReset(g, m);
   const w = g.world;
   const part = m.target === 0; // a feed of the Helix Core: set, do not run
-  const need = part
-    ? w.machines.find((x) => x.kind === "combo").loads[deviceOf(w, "core").phaseIndex]
-    : m.target;
-  let base = m.base;
-  let exp = m.exp;
-  let support = "";
-  g.openPanel(g.t("reactorTitle", { id: (m.tag || m.id).toUpperCase() }), (body) => {
-    const math = el("div.math", { "aria-live": "polite" });
-    const model = el("div");
-    const count = el("div.stack");
-    const budget = el("p.muted");
-    // The support is the method: the student fills in the running product and checks it.
-    const countUp = () => {
-      if (!exp) return [el("p.note", null, g.t("countUpZero"))];
-      const row = workRow(g, exp, "resetCoil");
-      const says = el("p.note", { role: "status" });
-      let misses = 0;
-      const check = () => {
-        const v = row.read();
-        const ok = v && running(base, exp).every((x, i) => x === v[i]);
-        says.textContent = g.t(!v ? "resetFill" : ok ? "countUpOk" : misses++ ? "resetStepExp" : "resetHintExp", {
-          base,
-        });
-      };
-      return [
-        el("p.note", null, g.t("countUpNote")),
-        row.node,
-        el("button", { type: "button", on: { click: check } }, g.t("countUpCheck")),
-        says,
-      ];
-    };
-    const refresh = () => {
-      math.textContent = "";
-      math.append(...sup(base, exp));
-      model.textContent = "";
-      model.append(el("p.muted", null, g.t("factors")), chain(base, exp));
-      count.textContent = "";
-      if (support) count.append(...countUp());
-      if (w.coils >= 0) {
-        const have = w.coils + m.held;
-        budget.textContent =
-          exp > have ? g.t("budgetShort", { need: exp, have }) : g.t("budget", { n: have - exp });
-      }
-      go.disabled = w.coils >= 0 && exp > w.coils + m.held;
-    };
-    const go = el(
-      "button.primary",
-      {
-        type: "button",
-        on: {
-          click: () => {
-            g.closePanel();
-            const label = {
-              en: `Reactor ${m.tag || m.id}: ${base}^${exp}`,
-              es: `Reactor ${m.tag || m.id}: ${base}^${exp}`,
-            };
-            g.decide(
-              "expression",
-              label,
-              { type: part ? "set" : "run", id: m.id, base, exp },
-              {
-                mechanic: "exponent-power",
-                lesson: "6-3",
-                support,
-                detail: { base, exp },
-              },
-            );
-            if (part) {
-              g.timeline.resolve({ ok: true, key: "tuned" });
-              g.toast(g.t("tuned"));
-              g.audio.sfx("lock");
-            }
-          },
-        },
-      },
-      g.t(part ? "setCoils" : "run"),
-    );
+  const core = part ? w.machines.find((x) => x.kind === "combo") : null;
+  const need = part ? core.loads[deviceOf(w, "core").phaseIndex] : deviceOf(w, m.drives).need;
+  const min = m.minExp ?? 1;
+  face(g, m, g.t("reactorTitle", { id: (m.tag || m.id).toUpperCase() }), (body) => {
+    const one = m.bases.length === 1;
+    const base = one ? null : slot(g.t("base"), "", ".base");
+    const exp = slot(g.t("exponent"), "", ".exp");
+    const coils = el("div");
+    const says = note();
+    exp.addEventListener("input", () => {
+      const n = whole(exp.value, 0, m.maxExp);
+      coils.textContent = "";
+      coils.append(rail(n ?? 0));
+    });
+    coils.append(rail(0));
     body.append(
-      el(
-        "p.note",
-        null,
-        part ? g.t("coreNote", { tag: m.tag, need }) : g.t("reactorNote", { need }),
-      ),
-      math,
-      m.bases.length > 1
-        ? el(
-            "div",
-            null,
-            el("p.muted", null, g.t("base")),
-            chips(
-              m.bases.map((b) => ({ label: String(b), value: b })),
-              (o) => o.value === base,
-              (o) => {
-                base = o.value;
-                refresh();
-              },
-            ),
-          )
-        : el("p.muted", null, `${g.t("base")}: ${base}`),
-      stepper(
-        g,
-        g.t("exponent"),
-        () => exp,
-        (v) => {
-          exp = v;
-          refresh();
-        },
-        m.minExp ?? 1,
-        m.maxExp,
-      ),
-      model,
-      // For the core's feeds, a scratch pad (recorded as a support). A reactor that
-      // missed gets the same work from openReset.
-      part
-        ? el(
-            "button",
-            {
-              type: "button",
-              on: {
-                click: () => {
-                  support = "running-product";
-                  g.support(support);
-                  refresh();
-                },
-              },
-            },
-            g.t("countUp"),
-          )
-        : null,
-      count,
-      budget,
-      go,
+      badge(g.t(part ? "coreNote" : "reactorNote", { tag: m.tag, need })),
+      el("div.engraved.power", null, one ? el("span.base", null, String(m.bases[0])) : base, el("sup", null, exp)),
+      one ? null : el("p.cores", null, g.t("cores", { list: m.bases.join(" · ") })),
+      coils,
+      w.coils >= 0 ? el("p.cores", null, g.t("budget", { n: w.coils + m.held })) : null,
+      says,
+      lever(g.t(part ? "setCoils" : "run"), () => {
+        const b = one ? m.bases[0] : whole(base.value, 1, 99);
+        const e = whole(exp.value, 0, 99);
+        const no = (key, vars) => {
+          says.textContent = g.t(key, vars);
+          g.audio.sfx("tick");
+          return undefined;
+        };
+        if (b === null || e === null) return no("fillSlots");
+        if (!m.bases.includes(b)) return no("noCore", { list: m.bases.join(" · ") });
+        if (e < min || e > m.maxExp) return no("coilRange", { lo: min, hi: m.maxExp });
+        if (w.coils >= 0 && e > w.coils + m.held) return no("noCoils");
+        g.closePanel();
+        g.decide(
+          "expression",
+          { en: `Reactor ${m.tag || m.id}: ${b}^${e}`, es: `Reactor ${m.tag || m.id}: ${b}^${e}` },
+          { type: part ? "set" : "run", id: m.id, base: b, exp: e },
+          { mechanic: "exponent-power", lesson: "6-3", detail: { base: b, exp: e } },
+        );
+        if (part) {
+          g.timeline.resolve({ ok: true, key: "tuned" });
+          g.toast(g.t("tuned"));
+          g.audio.sfx("lock");
+        }
+      }),
     );
-    refresh();
   });
 }
 
@@ -250,13 +168,12 @@ export function openReactor(g, m) {
 export function openSequencer(g, m) {
   if (m.jam) return openReset(g, m);
   let group = m.group;
-  /** The number the student tapped first; the clamp closes on the next one. */
+  /** The number plate tapped first; the clamp closes on the next one. */
   let first = null;
-  g.openPanel(g.t("seqTitle"), (body) => {
-    const math = el("div.math", { "aria-live": "polite" });
-    const row = el("div.row.center", { role: "group", "aria-label": g.t("clampRow") });
-    const how = el("p.muted", { role: "status" });
-    const run = () => g.$("panel").querySelector(".primary");
+  face(g, m, g.t("seqTitle"), (body) => {
+    const how = el("p.cores", { role: "status" });
+    const row = el("div.pipe", { role: "group", "aria-label": g.t("clampRow") });
+    const read = el("p.sr.math", { "aria-live": "polite" });
     const tap = (k) => {
       if (first === null) {
         first = k;
@@ -266,40 +183,12 @@ export function openSequencer(g, m) {
         first = null;
         group = next[0] !== next[1] && legalClamp(m.tokens, next) ? next : null;
       }
-      g.audio.sfx("tick");
+      g.audio.sfx("lock");
       refresh();
       row.querySelector(`[data-k="${k}"]`)?.focus();
     };
-    const refresh = () => {
-      math.textContent = show(m.tokens, group);
-      how.textContent = g.t(first === null ? "clampHow" : "clampEnd");
-      if (run()) run().disabled = first !== null;
-      off.disabled = !group && first === null;
-      row.textContent = "";
-      m.tokens.forEach((t, k) => {
-        if (typeof t !== "number") {
-          row.append(el("span", { style: "font-size:1.3em;font-weight:700" }, t));
-          return;
-        }
-        const inside = group ? k >= group[0] && k <= group[1] : k === first;
-        row.append(
-          el(
-            "button",
-            {
-              type: "button",
-              "data-k": k,
-              "aria-pressed": String(inside),
-              "aria-label": g.t("clampNumber", { n: k / 2 + 1, v: t }),
-              style: "min-width:52px;min-height:52px;font-size:1.3em",
-              on: { click: () => tap(k) },
-            },
-            String(t),
-          ),
-        );
-      });
-    };
     const off = el(
-      "button",
+      "button.jaw",
       {
         type: "button",
         on: {
@@ -312,36 +201,58 @@ export function openSequencer(g, m) {
       },
       g.t("clampOff"),
     );
-    body.append(
-      el("p.note", null, g.t("seqNote", { need: m.target })),
-      math,
-      how,
-      row,
-      off,
+    const go = lever(g.t("runSeq"), () => {
+      if (first !== null) return;
+      g.closePanel();
+      const text = show(m.tokens, group);
+      g.decide(
+        "expression",
+        { en: `Sequencer: ${text}`, es: `Secuenciador: ${text}` },
+        { type: "runOps", id: m.id, group },
+        { mechanic: "order-of-operations", lesson: "6-4", detail: { expression: text } },
+      );
+    });
+    const refresh = () => {
+      read.textContent = show(m.tokens, group);
+      how.textContent = g.t(first === null ? "clampHow" : "clampEnd");
+      go.disabled = first !== null;
+      off.disabled = !group && first === null;
+      row.textContent = "";
+      let into = row;
+      for (let k = 0; k < m.tokens.length; k++) {
+        const t = m.tokens[k];
+        if (group && k === group[0]) {
+          into = el("span.clamped");
+          row.append(into);
+        }
+        if (t === "^") {
+          into.append(el("sup.op", null, String(m.tokens[k + 1])));
+          // A raised number is a plate of its own: the clamp can end on it.
+          const plate = into.lastChild;
+          plate.textContent = "";
+          plate.append(number(k + 1, m.tokens[k + 1]));
+          if (group && k + 1 === group[1]) into = row;
+          k++;
+          continue;
+        }
+        if (typeof t !== "number") into.append(el("span.op", null, t));
+        else into.append(number(k, t));
+        if (group && k === group[1]) into = row;
+      }
+    };
+    const number = (k, t) =>
       el(
-        "button.primary",
+        "button.plate",
         {
           type: "button",
-          on: {
-            click: () => {
-              g.closePanel();
-              const text = show(m.tokens, group);
-              g.decide(
-                "expression",
-                { en: `Sequencer: ${text}`, es: `Secuenciador: ${text}` },
-                { type: "runOps", id: m.id, group },
-                {
-                  mechanic: "order-of-operations",
-                  lesson: "6-4",
-                  detail: { expression: text },
-                },
-              );
-            },
-          },
+          "data-k": k,
+          "aria-pressed": String(group ? k >= group[0] && k <= group[1] : k === first),
+          "aria-label": g.t("clampNumber", { n: k / 2 + 1, v: t }),
+          on: { click: () => tap(k) },
         },
-        g.t("runSeq"),
-      ),
-    );
+        String(t),
+      );
+    body.append(badge(g.t("seqNote", { need: m.target })), row, read, how, off, go);
     refresh();
   });
 }
@@ -351,126 +262,108 @@ export function openCore(g, m) {
   const w = g.world;
   const need = m.loads[deviceOf(w, "core").phaseIndex];
   const parts = m.parts.map((id) => w.machines.find((x) => x.id === id));
-  g.openPanel(g.t("coreTitle"), (body) => {
-    const math = el("div.math");
+  face(g, m, g.t("coreTitle"), (body) => {
+    const math = el("div.engraved");
     parts.forEach((p, i) => {
       if (i === 1) math.append(" + ");
       if (i === 2) math.append(" × ");
-      math.append(...sup(p.base, p.exp));
+      math.append(String(p.base), el("sup", null, String(p.exp)));
     });
-    const engage = (choice) => {
-      g.closePanel();
-      const [a, b, c] = parts.map((p) => power(p.base, p.exp));
-      // The prediction is judged against what the core actually receives.
-      g.prediction = {
-        mechanic: "core-combiner",
-        choice,
-        judge: (e) => choice === (e.vars.out < e.vars.need ? "under" : e.vars.out > e.vars.need ? "over" : "exact"),
-      };
-      const text = parts.map((p) => `${p.base}^${p.exp}`);
-      g.decide(
-        "expression",
-        {
-          en: `Core: ${text[0]} + ${text[1]} × ${text[2]}`,
-          es: `Núcleo: ${text[0]} + ${text[1]} × ${text[2]}`,
-        },
-        { type: "engage", id: m.id },
-        {
-          mechanic: "core-combiner",
-          lesson: "6-4",
-          detail: { a, b, c, predicted: choice },
-        },
-      );
-    };
+    const claim = slot(g.t("corePredict"), "", ".wide");
+    const says = note();
     body.append(
-      el("p.note", null, g.t("coreNeed", { need })),
+      badge(g.t("coreNeed", { need })),
       math,
-      el("p.note", null, g.t("corePredict")),
-      el(
-        "div.chips",
-        null,
-        ["under", "exact", "over"].map((k) =>
-          el("button", { type: "button", on: { click: () => engage(k) } }, g.t(k, { need })),
-        ),
-      ),
+      el("label.claim", null, el("span", null, g.t("corePredict")), claim),
+      says,
+      lever(g.t("engage"), () => {
+        const n = whole(claim.value);
+        if (n === null) {
+          says.textContent = g.t("resetFill");
+          return;
+        }
+        g.closePanel();
+        const [a, b, c] = parts.map((p) => power(p.base, p.exp));
+        // The prediction is judged against what the core actually receives.
+        const choice = n < need ? "under" : n > need ? "over" : "exact";
+        g.prediction = { mechanic: "core-combiner", choice, judge: (e) => n === e.vars.out };
+        const text = parts.map((p) => `${p.base}^${p.exp}`);
+        g.decide(
+          "expression",
+          { en: `Core: ${text[0]} + ${text[1]} × ${text[2]}`, es: `Núcleo: ${text[0]} + ${text[1]} × ${text[2]}` },
+          { type: "engage", id: m.id },
+          { mechanic: "core-combiner", lesson: "6-4", detail: { a, b, c, predicted: n } },
+        );
+      }),
     );
   });
 }
 
 // ---------- teaching benches ----------
 export function openCoilBench(g) {
-  let base = 2;
   let n = 1;
-  g.openPanel(g.t("benchTitle"), (body) => {
-    const math = el("div.math", { "aria-live": "polite" });
-    const model = el("div");
-    const swap = el("p.note");
-    const refresh = () => {
-      math.textContent = "";
-      math.append(...sup(base, n));
-      model.textContent = "";
-      model.append(chain(base, n));
-      swap.textContent = g.t("swapNote", { base, n });
-      add.textContent = g.t("addCoil", { base });
-    };
-    const add = el("button", {
-      type: "button",
-      on: {
-        click: () => {
-          if (n < 6) n++;
-          refresh();
-          g.audio.sfx("lock");
-        },
-      },
-    });
+  face(g, g.world.benches[0], g.t("benchTitle"), (body) => {
+    const base = slot(g.t("base"), "2", ".base");
+    const count = el("sup", null, "1");
+    const coils = el("div");
+    const says = note();
+    const asPower = slot(g.t("benchPower"), "", ".wide");
+    const asTimes = slot(g.t("benchTimes"), "", ".wide");
+    const powerText = el("span");
+    const timesText = el("span");
+    const b = () => whole(base.value, 2, 10);
     const tellOri = (key, vars, mood) => g.say("ori", g.t(key, vars), mood);
-    body.append(
-      el("p.note", null, g.t("benchNote")),
-      el("h3", null, g.t("benchBuild")),
-      chips(
-        [2, 3, 4, 5, 10].map((b) => ({ label: String(b), value: b })),
-        (o) => o.value === base,
-        (o) => {
-          base = o.value;
-          refresh();
-        },
-      ),
+    const need = () => {
+      if (b() !== null) return true;
+      says.textContent = g.t("benchBase");
+      return false;
+    };
+    const refresh = () => {
+      count.textContent = String(n);
+      coils.textContent = "";
+      coils.append(rail(n));
+      powerText.textContent = `${b() ?? "?"}${"⁰¹²³⁴⁵⁶"[n]} =`;
+      timesText.textContent = `${b() ?? "?"} × ${n} =`;
+      asPower.value = asTimes.value = "";
+    };
+    base.addEventListener("input", refresh);
+    const coil = (d, key) =>
       el(
-        "div.row",
-        null,
-        add,
-        el(
-          "button",
-          {
-            type: "button",
-            on: {
-              click: () => {
-                if (n > 1) n--;
-                refresh();
-              },
-            },
-          },
-          g.t("removeCoil"),
-        ),
-      ),
-      model,
-      math,
-      el(
-        "button.primary",
+        "button.jaw",
         {
           type: "button",
           on: {
             click: () => {
+              n = Math.max(1, Math.min(6, n + d));
+              refresh();
+              g.audio.sfx("lock");
+            },
+          },
+        },
+        g.t(key),
+      );
+    body.append(
+      el("p.says", null, g.t("benchNote")),
+      el("div.engraved.power", null, base, count),
+      coils,
+      el("div.pair", null, coil(1, "addCoil"), coil(-1, "removeCoil")),
+      el(
+        "button.jaw",
+        {
+          type: "button",
+          on: {
+            click: () => {
+              if (!need()) return;
               // A chain of two or more equal factors is a valid repeated-factor model.
               const r = g.teach("exp-repeat", {
                 kind: "model",
                 valid: n >= 2,
                 shows: ["repeat", "count"],
-                signature: `${base}^${n}`,
+                signature: `${b()}^${n}`,
               });
               if (n < 2) tellOri("oriModelSmall", null, "thinking");
               else if (r.credited.length)
-                tellOri("oriModel", { base, n, chain: factors(base, n).join(" × ") }, "surprised");
+                tellOri("oriModel", { base: b(), n, chain: factors(b(), n).join(" × ") }, "surprised");
               else tellOri("oriRepeat", null, "thinking");
               g.afterTeach("exp-repeat");
             },
@@ -478,33 +371,37 @@ export function openCoilBench(g) {
         },
         g.t("showModel"),
       ),
-      el("h3", null, g.t("benchSwap")),
-      swap,
-      el(
-        "button.primary",
-        {
-          type: "button",
-          on: {
-            click: () => {
-              const pow = power(base, n);
-              const times = base * n;
-              // A counterexample only counts when the power and the product really differ.
-              const r = g.teach("exp-repeat", {
-                kind: "counterexample",
-                valid: pow !== times,
-                shows: ["differs"],
-                signature: `${base}^${n}`,
-              });
-              if (pow === times) tellOri("oriSame", { pow }, "confused");
-              else if (r.credited.length)
-                tellOri("oriDiffer", { base, n, pow, times }, "surprised");
-              else tellOri("oriRepeat", null, "thinking");
-              g.afterTeach("exp-repeat");
-            },
-          },
-        },
-        g.t("showSwap"),
-      ),
+      el("p.cores", null, g.t("swapNote")),
+      el("label.claim", null, powerText, asPower),
+      el("label.claim", null, timesText, asTimes),
+      says,
+      lever(g.t("showSwap"), () => {
+        if (!need()) return;
+        const pow = power(b(), n);
+        const times = b() * n;
+        const p = whole(asPower.value);
+        const t = whole(asTimes.value);
+        if (p === null || t === null) {
+          says.textContent = g.t("resetFill");
+          return;
+        }
+        if (p !== pow || t !== times) {
+          says.textContent = g.t(p !== pow ? "benchPowerHint" : "benchTimesHint", { base: b(), n });
+          return;
+        }
+        says.textContent = "";
+        // A counterexample only counts when the power and the product really differ.
+        const r = g.teach("exp-repeat", {
+          kind: "counterexample",
+          valid: pow !== times,
+          shows: ["differs"],
+          signature: `${b()}^${n}`,
+        });
+        if (pow === times) tellOri("oriSame", { pow }, "confused");
+        else if (r.credited.length) tellOri("oriDiffer", { base: b(), n, pow, times }, "surprised");
+        else tellOri("oriRepeat", null, "thinking");
+        g.afterTeach("exp-repeat");
+      }),
       el(
         "button.ghost",
         {
@@ -523,15 +420,6 @@ export function openCoilBench(g) {
   });
 }
 
-const ORDER_SET = [
-  { tokens: [2, "+", 3, "×", 4], group: null },
-  { tokens: [3, "×", 2, "^", 2], group: null },
-  { tokens: [10, "−", 2, "×", 3], group: null },
-  { tokens: [2, "+", 3, "×", 4], group: [0, 2] },
-  { tokens: [2, "×", 3, "^", 2], group: [0, 2] },
-  { tokens: [5, "+", 3, "^", 2], group: null },
-];
-
 /** Which order rule made the machine's result differ from left to right. */
 export function orderShows(tokens, group) {
   if (group) return evaluate(tokens, group).value !== evaluate(tokens).value ? ["grouping"] : [];
@@ -546,73 +434,91 @@ export function orderShows(tokens, group) {
   return shows;
 }
 
+/** The order bench's three rigs: the student fills the numbers. */
+const SHAPES = [
+  { tokens: (a, b, c) => [a, "+", b, "×", c], group: null, slots: 3 },
+  { tokens: (a, b) => [a, "×", b, "^", 2], group: null, slots: 2 },
+  { tokens: (a, b, c) => [a, "+", b, "×", c], group: [0, 2], slots: 3 },
+];
+
 export function openOrderBench(g) {
   let pick = 0;
-  g.openPanel(g.t("orderTitle"), (body) => {
-    const out = el("div");
-    const refresh = () => {
-      const { tokens, group } = ORDER_SET[pick];
-      const run = evaluate(tokens, group);
-      out.textContent = "";
-      out.append(
-        el("div.math", null, show(tokens, group)),
-        el(
-          "p.note",
-          null,
-          `${g.t("machineOrder")}: ${run.steps.map((s) => `${s.a} ${s.op} ${s.b} = ${s.result}`).join("  →  ")}`,
-        ),
-        el("p.note", null, `${g.t("leftRight")}: ${leftToRight(tokens)}`),
-      );
+  face(g, g.world.benches[0], g.t("orderTitle"), (body) => {
+    const names = ["a", "b", "c"].map((k, i) => slot(g.t("benchNumber", { n: i + 1 }), "", ".base"));
+    const line = el("div.engraved");
+    const machine = slot(g.t("machineOrder"), "", ".wide");
+    const ltr = slot(g.t("leftRight"), "", ".wide");
+    const says = note();
+    const build = () => {
+      const s = SHAPES[pick];
+      line.textContent = "";
+      const [a, b, c] = names;
+      if (pick === 1) line.append(a, " × ", b, el("sup", null, "2"));
+      else if (s.group) line.append("(", a, " + ", b, ") × ", c);
+      else line.append(a, " + ", b, " × ", c);
+      machine.value = ltr.value = "";
     };
-    body.append(
-      el("p.note", null, g.t("orderNote")),
-      el("p.muted", null, g.t("orderPick")),
-      chips(
-        ORDER_SET.map((o) => ({ label: show(o.tokens, o.group) })),
-        (_o, i) => i === pick,
-        (_o, i) => {
-          pick = i;
-          refresh();
-        },
-      ),
-      out,
-      el(
-        "button.primary",
-        {
-          type: "button",
-          on: {
-            click: () => {
-              const { tokens, group } = ORDER_SET[pick];
-              const run = evaluate(tokens, group);
-              const ltr = group ? evaluate(tokens).value : leftToRight(tokens);
-              const shows = orderShows(tokens, group);
-              const r = g.teach("ops-order", {
-                kind: "compare",
-                valid: shows.length > 0,
-                shows,
-                signature: show(tokens, group),
-              });
-              if (!shows.length) g.say("ori", g.t("oriOrderSame", { ops: run.value }), "confused");
-              else if (r.credited.length) {
-                const s = run.steps[0];
-                g.say(
-                  "ori",
-                  g.t("oriOrderSeen", {
-                    first: `${s.a} ${s.op} ${s.b}`,
-                    second: group ? show(tokens) : `${tokens[0]} ${tokens[1]} ${tokens[2]}`,
-                    ops: run.value,
-                    ltr,
-                  }),
-                  "surprised",
-                );
-              } else g.say("ori", g.t("oriRepeat"), "thinking");
-              g.afterTeach("ops-order");
-            },
+    const swap = el(
+      "button.jaw",
+      {
+        type: "button",
+        on: {
+          click: () => {
+            pick = (pick + 1) % SHAPES.length;
+            build();
+            g.audio.sfx("lock");
           },
         },
-        g.t("orderRun"),
-      ),
+      },
+      g.t("orderPick"),
     );
-    refresh();
+    body.append(
+      el("p.says", null, g.t("orderNote")),
+      line,
+      swap,
+      el("label.claim", null, el("span", null, g.t("machineOrder")), machine),
+      el("label.claim", null, el("span", null, g.t("leftRight")), ltr),
+      says,
+      lever(g.t("orderRun"), () => {
+        const s = SHAPES[pick];
+        const v = names.slice(0, s.slots).map((x) => whole(x.value, 1, 12));
+        const got = [whole(machine.value), whole(ltr.value)];
+        if (v.includes(null) || got.includes(null)) {
+          says.textContent = g.t("resetFill");
+          return;
+        }
+        const tokens = s.tokens(...v);
+        const run = evaluate(tokens, s.group);
+        const left = s.group ? evaluate(tokens).value : leftToRight(tokens);
+        if (got[0] !== run.value || got[1] !== left) {
+          says.textContent = g.t(got[0] !== run.value ? "resetHintOps" : "orderLtrHint");
+          return;
+        }
+        says.textContent = "";
+        const shows = orderShows(tokens, s.group);
+        const r = g.teach("ops-order", {
+          kind: "compare",
+          valid: shows.length > 0,
+          shows,
+          signature: show(tokens, s.group),
+        });
+        if (!shows.length || run.value === left) g.say("ori", g.t("oriOrderSame", { ops: run.value }), "confused");
+        else if (r.credited.length) {
+          const first = run.steps[0];
+          g.say(
+            "ori",
+            g.t("oriOrderSeen", {
+              first: `${first.a} ${first.op} ${first.b}`,
+              second: s.group ? show(tokens) : `${tokens[0]} ${tokens[1]} ${tokens[2]}`,
+              ops: run.value,
+              ltr: left,
+            }),
+            "surprised",
+          );
+        } else g.say("ori", g.t("oriRepeat"), "thinking");
+        g.afterTeach("ops-order");
+      }),
+    );
+    build();
   });
 }
