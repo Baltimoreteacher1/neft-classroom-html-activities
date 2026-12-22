@@ -7,6 +7,7 @@
  *   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node tools/upload-downloads-to-r2.mjs
  *   node tools/upload-downloads-to-r2.mjs --dry-run      list what would upload
  *   node tools/upload-downloads-to-r2.mjs --local        wrangler's local simulator (no credentials; for tests)
+ *   --media          also upload the site's pictures, audio and downloads from dist/ (run `npm run build` first)
  *   --limit N        upload at most N files    --concurrency N   (default 8)
  *   --verify         re-read every manifest entry from R2 and compare sizes (remote only)
  *
@@ -28,7 +29,14 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { LESSONS_DIR } from "./lib/curriculum-source.mjs";
-import { BUCKET, contentType, isOffloadable, MANIFEST, sha256 } from "./lib/r2-offload.mjs";
+import {
+  BUCKET,
+  contentType,
+  isLessonDownload,
+  isOffloadable,
+  MANIFEST,
+  sha256,
+} from "./lib/r2-offload.mjs";
 
 const run = promisify(execFile);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -181,9 +189,19 @@ async function main() {
     }
   }
   const todo = [];
-  for (const abs of walk(LESSONS_DIR)) {
-    const rel = relative(ROOT, abs).split(sep).join("/");
-    if (!isOffloadable(rel) || statSync(abs).size === 0) continue;
+  const found = walk(LESSONS_DIR)
+    .map((abs) => ({ abs, rel: relative(ROOT, abs).split(sep).join("/") }))
+    .filter((f) => isLessonDownload(f.rel));
+  if (flag("--media")) {
+    const dist = join(ROOT, "dist");
+    const have = new Set(found.map((f) => f.rel));
+    for (const abs of walk(dist)) {
+      const rel = relative(dist, abs).split(sep).join("/");
+      if (isOffloadable(rel) && !have.has(rel)) found.push({ abs, rel });
+    }
+  }
+  for (const { abs, rel } of found) {
+    if (statSync(abs).size === 0) continue;
     const hash = sha256(abs);
     if (manifest.files[rel]?.sha256 === hash) continue;
     todo.push({ rel, abs, hash, size: statSync(abs).size });

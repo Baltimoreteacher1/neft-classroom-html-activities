@@ -1,6 +1,7 @@
 // The R2 offload only drops what is provably in R2, and the Function and the build agree on which paths count.
 import assert from "node:assert/strict";
 import { basename } from "node:path";
+import { isMedia, mediaKey } from "../functions/_lib/r2-media.js";
 import { downloadKey } from "../functions/lessons/[[path]].js";
 import { LESSONS_DIR } from "./lib/curriculum-source.mjs";
 import { isOffloadable, planOffload } from "./lib/r2-offload.mjs";
@@ -22,16 +23,17 @@ const keep = [
   P("2-1/worksheet-2-answer-key.html"),
   P("2-1-group1/practice-answer-key.html"),
   P("2-1/mstar-worksheet-answer-key.html"),
+  // Not lesson downloads by name, but media: served from R2 by the same rule as the rest of the site.
+  P("1-1/handout.docx"),
+  P("2-1/readiness/nested/x.docx"),
 ];
 const notOffloadable = [
   P("1-1/index.html"),
   P("1-1/config.json"),
   P("1-1/homework.html"), // a page, never a download
-  P("1-1/handout.docx"), // lesson root, but not one of the named binaries
   P("2-1/readiness/index.html"),
-  P("2-1/readiness/nested/x.docx"), // readiness is one level only
   P("1-1/downloads/readme.txt"),
-  "curriculum/x/downloads/a.pdf",
+  "curriculum/x/downloads/a.txt",
   P("1-1/downloads/../../secret.pdf"),
   P("2-1/worksheet.html"), // the student sheet stays static
   P("2-1/teacher-notes/answer-key.html"), // one level only
@@ -42,7 +44,8 @@ for (const p of notOffloadable) assert.ok(!isOffloadable(p), p);
 
 // The Function and the build must answer the same question for every path.
 for (const p of [...keep, ...notOffloadable]) {
-  assert.equal(downloadKey(`/${p}`) !== null, isOffloadable(p), `function/build disagree on ${p}`);
+  const served = downloadKey(`/${p}`) ?? mediaKey(`/${p}`);
+  assert.equal(served !== null, isOffloadable(p), `function/build disagree on ${p}`);
 }
 assert.equal(downloadKey(`/${P("1-1/downloads/a%20b.pdf")}`), P("1-1/downloads/a b.pdf"));
 // Pages links a page without `.html`; the extensionless answer key maps to the same object.
@@ -113,3 +116,42 @@ console.log(
   assert.match(pdf.headers.get("cache-control"), /^public/);
   assert.equal(pdf.headers.get("content-security-policy"), null);
 }
+
+// Site media: what may leave the deployment, and what must stay a static file.
+for (const p of [
+  "curriculum/x/a.pdf",
+  "assets/vocab-images/cat.svg",
+  "access-practice-lab/pictures/a b.webp",
+])
+  assert.ok(isMedia(p), p);
+for (const p of [
+  "favicon.svg",
+  "logo.png",
+  "assets/design/favicon-32.png",
+  "pictures/og-the-language-page.png",
+  "assets/vendor/x/a.png",
+  "assets/rive/studio/a.svg",
+  "assets/fonts/a.woff2",
+  "lessons/1-1/index.html",
+  "curriculum/../secret.pdf",
+])
+  assert.ok(!isMedia(p), p);
+
+// The catch-all answers only a missing file, from R2, and leaves every other response alone.
+{
+  const { onRequest } = await import("../functions/[[path]].js");
+  const env = { DOWNLOADS: { get: async () => ({ size: 3, httpEtag: '"e"', body: "abc" }) } };
+  const ask = (path, status, method = "GET") =>
+    onRequest({
+      request: new Request(`https://example.test${path}`, { method }),
+      env,
+      next: async () => new Response("static", { status }),
+    });
+  const hit = await ask("/curriculum/x/a.webp", 404);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.headers.get("content-type"), "image/webp");
+  assert.equal(await (await ask("/curriculum/x/a.webp", 200)).text(), "static");
+  assert.equal((await ask("/curriculum/x/a.html", 404)).status, 404);
+  assert.equal((await ask("/curriculum/x/a.webp", 404, "POST")).status, 404);
+}
+console.log("offload-dist-downloads: site media rules and fallback hold.");

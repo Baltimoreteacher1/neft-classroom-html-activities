@@ -21,9 +21,16 @@
  * fails at 19,000 (1,000 files of headroom) and warns from 18,500. Do not raise these to admit growth: offload
  * more to R2, or keep generated output out of dist/ (copyStandaloneHtml in vite.config.js).
  */
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  dropsMedia,
+  isLessonDownload,
+  isOffloadable,
+  MANIFEST,
+  sha256,
+} from "./lib/r2-offload.mjs";
 
 export const PAGES_LIMIT = 20000;
 export const FAIL_AT = 19000;
@@ -40,6 +47,22 @@ export function countFiles(root) {
     }
   }
   return n;
+}
+
+/** Files still in `dist` that the deploy build will serve from R2 (same bytes already uploaded). */
+export function mediaInR2(dist) {
+  const manifest = join(dist, "..", MANIFEST);
+  if (!existsSync(manifest)) return 0;
+  const uploaded = JSON.parse(readFileSync(manifest, "utf8")).files ?? {};
+  return Object.entries(uploaded).filter(([rel, entry]) => {
+    const file = join(dist, rel);
+    return (
+      isOffloadable(rel) &&
+      !isLessonDownload(rel) &&
+      existsSync(file) &&
+      sha256(file) === entry.sha256
+    );
+  }).length;
 }
 
 /** Verdict for a count: "fail" | "warn" | "ok". */
@@ -75,7 +98,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error("FAIL validate-dist-file-budget: dist/ is missing — run `npm run build` first");
     process.exit(1);
   }
-  const count = countFiles(dist);
+  // A local build keeps the media the deploy build drops, so count what will actually be deployed.
+  const count = countFiles(dist) - (dropsMedia() ? 0 : mediaInR2(dist));
   const state = verdict(count);
   const headroom = PAGES_LIMIT - count;
   if (state === "fail") {
