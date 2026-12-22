@@ -5,7 +5,7 @@
 // is a list of stages with fixed lengths, and `z` (links up) is all the picture needs.
 
 import { IN } from "../../runtime/sim.js";
-import { fieldsOf, freshAct, isClimb } from "./acts.js";
+import { fieldsOf, freshAct, hasShape, isClimb } from "./acts.js";
 import { diagnose } from "./diagnose.js";
 import { ONE } from "./math.js";
 import { lifts, sails } from "./shapes.js";
@@ -27,7 +27,7 @@ export function clean(act, set) {
     out[f.id] = v;
   }
   out.lean = Number.isInteger(set.lean) ? Math.max(-60, Math.min(60, set.lean)) : 0;
-  if (act.key === "window") out.tri = set.tri ? 1 : 0;
+  if (hasShape(act)) out.tri = set.tri ? 1 : 0;
   return out;
 }
 
@@ -44,6 +44,8 @@ export function passage(act, set) {
     const nest = set.p <= act.cap * 10;
     return { way: slot || !nest ? 0 : 1, fits: slot || nest, cap: act.at / 3 - (slot || nest ? 0 : 0.25) };
   }
+  // A flat roof over the perch: whatever is left over presses the sail against it.
+  if (act.key === "poleRoof") return { way: 0, fits: tall <= act.tall * 10, cap: Math.max(0.3, act.at / 3 + act.tall - tall / 10) };
   if (!act.wide) return { way: 0, fits: true, cap: null };
   const [w, h] = [act.wide * 10, act.tall * 10];
   if (wide <= w) return { way: 0, fits: true, cap: null };
@@ -62,9 +64,10 @@ const meets = (lift, about, links) => (about ? Math.abs(lift / ONE - links) <= 1
 export function judge(act, set) {
   const L = lifts(act, set);
   if (!isClimb(act)) {
-    const list = act.key === "boats" ? [set.n, set.m] : [set.n];
-    const out = list.map((n) => ({ n, lift: L.whole / ONE, d: meets(L.whole, L.about, n) ? 0 : n * ONE > L.whole ? 1 : -1 }));
-    return { ok: out.every((s) => s.d === 0), sails: out };
+    // The chain is hauled for the sail, or (the star) the sail is built for the chain.
+    const n = set.n ?? act.at;
+    const d = meets(L.whole, L.about, n) ? 0 : n * ONE > L.whole ? 1 : -1;
+    return { ok: d === 0, sails: [{ n, lift: L.whole / ONE, d }] };
   }
   const go = passage(act, set);
   const lift = L.whole / ONE;
@@ -88,7 +91,8 @@ export function judge(act, set) {
 
 /* ---------- a run, stage by stage: [name, ticks, from, to] ---------- */
 const climbT = (d) => T(Math.max(0.7, Math.min(3, 0.8 + Math.abs(d) / 42)));
-const SULK = T(4.4);
+/** After a miss the picture waits: a student may read and look for as long as they like. */
+const SULK = 1e6;
 function script(act, res) {
   const out = [["fill", T(0.55), 0, 0]];
   const add = (...s) => out.push(s);
@@ -108,6 +112,7 @@ function script(act, res) {
       add("cloud", T(1.1), 1, 1);
       add("fall", T(1.5), 1, 1);
       add("drip", T(2.4), 1, 1);
+      add("sulk", SULK, 1, 1);
     } else {
       add("judge", 1, 1, 1);
       add("sulk", SULK, 1, 1);
@@ -151,7 +156,7 @@ export function height(r, i = 0, f = 0) {
   if (!r.res.sails) return a === b ? a : a + (b - a) * settle(k);
   const s = r.res.sails[i];
   const top = Math.min(s.n, s.lift);
-  if (name === "fill") return 0;
+  if (name === "fill" || (name === "sulk" && s.d < 0)) return 0;
   if (name === "rise") return top * settle(k);
   if (s.d >= 0) return top;
   if (name === "up") return top + 90 * k * k;
@@ -185,7 +190,7 @@ function start(w, act, set, res) {
 }
 
 function finish(w, events) {
-  const { res } = w.run;
+  const { res, set } = w.run;
   const act = w.acts[w.i];
   if (res.ok && w.i === w.acts.length - 1) {
     // The last picture of a level stays up behind the card: the run is kept as it ended.
@@ -196,12 +201,14 @@ function finish(w, events) {
   w.run = null;
   if (!res.ok) {
     w.misses++;
-    w.acts[w.i] = freshAct(w, act);
+    w.tried = [...(w.tried || []), set].slice(-6);
+    w.acts[w.i] = freshAct(w, act, [], w.tried);
     w.phase = "set";
     events.push({ type: "ready", missed: 1 });
     return;
   }
   w.misses = 0;
+  w.tried = [];
   w.i++;
   // The pair has just parted: Bruma's own sail is one of the two they flew with.
   if (w.acts[w.i].key === "parted" && act.key === "linked") w.acts[w.i] = { key: "parted", p: act.p, q: act.q, h: act.h };
@@ -246,12 +253,12 @@ export const rules = {
     } else {
       r.sway += (side - r.sway) * 0.05;
       // On the way up a sail may still be leant over: it climbs to the same link.
-      if (act.key === "riseH" && r.s % 2 === 0 && side && name !== "hop" && name !== "cheer") r.lean = Math.max(-60, Math.min(60, r.lean + side));
+      if (act.key === "riseH" && r.s % 2 === 0 && side && !["hop", "cheer", "judge", "sulk"].includes(name)) r.lean = Math.max(-60, Math.min(60, r.lean + side));
     }
     if (name === "cord" && hit) r.s = 1e6;
     if (SKIP[name] && r.s > SKIP[name] && hit) r.s = 1e6;
     if (name === "judge") {
-      const why = r.res.ok ? { key: `ok-${act.key}` } : diagnose(act, r.set, r.res);
+      const why = r.res.ok ? { key: `ok-${act.key}` } : diagnose(act, { ...r.set, lean: r.lean }, r.res);
       events.push({ type: "outcome", ok: r.res.ok, key: why.key, vars: why.vars || {}, misconception: why.tag, detail: { act: act.key, why: why.key } });
     }
     if (r.s < n) return;
@@ -277,7 +284,7 @@ export const rules = {
     } else if (a.type === "renumber") {
       // Whatever way a student comes back, numbers that were let go once are not asked again.
       w.rng = (w.rng + (a.salt || 1) * 7919) >>> 0;
-      w.acts[w.i] = freshAct(w, w.acts[w.i], a.avoid);
+      w.acts[w.i] = freshAct(w, w.acts[w.i], a.avoid, a.tried);
       w.phase = "set";
       w.run = null;
     }

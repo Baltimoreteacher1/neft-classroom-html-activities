@@ -12,8 +12,12 @@ const HELP = `(() => {
       return k && { x: r.left + (k.sx * r.width) / g.view.W, y: r.top + (k.sy * r.height) / g.view.H, ft: (g.stage.v.u * r.height) / g.view.H };
     },
     wait() {
-      const act = g.world.i;
-      for (let i = 0; i < 6000 && g.mode === "play" && g.world.phase === "run"; i++) g.stepFrames(1, 0);
+      const waits = () => {
+        const r = g.world.run;
+        return r && r.plan[r.k][0] === "sulk" && r.s > 60;
+      };
+      for (let i = 0; i < 6000 && g.mode === "play" && g.world.phase === "run" && !waits(); i++) g.stepFrames(1, 0);
+      if (g.mode === "play" && waits()) return "sulk";
       return g.mode === "play" && g.world.phase === "run" ? "stuck" : g.mode;
     },
   };
@@ -27,7 +31,15 @@ export async function drive({ page, host, u, fail, axe }) {
   const act = () => u(() => window.__universe.world.i);
   const letGo = async (where) => {
     await host.getByRole("button", { name: "Let go", exact: true }).click();
-    if ((await u("window.wind.wait()")) === "stuck") fail(`${where} never ended`);
+    let end = await u("window.wind.wait()");
+    if (end === "sulk") {
+      // After a miss the picture waits for the student, and the line stays with it.
+      if (!(await host.locator(".caption").isVisible())) fail(`${where}: no line to read`);
+      await host.getByRole("button", { name: "Go on", exact: true }).click();
+      await page.waitForTimeout(250);
+      end = await u("window.wind.wait()");
+    }
+    if (end === "stuck" || end === "sulk") fail(`${where} never ended`);
   };
 
   // Drag the top of the sail to a height that is one foot short.

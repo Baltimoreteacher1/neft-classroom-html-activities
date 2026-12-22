@@ -76,7 +76,8 @@ export class Desk {
       if (f.kind === "links" && !this.set[f.id]) return f.id;
     }
     if (this.act.key === "twoWheels" && !this.set.k && !this.set.m) return "k";
-    if (this.act.key === "panels" && !this.set.k) return "k";
+    if (["panels", "skirt"].includes(this.act.key) && !this.set.k) return "k";
+    if (this.act.key === "star" && !this.set.m) return "m";
     return "";
   }
   setting() {

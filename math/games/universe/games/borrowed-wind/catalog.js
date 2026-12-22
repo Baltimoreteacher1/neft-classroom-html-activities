@@ -17,11 +17,11 @@ const NAMES = [
 ];
 /** Acts of each level, in order. */
 export const PLAN = [
-  ["riseH", "slant"], ["routes", "rhombus"], ["pole", "boats"],
+  ["riseH", "slant"], ["routes", "rhombus"], ["pole", "poleRoof"],
   ["torn", "triRise"], ["triRoutes", "triFurl"], ["triPole", "triBase"],
-  ["linked", "parted", "trapCross"], ["trapOther", "trapRoutes", "trapFurl"], ["trapPole", "trapLong"],
-  ["house", "ell"], ["window", "houseFurl"], ["bite", "patch"],
-  ["wheelFirst", "wheel"], ["panels", "twoWheels"], ["wheelLast", "star"],
+  ["linked", "parted", "pairCut"], ["trapOther", "trapRoutes", "trapFurl"], ["trapPole", "trapLong"],
+  ["house", "sewOn"], ["window", "houseFurl"], ["bite", "roofHole"],
+  ["wheelFirst", "skirt"], ["panels", "twoWheels"], ["wheelLast", "star"],
 ];
 const PART = ["meet", "stretch", "catch"];
 export const CATALOG = NAMES.flatMap(([lesson, ...n]) =>

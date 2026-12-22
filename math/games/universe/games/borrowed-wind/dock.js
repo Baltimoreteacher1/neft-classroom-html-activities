@@ -3,7 +3,7 @@
 
 import { el } from "../../runtime/chrome.js";
 import { IN } from "../../runtime/sim.js";
-import { needsPlumb } from "./acts.js";
+import { hasShape, isRocky, needsPlumb } from "./acts.js";
 import { sails } from "./shapes.js";
 
 export const DOCKCSS = `
@@ -35,6 +35,7 @@ export const DOCKCSS = `
 .frame[data-view=wide][data-dock=none] .caption{max-width:46cqw}
 .frame[data-view=wide] .toast{left:auto;right:1.2cqw;top:13%;transform:none}
 .frame[data-view=stack] .toast{top:calc(var(--sy) + 8px)}
+.frame[data-view=stack][data-card="1"] .toast{top:calc(var(--sy) + 138px)}
 .frame[data-view=stack] .dock,.frame[data-view=side] .dock{gap:7px}
 .frame[data-view=stack] .dock{left:8px;right:8px;bottom:8px;max-width:none;justify-content:center}
 .frame[data-view=stack] .dock .go{flex:1 1 auto;min-height:48px}
@@ -154,7 +155,7 @@ export class Dock {
       this.sets[f.id] = box;
       this.root.append(box);
     }
-    if (act.key === "window") {
+    if (hasShape(act)) {
       const b = btn(".aid", "", "", () => {
         desk.set.tri = desk.set.tri ? 0 : 1;
         g.audio.sfx("paper", 0.6);
@@ -162,7 +163,7 @@ export class Dock {
       });
       const name = () => {
         const s = g.t(desk.set.tri ? "shapeTri" : "shapeRect");
-        b.textContent = desk.set.tri ? "△" : "▭";
+        b.textContent = `${desk.set.tri ? "△" : "▭"} ${s}`;
         b.title = s;
         b.setAttribute("aria-label", s);
       };
@@ -222,6 +223,7 @@ export class Dock {
     // On a phone held sideways the number pad covers the quay: the picture moves up.
     if (v.mode === "side" && this.root.dataset.keys === "1" && !this.root.hidden) this.low = 34 + 56 / v.scale;
     f.dataset.dock = at;
+    f.dataset.card = this.act && isRocky(this.act) && !this.root.hidden ? "1" : "0";
   }
   show(on) {
     if (this.root.hidden === !on) return;

@@ -68,7 +68,7 @@ function wheel(n, s, a, open, cx = 0, part = 0) {
 }
 
 /**
- * The sails of an act as they stand now: usually one, two for the boats.
+ * The sails of an act as they stand now: usually one is one.
  * @param {any} act @param {any} set field values (tenths, links or counts) plus `lean` in tenths
  */
 export function sails(act, set) {
@@ -94,15 +94,11 @@ export function sails(act, set) {
     case "pole":
       s = parallelogram(act.b, act.h, slantOf(act.h, act.s), { s: act.s });
       break;
-    case "boats": {
-      const gap = act.b / 2 + 1.6;
-      const one = parallelogram(act.b, act.h, 0);
-      const two = parallelogram(act.b, act.h, slantOf(act.h, act.s), { s: act.s });
-      one.at = -gap;
-      two.at = gap;
-      one.f = "n";
-      two.f = "m";
-      return finish(act, set, [one, two]);
+    case "poleRoof": {
+      const h = Math.min(v("h"), act.s);
+      s = parallelogram(v("b"), h, slantOf(h, act.s), { s: act.s, fb: "b", fh: "h" });
+      s.grips = [{ f: "h", x: s.parts[0].p[3][0] + v("b") / 2, y: h, ax: "y", k: 1 }, { f: "b", x: v("b") / 2, y: 0, ax: "x", k: 2 }];
+      break;
     }
     case "torn": {
       const x = -act.b / 2;
@@ -183,11 +179,26 @@ export function sails(act, set) {
       s = { parts: [poly([[x, 0], [x + w, 0], [x + w, r], [x, r]], 0), poly([[x, r], [x + w, r], [0, r + t]], 0)], hang: [x, x + w], edges: [edge([x, 0], [x + w, 0], w, -1, { k: "base" }), edge([x + w, 0], [x + w, r], r, -1, { k: "tall" })], plumb: [{ a: [0, r + t], b: [0, r], text: say(t) }], cut: [[[x, r], [x + w, r]]] };
       break;
     }
-    case "ell": {
-      const { w, r, v: top, u } = act;
+    case "pairCut": {
+      // One cloth, one slanted cut: Bruma's piece is on the left, the other bird has the rest.
+      const [p, q] = [v("p"), v("q")];
+      s = trapezoid(p, q, act.h, 0.8, { fp: "p", fq: "q" });
+      const [, b, c] = s.parts[0].p;
+      const x = -p / 2;
+      s.ghost = [b, [x + act.w, 0], [x + act.w + 0.8, act.h], c];
+      s.reach = x + act.w + 0.8;
+      s.seam = [b, c];
+      s.grips = [{ f: "p", x: b[0], y: 0, ax: "x", k: 1 }, { f: "q", x: c[0], y: act.h, ax: "x", k: 1 }];
+      break;
+    }
+    case "sewOn": {
+      const { w, r, pw, ph } = act;
       const x = -w / 2;
-      const p = [[x, 0], [x + w, 0], [x + w, r], [x + top, r], [x + top, r + u], [x, r + u]];
-      s = { parts: [poly(p)], hang: [x, x + w], edges: [edge(p[0], p[1], w, -1), edge(p[1], p[2], r, -1), edge(p[3], p[4], u, -1), edge(p[5], p[4], top, 1)], cut: [[[x, r], [x + top, r]], [[x + top, 0], [x + top, r]]] };
+      const [a, b] = [v("v"), v("u")];
+      const piece = set.tri ? [[-a / 2, r], [a / 2, r], [0, r + b]] : [[-a / 2, r], [a / 2, r], [a / 2, r + b], [-a / 2, r + b]];
+      const px = set.tri ? 0 : -a / 2 + Math.min(0.8, a / 3);
+      s = { parts: [poly([[x, 0], [x + w, 0], [x + w, r], [x, r]]), poly(piece)], hang: [x, x + w], edges: [edge([x, 0], [x + w, 0], w, -1), edge([x + w, 0], [x + w, r], r, -1), edge(piece[0], piece[1], a, -1, { f: "v", k: "in" })], plumb: [{ a: [px, r + b], b: [px, r], text: say(b), f: "u" }], frame: [-pw / 2, r, pw, ph] };
+      s.grips = [{ f: "v", x: a / 2, y: r, ax: "x", k: 2 }, { f: "u", x: set.tri ? 0 : a / 4, y: r + b, ax: "y", k: 1 }];
       break;
     }
     case "window": {
@@ -214,13 +225,29 @@ export function sails(act, set) {
       s = { parts: [poly(p)], hang: [x, x + W], edges: [edge(p[0], p[1], W, -1), edge(p[0], p[5], H, 1), edge(p[3], p[2], w, -1, { k: "in" }), edge(p[3], p[4], u, 1, { k: "in" })], bite: [p[2], p[3], p[4]] };
       break;
     }
-    case "patch": {
-      const { W, H, t, v: w, u } = act;
+    case "roofHole": {
+      const { W, H, u } = act;
+      const [t, w] = [v("t"), v("w")];
       const x = -W / 2;
       const y = H * 0.42;
-      const cx = -W * 0.16;
-      const hole = [[cx - w / 2, y - u / 2], [cx + w / 2, y - u / 2], [cx + w / 2, y + u / 2], [cx - w / 2, y + u / 2]];
-      s = { parts: [poly([[x, 0], [x + W, 0], [x + W, H], [x, H]]), poly([[x, H], [x + W, H], [W * 0.12, H + t]]), poly(hole, 0, { hole: true })], hang: [x, x + W], cut: [[[x, H], [x + W, H]]], edges: [edge([x, 0], [x + W, 0], W, -1), edge([x + W, 0], [x + W, H], H, -1), edge(hole[0], hole[1], w, -1, { k: "in" }), edge(hole[1], hole[2], u, -1, { k: "in" })], plumb: [{ a: [W * 0.12, H + t], b: [W * 0.12, H], text: say(t) }] };
+      const hole = [[-w / 2, y - u / 2], [w / 2, y - u / 2], [w / 2, y + u / 2], [-w / 2, y + u / 2]];
+      s = { parts: [poly([[x, 0], [x + W, 0], [x + W, H], [x, H]]), poly([[x, H], [x + W, H], [0, H + t]]), poly(hole, 0, { hole: true })], hang: [x, x + W], edges: [edge([x, 0], [x + W, 0], W, -1), edge([x + W, 0], [x + W, H], H, -1), edge(hole[3], hole[2], w, 1, { f: "w", k: "in" }), edge(hole[3], hole[0], u, -1, { k: "in" })], plumb: [{ a: [0, H + t], b: [0, H], text: say(t), f: "t" }] };
+      s.grips = [{ f: "t", x: 0, y: H + t, ax: "y", k: 1 }, { f: "w", x: w / 2, y, ax: "x", k: 2 }];
+      break;
+    }
+    case "skirt": {
+      // A wheel with a rectangle of cloth sewn to its lowest side.
+      const d = v("d");
+      s = wheel(act.n, act.s, act.a, set.k ?? 0);
+      const up = (q) => [q[0], q[1] + d];
+      for (const p of s.parts) p.p = p.p.map(up);
+      s.spoke.a = up(s.spoke.a);
+      s.spoke.b = up(s.spoke.b);
+      s.wheel.y += d;
+      const h = act.s / 2;
+      s.parts.push(poly([[-h, 0], [h, 0], [h, d], [-h, d]], 1));
+      s.edges.push(edge([h, 0], [h, d], d, -1, { f: "d" }));
+      s.grips = [{ f: "d", x: -h, y: d, ax: "y", k: 1 }];
       break;
     }
     case "wheelFirst":
@@ -249,22 +276,24 @@ export function sails(act, set) {
       break;
     }
     case "star": {
+      // Points are sewn on from the top of the hub down, the lowest side last.
+      const [m, t] = [set.m ?? act.n, set.t === undefined ? 5 : v("t")];
       const w = wheel(act.n, act.s, act.a, act.n);
       const c = ngon(act.n, act.s);
       const mid = w.wheel.y;
-      const low = act.t;
+      const low = m === act.n ? t : 0;
       const up = (q) => [q[0], q[1] + low];
       const parts = w.parts.map((p) => ({ ...p, p: p.p.map(up) }));
       const plumb = [];
-      for (let i = 0; i < act.n; i++) {
-        const [a, b] = [c[i], c[(i + 1) % act.n]];
-        const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-        const d = Math.hypot(m[0], m[1] - mid) || 1;
-        const tip = [m[0] + (m[0] / d) * act.t, m[1] + ((m[1] - mid) / d) * act.t];
-        parts.push(poly([up(a), up(b), up(tip)], 1, { panel: 1 }));
-        if (i === 1) plumb.push({ a: up(tip), b: up(m), text: say(act.t) });
-      }
-      s = { parts, hang: [-0.6, 0.6], edges: [{ ...w.edges[0], a: up(w.edges[0].a), b: up(w.edges[0].b) }], spoke: { ...w.spoke, a: up(w.spoke.a), b: up(w.spoke.b) }, plumb, wheel: { x: 0, y: mid + low, n: act.n } };
+      const sides = c.map((a, i) => ({ a, b: c[(i + 1) % act.n], i })).sort((p, q) => q.a[1] + q.b[1] - p.a[1] - p.b[1] || q.a[0] - p.a[0]);
+      sides.forEach(({ a, b }, i) => {
+        const g = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const d = Math.hypot(g[0], g[1] - mid) || 1;
+        const tip = [g[0] + (g[0] / d) * t, g[1] + ((g[1] - mid) / d) * t];
+        if (i < m) parts.push(poly([up(a), up(b), up(tip)], 1, { panel: 1 }));
+        if (!i && m) plumb.push({ a: up(tip), b: up(g), text: say(t), f: "t" });
+      });
+      s = { parts, hang: low ? [-0.6, 0.6] : w.hang, edges: [{ ...w.edges[0], a: up(w.edges[0].a), b: up(w.edges[0].b) }], spoke: { ...w.spoke, a: up(w.spoke.a), b: up(w.spoke.b) }, plumb, wheel: { x: 0, y: mid + low, n: act.n } };
       break;
     }
   }
@@ -312,14 +341,26 @@ export function lifts(act, set) {
       return { whole: para(F(act.W), F(act.H)) - (v.tri ? tri(v.w, v.h) : para(v.w, v.h)) };
     case "houseFurl":
       return { whole: para(F(act.w), v.r) + tri(F(act.w), v.t), parts: [para(F(act.w), v.r), tri(F(act.w), v.t)] };
+    case "poleRoof":
+      return { whole: para(v.b, v.h) };
+    case "pairCut":
+      return { whole: trap(v.p, v.q, F(act.h)) };
+    case "sewOn":
+      return { whole: para(F(act.w), F(act.r)) + (v.tri ? tri(v.v, v.u) : para(v.v, v.u)) };
+    case "roofHole":
+      return { whole: para(F(act.W), F(act.H)) + tri(F(act.W), v.t) - para(v.w, F(act.u)) };
+    case "skirt":
+      return { whole: ONE * v.k * panel(act.n, act.s) + para(F(act.s), v.d), about: 1 };
+    case "star":
+      return { whole: ONE * act.n * panel(act.n, act.s) + v.m * tri(F(act.s), v.t), about: 1 };
     case "panels":
       return { whole: ONE * v.k * panel(act.n, act.s), then: ONE * v.m * panel(act.n, act.s), about: 1 };
     case "twoWheels":
       return { whole: ONE * (v.k * panel(act.n, act.s) + v.m * panel(act.n2, act.s2)), about: 1 };
     default: {
-      // Crossings: whole feet throughout; wheels and the star at their true size.
-      const one = act.open ? act.open * panel(act.n, act.s) : act.key === "star" ? act.n * (panel(act.n, act.s) + (act.s * act.t) / 2) : linksOf(act);
-      return { whole: ONE * one, about: act.open || act.key === "star" ? 1 : 0 };
+      // Crossings: whole feet throughout; wheels at their true size.
+      const one = act.open ? act.open * panel(act.n, act.s) : linksOf(act);
+      return { whole: ONE * one, about: act.open ? 1 : 0 };
     }
   }
 }

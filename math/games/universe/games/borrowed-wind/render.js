@@ -5,7 +5,7 @@
 import { bakeScale } from "../../runtime/materials.js";
 import { clamp01, ease, inOut } from "../../runtime/feel.js";
 import { LabelField } from "../../runtime/labels.js";
-import { isClimb, hasGrid, needsPlumb } from "./acts.js";
+import { hasGrid, isBuilt, isClimb, isRocky, needsPlumb } from "./acts.js";
 import { bruma, gull, plume } from "./bruma.js";
 import { drawSail, hangChain, heap, rail, ring, spar } from "./cloth.js";
 import { ft } from "./math.js";
@@ -35,24 +35,25 @@ export class Stage {
     const list = sails(act, set);
     const wide = o.mode !== "stack";
     const pad = (wide ? 116 : 58) + o.low;
-    const card = act.wide || act.cap;
+    const card = isRocky(act);
     const top = wide ? 74 : card ? 176 : 26;
     let [x0, x1, y1] = [0, 0, 0];
     for (const s of list) {
       x0 = Math.min(x0, s.box.x0 + s.at);
-      x1 = Math.max(x1, s.box.x1 + s.at);
+      x1 = Math.max(x1, s.reach || 0, s.box.x1 + s.at);
       y1 = Math.max(y1, s.box.y1);
     }
     const run = w.phase !== "set" && w.run;
-    const cx = o.mode === "wide" ? o.W * 0.44 : o.W * 0.5;
-    const half = (o.mode === "wide" ? o.W * (card ? 0.27 : 0.4) : o.W * 0.43) - (wide ? 20 : 8);
+    const flat = act.key === "poleRoof" && o.mode === "side";
+    const cx = flat ? o.W * 0.34 : o.mode === "wide" ? o.W * 0.44 : o.W * 0.5;
+    const half = (o.mode === "wide" ? o.W * (act.key === "poleRoof" ? 0.215 : card ? 0.27 : 0.4) : o.W * (flat ? 0.27 : 0.43)) - (wide ? 20 : 8);
     const ux = half / Math.max(3, -x0 + 0.6, x1 + 0.6);
     let u = Math.min(wide ? 23 : 22, (o.H - pad - top) / (RIG + y1 + 0.4), ux);
     let y0 = o.H - pad;
     if (run) {
       // Everything a run needs is in view: the heap, the chain, the perch and the rock above.
       const high = isClimb(act) ? Math.max(act.at, act.at2 || 0, Math.min(400, ...run.res.stages.map((s) => s.at))) : Math.max(...run.res.sails.map((s) => Math.min(s.n, s.lift)));
-      const tall = high * LINK + RIG + y1 + (act.wide || act.cap ? 2.4 : 0.8);
+      const tall = high * LINK + RIG + y1 + (isRocky(act) ? 2.4 : 0.8);
       const z = Math.max(...list.map((_, i) => height(run, run.res.sails ? i : 0, 0)));
       const past = run.res.stages ? Math.max(...run.res.stages.map((s) => s.at)) * LINK + RIG + y1 + 0.8 : 0;
       const floor = o.H - (wide ? 96 : 34);
@@ -79,6 +80,7 @@ export class Stage {
     const c = o.tones;
     this.o = o;
     this.t = t;
+    o.busy = !!run;
     const set = run ? { ...run.set, lean: run.lean } : desk.act === act || desk.act ? desk.shown : { lean: 0 };
     const key = `${w.level}|${w.i}|${o.W}|${o.H}`;
     const goal = this.target(w, set, o);
@@ -105,13 +107,19 @@ export class Stage {
     const dx = name1 === "free" ? k * 40 : 0;
     const at = `${v.u}|${v.x0}|${v.y0}|${act.key}|${act.b}`;
     // Rock with an opening moves behind the quay; everything else there can lie on the stones' picture.
-    const whole = !act.wide && !act.cap;
-    this.still(ctx, `${dx}|${whole ? at : v.y0}|${c.L}|${o.home}`, o, (g) => {
-      this.world(g, act, c, o, dx);
-      if (!whole) return;
+    const whole = !isRocky(act);
+    // Two pictures: the far world, which never moves with the view, and the same with the stones on it.
+    const far = `${dx}|${c.L}|${o.home}`;
+    const stones = (g) => {
       if (climb) this.pillars(g, act, c);
       this.ground(g, act, c, o, climb);
-    });
+    };
+    const back = (g) => this.still(g, "far", far, o, (q) => this.world(q, act, c, o, dx));
+    if (whole && !run && this.stands(at + far)) this.still(ctx, "near", at + far, o, (g) => (back(g), stones(g)));
+    else {
+      back(ctx);
+      if (whole) stones(ctx);
+    }
     this.birds(ctx, o, o.H * 0.6);
     if (!whole) this.pillars(ctx, act, c);
     if (climb) this.rocks(ctx, w, act, run, name, k, c, o);
@@ -174,12 +182,12 @@ export class Stage {
         ctx.restore();
         if (s.join) this.friend(ctx, X + 3.5 * v.u, Y, pose);
       }
-      if (res && (name === "sulk" || name === "drip") && s.box) this.labels.add(ctx, o.say("linksUp", { n: res.n }), gx + 3.2 * v.u, v.y0 - 24, o.type, "#ffe9b8", "#f2c566");
+      if (res && (name === "sulk" || name === "drip") && s.box) this.labels.add(ctx, o.say("linksUp", { n: res.n }), gx + (z > 0.5 ? 3.2 : 5.4) * v.u + (z > 0.5 ? 0 : 30), v.y0 - 24, o.type, "#ffe9b8", "#f2c566");
       if (!run && !climb) this.hauled(ctx, act, s, desk, i, o);
     });
-    if (run?.res.sails?.some((s) => s.d < 0)) this.clouds(ctx, name === "rise" ? k : name === "drip" ? 1 - k * 3 : name === "fill" ? 0 : 1, o, c);
-    if (act.key !== "boats") this.tib(ctx, act, o, climb);
-    if (!run && (act.wide || act.cap)) this.card(ctx, act, set, desk, o);
+    if (run?.res.sails?.some((s) => s.d < 0)) this.clouds(ctx, name === "rise" ? k : name === "drip" ? 1 - k * 3 : name === "fill" || name === "sulk" ? 0 : 1, o, c);
+    this.tib(ctx, act, o, climb);
+    if (!run && isRocky(act)) this.card(ctx, act, set, desk, o);
     // Signs on the rock give way to the lengths on the sail.
     for (const [text, x, y, edge] of this.signs) this.labels.add(ctx, text, x, y, o.type, "#fffaf0", edge);
     this.labels.draw(ctx);
@@ -188,32 +196,35 @@ export class Stage {
 
   /* ---------- the place ---------- */
   /** What stands still is painted once and then copied: `key` names everything it depends on. */
-  still(ctx, key, o, paint) {
-    const same = key === this.stillKey;
-    this.stillKey = key;
+  /** Has the view been in this place for two frames? */
+  stands(key) {
+    const same = key === this.placeKey;
+    this.placeKey = key;
+    return same;
+  }
+  still(ctx, id, key, o, paint) {
     const k = bakeScale();
-    const [w, h] = [Math.ceil(o.W * k), Math.ceil(o.H * k)];
-    if (!this.plate) this.plate = document.createElement("canvas");
-    const p = this.plate;
-    if (p.width !== w || p.height !== h) {
-      p.width = w;
-      p.height = h;
-      this.plateKey = "";
-    }
-    // Moving: straight onto the view. Standing for a second frame: onto the plate.
-    if (!same) return paint(ctx);
-    if (this.plateKey !== `${key}|${k}`) {
-      this.plateKey = `${key}|${k}`;
-      const g = p.getContext("2d", { alpha: false });
+    this.plates ||= {};
+    const p = (this.plates[id] ||= { c: document.createElement("canvas"), last: "", key: "", size: "", w: 1, h: 1 });
+    const size = `${o.W}|${o.H}`;
+    const same = p.last === key;
+    p.last = key;
+    // The stage was made less sharp in mid-flight: the picture that is there still serves until the view stands.
+    const serves = p.key === key && p.size === size && (p.k === k || o.busy);
+    if (!serves) {
+      // Moving: straight onto the view. Standing for a second frame: onto the plate.
+      if (!same && id === "far") return paint(ctx);
+      const [w, h] = [Math.ceil(o.W * k), Math.ceil(o.H * k)];
+      if (p.c.width !== w || p.c.height !== h) Object.assign(p.c, { width: w, height: h });
+      Object.assign(p, { key, k, size, w: w / k, h: h / k });
+      const g = p.c.getContext("2d", { alpha: false });
       g.setTransform(k, 0, 0, k, 0, 0);
       paint(g);
     }
-    ctx.drawImage(p, 0, 0, w / k, h / k);
+    ctx.drawImage(p.c, 0, 0, p.w, p.h);
   }
   world(ctx, act, c, o, dx) {
-    const v = this.v;
-    const lift = Math.max(0, v.y0 - (o.H - 34));
-    const hz = Math.round(o.H * 0.6 + lift * 0.06);
+    const hz = Math.round(o.H * 0.6);
     S.put(ctx, S.sky(o.W, o.H, c), 0, 0);
     this.tiles(ctx, S.stacks(1, c, 0), 0.62, hz + 14, dx * 0.2 + 300, o);
     S.put(ctx, S.sea(o.W, 340, c), 0, hz);
@@ -271,7 +282,7 @@ export class Stage {
   }
   /** How far the quay reaches to the right of the bird, in feet. */
   shore(act) {
-    return act.key === "boats" ? act.b + 4.5 : 9;
+    return act.key === "star" ? act.s + 4.4 : 9;
   }
   /** The stone under each perch. */
   pillars(ctx, act, c) {
@@ -308,7 +319,7 @@ export class Stage {
     };
     if (act.at2) pillar(-1, act.at2);
     pillar(1, act.at);
-    if (!act.wide && !act.cap) return;
+    if (!isRocky(act)) return;
     const base = act.at * LINK;
     const rk = (pts) => {
       ctx.beginPath();
@@ -325,6 +336,11 @@ export class Stage {
       ctx.stroke();
     };
     const top = base + 40;
+    if (act.key === "poleRoof") {
+      const y = base + RIG + act.tall;
+      rk([[90, y], [90, top], [-90, top], [-90, y]]);
+      return;
+    }
     if (act.cap) {
       const y = base + RIG + act.h - 0.25;
       const h = act.cap / 2;
@@ -410,11 +426,9 @@ export class Stage {
   /** The chain hauled so far: tens on pegs, the rest in one strand. */
   hauled(ctx, act, s, desk, i, o) {
     const v = this.v;
-    const id = act.key === "boats" ? s.f : "n";
-    const n = desk.set[id] || 0;
+    const n = desk.set.n ?? act.at;
     const l = 8;
-    const boats = act.key === "boats";
-    const room = boats ? Math.min(act.b * v.u * 0.42, 150) : Math.min(o.W * 0.36, 300);
+    const room = Math.min(o.W * 0.36, 300);
     const x1 = v.x0 + (s.at - 1.9) * v.u;
     const x0 = Math.max(16, x1 - room);
     const y = v.y0 - 62;
@@ -422,8 +436,8 @@ export class Stage {
     spar(ctx, [x1, v.y0], [x1, y - 4], 5);
     spar(ctx, [x0 - 12, y - 4], [x1 + 6, y - 4], 6);
     if (n) rail(ctx, x1 - 12, y, n, l, x1 - x0 - 14);
-    this.grips.push({ f: id, x: (x0 + x1) / 2, y: y + 26, sx: (x0 + x1) / 2, sy: y + 24, w: (x1 - x0) / 2 + 10, h: 40, chain: 1 });
-    if (desk.fields.length > 1) this.labels.add(ctx, o.say(`fb-${id}`), (x0 + x1) / 2, y - 22, o.type, "#fffaf0", desk.sel === id ? "#f2c566" : "#5f8a90");
+    if (isBuilt(act)) this.labels.add(ctx, o.say("linksUp", { n }), (x0 + x1) / 2, y - 22, o.type, "#ffe9b8", "#f2c566");
+    else this.grips.push({ f: "n", x: (x0 + x1) / 2, y: y + 26, sx: (x0 + x1) / 2, sy: y + 24, w: (x1 - x0) / 2 + 10, h: 40, chain: 1 });
   }
 
   /* ---------- lengths, plumb line, grips ---------- */
@@ -440,10 +454,10 @@ export class Stage {
   lengths(ctx, s, X, Y, act, set, shown) {
     const { o } = this;
     const num = (e) => (e.f && set[shown === set ? e.f : e.f] !== undefined ? ft(shown[e.f]) : e.text);
-    const unit = (n) => `${n} ${o.say("unitFt")}`;
+    const unit = (n) => o.say("ftN", { n });
     for (const e of s.edges) this.tagAt(ctx, e.a, e.b, e.side, unit(num(e)), X, Y, !s.wheel && !s.wheels && e.side < 0 && !e.a[1] && !e.b[1] && e.b[0] - e.a[0] > 3 ? 0.24 : 0.5, "#fffaf0", e.k === "slant" ? "#e2744a" : "#c9932f");
     for (const p of s.plumb || []) this.drop(ctx, p.a, p.b, unit(num(p)), X, Y);
-    for (const p of s.spokes || (s.spoke ? [s.spoke] : [])) this.drop(ctx, p.a, p.b, `${o.say("about", { n: p.text })} ${o.say("unitFt")}`, X, Y);
+    for (const p of s.spokes || (s.spoke ? [s.spoke] : [])) this.drop(ctx, p.a, p.b, o.say("about", { n: o.say("ftN", { n: p.text }) }), X, Y);
     if (s.drop && s.drop.y > 0.01 && (!needsPlumb(act) || o.plumb)) {
       const d = s.drop;
       const x = d.x0 + (d.x1 - d.x0) * 0.3;
@@ -496,6 +510,7 @@ export class Stage {
       ctx.stroke();
       ctx.setLineDash([]);
     }
+    if (s.frame) this.labels.add(ctx, o.say("frame", { a: act.pw, b: act.ph }), X + s.frame[0] * u - o.type * 3.4, Y - (s.frame[1] + s.frame[3]) * u - o.type * 0.7, o.type, "#d9f3ea", "#1f9a95");
     for (const g of s.grips) {
       const [x, y] = [X + g.x * u, Y - g.y * u];
       this.grips.push({ ...g, sx: x, sy: y, w: 30, h: 30 });
@@ -540,9 +555,9 @@ export class Stage {
     ctx.stroke();
     const s = sails(act, desk.shown)[0];
     const tall = Math.max(s.box.y1, act.tall || act.h) + 1.6;
-    const cells = act.cap ? 1 : 2;
+    const cells = act.wide ? 2 : 1;
     const cw = w / cells;
-    const k = Math.min(9, (h - 34) / (tall + 1), (cw - 20) / Math.max(s.box.x1 - s.box.x0 + 0.5, act.wide || act.cap, 8));
+    const k = Math.min(9, (h - 34) / (tall + 1), (cw - 20) / Math.max(s.box.x1 - s.box.x0 + 0.5, act.wide || act.cap || act.beam, 8));
     const rock = (pts) => {
       ctx.beginPath();
       pts.forEach(([px, py], i) => ctx[i ? "lineTo" : "moveTo"](px, py));
@@ -565,6 +580,8 @@ export class Stage {
     const text = (str, tx, ty, tone = "#ffe9b8") => {
       ctx.font = `700 ${o.type}px "Atkinson Hyperlegible", system-ui, sans-serif`;
       ctx.textAlign = "center";
+      // A narrow plan leaves out the unit: the goal above it gives the same number with "ft".
+      if (ctx.measureText(str).width > cw - 6) str = str.replace(/ \p{L}+$/u, "");
       ctx.textBaseline = "alphabetic";
       ctx.lineWidth = 4;
       ctx.strokeStyle = "rgba(4,24,34,.9)";
@@ -576,8 +593,13 @@ export class Stage {
     ctx.save();
     S.rr(ctx, x + 2, y + 2, w - 4, h - 4, 11);
     ctx.clip();
-    const unit = (n) => `${n} ${o.say("unitFt")}`;
-    if (act.cap) {
+    const unit = (n) => o.say("ftN", { n });
+    if (act.key === "poleRoof") {
+      const ry = foot - act.tall * k;
+      sail(x + cw / 2, foot, 0);
+      rock([[x, y], [x + w, y], [x + w, ry], [x, ry]]);
+      text(`${o.say("roof")}: ${unit(act.tall)}`, x + cw / 2, y + h - 8);
+    } else if (act.cap) {
       const cx = x + cw / 2;
       const g = (act.cap / 2) * k;
       const ry = foot - act.h * k + 0.25 * k;
@@ -618,7 +640,7 @@ export class Stage {
     this.v.u = u;
     const fx = f.x + (name === "fly" ? f.vx * o.frac : 0);
     const hz = o.H * 0.6 - (f.y - 260) * 0.06;
-    this.still(ctx, `air|${fx}|${hz}|${c.L}|${o.home}`, o, (g) => {
+    this.still(ctx, "far", `air|${fx}|${hz}|${c.L}|${o.home}`, o, (g) => {
       S.put(g, S.sky(o.W, o.H, c), 0, 0);
       this.tiles(g, S.stacks(1, c, 0), 0.62, hz + 14, fx * 0.12 + 300, o);
       S.put(g, S.sea(o.W, 340, c), 0, hz);

@@ -6,7 +6,7 @@
 import { define, UniverseGame } from "../../runtime/shell.js";
 import { setView } from "../../runtime/chrome.js";
 import { IN, STEP } from "../../runtime/sim.js";
-import { canLean, createWorld, isClimb, needsPlumb } from "./acts.js";
+import { canLean, createWorld, isBuilt, needsPlumb } from "./acts.js";
 import { FACE, TIB } from "./bruma.js";
 import { CATALOG, LESSONS } from "./catalog.js";
 import { Desk } from "./desk.js";
@@ -16,9 +16,11 @@ import { ft } from "./math.js";
 import { Stage } from "./render.js";
 import { rules, stageOf } from "./rules.js";
 import { tones } from "./scenery.js";
-import { goes, remember, renewal, shown } from "./seen.js";
+import { goes, remember, renewal, shown, tried } from "./seen.js";
 import { sails } from "./shapes.js";
 import { STRINGS } from "./strings.js";
+
+const ONE_OF = { pies: "pie", eslabones: "eslabón", links: "link", triangles: "triangle", triángulos: "triángulo" };
 
 class BorrowedWind extends UniverseGame {
   static def = {
@@ -77,7 +79,7 @@ class BorrowedWind extends UniverseGame {
   createWorld(index, seed) {
     const id = CATALOG[index].id;
     const played = this.evidence.events.filter((e) => e.level === id && e.strand !== "completion").length;
-    return createWorld(index, seed, played + goes(this.save, id), [0, 1, 2].map((i) => shown(this.save, id, i)));
+    return createWorld(index, seed, played + goes(this.save, id), [0, 1, 2].map((i) => shown(this.save, id, i)), [0, 1, 2].map((i) => tried(this.save, id, i)));
   }
   /** An act that was let go once never asks the same numbers again, however it is reached. */
   freshen(back) {
@@ -161,9 +163,16 @@ class BorrowedWind extends UniverseGame {
   }
 
   /* ---------- words ---------- */
+  /** One foot, one link: every line with a number in it can meet a 1. */
+  t(key, vars) {
+    const s = super.t(key, vars);
+    return vars ? s.replace(/(?<![\d.])1 (pies|eslabones|links|triangles|triángulos)(?!\p{L})/gu, (_, w) => `1 ${ONE_OF[w]}`) : s;
+  }
   fieldName(id) {
     const k = this.act.key;
-    if (k === "boats") return this.t(`fb-${id}`);
+    if (k === "pairCut") return this.t(`fc-${id}`);
+    if ((k === "skirt" && id === "k") || k === "star") return this.t(`fs-${id}`);
+    if (k === "roofHole" && id === "w") return this.t("fh-w");
     if (k === "twoWheels") return this.t(`f2-${id}`);
     return this.t(`f-${id}`);
   }
@@ -338,13 +347,13 @@ class BorrowedWind extends UniverseGame {
     }
     this.lang = was;
     // Written down before anything can be seen, so leaving in mid-air changes nothing.
-    remember(this.save, this.level.id, this.world.i, act);
+    remember(this.save, this.level.id, this.world.i, act, desk.setting());
     this.persist();
     this.canvas.focus({ preventScroll: true });
     this.dock.show(false);
     if (this.caption) this.caption.until = 0;
     const set = desk.setting();
-    this.decide("go", goal, { type: "go", set, auto: this.settings.guide ? 1 : 0 }, { mechanic: isClimb(act) ? "cut-sail" : "haul-chain", support: this.helped || undefined, detail: { act: act.key, set } });
+    this.decide("go", goal, { type: "go", set, auto: this.settings.guide ? 1 : 0 }, { mechanic: isBuilt(act) ? "cut-sail" : "haul-chain", support: this.helped || undefined, detail: { act: act.key, set } });
   }
   giveHint() {
     if (!this.setting) return;
@@ -380,8 +389,11 @@ class BorrowedWind extends UniverseGame {
     } else if (e.type === "ready") {
       this.freshen();
       this.setAct(e.missed);
-      // The line about the miss stays up while the new sail is looked at.
-      if (e.missed) this.toast(this.t("fresh"));
+      // The line was about the old sail: it goes when that sail goes.
+      if (e.missed) {
+        if (this.caption) this.caption.until = 0;
+        this.toast(this.t("fresh"));
+      }
     }
   }
 
@@ -428,6 +440,8 @@ class BorrowedWind extends UniverseGame {
     this.dock.show(w.phase === "set" && this.mode !== "done" && this.mode !== "replay");
     const name = this.mode === "play" ? stageOf(w.run) : "";
     const late = w.run && w.run.s > 50;
+    // What went wrong can be read for as long as the picture waits.
+    if (name === "sulk" && this.caption) this.caption.until = this.now + 1;
     this.dock.fly(name === "cord" ? (w.acts[w.i].key === "panels" ? "opened" : "furl") : late && ["sulk", "drip", "cheer"].includes(name) ? "goOn" : "", name === "fly");
     this.desk.step(dt, this.reduced);
     o.plumb = this.desk.plumb;
