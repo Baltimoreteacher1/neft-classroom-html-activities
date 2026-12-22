@@ -1,299 +1,315 @@
 // Coordinate Couriers — simulation rules. No DOM. Deterministic.
 //
 // Player action -> mathematics -> state change -> visible result:
-//   drive to the street corner you read as (−3, 4) and deliver -> the address
-//   is compared with the point you are standing on -> the customer takes the
-//   parcel, or nobody there ordered one (where you really are is yours to read).
-//   set a cable car to 6 units between (−3, 2) and (−3, −4) -> the car runs
-//   exactly 6 units along the street -> it docks, or stops over the river.
-//   step on the mirror pad at (4, −3) and reflect across the y-axis -> you
-//   arrive at (−4, −3) inside a walled district.
+//   fly to the point you read as (−3, 4) and drop -> the parcel lands exactly
+//   there -> the customer catches it, or it lands where nobody ordered one.
+//   wind 6 units on the drum between (−3, 2) and (−3, −4) -> the car runs exactly
+//   6 units -> it docks, stops short, or runs past the tower.
+//   raise the y-mirror at (4, −3) -> you arrive at (−4, −3).
+//   stake (x, y) -> the fence runs through that very point.
 
-import { overlaps, stepTopDown } from "../../runtime/physics.js";
-import { q } from "../../runtime/sim.js";
-import { fromPx, N, toPx, UNIT, wet } from "./levels.js";
-import { absDifference, gridDistance, pointText, reflect, same, slipOf } from "./math.js";
+import { IN, q } from "../../runtime/sim.js";
+import { BOARD, deal, LEVELS } from "./levels.js";
+import { absDifference, gridDistance, measures, pointText, reflectAll, same, slipOf } from "./math.js";
 
-const FEEL = { accel: 0.42, friction: 0.84, max: 3.8 };
-const RIDE_SPEED = 2.4 / 60; // units per tick
-const CATCH = 0.24; // units: how close counts as standing on a point
-const WARP_TICKS = 42;
+/** Ticks an attempt takes to play out before the world moves on. */
+export const SHOW = 108;
+const REPEAT_AFTER = 20;
+const REPEAT_EVERY = 6;
 
-/** Where the player stands, in map units. */
-export function here(w) {
-  return fromPx(w.p.x + w.p.w / 2, w.p.y + w.p.h / 2);
+export function createWorld(level, seed, rat = false) {
+  const w = { v: 2, rng: seed >>> 0 || 1, tick: 0, level, rat: rat ? 1 : 0, i: 0, job: null, anim: null, misses: 0, done: 0, hold: 0 };
+  deal(w);
+  return w;
 }
 
-/** The street point (intersection or half-block) the player is standing on, or null. */
-export function spot(w) {
-  const h = here(w);
-  const x = Math.round(h.x * 2) / 2;
-  const y = Math.round(h.y * 2) / 2;
-  if (Math.abs(h.x - x) > CATCH || Math.abs(h.y - y) > CATCH) return null;
-  if (!Number.isInteger(x) && !Number.isInteger(y)) return null;
-  return { x, y };
+export const boardOf = (w) => BOARD[w.job.kind];
+
+/** A point the cursor may stand on: on the step, on the map, and on the job's line if it has one. */
+export function snap(w, x, y) {
+  const b = boardOf(w);
+  const fit = (v) => Math.max(-b.R, Math.min(b.R, Math.round(v / b.step) * b.step)) + 0;
+  const p = { x: fit(x), y: fit(y) };
+  const { lock, a, b: other } = w.job;
+  if (lock === "x") p.x = w.job.kind === "build" ? other.x : a.x;
+  if (lock === "y") p.y = a.y;
+  return p;
 }
 
-const key = (p) => `${p.x},${p.y}`;
+/** The tower under the cursor in a "choose" job, or -1. */
+export const towerAt = (w, p) => w.job.towers.findIndex((t) => same(t, p));
+export const padAt = (w, p) => w.job.pads.findIndex((t) => same(t, p));
 
-/** The corners a street point can be driven to or from: itself, or both ends of its half block. */
-function corners(w, p, fenced) {
-  const whole = Number.isInteger(p.x) && Number.isInteger(p.y);
-  if (whole) return [{ x: p.x, y: p.y }];
-  if (wet(w.water, p)) return [];
-  return [
-    { x: Math.floor(p.x), y: Math.floor(p.y) },
-    { x: Math.ceil(p.x), y: Math.ceil(p.y) },
-  ].filter((c) => !wet(w.water, c) && !fenced.has(key(c)));
+/** The vertex lines a sod rectangle may start and end on. */
+export function nearestCorner(job, p) {
+  const near = (list, v) => list.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+  return { x: near(job.xs, p.x), y: near(job.ys, p.y) };
 }
 
-/**
- * Can you drive from street point a to street point b? Breadth-first over the
- * intersections: neighbours are one unit apart, unless the street between them
- * is under water or either corner is fenced.
- */
-export function connected(w, a, b) {
-  const fenced = new Set(w.fences.map(key));
-  if (same(a, b)) return true;
-  if (fenced.has(key(a)) || fenced.has(key(b))) return false;
-  const goals = new Set(corners(w, b, fenced).map(key));
-  const queue = corners(w, a, fenced);
-  const seen = new Set(queue.map(key));
-  while (queue.length) {
-    const p = queue.shift();
-    if (goals.has(key(p))) return true;
-    for (const [dx, dy] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ]) {
-      const n = { x: p.x + dx, y: p.y + dy };
-      if (Math.abs(n.x) > 6 || Math.abs(n.y) > 6 || seen.has(key(n)) || fenced.has(key(n))) continue;
-      if (wet(w.water, { x: p.x + dx / 2, y: p.y + dy / 2 }) || wet(w.water, n)) continue;
-      seen.add(key(n));
-      queue.push(n);
+/** The four cells of an L-shaped park, by column and row; the cut one is not grass. */
+export function cellsOf(job, a, b) {
+  const out = [];
+  for (let i = 0; i < 2; i++)
+    for (let j = 0; j < 2; j++) {
+      const x = (job.xs[i] + job.xs[i + 1]) / 2;
+      const y = (job.ys[j] + job.ys[j + 1]) / 2;
+      if (x > Math.min(a.x, b.x) && x < Math.max(a.x, b.x) && y > Math.min(a.y, b.y) && y < Math.max(a.y, b.y))
+        out.push(i * 2 + j);
+    }
+  return out;
+}
+const grass = (job) => [0, 1, 2, 3].filter((c) => c !== job.cut[0] * 2 + job.cut[1]);
+export function covered(w) {
+  const have = w.tiles.flatMap((t) => cellsOf(w.job, t.a, t.b));
+  return grass(w.job).every((c) => have.includes(c));
+}
+
+/** How many stakes a job takes. */
+export const stakesFor = (job) => (job.kind === "rect" ? 2 : job.kind === "shape" ? job.v.length : 0);
+
+/** Is everything placed, so the job can be tried? */
+export function ready(w) {
+  const k = w.job.kind;
+  if (k === "choose") return w.sel.length === 2;
+  if (k === "rect" || k === "shape") return w.stakes.length === stakesFor(w.job);
+  if (k === "sod") return covered(w) && w.n > 0;
+  if (k === "wind") return w.n > 0;
+  if (k === "mirror" || k === "pad") return k === "mirror" || (w.mir !== "" && padAt(w, w.cur) >= 0);
+  if (k === "far") return !same(w.cur, w.job.a);
+  if (k === "build") return !same(w.cur, w.job.b);
+  return true;
+}
+
+/** Does this job have pieces to place (with "act") before it can be tried (with "go")? */
+export function placing(w) {
+  const k = w.job.kind;
+  if (k === "choose") return w.sel.length < 2;
+  if (k === "rect" || k === "shape") return w.stakes.length < stakesFor(w.job);
+  return k === "sod" && !covered(w);
+}
+
+/** What a finished attempt means. `vars` never names the right answer. */
+export function judge(w) {
+  const j = w.job;
+  const res = (ok, key, vars = {}, tag, at) => ({ ok, key, vars, tag: tag || undefined, at });
+  switch (j.kind) {
+    case "drop": {
+      const ok = same(w.cur, j.p);
+      const tag = ok ? null : slipOf(j.p, w.cur);
+      return res(ok, ok ? "okDrop" : tag === "sign-dropped" ? "missSign" : "missDrop", { p: pointText(j.p) }, tag, { ...w.cur });
+    }
+    case "read": {
+      const at = { x: w.nx, y: w.ny };
+      const ok = same(at, j.p);
+      const tag = ok ? null : slipOf(j.p, at);
+      return res(ok, ok ? "okRead" : tag === "sign-dropped" ? "missReadSign" : "missRead", { p: pointText(at) }, tag, at);
+    }
+    case "wind": {
+      const d = gridDistance(j.a, j.b);
+      const ok = w.n === d;
+      const across = (j.a.x === j.b.x ? j.a.y * j.b.y : j.a.x * j.b.x) < 0;
+      // The other slip: adding when both towers are on the same side.
+      const tag = !ok && (w.n === absDifference(j.a, j.b) && across ? "sign-dropped" : null);
+      return res(ok, ok ? "okCable" : w.n < d ? "missShort" : "missLong", { n: w.n }, tag);
+    }
+    case "far": {
+      const ok = same(w.cur, j.goal);
+      const d = gridDistance(j.a, w.cur);
+      return res(ok, ok ? "okCable" : d < j.L ? "missFarNear" : d > j.L ? "missFarPast" : "missFarSide", { n: j.L }, null, { ...w.cur });
+    }
+    case "choose": {
+      const [a, b] = w.sel.map((i) => j.towers[i]);
+      const d = gridDistance(a, b);
+      const ok = d === j.L;
+      return res(ok, ok ? "okCable" : d === null ? "missStreet" : d > j.L ? "missShort" : "missLong", { n: j.L });
+    }
+    case "mirror":
+    case "pad": {
+      const axes = j.kind === "mirror" ? j.axes : w.mir;
+      const to = reflectAll(w.cur, axes);
+      const ok = same(to, j.q);
+      return res(ok, ok ? "okMirror" : "missMirror", {}, ok ? null : slipOf(j.q, to), to);
+    }
+    case "predict": {
+      const to = reflectAll(j.from, j.axes);
+      const ok = same(w.cur, to);
+      return res(ok, ok ? "okMirror" : "missPredict", {}, ok ? null : slipOf(to, w.cur), to);
+    }
+    case "rect": {
+      const ok = j.goal.every((g) => w.stakes.some((s) => same(s, g)));
+      return res(ok, ok ? "okFence" : "missRect");
+    }
+    case "shape": {
+      const ok = j.v.every((v, i) => same(v, w.stakes[i]));
+      const swapped = !ok && j.v.every((v, i) => w.stakes[i].x === v.y && w.stakes[i].y === v.x);
+      return res(ok, ok ? "okFence" : "missShape", {}, swapped ? "coord-xy-swapped" : null);
+    }
+    case "build": {
+      const need = measures([j.a, j.b, w.cur, { x: j.a.x, y: w.cur.y }]).perimeter;
+      const ok = same(w.cur, j.goal);
+      return res(ok, ok ? "okFence" : need > j.F ? "missFenceOut" : need < j.F ? "missFenceLeft" : "missFenceSide", { n: j.F });
+    }
+    case "sod": {
+      const ok = w.n === j.area;
+      const tag = !ok && w.n === measures(j.v).perimeter ? "measure-area-perimeter-swap" : null;
+      return res(ok, ok ? "okSod" : w.n < j.area ? "missSodShort" : "missSodOver", { n: w.n }, tag);
     }
   }
-  return false;
 }
 
-/** The street point nearest the scooter, for when it is between two points. */
-export function nearest(w) {
-  const h = here(w);
-  return spot(w) || { x: Math.round(h.x) + 0, y: Math.round(h.y) + 0 };
+const MECHANIC = { drop: "ordered-pairs", read: "ordered-pairs", wind: "grid-distance", far: "grid-distance", choose: "grid-distance", mirror: "reflection", predict: "reflection", pad: "reflection", rect: "polygon", shape: "polygon", build: "polygon", sod: "polygon" };
+export const mechanicOf = (w) => MECHANIC[w.job.kind];
+
+/** Which lesson an ordered-pairs answer is evidence for: halves are 7-5, integers 7-8. */
+function lessonOf(w) {
+  const { kind, p } = w.job;
+  if (kind === "drop" || kind === "read") return w.rat || !Number.isInteger(p.x) || !Number.isInteger(p.y) ? "7-5" : "7-8";
+  return LEVELS[w.level].lesson;
 }
 
-/** Why a point cannot be driven to: "offMap", "noStreet", "noRoad" (water or walls), or "" when it can. */
-export function blocked(w, p) {
-  if (Math.abs(p.x) > N || Math.abs(p.y) > N) return "offMap";
-  if (!Number.isInteger(p.x * 2) || !Number.isInteger(p.y * 2)) return "noStreet";
-  if (!Number.isInteger(p.x) && !Number.isInteger(p.y)) return "noStreet";
-  return connected(w, nearest(w), p) ? "" : "noRoad";
+function move(w, x, y, ev) {
+  const p = snap(w, x, y);
+  if (same(p, w.cur)) return;
+  w.cur = p;
+  ev.push({ type: "moved" });
 }
 
-export const nextDelivery = (w) => w.deliveries.find((d) => !d.done) || null;
-
-/** The cable station the player stands at: { cable, end: "a" | "b" }. */
-export function stationAt(w) {
-  const s = spot(w);
-  if (!s || w.ride) return null;
-  for (const c of w.cables) {
-    if (same(c.a, s)) return { cable: c, end: "a" };
-    if (same(c.b, s) && c.done) return { cable: c, end: "b" };
-  }
-  return null;
+const DIALS = { n: [0, 999], nx: [-6, 6], ny: [-6, 6] };
+function dial(w, f, d, ev) {
+  const [lo, hi] = DIALS[f];
+  const v = Math.max(lo, Math.min(hi, q(w[f] + d)));
+  if (v === w[f]) return;
+  w[f] = v;
+  ev.push({ type: "dial" });
 }
 
-export function padAt(w) {
-  const s = spot(w);
-  if (!s || w.warp) return null;
-  return w.pads.find((p) => same(p, s)) || null;
-}
-
-function place(w, pt) {
-  const c = toPx(pt);
-  w.p.x = q(c.X - w.p.w / 2);
-  w.p.y = q(c.Y - w.p.h / 2);
-  w.p.vx = 0;
-  w.p.vy = 0;
-}
-
-function stepCars(w, ev) {
-  for (const c of w.cars) {
-    const len = gridDistance(c.from, c.to);
-    c.t = q(c.t + (c.dir * c.speed) / 60 / len);
-    if (c.t > 1) {
-      c.t = 1;
-      c.dir = -1;
+/** Place or take up one piece where the cursor stands. */
+function act(w, ev) {
+  const j = w.job;
+  const p = w.cur;
+  if (j.kind === "choose") {
+    const i = towerAt(w, p);
+    if (i < 0) return ev.push({ type: "refuse", key: "refuseTower" });
+    if (w.sel.includes(i)) w.sel = w.sel.filter((s) => s !== i);
+    else if (w.sel.length < 2) w.sel.push(i);
+    else return;
+  } else if (j.kind === "rect" || j.kind === "shape") {
+    const i = w.stakes.findIndex((s) => same(s, p));
+    if (i >= 0) w.stakes.splice(i, 1);
+    else if (w.stakes.length >= stakesFor(j)) return;
+    else if (j.kind === "rect" && j.given.some((g) => same(g, p))) return ev.push({ type: "refuse", key: "refuseStake" });
+    else w.stakes.push({ ...p });
+  } else if (j.kind === "sod") {
+    const c = nearestCorner(j, p);
+    if (!w.tap) w.tap = c;
+    else if (same(w.tap, c)) w.tap = null;
+    else {
+      const cells = cellsOf(j, w.tap, c);
+      const have = w.tiles.flatMap((t) => cellsOf(j, t.a, t.b));
+      const a = w.tap;
+      w.tap = null;
+      // Sod only goes down as a rectangle of bare grass: never on the street, never twice.
+      if (!cells.length) return ev.push({ type: "refuse", key: "refuseFlat" });
+      if (cells.some((k) => !grass(j).includes(k))) return ev.push({ type: "refuse", key: "refuseSpill" });
+      if (cells.some((k) => have.includes(k))) return ev.push({ type: "refuse", key: "refuseTwice" });
+      w.tiles.push({ a, b: c });
     }
-    if (c.t < 0) {
-      c.t = 0;
-      c.dir = 1;
-    }
-    const at = { x: c.from.x + (c.to.x - c.from.x) * c.t, y: c.from.y + (c.to.y - c.from.y) * c.t };
-    const px = toPx(at);
-    const box = { x: px.X - 16, y: px.Y - 16, w: 32, h: 32 };
-    if (!w.ride && !w.warp && w.p.bump === 0 && overlaps(w.p, box)) {
-      const dx = w.p.x + w.p.w / 2 - px.X;
-      const dy = w.p.y + w.p.h / 2 - px.Y;
-      const d = Math.hypot(dx, dy) || 1;
-      w.p.vx = q((dx / d) * 6);
-      w.p.vy = q((dy / d) * 6);
-      w.p.bump = 24;
-      ev.push({ type: "bump" });
-    }
-  }
+  } else return;
+  ev.push({ type: "placed" });
 }
 
-/** What the student sees when the car stops: docked, short of the station, or past it. */
-function cableOutcome(c, L) {
-  const dist = gridDistance(c.a, c.b);
-  const ok = L === dist;
-  const crosses = (c.a.x === c.b.x ? c.a.y * c.b.y : c.a.x * c.b.x) < 0;
-  return {
+function undo(w, ev) {
+  if (w.tap) w.tap = null;
+  else if (w.job.kind === "sod") {
+    w.tiles.pop();
+    w.n = 0;
+  } else if (w.job.kind === "choose") w.sel.pop();
+  else w.stakes.pop();
+  ev.push({ type: "placed" });
+}
+
+function go(w, ev) {
+  if (!ready(w)) return;
+  const r = judge(w);
+  const j = w.job;
+  w.anim = { t: 0, ok: r.ok, at: r.at || null };
+  ev.push({
     type: "outcome",
-    ok,
-    key: ok ? "cableOk" : L < dist ? "cableShort" : "cableLong",
-    vars: { L, from: pointText(c.a), to: pointText(c.b) },
-    mechanic: "grid-distance",
-    lesson: "7-6",
-    misconception: !ok && crosses && L === absDifference(c.a, c.b) ? "sign-dropped" : undefined,
-    detail: { L, a: c.a, b: c.b },
-  };
+    ok: r.ok,
+    key: r.key,
+    vars: r.vars,
+    mechanic: mechanicOf(w),
+    lesson: lessonOf(w),
+    misconception: r.tag,
+    detail: { job: JSON.parse(JSON.stringify(j)), at: { ...w.cur }, n: w.n },
+  });
 }
 
-function stepRide(w, ev) {
-  const r = w.ride;
-  const c = w.cables.find((x) => x.id === r.cable);
-  const from = r.end === "a" ? c.a : c.b;
-  const to = r.end === "a" ? c.b : c.a;
-  const dist = gridDistance(c.a, c.b);
-  const ux = Math.sign(to.x - from.x);
-  const uy = Math.sign(to.y - from.y);
-  if (r.phase === "out") {
-    r.d = q(Math.min(r.d + RIDE_SPEED, Math.min(r.L, dist + 0.6)));
-    place(w, { x: from.x + ux * r.d, y: from.y + uy * r.d });
-    if (r.d >= Math.min(r.L, dist + 0.6) - 1e-9) {
-      ev.push(cableOutcome(c, r.L));
-      if (r.L === dist) {
-        c.done = 1;
-        w.ride = null;
-        place(w, to);
-        ev.push({ type: "dock", cable: c.id });
-        return;
-      }
-      r.phase = "hang";
-      r.wait = 40;
-      ev.push({
-        type: r.L < dist ? "short" : "overshoot",
-        over: wet(w.water, { x: from.x + ux * r.d, y: from.y + uy * r.d }),
-      });
-    }
-  } else if (r.phase === "hang") {
-    if (--r.wait <= 0) r.phase = "back";
-  } else {
-    r.d = q(Math.max(0, r.d - RIDE_SPEED * 1.5));
-    place(w, { x: from.x + ux * r.d, y: from.y + uy * r.d });
-    if (r.d <= 0) {
-      w.ride = null;
-      ev.push({ type: "returned" });
-    }
+/** The attempt has played out: the next job, or new numbers for this one. */
+function settle(w, ev) {
+  const { ok } = w.anim;
+  w.anim = null;
+  if (!ok) {
+    w.misses++;
+    deal(w);
+    return ev.push({ type: "fresh", misses: w.misses });
   }
+  w.misses = 0;
+  if (w.i + 1 >= LEVELS[w.level].jobs.length) {
+    w.done = 1;
+    return ev.push({ type: "complete" });
+  }
+  w.i++;
+  deal(w);
+  ev.push({ type: "checkpoint", id: `j${w.i}` });
+  ev.push({ type: "fresh", misses: 0 });
 }
 
-function stepWarp(w, ev) {
-  const k = ++w.warp.t;
-  if (k === Math.floor(WARP_TICKS / 2)) place(w, w.warp.to);
-  if (k >= WARP_TICKS) {
-    w.warp = null;
-    ev.push({ type: "warped" });
-  }
+/** One arrow press: the cursor, or the drum's dial where the job has no cursor. */
+function arrow(w, bit, ev) {
+  const dx = bit === IN.LEFT ? -1 : bit === IN.RIGHT ? 1 : 0;
+  const dy = bit === IN.DOWN ? -1 : bit === IN.UP ? 1 : 0;
+  const k = w.job.kind;
+  if (k === "read") return dial(w, dx ? "nx" : "ny", (dx || dy) * 0.5, ev);
+  if (k === "wind" || (k === "sod" && covered(w))) return dial(w, "n", dx ? dx * (k === "wind" ? 0.5 : 1) : dy * 10, ev);
+  const s = boardOf(w).step;
+  move(w, w.cur.x + dx * s, w.cur.y + dy * s, ev);
 }
 
 function step(w, mask, prevMask, ev) {
-  stepCars(w, ev);
-  if (w.ride) return stepRide(w, ev);
-  if (w.warp) return stepWarp(w, ev);
-  const p = w.p;
-  if (p.bump > 0) {
-    p.bump--;
-    stepTopDown(p, w.solids, 0, FEEL);
+  if (w.anim) {
+    if (++w.anim.t >= SHOW) settle(w, ev);
     return;
   }
-  stepTopDown(p, w.solids, mask, FEEL);
+  if (w.done) return;
+  const held = mask & (IN.LEFT | IN.RIGHT | IN.UP | IN.DOWN);
+  if (!held) w.hold = 0;
+  else {
+    const fresh = held & ~prevMask;
+    w.hold = fresh ? 0 : w.hold + 1;
+    const again = w.hold >= REPEAT_AFTER && (w.hold - REPEAT_AFTER) % REPEAT_EVERY === 0;
+    for (const bit of [IN.LEFT, IN.RIGHT, IN.UP, IN.DOWN]) if (fresh & bit || (again && held & bit)) arrow(w, bit, ev);
+  }
 }
 
 function apply(w, a, ev) {
-  switch (a.type) {
-    case "deliver": {
-      const d = nextDelivery(w);
-      if (!d) return;
-      const ok = same(d, a.at);
-      const slip = ok ? undefined : slipOf(d, a.at) || undefined;
-      ev.push({
-        type: "outcome",
-        ok,
-        // A miss names the method, never the point you are on: reading that is the skill.
-        key: ok ? "delivered" : slip === "sign-dropped" ? "wrongDoorSign" : "wrongDoor",
-        vars: { address: pointText(d) },
-        mechanic: "ordered-pairs",
-        lesson:
-          w.level === 0
-            ? Number.isInteger(d.x) && Number.isInteger(d.y)
-              ? "7-8"
-              : "7-5"
-            : w.level === 1
-              ? "7-6"
-              : "7-9",
-        misconception: slip,
-        detail: { address: { x: d.x, y: d.y }, at: a.at },
-      });
-      if (ok) {
-        d.done = 1;
-        ev.push({ type: "checkpoint", id: `d${w.deliveries.indexOf(d)}` });
-        if (!nextDelivery(w) && !w.done) {
-          w.done = 1;
-          ev.push({ type: "complete" });
-        }
-      }
-      return;
-    }
-    case "cable": {
-      const c = w.cables.find((x) => x.id === a.cable);
-      c.tries++;
-      w.ride = { cable: c.id, end: a.end, L: a.L, d: 0, phase: "out", wait: 0 };
-      ev.push({ type: "ride" });
-      return;
-    }
-    case "mirror": {
-      const pad = w.pads[a.pad];
-      const to = reflect(pad, a.axis);
-      const land = w.pads.find((p) => same(p, to));
-      ev.push({
-        type: "outcome",
-        ok: !!land,
-        key: land ? "mirrorOk" : "mirrorNoPad",
-        vars: { from: pointText(pad), to: pointText(to), axis: a.axis },
-        mechanic: "reflection",
-        lesson: "7-9",
-        detail: { from: pad, axis: a.axis, to },
-      });
-      if (land) {
-        w.warp = { t: 0, from: { ...pad }, to };
-        ev.push({ type: "warp" });
-      }
-      return;
-    }
-    case "travel": {
-      // "Guide me there": the student gave the directions, the scooter does the driving,
-      // right or wrong. It keeps to the streets: it never crosses water or a fence.
-      if (w.ride || w.warp || blocked(w, a)) return;
-      place(w, { x: a.x, y: a.y });
-      return;
-    }
+  if (a.type === "renumber") {
+    w.rng = (w.rng ^ Math.imul(a.salt + 1, 0x9e3779b1)) >>> 0 || 1;
+    w.anim = null;
+    deal(w);
+    return;
   }
+  if (w.anim || w.done) return;
+  if (a.type === "at") move(w, a.x, a.y, ev);
+  else if (a.type === "dial") dial(w, a.f, a.d, ev);
+  else if (a.type === "mirror") {
+    const set = new Set(w.mir);
+    if (!set.delete(a.axis)) set.add(a.axis);
+    w.mir = [...set].sort().join("");
+    ev.push({ type: "placed" });
+  } else if (a.type === "act") act(w, ev);
+  else if (a.type === "undo") undo(w, ev);
+  else if (a.type === "go") go(w, ev);
 }
 
 export const rules = { step, apply };
-export { UNIT };

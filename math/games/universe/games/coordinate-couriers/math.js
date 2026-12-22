@@ -1,7 +1,6 @@
 // Coordinate Couriers — the mathematics. Pure functions, no DOM.
-// Lessons 7-5 (rational numbers on the coordinate plane), 7-6 (distance on the
-// coordinate plane), 7-8 (ordered pairs in all four quadrants), 7-9 (reflect
-// points across the axes).
+// Lessons 7-5 (rational numbers on the plane), 7-6 (distance), 7-7 (polygons),
+// 7-8 (all four quadrants) and 7-9 (reflections across the axes).
 
 /** Quadrant of a point: 1-4, or 0 on an axis. */
 export function quadrant(p) {
@@ -12,10 +11,7 @@ export function quadrant(p) {
 
 export const same = (a, b) => a.x === b.x && a.y === b.y;
 
-/**
- * Distance between two points that share an x or a y (the only kind lesson
- * 7-6 measures). Returns null for points on no common line.
- */
+/** Distance between two points that share an x or a y; null when they share neither. */
 export function gridDistance(a, b) {
   if (a.x === b.x) return Math.abs(a.y - b.y);
   if (a.y === b.y) return Math.abs(a.x - b.x);
@@ -29,38 +25,42 @@ export function absDifference(a, b) {
   return null;
 }
 
-/** Reflection across an axis: "x" flips y, "y" flips x. */
+/** Reflection across an axis: "x" flips y, "y" flips x. `+ 0` keeps 0 from becoming −0. */
 export function reflect(p, axis) {
-  return axis === "x" ? { x: p.x, y: -p.y } : { x: -p.x, y: p.y };
+  return axis === "x" ? { x: p.x, y: 0 - p.y } : { x: 0 - p.x, y: p.y };
 }
 
-/** Text for a point, with true minus signs: "(−3, 4)", "(2.5, −1)". */
-export function pointText(p) {
-  const n = (v) => (v < 0 ? `−${Math.abs(v)}` : String(v));
-  return `(${n(p.x)}, ${n(p.y)})`;
-}
+/** Reflect across each axis named in `axes` ("x", "y" or "xy"). */
+export const reflectAll = (p, axes) => [...axes].reduce(reflect, p);
 
-/**
- * Where "so many units right or left, then so many up or down" from (0, 0) ends.
- * `across` is "right" or "left", `along` is "up" or "down".
- */
-export function follow({ across, dx, along, dy }) {
-  return { x: across === "left" ? 0 - dx : dx, y: along === "down" ? 0 - dy : dy };
-}
+/** A number with a true minus sign. */
+export const num = (v) => (v < 0 ? `−${Math.abs(v)}` : String(v));
+
+/** "(−3, 4)", "(2.5, −1)". */
+export const pointText = (p) => `(${num(p.x)}, ${num(p.y)})`;
 
 /** The first number of an ordered pair as a direction along the x-axis. */
 export function firstStep(p) {
-  return { key: p.x > 0 ? "stepRight" : p.x < 0 ? "stepLeft" : "stepZero", n: Math.abs(p.x) };
+  return { key: p.x > 0 ? "right" : p.x < 0 ? "left" : "zero", n: Math.abs(p.x) };
 }
 
-/**
- * What kind of slip a wrong delivery point is, compared with the address.
- * Uses the site's misconception tags.
- */
-export function slipOf(address, at) {
-  if (same(address, at)) return null;
-  if (at.x === address.y && at.y === address.x) return "coord-xy-swapped";
-  if (Math.abs(at.x) === Math.abs(address.x) && Math.abs(at.y) === Math.abs(address.y))
-    return "sign-dropped";
+/** What kind of slip a wrong point is, compared with the right one. Site misconception tags. */
+export function slipOf(want, at) {
+  if (same(want, at)) return null;
+  if (at.x === want.y && at.y === want.x) return "coord-xy-swapped";
+  if (Math.abs(at.x) === Math.abs(want.x) && Math.abs(at.y) === Math.abs(want.y)) return "sign-dropped";
   return null;
+}
+
+/** Perimeter and area of a polygon whose sides all run along grid lines. */
+export function measures(v) {
+  let p = 0;
+  let a = 0;
+  for (let i = 0; i < v.length; i++) {
+    const s = v[i];
+    const t = v[(i + 1) % v.length];
+    p += Math.abs(s.x - t.x) + Math.abs(s.y - t.y);
+    a += s.x * t.y - t.x * s.y;
+  }
+  return { perimeter: p, area: Math.abs(a) / 2 };
 }

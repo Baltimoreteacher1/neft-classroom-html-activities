@@ -1,529 +1,638 @@
-// COORDINATE COURIERS — a top-down delivery adventure (7-5, 7-6, 7-8, 7-9).
+// COORDINATE COURIERS — a delivery adventure on the coordinate plane (7-5 to 7-9).
 //
-// Drive a courier scooter through Meridia, a city laid out on the coordinate
-// plane. Parcels are addressed with ordered pairs, and nothing on the map says
-// where you are: you read it from the numbered axes. Cable cars cross the river
-// only when their cable is set to the true distance between two stations;
-// mirror pads send you to your reflection across an axis, the only way into
-// walled districts.
+// Meridia is a city seen from above whose two canals are the axes. The student
+// flies a courier to ordered pairs, writes the address of a lit lantern, winds
+// cable cars to true distances, stands where a mirror will send them, and
+// stakes parks by their vertices. Every number is the student's own.
 
 import { el } from "../../runtime/chrome.js";
-import { action, chips, stepper } from "../../runtime/controls.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { createWorld, LEVELS, N, SIZE, toPx } from "./levels.js";
-import { firstStep, follow, gridDistance, pointText, reflect, same } from "./math.js";
-import { cityMap } from "./map.js";
-import { draw, drawBackdrop, drawOverlay } from "./render.js";
-import { blocked, connected, nearest, nextDelivery, padAt, rules, spot, stationAt } from "./rules.js";
+import { IN } from "../../runtime/sim.js";
+import { BOARD, deal, LEVELS } from "./levels.js";
+import { firstStep, gridDistance, num, pointText } from "./math.js";
+import { frameOf, geometry, Stage } from "./render.js";
+import { createWorld, covered, nearestCorner, placing, ready, rules, snap } from "./rules.js";
 import { STRINGS } from "./strings.js";
+
+const CSS = `
+.dock{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow:auto;padding:10px;color:#f7eed8;background:linear-gradient(180deg,#24463f,#17342f 45%,#102722);border:1px solid #5f8368;border-top:3px solid #e0b45a;border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,248,224,.25),0 10px 30px rgba(2,13,18,.5)}
+.dock[hidden]{display:none}
+.dock p{margin:0}
+.dock .tag{display:grid;gap:2px;justify-items:center;text-align:center;background:linear-gradient(180deg,#f4ecd8,#e3d3ab);color:#1d3440;border-radius:10px;padding:6px 10px 8px;border:1px solid #b08a4a;box-shadow:0 3px 0 rgba(2,13,18,.35)}
+.dock .tag small{font-weight:700;font-size:14px}
+.dock .tag b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.dock .tag .list{display:grid;grid-template-columns:repeat(2,auto);gap:2px 12px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.dock .say{font-size:15px;line-height:1.3;background:#0b211d;border-left:4px solid #6fe3d8;border-radius:4px 10px 10px 4px;padding:6px 10px}
+.dock .say:empty{display:none}
+.dock .say.bad{border-color:#ffb08f}
+.dock button{min-height:44px;min-width:0;font-weight:700;padding:4px 8px}
+.dock .row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;align-items:center;margin:0}
+.dock .dial{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px}
+.dock .xy{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px;align-items:center;font-weight:700}
+.dock .xy output{text-align:center;font-size:22px;color:#ffe2a0;background:#0b211d;border-radius:10px;padding:6px 0}
+.dock button[aria-pressed=true]{background:#8ff0e4;color:#0b2b30;border-color:#e9fffb}
+.dock .go{font-size:18px;background:linear-gradient(180deg,#f7d27a,#e0a33c 60%,#b97c22);color:#2a1a05;border-color:#ffe9b8}
+.dock .go:disabled{filter:saturate(.3) brightness(.7)}
+.dock .nudge{grid-template-columns:repeat(4,1fr)}
+.frame .hud>.caption#caption{display:none}
+.frame[data-view=wide] .objective{max-width:26.5cqw;align-self:start}
+.frame[data-view=stack] .hud{grid-template-columns:minmax(0,1fr) auto}
+.frame[data-view=stack] .objective{min-width:0;font-size:14px;line-height:1.2;padding:4px 8px}
+.frame[data-view=stack] .objective small{display:none}
+.frame[data-view=stack] .tools{flex-direction:column;gap:2px}
+.frame[data-view=stack] .tools button{padding:2px 8px;min-height:40px}
+.frame[data-view=side] .objective{font-size:14px}
+.frame[data-view=side] .dock{padding:6px;gap:5px}
+.frame[data-view=side] .dock .tag b,.frame[data-view=stack] .dock .tag b{font-size:22px}
+.frame[data-view=stack] .dock{border-radius:16px 16px 0 0;padding:6px 8px;gap:5px}
+.frame[data-view=stack] .dock .tag{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 10px;padding:3px 8px}
+.frame[data-view=stack] .dock .say{font-size:14px;padding:3px 8px}
+.frame[data-view=stack] .dock .tag .list{grid-template-columns:repeat(3,auto);font-size:15px}
+ .dock .acts{display:flex;gap:6px}
+.dock .acts button{flex:1 1 0}
+.dock .acts .nud{flex:0 0 40px;padding:0}
+.dock .acts button[hidden]{display:none}
+.frame[data-view=stack] .dock.short{gap:4px;padding:4px 6px}
+.frame[data-view=stack] .dock.short button{min-height:44px}
+.frame[data-view=stack] .dock.short .say{font-size:13px;line-height:1.2}
+.frame[data-view=stack] .dock.short .tag.dup{display:none}
+.frame[data-view=stack] .dock.short .tag{gap:0 8px}
+.frame[data-view=stack] .dock.short .tag small{font-size:13px}
+.frame[data-view=stack] .dock.short .tag b{font-size:17px}
+.frame[data-view=stack] .dock.short .acts button{font-size:14px;padding:2px}
+:host([data-contrast]) .dock{background:#000;border-color:#fff}
+canvas{touch-action:none}
+`;
+
+const LESSONS = ["7-5", "7-6", "7-7", "7-8", "7-9"];
+const LEVEL_DEFS = [
+  {
+    id: "four-quadrants",
+    lesson: "7-8",
+    lessons: ["7-5", "7-8"],
+    standard: "6.NOS.7",
+    title: { en: "Four Quadrants", es: "Cuatro cuadrantes" },
+    discovery: {
+      en: "An ordered pair tells you how far to go along the x-axis first, then along the y-axis. The signs tell you the quadrant.",
+      es: "Un par ordenado te dice cuánto avanzar primero por el eje x y luego por el eje y. Los signos te dicen el cuadrante.",
+    },
+  },
+  {
+    id: "cable-cars",
+    lesson: "7-6",
+    standard: "6.NOS.9",
+    title: { en: "Cable Cars", es: "Teleféricos" },
+    discovery: {
+      en: "Between points on opposite sides of an axis, add the absolute values. On the same side, subtract them.",
+      es: "Entre puntos en lados opuestos de un eje, suma los valores absolutos. Del mismo lado, réstalos.",
+    },
+  },
+  {
+    id: "mirror-district",
+    lesson: "7-9",
+    standard: "6.NOS.7",
+    title: { en: "Mirror District", es: "Distrito de espejos" },
+    discovery: {
+      en: "Reflecting across the x-axis changes the sign of y; across the y-axis, the sign of x. Two reflections change both.",
+      es: "Reflejar sobre el eje x cambia el signo de y; sobre el eje y, el signo de x. Dos reflexiones cambian los dos.",
+    },
+  },
+  {
+    id: "park-plots",
+    lesson: "7-7",
+    standard: "6.GR.3",
+    // More to play: a student who had finished the first three stays finished.
+    extra: true,
+    title: { en: "Park Plots", es: "Parcelas de parque" },
+    discovery: {
+      en: "Vertices that share a coordinate make a straight side. Its length comes from the other coordinate, and sides give perimeter and area.",
+      es: "Los vértices que comparten una coordenada forman un lado recto. Su largo sale de la otra coordenada, y los lados dan perímetro y área.",
+    },
+  },
+];
+
+const mech = (id, action, relationship, stateChange, visible, evidence) => ({ id, action, relationship, stateChange, visible, evidence });
+const LETTERS = "ABCDEF";
+const BITS = { left: IN.LEFT, right: IN.RIGHT, up: IN.UP, down: IN.DOWN };
 
 class CoordinateCouriers extends UniverseGame {
   static def = {
     id: "coordinate-couriers",
     title: { en: "COORDINATE COURIERS", es: "MENSAJEROS DE COORDENADAS" },
     tagline: {
-      en: "Meridia is built on the coordinate plane. Read the streets from the axes, cross the river by cable car, and use mirrors to reach walled districts.",
-      es: "Meridia está construida sobre el plano de coordenadas. Lee las calles desde los ejes, cruza el río en teleférico y usa espejos para llegar a los distritos amurallados.",
+      en: "Meridia is built on the coordinate plane. Fly parcels to ordered pairs, wind cable cars, flash mirrors and stake new parks.",
+      es: "Meridia está construida sobre el plano de coordenadas. Lleva paquetes a pares ordenados, enrolla teleféricos, usa espejos y traza parques.",
     },
     bed: "city",
-    lessons: ["7-5", "7-6", "7-8", "7-9"],
+    lessons: LESSONS,
     uses: {},
     concepts: [],
-    levels: [
-      {
-        id: "four-quadrants",
-        lesson: "7-8",
-        lessons: ["7-5", "7-8"],
-        standard: "6.NOS.7",
-        title: { en: "Four Quadrants", es: "Cuatro cuadrantes" },
-        discovery: {
-          en: "An ordered pair tells you how far to go along the x-axis first, then along the y-axis. The signs tell you the quadrant.",
-          es: "Un par ordenado te dice cuánto avanzar primero por el eje x y luego por el eje y. Los signos te dicen el cuadrante.",
-        },
-      },
-      {
-        id: "cable-cars",
-        lesson: "7-6",
-        standard: "6.NOS.9",
-        title: { en: "Cable Cars", es: "Teleféricos" },
-        discovery: {
-          en: "Between points on opposite sides of an axis, add the absolute values. On the same side, subtract them.",
-          es: "Entre puntos en lados opuestos de un eje, suma los valores absolutos. Del mismo lado, réstalos.",
-        },
-      },
-      {
-        id: "mirror-district",
-        lesson: "7-9",
-        standard: "6.NOS.7",
-        title: { en: "Mirror District", es: "Distrito de espejos" },
-        discovery: {
-          en: "Reflecting across the x-axis changes the sign of y; across the y-axis, the sign of x. Two reflections change both.",
-          es: "Reflejar sobre el eje x cambia el signo de y; sobre el eje y, el signo de x. Dos reflexiones cambian los dos.",
-        },
-      },
-    ],
+    levels: LEVEL_DEFS,
     mechanics: [
-      {
-        id: "ordered-pairs",
-        action: "drive to the point you read as the address and deliver",
-        relationship: "(x, y): x along the x-axis, then y along the y-axis, signs set direction",
-        stateChange: "the delivery is checked against the point you stand on",
-        visible: "the customer takes the parcel, or nobody there ordered one",
-        evidence: "accuracy decision with both points; tags coord-xy-swapped and sign-dropped",
-      },
-      {
-        id: "grid-distance",
-        action: "set a cable car's length between two stations on one street",
-        relationship:
-          "distance = |a − b| on one line; across an axis, the sum of the absolute values",
-        stateChange: "the car runs exactly that many units",
-        visible: "it docks, stops short over the water, or overshoots into the buffer",
-        evidence: "accuracy decision; tag sign-dropped for |a| − |b| across an axis",
-      },
-      {
-        id: "reflection",
-        action: "on a mirror pad, set the landing point you expect and choose an axis",
-        relationship: "across x: (a, b) → (a, −b); across y: (a, b) → (−a, b)",
-        stateChange: "you warp to the reflection if a pad is there",
-        visible: "you appear inside the walled district, or the mirror stays dark",
-        evidence: "accuracy decision plus the prediction",
-      },
+      mech("ordered-pairs", "fly to an address, or write the address of a lit lantern", "(x, y): x along the x-axis, then y, signs set direction", "the parcel goes to the very point chosen", "the customer takes it, or it lands where nobody ordered", "accuracy decision with both points; tags coord-xy-swapped and sign-dropped"),
+      mech("grid-distance", "wind a cable, set a tower, or hook a spool between two towers", "distance = |a − b| on one street; across an axis, the sum of the absolute values", "the car runs exactly that many units", "it docks, stops short or runs past", "accuracy decision; tag sign-dropped for |a| − |b| across an axis"),
+      mech("reflection", "stand, flag or pick a pad and mirrors", "across x: (a, b) → (a, −b); across y: (a, b) → (−a, b)", "the light carries the courier to the reflection", "it lands at the door, or somewhere else", "accuracy decision with the points and mirrors"),
+      mech("polygon", "stake vertices, finish a fenced rectangle, cut and sod a park", "sides between vertices that share a coordinate; perimeter and area from them", "the fence runs through the very points staked", "it closes, leans, runs out, or grass is left bare", "accuracy decision; tag measure-area-perimeter-swap"),
     ],
   };
 
   static strings = STRINGS;
 
-  rules = rules;
-  said = {};
-  asked = {};
-  showStep = false;
-  misses = 0;
-
-  createWorld(index, seed) {
-    return createWorld(index, seed);
+  constructor() {
+    super();
+    this.rules = rules;
+    this.stage = new Stage();
+    this.ghost = null;
+    this.words = { text: "", bad: false };
+    this.asked = {};
+    const css = new CSSStyleSheet();
+    css.replaceSync(CSS);
+    this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, css];
+    this.dock = el("section.dock", { id: "dock", hidden: true });
+    this.$("panel").before(this.dock);
+    this.built = "";
+    this.pointer();
+    // A student who had finished the three first levels finds the new one open.
+    if (this.save.completed.includes("mirror-district")) this.save.unlocked = Math.max(this.save.unlocked, 3);
+    this.relayout();
   }
 
-  focus(w) {
-    return { x: w.p.x + w.p.w / 2, y: w.p.y + w.p.h / 2, face: 0 };
+  /** Launched from 7-5, the first level is that lesson's: its evidence and its report say so. */
+  get level() {
+    const l = this.def.levels[this.levelIndex];
+    return l.lessons?.includes(this.lesson) ? { ...l, lesson: this.lesson } : l;
   }
 
+  // ---------- the shell, for a game that is one table ----------
+  relayout() {
+    super.relayout();
+    this.$("touch").hidden = true; // the map and the dock are the controls
+    if (this.subject) this.camera.setBounds(0, 0, this.view.W, this.view.H);
+    this.placeDock();
+    this.built = "";
+  }
+  measureCover() {
+    this.camera.cover.r = this.camera.cover.b = 0;
+    this.$("frame").style.setProperty("--cover", "0px");
+  }
+  placeDock() {
+    if (!this.dock) return;
+    const v = this.view;
+    const g = geometry(v);
+    const s = this.dock.style;
+    s.left = s.top = s.right = s.width = "";
+    s.bottom = v.mode === "wide" ? "auto" : "6px";
+    s.maxHeight = v.mode === "wide" ? `calc(100% - ${Math.max(74, 74 * v.scale)}px)` : "";
+    if (v.mode === "stack") {
+      s.left = s.right = s.bottom = "0";
+      s.top = `${v.y + v.h}px`;
+      this.dock.classList.toggle("short", window.innerHeight - v.y - v.h < 230);
+      return;
+    }
+    const left = (v.mode === "side" ? v.x : 0) + (g.x + g.s + 14) * v.scale;
+    const end = (v.mode === "side" ? v.x + v.w : v.W * v.scale) - 6;
+    s.left = `${left}px`;
+    s.width = `${end - left}px`;
+    s.top = v.mode === "side" ? "4px" : `${Math.max(66, 66 * v.scale)}px`;
+  }
   bounds() {
-    return { x: 0, y: 0, w: SIZE, h: SIZE };
+    return { x: 0, y: 0, w: this.view.W, h: this.view.H };
+  }
+  focus(w) {
+    return { x: w.cur.x * 100 + w.nx * 10 + w.n, y: w.cur.y * 100 + w.ny * 10 };
+  }
+  aim() {
+    return { x: this.camera.viewW / 2, y: this.camera.viewH * 0.56, face: 0 };
+  }
+  titleShot() {
+    return { x: 0, y: 0, zoom: 1, fx: 0, fy: 0 };
+  }
+  progress(w) {
+    return [w.done ? LEVELS[w.level].jobs.length : w.i, LEVELS[w.level].jobs.length];
+  }
+  toast(text) {
+    if (text !== this.t("checkpointHit")) super.toast(text);
+  }
+  interactable() {
+    return null;
+  }
+  reach() {
+    return null;
+  }
+  tryInteract() {
+    if (this.mode === "play") this.primary();
+  }
+  tick() {
+    const jump = this.input.mask() & IN.JUMP;
+    if (jump && !this.jumped) this.primary();
+    this.jumped = jump;
+    super.tick();
   }
 
   drawBackdrop(ctx) {
-    drawBackdrop(ctx);
+    this.stage.backdrop(ctx, this.view);
   }
-
   draw(ctx, w, t) {
-    draw(ctx, w, t, {
-      showStep: this.showStep,
-      oriMood: this.oriMood,
-      talk: this.caption?.who === "ori",
-    });
+    const world = this.ghost && !w.anim ? { ...w, cur: this.ghost } : w;
+    this.stage.render(ctx, world, { view: this.view, t, show: Math.max(0, t - (this.lastT || 0)), reduced: this.reduced });
+    this.lastT = t;
   }
 
-  drawOverlay(ctx, w) {
-    drawOverlay(ctx, w, { parcel: this.t("parcel") });
+  render(dt) {
+    super.render(dt);
+    this.dock.hidden = this.mode === "title" || this.mode === "done";
+    if (!this.dock.hidden) this.paintDock();
   }
 
-  onLevelStart(index) {
-    this.said = {};
-    this.showStep = false;
-    this.misses = 0;
-    this.say("ori", this.t(["hello", "helloCable", "helloMirror"][index]), "curious");
+  // ---------- worlds: fresh numbers, saved games ----------
+  get kept() {
+    const o = this.save.objects;
+    o.seen ||= [];
+    o.salt |= 0;
+    return o;
+  }
+  createWorld(index, seed) {
+    return createWorld(index, seed, this.lesson === "7-5" && index === 0);
+  }
+  startLevel(index, checkpoint = null) {
+    super.startLevel(index, checkpoint && this.upgrade(index, checkpoint));
+  }
+  /** A checkpoint saved before the rebuild: keep how far the student had come. */
+  upgrade(index, checkpoint) {
+    const old = JSON.parse(checkpoint.snapshot);
+    if (old.v === 2) return checkpoint;
+    const w = this.createWorld(index, this.seed + index);
+    w.i = Math.min((old.deliveries || []).filter((d) => d.done).length, LEVELS[index].jobs.length - 1);
+    w.job = null;
+    deal(w);
+    return { ...checkpoint, snapshot: JSON.stringify(w) };
+  }
+  previewLevel(index) {
+    this.ghost = null;
+    this.words = { text: "", bad: false };
+    super.previewLevel(index);
+    this.unused = [IN.DASH];
+    this.built = "";
   }
 
+  jobKey() {
+    const w = this.world;
+    return `${w.level}:${JSON.stringify(w.job)}`;
+  }
+  /** Numbers that have already had an answer are never asked again: reload, restart or rewind. */
+  renew() {
+    const k = this.kept;
+    for (let i = 0; i < 12 && !this.world.done && k.seen.includes(this.jobKey()); i++)
+      this.send({ type: "renumber", salt: ++k.salt }, "New numbers", "Números nuevos");
+  }
+
+  onLevelStart(index, resumed) {
+    this.renew();
+    this.built = "";
+    if (!resumed || !this.words.text) this.say("ori", this.t(`hello_${index}`), "curious");
+    this.persist();
+  }
   onRewind() {
-    this.showStep = false;
+    this.ghost = null;
+    this.renew();
+    this.built = "";
   }
 
+  // ---------- actions ----------
+  /** Something done that is not a decision: recorded for rewind and replay, never listed. */
+  send(a, en = "Moved", es = "Se movió") {
+    this.timeline.mark("travel", { en, es }, a);
+    this.timeline.resolve({ ok: true, key: "" });
+    this.subject.drain(this.events);
+    for (let i = 0; i < this.events.length; i++) this.handle(this.events[i]);
+    this.events.length = 0;
+  }
+  primary() {
+    const w = this.world;
+    if (this.mode !== "play" || w.anim || w.done) return;
+    if (placing(w)) return this.send({ type: "act" });
+    if (!ready(w)) return;
+    const said = this.summary(w);
+    this.decide("try", { en: said.en, es: said.es }, { type: "go" }, { mechanic: "ordered-pairs" });
+  }
+  /** What was tried, for the Time Machine: the student's own entry, never the answer. */
+  summary(w) {
+    const k = w.job.kind;
+    const at = pointText(w.cur);
+    const [en, es] =
+      k === "drop" ? [`Dropped at ${at}`, `Soltó en ${at}`]
+      : k === "read" ? [`Tagged ${pointText({ x: w.nx, y: w.ny })}`, `Etiquetó ${pointText({ x: w.nx, y: w.ny })}`]
+      : k === "wind" ? [`Wound ${num(w.n)}`, `Enrolló ${num(w.n)}`]
+      : k === "sod" ? [`Ordered ${w.n}`, `Pidió ${w.n}`]
+      : k === "choose" ? [`Hooked ${w.sel.map((i) => LETTERS[i]).join(" and ")}`, `Enganchó ${w.sel.map((i) => LETTERS[i]).join(" y ")}`]
+      : k === "shape" || k === "rect" ? ["Raised a fence", "Levantó una cerca"]
+      : k === "build" ? [`Fenced to ${at}`, `Cercó hasta ${at}`]
+      : [`Flashed from ${at}`, `Encendió desde ${at}`];
+    return { en, es };
+  }
+
+  // ---------- the map under a finger or a mouse ----------
+  pointer() {
+    const c = this.canvas;
+    let down = null;
+    const spot = (e) => {
+      const r = c.getBoundingClientRect();
+      const w = this.world;
+      const f = frameOf(this.view, w);
+      const X = ((e.clientX - r.left) / r.width) * this.view.W;
+      const Y = ((e.clientY - r.top) / r.height) * this.view.H;
+      if (X < f.x || X > f.x + f.s || Y < f.y || Y > f.y + f.s) return null;
+      const p = f.at(X, Y);
+      // Towers, pads and park corners catch a near tap.
+      const near = (list, px) => list?.find((t) => Math.hypot(f.X(t.x) - X, f.Y(t.y) - Y) < px);
+      const hit = near(w.job.towers, 26) || near(w.job.pads, 26);
+      if (hit) return { x: hit.x, y: hit.y };
+      if (w.job.kind === "sod") return nearestCorner(w.job, p);
+      return snap(w, p.x, p.y);
+    };
+    const live = () => this.mode === "play" && !this.world.anim && !this.world.done && !["read", "wind"].includes(this.world.job.kind);
+    c.addEventListener("pointerdown", (e) => {
+      if (!live()) return;
+      const p = spot(e);
+      if (!p) return;
+      down = e.pointerId;
+      this.ghost = p;
+      try {
+        c.setPointerCapture(e.pointerId);
+      } catch {
+        /* a scripted pointer has nothing to capture */
+      }
+      this.audio.sfx("tick", 0.5);
+    });
+    c.addEventListener("pointermove", (e) => {
+      if (down !== e.pointerId) return;
+      const p = spot(e);
+      if (p) this.ghost = p;
+    });
+    const end = () => {
+      if (down === null) return;
+      down = null;
+      const p = this.ghost;
+      this.ghost = null;
+      if (p && live()) this.send({ type: "at", x: p.x, y: p.y });
+    };
+    c.addEventListener("pointerup", end);
+    c.addEventListener("pointercancel", end);
+  }
+
+  // ---------- words ----------
+  say(who, text, mood) {
+    super.say(who, text, mood);
+    this.words = { text: `${this.t_name(who)}: ${text}`, bad: mood === "worried" };
+  }
+  units(n, sq) {
+    const key = sq ? (n === 1 ? "sq1" : "sq") : n === 1 ? "unit" : "units";
+    return this.t(key, { n: num(n) });
+  }
+  mirrorName(axes) {
+    return this.t(axes === "x" ? "xm" : axes === "y" ? "ym" : "bm");
+  }
   objective(w) {
-    const d = nextDelivery(w);
-    if (!d) return this.t("objDone");
-    const address = pointText(d);
-    const from = nearest(w);
-    if (w.level === 1 && !connected(w, from, d)) return this.t("objCable", { address });
-    if (w.level === 2 && !connected(w, from, d)) return this.t("objMirror", { address });
-    return this.t("objDeliver", { address });
+    if (w.done) return this.t("objDone");
+    const j = w.job;
+    const v = {};
+    if (j.p) v.p = pointText(j.p);
+    if (j.q) v.p = pointText(j.q);
+    if (j.L) v.len = this.units(j.L);
+    if (j.F) v.len = this.units(j.F);
+    if (j.axes) v.m = this.mirrorName(j.axes);
+    if (j.kind === "predict" && j.axes === "xy") return this.t("obj_predict2");
+    if (j.kind === "sod" && covered(w)) return this.t("obj_sodOrder");
+    return this.t(`obj_${j.kind}`, v);
   }
-
   describe(w) {
-    const d = nextDelivery(w);
-    const s = spot(w);
-    const parts = [this.tx(this.level.title), this.objective(w)];
-    // A screen reader user cannot see the painted axis numbers, so the canvas
-    // label states where the scooter is, as the sighted map does by its streets.
-    if (s) parts.push(this.t("youAreAt", { at: pointText(s) }));
-    if (d) parts.push(`${this.t("parcel")} ${pointText(d)}`);
-    if (d && this.showStep) parts.push(this.stepText(d));
-    return parts.join(". ");
+    const j = w.job;
+    const list = (v) => v.map(pointText).join(", ");
+    const out = [this.tx(this.level.title), this.objective(w)];
+    if (j.kind === "read") out.push(this.t("sLantern", { x: num(j.p.x), y: num(j.p.y) }));
+    else if (j.kind !== "wind") out.push(this.t("sCursor", { p: pointText(w.cur) }));
+    if (j.a && j.b) out.push(this.t("sTowers", { list: `A ${pointText(j.a)}, B ${pointText(j.b)}` }));
+    else if (j.a) out.push(this.t("sTowers", { list: `A ${pointText(j.a)}` }));
+    if (j.towers) out.push(this.t("sTowers", { list: j.towers.map((p, i) => `${LETTERS[i]} ${pointText(p)}`).join(", ") }));
+    if (j.pads) out.push(this.t("sPads", { list: j.pads.map((p, i) => `${LETTERS[i]} ${pointText(p)}`).join(", ") }));
+    if (j.kind === "sod") out.push(this.t("sPark", { list: list(j.v) }));
+    if (w.stakes.length) out.push(this.t("sStakes", { list: list(w.stakes) }));
+    if (j.kind === "wind" || j.kind === "sod") out.push(this.t("sDial", { n: num(w.n) }));
+    out.push(this.t("keys"));
+    return out.join(" ");
   }
-
-  interactable(w) {
-    if (w.ride || w.warp) return null;
-    const st = stationAt(w);
-    if (st)
-      return {
-        id: `cable-${st.cable.id}-${st.end}`,
-        type: "cable",
-        station: st,
-        what: this.t("useCable"),
-      };
-    const pad = padAt(w);
-    if (pad) return { id: `pad-${pad.x},${pad.y}`, type: "pad", pad, what: this.t("usePad") };
-    const s = spot(w);
-    if (s && nextDelivery(w))
-      return { id: `door-${s.x},${s.y}`, type: "deliver", at: s, what: this.t("useDeliver") };
-    return null;
-  }
-
-  /**
-   * "Guide me there": no driving. The student gives the directions (how far right or
-   * left, how far up or down) and the scooter follows them, right or wrong.
-   * Stations and pads open their own consoles, which lead here too.
-   */
-  reach(w) {
-    const near = this.interactable(w);
-    if (!this.settings.guide || w.ride || w.warp || !nextDelivery(w)) return near;
-    if (near && near.type !== "deliver") return near;
-    return { id: "guide", type: "guide", what: this.t("useGuide") };
-  }
-
-  interact(target) {
-    if (target.type === "deliver") return this.deliver(target.at);
-    if (target.type === "guide") return this.guideConsole();
-    if (target.type === "cable") return this.cableConsole(target.station);
-    if (target.type === "pad") return this.padConsole(target.pad);
-  }
-
-  deliver(at) {
-    const d = nextDelivery(this.world);
-    if (!d) return;
-    // The Time Machine lists this step: a miss must not say there where the scooter was.
-    const label = same(d, at)
-      ? { en: `Delivered at ${pointText(at)}`, es: `Entregó en ${pointText(at)}` }
-      : { en: `Tried a doorstep for ${pointText(d)}`, es: `Probó una puerta para ${pointText(d)}` };
-    this.decide("deliver", label, { type: "deliver", at }, { mechanic: "ordered-pairs", detail: { at } });
-  }
-
-  /**
-   * What every console on a street point also offers: deliver here (a pad or station can
-   * be the address), and, with "Guide me there" on, directions to somewhere else.
-   */
-  streetActions(guide = true) {
-    const at = spot(this.world);
-    return [
-      at && nextDelivery(this.world)
-        ? action(this.t("useDeliver"), () => {
-            this.closePanel();
-            this.deliver(at);
-          })
-        : null,
-      guide && this.settings.guide ? action(this.t("useGuide"), () => this.guideConsole()) : null,
-    ];
-  }
-
-  guideConsole() {
-    const w = this.world;
-    const d = nextDelivery(w);
-    const go = { across: "", dx: 0, along: "", dy: 0 };
-    if (this.mode === "panel") this.closePanel();
-    this.openPanel(this.t("useGuide"), (body) => {
-      const note = el("p.note", { role: "status" });
-      const ride = action(
-        this.t("guideGo"),
-        () => {
-          const to = follow(go);
-          const why = blocked(w, to);
-          if (why) {
-            note.textContent = this.t(why);
-            return;
-          }
-          this.closePanel();
-          const say = (l) => {
-            const word = l === "es" ? { right: "a la derecha", left: "a la izquierda", up: "arriba", down: "abajo" } : {};
-            const part = (n, dir) => (n ? [`${n} ${word[dir] || dir}`] : []);
-            return [...part(go.dx, go.across), ...part(go.dy, go.along)].join(", ") || "0";
-          };
-          this.timeline.mark("travel", { en: `Rode ${say("en")}`, es: `Fue ${say("es")}` }, { type: "travel", ...to });
-          this.timeline.resolve({ ok: true, key: "" });
-          this.support("guided-travel");
-          const f = this.focus(this.world);
-          this.camera.snap(f.x, f.y);
-          this.refreshHud();
-        },
-        ".primary",
-      );
-      const ready = () => {
-        ride.disabled = (go.dx > 0 && !go.across) || (go.dy > 0 && !go.along);
-      };
-      const leg = (title, count, dir, ways) => [
-        el("h3", null, this.t(title)),
-        chips(
-          ways.map((v) => ({ label: this.t(v), value: v })),
-          (o) => o.value === go[dir],
-          (o) => {
-            go[dir] = o.value;
-            ready();
-          },
-        ),
-        stepper(
-          this,
-          this.t("guideUnits"),
-          () => go[count],
-          (v) => {
-            go[count] = v;
-            ready();
-          },
-          0,
-          N,
-          0.5,
-        ),
-      ];
-      const pts = (list) => list.map(pointText).join(", ");
-      const stations = w.cables.flatMap((c) => [c.a, c.b]);
-      const at = spot(w);
-      const label = [
-        this.t("map"),
-        at ? this.t("youAreAt", { at: pointText(at) }) : "",
-        stations.length ? `${this.t("useCable")}: ${pts(stations)}` : "",
-        w.pads.length ? `${this.t("usePad")}: ${pts(w.pads)}` : "",
-      ];
-      body.append(
-        el("p.note", null, `${this.t("parcel")} ${pointText(d)}. ${this.t("guideNote")}`),
-        ...this.streetActions(false),
-        ...leg("guideFirst", "dx", "across", ["left", "right"]),
-        ...leg("guideThen", "dy", "along", ["down", "up"]),
-        note,
-        ride,
-        cityMap(w, at || nearest(w), label.filter(Boolean).join(". "), this.showStep ? d.x : null),
-      );
-      ready();
-    });
-  }
-
-  cableConsole({ cable, end }) {
-    if (cable.done) {
-      const L = gridDistance(cable.a, cable.b);
-      const back = () =>
-        this.decide(
-          "cable",
-          { en: "Rode back", es: "Regresó" },
-          { type: "cable", cable: cable.id, end, L },
-          { mechanic: "grid-distance", support: "known-cable" },
-        );
-      this.openPanel(this.t("cableTitle"), (body) =>
-        body.append(
-          action(
-            this.t("cableBack"),
-            () => {
-              this.closePanel();
-              back();
-            },
-            ".primary",
-          ),
-          ...this.streetActions(),
-        ),
-      );
-      return;
+  /** After a second miss: one concrete step on the numbers now in front of the student. */
+  stepWords() {
+    const j = this.world.job;
+    const along = (a, b) => (a.x === b.x ? Math.abs(a.y) : Math.abs(a.x));
+    switch (j.kind) {
+      case "drop": {
+        const { key, n } = firstStep(j.p);
+        return this.t(`step_${key}`, { n });
+      }
+      case "read":
+        return this.t("step_read");
+      case "wind":
+        return this.t(j.cls === "same" ? "step_same" : "step_wind", { d: this.units(along(j.a, j.b)) });
+      case "far":
+        return this.t("step_far", { d: this.units(along(j.a, j.goal)) });
+      case "choose":
+        return this.t("step_choose", { t: "A" });
+      case "mirror":
+        return this.t("step_mirror", { k: j.axes === "x" ? "x" : "y", v: num(j.axes === "x" ? j.q.x : j.q.y) });
+      case "predict":
+        return j.axes === "xy" ? this.t("step_both") : this.t("step_predict", { k: j.axes === "x" ? "x" : "y", v: num(j.axes === "x" ? j.from.x : j.from.y) });
+      case "pad":
+        return this.t("step_pad", { k: "x", v: num(j.q.x) });
+      case "rect":
+        return this.t("step_rect", { v: num(j.goal[0].x) });
+      case "shape":
+        return this.t("step_shape", { v: num(j.v[0].x) });
+      case "build":
+        return this.t("step_build", { len: this.units(gridDistance(j.a, j.b)) });
+      default:
+        return this.t("step_sod", { v: num(j.xs[0]), w: num(j.xs[1]) });
     }
-    let L = 1;
-    this.openPanel(this.t("cableTitle"), (body) => {
-      body.append(
-        el(
-          "p.note",
-          null,
-          this.t("cableNote", { from: pointText(cable.a), to: pointText(cable.b) }),
-        ),
-        stepper(
-          this,
-          this.t("cableLen"),
-          () => L,
-          (v) => {
-            L = v;
-          },
-          1,
-          12,
-        ),
-        action(
-          this.t("cableGo"),
-          () => {
-            this.closePanel();
-            this.decide(
-              "cable",
-              {
-                en: `Cable ${L} from ${pointText(cable.a)}`,
-                es: `Cable ${L} desde ${pointText(cable.a)}`,
-              },
-              { type: "cable", cable: cable.id, end, L },
-              { mechanic: "grid-distance", detail: { L } },
-            );
-          },
-          ".primary",
-        ),
-        ...this.streetActions(),
-      );
-    });
-  }
-
-  padConsole(pad) {
-    const w = this.world;
-    const index = w.pads.findIndex((p) => same(p, pad));
-    const guess = { x: 0, y: 0 };
-    let axis = "";
-    this.openPanel(this.t("padTitle"), (body) => {
-      const go = action(
-        this.t("padGo"),
-        () => {
-          this.closePanel();
-          const to = reflect(pad, axis);
-          const predicted = { ...guess };
-          this.prediction = {
-            mechanic: "reflection",
-            choice: pointText(predicted),
-            judge: () => same(predicted, to),
-          };
-          this.decide(
-            "mirror",
-            {
-              en: `Mirror at ${pointText(pad)} across ${axis}`,
-              es: `Espejo en ${pointText(pad)} sobre ${axis}`,
-            },
-            { type: "mirror", pad: index, axis },
-            { mechanic: "reflection", detail: { axis, predicted } },
-          );
-        },
-        ".primary",
-      );
-      go.disabled = true;
-      body.append(
-        el("p.note", null, this.t("padNote", { at: pointText(pad) })),
-        el("h3", null, this.t("padPredict")),
-        ...["x", "y"].map((k) =>
-          stepper(
-            this,
-            k,
-            () => guess[k],
-            (v) => {
-              guess[k] = v;
-            },
-            -N,
-            N,
-          ),
-        ),
-        chips(
-          [
-            { label: this.t("padAxisX"), value: "x" },
-            { label: this.t("padAxisY"), value: "y" },
-          ],
-          (o) => o.value === axis,
-          (o) => {
-            axis = o.value;
-            go.disabled = false;
-          },
-        ),
-        go,
-        ...this.streetActions(),
-      );
-    });
   }
 
   onEvent(e) {
     switch (e.type) {
-      case "bump":
-        this.audio.sfx("brake");
-        this.camera.kick(3);
-        if (!this.said.bump) {
-          this.said.bump = 1;
-          this.toast(this.t("bump"));
+      case "moved":
+      case "dial":
+        this.audio.sfx("tick", 0.4);
+        this.announce();
+        break;
+      case "placed":
+        this.audio.sfx("lock", 0.5);
+        this.announce();
+        break;
+      case "refuse":
+        this.audio.sfx("tick");
+        this.say("wren", this.t(e.key), "curious");
+        break;
+      case "outcome": {
+        if (this.mode === "replay") break;
+        const k = this.kept;
+        const key = this.jobKey();
+        if (!k.seen.includes(key)) k.seen.push(key);
+        if (k.seen.length > 80) k.seen.shift();
+        this.persist();
+        this.audio.sfx(e.ok ? "lock" : "wood");
+        break;
+      }
+      case "fresh":
+        if (e.misses === 1) this.words.text = `${this.t("fresh")} ${this.words.text}`;
+        if (e.misses >= 2) {
+          this.support("first-step");
+          this.say("ori", this.stepWords(), "focused");
+        } else if (!e.misses) {
+          this.words = { text: "", bad: false };
+          this.askAbout();
         }
-        break;
-      case "ride":
-        this.audio.sfx("whistle");
-        break;
-      case "dock":
-        this.audio.sfx("lock");
-        if (!this.asked.cable) this.later(2.5, () => this.askOnce("cable"));
-        break;
-      case "short":
-        this.audio.sfx("strain");
-        if (e.over && !this.said.water) {
-          this.said.water = 1;
-          this.later(1.5, () => this.say("ori", this.t("shortWater"), "worried"));
-        }
-        break;
-      case "overshoot":
-        this.audio.sfx("brake");
-        this.camera.kick(3);
-        break;
-      case "warp":
-        this.audio.sfx("shift");
-        break;
-      case "warped":
-        this.sweep();
-        if (!this.asked.mirror) this.later(2.5, () => this.askOnce("mirror"));
-        break;
-      case "outcome":
-        if (e.mechanic === "ordered-pairs" && e.ok) {
-          this.showStep = false;
-          const c = toPx(e.detail.address);
-          this.fx.emit(c.X, c.Y, 24, 150, 0, 0, Math.PI * 2, 0.8);
-        }
-        // The first miss already said the method (wrongDoor). After a second one, offer one
-        // concrete step: the walk along the x-axis. The address itself is never marked.
-        if (e.mechanic === "ordered-pairs" && !e.ok) {
-          this.misses++;
-          if (this.misses >= 2 && !this.showStep) this.offerStep();
-        } else if (e.mechanic === "ordered-pairs") this.misses = 0;
+        this.built = "";
+        this.refreshHud();
         break;
     }
   }
 
-  stepText(d) {
-    const { key, n } = firstStep(d);
-    return this.t(key, { n });
-  }
-
-  offerStep() {
-    this.later(2.5, () => {
-      const d = nextDelivery(this.world);
-      if (this.mode !== "play" || !d || this.showStep) return;
-      this.openPanel(this.t("firstStep"), (body) => {
-        body.append(
-          el("p.note", null, this.t("wrongDoorSign")),
-          action(
-            this.t("firstStepShow"),
-            () => {
-              this.showStep = true;
-              this.support("first-step");
-              this.closePanel();
-              this.say("ori", this.stepText(d), "focused");
-              this.announce();
-            },
-            ".primary",
-          ),
-        );
-      });
-    });
-  }
-
-  askOnce(kind) {
-    if (this.asked[kind] || this.mode !== "play") return;
-    this.asked[kind] = true;
+  askAbout() {
+    const w = this.world;
+    if (this.mode === "replay") return;
+    const prev = LEVELS[w.level].jobs[w.i - 1]?.[0];
     const o = {
-      cable: {
-        prompt: this.t("explainCable"),
-        frames: [this.t("frameCable1"), this.t("frameCable2")],
-        mechanic: "grid-distance",
-      },
-      mirror: {
-        prompt: this.t("explainMirror"),
-        frames: [this.t("frameMirror1"), this.t("frameMirror2")],
-        mechanic: "reflection",
-      },
-    }[kind];
-    this.explain(o);
+      wind: ["grid-distance", "explainCable", "frameCable"],
+      mirror: ["reflection", "explainMirror", "frameMirror"],
+      rect: ["polygon", "explainPark", "framePark"],
+    }[prev];
+    if (!o || this.asked[prev]) return;
+    this.asked[prev] = true;
+    this.later(0.2, () => this.mode === "play" && this.explain({ mechanic: o[0], prompt: this.t(o[1]), frames: [this.t(o[2])] }));
+  }
+
+  // ---------- the dock ----------
+  paintDock() {
+    const w = this.world;
+    const j = w.job;
+    const key = `${this.lang}.${w.level}.${w.i}.${JSON.stringify(j)}.${j.kind === "sod" && covered(w)}`;
+    if (key !== this.built) {
+      this.built = key;
+      this.buildDock();
+    }
+    for (const paint of this.painters) paint(w);
+  }
+
+  buildDock() {
+    const w = this.world;
+    const j = w.job;
+    const inside = this.shadowRoot.activeElement && this.dock.contains(this.shadowRoot.activeElement);
+    this.painters = [];
+    const parts = [];
+    const paint = (fn) => this.painters.push(fn);
+    const text = (node, fn) => {
+      paint((now) => {
+        const s = fn(now);
+        if (node.textContent !== s) node.textContent = s;
+      });
+      return node;
+    };
+    const button = (label, click, attrs = {}) => el("button", { type: "button", ...attrs, on: { click } }, label);
+    const title = `t${j.kind[0].toUpperCase()}${j.kind.slice(1)}`;
+
+    // The ticket: what this job hands the student. Never the answer.
+    const value = el("b");
+    const tag = el("div.tag", null, el("small", null, this.t(title)));
+    if (j.kind === "drop") value.textContent = pointText(j.p);
+    else if (j.kind === "read") text(value, (n) => pointText({ x: n.nx, y: n.ny }));
+    else if (j.kind === "wind" || j.kind === "sod") text(value, (n) => this.units(n.n, j.kind === "sod"));
+    else if (j.L) value.textContent = this.units(j.L);
+    else if (j.F) value.textContent = this.units(j.F);
+    else if (j.q) value.textContent = pointText(j.q);
+    else if (j.from) value.textContent = pointText(j.from);
+    if (j.kind === "shape") tag.append(el("div.list", null, ...j.v.map((p, i) => el("span", null, `${LETTERS[i]} ${pointText(p)}`))));
+    else if (j.kind === "rect") tag.append(el("div.list", null, ...j.given.map((p) => el("span", null, pointText(p)))));
+    else tag.append(value);
+    // On a short phone the ticket goes when the instruction or the map already says the same.
+    if (!["read", "wind", "sod", "shape"].includes(j.kind)) tag.classList.add("dup");
+    parts.push(tag);
+
+    const say = el("p.say", { "aria-hidden": "true" });
+    paint(() => {
+      if (say.textContent !== this.words.text) say.textContent = this.words.text;
+      say.classList.toggle("bad", this.words.bad);
+    });
+    parts.push(say);
+
+    if (j.kind === "read") {
+      const row = (axis, field) => [
+        el("span", null, axis),
+        button("−", () => this.send({ type: "dial", f: field, d: -0.5 }), { "aria-label": `${axis}: ${this.t("less")}` }),
+        text(el("output"), (n) => num(n[field])),
+        button("+", () => this.send({ type: "dial", f: field, d: 0.5 }), { "aria-label": `${axis}: ${this.t("more")}` }),
+      ];
+      parts.push(el("div.xy", null, ...row("x", "nx")), el("div.xy", null, ...row("y", "ny")));
+    }
+    if (j.kind === "wind" || (j.kind === "sod" && covered(w))) {
+      const steps = j.kind === "wind" ? [-10, -1, -0.5, 0.5, 1, 10] : [-10, -1, 1, 10];
+      const dial = el("div.dial", null, ...steps.map((d) => button(`${d > 0 ? "+" : "−"}${Math.abs(d) === 0.5 ? "½" : Math.abs(d)}`, () => this.send({ type: "dial", f: "n", d }))));
+      dial.style.setProperty("--n", this.view.mode === "stack" ? String(steps.length) : String(steps.length / 2));
+      parts.push(dial);
+    }
+    if (j.kind === "pad") {
+      parts.push(
+        el(
+          "div.row",
+          null,
+          ...["x", "y"].map((axis) => {
+            const b = button(this.t(axis === "x" ? "mirrorX" : "mirrorY"), () => this.send({ type: "mirror", axis }));
+            paint((n) => b.setAttribute("aria-pressed", String(n.mir.includes(axis))));
+            return b;
+          }),
+        ),
+      );
+    }
+    if (j.kind === "far" || j.kind === "build") {
+      const p = el("p.say");
+      parts.push(text(p, (n) => this.t(j.kind === "far" ? "pos" : "posC", { p: pointText(n.cur) })));
+    }
+    const go = button("", () => this.primary(), { class: "go", id: "go" });
+    paint((n) => {
+      const label = this.t(
+        placing(n)
+          ? n.job.kind === "choose" ? "bHook" : n.job.kind === "sod" ? "bCorner" : "bPlant"
+          : { drop: "bDrop", read: "bStamp", wind: "bSend", far: "bSend", choose: "bBuild", mirror: "bFlash", predict: "bFlash", pad: "bFlash", rect: "bRaise", shape: "bRaise", build: "bRaise", sod: "bOrder" }[n.job.kind],
+      );
+      if (go.textContent !== label) go.textContent = label;
+      go.disabled = !!n.anim || (!placing(n) && !ready(n));
+    });
+    const row = el("div.acts", null, go);
+    if (["choose", "rect", "shape", "sod"].includes(j.kind)) {
+      const undo = button(this.t("bUndo"), () => this.send({ type: "undo" }));
+      paint((n) => (undo.hidden = !(n.sel.length || n.stakes.length || n.tiles.length || n.tap)));
+      row.append(undo);
+    }
+    // Arrows for a finger: the same moves as the arrow keys, one step each.
+    if (this.coarse.matches && !["read", "wind"].includes(j.kind)) {
+      const dirs = j.lock === "x" || j.kind === "build" ? ["down", "up"] : j.lock === "y" ? ["left", "right"] : ["left", "down", "up", "right"];
+      const nudges = dirs.map((d) =>
+        button({ left: "◀", right: "▶", up: "▲", down: "▼" }[d], () => this.arrow(BITS[d]), { class: "nud", "aria-label": this.t(`a${d.toUpperCase()}`) }),
+      );
+      paint((n) => nudges.forEach((b) => (b.hidden = n.job.kind === "sod" && covered(n))));
+      if (this.view.mode === "stack") row.prepend(...nudges);
+      else parts.push(el("div.row", null, ...nudges));
+    }
+    parts.push(row);
+    this.dock.replaceChildren(...parts);
+    if (inside) this.canvas.focus({ preventScroll: true });
+  }
+
+  /** A touch arrow is one press of an arrow key. */
+  arrow(bit) {
+    const w = this.world;
+    if (w.anim || w.done) return;
+    const dx = bit === IN.LEFT ? -1 : bit === IN.RIGHT ? 1 : 0;
+    const dy = bit === IN.DOWN ? -1 : bit === IN.UP ? 1 : 0;
+    const s = BOARD[w.job.kind].step;
+    this.send({ type: "at", x: w.cur.x + dx * s, y: w.cur.y + dy * s });
   }
 }
 
