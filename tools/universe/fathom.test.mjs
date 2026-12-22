@@ -84,7 +84,9 @@ function solve(w, way = 0) {
           p.reduce((s, k) => s + val(f.chests[k].v) * (f.chests[k].u === "kg" ? 2.2 : 1), 0) <=
           f.cap,
       );
-      for (const k of floats[way % floats.length]) acts.push({ type: "chest", i: k });
+      const heavy = (p) => p.reduce((s, k) => s + L.pounds(f.chests[k]), 0);
+      for (const k of floats.sort((a, b) => heavy(b) - heavy(a))[0])
+        acts.push({ type: "chest", i: k });
     } else if (f.kind === "trim") {
       const bs = L.trimWays(num(f));
       const b = bs[way % bs.length];
@@ -278,6 +280,12 @@ function truth(w) {
     const load = w.set.trim.blocks * 5 * 2.2046 + discs;
     return r.key === "missStarMore" ? load > num(f) * 2.2 - 0.3 : load < num(f) * 2.2046 + 0.3;
   }
+  if (r.key === "missRaftLight") {
+    const f = fit(["raft"])[0];
+    const heavy = (p) => p.reduce((s, k) => s + L.pounds(f.chests[k]), 0);
+    const mine = heavy(w.set.raft.pick);
+    return mine <= f.cap && L.PAIRS.some((p) => heavy(p) > mine && heavy(p) <= f.cap);
+  }
   if (r.key === "missRaft")
     return (
       w.set.raft.pick.reduce((s, k) => s + L.pounds(fit(["raft"])[0].chests[k]), 0) >
@@ -331,6 +339,13 @@ const IDEAS = {
     if (f.kind !== "raft") return false;
     const p = L.PAIRS.find((pair) => pair.reduce((t, k) => t + L.pounds(f.chests[k]), 0) > f.cap);
     return { pick: [...p] };
+  },
+  lightLoad: (f) => {
+    if (f.kind !== "raft") return false;
+    const heavy = (p) => p.reduce((t, k) => t + L.pounds(f.chests[k]), 0);
+    return {
+      pick: [...L.PAIRS.filter((p) => heavy(p) <= f.cap).sort((a, b) => heavy(a) - heavy(b))[0]],
+    };
   },
   noBlocks: (f, _s) => f.kind === "trim" && { blocks: 0 },
 };
@@ -646,7 +661,7 @@ test("a message raised by an act on deck is not wiped by that act, and the ledge
   assert.match(card, /this\.act\([^\n]*\);[\s\S]*?\n      this\.build\(\);\n      if/);
 });
 
-test("the raft: one or two pairs in six float, and going by bare numbers sinks", () => {
+test("the raft: one pair is the best load, and going by bare numbers sinks", () => {
   for (let salt = 0; salt < 200; salt++) {
     const f = L.deal(5, 1, salt, 3).fits.find((x) => x.kind === "raft");
     assert.ok(L.raftFair(f), JSON.stringify(f));
@@ -704,30 +719,33 @@ test("words: both languages whole, short instructions, no countdowns or links ou
   }
 });
 
-test("the raft: no habit about which kind of chest to take floats it", (t) => {
+test("the raft: no habit beats a blind guess at the best load", (t) => {
   const bare = (f, i) => M.val(f.chests[i].v);
-  const floats = (f, pick) => pick.reduce((s, i) => s + L.pounds(f.chests[i]), 0) <= f.cap;
+  const least = (f, a, b) => (bare(f, a) < bare(f, b) ? a : b);
+  const most = (f, a, b) => (bare(f, a) < bare(f, b) ? b : a);
+  const sorted = (f) => [0, 1, 2, 3].sort((a, b) => bare(f, a) - bare(f, b));
   const habits = {
-    pounds: () => [1, 3],
-    kilograms: () => [0, 2],
-    smallestNumbers: (f) => [0, 1, 2, 3].sort((a, b) => bare(f, a) - bare(f, b)).slice(0, 2),
-    smallestOfEach: (f) => [bare(f, 0) < bare(f, 2) ? 0 : 2, bare(f, 1) < bare(f, 3) ? 1 : 3],
-    largestKgSmallestLb: (f) => [bare(f, 0) > bare(f, 2) ? 0 : 2, bare(f, 1) < bare(f, 3) ? 1 : 3],
+    ...Object.fromEntries(L.PAIRS.map((p) => [`places ${p}`, () => p])),
+    smallestOfEach: (f) => [least(f, 0, 2), least(f, 1, 3)],
+    largestOfEach: (f) => [most(f, 0, 2), most(f, 1, 3)],
+    largestKgSmallestLb: (f) => [most(f, 0, 2), least(f, 1, 3)],
+    smallestKgLargestLb: (f) => [least(f, 0, 2), most(f, 1, 3)],
+    smallestNumbers: (f) => sorted(f).slice(0, 2),
+    largestNumbers: (f) => sorted(f).slice(2),
   };
   const N = 600;
   const decks = Array.from({ length: N }, (_, salt) =>
     world(5, 1, salt, salt * 13 + 1).d.fits.find((f) => f.kind === "raft"),
   );
+  const key = (p) => [...p].sort().join();
   const rate = Object.fromEntries(
     Object.entries(habits).map(([k, pick]) => [
       k,
-      decks.filter((f) => floats(f, pick(f))).length / N,
+      decks.filter((f) => key(pick(f)) === key(L.raftBest(f))).length / N,
     ]),
   );
   t.diagnostic(JSON.stringify(rate));
-  assert.ok(!floats(decks[0], habits.pounds()), "both pound chests float on the first deal");
+  // Blind guessing is one pair in six.
   for (const [name, share] of Object.entries(rate))
-    assert.ok(share < 0.55, `${name} floats ${share}`);
-  for (const name of ["pounds", "kilograms"])
-    assert.ok(rate[name] < 0.45, `${name} floats ${rate[name]}`);
+    assert.ok(share < 0.21, `${name} is right ${share}`);
 });

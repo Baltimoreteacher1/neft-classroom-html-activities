@@ -5,7 +5,7 @@
 // what was filled. A miss raises the salt, so the next deal has new numbers.
 
 import { IN, q } from "../../runtime/sim.js";
-import { BLOCK_KG, BLOCKS, DISC_MAX, deal, HOOKS, LEVELS, pounds } from "./levels.js";
+import { BLOCK_KG, BLOCKS, DISC_MAX, deal, HOOKS, LEVELS, PAIRS, pounds } from "./levels.js";
 import { add, cmp, div, factor, fairRounding, mul, of, parse, same, target, UNITS, val } from "./math.js";
 
 export const LEDGE = 900;
@@ -220,7 +220,7 @@ export function judge(w) {
       if (load > f.cap) {
         const bare = s.pick.reduce((t, i) => t + val(f.chests[i].v), 0);
         miss("raft", "missRaft", bare <= f.cap ? "ratio-compared-without-common-basis" : undefined);
-      }
+      } else if (PAIRS.some((p) => loadOf(f, p) <= f.cap && loadOf(f, p) > load + 0.01)) miss("raft", "missRaftLight");
     } else if (f.kind === "trim") {
       const r = judgeTrim(f, s);
       out.narrow = !!r.narrow;

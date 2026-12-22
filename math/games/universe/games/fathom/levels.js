@@ -63,14 +63,22 @@ const CHEST_KG = fairList(range(12, 45), "kg", "lb");
 const LENS_LB = fairList(range(30, 90, 2), "lb", "kg");
 const TRIM_KG = range(17, 24).filter((t) => trimWays(t).length > 1);
 
-/** Two chests in one unit: the raft takes such a pair only when it is the one pair that floats. */
-const sameUnit = ([a, b]) => (a + b) % 2 === 0;
+/** What the raft should bring up: the heaviest pair it can carry. */
+export function raftBest(f) {
+  const floating = PAIRS.filter((p) => pounds(f.chests[p[0]]) + pounds(f.chests[p[1]]) <= f.cap);
+  const load = (p) => pounds(f.chests[p[0]]) + pounds(f.chests[p[1]]);
+  return floating.sort((a, b) => load(b) - load(a))[0];
+}
+/** Which sort of pair: both kg, both lb, or a mixed one by which of each unit reads the larger number. */
+function sortOfPair(chests, [a, b]) {
+  if ((a + b) % 2 === 0) return a % 2;
+  const [kg, lb] = a % 2 ? [b, a] : [a, b];
+  const larger = (i) => Number(val(chests[i].v) > val(chests[(i + 2) % 4].v));
+  return 2 + 2 * larger(kg) + larger(lb);
+}
 function raft(r) {
-  // Which two will float is drawn first, so no kind of pair is the one to take.
-  // (half the time the two kilogram or the two pound chests, so neither unit is a safe bet).
-  const same = r() < 0.5;
-  const pairs = PAIRS.filter((p) => sameUnit(p) === same);
-  const [a, b] = pairs[Math.floor(r() * pairs.length)];
+  // What sort of pair is the best load is drawn first, so no sort is the one to take.
+  const sort = Math.floor(r() * 6);
   for (let i = 0; i < 20000; i++) {
     const cap = 90 + 5 * Math.floor(r() * 7);
     const kg = [12 + Math.floor(r() * 30), 12 + Math.floor(r() * 30)];
@@ -78,8 +86,13 @@ function raft(r) {
     if (kg[0] === kg[1] || lb[0] === lb[1]) continue;
     const chests = [tag(kg[0], "kg"), tag(lb[0], "lb"), tag(kg[1], "kg"), tag(lb[1], "lb")];
     const f = { id: "raft", kind: "raft", cap, chests };
-    const floats = (p) => pounds(chests[p[0]]) + pounds(chests[p[1]]) <= cap;
-    if (raftFair(f) && floats([a, b]) && PAIRS.filter((p) => sameUnit(p) && floats(p)).length === (same ? 1 : 0) && (!same || PAIRS.filter(floats).length === 1)) return f;
+    if (!raftFair(f)) continue;
+    const best = raftBest(f);
+    if (sortOfPair(chests, best) !== sort) continue;
+    // The two smallest numbers come out best a little too often: thin those deals.
+    const [low, next] = [0, 1, 2, 3].sort((x, y) => val(chests[x].v) - val(chests[y].v));
+    if (best.includes(low) && best.includes(next) && r() < 0.35) continue;
+    return f;
   }
   return AUTHORED_RAFT;
 }
@@ -96,14 +109,15 @@ export const PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
 /** A chest's weight in pounds: by the true weight, or by the plate. */
 export const pounds = (c, plate) => (c.u === "lb" ? val(c.v) : val(c.v) * (plate ? 2.2 : 2.204623));
 /**
- * One or two pairs float, clearly, by either weighing; and going by the bare
- * numbers would send at least one pair to the bottom.
+ * At least two pairs float and one of them is clearly the heaviest, by either
+ * weighing; and going by the bare numbers would send some pair to the bottom.
  */
 export function raftFair(f) {
   const loads = PAIRS.map((p) => [p.reduce((s, i) => s + pounds(f.chests[i]), 0), p.reduce((s, i) => s + pounds(f.chests[i], true), 0), p.reduce((s, i) => s + val(f.chests[i].v), 0)]);
   if (loads.some(([a, b]) => a <= f.cap !== b <= f.cap || Math.abs(a - f.cap) < 3)) return false;
-  const floats = loads.filter(([a]) => a <= f.cap);
-  return (floats.length === 1 || floats.length === 2) && loads.some(([a, , bare]) => bare <= f.cap && a > f.cap);
+  const floats = loads.filter(([a]) => a <= f.cap).sort((x, y) => y[0] - x[0]);
+  if (floats.length < 2 || floats[0][0] - floats[1][0] < 3 || floats[0][1] - Math.max(...floats.slice(1).map((x) => x[1])) < 3) return false;
+  return loads.some(([a, , bare]) => bare <= f.cap && a > f.cap);
 }
 
 // ---------- reels ----------

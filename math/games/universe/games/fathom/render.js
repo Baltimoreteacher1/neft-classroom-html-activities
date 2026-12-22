@@ -431,9 +431,11 @@ export class Stage {
     if (!raft && !lift) return;
     const ok = w.phase === "ledge" || w.phase === "done";
     const rise = ok ? Math.min(90, age * 60) : 0;
+    // A load lighter than it could be still floats.
+    const float = w.result?.key === "missRaftLight" ? Math.min(40, age * 30) : rise;
     if (raft) {
       const x = -175;
-      const y = LEDGE - 22 - rise;
+      const y = LEDGE - 22 - float;
       for (let i = 0; i < 4; i++) {
         const c = raft.chests[i];
         const picked = w.set.raft.pick.indexOf(i);

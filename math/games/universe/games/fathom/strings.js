@@ -78,7 +78,7 @@ const T = [
   ["job_flask", "The dive needs {amt} of air. This flask counts {unit}.", "La inmersión necesita {amt} de aire. Este frasco cuenta {unit}."],
   ["job_glass", "The porthole is {amt} across. The glass cutter counts {unit}.", "La claraboya mide {amt}. El cortador cuenta {unit}."],
   ["job_trim", "Port (the left side) carries {amt}. Match it on the right with 5-kg blocks and pound discs.", "Babor (la izquierda) lleva {amt}. Iguálalo a la derecha con bloques de 5 kg y discos de libra."],
-  ["job_raft", "The raft carries {cap} lb. Send two chests up together.", "La balsa aguanta {cap} lb. Sube dos cofres juntos."],
+  ["job_raft", "The raft carries {cap} lb. Send up the heaviest two chests it can hold.", "La balsa aguanta {cap} lb. Sube los dos cofres más pesados que pueda cargar."],
   ["job_chain", "Chain {from} to {to}. Set both numbers on every link.", "Encadena de {from} a {to}. Pon los dos números de cada eslabón."],
 
   // not ready
@@ -121,6 +121,7 @@ const T = [
   ["missStarMore", "The bell rolls to starboard. Starboard is heavier.", "La campana se vuelca a estribor. Estribor pesa más."],
   ["missTall", "The disc stack topples. It is too tall for one hook.", "La pila de discos se cae. Es muy alta para un gancho."],
   ["missRaft", "The raft sinks politely. Those two weigh more than it carries.", "La balsa se hunde con calma. Esos dos pesan más de lo que aguanta."],
+  ["missRaftLight", "The raft floats with room to spare. It can carry a heavier two.", "La balsa flota y le sobra sitio. Puede cargar dos que pesen más."],
   ["missGlassSmall", "Water rings the porthole. The glass is too small.", "Entra agua por el borde. El vidrio quedó chico."],
   ["missGlassBig", "The glass will not fit the frame. It is too big.", "El vidrio no entra en el marco. Quedó grande."],
   ["missArith", "The lamp is at the ledge, the bell is not. Your links are true, so check the drum.", "La lámpara está en la cornisa, la campana no. Los eslabones sirven; revisa el tambor."],
