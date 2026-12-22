@@ -5,6 +5,7 @@
  *
  *   • /shared/projects/projects-complete.css
  *   • /shared/projects/projects-complete.js
+ *   • /shared/projects/projects-draft.js (typed answers survive a refresh)
  *
  * The layer adds the portfolio completion record (localStorage
  * "nt-project-complete:v1"), interactive rubric self-scoring, the exit
@@ -43,6 +44,16 @@ const BODY = [
   '  <script src="/shared/projects/projects-complete.js" defer></script>',
   "  <!-- projects-complete-injected:end -->",
 ].join("\n");
+
+const COMPLETE_TAG =
+  /^([ \t]*)<script src="\/shared\/projects\/projects-complete\.js" defer><\/script>$/m;
+const DRAFT_TAG = '<script src="/shared/projects/projects-draft.js" defer></script>';
+
+/** Put the draft layer right after the completion layer, once. */
+function withDraft(html) {
+  if (html.includes("projects-draft.js")) return html;
+  return html.replace(COMPLETE_TAG, (tag, indent) => `${tag}\n${indent}${DRAFT_TAG}`);
+}
 
 function spliceBefore(html, closer, block) {
   const idx = html.lastIndexOf(closer);
@@ -84,7 +95,13 @@ function discoverPages() {
 function inject(rel) {
   const file = path.join(ROOT, rel);
   const before = fs.readFileSync(file, "utf8");
-  if (before.includes("projects-complete.css")) return false; // already injected
+  if (before.includes("projects-complete.css")) {
+    const updated = withDraft(before);
+    if (updated === before) return false; // already injected
+    if (!DRY) fs.writeFileSync(file, updated);
+    console.log(`  + draft layer: ${rel}`);
+    return true;
+  }
   // Self-scoping: the layer only runs under body.pro-projects, so don't add
   // tags to any project page that isn't one of the pro wizards.
   // The layer self-gates on body.pro-projects OR the project path, so a page
@@ -103,7 +120,7 @@ function inject(rel) {
     console.error(`  ✗ no </body> in ${rel} — skipped`);
     return false;
   }
-  if (!DRY) fs.writeFileSync(file, after);
+  if (!DRY) fs.writeFileSync(file, withDraft(after));
   console.log(`  + ${rel}`);
   return true;
 }

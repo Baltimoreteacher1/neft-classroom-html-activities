@@ -539,6 +539,51 @@ test("student project save, late-field restore, and JSON backup stay private", a
   expect(outgoing, "student work must not be transmitted by default").toEqual([]);
 });
 
+test("typed answers survive a refresh, start over clears them, and a real save replaces the draft", async ({
+  page,
+}) => {
+  const url = "/math/unit-1/projects/version-a/";
+  const draft = () =>
+    page.evaluate(() => sessionStorage.getItem("nt-project-draft:v1:/math/unit-1/projects/version-a/"));
+  const ready = () =>
+    page.waitForFunction(
+      () =>
+        document.readyState === "complete" &&
+        Boolean((window as unknown as { NeftSaveResume?: { cfg?: unknown } }).NeftSaveResume?.cfg),
+    );
+  await page.goto(url, { waitUntil: "load" });
+  await ready();
+  const level = page.locator('.gold-level-option[data-level="1"]');
+  if (await level.isVisible()) await level.click();
+  // The first answer box is on step 2.
+  const openStep2 = () => page.locator("#stepTrail .step-trail-item").nth(1).click();
+  const field = page.locator("#bus-students");
+  await openStep2();
+  await field.fill("431");
+  await expect.poll(draft).toContain("431");
+
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator(".ntd-bar")).toBeInViewport();
+  await expect(field).toHaveValue("431");
+
+  await page.locator(".ntd-bar button").click();
+  await page.waitForLoadState("load");
+  await ready();
+  await expect(field).not.toHaveValue("431");
+  expect(await draft()).toBeNull();
+
+  await openStep2();
+  await field.fill("502");
+  await expect.poll(draft).toContain("502");
+  await page.evaluate(() =>
+    (
+      window as unknown as { NeftSaveResume: { startNew: (n: string, s: string) => string } }
+    ).NeftSaveResume.startNew("QA Student", "QA"),
+  );
+  await field.fill("613");
+  await expect.poll(draft, "a real save must replace the draft").toBeNull();
+});
+
 test("Publication Studio evidence persists locally and fits a phone viewport", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 760 });
   await page.goto("/math/unit-2/projects/version-b/", { waitUntil: "load" });

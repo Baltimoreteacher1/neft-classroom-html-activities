@@ -409,8 +409,8 @@
         '    <span class="es-text">¡Meta de la Sesión 1 Alcanzada!</span>' +
         "  </h3>" +
         "  <p>" +
-        '    <span class="en-text">You finished your setup and main calculations. Before you leave, get your save code. Next time, enter the code to open your answers and go on to Step 4.</span>' +
-        '    <span class="es-text">Terminaste la preparación y los cálculos principales. Antes de salir, obtén tu código de guardado. La próxima vez, escribe el código para abrir tus respuestas y seguir con el Paso 4.</span>' +
+        '    <span class="en-text">You finished your setup and main calculations. Your answers stay only while this tab is open. Before you leave, get your save code. Next time, enter the code to open your answers and go on to Step 4.</span>' +
+        '    <span class="es-text">Terminaste la preparación y los cálculos principales. Tus respuestas se quedan solo mientras esta pestaña está abierta. Antes de salir, obtén tu código de guardado. La próxima vez, escribe el código para abrir tus respuestas y seguir con el Paso 4.</span>' +
         "  </p>" +
         '  <div class="dc-milestone-actions">' +
         '    <button type="button" class="dc-milestone-savebtn">' +
