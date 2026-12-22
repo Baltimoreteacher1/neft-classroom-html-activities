@@ -935,7 +935,7 @@
                 label: other,
                 correct: false,
                 why: askIndependent
-                  ? tr(`${capit(other)} changes BECAUSE of ${correct}.`, `${capit(other)} cambia A CAUSA de ${correct}.`)
+                  ? tr(`${capit(other)} changes because of something you choose.`, `${capit(other)} cambia a causa de algo que tú eliges.`)
                   : tr(`You choose ${other}; it does not depend on anything.`, `Tú eliges ${other}; no depende de nada.`),
               },
             ]),
@@ -970,17 +970,14 @@
           add(
             `y = x + ${k + b}`,
             tr(
-              `y = x + ${k + b} only works for x = 1. y grows by ${k} EACH step, so multiply x by ${k}.`,
-              `y = x + ${k + b} solo funciona con x = 1. y crece ${k} en CADA paso, así que multiplica x por ${k}.`,
+              `y = x + ${k + b} only works for x = 1. Check how much y grows EACH step.`,
+              `y = x + ${k + b} solo funciona con x = 1. Revisa cuánto crece y en CADA paso.`,
             ),
           );
           if (b > 0)
             add(
               ruleText(k, 0),
-              tr(
-                `${rowCheck(k, 0)} The table starts ${b} higher.`,
-                `${rowCheck(k, 0)} La tabla empieza ${b} más arriba.`,
-              ),
+              rowCheck(k, 0),
             );
           add(ruleText(k + 1, b), rowCheck(k + 1, b));
           add(ruleText(Math.max(2, k - 1), b), rowCheck(Math.max(2, k - 1), b));
@@ -1310,9 +1307,8 @@
           });
         }
 
-        // Help ladder (calm, earned): miss 1 = method hint with no answer;
-        // miss 2 = the worked step with the last value left blank; miss 3 =
-        // the full explanation. A wrong pick never shows the answer early.
+        // Help ladder (calm, earned): miss 1 = method hint with no answer; every
+        // later miss = one concrete step. A miss never shows the answer.
         methodHint(q) {
           switch (q.kind) {
             case "id":
@@ -1340,7 +1336,11 @@
         workedStep(q) {
           const k = this.level.k,
             b = this.level.b;
-          if (q.kind === "rule") return q.explain.split(":")[0] + ".";
+          if (q.kind === "rule")
+            return tr(
+              `Start with x = 2: the table says y = ${2 * k + b}. Put x = 2 into each equation and keep only the ones that give ${2 * k + b}.`,
+              `Empieza con x = 2: la tabla dice y = ${2 * k + b}. Pon x = 2 en cada ecuación y deja solo las que dan ${2 * k + b}.`,
+            );
           if (q.kind === "id") return this.methodHint(q);
           if (q.kind === "reverse")
             return b ? `(${q.plotY} − ${b}) ÷ ${k} = ?` : `${q.plotY} ÷ ${k} = ?`;
@@ -1406,25 +1406,11 @@
         answerWrong(q, why, after) {
           this.streak = 0;
           this.tries = (this.tries || 0) + 1;
-          const left =
-            q.kind === "plot" ? 2 : this.answerBtns.filter((b) => !b.eliminated).length;
           const lead = tr("Not yet — ", "Todavía no: ") + why;
-          let msg;
-          if (this.tries === 1 && left > 1) {
-            msg = `${lead} ${tr("Hint:", "Pista:")} ${this.methodHint(q)}`;
-          } else if (this.tries === 2 && left > 1) {
-            msg = `${lead} ${tr("Try this step:", "Prueba este paso:")} ${this.workedStep(q)}`;
-          } else if (q.kind === "plot") {
-            msg = tr(
-              `Here is how: ${q.explain} Move the beacon to y = ${q.plotY} and place it.`,
-              `Así se hace: ${q.explain} Mueve la baliza a y = ${q.plotY} y colócala.`,
-            );
-          } else {
-            msg = tr(
-              `Here is how: ${q.explain} Tap the matching answer to go on.`,
-              `Así se hace: ${q.explain} Toca la respuesta que coincide para seguir.`,
-            );
-          }
+          const msg =
+            this.tries === 1
+              ? `${lead} ${tr("Hint:", "Pista:")} ${this.methodHint(q)}`
+              : `${lead} ${tr("Try this step:", "Prueba este paso:")} ${this.workedStep(q)}`;
           this.fbText.setColor("#ffcf66").setText(msg);
           this.setSR(msg);
           if (q.kind === "plot")

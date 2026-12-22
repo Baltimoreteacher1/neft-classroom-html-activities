@@ -1444,7 +1444,8 @@
    * @param {any} detail
    */
   function noteFeedback(detail) {
-    if (typeof detail?.correct !== "boolean") return false;
+    // `step`: progress inside a challenge. Only the finished challenge counts.
+    if (typeof detail?.correct !== "boolean" || detail.step === true) return false;
     session.attempts += 1;
     if (fsm.state !== "PLAYING" && fsm.state !== "REWIND/HINT") {
       fsm.transition("PLAYING", "feedback-received");

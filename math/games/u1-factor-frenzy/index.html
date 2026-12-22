@@ -948,12 +948,15 @@
         document.querySelectorAll(".screen").forEach((s) => s.classList.remove("on"));
         $("screen-" + screen).classList.add("on");
       }
-      function flash(msg, cls) {
+      function flash(msg, cls, solved) {
         const f = $("feedback");
         f.textContent = msg;
         f.className = "feedback " + cls;
         srSay(msg);
-        document.dispatchEvent(new CustomEvent("game:feedback", {detail: {correct: cls === "good", message: msg}}));
+        // `step` marks a move inside one number (or a notice): the shared bar must
+        // not count it as a solved challenge, nor as a miss.
+        const step = cls !== "bad" && !solved;
+        document.dispatchEvent(new CustomEvent("game:feedback", {detail: {correct: cls === "good", message: msg, step}}));
       }
 
       // ── Vocab gate ──
@@ -1394,7 +1397,7 @@
             $("hud-score").textContent = S.score;
             SFX.win();
             const form = S.cur.n + " = " + exponentForm(lockedPrimes());
-            flash((helped ? "Here are the exponents: " : "Vault unlocked! ") + form + (helped ? "" : " 🔓✨"), helped ? "" : "good");
+            flash((helped ? "Here are the exponents: " : "Vault unlocked! ") + form + (helped ? "" : " 🔓✨"), helped ? "" : "good", !helped);
             if (!helped && window.GameFX && GameFX.burst) {
               try { GameFX.burst(window.innerWidth / 2, window.innerHeight / 3); } catch(e){}
             }

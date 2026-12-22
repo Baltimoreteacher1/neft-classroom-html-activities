@@ -503,20 +503,19 @@
         return "The bar is 100%. Each tick mark is another 10%.";
       }
       function concreteHint(p, phase) {
-        const half = p.targetPct % 10 ? " and a half" : "";
         if (phase === "value")
           return (
-            "The numbers under the bar now count by " +
+            "Each 10% block is worth " +
             (p.money ? "$" : "") +
             p.tenth +
-            ". Read the number where your shading ends."
+            ". Count your shaded blocks and add that amount once for each one."
           );
         if (p.kind === "decimal")
-          return p.dec + " has " + Math.floor(p.targetPct / 10) + half + " tenths. Each tenth is one 10% block.";
+          return "Start with one tenth: 0.1 is one 10% block. Count how many tenths are in " + p.dec + ".";
         if (p.kind === "percent")
-          return "The numbers under the bar now count by " + p.tenth + ". Find " + p.part + " and shade up to it.";
-        if (p.kind === "sale") return "Start at 100%. Subtract " + p.off + "%. Shade that many percent.";
-        return "Shade " + Math.floor(p.targetPct / 10) + half + " of the 10% blocks.";
+          return "Each 10% block is worth " + p.tenth + ". Shade one block, then keep adding blocks until you reach " + p.part + ".";
+        if (p.kind === "sale") return "Shade the whole bar (100%) first. Then take off one 10% block at a time for the discount.";
+        return "Shade one block: that is 10%. Count up by tens toward " + p.targetPct + "%.";
       }
       const KIND_TIP = {
         part: "Find the part: find 10% first, then count the blocks.",
