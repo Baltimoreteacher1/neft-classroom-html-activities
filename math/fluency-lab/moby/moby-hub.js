@@ -1,4 +1,4 @@
-// EduWonderLab Math Fluency Lab — MobyMax Publisher-Grade Integration 5.0 Hub
+// EduWonderLab Math Fluency Lab — diagnostic, skill practice and teacher hub
 // Seamlessly coordinates Quests, Fact Fluency, Intervention, Strategy Theater, and Teacher Diagnostics.
 import { t } from "../i18n.js";
 import { findSkill, skillKey, localDay } from "../tutor-engine.js";
@@ -129,9 +129,9 @@ export function mountMobyTeacherPanel(host, { tutor, now = Date.now() }) {
     </tr>`).join("");
 
   host.innerHTML = `
-    <section class="mby-teacher-section" aria-label="${escapeHtml(t("Diagnostic & Intervention Toolkit"))}" style="margin:2rem 0;padding:1.5rem;background:#ffffff;border-radius:12px;border:1px solid #cbd5e1;">
+    <section class="mby-teacher-section" tabindex="0" aria-label="${escapeHtml(t("Diagnostic & Intervention Toolkit"))}" style="margin:2rem 0;padding:1.5rem;background:#ffffff;border-radius:12px;border:1px solid #cbd5e1;">
       <div style="margin-bottom:1rem;">
-        <h3 style="margin:0;font-size:1.375rem;font-weight:700;color:#0f172a;">📊 ${escapeHtml(t("MobyMax Publisher-Grade Diagnostic & Intervention"))}</h3>
+        <h3 style="margin:0;font-size:1.375rem;font-weight:700;color:#0f172a;">📊 ${escapeHtml(t("Diagnostic and skill practice"))}</h3>
         <p style="margin:0.25rem 0 0;font-size:0.875rem;color:#64748b;font-style:italic;">${escapeHtml(summary.disclosure)}</p>
       </div>
       <div style="display:flex;gap:1.5rem;margin-bottom:1.25rem;padding:0.75rem 1rem;background:#f8fafc;border-radius:8px;">
@@ -140,7 +140,7 @@ export function mountMobyTeacherPanel(host, { tutor, now = Date.now() }) {
         <span><strong>${summary.totals.retentionDue}</strong> ${escapeHtml(t("retention checks due"))}</span>
         <span><strong>${summary.totals.needsTeacher}</strong> ${escapeHtml(t("need teacher"))}</span>
       </div>
-      <div style="overflow-x:auto;">
+      <div style="overflow-x:auto;" tabindex="0" role="group" aria-label="${escapeHtml(t("Diagnostic & Intervention Toolkit"))}">
         <table style="width:100%;border-collapse:collapse;text-align:left;font-size:0.875rem;">
           <thead>
             <tr style="border-bottom:2px solid #cbd5e1;background:#f8fafc;">

@@ -10,6 +10,13 @@ import { columnSpec } from "./vertical-columns.js";
 const NUM = String.raw`\d+(?:\.\d+)?`;
 const FRAC = String.raw`-?\(?-?\d+(?:\s+\d+)?\s*\/\s*\d+\)?`;
 
+/** The fraction-division lab draws positive terms from 1 to KCF_MAX only. */
+export const KCF_MAX = 24;
+export const kcfSupports = (...terms) =>
+  terms.every((v) => Number.isInteger(v) && v >= 1 && v <= KCF_MAX);
+// The tape diagram draws one box per unit; a ratio term past this has no honest tape.
+const TAPE_MAX = 8;
+
 /** The bare problem text: `item.expr` for story problems, else the question. ASCII operators, no thousands commas. */
 export function bareText(item) {
   const raw = typeof item === "string" ? item : (item?.expr ?? item?.question ?? "");
@@ -247,23 +254,20 @@ export function drawerSeed(item) {
   if (p.kind === "fractions" && p.parts.length) {
     const [f, g] = p.parts;
     seed.denominators = [...new Set(p.parts.map((x) => x.d))].filter((d) => d <= 16);
-    if (f.d <= 12) seed.pizza = { slices: f.d, shaded: Math.min(f.d, Math.max(0, f.n)) };
-    seed.tool = p.op === "+" || p.op === "-" ? "pizza" : "fractions";
+    // A negative fraction has no pizza: "0/8 Eaten" would be a different number.
+    if (f.d <= 12 && f.n >= 0) seed.pizza = { slices: f.d, shaded: Math.min(f.d, f.n) };
+    seed.tool = (p.op === "+" || p.op === "-") && seed.pizza ? "pizza" : "fractions";
     if (!f || (g && p.op === "*")) seed.tool = "fractions";
-    if (p.op === "÷" && f && g) {
+    if (p.op === "÷" && f && g && kcfSupports(f.n, f.d, g.n, g.d)) {
       seed.tool = "kcfLab";
       seed.kcfLab = { a: f.n, b: f.d, c: g.n, d: g.d };
-      seed.tools = ["kcfLab", "fractions", "tape"];
     }
   }
   if (p.kind === "fractionOf") {
     seed.denominators = [p.fraction.d].filter((d) => d <= 16);
-    if (p.fraction.d <= 12)
-      seed.pizza = {
-        slices: p.fraction.d,
-        shaded: Math.min(p.fraction.d, Math.max(0, p.fraction.n)),
-      };
-    seed.tool = "pizza";
+    if (p.fraction.d <= 12 && p.fraction.n >= 0)
+      seed.pizza = { slices: p.fraction.d, shaded: Math.min(p.fraction.d, p.fraction.n) };
+    seed.tool = seed.pizza ? "pizza" : "fractions";
   }
   if (p.kind === "equivalent") {
     seed.denominators = [p.d].filter((d) => d <= 16);
@@ -274,7 +278,9 @@ export function drawerSeed(item) {
     seed.tool = "balance";
   }
   if (p.kind === "ratio" && p.a && p.b) {
-    seed.tape = { a: Math.min(8, Math.max(1, p.a)), b: Math.min(8, Math.max(1, p.b)) };
+    // Clamping 2 : 12 to 2 : 8 would draw a different ratio, so the tape is left out instead.
+    if ([p.a, p.b].every((v) => Number.isInteger(v) && v >= 1 && v <= TAPE_MAX))
+      seed.tape = { a: p.a, b: p.b };
     seed.rateLine = { a: p.a, b: p.b, labelA: "Part A", labelB: "Part B" };
     seed.tool = "doublenumberline";
   }

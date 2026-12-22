@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { ALL_SKILLS } from "./problem-bank.js";
-import { emptyTutor, findSkill, prerequisiteGraph, recordAnswer, sanitizeTutor, skillKey, withSkillEdges } from "./tutor-engine.js";
+import { emptyTutor, findSkill, FOUNDATIONS, prerequisiteGraph, recordAnswer, sanitizeTutor, skillKey, withSkillEdges } from "./tutor-engine.js";
 
 const skill = findSkill("3:mul-6-9");
 assert.ok(skill, "test skill exists");
@@ -65,6 +65,22 @@ for (const node of ALL_SKILLS) {
     assert.ok(prerequisiteGraph[prerequisite]?.enrichmentSkills.includes(key), `${prerequisite} points forward to ${key}`);
   }
 }
+// A mistyped key would be dropped without a word by explicitPrerequisites, so check the table itself.
+for (const [key, list] of Object.entries(FOUNDATIONS)) {
+  for (const id of [key, ...list]) assert.ok(findSkill(id), `${key}: ${id} is not a skill`);
+}
+const visited = new Set();
+const walk = (key, path) => {
+  assert.ok(!path.includes(key), `prerequisite cycle: ${[...path, key].join(" > ")}`);
+  if (visited.has(key)) return;
+  for (const previous of prerequisiteGraph[key].prerequisiteSkills) {
+    assert.ok(findSkill(previous).grade <= findSkill(key).grade, `${key} requires a higher grade: ${previous}`);
+    walk(previous, [...path, key]);
+  }
+  visited.add(key);
+};
+for (const node of ALL_SKILLS) walk(skillKey(node), []);
+
 assert.equal(skill.prerequisiteSkills, undefined, "the imported skill catalog stays immutable");
 assert.ok(prerequisiteGraph["3:mul-6-9"].prerequisiteSkills.includes("3:mul-0-5"));
 assert.ok(prerequisiteGraph["3:mul-0-5"].enrichmentSkills.includes("3:mul-6-9"));

@@ -41,21 +41,30 @@ export function factsReport(grade, tutor = null) {
   return { app: APP, version: 1, grade, savedOn: localDay(), tricky, known, skills, strategies: loadRewards().strategies };
 }
 
+// A report file is untrusted: a count is a whole number in a sane range, and one learner names each item once.
+const count = (value) => Math.min(Math.max(Math.trunc(Number(value)) || 0, 0), 100000);
+const uniqueByKey = (entries, valid) => [
+  ...new Map(
+    (Array.isArray(entries) ? entries : [])
+      .filter((entry) => typeof entry?.key === "string" && valid(entry.key))
+      .map((entry) => [entry.key, entry]),
+  ).values(),
+];
+
 export function parseFactsReport(value) {
   if (!value || value.app !== APP || value.version !== 1) return null;
-  const tricky = (Array.isArray(value.tricky) ? value.tricky : [])
-    .filter((entry) => /^(add|mul):\d{1,3}:\d{1,3}$/.test(entry?.key))
+  const tricky = uniqueByKey(value.tricky, (key) => /^(add|mul):\d{1,3}:\d{1,3}$/.test(key))
     .slice(0, 400)
-    .map((entry) => ({ key: entry.key, right: Number(entry.right) || 0, missed: Number(entry.missed) || 0 }));
+    .map((entry) => ({ key: entry.key, right: count(entry.right), missed: count(entry.missed) }));
   const strategies = {};
   for (const id of Object.keys(STRATEGIES)) if (Number(value.strategies?.[id]) > 0) strategies[id] = Math.min(Number(value.strategies[id]), 100000);
   const savedOn = /^\d{4}-\d{2}-\d{2}$/.test(value.savedOn) ? value.savedOn : "";
   // Reports saved before skills were added have none; they still count for facts.
-  const skills = (Array.isArray(value.skills) ? value.skills : [])
-    .filter((entry) => SKILL_KEY.test(entry?.key) && ["stuck", "growing", "secure"].includes(entry.status))
+  const skills = uniqueByKey(value.skills, (key) => SKILL_KEY.test(key))
+    .filter((entry) => ["stuck", "growing", "secure"].includes(entry.status))
     .slice(0, 20)
     .map((entry) => ({ key: entry.key, status: entry.status }));
-  return { grade: Number(value.grade) || 0, savedOn, tricky, known: Number(value.known) || 0, skills, strategies };
+  return { grade: Number(value.grade) || 0, savedOn, tricky, known: count(value.known), skills, strategies };
 }
 
 export function summarizeReports(reports) {

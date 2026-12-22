@@ -52,8 +52,11 @@ function explain(ctx) {
   const key = n.answer;
   const values = [...new Set(wrongValues(key).map((v) => qs(v)).filter((v) => v !== qs(key)))].slice(0, 2);
   while (values.length < 2) values.push(String(Number(qs(key)) + 10 + values.length));
+  const q = ctx.skill.id === "slope" // two points alone do not say what to find
+    ? bi(`Which value is the slope through the points ${n.shown}?`, `¿Qué valor es la pendiente de la recta que pasa por los puntos ${n.shownEs}?`)
+    : bi(`Which value matches ${n.shown}?`, `¿Qué valor corresponde a ${n.shownEs || n.shown}?`);
   return {
-    q: bi(`Which value matches ${n.shown}?`, `¿Qué valor corresponde a ${n.shownEs || n.shown}?`),
+    q,
     form: "choice", answer: qs(key), options: values.map((v, i) => ({ text: v, why: i ? "used the reciprocal or opposite sign" : "made a one-unit error" })),
     check: [{ kind: "expr", expr: n.expr, role: "answer" }],
     steps: [`Identify the operation represented by the notation.`, `Apply the rule and check the result.`, `The value is ${qs(key)}.`],

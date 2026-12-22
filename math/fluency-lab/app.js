@@ -43,7 +43,9 @@ import { GAMES, mountGames } from "./games.js";
 import { getLang, setLang, t, translatePage } from "./i18n.js";
 import { mistakeCategoryLabel } from "./mistake-notes.js";
 import { runFluencySelfTest } from "./fluency-diagnostics.js";
-import { decodeMasteryReceipt, makeMasteryReceipt, classifyMisconception, aggregateClassHeatmap, makeReceiptQRSVG } from "./mastery-receipts.js";
+import { aggregateClassHeatmap, decodeReceiptBatch, makeMasteryReceipt, makeReceiptQRSVG, MAX_BATCH_RECEIPTS, MIN_RECEIPTS_FOR_SUGGESTION, receiptIdFor } from "./mastery-receipts.js";
+import { mountTableKit } from "./table-kit.js";
+import { balanceEquation, wholeFraction, wholeOperation } from "./operation-shape.js";
 import { CRADecompositionEngine, parseProblemFact } from "./CRADecompositionEngine.js";
 import { renderNumberTalkBoard } from "./number-talk-board.js";
 import { mountWriting } from "./writing-studio.js";
@@ -126,7 +128,6 @@ import {
   renderTriRepBench,
   renderSocraticCounterexample,
   renderTactileExpressionDecomposer,
-  renderTomorrowTableKit,
 } from "./fluency-2-innovations.js";
 import {
   LAB_TRANSITIONS,
@@ -1578,7 +1579,7 @@ const LEITNER_KEY = "fluency_leitner_v1";
 
 function getLeitnerData() {
   try {
-    return JSON.parse(localStorage.getItem(LEITNER_KEY) || "{}");
+    return JSON.parse(localStorage.getItem(profileKey(LEITNER_KEY, activeProfile)) || "{}");
   } catch {
     return {};
   }
@@ -1586,7 +1587,7 @@ function getLeitnerData() {
 
 function saveLeitnerData(data) {
   try {
-    localStorage.setItem(LEITNER_KEY, JSON.stringify(data));
+    localStorage.setItem(profileKey(LEITNER_KEY, activeProfile), JSON.stringify(data));
   } catch (e) {
     console.warn("Could not save Leitner data", e);
   }
@@ -2332,52 +2333,24 @@ function printStationTentCards() {
 }
 
 function printSmallGroupCoachingCueSheet() {
-  const s = state.skill || { title: "Target Math Concept", grade: state.grade || 1, strand: "Core Number", learn: { rule: "Maintain mathematical balance and invert operations." } };
+  const s = state.skill;
+  if (!s?.learn) { announce(t("Open a skill first, then print its coaching sheet.")); return; }
+  const box = "border:1.5px solid #475569; border-radius:8px; padding:0.12in";
+  const list = (lines) => `<ul style="margin:0; padding-left:0.18in; font-size:10pt; line-height:1.5">${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>`;
   printHtml(`
     <article class="tpt-print-page">
       <div class="tpt-header-row">
         <div>
-          <h1>📋 Teacher Small Group Coaching Cue Sheet</h1>
-          <p style="margin:2px 0 0; font-size:10pt; color:#475569">Skill: <strong>${escapeHtml(s.title)}</strong> (Grade ${s.grade} · ${escapeHtml(s.strand)})</p>
+          <h1>${escapeHtml(t("Small-group coaching sheet"))}</h1>
+          <p style="margin:2px 0 0; font-size:10pt; color:#475569"><strong>${escapeHtml(s.title)}</strong> · ${escapeHtml(t("Grade {grade}", { grade: s.grade === 0 ? "K" : s.grade }))} · ${escapeHtml(s.standard)}</p>
         </div>
-        <div style="font-size:9pt; font-weight:700">EduWonderLab Tier 2 Guided Math</div>
       </div>
-
       <div style="display:flex; flex-direction:column; gap:0.15in">
-        <div style="border:1.5px solid #0f172a; border-radius:8px; padding:0.12in">
-          <h3 style="margin:0 0 4px; font-size:11pt; color:#1e3a8a">🎯 Target Concept &amp; Standard</h3>
-          <p style="margin:0; font-size:10pt">Rule: “${escapeHtml(s.learn?.rule || "Model the mathematical structure and isolate unknowns using inverses.")}”</p>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.15in">
-          <div style="border:1.5px solid #b91c1c; border-radius:8px; padding:0.12in; background:#fef2f2">
-            <h3 style="margin:0 0 6px; font-size:11pt; color:#991b1b">⚠️ Common Student Misconceptions</h3>
-            <ul style="margin:0; padding-left:0.15in; font-size:9pt; line-height:1.5; color:#7f1d1d">
-              <li>Applies the operation to only one side of the equation.</li>
-              <li>Treats subtracting a negative as regular subtraction.</li>
-              <li>Adds denominators together when adding fractions.</li>
-              <li>Rushes without sketching visual landmarks first.</li>
-            </ul>
-          </div>
-          <div style="border:1.5px solid #15803d; border-radius:8px; padding:0.12in; background:#f0fdf4">
-            <h3 style="margin:0 0 6px; font-size:11pt; color:#166534">🗣️ Scaffolded Teacher Prompting Stems</h3>
-            <ul style="margin:0; padding-left:0.15in; font-size:9pt; line-height:1.5; color:#14532d">
-              <li><em>“What is this problem actually asking us to find?”</em></li>
-              <li><em>“If we take away 3 from the left pan, what happens to the right?”</em></li>
-              <li><em>“Can you show me that with two-color counter chips?”</em></li>
-              <li><em>“How can you prove your answer makes sense?”</em></li>
-            </ul>
-          </div>
-        </div>
-
-        <div style="border:1.5px solid #475569; border-radius:8px; padding:0.12in">
-          <h3 style="margin:0 0 6px; font-size:11pt">♿ Differentiation &amp; Accommodations</h3>
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.1in; font-size:8.5pt">
-            <div><strong>ESOL/ELL:</strong> Provide the bilingual Spanish flashcard and visual SVG printout.</div>
-            <div><strong>IEP/504:</strong> Reduce task to 3 problems with dry-erase recording mat.</div>
-            <div><strong>Challenge/GT:</strong> Have student create an error-analysis puzzle for peers.</div>
-          </div>
-        </div>
+        <div style="${box}"><h3 style="margin:0 0 4px; font-size:11pt">${escapeHtml(t("Key idea"))}</h3><p style="margin:0; font-size:10pt">${escapeHtml(s.learn.rule)}</p></div>
+        <div style="${box}"><h3 style="margin:0 0 4px; font-size:11pt">${escapeHtml(t("Worked example"))}</h3><p style="margin:0 0 4px; font-size:10pt">${escapeHtml(s.learn.example)}</p>${list(s.learn.steps)}</div>
+        <div style="${box}"><h3 style="margin:0 0 4px; font-size:11pt">${escapeHtml(t("Watch for"))}</h3><p style="margin:0; font-size:10pt">${escapeHtml(s.learn.watch)}</p></div>
+        <div style="${box}"><h3 style="margin:0 0 4px; font-size:11pt">${escapeHtml(t("Questions to ask"))}</h3>${list([t("What is the question asking you to find?"), t("Can you show it with a drawing or objects?"), t("How do you know your answer makes sense?")])}</div>
+        <p style="margin:0; font-size:9pt">${escapeHtml(t("Follow each learner’s documented supports and accommodations."))}</p>
       </div>
     </article>
   `);
@@ -5837,8 +5810,9 @@ const InteractiveSolver = {
       if (spec && spec.terms.some((x) => x.replace(".", "").length >= 2)) return true;
     }
 
-    // Fraction division: Keep, Change, Flip
-    if (/(\d+)\/(\d+)\s*[×*÷/]\s*(\d+)\/(\d+)/.test(q)) return true;
+    // Fraction division: Keep, Change, Flip. The tools have no signs, so a negative fraction gets none.
+    const pair = wholeFraction(item);
+    if (pair?.d && (pair.op === "×" || pair.op === "÷")) return true;
 
     // Multi-digit whole-number multiplication (partial products).
     const product = plainProduct(q);
@@ -5983,13 +5957,9 @@ const InteractiveSolver = {
     }
 
     // 4. Fractions (Multiplication or Division)
-    const fracMatch = q.match(/(\d+)\/(\d+)\s*([×*÷/])\s*(\d+)\/(\d+)/);
-    if (fracMatch) {
-      const a = Number(fracMatch[1]);
-      const b = Number(fracMatch[2]);
-      const op = fracMatch[3] === "÷" || fracMatch[3] === "/" ? "÷" : "×";
-      const c = Number(fracMatch[4]);
-      const d = Number(fracMatch[5]);
+    const pair = wholeFraction(item);
+    if (pair?.d && (pair.op === "×" || pair.op === "÷")) {
+      const { a, b, op, c, d } = pair;
 
       if (op === "÷") {
         container.innerHTML = `
@@ -5998,7 +5968,7 @@ const InteractiveSolver = {
             <span class="solver-hint-tag">Keep · Change · Flip with Visual Measurement &amp; Multiplicative Inverse</span>
           </div>
           <div class="solver-kcf-mount-point">
-            ${renderKCFStudio({ a, b, c, d })}
+            ${renderKCFStudio({ a, b, c, d, locked: !state.itemDone })}
           </div>
         `;
         const mountSlot = container.querySelector(".solver-kcf-mount-point");
@@ -6593,12 +6563,7 @@ function renderMultiStrategyComparison(item) {
   let stratBDesc = "Use an interactive representation (number line, array grid, or chips) to prove the result.";
   let stratBMath = "Verify with visual model";
 
-  const mulMatch = q.match(/(\d+)\s*[×*]\s*(\d+)/);
-  const divMatch = q.match(/(\d+)\s*[÷/]\s*(\d+)/);
-  const addMatch = q.match(/(\d+)\s*[+]\s*(\d+)/);
-  const subMatch = q.match(/(\d+)\s*[−\-]\s*(\d+)/);
-  const fracMatch = q.match(/(\d+)\/(\d+)\s*([+−\-])\s*(\d+)\/(\d+)/);
-  const intMatch = q.match(/(-?\d+)\s*([+−\-])\s*(-?\d+)/);
+  const { mulMatch, divMatch, addMatch, subMatch, fracMatch, intMatch } = operationMatches(item);
   const eqMatch = q.match(/([a-zA-Z]|\?|\bx\b)\s*([+−\-×÷=])/);
 
   if (mulMatch) {
@@ -6623,7 +6588,9 @@ function renderMultiStrategyComparison(item) {
     stratAName = "Think Multiplication Backwards";
     stratAIcon = "🧠";
     stratADesc = `Ask: What factor times ${b} equals ${a}?`;
-    stratAMath = `${a} ÷ ${b} = ? ➔ ${b} × ? = ${a} ➔ ? = ${b > 0 ? Math.floor(a / b) : 0}`;
+    stratAMath = a % b
+      ? `${a} ÷ ${b} = ${Math.floor(a / b)} R ${a % b} ➔ ${b} × ${Math.floor(a / b)} + ${a % b} = ${a}`
+      : `${a} ÷ ${b} = ? ➔ ${b} × ? = ${a} ➔ ? = ${a / b}`;
 
     stratBName = "Standard Algorithm Cycle";
     stratBIcon = "➗";
@@ -6708,6 +6675,25 @@ function renderMultiStrategyComparison(item) {
   `;
 }
 
+// The shapes the explanation cards read, filled only when the whole problem is that shape (operation-shape.js).
+function operationMatches(item) {
+  const whole = wholeOperation(item);
+  const signed = wholeOperation(item, { signed: true });
+  const pair = wholeFraction(item);
+  const of = (op) => (whole?.op === op ? ["", whole.a, whole.b] : null);
+  const addsFractions = pair?.d && (pair.op === "+" || pair.op === "-");
+  return {
+    mulMatch: of("×"),
+    divMatch: of("÷"),
+    addMatch: of("+"),
+    subMatch: of("-"),
+    intMatch: signed && (signed.op === "+" || signed.op === "-") ? ["", signed.a, signed.op, signed.b] : null,
+    fracMatch: addsFractions ? ["", pair.a, pair.b, pair.op, pair.c, pair.d] : null,
+    addSubFrac: addsFractions ? ["", pair.a, pair.b, pair.op, pair.c, pair.d] : null,
+    divFrac: pair?.op === "÷" ? ["", pair.a, pair.b, pair.c, ...(pair.d ? [pair.d] : [])] : null,
+  };
+}
+
 function renderStudentFriendlyExplanation(item, copy) {
   if (!item) return `<p>${escapeHtml(copy)}</p>`;
   // Before the answer is earned, only capped steps and the model-with-my-numbers button show (live-help.js).
@@ -6719,13 +6705,7 @@ function renderStudentFriendlyExplanation(item, copy) {
   let suggestedTool = null;
   let toolLabel = "";
 
-  const divFrac = q.match(/(\d+)\/(\d+)\s*[÷/]\s*(\d+)\/(\d+)/) || q.match(/(\d+)\/(\d+)\s*[÷/]\s*(\d+)/);
-  const addSubFrac = q.match(/(\d+)\/(\d+)\s*([+−\-])\s*(\d+)\/(\d+)/);
-  const mulMatch = q.match(/(\d+)\s*[×*]\s*(\d+)/) || (item.skill?.op === "mul" || item.skill?.strand === "Multiplication" ? q.match(/(\d+)[^\d]+(\d+)/) : null);
-  const divMatch = q.match(/(\d+)\s*[÷/]\s*(\d+)/) || (item.skill?.op === "div" || item.skill?.strand === "Division" ? q.match(/(\d+)[^\d]+(\d+)/) : null);
-  const addMatch = q.match(/(\d+)\s*[+]\s*(\d+)/) || (item.skill?.op === "add" || item.skill?.strand === "Addition" ? q.match(/(\d+)[^\d]+(\d+)/) : null);
-  const subMatch = q.match(/(\d+)\s*[−\-]\s*(\d+)/) || (item.skill?.op === "sub" || item.skill?.strand === "Subtraction" ? q.match(/(\d+)[^\d]+(\d+)/) : null);
-  const intMatch = q.match(/(-?\d+)\s*([+−\-])\s*(-?\d+)/);
+  const { divFrac, addSubFrac, mulMatch, divMatch, addMatch, subMatch, intMatch } = operationMatches(item);
   const eqMatch = q.match(/([a-zA-Z]|\?|\b[xy]\b)\s*([+−\-×÷=])/);
   const isDecimal = /\d+\.\d+/.test(q);
   const isTensOnes = /tens|ones|place value|digit in the/i.test(q);
@@ -6769,6 +6749,38 @@ function renderStudentFriendlyExplanation(item, copy) {
         </div>
       </div>
     `;
+  } else if (isAbs) {
+    const absValMatch = q.match(/\|(-?\d+)\|/);
+    const n = absValMatch ? Number(absValMatch[1]) : -8;
+    goal = "Absolute value is a number's distance from zero on the number line. Distance is never negative!";
+    tip = "Think of counting steps from zero: whether you walk left or right, each step is positive distance!";
+    suggestedTool = "numberline";
+    toolLabel = "Number Line";
+
+    visualWidget = `
+      <div class="expl-interactive-widget" data-widget-type="absolute-value">
+        <div class="expl-widget-header">
+          <span class="expl-widget-title">📏 Number Line Absolute Value: Distance from Zero</span>
+          <button type="button" class="expl-speak-btn" data-speak-expl="true" aria-label="Listen to explanation">🔊 Listen</button>
+        </div>
+        <div class="expl-action-bar" role="tablist">
+          <button type="button" class="expl-action-btn is-active" data-expl-abs="dist" data-n="${n}">📏 Distance from 0</button>
+          <button type="button" class="expl-action-btn" data-expl-abs="opposite" data-n="${n}">🔄 Opposite Numbers</button>
+          <button type="button" class="expl-action-btn" data-expl-abs="positive" data-n="${n}">➕ Always Nonnegative</button>
+        </div>
+        <div class="expl-visual-stage">
+          ${renderModel({
+            type: "numberline",
+            start: n,
+            jumps: [-n],
+            caption: `|${n}| is ${Math.abs(n)} units from zero on the number line`,
+          })}
+        </div>
+        <div class="expl-caption-box" role="status">
+          <strong>Distance from Zero:</strong> |${n}| counts the distance from ${n} to 0. Since distance is always positive or zero, |${n}| = ${Math.abs(n)}.
+        </div>
+      </div>
+    `;
   } else if (isCoord && !isPercent) {
     const ptMatch = [...q.matchAll(/\((-?\d+),\s*(-?\d+)\)/g)];
     const p1x = ptMatch[0] ? Number(ptMatch[0][1]) : 3;
@@ -6807,38 +6819,6 @@ function renderStudentFriendlyExplanation(item, copy) {
         </div>
         <div class="expl-caption-box" role="status">
           <strong>Interactive Coordinate Model:</strong> Drag the points, toggle axis distances, or reflect across axes! The distance from (${p1x}, ${p1y}) to the y-axis is |x| = |${p1x}| = ${Math.abs(p1x)} units, and to the x-axis is |y| = |${p1y}| = ${Math.abs(p1y)} units.
-        </div>
-      </div>
-    `;
-  } else if (isAbs) {
-    const absValMatch = q.match(/\|(-?\d+)\|/);
-    const n = absValMatch ? Number(absValMatch[1]) : -8;
-    goal = "Absolute value is a number's distance from zero on the number line. Distance is never negative!";
-    tip = "Think of counting steps from zero: whether you walk left or right, each step is positive distance!";
-    suggestedTool = "numberline";
-    toolLabel = "Number Line";
-
-    visualWidget = `
-      <div class="expl-interactive-widget" data-widget-type="absolute-value">
-        <div class="expl-widget-header">
-          <span class="expl-widget-title">📏 Number Line Absolute Value: Distance from Zero</span>
-          <button type="button" class="expl-speak-btn" data-speak-expl="true" aria-label="Listen to explanation">🔊 Listen</button>
-        </div>
-        <div class="expl-action-bar" role="tablist">
-          <button type="button" class="expl-action-btn is-active" data-expl-abs="dist" data-n="${n}">📏 Distance from 0</button>
-          <button type="button" class="expl-action-btn" data-expl-abs="opposite" data-n="${n}">🔄 Opposite Numbers</button>
-          <button type="button" class="expl-action-btn" data-expl-abs="positive" data-n="${n}">➕ Always Nonnegative</button>
-        </div>
-        <div class="expl-visual-stage">
-          ${renderModel({
-            type: "numberline",
-            start: n,
-            jumps: [-n],
-            caption: `|${n}| is ${Math.abs(n)} units from zero on the number line`,
-          })}
-        </div>
-        <div class="expl-caption-box" role="status">
-          <strong>Distance from Zero:</strong> |${n}| counts the distance from ${n} to 0. Since distance is always positive or zero, |${n}| = ${Math.abs(n)}.
         </div>
       </div>
     `;
@@ -7103,7 +7083,7 @@ function renderStudentFriendlyExplanation(item, copy) {
         <div class="expl-caption-box" role="status">
           <strong>Keep Balanced:</strong> Whatever you remove from the left pan, remove the exact same amount from the right pan to keep the scale level!
         </div>
-        ${renderPhysicsBalance({ coeff: 2, constant: 6, rightTotal: 14 })}
+        ${balanceEquation(item) ? renderPhysicsBalance(balanceEquation(item)) : ""}
       </div>
     `;
   } else if (isPercent || /ratio|rate|per hour/i.test(q)) {
@@ -7127,14 +7107,14 @@ function renderStudentFriendlyExplanation(item, copy) {
         <div class="expl-visual-stage">
           <div class="expl-pct-track-wrap">
             <div class="expl-pct-track">
-              <div class="expl-pct-fill" style="width: 50%"></div>
+              <div class="expl-pct-fill" style="width: 100%"></div>
             </div>
             <div class="expl-pct-ticks">
-              <span>0%</span>
-              <span>10%</span>
-              <span>25%</span>
-              <span>50%</span>
-              <span>100%</span>
+              <span style="left:0">0%</span>
+              <span style="left:10%">10%</span>
+              <span style="left:25%">25%</span>
+              <span style="left:50%">50%</span>
+              <span style="left:100%">100%</span>
             </div>
           </div>
         </div>
@@ -7619,7 +7599,7 @@ function submitAnswer(value) {
       els.nextButton.hidden = false;
       chime("win");
       if (state.session) {
-        state.session.revised = (state.session.revised || 0) + 1;
+        state.session.fixed = (state.session.fixed || 0) + 1;
         updateSessionHeader();
       }
       sendFeedback("revise-right");
@@ -7887,12 +7867,7 @@ function updateSkillRecord(skill, correct, mode) {
 
 function generateTransferChallenge(item) {
   if (!item) return null;
-  const q = String(item.expr || item.question || "").replaceAll(",", "");
-
-  const mulMatch = q.match(/(\d+)\s*[×*]\s*(\d+)/);
-  const divMatch = q.match(/(\d+)\s*[÷/]\s*(\d+)/);
-  const addSubFrac = q.match(/(\d+)\/(\d+)\s*([+−\-])\s*(\d+)\/(\d+)/);
-  const intMatch = q.match(/(-?\d+)\s*([+−\-])\s*(-?\d+)/);
+  const { mulMatch, divMatch, addSubFrac, intMatch } = operationMatches(item);
 
   if (mulMatch) {
     const a = Number(mulMatch[1]);
@@ -7909,10 +7884,10 @@ function generateTransferChallenge(item) {
     };
   }
 
-  if (divMatch) {
+  if (divMatch && divMatch[1] % divMatch[2] === 0) {
     const a = Number(divMatch[1]);
     const b = Number(divMatch[2]);
-    const quot = b > 0 ? a / b : 1;
+    const quot = a / b;
     return {
       title: "Fair Sharing Transfer",
       scenario: `Which model shows the meaning of ${a} ÷ ${b} = ${quot}?`,
@@ -7937,7 +7912,7 @@ function generateTransferChallenge(item) {
     };
   }
 
-  if (intMatch && (q.includes("-") || q.includes("−"))) {
+  if (intMatch && (intMatch[1] < 0 || intMatch[3] < 0)) {
     return {
       title: "Elevation & Temperature Transfer",
       scenario: `A diver starts at ${intMatch[1]} meters and changes position. What does a negative number mean here?`,
@@ -8245,8 +8220,8 @@ function finishSession() {
             ? "Guided practice complete"
             : "Practice complete";
   els.summaryCopy.textContent =
-    (session.revised || 0) > 0
-      ? t("You revised {n} original answer(s) with support. Fresh-problem accuracy is calculated separately.", { n: session.revised })
+    (session.revised || 0) + (session.fixed || 0) > 0
+      ? t("You revised {n} original answer(s) with support. Fresh-problem accuracy is calculated separately.", { n: (session.revised || 0) + (session.fixed || 0) })
       : session.mode === "guided"
       ? "You worked through five coached examples. Continue to Practice 10 when the steps feel familiar, or repeat this guided set."
       : streakComplete(session)
@@ -8291,8 +8266,8 @@ function finishSession() {
   }
   state.tutor.sessions.push({ at: Date.now(), grade: state.grade, mode: session.mode, answered: session.answered, correct: session.independentCorrect });
   state.tutor.sessions = state.tutor.sessions.slice(-60);
-  els.summaryStats.innerHTML = `<div><strong>${session.correct}</strong><span>solved</span></div><div><strong>${session.answered}</strong><span>completed</span></div><div><strong>${session.independentCorrect}</strong><span>without help on first try</span></div>${(session.revised || 0) ? `<div class="revised-stat"><strong>${session.revised}</strong><span>revised with support</span></div>` : ""}`;
-  els.summaryStats.classList.toggle("has-revisions", (session.revised || 0) > 0);
+  els.summaryStats.innerHTML = `<div><strong>${session.correct}</strong><span>solved</span></div><div><strong>${session.answered}</strong><span>completed</span></div><div><strong>${session.independentCorrect}</strong><span>without help on first try</span></div>${(session.revised || 0) + (session.fixed || 0) ? `<div class="revised-stat"><strong>${(session.revised || 0) + (session.fixed || 0)}</strong><span>revised with support</span></div>` : ""}`;
+  els.summaryStats.classList.toggle("has-revisions", (session.revised || 0) + (session.fixed || 0) > 0);
   renderSummaryTrail(session);
   if (session.unitSummary) els.summaryStats.innerHTML = session.unitSummary.map((row) => `<div data-unit-skill="${escapeHtml(row.key)}" data-confirmed="${row.confirmed}"><strong>${row.right}/${row.total}</strong><span>${escapeHtml(unitCheckSkillTitle(row.key))}: ${escapeHtml(row.confirmed ? t("Confirmed") : t("Not confirmed yet"))}</span></div>`).join("");
   const receiptHost = document.querySelector("#mastery-receipt");
@@ -8547,13 +8522,15 @@ function openHubView(view) {
       els.teacher.insertBefore(kitHost, document.querySelector("#teacher-4"));
     }
     if (kitHost) {
-      kitHost.innerHTML = renderTomorrowTableKit({
+      mountTableKit(kitHost, {
         grade: state.grade,
-        skills: getGrade(state.grade).skills,
-        learnerRecords: profiles().ids.map((id) => ({
+        learners: profiles().ids.map((id) => ({
           id,
+          label: `${t("Learner")} ${id + 1} · ${PROFILE_NAMES[id]}`,
           tutor: sanitizeTutor(readLocal(profileKey(TUTOR_KEY, id), emptyTutor())),
         })),
+        onPrint: printHtml,
+        announce,
       });
     }
     import("./moby/moby-hub.js").then((hub) => {
@@ -9027,7 +9004,7 @@ function renderActiveBugHunt() {
         ? t("Now enter the corrected answer.")
         : t("Bug Crushed! You found the flawed step and repaired the result."));
   return `<section class="bug-hunt-challenge" aria-labelledby="bug-hunt-title" style="margin:1.25rem 0;padding:1.25rem;border:2px solid #0f766e;border-radius:14px;background:#f0fdfa">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap"><div><p class="section-label">${t("ERROR ANALYSIS CHALLENGE")}</p><h3 id="bug-hunt-title">${escapeHtml(challenge.name)}</h3><p>${t("Problem: {prompt}", { prompt: challenge.prompt })}</p></div><button type="button" class="outline-action" data-close-bug-hunt>${t("Close challenge")}</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap"><div><p class="section-label">${t("ERROR ANALYSIS CHALLENGE")}</p><h3 id="bug-hunt-title">${escapeHtml(challenge.name)}</h3><p>${t("Problem: {prompt}", { prompt: escapeHtml(challenge.prompt) })}</p></div><button type="button" class="outline-action" data-close-bug-hunt>${t("Close challenge")}</button></div>
     ${solved ? `<div class="mastery-pill" role="status" style="display:inline-flex;background:#dcfce7;color:#166534;padding:.65rem 1rem">🐞 ${t("Bug Crushed! Mastery badge earned")}</div>` : `<ol style="display:grid;gap:.55rem;padding-left:1.5rem">${steps.map((step, index) => `<li><button type="button" class="outline-action" data-bug-step="${index}" aria-pressed="${active.selectedStep === index}" ${active.stage !== "choose-step" ? "disabled" : ""} style="width:100%;text-align:left">${escapeHtml(step)}</button></li>`).join("")}</ol>
     ${active.stage === "choose-reason" ? `<fieldset style="border:1px solid #99f6e4;border-radius:10px;padding:.8rem"><legend>${t("Choose why it is wrong")}</legend><div style="display:grid;gap:.5rem">${reasonChoices.map((choice, index) => `<button type="button" class="outline-action" data-bug-reason="${index}" style="text-align:left">${escapeHtml(choice.text)}</button>`).join("")}</div></fieldset>` : ""}
     ${active.stage === "answer" ? `<form data-bug-answer-form style="display:flex;gap:.55rem;flex-wrap:wrap;align-items:end"><label style="display:grid;gap:.25rem;flex:1 1 15rem">${t("Corrected answer")}<input class="answer-input" name="answer" autocomplete="off" required></label><button class="primary-action" type="submit">${t("Check the repair")}</button></form>` : ""}`}
@@ -9832,7 +9809,7 @@ function resetAllProgress() {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (!k) continue;
-      if (k.startsWith("ewl-fluency-") || k.startsWith("ewl-moby-") || k.startsWith("ewl-family-") || k.startsWith("ewl-fm2-") || k.startsWith("ewl-language-") || k.startsWith("ewl-writing-") || k.startsWith("ewl-studio-") || k.startsWith("ewl-talk-") || k.startsWith("ewl-mini-lesson-") || k.startsWith("ewl-detective-") || k.startsWith("ewl-personal-ghost-") || k.startsWith("eduwonder_")) {
+      if (k.startsWith("ewl-fluency-") || k.startsWith("ewl-moby-") || k.startsWith("ewl-family-") || k.startsWith("ewl-fm2-") || k.startsWith("ewl-language-") || k.startsWith("ewl-writing-") || k.startsWith("ewl-studio-") || k.startsWith("ewl-talk-") || k.startsWith("ewl-mini-lesson-") || k.startsWith("ewl-detective-") || k.startsWith("ewl-personal-ghost-") || k.startsWith("eduwonder_") || k.startsWith(LEITNER_KEY)) {
         // Retain sound and language choice preferences if present, or purge learner keys
         if (k !== "ewl-fluency-lang-v1" && k !== "ewl-fluency-sound-v1") {
           keysToRemove.push(k);
@@ -10040,17 +10017,17 @@ function safeWriteJson(key, value) {
 }
 
 function syncFluencyMasterV3(patch) {
-  const master = safeReadJson(MASTER_V3_KEY, { version: 3 });
+  const master = safeReadJson(profileKey(MASTER_V3_KEY, activeProfile), { version: 3 });
   master.fluency = { ...(master.fluency || {}), ...patch, updatedAt: Date.now() };
-  safeWriteJson(MASTER_V3_KEY, master);
+  safeWriteJson(profileKey(MASTER_V3_KEY, activeProfile), master);
 }
 
 const SpacedZPDEngine = {
   load() {
-    return safeReadJson(ZPD_STORAGE_KEY, { facts: {}, queue: [] });
+    return safeReadJson(profileKey(ZPD_STORAGE_KEY, activeProfile), { facts: {}, queue: [] });
   },
   save(data) {
-    safeWriteJson(ZPD_STORAGE_KEY, data);
+    safeWriteJson(profileKey(ZPD_STORAGE_KEY, activeProfile), data);
     syncFluencyMasterV3({ zpdCount: Object.keys(data.facts || {}).length });
   },
   recordFact(item, correct, hesitated) {
@@ -10190,16 +10167,28 @@ const FlowPacerEngine = {
   },
 };
 
+const freshMetrics = () => ({ totalSolved: 0, automaticRecallCount: 0, decomposedAttempts: 0, decomposedSuccesses: 0, slipRecoveriesMs: [], badges: new Set() });
+
+// Counts restart with each set and each learner, so one learner's numbers never describe the next.
+function setMetrics() {
+  const owner = `${activeProfile}:${state.session?.id || ""}`;
+  if (fluencyNextGenState.metricsOwner !== owner) {
+    fluencyNextGenState.metricsOwner = owner;
+    fluencyNextGenState.metrics = freshMetrics();
+  }
+  return fluencyNextGenState.metrics;
+}
+
 const FluencyTelemetryHUD = {
   getStats() {
-    const m = fluencyNextGenState.metrics;
+    const m = setMetrics();
     const arr = m.totalSolved ? Math.round((m.automaticRecallCount / m.totalSolved) * 100) : 0;
     const de = m.decomposedAttempts
       ? Math.round((m.decomposedSuccesses / m.decomposedAttempts) * 100)
-      : 100;
+      : null;
     const srv = m.slipRecoveriesMs.length
       ? Math.round(m.slipRecoveriesMs.reduce((a, b) => a + b, 0) / m.slipRecoveriesMs.length)
-      : 0;
+      : null;
     return { arr, de, srv, badges: [...m.badges] };
   },
   render() {
@@ -10221,7 +10210,7 @@ const FluencyTelemetryHUD = {
       <strong>Multi-Dimensional Fluency Diagnostic HUD (Shift + F)</strong>
       <div class="fluency-telemetry-grid">
         <div class="fluency-telemetry-cell"><strong>Automatic Recall Rate (ARR)</strong><div>${stats.arr}% (&lt;1.8s independent)</div></div>
-        <div class="fluency-telemetry-cell"><strong>Decomposition Efficiency (DE)</strong><div>${stats.de}% accuracy with split model</div></div>
+        <div class="fluency-telemetry-cell"><strong>Decomposition Efficiency (DE)</strong><div>${stats.de === null ? "Not measured yet" : `${stats.de}% accuracy with split model`}</div></div>
         <div class="fluency-telemetry-cell"><strong>Slip Recovery Velocity (SRV)</strong><div>${stats.srv ? `${stats.srv} ms` : "No slips"}</div></div>
         <div class="fluency-telemetry-cell"><strong>Spaced ZPD Queue</strong><div>${(zpdStore.queue || []).length} facts scheduled</div></div>
       </div>
@@ -10239,7 +10228,7 @@ function onFluencyProblemPresented() {
 function onFluencyProblemFinalized(correct, independent, firstCorrect, countAsEvidence = true) {
   FlowPacerEngine.clearHesitationMonitor();
   const elapsedMs = Math.max(0, performance.now() - (fluencyNextGenState.problemShownAt || performance.now()));
-  const m = fluencyNextGenState.metrics;
+  const m = setMetrics();
   if (countAsEvidence) m.totalSolved += 1;
 
   // Fluency Tier Classification
@@ -10313,7 +10302,7 @@ function buildFluencyProfileSummary(session, accuracyPercent, nextRecommendation
   } catch {
     tokenHash = "ewl-fluency-token";
   }
-  const history = safeReadJson(HISTORY_STORAGE_KEY, []);
+  const history = safeReadJson(profileKey(HISTORY_STORAGE_KEY, activeProfile), []);
   history.push({
     grade: state.grade,
     mode: session.mode,
@@ -10329,7 +10318,7 @@ function buildFluencyProfileSummary(session, accuracyPercent, nextRecommendation
     tokenHash,
     at: Date.now(),
   });
-  safeWriteJson(HISTORY_STORAGE_KEY, history.slice(-40));
+  safeWriteJson(profileKey(HISTORY_STORAGE_KEY, activeProfile), history.slice(-40));
   syncFluencyMasterV3({ lastFluencyProfile: tokenPayload, lastTokenHash: tokenHash });
   return `
     <details class="fluency-profile-card" id="fluency-profile-card">
@@ -10337,7 +10326,7 @@ function buildFluencyProfileSummary(session, accuracyPercent, nextRecommendation
       <p><strong>This set:</strong> ${escapeHtml(strengths)}</p>
       <p><strong>To revisit:</strong> ${escapeHtml(frontier)}</p>
       <p><strong>Next goal:</strong> ${escapeHtml(takeaway)}</p>
-      <p><strong>Tri-Factor Telemetry:</strong> ARR ${stats.arr}% · DE ${stats.de}% · SRV ${stats.srv ? `${stats.srv} ms` : "Instant"}</p>
+      <p><strong>Tri-Factor Telemetry:</strong> ARR ${stats.arr}% · DE ${stats.de === null ? "not measured" : `${stats.de}%`} · SRV ${stats.srv === null ? "not measured" : `${stats.srv} ms`}</p>
       <div class="button-row">
         <button type="button" class="outline-action" data-copy-teacher-token="${escapeHtml(tokenHash)}">Copy Teacher Token</button>
       </div>
@@ -10489,22 +10478,13 @@ els.notebook?.addEventListener("click", (event) => { // fl-teacher: Questions Lo
 });
 els.summary?.addEventListener("click", (event) => {
   if (event.target.closest("[data-make-receipt]")) {
-    const skillKeys = state.assignment?.keys?.length ? state.assignment.keys : [state.skill ? skillKey() : `${state.grade}:${state.item?.skill?.id}`];
+    const skillKeys = Object.keys(state.session?.missesBySkill || {});
     const strategyTags = [...document.querySelectorAll("[data-receipt-strategy]:checked")].map((input) => input.value);
     const attempts = Math.max(0, (state.session?.answered || 0) - (state.session?.revised || 0));
-    const accuracy = attempts ? Math.round((state.session.correct / attempts) * 100) : 0;
+    if (!attempts) { announce(t("Answer at least one problem first, then make a receipt.")); return; }
+    const accuracy = Math.round((state.session.correct / attempts) * 100);
     try {
-      const latencies = state.session?.latencies || [];
-      const medianLatency = latencies.length ? latencies.sort((a, b) => a - b)[Math.floor(latencies.length / 2)] : 2200;
-      const code = makeMasteryReceipt({
-        skillKeys,
-        accuracy,
-        strategyTags: strategyTags.length ? strategyTags : ["cra", "visual"],
-        medianLatency,
-        errorTaxonomy: state.session?.misconceptions || [],
-        hintsUsed: state.session?.hintsUsed || 0,
-        version: 2,
-      });
+      const code = makeMasteryReceipt({ skillKeys, accuracy, strategyTags, version: 2, receiptId: receiptIdFor(state.session.id) });
       document.querySelector("#mastery-receipt-code").textContent = code;
       let qrSlot = document.querySelector("#mastery-receipt-qr");
       if (!qrSlot) {
@@ -10576,11 +10556,10 @@ els.summary?.addEventListener("click", (event) => {
 
 document.querySelector("#decode-receipts")?.addEventListener("click", () => {
   const host = document.querySelector("#receipt-heatmap");
-  const lines = document.querySelector("#receipt-batch").value.split(/[\r\n,;]+/).map((line) => line.trim()).filter(Boolean);
-  const decoded = [];
-  let invalid = 0;
-  for (const line of lines) { try { decoded.push(decodeMasteryReceipt(line)); } catch { invalid += 1; } }
+  const batch = decodeReceiptBatch(document.querySelector("#receipt-batch").value);
+  const decoded = batch.receipts;
   const heatmap = aggregateClassHeatmap(decoded);
+  const skillName = (key) => findSkill(key)?.title || key;
 
   const rows = new Map();
   for (const receipt of decoded) for (const key of receipt.skillKeys) {
@@ -10589,31 +10568,47 @@ document.querySelector("#decode-receipts")?.addEventListener("click", () => {
   }
   const cells = [...rows.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([key, row]) => {
     const skill = findSkill(key); const average = Math.round(row.score / row.count);
-    return `<tr><th scope="row">${escapeHtml(skill?.title || key)} <small>Grade ${skill?.grade || "?"}</small></th><td>${row.count}</td><td><strong>${average}%</strong><progress max="100" value="${average}" aria-label="${average}% average accuracy"></progress></td><td>${escapeHtml([...row.strategies].sort().join(", ") || "—")}</td></tr>`;
+    return `<tr><th scope="row">${escapeHtml(skillName(key))} <small>Grade ${skill?.grade ?? "?"}</small></th><td>${row.count}</td><td><strong>${average}%</strong><progress max="100" value="${average}" aria-label="${average}% average accuracy"></progress></td><td>${escapeHtml([...row.strategies].sort().join(", ") || "—")}</td></tr>`;
   }).join("");
 
-  // Misconceptions summary
   const misEntries = Object.entries(heatmap.misconceptions);
   const misHtml = misEntries.length
     ? `<div style="margin-top:1rem; padding:0.75rem; background:#fff1f2; border:1px solid #fecdd3; border-radius:8px">
-        <h4 style="margin:0 0 0.5rem; color:#9f1239">⚠️ Misconception Clusters Detected</h4>
+        <h4 style="margin:0 0 0.5rem; color:#9f1239">${t("Mistake tags in these receipts")}</h4>
         <ul style="margin:0; padding-left:1.25rem; font-size:0.9rem; color:#881337">
-          ${misEntries.map(([tax, count]) => `<li><strong>${tax.replaceAll("_", " ")}</strong>: ${count} student occurrence(s)</li>`).join("")}
+          ${misEntries.map(([tag, count]) => `<li><strong>${escapeHtml(tag.replaceAll("_", " "))}</strong>: ${escapeHtml(t("receipts: {n}", { n: count }))}</li>`).join("")}
         </ul>
       </div>`
     : "";
 
-  // Small-group recommendations
-  const recHtml = heatmap.tierRecommendations.length
+  const suggestionLines = [
+    ...heatmap.suggestions.map((entry) => {
+      const values = { skill: skillName(entry.skillId), accuracy: entry.accuracy, n: entry.count };
+      return entry.kind === "small-group"
+        ? t("{skill}: {accuracy}% average set accuracy across {n} receipts. A small group may help. Check with one new problem first.", values)
+        : t("{skill}: {accuracy}% average set accuracy across {n} receipts. More practice may help. Check with one new problem first.", values);
+    }),
+    ...heatmap.insufficient.map((entry) => t(
+      "{skill}: not enough receipts to suggest a group ({n} of {needed}).",
+      { skill: skillName(entry.skillId), n: entry.count, needed: MIN_RECEIPTS_FOR_SUGGESTION },
+    )),
+  ];
+  const recHtml = suggestionLines.length
     ? `<div style="margin-top:1rem; padding:0.75rem; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px">
-        <h4 style="margin:0 0 0.5rem; color:#166534">🎯 Small-Group Intervention Recommendations</h4>
+        <h4 style="margin:0 0 0.5rem; color:#166534">${t("What these receipts suggest")}</h4>
         <ul style="margin:0; padding-left:1.25rem; font-size:0.9rem; color:#14532d">
-          ${heatmap.tierRecommendations.map((r) => `<li><strong>${r.tier}</strong> on <em>${r.skillId}</em>: ${r.reason}</li>`).join("")}
+          ${suggestionLines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
         </ul>
       </div>`
     : "";
 
-  host.innerHTML = `<p>${t("Decoded {valid} receipt(s); {invalid} unreadable.", { valid: decoded.length, invalid })}</p>${cells ? `<div class="receipt-table-wrap"><table><thead><tr><th scope="col">${t("Skill")}</th><th scope="col">${t("Receipts")}</th><th scope="col">${t("Average accuracy")}</th><th scope="col">${t("Strategies seen")}</th></tr></thead><tbody>${cells}</tbody></table></div>${misHtml}${recHtml}` : `<p>${t("Paste one or more valid receipt codes to build the class heatmap.")}</p>`}`;
+  const notes = [
+    t("Decoded {valid} receipt(s); {invalid} unreadable.", { valid: decoded.length, invalid: batch.invalid }),
+    batch.repeated ? t("Repeated codes counted once: {n}.", { n: batch.repeated }) : "",
+    batch.skipped ? t("Codes not read, over the limit of {max}: {n}.", { n: batch.skipped, max: MAX_BATCH_RECEIPTS }) : "",
+  ].filter(Boolean);
+
+  host.innerHTML = `<p>${escapeHtml(notes.join(" "))}</p>${cells ? `<div class="receipt-table-wrap"><table><thead><tr><th scope="col">${t("Skill")}</th><th scope="col">${t("Receipts")}</th><th scope="col">${t("Average accuracy")}</th><th scope="col">${t("Strategies seen")}</th></tr></thead><tbody>${cells}</tbody></table></div>${misHtml}${recHtml}` : `<p>${t("Paste one or more valid receipt codes to build the class heatmap.")}</p>`}`;
 });
 
 let activeMediaStream = null;
@@ -11948,9 +11943,6 @@ document.addEventListener("click", (event) => {
     const host = document.querySelector("#fl2-tactile-token-host");
     if (host && state.item) host.innerHTML = renderTactileExpressionDecomposer(state.item, state.tactileSplit);
     return;
-  }
-  if (event.target.closest("#fl2-print-table-kit")) {
-    printSmallGroupCoachingCueSheet();
   }
 });
 

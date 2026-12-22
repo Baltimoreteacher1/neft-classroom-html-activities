@@ -4,12 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b1120" />
-    <title>EduWonderLab · Math Fluency Innovations (CRA, Debugging & Ghost Racing)</title>
+    <title>EduWonderLab · Math Fluency Innovations (CRA & Debugging)</title>
     <link rel="stylesheet" href="/assets/fonts/small-group.css" />
     <link rel="stylesheet" href="./forensic-debugging.css" />
     <link rel="stylesheet" href="./cra-kinetic-engine.css" />
-    <link rel="stylesheet" href="./ghost-racing.css" />
-    <style>
+        <style>
       :root {
         --page-bg: #030712;
         --page-text: #f9fafb;
@@ -107,9 +106,6 @@
           <button type="button" class="nav-tab-btn" data-target="cra-kinetic-engine-app" role="tab" aria-selected="false">
             5. CRA Kinetic Engine
           </button>
-          <button type="button" class="nav-tab-btn" data-target="ghost-racing-app" role="tab" aria-selected="false">
-            6. Ghost Racing & Receipts
-          </button>
         </nav>
         <div class="hotkey-badge">Diagnostics: <strong>Ctrl + Shift + D</strong></div>
       </header>
@@ -120,21 +116,16 @@
 
         <!-- Module 5: The CRA Kinetic Engine -->
         <section id="cra-kinetic-engine-app" class="innovations-module" aria-label="Interconnected CRA Kinetic Engine"></section>
-
-        <!-- Module 6: Latency-Stratified Ghost Racing & Mastery Receipts -->
-        <section id="ghost-racing-app" class="innovations-module" aria-label="Latency Stratified Ghost Racing"></section>
       </main>
     </div>
 
     <script type="module">
       import { initForensicDebugging } from "./forensic-debugging.js";
       import { initCraKineticEngine } from "./cra-kinetic-engine.js";
-      import { initGhostRacing } from "./ghost-racing.js";
 
-      // Initialize all three modules
+      // Initialize both modules
       const forensic = initForensicDebugging("#forensic-debugging-app");
       const cra = initCraKineticEngine("#cra-kinetic-engine-app");
-      const ghost = initGhostRacing("#ghost-racing-app");
 
       // Setup Tab Switching
       const tabBtns = document.querySelectorAll(".nav-tab-btn");

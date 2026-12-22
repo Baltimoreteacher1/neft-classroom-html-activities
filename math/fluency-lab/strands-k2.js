@@ -120,7 +120,7 @@ export const STRANDS_K2 = {
   // 2.MD.C.7: tell and write time to five minutes: the minute hand and time that passes.
   timeFive(config, rng) {
     if (rng() < 0.5) {
-      const k = randInt(1, 12, rng);
+      const k = randInt(1, 11, rng); // at the 12 it is 0 minutes after the hour, not 5 × 12
       return problem(`The minute hand points to the ${k}. How many minutes after the hour is that?`, 5 * k, {
         unit: "minutes",
         questionEs: `El minutero señala el ${k}. ¿Cuántos minutos después de la hora son?`,

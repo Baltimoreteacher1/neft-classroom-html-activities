@@ -347,33 +347,48 @@ export function renderSocraticCounterexample(item, submittedAnswer) {
     : L("Let's Compare Your Idea to the Model", "Comparemos tu idea con el modelo");
 
   // Specific visual counterexamples for high-frequency K-8 misconceptions
-  if (parsed?.kind === "fractions" && (parsed.op === "+" || parsed.op === "-") && parsed.parts?.length >= 2) {
+  if (parsed?.kind === "fractions" && parsed.op === "+" && parsed.parts?.length >= 2 && parsed.parts.every((part) => part.n > 0)) {
     const [f1, f2] = parsed.parts;
     const sumNum = f1.n + f2.n;
     const sumDen = f1.d + f2.d;
     if (String(submittedAnswer).trim() === `${sumNum}/${sumDen}`) {
       diagnosisTitle = L("Counterexample: Why Adding Denominators Shrinks the Pieces", "Contraejemplo: Por qué sumar denominadores achica las partes");
+      // Cross-multiplied in BigInt, so rounding can never turn "the same size" into "smaller". The added-tops-and-
+      // bottoms answer is never larger than the larger addend, so these are the only two cases.
+      const larger = BigInt(f1.n) * BigInt(f2.d) >= BigInt(f2.n) * BigInt(f1.d) ? f1 : f2;
+      const same = BigInt(sumNum) * BigInt(larger.d) === BigInt(larger.n) * BigInt(sumDen);
+      const mine = `${sumNum}/${sumDen}`;
+      const big = `${larger.n}/${larger.d}`;
       socraticQuestion = L(
-        `You started with ${f1.n}/${f1.d} (${Math.round((f1.n / f1.d) * 100)}% of a bar) and added ${f2.n}/${f2.d}. Look at ${sumNum}/${sumDen} below—is ${sumNum}/${sumDen} even smaller than the piece you started with?`,
-        `Empezaste con ${f1.n}/${f1.d} y sumaste ${f2.n}/${f2.d}. Mira ${sumNum}/${sumDen} abajo: ¿es incluso más pequeño que la parte con la que empezaste?`
+        `You are adding ${f1.n}/${f1.d} and ${f2.n}/${f2.d}. Both are more than 0, so the total must be more than either one. Your ${mine} is ${same ? "the same size as" : "smaller than"} ${big}, one of the fractions you added. How can you cut both into same-size pieces before you add?`,
+        `Estás sumando ${f1.n}/${f1.d} y ${f2.n}/${f2.d}. Las dos son mayores que 0, así que el total debe ser mayor que cada una. Tu respuesta, ${mine}, ${same ? "tiene el mismo tamaño que" : "es menor que"} ${big}, una de las fracciones que sumaste. ¿Cómo puedes dividir las dos en partes del mismo tamaño antes de sumar?`
       );
-      const w1 = Math.round(Math.min(1, f1.n / f1.d) * 160);
-      const w2 = Math.round(Math.min(1, f2.n / f2.d) * 160);
-      const wSub = Math.round(Math.min(1, sumNum / sumDen) * 160);
+      // The bars share one scale that holds the true total, with an outline around each whole.
+      const wholes = Math.max(1, Math.ceil((f1.n * f2.d + f2.n * f1.d) / (f1.d * f2.d)));
+      const whole = 160 / wholes;
+      const px = (n, d) => Number(((n / d) * whole).toFixed(2));
+      const w1 = px(f1.n, f1.d);
+      const outlines = (y) =>
+        Array.from({ length: wholes }, (_, k) => `<rect class="fl2-whole" x="${Number((78 + k * whole).toFixed(2))}" y="${y}" width="${Number(whole.toFixed(2))}" height="16" fill="none" stroke="#334155" stroke-width="1.5"/>`).join("");
       visualProof = `
-        <svg viewBox="0 0 260 92" class="fl2-counterexample-svg" role="img" aria-label="Fraction size comparison">
+        <svg viewBox="0 0 260 66" class="fl2-counterexample-svg" role="img" aria-label="${esc(L("Fraction size comparison", "Comparación de tamaños de fracciones"))}">
           <text x="8" y="22" font-size="11" font-weight="700" fill="#0f172a">${f1.n}/${f1.d} + ${f2.n}/${f2.d}</text>
-          <rect x="78" y="10" width="${w1}" height="16" rx="3" fill="#0d9488"/>
-          <rect x="${78 + w1 + 2}" y="10" width="${w2}" height="16" rx="3" fill="#3b82f6"/>
-          <rect x="78" y="10" width="160" height="16" rx="3" fill="none" stroke="#334155" stroke-width="1.5"/>
-          <text x="8" y="54" font-size="11" font-weight="700" fill="#dc2626">${esc(L("Your", "Tu"))}: ${sumNum}/${sumDen}</text>
-          <rect x="78" y="42" width="${wSub}" height="16" rx="3" fill="#ef4444" opacity="0.85"/>
-          <rect x="78" y="42" width="160" height="16" rx="3" fill="none" stroke="#334155" stroke-width="1.5"/>
-          <text x="78" y="78" font-size="10.5" font-weight="700" fill="#991b1b">${esc(L("Notice: Adding bottoms made the slices smaller instead of combining them!", "¡Nota: Sumar los denominadores hizo las partes más pequeñas en vez de juntarlas!"))}</text>
+          <rect class="fl2-addend" x="78" y="10" width="${w1}" height="16" fill="#0d9488"/>
+          <rect class="fl2-addend" x="${Number((78 + w1).toFixed(2))}" y="10" width="${px(f2.n, f2.d)}" height="16" fill="#3b82f6" stroke="#ffffff" stroke-width="1"/>
+          ${outlines(10)}
+          <text x="8" y="54" font-size="11" font-weight="700" fill="#dc2626">${esc(L("Your", "Tu"))}: ${mine}</text>
+          <rect class="fl2-yours" x="78" y="42" width="${px(sumNum, sumDen)}" height="16" fill="#ef4444" opacity="0.85"/>
+          ${outlines(42)}
         </svg>
+        <p class="fl2-pane-caption">${esc(L("Notice: Adding bottoms made the slices smaller instead of combining them!", "¡Nota: Sumar los denominadores hizo las partes más pequeñas en vez de juntarlas!"))}</p>
       `;
     }
-  } else if (parsed?.kind === "binary" && parsed.op === "-" && Number(submittedAnswer) === Math.abs((parsed.a % 10) - (parsed.b % 10)) + Math.abs(Math.floor(parsed.a / 10) - Math.floor(parsed.b / 10)) * 10) {
+  } else if (
+    parsed?.kind === "binary" && parsed.op === "-" &&
+    // Only a whole-number regrouping problem. With a < b (11 − 15) the slip is the sign, not the ones.
+    Number.isInteger(parsed.a) && Number.isInteger(parsed.b) && parsed.b >= 0 && parsed.a >= parsed.b &&
+    Number(submittedAnswer) === Math.abs((parsed.a % 10) - (parsed.b % 10)) + Math.abs(Math.floor(parsed.a / 10) - Math.floor(parsed.b / 10)) * 10
+  ) {
     diagnosisTitle = L("Counterexample: Smaller-from-Larger Ones Reversal", "Contraejemplo: Restar el menor del mayor en las unidades");
     socraticQuestion = L(
       `In ${parsed.a} − ${parsed.b}, we start with ${parsed.a % 10} ones and need to take away ${parsed.b % 10} ones. Can we flip them to ${parsed.b % 10} − ${parsed.a % 10}, or do we need to unbundle 1 ten into 10 ones first?`,
@@ -409,11 +424,14 @@ export function renderTactileExpressionDecomposer(item, splitState = {}) {
   const parsed = extractProblem(item);
   if (!parsed || parsed.kind !== "binary") return "";
   const { a, b, op } = parsed;
-  if (!Number.isFinite(a) || !Number.isFinite(b) || Math.abs(b) < 2) return "";
+  // Only a positive second number splits this way: 15 − (−7) is not 15 − (3 + 4).
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b < 2) return "";
 
-  const absB = Math.abs(b);
-  const splitPoint = splitState.part1 ?? (absB > 10 ? Math.floor(absB / 10) * 10 : Math.min(5, Math.floor(absB / 2) || 1));
-  const part2 = absB - splitPoint;
+  // Keep the operand's own decimal places, so the parts never read 7.090000000000003.
+  const places = String(parsed.bText).split(".")[1]?.length ?? 0;
+  const tidy = (value) => Number(value.toFixed(places));
+  const splitPoint = tidy(splitState.part1 ?? (b > 10 ? Math.floor(b / 10) * 10 : Math.min(5, Math.floor(b / 2) || 1)));
+  const part2 = tidy(b - splitPoint);
   const isSplit = Boolean(splitState.expanded);
 
   return `
@@ -439,72 +457,5 @@ export function renderTactileExpressionDecomposer(item, splitState = {}) {
         }
       </div>
     </div>
-  `;
-}
-
-// ============================================================================
-// SIGNATURE 4: TOMORROW'S 10-MINUTE SMALL-GROUP TABLE KIT GENERATOR
-// ============================================================================
-export function renderTomorrowTableKit({ grade, skills = [], decodedReceipts = [], learnerRecords = [] }) {
-  const targetSkill = skills[0] || {
-    grade: grade ?? 3,
-    id: "core-fluency",
-    title: "Strategic Decomposition & Fluency",
-    strand: "Operations",
-    standard: `${grade === 0 ? "K" : grade}.OA`,
-    learn: {
-      rule: "Break numbers into friendly benchmarks so every step is visible.",
-      watch: "Keep place values and unit sizes aligned before combining.",
-    },
-  };
-
-  // Group learners or receipt entries into 3 actionable table groups
-  const totalCount = decodedReceipts.length || learnerRecords.length || 6;
-  const g1Count = Math.max(1, Math.round(totalCount * 0.35));
-  const g2Count = Math.max(1, Math.round(totalCount * 0.4));
-  const g3Count = Math.max(1, totalCount - g1Count - g2Count);
-
-  return `
-    <section class="fl2-teacher-kit" id="fl2-tomorrow-kit" aria-labelledby="fl2-kit-title">
-      <div class="fl2-kit-header">
-        <div>
-          <span class="fl2-eyebrow">⚡ ${esc(L("ZERO-PREP NEXT-DAY INTERVENTION ENGINE", "MOTOR DE INTERVENCIÓN PARA MAÑANA SIN PREPARACIÓN"))}</span>
-          <h3 id="fl2-kit-title">${esc(L("Tomorrow’s 10-Minute Small-Group Table Kit", "Kit de mesa para grupos pequeños de 10 minutos para mañana"))}</h3>
-          <p>${esc(L("Automatically synthesizes local learner profiles and QR Mastery Receipts into flexible groups, concrete prompts, and a printable table coaching card.", "Sintetiza automáticamente los perfiles locales y recibos QR en grupos flexibles, preguntas concretas y una tarjeta imprimible."))}</p>
-        </div>
-        <button type="button" class="primary-action" id="fl2-print-table-kit">
-          🖨️ ${esc(L("Print 10-Minute Table Kit", "Imprimir kit de mesa de 10 min"))}
-        </button>
-      </div>
-      <div class="fl2-kit-groups">
-        <article class="fl2-kit-card fl2-kit--concrete">
-          <header>
-            <span class="fl2-kit-pill">${esc(L("Table Group A · Concrete Bridge", "Grupo A · Puente Concreto"))}</span>
-            <strong>${g1Count} ${esc(L("learners", "estudiantes"))}</strong>
-          </header>
-          <p><strong>${esc(L("Observed Need:", "Necesidad observada:"))}</strong> ${esc(L("Conceptual representation & unit alignment before symbolic steps.", "Representación conceptual y alineación de unidades antes de pasos simbólicos."))}</p>
-          <p><strong>${esc(L("3-Min Hands-On Launch:", "Inicio práctico (3 min):"))}</strong> ${esc(L(`Build ${targetSkill.title} on the Tri-Representation Bench before writing numbers.`, `Construir ${targetSkill.title} en el banco de representaciones antes de escribir números.`))}</p>
-          <p><strong>${esc(L("Teacher Prompt:", "Pregunta docente:"))}</strong> <em>“${esc(L("Show me where this number lives in the picture before we write the symbol.", "Muéstrame dónde vive este número en la imagen antes de escribir el símbolo."))}”</em></p>
-        </article>
-        <article class="fl2-kit-card fl2-kit--strategic">
-          <header>
-            <span class="fl2-kit-pill">${esc(L("Table Group B · Strategy Consolidation", "Grupo B · Consolidación de Estrategia"))}</span>
-            <strong>${g2Count} ${esc(L("learners", "estudiantes"))}</strong>
-          </header>
-          <p><strong>${esc(L("Observed Need:", "Necesidad observada:"))}</strong> ${esc(L("Accurate with visual scaffolds; ready to fade the model to mental landmarks.", "Preciso con apoyo visual; listo para desvanecer el modelo hacia puntos de referencia mentales."))}</p>
-          <p><strong>${esc(L("3-Min Hands-On Launch:", "Inicio práctico (3 min):"))}</strong> ${esc(L("Use Tactile Token Splitting to compare two different decompositions for the same problem.", "Usar fichas táctiles para comparar dos descomposiciones distintas del mismo problema."))}</p>
-          <p><strong>${esc(L("Teacher Prompt:", "Pregunta docente:"))}</strong> <em>“${esc(L("Which split made the mental calculation easiest, and why?", "¿Qué partición hizo más fácil el cálculo mental y por qué?"))}”</em></p>
-        </article>
-        <article class="fl2-kit-card fl2-kit--transfer">
-          <header>
-            <span class="fl2-kit-pill">${esc(L("Table Group C · Transfer & Proof", "Grupo C · Transferencia y Demostración"))}</span>
-            <strong>${g3Count} ${esc(L("learners", "estudiantes"))}</strong>
-          </header>
-          <p><strong>${esc(L("Observed Need:", "Necesidad observada:"))}</strong> ${esc(L("Secure procedural fluency; ready for non-routine transfer and error analysis.", "Fluidez procedimental segura; listo para transferencia no rutinaria y análisis de errores."))}</p>
-          <p><strong>${esc(L("3-Min Hands-On Launch:", "Inicio práctico (3 min):"))}</strong> ${esc(L("Solve a Spot-the-Glitch case and test the relationship in Math Reality.", "Resolver un caso de detectar el error y probar la relación en Realidad Matemática."))}</p>
-          <p><strong>${esc(L("Teacher Prompt:", "Pregunta docente:"))}</strong> <em>“${esc(L("What counterexample proves why this common shortcut fails?", "¿Qué contraejemplo demuestra por qué falla este atajo común?"))}”</em></p>
-        </article>
-      </div>
-    </section>
   `;
 }

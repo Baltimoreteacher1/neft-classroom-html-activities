@@ -57,7 +57,7 @@ function summarizeMetrics(record) {
   };
 }
 
-const FOUNDATIONS = {
+export const FOUNDATIONS = {
   "1:add-20": ["1:make-10"], "1:subtract-20": ["1:missing-addend"],
   "1:add-10": ["0:compose-10", "0:add-sub-5"], "1:subtract-10": ["0:add-sub-5"], "1:make-10": ["0:compose-10"],
   "2:add-100": ["1:tens-ones", "1:add-20"], "2:subtract-100": ["1:subtract-20"],

@@ -45,6 +45,9 @@ assert.equal(heatmap.misconceptions.symbol_confusion_plus_times, 1);
 // QR SVG test
 const qr = makeReceiptQRSVG(v2Code, 160);
 assert.ok(qr.includes("<svg class=\"cra-qr-svg\""));
-assert.ok(qr.includes("viewBox=\"0 0 160 160\""));
+assert.ok(qr.includes('width="160" height="160"'));
+// A real, scannable module path, never a drawn lookalike; a code too long for QR gets none.
+assert.match(qr, /<path [^>]*d="M\d/);
+assert.equal(makeReceiptQRSVG("x".repeat(2000), 160), "");
 
 console.log("Mastery receipt round-trip, canonicalization, and checksum passed");

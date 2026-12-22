@@ -14,7 +14,8 @@ const wrongInts = (answer) =>
     .slice(0, 3)
     .map((v, i) => ({ v: Q(v), why: ["counted one outcome too many", "counted one outcome too few", "used the wrong operation"][i] }));
 
-function explanationChoice({ en, es, expr, answer, correct, distractors, rule }) {
+// The hint points at the idea; it must never repeat the correct choice.
+function explanationChoice({ en, es, expr, answer, correct, distractors, hint }) {
   return {
     q: bi(en, es),
     form: "choice",
@@ -22,7 +23,7 @@ function explanationChoice({ en, es, expr, answer, correct, distractors, rule })
     answerEs: correct.es,
     options: distractors.map((d) => ({ text: d.en, es: d.es, why: d.why })),
     check: { kind: "expr", expr, role: "answer", map: { [String(answer)]: correct.en } },
-    hint: rule,
+    hint,
     explanation: correct.en,
     steps: ["Identify the quantities in the question.", "Choose the relationship that matches those quantities.", correct.en],
   };
@@ -53,7 +54,7 @@ function coins(ctx) {
         { en: "Add the number of coins and use that as the cents value.", es: "Sumar la cantidad de monedas y usarla como el valor en centavos.", why: "counts coins instead of valuing them" },
         { en: "Multiply the coin values but do not use the counts.", es: "Multiplicar los valores de las monedas sin usar las cantidades.", why: "ignores how many coins there are" },
       ],
-      rule: correct.en,
+      hint: "Coins do not all have the same value. Check which method uses each coin's value and how many there are.",
     });
   }
   return {
@@ -91,7 +92,7 @@ function probability(ctx) {
         { en: "Divide the total outcomes by the favorable outcomes.", es: "Dividir el total de resultados entre los resultados favorables.", why: "reverses the probability ratio" },
         { en: "Subtract favorable outcomes from total outcomes.", es: "Restar los resultados favorables del total de resultados.", why: "finds the number of non-red tiles, not a probability" },
       ],
-      rule: correct.en,
+      hint: "A probability is a number from 0 to 1. Check which method can give a number like that.",
     });
   }
   const candidates = [Q(total - favorable, total), Q(1, total), Q(favorable, total - 1)];

@@ -5872,13 +5872,26 @@ html.reading-font li {
   transition: width 0.3s ease;
 }
 
+/* Labels sit at their own percent, so the fill ends under the number it stands for. */
 .expl-pct-ticks {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 1.3em;
   font-size: 0.72rem;
   font-weight: 700;
   color: #64748b;
-  padding: 0 2px;
+}
+
+.expl-pct-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.expl-pct-ticks span:first-child {
+  transform: none;
+}
+
+.expl-pct-ticks span:last-child {
+  transform: translateX(-100%);
 }
 
 /* WIDA ELD Standard 3: Math Language Studio */

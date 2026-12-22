@@ -9,6 +9,8 @@
 //   6. 2D Area Model (Unit Square Partitioning).
 //   7. Authentic Vertical Stacked Fractions across every visual surface.
 
+import { KCF_MAX, kcfSupports } from "./problem-numbers.js";
+
 const esc = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -95,6 +97,108 @@ export function renderMixedFractionBarsSvg(simpNum, simpDen) {
   `;
 }
 
+// Keep, Change, Flip and the multiply-across boxes. The full studio and the locked lab draw the same steps.
+function practiceStepsHtml({ a, b, c, d, opMode }) {
+  const prodNum = a * d;
+  const prodDen = b * c;
+  return `
+          <div class="kcf-practice-stages-grid">
+            <!-- Step 1: KEEP -->
+            <div class="kcf-stage-card card-keep" id="kcfSolveCardKeep">
+              <div class="kcf-card-top">
+                <span class="kcf-stage-pill">Step 1</span>
+                <strong>KEEP</strong>
+              </div>
+              <p class="kcf-solve-prompt">Enter first fraction (dividend):</p>
+              <div class="kcf-solve-frac-inputs">
+                <input type="number" min="1" max="24" class="kcf-solve-input" id="kcfSolveInKeepA" placeholder="?" data-target="${a}" aria-label="First fraction numerator"/>
+                <span class="kcf-solve-line"></span>
+                <input type="number" min="1" max="24" class="kcf-solve-input" id="kcfSolveInKeepB" placeholder="?" data-target="${b}" aria-label="First fraction denominator"/>
+              </div>
+              <span class="kcf-feedback-msg" id="kcfFeedbackKeep"></span>
+            </div>
+
+            <!-- Step 2: CHANGE -->
+            <div class="kcf-stage-card card-change" id="kcfSolveCardChange">
+              <div class="kcf-card-top">
+                <span class="kcf-stage-pill">Step 2</span>
+                <strong>CHANGE</strong>
+              </div>
+              <p class="kcf-solve-prompt">Choose new operation (change ÷ to its inverse):</p>
+              <div class="kcf-op-choices" role="group" aria-label="Operation buttons">
+                <button type="button" class="kcf-op-btn ${opMode === "mult" ? "is-selected" : ""}" data-solve-op="+">+</button>
+                <button type="button" class="kcf-op-btn" data-solve-op="−">−</button>
+                <button type="button" class="kcf-op-btn ${opMode === "mult" ? "is-selected" : ""}" data-solve-op="×">×</button>
+                <button type="button" class="kcf-op-btn ${opMode === "div" ? "is-selected" : ""}" data-solve-op="÷">÷</button>
+              </div>
+              <span class="kcf-feedback-msg" id="kcfFeedbackChange"></span>
+            </div>
+
+            <!-- Step 3: FLIP -->
+            <div class="kcf-stage-card card-flip" id="kcfSolveCardFlip">
+              <div class="kcf-card-top">
+                <span class="kcf-stage-pill">Step 3</span>
+                <strong>FLIP</strong>
+              </div>
+              <p class="kcf-solve-prompt">Enter reciprocal of ${c}/${d}:</p>
+              <div class="kcf-solve-frac-inputs">
+                <input type="number" min="1" max="24" class="kcf-solve-input" id="kcfSolveInFlipD" placeholder="?" data-target="${d}" aria-label="Reciprocal numerator"/>
+                <span class="kcf-solve-line"></span>
+                <input type="number" min="1" max="24" class="kcf-solve-input" id="kcfSolveInFlipC" placeholder="?" data-target="${c}" aria-label="Reciprocal denominator"/>
+              </div>
+              <span class="kcf-feedback-msg" id="kcfFeedbackFlip"></span>
+            </div>
+          </div>
+
+          <!-- Step 4: Multiply Across Workout Banner -->
+          <div class="kcf-solve-workout-banner" id="kcfSolveWorkoutBanner">
+            <h6>Step 4: Multiply Straight Across (Raw Product)</h6>
+            <p class="kcf-solve-subhint">Multiply Top × Top (${a} × ${d}) and Bottom × Bottom (${b} × ${c}):</p>
+            <div class="kcf-solve-mult-row">
+              <div class="kcf-solve-term">
+                <label>Top (${a} × ${d}):</label>
+                <input type="number" class="kcf-solve-input-small" id="kcfSolveInProdNum" placeholder="?" data-target="${prodNum}" aria-label="Raw numerator" />
+              </div>
+              <span class="kcf-solve-slash">/</span>
+              <div class="kcf-solve-term">
+                <label>Bottom (${b} × ${c}):</label>
+                <input type="number" class="kcf-solve-input-small" id="kcfSolveInProdDen" placeholder="?" data-target="${prodDen}" aria-label="Raw denominator" />
+              </div>
+              <button type="button" class="kcf-check-solve-btn" id="kcfCheckSolveRawBtn">Check Raw Product</button>
+            </div>
+            <span class="kcf-feedback-msg" id="kcfFeedbackRaw"></span>
+          </div>
+  `;
+}
+
+// The learner's own unsolved problem: the givens and the steps to fill in. No product, models or presets,
+// because each of those prints the answer.
+function renderLockedStudio({ a, b, c, d, opMode }) {
+  return `
+    <div class="kcf-studio-container" data-kcf-a="${a}" data-kcf-b="${b}" data-kcf-c="${c}" data-kcf-d="${d}" data-kcf-op="${opMode}" data-kcf-locked="true">
+      <div class="kcf-header">
+        <div class="kcf-title-row">
+          <span class="kcf-badge">🔄 Interactive Math Lab</span>
+          <h4>Dividing Fractions: Keep · Change · Flip</h4>
+        </div>
+        <p class="kcf-subtitle">Your turn: keep the first fraction, change ÷ to ×, flip the second, then multiply.</p>
+      </div>
+      <div class="kcf-problem-hero" aria-label="Your fraction division problem">
+        <div class="kcf-hero-equation">
+          ${verticalFracHtml(a, b)}
+          <span class="kcf-hero-op">÷</span>
+          ${verticalFracHtml(c, d)}
+          <span class="kcf-hero-op">=</span>
+          <span class="kcf-hero-result">?</span>
+        </div>
+      </div>
+      <div class="kcf-practice-card">
+        ${practiceStepsHtml({ a, b, c, d, opMode })}
+      </div>
+    </div>
+  `;
+}
+
 export function renderKCFStudio({
   a = 2,
   b = 3,
@@ -104,12 +208,13 @@ export function renderKCFStudio({
   activeTab = "measure",
   studioMode = "all", // "all" | "practice" | "explore"
   measureStep = null,
+  locked = false, // true while the learner's own problem is unsolved
 } = {}) {
-  // Normalize values
-  a = Math.max(1, Math.min(24, Math.round(Number(a) || 2)));
-  b = Math.max(1, Math.min(24, Math.round(Number(b) || 3)));
-  c = Math.max(1, Math.min(24, Math.round(Number(c) || 4)));
-  d = Math.max(1, Math.min(24, Math.round(Number(d) || 5)));
+  [a, b, c, d] = [a, b, c, d].map(Number);
+  // Never trade in other numbers: a fraction this lab cannot draw gets a note, not a different problem.
+  if (!kcfSupports(a, b, c, d))
+    return `<p class="kcf-unsupported" role="note">This lab draws positive fractions made with whole numbers from 1 to ${KCF_MAX}.</p>`;
+  if (locked) return renderLockedStudio({ a, b, c, d, opMode });
 
   // Common Denominator Math (Measurement model)
   const commonDen = lcm(b, d);
@@ -242,72 +347,7 @@ export function renderKCFStudio({
             </button>
           </div>
 
-          <div class="kcf-practice-stages-grid">
-            <!-- Step 1: KEEP -->
-            <div class="kcf-stage-card card-keep" id="kcfSolveCardKeep">
-              <div class="kcf-card-top">
-                <span class="kcf-stage-pill">Step 1</span>
-                <strong>KEEP</strong>
-              </div>
-              <p class="kcf-solve-prompt">Enter first fraction (dividend):</p>
-              <div class="kcf-solve-frac-inputs">
-                <input type="number" min="1" max="24" class="kcf-solve-input" id="kcfSolveInKeepA" placeholder="?" data-target="${a}" aria-label="First fraction numerator"/>
-                <span class="kcf-solve-line"></span>
-                <input type="number" min="1" max="24" class="kcf-solve-input" id="kcfSolveInKeepB" placeholder="?" data-target="${b}" aria-label="First fraction denominator"/>
-              </div>
-              <span class="kcf-feedback-msg" id="kcfFeedbackKeep"></span>
-            </div>
-
-            <!-- Step 2: CHANGE -->
-            <div class="kcf-stage-card card-change" id="kcfSolveCardChange">
-              <div class="kcf-card-top">
-                <span class="kcf-stage-pill">Step 2</span>
-                <strong>CHANGE</strong>
-              </div>
-              <p class="kcf-solve-prompt">Choose new operation (change ÷ to its inverse):</p>
-              <div class="kcf-op-choices" role="group" aria-label="Operation buttons">
-                <button type="button" class="kcf-op-btn ${opMode === "mult" ? "is-selected" : ""}" data-solve-op="+">+</button>
-                <button type="button" class="kcf-op-btn" data-solve-op="−">−</button>
-                <button type="button" class="kcf-op-btn ${opMode === "mult" ? "is-selected" : ""}" data-solve-op="×">×</button>
-                <button type="button" class="kcf-op-btn ${opMode === "div" ? "is-selected" : ""}" data-solve-op="÷">÷</button>
-              </div>
-              <span class="kcf-feedback-msg" id="kcfFeedbackChange"></span>
-            </div>
-
-            <!-- Step 3: FLIP -->
-            <div class="kcf-stage-card card-flip" id="kcfSolveCardFlip">
-              <div class="kcf-card-top">
-                <span class="kcf-stage-pill">Step 3</span>
-                <strong>FLIP</strong>
-              </div>
-              <p class="kcf-solve-prompt">Enter reciprocal of ${c}/${d}:</p>
-              <div class="kcf-solve-frac-inputs">
-                <input type="number" min="1" max="24" class="kcf-solve-input" id="kcfSolveInFlipD" placeholder="?" data-target="${d}" aria-label="Reciprocal numerator"/>
-                <span class="kcf-solve-line"></span>
-                <input type="number" min="1" max="24" class="kcf-solve-input" id="kcfSolveInFlipC" placeholder="?" data-target="${c}" aria-label="Reciprocal denominator"/>
-              </div>
-              <span class="kcf-feedback-msg" id="kcfFeedbackFlip"></span>
-            </div>
-          </div>
-
-          <!-- Step 4: Multiply Across Workout Banner -->
-          <div class="kcf-solve-workout-banner" id="kcfSolveWorkoutBanner">
-            <h6>Step 4: Multiply Straight Across (Raw Product)</h6>
-            <p class="kcf-solve-subhint">Multiply Top × Top (${a} × ${d}) and Bottom × Bottom (${b} × ${c}):</p>
-            <div class="kcf-solve-mult-row">
-              <div class="kcf-solve-term">
-                <label>Top (${a} × ${d}):</label>
-                <input type="number" class="kcf-solve-input-small" id="kcfSolveInProdNum" placeholder="?" data-target="${prodNum}" aria-label="Raw numerator" />
-              </div>
-              <span class="kcf-solve-slash">/</span>
-              <div class="kcf-solve-term">
-                <label>Bottom (${b} × ${c}):</label>
-                <input type="number" class="kcf-solve-input-small" id="kcfSolveInProdDen" placeholder="?" data-target="${prodDen}" aria-label="Raw denominator" />
-              </div>
-              <button type="button" class="kcf-check-solve-btn" id="kcfCheckSolveRawBtn">Check Raw Product</button>
-            </div>
-            <span class="kcf-feedback-msg" id="kcfFeedbackRaw"></span>
-          </div>
+          ${practiceStepsHtml({ a, b, c, d, opMode })}
 
           <!-- Step 5: Guided Fraction Reduction Studio (No Auto-Reducing) -->
           ${canReduce ? `
@@ -827,6 +867,7 @@ export function mountKCFLab(container, options = {}) {
       opMode: el?.dataset.kcfOp || "div",
       activeTab: el?.dataset.kcfTab || "measure",
       studioMode: el?.dataset.kcfMode || "all",
+      locked: el?.dataset.kcfLocked === "true",
     };
   };
 
@@ -945,7 +986,7 @@ export function mountKCFLab(container, options = {}) {
     const input = container.querySelector(`#${id}`);
     if (input) {
       input.addEventListener("change", () => {
-        const val = Math.max(1, Math.min(24, Number(input.value) || 1));
+        const val = Math.max(1, Math.min(KCF_MAX, Math.round(Number(input.value)) || 1));
         const vals = getVals();
         vals[field] = val;
         updateAll(vals);
@@ -1157,7 +1198,8 @@ export function mountKCFLab(container, options = {}) {
         }
         container.querySelector("#kcfSolveCardChange")?.classList.add("is-solved");
         const vals = getVals();
-        if (vals.opMode !== "mult") {
+        // The locked lab has nothing to redraw, and redrawing would erase the learner's boxes.
+        if (!vals.locked && vals.opMode !== "mult") {
           updateAll({ opMode: "mult" });
         }
       } else if (fb) {
@@ -1215,7 +1257,9 @@ export function mountKCFLab(container, options = {}) {
     } else if (inNum.value && inDen.value) {
       if (fb) {
         fb.className = "kcf-feedback-msg is-error";
-        fb.innerHTML = `Multiply top by top (${inNum.dataset.target}) and bottom by bottom (${inDen.dataset.target}).`;
+        fb.innerHTML = getVals().locked
+          ? "Not yet. Multiply top by top and bottom by bottom, then check again."
+          : `Multiply top by top (${inNum.dataset.target}) and bottom by bottom (${inDen.dataset.target}).`;
       }
     }
   };

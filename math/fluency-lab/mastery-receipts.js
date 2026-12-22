@@ -3,6 +3,13 @@ import { qrSvg } from "../../shared/qr/qr-code.mjs";
 
 const STRATEGIES = new Set(["visual", "decompose", "recall", "symbolic", "cra", "leitner"]);
 const KNOWN_SKILLS = new Set(ALL_SKILLS.map((skill) => `${skill.grade}:${skill.id}`));
+// Receipt codes are typed or scanned in by a teacher, so every field is untrusted input.
+const TAG = /^[a-z][a-z0-9_]{0,47}$/;
+const RECEIPT_ID = /^[a-z0-9]{0,16}$/;
+const MAX_CODE_LENGTH = 4000;
+export const MAX_BATCH_RECEIPTS = 200;
+// Fewer receipts than this on one skill is not enough to suggest anything about a group.
+export const MIN_RECEIPTS_FOR_SUGGESTION = 3;
 
 const checksum = (text) => {
   let hash = 0x811c9dc5;
@@ -16,6 +23,9 @@ const checksum = (text) => {
 const encodePayload = (text) => btoa(text).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 const decodePayload = (text) => atob(text.replaceAll("-", "+").replaceAll("_", "/").padEnd(Math.ceil(text.length / 4) * 4, "="));
 
+// A short id for one practice session. It holds no name or time, only tells two sessions apart.
+export const receiptIdFor = (sessionId) => checksum(String(sessionId)).toString(36);
+
 export function makeMasteryReceipt({
   skillKeys,
   accuracy,
@@ -24,6 +34,7 @@ export function makeMasteryReceipt({
   errorTaxonomy = [],
   hintsUsed = 0,
   version = null,
+  receiptId = "",
 }) {
   const skills = [...new Set(skillKeys)].sort();
   if (!skills.length || skills.some((key) => !KNOWN_SKILLS.has(key))) {
@@ -37,14 +48,22 @@ export function makeMasteryReceipt({
     throw new TypeError("Receipt contains an unknown strategy tag.");
   }
 
-  // Version 2 encodes telemetry: latency, misconception taxonomy, hints used
-  const isV2 = version === 2 || medianLatency !== null || errorTaxonomy.length > 0 || hintsUsed > 0;
+  if (errorTaxonomy.some((tag) => !TAG.test(tag))) {
+    throw new TypeError("Receipt contains an unreadable mistake tag.");
+  }
+  if (!RECEIPT_ID.test(receiptId)) {
+    throw new TypeError("Receipt id must be up to 16 lowercase letters or digits.");
+  }
+
+  // Version 2 encodes telemetry: latency, misconception taxonomy, hints used. The optional receipt id is a
+  // trailing field (older decoders ignore it); it tells two sessions with the same results apart.
+  const isV2 = version === 2 || medianLatency !== null || errorTaxonomy.length > 0 || hintsUsed > 0 || Boolean(receiptId);
   let payload;
   if (isV2) {
     const lat = Math.round(Number(medianLatency) || 0);
     const tax = [...new Set(errorTaxonomy)].sort().join(";");
     const h = Math.round(Number(hintsUsed) || 0);
-    payload = `2|${skills.join(",")}|${accuracy}|${strategies.join(",")}|${lat}|${tax}|${h}`;
+    payload = `2|${skills.join(",")}|${accuracy}|${strategies.join(",")}|${lat}|${tax}|${h}${receiptId ? `|${receiptId}` : ""}`;
   } else {
     payload = `1|${skills.join(",")}|${accuracy}|${strategies.join(",")}`;
   }
@@ -53,7 +72,8 @@ export function makeMasteryReceipt({
 }
 
 export function decodeMasteryReceipt(code) {
-  const match = /^EWL-([A-Za-z0-9_-]+)-([A-Z0-9]+)$/i.exec(String(code || "").trim());
+  const text = String(code || "").trim();
+  const match = text.length <= MAX_CODE_LENGTH && /^EWL-([A-Za-z0-9_-]+)-([A-Z0-9]+)$/i.exec(text);
   if (!match) throw new Error("Receipt code format was not recognized.");
   let payload;
   try {
@@ -70,7 +90,7 @@ export function decodeMasteryReceipt(code) {
 
   if (version === "1") {
     const [_, skillList, accuracyText, strategyList, ...extra] = parts;
-    const skills = skillList?.split(",") || [];
+    const skills = [...new Set(skillList?.split(",") || [])];
     const accuracy = Number(accuracyText);
     const strategies = strategyList ? strategyList.split(",") : [];
     if (
@@ -89,7 +109,7 @@ export function decodeMasteryReceipt(code) {
 
   if (version === "2") {
     const [_, skillList, accuracyText, strategyList, latencyText, taxonomyText, hintsText] = parts;
-    const skills = skillList?.split(",") || [];
+    const skills = [...new Set(skillList?.split(",") || [])];
     const accuracy = Number(accuracyText);
     const strategies = strategyList ? strategyList.split(",") : [];
     const medianLatency = Number(latencyText) || 0;
@@ -102,7 +122,10 @@ export function decodeMasteryReceipt(code) {
       !Number.isInteger(accuracy) ||
       accuracy < 0 ||
       accuracy > 100 ||
-      strategies.some((tag) => !STRATEGIES.has(tag))
+      strategies.some((tag) => !STRATEGIES.has(tag)) ||
+      errorTaxonomy.some((tag) => !TAG.test(tag)) ||
+      !(medianLatency >= 0 && medianLatency < Infinity) ||
+      !(hintsUsed >= 0 && hintsUsed < Infinity)
     ) {
       throw new Error("Receipt data is invalid or from an unsupported version.");
     }
@@ -158,48 +181,65 @@ export function classifyMisconception(problem, studentAnswer) {
   return "general_calculation_slip";
 }
 
-// Class Heatmap Aggregator & Tier 2/3 Recommendations
+// A pasted or scanned batch. The same code twice (a double scan, a repeated paste) counts once, and the
+// caller is told, so the teacher can check before reading the totals.
+export function decodeReceiptBatch(text) {
+  const codes = String(text || "")
+    .split(/[\r\n,;\s]+/)
+    .filter(Boolean);
+  const seen = new Set();
+  const batch = { receipts: [], invalid: 0, repeated: 0, skipped: Math.max(0, codes.length - MAX_BATCH_RECEIPTS) };
+  for (const code of codes.slice(0, MAX_BATCH_RECEIPTS)) {
+    let receipt;
+    try {
+      receipt = decodeMasteryReceipt(code);
+    } catch {
+      batch.invalid += 1;
+      continue;
+    }
+    const identity = JSON.stringify(receipt) + code.split("-").slice(1, -1).join("-");
+    if (seen.has(identity)) {
+      batch.repeated += 1;
+      continue;
+    }
+    seen.add(identity);
+    batch.receipts.push(receipt);
+  }
+  return batch;
+}
+
+// Totals from receipt codes. Codes carry no name, so these are counts of receipts, never of learners, and a
+// suggestion needs MIN_RECEIPTS_FOR_SUGGESTION of them on one skill.
 export function aggregateClassHeatmap(receipts) {
   const heatmap = {
     totalReceipts: receipts.length,
     skills: {},
     misconceptions: {},
-    tierRecommendations: [],
+    suggestions: [],
+    insufficient: [],
   };
 
-  receipts.forEach((r) => {
-    r.skillKeys.forEach((s) => {
-      heatmap.skills[s] ||= { count: 0, totalAcc: 0, latencies: [] };
-      heatmap.skills[s].count += 1;
-      heatmap.skills[s].totalAcc += r.accuracy;
-      if (r.medianLatency) heatmap.skills[s].latencies.push(r.medianLatency);
-    });
+  for (const receipt of receipts) {
+    for (const key of receipt.skillKeys) {
+      heatmap.skills[key] ||= { count: 0, totalAcc: 0, latencies: [] };
+      heatmap.skills[key].count += 1;
+      heatmap.skills[key].totalAcc += receipt.accuracy;
+      if (receipt.medianLatency) heatmap.skills[key].latencies.push(receipt.medianLatency);
+    }
+    for (const tag of receipt.errorTaxonomy || []) {
+      heatmap.misconceptions[tag] = (heatmap.misconceptions[tag] || 0) + 1;
+    }
+  }
 
-    (r.errorTaxonomy || []).forEach((tax) => {
-      heatmap.misconceptions[tax] = (heatmap.misconceptions[tax] || 0) + 1;
-    });
-  });
-
-  // Calculate averages and generate Tier 2 / 3 intervention recommendations
   for (const [skillId, stat] of Object.entries(heatmap.skills)) {
     stat.avgAccuracy = Math.round(stat.totalAcc / stat.count);
     stat.medianLatency = stat.latencies.length
       ? stat.latencies.sort((a, b) => a - b)[Math.floor(stat.latencies.length / 2)]
       : null;
-
-    if (stat.avgAccuracy < 70) {
-      heatmap.tierRecommendations.push({
-        tier: "Tier 3 (Intensive Small Group)",
-        skillId,
-        reason: `Class mastery average is critically low (${stat.avgAccuracy}%). Focus on concrete manipulatives and CRA visual bridges.`,
-      });
-    } else if (stat.avgAccuracy < 85) {
-      heatmap.tierRecommendations.push({
-        tier: "Tier 2 (Targeted Intervention)",
-        skillId,
-        reason: `Class developing accuracy (${stat.avgAccuracy}%). Interleave strategic decomposition and Leitner spaced repetition.`,
-      });
-    }
+    const entry = { skillId, count: stat.count, accuracy: stat.avgAccuracy };
+    if (stat.count < MIN_RECEIPTS_FOR_SUGGESTION) heatmap.insufficient.push(entry);
+    else if (stat.avgAccuracy < 70) heatmap.suggestions.push({ kind: "small-group", ...entry });
+    else if (stat.avgAccuracy < 85) heatmap.suggestions.push({ kind: "more-practice", ...entry });
   }
 
   return heatmap;
@@ -207,72 +247,12 @@ export function aggregateClassHeatmap(receipts) {
 
 /**
  * makeReceiptQRSVG
- * Native programmatic SVG QR code renderer (zero external library dependency).
- * Generates an SVG representation of the receipt code with positioning markers and data grid.
+ * A scannable QR code of the receipt, or "" when the code is too long for one (the text code still works).
  */
 export function makeReceiptQRSVG(code, size = 180) {
   try {
-    return qrSvg(String(code || ""), { px: size, label: `QR Code receipt: ${code}` });
+    return qrSvg(String(code || ""), { px: size, label: "Mastery receipt QR code", large: true }).replace("<svg ", '<svg class="cra-qr-svg" ');
   } catch {
-    // Fallback if code exceeds version 5 byte capacity
+    return "";
   }
-  // Deterministic 25x25 matrix based on payload hash and bytes
-  const grid = 25;
-  const cellSize = (size - 16) / grid;
-  const matrix = Array.from({ length: grid }, () => Array(grid).fill(false));
-
-  // Add standard QR position detection markers at (0,0), (grid-7, 0), (0, grid-7)
-  const addFinder = (r0, c0) => {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
-        const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        matrix[r0 + r][c0 + c] = isBorder || isCenter;
-      }
-    }
-  };
-  addFinder(0, 0);
-  addFinder(0, grid - 7);
-  addFinder(grid - 7, 0);
-
-  // Timing patterns
-  for (let i = 8; i < grid - 8; i++) {
-    matrix[6][i] = i % 2 === 0;
-    matrix[i][6] = i % 2 === 0;
-  }
-
-  // Populate data cells with bit values from code string
-  let bitIdx = 0;
-  const bytes = Array.from(code).map((c) => c.charCodeAt(0));
-  for (let r = 0; r < grid; r++) {
-    for (let c = 0; c < grid; c++) {
-      // Don't overwrite finders or timing
-      const inFinderA = r < 8 && c < 8;
-      const inFinderB = r < 8 && c >= grid - 8;
-      const inFinderC = r >= grid - 8 && c < 8;
-      const inTiming = r === 6 || c === 6;
-      if (!inFinderA && !inFinderB && !inFinderC && !inTiming) {
-        const byte = bytes[bitIdx % bytes.length] || 0;
-        const bit = (byte >> (bitIdx % 8)) & 1;
-        matrix[r][c] = Boolean(bit ^ ((r + c) % 2 === 0));
-        bitIdx++;
-      }
-    }
-  }
-
-  let rects = "";
-  for (let r = 0; r < grid; r++) {
-    for (let c = 0; c < grid; c++) {
-      if (matrix[r][c]) {
-        rects += `<rect x="${8 + c * cellSize}" y="${8 + r * cellSize}" width="${cellSize}" height="${cellSize}" fill="#0f172a"/>`;
-      }
-    }
-  }
-
-  return `
-  <svg class="cra-qr-svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="QR Code receipt: ${code}">
-    <rect width="${size}" height="${size}" fill="#ffffff" rx="8"/>
-    ${rects}
-  </svg>
-  `.trim();
 }
