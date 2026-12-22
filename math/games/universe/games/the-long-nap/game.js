@@ -17,7 +17,7 @@ import { parseWhole } from "./math.js";
 import { nestAt, nestR, place, POD, roomHalf, rooms, roomX, shellAt, TRAY, YEAR } from "./place.js";
 import { toneOf } from "./nest.js";
 import { drawScene, FACE, Stage } from "./render.js";
-import { awakeAt, leaves, mechanicOf, nestOf, openShells, refuse, refuseNest, rules, sleepsOf, task } from "./rules.js";
+import { awakeAt, leaves, mechanicOf, nestOf, openShells, refuse, refuseNest, revealed, rules, sleepsOf, task, usedUp } from "./rules.js";
 import { STRINGS } from "./strings.js";
 
 const LESSONS = ["6-7", "6-12", "6-13"];
@@ -30,7 +30,7 @@ const NOTE = [[52, "marimba"], [67, "flute"], [76, "vibes"]];
 const CSS = `
 .nap{position:absolute;display:flex;flex-direction:column;gap:9px;overflow:auto;color:#f7eed8;background:linear-gradient(180deg,#24463f,#17342f 45%,#102722);border:1px solid #5f8368;border-top:3px solid #e0b45a;border-radius:18px;padding:12px 14px;box-shadow:inset 0 1px 0 rgba(255,248,224,.25),0 10px 30px rgba(2,13,18,.5)}
 .frame[data-view=wide] .nap,.frame[data-view=side] .nap{right:calc((100% - var(--sx) - var(--sw)) + 10px);bottom:12px;width:max(236px,calc(var(--sw)*${(TRAY - 14) / 960}));max-height:calc(var(--sh) - 150px)}
-.frame[data-view=side] .nap{width:248px;max-height:calc(var(--sh) - 74px);bottom:6px;padding:8px 10px;gap:6px}
+.frame[data-view=side] .nap{right:8px;width:248px;max-height:calc(var(--sh) - 124px);bottom:6px;padding:8px 10px;gap:6px}
 .frame[data-view=stack] .nap{left:0;right:0;bottom:0;min-height:calc(var(--vh) - var(--sy) - var(--sh));max-height:calc(var(--vh) - var(--sy) - 120px);border-radius:18px 18px 0 0;border-width:3px 0 0;padding:10px 12px;gap:8px;justify-content:center}
 .nap h2{margin:0;font-size:17px;color:#ffe2a0}
 .nap p{margin:0;font-size:16px;line-height:1.35}
@@ -76,8 +76,13 @@ const CSS = `
 .frame[data-view=stack] .hud{pointer-events:none;grid-template-columns:minmax(0,1fr) auto}
 .frame[data-view=stack] .objective,.frame[data-view=stack] .objective *{min-width:0;white-space:normal}
 .frame[data-view=stack] .caption,.frame[data-view=stack][data-strip="0"] .caption{grid-area:2/1/3/3;align-self:start;justify-self:stretch;margin:6px;pointer-events:none}
-.frame[data-view=stack] .objective{font-size:15px}
-.frame[data-view=side] .hud>.caption#caption{pointer-events:none;top:6px;bottom:auto;left:calc(var(--sx) + (var(--sw) - 250px)/2);max-width:calc(var(--sw) - 270px);font-size:15px}
+.frame[data-view=stack] .objective{font-size:15px;line-height:1.2;padding:4px 10px}
+.frame[data-view=side] .hud>.caption#caption{pointer-events:none;top:6px;bottom:auto;left:calc((var(--sx) + 100% - 264px)/2);max-width:calc(100% - 280px - var(--sx));font-size:15px}
+.frame[data-view=side] .objective{font-size:14px}
+.frame[data-view=side] .nap .row2 button{padding-inline:2px;font-size:14px}
+.objective small{font-size:max(14px,.76em)}
+.tools button{font-size:max(14px,1.1cqw)}
+.frame[data-view=side] .titleblock .muted{font-size:14px}
 .frame[data-view=wide] .prompt,.frame[data-view=side] .prompt{left:34%;bottom:3%}
 .frame[data-view=wide] .toast{left:auto;right:16px;top:76px;transform:none;animation:none}
 .lessons{margin:.9em 0 .5em}
@@ -182,9 +187,11 @@ class TheLongNap extends UniverseGame {
     this.drag = null;
     /** Where a finger on the wheel wants the years to be, or null. */
     this.want = null;
-    this.last_ = null;
+    
     this.told = {};
     this.ring = null;
+    this.held = false;
+    for (const type of ["pointerup", "pointercancel", "blur"]) window.addEventListener(type, () => this.holding(false));
     this.spots = [];
     this.view_ = { stage: this.stage, spots: this.spots, words: {}, drag: null, picked: null, ring: null, sel: -1, draft: this.draft, mode: "title", lang: "", reduced: false, lowfx: false, show: 0 };
     const css = new CSSStyleSheet();
@@ -202,6 +209,9 @@ class TheLongNap extends UniverseGame {
   // ---------- the shell, for a game without a hero ----------
   relayout() {
     super.relayout();
+    const v = this.view;
+    // On a phone held sideways the tray reaches into the empty right margin; the scene ends where it begins.
+    v.sceneW = v.mode === "side" ? Math.min(v.W, (window.innerWidth - 264 - v.x) / v.scale) : 0;
     this.$("touch").hidden = true; // the tray is the only set of controls
     if (this.subject) this.camera.setBounds(0, 0, this.view.W, this.view.H);
     if (this.stage) this.stage.resized();
@@ -240,8 +250,17 @@ class TheLongNap extends UniverseGame {
     this.save.objects.runs[id] = (this.save.objects.runs[id] | 0) + 1;
     this.save.objects.seen[id] = 0;
   }
+  /** Move a level on to numbers whose answers this student has not seen. */
+  renew(index) {
+    const { id } = LEVELS[index];
+    const seen = this.save.objects?.peeked?.[id] || NONE;
+    for (let i = 0; i < 40; i++) {
+      this.bump(id);
+      if (!createWorld(index, this.seed, this.runOf(index)).tasks.some((t) => seen.includes(JSON.stringify(t)))) return;
+    }
+  }
   newNumbers() {
-    this.bump(this.level.id);
+    this.renew(this.levelIndex);
     this.save.checkpoint = null;
     super.startLevel(this.levelIndex);
   }
@@ -251,7 +270,7 @@ class TheLongNap extends UniverseGame {
   startLevel(index, checkpoint = null) {
     // A level whose answer has been on screen keeps its idea and changes its numbers.
     const id = LEVELS[index].id;
-    if (!checkpoint && this.save.objects?.seen?.[id]) this.bump(id);
+    if (!checkpoint && this.save.objects?.seen?.[id]) this.renew(index);
     super.startLevel(index, checkpoint);
   }
   previewLevel(index) {
@@ -266,13 +285,15 @@ class TheLongNap extends UniverseGame {
     this.picked = null;
     this.drag = null;
     this.want = null;
-    this.last_ = null;
+    
     this.ring = null;
     this.note = "";
     this.hints_ = 0;
   }
 
   onLevelStart(index, resumed) {
+    // A reload in front of a question whose answer was already on the wheel asks another one.
+    if (resumed && this.world.phase === "set" && this.peeked().includes(JSON.stringify(task(this.world)))) this.renumber();
     this.greet(resumed);
     this.refreshTray(true);
     if (!index && !resumed)
@@ -281,7 +302,7 @@ class TheLongNap extends UniverseGame {
   greet(resumed) {
     const w = this.world;
     const k = task(w);
-    let key = `hello${w.level}`;
+    let key = `hello${w.level}${w.level === 6 && this.coarse.matches ? "Touch" : ""}`;
     if (w.at || resumed) {
       key = "helloAgain";
       if (k.kind === "sleeps" && k.fussy) key = "helloFussy";
@@ -295,13 +316,17 @@ class TheLongNap extends UniverseGame {
   }
   onRewind(node) {
     // Going back to before an answer that was already seen meets other numbers.
-    const at = this.world.at;
-    const tries = this.timeline.nodes.filter((n) => n.id >= node.id && n.outcome?.vars?.at === at);
+    const { at } = this.world;
+    const tries = this.timeline.nodes.filter((n) => n.id >= node.id && n.outcome?.vars?.at === at && n.outcome.key !== "noSeam");
     this.fresh();
     this.stage.reset(this.world);
-    if (this.world.phase === "judged" || tries.some((n) => n.outcome.vars.shown) || tries.length > 1)
-      this.act("New numbers", "Números nuevos", { type: "renumber", salt: this.timeline.nodes.length % 97 });
+    const seen = this.world.phase !== "wheel" && this.peeked().includes(JSON.stringify(task(this.world)));
+    if (this.world.phase === "judged" || seen || tries.length > 1) this.renumber();
     else this.refreshTray(true);
+    this.keep();
+  }
+  renumber() {
+    this.act("New numbers", "Números nuevos", { type: "renumber", salt: this.timeline.nodes.length % 97, avoid: [...this.peeked()] });
   }
 
   // ---------- level select: lessons first, then that lesson's three levels ----------
@@ -361,6 +386,7 @@ class TheLongNap extends UniverseGame {
     this.timeline.mark("travel", { en, es }, a);
     this.timeline.resolve({ ok: true, key: "" });
     this.drainNow();
+    this.keep();
     this.refreshTray(true);
   }
 
@@ -401,6 +427,7 @@ class TheLongNap extends UniverseGame {
       short: { en: `Raised numbers: ${all}`, es: `Números elevados: ${all}` },
     }[k.kind];
     this.decide("commit", label, { type: "commit", v }, { mechanic: mechanicOf(k), lesson: this.level.lesson, support: w.misses ? "retry" : undefined });
+    this.keep();
     this.refreshTray(true);
   }
 
@@ -418,6 +445,7 @@ class TheLongNap extends UniverseGame {
     this.timeline.mark("split", { en: `Split ${v}: ${a} × ${b}`, es: `Partió ${v}: ${a} × ${b}` }, { type: "split", tree: p.tree, node: p.node, a, b });
     this.save.timeline = null;
     this.drainNow();
+    this.keep();
     this.refreshTray(true);
   }
   nest(into) {
@@ -440,16 +468,15 @@ class TheLongNap extends UniverseGame {
     this.note = "";
     const text = w.nests.map((_, i) => nestOf(w, i).join(" × ")).join(" | ");
     this.decide("nest", { en: `Nest: ${text}`, es: `Nido: ${text}` }, { type: "close" }, { mechanic: mechanicOf(task(w)), lesson: this.level.lesson, support: w.misses ? "retry" : undefined });
+    this.keep();
     this.refreshTray(true);
   }
 
   retry() {
     const w = this.world;
     if (w.phase !== "judged" || w.ok) return;
-    const last = this.last_;
-    this.act("Turned the years back", "Regresó los años", { type: "retry" });
+    this.act("Turned the years back", "Regresó los años", { type: "retry", avoid: [...this.peeked()] });
     this.audio.sfx("rewind");
-    if (this.world.misses) this.last_ = last;
     this.refreshTray(true);
   }
 
@@ -576,7 +603,7 @@ class TheLongNap extends UniverseGame {
       box.append(el("label", { style: plain ? "" : `--c:${TONES[i + tone]}` }, el(plain ? "i.plain" : "i", null, text), this.entry(i, text, k.kind === "short" ? 2 : max, enter)));
     });
     const go = k.kind === "feast" ? "goFeast" : k.kind === "open" ? "goOpen" : k.kind === "short" ? "goShort" : "goBed";
-    add(box, this.pad(), action(this.t(go), () => this.commit(), ".gold"), w.misses ? this.hintBox() : null);
+    add(box, this.pad(), action(this.t(go), () => this.commit(), ".gold"), w.misses || w.again ? this.hintBox() : null);
   }
 
   trayPods(add, w, k) {
@@ -635,7 +662,7 @@ class TheLongNap extends UniverseGame {
     const close = action(this.t(two ? "goCloseTwo" : "goClose"), () => this.close(), ".gold");
     close.dataset.k = "close";
     nests.append(close);
-    parts.push(nests, w.misses ? this.hintBox() : null);
+    parts.push(nests, w.misses || w.again ? this.hintBox() : null);
     add(...parts);
     void k;
   }
@@ -649,24 +676,24 @@ class TheLongNap extends UniverseGame {
   }
 
   trayWheel(add) {
-    const lift = () => this.input_(IN.RIGHT, false);
+    // Holding is a wish the clock reads each tick, so losing the canvas's focus cannot drop it.
     const hold = el(
       "button.gold.hold",
       {
         type: "button",
         "data-k": "hold",
         on: {
-          pointerdown: () => this.input_(IN.RIGHT, true),
-          pointerup: lift,
-          pointercancel: lift,
-          pointerleave: lift,
+          pointerdown: (e) => {
+            if (e.button === 0) this.holding(true);
+          },
           contextmenu: (e) => e.preventDefault(),
           keydown: (e) => {
-            if ((e.key === " " || e.key === "Enter") && !e.repeat) this.input_(IN.RIGHT, true);
-            if (e.key === " " || e.key === "Enter") e.preventDefault();
+            if (e.key !== " " && e.key !== "Enter") return;
+            e.preventDefault();
+            if (!e.repeat) this.holding(true);
           },
-          keyup: lift,
-          blur: lift,
+          keyup: () => this.holding(false),
+          blur: () => this.holding(false),
         },
       },
       this.t("turnHold"),
@@ -681,21 +708,22 @@ class TheLongNap extends UniverseGame {
     };
     add(this.record(), hold, el("div.row2", null, tap("turnBack", -1), tap("turnOne", 1)));
   }
-  input_(bit, on) {
+  holding(on) {
+    if (this.held === on) return;
+    this.held = on;
     this.want = null;
-    if (on) this.input.press(bit);
-    else this.input.lift(bit);
+    if (!on) this.input.lift(IN.RIGHT);
   }
   trayAfter(add, w) {
-    add(this.record());
+    if (this.view.mode !== "side" || !this.hints_) add(this.record());
     if (w.ok) {
       if (w.at + 1 < w.tasks.length) add(action(this.t("goNext"), () => this.act("Went on", "Siguió", { type: "next" }), ".gold"));
       else if (task(w).kind === "short") this.tray.hidden = this.view.mode !== "stack";
       return;
     }
-    const b = action(this.t(w.shown || w.misses >= 2 ? "goFresh" : "goRetry"), () => this.retry(), ".gold");
+    const b = action(this.t(usedUp(w) ? "goFresh" : "goRetry"), () => this.retry(), ".gold");
     b.dataset.k = "retry";
-    add(b, w.shown || w.misses >= 2 ? null : this.hintBox());
+    add(b, this.hintBox());
   }
 
   /**
@@ -739,14 +767,17 @@ class TheLongNap extends UniverseGame {
   hintBox() {
     const box = el("div.row2", { style: "grid-auto-flow:row" });
     const w = this.world;
-    const lines = hintLines(w, this.last_, (key, v) => this.t(key, v));
-    for (let i = 0; i < this.hints_; i++) box.append(el("p.hintbox", { role: "status" }, lines[i]));
+    const lines = hintLines(w, w.last, (key, v) => this.t(key, v));
+    // Before a try with these numbers there is only the method to offer.
+    if (!w.misses) lines.length = 1;
+    // Small screens have room for one: the step takes the method's place.
+    for (let i = this.view.mode === "wide" ? 0 : Math.max(0, this.hints_ - 1); i < this.hints_; i++) box.append(el("p.hintbox", { role: "status" }, lines[i]));
     if (this.hints_ < lines.length)
       box.append(
         action(this.t(this.hints_ ? "hintMore" : "hint"), () => {
           this.hints_++;
           this.support(this.hints_ > 1 ? "hint-step" : "hint-method");
-          if (this.hints_ > 1 && pointsAtPod(w, this.last_)) this.ring = unfinished(w);
+          if (this.hints_ > 1 && pointsAtPod(w, w.last)) this.ring = unfinished(w);
           this.audio.sfx("open");
           this.refreshTray();
         }),
@@ -866,6 +897,10 @@ class TheLongNap extends UniverseGame {
   /** A finger on the wheel is only another way to hold the arrow key, so it replays the same. */
   tick() {
     const w = this.world;
+    if (this.held) {
+      if (w.phase === "wheel") this.input.press(IN.RIGHT);
+      else this.holding(false);
+    }
     if (this.want !== null) {
       if (w.phase !== "wheel") this.want = null;
       const now = w.year + w.turn;
@@ -881,15 +916,34 @@ class TheLongNap extends UniverseGame {
 
   // ---------- events ----------
   handle(e) {
-    if (e.type === "outcome") {
-      this.last_ = { key: e.key, vars: { ...e.vars } };
-      if (e.vars.shown) {
-        this.save.objects ||= {};
-        this.save.objects.seen ||= {};
-        this.save.objects.seen[this.level.id] = 1;
-      }
-    }
     super.handle(e);
+    if (e.type === "outcome") {
+      // Any finished try: a restart brings other numbers, not another free guess.
+      this.used(e.vars.shown || e.ok);
+      this.keep();
+    } else if (e.type === "year" && revealed(this.world)) this.used(true);
+  }
+  /** Remember that this level's numbers are used, and the task itself when its answer was on screen. */
+  used(seen) {
+    const o = (this.save.objects ||= {});
+    o.seen ||= {};
+    o.peeked ||= {};
+    const { id } = this.level;
+    const key = JSON.stringify(task(this.world));
+    const list = o.peeked[id] || [];
+    if (o.seen[id] && (!seen || list.includes(key))) return;
+    o.seen[id] = 1;
+    if (seen && !list.includes(key)) o.peeked[id] = [...list, key].slice(-4);
+    this.persist();
+  }
+  peeked() {
+    return this.save.objects?.peeked?.[this.level.id] || NONE;
+  }
+  /** Save the spot in the middle of a task: splits, nests and misses are there after a reload. */
+  keep() {
+    if (this.mode !== "play" || this.world.over) return;
+    this.save.checkpoint = { level: this.levelIndex, id: `t${this.world.at}`, snapshot: this.subject.snapshot() };
+    this.persist();
   }
   note_(i, long = 0.5, level = 0.5) {
     const a = this.audio;
@@ -1052,7 +1106,7 @@ class TheLongNap extends UniverseGame {
   objective(w) {
     const k = task(w);
     if (w.phase === "frost") return this.t("objFrost");
-    if (w.phase === "judged" && k.kind !== "free") return this.t(w.ok ? "objDone" : "objMiss");
+    if (w.phase === "judged" && k.kind !== "free") return this.t(w.ok ? { hide: "objSafe", short: "objFits" }[k.kind] || "objDone" : "objMiss");
     if (w.phase === "wheel" && k.kind !== "free")
       return this.t("objWheel", { then: this.t(k.kind === "feast" || k.kind === "open" ? "thenFeast" : k.roots ? "thenNest" : "thenSleep", { y: k.through || w.end }) });
     switch (k.kind) {
@@ -1111,7 +1165,6 @@ class TheLongNap extends UniverseGame {
     v.reduced = this.reduced;
     v.lowfx = this.lowfx;
     v.scale = this.view.scale;
-    v.last = this.last_;
     v.trees = this.save.objects?.wood || NONE;
     drawScene(ctx, w, t, place(this.view, this.world), v);
   }

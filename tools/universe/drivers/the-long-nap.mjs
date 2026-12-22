@@ -32,6 +32,17 @@ export async function drive({ page, host, u, fail, axe }) {
   await type(["", "4", "6"]);
   if ((await phase()) !== "set") fail("an empty field was put to bed");
   await type(["24", "4", "6"]);
+  // The very first press of a real mouse on the fresh wheel has to turn it.
+  const hold = await tray.getByRole("button", { name: "Hold to turn", exact: true }).boundingBox();
+  await page.mouse.move(hold.x + hold.width / 2, hold.y + hold.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(900);
+  const turned = () => u(() => window.__universe.world.year + window.__universe.world.turn);
+  if (!(await turned())) fail("the first press on Hold to turn did nothing");
+  await page.mouse.up();
+  await page.waitForTimeout(120);
+  if (await u(() => window.__universe.held))
+    fail("letting go of the mouse did not let go of the wheel");
   await turn();
   if (await ok()) fail("a sleep of 24 was awake in year 12");
   const tag = await u(

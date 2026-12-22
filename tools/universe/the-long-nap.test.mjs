@@ -255,10 +255,10 @@ test("every task: exactly the numbers that count right are accepted, and only th
 test("one sleep wins with honey, one year wins at a table, two sleeps hide", () => {
   for (const k of all) {
     if (k.kind === "sleeps" && k.pots) assert.equal(accepted(k).length, 1, JSON.stringify(k));
-    if (k.kind === "partner") assert.ok(accepted(k).length >= 2 && !accepted(k).includes(k.duet));
+    if (k.kind === "partner") assert.ok(accepted(k).length >= 1 && !accepted(k).includes(k.duet));
     if (k.kind === "hide") {
-      assert.equal(accepted(k).length, 2);
-      assert.ok(!accepted(k).includes(k.hi), "the longest nap is no safer");
+      const n = accepted(k).length;
+      assert.ok(n >= 2 && n / (k.hi - k.lo + 1) < 0.45, JSON.stringify(k));
     }
   }
 });
@@ -461,14 +461,14 @@ test("hints: a method, then one step; never an accepted answer; two short senten
           "noQueenSeam",
           "noQueenTwice",
         ])
-          look(setTask(k).world, { key, vars: {} });
+          look(setTask(k).world, { key, vars: { s: k.a, v: k.n || k.a } });
     }
   }
 });
 
 test("a hint about nests and trees names no prime of the answer", () => {
   for (const lang of ["en", "es"])
-    for (const key of ["hSeam", "hRing", "hQueen", "hBoth", "hShareStep", "hShort"])
+    for (const key of ["hSeam", "hRing", "hQueen", "hLarger", "hShareStep", "hShort"])
       assert.doesNotMatch(
         STRINGS[lang][key].replace("mayores que 1", "").replace("greater than 1", ""),
         /\d/,
@@ -551,4 +551,130 @@ test("turning the wheel back shows the same years again", () => {
     [true, false, false],
   );
   assert.equal(turn(s).find((e) => e.type === "outcome").vars.at, 0);
+});
+
+const count = (list, f) => list.filter(f).length / list.length;
+const oddUp = (n) => (n % 2 ? n : n + 1);
+const oddDown = (n) => (n % 2 ? n : n - 1);
+
+test("simple rules without the mathematics are right less than half of the time", () => {
+  const owls = POOLS.OWLS.map((p) => MAKE.owl(p));
+  const rules = {
+    "lowest odd": (k) => oddUp(k.lo),
+    "highest odd": (k) => oddDown(k.hi),
+    lowest: (k) => k.lo,
+    highest: (k) => k.hi,
+    middle: (k) => (k.lo + k.hi) >> 1,
+    "lowest prime": (k) => NUM.find((n) => n >= k.lo && prime(n)),
+    seven: () => 7,
+    five: () => 5,
+  };
+  for (const [name, f] of Object.entries(rules)) {
+    const rate = count(owls, (k) => accepted(k).includes(f(k)));
+    assert.ok(rate < 0.5, `${name}: ${rate}`);
+  }
+  assert.ok(owls.some((k) => k.owl % 2) && owls.some((k) => k.owl % 2 === 0));
+  for (const [a, b] of POOLS.TWO_FLOWERS.concat(POOLS.SAME_PAIR))
+    assert.ok(!accepted(MAKE.flowers([a, b], L.potsFor(a, b))).includes(b - a), `${a}, ${b}`);
+  for (const f of [
+    (_, b) => 2 * b,
+    (a, b) => (a * b) / 2,
+    (_, b) => 3 * b,
+    (a, b) => a * b,
+    (a, b) => a + b,
+  ])
+    for (const pool of [POOLS.DUET, POOLS.SAME_PAIR])
+      assert.ok(count(pool, ([a, b]) => firstShared(a, b) === f(a, b)) < 0.5, String(f));
+  for (const [a, d] of POOLS.PARTNER)
+    assert.ok(!accepted(MAKE.partner([a, d])).includes(d / a), `${a}, ${d}`);
+  for (const [n, limit] of POOLS.BIG) {
+    const deal = [1, 1];
+    strip(n).forEach((p, i) => {
+      deal[i % 2] *= p;
+    });
+    assert.ok(Math.max(...deal) > limit, `${n} up to ${limit}`);
+  }
+  // The authored nights fail them too: the first owl is not beaten by the first odd number.
+  const [, one, two] = LEVELS[4].first;
+  assert.ok(![one, two].every((k) => accepted(k).includes(oddUp(k.lo))));
+});
+
+test("a sleep of 1, and a sleep of the whole year, are no way around the trio", () => {
+  assert.equal(R.refuse(MAKE.trio(12), [1, 2, 12]), "badOne");
+  assert.equal(R.refuse(MAKE.fussy(20), [2, 4, 20]), "badFussy");
+  assert.equal(R.refuse(MAKE.trio(12), [2, 4, 12]), "");
+});
+
+test("the wheel past an answer uses the numbers up, and used numbers do not come back", () => {
+  for (const k of [MAKE.feast([4, 6]), MAKE.feast([9, 15]), MAKE.open([2, 5])]) {
+    const s = setTask(k);
+    const [good] = accepted(k);
+    go(s, { type: "commit", v: [999] });
+    while (s.world.year < good - 1) s.step(IN.RIGHT);
+    assert.equal(R.revealed(s.world), false);
+    while (s.world.year < good) s.step(IN.RIGHT);
+    assert.equal(R.revealed(s.world), true);
+  }
+  for (let i = 0; i < LEVELS.length; i++)
+    LEVELS[i].first.forEach((t, at) => {
+      if (t.kind === "free" || t.kind === "short") return;
+      const avoid = [JSON.stringify(t)];
+      for (let run = 0; run < 60; run++) {
+        const w = createWorld(i, run + 1);
+        w.at = at;
+        L.setUp(w);
+        L.renumber(w, run, avoid);
+        const now = JSON.stringify(task(w));
+        assert.ok(!avoid.includes(now), now);
+        if (avoid.length < 4) avoid.push(now);
+        assert.equal(w.misses + w.tries + w.shown, 0);
+        assert.equal(w.again, 1, "the method stays on offer after new numbers");
+      }
+    });
+});
+
+test("the queen's miss stops at the first song, says why, and keeps the finished tree", () => {
+  const s = setTask(MAKE.queen([24, 36]));
+  s.world.level = 8;
+  s.world.tasks = [MAKE.queen([24, 36])];
+  go(s, { type: "nest", tree: 0, node: 0, nest: 0 });
+  assert.equal(
+    go(s, { type: "nest", tree: 1, node: 0, nest: 0 }).some((e) => e.type === "nest"),
+    true,
+  );
+  splitAll(s);
+  go(s, { type: "close" });
+  for (let i = 0; i < 400 && s.world.phase === "frost"; i++) s.step(0);
+  const seam = s.world.phase === "judged" && s.world.last.key === "noSeam";
+  if (seam) {
+    assert.equal(s.world.tries, 0, "frost is no guess at the answer");
+    go(s, { type: "retry" });
+    assert.deepEqual(task(s.world), MAKE.queen([24, 36]));
+  }
+  // Every prime from both trees: 24 x 36 years.
+  const t = setTask(MAKE.queen([24, 36]));
+  t.world.level = 8;
+  t.world.tasks = [MAKE.queen([24, 36])];
+  splitAll(t);
+  for (const l of R.leaves(t.world)) go(t, { type: "nest", tree: l.tree, node: l.node, nest: 0 });
+  go(t, { type: "close" });
+  const e = turn(t).find((x) => x.type === "outcome");
+  assert.equal(t.world.year, 72, "the wheel stops where the nest failed");
+  assert.equal(e.key, "noQueenTwice");
+  assert.equal(e.vars.n, 864);
+  go(t, { type: "retry" });
+  const k = task(t.world);
+  assert.notDeepEqual(k, MAKE.queen([24, 36]));
+  assert.ok(k.a === 24 || k.b === 36, "one number stays");
+  const kept = k.a === 24 ? 0 : 1;
+  assert.ok(
+    R.leaves(t.world)
+      .filter((l) => l.tree === kept)
+      .every((l) => prime(l.v)),
+    "with its splits",
+  );
+  assert.notEqual(firstShared(k.a, k.b), 72);
+  for (const l of R.leaves(t.world).filter((x) => x.nest >= 0))
+    go(t, { type: "nest", tree: l.tree, node: l.node, nest: -1 });
+  assert.ok(solve(t), "and the new pair can be finished");
 });

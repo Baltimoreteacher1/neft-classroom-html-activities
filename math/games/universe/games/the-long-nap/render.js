@@ -296,7 +296,7 @@ function trees(ctx, w, l, s, v, dt, t) {
         const p = tree[i];
         const { x, y } = pods[i];
         if (p.kids) {
-          pod(ctx, x, y, String(p.v), { old: true, scale: 0.78 });
+          pod(ctx, x, y, String(p.v), { old: true, scale: 0.78, px: v.px });
           continue;
         }
         if (p.nest >= 0) {
@@ -311,7 +311,7 @@ function trees(ctx, w, l, s, v, dt, t) {
         const on = w.phase === "set" && v.picked?.tree === ti && v.picked.node === i;
         const sway = motion.calm ? 0 : Math.sin(t * 1.3 + i * 1.7 + ti) * 0.05;
         const shake = spill === i && !motion.calm ? Math.sin(t * 60) * 0.2 * (1 - (t - s.spillAt) / 0.7) : 0;
-        pod(ctx, x, y, String(p.v), { on, ring: v.ring && v.ring.tree === ti && v.ring.node === i, rot: sway + shake });
+        pod(ctx, x, y, String(p.v), { on, ring: v.ring && v.ring.tree === ti && v.ring.node === i, rot: sway + shake, px: v.px });
       }
       if (task(w).kind === "queen") crowd(ctx, ti, pods[0].x - 44, pods[0].y + 14, 1, 1, t, false, 0.8);
     }
@@ -340,7 +340,7 @@ function burrow(ctx, w, l, s, v, t, fs) {
   const k = task(w);
   const n = rooms(w);
   if (w.nests.length) {
-    const frost = w.phase === "frost" ? clamp01(w.t / (FROST * 0.55)) : t - s.holdsAt < 1.4 ? 1 - (t - s.holdsAt) / 1.4 : w.phase === "judged" && v.last?.key === "noSeam" ? 1 - 0.72 * clamp01((t - s.judgedAt - 0.3) / 0.8) : 0;
+    const frost = w.phase === "frost" ? clamp01(w.t / (FROST * 0.55)) : t - s.holdsAt < 1.4 ? 1 - (t - s.holdsAt) / 1.4 : w.phase === "judged" && w.last?.key === "noSeam" ? 1 - 0.72 * clamp01((t - s.judgedAt - 0.3) / 0.8) : 0;
     for (let i = 0; i < w.nests.length; i++) {
       const x = roomX(l, n, i);
       const vals = nestOf(w, i);
@@ -415,7 +415,7 @@ function stacks(ctx, w, l, s, v, t, fs) {
   const k = task(w);
   const n = k.want.length;
   const wide = Math.min(94, roomHalf(l, n) * 1.7 - 72);
-  const tall = Math.min(19, (l.half * 1.7) / 6);
+  const tall = Math.max(v.px + 4, Math.min(19, (l.half * 1.7) / 6));
   const base = l.burrow + l.half - 22;
   const done = w.phase === "judged";
   for (let i = 0; i < n; i++) {
@@ -438,7 +438,7 @@ function stacks(ctx, w, l, s, v, t, fs) {
         rr(ctx, x - wide / 2 + 6, y - tall + 5, wide - 12, 2.6, 1.3);
         ctx.fill();
         ctx.fillStyle = "#1c1408";
-        ctx.font = `800 ${Math.min(tall * 0.86, 17)}px ${FONT}`;
+        ctx.font = `800 ${Math.max(v.px, Math.min(tall * 0.86, 17))}px ${FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(String(p), x, y - tall / 2 + 2);
@@ -611,6 +611,7 @@ export function drawScene(ctx, w, t, l, v) {
   s.last = t;
   v.t = t;
   v.own = v.draft;
+  v.px = 14.2 / v.scale;
   const fs = Math.max(l.wide ? 15 : 18, 14.4 / v.scale);
   follow(s, w, l, v, dt);
   const n = rooms(w);
@@ -639,7 +640,7 @@ export function drawScene(ctx, w, t, l, v) {
   const tox = fed ? tx + (l.wide ? 72 : 60) : l.wide ? l.x1 + 32 : k.years ? l.x0 + 52 : l.x1 + 8;
   LOOK.x = s.owl > 0.3 && k.owl ? nowX : w.year ? nowX : l.mid;
   LOOK.y = w.year ? l.bough : l.burrow;
-  if (fed) feast(ctx, tx, l.ground + 6, t, s.guests, mood === "glad" ? "glad" : "sad", v.last?.key === "noFeastLate" || v.last?.key === "noOpenLate", LOOK);
+  if (fed) feast(ctx, tx, l.ground + 6, t, s.guests, mood === "glad" ? "glad" : "sad", w.last?.key === "noFeastLate" || w.last?.key === "noOpenLate", LOOK);
   toad(ctx, tox, l.ground + 7, t, mood, LOOK, l.wide ? 0.92 : 0.86);
 
   if (w.trees.length) trees(ctx, w, l, s, v, dt, t);

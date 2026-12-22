@@ -10,7 +10,7 @@ export const YEAR = 56;
 /** The tray's width on a wide screen, in stage units. */
 export const TRAY = 296;
 
-const L = { W: 0, H: 0, mode: "", cls: "", wide: true, scene: 0, x0: 0, x1: 0, bough: 0, ground: 0, burrow: 0, half: 0, rim: 0, R: 0, mid: 0, trunk: 0, core: 0 };
+const L = { W: 0, H: 0, mode: "", cls: "", wide: true, scene: 0, sceneW: 0, x0: 0, x1: 0, bough: 0, ground: 0, burrow: 0, half: 0, rim: 0, R: 0, mid: 0, trunk: 0, core: 0 };
 
 /** Which of three cuts through the hill a task needs: a long bough, a big nest, or room for a tree. */
 export const cutOf = (w) => (w.trees.length ? "tree" : task(w).shells || task(w).kind === "short" ? "nest" : "bough");
@@ -18,13 +18,14 @@ export const cutOf = (w) => (w.trees.length ? "tree" : task(w).shells || task(w)
 /** @param {{W: number, H: number, mode: string}} view @param {any} w */
 export function place(view, w) {
   const cls = cutOf(w);
-  if (L.W === view.W && L.H === view.H && L.mode === view.mode && L.cls === cls) return L;
+  if (L.W === view.W && L.H === view.H && L.mode === view.mode && L.cls === cls && L.sceneW === (view.sceneW || 0)) return L;
   L.mode = view.mode;
+  L.sceneW = view.sceneW || 0;
   L.cls = cls;
   L.W = view.W;
   L.H = view.H;
   L.wide = view.mode !== "stack";
-  L.scene = L.wide ? L.W - TRAY - 4 : L.W;
+  L.scene = view.sceneW || (L.wide ? L.W - TRAY - 4 : L.W);
   L.mid = L.scene / 2;
   const cut = (bough, nest, tree) => (cls === "tree" ? tree : cls === "nest" ? nest : bough);
   if (L.wide) {

@@ -125,13 +125,22 @@ export function judge(w) {
       const mine = nestOf(w);
       const own = product(mine);
       const first = lcm(k.a, k.b);
-      const vars = { a: k.a, b: k.b, y: own };
+      const vars = { a: k.a, b: k.b, y, n: own, s: own % k.a ? k.a : k.b, v: mine.find((x) => !isPrime(x)) || 0 };
       if (own === first) return { ok: true, key: "okQueen", vars };
       const early = mine.some((v) => !isPrime(v));
       return { ok: false, key: own < first ? "noQueenSoon" : early ? "noQueenSeam" : "noQueenTwice", tag: early ? "factorization-stopped-early" : undefined, vars, shown: own > first ? 1 : 0 };
     }
   }
 }
+/** Has the wheel already shown the year the task asks for? Then its numbers are used up. */
+export function revealed(w) {
+  const k = task(w);
+  if (k.kind === "feast" || k.kind === "queen") return w.year >= lcm(k.a, k.b);
+  return k.kind === "open" && w.year >= product(k.shells);
+}
+/** After two misses, or once the answer was on screen, going back brings new numbers. */
+export const usedUp = (w) => !!w.shown || w.tries >= 2;
+
 /** The student's own answer, for the record. */
 export function given(w) {
   const k = task(w);
@@ -150,9 +159,12 @@ function settle(w, r, ev) {
   w.turn = 0;
   w.hold = 0;
   const k = task(w);
+  w.last = { key: r.key, vars: { ...r.vars } };
   if (r.ok) w.solved++;
   else {
     w.misses++;
+    // Frost only says which pod is unfinished: that is no guess at the answer.
+    if (r.key !== "noSeam") w.tries++;
     if (r.shown) w.shown = 1;
   }
   ev.push({
@@ -228,9 +240,8 @@ function endYear(w) {
     case "tree":
       return k.n;
     default: {
-      // The queen: until both broods sing, and then until her own nest opens.
-      const own = product(nestOf(w));
-      return own;
+      // The queen: until her nest opens, or until both broods sing over a closed one.
+      return Math.min(product(nestOf(w)), lcm(k.a, k.b));
     }
   }
 }
@@ -239,6 +250,8 @@ function next(w, ev) {
   if (w.at + 1 < w.tasks.length) {
     w.at++;
     w.misses = 0;
+    w.tries = 0;
+    w.again = 0;
     w.shown = 0;
     setUp(w);
     ev.push({ type: "task" }, { type: "checkpoint", id: `t${w.at}` });
@@ -295,7 +308,8 @@ export function refuse(k, v) {
   if (k.kind === "sleeps") {
     if (v.length !== k.broods) return "badSleep";
     if (new Set(v).size < v.length) return "badSame";
-    if (k.fussy && v.some((s) => s === 1 || s === k.years[0])) return "badFussy";
+    if (k.broods > 1 && v.includes(1)) return "badOne";
+    if (k.fussy && v.includes(k.years[0])) return "badFussy";
   }
   if (k.kind === "hide" && (v[0] < k.lo || v[0] > k.hi)) return "badRange";
   if (k.kind === "partner" && v[0] > k.hi) return "badHi";
@@ -323,14 +337,14 @@ function apply(w, a, ev) {
   }
   if (a.type === "renumber") {
     if (k.kind === "free") return;
-    renumber(w, a.salt | 0);
+    renumber(w, a.salt | 0, a.avoid);
     ev.push({ type: "task", fresh: 1 });
     return;
   }
   if (a.type === "retry") {
     if (w.phase !== "judged" || w.ok) return;
-    if (w.shown || w.misses >= 2) {
-      renumber(w);
+    if (usedUp(w)) {
+      renumber(w, 0, a.avoid);
       ev.push({ type: "task", fresh: 1 });
       return;
     }

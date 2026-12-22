@@ -29,7 +29,7 @@ export function hintLines(w, last, say) {
     }
     case "feast": {
       const y = vars.y || 0;
-      if (key === "noFeastLate") return [say("hFeast"), say("hEarlier")];
+      if (key === "noFeastLate") return [say("hFeast"), say("hEarlier", { y })];
       return [say("hFeast"), say("hAwake", { s: y % k.b ? k.b : k.a, y })];
     }
     case "partner":
@@ -44,11 +44,13 @@ export function hintLines(w, last, say) {
     case "short":
       return [say("hShort"), say("hShortStep", { p: k.want.find((x) => x[1] > 1)?.[0] })];
     case "queen":
-      if (key === "noSeam" || key === "noQueenSeam") return [say("hSeam"), unfinished(w) ? say("hRing") : say("hBoth")];
-      return [say("hQueen"), say("hBoth")];
+      if (key === "noSeam") return [say("hSeam"), say("hRing")];
+      if (key === "noQueenSeam") return [say("hSeam"), say("hUnsplit", { v: vars.v })];
+      if (key === "noQueenSoon") return [say("hQueen"), say("hMissing", { s: vars.s })];
+      return [say("hQueen"), say("hLarger")];
     default:
       return [say("hSeam"), say("hRing")];
   }
 }
 /** Does the second line point at a pod? */
-export const pointsAtPod = (w, last) => task(w).kind !== "short" && ["noSeam", "noQueenSeam"].includes(last?.key) && !!unfinished(w);
+export const pointsAtPod = (w, last) => task(w).kind !== "short" && last?.key === "noSeam" && !!unfinished(w);

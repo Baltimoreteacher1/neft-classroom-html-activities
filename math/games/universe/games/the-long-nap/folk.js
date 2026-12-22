@@ -469,7 +469,7 @@ export function pod(ctx, x, y, v, o = {}) {
   ctx.globalAlpha = o.a ?? 1;
   putAt(ctx, podSprite(o.old ? "old" : "new"), x, y, s, s, o.rot || 0);
   ctx.fillStyle = o.old ? "#f3e2bd" : "#fffbe6";
-  ctx.font = `800 ${Math.round((o.old ? 18 : 22) * s)}px ${FONT}`;
+  ctx.font = `800 ${Math.max(o.px || 0, Math.round((o.old ? 18 : 22) * s))}px ${FONT}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineWidth = 3.4;
