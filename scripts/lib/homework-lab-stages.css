@@ -175,7 +175,10 @@ html[data-hw-lab] #fp_sets_nav {
   align-items: center;
   justify-content: space-between;
   margin: 0;
-  scroll-margin-block-start: 72px;
+  /* Opening Practice lands this strip 8px under the top of the sticky stage bar's own height. `html` already reserves
+     80px of scroll padding (homework-a11y.mjs), so the extra 72px that was here counted the bar twice and left the
+     section above showing beneath it, with the "how much time" buttons half covered. */
+  scroll-margin-block-start: calc(var(--hw-tab-height, 52px) + 8px - 80px);
 }
 html[data-hw-lab] #fp_sets_nav .fp-nav-arrow {
   width: 44px;
