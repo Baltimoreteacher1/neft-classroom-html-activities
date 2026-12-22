@@ -100,8 +100,8 @@ function right(act, set) {
     if (v === r || v === l || !inside(v)) return false;
     if (act.key === "between" || act.key === "tight") return v > r && v < l;
     if (act.key === "before") return v < l && size(v) < val(act.inside);
-    if (act.key === "after") return v > r && size(v) < val(act.inside);
-    return v > l && size(v) > val(act.outside);
+    if (act.key === "after") return v > r && v < l && size(v) < val(act.inside);
+    return v > r && v < l && size(v) > val(act.outside);
   }
   throw new Error(act.type);
 }
@@ -163,7 +163,7 @@ test("the authored acts are the designed ones", () => {
       ["−3/4", "−2 1/3", "5/2"],
       ["−8", "−2.5", ""],
       ["", "", ""],
-      ["−8 −3", "−8 −3", "−8 −3"],
+      ["−8 −4", "−5 11", "−9 −2"],
       ["−7 −3", "−15 −9", "−3 2 −7 0"],
       ["−9", "−2 1/2 −2.25", "1/2 −2 1/4 −2 −2.5"],
       ["−8 6 −15 −3", "−15 −8", "−3/4 −1/2"],
@@ -458,7 +458,7 @@ test("tags name the idea behind the setting, and only site tags are used", () =>
     "whyLate",
     "compare-negative-magnitude",
   ]);
-  assert.deepEqual(why(8, 2, { at: { tejo: f(-9) } }), [
+  assert.deepEqual(why(8, 2, { at: { tejo: f(-10) } }), [
     false,
     "whyEarly",
     "compare-negative-magnitude",
@@ -726,8 +726,8 @@ test("the winning lines are true for every place that wins", () => {
         if (!accept(act, { at: { tejo: f } })) continue;
         const [rana, pico] = act.cast.map((c) => val(c.at));
         if (act.key === "before") assert.ok(v < pico && rana < v, "after Rana, before Pico");
-        if (act.key === "after") assert.ok(v > rana && size(v) < size(rana));
-        if (act.key === "outside") assert.ok(v > pico && v > rana);
+        if (act.key === "after") assert.ok(v > rana && v < pico);
+        if (act.key === "outside") assert.ok(v > rana && v < pico);
       }
   // In "before" Rana is lit first of all, so no line may say Tejo was.
   assert.ok(!/first/i.test(STRINGS.en["ok-before"]) && !/primer/i.test(STRINGS.es["ok-before"]));
@@ -747,4 +747,104 @@ test("after a miss the troupe says two short sentences, and the words are a stud
     }
   }
   assert.ok(/standing there/.test(STRINGS.en.byeFinale) && STRINGS.es.byeFinale);
+});
+
+/** Every setting worth writing on a crib sheet for one act: what wins it in some world. */
+function cribs(act) {
+  const out = [];
+  if (act.type === "spot") {
+    for (const n of act.chalk ? [2, 3, 4, 5, 7, 8, 9, 10, 11, 12] : [1])
+      for (let k = -act.range * n; k <= act.range * n; k++)
+        out.push({ at: { tejo: M.fr(k, n) }, chalk: n });
+  } else if (act.key === "trap")
+    for (let k = -12; k <= 12; k++)
+      out.push({ at: { "bar-brasa": M.fr(k), "cat-brasa": M.fr(-k) }, chalk: 1 });
+  else if (act.key === "plan")
+    for (let b = -12; b <= 12; b++)
+      for (let l = -12; l <= 12; l++)
+        out.push({
+          at: {
+            "bar-brasa": M.fr(b),
+            "cat-brasa": M.fr(-b),
+            "bar-luz": M.fr(l),
+            "cat-luz": M.fr(-l),
+          },
+          chalk: 1,
+        });
+  else if (act.key === "middle")
+    for (let n = 2; n <= 12; n++)
+      for (let k = -3 * n; k <= 0; k++)
+        out.push({ at: { "bar-brasa": M.fr(k, n), "cat-brasa": M.fr(-k, n) }, chalk: n });
+  else if (act.type === "rope")
+    for (let k = 0; k <= act.range * 4; k++) {
+      if (!act.lamps) out.push({ at: {}, rope: M.fr(k, 4) });
+      else if (k % 2 === 0)
+        for (let q = 0; q < k; q += 2) out.push({ at: {}, rope: M.fr(k, 4), next: M.fr(q, 4) });
+    }
+  else for (const n of act.chalk ? [10, 12] : [1]) out.push({ ...L.solution(act), chalk: n });
+  return out;
+}
+const winsAll = (act, set) => {
+  if (!act.lamps) return accept(act, set);
+  const lit = R.judge(act, R.clean(act, set), [], 0).lit;
+  return R.judge(act, R.clean(act, { ...set, rope: set.next }), lit, 1).ok;
+};
+/** The one setting that wins an act most often over `n` seeds, and how often. */
+function bestFixed(level, i, n) {
+  const list = Array.from(
+    { length: n },
+    (_, s) => L.createWorld(level, s * 131 + 7, 1 + (s % 5)).acts[i],
+  );
+  const wide =
+    ["spot", "rope"].includes(list[0].type) || ["trap", "plan", "middle"].includes(list[0].key);
+  const count = new Map();
+  if (wide) {
+    let best = 0;
+    let say = "";
+    for (const set of cribs(list[0])) {
+      let won = 0;
+      for (const act of list) if (winsAll(act, set)) won++;
+      if (won > best) [best, say] = [won, JSON.stringify(set)];
+    }
+    return { rate: best / n, say };
+  }
+  // One exact answer each: the commonest answer is the best crib.
+  for (const act of list) {
+    const { at, cue } = L.solution(act);
+    const key = JSON.stringify({ at, cue: cue.map((v) => M.fr(v.n, v.d)) });
+    count.set(key, (count.get(key) || 0) + 1);
+  }
+  const [say, best] = [...count].sort((a, b) => b[1] - a[1])[0];
+  return { rate: best / n, say };
+}
+test("no fixed answer passes the acts of order and distance, and no fixed trio the level", () => {
+  let trio = 1;
+  for (const i of [0, 1, 2]) {
+    const b = bestFixed(8, i, 1000);
+    assert.ok(b.rate <= 0.25, `act ${i + 1}: ${b.say} wins ${b.rate}`);
+    trio *= b.rate;
+  }
+  assert.ok(trio <= 0.03);
+  // The three together, counted and not multiplied: every trio that could matter.
+  const n = 1000;
+  const list = Array.from({ length: n }, (_, s) => L.createWorld(8, s * 131 + 7, 1 + (s % 5)));
+  const wins = [0, 1, 2].map((i) =>
+    marks(12, 1).map(([f]) => list.map((w) => accept(w.acts[i], { at: { tejo: f } }))),
+  );
+  let worst = 0;
+  for (const a of wins[0])
+    for (const b of wins[1])
+      for (const c of wins[2]) {
+        let won = 0;
+        for (let s = 0; s < n; s++) if (a[s] && b[s] && c[s]) won++;
+        worst = Math.max(worst, won / n);
+      }
+  assert.ok(worst <= 0.03, `a fixed trio wins ${worst}`);
+});
+
+test("a crib sheet of three fixed answers hardly ever passes any level", () => {
+  for (let level = 0; level < 12; level++) {
+    const all = [0, 1, 2].map((i) => bestFixed(level, i, 200).rate);
+    assert.ok(all[0] * all[1] * all[2] <= 0.05, `level ${level + 1}: ${all}`);
+  }
 });

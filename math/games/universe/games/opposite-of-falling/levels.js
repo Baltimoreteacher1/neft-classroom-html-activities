@@ -222,9 +222,9 @@ export const ACTS = [
   ],
   // 7-3 Catch: order and distance pull apart
   [
-    { was: () => spot("before", 12, frogStork(-8, -3), { before: 1, inside: say(8) }), gen: (w) => { const [a, b] = apart(w); return spot("before", 12, frogStork(-a, -b), { before: 1, inside: say(a) }); } },
-    { was: () => spot("outside", 12, frogStork(-8, -3), { after: 1, outside: say(8) }), gen: (w) => { const [a, b] = apart(w); return spot("outside", 12, frogStork(-a, -b), { after: 1, outside: say(a) }); } },
-    { was: () => spot("after", 12, frogStork(-8, -3), { after: 0, inside: say(3) }), gen: (w) => { const [a, b] = apart(w); return spot("after", 12, frogStork(-a, -b), { after: 0, inside: say(b) }); } },
+    { was: () => before(8, 3), gen: (w) => before(randInt(w, 3, 12), randInt(w, 1, 3)) },
+    { was: () => pastNet(1, 8, 2, -5), gen: (w) => { const r = randInt(w, 3, 9); return pastNet(sign(w), r, randInt(w, 1, 11 - r > 3 ? 3 : 11 - r), sign(w) * randInt(w, 1, r - 1)); } },
+    { was: () => onRope(-1, 6, 3, 3), gen: (w) => { const r = randInt(w, 4, 10); return onRope(sign(w), r, randInt(w, 1, 3), randInt(w, 1, 12 - r)); } },
   ],
   // 7-4 Meet
   [
@@ -272,9 +272,22 @@ export const ACTS = [
 function frogStork(a, b) {
   return [{ who: "rana", at: say(a) }, { who: "luz", at: say(b) }];
 }
-function apart(w) {
-  const b = randInt(w, 2, 5);
-  return [randInt(w, b + 3, 9), b];
+/* Order and distance together leave Tejo only `room` marks, and where they are depends on both numbers. */
+const both = { after: 0, before: 1 };
+/** Rana stands at the rope's end, on the left. */
+function before(r, room) {
+  return spot("before", 12, frogStork(-r, room + 1 - r), { before: 1, inside: say(r) });
+}
+/** Between the two and outside the net: past its edge on one side, never the other. */
+function pastNet(side, r, room, near) {
+  const far = side * (r + room + 1);
+  return spot("outside", 12, frogStork(Math.min(far, near), Math.max(far, near)), { ...both, outside: say(r) });
+}
+/** Between the two and within the rope: the farther one stands `extra` past its end. */
+function onRope(side, r, room, extra) {
+  const far = side * (r + extra);
+  const near = side * (r - room - 1);
+  return spot("after", 12, frogStork(Math.min(far, near), Math.max(far, near)), { ...both, inside: say(r) });
 }
 /** Lamps at different distances; the goal is a run of neighbours by distance, never the nearest or the farthest. */
 function lampSet(w, places, as, n) {

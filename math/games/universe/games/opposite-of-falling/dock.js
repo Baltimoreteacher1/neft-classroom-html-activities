@@ -50,7 +50,7 @@ export const DOCKCSS = `
 .frame[data-view=side] .dock{right:4px;bottom:6px;max-width:74cqw}
 .frame[data-view=side] .hud>.caption#caption{top:4px;bottom:auto;padding:4px 12px}
 .frame[data-view=side] .caption svg{width:32px;height:32px}
-.frame[data-view=side] .dock[data-keys="1"] .keys{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;flex-basis:100%}
+.frame[data-view=side] .dock[data-keys="1"] .keys{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;position:absolute;right:0;bottom:calc(var(--vh)*.274);width:min(560px,66cqw)}
 .frame[data-view=side] .dock .go{min-height:46px}
 .frame[data-view=side] .toast{top:36%}
 `;
