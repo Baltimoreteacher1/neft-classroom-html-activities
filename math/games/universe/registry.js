@@ -57,12 +57,12 @@ export const GAMES = [
     title: { en: "Ratio Rush", es: "Carrera de Razones" },
     genre: { en: "Rail adventure", es: "Aventura en tren" },
     tagline: {
-      en: "Drive the Meridian Line. Keep pace with partner trains, win the junctions and charge the line, one ratio at a time.",
-      es: "Conduce la Línea Meridiana. Lleva el paso de otros trenes, gana los cambios de vía y carga la línea, una razón a la vez.",
+      en: "The Meridian Line is shut. Write the ratios that run it, signal by signal.",
+      es: "La Línea Meridiana está cerrada. Escribe las razones que la mueven, señal por señal.",
     },
     unit: 3,
-    lessons: ["3-3", "3-5", "3-8"],
-    standards: ["6.AT.3a", "6.AT.3", "6.AT.2"],
+    lessons: ["3-1", "3-2", "3-3", "3-4", "3-5", "3-8", "3-9"],
+    standards: ["6.AT.1", "6.AT.3a", "6.AT.3", "6.AT.2"],
     features: ["reality-shift", "time-machine"],
   },
   {
