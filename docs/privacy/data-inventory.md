@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 51. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 53. Log fields: 1.
 
 ## D1 (server)
 
@@ -620,6 +620,8 @@ Source: `migrations/0005_web_vitals.sql`
 | `edupulse_student_name` | Student name copy kept by the EduPulse bridge. | until site data is cleared | clear site data |
 | `ewl_anon_token` | Random per-browser token (16 random bytes as hex, made with crypto.getRandomValues). Sent as the X-Anon-Token header on BCPSS write requests (telemetry, plans, deconstruct, export) so the server can rate limit per browser instead of per school IP. Never derived from a name, alias, class code or any student data; identifies no person. | until site data is cleared | clear site data; a new token is made on the next visit |
 | `ewl_arcade_*` | Best score and star count for one arcade game (also posted to the parent frame as a message on the same device). | until site data is cleared | clear site data |
+| `ewl_axiom_*_gates` | Which math gates are solved in one graphic novel; the library's Keep reading shelf reads it. | until site data is cleared | clear site data |
+| `ewl_axiom_*_page` | Page last read in one graphic novel; the library's Keep reading shelf reads it. | until site data is cleared | clear site data |
 | `ewl_axiom_*_prefs` | Easy-read preference for one graphic novel volume. | until site data is cleared | clear site data |
 | `ewl_boost_v1` | Studio daily boost state (today's date and which boosts were used). | until site data is cleared | clear site data |
 | `ewl_comfort_v1` | Reading comfort settings: text size, font, spacing, contrast, motion. | until site data is cleared | clear site data |
