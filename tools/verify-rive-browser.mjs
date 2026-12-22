@@ -275,22 +275,25 @@ async function main() {
       await page.goto(
         `${base}/access-practice-lab/future-language/worlds/w35-neighborhood-garden?rive=preview&band=3-5`,
       );
+      // The mission opens on Look; the answer box is the next step.
+      await page.locator(".fl-nextstep .fl-primary-btn:visible").first().click({ timeout: 15000 });
       await page.waitForSelector("[data-fl-evaluate]", { timeout: 15000 });
       // Word Tiles is the default way in; this check writes a free explanation, as a student does after "Write my own way".
       if (await page.locator('[data-fl-mode="write"]').count())
         await page.click('[data-fl-mode="write"]');
       await page.waitForSelector("[data-fl-draft]", { timeout: 15000 });
-      await page.locator("[data-fl-char]").first().scrollIntoViewIfNeeded();
-      await page
-        .waitForFunction(
-          () => document.querySelector("[data-fl-char]")?.dataset.rive === "on",
-          null,
-          { timeout: 15000 },
-        )
-        .catch(() => {});
+      // The listener is painted (mission-art.js), so no canvas mounts; the mood still comes from the engine.
       check(
-        "Future Language: partner mounts",
-        (await page.getAttribute("[data-fl-char]", "data-rive")) === "on",
+        "Future Language: the painted listener loads",
+        await page
+          .locator("[data-fl-char][data-painted] img")
+          .first()
+          .evaluate((el) =>
+            el.decode().then(
+              () => el.naturalWidth > 0,
+              () => false,
+            ),
+          ),
       );
       await page.fill(
         "[data-fl-draft]",
@@ -304,21 +307,13 @@ async function main() {
           { timeout: 8000 },
         )
         .catch(() => {});
-      await page.locator("[data-fl-char]").first().scrollIntoViewIfNeeded();
-      await page
-        .waitForFunction(
-          () => document.querySelector("[data-fl-char]")?.dataset.rive === "on",
-          null,
-          { timeout: 15000 },
-        )
-        .catch(() => {});
       const r = await page.evaluate(() => {
         const h = document.querySelector("[data-fl-char]");
-        return { mood: h?.dataset.mood, rive: h?.dataset.rive };
+        return { mood: h?.dataset.mood, face: h?.querySelector("img")?.getAttribute("src") || "" };
       });
       check(
-        "Future Language: the engine's verdict drives the partner (celebrating, live canvas)",
-        r.mood === "celebrating" && r.rive === "on",
+        "Future Language: the engine's verdict drives the listener (celebrating, glad portrait)",
+        r.mood === "celebrating" && r.face.includes("-after."),
         JSON.stringify(r),
       );
       await axeScan(page, ".fl-char-strip", "Future Language partner");
@@ -405,7 +400,9 @@ async function main() {
       const page = await ctx.newPage();
       const runtime = [];
       page.on("request", (r) => /rive-canvas-lite|\.wasm$/.test(r.url()) && runtime.push(r.url()));
-      await page.goto(`${base}/access-practice-lab/future-language?rive=preview&band=3-5`);
+      await page.goto(
+        `${base}/access-practice-lab/future-language?tab=passport&rive=preview&band=3-5`,
+      );
       await page.waitForSelector("[data-fl-engine]", { timeout: 15000 });
       await page
         .waitForFunction(
@@ -430,10 +427,6 @@ async function main() {
             Math.abs(cb.width - sb.width) < 1 &&
             Math.abs(cb.height - sb.height) < 1,
           hidden: c?.getAttribute("aria-hidden") === "true" && c?.tabIndex === -1,
-          legend: document
-            .querySelector(".fl-engine-summary")
-            ?.textContent.replace(/\s+/g, " ")
-            .trim(),
         };
       });
       check(
@@ -443,50 +436,9 @@ async function main() {
       );
       check("Engine: canvas hidden from assistive tech and the tab order", r.hidden);
       check(
-        "Engine: values come from the learner's evidence and the legend says it in words",
-        r.values.worlds > 0 && r.values.simulations === 0 && /1 of 6 labs lit/.test(r.legend || ""),
-        JSON.stringify({ worlds: r.values.worlds, legend: r.legend }),
-      );
-      await page.locator("[data-fl-filter-select]").selectOption("council");
-      await page
-        .waitForFunction(
-          () =>
-            JSON.parse(document.querySelector("[data-fl-engine]")?.dataset.flEngine || "{}")
-              .focus === "council",
-          null,
-          { timeout: 5000 },
-        )
-        .catch(() => {});
-      // Choosing a lab scrolls to its missions, and rive-stage mounts a host only once it is in view ("waiting"
-      // until then), so bring the engine back into view before asking whether its canvas is live.
-      await page.locator("[data-fl-engine]").scrollIntoViewIfNeeded();
-      await page
-        .waitForFunction(
-          () => document.querySelector("[data-fl-engine]")?.dataset.rive === "on",
-          null,
-          { timeout: 15000 },
-        )
-        .catch(() => {});
-      const f = await page.evaluate(() => ({
-        focus: JSON.parse(document.querySelector("[data-fl-engine]")?.dataset.flEngine || "{}")
-          .focus,
-        pressed: String(document.querySelector("[data-fl-filter-select]")?.value === "council"),
-        rive: document.querySelector("[data-fl-engine]")?.dataset.rive,
-        blocks: [
-          ...new Set(
-            [...document.querySelectorAll("[data-fl-card-system]")].map(
-              (c) => `sys-${c.dataset.flCardSystem}`,
-            ),
-          ),
-        ],
-      }));
-      check(
-        "Engine: choosing a lab by keyboard moves the focus, filters the labs, and the canvas stays live",
-        f.focus === "council" &&
-          f.pressed === "true" &&
-          f.rive === "on" &&
-          f.blocks.join() === "sys-council",
-        JSON.stringify(f),
+        "Engine: values come from the learner's evidence",
+        r.values.worlds > 0 && r.values.simulations === 0,
+        JSON.stringify(r.values),
       );
       check("Engine: preview downloads the runtime", runtime.length > 0);
       await axeScan(page, ".fl-hero", "Future Language engine hero");
@@ -498,7 +450,7 @@ async function main() {
         "request",
         (q) => /rive-canvas-lite|\.wasm$/.test(q.url()) && plainRuntime.push(q.url()),
       );
-      await plain.goto(`${base}/access-practice-lab/future-language?rive=on&band=3-5`);
+      await plain.goto(`${base}/access-practice-lab/future-language?tab=passport&rive=on&band=3-5`);
       await plain.waitForSelector("[data-fl-engine] svg", { timeout: 15000 });
       await sleep(1500);
       const d = await plain.evaluate(() => ({

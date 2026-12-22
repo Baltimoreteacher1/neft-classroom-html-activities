@@ -6,6 +6,7 @@
 
 import { html, icon, raw } from "../util.js";
 import { BAND_PROFILE } from "./schema.js";
+import { missionHasArt, sceneHTML } from "./mission-art.js";
 import { renderWorldSVG } from "./worlds-render.js";
 
 const W = 680;
@@ -19,9 +20,18 @@ export const HOTSPOT_POS = Object.freeze({
   lunar: { rim: { x: 560, y: 200 }, ice: { x: 140, y: 292 }, regolith: { x: 360, y: 214 } },
 });
 
+/** The same clues on the painted scene (mission-art.js), in the same units, by mission id. */
+export const PAINTED_POS = Object.freeze({
+  "w23-reef-rescue": { buoy: { x: 382, y: 172 }, boats: { x: 196, y: 44 } },
+  "w35-ocean-station": { reef: { x: 212, y: 196 }, buoy: { x: 367, y: 66 }, boats: { x: 520, y: 40 } },
+  "w35-neighborhood-garden": { sun: { x: 112, y: 152 }, wall: { x: 596, y: 126 }, curb: { x: 384, y: 296 } },
+  "w68-sustainable-city": { asphalt: { x: 240, y: 178 }, canopy: { x: 100, y: 206 }, storm: { x: 112, y: 318 } },
+  "w68-lunar-habitat": { rim: { x: 92, y: 112 }, ice: { x: 290, y: 212 }, regolith: { x: 170, y: 304 } },
+});
+
 /** Positions for every hotspot of a mission; ones missing from HOTSPOT_POS sit evenly along the bottom. */
-export function hotspotPositions(mission) {
-  const known = HOTSPOT_POS[mission?.sceneId] || {};
+export function hotspotPositions(mission, { painted = false } = {}) {
+  const known = (painted && PAINTED_POS[mission?.id]) || HOTSPOT_POS[mission?.sceneId] || {};
   const list = mission?.hotspots || [];
   const missing = list.filter((h) => !known[h.id]);
   const out = {};
@@ -46,14 +56,17 @@ const LENS = `<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"
  *   triggered   concept ids the last explanation triggered (drawn as final states)
  *   discovered  hotspot ids inspected, most recent last (the last one is the active Field Note)
  *   summary     accessible description of the picture (world title + state), already in the page language
+ *   state       the plan so far: "initial", "partial" or "resolved" (picks the painting or the working drawing)
  *   grow        concept ids that just became true (their groups play the one-time fl-grow entrance)
  */
 export function worldStageHTML(
   mission,
-  { I, triggered = [], discovered = [], summary = "", grow = [] } = {},
+  { I, triggered = [], discovered = [], summary = "", grow = [], state = "initial" } = {},
 ) {
   const hotspots = mission.hotspots || [];
-  const pos = hotspotPositions(mission);
+  // The painting opens the mission and closes it. While the plan is half there, the drawing shows each idea growing in.
+  const painted = missionHasArt(mission.id) && state !== "partial";
+  const pos = hotspotPositions(mission, { painted });
   const found = hotspots.filter((h) => discovered.includes(h.id));
   const activeId = [...discovered].reverse().find((id) => pos[id]);
   const active = hotspots.find((h) => h.id === activeId);
@@ -61,11 +74,15 @@ export function worldStageHTML(
   const spot = active
     ? `<circle class="fl-spot" cx="${pos[active.id].x}" cy="${pos[active.id].y}" r="44" fill="none" stroke="#f0b443" stroke-width="5" stroke-dasharray="14 10"/><circle cx="${pos[active.id].x}" cy="${pos[active.id].y}" r="52" fill="none" stroke="#fafcff" stroke-width="2" opacity="0.8"/>`
     : "";
-  return html`<div id="flWorldStage" class="fl-stage-card fl-world-stage${calm}" data-fl-world="${mission.sceneId}">
+  return html`<div id="flWorldStage" class="fl-stage-card fl-world-stage${calm}${painted ? " is-painted" : ""}" data-fl-world="${mission.sceneId}">
     <div class="fl-world-frame">
-      <div class="fl-stage-visual" role="img" aria-label="${summary}">
-        ${renderWorldSVG(mission.sceneId, triggered, discovered, { grow })}
-      </div>
+      ${
+        painted
+          ? html`<div class="fl-stage-visual">${sceneHTML(mission.id, { I, solved: state === "resolved" })}</div>`
+          : html`<div class="fl-stage-visual" role="img" aria-label="${summary}">
+              ${renderWorldSVG(mission.sceneId, triggered, discovered, { grow })}
+            </div>`
+      }
       <svg class="fl-world-spot" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
         ${raw(spot)}
       </svg>

@@ -89,7 +89,7 @@
   .fl-mission-shell > .fl-nextstep { grid-column: 2; grid-row: 3; }
   .fl-mission-shell:is([data-fl-system="worlds"], [data-fl-system="encounters"], [data-fl-system="simulations"]) > .fl-stage-row {
     position: sticky;
-    inset-block-start: 5rem;
+    inset-block-start: 7.25rem;
   }
 }
 
@@ -386,3 +386,90 @@
 /* The bar follows the reader only while there is something to do at the end of a long phone page. */
 @media screen and (min-width: 40rem) { .fl-mission-shell > .fl-nextstep { position: static; } }
 .fl-mission-shell[data-fl-view="test"] > .fl-nextstep { position: static; }
+
+/* ── The painted scene ────────────────────────────────────────────────────────────────────────────
+   One picture-book painting opens every mission (mission-art.js). On Look it is the page. On Write the working model takes
+   its place, so there is always one picture to look at. */
+.fl-mission-shell .fl-scene,
+.fl-mission-shell .fl-enc-scene,
+.fl-mission-shell .is-painted .fl-stage-visual {
+  aspect-ratio: 16 / 9;
+  min-block-size: 0;
+  max-block-size: none;
+  overflow: hidden;
+  background: #dcebea;
+}
+.fl-mission-shell .fl-scene { border-radius: 1.1rem; }
+.fl-mission-shell .is-painted .fl-stage-visual { padding: 0; border: 0; border-radius: 0.8rem; }
+.fl-mission-shell .fl-scene-img { display: block; inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; }
+.fl-mission-shell .fl-world-stage.is-painted { padding: 0; overflow: hidden; }
+.fl-mission-shell .fl-world-stage.is-painted > :not(.fl-world-frame) { margin-inline: 0.9rem; }
+.fl-mission-shell .fl-world-stage.is-painted > :last-child { margin-block-end: 0.9rem; }
+.fl-mission-shell .is-painted :is(.fl-world-frame, .fl-stage-visual) { border-radius: 0; }
+.fl-face {
+  position: relative;
+  display: block;
+  flex: none;
+  inline-size: 4.25rem;
+  block-size: 4.25rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #dcebea;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #1fa6a2;
+}
+.fl-face img { position: absolute; display: block; max-inline-size: none; block-size: auto; }
+.fl-talk[data-state="resolved"] .fl-face { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #f2c15b; }
+@media screen {
+  .fl-mission-shell[data-fl-view="look"] .fl-scene + .fl-stage-card:not(:has(.fl-hotspots)) { display: none; }
+  .fl-mission-shell[data-fl-view="look"] .fl-scene + .fl-stage-card { margin-block-start: 0.9rem; }
+  .fl-mission-shell:not([data-fl-view="look"]) .fl-scene { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-a11y-motion="reduce"]) [data-fl-enc-state="resolved"] .fl-scene-img,
+  html:not([data-a11y-motion="reduce"]) .fl-world-stage.is-painted .fl-scene-img { animation: fl-scene-in 0.7s ease-out; }
+}
+@keyframes fl-scene-in { from { opacity: 0.35; } }
+
+/* Cards and the cover use the same painting. */
+.fl-card-paint { display: block; inline-size: 100%; block-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #dcebea; }
+.fl-mission-shell .fl-enc-scene .fl-scene-img { position: absolute; inset: 0; }
+@media screen and (min-width: 62rem) {
+  .fl-mission-shell[data-fl-view="look"] { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}
+.fl-mcard .fl-mcard-art { aspect-ratio: 16 / 9; block-size: auto; min-block-size: 0; overflow: hidden; }
+.fl-mcard .fl-mcard-art::before,
+.fl-mcard .fl-mcard-art::after { content: none; }
+.fl-mcard .fl-mcard-body { padding-block-start: 0.9rem; }
+.fl-mcard .fl-mcard-body > :is(.fl-mcard-verb, h3) { margin-block: 0; padding-block: 0; }
+.fl-mcard .fl-mcard-open { min-block-size: 44px; }
+/* The painted listener, with a small badge for how they took the message. Their words say the same thing. */
+.fl-talk-head > .fl-char--painted { position: relative; flex: none; inline-size: 4.25rem; block-size: 4.25rem; overflow: visible; border: 0; background: none; }
+.fl-char--painted::after {
+  position: absolute;
+  inset-block-end: -0.2rem;
+  inset-inline-end: -0.35rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #17324d;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.fl-char--painted[data-mood="clarifying"]::after { content: "?"; }
+.fl-char--painted[data-mood="thinking"]::after { content: "…"; }
+.fl-char--painted[data-mood="encouraging"]::after { content: "+"; background: #0d7a74; }
+.fl-char--painted[data-mood="celebrating"]::after { content: "★"; background: #f2c15b; color: #17324d; }
+.fl-talk > .fl-turns > .fl-turn { scroll-margin-block-start: -1rem; } /* the page already keeps room for the header */
+.fl-enc-plate .bi-pair { display: inline-flex; flex-wrap: wrap; column-gap: 0.4rem; }
+.fl-enc-plate .bi-es { color: #fff; }
+@media (max-width: 40rem) {
+  .fl-mission-shell .fl-enc-plate { inset-block-end: 0.5rem; inset-inline-start: 0.5rem; max-inline-size: calc(100% - 1rem); padding: 0.3rem 0.7rem; line-height: 1.25; }
+  .fl-cover-art { aspect-ratio: 16 / 9; }
+  /* On the lab's front page the Back button is enough; the trail repeats it. */
+  .crumbs:has(+ .fl-page:not(.is-mission)) ol { display: none; }
+}
