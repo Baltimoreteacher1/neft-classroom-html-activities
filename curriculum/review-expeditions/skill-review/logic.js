@@ -35,9 +35,11 @@
 
   const seedFrom = (r) => r.int(1, 2147483646);
 
-  /** Question markup a speech voice can read: stacked fractions and powers keep their parts. */
+  /** Question markup a speech voice can read: fractions, powers and table cells stay apart. */
   const speechHtml = (html) =>
     String(html)
+      .replace(/<\/(td|th)>/g, ", </$1>")
+      .replace(/<\/(tr|p|li|div|caption|text)>|<br\s*\/?>/g, " $&")
       .replace(
         /<span class="num-top">([^<]*)<\/span>\s*<span class="num-bot">([^<]*)<\/span>/g,
         " $1/$2 ",

@@ -18,6 +18,8 @@ for (const [u, ctx] of units) {
   assert.equal(said(`uses ${frac} meter`), "uses 3/4 meter", `unit ${u} fraction`);
   assert.equal(said("3<sup>2</sup> + 5<sup>4</sup>"), "3 squared + 5 to the power of 4 ");
 
+  assert.equal(said("<table><tr><th>eggs</th><td>8</td><td>44</td></tr></table>"), "eggs, 8, 44, ");
+
   // A question counts for the lesson it is listed under, at every seed and level.
   for (const [lesson, keys] of Object.entries(catalog(u)))
     for (const key of keys)
