@@ -266,3 +266,8 @@ Shared engine in `assets/casefile/`; read `docs/casefile/README.md` before touch
 ## Living language experience standards (thelanguagepage.com, Phase II)
 
 On `access-practice-lab/` activities, language is the mechanism: what the student says, writes or chooses changes the outcome (directions move the boat, a revised draft reads clearer, pinned evidence opens the next case). Read the project skill `.claude/skills/living-language/SKILL.md` first. Reuse `src/ui/character-state.js` (nine scripted states, always with the "not a live AI" disclosure and a text label for every state) and `src/ui/support-fade.js` (supports fade with independence and can always be restored); extend `src/activity-kit.js`, never fork it. Every state works without animation, sound, microphone, drag or WebGL; calm motion holds a still pose. Saved-state changes are additive or migrated. No learning-gain claims; classroom checks follow `docs/language-platform/classroom-validation-protocol.md`. Gates: `node tools/museum-living.test.mjs`, `node tools/access-museum-living-e2e.mjs`. The WIDA ACCESS practice tests are out of scope.
+
+## Principles
+
+Read before the matching kind of work: `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md`. Run the `verify`
+skill before saying a change is done.
