@@ -1,0 +1,453 @@
+{
+ "lesson": "7-5",
+ "ido": {
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "coordGrid",
+     "xMin": 0,
+     "xMax": 8,
+     "yMin": 0,
+     "yMax": 6,
+     "xStep": 1,
+     "yStep": 1,
+     "points": [
+      {
+       "x": 0,
+       "y": 0,
+       "text": ""
+      }
+     ],
+     "caption": "In (5, 4), x is 5 and y is 4.",
+     "captionEs": "En (5, 4), x es 5 y y es 4."
+    }
+   },
+   {
+    "at": 2,
+    "figure": {
+     "kind": "coordGrid",
+     "xMin": 0,
+     "xMax": 8,
+     "yMin": 0,
+     "yMax": 6,
+     "xStep": 1,
+     "yStep": 1,
+     "points": [
+      {
+       "x": 0,
+       "y": 0,
+       "text": "(0, 0)"
+      }
+     ],
+     "caption": "Start at the origin.",
+     "captionEs": "Empieza en el origen."
+    }
+   },
+   {
+    "at": 3,
+    "figure": {
+     "kind": "coordGrid",
+     "xMin": 0,
+     "xMax": 8,
+     "yMin": 0,
+     "yMax": 6,
+     "xStep": 1,
+     "yStep": 1,
+     "points": [
+      {
+       "x": 0,
+       "y": 0,
+       "text": "(0, 0)"
+      },
+      {
+       "x": 5,
+       "y": 0,
+       "text": "5 right"
+      }
+     ],
+     "connect": true,
+     "caption": "Move 5 units right.",
+     "captionEs": "Muévete 5 unidades a la derecha."
+    }
+   },
+   {
+    "at": 4,
+    "figure": {
+     "kind": "coordGrid",
+     "xMin": 0,
+     "xMax": 8,
+     "yMin": 0,
+     "yMax": 6,
+     "xStep": 1,
+     "yStep": 1,
+     "points": [
+      {
+       "x": 0,
+       "y": 0,
+       "text": "(0, 0)"
+      },
+      {
+       "x": 5,
+       "y": 0,
+       "text": ""
+      },
+      {
+       "x": 5,
+       "y": 4,
+       "text": "(5, 4)"
+      }
+     ],
+     "connect": true,
+     "caption": "Right 5, then up 4.",
+     "captionEs": "5 a la derecha y después 4 arriba."
+    }
+   }
+  ]
+ },
+ "wedo": {
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "coordGrid",
+     "xMin": 0,
+     "xMax": 6,
+     "yMin": 0,
+     "yMax": 5,
+     "xStep": 1,
+     "yStep": 1,
+     "points": [
+      {
+       "x": 0,
+       "y": 0,
+       "text": "(0, 0)"
+      }
+     ],
+     "caption": "Start at the origin (0, 0).",
+     "captionEs": "Empieza en el origen (0, 0)."
+    }
+   },
+   {
+    "at": 2,
+    "figure": {
+     "kind": "coordGrid",
+     "xMin": 0,
+     "xMax": 6,
+     "yMin": 0,
+     "yMax": 5,
+     "xStep": 1,
+     "yStep": 1,
+     "points": [
+      {
+       "x": 0,
+       "y": 0,
+       "text": "(0, 0)"
+      },
+      {
+       "x": 2,
+       "y": 0,
+       "text": "2 right"
+      }
+     ],
+     "connect": true,
+     "caption": "Move 2 units right.",
+     "captionEs": "Muévete 2 unidades a la derecha."
+    }
+   },
+   {
+    "at": 3,
+    "figure": {
+     "kind": "coordGrid",
+     "xMin": 0,
+     "xMax": 6,
+     "yMin": 0,
+     "yMax": 5,
+     "xStep": 1,
+     "yStep": 1,
+     "points": [
+      {
+       "x": 0,
+       "y": 0,
+       "text": "(0, 0)"
+      },
+      {
+       "x": 2,
+       "y": 0,
+       "text": ""
+      },
+      {
+       "x": 2,
+       "y": 1,
+       "text": "(2, 1)"
+      }
+     ],
+     "connect": true,
+     "caption": "Right 2, then up 1.",
+     "captionEs": "2 a la derecha y después 1 arriba."
+    }
+   }
+  ]
+ },
+ "youdo": {
+  "tool": {
+   "kind": "plane",
+   "ask": "Plot the three waypoints to trace the route.",
+   "askEs": "Marca los tres puntos para trazar la ruta.",
+   "xMin": 0,
+   "xMax": 10,
+   "yMin": 0,
+   "yMax": 6,
+   "xStep": 1,
+   "yStep": 1,
+   "xLabel": "x",
+   "yLabel": "y",
+   "targets": [
+    {
+     "x": 2,
+     "y": 1,
+     "name": "(2, 1)",
+     "nameEs": "(2, 1)"
+    },
+    {
+     "x": 5,
+     "y": 4,
+     "name": "(5, 4)",
+     "nameEs": "(5, 4)"
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "name": "(8, 1)",
+     "nameEs": "(8, 1)"
+    }
+   ],
+   "connect": "path",
+   "tip": "The first number moves right. The second moves up.",
+   "tipEs": "El primer número va a la derecha. El segundo va hacia arriba.",
+   "done": "Each point is right x units, then up y units.",
+   "doneEs": "Cada punto está x unidades a la derecha y y unidades arriba."
+  },
+  "lines": [
+   "Plot (2, 1), (5, 4) and (8, 1) to trace Captain Vega's route.",
+   "Say how you moved from the origin to each point."
+  ],
+  "linesEs": [
+   "Marca (2, 1), (5, 4) y (8, 1) para trazar la ruta del Capitán Vega.",
+   "Di cómo te moviste desde el origen hasta cada punto."
+  ]
+ },
+ "items": {
+  "approaching-0": {
+   "figure": {
+    "kind": "coordGrid",
+    "xMin": 0,
+    "xMax": 8,
+    "yMin": 0,
+    "yMax": 8,
+    "xStep": 1,
+    "yStep": 1,
+    "points": [
+     {
+      "x": 0,
+      "y": 0,
+      "text": "start"
+     }
+    ],
+    "caption": "Start at the origin (0, 0).",
+    "captionEs": "Empieza en el origen (0, 0)."
+   }
+  },
+  "optional-0": {
+   "figure": {
+    "kind": "coordGrid",
+    "xMin": 0,
+    "xMax": 8,
+    "yMin": 0,
+    "yMax": 8,
+    "xStep": 1,
+    "yStep": 1,
+    "points": [
+     {
+      "x": 0,
+      "y": 0,
+      "text": "start"
+     }
+    ],
+    "caption": "Start at the origin (0, 0).",
+    "captionEs": "Empieza en el origen (0, 0)."
+   }
+  },
+  "exit": {
+   "figure": {
+    "kind": "coordGrid",
+    "xMin": 0,
+    "xMax": 8,
+    "yMin": 0,
+    "yMax": 8,
+    "xStep": 1,
+    "yStep": 1,
+    "points": [
+     {
+      "x": 0,
+      "y": 0,
+      "text": "start"
+     }
+    ],
+    "caption": "Start at the origin (0, 0).",
+    "captionEs": "Empieza en el origen (0, 0)."
+   }
+  },
+  "transfer": {
+   "figure": {
+    "kind": "coordGrid",
+    "xMin": 0,
+    "xMax": 8,
+    "yMin": 0,
+    "yMax": 8,
+    "xStep": 1,
+    "yStep": 1,
+    "points": [
+     {
+      "x": 0,
+      "y": 0,
+      "text": "start"
+     }
+    ],
+    "caption": "Start at the origin (0, 0).",
+    "captionEs": "Empieza en el origen (0, 0)."
+   }
+  },
+  "error": {
+   "figure": {
+    "kind": "coordGrid",
+    "xMin": 0,
+    "xMax": 7,
+    "yMin": 0,
+    "yMax": 7,
+    "xStep": 1,
+    "yStep": 1,
+    "points": [
+     {
+      "x": 0,
+      "y": 0,
+      "text": "start"
+     }
+    ],
+    "caption": "Start at the origin (0, 0).",
+    "captionEs": "Empieza en el origen (0, 0)."
+   }
+  }
+ },
+ "apply": {
+  "scenario": {
+   "tool": {
+    "kind": "plane",
+    "ask": "Plot the drone's three stops in order.",
+    "askEs": "Marca las tres paradas del dron en orden.",
+    "xMin": 0,
+    "xMax": 10,
+    "yMin": 0,
+    "yMax": 7,
+    "xStep": 1,
+    "yStep": 1,
+    "xLabel": "x",
+    "yLabel": "y",
+    "targets": [
+     {
+      "x": 0,
+      "y": 0,
+      "name": "Warehouse (0, 0)",
+      "nameEs": "Almacén (0, 0)"
+     },
+     {
+      "x": 3,
+      "y": 6,
+      "name": "Pickup (3, 6)",
+      "nameEs": "Recogida (3, 6)"
+     },
+     {
+      "x": 8,
+      "y": 2,
+      "name": "Delivery (8, 2)",
+      "nameEs": "Entrega (8, 2)"
+     }
+    ],
+    "connect": "polygon",
+    "tip": "Read x first (right), then y (up).",
+    "tipEs": "Lee primero x (derecha) y después y (arriba).",
+    "done": "The first number is the sideways move. The second is the up move.",
+    "doneEs": "El primer número es el movimiento lateral. El segundo, hacia arriba."
+   }
+  },
+  "reasoning": {
+   "tool": {
+    "kind": "plane",
+    "ask": "Plot (3, 5) and (5, 3). Compare where they land.",
+    "askEs": "Marca (3, 5) y (5, 3). Compara dónde quedan.",
+    "xMin": 0,
+    "xMax": 7,
+    "yMin": 0,
+    "yMax": 7,
+    "xStep": 1,
+    "yStep": 1,
+    "xLabel": "x",
+    "yLabel": "y",
+    "targets": [
+     {
+      "x": 3,
+      "y": 5,
+      "name": "(3, 5)",
+      "nameEs": "(3, 5)"
+     },
+     {
+      "x": 5,
+      "y": 3,
+      "name": "(5, 3)",
+      "nameEs": "(5, 3)"
+     }
+    ],
+    "connect": "none",
+    "tip": "The first number moves right. The second moves up.",
+    "tipEs": "El primer número va a la derecha. El segundo va hacia arriba.",
+    "done": "The order of the numbers changes where the point is.",
+    "doneEs": "El orden de los números cambia el lugar del punto."
+   }
+  },
+  "create": {
+   "tool": {
+    "kind": "plane",
+    "ask": "Put one landmark in each quadrant. You can use halves.",
+    "askEs": "Pon un lugar en cada cuadrante. Puedes usar medios.",
+    "xMin": -4,
+    "xMax": 4,
+    "yMin": -4,
+    "yMax": 4,
+    "xStep": 0.5,
+    "yStep": 0.5,
+    "xLabel": "x",
+    "yLabel": "y",
+    "targets": [
+     {
+      "name": "Landmark 1",
+      "nameEs": "Lugar 1"
+     },
+     {
+      "name": "Landmark 2",
+      "nameEs": "Lugar 2"
+     },
+     {
+      "name": "Landmark 3",
+      "nameEs": "Lugar 3"
+     },
+     {
+      "name": "Landmark 4",
+      "nameEs": "Lugar 4"
+     }
+    ],
+    "connect": "none",
+    "free": true
+   }
+  }
+ }
+}

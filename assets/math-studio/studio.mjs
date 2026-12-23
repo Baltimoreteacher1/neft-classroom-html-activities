@@ -873,6 +873,7 @@ function renderEvidence() {
     studio?.close();
     try {
       storage.removeItem(`ewl:math-studio:v1:${L.id}`);
+      storage.removeItem(`ewl:math-studio:vis:${L.id}`);
       if (storage === localStorage) eraseStudioWork(localStorage, L.id, Object.values(L.practice.urls));
     } catch { /* nothing saved */ }
     location.replace(location.pathname + '#' + DEFAULT_STAGE); location.reload();

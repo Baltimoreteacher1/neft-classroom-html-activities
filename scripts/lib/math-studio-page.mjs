@@ -7,6 +7,14 @@ import { mathStudioLabCard } from "./learning-lab-card.mjs";
 import { stageIcon, unitArt } from "./math-studio-art.mjs";
 import { renderDiagram } from "./math-studio-figures.mjs";
 import { kcfFigure } from "./math-studio-kcf.mjs";
+import { numberedParts } from "./math-studio-key-idea.mjs";
+import {
+  framesHtml,
+  loadVisuals,
+  toolSlot,
+  visData,
+  withItemFigures,
+} from "./math-studio-visuals.mjs";
 
 export const esc = (s) =>
   String(s ?? "").replace(
@@ -71,9 +79,9 @@ export function labBar(lab) {
 }
 
 /** A worked example the runtime reveals one step at a time; "Your turn" ends with the student's own answer. */
-const steps = (s, turn = false, fig = null) =>
+const steps = (s, turn = false, fig = null, pictures = "") =>
   s
-    ? `<article class="ms-worked" data-walk><h4>${esc(s.title)}</h4>${fig?.svg ? `<figure class="ms-worked-fig" aria-label="${esc(fig.alt || s.title || "Worked example visual")}">${fig.svg}</figure>` : ""}<ol>${s.lines.map((l, i) => `<li>${bi(l, s.linesEs?.[i])}</li>`).join("")}</ol><div class="ms-row ms-walk"><button type="button" class="ms-btn" data-walk-next>${bi("Show the next step", "Mostrar el siguiente paso")}</button><button type="button" class="ms-btn ms-btn--link" data-walk-all>${bi("Show all steps", "Mostrar todos los pasos")}</button></div>${turn ? `<label class="ms-label" for="ms-yourturn">${bi("My answer and what it means", "Mi respuesta y lo que significa")}</label><textarea id="ms-yourturn" rows="3"></textarea>` : ""}</article>`
+    ? `<article class="ms-worked" data-walk><h4>${esc(s.title)}</h4>${pictures || (fig?.svg ? `<figure class="ms-worked-fig" aria-label="${esc(fig.alt || s.title || "Worked example visual")}">${fig.svg}</figure>` : "")}<ol>${s.lines.map((l, i) => `<li>${bi(l, s.linesEs?.[i])}</li>`).join("")}</ol><div class="ms-row ms-walk"><button type="button" class="ms-btn" data-walk-next>${bi("Show the next step", "Mostrar el siguiente paso")}</button><button type="button" class="ms-btn ms-btn--link" data-walk-all>${bi("Show all steps", "Mostrar todos los pasos")}</button></div>${turn ? `<label class="ms-label" for="ms-yourturn">${bi("My answer and what it means", "Mi respuesta y lo que significa")}</label><textarea id="ms-yourturn" rows="3"></textarea>` : ""}</article>`
     : "";
 
 /** Collapsible interactive visual workbench mounted lazily by studio.mjs (Understand, Practice, Apply). */
@@ -96,13 +104,9 @@ ${refFig ? `      ${refFig}\n` : ""}    </div>
 /** Key ideas are written as "Title. Formula: ... 1. ... 2. ..." — show the numbered points as a list when they are there. */
 function keyIdea(text, textEs) {
   if (!text) return "";
-  const parts = text.split(/\s(?=\d+\.\s)/);
-  const head = parts.shift();
+  const [head, ...parts] = numberedParts(text);
   return `<aside class="ms-keyidea" aria-label="Key idea"><h3>${bi("Key idea", "Idea clave")}</h3><p>${esc(head)}</p>${parts.length ? `<ol>${parts.map((p) => `<li>${esc(p.replace(/^\d+\.\s/, ""))}</li>`).join("")}</ol>` : ""}${textEs ? `<p class="t-es" lang="es">${esc(textEs)}</p>` : ""}</aside>`;
 }
-
-/** The Explore prompts: the lesson's own when it has its own model, else the lab's. */
-const _investigate = (L) => L.explore?.investigate || L.lab.investigate || [];
 
 /** The first vocabulary entry is usually the lesson topic ("Display Data with Histograms"): Explore states it as the
  * idea, then lists the words. A one-word or lower-case first entry ("Integer", "vertex") is a word like the rest. */
@@ -249,7 +253,7 @@ function partsFigure(x) {
  * Watch me → Let's do one together → Your turn → an easier then a harder check question → the key idea.
  * Each step opens when the one before it is done (studio.mjs); the runtime fills the word check and the questions.
  */
-function understand(L) {
+function understand(L, vis) {
   const u = L.understand;
   const list = u.vocabulary || [];
   const cont = (en = "Continue", es = "Continuar") =>
@@ -289,7 +293,7 @@ function understand(L) {
         "ido",
         "Watch me",
         "Mírame",
-        `${steps(u.iDo, false, u.workedFigure)}${visualBench("understand", "Try this idea in the interactive model", "Prueba esta idea en el modelo interactivo")}`,
+        `${steps(u.iDo, false, u.workedFigure, framesHtml(vis.ido))}${visualBench("understand", "Try this idea in the interactive model", "Prueba esta idea en el modelo interactivo")}`,
       ),
     u.kcf &&
       step(
@@ -303,9 +307,10 @@ function understand(L) {
         "wedo",
         "Let’s do one together",
         "Hagamos uno juntos",
-        `<p class="ms-muted">${bi("Before each step, say what you think comes next. Then show it.", "Antes de cada paso, di qué crees que sigue. Luego muéstralo.")}</p>${steps(u.weDo)}`,
+        `<p class="ms-muted">${bi("Before each step, say what you think comes next. Then show it.", "Antes de cada paso, di qué crees que sigue. Luego muéstralo.")}</p>${steps(u.weDo, false, null, framesHtml(vis.wedo))}`,
       ),
-    u.youDo && step("youdo", "Your turn", "Tu turno", steps(u.youDo, true)),
+    u.youDo &&
+      step("youdo", "Your turn", "Tu turno", `${toolSlot(vis, "youdo")}${steps(u.youDo, true)}`),
     L.practice.regular.length &&
       step(
         "check1",
@@ -325,7 +330,7 @@ function understand(L) {
       "Put it together",
       "Júntalo todo",
       `${keyIdea(u.keyIdea, u.keyIdeaEs)}${u.mistake ? `<details class="ms-support"><summary>${bi("Watch out for a common mistake", "Cuidado con un error común")}</summary><p>${esc(u.mistake)}</p></details>` : ""}${u.frame ? `<details class="ms-support"><summary>${bi("Sentence frame", "Marco de oración")}</summary><p class="ms-frame">${bi(u.frame, u.frameEs)}</p></details>` : ""}`,
-      `<p class="ms-row"><button type="button" class="ms-btn" data-goto="practice">${bi("Go to Practice", "Ir a Practica")}</button><button type="button" class="ms-btn ms-btn--quiet" data-goto="explore">${bi("See it in the model", "Míralo en el modelo")}</button></p>`,
+      `<p class="ms-row"><button type="button" class="ms-btn" data-goto="practice">${bi("Go to Practice", "Ir a Practica")}</button>${u.iDo ? `<button type="button" class="ms-btn ms-btn--quiet" data-open-bench="ms-understand-bench">${bi("See it in the model", "Míralo en el modelo")}</button>` : ""}</p>`,
     ),
   ].filter(Boolean);
   return `<div class="ms-understand">
@@ -358,7 +363,7 @@ function blanksMarkup(prompt, promptEs, answers) {
   return `${inner}<div class="ms-row ms-row--tight"><button type="button" class="ms-btn ms-btn--quiet ms-btn--sm" data-check-blanks>${bi("Check blanks", "Revisar espacios")}</button><span class="ms-inline-fb" data-blanks-fb role="status" aria-live="polite"></span></div>`;
 }
 
-function apply(L) {
+function apply(L, vis) {
   const a = L.apply;
   const hintBox = (key, hints) =>
     hints?.length
@@ -373,7 +378,7 @@ function apply(L) {
     labelEn = "My work and reasoning",
     labelEs = "Mi trabajo y razonamiento",
   ) =>
-    `<article class="ms-task" data-apply="${key}"><h3>${bi(title, titleEs)}</h3>${body}${extra}<label class="ms-label" for="ms-apply-${key}">${bi(labelEn, labelEs)}</label><textarea id="ms-apply-${key}" rows="4" data-apply-input="${key}"></textarea><div class="ms-row"><button type="button" class="ms-btn ms-btn--quiet" data-compare="${key}">${bi("Check & compare", "Revisar y comparar")}</button></div><div class="ms-compare" data-compare-out="${key}" hidden></div></article>`;
+    `<article class="ms-task" data-apply="${key}"><h3>${bi(title, titleEs)}</h3>${body}${toolSlot(vis, `apply.${key}`)}${extra}<label class="ms-label" for="ms-apply-${key}">${bi(labelEn, labelEs)}</label><textarea id="ms-apply-${key}" rows="4" data-apply-input="${key}"></textarea><div class="ms-row"><button type="button" class="ms-btn ms-btn--quiet" data-compare="${key}">${bi("Check & compare", "Revisar y comparar")}</button></div><div class="ms-compare" data-compare-out="${key}" hidden></div></article>`;
 
   const parts = [];
   if (a.wordProblem) {
@@ -402,7 +407,8 @@ function apply(L) {
   }
   if (a.scenario) {
     const sc = a.scenario;
-    const diagram = sc.diagram ? renderDiagram(sc.diagram) : "";
+    // A hands-on tool replaces the finished diagram, which could show the answer before the student works.
+    const diagram = sc.diagram && !vis.apply?.scenario?.tool ? renderDiagram(sc.diagram) : "";
     const q = sc.question
       ? `<p class="ms-apply-question"><strong>${bi("Question:", "Pregunta:")}</strong> ${bi(sc.question, sc.questionEs)}</p>`
       : "";
@@ -557,7 +563,9 @@ function propertiesStage(total) {
   </section>`;
 }
 
-export function lessonPage(L, stamp) {
+export function lessonPage(lesson, stamp) {
+  const vis = loadVisuals(lesson.id);
+  const L = withItemFigures(lesson, vis);
   const css = `/assets/math-studio/studio.css?v=${stamp}`;
   const list = stagesFor(L.id);
   const firstStage = list[0][0];
@@ -632,7 +640,9 @@ export function lessonPage(L, stamp) {
 <link rel="stylesheet" href="/curriculum/learning-labs/shared/lab.css?v=${stamp}">
 <link rel="stylesheet" href="/assets/math-studio/stage-bar.css?v=${stamp}">
 <link rel="stylesheet" href="${css}">
-<link rel="stylesheet" href="/assets/math-studio/experience.css?v=${stamp}">${hasKitchenArcade ? `\n<link rel="stylesheet" href="/assets/studio/kitchen-arcade.css?v=${stamp}">` : ""}
+<link rel="stylesheet" href="/assets/math-studio/experience.css?v=${stamp}">
+<link rel="stylesheet" href="/math/studio/figures.css?v=${stamp}">
+<link rel="stylesheet" href="/assets/math-studio/vis.css?v=${stamp}">${hasKitchenArcade ? `\n<link rel="stylesheet" href="/assets/studio/kitchen-arcade.css?v=${stamp}">` : ""}
 </head>
 <body class="ms" data-lesson="${esc(L.id)}">
 <header class="ms-hero ms-hero--u${esc(L.unit)}">
@@ -664,7 +674,7 @@ ${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}` })}
   <section class="ms-stage" id="understand" data-stage="understand" aria-labelledby="h-understand">
     ${stageHead(stageNum("understand"), total, "understand", "Understand", "Comprende", "Read the terms and key idea, follow the worked examples, and connect the picture to the numbers.", "Lee los términos y la idea clave, sigue los ejemplos resueltos y conecta el dibujo con los números.")}
     ${backgroundCard(L)}
-    ${understand(L)}
+    ${understand(L, vis)}
   </section>
   <section class="ms-stage" id="practice" data-stage="practice" aria-labelledby="h-practice">
     ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Pick a level and solve one question at a time. Open a hint if you get stuck.", "Elige un nivel y resuelve una pregunta a la vez. Si te atascas, abre una pista.")}
@@ -682,7 +692,7 @@ ${kitchenArcadeCard ? `\n${kitchenArcadeCard}` : ""}
   </section>
   <section class="ms-stage" id="apply" data-stage="apply" aria-labelledby="h-apply">
     ${stageHead(stageNum("apply"), total, "apply", "Apply", "Aplica", "Use the idea in a real situation. Write your reasoning, then compare it with a sample.", "Usa la idea en una situación real. Escribe tu razonamiento y compáralo con un ejemplo.")}
-    ${apply(L)}
+    ${apply(L, vis)}
   </section>
   <section class="ms-stage" id="reflect" data-stage="reflect" aria-labelledby="h-reflect">
     ${stageHead(stageNum("reflect"), total, "reflect", "Reflect", "Reflexiona", "Answer on your own. Your first try counts as independent evidence; you can still revise.", "Responde por tu cuenta. Tu primer intento cuenta como evidencia independiente; todavía puedes revisar.")}
@@ -693,7 +703,9 @@ ${kitchenArcadeCard ? `\n${kitchenArcadeCard}` : ""}
 </main>
 <script type="application/json" id="ms-data">${json({ ...L, understand: { ...L.understand, wordQuiz: wordQuiz(L) }, vocabLinks: vocabLinks(L), background: backgroundOf(L) })}</script>
 <script src="/assets/lib/stacked-fractions.js?v=${stamp}" defer></script>
-<script type="module" src="/assets/math-studio/studio.mjs?v=${stamp}"></script>${hasKitchenArcade ? `\n<script type="module" src="/assets/studio/kitchen-arcade.mjs?v=${stamp}"></script>` : ""}
+<script type="application/json" id="ms-vis">${json(visData(vis))}</script>
+<script type="module" src="/assets/math-studio/studio.mjs?v=${stamp}"></script>
+<script type="module" src="/assets/math-studio/vis-tools.mjs?v=${stamp}"></script>${hasKitchenArcade ? `\n<script type="module" src="/assets/studio/kitchen-arcade.mjs?v=${stamp}"></script>` : ""}
 </body>
 </html>
 `;

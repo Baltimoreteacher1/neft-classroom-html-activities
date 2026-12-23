@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { ALL_FIGURE_CSS } from "../engine/core/small-group-build-figures.js";
 import { REPO_ROOT } from "../tools/lib/curriculum-source.mjs";
 import { studioUrls } from "./generate-lesson-paths.mjs";
 import { practiceStudioLabCard } from "./lib/learning-lab-card.mjs";
@@ -35,6 +36,7 @@ function stamp() {
   for (const f of readdirSync(join(REPO_ROOT, ASSET_DIR)).sort())
     h.update(read(`${ASSET_DIR}/${f}`));
   h.update(read("assets/lib/stacked-fractions.js"));
+  h.update(ALL_FIGURE_CSS);
   for (const f of ["model.mjs", "math.mjs", "practice-model.mjs", "lab.css"])
     h.update(read(`curriculum/learning-labs/shared/${f}`));
   return h.digest("hex").slice(0, 10);
@@ -98,6 +100,7 @@ export function outputs() {
   const files = new Map();
   for (const L of lessons) files.set(`math/studio/${L.id}/index.html`, lessonPage(L, s));
   files.set("math/studio/index.html", finderPage(lessons, s));
+  files.set("math/studio/figures.css", `${ALL_FIGURE_CSS.trim()}\n`);
   const coverage = coverageReport(lessons, manifest, skipped);
   files.set(
     "data/math-studio/registry.json",

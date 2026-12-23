@@ -1,0 +1,488 @@
+{
+ "lesson": "2-4",
+ "ido": {
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "dotPlot",
+     "values": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      15,
+      18,
+      22,
+      24,
+      28
+     ],
+     "min": 0,
+     "max": 30,
+     "label": "Data values",
+     "step": 2,
+     "caption": "11 values, placed from least to greatest.",
+     "captionEs": "11 valores, de menor a mayor."
+    }
+   },
+   {
+    "at": 2,
+    "figure": {
+     "kind": "dotPlot",
+     "values": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      15,
+      18,
+      22,
+      24,
+      28
+     ],
+     "min": 0,
+     "max": 30,
+     "label": "Data values",
+     "step": 2,
+     "mark": {
+      "value": 14,
+      "text": "median"
+     },
+     "caption": "The 6th value, 14, is the median.",
+     "captionEs": "El 6.º valor, 14, es la mediana."
+    }
+   },
+   {
+    "at": 3,
+    "figure": {
+     "kind": "numberLine",
+     "min": 0,
+     "max": 30,
+     "step": 2,
+     "points": [
+      {
+       "value": 8,
+       "text": "Q1"
+      },
+      {
+       "value": 14,
+       "text": "median"
+      }
+     ],
+     "caption": "Q1 = 8, the middle of the lower half.",
+     "captionEs": "Q1 = 8, el centro de la mitad inferior."
+    }
+   },
+   {
+    "at": 4,
+    "figure": {
+     "kind": "numberLine",
+     "min": 0,
+     "max": 30,
+     "step": 2,
+     "points": [
+      {
+       "value": 8,
+       "text": "Q1"
+      },
+      {
+       "value": 14,
+       "text": "median"
+      },
+      {
+       "value": 22,
+       "text": "Q3"
+      }
+     ],
+     "caption": "Q3 = 22, the middle of the upper half.",
+     "captionEs": "Q3 = 22, el centro de la mitad superior."
+    }
+   },
+   {
+    "at": 5,
+    "figure": {
+     "kind": "boxPlot",
+     "min": 4,
+     "q1": 8,
+     "median": 14,
+     "q3": 22,
+     "max": 28,
+     "axisMin": 0,
+     "axisMax": 30,
+     "step": 2,
+     "caption": "Box from 8 to 22. Whiskers reach 4 and 28.",
+     "captionEs": "Caja de 8 a 22. Los bigotes llegan a 4 y 28."
+    }
+   }
+  ]
+ },
+ "wedo": {
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "dotPlot",
+     "values": [
+      2,
+      5,
+      5,
+      8,
+      11
+     ],
+     "min": 0,
+     "max": 12,
+     "label": "Data values",
+     "caption": "The five values, in order.",
+     "captionEs": "Los cinco valores, en orden."
+    }
+   },
+   {
+    "at": 2,
+    "figure": {
+     "kind": "dotPlot",
+     "values": [
+      2,
+      5,
+      5,
+      8,
+      11
+     ],
+     "min": 0,
+     "max": 12,
+     "label": "Data values",
+     "mark": {
+      "value": 5,
+      "text": "median"
+     },
+     "caption": "The median splits the data into two halves.",
+     "captionEs": "La mediana divide los datos en dos mitades."
+    }
+   },
+   {
+    "at": 3,
+    "figure": {
+     "kind": "numberLine",
+     "min": 0,
+     "max": 12,
+     "step": 0.5,
+     "points": [
+      {
+       "value": 3.5,
+       "text": "Q1"
+      },
+      {
+       "value": 5,
+       "text": "median"
+      },
+      {
+       "value": 9.5,
+       "text": "Q3"
+      }
+     ],
+     "labelEvery": 1,
+     "caption": "These are the box edges and its median line.",
+     "captionEs": "Estos son los bordes de la caja y su mediana."
+    }
+   }
+  ]
+ },
+ "youdo": {
+  "tool": {
+   "kind": "line",
+   "ask": "Comets: 2, 6, 10, 12, 16, 18, 22, 24, 26, 30, 34. Place the five-number summary.",
+   "askEs": "Cometas: 2, 6, 10, 12, 16, 18, 22, 24, 26, 30, 34. Coloca el resumen de cinco números.",
+   "min": 0,
+   "max": 36,
+   "step": 2,
+   "labelEvery": 4,
+   "targets": [
+    {
+     "v": 2,
+     "name": "least",
+     "nameEs": "mínimo"
+    },
+    {
+     "v": 10,
+     "name": "Q1",
+     "nameEs": "Q1"
+    },
+    {
+     "v": 18,
+     "name": "median",
+     "nameEs": "mediana"
+    },
+    {
+     "v": 26,
+     "name": "Q3",
+     "nameEs": "Q3"
+    },
+    {
+     "v": 34,
+     "name": "greatest",
+     "nameEs": "máximo"
+    }
+   ],
+   "tip": "Find the median first. Then find the middle of each half.",
+   "tipEs": "Primero halla la mediana. Luego el centro de cada mitad.",
+   "done": "The box runs from Q1 = 10 to Q3 = 26, with the median at 18.",
+   "doneEs": "La caja va de Q1 = 10 a Q3 = 26, con la mediana en 18."
+  },
+  "lines": [
+   "Find the five-number summary for the Comets.",
+   "Place the least value, Q1, the median, Q3 and the greatest value on the line."
+  ],
+  "linesEs": [
+   "Halla el resumen de cinco números de los Cometas.",
+   "Coloca en la recta el mínimo, Q1, la mediana, Q3 y el máximo."
+  ]
+ },
+ "items": {
+  "approaching-0": {
+   "figure": {
+    "kind": "boxPlot",
+    "min": 10,
+    "q1": 15,
+    "median": 20,
+    "q3": 28,
+    "max": 35,
+    "axisMin": 5,
+    "axisMax": 40,
+    "step": 5,
+    "caption": "Min 10, Q1 15, median 20, Q3 28, max 35.",
+    "captionEs": "Mín. 10, Q1 15, mediana 20, Q3 28, máx. 35."
+   }
+  },
+  "onLevel-3": {
+   "figure": {
+    "kind": "tape",
+    "rows": [
+     {
+      "label": "Team A IQR",
+      "parts": 4,
+      "total": "8"
+     },
+     {
+      "label": "Team B IQR",
+      "parts": 11,
+      "total": "22"
+     }
+    ],
+    "caption": "Each length shows the spread of a middle 50%.",
+    "captionEs": "Cada largo muestra la dispersión del 50% central."
+   }
+  },
+  "exit": {
+   "figure": {
+    "kind": "numberLine",
+    "min": 16,
+    "max": 40,
+    "step": 2,
+    "points": [
+     {
+      "value": 20,
+      "text": "Q1"
+     },
+     {
+      "value": 36,
+      "text": "Q3"
+     }
+    ],
+    "jumps": [
+     {
+      "from": 20,
+      "to": 36,
+      "text": "IQR = ?"
+     }
+    ],
+    "labelEvery": 4,
+    "caption": "The box starts at Q1 and ends at Q3.",
+    "captionEs": "La caja empieza en Q1 y termina en Q3."
+   }
+  },
+  "transfer": {
+   "figure": {
+    "kind": "boxPlot",
+    "min": 40,
+    "q1": 52,
+    "median": 60,
+    "q3": 68,
+    "max": 75,
+    "axisMin": 35,
+    "axisMax": 80,
+    "step": 5,
+    "caption": "Team A: 40, Q1 52, median 60, Q3 68, 75.",
+    "captionEs": "Equipo A: 40, Q1 52, mediana 60, Q3 68, 75."
+   }
+  },
+  "error": {
+   "figure": {
+    "kind": "boxPlot",
+    "min": 10,
+    "q1": 18,
+    "median": 24,
+    "q3": 30,
+    "max": 40,
+    "axisMin": 5,
+    "axisMax": 45,
+    "step": 5,
+    "caption": "Bobcats: the box runs from 18 to 30.",
+    "captionEs": "Bobcats: la caja va de 18 a 30."
+   }
+  }
+ },
+ "apply": {
+  "scenario": {
+   "tool": {
+    "kind": "table",
+    "ask": "Find the length of each part of the two box plots.",
+    "askEs": "Halla el largo de cada parte de los dos diagramas de caja.",
+    "headers": [
+     "Part of the box plot",
+     "Team A",
+     "Team B"
+    ],
+    "headersEs": [
+     "Parte del diagrama",
+     "Equipo A",
+     "Equipo B"
+    ],
+    "rows": [
+     [
+      "Least to Q1",
+      {
+       "a": 12
+      },
+      {
+       "a": 20
+      }
+     ],
+     [
+      "Q1 to median",
+      {
+       "a": 8
+      },
+      {
+       "a": 6
+      }
+     ],
+     [
+      "Median to Q3",
+      {
+       "a": 8
+      },
+      {
+       "a": 4
+      }
+     ],
+     [
+      "Q3 to greatest",
+      {
+       "a": 7
+      },
+      {
+       "a": 15
+      }
+     ]
+    ],
+    "rowsEs": [
+     [
+      "Mínimo a Q1"
+     ],
+     [
+      "Q1 a mediana"
+     ],
+     [
+      "Mediana a Q3"
+     ],
+     [
+      "Q3 a máximo"
+     ]
+    ],
+    "tip": "Subtract the smaller value from the larger value for each part.",
+    "tipEs": "Resta el valor menor del mayor en cada parte.",
+    "done": "The middle two parts make each box. Compare the two boxes.",
+    "doneEs": "Las dos partes del centro forman cada caja. Compara las dos cajas."
+   }
+  },
+  "reasoning": {
+   "tool": {
+    "kind": "line",
+    "ask": "Start with Team A: 40, 42, 44, 46, 48, 50, 52, 54, 56. Place its five-number summary.",
+    "askEs": "Empieza con el equipo A: 40, 42, 44, 46, 48, 50, 52, 54, 56. Coloca su resumen de cinco números.",
+    "min": 36,
+    "max": 60,
+    "step": 1,
+    "labelEvery": 4,
+    "targets": [
+     {
+      "v": 40,
+      "name": "least",
+      "nameEs": "mínimo"
+     },
+     {
+      "v": 43,
+      "name": "Q1",
+      "nameEs": "Q1"
+     },
+     {
+      "v": 48,
+      "name": "median",
+      "nameEs": "mediana"
+     },
+     {
+      "v": 53,
+      "name": "Q3",
+      "nameEs": "Q3"
+     },
+     {
+      "v": 56,
+      "name": "greatest",
+      "nameEs": "máximo"
+     }
+    ],
+    "tip": "Find the median first. Then find the middle of each half.",
+    "tipEs": "Primero halla la mediana. Luego el centro de cada mitad.",
+    "done": "Team A’s box runs from 43 to 53. Now find Team B’s and compare.",
+    "doneEs": "La caja del equipo A va de 43 a 53. Ahora halla la del equipo B y compara."
+   }
+  },
+  "create": {
+   "tool": {
+    "kind": "line",
+    "ask": "Write 7 numbers from 0 to 40 in order. Place their five-number summary.",
+    "askEs": "Escribe 7 números del 0 al 40 en orden. Coloca su resumen de cinco números.",
+    "free": true,
+    "min": 0,
+    "max": 40,
+    "step": 1,
+    "labelEvery": 5,
+    "targets": [
+     {
+      "name": "least",
+      "nameEs": "mínimo"
+     },
+     {
+      "name": "Q1",
+      "nameEs": "Q1"
+     },
+     {
+      "name": "median",
+      "nameEs": "mediana"
+     },
+     {
+      "name": "Q3",
+      "nameEs": "Q3"
+     },
+     {
+      "name": "greatest",
+      "nameEs": "máximo"
+     }
+    ]
+   }
+  }
+ }
+}

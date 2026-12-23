@@ -1,0 +1,449 @@
+{
+ "lesson": "6-13",
+ "ido": {
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "factorTree",
+     "root": 60,
+     "splits": [
+      [
+       60,
+       6,
+       10
+      ]
+     ],
+     "caption": "Start: 60 = 6 × 10. Neither is prime yet.",
+     "captionEs": "Comienzo: 60 = 6 × 10. Ninguno es primo."
+    }
+   },
+   {
+    "at": 2,
+    "figure": {
+     "kind": "factorTree",
+     "root": 60,
+     "splits": [
+      [
+       60,
+       6,
+       10
+      ],
+      [
+       6,
+       2,
+       3
+      ]
+     ],
+     "caption": "2 and 3 are prime. Now check 10.",
+     "captionEs": "2 y 3 son primos. Ahora revisa el 10."
+    }
+   },
+   {
+    "at": 3,
+    "figure": {
+     "kind": "factorTree",
+     "root": 60,
+     "splits": [
+      [
+       60,
+       6,
+       10
+      ],
+      [
+       6,
+       2,
+       3
+      ],
+      [
+       10,
+       2,
+       5
+      ]
+     ],
+     "caption": "Every branch ends in a prime number.",
+     "captionEs": "Cada rama termina en un número primo."
+    }
+   }
+  ]
+ },
+ "wedo": {
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "factorTree",
+     "root": 12,
+     "splits": [
+      [
+       12,
+       3,
+       4
+      ]
+     ],
+     "caption": "One way to split 12.",
+     "captionEs": "Una forma de separar el 12."
+    }
+   },
+   {
+    "at": 2,
+    "figure": {
+     "kind": "factorTree",
+     "root": 12,
+     "splits": [
+      [
+       12,
+       3,
+       4
+      ],
+      [
+       4,
+       2,
+       2
+      ]
+     ],
+     "caption": "Every branch ends in a prime number.",
+     "captionEs": "Cada rama termina en un número primo."
+    }
+   }
+  ]
+ },
+ "youdo": {
+  "tool": {
+   "kind": "sort",
+   "ask": "Sort each number: prime or composite.",
+   "askEs": "Clasifica cada número: primo o compuesto.",
+   "tip": "A prime number has exactly two factors: 1 and itself.",
+   "tipEs": "Un número primo tiene exactamente dos factores: 1 y él mismo.",
+   "done": "14, 27 and 33 can be split into smaller factors.",
+   "doneEs": "14, 27 y 33 se pueden separar en factores más pequeños.",
+   "bins": [
+    {
+     "label": "Prime",
+     "labelEs": "Primo"
+    },
+    {
+     "label": "Composite",
+     "labelEs": "Compuesto"
+    }
+   ],
+   "items": [
+    {
+     "text": "7",
+     "textEs": "7",
+     "bin": 0
+    },
+    {
+     "text": "14",
+     "textEs": "14",
+     "bin": 1
+    },
+    {
+     "text": "23",
+     "textEs": "23",
+     "bin": 0
+    },
+    {
+     "text": "27",
+     "textEs": "27",
+     "bin": 1
+    },
+    {
+     "text": "29",
+     "textEs": "29",
+     "bin": 0
+    },
+    {
+     "text": "33",
+     "textEs": "33",
+     "bin": 1
+    }
+   ]
+  },
+  "lines": [
+   "Sort the numbers.",
+   "Pick one composite number. Draw its factor tree until every branch is prime."
+  ],
+  "linesEs": [
+   "Clasifica los números.",
+   "Elige un número compuesto. Dibuja su árbol de factores hasta que cada rama sea prima."
+  ]
+ },
+ "items": {
+  "onLevel-3": {
+   "figure": {
+    "kind": "factorTree",
+    "root": 60,
+    "splits": [
+     [
+      60,
+      2,
+      30
+     ]
+    ],
+    "caption": "Student A's first split. Is every end prime?",
+    "captionEs": "Primera división del estudiante A. ¿Todo es primo?"
+   }
+  },
+  "exit": {
+   "figure": {
+    "kind": "factorTree",
+    "root": 40,
+    "splits": [
+     [
+      40,
+      4,
+      10
+     ]
+    ],
+    "caption": "One first split. Are all branches prime?",
+    "captionEs": "Una primera división. ¿Son primas todas las ramas?"
+   }
+  },
+  "transfer": {
+   "figure": {
+    "kind": "factorTree",
+    "root": 54,
+    "splits": [
+     [
+      54,
+      6,
+      9
+     ]
+    ],
+    "caption": "One first split. Keep going.",
+    "captionEs": "Una primera división. Continúa."
+   }
+  },
+  "error": {
+   "figure": {
+    "kind": "factorTree",
+    "root": 20,
+    "splits": [
+     [
+      20,
+      4,
+      5
+     ]
+    ],
+    "caption": "The student stopped here. Check each branch.",
+    "captionEs": "El estudiante paró aquí. Revisa cada rama."
+   }
+  }
+ },
+ "apply": {
+  "scenario": {
+   "tool": {
+    "kind": "table",
+    "ask": "Use the primes of 72 to build rectangle grids.",
+    "askEs": "Usa los primos de 72 para armar cuadrículas rectangulares.",
+    "tip": "Multiply the primes to get the rows. Then divide 72 by the rows.",
+    "done": "Each group of primes gives a factor of 72.",
+    "headers": [
+     "Primes used",
+     "Rows",
+     "Pods in each row"
+    ],
+    "headersEs": [
+     "Primos usados",
+     "Filas",
+     "Cápsulas por fila"
+    ],
+    "rows": [
+     [
+      "2",
+      {
+       "a": 2
+      },
+      {
+       "a": 36
+      }
+     ],
+     [
+      "3",
+      {
+       "a": 3
+      },
+      {
+       "a": 24
+      }
+     ],
+     [
+      "2 × 2",
+      {
+       "a": 4
+      },
+      {
+       "a": 18
+      }
+     ],
+     [
+      "2 × 3",
+      {
+       "a": 6
+      },
+      {
+       "a": 12
+      }
+     ],
+     [
+      "2 × 2 × 2",
+      {
+       "a": 8
+      },
+      {
+       "a": 9
+      }
+     ]
+    ],
+    "tipEs": "Multiplica los primos para hallar las filas. Luego divide 72 entre las filas.",
+    "doneEs": "Cada grupo de primos da un factor de 72."
+   }
+  },
+  "reasoning": {
+   "tool": {
+    "kind": "table",
+    "ask": "Record your two factor trees.",
+    "askEs": "Anota tus dos árboles de factores.",
+    "headers": [
+     "Part",
+     "Tree 1",
+     "Tree 2"
+    ],
+    "headersEs": [
+     "Parte",
+     "Árbol 1",
+     "Árbol 2"
+    ],
+    "rows": [
+     [
+      "First factor pair",
+      {
+       "a": null
+      },
+      {
+       "a": null
+      }
+     ],
+     [
+      "All prime factors",
+      {
+       "a": null
+      },
+      {
+       "a": null
+      }
+     ],
+     [
+      "Product check",
+      {
+       "a": null
+      },
+      {
+       "a": null
+      }
+     ]
+    ],
+    "free": true,
+    "rowsEs": [
+     [
+      "Primer par de factores",
+      null,
+      null
+     ],
+     [
+      "Todos los factores primos",
+      null,
+      null
+     ],
+     [
+      "Comprobación del producto",
+      null,
+      null
+     ]
+    ]
+   }
+  },
+  "create": {
+   "tool": {
+    "kind": "table",
+    "ask": "Factor your number two ways.",
+    "askEs": "Factoriza tu número de dos formas.",
+    "headers": [
+     "Part",
+     "Way 1",
+     "Way 2"
+    ],
+    "headersEs": [
+     "Parte",
+     "Forma 1",
+     "Forma 2"
+    ],
+    "rows": [
+     [
+      "My number",
+      {
+       "a": null
+      },
+      {
+       "a": null
+      }
+     ],
+     [
+      "First factor pair",
+      {
+       "a": null
+      },
+      {
+       "a": null
+      }
+     ],
+     [
+      "With exponents",
+      {
+       "a": null
+      },
+      {
+       "a": null
+      }
+     ],
+     [
+      "Product check",
+      {
+       "a": null
+      },
+      {
+       "a": null
+      }
+     ]
+    ],
+    "free": true,
+    "rowsEs": [
+     [
+      "Mi número",
+      null,
+      null
+     ],
+     [
+      "Primer par de factores",
+      null,
+      null
+     ],
+     [
+      "Con exponentes",
+      null,
+      null
+     ],
+     [
+      "Comprobación del producto",
+      null,
+      null
+     ]
+    ]
+   }
+  }
+ },
+ "none": {
+  "items.approaching-0": "Drawing factors for the choices would show which number is prime."
+ }
+}

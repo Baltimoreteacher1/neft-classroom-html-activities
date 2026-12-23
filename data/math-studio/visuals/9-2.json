@@ -1,0 +1,485 @@
+{
+ "lesson": "9-2",
+ "ido": {
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "ratioTable",
+     "headers": [
+      "Tickets",
+      "Total cost"
+     ],
+     "rows": [
+      [
+       1,
+       "$45"
+      ],
+      [
+       2,
+       "$90"
+      ],
+      [
+       3,
+       "$135"
+      ]
+     ],
+     "caption": "Total cost is 45 times the tickets.",
+     "captionEs": "El costo total es 45 por los boletos."
+    }
+   },
+   {
+    "at": 2,
+    "figure": {
+     "kind": "table",
+     "headers": [
+      "x",
+      "y",
+      "(x, y)"
+     ],
+     "rows": [
+      [
+       "1",
+       "45",
+       "(1, 45)"
+      ],
+      [
+       "2",
+       "90",
+       "(2, 90)"
+      ],
+      [
+       "3",
+       "135",
+       "(3, 135)"
+      ]
+     ],
+     "caption": "x is tickets, so tickets go first.",
+     "captionEs": "x son los boletos; van primero."
+    }
+   },
+   {
+    "at": 3,
+    "figure": {
+     "kind": "coordGrid",
+     "xMin": 0,
+     "xMax": 4,
+     "yMin": 0,
+     "yMax": 180,
+     "xStep": 1,
+     "yStep": 45,
+     "xLabel": "Number of tickets",
+     "yLabel": "Total cost ($)",
+     "points": [
+      {
+       "x": 1,
+       "y": 45,
+       "text": "(1, 45)"
+      },
+      {
+       "x": 2,
+       "y": 90,
+       "text": "(2, 90)"
+      },
+      {
+       "x": 3,
+       "y": 135,
+       "text": "(3, 135)"
+      }
+     ],
+     "caption": "Label both axes. Plot each pair.",
+     "captionEs": "Rotula los ejes. Marca cada par."
+    }
+   }
+  ]
+ },
+ "wedo": {
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "ratioTable",
+     "headers": [
+      "Minutes",
+      "Feet"
+     ],
+     "rows": [
+      [
+       1,
+       "1,200"
+      ]
+     ],
+     "caption": "Time is chosen. Distance responds.",
+     "captionEs": "El tiempo se elige. La distancia responde."
+    }
+   },
+   {
+    "at": 2,
+    "figure": {
+     "kind": "ratioTable",
+     "headers": [
+      "Minutes",
+      "Feet"
+     ],
+     "rows": [
+      [
+       1,
+       "1,200"
+      ],
+      [
+       2,
+       "2,400"
+      ],
+      [
+       5,
+       "6,000"
+      ]
+     ],
+     "caption": "Each column is one ordered pair.",
+     "captionEs": "Cada columna es un par ordenado."
+    }
+   },
+   {
+    "at": 3,
+    "figure": {
+     "kind": "ratioTable",
+     "headers": [
+      "Minutes",
+      "Feet"
+     ],
+     "rows": [
+      [
+       1,
+       "1,200"
+      ],
+      [
+       2,
+       "2,400"
+      ],
+      [
+       5,
+       "6,000"
+      ],
+      [
+       15,
+       "18,000"
+      ]
+     ],
+     "caption": "15 × 1,200 = 18,000 feet.",
+     "captionEs": "15 × 1,200 = 18,000 pies."
+    }
+   },
+   {
+    "at": 4,
+    "figure": {
+     "kind": "coordGrid",
+     "xMin": 0,
+     "xMax": 15,
+     "yMin": 0,
+     "yMax": 18,
+     "xStep": 1,
+     "yStep": 3,
+     "xLabel": "Time (minutes)",
+     "yLabel": "Thousand feet",
+     "points": [
+      {
+       "x": 1,
+       "y": 1.2,
+       "text": ""
+      },
+      {
+       "x": 2,
+       "y": 2.4,
+       "text": ""
+      },
+      {
+       "x": 5,
+       "y": 6,
+       "text": "(5, 6000)"
+      },
+      {
+       "x": 15,
+       "y": 18,
+       "text": "(15, 18000)"
+      }
+     ],
+     "caption": "(minutes, feet). 6 on the axis means 6,000 feet.",
+     "captionEs": "(minutos, pies). El 6 en el eje significa 6,000 pies."
+    }
+   }
+  ]
+ },
+ "youdo": {
+  "tool": {
+   "kind": "plane",
+   "xMin": 0,
+   "xMax": 5,
+   "yMin": 0,
+   "yMax": 75,
+   "xStep": 1,
+   "yStep": 15,
+   "xLabel": "Hours",
+   "yLabel": "Total cost ($)",
+   "connect": "none",
+   "targets": [
+    {
+     "x": 1,
+     "y": 15,
+     "name": "1 hour",
+     "nameEs": "1 hora"
+    },
+    {
+     "x": 2,
+     "y": 30,
+     "name": "2 hours",
+     "nameEs": "2 horas"
+    },
+    {
+     "x": 4,
+     "y": 60,
+     "name": "4 hours",
+     "nameEs": "4 horas"
+    }
+   ],
+   "ask": "A canoe costs $15 per hour. Plot the cost for each time.",
+   "askEs": "Una canoa cuesta $15 por hora. Marca el costo de cada tiempo.",
+   "tip": "Go right to the hours first, then up to the cost.",
+   "tipEs": "Primero avanza hasta las horas y luego sube hasta el costo.",
+   "done": "Each point is (hours, total cost).",
+   "doneEs": "Cada punto es (horas, costo total)."
+  },
+  "lines": [
+   "A canoe costs $15 per hour. Plot the cost for 1, 2 and 4 hours.",
+   "Pick one point and say: 'The point (___, ___) means ___ .'"
+  ],
+  "linesEs": [
+   "Una canoa cuesta $15 por hora. Marca el costo de 1, 2 y 4 horas.",
+   "Elige un punto y di: 'El punto (___, ___) significa ___ .'"
+  ]
+ },
+ "items": {
+  "approaching-0": {
+   "figure": {
+    "kind": "ratioTable",
+    "headers": [
+     "Tickets",
+     "Total cost"
+    ],
+    "rows": [
+     [
+      1,
+      "$45"
+     ],
+     [
+      3,
+      "?"
+     ]
+    ],
+    "caption": "Every ticket costs the same amount.",
+    "captionEs": "Cada boleto cuesta lo mismo."
+   }
+  },
+  "onLevel-0": {
+   "figure": {
+    "kind": "ratioTable",
+    "headers": [
+     "Minutes",
+     "Feet"
+    ],
+    "rows": [
+     [
+      1,
+      "1,200"
+     ],
+     [
+      15,
+      "?"
+     ]
+    ],
+    "caption": "The tram climbs at the same rate each minute.",
+    "captionEs": "El teleférico sube lo mismo cada minuto."
+   }
+  },
+  "exit": {
+   "figure": {
+    "kind": "coordGrid",
+    "xMin": 0,
+    "xMax": 4,
+    "yMin": 0,
+    "yMax": 180,
+    "xStep": 1,
+    "yStep": 45,
+    "xLabel": "Number of tickets",
+    "yLabel": "Total cost ($)",
+    "points": [
+     {
+      "x": 3,
+      "y": 135,
+      "text": "(3, 135)"
+     }
+    ],
+    "caption": "Read both axis labels.",
+    "captionEs": "Lee los rótulos de los dos ejes."
+   }
+  },
+  "transfer": {
+   "figure": {
+    "kind": "coordGrid",
+    "xMin": 0,
+    "xMax": 6,
+    "yMin": 0,
+    "yMax": 72,
+    "xStep": 1,
+    "yStep": 12,
+    "xLabel": "Number of tickets",
+    "yLabel": "Total cost ($)",
+    "points": [
+     {
+      "x": 4,
+      "y": 48,
+      "text": "(4, 48)"
+     }
+    ],
+    "caption": "Read both axis labels.",
+    "captionEs": "Lee los rótulos de los dos ejes."
+   }
+  }
+ },
+ "apply": {
+  "scenario": {
+   "tool": {
+    "kind": "table",
+    "headers": [
+     "Years",
+     "Interest earned ($)"
+    ],
+    "headersEs": [
+     "Años",
+     "Interés ganado ($)"
+    ],
+    "rows": [
+     [
+      "2",
+      {
+       "a": 52.5
+      }
+     ],
+     [
+      "4",
+      {
+       "a": 105
+      }
+     ],
+     [
+      "8",
+      {
+       "a": 210
+      }
+     ],
+     [
+      "12",
+      {
+       "a": 315
+      }
+     ]
+    ],
+    "ask": "$750 earns 3.5% simple interest each year. Complete the table.",
+    "askEs": "$750 ganan 3.5% de interés simple cada año. Completa la tabla.",
+    "tip": "Find 3.5% of 750 for one year. Every year adds that amount.",
+    "tipEs": "Halla el 3.5% de 750 para un año. Cada año suma esa cantidad.",
+    "done": "Twice the years earns twice the interest.",
+    "doneEs": "El doble de años gana el doble de interés."
+   }
+  },
+  "reasoning": {
+   "tool": {
+    "kind": "table",
+    "headers": [
+     "Min",
+     "A (gal)",
+     "B (gal)"
+    ],
+    "headersEs": [
+     "Min",
+     "A (gal)",
+     "B (gal)"
+    ],
+    "rows": [
+     [
+      "1",
+      {
+       "a": 5
+      },
+      {
+       "a": 4
+      }
+     ],
+     [
+      "2",
+      "10",
+      {
+       "a": 8
+      }
+     ],
+     [
+      "3",
+      {
+       "a": 15
+      },
+      "12"
+     ],
+     [
+      "6",
+      {
+       "a": 30
+      },
+      {
+       "a": 24
+      }
+     ]
+    ],
+    "ask": "Complete the table. Compare hoses A and B at the same time.",
+    "askEs": "Completa la tabla. Compara las mangueras A y B en el mismo tiempo.",
+    "tip": "Find how many gallons each hose adds in 1 minute.",
+    "tipEs": "Halla cuántos galones agrega cada manguera en 1 minuto.",
+    "done": "At the same time, one hose always has more water.",
+    "doneEs": "Al mismo tiempo, una manguera siempre tiene más agua."
+   }
+  },
+  "create": {
+   "tool": {
+    "kind": "plane",
+    "free": true,
+    "xMin": 0,
+    "xMax": 10,
+    "yMin": 0,
+    "yMax": 20,
+    "xStep": 1,
+    "yStep": 1,
+    "xLabel": "x",
+    "yLabel": "y",
+    "connect": "none",
+    "targets": [
+     {
+      "name": "Pair 1",
+      "nameEs": "Par 1"
+     },
+     {
+      "name": "Pair 2",
+      "nameEs": "Par 2"
+     },
+     {
+      "name": "Pair 3",
+      "nameEs": "Par 3"
+     },
+     {
+      "name": "Pair 4",
+      "nameEs": "Par 4"
+     }
+    ],
+    "ask": "Plot your 4 ordered pairs.",
+    "askEs": "Marca tus 4 pares ordenados."
+   }
+  }
+ }
+}

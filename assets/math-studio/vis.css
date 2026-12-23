@@ -1,0 +1,137 @@
+/* Lesson pictures, hands-on tools, and the compact Learning Lab layout. Loaded after experience.css.
+   Palette: navy #17324d, teal #1fa6a2 (ink #0c6f6b), amber #f2c15b, orange marks "check this again". */
+
+/* ---- Compact: less chrome before the first thing to do ---- */
+body.ms .ms-hero { padding: 10px 0 12px; }
+body.ms .ms-hero h1 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); margin: 0 0 4px; }
+body.ms .ms-hero .ms-eyebrow { font-size: 0.72rem; margin: 0 0 2px; }
+body.ms .ms-objective { font-size: 0.98rem; max-width: 92ch; }
+body.ms .ms-hero__words { margin-top: 8px; gap: 4px 10px; }
+body.ms .ms-hero-word { min-height: 44px; padding: 2px 12px; font-size: 0.86rem; }
+body.ms .ms-picture-fill { width: min(120px, 14vw); }
+body.ms .ms-picture-fill figcaption { font-size: 0.72rem; line-height: 1.3; }
+body.ms .ms-stage { padding: 10px 0 24px; }
+body.ms .ms-stagehead { margin: 0 0 8px; align-items: center; }
+body.ms .ms-stagehead .ms-eyebrow { display: none; }
+body.ms .ms-stagehead__badge { width: 40px; height: 40px; }
+body.ms .ms-stagehead__badge svg { width: 24px; height: 24px; }
+body.ms .ms-stagehead h2 { font-size: 1.4rem; margin: 0; }
+body.ms .ms-stagehead p:last-child { margin: 0; font-size: 0.92rem; line-height: 1.35; max-width: 90ch; }
+body.ms .ms-bg-card { padding: 6px 12px; gap: 10px; margin: 0 0 8px; }
+body.ms .ms-bg-card__text { font-size: 0.9rem; line-height: 1.35; }
+body.ms .ms-uprogress { padding-block: 2px; margin-block: 0 6px; font-size: 0.9rem; }
+body.ms .ms-ustep { padding: 14px 18px; margin: 0 0 10px; }
+body.ms .ms-ustep > h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+body.ms .ms-ustep__next { margin: 10px 0 0; }
+body.ms .ms-ustep.is-folded { padding-block: 4px; }
+body.ms .ms-ustep.is-folded > :not(h3) { display: none; }
+body.ms .ms-ustep.is-folded > h3 { margin: 0; font-size: 1rem; }
+body.ms .ms-fold { margin-inline-start: auto; min-height: 44px; min-width: 64px; border: 0; background: none; color: #0c6f6b; font: 700 0.85rem/1 inherit; text-decoration: underline; cursor: pointer; }
+body.ms .ms-words--flip { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+body.ms .ms-flip { padding: 8px 10px; min-height: 64px; }
+body.ms .ms-flip__hint { font-size: 0.76rem; line-height: 1.25; }
+body.ms .ms-words--flip li { grid-template-columns: minmax(0, 1fr); }
+body.ms .ms-flip { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+body.ms .ms-item { padding-block: 12px; }
+
+/* ---- Worked example: the picture above its steps, wide enough to read ---- */
+body.ms .ms-worked > .ms-worked-fig, body.ms .ms-vframes { max-width: 620px; margin-inline: auto; }
+body.ms .ms-vframes { min-width: 0; margin-block: 0 8px; }
+body.ms .ms-item__visual { margin: 6px 0 10px; }
+body.ms .ms-item__visual .sgf { max-width: 560px; }
+.sgf { --sg: #0f7a77; --sg-text: #17324d; --sg-deep: #17324d; --sg-muted: #4b5b70; --sg-line: #d9d3c6; }
+body.ms .sgf { padding: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ms-vframes > div:not([hidden]) { animation: vt-in 0.35s ease-out; }
+  @keyframes vt-in { from { opacity: 0.2; transform: translateY(6px); } }
+}
+
+/* ---- Hands-on tools ---- */
+.vt { margin: 10px 0 12px; padding: 12px 14px; border: 2px solid #1fa6a2; border-radius: 14px; background: #fff; min-width: 0; }
+.vt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.vt-badge { padding: 2px 10px; border-radius: 999px; background: #f2c15b; color: #17324d; font-weight: 800; font-size: 0.78rem; }
+body.ms .vt-ask { margin: 0; flex: 1 1 260px; font-weight: 700; color: #17324d; }
+.vt-body { margin-top: 8px; }
+.vt-stage { max-width: 100%; overflow-x: auto; touch-action: manipulation; border-radius: 10px; }
+.vt-svg { display: block; max-width: 640px; width: 100%; height: auto; margin-inline: auto; cursor: crosshair; font-family: inherit; }
+.vt-svg--plane { max-width: 520px; }
+.vt-svg--bars { max-width: 600px; cursor: default; }
+.vt-svg--grid { max-width: 300px; }
+.vt-t { fill: #17324d; font-size: 14px; }
+.vt-num { font-size: 15px; font-weight: 700; }
+.vt-num.vt-zero { font-size: 18px; }
+.vt-tickn { font-size: 12px; font-weight: 600; }
+.vt-axisname { font-size: 13px; font-weight: 700; fill: #4b5b70; }
+.vt-label { font-weight: 800; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+.vt-axis, .vt-tick { stroke: #17324d; stroke-width: 2; }
+.vt-tick.vt-zero { stroke-width: 4; }
+.vt-grid { stroke: #dbe2ea; stroke-width: 1; }
+.vt-mark line { stroke: #0f7a77; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.vt-mark circle { fill: #0f7a77; stroke: #fff; stroke-width: 2.5; }
+.vt-mark.is-given circle { fill: #17324d; }
+.vt-mark.is-pick circle { fill: #f2c15b; stroke: #17324d; }
+.vt-mark.is-bad circle { fill: #c2603f; }
+.vt-shape { fill: rgb(31 166 162 / 18%); stroke: #0f7a77; stroke-width: 2.5; }
+.vt-path { fill: none; stroke: #0f7a77; stroke-width: 2.5; }
+.vt-ray { stroke: #0f7a77; stroke-width: 7; }
+.vt-rayhead { fill: #0f7a77; }
+.vt-end { fill: #fff; stroke: #0f7a77; stroke-width: 4; }
+.vt-end.is-closed { fill: #0f7a77; }
+.vt-end.is-unset { stroke: #17324d; stroke-dasharray: 3 3; }
+.vt-part { fill: #fff; stroke: #17324d; stroke-width: 1.5; cursor: pointer; }
+.vt-part.is-on { fill: #7fcfcb; }
+.vt-bar { fill: #9ad8d5; stroke: #17324d; stroke-width: 1.5; }
+.vt-dot { fill: #0f7a77; }
+.vt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+body.ms .vt-chip { min-height: 44px; padding: 6px 12px; border: 2px solid #c9d4df; border-radius: 10px; background: #fff; color: #17324d; font: 600 0.9rem/1.25 inherit; font-family: inherit; cursor: pointer; }
+body.ms .vt-chip[aria-pressed="true"] { border-color: #0f7a77; background: #e3f3f2; box-shadow: inset 0 -3px 0 #0f7a77; }
+body.ms .vt-chip.is-bad { border-color: #c2603f; background: #fbeae4; }
+.vt-chip__v { margin-inline-start: 4px; color: #0c6f6b; font-weight: 800; }
+.vt-nudge { display: flex; justify-content: center; gap: 8px; margin: 6px 0 2px; }
+body.ms .vt-nudge button, body.ms .vt-stepper button { min-width: 44px; min-height: 44px; border: 2px solid #c9d4df; border-radius: 10px; background: #fff; color: #17324d; font-weight: 800; cursor: pointer; }
+body.ms .vt-hint { margin: 4px 0; font-size: 0.86rem; color: #4b5b70; text-align: center; }
+.vt-table { border-collapse: collapse; margin-inline: auto; font-variant-numeric: tabular-nums; }
+.vt-table th, .vt-table td { border: 1.5px solid #17324d; padding: 6px 12px; text-align: center; }
+.vt-table th { background: #e3f3f2; font-size: 0.9rem; }
+.vt-table td.vt-blank { background: #fdf6e3; padding: 3px; }
+.vt-table td.is-bad { background: #fbeae4; box-shadow: inset 0 0 0 3px #c2603f; }
+body.ms .vt-table input { width: 8ch; padding: 0 2px; min-height: 44px; border: 2px dashed #8a6a1c; border-radius: 8px; background: #fff; text-align: center; font: inherit; font-weight: 700; }
+.vt-shaderow { padding: 4px; border-radius: 10px; }
+.vt-shaderow.is-bad, .vt-sort li.is-bad, .vt-stepper.is-bad { box-shadow: inset 0 0 0 3px #c2603f; }
+body.ms .vt-rowlabel { margin: 0 0 2px; font-weight: 700; font-size: 0.92rem; }
+.vt-range { display: flex; align-items: center; gap: 10px; }
+.vt-range input { flex: 1; min-height: 44px; accent-color: #0f7a77; }
+.vt-range output { min-width: 6ch; font-weight: 800; }
+.vt-steppers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.vt-stepper { display: grid; justify-items: center; gap: 2px; padding: 6px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
+.vt-stepper > div { display: flex; align-items: center; gap: 6px; }
+.vt-stepper output { min-width: 2ch; text-align: center; }
+.vt-sort { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.vt-sort li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px 10px; border: 1px solid #d9d3c6; border-radius: 10px; }
+.vt-sort__text { flex: 1 1 200px; font-weight: 600; }
+.vt-sort__bins { display: flex; flex-wrap: wrap; gap: 6px; }
+.vt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+body.ms .vt-fb { margin: 6px 0 0; min-height: 1px; }
+.vt[data-solved="true"] { border-color: #3f6340; background: #f6faf4; }
+body.ms .vt button:focus-visible, body.ms .vt-stage:focus-visible { outline: 3px solid #9c4826; outline-offset: 2px; }
+
+/* Spanish mode doubles text: columns may not grow past the screen, and table text wraps. */
+body.ms :is(.ms-understand, .ms-ustep, .ms-worked, .vt, .vt-body, .ms-task, .ms-item) { min-width: 0; max-width: 100%; }
+body.ms .ms-understand { grid-template-columns: minmax(0, 1fr); }
+body.ms :is(.vt-table, .sgf table) { max-width: 100%; }
+body.ms :is(.vt-table, .sgf table) :is(th, td) { overflow-wrap: break-word; white-space: normal; }
+body.ms :is(.vt-table, .sgf table) .t-es { display: none; }
+body.ms.ms-es :is(.vt-table, .sgf table) .t-es { display: block; margin: 0; }
+
+@media (max-width: 600px) {
+  body.ms :is(.vt-table, .sgf table) :is(th, td) { padding: 4px 5px; font-size: 0.85rem; }
+  body.ms .vt-table input { width: 6.5ch; font-size: 0.95rem; }
+  body.ms .ms-picture-fill { display: none; }
+  body.ms .ms-ustep { padding: 12px; }
+  .vt { padding: 10px 8px; }
+}
+.vis-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.vis-scroll > svg.sgf-svg { max-width: none; }
+
+@media print {
+  .vis-scroll > svg.sgf-svg { min-width: 0 !important; max-width: 100%; } .vt-actions, .vt-nudge, .ms-fold { display: none !important; } body.ms .ms-ustep.is-folded > :not(h3) { display: revert; } }
