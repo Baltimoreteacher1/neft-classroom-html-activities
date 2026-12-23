@@ -47,6 +47,43 @@ test("math studio blanks still reject wrong and empty answers", () => {
   assert.equal(checkBlank("4 GB", "6"), false);
 });
 
+test("math studio blanks tell a percent from a number, and the given fraction from the answer", () => {
+  const decimal = ["0.6", "60/100", "60 percent", "60%"];
+  const frame = "The friend who said ___% is correct because 3/5 = ___ = ___%.";
+  assert.equal(checkBlank(decimal, "60", frame), false);
+  assert.equal(checkBlank(decimal, "3/5", frame), false);
+  for (const typed of ["0.6", ".6", "60/100", "60 / 100", "60%", "60 Percent"])
+    assert.equal(checkBlank(decimal, typed, frame), true, typed);
+});
+
+test("math studio blanks accept phone punctuation, tight coordinates and unrounded values", () => {
+  assert.equal(checkBlank(["Sal's", "Sals"], "Sal\u2019s"), true);
+  assert.equal(checkBlank(["(-3, 2)"], "(-3,2)"), true);
+  assert.equal(checkBlank(["(-3, 2)"], "( \u22123 , 2 )"), true);
+  assert.equal(checkBlank(["(-3, 2)"], "(2,-3)"), false);
+  const price = blankKeys.find((b) => Array.isArray(b.key) && b.key.includes("$8.33"));
+  for (const typed of ["8.33", "8.333", "25/3", "8 1/3"])
+    assert.equal(checkBlank(price.key, typed), true, typed);
+  assert.equal(checkBlank(price.key, "8.3"), false);
+});
+
+test("a 'write it as an improper fraction' cell needs an improper fraction", () => {
+  const { window: w } = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only" });
+  for (const f of ["assets/studio-gen/core.js", "assets/studio/kinds-basic.js"]) w.eval(read(f));
+  const ok = w.StudioRT.util.cellOk;
+  for (const typed of ["10/3", "20/6", " 10 / 3 "])
+    assert.equal(ok(typed, "10/3", 0.005, "improper"), true, typed);
+  for (const typed of ["3 1/3", "3.333", "333/100", "1/3", ""])
+    assert.equal(ok(typed, "10/3", 0.005, "improper"), false, typed);
+  const flagged = ["6-2", "6-10"].flatMap((id) =>
+    JSON.parse(read(`data/practice-studio/${id}.json`))
+      .challenge.missions.filter((m) => /improper fraction/i.test(m.t || ""))
+      .flatMap((m) => m.cells.filter((c) => String(c.a).includes("/"))),
+  );
+  assert.equal(flagged.length, 6);
+  assert.ok(flagged.every((c) => c.form === "improper"));
+});
+
 test("studio table cells read mixed numbers as mixed numbers", () => {
   const { window: w } = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only" });
   for (const f of ["assets/studio-gen/core.js", "assets/studio/kinds-basic.js"]) w.eval(read(f));

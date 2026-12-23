@@ -728,7 +728,7 @@ function setupApply() {
         if (ans === null || ans === undefined) return;
         checked++;
         const raw = state.apply.blanks[idx] || '';
-        const ok = checkBlank(ans, raw);
+        const ok = checkBlank(ans, raw, L.apply.scenario?.prompt);
         if (ok) right++;
         $$(`[data-blank-idx="${idx}"]`).forEach((el) => {
           el.classList.toggle('is-ok', ok);

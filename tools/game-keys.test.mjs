@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { drawBins } from "../curriculum/axiom-legends/engine/world.js";
 import { buildQuestion, QUESTION_BANK } from "../curriculum/class-boss/questions.js";
-import { PERSONAS } from "../curriculum/teach-the-machine/personas.js";
+import { addressedIds, PERSONAS } from "../curriculum/teach-the-machine/personas.js";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 
 const read = (f) => readFileSync(join(REPO_ROOT, f), "utf8");
@@ -67,15 +67,21 @@ test("Practice Arcade keeps a 'Which…' question as a pick-from-list", () => {
   const synthesize = inline("math/games/practice-arcade/index.html", "synthesizeMechanic", {
     normTokens: (s) => String(s).split(/[×*·]/),
     shuffle: (a) => a,
-    parseNumeric: (s) => Number.parseFloat(String(s)),
+    parseNumeric: (s) => ({ value: Number.parseFloat(String(s)), unit: "|" }),
+    precisionStep: () => 1,
   });
-  const round = {
-    kind: "choose",
-    prompt: "Which percent means MORE than the whole?",
-    choices: ["120%", "80%", "100%", "25%"],
-    correctIndex: 0,
-  };
-  for (let salt = 0; salt < 6; salt++) assert.equal(synthesize(round, salt), round, `salt ${salt}`);
+  const choose = (prompt, choices) => ({ kind: "choose", prompt, choices, correctIndex: 0 });
+  const which = choose("Which percent means MORE than the whole?", ["120", "80", "100", "25"]);
+  for (let salt = 0; salt < 6; salt++) assert.equal(synthesize(which, salt), which, `salt ${salt}`);
+  // A relative "which" inside a computation is not a choose-among-these question.
+  const relative = choose("The tower is 5/6 of one, which is 540 meters. How many meters is it?", [
+    "450",
+    "90",
+  ]);
+  assert.equal(synthesize(relative, 1).kind, "entry");
+  // A product answer is still built, whatever the stem asks.
+  const product = choose("Which is the prime factorization of 36?", ["2 × 2 × 3 × 3", "6 × 6"]);
+  assert.equal(synthesize(product, 0).kind, "build");
 });
 
 test("Ratio Rush draws the ratio line through the point it plots, however steep", () => {
@@ -134,4 +140,20 @@ test("Teach the Machine does not ask students to say a false rule about dividing
   assert.match(idea.en, /still works/i);
   assert.match(idea.es, /sigue funcionando/i);
   assert.doesNotMatch(JSON.stringify(idea), /"breaks"|"no funciona"/);
+
+  // The learner's own idea has to be false, or the seal question offers two true choices.
+  // "Bigger by smaller" turns 2/4 ÷ 6/8 into 3/2; the quotient is 2/3.
+  assert.match(persona.wrongIdea, /bigger number by the smaller/);
+  assert.match(persona.wrongIdeaEs, /mayor entre el menor/);
+  assert.notEqual(6 / 2 / (8 / 4), 2 / 4 / (6 / 8));
+
+  const ticks = (text) =>
+    addressedIds("fraction-straight-across-division", text).includes("shortcut-breaks");
+  assert.equal(ticks("The shortcut fails when the numbers do not divide evenly at all."), false);
+  assert.equal(ticks("It still works because it is just like multiplying across."), false);
+  assert.equal(
+    ticks("It still works when the top numbers do not divide evenly, it only gets longer."),
+    true,
+  );
+  assert.equal(ticks("Sigue funcionando aunque los números no se dividen exacto."), true);
 });

@@ -60,9 +60,17 @@
     /** @type {any} */ typed,
     /** @type {any} */ want,
     /** @type {number} */ tol = 0.005,
+    /** @type {string | undefined} */ form = undefined,
   ) => {
     const t = String(typed ?? "").trim();
     if (!t) return false;
+    // "Write it as an improper fraction": the mixed number or decimal the row starts from is not an answer.
+    if (form === "improper") {
+      const got = /^(\d+)\s*\/\s*(\d+)$/.exec(t);
+      const key = /^(\d+)\/(\d+)$/.exec(String(want));
+      if (!got || !key || Number(got[1]) < Number(got[2])) return false;
+      return Number(got[1]) * Number(key[2]) === Number(key[1]) * Number(got[2]);
+    }
     for (const alt of String(want ?? "").split(/\s+or\s+/i)) {
       if (canon(t) === canon(alt)) return true;
       const a = LEAD.exec(alt.trim());
@@ -365,11 +373,11 @@
         let empty = 0;
         for (const inp of inputs) {
           const [r, c] = (inp.dataset.cell || "0:0").split(":").map(Number);
-          const want = it.cells.find((/** @type {any} */ x) => x.r === r && x.c === c).a;
+          const cell = it.cells.find((/** @type {any} */ x) => x.r === r && x.c === c);
           if (!inp.value.trim()) {
             empty++;
             inp.classList.remove("ok", "err");
-          } else if (cellOk(inp.value, want, 0.005)) {
+          } else if (cellOk(inp.value, cell.a, 0.005, cell.form)) {
             right++;
             inp.classList.add("ok");
             inp.classList.remove("err");

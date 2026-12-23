@@ -435,13 +435,13 @@ export const PERSONAS = {
       blurbEs: "Le encantan los atajos y quiere saber cuándo se complican.",
     },
     wrongIdea:
-      "you divide fractions top by top and bottom by bottom, the same way multiplying works",
+      "you divide fractions top by top and bottom by bottom, always the bigger number by the smaller one",
     wrongIdeaEs:
-      "divides fracciones arriba con arriba y abajo con abajo, igual que la multiplicación",
+      "divides fracciones arriba con arriba y abajo con abajo, siempre el número mayor entre el menor",
     openingLine:
-      "Dividing straight across worked for me once: 6/8 divided by 2/4 gave me 3/2. Multiplying goes straight across, so why would dividing not?",
+      "I divide the bigger number by the smaller one, top and bottom. 6/8 divided by 2/4 gave me 3/2. Multiplying works in either order, so why not dividing?",
     openingLineEs:
-      "Dividir directo me funcionó una vez: 6/8 entre 2/4 me dio 3/2. La multiplicación va directa, ¿por qué la división no?",
+      "Yo divido el número mayor entre el menor, arriba y abajo. 6/8 entre 2/4 me dio 3/2. La multiplicación funciona en cualquier orden, ¿por qué la división no?",
     probes: [
       "What happens when the top numbers do not divide evenly, like 5/6 divided by 2/3? I get stuck immediately.",
       "What is division actually asking me to find out?",
@@ -469,16 +469,14 @@ export const PERSONAS = {
         "Dividing straight across still works when the numbers do not divide evenly, but it can leave a fraction inside the fraction",
         "Dividir directo sigue funcionando cuando los números no se dividen exacto, pero puede dejar una fracción dentro de la fracción",
         [
-          ["not divide evenly"],
-          ["doesn't divide evenly"],
-          ["does not divide evenly"],
-          ["remainder"],
-          ["still works"],
+          ["divide evenly", "still"],
+          ["remainder", "still"],
+          ["messy", "still"],
           ["fraction inside"],
-          ["messy"],
-          ["sigue funcionando"],
+          ["fraction in a fraction"],
+          ["no se divide exacto", "sigue"],
+          ["no se dividen exacto", "sigue"],
           ["fraccion dentro"],
-          ["no se divide exacto"],
         ],
       ),
       A(

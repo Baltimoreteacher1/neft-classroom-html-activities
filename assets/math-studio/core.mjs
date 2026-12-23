@@ -72,12 +72,18 @@ export function checkNumber(item, text) {
 /**
  * One Apply blank. A key is one value or a list of accepted forms; any of them is right. Numbers compare by value
  * ("$9" and "Tuesday" compare as text), and a key that is a number plus a unit ("4 GB") accepts the number alone.
+ * A percent is not a unit ("60 percent" is not 60), and a fraction already printed in the sentence frame is the
+ * given, not the answer ("3/5 = ___").
  */
-export function checkBlank(key, text) {
-  const norm = (v) => String(v ?? '').trim().toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, ' ');
-  return [key].flat().some((form) => {
-    if (norm(text) === norm(form)) return true;
-    const number = numericAnswer(String(form).replace(/^([-−]?[\d.,]+) [A-Za-z]+$/, '$1'));
+export function checkBlank(key, text, frame = '') {
+  const norm = (v) => String(v ?? '').trim().toLowerCase().replace(/[−–]/g, '-').replace(/[‘’]/g, "'")
+    .replace(/\s+/g, ' ').replace(/ ?([(),/]) ?/g, '$1');
+  const typed = norm(text);
+  const forms = [key].flat().map(norm);
+  if (forms.includes(typed)) return true;
+  if (typed.includes('/') && norm(frame).includes(typed)) return false;
+  return forms.some((form) => {
+    const number = numericAnswer(form.replace(/^(-?[\d.,]+) (?!percent\b|por ciento\b)[a-z]+$/, '$1'));
     return Number.isFinite(number) && checkNumber({ answer: number }, text).correct;
   });
 }
