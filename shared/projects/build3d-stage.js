@@ -288,6 +288,9 @@ export function createWorld(holder, P3D, { label, azimuth = 0.55, elevation = 0.
   holder.addEventListener(
     "wheel",
     (e) => {
+      // The wheel scrolls the page until the student has clicked into the view
+      // (pinch and Ctrl/Cmd + wheel always zoom), so the model never traps scrolling.
+      if (!e.ctrlKey && !e.metaKey && !holder.contains(document.activeElement)) return;
       zoomBy(e.deltaY > 0 ? 1.08 : 0.92);
       e.preventDefault();
     },
