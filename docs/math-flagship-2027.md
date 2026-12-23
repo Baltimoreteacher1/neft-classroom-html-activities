@@ -44,10 +44,9 @@ Nothing here is pushed or deployed. Units 1 and 10 keep their earlier pictures.
 
 ## Open items
 
-- **Units 1 and 10.** Math Detectives, Neighborhood Makers, Pattern Studio, Invention Playground, My Math
-  Next and Symmetry Safari keep their earlier pictures and phone layout, so their labels are still as small
-  as 5px on phones. They run the same shared code, so the decimal-comma fix applies to them too. The layout
-  change applies to them when Joel says so.
+- **Units 1 and 10.** Released on 2026-12-23 at Joel's request ("continue and handle everything"): their six
+  labs use the same phone layout as the other 40. On lab pages the floating Pocket Reference button now sits at
+  the end of the page on phones, so it no longer covers picture labels.
 - **Studio pages** that embed these lab models were not measured at phone width. The label sizes above are
   for the lab pages only.
 - **Before any ship:** the branch merges into `main` without textual conflicts, but `main` also changed

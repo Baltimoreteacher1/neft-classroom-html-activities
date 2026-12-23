@@ -159,38 +159,9 @@
   /* These pictures are drawn 600 units wide and show at about half that, so their text is set larger. */
   .page-shell[data-stage="investigate"] .studio-stage .model-workspace:is([data-kind="expression"], [data-kind="balance"], [data-kind="inequality"], [data-kind="data"], [data-kind="line"], [data-kind="factors"], [data-kind="area"], [data-kind="fraction"], [data-kind="growth"], [data-kind="array"], [data-kind="percent"], [data-kind="solid"], [data-kind="ratio"]) .model-picture svg { font-size: 22px; }
   .page-shell[data-stage="investigate"] .studio-stage .model-picture text.bin-label { font-size: 21px; }
+  :is(#lab-root[data-lab="neighborhood-makers"]) .page-shell[data-stage="investigate"] .studio-stage .model-picture svg { font-size: 22px; }
   /* The power picture is taller than a phone screen, so its fields come first. */
   .page-shell[data-stage="investigate"] .studio-stage .model-workspace[data-kind="power"] .model-controls { order: -1; }
-}
-
-/* Units 1 and 10 keep the side-by-side layout and text size they had. They change only when Joel says so. */
-@media (max-width: 600px) {
-  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) {
-    grid-template-columns: minmax(0, 1.2fr) minmax(132px, .8fr);
-    align-items: stretch;
-  }
-  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-picture {
-    min-width: 0;
-    min-height: 150px;
-  }
-  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-picture svg { font-size: 18px; }
-  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-controls {
-    display: block;
-    min-width: 0;
-    padding: 6px;
-  }
-  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-controls label {
-    display: block;
-    margin: 0 0 6px;
-    font-size: .82rem;
-    line-height: 1.2;
-  }
-  :is(#lab-root[data-lab="math-detectives"], #lab-root[data-lab="neighborhood-makers"], #lab-root[data-lab="pattern-studio"], #lab-root[data-lab="invention-playground"], #lab-root[data-lab="my-math-next"], #lab-root[data-lab="symmetry-safari"]) .page-shell[data-stage="investigate"] .studio-stage .model-workspace:not([data-kind="data"]) .model-controls :is(input, select) {
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    padding: 6px;
-  }
 }
 
 /* Wrap Lab's full investigation question needs less vertical space on a Chromebook. */
@@ -322,3 +293,8 @@ td.bq-b { border-left-color: var(--studio-quantity-b); }
 .u8-options button { flex: 1 1 7rem; }
 :is(.u9-points, .u9-table) table { border-collapse: collapse; margin: 12px 0; }
 :is(.u9-points, .u9-table) :is(th, td) { border: 1px solid var(--studio-edge); padding: 8px 12px; text-align: left; }
+
+/* On a phone the floating Pocket Reference button sat on top of picture labels, so here it closes the page. */
+@media (max-width: 600px) {
+  html body > .ewlr-fab { position: static; display: block; margin: 16px auto max(24px, env(safe-area-inset-bottom)); }
+}
