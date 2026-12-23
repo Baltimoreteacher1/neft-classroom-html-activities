@@ -280,6 +280,44 @@ export function isCourseOpener(lessonId, sequence) {
 }
 
 /**
+ * Lessons the district plan has reached by a date: the one answer to "what has this class been taught?" for
+ * pages a student uses, which cannot read the teacher's overlay. `rows` is the paced calendar
+ * [date, lessonId, dayType, title]; catch-up days count as their lesson.
+ * @param {ReadonlyArray<ReadonlyArray<string>>} rows
+ * @param {string} iso
+ */
+export function taughtBy(rows, iso) {
+  return new Set(rows.filter(([date, id]) => id && date <= iso).map(([, id]) => baseLessonId(id)));
+}
+
+/**
+ * Lessons the district plan reaches before it gets to `lessonId`, in teaching order. A lesson the plan
+ * never lists sits right after the closest earlier lesson of its unit. Null when neither is listed.
+ * @param {ReadonlyArray<ReadonlyArray<string>>} rows the paced calendar, in date order
+ * @param {string} lessonId
+ */
+export function taughtBefore(rows, lessonId) {
+  const first = new Map();
+  for (const [date, id] of rows) {
+    if (id && !first.has(baseLessonId(id))) first.set(baseLessonId(id), date);
+  }
+  const [unit, number] = baseLessonId(lessonId).split("-").map(Number);
+  const own = first.get(baseLessonId(lessonId));
+  const previous = [...first]
+    .filter(([key]) => {
+      const [u, n] = key.split("-").map(Number);
+      return u === unit && n < number;
+    })
+    .map(([, date]) => date)
+    .sort()
+    .at(-1);
+  if (!own && !previous) return null;
+  return new Set(
+    [...first].filter(([, date]) => (own ? date < own : date <= previous)).map(([key]) => key),
+  );
+}
+
+/**
  * Base lesson id for a folder name: `4-1-catchup` and `4-1-group2` both belong
  * to `4-1`. Variants inherit their parent's position; they never occupy one.
  */

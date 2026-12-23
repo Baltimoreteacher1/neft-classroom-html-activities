@@ -544,6 +544,12 @@ export function boostPage(
         ' · <a href="/math/practice-studio/">All practice studios</a>',
       )
       .replaceAll("/math/practice-studio/0-0/challenge/", "/math/practice-studio/")
+      // The district calendar, so the Boost only asks about lessons the class has reached.
+      .replace(
+        /[ \t]*<script src="\/assets\/studio\/boost\.js[^"]*" defer><\/script>/,
+        (tag) =>
+          `  <script src="/assets/pacing-unit-dates.generated.js" defer></script>\n  <script type="module">import { taughtBy } from "/shared/curriculum/instructional-sequence.js"; window.NTTaughtBy = taughtBy;</script>\n${tag}`,
+      )
       .replace(
         "</body>",
         `  <script type="application/json" id="boost-catalog">${json(catalog)}</script>\n</body>`,

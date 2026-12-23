@@ -152,14 +152,24 @@
 
   function buildSet(count) {
     const scope = new Set(unitsInScope());
-    const maxUnit = Math.max(...scope);
     const cutoff = state.config.uptoLesson;
+    // The district teaches Units 5 and 2 near the end, so "before 7-5" comes from the calendar.
+    const taught = cutoff && window.NTTaughtBefore?.(window.__NT_PACING_DAYS || [], cutoff);
+    const lessonOf = (q) => (/^\d+-\d+/.exec(String(q.lessonId || "")) || [""])[0];
+    const inPlan = taught
+      ? (q) => taught.has(lessonOf(q))
+      : (q) => !cutoff || beforeCutoff(q, cutoff);
+    // "Up to where we are now" already is the calendar cut; a chosen range still applies on top.
+    const inScope = taught && state.config.scope === "upto" ? () => true : (q) => scope.has(q.unit);
+    // Units in the order they were taught (or numbered), oldest first: older ones come back more often.
+    const order = taught
+      ? [...new Set([...taught].map((id) => Number(id.split("-")[0])))]
+      : [...scope];
     const candidates = state.bank.questions
-      .filter((q) => scope.has(q.unit))
-      .filter((q) => !cutoff || beforeCutoff(q, cutoff))
+      .filter((q) => inScope(q) && inPlan(q))
       .map((q) => {
-        const weight = 1 + (maxUnit - q.unit) * SPIRAL_STRENGTH;
-        return Object.assign({}, q, { _weight: weight });
+        const age = Math.max(0, order.length - 1 - order.indexOf(q.unit));
+        return Object.assign({}, q, { _weight: 1 + age * SPIRAL_STRENGTH });
       });
 
     if (candidates.length === 0) return [];
@@ -540,6 +550,7 @@
     });
     els.uptoSelect.addEventListener("change", () => {
       state.config.upto = Number(els.uptoSelect.value);
+      state.config.uptoLesson = null; // the chosen unit replaces the link's lesson cut
     });
     els.rangeFrom.addEventListener("change", () => {
       state.config.from = Number(els.rangeFrom.value);

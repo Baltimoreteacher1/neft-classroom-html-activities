@@ -132,3 +132,47 @@ assert.equal(C.streak(["2026-10-10"], T), 0);
 console.log(
   "studio-boost: Leitner boxes, due-first plan, history-aware fresh picks and streaks behave.",
 );
+
+// A class is not asked about what it has not reached yet.
+{
+  const taught = new Set(["2-1", "3-1"]);
+  const stored = { skills: { d: { box: 1, due: T, lesson: "5-1" } } };
+  const picks = C.plan(stored, catalog, T, seeded(3), 10, [], taught);
+  assert.deepEqual(
+    Array.from(picks, (p) => p.lesson).sort(),
+    ["2-1", "3-1"],
+    "untaught skills are offered",
+  );
+  // What the student opened on their own stays reviewable.
+  const own = C.plan({ skills: {} }, catalog, T, seeded(3), 10, ["7-1"], taught);
+  assert.ok(own.some((p) => p.lesson === "7-1"));
+  // Nothing in the catalog reached yet: still a set, never an empty page.
+  assert.ok(C.plan({ skills: {} }, catalog, T, seeded(3), 10, [], new Set(["1-1"])).length);
+}
+
+// The district calendar says what has been taught; catch-up days count as their lesson.
+{
+  const calendar = {};
+  calendar.window = calendar;
+  vm.createContext(calendar);
+  vm.runInContext(readFileSync("assets/pacing-unit-dates.generated.js", "utf8"), calendar);
+  const { taughtBy } = await import("../shared/curriculum/instructional-sequence.js");
+  const taught = taughtBy(calendar.__NT_PACING_DAYS, "2026-12-22");
+  assert.ok(taught.has("7-5") && taught.has("2-6") && taught.has("3-1"));
+  assert.ok(!taught.has("8-1") && !taught.has("5-4") && !taught.has("2-1"), [...taught].join(" "));
+  assert.ok(
+    [...taught].every((id) => /^\d+-\d+$/.test(id)),
+    [...taught].join(" "),
+  );
+  const page = readFileSync("math/practice-studio/boost/index.html", "utf8");
+  const at = (text) => page.indexOf(text);
+  assert.ok(
+    at("pacing-unit-dates.generated.js") > 0 && at("NTTaughtBy") > 0,
+    "Boost loads the calendar",
+  );
+  assert.ok(
+    at("NTTaughtBy") < at("/assets/studio/boost.js"),
+    "the calendar is ready before Boost plans",
+  );
+}
+console.log("studio-boost: taught-by-date checks passed");
