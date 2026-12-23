@@ -2,12 +2,14 @@
 // here. A lesson's Explore model is its Learning Lab's model; its practice items are the lesson config's own items and
 // the lab's model items; its explanation, application and reflection come from the lesson config. A practice item gets a
 // model hand-off only when its stated settings reproduce its answer in that model (verifyHandoff).
+
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { hasRealVocabImage, resolveVocabImage } from "@eduwonderlab/engine/core/vocab-images.js";
 import { practiceTool } from "../../assets/math-studio/practice-tools.mjs";
 import { controls, evaluate } from "../../curriculum/learning-labs/shared/math.mjs";
 import { questionModel } from "../../curriculum/learning-labs/shared/practice-model.mjs";
+import TYPED from "../../data/math-studio/typed-answers.json" with { type: "json" };
 import { blueprints } from "../../tools/learning-labs/blueprints.mjs";
 import { loadLessonConfig, REPO_ROOT } from "../../tools/lib/curriculum-source.mjs";
 import { studioUrls } from "../generate-lesson-paths.mjs";
@@ -523,7 +525,19 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
         ]),
     ),
   });
-  return applyFocus(record, override?.focus);
+  return addTyped(applyFocus(record, override?.focus));
+}
+
+/** Typed answers are added after the lesson's chosen questions (refocused or not), so none of those is dropped. */
+function addTyped(rec) {
+  const typed = (TYPED.lessons[rec.id] || []).map(({ same, ...it }, i) => ({
+    id: `typed-${i}`,
+    kind: "expr",
+    ...it,
+  }));
+  return typed.length
+    ? { ...rec, practice: { ...rec.practice, regular: [...rec.practice.regular, ...typed] } }
+    : rec;
 }
 
 /** Every in-scope lesson, in curriculum order, plus the inventory the coverage audit reads. */

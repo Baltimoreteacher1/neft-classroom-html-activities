@@ -3,6 +3,7 @@
 import { checkChoice, checkNumber, checkStep, freshRecord, nextSupport, recordAttempt, revealWorked } from './core.mjs';
 import { burst, mathKeys, wireKeys } from './delight.mjs';
 import { addHit, isRepeat, mountRepair, repairFor } from './repair.mjs';
+import { checkTyped, typedInput } from './typed.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const bi = (en, es) => `<span class="t-en">${esc(en)}</span>${es && es !== en ? `<span class="t-es" lang="es">${esc(es)}</span>` : ''}`;
@@ -37,7 +38,9 @@ export function renderItem(host, item, opts = {}) {
         ? `<fieldset class="ms-choices ms-steps"><legend>${bi('Which step has the mistake?', '¿Qué paso tiene el error?')}</legend>${item.steps
             .map((s, i) => `<label class="ms-choice"><input type="radio" name="ms-q${n}" value="${i}"><span><strong>${bi(`Step ${i + 1}: ${s.label}`, s.labelEs ? `Paso ${i + 1}: ${s.labelEs}` : '')}</strong> ${bi(s.work, s.workEs)}</span></label>`)
             .join('')}</fieldset>`
-        : `<label class="ms-label" for="ms-in${n}">${bi('Your answer', 'Tu respuesta')}${item.unit ? ` <span class="ms-muted">(${esc(item.unit)})</span>` : ''}</label><input id="ms-in${n}" class="ms-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">${mathKeys()}`;
+        : item.kind === 'expr'
+          ? typedInput(item, `ms-in${n}`, { bi })
+          : `<label class="ms-label" for="ms-in${n}">${bi('Your answer', 'Tu respuesta')}${item.unit ? ` <span class="ms-muted">(${esc(item.unit)})</span>` : ''}</label><input id="ms-in${n}" class="ms-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">${mathKeys()}`;
   host.innerHTML = `<article class="ms-item" data-item="${esc(item.id)}">
     ${opts.label ? `<p class="ms-eyebrow">${Array.isArray(opts.label) ? bi(...opts.label) : esc(opts.label)}</p>` : ''}
     <p class="ms-prompt" tabindex="-1">${bi(item.prompt, item.promptEs)}</p>
@@ -70,9 +73,10 @@ export function renderItem(host, item, opts = {}) {
       change();
     }
   });
-  if (item.kind === 'num') wireKeys($('.ms-keys'), $('.ms-item > .ms-input'));
+  const written = item.kind === 'num' || item.kind === 'expr';
+  if (written) wireKeys($('.ms-keys'), $('.ms-item > .ms-input'));
   const response = () => {
-    if (item.kind === 'num') return $('input').value.trim();
+    if (written) return $('.ms-item > .ms-input').value.trim();
     const picked = host.querySelector('input[type=radio]:checked');
     return picked ? Number(picked.value) : null;
   };
@@ -126,7 +130,7 @@ export function renderItem(host, item, opts = {}) {
   const restore = () => {
     const saved = rec.result ? rec.response : rec.draft ?? rec.response;
     if (saved !== null && saved !== undefined) {
-      if (item.kind === 'num') $('input').value = saved;
+      if (written) $('.ms-item > .ms-input').value = saved;
       else {
         const picked = [...host.querySelectorAll('input[type=radio]')].find((el) => el.value === String(saved));
         if (picked) picked.checked = true;
@@ -146,7 +150,7 @@ export function renderItem(host, item, opts = {}) {
       rec = { ...rec, draft: response() };
       opts.onChange?.(rec);
     });
-    if (item.kind === 'num') $('input').addEventListener('keydown', (event) => {
+    if (written) $('.ms-item > .ms-input').addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.isComposing) $('[data-act="check"]').click();
     });
   }
@@ -157,6 +161,10 @@ export function renderItem(host, item, opts = {}) {
     let res;
     if (item.kind === 'mc') res = checkChoice(item, r, opts.misconceptions || {});
     else if (item.kind === 'ea') res = checkStep(item, r);
+    else if (item.kind === 'expr') {
+      res = checkTyped(item, r);
+      if (!res.parsed) { say('ms-warn', bi(res.feedback, res.feedbackEs)); return; }
+    }
     else {
       res = opts.check ? opts.check(item, r) : checkNumber(item, r);
       if (!res.parsed) { say('ms-warn', bi('Type a number, such as 12, 2.5 or 3/4.', 'Escribe un número, como 12, 2.5 o 3/4.')); return; }
@@ -169,7 +177,7 @@ export function renderItem(host, item, opts = {}) {
       lockIfDone();
       burst($('.ms-choice.is-right') || fb);
     } else {
-      if (item.kind !== 'num') {
+      if (!written) {
         rec.ruledOut = [...new Set([...(rec.ruledOut || []), r])];
         host.querySelector(`input[value="${r}"]`)?.closest('.ms-choice')?.classList.add('is-wrong');
       }

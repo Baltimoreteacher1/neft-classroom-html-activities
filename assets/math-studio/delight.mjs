@@ -61,11 +61,20 @@ export function burst(el) {
   Promise.allSettled(runs).then(() => box.remove());
 }
 
-/** Keys a phone's number pad leaves out. Shown by CSS only where there is a touch screen. */
-export const mathKeys = () => `<div class="ms-keys" role="group" aria-label="Math keys / Teclas de matemáticas">${[
+const NUMBER_KEYS = [
   ['/', 'Fraction bar / Barra de fracción', '/'],
   ['.', 'Decimal point / Punto decimal', '.'],
   ['-', 'Negative sign / Signo negativo', '−'],
+];
+const SYMBOL_KEYS = [
+  ['+', 'Plus / Más', '+'], ['-', 'Minus / Menos', '−'], ['(', 'Open parenthesis / Abrir paréntesis', '('],
+  [')', 'Close parenthesis / Cerrar paréntesis', ')'], ['=', 'Equals / Igual', '='], ['<', 'Less than / Menor que', '&lt;'],
+  ['>', 'Greater than / Mayor que', '&gt;'], ['≤', 'At most / Menor o igual', '≤'], ['≥', 'At least / Mayor o igual', '≥'],
+];
+
+/** Keys a phone keyboard leaves out or hides. Shown by CSS only where there is a touch screen. */
+export const mathKeys = (symbols = false) => `<div class="ms-keys" role="group" aria-label="Math keys / Teclas de matemáticas">${[
+  ...(symbols ? SYMBOL_KEYS : NUMBER_KEYS),
   ['back', 'Delete / Borrar', '⌫'],
 ].map(([k, name, face]) => `<button type="button" data-key="${k}" aria-label="${name}">${face}</button>`).join('')}</div>`;
 

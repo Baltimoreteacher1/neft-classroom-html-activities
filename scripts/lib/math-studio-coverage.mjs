@@ -24,9 +24,10 @@ function itemProblems(it) {
   )
     p.push(`${it.id}: bad choices/key`);
   if (it.kind === "num" && !Number.isFinite(it.answer)) p.push(`${it.id}: no numeric answer`);
+  if (it.kind === "expr" && !String(it.answer || "").trim()) p.push(`${it.id}: no answer key`);
   if (it.kind === "ea" && !(it.steps?.length >= 2 && it.errorStep < it.steps.length))
     p.push(`${it.id}: bad error step`);
-  if (!["mc", "num", "ea"].includes(it.kind)) p.push(`${it.id}: unknown kind ${it.kind}`);
+  if (!["mc", "num", "ea", "expr"].includes(it.kind)) p.push(`${it.id}: unknown kind ${it.kind}`);
   if (!it.explanation) p.push(`${it.id}: no explanation for the worked example`);
   return p;
 }
