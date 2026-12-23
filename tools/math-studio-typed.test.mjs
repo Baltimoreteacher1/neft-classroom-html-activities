@@ -62,6 +62,8 @@ for (const [answer, typed, expected] of [
   ["7t + 4", "7t + 4 dollars", "retry"],
   ["6(x + 3)", "6 x (x + 3)", "retry"],
   ["4b = 36", "4 x b = 36", "retry"],
+  ["6(x + 3)", "6⋅(x+3)", "right"],
+  ["6(x + 3)", "6((x+3))", "right"],
   ["h > 48", "h > 48 inches", "retry"],
   ["7t + 4", "7•t + 4", "right"],
   ["w ≤ 12", "w =< 12", "right"],

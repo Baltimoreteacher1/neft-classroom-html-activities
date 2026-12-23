@@ -7,7 +7,7 @@ export const typedInput = (item, id, { bi }) =>
   `<label class="ms-label" for="${id}">${bi('Your answer', 'Tu respuesta')}</label><input id="${id}" class="ms-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">${mathKeys(true)}`;
 
 const clean = (text) =>
-  String(text ?? '').trim().toLowerCase().replace(/[$]/g, '').replace(/²/g, '^2').replace(/[•·]/g, '*').replace(/−/g, '-')
+  String(text ?? '').trim().toLowerCase().replace(/[$]/g, '').replace(/²/g, '^2').replace(/[•·⋅∙]/g, '*').replace(/−/g, '-')
     .replace(/=</g, '<=').replace(/=>/g, '>=');
 const numbers = (text) => (clean(text).match(/\d+(?:\.\d+)?/g) || []).map(Number).sort((a, b) => a - b).join(',');
 const letters = (text) => [...new Set(clean(text).match(/[a-z]/g) || [])].sort().join('');
@@ -15,7 +15,8 @@ const retry = (feedback, feedbackEs) => ({ correct: false, parsed: false, feedba
 
 /** Is some sum or difference in parentheses being multiplied, divided or taken away? "(n + 8) = 21" is not grouping. */
 function grouped(text) {
-  const t = clean(text).replace(/\s/g, '');
+  let t = clean(text).replace(/\s/g, '');
+  for (let before = ''; before !== t; ) [before, t] = [t, t.replace(/\(\(([^()]*)\)\)/g, '($1)')]; // "((x+3))" groups once
   const open = [];
   for (let i = 0; i < t.length; i += 1) {
     if (t[i] === '(') open.push(i);
@@ -34,10 +35,13 @@ const solved = (text) => BARE.test(clean(text).replace(/\s/g, ''));
 
 /** Slips the parser would misread or reject, each with its own reason. None of them counts as an attempt. */
 function slip(typed, answer) {
+  const times = retry('For “times”, use × or *, not the letter x.', 'Para “por”, usa × o *, no la letra x.');
+  // "7xt" or "4xb": the letter x standing for "times" beside another letter.
+  if (!answer.includes('x') && /^[^a-wyz]*[\da-z)]x[a-wyz(\d](?![a-z])/.test(typed.replace(/\s/g, ''))) return times;
   if (/[a-z]{2,}/.test(typed)) return retry('Leave out words and units. Use only numbers, the letter and symbols.', 'No escribas palabras ni unidades. Usa solo números, la letra y símbolos.');
   if (!answer.includes('x') ? /x/.test(typed) : /[\d)a-z]\s+x\s+[\d(a-z]/.test(typed))
     return letters(answer).includes('x') || /[\d)a-z]\s*x\s*[\d(a-z]/.test(typed)
-      ? retry('For “times”, use × or *, not the letter x.', 'Para “por”, usa × o *, no la letra x.')
+      ? times
       : null;
   return null;
 }
