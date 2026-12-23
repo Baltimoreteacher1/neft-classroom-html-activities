@@ -128,7 +128,7 @@ export default {
   ["src/journey/curriculum.js?v=9ac1c6",31581,"9ac1c63ab03ccc7cb694819e14bbe17f"],
   ["src/journey/goal.js?v=0d4373",7467,"0d4373c817f87549c75fba39982ef506"],
   ["src/journey/state.js?v=1e1f56",15636,"1e1f56f0f878c9287dbed05298f0dc08"],
-  ["src/keep-in-view.js?v=88f120",2256,"88f12041698539846c2a84ec1a199e03"],
+  ["src/keep-in-view.js?v=d28fad",2889,"d28fade2b7a6075453eac0628c382c61"],
   ["src/lab/listening.js?v=2e522e",3199,"2e522e46fdfa768e913b9ab436aca610"],
   ["src/lab/meta.js?v=f8eb72",5385,"f8eb72cfbf573481c862fb936c7d054d"],
   ["src/lab/query.js?v=0d9d94",2295,"0d9d94c7a1111b4f262b5ac34a9d4eef"],

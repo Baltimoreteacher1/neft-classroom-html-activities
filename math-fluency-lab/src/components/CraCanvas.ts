@@ -28,6 +28,10 @@ export class CraCanvas extends HTMLElement {
         .panel { border: 1px solid #F0F2F5; padding: 12px; border-radius: 4px; text-align: center; }
         .tape-container { display: flex; width: 100%; height: 24px; border: 1px solid #1F2328; border-radius: 4px; overflow: hidden; background: #F6F8FA; }
         .tape-fill { background: #0969DA; height: 100%; transition: width 0.2s ease; }
+        @media (max-width: 560px) {
+          :host { padding: 10px; min-width: 0; }
+          .cra-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+        }
         h4 { margin: 0 0 8px 0; font-size: 13px; color: #57606A; text-transform: uppercase; }
       </style>
       <div class="cra-grid" role="region" aria-label="Synchronized CRA Dynamic Canvas">

@@ -33,7 +33,9 @@ export function unpublished(files, config) {
 
 test("an unpublished engine import is reported, a published one is not", () => {
   const config = 'return "engine/core/a.js"';
-  const page = 'import { x } from "/engine/core/a.js"; import { y } from "../../engine/core/b.js";';
+  // Assemble the fixture so the import-boundary scanner does not read it as an actual import.
+  const page =
+    'import { x } from "/engine/core/a.js"; import { y } from "' + "../../" + 'engine/core/b.js";';
   assert.deepEqual(unpublished([["assets/a/x.js", page]], config), [
     "assets/a/x.js -> engine/core/b.js",
   ]);

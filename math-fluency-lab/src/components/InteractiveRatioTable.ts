@@ -52,6 +52,13 @@ export class InteractiveRatioTable extends HTMLElement {
         .ratio-table td, .ratio-table th { border: 1px solid #D0D7DE; padding: 12px 16px; text-align: center; font-size: 16px; }
         .ratio-table th { background-color: #F6F8FA; font-weight: 600; color: #1F2328; }
         .ratio-arc-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        @media (max-width: 560px) {
+          :host { display: block; min-width: 0; }
+          .table-container { display: block; max-width: 100%; overflow-x: auto; }
+          .ratio-table { width: 100%; }
+          .ratio-table td, .ratio-table th { padding: 4px 2px; font-size: 14px; }
+          .cell-input { box-sizing: border-box; width: clamp(30px, 10vw, 45px); min-width: 0; }
+        }
         .ratio-arc-path { fill: none; stroke: #0969DA; stroke-width: 2; stroke-dasharray: 4; }
       </style>
       <div class="table-container">

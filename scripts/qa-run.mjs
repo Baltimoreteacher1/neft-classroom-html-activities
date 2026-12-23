@@ -2340,6 +2340,13 @@ const COVERAGE = [
     /^tools\/(?:lib\/)?(?:gn-|build-gn-library|inject-gn-layer|verify-gn-layer)/,
     ["test", "validate:js-syntax", "check"],
   ],
+  // Shared mobile layout rules and standalone classroom hubs. Static links,
+  // hub structure, syntax, and tests reading these files cover their changes.
+  // The browser audit is run against a local server with tools/site-mobile-audit.mjs.
+  [
+    /^(assets\/(?:grade6-editorial|mobile-access)\.css|card-builder\/styles\.css|(?:family-jeopardy|misconception-museum|sports-analytics)\/index\.html|tools\/site-mobile-audit\.mjs)$/,
+    ["test", "validate:static", "validate:hub", "validate:js-syntax", "check"],
+  ],
   // Family app (family-app/**): a static PWA shell. Its behaviour is pinned by
   // tools/family-app-pwa.test.mjs and tools/family-today.test.mjs (both traced by
   // test-scope.mjs, so `test` runs only the ones that read a changed file). With no

@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "1129cefbed46";
+const BUILD_HASH = "f3f9815d6703";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=d26c4",
   "/access-practice-lab/home.css?v=21297",
@@ -1477,8 +1477,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/my-lesson/view.js?v=b136a",
   "/access-practice-lab/src/my-level-strip.js?v=097cf",
   "/access-practice-lab/src/my-tools.js?v=60a38",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=efa21",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=0f66e",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=b5746",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=51376",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",

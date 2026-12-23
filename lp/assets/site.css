@@ -9751,3 +9751,67 @@ main:has(> .fr-conf-root) .at-hero .at-eyebrow {
 .esol-chip svg { width: 1rem; height: 1rem; flex: none; }
 .esol-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
 .esol-tip { margin: 0.4rem 0; font-size: var(--fs-sm); color: var(--muted, #4b5b69); }
+/* Keep lesson tasks and reference guides within the available reading width. */
+@media (max-width: 63.99rem) {
+  .at-guide,
+  .practice-shell,
+  .items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .at-rail,
+  .q-col,
+  .q-card,
+  .source,
+  .table-wrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .q-card :is(input, textarea, select) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .kv {
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  }
+  .kv dt,
+  .kv dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 26rem) {
+  .at-row,
+  .at-ledger--pair .at-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .at-row-thumb {
+    max-width: 100%;
+  }
+  .kv {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .kv dd {
+    margin-bottom: 0.5rem;
+  }
+}
+
+@media (max-width: 36rem) {
+  .at-pager-next {
+    grid-column: auto;
+    text-align: start;
+  }
+  .fr-form-grid,
+  .fr-field {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fr-field :is(label, input, textarea) {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
