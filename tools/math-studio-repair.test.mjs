@@ -1,31 +1,98 @@
-// The repair step: a first miss stays "possible"; a repeat of the same mix-up opens its small case.
+// The repair step: a first miss stays "possible"; a repeat opens a small case that never answers a lesson question.
 import assert from "node:assert/strict";
-import { addHit, countHits, repairTag, setRepairScope } from "../assets/math-studio/repair.mjs";
-import { coveredTags } from "../engine/core/misconception-interventions.js";
+import { readdirSync, readFileSync } from "node:fs";
+import {
+  addHit,
+  givesAway,
+  isRepeat,
+  priorHits,
+  repairFor,
+  setRepairScope,
+} from "../assets/math-studio/repair.mjs";
+import { coveredTags, interventionFor } from "../engine/core/misconception-interventions.js";
 
 const tag = "op-added-instead-of-multiplied";
 assert.ok(coveredTags().includes(tag));
-
-const first = addHit({}, tag);
-assert.deepEqual(first.tags, [tag]);
+const fresh = {};
+const first = addHit(fresh, tag);
 assert.equal(first.hits[tag], 1);
+
 setRepairScope(() => []);
-assert.equal(repairTag("q1", first, tag), null, "one miss is only a possible mix-up");
-assert.equal(repairTag("q1", addHit(first, tag), tag), tag, "two misses on one question repair it");
+assert.equal(isRepeat("q1", fresh, first, tag), false, "one miss is only a possible mix-up");
+assert.equal(isRepeat("q1", first, addHit(first, tag), tag), true, "two misses on one question");
 
 setRepairScope(() => [{ q0: { tags: [tag] } }]);
-assert.equal(repairTag("q1", first, tag), tag, "a saved miss with no count still counts once");
-
 assert.equal(
-  countHits([{ q1: first }, { q1: first }], tag),
-  1,
-  "one question saved in two places counts once",
+  isRepeat("q1", fresh, first, tag),
+  true,
+  "a saved miss with no count still counts once",
 );
+
 setRepairScope(() => [{ q1: first }]);
-assert.equal(repairTag("q1", first, tag), null, "the stale saved copy is not counted again");
-
 assert.equal(
-  repairTag("q1", addHit(addHit({}, "no-such-mix-up"), "no-such-mix-up"), "no-such-mix-up"),
-  null,
+  isRepeat("q1", first, { ...first, attempts: 2 }, tag),
+  false,
+  "this card's saved copy is not counted again",
 );
-console.log("math-studio repair: ok");
+assert.equal(
+  isRepeat("q1", fresh, first, tag),
+  true,
+  "a miss in Learn and then on the same question in Practice is two",
+);
+
+const done = { ...first, result: "supported" };
+assert.equal(
+  priorHits([{ q1: done }, { q1: { ...done } }], "q2", {}, tag),
+  1,
+  "a finished record copied across stages",
+);
+
+const perimeter = {
+  kind: "mc",
+  prompt: "Perimeter of a 4 by 3 rectangle?",
+  choices: ["12 units", "14 units"],
+  correct: 1,
+  tags: ["measure-area-perimeter-swap", null],
+};
+assert.equal(givesAway(interventionFor("measure-area-perimeter-swap"), perimeter), true);
+const graph = {
+  kind: "mc",
+  prompt: "Which graph shows x ≥ 3?",
+  choices: ["open circle", "filled circle"],
+  correct: 1,
+};
+assert.equal(givesAway(interventionFor("inequality-boundary-inclusion"), graph), true);
+
+// Every studio lesson: a case that may open on a question never answers it, or another question with the same tag.
+let lessons = 0;
+const reachable = new Set();
+for (const id of readdirSync(new URL("../math/studio/", import.meta.url), {
+  withFileTypes: true,
+})) {
+  if (!id.isDirectory()) continue;
+  const html = readFileSync(
+    new URL(`../math/studio/${id.name}/index.html`, import.meta.url),
+    "utf8",
+  );
+  const L = JSON.parse(/id="ms-data"[^>]*>(.*?)<\/script>/s.exec(html)[1]);
+  const items = [
+    L.understand.wordQuiz,
+    L.practice.regular,
+    L.practice.challenge,
+    L.reflect.checks,
+  ].flatMap((l) => l || []);
+  setRepairScope(() => [], items);
+  lessons += 1;
+  for (const item of items) {
+    for (const t of new Set((item.tags || []).filter(Boolean))) {
+      const task = repairFor(item, t);
+      if (!task) continue;
+      reachable.add(id.name);
+      for (const other of items.filter((o) => o === item || o.tags?.includes(t)))
+        assert.equal(givesAway(task, other), false);
+    }
+  }
+}
+console.log(
+  `math-studio repair: ok (${reachable.size} of ${lessons} lessons can reach a small case)`,
+);

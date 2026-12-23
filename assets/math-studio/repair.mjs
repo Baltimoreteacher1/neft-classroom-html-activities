@@ -4,18 +4,35 @@
 import { checkIntervention, interventionFor } from '../../engine/core/misconception-interventions.js';
 
 let scope = () => [];
-/** The lesson page says where its saved question records live: a list of { itemId: record } groups. */
-export const setRepairScope = (read) => { scope = read; };
+let lessonItems = [];
+/** The lesson page says where its saved question records live ({ itemId: record } groups) and which questions it asks. */
+export const setRepairScope = (read, items = []) => {
+  scope = read;
+  lessonItems = items;
+};
 
 const hitsIn = (rec, tag) => rec?.hits?.[tag] ?? (rec?.tags?.includes(tag) ? 1 : 0);
 
-/** How many wrong answers named `tag`. A question saved in two places (Learn and Practice) counts once. */
-export function countHits(groups, tag) {
-  const byItem = new Map();
+/**
+ * Wrong answers that named `tag` elsewhere in the lesson. `before` is this card's record as it was saved, so its own
+ * copy is not counted twice. A finished record copied from Learn into Practice counts once.
+ */
+export function priorHits(groups, itemId, before, tag) {
+  const own = JSON.stringify(before);
+  const copies = new Set();
+  let sum = 0;
   for (const group of groups) {
-    for (const [id, rec] of Object.entries(group || {})) byItem.set(id, Math.max(byItem.get(id) || 0, hitsIn(rec, tag)));
+    for (const [id, rec] of Object.entries(group || {})) {
+      const text = JSON.stringify(rec);
+      if (id === itemId && text === own) continue;
+      if (rec?.result) {
+        if (copies.has(id + text)) continue;
+        copies.add(id + text);
+      }
+      sum += hitsIn(rec, tag);
+    }
   }
-  return [...byItem.values()].reduce((sum, n) => sum + n, 0);
+  return sum;
 }
 
 /** The record after one more wrong answer that named `tag`. */
@@ -25,10 +42,26 @@ export const addHit = (rec, tag) => ({
   hits: { ...rec.hits, [tag]: hitsIn(rec, tag) + 1 },
 });
 
-/** The tag to repair now: a repeated mix-up that has a small case. Otherwise null. */
-export function repairTag(itemId, rec, tag) {
-  if (!interventionFor(tag)) return null;
-  return countHits([...scope(), { [itemId]: rec }], tag) >= 2 ? tag : null;
+/** Has this mix-up now come up at least twice? `after` is this card's record including the miss just made. */
+export const isRepeat = (itemId, before, after, tag) => priorHits(scope(), itemId, before, tag) + hitsIn(after, tag) >= 2;
+
+const plain = (value) => String(value ?? '').toLowerCase().replace(/[−–—]/g, '-').replace(/[$,\s]/g, '').replace(/\.0+$/, '');
+const RELATION = /[≥≤]/;
+
+/** Would the small case hand over this question's answer? Same single result, or it states the rule for its symbol. */
+export function givesAway(task, item) {
+  const answer = String(item.kind === 'mc' ? item.choices?.[item.correct] : item.kind === 'num' ? item.answer : '');
+  const numbers = answer.match(/-?\d+(?:\.\d+)?(?:\/\d+)?/g) || [];
+  if (numbers.length === 1 && task.accept.some((a) => plain(a) === plain(numbers[0]))) return true;
+  return RELATION.test(`${task.probe} ${task.then}`) && RELATION.test(`${item.prompt} ${answer}`);
+}
+
+/** The small case that is safe to show on `item`, or null. No question that carries the tag may be answered by it. */
+export function repairFor(item, tag) {
+  const task = interventionFor(tag);
+  if (!task) return null;
+  const related = lessonItems.filter((other) => other.tags?.includes(tag));
+  return [item, ...related].some((other) => givesAway(task, other)) ? null : task;
 }
 
 /** Show the small case for `tag` in `host`. `done(tag)` runs once the student answers it. */

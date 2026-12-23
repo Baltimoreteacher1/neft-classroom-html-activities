@@ -21,7 +21,10 @@ const storage = (() => {
   }
 })();
 const state = loadState(storage, L.id);
-setRepairScope(() => [state.understand.checks, state.practice.items, state.explore.checks, state.reflect.items]);
+setRepairScope(
+  () => [state.understand.checks, state.practice.items, state.explore.checks, state.reflect.items],
+  [L.understand.wordQuiz, L.practice.regular, L.practice.challenge, L.reflect.checks].flatMap((list) => list || []),
+);
 const PAGE_STAGES = $$('.ms-stage').map((s) => s.dataset.stage);
 const DEFAULT_STAGE = PAGE_STAGES[0] || 'understand';
 // Welcome back only when there is real work to return to, not after a page that was only opened.

@@ -2,7 +2,7 @@
 // cue, the model or a visual hint, structured guidance, then a complete worked example and a different question.
 import { checkChoice, checkNumber, checkStep, freshRecord, nextSupport, recordAttempt, revealWorked } from './core.mjs';
 import { burst, mathKeys, wireKeys } from './delight.mjs';
-import { addHit, mountRepair, repairTag } from './repair.mjs';
+import { addHit, isRepeat, mountRepair, repairFor } from './repair.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const bi = (en, es) => `<span class="t-en">${esc(en)}</span>${es && es !== en ? `<span class="t-es" lang="es">${esc(es)}</span>` : ''}`;
@@ -161,6 +161,8 @@ export function renderItem(host, item, opts = {}) {
       res = opts.check ? opts.check(item, r) : checkNumber(item, r);
       if (!res.parsed) { say('ms-warn', bi('Type a number, such as 12, 2.5 or 3/4.', 'Escribe un número, como 12, 2.5 o 3/4.')); return; }
     }
+    const before = rec;
+    let again = false;
     rec = recordAttempt(rec, res.correct, r);
     if (res.correct) {
       say('ms-ok', `<strong>${bi(rec.result === 'independent' ? 'Correct on your own.' : 'Correct with support.', rec.result === 'independent' ? 'Correcto por tu cuenta.' : 'Correcto con apoyo.')}</strong> ${bi(item.explanation || '', item.explanationEs)}`);
@@ -171,16 +173,16 @@ export function renderItem(host, item, opts = {}) {
         rec.ruledOut = [...new Set([...(rec.ruledOut || []), r])];
         host.querySelector(`input[value="${r}"]`)?.closest('.ms-choice')?.classList.add('is-wrong');
       }
-      if (res.misconception?.id) {
-        rec = addHit(rec, res.misconception.id);
-        const again = !rec.repair && repairTag(item.id, rec, res.misconception.id);
-        if (again) { rec.repair = { tag: again, done: false }; showRepair(); }
-      }
+      const tag = res.misconception?.id;
+      // Checking the same wrong choice again is not a second mix-up.
+      if (tag && !(item.kind === 'mc' && before.ruledOut?.includes(r))) rec = addHit(rec, tag);
+      if (tag) again = isRepeat(item.id, before, rec, tag);
+      if (again && !rec.repair && repairFor(item, tag)) { rec.repair = { tag, done: false }; showRepair(); }
       const s = nextSupport(rec, item, hasModel);
       const parts = [];
       // Specific feedback only from what was authored for this answer; otherwise an honest prompt to look again.
       if (res.feedback) parts.push(`<p>${bi(res.feedback, res.feedbackEs)}</p>`);
-      if (res.misconception) parts.push(`<p class="ms-trap"><strong>${bi(`${rec.hits?.[res.misconception.id] > 1 || rec.repair ? 'Mix-up again' : 'Possible mix-up'}: ${res.misconception.name}.`, res.misconception.nameEs ? `${rec.hits?.[res.misconception.id] > 1 || rec.repair ? 'La misma confusión' : 'Posible confusión'}: ${res.misconception.nameEs}.` : '')}</strong> ${bi(res.misconception.fix || '', res.misconception.fixEs)}</p>`);
+      if (res.misconception) parts.push(`<p class="ms-trap"><strong>${bi(`${again ? 'Mix-up again' : 'Possible mix-up'}: ${res.misconception.name}.`, res.misconception.nameEs ? `${again ? 'La misma confusión' : 'Posible confusión'}: ${res.misconception.nameEs}.` : '')}</strong> ${bi(res.misconception.fix || '', res.misconception.fixEs)}</p>`);
       if (!parts.length) parts.push(`<p>${bi('Not yet. Look at the question again and check each quantity.', 'Todavía no. Vuelve a leer la pregunta y revisa cada cantidad.')}</p>`);
       if (s.level === 'visual') parts.push(`<p>${opts.tool
         ? bi('Use the tool below to check your thinking.', 'Usa la herramienta de abajo para comprobar tu razonamiento.')
