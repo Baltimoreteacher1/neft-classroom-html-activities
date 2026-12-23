@@ -210,6 +210,10 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
   // a lesson-specific motion figure (shared/motion/figures) rides under the picture, drawn from the same values; loaded only where one exists
   let figureView = null;
   let riveView = null;
+  // The motion figure and the Rive companion only draw each model's default: they never hear the Rule menu or
+  // the pyramid switch. Off the default they would state different math than the readout, so they step aside.
+  const offDefault = () => (model.kind === 'inequality' && symbol !== (model.mode === 'entry' ? '>=' : '<=')) || (model.kind === 'solid' && shape === 'pyramid');
+  const matchExtra = (box) => { const off = offDefault(); box.hidden = off; box.style.display = off ? 'none' : ''; }; // .mc-figure sets display, so hidden alone is not enough
   // the power and quantity pictures are drawn at their container's own width (300-480), so one unit is one pixel
   const drawWidth = (picture) => {
     const css = getComputedStyle(picture), pad = (parseFloat(css.paddingLeft) || 0) + (parseFloat(css.paddingRight) || 0);
@@ -222,6 +226,7 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
     if (model.kind === 'power') { enterLatest(picture, shown, values); shown = [...values]; }
     host.querySelector('.model-readout').innerHTML = `<strong>${esc(r.equation)}</strong><p>${esc(r.note)}</p>`;
     host.querySelector('.model-table-slot').innerHTML = linkedRatioTable(model, values, lang());
+    host.querySelectorAll('.model-motion, .model-rive').forEach(matchExtra);
     figureView?.update({ values: [...values], lang: spanish() ? 'es' : 'en' });
     riveView?.sync({ values: [...values], result: r, model });
     lensView?.update([...values], r);
@@ -250,6 +255,7 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
       box.className = 'model-motion';
       box.style.gridColumn = '1 / -1';
       host.querySelector('.model-workspace').append(box);
+      matchExtra(box);
       figureView = mountFigure(box, fig, key, { values: [...values], lang: spanish() ? 'es' : 'en', think: think && (level === 'stretch' ? 'challenge' : 'standard') });
     }).catch(() => { /* the picture and controls work without the figure */ });
   }
@@ -261,6 +267,7 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
       box.className = 'model-rive';
       box.style.gridColumn = '1 / -1';
       host.querySelector('.model-workspace')?.append(box);
+      matchExtra(box);
       riveView = createRiveMathController(box, {
         assetId,
         model,

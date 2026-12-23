@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { controls } from "../curriculum/learning-labs/shared/math.mjs";
 import { esc } from "../curriculum/learning-labs/shared/model.mjs";
@@ -99,6 +99,14 @@ const version = createHash("sha256")
       "bridge-language-es.mjs",
       "bridge.mjs",
       "recorder.mjs",
+      "lens.mjs",
+      "lens-math.mjs",
+      "lens-kit.mjs",
+      "lens-second.mjs",
+      ...readdirSync(join(destination, "shared", "models"))
+        .filter((f) => f.endsWith(".mjs"))
+        .sort()
+        .map((f) => `models/${f}`),
       "lab.css",
       "lab-dimension.css",
       "studio.css",

@@ -2,16 +2,17 @@
 // (bin width, mean vs median, the 1% unit block, successive discounts, a movable zero, ...).
 // A lens never changes the model's values; it reads them and draws something more.
 // English and Spanish only. All numbers come from lens-math.mjs, which the tests re-derive.
+import { esc, line, rect, rows, svg, text } from './lens-kit.mjs';
 import * as M from './lens-math.mjs';
+import { SECOND } from './lens-second.mjs';
 import { fmt } from './math.mjs';
+import { rel } from './models/util.mjs';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const svg = (body, label, h = 190) => `<svg role="img" aria-label="${esc(label)}" class="lens-svg" width="600" height="${h}" viewBox="0 0 600 ${h}" style="background:#FFFFFF" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
-const rect = (x, y, w, h, cls = 'shape', extra = '') => `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}" class="${cls}" rx="3" ${extra}/>`;
-const line = (x1, y1, x2, y2, cls = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>`;
-const text = (x, y, t, anchor = 'middle', cls = '') => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${esc(t)}</text>`;
-const rows = (list) => `<ul class="lens-list">${list.map((l) => `<li>${l}</li>`).join('')}</ul>`;
 const money = (n) => `$${Number(n).toFixed(2)}`;
+// A printed number that had to be rounded says so.
+const near = (n) => `${rel(n) === '=' ? '' : '≈ '}${fmt(n)}`;
+const cents = (n) => `${Math.abs(n * 100 - Math.round(n * 100)) < 1e-6 ? '' : '≈ '}${money(n)}`;
+const hundredths = (n) => `${Math.abs(n * 100 - Math.round(n * 100)) < 1e-6 ? '' : '≈ '}${fmt(Math.round(n * 100) / 100)}`;
 const minus = (n) => String(n).replace('-', '−');
 
 const choice = (key, options, value) => ({ key, type: 'choice', options, value });
@@ -53,12 +54,12 @@ export const LENSES = {
     intro: ['The largest value is the outlier. Compare each measure with it and without it.', 'El valor más grande es el atípico. Compara cada medida con él y sin él.'],
     controls: [],
     render({ values, t }) {
-      const e = M.outlierEffect(values), f = (s) => [fmt(s.mean), fmt(s.median), fmt(s.iqr)];
+      const e = M.outlierEffect(values), f = (s) => [near(s.mean), near(s.median), near(s.iqr)];
       const [a, w] = [f(e.all), f(e.without)];
-      const rowsHtml = [[t('Mean', 'Media'), a[0], w[0], e.meanShift], [t('Median', 'Mediana'), a[1], w[1], e.medianShift], [t('IQR (box width)', 'RIC (ancho de la caja)'), a[2], w[2], e.iqrShift]]
-        .map(([n, x, y, d]) => `<tr><th scope="row">${esc(n)}</th><td>${esc(x)}</td><td>${esc(y)}</td><td>${d === 0 ? t('no change', 'sin cambio') : minus(fmt(d))}</td></tr>`).join('');
+      const rowsHtml = [[t('Mean', 'Media'), a[0], w[0], e.all.mean - e.without.mean], [t('Median', 'Mediana'), a[1], w[1], e.medianShift], [t('IQR (box width)', 'RIC (ancho de la caja)'), a[2], w[2], e.iqrShift]]
+        .map(([n, x, y, d]) => `<tr><th scope="row">${esc(n)}</th><td>${esc(x)}</td><td>${esc(y)}</td><td>${d === 0 ? t('no change', 'sin cambio') : minus(near(d))}</td></tr>`).join('');
       return `<table class="lens-table"><caption>${esc(t(`With and without the outlier (${e.outlier})`, `Con y sin el valor atípico (${e.outlier})`))}</caption><thead><tr><th><span class="lens-sr">${esc(t('Measure', 'Medida'))}</span></th><th>${esc(t('With', 'Con'))}</th><th>${esc(t('Without', 'Sin'))}</th><th>${esc(t('Moved by', 'Cambió'))}</th></tr></thead><tbody>${rowsHtml}</tbody></table>`
-        + rows([t(`The mean moved ${fmt(Math.abs(e.meanShift))} while the median moved ${fmt(Math.abs(e.medianShift))}. The outlier pulls the mean, not the median.`, `La media cambió ${fmt(Math.abs(e.meanShift))} y la mediana ${fmt(Math.abs(e.medianShift))}. El valor atípico jala la media, no la mediana.`)]);
+        + rows([t(`The mean moved ${near(Math.abs(e.all.mean - e.without.mean))} while the median moved ${near(Math.abs(e.medianShift))}. The outlier pulls the mean, not the median.`, `La media cambió ${near(Math.abs(e.all.mean - e.without.mean))} y la mediana ${near(Math.abs(e.medianShift))}. El valor atípico jala la media, no la mediana.`)]);
     },
   },
 
@@ -88,7 +89,7 @@ export const LENSES = {
       const [a, b] = values, s = M.scaledMix(a, b, view.k), c = M.concentration(a, b);
       const jug = (x, label, amounts) => `<g transform="translate(${x},10)"><rect x="0" y="0" width="120" height="110" rx="10" class="jug"/><rect x="0" y="0" width="120" height="110" rx="10" class="juice" style="opacity:${(0.18 + 0.82 * c).toFixed(3)}"/>${text(60, 136, label)}${text(60, 156, amounts, 'middle', 'tick')}</g>`;
       return svg(jug(110, t('Your mix', 'Tu mezcla'), `${a}:${b}`) + jug(370, t(`Scaled by ${view.k}`, `Multiplicada por ${view.k}`), `${s.a}:${s.b}`) + text(300, 80, s.same ? '=' : '≠', 'middle', 'big'), t(`Two pitchers: ${a}:${b} and ${s.a}:${s.b}, same shade`, `Dos jarras: ${a}:${b} y ${s.a}:${s.b}, mismo tono`), 176)
-        + rows([t(`Concentrate is ${a} of every ${a + b} cups in both pitchers (${Math.round(c * 100)}%). Same ratio, same taste.`, `El concentrado es ${a} de cada ${a + b} tazas en ambas jarras (${Math.round(c * 100)}%). Misma razón, mismo sabor.`)]);
+        + rows([t(`Concentrate is ${a} of every ${a + b} cups in both pitchers (${Math.abs(c * 100 - Math.round(c * 100)) < 1e-9 ? '' : '≈ '}${Math.round(c * 100)}%). Same ratio, same taste.`, `El concentrado es ${a} de cada ${a + b} tazas en ambas jarras (${Math.abs(c * 100 - Math.round(c * 100)) < 1e-9 ? '' : '≈ '}${Math.round(c * 100)}%). Misma razón, mismo sabor.`)]);
     },
   },
 
@@ -99,7 +100,7 @@ export const LENSES = {
     render({ view, t }) {
       const p = M.blueprint(view.k), unit = 150 / Math.max(p.mult.w, p.add.w), draw = (x, r, label, cls) => rect(x, 20, r.w * unit, r.h * unit, cls) + text(x + r.w * unit / 2, 20 + r.h * unit + 22, label);
       return svg(draw(30, { w: 3, h: 2 }, '3 × 2', 'shape-light') + draw(220, p.mult, `${p.mult.w} × ${p.mult.h} (×${view.k})`, 'shape') + draw(410, p.add, `${p.add.w} × ${p.add.h} (+${view.k})`, 'shape-alt'), t('Three blueprints: original, multiplied, added', 'Tres planos: original, multiplicado, sumado'), 210)
-        + rows([t(`Multiplying keeps width : height at ${fmt(p.original)}. Adding changes it to ${fmt(Math.round(p.addRatio * 100) / 100)}${p.distorted ? ', so the drawing is stretched out of shape' : ''}.`, `Multiplicar mantiene ancho : alto en ${fmt(p.original)}. Sumar lo cambia a ${fmt(Math.round(p.addRatio * 100) / 100)}${p.distorted ? ', y el dibujo se deforma' : ''}.`)]);
+        + rows([t(`Multiplying keeps width : height at ${fmt(p.original)}. Adding changes it to ${hundredths(p.addRatio)}${p.distorted ? ', so the drawing is stretched out of shape' : ''}.`, `Multiplicar mantiene ancho : alto en ${fmt(p.original)}. Sumar lo cambia a ${hundredths(p.addRatio)}${p.distorted ? ', y el dibujo se deforma' : ''}.`)]);
     },
   },
 
@@ -110,7 +111,7 @@ export const LENSES = {
     render({ values, view, t }) {
       const res = M.bestBuy([{ name: t('Your pack', 'Tu paquete'), price: values[0], items: values[1] }, { name: t('Reference pack', 'Paquete de referencia'), price: 10, items: 6 }], view.budget, view.storage);
       const best = res.reduce((x, y) => (y.items > x.items ? y : x));
-      return `<table class="lens-table"><thead><tr><th><span class="lens-sr">${esc(t('Measure', 'Medida'))}</span></th><th>${esc(t('Unit price', 'Precio unitario'))}</th><th>${esc(t('Packs', 'Paquetes'))}</th><th>${esc(t('Items', 'Artículos'))}</th><th>${esc(t('Limited by', 'Limitado por'))}</th></tr></thead><tbody>${res.map((r) => `<tr><th scope="row">${esc(r.name)}</th><td>${money(r.unit)}</td><td>${r.packs}</td><td>${r.items}</td><td>${r.packs ? esc(r.limit === 'budget' ? t('budget', 'presupuesto') : t('storage', 'espacio')) : '—'}</td></tr>`).join('')}</tbody></table>`
+      return `<table class="lens-table"><thead><tr><th><span class="lens-sr">${esc(t('Measure', 'Medida'))}</span></th><th>${esc(t('Unit price', 'Precio unitario'))}</th><th>${esc(t('Packs', 'Paquetes'))}</th><th>${esc(t('Items', 'Artículos'))}</th><th>${esc(t('Limited by', 'Limitado por'))}</th></tr></thead><tbody>${res.map((r) => `<tr><th scope="row">${esc(r.name)}</th><td>${cents(r.unit)}</td><td>${r.packs}</td><td>${r.items}</td><td>${r.packs ? esc(r.limit === 'budget' ? t('budget', 'presupuesto') : t('storage', 'espacio')) : '—'}</td></tr>`).join('')}</tbody></table>`
         + rows([best.items ? t(`${best.name} gets you the most items (${best.items}) within both limits.`, `${best.name} te da más artículos (${best.items}) dentro de ambos límites.`) : t('Neither pack fits both limits. Raise the budget or the storage.', 'Ningún paquete cumple ambos límites. Sube el presupuesto o el espacio.')]);
     },
   },
@@ -134,10 +135,10 @@ export const LENSES = {
     intro: ['The second discount is taken from a smaller price. So two discounts do not add up.', 'El segundo descuento se calcula sobre un precio menor. Por eso dos descuentos no se suman.'],
     controls: [range('second', ['Second discount (%)', 'Segundo descuento (%)'], 5, 50, 5, 10)],
     render({ values, view, t }) {
-      const [first, price] = values, s = M.successive(price, first, view.second), sx = (v) => 40 + 520 * v / price;
+      const [first, price] = values, s = M.successive(price, first, view.second), sx = (v) => 40 + 520 * v / price, over = first + view.second > 100;
       const bar = (y, v, label, cls) => rect(40, y, 520, 26, 'shape-light') + rect(40, y, sx(v) - 40, 26, cls) + text(46, y + 18, label, 'start', 'on-fill');
-      return svg(bar(14, price, t(`Original ${money(price)}`, `Original ${money(price)}`), 'shape') + bar(50, s.after1, t(`After ${first}% off: ${money(s.after1)}`, `Después de ${first}% menos: ${money(s.after1)}`), 'shape') + bar(86, s.after2, t(`Then ${view.second}% off that: ${money(s.after2)}`, `Luego ${view.second}% menos: ${money(s.after2)}`), 'shape-alt') + bar(132, s.naive, t(`${first + view.second}% off at once: ${money(s.naive)}`, `${first + view.second}% menos de una vez: ${money(s.naive)}`), 'shape-light'), t('Price bars shrinking after each discount', 'Barras de precio que se reducen con cada descuento'), 176)
-        + rows([t(`${first}% then ${view.second}% off equals ${fmt(s.equivalentOff)}% off, not ${first + view.second}%. The second discount applies to a smaller whole (${money(s.after1)}).`, `${first}% y luego ${view.second}% equivale a ${fmt(s.equivalentOff)}% menos, no ${first + view.second}%. El segundo descuento se aplica a un total menor (${money(s.after1)}).`), t(`You pay ${money(Math.abs(s.gap))} more than the "${first + view.second}% off" sign suggests.`, `Pagas ${money(Math.abs(s.gap))} más de lo que sugiere el letrero de "${first + view.second}% menos".`)]);
+      return svg(bar(14, price, t(`Original ${money(price)}`, `Original ${money(price)}`), 'shape') + bar(50, s.after1, t(`After ${first}% off: ${cents(s.after1)}`, `Después de ${first}% menos: ${cents(s.after1)}`), 'shape') + bar(86, s.after2, t(`Then ${view.second}% off that: ${cents(s.after2)}`, `Luego ${view.second}% menos: ${cents(s.after2)}`), 'shape-alt') + (over ? '' : bar(132, s.naive, t(`${first + view.second}% off at once: ${cents(s.naive)}`, `${first + view.second}% menos de una vez: ${cents(s.naive)}`), 'shape-light')), t('Price bars shrinking after each discount', 'Barras de precio que se reducen con cada descuento'), 176)
+        + rows([t(`${first}% then ${view.second}% off equals ${fmt(s.equivalentOff)}% off, not ${first + view.second}%. The second discount applies to a smaller whole (${cents(s.after1)}).`, `${first}% y luego ${view.second}% equivale a ${fmt(s.equivalentOff)}% menos, no ${first + view.second}%. El segundo descuento se aplica a un total menor (${cents(s.after1)}).`), over ? t(`Adding the two gives ${first + view.second}%. A price cannot go down by more than 100%, so the two cannot be added.`, `Al sumarlos salen ${first + view.second}%. Un precio no puede bajar más del 100%, así que no se pueden sumar.`) : t(`You pay ${cents(Math.abs(s.gap))} more than the "${first + view.second}% off" sign suggests.`, `Pagas ${cents(Math.abs(s.gap))} más de lo que sugiere el letrero de "${first + view.second}% menos".`)]);
     },
   },
 
@@ -149,8 +150,8 @@ export const LENSES = {
       const [p, part] = values, u = M.unitBlock(part, p);
       let body = '';
       for (let i = 0; i < 100; i++) body += rect(30 + (i % 50) * 10.4, 18 + Math.floor(i / 50) * 22, 9.4, 18, i < view.s ? (i < p ? 'shape' : 'shape-alt') : 'shape-light');
-      return svg(body + text(300, 82, t(`1% = ${fmt(u.one)}   ·   ${view.s}% = ${view.s} × ${fmt(u.one)} = ${fmt(u.at(view.s))}`, `1% = ${fmt(u.one)}   ·   ${view.s}% = ${view.s} × ${fmt(u.one)} = ${fmt(u.at(view.s))}`)), t('A hundred small blocks, each worth 1%', 'Cien bloques pequeños, cada uno vale 1%'), 100)
-        + rows([t(`${part} is ${p}%, so one block is ${part} ÷ ${p} = ${fmt(u.one)}. The whole is 100 × ${fmt(u.one)} = ${fmt(u.whole)}.`, `${part} es ${p}%, así que un bloque es ${part} ÷ ${p} = ${fmt(u.one)}. El total es 100 × ${fmt(u.one)} = ${fmt(u.whole)}.`)]);
+      return svg(body + text(300, 82, rel(u.one) === '=' ? `1% = ${fmt(u.one)}   ·   ${view.s}% = ${view.s} × ${fmt(u.one)} ${rel(u.at(view.s))} ${fmt(u.at(view.s))}` : `1% ≈ ${fmt(u.one)}   ·   ${view.s}% = ${view.s} × (${part} ÷ ${p}) ${rel(u.at(view.s))} ${fmt(u.at(view.s))}`), t('A hundred small blocks, each worth 1%', 'Cien bloques pequeños, cada uno vale 1%'), 100)
+        + rows([t(`${part} is ${p}%, so one block is ${part} ÷ ${p} ${rel(u.one)} ${fmt(u.one)}. The whole is 100 × ${rel(u.one) === '=' ? fmt(u.one) : `(${part} ÷ ${p})`} ${rel(u.whole)} ${fmt(u.whole)}.`, `${part} es ${p}%, así que un bloque es ${part} ÷ ${p} ${rel(u.one)} ${fmt(u.one)}. El total es 100 × ${rel(u.one) === '=' ? fmt(u.one) : `(${part} ÷ ${p})`} ${rel(u.whole)} ${fmt(u.whole)}.`)]);
     },
   },
 
@@ -168,7 +169,7 @@ export const LENSES = {
       else right = `<polygon points="${330 + O},${y0} ${330 + O + B},${y0} ${330 + B},${y0 + H}" class="shape"/>` + text(330 + B / 2, y0 + H + 22, t(`one triangle = ${b} × ${h} ÷ 2 = ${c.triangleArea}`, `un triángulo = ${b} × ${h} ÷ 2 = ${c.triangleArea}`));
       return svg(left + right, t('Parallelogram cut and rearranged', 'Paralelogramo cortado y reorganizado'), 190)
         + rows([view.cut === 'altitude' ? t(`The perpendicular cut moves a right triangle to the other end. Area = base × height = ${c.area}.`, `El corte perpendicular mueve un triángulo rectángulo al otro extremo. Área = base × altura = ${c.area}.`)
-          : view.cut === 'slant' ? t(`The slanted side is ${fmt(Math.round(c.slant * 100) / 100)}, longer than the height ${h}. Sliding it never makes square corners.`, `El lado inclinado mide ${fmt(Math.round(c.slant * 100) / 100)}, más que la altura ${h}. Deslizarlo nunca da esquinas cuadradas.`)
+          : view.cut === 'slant' ? t(`The slanted side is ${hundredths(c.slant)}, longer than the height ${h}. Sliding it never makes square corners.`, `El lado inclinado mide ${hundredths(c.slant)}, más que la altura ${h}. Deslizarlo nunca da esquinas cuadradas.`)
             : t(`A diagonal makes two identical triangles (turn one 180°). Each is half: ${c.triangleArea}.`, `Una diagonal forma dos triángulos idénticos (gira uno 180°). Cada uno es la mitad: ${c.triangleArea}.`)]);
     },
   },
@@ -268,15 +269,28 @@ export const LENSES = {
     title: ['Two layers', 'Dos capas'],
     intro: ['Layer 1 is every number that works. Layer 2 keeps only what makes sense for real objects.', 'La capa 1 son todos los números que cumplen. La capa 2 conserva solo los que tienen sentido con objetos reales.'],
     controls: [choice('layer', [['math', ['Layer 1: all numbers', 'Capa 1: todos los números']], ['real', ['Layer 2: whole tickets only', 'Capa 2: solo boletos enteros']]], 'math')],
-    render({ values, view, t }) {
-      const bound = values[0], sx = (n) => 40 + n * 17;
+    render({ values, result, view, t }) {
+      // The rule menu is part of the model, so the lens reads the symbol the readout used.
+      const bound = values[0], symbol = result?.symbol || '<=', sign = { '<=': '≤', '<': '<', '>=': '≥', '>': '>' }[symbol];
+      const up = symbol.startsWith('>'), closed = symbol.includes('='), sx = (n) => 40 + n * 17;
+      const d = M.wholeDomain(bound, symbol);
       let body = line(40, 70, 560, 70);
       for (let n = 0; n <= 30; n += 5) body += line(sx(n), 64, sx(n), 76) + text(sx(n), 98, n, 'middle', 'tick');
-      if (view.layer === 'math') body += `<line x1="${sx(0)}" y1="70" x2="${sx(bound)}" y2="70" class="ray"/><circle cx="${sx(bound)}" cy="70" r="7" class="point"/>`;
-      else M.wholeDomain(bound, '<=').forEach((n) => { body += `<circle cx="${sx(n)}" cy="70" r="5" class="point"/>`; });
-      const d = M.wholeDomain(bound, '<=');
-      return svg(body, t('Number line for x ≤ boundary', 'Recta numérica para x ≤ límite'), 120)
-        + rows([view.layer === 'math' ? t(`x ≤ ${bound}: every number from 0 up to ${bound}, including decimals.`, `x ≤ ${bound}: todos los números de 0 a ${bound}, incluidos los decimales.`) : t(`Only whole numbers count, so there are ${d.length} choices: 0 to ${bound}.`, `Solo cuentan los números enteros, así que hay ${d.length} opciones: de 0 a ${bound}.`)]);
+      if (view.layer === 'math') body += `<line x1="${sx(up ? bound : 0)}" y1="70" x2="${sx(up ? 30 : bound)}" y2="70" class="ray"/><circle cx="${sx(bound)}" cy="70" r="7" class="${closed ? 'point' : 'point-open'}"/>`;
+      else d.forEach((n) => { body += `<circle cx="${sx(n)}" cy="70" r="5" class="point"/>`; });
+      if (up) body += '<polygon points="562,61 580,70 562,79" class="point"/>';
+      const all = {
+        '<=': [`x ≤ ${bound}: every number from 0 up to ${bound}, including decimals.`, `x ≤ ${bound}: todos los números de 0 a ${bound}, incluidos los decimales.`],
+        '<': [`x < ${bound}: every number from 0 up to ${bound}, but not ${bound} itself.`, `x < ${bound}: todos los números de 0 a ${bound}, pero no el ${bound}.`],
+        '>=': [`x ≥ ${bound}: ${bound} and every number greater than ${bound}. It does not stop.`, `x ≥ ${bound}: el ${bound} y todos los números mayores. No termina.`],
+        '>': [`x > ${bound}: every number greater than ${bound}, but not ${bound} itself. It does not stop.`, `x > ${bound}: todos los números mayores que ${bound}, pero no el ${bound}. No termina.`],
+      }[symbol];
+      const whole = up
+        ? t(`Only whole numbers count: ${d[0] ?? bound}, ${(d[0] ?? bound) + 1}, ${(d[0] ?? bound) + 2}, and so on.`, `Solo cuentan los números enteros: ${d[0] ?? bound}, ${(d[0] ?? bound) + 1}, ${(d[0] ?? bound) + 2}, y así sucesivamente.`)
+        : d.length === 1 ? t('Only whole numbers count, so there is 1 choice: 0.', 'Solo cuentan los números enteros, así que hay 1 opción: 0.')
+          : t(`Only whole numbers count, so there are ${d.length} choices: 0 to ${d[d.length - 1]}.`, `Solo cuentan los números enteros, así que hay ${d.length} opciones: de 0 a ${d[d.length - 1]}.`);
+      return svg(body, t(`Number line for x ${sign} ${bound}`, `Recta numérica para x ${sign} ${bound}`), 120)
+        + rows([esc(view.layer === 'math' ? t(...all) : whole)]);
     },
   },
 
@@ -296,6 +310,8 @@ export const LENSES = {
       return out + `<p class="lens-verdict" data-ok="${r.ok}">${esc(r.ok ? t(`Your rule matches all six cases: y = ${m}n + ${k}.`, `Tu regla coincide con los seis casos: y = ${m}n + ${k}.`) : t(`Counterexample: Case ${r.firstMiss.n} has ${r.firstMiss.actual}, your rule says ${r.firstMiss.guess}.`, `Contraejemplo: el caso ${r.firstMiss.n} tiene ${r.firstMiss.actual}, tu regla dice ${r.firstMiss.guess}.`))}</p>`;
     },
   },
+
+  ...SECOND,
 };
 
 export const lensFor = (model) => LENSES[`${model.kind}:${model.mode}`] || null;

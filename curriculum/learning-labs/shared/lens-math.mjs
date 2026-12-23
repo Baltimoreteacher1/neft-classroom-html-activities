@@ -142,3 +142,33 @@ export function assumedEstimate(total, fillPercent, spread = 10) {
 }
 
 export { median };
+
+/** Does x make the inequality true? */
+export const holds = (x, symbol, boundary) => ({ '<=': x <= boundary, '<': x < boundary, '>=': x >= boundary, '>': x > boundary }[symbol]);
+/** Numbers to try on both sides of a boundary (halves included), plus the student's own test value. */
+export const testValues = (boundary, test) => [...new Set([-2, -1, -0.5, 0, 0.5, 1, 2].map((d) => boundary + d).concat(test))].filter((x) => x >= 0).sort((x, y) => x - y);
+
+/** num/den in lowest terms as a mixed number: "7 1/3", "3/4", "5". Whole, non-negative inputs. */
+export function mixed(num, den) {
+  const g = gcd(num, den) || 1, n = num / g, d = den / g;
+  const whole = Math.floor(n / d), left = n % d;
+  if (!left) return String(whole);
+  return whole ? `${whole} ${left}/${d}` : `${left}/${d}`;
+}
+/** Jumps of size num/den along 0..supply (supply in halves), in exact fractions. */
+export function jumps(supply, num, den) {
+  const halves = Math.round(supply * 2), full = Math.floor((halves * den) / (2 * num));
+  const left = halves * den - 2 * full * num;
+  return {
+    full, exact: left === 0,
+    supply: mixed(halves, 2), jump: mixed(num, den), reached: mixed(full * num, den),
+    leftUnits: mixed(left, 2 * den), leftOfJump: mixed(left, 2 * num), quotient: mixed(halves * den, 2 * num),
+  };
+}
+
+/** The faces of a box or a square pyramid (slant height c), grouped, with their areas. */
+export function surfaceParts(a, b, c, pyramid) {
+  return pyramid
+    ? [{ name: ['Square base', 'Base cuadrada'], faces: 1, sides: [a, a], area: a * a }, { name: ['4 triangles', '4 triángulos'], faces: 4, sides: [a, c], triangle: true, area: 2 * a * c }]
+    : [{ name: ['Top and bottom', 'Arriba y abajo'], faces: 2, sides: [a, b], area: 2 * a * b }, { name: ['Front and back', 'Frente y atrás'], faces: 2, sides: [a, c], area: 2 * a * c }, { name: ['Left and right', 'Izquierda y derecha'], faces: 2, sides: [b, c], area: 2 * b * c }];
+}
