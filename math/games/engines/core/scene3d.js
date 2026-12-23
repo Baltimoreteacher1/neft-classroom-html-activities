@@ -5,7 +5,6 @@ const THEMES = {
   "u2-circuit-breaker": { colors: [0xffc56d, 0xff6d83], kind: "knot", world: "circuit" },
   "u3-ratio-mixer": { colors: [0x71e2c1, 0xbaa0ff], kind: "dodecahedron", world: "mixer" },
   "u4-percent-cylinder": { colors: [0x68dded, 0xffbf6a], kind: "cylinder", world: "percent" },
-  "u5-polyhedral-forge": { colors: [0xffce72, 0xff7898], kind: "golem", world: "forge" },
   "u6-kinetic-slicer": { colors: [0x8de8d3, 0x7ba7ff], kind: "blade", world: "slicer" },
   "u6-assembly-matrix": { colors: [0x83e3a7, 0xffc567], kind: "assembly", world: "assembly" },
   "u7-abyssal-drift": { colors: [0x65dfec, 0xa792ff], kind: "submarine", world: "abyss" },
@@ -34,30 +33,6 @@ function makeBody(kind, color, emissive) {
   else if (kind === "plot") geometry = new THREE.IcosahedronGeometry(0.65, 1);
   else geometry = new THREE.OctahedronGeometry(0.7, 0);
   return new THREE.Mesh(geometry, mat);
-}
-
-function addForgeDetails(group, color) {
-  const hornMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffb863,
-    emissive: 0x7b271d,
-    emissiveIntensity: 0.25,
-    metalness: 0.38,
-    roughness: 0.32,
-  });
-  const hornGeometry = new THREE.ConeGeometry(0.14, 0.38, 5);
-  const leftHorn = new THREE.Mesh(hornGeometry, hornMaterial);
-  leftHorn.position.set(-0.37, 0.57, 0);
-  leftHorn.rotation.z = 0.46;
-  const rightHorn = new THREE.Mesh(hornGeometry, hornMaterial);
-  rightHorn.position.set(0.37, 0.57, 0);
-  rightHorn.rotation.z = -0.46;
-  const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0xfff2bf });
-  const eyeGeometry = new THREE.SphereGeometry(0.065, 8, 6);
-  const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-  leftEye.position.set(-0.2, 0.11, 0.56);
-  const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-  rightEye.position.set(0.2, 0.11, 0.56);
-  group.add(leftHorn, rightHorn, leftEye, rightEye);
 }
 
 function addSpecialParts(group, kind, secondary) {
@@ -138,11 +113,6 @@ function addWorld(scene, world, primary, secondary) {
       ticks.push(new THREE.Vector3(Math.cos(a) * 1.1, -0.14 + Math.sin(a) * 1.1, -1.08), new THREE.Vector3(Math.cos(a) * 1.28, -0.14 + Math.sin(a) * 1.28, -1.08));
     }
     addLine(ticks, lineMat(secondary, 0.68));
-  } else if (world === "forge") {
-    const anvil = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.15, 0.22), new THREE.MeshStandardMaterial({ color: 0x29364c, metalness: 0.6, roughness: 0.38 }));
-    anvil.position.set(0, -1.26, -1.1); group.add(anvil);
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.48, 0.35, 6), anvil.material);
-    foot.position.set(0, -1.5, -1.1); group.add(foot);
   } else if (world === "slicer") {
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.75), new THREE.MeshBasicMaterial({ color: secondary, transparent: true, opacity: 0.14, side: THREE.DoubleSide }));
     plane.position.set(0, -0.55, -1.12); plane.rotation.z = -0.22; group.add(plane);
@@ -175,7 +145,7 @@ function addWorld(scene, world, primary, secondary) {
   return group;
 }
 
-/** A low-cost, themed 3D game companion shared by all ten machine games. */
+/** A low-cost, themed 3D companion for the machine games that have no 3D play field yet. */
 export function attachEngineScene(mount, gameId, reducedMotion = false) {
   if (!mount || !THEMES[gameId]) return noop;
   let renderer;
@@ -195,7 +165,6 @@ export function attachEngineScene(mount, gameId, reducedMotion = false) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
     renderer.setSize(width, height, false);
     renderer.setClearColor(0x000000, 0);
-    renderer.domElement.setAttribute("aria-hidden", "true");
     renderer.domElement.style.cssText = "display:block;width:100%;height:100%;pointer-events:none";
     mount.replaceChildren(renderer.domElement);
 
@@ -210,7 +179,6 @@ export function attachEngineScene(mount, gameId, reducedMotion = false) {
     const body = makeBody(kind, primary, secondaryColor);
     root.add(body);
     const secondary = [];
-    if (kind === "golem") addForgeDetails(root, primary);
     addSpecialParts(root, kind, secondary);
 
     const ringA = new THREE.Mesh(

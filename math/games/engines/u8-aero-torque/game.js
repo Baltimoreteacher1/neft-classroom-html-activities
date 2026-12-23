@@ -9,10 +9,25 @@
 // Every third machine is a containment deck: set the boundary thruster, sweep
 // direction and node so the laser field holds exactly the solutions.
 
-import { EduWonderEngine, H, W, define } from "../core/engine.js";
-import { alphaLevel, dot, line, Pivot, rect, ring, roundRect, staticLayer, text } from "../core/draw.js";
+import { EduWonderEngine, define } from "../core/engine.js";
+import { Pivot } from "../core/draw.js";
 import { ParticlePool } from "../core/particles.js";
 import { SpringBank } from "../core/spring.js";
+import { playStage } from "../core/stage3d.js";
+import { createArena } from "./arena.js";
+import { renderField } from "./field2d.js";
+import {
+  ARM,
+  LINE_MAX,
+  LINE_X0,
+  LINE_X1,
+  LINE_Y,
+  PIVOT_X,
+  PIVOT_Y,
+  S_ANGLE,
+  S_BOUND,
+  S_FIELD,
+} from "./layout.js";
 import {
   equationText,
   inequalityText,
@@ -22,23 +37,9 @@ import {
   satisfies,
 } from "./math.js";
 
-const PIVOT_X = W / 2;
-const PIVOT_Y = 250;
-const ARM = 300;
-const LINE_Y = 430;
-const LINE_X0 = 80;
-const LINE_X1 = 880;
-const LINE_MAX = 20;
 const PROBES = 21; // integer probes 0..20
-const S_ANGLE = 0;
-const S_FIELD = 1;
-const S_BOUND = 2;
-const GAUGE_Y = PIVOT_Y + 120;
-const HALF_PI = Math.PI / 2;
 const DT = 1 / 60;
-const HALF_W = W / 2;
-const ARC_FROM = Math.PI * 1.15;
-const ARC_TO = Math.PI * 1.85;
+const HALF_PI = Math.PI / 2;
 
 class AeroTorque extends EduWonderEngine {
   static meta = {
@@ -47,6 +48,8 @@ class AeroTorque extends EduWonderEngine {
     lessons: ["8-1", "8-2", "8-3", "8-4", "8-5", "8-6", "8-7"],
     checkId: "confirm",
   };
+
+  static play3d = playStage(createArena);
 
   static strings = {
     en: {
@@ -315,6 +318,7 @@ class AeroTorque extends EduWonderEngine {
       this.setFeedback("");
     }
     this.sync();
+    this.play?.emit("move", t);
   }
 
   remove(left, right) {
@@ -356,6 +360,7 @@ class AeroTorque extends EduWonderEngine {
     this.synth.strain();
     this.setFeedback(text);
     this.shout(text);
+    this.play?.emit("refuse");
   }
 
   toggleDir() {
@@ -525,215 +530,9 @@ class AeroTorque extends EduWonderEngine {
     return plan;
   }
 
-  // ---------- rendering (no allocation: integer coords, Pivot instead of rotate) ----------
   renderScene(ctx) {
-    this.backdrop(ctx);
-    if (this.mode === "eq") this.drawCraft(ctx);
-    else this.drawDeck(ctx);
+    renderField(this, ctx);
     this.particles.render(ctx);
-  }
-
-  drawCraft(ctx) {
-    const a = this.springs.pos[S_ANGLE];
-    const pv = this.pivot;
-    pv.setFrom(PIVOT_X, PIVOT_Y, this.springs.pos, S_ANGLE);
-    // Fulcrum pylon.
-    ctx.fillStyle = "#24365c";
-    ctx.beginPath();
-    ctx.moveTo(PIVOT_X - 46, H - 40);
-    ctx.lineTo(PIVOT_X + 46, H - 40);
-    ctx.lineTo(PIVOT_X + 10, PIVOT_Y);
-    ctx.lineTo(PIVOT_X - 10, PIVOT_Y);
-    ctx.closePath();
-    ctx.fill();
-    // Beam, level mark and thrusters, rotated in JS.
-    ctx.fillStyle = "#3b5785";
-    pv.rectPath(ctx, 0, 0, ARM * 2 + 40, 20);
-    ctx.fill();
-    ctx.fillStyle = "#ffd166";
-    pv.rectPath(ctx, 0, 0, 4, 32);
-    ctx.fill();
-    ctx.fillStyle = "#1c2a45";
-    pv.rectPath(ctx, -(ARM - 30), 25, 44, 30);
-    ctx.fill();
-    pv.rectPath(ctx, ARM - 30, 25, 44, 30);
-    ctx.fill();
-    // Level bubble on an arc gauge (diegetic HUD).
-    ctx.strokeStyle = "#2c3e63";
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(PIVOT_X, GAUGE_Y, 60, ARC_FROM, ARC_TO);
-    ctx.stroke();
-    const bubble = -HALF_PI + a * 1.6;
-    ctx.fillStyle = Math.abs(a) < 0.01 ? "#7bdc8f" : "#f2b45a";
-    dot(ctx, (PIVOT_X + Math.cos(bubble) * 60) | 0, (GAUGE_Y + Math.sin(bubble) * 60) | 0, 9);
-    // Pans hang vertically from the beam ends.
-    // Pan contents go through a typed array: a load from it is always a raw
-    // double, never a mix of representations V8 would have to box.
-    const pan = this.panW;
-    pan[0] = this.lw;
-    pan[1] = this.rw;
-    this.drawPan(ctx, pv.px(-ARM, 0), pv.py(-ARM, 0), true);
-    this.drawPan(ctx, pv.px(ARM, 0), pv.py(ARM, 0), false);
-    if (this.tier >= 1) this.drawScaffold(ctx);
-  }
-
-  /**
-   * One pan. Reads its own weights: a double FIELD passed as an argument to a
-   * call V8 does not inline is re-boxed every frame once the caller is optimized.
-   */
-  drawPan(ctx, x, y, left) {
-    const cans = left ? this.lc | 0 : 0;
-    const weights = this.panW[left ? 0 : 1];
-    const gauge = left ? this.labels.lGauge : this.labels.rGauge;
-    const floor = y + 134;
-    ctx.strokeStyle = "#5b6f96";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    line(ctx, x, y, x - 70, floor);
-    line(ctx, x, y, x + 70, floor);
-    ctx.stroke();
-    ctx.fillStyle = "#2c3e63";
-    roundRect(ctx, x - 82, floor, 164, 12, 5);
-    ctx.fill();
-    // Canisters.
-    let cx = x - 74;
-    ctx.font = "700 15px system-ui";
-    ctx.textAlign = "center";
-    for (let i = 0; i < cans; i++) {
-      ctx.fillStyle = "#46c2b8";
-      roundRect(ctx, cx, floor - 44, 26, 44, 8);
-      ctx.fill();
-      ctx.fillStyle = "#04201d";
-      text(ctx, "x", cx + 13, floor - 16);
-      cx += 30;
-    }
-    // Iron weights in rows (a gap after five when a row holds ten); a half weight draws half-width.
-    const startX = cans > 0 ? cx + 4 : x - 74;
-    // Math.max yields a float in optimized code (-0 rules): truncate it.
-    const perRow = cans > 0 ? Math.max(3, ((x + 80 - startX) / 14) | 0) | 0 : 10;
-    // Whole blocks, then (for a half-unit pan) one half-width block. Integer math
-    // only: weights are whole or end in .5, so halves = 2 * weights is exact.
-    const halves = (weights * 2 + 0.5) | 0;
-    const full = halves >> 1;
-    const count = full + (halves & 1);
-    ctx.fillStyle = "#8d99ad";
-    for (let i = 0; i < count; i++) {
-      const w = i < full ? 12 : 6;
-      const col = i % perRow;
-      const row = (i / perRow) | 0;
-      rect(ctx, startX + col * 14 + (col >= 5 && perRow === 10 ? 4 : 0), floor - 13 - row * 13, w, 12);
-    }
-    // Engraved gauge plate: the iron mass on this pan.
-    ctx.fillStyle = "#111a2e";
-    roundRect(ctx, x - 34, floor + 18, 68, 26, 6);
-    ctx.fill();
-    ctx.fillStyle = "#e8eefc";
-    ctx.font = "700 16px system-ui";
-    text(ctx, gauge, x, floor + 37);
-  }
-
-  drawScaffold(ctx) {
-    const L = this.labels;
-    ctx.textAlign = "center";
-    ctx.font = "700 20px system-ui";
-    ctx.fillStyle = "#ffd166";
-    ctx.fillText(L.left, PIVOT_X - ARM, 70);
-    ctx.fillText(L.right, PIVOT_X + ARM, 70);
-    ctx.fillText(L.torque, PIVOT_X, 70);
-    // Gravity vectors scaled by each side's total.
-    const lTot = this.lc * this.eq.x + this.lw;
-    const rTot = this.rw;
-    const scale = 90 / Math.max(lTot, rTot, 1);
-    ctx.strokeStyle = "#ffd166";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    line(ctx, PIVOT_X - ARM + 120, 100, PIVOT_X - ARM + 120, 100 + lTot * scale);
-    line(ctx, PIVOT_X + ARM - 120, 100, PIVOT_X + ARM - 120, 100 + rTot * scale);
-    ctx.stroke();
-    // Tier 2, multiply rounds: ghost partition of the right pan into equal groups.
-    if (this.tier >= 2 && this.lc > 1) {
-      const pv = this.pivot;
-      const x = pv.px(ARM, 0);
-      const y = pv.py(ARM, 0) + 134;
-      ctx.strokeStyle = "rgba(255,209,102,0.7)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let g = 1; g < this.lc; g++) {
-        const gx = x - 82 + (164 * g) / this.lc;
-        line(ctx, gx, y - 110, gx, y);
-      }
-      ctx.stroke();
-    }
-  }
-
-  drawDeck(ctx) {
-    const field = this.springs.pos[S_FIELD];
-    // Inline, not this.probeX(): a spring position passed as an argument is boxed.
-    const bx = (LINE_X0 + ((LINE_X1 - LINE_X0) * this.springs.pos[S_BOUND]) / LINE_MAX) | 0;
-    // Laser field band, sweeping out from the boundary.
-    if (field > 0.01) {
-      // Plain comparisons, not Math.min/Math.abs: a builtin call V8 does not
-      // inline returns a boxed double.
-      alphaLevel(ctx, ((field > 1 ? 1 : field) * 7 + 0.5) | 0);
-      ctx.fillStyle = "#46c2b8";
-      const end = this.right ? LINE_X1 + 20 : LINE_X0 - 20;
-      const reach = ((end - bx) * field) | 0;
-      rect(ctx, reach < 0 ? bx + reach : bx, LINE_Y - 90, reach < 0 ? -reach : reach, 80);
-      ctx.globalAlpha = 1;
-    }
-    // Number deck (static ticks and numerals are a pre-rendered layer).
-    if (!this.deckLayer) {
-      this.deckLayer = staticLayer(W, H, (g) => {
-        g.strokeStyle = "#a9b6d3";
-        g.lineWidth = 3;
-        g.beginPath();
-        g.moveTo(LINE_X0 - 30, LINE_Y);
-        g.lineTo(LINE_X1 + 30, LINE_Y);
-        g.stroke();
-        g.fillStyle = "#e8eefc";
-        g.font = "16px system-ui";
-        g.textAlign = "center";
-        for (let i = 0; i <= LINE_MAX; i++) {
-          const x = this.probeX(i);
-          g.fillRect(x - 1, LINE_Y - (i % 2 === 0 ? 10 : 6), 2, i % 2 === 0 ? 20 : 12);
-          if (i % 2 === 0) g.fillText(String(i), x, LINE_Y + 32);
-        }
-      });
-    }
-    ctx.drawImage(this.deckLayer, 0, 0, W, H);
-    // Probes light up by the TRUE inequality once the field fires.
-    for (let v = 0; v < PROBES; v++) {
-      const s = this.probeState[v];
-      ctx.fillStyle = s === 1 ? "#7bdc8f" : s === -1 ? "#ff6b6b" : s === 2 ? "#f2b45a" : "#3b5785";
-      dot(ctx, this.probeX(v), LINE_Y - 50, 7);
-    }
-    // Boundary thruster with its engraved value, the node, and the sweep chevron.
-    ctx.fillStyle = "#24365c";
-    roundRect(ctx, bx - 18, LINE_Y - 150, 36, 46, 8);
-    ctx.fill();
-    ctx.fillStyle = "#e8eefc";
-    ctx.font = "700 18px system-ui";
-    ctx.textAlign = "center";
-    // The number engraved on the thruster is where the dial is now.
-    text(ctx, this.bound.input.value, bx, LINE_Y - 120);
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#ffd166";
-    ctx.fillStyle = this.closed ? "#ffd166" : "#070d1a";
-    ring(ctx, bx, LINE_Y, 11);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#ffd166";
-    const d = this.right ? 1 : -1;
-    ctx.beginPath();
-    ctx.moveTo((bx + d * 26) | 0, LINE_Y - 128);
-    ctx.lineTo((bx + d * 44) | 0, LINE_Y - 118);
-    ctx.lineTo((bx + d * 26) | 0, LINE_Y - 108);
-    ctx.closePath();
-    ctx.fill();
-    // Inequality plate.
-    ctx.font = "700 26px system-ui";
-    ctx.fillText(this.labels.left, HALF_W, 80);
   }
 }
 

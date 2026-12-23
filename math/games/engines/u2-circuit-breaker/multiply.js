@@ -86,6 +86,7 @@ export function buildMultiplyControls(e) {
       e.springs.setTarget(M.S_BAR, v);
       e.particles.emit((M.REG_RIGHT - v * M.SLOT) | 0, M.ROW_REG, 8, 140, 0);
       e.sync();
+      e.play?.emit("point", v);
     },
   });
   e.countBtn = e.button({ id: "count-place", label: "countPlace", onPress: () => countPlace(e) });
@@ -153,6 +154,7 @@ function countPlace(e) {
   e.particles.emit(M.TRAY_X0 + (point + ord) * M.TRAY_STEP, row, 10, 140, 0);
   e.say(e.t("countedPlace", { f: fixedText(f.w, f.dp), n: e.lit }));
   e.sync(false);
+  e.play?.emit("count");
 }
 
 const MISS_TAG = {

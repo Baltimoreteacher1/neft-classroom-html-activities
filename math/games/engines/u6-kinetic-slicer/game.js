@@ -16,6 +16,8 @@ import { alphaLevel, line, rect, roundRect, staticLayer, text } from "../core/dr
 import { fracText, frac, lcm } from "../core/math.js";
 import { ParticlePool } from "../core/particles.js";
 import { SpringBank } from "../core/spring.js";
+import { playStage } from "../core/stage3d.js";
+import { createArena } from "./arena.js";
 import {
   AP_MAX,
   answerFor,
@@ -29,30 +31,31 @@ import {
   value,
   WHOLE_MAX,
 } from "./math.js";
+import {
+  AP,
+  CONSUMED,
+  CUT,
+  DROP,
+  LEN,
+  MAXP,
+  PPU,
+  RUL_W,
+  S_GLOW,
+  S_HEAD,
+  S_VERN,
+  SPEED,
+  TARGET,
+} from "./slots.js";
 import { STRINGS } from "./strings.js";
 
 const X0 = 90;
-const RUL_W = 760;
 const X_MAX = 930;
 const RAIL_Y = 108;
 const RIB_Y = 172;
 const RIB_H = 42;
-const DROP = 128;
 const VERN_X = 600;
 const VERN_Y = 430;
 const VERN_W = 300;
-const MAXP = 80;
-const S_VERN = MAXP;
-const S_HEAD = MAXP + 1;
-const S_GLOW = MAXP + 2;
-// Scalar state lives in one typed array so updates never box a double.
-const CUT = 0;
-const TARGET = 1;
-const SPEED = 2;
-const PPU = 3;
-const LEN = 4;
-const AP = 5;
-const CONSUMED = 6;
 const PAVE_W = 8;
 const GHOST_MAX = 96;
 const UNIT_MAX = 256;
@@ -72,6 +75,7 @@ class KineticSlicer extends EduWonderEngine {
   };
 
   static strings = STRINGS;
+  static play3d = playStage(createArena);
 
   initWorld() {
     this.springs = new SpringBank(MAXP + 3);

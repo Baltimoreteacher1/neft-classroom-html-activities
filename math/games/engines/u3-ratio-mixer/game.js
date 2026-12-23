@@ -14,6 +14,8 @@ import { EduWonderEngine, define } from "../core/engine.js";
 import { decText } from "../core/math.js";
 import { ParticlePool } from "../core/particles.js";
 import { SpringBank } from "../core/spring.js";
+import { playStage } from "../core/stage3d.js";
+import { createArena } from "./arena.js";
 import {
   COMMON_MAX,
   judgeCompare,
@@ -40,6 +42,8 @@ class RatioMixer extends EduWonderEngine {
   };
 
   static strings = STRINGS;
+
+  static play3d = playStage(createArena, { fov: 28 });
 
   initWorld() {
     this.springs = new SpringBank(SPRINGS);
@@ -296,6 +300,7 @@ class RatioMixer extends EduWonderEngine {
     this.pick2.setAttribute("aria-pressed", String(n === 2));
     this.synth.lock();
     this.sync();
+    this.play?.emit("pick", n);
   }
 
   /** Tier 2: pour one whole batch (a of A and b of B) and count it. */
@@ -310,6 +315,7 @@ class RatioMixer extends EduWonderEngine {
     this.particles.emit(530, 90, 8, 120, 5);
     this.synth.lock();
     this.sync();
+    this.play?.emit("batch");
   }
 
   /** Tier 2: deal the logged units fairly into one cup per cycle. */
@@ -325,6 +331,7 @@ class RatioMixer extends EduWonderEngine {
     this.left4 -= share * c;
     this.synth.lock();
     this.sync();
+    this.play?.emit("deal");
   }
 
   /** Tier 2 compare: add a batch to one mixer; when both hold the same A, sync the dial. */
@@ -337,6 +344,7 @@ class RatioMixer extends EduWonderEngine {
     if (A1 > 0 && A1 === this.batches2 * q.a2) this.commonDial.set(A1);
     this.synth.lock();
     this.sync();
+    this.play?.emit("batch", m);
   }
 
   /** Tier 2 convert: push one group of input units through the gears. */
@@ -348,6 +356,7 @@ class RatioMixer extends EduWonderEngine {
     this.f[F_GEAR] += 0.6;
     this.synth.lock();
     this.sync();
+    this.play?.emit("feed");
   }
 
   clearHands() {
@@ -364,6 +373,7 @@ class RatioMixer extends EduWonderEngine {
   run(heft) {
     this.f[F_PUMP] = this.reducedMotion ? 0.2 : 1.2;
     this.synth.impact(heft);
+    this.play?.emit("run");
     // Enzyme spray at the inlets, emitted once per run (never per frame).
     if (this.mode === "equiv") {
       this.particles.emit(440, 320, 14, 120, 0, 0, 0.6, 0.6);

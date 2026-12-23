@@ -11,6 +11,7 @@
 
 import { EduWonderEngine, define } from "../core/engine.js";
 import { decText } from "../core/math.js";
+import { playStage } from "../core/stage3d.js";
 import { ParticlePool } from "../core/particles.js";
 import { SpringBank } from "../core/spring.js";
 import {
@@ -27,6 +28,7 @@ import {
   thouText,
 } from "./math.js";
 import { BOTTOM, CH, CW, CX, CY, drawScene, initLayers, S_CAP, S_LEVEL, S_VALVE, SPRINGS } from "./render.js";
+import { createArena } from "./arena.js";
 import { STRINGS } from "./strings.js";
 
 class PercentCylinder extends EduWonderEngine {
@@ -38,6 +40,8 @@ class PercentCylinder extends EduWonderEngine {
   };
 
   static strings = STRINGS;
+
+  static play3d = playStage(createArena, { fov: 30 });
 
   initWorld() {
     initLayers();
@@ -208,6 +212,7 @@ class PercentCylinder extends EduWonderEngine {
     this.particles.emit(623, BOTTOM - (CH * total) / 100, 6, 90, 4);
     this.synth.lock();
     this.sync();
+    this.play?.emit("block", total);
   }
 
   clearBlocks() {
@@ -310,6 +315,7 @@ class PercentCylinder extends EduWonderEngine {
     this.springs.setTarget(S_LEVEL, f);
     this.springs.impulse(S_VALVE, 6);
     this.synth.impact(Math.min(1, f));
+    this.play?.emit("pour", f);
     this.particles.emit(CX + CW / 2, BOTTOM - 10, 16, 140, 1);
     // Overfilled: the surplus spills over both lips once, at pour time.
     if (f > 1) {
