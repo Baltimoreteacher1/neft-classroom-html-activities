@@ -5,6 +5,7 @@
 // re-render, roving arrow-key focus, number keys for choices, in-run resume, the finish screen, and the
 // single path to onResult. No timers that punish, no links out of the game.
 import { emptySupports } from "../contract.js";
+import { focusGameChallenge, isGameAdvance } from "../../keep-in-view.js";
 import { missionMapHTML } from "../../games/mission-guide.js";
 import { vocabScene } from "./mission-scenes.js";
 import { rngFor } from "../rng.js";
@@ -489,7 +490,13 @@ export function mountGame(root, opts, spec) {
     }
     if (finished || !state) return;
     fxArm = true;
-    act(await spec.click(t, state, env, ev));
+    const advancing = isGameAdvance(t) || Boolean(t.closest('[data-fk="next"]'));
+    const result = await spec.click(t, state, env, ev);
+    act(result);
+    if (advancing && result) {
+      const body = root.querySelector(".vag-body");
+      focusGameChallenge(body?.querySelector(".vag-fin-h, h2, h3") || body);
+    }
   }
 
   async function onKey(ev) {

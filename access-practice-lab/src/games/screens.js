@@ -194,11 +194,11 @@ export function doneHTML({ g, I, band, session, awards, next, suggestion, pathNe
   const row = (a, b) => html`<div class="gs-stat"><dt>${a}</dt><dd>${b}</dd></div>`;
   const nextBtn = pathNext
     ? html`<a class="btn btn-primary btn-big" href="${BASE}/games/${pathNext}?grades=${band}${next.pathQuery}">${icon("arrow-right")}${I.T("Next game in this path: ", "Siguiente juego del recorrido: ")}${pair(I, GAME[pathNext].title)}</a>`
-    : suggestion?.kind === "up"
-      ? html`<button type="button" class="btn btn-primary btn-big" data-g-again="${suggestion.to}">${icon("sparkle")}${I.T("Play again in ", "Jugar otra vez en modo ")}${pair(I, supName(g, suggestion.to))}</button>`
+    : next.pathQuery
+      ? html`<a class="btn btn-primary btn-big" href="${BASE}/games?grades=${band}">${icon("check")}${I.T("Finish path and return to games", "Terminar recorrido y volver a los juegos")}</a>`
       : recommended
         ? html`<a class="btn btn-primary btn-big" href="${BASE}/games/${recommended}?grades=${band}">${icon("arrow-right")}${I.T("Try next: ", "Prueba después: ")}${pair(I, GAME[recommended].title)}</a>`
-        : html`<button type="button" class="btn btn-primary btn-big" data-g-again="${session.support}">${icon("replay")}${I.T("Play again", "Jugar otra vez")}</button>`;
+        : html`<a class="btn btn-primary btn-big" href="${BASE}/games?grades=${band}">${I.T("Choose another game", "Elegir otro juego")}</a>`;
   return html`<div class="gs gs-${g.id} gs-band-${band}" data-game="${g.id}" data-phase="done" data-fsm-state="${FSM_STATES.ROUND_SUMMARY}">
     <section class="gs-done">
       <div class="gs-done-art">${scene(g.art, band)}<div class="gs-start-guide">${mascot(band === "6-8" ? "juno" : "pip", band, "cheer", 104)}</div></div>
@@ -219,6 +219,7 @@ export function doneHTML({ g, I, band, session, awards, next, suggestion, pathNe
         ${suggestion?.kind === "up" ? html`<p class="gs-suggest">${I.T("You did this with little help. When you are ready for more independence, try ", "Lo hiciste con poca ayuda. Cuando quieras más independencia, prueba el modo ")}<strong>${pair(I, supName(g, suggestion.to))}</strong>.</p>` : suggestion?.kind === "down" ? html`<p class="gs-suggest">${I.T("This was a stretch. More support is fine: try ", "Este fue un reto. Más apoyo está bien: prueba el modo ")}<strong>${pair(I, supName(g, suggestion.to))}</strong>.</p>` : ""}
         ${weakSpots.length ? html`<div class="gs-weak-callout panel"><p><strong>${icon("sparkle")}${I.T(`You have ${weakSpots.length} item${weakSpots.length === 1 ? "" : "s"} in your Weak-Spot queue.`, `Tienes ${weakSpots.length} elemento${weakSpots.length === 1 ? "" : "s"} en tu cola de puntos débiles.`)}</strong> ${I.T("Replay just the tricky ones to lock in your revision.", "Repite solo los más difíciles para afianzar tu revisión.")}</p><button type="button" class="btn btn-primary" data-g-weak-replay>${icon("replay")}${I.T("Launch Weak-Spot Replay", "Iniciar repaso de puntos débiles")}</button></div>` : ""}
         <div class="gs-actions">${nextBtn}
+          ${suggestion?.kind === "up" ? html`<button type="button" class="btn" data-g-again="${suggestion.to}">${icon("sparkle")}${I.T("Try more independence", "Probar con más independencia")}</button>` : ""}
           <button type="button" class="btn" data-g-again="${session.support}">${icon("replay")}${I.T("Replay with new rounds", "Repetir con rondas nuevas")}</button>
           <a class="btn" href="${BASE}/games?grades=${band}">${I.T("All games", "Todos los juegos")}</a>
           <a class="btn" href="${BASE}/passport?grades=${band}">${icon("passport")}${I.T("My Passport", "Mi Pasaporte")}</a>

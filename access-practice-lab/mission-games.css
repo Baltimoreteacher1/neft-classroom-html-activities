@@ -143,3 +143,130 @@
   border-inline-start: 4px solid #27678a;
   padding-inline-start: .65rem;
 }
+
+/* Keep the return link and language controls available while giving the game room. */
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"]
+  :is(.top-aud, .grade-select, .lab-search-btn, .lab-read-btn, .lab-comfort-btn, .lab-utilities, #tlpControlBar, #labSectionBar) {
+  display: none !important;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-main {
+  padding-block-start: .65rem;
+}
+.game-tools-disclosure {
+  margin-block: 0 .6rem;
+  border: 1px solid #b5c9d6;
+  border-radius: 10px;
+  background: #f4f8fb;
+  color: #17344b;
+}
+.game-tools-disclosure > summary {
+  min-block-size: 44px;
+  padding: .65rem .85rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.game-tools-disclosure > summary:focus-visible {
+  outline: 3px solid #175b83;
+  outline-offset: 2px;
+}
+.game-tools-disclosure .my-level-strip { margin: 0; border: 0; }
+:is(.gs-stage, .gs-transfer h1, .gs-done-copy h1, #lgStepH, #lgDoneH, .vag-body, .vag-fin-h) {
+  scroll-margin-block-start: calc(var(--lab-top-h, 0px) + .75rem);
+}
+:is(.gs-stage, .vag-body):focus { outline: none; }
+@media (max-width: 900px) {
+  .gs, .gs > *, .gs :is(.gs-start-copy, .gs-done-copy, .gs-brief, .gs-stage, .lh-left, .lh-right, .gs-hud-metrics, .gs-hud-controls) {
+    min-inline-size: 0;
+  }
+  .gs > .gs-hud {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: .35rem;
+    padding: .45rem .6rem;
+  }
+  .gs-hud-metrics, .gs-hud-controls {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: .3rem;
+  }
+  .gs-hud-pill { min-block-size: 1.8rem; padding: .15rem .45rem; }
+  .gs-hud-btn { min-block-size: 44px; padding: .25rem .55rem; }
+  .gs > .lh { padding: .5rem .6rem; gap: .4rem; }
+  .gs > .lh .lh-right {
+    flex-wrap: wrap;
+    overflow: visible;
+    max-inline-size: 100%;
+    padding: 0;
+  }
+  .gs > .lh .lh-right > * { flex: 0 1 auto; min-inline-size: 0; }
+  .gs-brief { padding: .65rem .8rem; gap: .35rem; }
+  .gs-brief .gs-goal { font-size: 1rem; }
+  .gs-brief .gs-goal strong { display: inline; }
+  .gs-start, .gs-done { grid-template-columns: minmax(0, 1fr); }
+  .gs-start-copy { order: -1; }
+  .gs-start-art, .gs-done-art { position: static; }
+  .gs-start-art { max-block-size: 10rem; }
+  .gs-stage { padding-inline: .75rem; }
+  .gs-actions { flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+  body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-main {
+    padding-inline: .65rem;
+  }
+  .gs > .gs-hud { border-radius: 10px 10px 0 0; }
+  .gs-hud-metrics, .gs-hud-controls { inline-size: 100%; }
+  .gs-hud-controls > button { flex: 1 1 auto; justify-content: center; }
+  .gs > .lh .lh-right { inline-size: 100%; }
+  .gs > .lh .lh-tiers { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: .25rem; }
+  .gs > .lh .lh-tiers button { flex: 1 1 5rem; min-block-size: 44px; }
+  .gs > .lh .lh-left { flex-wrap: wrap; }
+  .gs .gs-actions > :is(a, button) { flex: 1 1 100%; justify-content: center; min-block-size: 48px; }
+  .gs .gs-start-copy, .gs .gs-done-copy { padding: .8rem; }
+  .gs .gs-stage { padding-inline: .65rem; overflow-wrap: anywhere; }
+  .gs :is(img, svg, canvas) { max-inline-size: 100%; }
+  .gs .gs-top { gap: .25rem; }
+  .gs .gs-top-right { width: auto; }
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .top-places {
+  display: none !important;
+}
+@media (max-width: 600px) {
+  body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top {
+    flex-wrap: nowrap;
+    min-block-size: 56px;
+    padding-block: .25rem;
+  }
+  body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-tools {
+    flex: 0 1 auto;
+  }
+  .gs-start-wrap > .crumbs ol { gap: .25rem; flex-wrap: wrap; }
+  .gs-start-wrap .gs-start { padding: .65rem; gap: .65rem; }
+  .gs-start-wrap .gs-start-opts { padding: .5rem; }
+  .gs-start-wrap .gs-start-art { display: none; }
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top .lab-brand {
+  flex: 0 0 auto;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top .lab-tools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top .lang-switch {
+  margin-inline-start: 0;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top {
+  overflow: clip;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  inline-size: 100%;
+  pointer-events: none;
+}
