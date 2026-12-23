@@ -127,6 +127,8 @@ If `node_modules` is missing, run `npm ci` first.
 
 ## Hard Constraints
 
+- thelanguagepage.com is built and shipped only from `~/thelanguagepage` (`npm run ship` there), since the repo split of 2026-12-17. Never deploy the `thelanguagepage` Pages project from this repo or its worktrees: an upload from here replaces the live Language Page with this repo's stale copy (happened 2026-12-23). Language Page changes belong in that repo.
+
 - **Deployment (as of 2026-06-08): push to `main` is the SINGLE deploy path.**
   The `neft-classroom-html-activities` Pages project (serving `eduwonderlab.com`)
   has Cloudflare Git integration **enabled** — production branch `main`, preview

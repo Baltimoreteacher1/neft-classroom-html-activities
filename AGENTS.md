@@ -156,6 +156,7 @@ When integrating an AI Studio export or another generated learning prototype, ex
 - Keep Vite copy rules aligned with standalone activity folders and lesson generated assets.
 - Do not commit secrets or print environment values.
 - Do not run `npm run deploy`, `wrangler deploy`, or `wrangler pages deploy` without explicit request.
+- thelanguagepage.com is built and shipped only from `~/thelanguagepage` (`npm run ship` there), since the repo split of 2026-12-17. Never deploy the `thelanguagepage` Pages project from this repo or its worktrees: an upload from here replaces the live Language Page with this repo's stale copy (happened 2026-12-23). Language Page changes belong in that repo.
 - Do not bypass the production deploy guard. `ALLOW_DEPLOY=1` is set only when Joel asks to deploy in the current prompt; the words deploy, ship, release or push live are that request.
 - Do not add dependencies unless clearly justified and approved.
 
