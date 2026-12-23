@@ -1,5 +1,6 @@
 // Mystery Picture: solve a tile's problem to clear the fog from one piece of a hidden picture.
 // The learner types every answer. A step is available on request and never includes the answer.
+import { answerInputMode } from "./arcade-shared.js";
 import { feedbackAction, feedbackNoteHtml, phaseFor } from "./feedback-host.js";
 import { validateAnswer } from "./problem-bank.js";
 import { SCENES } from "./scenes.js";
@@ -51,7 +52,7 @@ export function playPicture(host, { grade, stop, scene, calm, finish, onFact }) 
       ${canSpeak() ? `<button type="button" class="tr-tool" data-gm-read>${t("Read to me")}</button>` : ""}
       <div class="tr-answer">
         <label class="tr-sr" for="gm-input">${t("Your answer")}</label>
-        <input id="gm-input" class="tr-input" inputmode="${grade >= 6 ? "text" : "numeric"}" spellcheck="false" aria-describedby="gm-q" />
+        <input id="gm-input" class="tr-input" inputmode="${answerInputMode(item, grade)}" spellcheck="false" aria-describedby="gm-q" />
         <button type="submit" class="tr-check">${t("Clear tile")}</button>
       </div>
       ${feedbackNoteHtml(esc(note), fb)}

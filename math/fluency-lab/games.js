@@ -426,7 +426,7 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
     }
     const info = GAMES.find((entry) => entry.id === game);
     const coinsEarned = Math.max(0, Math.floor(stars));
-    if (rewards.masteryMode) {
+    if (rewards.masteryMode && stars > 0) {
       stars = Math.max(stars, 3);
       line = `${line} · ${t("Deep Thinker Mode: Solved with persistence & strategy! 🌟")}`;
     }

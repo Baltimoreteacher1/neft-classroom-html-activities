@@ -44,6 +44,7 @@ export function playMake(host, { grade, calm, finish, onFact }) {
   let nope = null;
   let found = [];
   let wrong = 0;
+  let roundWrong = 0; // evidence is per round: an earlier round's slip must not mark later facts as missed
   let settled = false;
   let fb = null; // shared feedback panel state
 
@@ -59,6 +60,7 @@ export function playMake(host, { grade, calm, finish, onFact }) {
     nope = null;
     found = [];
     settled = false;
+    roundWrong = 0;
     fb = null;
     render();
   }
@@ -97,11 +99,11 @@ export function playMake(host, { grade, calm, finish, onFact }) {
       return;
     }
     const [a, b] = [board.tiles[chosen], board.tiles[i]];
-    const factItem = { question: `${a} ${board.op} ${b} = ?`, answers: [String(board.target)], generator: "fact" };
+    const factItem = { question: `${a} ${board.op} ${b} = ?`, answers: [String(combine(board.op, a, b))], generator: "fact" };
     if (combine(board.op, a, b) === board.target) {
       used.add(chosen).add(i);
       found = [...found, `${a} ${board.op} ${b} = ${board.target}`];
-      onFact?.(factItem, wrong === 0);
+      onFact?.(factItem, roundWrong === 0);
       chosen = null;
       nope = null;
       settled = !anyLeft();
@@ -113,6 +115,7 @@ export function playMake(host, { grade, calm, finish, onFact }) {
       return;
     }
     wrong += 1;
+    roundWrong += 1;
     nope = i;
     fb = { phase: phaseFor("make", "miss"), ctx: { submitted: `${a} ${board.op} ${b}` } };
     onFact?.(factItem, false);

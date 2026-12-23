@@ -187,6 +187,7 @@ registerFamily({
       if (ds[place] === 0) return this.make(rng, { grade, level });
       const names = ["ones", "tens", "hundreds", "thousands"];
       const namesEs = ["unidades", "decenas", "centenas", "millares"];
+      const oneEs = ["unidad", "decena", "centena", "millar"];
       return numeric({
         id: `nq:pv:${n}:${place}`,
         concept: "place-value",
@@ -219,7 +220,7 @@ registerFamily({
           ),
           T(
             `The ${names[place]} place is worth ${10 ** place} each.`,
-            `Cada ${namesEs[place].replace(/s$/, "")} vale ${10 ** place}.`,
+            `Cada ${oneEs[place]} vale ${10 ** place}.`,
           ),
         ],
         repr: { model: "baseTen", params: { value: Math.min(999, n % 1000) } },
@@ -538,7 +539,8 @@ registerFamily({
     if (type === "equiv") {
       const d = rng.pick([2, 3, 4, 5]);
       const n = rng.int(1, d - 1);
-      const k = rng.pick(level === 2 ? [3, 4, 5] : [2, 3]);
+      // ×5 cannot be made with the "cut every part" buttons (and 25ths not at all), so stop at ×4.
+      const k = rng.pick(level === 2 ? [3, 4] : [2, 3]);
       if (d * k > 48) return this.make(rng, { grade, level });
       return build({
         id: `ff:equiv:${n}/${d}x${k}`,
@@ -1128,8 +1130,8 @@ registerFamily({
       ],
       hints: [
         T(
-          "Multiply 3 × 4 first, ignoring the points.",
-          "Multiplica primero los números sin los puntos.",
+          `Multiply ${r1} × ${c1} first, ignoring the points.`,
+          `Multiplica primero ${r1} × ${c1}, sin los puntos.`,
         ),
         T(
           "Tenths times tenths gives hundredths.",

@@ -1,6 +1,7 @@
 // Team Relay (inspired by team modes in live class games): two to four teams share one screen and take turns on one
 // problem each. Teams talk it over, one answer is typed per turn. Untimed and cooperative: the class earns the stars
 // together, and a team answer is not one learner's evidence, so it never writes to the personal fact chart.
+import { answerInputMode } from "./arcade-shared.js";
 import { feedbackAction, feedbackNoteHtml, phaseFor } from "./feedback-host.js";
 import { answerText, gameProblems } from "./game-pool.js";
 import { t } from "./i18n.js";
@@ -112,7 +113,7 @@ export function playTeamRelay(host, { grade, stop, calm, finish }) {
       ${scoreboard(current)}
       <p class="team-turn" role="status" style="--team:${team.color}"><span aria-hidden="true">${team.symbol}</span> ${t("{team}, it is your turn.", { team: t(team.name) })}</p>
       <form class="gm-ask-form" autocomplete="off"><p class="gm-q" id="gm-q">${mathText(card.question)}</p>${canSpeak() ? `<button type="button" class="tr-tool" data-gm-read>${t("Read to me")}</button>` : ""}
-        <div class="tr-answer"><label class="tr-sr" for="gm-input">${t("Your answer")}</label><input id="gm-input" class="tr-input" inputmode="${card.kind === "number" ? "decimal" : "text"}" spellcheck="false" aria-describedby="gm-q" value="${esc(shown)}"${solved ? " disabled" : ""} /><button type="submit" class="tr-check"${solved ? " disabled" : ""}>${t("Check")}</button></div>
+        <div class="tr-answer"><label class="tr-sr" for="gm-input">${t("Your answer")}</label><input id="gm-input" class="tr-input" inputmode="${answerInputMode(card, grade)}" spellcheck="false" aria-describedby="gm-q" value="${esc(shown)}"${solved ? " disabled" : ""} /><button type="submit" class="tr-check"${solved ? " disabled" : ""}>${t("Check")}</button></div>
         ${steps.length && tries && !solved ? stepsBlock(steps, Math.max(1, peek), { id: "gm-steps", cap: peekCap(card) }) : ""}</form>
       ${feedbackNoteHtml(esc(note), fb)}</div>`;
     if (solved) host.querySelector("[data-gm-next]")?.focus();

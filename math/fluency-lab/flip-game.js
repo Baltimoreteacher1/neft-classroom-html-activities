@@ -1,5 +1,6 @@
 // Tricky Facts: flash cards built from facts and problems the learner missed lately. The learner types the answer;
 // a right answer retires the card, a wrong one shows steps up to (not including) the answer step, then they try again.
+import { answerInputMode } from "./arcade-shared.js";
 import { clearMiss, loadTrail, recordFact, saveTrail } from "./fact-trail.js";
 import { feedbackAction, feedbackNoteHtml, phaseFor } from "./feedback-host.js";
 import { shuffle } from "./game-pool.js";
@@ -42,7 +43,7 @@ export function playFlip(host, { grade, calm, finish }) {
     host.innerHTML = `<div class="gm-play gm-flip">
       <div class="gm-bar"><button type="button" class="tr-back" data-gm-menu>${t("← Games")}</button><b>${t("Tricky Facts")}</b><span>${t("Card {a} of {b}", { a: at + 1, b: deck.length })}</span></div>
       <form class="gm-ask-form" autocomplete="off"><p class="gm-q" id="gm-q">${mathText(card.question)}</p>${canSpeak() ? `<button type="button" class="tr-tool" data-gm-read>${t("Read to me")}</button>` : ""}
-        <div class="tr-answer"><label class="tr-sr" for="gm-input">${t("Your answer")}</label><input id="gm-input" class="tr-input" inputmode="${card.kind === "number" ? "decimal" : "text"}" spellcheck="false" aria-describedby="gm-q" value="${esc(shown)}"${solved ? " disabled" : ""} /><button type="submit" class="tr-check"${solved ? " disabled" : ""}>${t("Check")}</button></div>
+        <div class="tr-answer"><label class="tr-sr" for="gm-input">${t("Your answer")}</label><input id="gm-input" class="tr-input" inputmode="${answerInputMode(card, grade)}" spellcheck="false" aria-describedby="gm-q" value="${esc(shown)}"${solved ? " disabled" : ""} /><button type="submit" class="tr-check"${solved ? " disabled" : ""}>${t("Check")}</button></div>
         ${steps.length && tries && !solved ? stepsBlock(steps, Math.max(1, peek), { id: "gm-steps", cap: peekCap(card) }) : ""}
         ${steps.length > 0 && !tries && !solved ? `<button type="button" class="tr-tool" data-gm-peek>${t("Show a step")}</button>` : ""}
         ${solved ? "" : `<button type="button" class="tr-link" data-skip>${t("Keep this card for later")}</button>`}</form>

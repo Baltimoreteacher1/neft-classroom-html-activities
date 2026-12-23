@@ -1,5 +1,6 @@
 // Game families 6-10: Equation Balance, Graph Explorer, Geometry Builder, Data Detective, Math Strategy Tournament.
 import { ALL_SKILLS, generateProblem, seededRandom } from "../problem-bank.js";
+import { questionEs } from "../question-es.js";
 import { bi, seeded } from "./engine-core.js";
 import {
   build,
@@ -450,7 +451,7 @@ registerFamily({
     }
     if (type === "words") {
       return choice(rng, {
-        id: `gb:words:${rng.int(1, 999)}`,
+        id: "gb:words", // one fixed question: a random id let it repeat within a game
         concept: "area-vs-perimeter",
         skill: "3:perimeter",
         level,
@@ -694,7 +695,7 @@ registerFamily({
             `Add one dot so the mean of the data becomes ${T0}.`,
             `Agrega un punto para que la media de los datos sea ${T0}.`,
           ),
-          goal: (e) => e.derive().facts.mean.eq(R(T0)),
+          goal: (e) => Boolean(e.derive().facts.mean?.eq(R(T0))),
           solution: [{ type: "add", value: v }],
           hints: [
             T(
@@ -984,6 +985,7 @@ registerFamily({
       const answer = parseRational(String(problem.answers[0]));
       if (!answer || problem.kind === "choice") continue;
       const key = `${skill.grade}:${skill.id}`;
+      const asEs = questionEs(problem) || problem.question;
       const modelIds = buildGraph().nodes.get(key).models;
       const good = modelIds[0];
       const others = shuffle(
@@ -1018,7 +1020,7 @@ registerFamily({
           level,
           prompt: T(
             `Problem: ${problem.question}. Which model would help you think about it?`,
-            `Problema: ${problem.question}. ¿Qué modelo te ayudaría a pensarlo?`,
+            `Problema: ${asEs} ¿Qué modelo te ayudaría a pensarlo?`,
           ),
           options,
           hints: [
@@ -1051,7 +1053,7 @@ registerFamily({
         skill: key,
         level,
         simplified: problem.kind === "fraction",
-        prompt: T(problem.question),
+        prompt: T(problem.question, asEs),
         answer,
         hints: [
           T(

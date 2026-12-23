@@ -67,7 +67,7 @@ export function playDuel(host, { grade, stop = ALL_STOPS, calm, finish, onFact }
   function begin(creatureId) {
     battle = newBattle(duel, creatureId, { calm });
     if (!battle) return renderMap(t("Calm the earlier creatures first."));
-    ui = { duel, battle, spell: ui?.spell || "spark", seen: [] };
+    ui = { grade, duel, battle, spell: ui?.spell || "spark", seen: [] };
     dealCard();
     renderBattle();
   }

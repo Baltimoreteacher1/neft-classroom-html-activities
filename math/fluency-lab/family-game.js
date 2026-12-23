@@ -50,6 +50,7 @@ export function playFamily(host, { grade, calm, finish, onFact }) {
   let chosen = null;
   let verdict = null;
   let wrong = 0;
+  let roundWrong = 0; // evidence is per family; stars still count every wrong equation
   let settled = false;
   let fb = null; // shared feedback panel state
   const frames = FRAMES(op);
@@ -60,6 +61,7 @@ export function playFamily(host, { grade, calm, finish, onFact }) {
     chosen = null;
     verdict = null;
     settled = false;
+    roundWrong = 0;
     fb = null;
     render();
   }
@@ -101,11 +103,12 @@ export function playFamily(host, { grade, calm, finish, onFact }) {
     settled = result.every(Boolean);
     const failures = result.filter((ok, f) => !ok && slots[f].some((x) => x != null)).length;
     wrong += failures;
+    roundWrong += failures;
     if (failures > 0) {
       onFact?.({ question: `${numbers[0]} ${op} ${numbers[1]} = ?`, answers: [String(numbers[2])], generator: "fact" }, false);
     }
     if (settled) {
-      onFact?.({ question: `${numbers[0]} ${op} ${numbers[1]} = ?`, answers: [String(numbers[2])], generator: "fact" }, wrong === 0);
+      onFact?.({ question: `${numbers[0]} ${op} ${numbers[1]} = ?`, answers: [String(numbers[2])], generator: "fact" }, roundWrong === 0);
       fb = { phase: phaseFor("family", "right"), ctx: { next: round + 1 >= total ? t("See results") : t("Next round") } };
     } else {
       // What they built, never the numbers that belong: only equations that are completely filled in are listed.

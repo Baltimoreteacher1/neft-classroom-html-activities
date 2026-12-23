@@ -68,7 +68,9 @@ export function playNumberQuest(container, { grade, finish, onEvidence = () => {
     game.state.locked = false;
     game.state.roundMissed = false;
     game.state.roundHinted = false;
-    const target = grade >= 6 ? randomInt(-4, 3) * 10 + randomInt(1, 9) : grade === 0 ? randomInt(0, 10) : grade === 1 ? randomInt(1, 19) : randomInt(1, 9) * 10 + randomInt(1, 9);
+    // A number ending in 5 is the same distance from both tens, so "which ten is closer?" never asks it.
+    const ones = () => [1, 2, 3, 4, 6, 7, 8, 9][randomInt(0, 7)];
+    const target = grade >= 6 ? randomInt(-4, 3) * 10 + ones() : grade === 0 ? randomInt(0, 10) : grade === 1 ? randomInt(0, 1) * 10 + ones() : randomInt(1, 9) * 10 + ones();
     challenge = { target, ones: target - Math.floor(target / 10) * 10 };
     position = (minimum + maximum) / 2;
     benchmark = null;
@@ -104,7 +106,7 @@ export function playNumberQuest(container, { grade, finish, onEvidence = () => {
     if (game.state.locked) return;
     if (!Number.isInteger(benchmark) && grade !== 0) { game.feedback("empty", t("Choose which ten is closer, then check your model.")); return; }
     const nearest = challenge.ones < 5 ? challenge.target - challenge.ones : challenge.target + (10 - challenge.ones);
-    const placed = Math.abs(position - challenge.target) <= 1;
+    const placed = Math.abs(position - challenge.target) <= (grade === 0 ? 0 : 1);
     if (placed && (grade === 0 || benchmark === nearest)) { game.state.firstTry += game.state.roundMissed || game.state.roundHinted ? 0 : 1; game.state.locked = true; game.record(true, !game.state.roundMissed && !game.state.roundHinted); game.feedback("right", grade === 0 ? t("You planted {target} seeds. Your marker matches the quantity.", { target: challenge.target }) : t("You placed {target} near {near}. It is {distance} away from {near}, so that is the closer ten.", { target: challenge.target, near: nearest, distance: Math.abs(challenge.target - nearest) }), { expected: grade === 0 ? String(challenge.target) : `${challenge.target} ≈ ${nearest}` }); }
     else { game.state.misses += 1; game.state.roundMissed = true; game.record(false, !game.state.roundHinted); game.feedback("miss", !placed ? t(grade === 0 ? "Your marker is at {point}. Move it to {target} to plant the seeds." : "Your marker is at {point}. Move it closer to {target}, then compare the distances.", { point: Math.round(position), target: challenge.target }) : t("The point is close. Compare {target} to {lower} and {upper}.", { target: challenge.target, lower: Math.floor(challenge.target / 10) * 10, upper: Math.floor(challenge.target / 10) * 10 + 10 }), { submitted: grade === 0 ? String(Math.round(position)) : `${Math.round(position)}, ${benchmark}` }); }
   };

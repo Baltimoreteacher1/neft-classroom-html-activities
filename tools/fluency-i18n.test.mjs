@@ -210,6 +210,9 @@ for (const key of [
   "Number Quest",
   "Array Architect",
   "Number Garden",
+  // Problem-bank hints the Game Room shows with t(item.hint).
+  "Multiply the sizes first. Then choose the sign.",
+  "Use a number line. Watch which way you move.",
   "Grade {n} · {name}",
   "Find the two tens around {target}. Compare how far the target is from each one.",
   "Your marker is at {point}. Move it closer to {target}, then compare the distances.",

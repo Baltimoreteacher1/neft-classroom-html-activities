@@ -1,4 +1,5 @@
 // Spell Duel screens: the map (zones, quests, pets) and a duel in progress. Markup only; duel-game.js owns the state.
+import { answerInputMode } from "./arcade-shared.js";
 import { EGG_COST, PETS, PET_STAGES, SPELLS, ZONES } from "./duel-data.js";
 import {
   creatureOpen,
@@ -102,7 +103,7 @@ export function battleHtml(ui) {
       <p class="gm-note">${t("Energy {a} of {b}", { a: battle.energy, b: battle.max })} · ${t("Round {a} of {b}", { a: Math.min(battle.round + 1, battle.limit), b: battle.limit })}${pet ? ` · <span aria-hidden="true">${petIcon(pet, duel.pets[pet.id])}</span> ${t(pet.name)}` : ""}</p></div>
     <div class="dl-spells" role="group" aria-label="${t("Choose a spell")}">${spellButtons(creature, spell)}</div>
     <form class="gm-ask-form" autocomplete="off"><p class="gm-q" id="gm-q">${mathText(card.question)}</p>${canSpeak() ? `<button type="button" class="tr-tool" data-gm-read>${t("Read to me")}</button>` : ""}
-      <div class="tr-answer"><label class="tr-sr" for="gm-input">${t("Your answer")}</label><input id="gm-input" class="tr-input" inputmode="${card.kind === "number" ? "decimal" : "text"}" spellcheck="false" aria-describedby="gm-q" value="${esc(shown)}"${solved ? " disabled" : ""} /><button type="submit" class="tr-check"${solved ? " disabled" : ""}>${t("Cast spell")}</button></div>
+      <div class="tr-answer"><label class="tr-sr" for="gm-input">${t("Your answer")}</label><input id="gm-input" class="tr-input" inputmode="${answerInputMode(card, ui.grade)}" spellcheck="false" aria-describedby="gm-q" value="${esc(shown)}"${solved ? " disabled" : ""} /><button type="submit" class="tr-check"${solved ? " disabled" : ""}>${t("Cast spell")}</button></div>
       ${steps}</form>
     ${feedbackNoteHtml(esc(note), fb)}</div>`;
 }

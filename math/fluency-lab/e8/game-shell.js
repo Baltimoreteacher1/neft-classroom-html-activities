@@ -38,6 +38,7 @@ export function playFamily(
     container.querySelector("[data-e8gm-resume]").onclick = () => {
       try {
         session = GameSession.restore(saved);
+        reported = session.evidence.length; // already reported before the game was saved
         session.options = { ...session.options, ...prefs };
         session.status = "playing";
         session.load();
@@ -210,12 +211,12 @@ export function playFamily(
       ?.addEventListener("click", () =>
         submit(container.querySelector("#e8gm-ans").value),
       );
-    container
-      .querySelector("#e8gm-ans")
-      ?.addEventListener(
-        "keydown",
-        (e) => e.key === "Enter" && submit(e.target.value),
-      );
+    container.querySelector("#e8gm-ans")?.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      // Focus moves to Next while the key is still down; without this the same Enter presses it.
+      e.preventDefault();
+      submit(e.target.value);
+    });
     container
       .querySelectorAll("[data-e8gm-choice]")
       .forEach((b) =>

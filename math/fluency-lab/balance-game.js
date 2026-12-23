@@ -18,7 +18,8 @@ export function balanceRound(grade, stop) {
   for (let tries = 0; tries < 600; tries += 1) {
     const item = gameProblem(grade, tries < 200 ? stop : ALL_STOPS);
     const total = answerOf(item);
-    if (!Number.isInteger(total) || total < 6 || total > 400) continue;
+    // Kindergarten sums stop at 5, so a floor of 6 would leave this game with no problem at all.
+    if (!Number.isInteger(total) || total < (grade === 0 ? 3 : 6) || total > 400) continue;
     const step = total > 40 ? 10 : total > 15 ? 5 : 1;
     const part = Math.max(step, Math.floor((total * 0.55) / step) * step);
     const missing = total - part;

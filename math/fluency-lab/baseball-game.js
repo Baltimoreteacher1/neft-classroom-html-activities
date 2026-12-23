@@ -85,7 +85,7 @@ export function playBaseball(host, { grade, stop, calm, finish, onFact }) {
     const solved = phase === "result";
     return `<p class="team-turn" style="--team:${PLAYERS[who].color}"><span aria-hidden="true">${PLAYERS[who].symbol}</span> ${t("{swing} swing", { swing: tierName(tier) })}</p>
       ${canSpeak() ? `<button type="button" class="tr-tool" data-gm-read>${t("Read to me")}</button>` : ""}
-      ${askFormHtml(card, { solved, shown, tries, peek })}
+      ${askFormHtml(card, { grade, solved, shown, tries, peek })}
       ${feedbackNoteHtml(esc(note), fb)}`;
   }
 
