@@ -30,6 +30,15 @@ export function completion(levels, completed) {
  */
 export const finishedAll = (levels, completed) => levels.every((l) => completed.includes(l.id));
 
+/**
+ * The lesson a finished level is filed under: the one the student launched from when the level practises it.
+ * Only the "finished" record moves. The score still reads the level's own lesson, because answers are tagged
+ * by the skill each desk practises, and a lesson can be a tag for misses only (Data Chase, 2-3).
+ * @param {{ lesson: string, lessons?: string[] }} level @param {string} launched
+ */
+export const finishedLesson = (level, launched) =>
+  level.lessons?.includes(launched) ? launched : level.lesson;
+
 /** How long the ending has the screen to itself. Pressing any button on it brings the code at once. */
 const ENDING_MS = 7000;
 /** The card on its way, if any. @type {{ delay: number } | null} */

@@ -420,18 +420,72 @@ assert.equal(usesInput(rules, fresh(), IN.UP), false);
   assert.match(css, /\n\.frame\{[^}]*overflow:clip/, "the stage cannot be scrolled by focus");
 }
 
-// A level that practises several lessons files its work under the lesson the student launched from.
+// Launched from a lesson a level also practises: "finished" is filed under it, and the score does not move.
 {
   globalThis.HTMLElement ??= class {};
   const { UniverseGame } = await import("../../math/games/universe/runtime/shell.js");
-  const level = Object.getOwnPropertyDescriptor(UniverseGame.prototype, "level").get;
-  const at = (lesson) => {
-    const levels = [{ id: "the-tip", lesson: "2-1", lessons: ["2-1", "2-2"] }];
-    return level.call({ lesson, levelIndex: 0, def: { levels } }).lesson;
+  const { finishedLesson, report } = await import("../../math/games/universe/runtime/report.js");
+  const { EvidenceLog } = await import("../../math/games/universe/runtime/evidence.js");
+  const { judge } = await import("../../math/games/universe/games/data-chase/rules.js");
+  const level = {
+    id: "the-outlier",
+    lesson: "2-10",
+    lessons: ["2-3", "2-8", "2-10"],
+    standard: "6.DS.6d",
   };
-  assert.equal(at("2-2"), "2-2", "launched from 2-2, the shared level is 2-2's work");
-  assert.equal(at("2-9"), "2-1", "a lesson the level does not cover changes nothing");
-  assert.equal(at(""), "2-1", "launched from the arcade, the level keeps its own lesson");
+  assert.equal(finishedLesson(level, "2-3"), "2-3");
+  assert.equal(
+    finishedLesson(level, "2-9"),
+    "2-10",
+    "a lesson the level does not cover changes nothing",
+  );
+  assert.equal(
+    finishedLesson(level, ""),
+    "2-10",
+    "launched from the arcade, the level keeps its own lesson",
+  );
+
+  const hadWindow = "window" in globalThis;
+  globalThis.window ??= {};
+  const values = [2, 3, 3, 4, 30];
+  const headline = (value) => judge(values, { type: "headline", measure: "median", value });
+  const scoreFrom23 = (answers) => {
+    const evidence = new EvidenceLog({ gameId: "data-chase" });
+    for (const v of answers) evidence.decision(level.id, v.lesson, v.mechanic, v.ok);
+    evidence.record({
+      level: level.id,
+      lesson: finishedLesson(level, "2-3"),
+      mechanic: "level",
+      strand: "completion",
+      ok: true,
+    });
+    // The real level lookup, so a change that re-files the whole level under 2-3 fails here.
+    const fields = {
+      lesson: "2-3",
+      evidence,
+      levelIndex: 0,
+      lang: "en",
+      def: { id: "data-chase", levels: [level] },
+      save: { completed: [level.id] },
+    };
+    const game = Object.create(
+      UniverseGame.prototype,
+      Object.fromEntries(Object.entries(fields).map(([k, value]) => [k, { value }])),
+    );
+    const { score, maxScore } = report(game);
+    return { score, maxScore };
+  };
+  assert.deepEqual(
+    scoreFrom23([headline(3)]),
+    { score: 1, maxScore: 1 },
+    "a perfect game from 2-3 is not a zero",
+  );
+  assert.deepEqual(
+    scoreFrom23([headline(9), headline(3)]),
+    { score: 1, maxScore: 1 },
+    "a miss then a right answer is not a zero",
+  );
+  if (!hadWindow) delete globalThis.window;
 }
 
 console.log("PASS universe runtime: timeline, multiverse, apprentice, evidence, language, layout");

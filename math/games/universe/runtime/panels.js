@@ -23,7 +23,7 @@ export function openTitle(g) {
     "div.row.center.levels",
     { role: "group", "aria-label": g.t("mapTitle") },
     g.def.levels.map((lv, i) => {
-      const open = i <= g.save.unlocked || lv.lesson === g.lesson;
+      const open = i <= g.save.unlocked || lv.lesson === g.lesson || lv.lessons?.includes(g.lesson);
       const done = g.save.completed.includes(lv.id);
       return el(
         "button",

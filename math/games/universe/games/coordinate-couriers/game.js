@@ -166,6 +166,12 @@ class CoordinateCouriers extends UniverseGame {
     this.relayout();
   }
 
+  /** Launched from 7-5, the first level is that lesson's: its evidence and its report say so. */
+  get level() {
+    const l = this.def.levels[this.levelIndex];
+    return l.lessons?.includes(this.lesson) ? { ...l, lesson: this.lesson } : l;
+  }
+
   // ---------- the shell, for a game that is one table ----------
   relayout() {
     super.relayout();

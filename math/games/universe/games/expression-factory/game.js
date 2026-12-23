@@ -7,7 +7,7 @@
 
 import { el, setView } from "../../runtime/chrome.js";
 import { define, UniverseGame } from "../../runtime/shell.js";
-import { createWorld, LEVELS, platesOf } from "./levels.js";
+import { createWorld, LEVELS, lessonOf, platesOf } from "./levels.js";
 import { KEYPAD, sceneLayout } from "./layout.js";
 import { machineText } from "./math.js";
 import { Stage } from "./render.js";
@@ -205,6 +205,11 @@ class ExpressionFactory extends UniverseGame {
   }
   createWorld(index, seed) {
     return createWorld(index, seed, { deal: this.dealOf(index, 0), launched: this.lesson });
+  }
+  /** The level, with the lesson it is evidence for on this launch (6-8 opens the 6-6 level). */
+  get level() {
+    const l = this.def.levels[this.levelIndex];
+    return { ...l, lesson: lessonOf(l, this.lesson) };
   }
   handle(e) {
     super.handle(e.type === "outcome" ? { ...e, lesson: this.level.lesson } : e);

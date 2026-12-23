@@ -45,7 +45,7 @@ import { grade } from "./light.js";
 import { setBakeScale, setLevelView } from "./materials.js";
 import { Multiverse } from "./multiverse.js";
 import * as panels from "./panels.js";
-import { report, showCodeNow } from "./report.js";
+import { report, showCodeNow, finishedLesson } from "./report.js";
 import {
   loadCompanion,
   loadGame,
@@ -350,13 +350,8 @@ export class UniverseGame extends HTMLElement {
     return this.subject.world;
   }
 
-  /**
-   * The level being played. One level can practise several lessons (`lessons`), so a launch from one of them
-   * files its evidence and report under that lesson, not the level's first.
-   */
   get level() {
-    const l = this.def.levels[this.levelIndex];
-    return l.lessons?.includes(this.lesson) ? { ...l, lesson: this.lesson } : l;
+    return this.def.levels[this.levelIndex];
   }
 
   startLevel(index, checkpoint = null) {
@@ -540,7 +535,7 @@ export class UniverseGame extends HTMLElement {
     const id = this.level.id;
     this.evidence.record({
       level: id,
-      lesson: this.level.lesson,
+      lesson: finishedLesson(this.level, this.lesson),
       mechanic: "level",
       strand: "completion",
       ok: true,
