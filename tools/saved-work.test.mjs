@@ -30,10 +30,15 @@ assert.equal(
 );
 const lessons = Object.values(map.lessons);
 const count = (key) => lessons.filter((l) => l[key]).length;
-assert.equal(map.order.length, 84);
+assert.equal(map.order.length, 72);
+assert.ok(
+  Object.values(map.lessons).every((l) => l.unit >= 2 && l.unit <= 9),
+  "Units 1 and 10 are held",
+);
+assert.equal(map.lessons["9-4"].nx, undefined, "nothing points past Unit 9");
 assert.deepEqual(
   ["st", "ms", "game", "lab", "books", "ch"].map(count),
-  [72, 72, 72, 84, 66, 72],
+  [72, 72, 72, 72, 66, 70],
   "studio, Math Studio, game, lab, story and chapter coverage",
 );
 for (const id of map.order) {
@@ -140,6 +145,54 @@ const resume = R.nextStep(map, id, W.forLesson(practising, map, id), {});
 assert.equal(resume.href, lesson.st[0]);
 assert.match(resume.why[0], /4 of 12 done/);
 
+/* what a student did not do is never counted: a visit, a hinted answer, a second version, one exit item */
+const surfacesOf = (data) => W.forLesson(storage(data), map, id);
+const msKey = `ewl:math-studio:v1:${id}`;
+assert.equal(
+  surfacesOf({ [msKey]: ms({ visited: ["properties", "practice", "apply"] }) }).length,
+  0,
+  "the studio saves a visit by itself; a visit is not work",
+);
+for (const over of [
+  { understand: { answer: "Three parts to two" } },
+  { apply: { responses: { a: "I compared the two mixes" } } },
+  { apply: { checks: { guide: { val: "4", correct: false } } } },
+  { explore: { checks: { x: { attempts: 1, result: "independent" } } } },
+])
+  assert.equal(surfacesOf({ [msKey]: ms(over) })[0]?.kind, "studio", JSON.stringify(over));
+assert.ok(lesson.rf > 1, "3-3 asks more than one exit question");
+const exitItems = (n) =>
+  Object.fromEntries(Array.from({ length: n }, (_, i) => [`exit${i}`, { result: "independent" }]));
+assert.equal(surfacesOf({ [msKey]: ms({ reflect: { items: exitItems(1) } }) })[0].finished, false);
+assert.equal(
+  surfacesOf({ [msKey]: ms({ reflect: { items: exitItems(lesson.rf) } }) })[0].finished,
+  true,
+);
+const [hinted] = surfacesOf({
+  [lesson.sk[0]]: {
+    solved1: solved(3),
+    att: { q0: 1 },
+    hints: { q1: 2 },
+    stats: { tries: 3, first: 2, hints: 2 },
+  },
+});
+assert.deepEqual([hinted.first, hinted.helped], [1, 2], "a hinted answer is not a first try");
+const [versions] = surfacesOf({
+  [lesson.sk[0]]: { solved1: solved(12), stats: { tries: 12, first: 12, hints: 0 } },
+  [`${lesson.sk[0]}_p1`]: { solved1: solved(1), stats: { tries: 1, first: 1, hints: 0 } },
+  neft_studio_passport_v1: passport([1, 12]),
+});
+assert.deepEqual(
+  [versions.done, versions.first, versions.finished],
+  [12, 12, true],
+  "the support version does not undo a finished studio",
+);
+const [missed] = surfacesOf({
+  [lesson.sk[0]]: { solved1: {}, stats: { tries: 1, first: 0, hints: 0 } },
+});
+assert.deepEqual([...W.progress(missed)], ["", ""], "a missed question is not reported as solved");
+assert.equal(W.finishedLabel({ kind: "game" })[0], "Level finished");
+
 const unit4 = map.lessons["4-2"];
 const [hand] = W.forLesson(
   storage({ [unit4.sk[0]]: { solved1: solved(2), solved2: {} } }),
@@ -192,7 +245,11 @@ assert.equal(next(id, [fin("lesson")]), `/math/studio/${id}/`);
 assert.equal(next(id, [fin("studio"), fin("practice")]), `/lessons/${id}/#reflect`);
 const last = map.order.filter((x) => map.lessons[x].unit === 3).at(-1);
 assert.equal(next(last, [fin("lesson"), fin("studio"), fin("practice")]), map.lessons[last].rv);
-assert.equal(next("1-1", [fin("lesson")]), "/math/lesson-path/1-2/", "no studio in Unit 1");
+assert.equal(
+  next("9-4", [fin("lesson"), fin("studio"), fin("practice")]),
+  map.lessons["9-4"].rv,
+  "the last open lesson goes to its unit review",
+);
 assert.equal(next(id, [], { notes: true }), `/math/studio/${id}/`);
 assert.equal(next(id, [], { notes: true, lab: true, check: true }), "/math/lesson-path/3-4/");
 assert.match(

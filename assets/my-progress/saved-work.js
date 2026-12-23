@@ -65,26 +65,43 @@
     return best;
   }
 
-  /** Math Studio's own questions. Work done in the practice studio it embeds is saved, and read, there. */
-  function readStudio(storage, id) {
+  const filled = (values) => values.some((t) => String(t ?? "").trim() !== "");
+  const answered = (group) =>
+    Object.entries(obj(group)).filter(([, r]) => r?.attempts > 0 || r?.result);
+
+  /**
+   * Math Studio's own questions and written answers. Visiting a stage is not work: the page saves that by
+   * itself. Work done in the practice studio it embeds is saved, and read, there.
+   */
+  function readStudio(storage, id, exitCount) {
     const s = parse(storage, `ewl:math-studio:v1:${id}`);
     if (!s || s.version !== 1) return null;
-    const answered = (group) =>
-      Object.values(obj(group)).filter((r) => r?.attempts > 0 || r?.result);
-    const items = [...answered(s.practice?.items), ...answered(s.reflect?.items)];
-    const reflected = Object.values(obj(s.reflect?.items)).some((r) => r?.result);
-    const worked =
-      items.length > 0 ||
-      answered(s.understand?.checks).length > 0 ||
-      list(s.visited).some((stage) => stage !== "understand" && stage !== "explore") ||
-      Boolean(s.explore?.prediction) ||
-      String(s.explore?.notes || "").trim() !== "";
-    if (!worked) return null;
+    // One record per question: a check answered while learning is copied into practice under the same id.
+    const items = [
+      ...new Map([
+        ...answered(s.understand?.checks),
+        ...answered(s.explore?.checks),
+        ...answered(s.practice?.items),
+        ...answered(s.reflect?.items),
+      ]).values(),
+    ];
+    const written = filled([
+      s.understand?.answer,
+      s.explore?.notes,
+      s.explore?.prediction,
+      s.reflect?.writing,
+      ...Object.values(obj(s.apply?.responses)),
+      ...list(s.apply?.blanks),
+    ]);
+    const applied =
+      Object.keys(obj(s.apply?.checks)).length > 0 || list(s.apply?.rubric).some(Boolean);
+    if (!items.length && !written && !applied) return null;
+    const exit = Object.values(obj(s.reflect?.items)).filter((r) => r?.result).length;
     const saved = items.length > 0;
     return surface({
       kind: "studio",
       at: num(s.updatedAt),
-      finished: reflected,
+      finished: exit >= Math.max(1, num(exitCount)),
       tried: items.length,
       first: saved ? items.filter((r) => r.result === "independent").length : null,
       helped: saved
@@ -94,34 +111,58 @@
     });
   }
 
-  /** A generated or Unit 4 studio. Variant keys: `_p1` (support pathway) and `_s<seed>`. */
-  function readPractice(storage, id, base, mode, names) {
+  /** What one saved version of a studio holds. */
+  function practiceVersion(s) {
+    const wrong = obj(s.att);
+    const used = obj(s.hints);
+    const owed = obj(s.owed);
     let solved = 0;
-    let stats = null;
+    let clean = 0;
+    for (let tab = 1; tab <= 5; tab++)
+      for (const q of Object.keys(obj(s[`solved${tab}`]))) {
+        if (q.startsWith("entry_") || owed[q]) continue;
+        solved++;
+        if (!wrong[q] && !used[q]) clean++;
+      }
+    const stats = s.stats;
+    return {
+      solved,
+      tries: num(stats?.tries),
+      // `stats.first` ignores hints and the per-question maps forget a redone guess, so take the lower.
+      first: stats ? Math.min(clean, num(stats.first)) : null,
+      hints: stats ? num(stats.hints) : null,
+    };
+  }
+
+  /**
+   * A generated or Unit 4 studio. The plain, support (`_p1`) and seeded (`_s<seed>`) versions are separate
+   * saves; the one that got furthest is reported whole, so opening another version never undoes it.
+   */
+  function readPractice(storage, id, base, mode, names) {
+    let best = null;
     for (const key of names) {
       if (key !== base && !key.startsWith(`${base}_p1`) && !key.startsWith(`${base}_s`)) continue;
-      const s = obj(parse(storage, key));
-      for (let tab = 1; tab <= 5; tab++)
-        solved += Object.keys(obj(s[`solved${tab}`])).filter((q) => !q.startsWith("entry_")).length;
-      if (s.stats) {
-        stats ||= { tries: 0, first: 0, hints: 0 };
-        for (const field of Object.keys(stats)) stats[field] += num(s.stats[field]);
-      }
+      const v = practiceVersion(obj(parse(storage, key)));
+      if (!best || v.solved - best.solved > 0 || (v.solved === best.solved && v.tries > best.tries))
+        best = v;
     }
     const passport = obj(parse(storage, "neft_studio_passport_v1")).lessons?.[id];
     const pair = passport?.[mode === "challenge" ? "c" : "p"];
-    const done = list(pair).length ? num(pair[0]) : null;
-    const total = list(pair).length ? num(pair[1]) : null;
-    if (!solved && !stats?.tries && !done) return null;
+    const total = list(pair).length ? num(pair[1]) : 0;
+    const solved = best?.solved || 0;
+    // The passport holds the last version used, which may be behind the furthest one.
+    const done = Math.max(solved, list(pair).length ? num(pair[0]) : 0);
+    if (!done && !best?.tries) return null;
+    const counted = best && best.first !== null;
     return surface({
       kind: mode,
-      done: done ?? solved,
+      done,
       total: total || null,
       finished: total > 0 && done >= total,
-      tried: stats ? stats.tries : null,
-      first: stats ? stats.first : null,
-      helped: stats ? Math.max(0, solved - stats.first) : null,
-      hints: stats ? stats.hints : null,
+      tried: counted ? best.tries : null,
+      first: counted ? best.first : null,
+      helped: counted ? solved - best.first : null,
+      hints: counted ? best.hints : null,
     });
   }
 
@@ -188,7 +229,7 @@
       if (record) found.push({ ...record, lesson: id, ...more });
     };
     add(readLesson(storage, id, names), { href: `/lessons/${id}/?student=1` });
-    if (lesson.ms) add(readStudio(storage, id), { href: `/math/studio/${id}/` });
+    if (lesson.ms) add(readStudio(storage, id, lesson.rf), { href: `/math/studio/${id}/` });
     (lesson.st || []).forEach((href, i) => {
       const base = lesson.sk?.[i];
       const mode = i ? "challenge" : "practice";
@@ -297,30 +338,33 @@
   function progress(s) {
     if (s.done !== null && s.total !== null)
       return [`${s.done} of ${s.total} done.`, `${s.done} de ${s.total} hechos.`];
-    if (!s.tried) return ["", ""];
-    const one = s.tried === 1;
-    return s.kind === "game"
-      ? [
-          `${s.tried} ${one ? "try" : "tries"} so far.`,
-          `${s.tried} ${one ? "intento" : "intentos"}.`,
-        ]
-      : s.kind === "practice" || s.kind === "challenge"
-        ? [
-            // A studio counts a question once it is solved.
-            `${s.tried} ${one ? "question" : "questions"} solved.`,
-            `${s.tried} ${one ? "pregunta resuelta" : "preguntas resueltas"}.`,
-          ]
-        : [
-            `${s.tried} ${one ? "question" : "questions"} tried.`,
-            `${s.tried} ${one ? "pregunta intentada" : "preguntas intentadas"}.`,
-          ];
+    // A practice studio counts a question once it is solved, so a missed one is not reported as solved.
+    const n = s.kind === "practice" || s.kind === "challenge" ? s.done : s.tried;
+    if (!n) return ["", ""];
+    const one = n === 1;
+    if (s.kind === "game")
+      return [`${n} ${one ? "try" : "tries"} so far.`, `${n} ${one ? "intento" : "intentos"}.`];
+    if (s.kind === "practice" || s.kind === "challenge")
+      return [
+        `${n} ${one ? "question" : "questions"} solved.`,
+        `${n} ${one ? "pregunta resuelta" : "preguntas resueltas"}.`,
+      ];
+    return [
+      `${n} ${one ? "question" : "questions"} tried.`,
+      `${n} ${one ? "pregunta intentada" : "preguntas intentadas"}.`,
+    ];
   }
 
-  /** Math Studio is marked by its exit check alone, so it never claims the whole studio was finished. */
+  /**
+   * Math Studio is marked by its exit check alone, so it never claims the whole studio was finished. A game
+   * saves each level it clears, not the end of the game.
+   */
   const finishedLabel = (s) =>
     s.kind === "studio"
       ? ["Exit check answered", "Revisión de salida contestada"]
-      : ["Finished", "Terminado"];
+      : s.kind === "game"
+        ? ["Level finished", "Nivel terminado"]
+        : ["Finished", "Terminado"];
 
   root.NTSavedWork = { forLesson, all, marks, progress, finishedLabel, openWork, NAMES };
 })(typeof window !== "undefined" ? window : globalThis);

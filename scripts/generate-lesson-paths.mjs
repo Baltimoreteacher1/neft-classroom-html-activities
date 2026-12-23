@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates /math/lesson-path/<id>/ for every core lesson: ONE page that organizes everything a lesson offers
+// Generates /math/lesson-path/<id>/ for every core lesson in Units 2-9 (Units 1 and 10 are held): ONE page that organizes everything a lesson offers
 // into four activities — Be Curious, Build the Idea, Practice and Explore, Check Yourself — with one next step
 // (from the work saved on the device) and one level choice (Support / Core / Challenge) with the matching
 // printable. It only LINKS to existing pages (each link is checked against disk), so no lesson, worksheet or
@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withCurriculumShell } from "../tools/lib/curriculum-shell.mjs";
-import { lessonMap, mapScript, sliceFor } from "./lib/lesson-path-map.mjs";
+import { lessonMap, mapScript, openLessons, sliceFor } from "./lib/lesson-path-map.mjs";
 import { motionSpecFor } from "./lib/motion-spec.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -412,7 +412,7 @@ export function outputs() {
     ),
   );
   return new Map(
-    manifest.lessons.map((lesson) => [
+    openLessons(manifest).map((lesson) => [
       `math/lesson-path/${lesson.id}/index.html`,
       pageFor(lesson, map, stamp, saved),
     ]),

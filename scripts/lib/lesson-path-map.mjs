@@ -6,6 +6,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GAMES } from "../../math/games/universe/registry.js";
 
+/** Units 1 and 10 need Joel's approval before they get a path page or a suggestion. */
+export const HELD_UNITS = new Set([1, 10]);
+/** Lumen Harbor chapters with a known math error are not linked from new places ("two metals" in u3-locks). */
+const BROKEN_CHAPTERS = new Set(["u3-locks"]);
+export const openLessons = (manifest) =>
+  manifest.lessons.filter((l) => !HELD_UNITS.has(Number(l.unit)));
+
 export function lessonMap(root, manifest, { studioIds, studioUrls }) {
   const text = (p) => readFileSync(join(root, p), "utf8");
   const json = (p) => JSON.parse(text(p));
@@ -17,11 +24,14 @@ export function lessonMap(root, manifest, { studioIds, studioUrls }) {
   const mathStudio = new Set(json("data/math-studio/registry.json").lessons.map((l) => l.id));
   const library = json("graphic-novels/_shared/library.json");
   const bookList = library.units.flatMap((u) => u.books);
-  const chapters = json("data/lumen-harbor-manifest.json").units.flatMap((u) => u.chapters);
+  const chapters = json("data/lumen-harbor-manifest.json")
+    .units.flatMap((u) => u.chapters)
+    .filter((c) => !BROKEN_CHAPTERS.has(c.id));
   const edges = json("data/standards-prerequisites.json").edges.filter(
     (e) => e.strength === "core",
   );
-  const map = { order: manifest.lessons.map((l) => l.id), lessons: {} };
+  const list = openLessons(manifest);
+  const map = { order: list.map((l) => l.id), lessons: {} };
   Object.assign(map, { labs: {}, games: {}, books: {}, lumen: {} });
 
   /** The key the studio page itself declares, so a renamed key can never be read from a stale copy. */
@@ -31,6 +41,14 @@ export function lessonMap(root, manifest, { studioIds, studioUrls }) {
       html.match(/"storageKey":"([^"]+)"/) || html.match(/STORAGE_KEY = ['"]([^'"]+)['"]/);
     if (!found) throw new Error(`lesson map: no storage key in ${url}`);
     return found[1];
+  };
+  /** How many exit questions the Math Studio page asks: all of them must be answered to call it done. */
+  const exitCount = (id) => {
+    const data = text(`math/studio/${id}/index.html`).match(
+      /<script type="application\/json" id="ms-data">([\s\S]*?)<\/script>/,
+    );
+    if (!data) throw new Error(`lesson map: no studio data for ${id}`);
+    return JSON.parse(data[1]).reflect.checks.length;
   };
   const names = (book, id) =>
     book.slug.includes(`-l${id}-`) ||
@@ -53,12 +71,13 @@ export function lessonMap(root, manifest, { studioIds, studioUrls }) {
     return key;
   };
 
-  manifest.lessons.forEach((l, i) => {
+  list.forEach((l, i) => {
     const id = l.id;
     const unit = Number(l.unit);
     const studio = hasStudio.has(id) ? studioUrls(id).filter(page) : [];
     const entry = { unit, title: l.title, ms: mathStudio.has(id) && page(`/math/studio/${id}/`) };
     if (studio.length) Object.assign(entry, { st: studio, sk: studio.map(storageKey) });
+    if (entry.ms) entry.rf = exitCount(id);
     const labUrl = l.resources?.learningLab;
     if (labUrl && page(labUrl)) {
       const labId = labUrl.split(/[?#]/)[0].split("/").filter(Boolean).pop();
@@ -89,9 +108,9 @@ export function lessonMap(root, manifest, { studioIds, studioUrls }) {
     const review = `/curriculum/unit-${unit}-adventure-review/`;
     if (page(review)) entry.rv = review;
     const needs = new Set(edges.filter((e) => e.to === l.standard).map((e) => e.from));
-    const before = manifest.lessons.slice(0, i).filter((x) => needs.has(x.standard));
+    const before = list.slice(0, i).filter((x) => needs.has(x.standard));
     if (before.length) entry.pre = before.at(-1).id;
-    const next = manifest.lessons[i + 1];
+    const next = list[i + 1];
     if (next) entry.nx = next.id;
     if (!next || Number(next.unit) !== unit) entry.last = true;
     map.lessons[id] = entry;
