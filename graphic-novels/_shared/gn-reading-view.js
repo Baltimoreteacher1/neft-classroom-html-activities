@@ -88,6 +88,7 @@ export function createReadingView({ notebook, tools, readFrom, openPage, beforeC
       role: "dialog",
       "aria-modal": "true",
       "aria-labelledby": "gnrTitle",
+      "data-nsr-ignore": true,
       hidden: true,
     },
     h(

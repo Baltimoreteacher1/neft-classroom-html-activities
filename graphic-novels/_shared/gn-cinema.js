@@ -763,6 +763,7 @@ export function start() {
       RATES.map((r, i) => `<option value="${r}">${SPEED_NAMES[i]}</option>`).join(""),
     );
     speed.setAttribute("aria-label", "Reading speed");
+    speed.setAttribute("data-nsr-ignore", ""); // a setting, not saved work
     speed.hidden = true;
     speed.addEventListener("change", () => {
       writeRate(Number(speed.value));

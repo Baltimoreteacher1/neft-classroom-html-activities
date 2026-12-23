@@ -142,6 +142,7 @@ export function start() {
       role: "region",
       "aria-label": "Listen and read",
       "data-gn-skip": true,
+      "data-nsr-ignore": true, // the speed menu is a setting, never part of a student's saved work
       hidden: true,
     },
     controls(bookLines, true),
