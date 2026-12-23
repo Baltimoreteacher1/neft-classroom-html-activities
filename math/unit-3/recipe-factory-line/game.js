@@ -154,7 +154,7 @@ export default {
           <div class="ticket-title">🧾 ORDER CHECK</div>
           <div class="ticket-body" style="font-size: 15px; font-weight: bold; color: #ffd56b;">Unit Rate Order:</div>
           <div class="ticket-body">${order.prompt}</div>
-          <div class="ticket-badge">Find the cost for 1 smoothie!</div>
+          <div class="ticket-badge">${order.unit === "$" ? "Find the cost for 1 smoothie!" : "Find the scoops for 1 serving!"}</div>
         `;
       }
       
@@ -163,9 +163,12 @@ export default {
         const [ba, bb] = simplify(order.a, order.b);
         const { html, isEquivalent } = renderTapeDiagram(ba, bb, counts.strawberry, counts.banana, order.a, order.b);
         
-        const statusHTML = isEquivalent
-          ? `<div style="color: #2ecc71; font-weight: 800; font-size: 13px; margin-top: 4px;">✔ Equivalent Ratio! Ready to blend.</div>`
-          : `<div style="color: #e74c3c; font-weight: 800; font-size: 13px; margin-top: 4px;">❌ Mismatched Ratio. Check boxes!</div>`;
+        const [color, message] = ratioMatches()
+          ? ["#2ecc71", "✔ Equivalent Ratio! Ready to blend."]
+          : isEquivalent
+            ? ["#ffd56b", `Same ratio, but the order needs ${order.a} 🍓 and ${order.b} 🍌.`]
+            : ["#e74c3c", "❌ Mismatched Ratio. Check boxes!"];
+        const statusHTML = `<div style="color: ${color}; font-weight: 800; font-size: 13px; margin-top: 4px;">${message}</div>`;
           
         visualizerEl.innerHTML = `
           <div class="visualizer-title">📊 RATIO TAPE DIAGRAM</div>
@@ -173,11 +176,13 @@ export default {
           ${statusHTML}
         `;
       } else {
-        const html = renderDoubleNumberLine(order.total, order.count, rateGuess);
-        const correct = (rateGuess === order.answer);
-        const statusHTML = correct
-          ? `<div style="color: #2ecc71; font-weight: 800; font-size: 13px; margin-top: 4px;">✔ Correct unit rate! Ready to serve.</div>`
-          : `<div style="color: #e74c3c; font-weight: 800; font-size: 13px; margin-top: 4px;">❌ Slide to align price tag.</div>`;
+        // The other values, and whether the guess is right, appear only after the student serves.
+        const solved = phase === "resolving" && rateMatches();
+        const html = renderDoubleNumberLine(order, rateGuess, solved);
+        const [color, message] = solved
+          ? ["#2ecc71", "✔ Correct unit rate!"]
+          : ["#eef7ff", "Set the amount for 1, then select Serve Order."];
+        const statusHTML = `<div style="color: ${color}; font-weight: 800; font-size: 13px; margin-top: 4px;">${message}</div>`;
           
         visualizerEl.innerHTML = `
           <div class="visualizer-title">📈 DOUBLE NUMBER LINE</div>

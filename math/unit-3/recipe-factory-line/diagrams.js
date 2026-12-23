@@ -50,7 +50,9 @@ export function renderTapeDiagram(recipeA, recipeB, currentA, currentB, targetA,
 // ---------------------------------------------------------------------------
 // Dynamic SVG Double Number Line Generator
 // ---------------------------------------------------------------------------
-export function renderDoubleNumberLine(total, count, currentGuess) {
+// Until `solved`, only the pair given in the order (and zero) is labeled.
+export function renderDoubleNumberLine({ total, count, unit }, currentGuess, solved) {
+  const money = unit === "$";
   const unitRate = total / count;
   const maxSmoothies = Math.max(5, count + 1);
   const stepX = 240 / maxSmoothies;
@@ -58,17 +60,18 @@ export function renderDoubleNumberLine(total, count, currentGuess) {
   let html = `
     <svg width="100%" height="150" viewBox="0 0 280 150" style="display: block; margin: 0 auto;">
       <!-- Top Line: Cost -->
-      <text x="10" y="20" fill="#2ecc71" font-weight="800" font-size="11" font-family="system-ui">Cost ($)</text>
+      <text x="10" y="20" fill="#2ecc71" font-weight="800" font-size="11" font-family="system-ui">${money ? "Cost ($)" : "Scoops"}</text>
       <line x1="20" y1="42" x2="260" y2="42" stroke="white" stroke-width="2"/>
       
       <!-- Bottom Line: Smoothies -->
-      <text x="10" y="112" fill="#f2c15b" font-weight="800" font-size="11" font-family="system-ui">Smoothies</text>
+      <text x="10" y="112" fill="#f2c15b" font-weight="800" font-size="11" font-family="system-ui">${money ? "Smoothies" : "Servings"}</text>
       <line x1="20" y1="88" x2="260" y2="88" stroke="white" stroke-width="2"/>
   `;
 
   for (let i = 0; i <= maxSmoothies; i++) {
     const x = 20 + i * stepX;
-    const costVal = i * unitRate;
+    const known = solved || i === 0 || i === count;
+    const value = known ? `${money ? "$" : ""}${i * unitRate}` : i === 1 ? "?" : "";
 
     // Ticks
     html += `
@@ -76,7 +79,7 @@ export function renderDoubleNumberLine(total, count, currentGuess) {
       <line x1="${x}" y1="83" x2="${x}" y2="93" stroke="white" stroke-width="1.5"/>
       
       <!-- Cost Labels -->
-      <text x="${x}" y="30" fill="#58d68d" font-size="9" font-family="system-ui" text-anchor="middle">$${costVal}</text>
+      <text x="${x}" y="30" fill="#58d68d" font-size="9" font-family="system-ui" text-anchor="middle">${value}</text>
       <!-- Smoothie Labels -->
       <text x="${x}" y="105" fill="#f2c15b" font-size="9" font-family="system-ui" text-anchor="middle">${i}</text>
     `;
@@ -96,7 +99,7 @@ export function renderDoubleNumberLine(total, count, currentGuess) {
         <circle cx="${guessX}" cy="88" r="4.5" fill="#e0556b" stroke="white" stroke-width="1"/>
         <line x1="${guessX}" y1="42" x2="${guessX}" y2="88" stroke="#e0556b" stroke-width="1.5"/>
         <rect x="${guessX - 20}" y="52" width="40" height="20" rx="4" fill="#e0556b" opacity="0.9"/>
-        <text x="${guessX}" y="65" fill="white" font-weight="bold" font-size="9" font-family="system-ui" text-anchor="middle">$${currentGuess}</text>
+        <text x="${guessX}" y="65" fill="white" font-weight="bold" font-size="9" font-family="system-ui" text-anchor="middle">${money ? "$" : ""}${currentGuess}</text>
       `;
     }
   }
