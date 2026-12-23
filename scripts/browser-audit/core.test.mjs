@@ -129,3 +129,33 @@ test("invalid site and engine exit nonzero", () => {
 test("missing Lightpanda is reported explicitly", () => {
   assert.throws(() => lightpandaBinary("/nonexistent-neft-audit-binary"), /unavailable/);
 });
+
+test("sign-in pages, off-site redirects and unlinked files are not broken links", async (t) => {
+  const server = createServer((req, res) => {
+    const status = { "/": 200, "/teacher": 401, "/away": 302, "/in": 302 }[req.url] ?? 404;
+    const location = req.url === "/away" ? "https://example.org/x" : "/login/";
+    res.writeHead(status, { "Content-Type": "text/html", ...(status === 302 && { location }) });
+    res.end(
+      req.url === "/" ? '<a href="/teacher">t</a><a href="/away">a</a><a href="/in">i</a>' : "",
+    );
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  t.after(() => server.close());
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const seeds = [{ path: "/" }, { path: "/orphan.html", optional: true }, { path: "/required" }];
+  const { entries } = await crawl({ origin, seeds, engine: "http" });
+  const flags = Object.fromEntries(
+    entries.map((e) => [
+      new URL(e.url).pathname,
+      ["problem", "protected", "external", "unlinked"].filter((k) => e[k]),
+    ]),
+  );
+  assert.deepEqual(flags, {
+    "/": [],
+    "/orphan.html": ["unlinked"],
+    "/required": ["problem"],
+    "/teacher": ["protected"],
+    "/away": ["external"],
+    "/in": ["protected"],
+  });
+});

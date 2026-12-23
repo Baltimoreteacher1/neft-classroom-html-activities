@@ -45,7 +45,7 @@ function builtSeeds(repo) {
   if (!existsSync(dist)) return seeds;
   for (const file of readdirSync(dist, { recursive: true })) {
     if (file.endsWith(".html") && file !== "404.html") {
-      seeds.push({ path: routeForFile(file), type: "built" });
+      seeds.push({ path: routeForFile(file), type: "built", optional: true });
     }
   }
   return seeds;

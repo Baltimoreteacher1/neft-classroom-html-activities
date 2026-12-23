@@ -158,12 +158,17 @@ export async function crawl({
       item.status = response.status;
       if (chain.length) item.finalUrl = finalUrl;
       const type = response.headers.get("content-type") || "";
-      if (!response.ok) {
+      if ([401, 403].includes(response.status)) {
+        item.protected = true;
+      } else if (response.status === 404 && item.optional && !item.from.length) {
+        // A built file nothing links to: worth listing, not a broken link.
+        item.unlinked = true;
+      } else if (!response.ok) {
         item.problem = `HTTP ${response.status}`;
       } else if (isAsset && type.includes("text/html")) {
         item.problem = "Asset answered with an HTML page (missing file)";
       }
-      if (item.problem || isAsset || !type.includes("text/html")) {
+      if (!response.ok || item.problem || isAsset || !type.includes("text/html")) {
         await response.body?.cancel();
         return;
       }
@@ -189,6 +194,8 @@ export async function crawl({
       for (const ref of references(rendered)) add(ref, baseUrl, item.url);
       item.page = true;
     } catch (error) {
+      if (error.external) return void (item.external = error.external);
+      if (error.private) return void (item.protected = true);
       item.problem = `Request failed: ${error.message}`;
       item.inconclusive = true;
     }

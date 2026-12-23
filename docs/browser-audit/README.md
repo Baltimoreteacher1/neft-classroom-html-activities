@@ -45,3 +45,9 @@ Version 1.0.10, official macOS arm64 release, expected at `~/.local/bin/lightpan
 (override with `LIGHTPANDA_BIN`). SHA-256 of the release:
 `b9d5c9ed8473f46e76e86fabe8fcb5d8b4e16311cfc300b455e39d20849ddb2e`. The upstream agent skill is in
 `.agents/skills/lightpanda`.
+
+## Reading the counts
+
+`broken` is a linked or required address that does not load. Listed separately and not counted as broken:
+`signInRequired` (401, 403, or a redirect into a sign-in path), `redirectsOffSite` (not followed) and
+`unlinkedMissing` (a built file nothing links to, language page only).

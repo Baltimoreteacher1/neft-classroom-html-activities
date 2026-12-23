@@ -40,6 +40,9 @@ export function summarize(report, isRuntimeProblem) {
     pages: entries.filter((e) => e.page).length,
     broken: entries.filter((e) => e.problem && !e.inconclusive).length,
     inconclusive: entries.filter((e) => e.inconclusive).length,
+    signInRequired: entries.filter((e) => e.protected).length,
+    redirectsOffSite: entries.filter((e) => e.external).length,
+    unlinkedMissing: entries.filter((e) => e.unlinked).length,
     renderErrors: entries.filter((e) => e.renderError).length,
     skippedPrivate: report.skipped.length,
     runtimeChecked: report.runtime?.length ?? "not run",
@@ -98,8 +101,16 @@ export async function request(
     if (![301, 302, 303, 307, 308].includes(response.status))
       return { response, url: current, chain };
     await response.body?.cancel();
-    const next = normalize(response.headers.get("location"), current, origin);
-    if (!response.headers.get("location") || !next) throw new Error("Redirect outside allowlist");
+    const location = response.headers.get("location");
+    const next = location && normalize(location, current, origin);
+    if (!next) {
+      // Never followed. The caller tells a hop to another site from one into a private path.
+      const error = new Error("Redirect outside allowlist");
+      const to = location ? new URL(location, current) : null;
+      if (to && to.origin !== origin) error.external = to.origin;
+      else if (to) error.private = true;
+      throw error;
+    }
     if (chain.includes(next) || next === current) throw new Error("Redirect loop");
     chain.push(current);
     current = next;
