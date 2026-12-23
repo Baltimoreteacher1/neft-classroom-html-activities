@@ -400,7 +400,7 @@ function countingPicture(model) {
   const caption = String(model?.caption || "").slice(0, 200);
   if (model?.type === "dotpattern" && Array.isArray(model.dots))
     return { type: "dotpattern", dots: model.dots.slice(0, 30).map((dot) => [Number(dot?.[0]) || 0, Number(dot?.[1]) || 0]), pattern: String(model.pattern || "").slice(0, 40), caption };
-  if (model?.type !== "counters") return null;
+  if (model?.type !== "counters" || !model.layout) return null;
   const count = (value) => Math.min(120, Math.max(0, Math.round(Number(value) || 0)));
   return { type: "counters", kind: String(model.kind || "").slice(0, 30), layout: String(model.layout || "").slice(0, 20),
     total: count(model.total), filled: count(model.filled), target: count(model.target), shown: count(model.shown), caption };

@@ -230,6 +230,7 @@ export function mountRepairStudio(host, ctx) {
           question: m.question,
           response: m.submitted,
           answers: m.original.answers,
+          model: m.original.model,
         },
         diagnosis: analysis,
         seed: (Date.now() % 9973) + 1,

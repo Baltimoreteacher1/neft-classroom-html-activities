@@ -121,7 +121,7 @@ export function itemKey(item) {
   const question = String(item?.question ?? "");
   const model = item?.model;
   if (model?.dots) return `${question} ${JSON.stringify(model.dots)}`;
-  if (model?.type === "counters") return `${question} ${model.layout}:${model.filled}/${model.total}`;
+  if (model?.type === "counters" && model.layout) return `${question} ${model.layout}:${model.filled}/${model.total}`;
   return question;
 }
 export const signatureOf = (item) => itemSignature(itemKey(item));

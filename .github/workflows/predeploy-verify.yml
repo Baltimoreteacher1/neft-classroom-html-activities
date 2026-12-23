@@ -9,18 +9,19 @@ name: Pre-Deploy Gate
 # and has historically reverted production — see CLAUDE.md). Instead, this
 # workflow GATES what is allowed to reach `main`, in strict order:
 #
-#   1. validate-and-build — dependency audit, Biome, unit tests, repository
-#      validation, production build, and focused real-browser journeys
+#   1. unit-tests, and beside it repository-gates (Biome, repository
+#      validation, production build, browser journeys, dependency audit);
+#      validate-and-build is the single required verdict over both
 #   2. claude-predeploy-verify — read-only Claude deploy-readiness review
 #
 # Claude `needs` the validate-and-build job, so the strict order between the two
 # holds — but since 2026-08-30 it runs even when that job went RED, because the
 # ordering was doing double duty as a filter and the filter had a hole. See the
 # comment on `claude-predeploy-verify` below. The gate only goes green if every
-# stage passes. Kept to two jobs on purpose — GitHub bills each job rounded up to
-# a whole minute, so extra jobs cost real allowance.
+# stage passes. GitHub bills each job rounded up to a whole minute, so do not add
+# jobs without a reason; the split below exists because one job could not finish.
 #
-# Inside validate-and-build the steps deliberately do NOT abort each other. They
+# Inside each gate job the steps deliberately do NOT abort each other. They
 # used to: a failing step skipped everything after it, so one run reported one
 # problem and you learned about the next only after fixing the first. That went
 # badly wrong when the dependency audit sat at the front of the chain — it

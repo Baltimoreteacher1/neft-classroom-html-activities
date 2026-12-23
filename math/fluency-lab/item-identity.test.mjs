@@ -1,5 +1,6 @@
 // A missed counting question must survive a correct answer to the same sentence about a different picture.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { itemKey, itemSignature, signatureOf } from "./mastery-model.js";
 import { ALL_SKILLS, generateProblem, seededRandom } from "./problem-bank.js";
@@ -16,6 +17,9 @@ test("the picture is part of a counting question, and only of a counting questio
   // Signatures already saved on learners' devices for every other question must not change.
   assert.equal(signatureOf({ question: "7 × 8 = ?", model: { type: "array", a: 7, b: 8 } }), itemSignature("7 × 8 = ?"));
   assert.equal(itemSignature("7 × 8 = ?"), "1wgos1r");
+  // Addition problems draw counters too. They have no layout and are still their sentence alone.
+  const sum = { question: "6 + 3 = ?", model: { type: "counters", total: 10, filled: 6 } };
+  assert.equal(signatureOf(sum), itemSignature("6 + 3 = ?"));
 });
 
 test("no generator gives two different answers under one signature", () => {
@@ -49,4 +53,21 @@ test("a saved missed counting question keeps its picture, and a second picture i
   assert.equal(tutor.mistakes.length, 2);
   const saved = sanitizeTutor(JSON.parse(JSON.stringify(tutor))).mistakes;
   assert.deepEqual(saved.map((entry) => entry.original.model.dots.length), [3, 9]);
+});
+
+test("missing the same addition problem twice saves one mistake, before and after a reload", async () => {
+  const { emptyTutor, rememberMistake, sanitizeTutor } = await import("./tutor-engine.js");
+  const skill = ALL_SKILLS.find((entry) => entry.grade === 1 && entry.id === "add-10");
+  const item = { question: "6 + 3 = ?", answers: ["9"], model: { type: "counters", total: 10, filled: 6 } };
+  const tutor = emptyTutor();
+  rememberMistake(tutor, skill, item, "8");
+  const saved = sanitizeTutor(JSON.parse(JSON.stringify(tutor)));
+  rememberMistake(saved, skill, item, "7");
+  assert.equal(saved.mistakes.length, 1);
+  assert.equal(saved.mistakes[0].original.model, undefined);
+});
+
+test("Repair Studio hands the saved picture to the repair", () => {
+  const source = readFileSync(new URL("./e8/adaptive-ui.js", import.meta.url), "utf8");
+  assert.match(source, /new RepairStudio\(\{\s*original: \{[^}]*model: m\.original\.model/);
 });

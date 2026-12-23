@@ -6,10 +6,11 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export function ciGates(validate) {
-  return validate
-    .split("&&")
-    .map((command) => command.trim())
-    .filter((command) => command && command !== "npm run test" && command !== "npm test");
+  const commands = validate.split("&&").map((command) => command.trim());
+  // Splitting on && is only safe while every link is a plain script call.
+  const odd = commands.find((command) => !/^npm (test|run [\w:.-]+)$/.test(command));
+  if (odd !== undefined) throw new Error(`validate has a link CI cannot run on its own: ${odd}`);
+  return commands.filter((command) => command !== "npm run test" && command !== "npm test");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

@@ -10033,7 +10033,7 @@ const SpacedZPDEngine = {
   recordFact(item, correct, hesitated) {
     if (!item || !item.question) return;
     const store = this.load();
-    const id = `${item.skill?.grade || state.grade}:${item.skill?.id || "skill"}:${item.question}`;
+    const id = `${item.skill?.grade || state.grade}:${item.skill?.id || "skill"}:${itemKey(item)}`;
     const prev = store.facts[id] || { easiness: 2.5, interval: 1, reps: 0, mutations: 0 };
     const quality = correct ? (hesitated ? 3 : 5) : 1;
     const nextEasiness = Math.max(
