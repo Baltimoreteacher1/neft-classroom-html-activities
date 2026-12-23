@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 58. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 59. Log fields: 1.
 
 ## D1 (server)
 
@@ -669,6 +669,7 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl.review.reviewer` | The reviewer's own name and role, typed into the reviewer queue, kept in sessionStorage so each decision does not ask again. A staff member, never a student. | until the tab closes | close the tab, or clear site data |
 | `ewl.review.teacherKey` | The site teacher key a reviewer typed into the reviewer queue, kept in sessionStorage so a reload does not ask again. Sent only as the x-teacher-key header. | until the tab closes | close the tab, or clear site data |
 | `ewl.signals.off` | The viewer's choice to turn anonymous activity counts off ('1'). A single on/off setting; it identifies no one and is never sent. | until site data is cleared | clear site data, or turn counts back on |
+| `ewl.skillReview.u*` | Keep a student's unit review choices, quick check results, practice counts and reflection | Until the student clears it or the browser data is removed | Clear my review button on the unit review page |
 | `ewl.studio.best.*` | Best score for one flagship studio game. | until site data is cleared | clear site data |
 | `hw_family_last_v1` | Family hub: the last lesson page this device worked on, as a lesson id and a time, so the hub can offer to continue it. No name, no answers. Never sent anywhere. | ignored after 14 days, replaced by the next lesson, or until the browser clears site data | clear site data |
 | `nsr:identity` | Save/Resume identity (name and section the student typed). | until site data is cleared | clear site data |
