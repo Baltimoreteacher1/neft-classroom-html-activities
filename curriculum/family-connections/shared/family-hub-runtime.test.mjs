@@ -69,3 +69,18 @@ for (const off of [3, 5]) {
     closed.window.close();
   }
 }
+
+// A break week is not in the schedule file at all: nothing from another week may stand in for "this week".
+const shift = (date) => new Date(Date.parse(`${date}T12:00:00Z`) + 14 * 864e5).toISOString().slice(0, 10);
+const later = { start: shift(start), days: days.map((day) => ({ ...day, date: shift(day.date) })) };
+later.nights = later.days.map((day) => day.date);
+const resting = await boot(later);
+try {
+  const { document } = resting.window;
+  assert.equal(document.querySelectorAll(".tonight-progress, .tonight-rhythm-head").length, 0, "another week's nights are offered as this week");
+  assert.equal(document.getElementById("hub-replay-days").textContent, "Esta semana no hay clases.");
+  const print = document.querySelector(".tonight-more-links a[download]");
+  if (print) assert.equal(print.textContent, "Imprimir la próxima hoja semanal");
+} finally {
+  resting.window.close();
+}

@@ -21,7 +21,7 @@ assert.ok(taughtBefore(rows, "4-6").has("4-5") && !taughtBefore(rows, "4-6").has
 assert.equal(taughtBefore(rows, "12-1"), null);
 
 /** Every lesson the warm-up actually asks about, over `rounds` fresh sets of 20. */
-async function asked(upto, rounds, pickUnit) {
+async function asked(upto, rounds, choose) {
   const byStem = new Map();
   for (const q of bank.questions)
     byStem.set(q.stem, [...(byStem.get(q.stem) || []), baseLessonId(q.lessonId)]);
@@ -43,11 +43,15 @@ async function asked(upto, rounds, pickUnit) {
     window.document.dispatchEvent(new window.Event("DOMContentLoaded"));
     await new Promise((resolve) => setTimeout(resolve, 0));
     const $ = (id) => window.document.getElementById(id);
-    if (pickUnit) {
-      $("upto-select").value = pickUnit;
-      $("upto-select").dispatchEvent(new window.Event("change"));
-      $("donow-btn") && (window.document.getElementById("scope-select").value = "upto");
-      $("scope-select").dispatchEvent(new window.Event("change"));
+    const pick = (id, value) => {
+      $(id).value = value;
+      $(id).dispatchEvent(new window.Event("change"));
+    };
+    if (choose) {
+      if (choose.unit) pick("upto-select", choose.unit);
+      pick("scope-select", choose.scope || "upto");
+      if (choose.from) pick("range-from", choose.from);
+      if (choose.to) pick("range-to", choose.to);
       $("start-btn").click();
     }
     for (let i = 0; i < 20; i++) {
@@ -76,8 +80,26 @@ for (const [upto, taught, mustReach] of [
   );
 }
 
+// So does choosing a range, or all units.
+for (const [from, to] of [
+  ["5", "5"],
+  ["2", "5"],
+]) {
+  const ranged = await asked("7-5", 2, { scope: "range", from, to });
+  assert.ok(ranged.length >= 20, `range ${from}-${to}: only ${ranged.length} questions`);
+  assert.ok(
+    ranged.some((lessons) => lessons.some((id) => id.startsWith("5-"))),
+    `range ${from}-${to} is still cut by the link`,
+  );
+}
+const everything = await asked("7-5", 4, { scope: "all" });
+assert.ok(
+  everything.some((lessons) => lessons.some((id) => /^(8|9|10)-/.test(id))),
+  "All units is still cut by the link",
+);
+
 // Choosing a unit afterwards replaces the lesson cut.
-const chosen = await asked("7-5", 3, "3");
+const chosen = await asked("7-5", 3, { unit: "3" });
 assert.ok(chosen.length >= 30, `only ${chosen.length} questions after choosing a unit`);
 assert.deepEqual(
   chosen.filter((lessons) => !lessons.some((id) => /^[123]-/.test(id))).slice(0, 5),

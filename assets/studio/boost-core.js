@@ -76,8 +76,11 @@
     const skills = store.skills || {};
     // A class is asked about what it has reached, plus anything this student opened on their own.
     const reached = new Set([...taught, ...lessons]);
-    const narrowed = taught.size ? catalog.filter((c) => reached.has(c.lesson)) : catalog;
-    const eligible = narrowed.length ? narrowed : catalog;
+    const inPlan = (/** @type {any} */ c) =>
+      reached.has(c.lesson) || reached.has(skills[c.g]?.lesson);
+    const narrowed = taught.size ? catalog.filter(inPlan) : catalog;
+    // The first school days reach nothing in the catalog: start gently, not across the whole year.
+    const eligible = narrowed.length ? narrowed : catalog.filter((c) => Number(c.unit) <= 3);
     const byG = new Map(eligible.map((c) => [c.g, c]));
     const out = /** @type {any[]} */ ([]);
     const used = new Set();

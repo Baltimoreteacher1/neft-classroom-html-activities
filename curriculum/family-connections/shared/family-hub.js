@@ -87,8 +87,9 @@ function paintProgress() {
   const state = readWeek(week.start);
   const progress = root.querySelector(".tonight-progress");
   if (!progress) return;
-  // Only nights with school: a holiday is not a night a family can miss.
-  const nights = week.days
+  // Only nights with school: a holiday is not a night a family can miss. A break week is not in
+  // the schedule file at all, so the week on hand then belongs to other dates.
+  const nights = (week.start === monday ? week.days : [])
     .map((day, index) => ({ date: day.date, status: day.status, index }))
     .filter((day) => day.status !== "no-class");
   if (!nights.length) {
@@ -127,8 +128,12 @@ function paintProgress() {
 }
 
 function paintReplay() {
-  const state = readWeek(week.start);
   replay.replaceChildren();
+  if (week.start !== monday) {
+    replay.append(safeText("li", t("No class this week.", "Esta semana no hay clases.")));
+    return;
+  }
+  const state = readWeek(week.start);
   const done = week.days.filter((day) => state.done?.[day.date]);
   (done.length ? done : week.days.filter((day) => day.date <= iso(new Date()))).forEach((day) =>
     replay.append(
@@ -286,7 +291,7 @@ if (!week) {
         (record) =>
           record.sectionId === section && record.week?.startDate === monday && record.publishedAt,
       );
-      if (current) {
+      if (current && week.start === monday) {
         const map = { Monday: 0, Tuesday: 1, Wednesday: 2, Thursday: 3, Friday: 4 };
         for (const entry of current.week.days || []) {
           const index = map[entry.day];
@@ -396,7 +401,13 @@ if (!week) {
         ),
       );
       if (!picked) {
-        const print = textLink(`./weekly-sheet/downloads/week-${week.start}${es ? "-es" : ""}.pdf`, t("Print this week’s sheet", "Imprimir la hoja de la semana"));
+        const label =
+          week.start === monday
+            ? t("Print this week’s sheet", "Imprimir la hoja de la semana")
+            : week.start > monday
+              ? t("Print the next weekly sheet", "Imprimir la próxima hoja semanal")
+              : t("Print the last weekly sheet", "Imprimir la última hoja semanal");
+        const print = textLink(`./weekly-sheet/downloads/week-${week.start}${es ? "-es" : ""}.pdf`, label);
         print.download = "";
         links.append(print, textLink(`./weekly-sheet/${es ? "?lang=es" : ""}`, t("Full weekly sheet", "Hoja semanal completa")));
       }

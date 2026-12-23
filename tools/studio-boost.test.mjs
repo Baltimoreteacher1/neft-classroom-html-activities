@@ -146,8 +146,17 @@ console.log(
   // What the student opened on their own stays reviewable.
   const own = C.plan({ skills: {} }, catalog, T, seeded(3), 10, ["7-1"], taught);
   assert.ok(own.some((p) => p.lesson === "7-1"));
-  // Nothing in the catalog reached yet: still a set, never an empty page.
-  assert.ok(C.plan({ skills: {} }, catalog, T, seeded(3), 10, [], new Set(["1-1"])).length);
+  // Nothing in the catalog reached yet (the first school days): the gentle start, never the whole year.
+  const first = C.plan({ skills: {} }, catalog, T, seeded(3), 10, [], new Set(["1-1"]));
+  assert.ok(first.length);
+  assert.deepEqual(
+    Array.from(first, (p) => p.lesson).sort(),
+    ["2-1", "2-2", "3-1"],
+    "the first days draw from the whole year",
+  );
+  // A due skill practised in a reached lesson stays, wherever the catalog files it.
+  const moved = { skills: { d: { box: 1, due: T, lesson: "2-1" } } };
+  assert.ok(C.plan(moved, catalog, T, seeded(3), 10, [], taught).some((p) => p.g === "d"));
 }
 
 // The district calendar says what has been taught; catch-up days count as their lesson.

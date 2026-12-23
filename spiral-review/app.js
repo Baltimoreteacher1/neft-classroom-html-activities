@@ -545,6 +545,7 @@
     els.scopeSelect.addEventListener("change", () => {
       const v = els.scopeSelect.value;
       state.config.scope = v;
+      if (v !== "upto") state.config.uptoLesson = null; // the link's lesson cut belongs to "up to"
       els.uptoGroup.classList.toggle("hidden", v !== "upto");
       els.rangeGroup.classList.toggle("hidden", v !== "range");
     });
@@ -554,9 +555,11 @@
     });
     els.rangeFrom.addEventListener("change", () => {
       state.config.from = Number(els.rangeFrom.value);
+      state.config.uptoLesson = null;
     });
     els.rangeTo.addEventListener("change", () => {
       state.config.to = Number(els.rangeTo.value);
+      state.config.uptoLesson = null;
     });
 
     els.startBtn.addEventListener("click", () => {

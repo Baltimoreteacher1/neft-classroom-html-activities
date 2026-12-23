@@ -12,7 +12,8 @@ const plan = window.__NT_PACING_CALENDAR;
 const bases = new Set(plan.days.filter((d) => d[3]).map((d) => d[3].replace(/-catchup$/, "")));
 assert.ok(bases.size > 50, "pacing plan lists lessons");
 
-// The hub loads both calendars; neither may overwrite the other, or the lesson navigator loses "today".
+// The hub loads both calendars; neither may overwrite the other, or readers of the dated rows get the
+// object-shaped plan instead.
 const both = {};
 for (const file of ["assets/pacing-unit-dates.generated.js", "assets/pacing-days.generated.js"])
   new Function("window", readFileSync(`${REPO_ROOT}/${file}`, "utf8"))(both);
