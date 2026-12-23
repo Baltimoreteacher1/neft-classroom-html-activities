@@ -157,3 +157,35 @@ test("Teach the Machine does not ask students to say a false rule about dividing
   assert.equal(ticks("El orden no importa, igual que en la multiplicación."), false);
   assert.equal(ticks("No, el orden importa: la primera entre la segunda."), true);
 });
+
+test("the decimal cup hint names the exact amount to pour", () => {
+  const file = "math/unit-1/6-ns-b-3game/index.html";
+  const cuToStr = inline(file, "cuToStr");
+  let cuAmount;
+  try {
+    cuAmount = inline(file, "cuAmount");
+  } catch {}
+  for (const type of ["add", "sub"])
+    for (let b = 1; b <= 300; b++) {
+      let said = "";
+      inline(file, "showHint", {
+        S: { cur: { type, a: 365, b } },
+        SFX: { init() {} },
+        cuToStr,
+        cuAmount,
+        flash: (message) => {
+          said = message;
+        },
+      })();
+      const named = (unit) => Number(said.match(new RegExp(`(\\d+) ${unit}s?\\b`))?.[1] ?? 0);
+      assert.equal(named("tenth") * 10 + named("hundredth"), b, `${type} b=${b}: ${said}`);
+    }
+});
+
+test("Monster Math matching compares what the two cards say, not which pair dealt them", () => {
+  const dir = "curriculum/monster-math-academy";
+  const script = read(`${dir}/index.html`).match(/src="\.\/(assets\/index-[^"]+\.js)"/)?.[1];
+  assert.ok(script, "the page names its bundle");
+  // The behaviour is tested in the source repo; this only stops an older build coming back.
+  assert.doesNotMatch(read(`${dir}/${script}`), /card\.pairId===/);
+});

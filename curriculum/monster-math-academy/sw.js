@@ -1,5 +1,5 @@
 /* Monster Math Academy — service worker (offline app shell) */
-const CACHE = "mma-studio-v4";
+const CACHE = "mma-studio-v5";
 
 /* Stable shell assets. Hashed Vite build files (JS/CSS) are intentionally
    NOT listed here — they change every build. The runtime fetch handler
