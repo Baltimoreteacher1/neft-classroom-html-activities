@@ -172,3 +172,50 @@ export function surfaceParts(a, b, c, pyramid) {
     ? [{ name: ['Square base', 'Base cuadrada'], faces: 1, sides: [a, a], area: a * a }, { name: ['4 triangles', '4 triángulos'], faces: 4, sides: [a, c], triangle: true, area: 2 * a * c }]
     : [{ name: ['Top and bottom', 'Arriba y abajo'], faces: 2, sides: [a, b], area: 2 * a * b }, { name: ['Front and back', 'Frente y atrás'], faces: 2, sides: [a, c], area: 2 * a * c }, { name: ['Left and right', 'Izquierda y derecha'], faces: 2, sides: [b, c], area: 2 * b * c }];
 }
+
+/** Prime factors in order, smallest first: 24 → [2, 2, 2, 3]. */
+export function primeFactors(n) {
+  const out = [];
+  for (let p = 2; p * p <= n; p++) while (n % p === 0) { out.push(p); n /= p; }
+  if (n > 1) out.push(n);
+  return out;
+}
+/** The LCM's prime factors: each prime as often as the number that uses it most. */
+export function lcmFactors(a, b) {
+  const pa = primeFactors(a), pb = primeFactors(b), count = (list, p) => list.filter((x) => x === p).length;
+  return [...new Set([...pa, ...pb])].sort((x, y) => x - y).flatMap((p) => Array(Math.max(count(pa, p), count(pb, p))).fill(p));
+}
+/** Multiples of n up to and including `last`. */
+export const multiplesTo = (n, last) => Array.from({ length: Math.floor(last / n) }, (_, i) => n * (i + 1));
+
+/** Make the divisor whole, then take groups by place value. Inputs have at most one decimal place. */
+export function partialQuotients(total, size) {
+  const A = Math.round(total * 10), B = Math.round(size * 10), scale = B % 10 === 0 ? 1 : 10;
+  const dividend = (A * scale) / 10, divisor = (B * scale) / 10, quotient = Math.floor(A / B);
+  let left = A * scale;
+  const steps = [];
+  for (const place of [100, 10, 1]) {
+    const groups = Math.floor(left / (B * scale * place)) * place;
+    if (!groups) continue;
+    left -= groups * B * scale;
+    steps.push({ groups, taken: (groups * B * scale) / 10, left: left / 10 });
+  }
+  return { scale, dividend, divisor, quotient, steps, remainder: left / 10, originalRemainder: left / 10 / scale };
+}
+
+/** Each value's distance from the mean; the distances below and above always total the same. */
+export function deviations(values) {
+  const sum = values.reduce((s, v) => s + v, 0), mean = sum / values.length;
+  const list = [...values].sort((x, y) => x - y).map((v) => ({ v, distance: round(Math.abs(v - mean), 6), side: v < mean ? 'below' : v > mean ? 'above' : 'equal' }));
+  const total = (side) => round(list.filter((d) => d.side === side).reduce((s, d) => s + d.distance, 0), 6);
+  const below = total('below'), above = total('above');
+  return { sum, mean, list, below, above, mad: (below + above) / values.length };
+}
+
+/** The ordered list cut into four position groups, with the five-number boundaries of each. */
+export function quarters(values) {
+  const s = statistics(values), half = Math.floor(s.sorted.length / 2), q = Math.floor(half / 2);
+  const cuts = [s.min, s.q1, s.median, s.q3, s.max];
+  const groups = [s.sorted.slice(0, q), s.sorted.slice(q, half), s.sorted.slice(half, half + q), s.sorted.slice(half + q)];
+  return groups.map((list, i) => ({ list, from: cuts[i], to: cuts[i + 1], width: round(cuts[i + 1] - cuts[i], 4) }));
+}

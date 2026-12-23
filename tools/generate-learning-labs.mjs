@@ -103,6 +103,8 @@ const version = createHash("sha256")
       "lens-math.mjs",
       "lens-kit.mjs",
       "lens-second.mjs",
+      "lens-number.mjs",
+      "lens-relations.mjs",
       "lab-supports.mjs",
       "loop.mjs",
       ...readdirSync(join(destination, "shared", "models"))

@@ -221,6 +221,94 @@ assert.ok(M.ruleCheck(4, 1, 4, 1).ok);
   assert.ok(e.low <= e.expected && e.expected <= e.high);
 }
 
+/* ---- number-sense lenses, over every setting their controls allow --------------------------------- */
+const isPrime = (n) =>
+  n > 1 && !Array.from({ length: n - 2 }, (_, i) => i + 2).some((d) => n % d === 0);
+for (let a = 2; a <= 36; a++)
+  for (let b = 2; b <= 36; b++) {
+    let lcm = Math.max(a, b);
+    while (lcm % a || lcm % b) lcm++;
+    const primes = M.lcmFactors(a, b);
+    assert.ok(primes.every(isPrime), `lcmFactors(${a}, ${b}) are primes`);
+    assert.equal(
+      primes.reduce((p, x) => p * x, 1),
+      lcm,
+      `lcmFactors(${a}, ${b}) multiply to the LCM`,
+    );
+    assert.equal(
+      M.primeFactors(a).reduce((p, x) => p * x, 1),
+      a,
+    );
+    assert.equal(M.multiplesTo(a, lcm).at(-1), lcm);
+  }
+// Division: the delivery controls step by 1.2 and 0.6, so work every pair in integer tenths.
+for (let i = 1; i <= 150; i++)
+  for (let j = 1; j <= 30; j++) {
+    const a = Number((i * 1.2).toFixed(1)),
+      b = Number((j * 0.6).toFixed(1)),
+      p = M.partialQuotients(a, b);
+    const A = i * 12,
+      B = j * 6;
+    assert.ok(Number.isInteger(p.divisor), `${a} ÷ ${b}: divisor is made whole`);
+    assert.equal(p.quotient, Math.floor(A / B), `${a} ÷ ${b}: whole quotient`);
+    assert.equal(
+      p.steps.reduce((s, x) => s + x.groups, 0),
+      p.quotient,
+      `${a} ÷ ${b}: groups add up`,
+    );
+    assert.equal(
+      Math.round(p.originalRemainder * 10),
+      A % B,
+      `${a} ÷ ${b}: remainder in original units`,
+    );
+    assert.ok(
+      Math.abs(p.dividend / p.divisor - a / b) < 1e-9,
+      `${a} ÷ ${b}: same quotient after scaling`,
+    );
+  }
+for (const values of [
+  [2, 4, 6, 8, 10, 12, 14, 16],
+  [0, 0, 0, 0, 0, 0, 0, 50],
+  [7, 7, 7, 7, 7, 7, 7, 7],
+  [1, 2, 2, 3, 5, 8, 13, 50],
+]) {
+  const d = M.deviations(values);
+  assert.ok(Math.abs(d.below - d.above) < 1e-5, `deviations balance for ${values}`);
+  assert.ok(
+    Math.abs(d.mad - statistics(values).mad) < 1e-6,
+    `MAD agrees with the readout for ${values}`,
+  );
+  const q = M.quarters(values);
+  assert.deepEqual(
+    q.flatMap((g) => g.list),
+    statistics(values).sorted,
+    `quarters keep the ordered list`,
+  );
+  assert.ok(
+    q.every((g) => g.list.length === 2 && g.list.every((v) => v >= g.from && v <= g.to)),
+    `each value sits in its quarter for ${values}`,
+  );
+  assert.equal(
+    q.reduce((s, g) => s + g.width, 0),
+    Math.max(...values) - Math.min(...values),
+  );
+}
+// The "add first" column only differs when something is added and the exponent is above 1.
+for (let a = 2; a <= 5; a++)
+  for (let b = 1; b <= 5; b++)
+    for (let c = 0; c <= 12; c++) assert.equal(c + a ** b === (c + a) ** b, c === 0 || b === 1);
+// A factor of 1 must not be told that ax + b is a different expression.
+for (const es of [false, true])
+  assert.ok(
+    !/not equivalent|no es equivalente/.test(
+      LENSES["expression:equivalence"].render({
+        values: [1, 4, 2],
+        view: {},
+        t: (en, sp) => (es ? sp : en),
+      }),
+    ),
+  );
+
 /* ---- every lens renders in both languages for the lab's own values and for edge values -------------- */
 const bad = /NaN|undefined|Infinity|\[object|null/;
 let renders = 0;
@@ -263,6 +351,15 @@ for (const b of labsWithLens) {
   if (b.model.kind === "line") valueSets.push([-10, 0], [10, 10]);
   if (b.model.kind === "fraction") valueSets.push([0.5, 5, 2], [8, 1, 8]);
   if (b.model.kind === "area") valueSets.push([1, 1, 1], [12, 12, 12]);
+  if (b.model.kind === "factors") valueSets.push([2, 2], [35, 36], [36, 36], [2, 36]);
+  if (b.model.kind === "growth") valueSets.push([1, 0, 1], [8, 12, 12], [8, 0, 12]);
+  if (b.model.kind === "ratio") valueSets.push([1, 1], [12, 1], [1, 12], [6, 10]);
+  if (b.model.kind === "division") valueSets.push([1.2, 18], [180, 0.6], [1.2, 0.6], [180, 18]);
+  if (b.model.kind === "expression") valueSets.push([1, 1, 1], [8, 10, 10]);
+  if (b.model.kind === "solid") valueSets.push([1, 1, 1], [10, 10, 10]);
+  if (b.model.kind === "power") valueSets.push([2, 1, 0], [5, 5, 12]);
+  if (b.model.kind === "conversion")
+    valueSets.push([1, b.model.values[1]], [12, b.model.values[1]]);
   if (b.model.kind === "data")
     valueSets.push(
       [...b.model.values].map(() => 7),
@@ -289,6 +386,22 @@ for (const b of labsWithLens) {
         renders++;
       }
 }
+
+/* ---- sentences the sweep cannot catch: singulars and advice that must be true ------------------- */
+const say = (key, values, view = {}) =>
+  LENSES[key].render({ values, result: {}, view, t: (en) => en }).replace(/<[^>]+>/g, " ");
+for (const [key, values] of [
+  ["division:shipments", [6, 6]],
+  ["expression:distribute", [1, 4, 2]],
+  ["growth:fees", [5, 3, 1]],
+  ["solid:net", [1, 1, 1]],
+])
+  assert.ok(
+    !/(^|[^\d.])1 (groups|copies|parts|cubes|cubic units)/.test(say(key, values)),
+    `${key}: singular for one`,
+  );
+assert.ok(say("power:order", [3, 1, 0]).includes("Raise the exponent and the added amount"));
+assert.ok(say("division:shipments", [180, 16.2]).includes("18 ÷ 10 = 1.8"));
 
 console.log(
   `learning-labs-lens: ${labsWithLens.length} labs have a lens; ${renders} renders (English + Spanish) clean; lens math re-derived`,

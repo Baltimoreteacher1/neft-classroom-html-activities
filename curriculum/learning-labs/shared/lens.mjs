@@ -4,6 +4,8 @@
 // English and Spanish only. All numbers come from lens-math.mjs, which the tests re-derive.
 import { esc, line, rect, rows, svg, text } from './lens-kit.mjs';
 import * as M from './lens-math.mjs';
+import { NUMBER } from './lens-number.mjs';
+import { RELATIONS } from './lens-relations.mjs';
 import { SECOND } from './lens-second.mjs';
 import { fmt } from './math.mjs';
 import { rel } from './models/util.mjs';
@@ -212,7 +214,10 @@ export const LENSES = {
       const head = `<tr><th>x</th>${xs.map((r) => `<th>${r.x}</th>`).join('')}</tr>`;
       const rowOf = (label, key) => `<tr><th scope="row">${label}</th>${xs.map((r) => `<td class="${key === 'wrong' && r.wrong !== r.factored ? 'bad' : ''}">${r[key]}</td>`).join('')}</tr>`;
       return `<table class="lens-table"><caption>${esc(t('Three expressions, same values of x', 'Tres expresiones, los mismos valores de x'))}</caption><thead>${head}</thead><tbody>${rowOf(`${a}(x + ${b})`, 'factored')}${rowOf(`${a}x + ${a * b}`, 'distributed')}${rowOf(`${a}x + ${b}`, 'wrong')}</tbody></table>`
-        + rows([t(`${a}(x + ${b}) and ${a}x + ${a * b} are equal at every x. ${a}x + ${b} is always ${(a - 1) * b} less, so it is not equivalent.`, `${a}(x + ${b}) y ${a}x + ${a * b} son iguales para todo x. ${a}x + ${b} siempre es ${(a - 1) * b} menos, así que no es equivalente.`)]);
+        // With a factor of 1 the "wrong" row is the same expression, so it must not be called different.
+        + rows([a === 1
+          ? t(`With a factor of 1, all three rows match. Raise factor a to see the last row fall behind.`, `Con un factor de 1, las tres filas coinciden. Sube el factor a para ver que la última fila se queda atrás.`)
+          : t(`${a}(x + ${b}) and ${a}x + ${a * b} are equal at every x. ${a}x + ${b} is always ${(a - 1) * b} less, so it is not equivalent.`, `${a}(x + ${b}) y ${a}x + ${a * b} son iguales para todo x. ${a}x + ${b} siempre es ${(a - 1) * b} menos, así que no es equivalente.`)]);
     },
   },
 
@@ -312,6 +317,8 @@ export const LENSES = {
   },
 
   ...SECOND,
+  ...NUMBER,
+  ...RELATIONS,
 };
 
 export const lensFor = (model) => LENSES[`${model.kind}:${model.mode}`] || null;
