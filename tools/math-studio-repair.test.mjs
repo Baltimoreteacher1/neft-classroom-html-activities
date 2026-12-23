@@ -80,6 +80,8 @@ for (const [id, itemId, leak] of [
   ["6-4", "approaching-1", "exponent-as-multiplication"],
   ["6-7", "onLevel-2", "factors-multiples-confused"],
   ["6-7", "exit", "factors-multiples-confused"],
+  ["6-14", "approaching-2", "op-added-instead-of-multiplied"],
+  ["8-6", "transfer", "inequality-boundary-inclusion"],
   ["7-6", "approaching-2", "measure-area-perimeter-swap"],
   ["8-1", "exit", "equation-answered-with-given-number"],
   ["8-5", "approaching-1", "inequality-boundary-inclusion"],

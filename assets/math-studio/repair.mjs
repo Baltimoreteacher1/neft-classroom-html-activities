@@ -47,6 +47,7 @@ export const isRepeat = (itemId, before, after, tag) => priorHits(scope(), itemI
 
 const plain = (value) => String(value ?? '').toLowerCase().replace(/[−–—]/g, '-').replace(/[$,\s]/g, '').replace(/\.0+$/, '');
 const RELATION = /[≥≤]/;
+const BOUND = /[<>≤≥] *(-?\d+(?:\.\d+)?)/g;
 
 // Plain numbers, fractions and ratios. A shared expression such as "x < 4" or "2³" means the case works the question itself.
 const VALUE = /-?\d+(?:\.\d+)?(?:[/:]\d+)?/g;
@@ -58,8 +59,11 @@ export function givesAway(task, item) {
   const answer = String((item.kind === 'mc' ? item.choices?.[item.correct] : item.kind === 'num' ? item.answer : '') ?? '');
   const shown = `${task.probe} ${task.then}`;
   const found = valuesIn(answer);
-  // The same answer, or the same leading value ("24 weeks", "n = 4", "3:5").
-  if (task.accept.some((a) => plain(a) === plain(answer) || plain(a) === plain(found[0]))) return true;
+  // The same answer, or any value in it ("24 weeks", "n = 4", "3x + 12").
+  if (task.accept.some((a) => [answer, ...found].some((v) => plain(a) === plain(v)))) return true;
+  // The same boundary after a comparison sign: "x > 7" and a case about x ≥ 7.
+  const bounds = (text) => [...String(text).replace(/−/g, '-').matchAll(BOUND)].map((m) => m[1]);
+  if (bounds(answer).some((n) => bounds(shown).includes(n))) return true;
   // A two-digit result that the case itself prints.
   if (found.length === 1 && Math.abs(Number(found[0])) >= 10 && valuesIn(shown).includes(found[0])) return true;
   if ((String(item.prompt).match(EXPRESSION) || []).some((e) => shown.includes(e))) return true;
