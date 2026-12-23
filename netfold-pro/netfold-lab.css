@@ -1,0 +1,312 @@
+/* The 3D folding lab and the flat net. Page theme variables come from index.html. */
+.canvas-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+}
+.canvas-area .esol-card {
+  grid-column: 1 / -1;
+}
+.canvas-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  background: rgba(17, 26, 46, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+.canvas-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--gray-300);
+}
+.net-card {
+  align-self: start;
+}
+
+.lab-stage {
+  position: relative;
+  height: clamp(320px, 56vh, 520px);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 25%, #14325c 0%, #05091a 72%);
+  box-shadow:
+    inset 0 0 0 1px rgba(127, 246, 255, 0.16),
+    0 18px 40px -18px rgba(0, 0, 0, 0.7);
+}
+#lab-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.lab-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.lab-dim,
+.lab-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: rgba(5, 9, 26, 0.86);
+  color: #e6fbff;
+  border: 1px solid rgba(127, 246, 255, 0.45);
+}
+.lab-chip {
+  background: #ffc94d;
+  border-color: #fff1b8;
+  color: #1d1300;
+}
+.lab-height {
+  border-style: dashed;
+}
+.lab-dim[hidden],
+.lab-chip[hidden] {
+  display: none;
+}
+.lab-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  font-size: 0.75rem;
+  color: var(--gray-300);
+  pointer-events: none;
+}
+.lab-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--gray-100);
+}
+.lab-fallback[hidden] {
+  display: none;
+}
+.lab-stage.no-3d {
+  height: auto;
+  min-height: 120px;
+}
+.lab-stage.no-3d :is(canvas, .lab-labels, .lab-hint) {
+  display: none;
+}
+
+.lab-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lab-views[hidden] {
+  display: none;
+}
+.lab-views button {
+  min-height: 44px;
+  min-width: 68px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--gray-100);
+  font: 700 0.85rem var(--font-main);
+  cursor: pointer;
+}
+.lab-views button:hover {
+  border-color: #7ff6ff;
+}
+.lab-views [data-view][aria-pressed="true"] {
+  background: var(--secondary);
+  border-color: #7ff6ff;
+}
+.lab-views .lab-motion {
+  margin-left: auto;
+}
+
+.lab-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  align-items: center;
+}
+.lab-controls h3 {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+}
+.lab-controls .slider-group {
+  margin: 0;
+}
+.lab-controls .btn {
+  min-height: 44px;
+  min-width: 120px;
+}
+.lab-yaw {
+  grid-column: 1 / -1;
+}
+.lab-controls .slider-control {
+  min-height: 28px;
+}
+
+.net-canvas {
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+  border-radius: var(--radius-md);
+  background: #070d1f;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
+}
+.net-face {
+  cursor: pointer;
+  --face: #2563eb;
+}
+.net-face:is(.net-wh, .net-vertical, .net-laterals) {
+  --face: #0d9488;
+}
+.net-face:is(.net-lh, .net-triangles) {
+  --face: #d97706;
+}
+.net-face.net-slant {
+  --face: #0891b2;
+}
+.net-face polygon {
+  fill: color-mix(in srgb, var(--face) 62%, #070d1f);
+  stroke: #9fe8ff;
+  stroke-width: 1.5;
+}
+.net-face:hover polygon,
+.net-face.partner polygon {
+  fill: var(--face);
+}
+.net-face.partner polygon {
+  stroke: #ffc94d;
+  stroke-dasharray: 6 4;
+}
+.net-face.active polygon {
+  fill: var(--face);
+  stroke: #ffc94d;
+  stroke-width: 4;
+}
+.net-face:focus-visible {
+  outline: none;
+}
+.net-face:focus-visible polygon {
+  stroke: #ffffff;
+  stroke-width: 4;
+}
+.net-unit {
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.net-fold-line {
+  stroke: #e2f6ff;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+.net-name,
+.net-dim {
+  font-family: var(--font-display);
+  font-weight: 800;
+  fill: #ffffff;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(3, 7, 18, 0.85);
+  stroke-width: 3px;
+}
+.net-dim {
+  font-size: 13px;
+  fill: #ffe29a;
+}
+.net-measure {
+  stroke: #ffe29a;
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+.net-measure.dashed {
+  stroke-dasharray: 4 3;
+}
+
+.face-row {
+  width: 100%;
+  min-height: 36px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.face-row:hover,
+.face-row.active {
+  background: rgba(255, 201, 77, 0.16);
+  box-shadow: inset 3px 0 0 #ffc94d;
+}
+button.vocab-chip {
+  min-height: 32px;
+  font-family: inherit;
+}
+.vocab-chip.active {
+  box-shadow: 0 0 0 2px #ffc94d;
+}
+
+@media (max-width: 1180px) {
+  .canvas-area {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .canvas-card {
+    padding: 12px;
+  }
+  .lab-stage {
+    height: 340px;
+  }
+  .lab-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-views .lab-motion {
+    margin-left: 0;
+  }
+}
+
+/* One column: the solid sits right under the controls that change it. */
+@media (max-width: 1024px) {
+  .app-container > :is(.sidebar, .canvas-area) {
+    display: contents;
+  }
+  .sidebar > .card:first-child {
+    order: 1;
+  }
+  .lab-card {
+    order: 2;
+  }
+  .canvas-area > .esol-card {
+    order: 3;
+  }
+  .net-card {
+    order: 4;
+  }
+  .formula-card {
+    order: 5;
+  }
+  .sidebar > .card:last-child {
+    order: 6;
+  }
+}
