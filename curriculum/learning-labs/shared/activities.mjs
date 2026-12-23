@@ -98,6 +98,8 @@ export function learn(ctx, host) {
   let current = 0;
   const render = () => {
     const lesson = lab.lessons[current], c = lesson.concept, es = state.lang === 'es';
+    // Spanish steps are tagged so read-aloud and screen readers use a Spanish voice (Units 2–9).
+    const tag = es && lab.unit >= 2 && lab.unit <= 9 ? ' lang="es"' : '';
     host.querySelectorAll('[data-lesson]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.lesson) === current)));
     host.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
     const workedLines = es && c.worked.linesEs?.length ? c.worked.linesEs : c.worked.lines;
@@ -109,8 +111,8 @@ export function learn(ctx, host) {
     const stage = host.querySelector('.learn-stage');
     stage.innerHTML = `<div class="lesson-meta"><span class="lesson-chip">Lesson ${lessonNumber(lesson.id)}</span>${lesson.standard ? `<span class="lesson-chip quiet-chip">Standard ${esc(lesson.standard)}</span>` : ''}</div><h3>${esc(c.heading)}</h3><p class="large-copy">${esc(c.intro)}</p>${key.points.length ? `<aside class="key-idea"><h4>Key idea${key.title ? `: ${esc(key.title)}` : ''}</h4><ol>${key.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></aside>` : ''}<div class="worked-example" ${es ? 'lang="es"' : ''}><h4>${esc(es ? c.worked.titleEs || c.worked.title : c.worked.title || 'Worked example')}</h4><div data-worked></div></div>${togetherLines.length ? `<div class="worked-example together" ${es ? 'lang="es"' : ''}><h4>${esc(es ? c.together.titleEs || c.together.title : c.together.title || 'Try it together')}</h4><p class="field-hint">${es ? 'Responde cada pregunta en papel antes de mostrar la siguiente.' : 'Answer each question on paper before revealing the next one.'}</p><div data-together></div></div>` : ''}<div class="objective-box"><h4>Lesson goal</h4><p>${esc(lesson.objective)}</p></div>${textArea(`learn-${lesson.id}`, 'Explain the idea in your own words', state.level === 'support' ? `Start with: "The main idea is ___ because ___." ${lesson.languageObjective}` : lesson.languageObjective)}<p><a href="/lessons/${lesson.id}/">Open the complete Lesson ${lessonNumber(lesson.id)}</a></p>`;
     if (arc) {
-      stage.querySelector('h3').insertAdjacentHTML('beforebegin', `<p class="arc-stage">${es ? 'Concepto' : 'Concept'}</p>`);
-      stage.querySelector('.worked-example').insertAdjacentHTML('beforebegin', `<div class="arc-predict"><p class="arc-stage">${es ? 'Predice' : 'Predict'}</p>${textArea(predictionKey, es ? '¿Qué crees que cambiará en el siguiente paso?' : 'What do you think will change in the next step?')}</div><p class="arc-stage">${es ? 'Razona y descubre un cambio' : 'Reason and reveal one change'}</p>`);
+      stage.querySelector('h3').insertAdjacentHTML('beforebegin', `<p class="arc-stage"${tag}>${es ? 'Concepto' : 'Concept'}</p>`);
+      stage.querySelector('.worked-example').insertAdjacentHTML('beforebegin', `<div class="arc-predict"${tag}><p class="arc-stage">${es ? 'Predice' : 'Predict'}</p>${textArea(predictionKey, es ? '¿Qué crees que cambiará en el siguiente paso?' : 'What do you think will change in the next step?')}</div><p class="arc-stage"${tag}>${es ? 'Razona y descubre un cambio' : 'Reason and reveal one change'}</p>`);
     }
     const drawWorked = () => {
       const count = Math.min(workedLines.length, state.steps[lesson.id]);
@@ -130,15 +132,16 @@ export function learn(ctx, host) {
     stage.querySelector('[data-worked]').after(modelPanel(ctx, `learn-${lesson.id}`, 'Try this idea on the lab model'));
     if (arc) {
       const model = stage.querySelector('.practice-model');
-      model.insertAdjacentHTML('beforebegin', `<p class="arc-stage">${es ? 'Manipula el modelo' : 'Manipulate the model'}</p>`);
-      model.insertAdjacentHTML('afterend', `${arc.visual ? `<p class="field-hint" data-arc-visual ${state.steps[lesson.id] < workedLines.length ? 'hidden' : ''}>${esc(arc.visual)}</p>` : ''}<p class="arc-stage">${es ? 'Observa' : 'Notice'}</p>${textArea(`worked-notice-${lesson.id}`, es ? '¿Qué cambió en el modelo?' : 'What changed in the model?')}`);
+      model.insertAdjacentHTML('beforebegin', `<p class="arc-stage"${tag}>${es ? 'Manipula el modelo' : 'Manipulate the model'}</p>`);
+      model.insertAdjacentHTML('afterend', `${arc.visual ? `<p class="field-hint" data-arc-visual ${state.steps[lesson.id] < workedLines.length ? 'hidden' : ''}>${esc(arc.visual)}</p>` : ''}<p class="arc-stage"${tag}>${es ? 'Observa' : 'Notice'}</p>${textArea(`worked-notice-${lesson.id}`, es ? '¿Qué cambió en el modelo?' : 'What changed in the model?')}`);
+      if (tag) model.parentElement.querySelectorAll(':scope > .arc-stage + label').forEach((label) => label.setAttribute('lang', 'es'));
       const notice = stage.querySelector(`[data-note="worked-notice-${lesson.id}"]`).closest('label');
       const keyIdea = stage.querySelector('.key-idea');
       if (keyIdea) { keyIdea.querySelector('h4').prepend(`${es ? 'Conexión matemática' : 'Mathematical connection'}: `); keyIdea.dataset.arcNotation = ''; keyIdea.hidden = state.steps[lesson.id] < workedLines.length; notice.after(keyIdea); }
       const explanation = stage.querySelector(`[data-note="learn-${lesson.id}"]`).closest('label');
-      explanation.insertAdjacentHTML('beforebegin', `<p class="arc-stage">${es ? 'Explica' : 'Explain'}</p>`);
+      explanation.insertAdjacentHTML('beforebegin', `<p class="arc-stage"${tag}>${es ? 'Explica' : 'Explain'}</p>`);
       const transfer = stage.querySelector('.worked-example.together');
-      if (transfer) { explanation.after(transfer); transfer.insertAdjacentHTML('beforebegin', `<p class="arc-stage">${es ? 'Aplica en otro contexto' : 'Transfer to a new context'}</p>`); }
+      if (transfer) { explanation.after(transfer); transfer.insertAdjacentHTML('beforebegin', `<p class="arc-stage"${tag}>${es ? 'Aplica en otro contexto' : 'Transfer to a new context'}</p>`); }
     }
     if (togetherLines.length) {
       const drawTogether = () => {

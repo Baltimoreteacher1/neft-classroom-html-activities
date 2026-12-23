@@ -103,6 +103,7 @@ const version = createHash("sha256")
       "lens-math.mjs",
       "lens-kit.mjs",
       "lens-second.mjs",
+      "lab-supports.mjs",
       ...readdirSync(join(destination, "shared", "models"))
         .filter((f) => f.endsWith(".mjs"))
         .sort()
