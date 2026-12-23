@@ -3,7 +3,7 @@
 // controls are the two ideas: how many equal parts each unit has (the denominator) and how many ticks the marker is from 0 (the
 // numerator, left of 0 when negative). The marker's number is ticks / parts.
 import { esc, line } from './draw.mjs';
-import { control } from './util.mjs';
+import { control, rel } from './util.mjs';
 
 const LO = -4, HI = 4, LEFT = 30, SPAN = 540, AXIS = 140;
 const sx = (n) => LEFT + ((n - LO) / (HI - LO)) * SPAN;
@@ -34,7 +34,7 @@ export default {
   evaluate: (model, values) => {
     check(values);
     const [parts, ticks] = values, value = ticks / parts;
-    const equation = `${sg(ticks)} ticks of 1/${parts} = ${frac(ticks, parts)} = ${dec(value)}`;
+    const equation = `${sg(ticks)} ticks of 1/${parts} = ${frac(ticks, parts)} ${rel(value)} ${dec(value)}`;
     const note = `Each unit is cut into ${parts} equal part${parts === 1 ? '' : 's'}, so each tick is 1/${parts}. The marker is ${Math.abs(ticks)} tick${Math.abs(ticks) === 1 ? '' : 's'} ${ticks < 0 ? 'left' : ticks > 0 ? 'right' : 'at'} ${ticks === 0 ? 'zero' : 'of 0'}.`;
     return { value, label: 'Number at the marker', unit: '', equation, note };
   },

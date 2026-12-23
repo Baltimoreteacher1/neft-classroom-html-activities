@@ -261,3 +261,19 @@ console.log(
   assert.equal(run(shop, [12.5, 5]).equation, "$12.50 ÷ 5 = $2.50 per item");
   assert.equal(run(shop, [10, 6]).equation, "$10 ÷ 6 ≈ $1.6667 per item");
 }
+
+// Rounded readouts say so; exact ones do not.
+const partition = JSON.parse(JSON.stringify({ kind: "line", mode: "partition", values: [3, -5] }));
+assert.match(evaluate(partition).equation, /= −5\/3 ≈ −1\.6667$/);
+assert.match(evaluate(partition, [4, -5]).equation, /= −5\/4 = −1\.25$/);
+assert.match(evaluate({ kind: "area", mode: "polygon", values: [4, 6, 3] }).equation, /÷ 2 = 36$/);
+assert.match(evaluate({ kind: "area", mode: "polygon", values: [6, 4, 3] }).equation, /÷ 2 ≈ /);
+assert.match(
+  evaluate({ kind: "data", mode: "mean-mad", values: [48, 48, 39, 3, 13, 6, 20, 24] }).note,
+  /MAD ≈ 14\.9063\./,
+);
+assert.match(
+  evaluate({ kind: "data", mode: "mean-mad", values: [2, 2, 2, 2, 4, 4, 4, 4] }).note,
+  /MAD 1\./,
+);
+console.log("PASS rounded-readout markers");

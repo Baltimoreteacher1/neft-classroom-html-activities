@@ -52,7 +52,7 @@ export function evaluate(model, values = model.values, options = {}) {
       const key = { histogram: 'range', box: 'median', spread: 'iqr', 'mean-mad': 'mad', outlier: 'median' }[model.mode];
       value = extra[key]; label = { range: 'Range', median: 'Median', iqr: 'Interquartile range', mad: 'Mean absolute deviation' }[key];
       equation = `Mean ${fmt(extra.mean)} · Median ${fmt(extra.median)} · Range ${fmt(extra.range)}`;
-      note = `Q1 ${fmt(extra.q1)}, Q3 ${fmt(extra.q3)}, IQR ${fmt(extra.iqr)}, MAD ${fmt(extra.mad)}. Quartiles use the median of each half.`;
+      note = `Q1 ${fmt(extra.q1)}, Q3 ${fmt(extra.q3)}, IQR ${fmt(extra.iqr)}, MAD ${rel(extra.mad) === '≈' ? '≈ ' : ''}${fmt(extra.mad)}. Quartiles use the median of each half.`;
       break;
     }
     case 'decimal': value = a * b; label = 'Order total'; unit = 'dollars'; equation = `$${a.toFixed(2)} × ${b} = $${value.toFixed(2)}`; note = `Change from $50: $${(50 - value).toFixed(2)}. A negative result means more money is needed.`; break;
@@ -69,7 +69,7 @@ export function evaluate(model, values = model.values, options = {}) {
       note = model.mode === 'discount' ? `Final price: $${fmt(b - value)}. The discount is subtracted from the original price.` : `${a}% = ${a / 100} = ${a / gcd(a, 100)}/${100 / gcd(a, 100)}. ${model.mode === 'whole' ? 'Check the part by multiplying the whole by the decimal percent.' : 'Each hundred grid is one whole. A percent above 100 uses a second grid; changing the whole amount changes the corresponding part.'}`; break;
     case 'area':
       if (model.mode === 'trapezoid') { value = (a + b) * c / 2; equation = `(${a} + ${b}) × ${c} ÷ 2 = ${fmt(value)}`; }
-      else if (model.mode === 'polygon') { extra.apothem = b / (2 * Math.tan(Math.PI / a)); value = a * b * extra.apothem / 2; equation = `${a} × ${b} × ${fmt(extra.apothem)} ÷ 2 ≈ ${fmt(value)}`; }
+      else if (model.mode === 'polygon') { extra.apothem = b / (2 * Math.tan(Math.PI / a)); value = a * b * extra.apothem / 2; equation = `${a} × ${b} × ${fmt(extra.apothem)} ÷ 2 ${rel(extra.apothem) === '=' ? rel(value) : '≈'} ${fmt(value)}`; }
       else if (model.mode === 'parallelogram') { value = a * b; extra.slantedSide = Math.hypot(b, c); equation = `${a} × ${b} = ${fmt(value)}`; }
       else { value = a * b / 2; equation = `${a} × ${b} ÷ 2 = ${fmt(value)}`; }
       label = model.mode === 'parallelogram' ? 'Parallelogram area' : model.mode === 'triangle' ? 'Triangle area' : 'Area';
