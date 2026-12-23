@@ -313,6 +313,9 @@ const COVERAGE = [
     /^(?:assets\/curriculum-studio\/|curriculum\/lesson-materials\/|scripts\/lib\/canonical-resource-registry\.mjs$|scripts\/generate-lesson-resource-catalog\.mjs$|data\/lesson-resource-catalog\.json$|tools\/lesson-studio-navigation\.browser\.mjs$|docs\/lesson-resource-studio-presenter\.md$)/,
     ["test", "validate:static", "validate:js-syntax", "validate:data-contracts", "check"],
   ],
+  // Opt-in browser audit tooling. Its tests use synthetic responses and never crawl.
+  [/^scripts\/browser-audit\//, ["test:browser-audit", "validate:js-syntax"]],
+  [/^(?:\.agents\/skills\/lightpanda\/|\.claude\/skills\/lightpanda$)/, ["test:browser-audit"]],
   // validate:lp-core-design's own files and its baseline (the gate, judge, server, baseline JSON, doc and screenshots).
   [
     /^(tools\/(validate-lp-core-design|lp-core-design\.test)\.mjs|tools\/lib\/lp-core-(design|serve)\.mjs|data\/lp-core-design-baseline\.json|docs\/language-page\/core-design-baseline(\.md|\/[^/]+\.jpg)|reports\/lp-core-design-review(\.md|\/[^/]+\.jpg))$/,
