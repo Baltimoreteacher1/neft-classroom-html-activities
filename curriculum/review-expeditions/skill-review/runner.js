@@ -44,7 +44,7 @@
       <div class="q-feedback" aria-live="polite" hidden></div></div>`,
       {
         home,
-        say: () => RX.UI.speak(plain(q.prompt)),
+        say: () => RX.UI.speak(plain(R.speechHtml(q.prompt))),
         hint: () => hint(),
         example: () => example(),
         submit: () => submit(),
@@ -97,6 +97,9 @@
       }
       const final = res.correct || tries >= 2;
       widget.markResult({ ...res, final });
+      // The widget fills in the number; some answers were asked for as a fraction.
+      if (final && !res.correct && q.answerText)
+        host.querySelector('.q-body input[type="text"]').value = q.answerText;
       const box = host.querySelector(".q-feedback");
       box.hidden = false;
       box.className = `q-feedback ${res.correct ? "is-ok" : final ? "is-final" : "is-retry"}`;

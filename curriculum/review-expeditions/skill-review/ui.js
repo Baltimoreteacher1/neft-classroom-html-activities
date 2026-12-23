@@ -438,6 +438,13 @@
       attributeFilter: ["data-screen"],
     });
     root.addEventListener("hashchange", route);
+    // "Skip to content" points at the adventure; with the review open it must stay here.
+    doc.addEventListener("click", (e) => {
+      if (host.hidden || !e.target.closest?.('a[href="#screen"]')) return;
+      e.preventDefault();
+      host.tabIndex = -1;
+      (host.querySelector("[data-focus]") || host).focus();
+    });
     route();
   }
   // Runs after the adventure's own boot listener, which is registered earlier on the page.

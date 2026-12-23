@@ -545,7 +545,7 @@ a.btn { text-decoration: none; }
   /** Parse a student-typed number. Accepts "1,200", "$5.65", "3/4", " 7 ". Returns null if invalid. */
   function parseNum(s) {
     if (s == null) return null;
-    let t = String(s).trim().replace(/[$,]/g, '');
+    let t = String(s).trim().replace(/[\u2212\u2013]/g, '-').replace(/[$,]/g, '');
     // A mixed number keeps its space: "2 1/2" is two and a half, not 21/2.
     const mixed = t.match(/^(-?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
     if (mixed) {

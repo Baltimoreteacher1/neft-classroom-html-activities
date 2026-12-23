@@ -69,7 +69,7 @@
     const b = r.int(o.hard ? 105 : 11, o.hard ? 4995 : 899);
     const sum = a + b;
     return {
-      type: 'num', skill: 'sr-decimal-add', lesson: '2-11', title: 'Add decimals', answer: sum / 100,
+      type: 'num', skill: 'sr-decimal-add', tolerance: 1e-6, lesson: '2-11', title: 'Add decimals', answer: sum / 100,
       prompt: `<p>Find the sum: <b>${dec(a)} + ${dec(b)}</b></p>`,
       hints: ['Line up the decimal points, not the last digits.', 'Add zeros so both numbers have the same number of decimal places.', 'Add from right to left, and bring the decimal point straight down.'],
       hintEs: 'Alinea los puntos decimales. Añade ceros si hace falta.',
@@ -85,7 +85,7 @@
     const left = start - b;
     const name = r.pick(NAMES);
     return {
-      type: 'num', skill: 'sr-decimal-add', lesson: '2-11', title: 'Subtract decimals', unit: 'meters', answer: left / 100,
+      type: 'num', skill: 'sr-decimal-add', tolerance: 1e-6, lesson: '2-11', title: 'Subtract decimals', unit: 'meters', answer: left / 100,
       prompt: `<p>${name} has a ribbon <b>${dec(start)}</b> meters long and cuts off <b>${dec(b)}</b> meters. How many meters are left?</p>`,
       hints: ['The ribbon gets shorter, so subtract.', `Write ${dec(start)} as ${money(start)} so both numbers show hundredths.`, 'Regroup when a digit on top is smaller than the digit under it.'],
       hintEs: `Resta. Escribe ${dec(start)} como ${money(start)}.`,
@@ -128,7 +128,7 @@
     const value = product / 10 ** (aPlaces + 1);
     const A = a / 10 ** aPlaces, B = b / 10;
     return {
-      type: 'num', skill: 'sr-decimal-multiply', lesson: '2-12', title: 'Multiply decimals', answer: value,
+      type: 'num', skill: 'sr-decimal-multiply', tolerance: 1e-6, lesson: '2-12', title: 'Multiply decimals', answer: value,
       prompt: `<p>Find the product: <b>${A} × ${B}</b></p>`,
       hints: [`Multiply the whole numbers ${a} × ${b} first.`, `Count the decimal places in both factors: ${aPlaces} and 1.`, `Estimate ${Math.round(A)} × ${Math.round(B)} to check where the point goes.`],
       hintEs: `Multiplica ${a} × ${b}. Después cuenta los lugares decimales de los dos factores.`,
@@ -144,7 +144,7 @@
     const price = tenthsPrice / 10, pounds = tenthsPounds / 10;
     const item = r.pick(['apples', 'oranges', 'trail mix', 'grapes']);
     return {
-      type: 'num', skill: 'sr-decimal-multiply', lesson: '2-12', title: 'Find the cost', unit: 'dollars', answer: cents / 100,
+      type: 'num', skill: 'sr-decimal-multiply', tolerance: 1e-6, lesson: '2-12', title: 'Find the cost', unit: 'dollars', answer: cents / 100,
       prompt: `<p>${item[0].toUpperCase() + item.slice(1)} cost <b>$${price.toFixed(2)}</b> per pound. What is the cost of <b>${pounds}</b> pounds?</p>`,
       hints: ['Cost of one pound × number of pounds.', `Multiply ${tenthsPrice} × ${tenthsPounds}, then place the decimal point.`, `The answer should be between $${(price * Math.floor(pounds)).toFixed(2)} and $${(price * Math.ceil(pounds)).toFixed(2)}.`],
       hintEs: 'Multiplica el precio de una libra por el número de libras.',
@@ -152,6 +152,12 @@
       feedback: { correct: `Correct. The cost is $${money(cents)}.`, wrong: () => `Multiply $${price.toFixed(2)} by ${pounds}. Check that the decimal point makes sense for a price.` },
     };
   });
+
+  // One digit that is not 0 (two when it starts with 1), so a factor under 0.5 never rounds to 0.
+  const near = (text) => {
+    const n = Number(text);
+    return Number(n.toPrecision(String(n).replace(/^[0.]+/, '')[0] === '1' ? 2 : 1));
+  };
 
   G.define('sr2_placePoint', (r, o) => {
     let a = r.int(o.hard ? 105 : 21, o.hard ? 985 : 89);
@@ -169,10 +175,10 @@
       type: 'mc', skill: 'sr-decimal-multiply', lesson: '2-12', title: 'Place the decimal point',
       prompt: `<p><b>${a} × ${b} = ${digits}</b>. Which is the product of <b>${A} × ${B}</b>?</p>`,
       options: c.options, answer: c.answer,
-      hints: ['Estimate the product by rounding each factor.', `${A} has ${aPlaces} decimal place(s) and ${B} has ${bPlaces}.`, `The product has ${places} decimal places.`],
+      hints: [`Estimate first: ${A} is about ${near(A)}, and ${B} is about ${near(B)}.`, `${A} has ${aPlaces} decimal place(s) and ${B} has ${bPlaces}.`, `The product has ${places} decimal places.`],
       hintEs: 'Estima primero. Luego cuenta los lugares decimales de los factores.',
       solution: `<p>The factors have ${places} decimal places in all, so ${A} × ${B} = <b>${show(places)}</b>.</p>`,
-      feedback: { correct: `Correct. ${A} × ${B} = ${show(places)}.`, wrong: () => `Round ${A} and ${B} and multiply. Pick the product close to that estimate.` },
+      feedback: { correct: `Correct. ${A} × ${B} = ${show(places)}.`, wrong: () => `Multiply about ${near(A)} × ${near(B)}. Pick the product closest to that estimate.` },
     };
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -35,6 +35,20 @@
 
   const seedFrom = (r) => r.int(1, 2147483646);
 
+  /** Question markup a speech voice can read: stacked fractions and powers keep their parts. */
+  const speechHtml = (html) =>
+    String(html)
+      .replace(
+        /<span class="num-top">([^<]*)<\/span>\s*<span class="num-bot">([^<]*)<\/span>/g,
+        " $1/$2 ",
+      )
+      .replace(/<sup>\s*2\s*<\/sup>/g, " squared ")
+      .replace(/<sup>\s*3\s*<\/sup>/g, " cubed ")
+      .replace(/<sup>([^<]*)<\/sup>/g, " to the power of $1 ");
+
+  // These change lesson with the seed, so a miss would send a student to the wrong one.
+  const VARIES = new Set(["gc_slantFromSA", "r6_sortDir"]);
+
   /**
    * Auto-checked generator keys for each lesson of one unit. Written-response items
    * need a person to read them, and `u3b_` items are versions of test questions, so
@@ -43,7 +57,7 @@
   function catalog(unit) {
     const out = {};
     RX.G.keys()
-      .filter((key) => !key.startsWith("u3b_"))
+      .filter((key) => !key.startsWith("u3b_") && !VARIES.has(key))
       .sort()
       .forEach((key) => {
         const q = RX.G.make(key, RX.R.make(1), {});
@@ -288,6 +302,7 @@
   }
 
   RX.Review = {
+    speechHtml,
     PATHWAYS,
     pathway,
     catalog,

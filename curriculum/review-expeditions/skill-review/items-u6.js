@@ -86,7 +86,7 @@
     const top = a * d, bottom = b * c, g = gcd(top, bottom);
     const food = r.pick(['yogurt', 'oatmeal', 'soup', 'rice']);
     return {
-      type: 'num', skill: 'sr-fraction-problems', lesson: '6-11', title: 'What part of a serving?', unit: 'of a serving', answer: top / bottom,
+      type: 'num', skill: 'sr-fraction-problems', lesson: '6-11', title: 'What part of a serving?', unit: 'of a serving', answer: top / bottom, answerText: `${top / g}/${bottom / g}`,
       prompt: `<p>One serving of ${food} is <b>${F(c, d)}</b> cup. You have <b>${F(a, b)}</b> cup. What fraction of a serving do you have? Type a fraction like 2/3.</p>`,
       hints: ['Do you have more or less than one serving?', `Divide what you have by the size of one serving: ${a}/${b} ÷ ${c}/${d}.`, `Multiply ${a}/${b} × ${d}/${c}.`],
       hintEs: `Divide lo que tienes entre una porción: ${a}/${b} ÷ ${c}/${d}.`,

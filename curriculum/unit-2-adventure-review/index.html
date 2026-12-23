@@ -545,7 +545,7 @@ a.btn { text-decoration: none; }
   /** Parse a student-typed number. Accepts "1,200", "$5.65", "3/4", " 7 ". Returns null if invalid. */
   function parseNum(s) {
     if (s == null) return null;
-    let t = String(s).trim().replace(/[$,]/g, '');
+    let t = String(s).trim().replace(/[\u2212\u2013]/g, '-').replace(/[$,]/g, '');
     // A mixed number keeps its space: "2 1/2" is two and a half, not 21/2.
     const mixed = t.match(/^(-?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
     if (mixed) {
@@ -1778,6 +1778,8 @@ a.btn { text-decoration: none; }
     },
     {
       id: 'wreck',
+      // Both zones are Lesson 2-10, so each names its own words.
+      keyWords: ['data distribution', 'median', 'box plot', 'interquartile range (IQR)', 'outlier'],
       name: 'The Wreck',
       lesson: '2-10',
       lessonName: 'Choose Appropriate Measures: Outliers and Comparisons',
@@ -1838,6 +1840,8 @@ a.btn { text-decoration: none; }
     },
     {
       id: 'island',
+      // Both zones are Lesson 2-10, so each names its own words.
+      keyWords: ['skewed', 'outlier', 'measure of center', 'mean absolute deviation (MAD)', 'measure of variation'],
       name: 'Lookout Island',
       lesson: '2-10',
       lessonName: 'Choose Appropriate Measures',
@@ -9427,6 +9431,7 @@ a.btn { text-decoration: none; }
       .filter(Boolean);
   function keyWordsFor(z) {
     if (!z || z.final || z.optional) return [];
+    if (z.keyWords) return (RX.VOCAB || []).filter((v) => z.keyWords.includes(v.term));
     const ids = lessonIds(z);
     return (RX.VOCAB || []).filter((v) => Array.isArray(v.lessons) && v.lessons.some((l) => ids.includes(l)));
   }
