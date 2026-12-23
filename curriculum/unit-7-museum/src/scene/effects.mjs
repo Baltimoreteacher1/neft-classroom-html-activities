@@ -1,60 +1,57 @@
-// Moments: a small sparkle for a right answer, a shower when a floor powers up, beams for the endings.
+// Moments: sparks and shockwaves for a right answer, columns of light and fireworks when power returns.
 import * as THREE from "three";
-import { C, glass, softDot, wipe } from "./look.mjs";
+import { beamMaterial, ease } from "../../../../shared/arena3d/kit.mjs";
+import { C, neon, wipe } from "./look.mjs";
+
+const PARTY = [C.gold, C.cyan, C.teal, C.white];
 
 export function createEffects(engine) {
-  const dot = softDot();
   const live = new Set();
-  function burst(at, { n = 26, spread = 1.8, rise = 1.5, size = 0.4, ms = 900, colors = [C.brass, C.glow, C.white] } = {}) {
-    const geo = new THREE.BufferGeometry();
-    const pos = new Float32Array(n * 3);
-    const col = new Float32Array(n * 3);
-    const dir = [];
-    const c = new THREE.Color();
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const r = spread * (0.4 + 0.6 * Math.random());
-      dir.push([Math.cos(a) * r, Math.sin(a) * r * 0.8 + rise * Math.random(), (Math.random() - 0.3) * r * 0.5]);
-      c.set(colors[i % colors.length]).toArray(col, i * 3);
-    }
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size, map: dot, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
-    pts.position.copy(at);
-    pts.frustumCulled = false;
-    engine.scene.add(pts);
-    live.add(pts);
-    engine.tween(ms, (k) => {
-      for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) pos[i * 3 + a] = dir[i][a] * k - (a === 1 ? k * k * 0.9 : 0);
-      geo.attributes.position.needsUpdate = true;
-      pts.material.opacity = 1 - k * k;
-    }, (t) => 1 - (1 - t) ** 3).done.then(() => drop(pts));
+  function run(object, ms, f) {
+    engine.scene.add(object);
+    live.add(object);
+    engine.tween(ms, f, { curve: ease.linear }).done.then(() => {
+      if (!live.delete(object)) return;
+      wipe(object);
+      engine.wake();
+    });
   }
-  function column(at, height = 30) {
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, height, 20, 1, true), glass(0xffe9a8, 0.75));
-    beam.position.copy(at);
-    beam.scale.set(0.05, 1, 0.05);
-    engine.scene.add(beam);
-    live.add(beam);
-    engine.tween(1800, (k) => {
-      const w = k < 0.4 ? k / 0.4 : 1;
-      beam.scale.set(w, 1, w);
-      beam.material.opacity = 0.75 * (k < 0.7 ? 1 : (1 - k) / 0.3);
-    }, (t) => t).done.then(() => drop(beam));
+  function burst(at, o = {}) {
+    engine.particles.burst(at, { count: 60, colors: PARTY, speed: 5, up: 3.5, gravity: 6, life: 1.1, size: 0.3, ...o });
   }
-  function drop(o) {
-    if (!live.delete(o)) return;
-    o.geometry.dispose();
-    o.material.dispose();
-    o.removeFromParent();
-    engine.wake();
+  /** An expanding ring of light; `flat` lies on the floor, otherwise it faces the camera. */
+  function wave(at, { color = C.gold, from = 0.2, to = 3, ms = 700, flat = false, delay = 0 } = {}) {
+    const material = neon(color, 2.6);
+    material.transparent = true;
+    material.depthWrite = false;
+    material.blending = THREE.AdditiveBlending;
+    const m = new THREE.Mesh(new THREE.TorusGeometry(1, flat ? 0.02 : 0.035, 8, 72), material);
+    m.position.copy(at);
+    if (flat) m.rotation.x = Math.PI / 2;
+    else m.quaternion.copy(engine.camera.quaternion);
+    const total = ms + delay;
+    run(m, total, (k) => {
+      const p = Math.max(0, (k * total - delay) / ms);
+      m.visible = p > 0;
+      m.scale.setScalar(from + (to - from) * ease.outCubic(p));
+      material.opacity = 1 - p;
+    });
+  }
+  function column(at, { color = C.gold, height = 34, radius = 0.6, ms = 1800 } = {}) {
+    const material = beamMaterial(color, { opacity: 0.9 });
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 24, 1, true), material);
+    m.position.set(at.x, at.y + height / 2, at.z);
+    run(m, ms, (k) => {
+      const w = 0.05 + 0.95 * ease.outBack(Math.min(1, k * 3));
+      m.scale.set(w, 1, w);
+      material.uniforms.uOpacity.value = 0.9 * (k < 0.65 ? 1 : (1 - k) / 0.35);
+    });
   }
   return {
-    burst, column,
+    burst, wave, column,
     dispose() {
-      for (const o of [...live]) wipe(o);
+      for (const o of live) wipe(o);
       live.clear();
-      dot.dispose();
     },
   };
 }

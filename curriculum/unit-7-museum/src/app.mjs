@@ -1,5 +1,5 @@
 // ZERO POINT: boot, routes, header and the glue between pages, progress and the 3D building.
-import { announce, btn, h, icon, iconBtn, isCalm, setCalm } from "./dom.mjs";
+import { announce, btn, h, icon, iconBtn, isCalm, chooseMotion, motionChoice } from "./dom.mjs";
 import { getLang, setLang, storedLang, text } from "./i18n/i18n.mjs";
 import { atFloor, FLOORS, GALLERIES, ROUTE, VAULT } from "./data/museum.mjs";
 import { createStore, isOpen, lowerDone } from "./state.mjs";
@@ -178,7 +178,11 @@ function applySettings() {
   const st = store.get().settings;
   setSound(st.sound);
   document.querySelector(".sound-btn")?.setAttribute("aria-pressed", String(st.sound));
-  setCalm(st.motion === "auto" ? null : st.motion === "calm");
+  // A choice saved by an earlier visit moves to the site-wide setting once.
+  if (st.motion !== "auto") {
+    if (motionChoice() === "auto") chooseMotion(st.motion);
+    store.update((s) => { s.settings.motion = "auto"; });
+  }
   document.documentElement.classList.toggle("contrast", st.contrast);
   document.documentElement.classList.toggle("big", st.big);
 }

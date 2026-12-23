@@ -89,6 +89,7 @@ export function createQuestion(item, ctx) {
       show("right", item.why, [btn(ctx.nextLabel?.(true) ?? "q.next", () => ctx.onNext(true), "btn primary")]);
     } else {
       cue("miss");
+      scene.celebrate("miss");
       checkBtn.hidden = true;
       const again = btn("q.fix", () => {
         control.clearMarks?.();

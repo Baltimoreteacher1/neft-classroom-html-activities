@@ -53,11 +53,9 @@ button { cursor: pointer; touch-action: manipulation; }
 
 /* Layout: the building on the left, the work on the right */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(26rem, 36rem); }
-.stage { position: sticky; top: 0; height: calc(100vh - 3.5rem); min-height: 26rem; background: linear-gradient(#e9dcc0 0 46%, #0f4b57 54%, #07222f); overflow: hidden; touch-action: pan-y; }
+.stage { position: sticky; top: 0; height: calc(100vh - 3.5rem); min-height: 26rem; background: radial-gradient(120% 80% at 50% 45%, #12395c, #061426 60%, #030818); overflow: hidden; touch-action: pan-y; }
 .stage canvas { display: block; width: 100%; height: 100%; }
-.stage::after { content: ""; position: absolute; inset: 0; background: var(--navy); opacity: 0; pointer-events: none; transition: opacity 0.28s; }
-.stage.veil::after { opacity: 1; }
-.calm .stage::after { transition: none; }
+.stage .motion-offer { top: 12px; bottom: auto !important; }
 .teacher .stage { height: calc(100vh - 7.4rem); }
 .panel { background: var(--stone); min-width: 0; }
 .page { padding: 1.5rem clamp(1rem, 3vw, 2.25rem) 6.5rem; }
@@ -292,6 +290,10 @@ textarea { width: 100%; margin-top: 0.6rem; padding: 0.7rem; border: 2px solid v
   .hud-tools { margin-left: auto; gap: 0; }
   .hud-btn { padding: 0 0.6rem; }
   .stage, .teacher .stage { height: 28vh; min-height: 12rem; }
+  .stage .motion-offer { left: auto !important; right: 8px; top: 8px; transform: none !important; padding: 0 !important; border: 0 !important; background: none !important; }
+  .stage .motion-offer > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stage .motion-offer > button { min-width: 44px !important; min-height: 44px !important; }
+  .stage .motion-offer > button + button { border-radius: 999px; background: rgb(6 16 36 / 0.85) !important; color: #fff !important; }
   .page { padding: 1rem 1rem 6.5rem; }
   .floor-btn { grid-template-columns: 2.2rem 2.2rem minmax(0, 1fr); padding-block: 0.5rem; }
   .directory::before { left: 3.2rem; }
