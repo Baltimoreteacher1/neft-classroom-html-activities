@@ -73,3 +73,22 @@ Nothing here is pushed or deployed. Units 1 and 10 keep their earlier pictures.
   branch and failed alone on the base commit.
 - All 46 labs measured at 390px: no new overlaps or clipped labels in the 40 changed labs, and the six
   Unit 1 and 10 labs measure the same as the live site.
+
+## Status on 2026-12-23, after the releases above
+
+The table and notes above describe the first branch before it shipped. Since then, these are live: the lesson
+path next step and My Progress view of saved work, story read-aloud on the Axiom City books, unit skill review
+for Units 2 to 9, "possible mix-up" and small repair cases in Math Studio, 16 typed expression, equation and
+inequality questions (Units 6 and 8), phone labels in all the labs, and two corrected Lumen Harbor statements.
+
+Still not done (coverage counts from the 84-lesson matrix run on 2026-12-23):
+
+- Labs: a linked second representation in 51 of 84 lessons and a context bridge in 38 of 84. No Spanish lab
+  body text and no read-aloud on labs.
+- Units 1 and 10 (12 lessons): no Math Studio, Practice Studio or universe game.
+- Unit review items tagged to the lesson: 54 of 84. Some older tags are stale.
+- Stories: no per-scene art, no Spanish, no full screen, bookmarks or branching in the episode books. Lumen
+  Harbor cannot be re-exported until the source has the live redesign.
+- Misconception repair and typed answers are not in the labs or Practice Studios.
+- No offline, screen-reader and touch test matrix or performance baseline for labs, studios and stories.
+- Spanish written by agents has not had a human review.
