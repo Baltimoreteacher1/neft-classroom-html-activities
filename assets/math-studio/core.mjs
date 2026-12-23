@@ -69,6 +69,19 @@ export function checkNumber(item, text) {
   return { correct, parsed: true, value, feedback: slip?.feedback || '' };
 }
 
+/**
+ * One Apply blank. A key is one value or a list of accepted forms; any of them is right. Numbers compare by value
+ * ("$9" and "Tuesday" compare as text), and a key that is a number plus a unit ("4 GB") accepts the number alone.
+ */
+export function checkBlank(key, text) {
+  const norm = (v) => String(v ?? '').trim().toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, ' ');
+  return [key].flat().some((form) => {
+    if (norm(text) === norm(form)) return true;
+    const number = numericAnswer(String(form).replace(/^([-−]?[\d.,]+) [A-Za-z]+$/, '$1'));
+    return Number.isFinite(number) && checkNumber({ answer: number }, text).correct;
+  });
+}
+
 /** Error analysis: the student names the step where the mistake happens. */
 export const checkStep = (item, step) => ({ correct: step === item.errorStep });
 

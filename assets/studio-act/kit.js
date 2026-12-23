@@ -251,5 +251,19 @@
       : Number(raw);
   };
 
-  A.kit = { mount, btn, box, field, clone, gcd, n, pack, bi, parts, miss, parse };
+  // Added to, not replaced: _kit89.js loads first and puts start() on the same object.
+  A.kit = Object.assign(A.kit || {}, {
+    mount,
+    btn,
+    box,
+    field,
+    clone,
+    gcd,
+    n,
+    pack,
+    bi,
+    parts,
+    miss,
+    parse,
+  });
 })();

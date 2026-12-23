@@ -51,10 +51,11 @@
       .replace(/[−–—]/g, "-")
       .replace(/[·*]/g, "×")
       .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
+      .replace(/(\d)\s+(?=\d+\s*\/\s*\d)/g, "$1_") // "1 1/4" is not "11/4"
       .replace(/\s+/g, "")
       .replace(/(\d)to(\d)/g, "$1:$2")
       .replace(/\.$/, "");
-  const LEAD = /^([+\-−]?\s*\$?\d[\d,]*(?:\.\d+)?(?:\s*\/\s*\d+)?)(.*)$/;
+  const LEAD = /^([+\-−]?\s*\$?\d[\d,]*(?:\.\d+)?(?:\s+\d+\s*\/\s*\d+|\s*\/\s*\d+)?)(.*)$/;
   const cellOk = (
     /** @type {any} */ typed,
     /** @type {any} */ want,
