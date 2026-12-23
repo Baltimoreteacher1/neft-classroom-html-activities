@@ -8,7 +8,7 @@
 // multi-step, equation, explain. Every skill supports compute and error-analysis; the rest follow the maths.
 // An item is a problem-bank item ({ question, answers, hint, explanation, steps, kind, choices?, unit?, expr? })
 // plus { level, type, questionEs, model?: { graphic, config }, meta }. meta holds what an independent checker needs.
-// `avoid` is a list of question texts already shown in the run; a variant is redrawn until it is new.
+// `avoid` is a list of itemKey()s already shown in the run; a variant is redrawn until it is new.
 // null means "no variant for this skill, level or type": callers fall back to adaptiveProblem.
 import { FAMILIES } from "./problem-types/families.js";
 import { errorAnalysisDraft } from "./problem-types/error-analysis.js";
@@ -75,6 +75,10 @@ function chooseType(types, level, rng) {
 export const lastError = { message: "" };
 const clampLevel = (level) => Math.min(5, Math.max(1, Math.round(Number(level) || 3)));
 
+/** What makes two items different to a learner: the sentence and, on a counting item, the picture it asks about. */
+export const itemKey = (item) =>
+  item.model?.dots ? `${item.question} ${JSON.stringify(item.model.dots)}` : item.question;
+
 export function generateVariant(skill, rng, options = {}) {
   const entry = INDEX.get(skillKey(skill));
   const level = clampLevel(options.level);
@@ -89,7 +93,7 @@ export function generateVariant(skill, rng, options = {}) {
     try {
       const ctx = { rng, level, spec: entry.spec, skill: skillObject, type };
       const item = finish(build(ctx), ctx);
-      if (!avoid.has(item.question)) return item;
+      if (!avoid.has(itemKey(item))) return item;
       lastError.message = "repeated question";
     } catch (error) {
       lastError.message = String(error?.message || error);

@@ -1,7 +1,7 @@
 // Teacher tools 4.0, Class insights and Reports tabs. Learner files are read in the browser and kept in memory
 // for this visit. A class is saved on the device only when the teacher presses "Save this class on this device".
 import { classReportHtml, esc, learnerCsv, reportJson, skillCsv } from "./reports-export.js";
-import { analyzeClass, compareSnapshotSets, parseLearnerFile } from "./reports-teacher.js";
+import { analyzeClass, compareSnapshotSets, parseLearnerFile } from "./reports-class.js";
 import { MAX_LEARNERS } from "./reports-rows.js";
 import {
   groupsHtml,

@@ -11,12 +11,9 @@
  * its own build data, which still says which numbers are mixed.
  */
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { listLessonDirs, loadLessonConfig } from "./lib/curriculum-source.mjs";
 import { strip } from "./lib/small-group-build.mjs";
 
-const LESSONS = join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "lessons");
 const MIXED = /(\d)\{(\d+\/\d+)\}/g;
 
 assert.equal(strip("2{1/2} ÷ {1/4} = 10"), "2 1/2 ÷ 1/4 = 10");
@@ -31,10 +28,8 @@ function strings(node, out = []) {
 
 let checked = 0;
 const bad = [];
-for (const id of readdirSync(LESSONS)) {
-  const file = join(LESSONS, id, "config.json");
-  if (!existsSync(file)) continue;
-  const { build, conceptIntro } = JSON.parse(readFileSync(file, "utf8")).launch || {};
+for (const id of listLessonDirs()) {
+  const { build, conceptIntro } = loadLessonConfig(id).launch || {};
   const authored = strings(build).filter((s) => s.search(MIXED) >= 0);
   if (!authored.length || !conceptIntro) continue;
   checked++;

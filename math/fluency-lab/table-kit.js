@@ -1,7 +1,7 @@
 // Tomorrow's 10-minute small groups. Membership comes from reports-groups.js, which only groups learners who have
 // recorded evidence, so no evidence means no group. Receipt codes carry no name and cannot place anyone. Nothing
 // is stored on a learner: ticks and edited prompts live on this page and in the printout only.
-import { analyzeClass, RULES } from "./reports-teacher.js";
+import { analyzeClass, RULES } from "./reports-class.js";
 import { t } from "./i18n.js";
 
 export const KIT_GROUPS = 3;

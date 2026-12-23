@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { answers, DAY, keyOf, mistake, NOW, tutorWith } from "./lib/teacher-4-fixtures.mjs";
 
 const lab = "../math/fluency-lab/";
-const teacher = await import(`${lab}reports-teacher.js`);
+const teacher = await import(`${lab}reports-class.js`);
 const rowsMod = await import(`${lab}reports-rows.js`);
 const exportsMod = await import(`${lab}reports-export.js`);
 const teacherViews = await import(`${lab}teacher-4-views.js`);
