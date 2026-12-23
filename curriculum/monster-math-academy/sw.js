@@ -1,15 +1,11 @@
 /* Monster Math Academy — service worker (offline app shell) */
-const CACHE = "mma-studio-v5";
+const CACHE = "mma-studio-v6";
 
-/* Stable shell assets. Hashed Vite build files (JS/CSS) are intentionally
-   NOT listed here — they change every build. The runtime fetch handler
-   cache-first-populates them on first load instead ("cache teach assets"
-   below just means: everything the shell loads gets cached opportunistically
-   the first time it's fetched, so a full teach session works offline after
-   one online visit). */
+/* Stable shell assets. Hashed Vite build files (JS/CSS) change every build, so
+   they are not listed: install reads their names from the game page, because the
+   first visit loads them before this worker is in control. */
 const SHELL = [
   "./",
-  "./index.html",
   "./offline.html",
   "./rematch.js",
   "./rematch.css",
@@ -23,13 +19,28 @@ const SHELL = [
   "./art/world-bg.png",
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
-      .then(() => self.skipWaiting()),
+/* The host redirects .html addresses, and a browser will not answer a page load
+   with a redirected response, so keep a plain copy instead. */
+async function keep(cache, url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  const { headers } = response;
+  await cache.put(
+    url,
+    response.redirected ? new Response(await response.blob(), { headers }) : response,
   );
+}
+
+async function precache() {
+  const cache = await caches.open(CACHE);
+  await Promise.all(SHELL.map((url) => keep(cache, url)));
+  const page = await (await cache.match("./")).text();
+  const built = [...page.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g)];
+  await Promise.all(built.map((match) => keep(cache, match[1])));
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -65,7 +76,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(async () => {
-        const shell = (await caches.match("./index.html")) || (await caches.match("./"));
+        const shell = await caches.match("./");
         return shell || (await caches.match("./offline.html"));
       }),
     );
