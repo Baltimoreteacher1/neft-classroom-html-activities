@@ -72,9 +72,9 @@ test("references ignore scripts, comments and non-file schemes", () => {
 });
 
 test("changed pages narrow the audit; shared files widen it", () => {
-  assert.deepEqual(changedSeeds(["lessons/1-1/index.html", "README.md"]), {
+  assert.deepEqual(changedSeeds(["math/x/index.html", "README.md"]), {
     full: false,
-    seeds: [{ path: "/lessons/1-1/", type: "changed" }],
+    seeds: [{ path: "/math/x/", type: "changed" }],
   });
   assert.equal(changedSeeds(["shared/ui.js"]).full, true);
 });
@@ -158,4 +158,39 @@ test("sign-in pages, off-site redirects and unlinked files are not broken links"
     "/away": ["external"],
     "/in": ["protected"],
   });
+});
+
+test("a missing built file linked from a page read later still counts as broken", async (t) => {
+  const server = createServer((req, res) => {
+    res.writeHead(req.url === "/" ? 200 : 404, { "Content-Type": "text/html" });
+    res.end(req.url === "/" ? '<a href="/late.html">x</a>' : "");
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  t.after(() => server.close());
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const seeds = [{ path: "/late.html", optional: true }, { path: "/" }];
+  const { entries } = await crawl({ origin, seeds, engine: "http", concurrency: 1 });
+  const late = entries.find((e) => e.url.endsWith("/late.html"));
+  assert.equal(late.problem, "HTTP 404");
+  assert.equal(late.unlinked, undefined);
+});
+
+test("a redirect to a missing page with a query string is broken, not protected", async (t) => {
+  const server = createServer((req, res) => {
+    if (req.url === "/q") res.writeHead(302, { Location: "/gone?x=1" });
+    else res.writeHead(404);
+    res.end();
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  t.after(() => server.close());
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const { entries } = await crawl({
+    origin,
+    seeds: [{ path: "/q" }],
+    engine: "http",
+    concurrency: 1,
+  });
+  const hit = entries.find((e) => e.url.endsWith("/q"));
+  assert.equal(hit.problem, "HTTP 404");
+  assert.equal(hit.protected, undefined);
 });

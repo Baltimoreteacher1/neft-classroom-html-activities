@@ -102,11 +102,14 @@ export async function request(
       return { response, url: current, chain };
     await response.body?.cancel();
     const location = response.headers.get("location");
-    const next = location && normalize(location, current, origin);
+    const to = location ? new URL(location, current) : null;
+    // A query string is dropped, not a reason to stop: normalize() still refuses private paths and other sites.
+    const next =
+      to &&
+      (normalize(location, current, origin) || normalize(to.origin + to.pathname, current, origin));
     if (!next) {
       // Never followed. The caller tells a hop to another site from one into a private path.
       const error = new Error("Redirect outside allowlist");
-      const to = location ? new URL(location, current) : null;
       if (to && to.origin !== origin) error.external = to.origin;
       else if (to) error.private = true;
       throw error;

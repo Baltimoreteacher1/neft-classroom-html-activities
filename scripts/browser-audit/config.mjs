@@ -14,7 +14,7 @@ export const sites = {
 };
 
 // Requests a render must never send: they can write production rows.
-export const blockedInRender = ["*/api/*", "*telemetry*"];
+export const blockedInRender = ["*/api/*", "*telemetry*", "*/cdn-cgi/*"];
 
 /** Public route for a built or authored HTML file path. */
 export function routeForFile(file) {

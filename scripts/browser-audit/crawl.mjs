@@ -160,9 +160,6 @@ export async function crawl({
       const type = response.headers.get("content-type") || "";
       if ([401, 403].includes(response.status)) {
         item.protected = true;
-      } else if (response.status === 404 && item.optional && !item.from.length) {
-        // A built file nothing links to: worth listing, not a broken link.
-        item.unlinked = true;
       } else if (!response.ok) {
         item.problem = `HTTP ${response.status}`;
       } else if (isAsset && type.includes("text/html")) {
@@ -200,5 +197,13 @@ export async function crawl({
       item.inconclusive = true;
     }
   });
-  return { entries: [...seen.values()], skipped: [...skipped].sort() };
+  // Only once every page has been read is it known that nothing links to a missing built file.
+  const entries = [...seen.values()];
+  for (const item of entries) {
+    if (item.status === 404 && item.optional && !item.from.length) {
+      item.unlinked = true;
+      delete item.problem;
+    }
+  }
+  return { entries, skipped: [...skipped].sort() };
 }
