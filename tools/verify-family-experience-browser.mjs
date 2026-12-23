@@ -533,12 +533,18 @@ async function sweepDesktop(browser, lesson) {
       `${lesson} @1280`,
       `the Start button ends ${Math.round(startBottom)}px down; keep it within 700px`,
     );
-  // A "Math at the table" page must also fit the shorter window a Chromebook leaves inside the browser.
+  // A "Math at the table" page must also fit the shorter windows families really have:
+  // a Chromebook inside the browser, and a phone with its bars showing.
   if (await page.locator("#family_table").count()) {
-    await page.setViewportSize({ width: 1366, height: 650 });
-    const shortBottom = (await startBox(page))?.bottom;
-    if (!(shortBottom <= 650))
-      fail(`${lesson} @1366x650`, `the Start button ends ${Math.round(shortBottom)}px down`);
+    for (const [width, height] of [
+      [1366, 650],
+      [390, 664],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const bottom = (await startBox(page))?.bottom;
+      if (!(bottom <= height))
+        fail(`${lesson} @${width}x${height}`, `the Start button ends ${Math.round(bottom)}px down`);
+    }
     await page.setViewportSize({ width: 1280, height: 800 });
   }
   await openAllTools(page);

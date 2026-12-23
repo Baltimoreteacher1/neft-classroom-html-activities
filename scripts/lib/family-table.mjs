@@ -74,7 +74,9 @@ html[data-ft]:not([data-ft-more]):not([data-ft-live="solve"]) .homework-tabs-she
 html[data-ft-live]:not([data-ft-live="solve"]) :is(.homework-tabs-shell,[id="mathpad_fab"]){display:none!important}
 .ft-home{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px #17324d1f,0 10px 28px #17324d14}
 .ft-scene{display:block;width:100%;height:auto}
-@media (min-width:700px){.ft-home>.ft-scene{height:clamp(130px,100vh - 510px,200px);background:linear-gradient(#14263e 95.18%,#2c3f58 0)}}
+.ft-home>.ft-scene{background:linear-gradient(#14263e 95.18%,#2c3f58 0)}
+@media (min-width:700px){.ft-home>.ft-scene{height:clamp(130px,100vh - 510px,200px)}}
+@media (max-width:699px){.ft-home>.ft-scene{max-height:max(88px,100svh - 576px)}}
 .ft-w{fill:#22364f;transition:fill .6s}.ft-room{opacity:0;transition:opacity .6s}
 [data-next]>.ft-w{fill:#53647c}[data-done]>.ft-w{fill:#ffd977}[data-done]>.ft-room{opacity:1}
 .ft-home__in{padding:20px 20px 12px}
