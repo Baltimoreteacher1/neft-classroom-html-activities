@@ -628,6 +628,29 @@ function main() {
         }
       }
 
+      // Generated practice studios. The units page shows one practice link per
+      // lesson since they were folded into Math Studio (184e771d3), so these
+      // pages are linked from no page parsed here. They are still their own
+      // pages, and teachers could download them before the fold.
+      if (!isSmallGroup && !isCatchUp) {
+        for (const [url, label] of [
+          [`/math/practice-studio/${pl.id}/`, "HTML practice"],
+          [`/math/practice-studio/${pl.id}/challenge/`, "HTML practice (Challenge)"],
+        ]) {
+          if (!fileFor(`${url}index.html`)) continue;
+          add(
+            makeResource({
+              unit: pu.unit,
+              lessonId: pl.id,
+              lessonTitle: title,
+              type: "unit-resource",
+              url,
+              label,
+            }),
+          );
+        }
+      }
+
       // 4. Practice workbooks — the editable DOCX and its print-ready PDF that
       //    scripts/generate-practice-workbooks.mjs writes beside every authored
       //    worksheet.html. They are injected into the units page at runtime by
