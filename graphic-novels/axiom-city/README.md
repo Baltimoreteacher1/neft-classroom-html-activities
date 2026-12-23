@@ -94,6 +94,22 @@ Keyless Pollinations now serves only its `sana` model (one image per 45 s, water
   board is; a sign with no board, or too long for it, gets a plaque. Redrawing a panel means checking its entry.
 - **Balloon tails** aim at a mouth only when the drawing leaves no doubt (one face, or an entry in `SPEAKERS`).
 
+## Listen & read
+
+`gn-layer.js` also loads `gn-read.js`. Nothing is spoken until a student presses a button.
+
+- **Listen** (HUD) opens a bar with Read aloud, Pause, Stop, a remembered speed, Bookmark and Text view. The line
+  being read is outlined.
+- **Text view** is the transcript, the accessible reading view and the printable view: every page as headings,
+  picture descriptions, lines and gate questions. Never hints, worked examples or teacher notes.
+- **Clue** keeps a line in the reader's notebook; saved clues show under an open gate question in the page view
+  (not in Panel View).
+- What is said for maths lives in one place, `_shared/gn-speech.js` (also used by Panel View).
+- Books for Units 1 and 10 are held as they were: `isHeldUnit()` in `_shared/gn-lines.js`. Panel View there
+  keeps its old controls and voices; it does use the shared maths reading.
+
+`node tools/gn-speech.test.mjs` and `node tools/gn-read.test.mjs` check this against every book.
+
 ## Library pages
 
 `/graphic-novels/` and `/graphic-novels/axiom-city/` are built by `node tools/build-gn-library.mjs` from the

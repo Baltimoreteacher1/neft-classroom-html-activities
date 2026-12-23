@@ -675,6 +675,18 @@ body.gnc-gate :is(#nsr-root, .mwb-launcher-nav) {
   .gnc-bar .gnc-btn:not(.gnc-next) span {
     display: none;
   }
+  .gnc-bar:has(.gnc-speed:not([hidden])) {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .gnc-bar .gnc-speed {
+    min-width: 82px;
+    padding: 4px;
+  }
+  .gnc-bar:has(.gnc-speed:not([hidden])) .gnc-track {
+    order: -1;
+    flex-basis: 100%;
+  }
   .gnc-next {
     min-width: 92px;
   }
@@ -770,4 +782,14 @@ body.gnc-gate :is(#nsr-root, .mwb-launcher-nav) {
   .gnc {
     display: none;
   }
+}
+
+/* reading speed (not on the held books) */
+.gnc-speed {
+  appearance: auto;
+  min-width: 96px;
+}
+.gnc-speed option {
+  background: #f7f4ec;
+  color: #17324d;
 }

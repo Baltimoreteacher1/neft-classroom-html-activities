@@ -198,15 +198,12 @@
 
   function boot() {
     const doc = document;
-    // 4. Gate machine: the mechanism each gate guards, animated with Rive when allowed (gn-machine.js). Loaded
-    //    lazily and optional: offline or on failure the book is exactly as before.
-    import("/graphic-novels/_shared/gn-machine.js")
-      .then((m) => m.start())
-      .catch(() => {});
-    // 5. Panel View: lazy and optional in the same way.
-    import("/graphic-novels/_shared/gn-cinema.js")
-      .then((m) => m.start())
-      .catch(() => {});
+    // 4-6. Gate machine (gn-machine.js, a mechanism above each gate), Panel View (gn-cinema.js) and Listen & read
+    //    (gn-read.js). Each is lazy and optional: offline or on failure the book is exactly as before.
+    for (const part of ["gn-machine", "gn-cinema", "gn-read"])
+      import(`/graphic-novels/_shared/${part}.js`)
+        .then((m) => m.start())
+        .catch(() => {});
     const readJson = (id, dflt) => {
       try {
         return JSON.parse(doc.getElementById(id).textContent);

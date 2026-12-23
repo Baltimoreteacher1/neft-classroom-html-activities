@@ -16,6 +16,16 @@
  */
 
 import { BOARDS } from "./gn-boards.js";
+import { isHeldUnit } from "./gn-lines.js";
+import {
+  englishVoices,
+  RATES,
+  readRate,
+  SPEED_NAMES,
+  toSpeech,
+  voiceFor,
+  writeRate,
+} from "./gn-speech.js";
 
 // ------------------------------------------------------------------ cutting pages into shots
 const TITLE_SEL = ".splashtitle";
@@ -344,42 +354,8 @@ export function readPack(buffer, atlas) {
 }
 
 // ------------------------------------------------------------------ read aloud
-const SPOKEN = { "×": "times", "÷": "divided by", "=": "equals", "+": "plus", "≈": "is about" };
-
-/** What to say, plus which characters of the printed text each spoken word belongs to. */
-export function toSpeech(text) {
-  const words = [...text.matchAll(/\S+/g)];
-  const map = [];
-  let say = "";
-  words.forEach((m, i) => {
-    const prev = words[i - 1]?.[0] || "";
-    const next = words[i + 1]?.[0] || "";
-    let w = m[0];
-    if (w === ":" && /\d$/.test(prev) && /^\d/.test(next)) w = "to";
-    else if (SPOKEN[w]) w = SPOKEN[w];
-    else if ((w === "−" || w === "–" || w === "-") && /\d/.test(prev) && /^\d/.test(next)) w = "minus";
-    else
-      w = w
-        .replace(/^([("“]?)[−-](?=\d)/, "$1negative ")
-        .replace(/(\d):(?=\d)/g, "$1 to ")
-        .replace(/(\d)[×](?=\d)/g, "$1 times ")
-        .replace(/[™®]/g, "");
-    if (say) say += " ";
-    map.push({ at: say.length, from: m.index, to: m.index + m[0].length });
-    say += w;
-  });
-  return { say, map };
-}
-
-/** A steady voice per character: the same name always sounds the same. */
-export function voiceFor(name) {
-  const key = (name || "").toUpperCase().trim();
-  if (!key) return { pitch: 1, rate: 0.96, pick: 0 };
-  if (/\bVEX\b/.test(key)) return { pitch: 0.7, rate: 0.98, pick: 1 };
-  let n = 0;
-  for (const c of key) n = (n * 31 + c.charCodeAt(0)) >>> 0;
-  return { pitch: 0.9 + (n % 6) * 0.09, rate: 0.98, pick: n % 5 };
-}
+// what is said, and in which voice, lives in gn-speech.js (shared with the page view)
+export { toSpeech, voiceFor };
 
 export const readingTime = (text) => 1100 + (text.match(/\S+/g) || []).length * 340;
 
@@ -394,6 +370,7 @@ const ICON = {
   voice: icon('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6M19.500 6a8 8 0 010 12"/>'),
   map: icon('<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/>'),
   page: icon('<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>'),
+  full: icon('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
 };
 
 let started = false;
@@ -446,6 +423,8 @@ export function start() {
   let speakingId = 0;
   let inerted = [];
   let opener = null;
+  const held = typeof VOLUME !== "undefined" && isHeldUnit(VOLUME.unit);
+  let ownFull = false; // full screen we turned on, and so turn off on leaving
   let gateWatch = null;
 
   // ---- HD art: twice the size, lit; laid over the atlas frame so nothing flashes or goes missing ----
@@ -666,6 +645,7 @@ export function start() {
       <div class="gnc-map" hidden data-gn-skip role="dialog" aria-modal="true" aria-label="Story map"></div>`;
     doc.body.append(root);
     if (!canSpeak) $('[data-do="voices"]', root).hidden = true;
+    if (!held) extras();
     const hudEasy = $("#hud .gn-seg");
     if (hudEasy) {
       const seg = $(".gnc-seg", root);
@@ -756,6 +736,7 @@ export function start() {
     else if (act === "map-close") closeMap();
     else if (act === "auto") setAuto(!auto);
     else if (act === "voices") setVoices(!voices);
+    else if (act === "full") toggleFull();
     else if (act === "restart") go(0);
     else if (act === "endmatter") close(Number(e.target.closest("[data-page]").dataset.page));
     else if (act === "jump") {
@@ -764,6 +745,42 @@ export function start() {
     } else if (!swiped && e.target.closest(".gnc-shot[data-tap]") && !e.target.closest("button,input,a"))
       move(1);
     swiped = false;
+  }
+
+  /** Reading speed and real full screen, for every book except the held ones. */
+  function extras() {
+    const speed = make(
+      "select",
+      "gnc-btn gnc-speed",
+      RATES.map((r, i) => `<option value="${r}">${SPEED_NAMES[i]}</option>`).join(""),
+    );
+    speed.setAttribute("aria-label", "Reading speed");
+    speed.hidden = true;
+    speed.addEventListener("change", () => {
+      writeRate(Number(speed.value));
+      setVoices(voices); // say the line again at the new speed
+    });
+    $('[data-do="voices"]', root).after(speed);
+    if (!doc.fullscreenEnabled) return;
+    const full = make("button", "gnc-btn", `${ICON.full}<span>Full screen</span>`);
+    full.type = "button";
+    full.dataset.do = "full";
+    full.setAttribute("aria-pressed", "false");
+    $(".gnc-tools", root).prepend(full);
+    doc.addEventListener("fullscreenchange", () => {
+      full.setAttribute("aria-pressed", String(!!doc.fullscreenElement));
+      if (!doc.fullscreenElement) ownFull = false;
+    });
+  }
+  function toggleFull() {
+    if (doc.fullscreenElement) return void doc.exitFullscreen();
+    // the whole document, so vocabulary pop-ups still show over the panel
+    doc.documentElement
+      .requestFullscreen()
+      .then(() => {
+        ownFull = true;
+      })
+      .catch(() => {});
   }
 
   // ---- open and close ----
@@ -776,6 +793,8 @@ export function start() {
     for (const n of inerted) n.inert = true;
     root.hidden = false;
     doc.body.classList.add("gnc-open");
+    const speed = $(".gnc-speed", root);
+    if (speed) speed.value = String(readRate());
     const saved = Number(storage.get(K("shot"), -1));
     const start = shots[saved] && shots[saved].page === page ? saved : shotForPage(shots, page);
     go(start);
@@ -789,6 +808,7 @@ export function start() {
     $(".gnc-stage", root).innerHTML = "";
     root.hidden = true;
     doc.body.classList.remove("gnc-open", "gnc-gate");
+    if (ownFull && doc.fullscreenElement) doc.exitFullscreen();
     for (const n of inerted) n.inert = false;
     if (Number.isInteger(toPage)) page = toPage;
     openBook(); // the engine's own render, at the page this shot came from
@@ -1301,9 +1321,7 @@ export function start() {
   // ---- read aloud ----
   let voiceList = [];
   const loadVoices = () => {
-    const en = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
-    const local = en.filter((v) => v.localService); // on-device voices first: no text leaves the device
-    voiceList = local.length ? local : en;
+    voiceList = englishVoices(speechSynthesis, { keepAll: held });
   };
   function speak(b, text, then) {
     if (!voiceList.length) loadVoices();
@@ -1314,7 +1332,7 @@ export function start() {
     u.lang = "en-US";
     if (voiceList.length) u.voice = voiceList[v.pick % voiceList.length];
     u.pitch = v.pitch;
-    u.rate = v.rate;
+    u.rate = held ? v.rate : readRate();
     if (b)
       u.onboundary = (e) => {
         const m = map.filter((x) => x.at <= e.charIndex).pop();
@@ -1369,6 +1387,8 @@ export function start() {
   function setVoices(on) {
     voices = on;
     $('[data-do="voices"]', root).setAttribute("aria-pressed", String(on));
+    const speed = $(".gnc-speed", root);
+    if (speed) speed.hidden = !on;
     hush();
     clearTimeout(timer);
     settle();
