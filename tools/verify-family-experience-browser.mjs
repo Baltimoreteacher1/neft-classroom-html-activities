@@ -18,7 +18,7 @@ import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 import { openAllTools } from "./lib/family-table-page.mjs";
 import { skipExit } from "./lib/skip-exit.mjs";
 
-const SAMPLE = ["1-1", "2-1", "3-3", "4-3", "4-3-part2", "6-5", "8-2", "9-1"];
+const SAMPLE = ["1-1", "2-1", "3-3", "4-3", "4-3-part2", "5-2", "6-5", "6-review", "8-2", "9-1"];
 const all = process.argv.includes("--all");
 const only = process.argv.find((a) => a.startsWith("--lesson="))?.slice(9);
 const liveBase = process.argv
