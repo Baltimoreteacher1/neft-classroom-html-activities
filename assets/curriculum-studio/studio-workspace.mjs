@@ -602,8 +602,14 @@ export async function initLessonResourceStudio({ mode = "student", rootSelector 
     const primaryActions = el("div", { className: "studio-hero-actions" },
       core ? el("a", { href: core.href, className: "studio-btn-primary" }, `${tr("Open", "Abrir")} ${core.title}`) : null,
       el("button", { type: "button", className: "studio-btn-secondary", onClick: () => {
-        setPhase("all");
-        root.querySelector(".studio-phase-tabs")?.scrollIntoView({ block: "nearest" });
+        currentSession = "all";
+        currentPhase = "all";
+        presenting = false;
+        syncHistory();
+        render();
+        const allPhases = root.querySelector('[data-phase-filter="all"]');
+        allPhases?.focus({ preventScroll: true });
+        allPhases?.scrollIntoView({ block: "nearest" });
       } }, tr("View all resources", "Ver todos los recursos")),
     );
     const recommended = catalog.phases.map((ph) => {

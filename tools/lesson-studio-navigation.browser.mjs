@@ -27,6 +27,14 @@ try {
   await page.screenshot({ path: "/tmp/ewl-studio-desktop.png" });
   await page.locator("#studio-session-select").selectOption("2");
   assert.equal(new URL(page.url()).searchParams.get("session"), "2");
+  await page.getByRole("button", { name: "View all resources" }).click();
+  assert.equal(await page.locator("#studio-session-select").inputValue(), "all");
+  assert.equal(new URL(page.url()).searchParams.get("phase"), "all");
+  assert.equal(
+    await page.locator('[data-phase-filter="all"]').evaluate((el) => el === document.activeElement),
+    true,
+  );
+  await page.locator("#studio-session-select").selectOption("2");
   assert.ok(await page.locator('.studio-res-card a[href="/lessons/3-2-part2/"]').count());
   await page.getByRole("button", { name: /^Assess \(/ }).click();
   await page.getByRole("button", { name: "Show all sessions" }).click();
