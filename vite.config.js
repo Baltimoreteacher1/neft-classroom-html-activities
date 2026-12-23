@@ -601,6 +601,10 @@ export default defineConfig({
         ...getLessonEntries(),
       },
       output: {
+        // The museum page and its lazy 3D scene both import the motion preference. Without its
+        // own chunk it lands in the page entry and the scene imports the entry (page-entry-guard).
+        manualChunks: (id) =>
+          id.endsWith("/shared/arena3d/motion.mjs") ? "arena3d-motion" : undefined,
         entryFileNames: (chunk) => {
           if (chunk.name === "class-investigation-engine") {
             return "assets/class-investigation/engine-tools.js";
