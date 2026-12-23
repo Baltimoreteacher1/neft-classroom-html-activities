@@ -563,7 +563,7 @@
           store: EWL.state,
           manifest: r[0],
           integ: r[1],
-          plan: root.__NT_PACING_DAYS,
+          plan: root.__NT_PACING_CALENDAR,
           library: r[2],
           refReady: refReady,
         });

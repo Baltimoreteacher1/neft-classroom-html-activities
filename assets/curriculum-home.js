@@ -342,7 +342,7 @@
   function latestUnfinished() {
     let best = null;
     try {
-      const plan = /** @type {any} */ (window).__NT_PACING_DAYS;
+      const plan = /** @type {any} */ (window).__NT_PACING_CALENDAR;
       const lessonTitles = plan?.lessons || {};
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
@@ -466,7 +466,7 @@
   function renderNowNext() {
     const host = document.querySelector("[data-hub-now]");
     // assets/pacing-days.generated.js (tools/sync-curriculum-shell.mjs)
-    const plan = /** @type {any} */ (window).__NT_PACING_DAYS;
+    const plan = /** @type {any} */ (window).__NT_PACING_CALENDAR;
     if (!host || !plan) return;
     const days = Array.isArray(plan?.days) ? plan.days : [];
     const lessons = plan?.lessons || {};
@@ -513,7 +513,7 @@
   }
   function renderWeekStrip() {
     const section = document.getElementById("hub-now");
-    const plan = /** @type {any} */ (window).__NT_PACING_DAYS;
+    const plan = /** @type {any} */ (window).__NT_PACING_CALENDAR;
     if (!section || !Array.isArray(plan?.days)) return;
     const lessons = plan.lessons || {};
     const today = isoDate(new Date());
@@ -574,7 +574,7 @@
   }
   function renderTeachToday() {
     const host = document.querySelector("[data-hub-teach]");
-    const plan = /** @type {any} */ (window).__NT_PACING_DAYS;
+    const plan = /** @type {any} */ (window).__NT_PACING_CALENDAR;
     if (!host || !Array.isArray(plan?.days)) return;
     const lessons = plan.lessons || {};
     const today = isoDate(new Date());
@@ -636,7 +636,7 @@
   }
   function setupLessonFinder() {
     const box = document.querySelector("[data-hub-find]");
-    const plan = /** @type {any} */ (window).__NT_PACING_DAYS;
+    const plan = /** @type {any} */ (window).__NT_PACING_CALENDAR;
     const lessons = plan?.lessons;
     if (!box || !lessons) return;
     const input = box.querySelector("input");

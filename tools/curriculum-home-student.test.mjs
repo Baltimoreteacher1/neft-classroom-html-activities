@@ -8,9 +8,15 @@ const window = {};
 new Function("window", readFileSync(`${REPO_ROOT}/assets/pacing-days.generated.js`, "utf8"))(
   window,
 );
-const plan = window.__NT_PACING_DAYS;
+const plan = window.__NT_PACING_CALENDAR;
 const bases = new Set(plan.days.filter((d) => d[3]).map((d) => d[3].replace(/-catchup$/, "")));
 assert.ok(bases.size > 50, "pacing plan lists lessons");
+
+// The hub loads both calendars; neither may overwrite the other, or the lesson navigator loses "today".
+const both = {};
+for (const file of ["assets/pacing-unit-dates.generated.js", "assets/pacing-days.generated.js"])
+  new Function("window", readFileSync(`${REPO_ROOT}/${file}`, "utf8"))(both);
+assert.ok(Array.isArray(both.__NT_PACING_DAYS), "the dated rows survive the hub's calendar");
 
 const pages = ["readiness/index.html", "worksheet.html", "student-help/index.html"];
 for (const base of bases)
