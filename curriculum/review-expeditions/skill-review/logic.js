@@ -213,6 +213,25 @@
     return r.shuffle(items);
   }
 
+  /**
+   * Typed mixed numbers as improper fractions: "2 1/2" becomes "5/2". The page's
+   * number reader joins the digits into 21/2, which would mark a right answer wrong.
+   */
+  function readMixed(value) {
+    if (Array.isArray(value)) return value.map(readMixed);
+    if (value && typeof value === "object")
+      return Object.fromEntries(
+        Object.entries(value).map(([k, v]) => [k, readMixed(v)]),
+      );
+    if (typeof value !== "string") return value;
+    const m = value
+      .replace(/[$,]/g, "")
+      .match(/^\s*([-\u2212])?\s*(\d+)\s+(\d+)\s*\/\s*(\d+)\s*$/);
+    if (!m || !Number(m[4])) return value;
+    const [, minus, whole, n, d] = m;
+    return `${minus ? "-" : ""}${Number(whole) * Number(d) + Number(n)}/${d}`;
+  }
+
   /** A correct answer counts as "on your own" only with no help of any kind. */
   const onOwn = ({ correct, tries, hinted, sawExample }) =>
     Boolean(correct && tries === 1 && !hinted && !sawExample);
@@ -279,6 +298,7 @@
     groups,
     checkPlan,
     example,
+    readMixed,
     recommend,
     rehearsalPlan,
     onOwn,

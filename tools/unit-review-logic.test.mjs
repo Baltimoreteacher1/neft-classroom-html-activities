@@ -90,6 +90,18 @@ assert.equal(rec.rows.map((x) => x.status).join(), "again,practice,ok,unchecked"
 assert.equal(rec.next.map((x) => x.lesson).join(), "6-2,6-1");
 assert.ok(rec.rows.every((x) => x.reason && !/master/i.test(x.reason)));
 
+// A typed mixed number is read as its value, not as joined digits.
+assert.equal(R.readMixed("2 1/2"), "5/2");
+assert.equal(R.readMixed("-1 1/4"), "-5/4");
+for (const same of ["3/4", "12", "2.5", "2 1/0", "1 2", "", "two 1/2"])
+  assert.equal(R.readMixed(same), same);
+assert.equal(JSON.stringify(R.readMixed(["1 1/2", "7"])), '["3/2","7"]');
+assert.equal(
+  JSON.stringify(R.readMixed({ mistake: 2, fix: "14 1/2" })),
+  '{"mistake":2,"fix":"29/2"}',
+);
+assert.equal(ctx.RX.parseNum(R.readMixed("14 1/2")), 14.5);
+
 // Targeted Support must still give one question with no hint up front.
 assert.equal([0, 1, 2].map((i) => R.hintFirst("support", i, 0)).join(), "true,true,false");
 assert.equal([0, 1, 2].map((i) => R.hintFirst("core", i, 0)).join(), "false,false,false");

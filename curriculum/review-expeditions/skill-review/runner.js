@@ -81,7 +81,7 @@
       if (!check || check.disabled) return;
       if (!widget.canSubmit())
         return RX.UI.toast("Finish answering before you check.", "warn");
-      const answer = widget.getAnswer();
+      const answer = R.readMixed(widget.getAnswer());
       const res = RX.check(q, answer);
       tries++;
       last = res.correct;
