@@ -15,25 +15,40 @@
   const asked = (s) =>
     s.first === null ? 0 : PRACTICE.includes(s.kind) ? s.first + s.helped : s.tried;
 
+  /**
+   * Some surfaces save a date and some (practice studios) do not. Take the newest dated one and the
+   * furthest-along undated one; the undated one wins if it is later in the course. Two picks, because one
+   * sort mixing dates and course order is not consistent.
+   */
+  function pick(candidates, course) {
+    const work = candidates.map((c) => c.resume);
+    const dated = work.filter((s) => s.at).sort((a, b) => b.at - a.at)[0];
+    const undated = work.filter((s) => !s.at).sort((a, b) => course(b) - course(a))[0];
+    if (!dated || !undated) return dated || undated;
+    return course(undated) > course(dated) ? undated : dated;
+  }
+
   function recommend(map, surfaces, marksFor) {
     const course = (s) => map.order.indexOf(s.lesson);
     const steps = [];
     const add = (step) => {
       if (steps.length < 3 && !steps.some((x) => x.href === step.href)) steps.push(step);
     };
-    // One candidate per lesson, by the lesson path's own rule. Then: core work before a lab or game, the
-    // lesson with the newest saved date (practice studios save none), then the furthest along the course.
+    // One candidate per lesson, by the lesson path's own rule; then core work before a lab or game.
     const byLesson = new Map();
     for (const s of surfaces) byLesson.set(s.lesson, [...(byLesson.get(s.lesson) || []), s]);
-    const candidates = [...byLesson].map(([id, list]) => ({
-      ...W.openWork(list, marksFor(id)),
-      at: Math.max(...list.map((s) => s.at)),
-    }));
-    const resume = candidates
-      .filter((c) => c.resume)
-      .sort(
-        (a, b) => b.core - a.core || b.at - a.at || course(b.resume) - course(a.resume),
-      )[0]?.resume;
+    const candidates = [...byLesson]
+      .map(([id, list]) => W.openWork(list, marksFor(id)))
+      .filter((c) => c.resume);
+    const resume =
+      pick(
+        candidates.filter((c) => c.core),
+        course,
+      ) ||
+      pick(
+        candidates.filter((c) => !c.core),
+        course,
+      );
     if (resume) {
       const [name, nombre] = W.NAMES[resume.kind];
       const [en, es] = W.progress(resume);

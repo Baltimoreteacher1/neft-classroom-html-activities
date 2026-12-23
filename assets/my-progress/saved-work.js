@@ -159,7 +159,7 @@
       kind: "game",
       finished: levels.length > 0,
       tried: tries.length,
-      helped: tries.filter((e) => e.ok && e.support).length,
+      // No per-question record, so a retry cannot be told apart from a first try: help is not reported.
       hints: events.filter((e) => e.strand === "supports").length,
     });
   }
@@ -304,10 +304,16 @@
           `${s.tried} ${one ? "try" : "tries"} so far.`,
           `${s.tried} ${one ? "intento" : "intentos"}.`,
         ]
-      : [
-          `${s.tried} ${one ? "question" : "questions"} tried.`,
-          `${s.tried} ${one ? "pregunta intentada" : "preguntas intentadas"}.`,
-        ];
+      : s.kind === "practice" || s.kind === "challenge"
+        ? [
+            // A studio counts a question once it is solved.
+            `${s.tried} ${one ? "question" : "questions"} solved.`,
+            `${s.tried} ${one ? "pregunta resuelta" : "preguntas resueltas"}.`,
+          ]
+        : [
+            `${s.tried} ${one ? "question" : "questions"} tried.`,
+            `${s.tried} ${one ? "pregunta intentada" : "preguntas intentadas"}.`,
+          ];
   }
 
   /** Math Studio is marked by its exit check alone, so it never claims the whole studio was finished. */

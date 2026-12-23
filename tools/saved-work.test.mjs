@@ -182,7 +182,7 @@ const played = storage({
   },
 });
 const [game] = W.forLesson(played, map, id);
-assert.deepEqual([game.tried, game.first, game.helped, game.finished], [2, null, 1, true]);
+assert.deepEqual([game.tried, game.first, game.helped, game.finished], [2, null, null, true]);
 
 /* ---- one next step ------------------------------------------------------------------------------ */
 const next = (lessonId, surfaces, marks = {}) => R.nextStep(map, lessonId, surfaces, marks).href;
@@ -255,5 +255,34 @@ const store = {
 const [lessonRecord] = W.forLesson(store, map, "3-3");
 assert.equal(lessonRecord.finished, true);
 assert.equal(lessonRecord.total, 2);
+
+// An old dated lesson must not outrank later practice, which saves no date.
+assert.equal(first([fake("2-1", "lesson", { at: 9 }), fake("3-3", "practice")]), "/practice/3-3/");
+assert.equal(first([fake("5-1", "lesson", { at: 9 }), fake("3-3", "practice")]), "/lesson/5-1/");
+
+// Links that are built while the page runs resolve on disk too, for every lesson.
+const built = new Set();
+const full = { finished: true, tried: 4, first: 4, helped: 0 };
+for (const id of map.order) {
+  const states = [
+    [[], {}],
+    [[], { curious: true }],
+    [[], { notes: true }],
+    [[], { lab: true }],
+    [[], { curious: true, notes: true, lab: true, check: true }],
+    ...["lesson", "studio", "practice", "challenge"].map((kind) => [[fake(id, kind, full)], {}]),
+  ];
+  for (const [surfaces, marks] of states) built.add(R.nextStep(map, id, surfaces, marks).href);
+  const seeded = [
+    [fake(id, "studio", { finished: true, tried: 4, first: 1, helped: 3 })],
+    [fake(id, "lab", { finished: true, tried: 5, first: 4, helped: 1, hints: 1 })],
+    [fake(id, "practice", { finished: true, tried: 5, first: 4, helped: 1 })],
+  ];
+  for (const surfaces of seeded)
+    for (const step of View.recommend(map, surfaces, none))
+      if (step.type !== "continue") built.add(step.href);
+}
+for (const href of built) assert.ok(onDisk(href), `runtime link has no file: ${href}`);
+assert.ok(built.size > 250, `only ${built.size} runtime links were checked`);
 
 console.log("saved-work: map and reader checks passed.");
