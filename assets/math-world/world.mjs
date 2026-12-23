@@ -61,7 +61,7 @@ const listView = (lessons, byLesson) =>
 
 function teacherPanel(lessons) {
   return `<details class="mw-teacher"><summary>${bi('For teachers', 'Para maestros')}</summary>
-    <p>${bi('Nothing about students is collected or sent. Progress stays in each student’s browser.', 'No se recoge ni se envía nada sobre los estudiantes. El progreso queda en el navegador de cada estudiante.')}</p>
+    <p>${bi('Student work and progress stay in each student’s browser. Neither one is sent anywhere.', 'El trabajo y el progreso de cada estudiante se quedan en su navegador. No se envían a ningún lugar.')}</p>
     <ul>
       <li><a href="${BASE}?board=1">${bi('Class board view (hides saved progress)', 'Vista para proyectar (oculta el progreso)')}</a></li>
       <li><a href="${INVESTIGATE}print/?unit=2">${bi('Printable student sheets', 'Hojas para imprimir')}</a></li>
