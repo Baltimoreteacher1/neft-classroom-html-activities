@@ -974,7 +974,7 @@
     return {
       type: 'blanks',
       skill: 'divide-mixed',
-      lesson: '6-2',
+      lesson: '6-10',
       title: 'Rewrite the mixed number',
       prompt: `<p>Before the blade can flip anything, every mixed number must be rewritten as a single fraction.</p><p>${name} reads ${hl(MT(w, a, b))} on the plate. Write it as an improper fraction.</p>`,
       fields: [
@@ -1031,7 +1031,7 @@
     return {
       type: 'blanks',
       skill: 'divide-mixed',
-      lesson: '6-2',
+      lesson: '6-10',
       title: hard ? 'Divide two mixed numbers' : 'Divide the ribbon',
       prompt: `${ctx}<p>Write the quotient as a mixed number in simplest form.</p>`,
       fields: [
@@ -1224,7 +1224,7 @@
     return {
       type: 'mc',
       skill: 'divide-mixed',
-      lesson: '6-2',
+      lesson: '6-10',
       title: hard ? 'Divide two mixed numbers' : 'Divide with a mixed number',
       prompt: `<p>${ctx[0]}</p><p>${ctx[1]}</p>`,
       options: sh.options,
@@ -3652,7 +3652,7 @@
     return {
       type: 'blanks',
       skill: 'like-terms',
-      lesson: '6-6',
+      lesson: '6-15',
       title: hard ? 'Simplify (two variables, with subtraction)' : 'Combine like terms',
       prompt: `<p>${name} sets a plate that reads ${hl(text)}. The balance hall only accepts the simplest form.</p><p>Combine like terms and write the equivalent expression.</p>`,
       fields,
@@ -3714,7 +3714,7 @@
       return {
         type: 'ms',
         skill: 'like-terms',
-        lesson: '6-6',
+        lesson: '6-15',
         title: 'Select every equivalent expression',
         prompt: `<p>A plate reads ${hl(text)}.</p><p>Select <b>every</b> expression that is equivalent to it.</p>`,
         options: sh.options,
@@ -3753,7 +3753,7 @@
     return {
       type: 'ms',
       skill: 'like-terms',
-      lesson: '6-6',
+      lesson: '6-15',
       title: 'Select every equivalent expression',
       prompt: `<p>A plate reads ${hl(text)}.</p><p>Select <b>every</b> expression that is equivalent to it.</p>`,
       options: sh.options,
@@ -3803,7 +3803,7 @@
       return {
         type: 'error',
         skill: 'like-terms',
-        lesson: '6-6',
+        lesson: '6-15',
         title: 'Find the mistake',
         prompt: `<p>${name} simplified ${hl(text)} and the balance tipped.</p><p>What is the mistake? Then test the original expression at ${hl(v + ' = ' + t)}.</p>`,
         work: `${text} = ${a + e}${v}${SQ} + ${b}`,
@@ -3847,7 +3847,7 @@
     return {
       type: 'error',
       skill: 'like-terms',
-      lesson: '6-6',
+      lesson: '6-15',
       title: 'Find the mistake',
       prompt: `<p>${name} simplified ${hl(text)} and the balance tipped.</p><p>What is the mistake?</p>`,
       work: `${text} = ${a + b + e}${v}`,
@@ -3935,7 +3935,7 @@
     return {
       type: 'tf',
       skill: 'like-terms',
-      lesson: '6-6',
+      lesson: '6-15',
       title: 'Will the balance stay level?',
       prompt: `<p>The left pan holds ${hl(leftText)}. The right pan holds ${hl(rightText)}.</p>${svg}<p>Are the two expressions equivalent? Choose the best reason.</p>`,
       answer: equivalent,
@@ -4565,7 +4565,7 @@
     return {
       type: 'num',
       skill: 'lcm',
-      lesson: '6-7',
+      lesson: '6-12',
       title: hard ? 'LCM of three numbers' : 'Find the least common multiple',
       prompt: `<p>${ctx}</p><p>What is the LCM of ${list(nums)}?</p>`,
       answer: l,
@@ -4656,7 +4656,7 @@
     return {
       type: 'mc',
       skill: 'lcm',
-      lesson: '6-7',
+      lesson: '6-12',
       title: 'When do they line up again?',
       prompt: `<p>${ctx[0]}</p><p>${ctx[1]}</p>`,
       options: sh.options,
@@ -5166,7 +5166,7 @@
       return {
         type: 'blanks',
         skill: 'distributive',
-        lesson: '6-8',
+        lesson: '6-14',
         title: form === 'twoVar' ? 'Expand (two variables)' : 'Expand (two coefficients)',
         prompt: `<p>${name} must expand ${hl(text)} so each part of the plate can be read.</p><p>Use the distributive property to write an equivalent expression without parentheses.</p>`,
         fields: [
@@ -5210,7 +5210,7 @@
     return {
       type: 'blanks',
       skill: 'distributive',
-      lesson: '6-8',
+      lesson: '6-14',
       title: 'Expand the expression',
       prompt: `<p>${name} must expand ${hl(text)} so each part of the plate can be read.</p>${svg}<p>Use the distributive property to write an equivalent expression without parentheses.</p>`,
       fields: [
@@ -5265,7 +5265,7 @@
       return {
         type: 'blanks',
         skill: 'distributive',
-        lesson: '6-8',
+        lesson: '6-14',
         title: 'Factor a three-term sum',
         prompt: `<p>${name} must make the plate ${hl(text)} compact. Factor it using the <b>greatest common factor</b> of all three terms.</p><p>Write the equivalent expression as a product.</p>`,
         fields: [
@@ -5310,7 +5310,7 @@
     return {
       type: 'blanks',
       skill: 'distributive',
-      lesson: '6-8',
+      lesson: '6-14',
       title: 'Factor using the GCF',
       prompt: `<p>${name} must make the plate ${hl(text)} compact. Factor it using the <b>greatest common factor</b> of the two terms.</p><p>Write the equivalent expression as a product.</p>`,
       fields: [
@@ -5376,7 +5376,7 @@
     return {
       type: 'ms',
       skill: 'distributive',
-      lesson: '6-8',
+      lesson: '6-14',
       title: 'Expressions for the perimeter',
       prompt: `<p>${name} measures a rectangular ${thing}. Its length is ${hl(side)} and its width is ${hl(b)}.</p>${svg}<p>Select <b>every</b> expression that gives the perimeter of the ${thing}.</p>`,
       options: sh.options,
@@ -5434,7 +5434,7 @@
     return {
       type: 'error',
       skill: 'distributive',
-      lesson: '6-8',
+      lesson: '6-14',
       title: 'Find the mistake',
       prompt: `<p>${name} expanded ${hl(text)} at the forge. The plate came out wrong.</p><p>What is the mistake?</p>`,
       work,
@@ -5522,7 +5522,7 @@
     return {
       type: 'blanks',
       skill: 'divide-mixed',
-      lesson: '6-2',
+      lesson: '6-10',
       title: 'Challenge: two mixed numbers',
       xp: 20,
       prompt: hard
@@ -5940,7 +5940,7 @@
     return {
       type: 'mc',
       skill: 'distributive',
-      lesson: '6-8',
+      lesson: '6-14',
       title: hard ? 'Challenge: combine, then factor' : 'Challenge: factor a three-term sum',
       xp: 20,
       prompt: hard

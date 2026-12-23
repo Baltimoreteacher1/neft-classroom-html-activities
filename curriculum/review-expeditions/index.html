@@ -2639,8 +2639,8 @@ body.in-trek .at-top {
     median: { label: 'Finding the median', lesson: '2-3', zone: 'pier' },
     'box-plot': { label: 'Five-number summary and box plots', lesson: '2-4', zone: 'harbor' },
     'range-iqr': { label: 'Range and interquartile range', lesson: '2-5', zone: 'marsh' },
-    outliers: { label: 'Outliers and the median', lesson: '2-6', zone: 'wreck' },
-    'compare-dist': { label: 'Comparing two data sets', lesson: '2-6', zone: 'wreck' },
+    outliers: { label: 'Outliers and the median', lesson: '2-10', zone: 'wreck' },
+    'compare-dist': { label: 'Comparing two data sets', lesson: '2-10', zone: 'wreck' },
     'divide-decimals': { label: 'Dividing decimals', lesson: '2-7', zone: 'lighthouse' },
     mean: { label: 'Finding the mean', lesson: '2-8', zone: 'reef' },
     'target-mean': { label: 'Reaching a target mean', lesson: '2-8', zone: 'reef' },
@@ -2728,8 +2728,8 @@ body.in-trek .at-top {
     {
       id: 'wreck',
       name: 'The Wreck',
-      lesson: '2-6',
-      lessonName: 'Describe Data Using the Median: Outliers and Comparisons',
+      lesson: '2-10',
+      lessonName: 'Choose Appropriate Measures: Outliers and Comparisons',
       emblem: 'ship',
       accent: '#8A5A2B',
       artifact: { id: 'log', name: 'Salvaged Log', icon: 'key' },
@@ -2895,7 +2895,7 @@ body.in-trek .at-top {
       ex: 'A dot plot shows the distribution of a data set.',
       es: 'distribución de los datos',
       esDef: 'Cómo se reparten los datos en la recta numérica: dónde se juntan muchos valores y dónde hay pocos.',
-      lessons: ['2-1', '2-6'],
+      lessons: ['2-1', '2-10'],
       visual: () => V.dotPlot({ values: [2, 3, 3, 4, 4, 4, 5, 5, 8], min: 1, max: 9, label: 'Where the data piles up', width: 340 }),
     },
     {
@@ -3000,7 +3000,7 @@ body.in-trek .at-top {
       ex: '4, 7, 9, 12, 15 → median 9.  4, 7, 9, 12 → median (7 + 9) ÷ 2 = 8',
       es: 'mediana',
       esDef: 'El valor del medio cuando los datos están en orden. Si hay un número par de datos, es el punto medio entre los dos valores del centro.',
-      lessons: ['2-3', '2-6'],
+      lessons: ['2-3', '2-10'],
       visual: () =>
         V.numberLine({
           min: 0,
@@ -3057,7 +3057,7 @@ body.in-trek .at-top {
       es: 'diagrama de caja',
       esDef:
         'Una gráfica del resumen de cinco números. La caja va de Q1 a Q3 con una línea en la mediana; los bigotes llegan al mínimo y al máximo. Cada parte tiene más o menos un cuarto de los datos.',
-      lessons: ['2-4', '2-6'],
+      lessons: ['2-4', '2-10'],
       visual: () => V.boxPlot({ plots: [{ min: 2, q1: 4, med: 8, q3: 12, max: 14, showValues: true }], lineMin: 0, lineMax: 16, step: 1, labelEvery: 2, width: 380 }),
     },
     {
@@ -3087,7 +3087,7 @@ body.in-trek .at-top {
       ex: '12 − 4 = 8',
       es: 'rango intercuartil (RIC)',
       esDef: 'Q3 menos Q1. Muestra cuánto se extiende la mitad central de los datos. Es el largo de la caja en un diagrama de caja.',
-      lessons: ['2-5', '2-6'],
+      lessons: ['2-5', '2-10'],
       visual: () => V.boxPlot({ plots: [{ min: 2, q1: 4, med: 8, q3: 12, max: 14, showValues: true }], lineMin: 0, lineMax: 16, step: 1, labelEvery: 2, width: 380 }),
     },
     {
@@ -3096,7 +3096,7 @@ body.in-trek .at-top {
       ex: '5, 6, 6, 7, 8, 30 → 30 is an outlier',
       es: 'valor atípico',
       esDef: 'Un dato que está muy lejos del resto de los datos.',
-      lessons: ['2-6', '2-10'],
+      lessons: ['2-10'],
       visual: () =>
         V.numberLine({
           min: 0,
@@ -3273,14 +3273,14 @@ body.in-trek .at-top {
     'ratio-language': { label: 'Writing and reading ratios', lesson: '3-1', zone: 'basecamp' },
     'part-whole': { label: 'Part-to-part vs. part-to-whole', lesson: '3-1', zone: 'basecamp' },
     tape: { label: 'Tape diagrams', lesson: '3-1', zone: 'basecamp' },
-    equivalent: { label: 'Equivalent ratios', lesson: '3-1', zone: 'basecamp' },
+    equivalent: { label: 'Equivalent ratios', lesson: '3-9', zone: 'basecamp' },
     'unit-rate': { label: 'Unit rates', lesson: '3-2', zone: 'tradingpost' },
     'unit-price': { label: 'Unit price and better buy', lesson: '3-2', zone: 'tradingpost' },
     dnl: { label: 'Double number lines', lesson: '3-2', zone: 'tradingpost' },
     tables: { label: 'Ratio tables', lesson: '3-3', zone: 'river' },
     graphs: { label: 'Graphs of equivalent ratios', lesson: '3-4', zone: 'observatory' },
     compare: { label: 'Comparing ratios and rates', lesson: '3-5', zone: 'pass' },
-    'rate-problems': { label: 'Solving rate problems', lesson: '3-5', zone: 'pass' },
+    'rate-problems': { label: 'Solving rate problems', lesson: '3-8', zone: 'pass' },
     'convert-within': { label: 'Converting within a system', lesson: '3-6', zone: 'vault' },
     'convert-between': { label: 'Converting between systems', lesson: '3-7', zone: 'vault' },
   };
@@ -3464,7 +3464,7 @@ body.in-trek .at-top {
       ex: '3 : 5 = 6 : 10 = 9 : 15',
       es: 'razones equivalentes',
       esDef: 'Razones que muestran la misma relación. Se forman al multiplicar o dividir las dos partes por el mismo número.',
-      lessons: ['3-1', '3-3'],
+      lessons: ['3-1', '3-3', '3-9'],
       visual: () =>
         V.table(
           [
@@ -3489,7 +3489,7 @@ body.in-trek .at-top {
       ex: '120 miles in 3 hours',
       es: 'tasa',
       esDef: 'Una razón que compara cantidades con unidades diferentes. Ejemplo: 120 millas en 3 horas.',
-      lessons: ['3-2', '3-5'],
+      lessons: ['3-2', '3-5', '3-8'],
     },
     {
       term: 'unit rate',
@@ -3497,7 +3497,7 @@ body.in-trek .at-top {
       ex: '120 miles ÷ 3 hours = 40 miles per hour',
       es: 'tasa unitaria',
       esDef: 'Una tasa en la que la segunda cantidad es 1. Se encuentra dividiendo. Ejemplo: 120 millas ÷ 3 horas = 40 millas por hora.',
-      lessons: ['3-2', '3-5'],
+      lessons: ['3-2', '3-5', '3-8'],
       visual: () => V.dnl({ label: 'Hours', values: [0, 1, 2, 3] }, { label: 'Miles', values: [0, 40, 80, 120] }, { aria: '40 miles for every 1 hour' }),
     },
     {
@@ -4302,7 +4302,7 @@ body.in-trek .at-top {
     'missing-measures': { label: 'Missing measures in triangles', lesson: '5-2', zone: 'drafting' },
     'trapezoid-decompose': { label: 'Trapezoids by decomposing', lesson: '5-3', zone: 'bridge' },
     'trapezoid-formula': { label: 'The trapezoid area formula', lesson: '5-3', zone: 'bridge' },
-    'regular-polygons': { label: 'Area of regular polygons', lesson: '5-4', zone: 'mosaic' },
+    'regular-polygons': { label: 'Area of regular polygons', lesson: '5-9', zone: 'mosaic' },
     'composite-figures': { label: 'Area of composite figures', lesson: '5-4', zone: 'mosaic' },
     volume: { label: 'Volume of rectangular prisms', lesson: '5-5', zone: 'cistern' },
     'fractional-edges': { label: 'Missing and fractional edges', lesson: '5-5', zone: 'cistern' },
@@ -4592,7 +4592,7 @@ body.in-trek .at-top {
       def: 'A polygon with all sides equal and all angles equal. Split it into identical triangles from the center.',
       esDef: 'Un polígono con todos los lados iguales y todos los ángulos iguales. Se puede dividir en triángulos idénticos desde el centro.',
       ex: 'A regular hexagon = 6 identical triangles.',
-      lessons: ['5-4'],
+      lessons: ['5-4', '5-9'],
       visual: () => U5.regularPolygon(6, { side: 'side 6', height: 'h ≈ 5.2', width: 200 }),
     },
     {
@@ -4610,7 +4610,7 @@ body.in-trek .at-top {
       def: 'The number of cubic units that fill a solid. For a rectangular prism, V = l × w × h, or V = B × h where B is the area of the base.',
       esDef: 'La cantidad de unidades cúbicas que llenan un cuerpo. En un prisma rectangular, V = l × a × h, o V = B × h, donde B es el área de la base.',
       ex: '4 × 3 × 2 = 24 cubic units',
-      lessons: ['5-5'],
+      lessons: ['5-5', '5-10'],
       visual: () => V.prism({ l: 4, w: 3, h: 2, width: 200, height: 160 }),
     },
     {
@@ -4835,7 +4835,7 @@ body.in-trek .at-top {
   RX.SKILLS = {
     'divide-whole': { label: 'Dividing with unit fractions and whole numbers', lesson: '6-1', zone: 'intake' },
     'divide-fractions': { label: 'Dividing a fraction by a fraction', lesson: '6-2', zone: 'cutting' },
-    'divide-mixed': { label: 'Dividing with mixed numbers', lesson: '6-2', zone: 'cutting' },
+    'divide-mixed': { label: 'Dividing with mixed numbers', lesson: '6-10', zone: 'cutting' },
     'write-powers': { label: 'Writing repeated factors as powers', lesson: '6-3', zone: 'dials' },
     'evaluate-powers': { label: 'Finding the value of a power', lesson: '6-3', zone: 'dials' },
     'numeric-expressions': { label: 'Writing numerical expressions', lesson: '6-4', zone: 'sequencer' },
@@ -4843,12 +4843,12 @@ body.in-trek .at-top {
     'write-algebraic': { label: 'Writing algebraic expressions', lesson: '6-5', zone: 'plates' },
     'parts-expression': { label: 'Terms, coefficients, and constants', lesson: '6-5', zone: 'plates' },
     'evaluate-algebraic': { label: 'Evaluating algebraic expressions', lesson: '6-5', zone: 'plates' },
-    'like-terms': { label: 'Combining like terms', lesson: '6-6', zone: 'balance' },
+    'like-terms': { label: 'Combining like terms', lesson: '6-15', zone: 'balance' },
     'test-equivalence': { label: 'Testing and justifying equivalence', lesson: '6-6', zone: 'balance' },
     gcf: { label: 'Factors and the greatest common factor', lesson: '6-7', zone: 'gearvault' },
-    lcm: { label: 'Multiples and the least common multiple', lesson: '6-7', zone: 'gearvault' },
+    lcm: { label: 'Multiples and the least common multiple', lesson: '6-12', zone: 'gearvault' },
     properties: { label: 'Using properties to rewrite expressions', lesson: '6-8', zone: 'forge' },
-    distributive: { label: 'Expanding and factoring with the distributive property', lesson: '6-8', zone: 'forge' },
+    distributive: { label: 'Expanding and factoring with the distributive property', lesson: '6-14', zone: 'forge' },
   };
 
   RX.ZONES = [
@@ -5091,7 +5091,7 @@ body.in-trek .at-top {
       ex: '2 1/3 means 2 + 1/3. As a fraction it is 7/3, because 2 × 3 + 1 = 7.',
       es: 'número mixto',
       esDef: 'Un número escrito con un número entero y una fracción juntos. Antes de dividir, escríbelo como fracción (una fracción impropia).',
-      lessons: ['6-2'],
+      lessons: ['6-2', '6-10'],
       visual: () =>
         V.bar({ parts: 3, shaded: 3, width: 120, aria: 'One whole, all three thirds shaded' }) +
         ' ' +
@@ -5105,7 +5105,7 @@ body.in-trek .at-top {
       ex: '7/3 is an improper fraction. It equals the mixed number 2 1/3.',
       es: 'fracción impropia',
       esDef: 'Una fracción cuyo numerador es mayor o igual que su denominador. Su valor es 1 o más.',
-      lessons: ['6-2'],
+      lessons: ['6-2', '6-10'],
       visual: () => '<span style="font-size:1.3em">2' + V.frac(1, 3) + ' = ' + V.frac(7, 3) + '</span> <span class="muted">(2 × 3 + 1 = 7)</span>',
     },
     {
@@ -5220,7 +5220,7 @@ body.in-trek .at-top {
       ex: '3x and 2x are like terms: 3x + 2x = 5x. 3x and 5 are not like terms.',
       es: 'términos semejantes',
       esDef: 'Términos que tienen exactamente la misma parte variable. Solo los términos semejantes se pueden combinar.',
-      lessons: ['6-6', '6-8'],
+      lessons: ['6-6', '6-8', '6-15'],
       visual: () => '<span style="font-size:1.3em"><b>3x</b> + 5 + <b>2x</b> = <b>5x</b> + 5</span>',
     },
     {
@@ -5255,7 +5255,7 @@ body.in-trek .at-top {
       ex: 'Multiples of 6: 6, 12, 18, 24, 30, …',
       es: 'múltiplo',
       esDef: 'El producto de un número por un número entero. Cuenta de tantos en tantos para hacer la lista de múltiplos.',
-      lessons: ['6-7'],
+      lessons: ['6-7', '6-12'],
       visual: () => '<span style="font-size:1.2em">6 · 12 · 18 · <b>24</b> · 30 …</span>',
     },
     {
@@ -5280,7 +5280,7 @@ body.in-trek .at-top {
       ex: 'Multiples of 6: 6, 12, 18, 24 … Multiples of 8: 8, 16, 24 … LCM = 24.',
       es: 'mínimo común múltiplo (mcm)',
       esDef: 'El número más pequeño que es múltiplo de los dos números. Úsalo para sucesos que se repiten y vuelven a coincidir.',
-      lessons: ['6-7'],
+      lessons: ['6-7', '6-12'],
       visual: () =>
         V.table(
           [
@@ -5296,7 +5296,7 @@ body.in-trek .at-top {
       ex: '3(x + 4) = 3x + 12 and 12x + 18 = 6(2x + 3)',
       es: 'propiedad distributiva',
       esDef: 'Multiplicar una suma por un número es lo mismo que multiplicar cada sumando y luego sumar. Funciona hacia adelante (desarrollar) y hacia atrás (factorizar).',
-      lessons: ['6-6', '6-8'],
+      lessons: ['6-6', '6-8', '6-14'],
       visual: () => V.areaModel({ rows: ['3'], cols: ['x', '4'], cells: [['3x', '12']] }),
     },
     {
@@ -5374,8 +5374,8 @@ body.in-trek .at-top {
     compare: { label: 'Comparing numbers with < and >', lesson: '7-4', zone: 'ridge' },
     order: { label: 'Ordering integers and rational numbers', lesson: '7-4', zone: 'ridge' },
     'plot-points': { label: 'Plotting points in four quadrants', lesson: '7-5', zone: 'gridfield' },
-    quadrants: { label: 'Naming quadrants and axes', lesson: '7-5', zone: 'gridfield' },
-    reflect: { label: 'Reflecting points across the axes', lesson: '7-5', zone: 'gridfield' },
+    quadrants: { label: 'Naming quadrants and axes', lesson: '7-8', zone: 'gridfield' },
+    reflect: { label: 'Reflecting points across the axes', lesson: '7-9', zone: 'gridfield' },
     'distance-plane': { label: 'Distance between points on a grid', lesson: '7-6', zone: 'crevasse' },
     'polygons-plane': { label: 'Polygons and perimeter on the plane', lesson: '7-7', zone: 'corehall' },
     'scale-design': { label: 'Designing polygons with a scale', lesson: '7-7', zone: 'corehall' },
@@ -5848,7 +5848,7 @@ body.in-trek .at-top {
       ex: '(−3, 2): go 3 left, then 2 up.',
       es: 'par ordenado',
       esDef: 'La dirección de un punto, escrita (x, y). Primero muévete a la izquierda o a la derecha según x; luego arriba o abajo según y.',
-      lessons: ['7-5', '7-6'],
+      lessons: ['7-5', '7-6', '7-8'],
       visual: () =>
         PLANE({
           series: [
@@ -5864,7 +5864,7 @@ body.in-trek .at-top {
       ex: 'I: (+, +) · II: (−, +) · III: (−, −) · IV: (+, −)',
       es: 'cuadrante',
       esDef: 'Una de las cuatro regiones del plano de coordenadas. Se numeran I, II, III y IV en sentido contrario a las agujas del reloj, empezando arriba a la derecha. Un punto sobre un eje no está en ningún cuadrante.',
-      lessons: ['7-5'],
+      lessons: ['7-5', '7-8'],
       visual: () =>
         PLANE({
           series: [
@@ -5882,7 +5882,7 @@ body.in-trek .at-top {
       ex: '(3, 2) across the x-axis → (3, −2). Across the y-axis → (−3, 2).',
       es: 'reflexión sobre un eje',
       esDef: 'Pasar un punto al otro lado de un eje, como en un espejo. Sobre el eje x, cambia el signo de y. Sobre el eje y, cambia el signo de x.',
-      lessons: ['7-5'],
+      lessons: ['7-5', '7-9'],
       visual: () =>
         PLANE({
           series: [

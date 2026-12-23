@@ -1572,14 +1572,14 @@ a.btn { text-decoration: none; }
     'ratio-language': { label: 'Writing and reading ratios', lesson: '3-1', zone: 'basecamp' },
     'part-whole': { label: 'Part-to-part vs. part-to-whole', lesson: '3-1', zone: 'basecamp' },
     tape: { label: 'Tape diagrams', lesson: '3-1', zone: 'basecamp' },
-    equivalent: { label: 'Equivalent ratios', lesson: '3-1', zone: 'basecamp' },
+    equivalent: { label: 'Equivalent ratios', lesson: '3-9', zone: 'basecamp' },
     'unit-rate': { label: 'Unit rates', lesson: '3-2', zone: 'tradingpost' },
     'unit-price': { label: 'Unit price and better buy', lesson: '3-2', zone: 'tradingpost' },
     dnl: { label: 'Double number lines', lesson: '3-2', zone: 'tradingpost' },
     tables: { label: 'Ratio tables', lesson: '3-3', zone: 'river' },
     graphs: { label: 'Graphs of equivalent ratios', lesson: '3-4', zone: 'observatory' },
     compare: { label: 'Comparing ratios and rates', lesson: '3-5', zone: 'pass' },
-    'rate-problems': { label: 'Solving rate problems', lesson: '3-5', zone: 'pass' },
+    'rate-problems': { label: 'Solving rate problems', lesson: '3-8', zone: 'pass' },
     'convert-within': { label: 'Converting within a system', lesson: '3-6', zone: 'vault' },
     'convert-between': { label: 'Converting between systems', lesson: '3-7', zone: 'vault' },
   };
@@ -1763,7 +1763,7 @@ a.btn { text-decoration: none; }
       ex: '3 : 5 = 6 : 10 = 9 : 15',
       es: 'razones equivalentes',
       esDef: 'Razones que muestran la misma relación. Se forman al multiplicar o dividir las dos partes por el mismo número.',
-      lessons: ['3-1', '3-3'],
+      lessons: ['3-1', '3-3', '3-9'],
       visual: () =>
         V.table(
           [
@@ -1788,7 +1788,7 @@ a.btn { text-decoration: none; }
       ex: '120 miles in 3 hours',
       es: 'tasa',
       esDef: 'Una razón que compara cantidades con unidades diferentes. Ejemplo: 120 millas en 3 horas.',
-      lessons: ['3-2', '3-5'],
+      lessons: ['3-2', '3-5', '3-8'],
     },
     {
       term: 'unit rate',
@@ -1796,7 +1796,7 @@ a.btn { text-decoration: none; }
       ex: '120 miles ÷ 3 hours = 40 miles per hour',
       es: 'tasa unitaria',
       esDef: 'Una tasa en la que la segunda cantidad es 1. Se encuentra dividiendo. Ejemplo: 120 millas ÷ 3 horas = 40 millas por hora.',
-      lessons: ['3-2', '3-5'],
+      lessons: ['3-2', '3-5', '3-8'],
       visual: () => V.dnl({ label: 'Hours', values: [0, 1, 2, 3] }, { label: 'Miles', values: [0, 40, 80, 120] }, { aria: '40 miles for every 1 hour' }),
     },
     {
@@ -2555,7 +2555,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'ms',
       skill: 'equivalent',
-      lesson: '3-1',
+      lesson: '3-9',
       title: 'Find every equivalent ratio',
       prompt: `<p>Select <b>all</b> ratios that are equivalent to ${hl(start)}.</p>`,
       options: sh.options,
@@ -2608,7 +2608,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'error',
       skill: 'equivalent',
-      lesson: '3-1',
+      lesson: '3-9',
       title: 'Find the mistake',
       prompt: `<p>${name} says: "${hl(A + ' : ' + B)} is equivalent to ${hl(A + c + ' : ' + (B + c))} because I added ${c} to both numbers."</p><p>Why is this reasoning incorrect?${hard ? ` Then fix it: find an equivalent ratio whose first number is ${a * k}.` : ''}</p>`,
       work: `${A} + ${c} = ${A + c}, &nbsp; ${B} + ${c} = ${B + c} &nbsp; so &nbsp; ${A} : ${B} = ${A + c} : ${B + c}`,
@@ -4601,7 +4601,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'blanks',
       skill: 'rate-problems',
-      lesson: '3-5',
+      lesson: '3-8',
       title: 'Find the rate, then use it',
       prompt: `<p>${name} runs ${hl(m + ' miles')} in ${hl(t + ' minutes')}. Complete the sentences.</p>`,
       template: ['The unit rate is {0} minutes per mile.', `At this rate, ${name} would run {1} miles in ${T} minutes.`],
@@ -4875,7 +4875,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'num',
       skill: 'rate-problems',
-      lesson: '3-5',
+      lesson: '3-8',
       title: 'Solve with a unit rate',
       prompt: v.prompt,
       unit: v.unit,

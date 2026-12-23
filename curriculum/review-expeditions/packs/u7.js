@@ -2384,7 +2384,7 @@
     return {
       type: 'sort',
       skill: 'quadrants',
-      lesson: '7-5',
+      lesson: '7-8',
       title: hard ? 'Sort the markers (rational coordinates)' : 'Sort the markers by quadrant',
       prompt: hard
         ? `<p>The survey grid is split into four quadrants, numbered I, II, III, and IV counterclockwise from the upper right. These markers have fraction and decimal coordinates. Sort each marker by where it sits.</p>`
@@ -2526,7 +2526,7 @@
     return {
       type: 'mc',
       skill: 'quadrants',
-      lesson: '7-5',
+      lesson: '7-8',
       title: hard ? 'Quadrant after a reflection' : 'Name the quadrant',
       prompt: hard
         ? `<p>The ${marker} is at ${hl(show(p[0], p[1]))} on the survey grid. Its mirror twin is the reflection across the <b>${axis}-axis</b>.</p><p>Which quadrant holds the mirror twin?</p>`
@@ -2559,7 +2559,7 @@
     return {
       type: 'plot',
       skill: 'reflect',
-      lesson: '7-5',
+      lesson: '7-9',
       title: hard ? 'Reflect across each axis' : `Reflect across the ${axis}-axis`,
       prompt: hard
         ? `<p>The ${marker} at ${hl(pair(p[0], p[1]))} has two mirror twins: one across the <b>x-axis</b> and one across the <b>y-axis</b>. The original point is drawn in gray.</p><p>Plot both mirror twins.</p>`
@@ -2617,7 +2617,7 @@
     return {
       type: 'blanks',
       skill: 'reflect',
-      lesson: '7-5',
+      lesson: '7-9',
       title: hard ? 'Reflect across both axes' : `Reflect across the ${axis}-axis`,
       prompt: hard
         ? `<p>${name} reflects the ${marker} at ${hl(show(p[0], p[1]))} across the <b>${axis}-axis</b>, then reflects the new point across the <b>${second}-axis</b>.</p><p>Write the coordinates of the final point.</p><p class="muted">Type decimals or fractions like -9/4.</p>`
@@ -2683,7 +2683,7 @@
       return {
         type: 'error',
         skill: 'reflect',
-        lesson: '7-5',
+        lesson: '7-9',
         title: 'Find the two-step reflection mistake',
         prompt: `<p>${name} reflects ${hl(pair(p[0], p[1]))} across the <b>${axis}-axis</b>, then reflects the result across the <b>${second}-axis</b>. Here is the work.</p><p>What is the mistake?</p>`,
         work: `Step 1 (${axis}-axis): ${pair(p[0], p[1])} → ${pair(step1[0], step1[1])}<br>Step 2 (${second}-axis): ${pair(step1[0], step1[1])} → ${pair(wrongPt[0], wrongPt[1])}`,
@@ -2719,7 +2719,7 @@
     return {
       type: 'error',
       skill: 'reflect',
-      lesson: '7-5',
+      lesson: '7-9',
       title: 'Find the reflection mistake',
       prompt: `<p>${name} reflects the point ${hl(pair(p[0], p[1]))} across the <b>${axis}-axis</b> and writes this result.</p><p>What is the mistake?</p>`,
       work: `${pair(p[0], p[1])} → ${pair(wrongPt[0], wrongPt[1])}`,
@@ -2768,7 +2768,7 @@
     return {
       type: 'table',
       skill: 'reflect',
-      lesson: '7-5',
+      lesson: '7-9',
       title: hard ? `Mirror twins across the ${axis}-axis` : `Reflect three markers across the ${axis}-axis`,
       prompt: hard
         ? `<p>Markers A, B, and C each have a mirror twin across the <b>${axis}-axis</b>. For two markers the table gives the original, so write the twin. For marker ${labels[back]} the table gives the <b>twin</b>, so write the original.</p><p class="muted">Type decimals. Use a minus sign for negatives.</p>`

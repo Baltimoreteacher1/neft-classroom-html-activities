@@ -2030,7 +2030,7 @@
     return {
       type: 'num',
       skill: 'regular-polygons',
-      lesson: '5-4',
+      lesson: '5-9',
       title: hard ? `Regular ${p.name}: choose the right height` : `Area of a regular ${p.name}`,
       xp: o.xp,
       prompt: `<p>${name} designs a ${obj} shaped like a regular ${p.name}. ${given}</p>${p.svg}<p>What is the area of the ${obj}?</p>`,
@@ -2063,7 +2063,7 @@
     return {
       type: 'blanks',
       skill: 'regular-polygons',
-      lesson: '5-4',
+      lesson: '5-9',
       title: hard ? 'From perimeter to area' : 'Triangles make a polygon',
       prompt: `<p>${given}</p>${p.svg}<p>Complete the steps.</p>`,
       fields: [
@@ -2139,7 +2139,7 @@
     return {
       type: 'who',
       skill: 'regular-polygons',
-      lesson: '5-4',
+      lesson: '5-9',
       title: 'Who is correct?',
       prompt: `<p>Four students find the area of a regular ${p.name} with sides of ${fmt(p.s)} ${p.u}. Each center triangle has a height of ${fmt(p.a)} ${p.u}.${extra}</p>${p.svg}<p>Who is correct?</p>`,
       options: sh.options,
@@ -2178,7 +2178,7 @@
     return {
       type: 'table',
       skill: 'regular-polygons',
-      lesson: '5-4',
+      lesson: '5-9',
       title: hard ? 'Complete the polygon table (decimals)' : 'Complete the polygon table',
       prompt: `<p>${name} splits three regular polygons into identical triangles from the center. Complete the table. One number is missing from each row.${hard ? ' Some areas are decimals.' : ''}</p>`,
       rows,
@@ -2836,7 +2836,7 @@
     return {
       type: 'num',
       skill: 'fractional-edges',
-      lesson: '5-5',
+      lesson: '5-10',
       title: o.hard ? 'Seal of Space: fractional edges' : 'Volume with a fractional edge',
       xp: o.xp,
       prompt: `<p>${name} measures a ${obj}. It is ${hl(mixed(d.l) + ' ' + d.u)} long, ${hl(mixed(d.w) + ' ' + d.u)} wide, and ${hl(mixed(d.h) + ' ' + d.u)} tall.</p>${prismSvg(d)}<p>What is its volume? You may answer as a decimal or a fraction.</p>`,
@@ -2960,7 +2960,7 @@
     return {
       type: 'error',
       skill: 'fractional-edges',
-      lesson: '5-5',
+      lesson: '5-10',
       title: 'Find the mistake',
       prompt: `<p>${name} found the volume of a prism that is ${mixed(a)} ${u} by ${b} ${u} by ${c} ${u}.</p>${svg}<p>What is wrong with ${name}'s work?</p>`,
       work,
@@ -5877,7 +5877,7 @@
     return {
       type: 'num',
       skill: 'fractional-edges',
-      lesson: '5-5',
+      lesson: '5-10',
       title: hard ? 'Built from quarter-unit cubes' : 'Built from half-unit cubes',
       prompt: `<p>${name} builds a solid from small cubes. Each small cube has edges of ${hl(e + ' ' + u)}. The solid is ${hl(n1 + ' cubes')} long, ${hl(n2 + ' cubes')} wide, and ${hl(n3 + ' cubes')} tall.</p>${svg}<p>What is the volume of the solid in ${cu(u)}?</p>`,
       unit: cu(u),

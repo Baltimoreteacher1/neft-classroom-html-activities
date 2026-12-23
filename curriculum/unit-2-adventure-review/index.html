@@ -1690,8 +1690,8 @@ a.btn { text-decoration: none; }
     median: { label: 'Finding the median', lesson: '2-3', zone: 'pier' },
     'box-plot': { label: 'Five-number summary and box plots', lesson: '2-4', zone: 'harbor' },
     'range-iqr': { label: 'Range and interquartile range', lesson: '2-5', zone: 'marsh' },
-    outliers: { label: 'Outliers and the median', lesson: '2-6', zone: 'wreck' },
-    'compare-dist': { label: 'Comparing two data sets', lesson: '2-6', zone: 'wreck' },
+    outliers: { label: 'Outliers and the median', lesson: '2-10', zone: 'wreck' },
+    'compare-dist': { label: 'Comparing two data sets', lesson: '2-10', zone: 'wreck' },
     'divide-decimals': { label: 'Dividing decimals', lesson: '2-7', zone: 'lighthouse' },
     mean: { label: 'Finding the mean', lesson: '2-8', zone: 'reef' },
     'target-mean': { label: 'Reaching a target mean', lesson: '2-8', zone: 'reef' },
@@ -1779,8 +1779,8 @@ a.btn { text-decoration: none; }
     {
       id: 'wreck',
       name: 'The Wreck',
-      lesson: '2-6',
-      lessonName: 'Describe Data Using the Median: Outliers and Comparisons',
+      lesson: '2-10',
+      lessonName: 'Choose Appropriate Measures: Outliers and Comparisons',
       emblem: 'ship',
       accent: '#8A5A2B',
       artifact: { id: 'log', name: 'Salvaged Log', icon: 'key' },
@@ -1946,7 +1946,7 @@ a.btn { text-decoration: none; }
       ex: 'A dot plot shows the distribution of a data set.',
       es: 'distribución de los datos',
       esDef: 'Cómo se reparten los datos en la recta numérica: dónde se juntan muchos valores y dónde hay pocos.',
-      lessons: ['2-1', '2-6'],
+      lessons: ['2-1', '2-10'],
       visual: () => V.dotPlot({ values: [2, 3, 3, 4, 4, 4, 5, 5, 8], min: 1, max: 9, label: 'Where the data piles up', width: 340 }),
     },
     {
@@ -2051,7 +2051,7 @@ a.btn { text-decoration: none; }
       ex: '4, 7, 9, 12, 15 → median 9.  4, 7, 9, 12 → median (7 + 9) ÷ 2 = 8',
       es: 'mediana',
       esDef: 'El valor del medio cuando los datos están en orden. Si hay un número par de datos, es el punto medio entre los dos valores del centro.',
-      lessons: ['2-3', '2-6'],
+      lessons: ['2-3', '2-10'],
       visual: () =>
         V.numberLine({
           min: 0,
@@ -2108,7 +2108,7 @@ a.btn { text-decoration: none; }
       es: 'diagrama de caja',
       esDef:
         'Una gráfica del resumen de cinco números. La caja va de Q1 a Q3 con una línea en la mediana; los bigotes llegan al mínimo y al máximo. Cada parte tiene más o menos un cuarto de los datos.',
-      lessons: ['2-4', '2-6'],
+      lessons: ['2-4', '2-10'],
       visual: () => V.boxPlot({ plots: [{ min: 2, q1: 4, med: 8, q3: 12, max: 14, showValues: true }], lineMin: 0, lineMax: 16, step: 1, labelEvery: 2, width: 380 }),
     },
     {
@@ -2138,7 +2138,7 @@ a.btn { text-decoration: none; }
       ex: '12 − 4 = 8',
       es: 'rango intercuartil (RIC)',
       esDef: 'Q3 menos Q1. Muestra cuánto se extiende la mitad central de los datos. Es el largo de la caja en un diagrama de caja.',
-      lessons: ['2-5', '2-6'],
+      lessons: ['2-5', '2-10'],
       visual: () => V.boxPlot({ plots: [{ min: 2, q1: 4, med: 8, q3: 12, max: 14, showValues: true }], lineMin: 0, lineMax: 16, step: 1, labelEvery: 2, width: 380 }),
     },
     {
@@ -2147,7 +2147,7 @@ a.btn { text-decoration: none; }
       ex: '5, 6, 6, 7, 8, 30 → 30 is an outlier',
       es: 'valor atípico',
       esDef: 'Un dato que está muy lejos del resto de los datos.',
-      lessons: ['2-6', '2-10'],
+      lessons: ['2-10'],
       visual: () =>
         V.numberLine({
           min: 0,
@@ -5180,7 +5180,7 @@ a.btn { text-decoration: none; }
 
 </script>
 <script>
-/* Zone 6 — The Wreck. Lesson 2-6 Describe Data Using the Median: Outliers and Comparisons (Median and Outliers · Comparing Distributions).
+/* Zone 6 — The Wreck. Lesson 2-10 Choose Appropriate Measures: Outliers and Comparisons (Median and Outliers · Comparing Distributions).
    An outlier is judged informally here (Grade 6): a value that sits far away from the rest of the data. */
 (function (root) {
   'use strict';
@@ -5264,7 +5264,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'mc',
       skill: 'outliers',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'Spot the outlier (no plot)' : 'Spot the outlier',
       prompt: hard
         ? `<p>The salvaged log lists ${c.what}: ${hl(S.list(d.all))}.</p><p>There is no plot this time. Which value is an <b>outlier</b>, a value far from the rest of the data?</p>`
@@ -5307,7 +5307,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'blanks',
       skill: 'outliers',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'How much does the median move?' : 'Median with and without the outlier',
       prompt: `<p>Data (${c.what}): ${hl(S.list(d.all))}. The value ${hl(d.out)} is an outlier.</p><p>Find the median with the outlier, then the median after removing it.${hard ? ' Then find how much the median changed.' : ''}${Number.isInteger(withoutM) && Number.isInteger(withM) ? '' : ' A median may be a decimal.'}</p>`,
       fields,
@@ -5369,7 +5369,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'tf',
       skill: 'outliers',
-      lesson: '2-6',
+      lesson: '2-10',
       title: 'What does the outlier change?',
       prompt: `<p>Data (${c.what}): ${hl(S.list(S.sorted(d.all)))}. The value ${hl(d.out)} is an outlier.</p><p>True or false: <b>${claim.text}</b></p>`,
       answer: claim.answer,
@@ -5428,7 +5428,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'table',
       skill: 'outliers',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'Three measures, with and without' : 'With and without the outlier',
       prompt: `<p>Data (${c.what}): ${hl(S.list(d.all))}. The outlier is ${hl(d.out)}.</p><p>Complete the table. Find each measure with all the data, then after removing the outlier.${Number.isInteger(m2) && (!hard || (Number.isInteger(i1) && Number.isInteger(i2))) ? '' : ' Some answers may be decimals.'}</p>`,
       rows,
@@ -5481,7 +5481,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'num',
       skill: 'compare-dist',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'Compare two dot plots (even counts)' : 'Compare two dot plots',
       prompt: `<p>Two crews recorded ${c.what} on ${n} dives each.</p><p><b>${l1}</b></p>${dots(d1, c, l1, 420)}<p><b>${l2}</b></p>${dots(d2, c, l2, 420)}<p>${hi} has the greater median. <b>How much greater</b> is it than ${lo}'s median?${hard ? ' Your answer may be a decimal.' : ''}</p>`,
       unit: c.unit,
@@ -5538,7 +5538,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'who',
       skill: 'compare-dist',
-      lesson: '2-6',
+      lesson: '2-10',
       title: 'Who compared correctly?',
       prompt: `<p>Two crews recorded ${c.what}.${hard ? ` One crew's log includes an outlier.` : ''}</p><p><b>${l1}</b>: ${hl(S.list(d1))}<br><b>${l2}</b>: ${hl(S.list(d2))}</p><p>Who correctly compares the <b>medians</b>?</p>`,
       options: sh.options,
@@ -5604,7 +5604,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'sort',
       skill: 'compare-dist',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'True or false: center and middle spread' : 'True or false claims',
       prompt: `<p>Two crews recorded ${c.what} on ${n} dives.</p><p><b>${l1}</b>: ${hl(S.list(d1))}<br><b>${l2}</b>: ${hl(S.list(d2))}</p><p>Sort each claim as true or false.</p>`,
       bins: ['True', 'False'],
@@ -5669,7 +5669,7 @@ a.btn { text-decoration: none; }
     return {
       type: 'cr',
       skill: 'compare-dist',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'Compare the crews (with an outlier)' : 'Compare the two crews',
       prompt: `<p>Two crews recorded ${c.what} on ${n} dives each.${hard ? ` ${l1}'s log has one outlier.` : ''}</p><p><b>${l1}</b></p>${dots(d1, c, l1, 420)}<p><b>${l2}</b></p>${dots(d2, c, l2, 420)}<p>Compare the two distributions. Use the <b>median</b> (center) and the <b>${hard ? 'IQR' : 'range'}</b> (spread) in your answer.${hard ? ' Explain why the range would be misleading here.' : ''}</p>`,
       starters: [`The median of ${l1} is… and the median of ${l2} is…`, hard ? 'The IQR of … is…, so its middle half…' : 'The data for … is more spread out because…', hard ? 'The range is misleading because…' : 'A typical dive for … had…'],
