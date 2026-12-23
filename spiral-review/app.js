@@ -19,7 +19,7 @@
     correct: 0,
     answered: false,
     studentName: "",
-    config: { count: 10, scope: "all", upto: null, from: null, to: null, uptoLesson: null },
+    config: { count: 10, scope: "all", upto: null, from: null, to: null, uptoLesson: null, linkLesson: null },
   };
 
   /* ── DOM ── */
@@ -545,21 +545,20 @@
     els.scopeSelect.addEventListener("change", () => {
       const v = els.scopeSelect.value;
       state.config.scope = v;
-      if (v !== "upto") state.config.uptoLesson = null; // the link's lesson cut belongs to "up to"
+      // The link's lesson cut belongs to "up to": off in the other scopes, back on return.
+      state.config.uptoLesson = v === "upto" ? state.config.linkLesson : null;
       els.uptoGroup.classList.toggle("hidden", v !== "upto");
       els.rangeGroup.classList.toggle("hidden", v !== "range");
     });
     els.uptoSelect.addEventListener("change", () => {
       state.config.upto = Number(els.uptoSelect.value);
-      state.config.uptoLesson = null; // the chosen unit replaces the link's lesson cut
+      state.config.uptoLesson = state.config.linkLesson = null; // the chosen unit replaces the link
     });
     els.rangeFrom.addEventListener("change", () => {
       state.config.from = Number(els.rangeFrom.value);
-      state.config.uptoLesson = null;
     });
     els.rangeTo.addEventListener("change", () => {
       state.config.to = Number(els.rangeTo.value);
-      state.config.uptoLesson = null;
     });
 
     els.startBtn.addEventListener("click", () => {
@@ -628,7 +627,7 @@
       const unit = Number(upto.split("-")[0]);
       state.config.scope = "upto";
       state.config.upto = unit;
-      state.config.uptoLesson = upto;
+      state.config.uptoLesson = state.config.linkLesson = upto;
       els.scopeSelect.value = "upto";
       els.uptoGroup.classList.remove("hidden");
       fillUnitSelect(els.uptoSelect, state.units, unit);

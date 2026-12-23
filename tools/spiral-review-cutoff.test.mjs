@@ -52,6 +52,7 @@ async function asked(upto, rounds, choose) {
       pick("scope-select", choose.scope || "upto");
       if (choose.from) pick("range-from", choose.from);
       if (choose.to) pick("range-to", choose.to);
+      if (choose.back) pick("scope-select", "upto");
       $("start-btn").click();
     }
     for (let i = 0; i < 20; i++) {
@@ -96,6 +97,14 @@ const everything = await asked("7-5", 4, { scope: "all" });
 assert.ok(
   everything.some((lessons) => lessons.some((id) => /^(8|9|10)-/.test(id))),
   "All units is still cut by the link",
+);
+
+// A detour through another scope and back keeps the link's lesson cut.
+const returned = await asked("7-5", 4, { scope: "all", back: true });
+assert.deepEqual(
+  returned.filter((lessons) => !lessons.some((id) => december.has(id))).slice(0, 5),
+  [],
+  "untaught questions after returning to the link's scope",
 );
 
 // Choosing a unit afterwards replaces the lesson cut.
