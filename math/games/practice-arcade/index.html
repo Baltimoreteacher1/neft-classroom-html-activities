@@ -2331,6 +2331,9 @@
           const correct = choices[round.correctIndex];
           if (correct == null) return round;
           const stem = String(round.prompt || "");
+          // "Which…" asks the student to choose among these options; more than one number could satisfy it
+          // ("Which percent means more than the whole?"), so it cannot become a typed or number-line answer.
+          if (/\bwhich\b/i.test(stem)) return round;
           const computes =
             /\b(what is|how many|how much|how far|how long|value of|equals?|find|equal to|solve|calculate|cost|rate|ratio|percent|area|volume|mean|median|range|=)\b/i.test(
               stem,

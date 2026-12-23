@@ -571,6 +571,12 @@
         }
       }
 
+      // Where the ratio ray a:b leaves the 0–10 data area, in the graph's screen units.
+      function rrLineEnd(a, b) {
+        const topAtEnd = Math.min(10, (10 * a) / b);
+        return { x: 30 + topAtEnd * 18, y: 120 - ((topAtEnd * b) / a) * 9 };
+      }
+
       function updateLinkedRepresentations(topVal, botVal, problem) {
         if (!rrLinkedViewsActive) return;
         // Update SVG Graph
@@ -585,10 +591,9 @@
           coord.textContent = "(" + topVal + ", " + botVal + ")";
         }
         if (svgLine && problem) {
-          const endX = 210;
-          const endY = 120 - ((problem.b / problem.a) * (10 / 10)) * 90;
-          svgLine.setAttribute("x2", endX);
-          svgLine.setAttribute("y2", Math.max(10, Math.min(130, endY)));
+          const end = rrLineEnd(problem.a, problem.b);
+          svgLine.setAttribute("x2", end.x);
+          svgLine.setAttribute("y2", end.y);
         }
         // Update Liquid Beakers
         const bkA = document.getElementById("rr-beaker-a");

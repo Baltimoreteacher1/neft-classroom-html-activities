@@ -431,8 +431,8 @@ export const PERSONAS = {
     standards: ["6.NOS.1"],
     persona: {
       name: "Delta",
-      blurb: "Loves a shortcut and wants to know exactly when it breaks.",
-      blurbEs: "Le encantan los atajos y quiere saber exactamente cuándo fallan.",
+      blurb: "Loves a shortcut and wants to know when it gets messy.",
+      blurbEs: "Le encantan los atajos y quiere saber cuándo se complican.",
     },
     wrongIdea:
       "you divide fractions top by top and bottom by bottom, the same way multiplying works",
@@ -466,15 +466,18 @@ export const PERSONAS = {
       ),
       A(
         "shortcut-breaks",
-        "The straight-across shortcut breaks as soon as the numbers do not divide evenly",
-        "El atajo directo falla en cuanto los números no se dividen exacto",
+        "Dividing straight across still works when the numbers do not divide evenly, but it can leave a fraction inside the fraction",
+        "Dividir directo sigue funcionando cuando los números no se dividen exacto, pero puede dejar una fracción dentro de la fracción",
         [
           ["not divide evenly"],
           ["doesn't divide evenly"],
           ["does not divide evenly"],
           ["remainder"],
-          ["breaks"],
-          ["no funciona"],
+          ["still works"],
+          ["fraction inside"],
+          ["messy"],
+          ["sigue funcionando"],
+          ["fraccion dentro"],
           ["no se divide exacto"],
         ],
       ),
@@ -500,9 +503,9 @@ export const PERSONAS = {
       "divide arriba y abajo",
     ],
     worked:
-      "Division asks how many 2/3 fit into 5/6. Rewrite both in sixths: 5/6 and 4/6. Four sixths fit into five sixths once with one sixth left over, and that leftover is a quarter of another 4/6, so the answer is 1 and 1/4. Dividing straight across gives 5/2 over 6/3, which is not a fraction anyone can read.",
+      "Division asks how many 2/3 fit into 5/6. Rewrite both in sixths: 5/6 and 4/6. Four sixths fit into five sixths once with one sixth left over, and that leftover is a quarter of another 4/6, so the answer is 1 and 1/4. Dividing straight across gives 5/2 over 6/3. That still equals 5/4, but a fraction inside a fraction is hard to read.",
     workedEs:
-      "La división pregunta cuántos 2/3 caben en 5/6. Escribe ambos en sextos: 5/6 y 4/6. Cuatro sextos caben en cinco sextos una vez y sobra un sexto, que es un cuarto de otro 4/6, así que la respuesta es 1 y 1/4. Dividir directo da 5/2 sobre 6/3, que nadie puede leer.",
+      "La división pregunta cuántos 2/3 caben en 5/6. Escribe ambos en sextos: 5/6 y 4/6. Cuatro sextos caben en cinco sextos una vez y sobra un sexto, que es un cuarto de otro 4/6, así que la respuesta es 1 y 1/4. Dividir directo da 5/2 sobre 6/3. Eso también es 5/4, pero una fracción dentro de una fracción es difícil de leer.",
     wordBank: [
       "quotient",
       "divisor",

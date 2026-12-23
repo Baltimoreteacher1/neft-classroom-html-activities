@@ -2468,7 +2468,7 @@ export const QUESTION_BANK = {
         values: { n, d },
         correct: d,
         distractor: n * 2,
-        decoys: [n + 1, d + 1],
+        decoys: [n + 1, n - 1],
         prompt: {
           en: `Which number is a FACTOR of ${n} — a number that divides into it exactly?`,
           es: `¿Qué número es un FACTOR de ${n}, es decir, un número que lo divide exactamente?`,
@@ -2482,7 +2482,7 @@ export const QUESTION_BANK = {
         values: { n, k },
         correct: n * k,
         distractor: 1,
-        decoys: [n * k + 1, n + k],
+        decoys: [n * k + 1, n * k - 1],
         prompt: {
           en: `Which number is a MULTIPLE of ${n} — a number you land on counting by ${n}?`,
           es: `¿Qué número es un MÚLTIPLO de ${n}, es decir, un número donde caes al contar de ${n} en ${n}?`,

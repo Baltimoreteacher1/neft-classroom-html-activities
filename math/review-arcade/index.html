@@ -3491,6 +3491,13 @@
         const crK = document.getElementById("cr-k");
         const crPrev = document.getElementById("cr-preview");
         const crBtn = document.getElementById("btn-inject-custom");
+        // Right answer first, then three different wrong answers: the usual slips, padded when two of them coincide.
+        function remixChoices(a, b, k) {
+          const ans = a * k;
+          const slips = [b * k, a + b * k, Math.max(1, ans - a), ans + a, ans + 1, ans - 1, ans + 2];
+          const wrong = [...new Set(slips)].filter((v) => v > 0 && v !== ans).slice(0, 3);
+          return [ans, ...wrong].map(String);
+        }
         const updateCreatorPreview = () => {
           if (!crA || !crB || !crK || !crPrev) return;
           const a = Number(crA.value);
@@ -3513,7 +3520,7 @@
             const b = Number(crB.value);
             const k = Number(crK.value);
             const ans = a * k;
-            const customChoices = [String(ans), String(b * k), String(a + b * k), String(Math.max(1, ans - a))];
+            const customChoices = remixChoices(a, b, k);
             const customQ = {
               q: `[Student-Created Remix] The ratio of Blue to Gold crystals is ${a}:${b}. If there are ${b * k} Gold crystals, how many Blue crystals are needed to keep the exact same ratio?`,
               choices: customChoices,
