@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "../../assets/manifest-title.js";
 import { execSync } from "child_process";
 /**
  * build-cartridge.mjs — generate a Canvas-importable Common Cartridge (.imscc)
@@ -55,9 +56,9 @@ const xml = (s) =>
 const manifest = JSON.parse(
   readFileSync(resolve(repoRoot, "data/curriculum-manifest.json"), "utf8"),
 );
-let lessons = (
-  Array.isArray(manifest.lessons) ? manifest.lessons : Object.values(manifest.lessons)
-).filter((l) => l && l.id && !l.flagship);
+let lessons = (Array.isArray(manifest.lessons) ? manifest.lessons : Object.values(manifest.lessons))
+  .filter((l) => l && l.id && !l.flagship)
+  .map((l) => ({ ...l, title: globalThis.manifestTitle(l.title) }));
 if (unitFilter) lessons = lessons.filter((l) => Number(l.unit) === unitFilter);
 if (!lessons.length) {
   console.error("No lessons matched.");

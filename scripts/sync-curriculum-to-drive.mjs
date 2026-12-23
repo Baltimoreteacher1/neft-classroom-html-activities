@@ -212,7 +212,7 @@ const lessonFolderFor = (id) => `Lesson-${id}`;
 
 function lessonTitle(bucket) {
   const primary = bucket.entries.find((e) => e.kind === "lesson") || bucket.entries[0];
-  return primary.title || primary.label;
+  return (typeof primary.title === "object" ? primary.title?.en : primary.title) || primary.label;
 }
 
 function writeLessonFolder(unitDir, folderKey) {

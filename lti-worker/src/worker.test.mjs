@@ -201,6 +201,47 @@ async function main() {
   );
   ok("dormant tool fails closed (503)", dormant.status === 503);
 
+  // --- Deep-link picker: manifest titles are {en, es}; teachers must read words, not "[object Object]" ---
+  const platformFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => {
+    if (String(url).endsWith("/data/curriculum-manifest.json"))
+      return new Response(
+        JSON.stringify({ lessons: [{ id: "3-1", title: { en: "Understand Ratios", es: "Comprender las razones" } }] }),
+        { status: 200 },
+      );
+    return platformFetch(url, opts);
+  };
+  store.set("nonce:nonce-dl", JSON.stringify({ state: "S2", targetLinkUri: "" }));
+  const dlToken = await signWith(
+    platform.privateKey,
+    { alg: "RS256", typ: "JWT", kid: "canvas-kid-1" },
+    {
+      iss: env.PLATFORM_ISS,
+      aud: env.LTI_CLIENT_ID,
+      exp: nowS + 300,
+      iat: nowS,
+      nonce: "nonce-dl",
+      sub: "teacher-abc",
+      "https://purl.imsglobal.org/spec/lti/claim/message_type": "LtiDeepLinkingRequest",
+      "https://purl.imsglobal.org/spec/lti/claim/version": "1.3.0",
+      "https://purl.imsglobal.org/spec/lti/claim/deployment_id": env.LTI_DEPLOYMENT_ID,
+      "https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings": {
+        deep_link_return_url: "https://canvas.instructure.com/courses/1/deep_link",
+      },
+    },
+  );
+  const picker = await worker.fetch(
+    new Request("https://t/lti/launch", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ id_token: dlToken, state: "S2" }).toString(),
+    }),
+    env,
+  );
+  const pickerHtml = await picker.text();
+  ok("picker lists the lesson by its English title", pickerHtml.includes("Understand Ratios"));
+  ok("picker never prints [object Object]", !pickerHtml.includes("[object Object]"));
+
   console.log(`\n${passed} passed, 0 failed`);
 }
 

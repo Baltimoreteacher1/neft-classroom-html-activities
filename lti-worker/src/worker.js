@@ -572,7 +572,8 @@ async function lessonCatalog(env) {
     return lessons
       .map((l) => ({
         id: String(l.lessonId || l.id || "").trim(),
-        title: String(l.title || "").trim(),
+        // The curriculum manifest stores titles as {en, es}; Canvas assignments are named in English.
+        title: String((typeof l.title === "object" ? l.title?.en : l.title) || "").trim(),
       }))
       .filter((l) => l.id);
   } catch {

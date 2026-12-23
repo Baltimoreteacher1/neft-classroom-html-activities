@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "../../assets/manifest-title.js";
 import { execFileSync } from "child_process";
 // Build a SCORM package for EVERY canonical lesson (non-flagship), so the whole
 // Grade 6 course can be uploaded into Canvas's SCORM tool as auto-graded
@@ -31,9 +32,9 @@ const unitFilter = unitIdx >= 0 ? Number(args[unitIdx + 1]) : null;
 const manifest = JSON.parse(
   readFileSync(resolve(repoRoot, "data/curriculum-manifest.json"), "utf8"),
 );
-let lessons = (
-  Array.isArray(manifest.lessons) ? manifest.lessons : Object.values(manifest.lessons)
-).filter((l) => l && l.id && !l.flagship);
+let lessons = (Array.isArray(manifest.lessons) ? manifest.lessons : Object.values(manifest.lessons))
+  .filter((l) => l && l.id && !l.flagship)
+  .map((l) => ({ ...l, title: globalThis.manifestTitle(l.title) }));
 if (unitFilter != null) lessons = lessons.filter((l) => Number(l.unit) === unitFilter);
 
 if (!lessons.length) {

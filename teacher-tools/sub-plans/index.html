@@ -475,6 +475,7 @@
       <div class="print-foot">Prepared with Neft Teacher Sub Plans</div>
     </div>
 
+    <script src="/assets/manifest-title.js"></script>
     <script>
       "use strict";
       (function () {
@@ -1222,7 +1223,9 @@
               return r.json();
             })
             .then(function (data) {
-              LESSONS = data && Array.isArray(data.lessons) ? data.lessons : [];
+              LESSONS = (data && Array.isArray(data.lessons) ? data.lessons : []).map(function (l) {
+                return Object.assign({}, l, { title: manifestTitle(l.title) });
+              });
               LESSONS.forEach(function (l) {
                 LESSON_BY_ID[l.id] = l;
               });

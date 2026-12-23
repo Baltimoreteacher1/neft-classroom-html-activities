@@ -264,7 +264,7 @@
             if (!node) return;
             (lessonsByStandard[node.id] = lessonsByStandard[node.id] || []).push({
               id: l.id,
-              title: l.title,
+              title: typeof l.title === "object" ? l.title?.en : l.title,
               path: l.lessonPath || "/lessons/" + l.id + "/",
             });
           });

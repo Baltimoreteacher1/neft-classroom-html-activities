@@ -6,7 +6,7 @@
    only. Content updates flow through automatically (network-first); bump CACHE only when this worker itself changes.
    Modeled on math/intervention/sw.js.
    ========================================================================== */
-const CACHE = "pa-off-v5";
+const CACHE = "pa-off-v6";
 const SCOPE = "/math/games/practice-arcade/";
 // Shared multi-day Save/Resume widget injected on the arcade page. It lives
 // outside SCOPE (at /shared/), so it must be explicitly precached +
@@ -42,6 +42,7 @@ const CORE = [
   "/math/games/shared/art/orbital-builders.webp",
   "/math/games/shared/art/arcade-archipelago.webp",
   "/assets/game-studio.js?v=20261016",
+  "/assets/manifest-title.js",
   "/assets/game-studio.css?v=20261002",
   "/data/curriculum-manifest.json",
   "/games/vendor/phaser/phaser-3.80.1.min.js",

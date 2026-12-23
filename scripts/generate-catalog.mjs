@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "../assets/manifest-title.js";
 import { isTeacherSurface } from "../functions/_lib/teacher-surface.js";
 /**
  * generate-catalog.mjs
@@ -539,12 +540,17 @@ try {
   for (const lesson of manifest.lessons || []) {
     if (lesson.unit == null) continue;
     const bucket = lessonWordsByUnit.get(lesson.unit) || new Set();
-    if (lesson.title) bucket.add(lesson.title);
     if (lesson.topic) bucket.add(String(lesson.topic).replace(/-/g, " "));
     const domain = (String(lesson.standard || "").match(/^6\.([A-Z]+)/) || [])[1];
     if (domain && DOMAIN_WORDS[domain]) bucket.add(DOMAIN_WORDS[domain]);
     lessonWordsByUnit.set(lesson.unit, bucket);
   }
+  // Titles go after every topic and domain word: keywords are cut at a fixed length, and titles are long.
+  for (const lang of ["en", "es"])
+    for (const lesson of manifest.lessons || []) {
+      const title = globalThis.manifestTitle(lesson.title, lang);
+      if (title) lessonWordsByUnit.get(lesson.unit)?.add(title);
+    }
 } catch {
   // No manifest (or malformed): hubs simply keep their title-derived keywords.
 }

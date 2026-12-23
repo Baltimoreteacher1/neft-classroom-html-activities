@@ -1,5 +1,6 @@
 // CardForge card audit. Reports completeness of existing live Math lesson cards
 // using the curriculum manifest (the canonical card catalog). Read-only.
+import "../../../assets/manifest-title.js";
 import { resolve } from "node:path";
 import { existsSync, REPO_ROOT, readJSON } from "./util.mjs";
 
@@ -30,7 +31,7 @@ export function auditCards() {
     const missingRes = applicable.filter((r) => !r.exists).length;
     return {
       id: l.id,
-      title: l.title,
+      title: globalThis.manifestTitle(l.title),
       unit: l.unit,
       missingFields,
       missingResources: missingRes,

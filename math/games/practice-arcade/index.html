@@ -282,6 +282,7 @@
          starting tier from recent lesson work, and records per-round results
          so lessons/hub can adapt. Optional — everything guards on window.NTSignal. -->
     <script src="/assets/nt-signal.js"></script>
+    <script src="/assets/manifest-title.js"></script>
     <!-- mobile-access-injected:begin (shared mobile a11y — tools/inject-mobile-access.js) -->
     <link rel="stylesheet" href="/assets/mobile-access.css" />
     <!-- mobile-access-injected:end -->
@@ -1347,7 +1348,7 @@
                   const opt = document.createElement("option");
                   opt.value = "lesson:" + l.id;
                   const code = l.code || l.id.toUpperCase();
-                  const ttl = (lang === "es" && l.titleEs) || l.title || l.id;
+                  const ttl = manifestTitle(l.title, lang) || l.id;
                   opt.textContent =
                     code + " — " + ttl + (l.standard ? " (" + l.standard + ")" : "");
                   if (!unit && String(l.id) === String(ids[0])) {

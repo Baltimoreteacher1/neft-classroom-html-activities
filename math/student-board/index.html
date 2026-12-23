@@ -34,7 +34,7 @@
         --pod-1: #2563a6;
         --pod-2: #2f7d5b;
         --pod-3: #9a5a1e;
-        --pod-4: #7048a8;
+        --pod-4: #4a5d73;
         --pod-5: #b03a63;
         --pod-6: #1f7f92;
       }
@@ -2601,6 +2601,7 @@
       </div>
     </div>
 
+    <script src="/assets/manifest-title.js"></script>
     <script>
       "use strict";
       // ===================================================================
@@ -3017,6 +3018,11 @@
       // fills the lesson assignment + Today's Target (non-destructively) so
       // My Work and the Canvas deep-links light up from one tap. Per section,
       // stored in state.currentLesson and published with the board.
+      // A board saved while manifest titles were {en, es} objects holds "[object Object]". Leave the saved
+      // name alone (class codes are keyed by it) and drop the text when showing it.
+      function withoutObject(text) {
+        return String(text || "").replace(/\s*[—·]?\s*\[object Object\]/gi, "");
+      }
       function renderLessonChip() {
         const cur = state.currentLesson;
         const has = !!(cur && cur.id);
@@ -3025,14 +3031,14 @@
         if (chip) {
           chip.hidden = !(editing && has);
           if (editing && has)
-            chip.textContent = "📘 Today's lesson: " + cur.id + " · " + (cur.title || "");
+            chip.textContent = "📘 Today's lesson: " + withoutObject(cur.id + " · " + (cur.title || ""));
         }
         // Student-visible anchor in the hero (taps through to the lesson).
         const badge = $("#lessonBadge");
         if (badge) {
           badge.hidden = !has;
           if (has) {
-            badge.textContent = "📘 Today: " + cur.id + " · " + (cur.title || "");
+            badge.textContent = "📘 Today: " + withoutObject(cur.id + " · " + (cur.title || ""));
             badge.href = cur.path || (cur.id ? "/lessons/" + cur.id + "/" : "#");
           }
         }
@@ -3046,7 +3052,7 @@
         lessonCatalog = rows.map((l) => ({
           id: String(l.id || ""),
           unit: l.unit,
-          title: String(l.title || ""),
+          title: manifestTitle(l.title),
           path: String(l.lessonPath || (l.id ? "/lessons/" + l.id + "/" : "")),
           objective: String(l.objective || ""),
           languageObjective: String(l.languageObjective || ""),
@@ -3127,7 +3133,8 @@
         const existing = items.find((a) => a.fromLesson);
         const name = "Lesson " + lesson.id + " — " + lesson.title;
         if (existing) {
-          existing.name = name;
+          // Class codes are keyed by the name, so re-picking the lesson of a badly saved name keeps it.
+          if (existing.fromLesson !== lesson.id || !/\[object /.test(existing.name)) existing.name = name;
           existing.link = lesson.path;
           existing.fromLesson = lesson.id;
         } else {
@@ -3367,7 +3374,7 @@
             const dueToday = dueRaw.startsWith(todayName) || dueRaw.includes("today");
             return `<div class="assign">
                 <div>
-                  <span class="a-name" ${editing ? `contenteditable="true" data-as="${i}" data-asname="1"` : ""}>${esc(a.name)}</span>
+                  <span class="a-name" ${editing ? `contenteditable="true" data-as="${i}" data-asname="1"` : ""}>${esc(withoutObject(a.name))}</span>
                   ${a.due || editing ? `<span class="a-due ${dueToday ? "due-today" : ""}" ${editing ? `contenteditable="true" data-as="${i}" data-asdue="1"` : ""} ${dueToday ? 'title="Due today!"' : ""}>${esc(a.due || "due")}</span>` : ""}
                 </div>
                 <div class="a-links">
@@ -3379,7 +3386,7 @@
                     ? `<div class="a-code"><label>Canvas / link:</label><input type="text" data-as="${i}" data-aslink="1" value="${esc(a.link || "")}" placeholder="Canvas assignment URL (optional)" /></div>`
                     : `<div class="a-code">
                         <label>My save code:</label>
-                        <input type="text" data-code="${i}" value="${esc(mine)}" placeholder="type your code" aria-label="Your save code for ${esc(a.name)}" />
+                        <input type="text" data-code="${i}" value="${esc(mine)}" placeholder="type your code" aria-label="Your save code for ${esc(withoutObject(a.name))}" />
                         ${(() => {
                           const sug = mine ? null : matchWork(work, a.name);
                           return sug
@@ -3492,7 +3499,7 @@
         }
         host.innerHTML = keys
           .map((k) => {
-            const label = k.includes("::") ? k.split("::").slice(1).join("::") : k;
+            const label = withoutObject(k.includes("::") ? k.split("::").slice(1).join("::") : k);
             const board = k.split("::")[0];
             return `<div class="code-item">
                 <span class="ci-label" title="${esc(label)}">${esc(label || "(code)")}<span style="font-weight:400;color:var(--ink-soft);font-size:12px"> · ${esc(sectionLabel(board))}</span></span>
@@ -3578,7 +3585,7 @@
             const sug = mine ? null : matchWork(work, a.name);
             return `<div class="cw-item">
                 <div>
-                  <span class="cw-name">${esc(a.name)}</span>
+                  <span class="cw-name">${esc(withoutObject(a.name))}</span>
                   ${a.due ? `<span class="cw-due">${esc(a.due)}</span>` : ""}
                 </div>
                 ${
@@ -3587,7 +3594,7 @@
                     : "<span></span>"
                 }
                 <div class="cw-code">
-                  <input type="text" data-cwcode="${i}" value="${esc(mine)}" placeholder="type your save code" aria-label="Save code for ${esc(a.name)}" />
+                  <input type="text" data-cwcode="${i}" value="${esc(mine)}" placeholder="type your save code" aria-label="Save code for ${esc(withoutObject(a.name))}" />
                   ${
                     sug
                       ? `<button class="mini code-suggest" data-cwsug="${i}" data-cwsugcode="${esc(sug.code)}" title="Saved by your lesson work on this device">📥 Use ${esc(sug.code)}</button>`
@@ -3660,7 +3667,7 @@
                 </div>`,
               )
               .join("");
-            return `<div class="cc-group"><h4>${esc(a)} <span class="cc-n">${byA[a].length} student${byA[a].length === 1 ? "" : "s"}</span></h4>${rows}</div>`;
+            return `<div class="cc-group"><h4>${esc(withoutObject(a))} <span class="cc-n">${byA[a].length} student${byA[a].length === 1 ? "" : "s"}</span></h4>${rows}</div>`;
           })
           .join("");
         $$("#ccList [data-cccopy]").forEach(
@@ -4680,7 +4687,7 @@
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const box = document.createElement("div");
         box.className = "confetti";
-        const colors = ["#205fa6", "#256b5b", "#b8791f", "#7048a8", "#b03a63"];
+        const colors = ["#205fa6", "#256b5b", "#b8791f", "#f2c15b", "#b03a63"];
         for (let i = 0; i < 40; i++) {
           const p = document.createElement("i");
           p.style.left = Math.random() * 100 + "vw";

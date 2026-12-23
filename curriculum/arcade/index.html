@@ -1118,6 +1118,7 @@
         Games save your progress in this browser. No account needed. English and Spanish help are in the Practice Arcade.
       </footer>
     </main>
+    <script src="/assets/manifest-title.js"></script>
     <script>
       // Progressive enhancement: every card is a plain link without this.
       (function () {
@@ -1152,7 +1153,7 @@
             .forEach(function (l) {
               var opt = document.createElement("option");
               opt.value = l.id;
-              opt.textContent = (l.code || l.id.toUpperCase()) + " — " + (l.title || l.id);
+              opt.textContent = (l.code || l.id.toUpperCase()) + " — " + (manifestTitle(l.title) || l.id);
               lessonSel.appendChild(opt);
             });
           syncLauncherLinks();

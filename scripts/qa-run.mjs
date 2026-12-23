@@ -675,7 +675,7 @@ const COVERAGE = [
   ],
   [
     /^((language-adventures|language-studio)\/.*|data\/static-app-mounts\.json|curriculum\/index\.html|functions\/_lib\/language-page\.js|functions\/language-page-host\.test\.mjs)$/,
-    ["validate:static", "validate:catalog", "test", "check"],
+    ["validate:rendered-text", "validate:static", "validate:catalog", "test", "check"],
   ],
   // The workspace-role default and the share card: both live in the lab, and the role test drives the lab in a browser.
   [
@@ -892,7 +892,12 @@ const COVERAGE = [
   ],
   [
     /^(math\/games\/|games\/3d\/|tools\/(percent-construction\.test|verify-game-transformation-browser)\.mjs$)/,
-    ["validate:game-transformation-browser", "validate:game-rules", "test"],
+    [
+      "validate:game-transformation-browser",
+      "validate:game-rules",
+      "test",
+      "validate:rendered-text",
+    ],
   ],
   [
     /^(tools\/verify-html-experiences-browser\.mjs|assets\/(worksheet|practice)-(screen\.css|work\.js)|engine\/homework-lesson-models\.js)$/,
@@ -1611,6 +1616,7 @@ const COVERAGE = [
       "validate:arcade-models",
       "validate:lesson-game-buttons",
       "validate:lesson-game-buttons-dist",
+      "validate:rendered-text",
       "validate:js-syntax",
       "check",
     ],
@@ -2254,6 +2260,7 @@ const COVERAGE = [
   [
     /^assets\/(curriculum-[^/]+\.(js|css)|pacing-[^/]+\.css)$/,
     [
+      "validate:rendered-text",
       "validate:no-purple",
       "validate:html-experiences-browser",
       "validate:lesson-game-buttons",
@@ -2275,12 +2282,27 @@ const COVERAGE = [
   ],
   // Standalone student & teacher surfaces not matched by a narrower rule above
   [
+    /^(teacher-tools\/(sub-plans|standards-shift-studio)|math\/student-board)\//,
+    [
+      "validate:rendered-text",
+      "validate:static",
+      "validate:save-resume",
+      "validate:game-rules",
+      "audit:links",
+      "test",
+    ],
+  ],
+  [
     /^(math|games|activities|webquests|hyperdocs|mstar-practice|teacher-tools|esol|wida-access)\//,
     ["validate:static", "validate:save-resume", "validate:game-rules", "audit:links", "test"],
   ],
   [/^\.github\/workflows\//, ["validate:workflow-yaml", "test"]],
   [/^data\/ccss-standards\.json$/, ["validate:ccss", "validate:scope", "validate:rive-alignment"]],
   [/^data\/routes\.json$/, ["test", "validate:static", "audit:links"]],
+  [
+    /^data\/curriculum-manifest\.json$/,
+    ["validate:data-contracts", "validate:nervous-system", "validate:rendered-text"],
+  ],
   [/^data\//, ["validate:data-contracts", "validate:nervous-system"]],
   [/^tools\/inject-/, ["validate:injection", "validate:supports"]],
   [/^(tools|scripts)\/lib\/small-group/, ["validate:small-groups", "eval:small-groups"]],

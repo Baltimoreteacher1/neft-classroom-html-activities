@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "../../assets/manifest-title.js";
 import { execFileSync } from "child_process";
 /**
  * build-unit-pack.mjs — one command to assemble EVERYTHING a teacher needs to
@@ -39,7 +40,9 @@ const manifest = JSON.parse(
 );
 const lessons = (
   Array.isArray(manifest.lessons) ? manifest.lessons : Object.values(manifest.lessons)
-).filter((l) => l && l.id && !l.flagship);
+)
+  .filter((l) => l && l.id && !l.flagship)
+  .map((l) => ({ ...l, title: globalThis.manifestTitle(l.title) }));
 const allUnits = [...new Set(lessons.map((l) => Number(l.unit)))].sort((a, b) => a - b);
 const units = arg === "all" ? allUnits : [Number(arg)];
 if (arg !== "all" && !allUnits.includes(Number(arg))) {

@@ -159,6 +159,9 @@ async function fetchJson(url) {
 function decorate(data) {
   const typeById = new Map(data.types.map((t) => [t.id, t]));
   const byId = new Map();
+  // Lesson titles arrive as {en, es}.
+  const titles = (lesson) =>
+    typeof lesson?.title === "object" ? Object.values(lesson.title) : [lesson?.title];
   const hydrate = (res, unit, lesson) => {
     const meta = typeById.get(res.type) || { label: res.type, group: "extensions", order: 99 };
     res.typeLabel = meta.label;
@@ -167,14 +170,14 @@ function decorate(data) {
     res.label = res.label || meta.label;
     res.unitRef = unit;
     res.lessonRef = lesson || null;
-    res.title = lesson ? `${lesson.title} — ${res.label}` : res.label;
+    res.title = lesson ? `${titles(lesson)[0]} — ${res.label}` : res.label;
     res.id = idOf(res);
     res.searchText = [
       res.label,
       res.typeLabel,
       res.type,
       lesson?.id,
-      lesson?.title,
+      ...titles(lesson),
       lesson?.standard,
       // The pre-2025 CCSS code, so "6.RP.A.3" finds what is now "6.AT.3".
       lesson?.legacyStandard,

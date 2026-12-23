@@ -351,6 +351,7 @@
 
     <!-- Loaded BEFORE the page script: claim() calls NTIdentity synchronously. -->
     <script src="/assets/shared-identity.js"></script>
+    <script src="/assets/manifest-title.js"></script>
     <script>
       (function () {
         "use strict";
@@ -597,7 +598,14 @@
             }
 
             if (assigned && !sameLesson) {
-              $("assigned-title").textContent = assigned.title || "Lesson " + assigned.lessonId;
+              // The manifest is the source of truth for titles; the saved plan only names the lesson.
+              var listed = lessons.filter(function (l) {
+                return l.id === assigned.lessonId;
+              })[0];
+              $("assigned-title").textContent =
+                (listed && manifestTitle(listed.title)) ||
+                (/\[object/.test(assigned.title || "") ? "" : assigned.title) ||
+                "Lesson " + assigned.lessonId;
               $("assigned-meta").textContent = resume
                 ? "New today — start this when you're caught up."
                 : "";
@@ -638,7 +646,7 @@
               '<a href="' +
               esc(lessonUrl(l.id)) +
               '"><span>' +
-              esc(l.id + " · " + l.title) +
+              esc(l.id + " · " + manifestTitle(l.title)) +
               "</span>" +
               tag +
               "</a>";
@@ -674,7 +682,7 @@
           $("t-lesson").innerHTML = lessons
             .map(function (l) {
               return (
-                '<option value="' + esc(l.id) + '">' + esc(l.id + " · " + l.title) + "</option>"
+                '<option value="' + esc(l.id) + '">' + esc(l.id + " · " + manifestTitle(l.title)) + "</option>"
               );
             })
             .join("");
@@ -694,7 +702,7 @@
             return l.id === lessonId;
           })[0];
           var plan = Object.assign({}, state.plan);
-          plan[section] = { lessonId: lessonId, title: lesson ? lesson.title : "" };
+          plan[section] = { lessonId: lessonId, title: lesson ? manifestTitle(lesson.title) : "" };
           $("t-msg").textContent = "Saving…";
           fetch("/api/settings/today", {
             method: "PUT",
