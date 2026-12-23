@@ -18,6 +18,10 @@
  * copies it into dist/ automatically — no vite config change is needed.
  *
  * Run: npm run generate-reveal-math-hub
+ *
+ * The committed page is an older snapshot: a full run today would renumber it. To add or refresh only the
+ * "current course" notice at the top and leave the list as it is:
+ *   node scripts/generate-reveal-math-hub.mjs --notice-only
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -97,6 +101,42 @@ footer{color:var(--muted);font-size:14px;text-align:center;margin-top:40px;}
 }
 `.trim();
 
+/** Lesson count of the current course, from the one manifest every curriculum page is built from. */
+const currentLessonCount = () =>
+  JSON.parse(fs.readFileSync(path.join(root, "data/curriculum-launch-manifest.json"), "utf8"))
+    .lessons.length;
+
+// Not named "*-injected": writeGenerated() moves those blocks to the end of the body, and this one belongs on top.
+const NOTICE_BLOCK =
+  /[ \t]*<!-- current-course-notice:begin -->[\s\S]*?<!-- current-course-notice:end -->\n+/;
+
+function currentCourseNotice(listed, current) {
+  return `  <!-- current-course-notice:begin -->
+  <aside aria-label="Current curriculum" style="background:#fef0d8;border:2px solid #f2c15b;border-radius:14px;padding:14px 18px;margin:0 0 18px;color:#17324d">
+    <p style="margin:0"><strong>This is an older list.</strong> It shows ${listed} lessons and may use older unit and lesson numbers. The current Grade 6 course has ${current} lessons.</p>
+    <!-- Spanish: unreviewed draft -->
+    <p style="margin:4px 0 0" lang="es">Esta es una lista anterior. Muestra ${listed} lecciones y puede usar números de unidad y de lección anteriores. El curso actual de 6.º grado tiene ${current} lecciones.</p>
+    <p style="margin:6px 0 0"><a href="/curriculum/units/" style="display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#17324d;text-decoration:underline">Open the current ${current}-lesson curriculum</a></p>
+  </aside>
+  <!-- current-course-notice:end -->
+
+`;
+}
+
+function refreshNoticeOnly() {
+  const file = path.join(outDir, "index.html");
+  const html = fs.readFileSync(file, "utf8").replace(NOTICE_BLOCK, "");
+  const anchor = '  <header class="hero">';
+  if (!html.includes(anchor))
+    throw new Error(`reveal-math: no hero header to put the notice above`);
+  const listed = (html.match(/class="activity-card"/g) || []).length;
+  fs.writeFileSync(
+    file,
+    html.replace(anchor, `${currentCourseNotice(listed, currentLessonCount())}${anchor}`),
+  );
+  console.log(`reveal-math/index.html — notice refreshed above ${listed} listed lessons.`);
+}
+
 function card({ id, unit, lesson, title, standard }) {
   const lnum = `Unit ${esc(unit)} · Lesson ${esc(lesson)}`;
   const std = standard ? `<span class="std">${esc(standard)}</span>` : "";
@@ -145,7 +185,7 @@ function page(unitsSorted, total) {
     <span>Reveal Math</span>
   </nav>
 
-  <header class="hero">
+${currentCourseNotice(total, currentLessonCount())}  <header class="hero">
     <p class="eyebrow">Reveal Math</p>
     <h1>Editable Slides &amp; Updated Lessons</h1>
     <p>Every lesson, two ways to teach it. Open the <strong>editable deck</strong>
@@ -209,4 +249,5 @@ function main() {
   );
 }
 
-main();
+if (process.argv.includes("--notice-only")) refreshNoticeOnly();
+else main();
