@@ -44,6 +44,7 @@ import { BASE_H, fitFocus, stageLayout } from "./layout.js";
 import { grade } from "./light.js";
 import { setBakeScale, setLevelView } from "./materials.js";
 import { Multiverse } from "./multiverse.js";
+import { bloom, light } from "./post.js";
 import * as panels from "./panels.js";
 import { report, showCodeNow } from "./report.js";
 import {
@@ -904,7 +905,11 @@ export class UniverseGame extends HTMLElement {
     if (!this.lowfx) this.fx.render(ctx);
     ctx.restore();
     setLevelView(true);
-    if (!this.lowfx && !this.plain && !this.settings.contrast) grade(ctx, this.view.W, this.view.H);
+    if (!this.lowfx && !this.plain && !this.settings.contrast) {
+      bloom(ctx);
+      light(ctx, this.view.W, this.view.H);
+      grade(ctx, this.view.W, this.view.H);
+    }
     if (this.mode !== "title" && this.mode !== "done") this.drawOverlay?.(ctx, world, t);
     this.wipe.draw(ctx, this.view.W, this.view.H);
 
