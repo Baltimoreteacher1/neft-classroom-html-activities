@@ -391,6 +391,40 @@ export function buildCanonicalResourceCatalog(root) {
   const contentGraph = readJsonSafe(join(root, "data/content-graph.json"), {});
   const graphLessons = contentGraph?.lessons || {};
 
+  const variantsByParent = new Map();
+  for (const [collection, label] of [
+    ["partTwo", "Part II"],
+    ["smallGroups", "Small group"],
+    ["catchUps", "Catch-up"],
+  ]) {
+    for (const variant of launch[collection] || []) {
+      const resources = [];
+      for (const [key, href] of Object.entries(variant.resources || {})) {
+        if (
+          typeof href !== "string" ||
+          !/^\/(?!\/)/.test(href) ||
+          FORBIDDEN_STUDENT_PATH.test(key + " " + href)
+        )
+          continue;
+        const diskPath = join(root, href.split(/[?#]/)[0].slice(1));
+        if (!existsSync(diskPath) && !existsSync(join(diskPath, "index.html"))) continue;
+        const names = {
+          lesson: "Lesson",
+          worksheet: "Practice sheet",
+          worksheet2: "Alternate practice sheet",
+          practice: "Practice",
+          homework: "Homework",
+        };
+        if (!names[key]) throw new Error("Unclassified lesson variant resource: " + key);
+        resources.push({ key, title: names[key], href });
+      }
+      if (!resources.length) continue;
+      const list = variantsByParent.get(variant.parent) || [];
+      list.push({ id: variant.id, kind: variant.kind, label, title: variant.title, resources });
+      variantsByParent.set(variant.parent, list);
+    }
+  }
+
   const lessons = launch.lessons.map((lesson, idx) => {
     const config = tryLoadLessonConfig(lesson.id) || {};
     const stdInfo = standards[lesson.standard] || {};
@@ -475,6 +509,7 @@ export function buildCanonicalResourceCatalog(root) {
         bilingualWida: true,
       },
       resources,
+      variants: variantsByParent.get(lesson.id) || [],
     };
   });
 

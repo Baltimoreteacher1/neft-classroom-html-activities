@@ -308,6 +308,11 @@ const LP_SEPARATION =
 const LP_CORE_DESIGN =
   /^(access-practice-lab\/(index\.html|sw\.js|(ds|home|home-start|wayfinding|acc|comfort|classroom-studio|launch-studio|lesson-builder|students|section-bar|nav)\.css|src\/(main|shell|nav|sitemap|sitemap-ui|wayfinding|i18n|comfort|home-registry|home-resume)\.js|src\/views\/(home[^/]*|students[^/]*|classroom[^/]*|launch-studio|lesson-builder|explore)\.js)|access-teacher\/(index\.html|[^/]+\.(css|js)|classroom\/[^/]+)|bcpss-teachers\/(index\.html|bcpss-teachers\.(css|js))|lp\/connect\/(index\.html|classroom\/[^/]+)|lp\/assets\/a11y-[^/]+|functions\/_lib\/(account-bar|language-page[^/]*|lp-front|lp-routes)\.js|tools\/(validate-lp-core-design|lp-core-design\.test)\.mjs|tools\/lib\/lp-core-(design|serve)\.mjs|data\/lp-core-design-baseline\.json)$/;
 const COVERAGE = [
+  // Lesson Resource Studio and its canonical public catalog.
+  [
+    /^(?:assets\/curriculum-studio\/|curriculum\/lesson-materials\/|scripts\/lib\/canonical-resource-registry\.mjs$|scripts\/generate-lesson-resource-catalog\.mjs$|data\/lesson-resource-catalog\.json$|tools\/lesson-studio-navigation\.browser\.mjs$|docs\/lesson-resource-studio-presenter\.md$)/,
+    ["test", "validate:static", "validate:js-syntax", "validate:data-contracts", "check"],
+  ],
   // validate:lp-core-design's own files and its baseline (the gate, judge, server, baseline JSON, doc and screenshots).
   [
     /^(tools\/(validate-lp-core-design|lp-core-design\.test)\.mjs|tools\/lib\/lp-core-(design|serve)\.mjs|data\/lp-core-design-baseline\.json|docs\/language-page\/core-design-baseline(\.md|\/[^/]+\.jpg)|reports\/lp-core-design-review(\.md|\/[^/]+\.jpg))$/,
