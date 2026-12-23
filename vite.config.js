@@ -185,6 +185,10 @@ function copyStandaloneHtml() {
       }
       mkdirSync(dirname(fluencySharedDest), { recursive: true });
       cpSync(fluencySharedSource, fluencySharedDest);
+      // Math Studio's repair step imports the misconception interventions (a module with no imports).
+      const interventions = "engine/core/misconception-interventions.js";
+      mkdirSync(dirname(resolve(__dirname, "dist", interventions)), { recursive: true });
+      cpSync(resolve(__dirname, interventions), resolve(__dirname, "dist", interventions));
       // lessons/ is skipped above (its index.html files are Rollup entries), but
       // the generated guided-notes are plain static HTML that must be copied.
       const lessonsDir = resolve(__dirname, "lessons");

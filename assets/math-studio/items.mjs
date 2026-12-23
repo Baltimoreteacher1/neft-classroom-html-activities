@@ -2,6 +2,7 @@
 // cue, the model or a visual hint, structured guidance, then a complete worked example and a different question.
 import { checkChoice, checkNumber, checkStep, freshRecord, nextSupport, recordAttempt, revealWorked } from './core.mjs';
 import { burst, mathKeys, wireKeys } from './delight.mjs';
+import { addHit, mountRepair, repairTag } from './repair.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const bi = (en, es) => `<span class="t-en">${esc(en)}</span>${es && es !== en ? `<span class="t-es" lang="es">${esc(es)}</span>` : ''}`;
@@ -49,6 +50,7 @@ export function renderItem(host, item, opts = {}) {
       <button type="button" class="ms-btn ms-btn--link" data-act="worked" hidden>${bi('Show me a worked example', 'Muéstrame un ejemplo resuelto')}</button>
     </div>
     <div class="ms-feedback" role="status" aria-live="polite"></div>
+    <div class="ms-repair" hidden></div>
     <div class="ms-hints" role="log" aria-label="Hints / Pistas" aria-relevant="additions"></div>
     <div class="ms-workedout" hidden></div>
     ${opts.tool ? `<details class="ms-question-tool"><summary>${bi(...opts.tool.label)}</summary><div class="ms-question-tool__body"></div></details>` : ''}
@@ -114,6 +116,13 @@ export function renderItem(host, item, opts = {}) {
     box.innerHTML = `<h4>${bi('Worked example', 'Ejemplo resuelto')}</h4>${key}<p>${bi(item.explanation || '', item.explanationEs)}</p>${fix}<p class="ms-muted">${bi('Read it through, then try a new question so you can use the idea yourself.', 'Léelo y luego prueba una pregunta nueva para usar la idea tú mismo.')}</p>`;
     box.hidden = false;
   };
+  const showRepair = () => {
+    if (!rec.repair) return;
+    mountRepair($('.ms-repair'), rec.repair.tag, {
+      bi, esc, id: `ms-repair${n}`, solved: rec.repair.done,
+      done: (tag) => { rec = { ...rec, repair: { tag, done: true } }; change(); },
+    });
+  };
   const restore = () => {
     const saved = rec.result ? rec.response : rec.draft ?? rec.response;
     if (saved !== null && saved !== undefined) {
@@ -124,6 +133,7 @@ export function renderItem(host, item, opts = {}) {
       }
     }
     showHints();
+    showRepair();
     if (rec.result === 'independent' || rec.result === 'supported') say('ms-ok', `<strong>${bi(rec.result === 'independent' ? 'Correct on your own.' : 'Correct with support.', rec.result === 'independent' ? 'Correcto por tu cuenta.' : 'Correcto con apoyo.')}</strong> ${bi(item.explanation || '', item.explanationEs)}`);
     if (rec.worked) showWorked();
     (rec.ruledOut || []).forEach((v) => host.querySelector(`input[value="${v}"]`)?.closest('.ms-choice')?.classList.add('is-wrong'));
@@ -161,12 +171,16 @@ export function renderItem(host, item, opts = {}) {
         rec.ruledOut = [...new Set([...(rec.ruledOut || []), r])];
         host.querySelector(`input[value="${r}"]`)?.closest('.ms-choice')?.classList.add('is-wrong');
       }
-      if (res.misconception?.id) rec.tags = [...new Set([...(rec.tags || []), res.misconception.id])];
+      if (res.misconception?.id) {
+        rec = addHit(rec, res.misconception.id);
+        const again = !rec.repair && repairTag(item.id, rec, res.misconception.id);
+        if (again) { rec.repair = { tag: again, done: false }; showRepair(); }
+      }
       const s = nextSupport(rec, item, hasModel);
       const parts = [];
       // Specific feedback only from what was authored for this answer; otherwise an honest prompt to look again.
       if (res.feedback) parts.push(`<p>${bi(res.feedback, res.feedbackEs)}</p>`);
-      if (res.misconception) parts.push(`<p class="ms-trap"><strong>${bi(`Possible mix-up: ${res.misconception.name}.`, res.misconception.nameEs ? `Posible confusión: ${res.misconception.nameEs}.` : '')}</strong> ${bi(res.misconception.fix || '', res.misconception.fixEs)}</p>`);
+      if (res.misconception) parts.push(`<p class="ms-trap"><strong>${bi(`${rec.hits?.[res.misconception.id] > 1 || rec.repair ? 'Mix-up again' : 'Possible mix-up'}: ${res.misconception.name}.`, res.misconception.nameEs ? `${rec.hits?.[res.misconception.id] > 1 || rec.repair ? 'La misma confusión' : 'Posible confusión'}: ${res.misconception.nameEs}.` : '')}</strong> ${bi(res.misconception.fix || '', res.misconception.fixEs)}</p>`);
       if (!parts.length) parts.push(`<p>${bi('Not yet. Look at the question again and check each quantity.', 'Todavía no. Vuelve a leer la pregunta y revisa cada cantidad.')}</p>`);
       if (s.level === 'visual') parts.push(`<p>${opts.tool
         ? bi('Use the tool below to check your thinking.', 'Usa la herramienta de abajo para comprobar tu razonamiento.')
