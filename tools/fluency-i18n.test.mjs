@@ -210,6 +210,7 @@ for (const key of [
   "Number Quest",
   "Array Architect",
   "Number Garden",
+  "That is the same fraction. Show the same amount with a different number of equal parts.",
   // Problem-bank hints the Game Room shows with t(item.hint).
   "Multiply the sizes first. Then choose the sign.",
   "Use a number line. Watch which way you move.",

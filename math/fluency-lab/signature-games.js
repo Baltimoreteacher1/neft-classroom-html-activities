@@ -181,6 +181,8 @@ export function playFractionForge(container, { grade, finish, onEvidence = () =>
     if (event.target.closest("[data-hint]")) { const panel = container.querySelector("[data-hint-copy]"); panel.hidden = !panel.hidden; game.state.roundHinted = true; return; }
     if (!event.target.closest("[data-check]")) return;
     if (game.state.locked) return;
+    // Copying the target is not forging an equivalent; ask again without counting a miss.
+    if (denominator === target.denominator && numerator === target.numerator) { game.feedback("empty", t("That is the same fraction. Show the same amount with a different number of equal parts.")); return; }
     if (numerator * target.denominator === target.numerator * denominator) { game.state.firstTry += game.state.roundMissed || game.state.roundHinted ? 0 : 1; game.state.locked = true; game.record(true, !game.state.roundMissed && !game.state.roundHinted); game.feedback("right", t("{fraction} and {target} cover the same amount. You scaled both parts equally.", { fraction: `${numerator}/${denominator}`, target: `${target.numerator}/${target.denominator}` }), { expected: `${numerator}/${denominator} = ${target.numerator}/${target.denominator}` }); }
     else { game.state.misses += 1; game.state.roundMissed = true; game.record(false, !game.state.roundHinted); game.feedback("miss", t("{fraction} covers a different amount. Keep the whole divided into equal parts and try again.", { fraction: `${numerator}/${denominator}` }), { submitted: `${numerator}/${denominator}` }); }
   };

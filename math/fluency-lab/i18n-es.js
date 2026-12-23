@@ -76,6 +76,7 @@ export const ES = {
   "{n} of {d} equal parts shaded": "{n} de {d} partes iguales sombreadas",
   "Your model": "Tu modelo",
   "Equal parts": "Partes iguales",
+  "That is the same fraction. Show the same amount with a different number of equal parts.": "Es la misma fracción. Muestra la misma cantidad con un número diferente de partes iguales.",
   "Shaded parts": "Partes sombreadas",
   "Choose the total number of equal parts": "Elige la cantidad total de partes iguales",
   "Choose the number of shaded parts": "Elige la cantidad de partes sombreadas",
