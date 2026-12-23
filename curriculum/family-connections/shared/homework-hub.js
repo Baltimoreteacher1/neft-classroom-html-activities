@@ -327,7 +327,8 @@ export function renderHomeworkHub(
        optional places to go; the last plan stays one tap away. */
     const catchUp = new URLSearchParams({ section: section.id, week: section.week.startDate });
     if (es) catchUp.set("lang", "es");
-    week.append(tonightAnywayPanel(lang, `?${catchUp}`));
+    const wasLastWeek = weekPhase(addDays(section.week.startDate, 7), now) === "current";
+    week.append(tonightAnywayPanel(lang, `?${catchUp}`, wasLastWeek));
     week.append(
       el(
         "p",

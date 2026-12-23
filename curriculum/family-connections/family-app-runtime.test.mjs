@@ -260,7 +260,8 @@ test("when nothing is posted the family gets a Tonight anyway panel, not a dead 
       `?section=all-families&week=${hub.addDays(monday, -14)}`,
     ]);
     assert.match(tiles[0].textContent, /5-minute Daily Boost/);
-    assert.match(tiles[1].textContent, /Catch up on last week/);
+    // Two weeks old: calling it "last week" would be false.
+    assert.match(tiles[1].textContent, /Look back at an earlier plan/);
     assert.match(d.querySelector(".message-panel").textContent, /ClassDojo/, "the contact block stays");
     assert.equal(d.querySelector(".homework-card"), null);
     d.querySelector('#language-switch [data-lang="es"]').click();
@@ -268,6 +269,11 @@ test("when nothing is posted the family gets a Tonight anyway panel, not a dead 
     assert.equal(d.querySelector(".catch-up-link").getAttribute("href"), `?section=all-families&week=${hub.addDays(monday, -14)}&lang=es`);
     assert.equal(past.requested.filter((url) => !/manifest|published|family-welcome|weeks\.json/.test(url)).length, 0, "the panel makes no network calls of its own");
   } finally { past.close(); }
+  const recent = plan(hub.addDays(monday, -7));
+  const after = await boot("family", recent, "", { weeks: [recent] });
+  try {
+    assert.match(after.document.querySelector(".catch-up-link").textContent, /Catch up on last week/);
+  } finally { after.close(); }
   const nothing = await boot("family", model.createDefaultSnapshot(), "", { weeks: [] });
   try {
     const tiles = [...nothing.document.querySelectorAll("a.tonight-tile")];

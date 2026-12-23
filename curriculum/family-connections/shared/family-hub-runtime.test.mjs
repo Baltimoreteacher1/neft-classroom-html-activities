@@ -10,7 +10,7 @@ const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((day, 
 }));
 const week = { start, days, nights: days.map((day) => day.date) };
 
-async function boot() {
+async function boot(shown = week) {
   const dom = new JSDOM('<main><section id="tonight-hub"></section><ul id="hub-replay-days"></ul></main>', {
     url: "https://eduwonderlab.com/curriculum/family-connections/?section=all-families&lang=es",
   });
@@ -20,7 +20,7 @@ async function boot() {
   const oldFetch = globalThis.fetch;
   globalThis.fetch = async (url) => ({
     ok: true,
-    json: async () => String(url).includes("weeks.json") ? { weeks: [week] } : {
+    json: async () => String(url).includes("weeks.json") ? { weeks: [structuredClone(shown)] } : {
       weeks: [{ sectionId: "all-families", publishedAt: "2026-11-20T12:00:00Z", week: {
         startDate: start,
         days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((day) => ({ day, status: "lesson", lessonId: "8-2" })),
@@ -50,4 +50,22 @@ try {
   assert.equal(document.documentElement.lang, "es");
 } finally {
   dom.window.close();
+}
+
+// A holiday is not a night a family can miss: only school nights are offered and counted.
+const holidays = (count) => ({
+  ...week,
+  days: days.map((day, index) => (index < 5 - count ? day : { date: day.date, status: "no-class" })),
+});
+for (const off of [3, 5]) {
+  const closed = await boot(holidays(off));
+  try {
+    const { document } = closed.window;
+    const boxes = document.querySelectorAll(".tonight-progress input[type=checkbox]");
+    assert.equal(boxes.length, 5 - off, `${off} days off offers ${boxes.length} nights`);
+    const badge = document.querySelector(".tonight-rhythm-badge")?.textContent ?? "";
+    assert.equal(badge, off === 5 ? "" : `0 de ${5 - off} noches`);
+  } finally {
+    closed.window.close();
+  }
 }

@@ -84,13 +84,21 @@ let week;
 const today = iso(new Date());
 
 function paintProgress() {
-  const state = readWeek(monday);
+  const state = readWeek(week.start);
   const progress = root.querySelector(".tonight-progress");
   if (!progress) return;
+  // Only nights with school: a holiday is not a night a family can miss.
+  const nights = week.days
+    .map((day, index) => ({ date: day.date, status: day.status, index }))
+    .filter((day) => day.status !== "no-class");
+  if (!nights.length) {
+    root.querySelector(".tonight-rhythm-head")?.remove();
+    progress.remove();
+    return;
+  }
   progress.replaceChildren();
   let checkedCount = 0;
-  for (let i = 0; i < 5; i++) {
-    const date = addDays(monday, i);
+  for (const { date, index } of nights) {
     const label = document.createElement("label");
     const input = document.createElement("input");
     const isChecked = Boolean(state.done?.[date]);
@@ -105,21 +113,21 @@ function paintProgress() {
       paintProgress();
       paintReplay();
     });
-    label.append(input, document.createTextNode(DAY_LABELS[es ? "es" : "en"][i]));
+    label.append(input, document.createTextNode(DAY_LABELS[es ? "es" : "en"][index]));
     progress.append(label);
   }
   const badge = root.querySelector(".tonight-rhythm-badge");
   if (badge) {
-    badge.textContent =
-      checkedCount >= 3
-        ? t(`${checkedCount} of 5 nights · Strong week!`, `${checkedCount} de 5 noches · ¡Gran semana!`)
-        : t(`${checkedCount} of 5 nights`, `${checkedCount} de 5 noches`);
-    badge.classList.toggle("is-strong", checkedCount >= 3);
+    const strong = checkedCount >= Math.min(3, nights.length);
+    const [noun, nombre] = nights.length === 1 ? ["night", "noche"] : ["nights", "noches"];
+    const count = t(`${checkedCount} of ${nights.length} ${noun}`, `${checkedCount} de ${nights.length} ${nombre}`);
+    badge.textContent = strong ? `${count} · ${t("Strong week!", "¡Gran semana!")}` : count;
+    badge.classList.toggle("is-strong", strong);
   }
 }
 
 function paintReplay() {
-  const state = readWeek(monday);
+  const state = readWeek(week.start);
   replay.replaceChildren();
   const done = week.days.filter((day) => state.done?.[day.date]);
   (done.length ? done : week.days.filter((day) => day.date <= iso(new Date()))).forEach((day) =>
