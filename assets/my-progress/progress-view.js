@@ -152,19 +152,31 @@
     function render() {
       var snap = S.collect(window.localStorage);
       var body = el.querySelector("[data-up=body]");
+      var next = el.querySelector("[data-up=next]");
       var RS = window.NTProgressReasoning;
       var ewl = RS ? RS.read(window.localStorage) : null;
+      // Math Studio, practice studios, labs, games and stories (read-only; saved-work-view.js).
+      var SV = window.NTSavedWorkView;
+      var saved = SV ? SV.read(window.localStorage) : null;
+      if (saved && saved.empty) saved = null;
+      // Above the atlas, so a student sees what to do without scrolling past it.
+      if (next) next.innerHTML = saved ? saved.stepsHtml : "";
       if (S.isEmpty(snap)) {
-        body.innerHTML = ewl && !ewl.empty ? RS.html(ewl) : V.emptyHtml();
+        var other = (saved ? saved.workHtml : "") + (ewl && !ewl.empty ? RS.html(ewl) : "");
+        body.innerHTML = other || (saved && saved.stepsHtml ? "" : V.emptyHtml());
         return;
       }
       var rows = S.skillRows(snap);
       body.innerHTML =
         V.summaryHtml(snap, rows) +
-        V.nextHtml(snap, registry, fluencyTitle) +
+        // "Start with today's lesson" would contradict a next step built from saved work.
+        (saved && saved.steps.length && S.nextSuggestion(snap).kind === "start"
+          ? ""
+          : V.nextHtml(snap, registry, fluencyTitle)) +
         (V.portfolioHtml ? V.portfolioHtml(snap) : "") +
         V.skillsHtml(rows, registry) +
         V.lessonsHtml(snap) +
+        (saved ? saved.workHtml : "") +
         V.fluencyHtml(snap, fluencyTitle) +
         V.resultsHtml(snap) +
         (ewl && !ewl.empty ? RS.html(ewl) : "") +
@@ -172,6 +184,7 @@
     }
     el.classList.add("up-root");
     el.innerHTML =
+      '<div data-up="next"></div>' +
       toolbarHtml() +
       '<div data-up="atlas"></div><div data-up="body"></div><p class="up-private">' +
       t(

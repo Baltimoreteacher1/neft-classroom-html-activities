@@ -1,15 +1,19 @@
 #!/usr/bin/env node
-// Generates /math/lesson-path/<id>/ for every core lesson that has a Practice Studio (Units 2-9): ONE page that
-// organizes everything a lesson offers into four activities — Be Curious, Build the Idea, Practice and Explore,
-// Check Yourself — and merges the many practice files into one level choice (Support / Core / Challenge) with
-// the matching printable. It only LINKS to existing pages (each link is checked against disk), so no lesson,
-// worksheet or studio URL changes. Explore links come from data/ewl/integration-map.json when it exists.
+// Generates /math/lesson-path/<id>/ for every core lesson: ONE page that organizes everything a lesson offers
+// into four activities — Be Curious, Build the Idea, Practice and Explore, Check Yourself — with one next step
+// (from the work saved on the device) and one level choice (Support / Core / Challenge) with the matching
+// printable. It only LINKS to existing pages (each link is checked against disk), so no lesson, worksheet or
+// studio URL changes; a lesson without a story, Math Studio, studio, game or review simply does not list one.
+// Also writes assets/my-progress/lesson-map.js (scripts/lib/lesson-path-map.mjs), which My Progress reads.
+// Explore links come from data/ewl/integration-map.json when it exists.
 //   node scripts/generate-lesson-paths.mjs [--check]
+// Spanish strings on these pages are unreviewed drafts.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withCurriculumShell } from "../tools/lib/curriculum-shell.mjs";
+import { lessonMap, mapScript, sliceFor } from "./lib/lesson-path-map.mjs";
 import { motionSpecFor } from "./lib/motion-spec.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -83,18 +87,44 @@ function link(href, en, es, note) {
   return exists(href) ? { href, en, es, note: note || "" } : null;
 }
 
+/** The story, Math Studio, game and unit review this lesson really has, from the lesson map. */
+function extras(id, saved) {
+  const l = saved.lessons[id];
+  const stories = [];
+  for (const key of l.books || []) {
+    const b = saved.books[key];
+    const name = `${b.title} (${b.world})`;
+    stories.push(link(b.href, `Story: ${name}`, `Historia: ${name}`));
+  }
+  if (l.ch) {
+    const c = saved.lumen[l.ch];
+    const name = `${c.title} (Lumen Harbor)`;
+    stories.push(link(c.href, `Story chapter: ${name}`, `Capítulo: ${name}`));
+  }
+  const g = saved.games[l.game];
+  const game = g && link(`${g.href}?lesson=${id}`, `Game: ${g.title}`, `Juego: ${g.title}`);
+  return {
+    stories: stories.filter(Boolean),
+    mathStudio: l.ms ? link(`/math/studio/${id}/`, "Open Math Studio", "Abrir Math Studio") : null,
+    game,
+    review: l.rv && link(l.rv, `Unit ${l.unit} review adventure`, `Repaso de la Unidad ${l.unit}`),
+  };
+}
+
 /** The four activities and their links for one lesson. Dead links are dropped, never emitted. */
-export function pathFor(lesson, map) {
+export function pathFor(lesson, map, saved) {
   const id = lesson.id;
   const r = lesson.resources || {};
   const L = (p) => `/lessons/${id}/${p}`;
   const m = map?.lessons?.[id] || {};
-  const [studio, challengeStudio] = studioUrls(id);
+  const [studio, challengeStudio] = saved.lessons[id].st || [];
+  const extra = extras(id, saved);
+  const openStudio = (href, en, es) => (href ? link(href, en, es) : null);
   const levels = {
     support: {
       title: ["Support", "Apoyo"],
       blurb: ["More guidance and sentence frames.", "Más guía y marcos de oración."],
-      main: link(studio, "Open the practice studio", "Abrir el estudio de práctica"),
+      main: openStudio(studio, "Open the practice studio", "Abrir el estudio de práctica"),
       print: link(
         L("worksheet-level-0.html"),
         "Print the support worksheet",
@@ -103,21 +133,22 @@ export function pathFor(lesson, map) {
     },
     core: {
       title: ["Core", "Básico"],
-      blurb: ["Grade-level practice with hints.", "Práctica del grado con pistas."],
-      main: link(studio, "Open the practice studio", "Abrir el estudio de práctica"),
+      blurb: studio
+        ? ["Grade-level practice with hints.", "Práctica del grado con pistas."]
+        : ["Grade-level practice.", "Práctica del grado."],
+      main: openStudio(studio, "Open the practice studio", "Abrir el estudio de práctica"),
       print: link(L("worksheet.html"), "Print the core worksheet", "Imprimir la hoja básica"),
     },
     challenge: {
       title: ["Challenge", "Reto"],
-      blurb: [
-        "Harder problems, missions and a boss.",
-        "Problemas más difíciles, misiones y un jefe.",
-      ],
-      main: link(challengeStudio, "Open the challenge studio", "Abrir el estudio de reto"),
+      blurb: challengeStudio
+        ? ["Harder problems, missions and a boss.", "Problemas más difíciles, misiones y un jefe."]
+        : ["Harder problems.", "Problemas más difíciles."],
+      main: openStudio(challengeStudio, "Open the challenge studio", "Abrir el estudio de reto"),
       print: link(L("worksheet-2.html"), "Print worksheet 2", "Imprimir la hoja 2"),
     },
   };
-  const explore = [];
+  const explore = extra.game ? [extra.game] : [];
   const lab =
     r.learningLab &&
     link(r.learningLab, "Learning lab", "Laboratorio de aprendizaje", "Investigate and create");
@@ -169,6 +200,8 @@ export function pathFor(lesson, map) {
     link(`/lessons/${id}-part2/`, "Apply Day (Part 2)", "Día de aplicación (Parte 2)"),
   ].filter(Boolean);
   return {
+    stories: extra.stories,
+    mathStudio: extra.mathStudio,
     curious: [
       link(L("readiness/"), "Get ready check", "Revisión previa"),
       link(L("vocab.html"), "Words to know", "Palabras clave"),
@@ -191,6 +224,7 @@ export function pathFor(lesson, map) {
     more,
     check: [
       link(`/lessons/${id}/#reflect`, "Exit ticket", "Boleto de salida"),
+      extra.review,
       link(`/curriculum/extra-help/#lesson-${id}`, "Extra Help", "Ayuda adicional"),
       link(L("student-help/"), "Student help", "Ayuda para el estudiante"),
     ].filter(Boolean),
@@ -230,9 +264,17 @@ function motionBlock(id) {
           <div data-motion-stage></div></div>`;
 }
 
-export function pageFor(lesson, map, stamp) {
+/** The one next step. Printed as "start the lesson"; lesson-resume.js changes it from saved work. */
+const nextCard = (p) => `<section class="lp-next" aria-labelledby="lp-next-h">
+      <h2 id="lp-next-h">${bi("Your next step", "Tu siguiente paso")}</h2>
+      <p class="lp-actions"><a class="lp-primary lp-next-go" href="${esc(p.build.main.href)}">${bi(p.build.main.en, p.build.main.es)}</a></p>
+      <p class="lp-next-why">${bi("New to this lesson? Start here.", "¿Es nueva para ti? Empieza aquí.")}</p>
+      <div class="lp-saved" hidden><h3>${bi("Saved on this device", "Guardado en este dispositivo")}</h3><ul class="lp-list"></ul></div>
+    </section>`;
+
+export function pageFor(lesson, map, stamp, saved) {
   const id = lesson.id;
-  const p = pathFor(lesson, map);
+  const p = pathFor(lesson, map, saved);
   const title = `${lesson.title} — Lesson ${id}`;
   const lv = Object.entries(p.levels)
     .map(
@@ -297,10 +339,11 @@ export function pageFor(lesson, map, stamp) {
       <p class="lp-goal">${esc(lesson.objective || "")}</p>
       <p class="lp-note">${bi("Four steps. Work in order, or jump to the one you need.", "Cuatro pasos. Trabaja en orden o ve al que necesites.")}</p>
     </header>
+    ${nextCard(p)}
     ${teacherLayer}
     ${trackBar}
-    ${step(1, "curious", "Be Curious", "Sé curioso", `<p>${bi("Warm up your thinking and meet the words.", "Calienta tu pensamiento y conoce las palabras.")}</p>${list(p.curious)}`)}
-    ${step(2, "build", "Build the Idea", "Construye la idea", `<p class="lp-actions">${a(p.build.main, "lp-primary")}</p>${p.build.more.length ? `<details class="lp-more"><summary>${bi("Notes and handouts", "Notas y folletos")}</summary>${list(p.build.more)}</details>` : ""}`)}
+    ${step(1, "curious", "Be Curious", "Sé curioso", `<p>${bi("Warm up your thinking and meet the words.", "Calienta tu pensamiento y conoce las palabras.")}</p>${list([...p.curious, ...p.stories])}`)}
+    ${step(2, "build", "Build the Idea", "Construye la idea", `<p class="lp-actions">${a(p.build.main, "lp-primary")}${a(p.mathStudio, "lp-secondary")}</p>${p.build.more.length ? `<details class="lp-more"><summary>${bi("Notes and handouts", "Notas y folletos")}</summary>${list(p.build.more)}</details>` : ""}`)}
     ${step(
       3,
       "lab",
@@ -308,11 +351,11 @@ export function pageFor(lesson, map, stamp) {
       "Practica y explora",
       `<div class="lp-levels" role="tablist" aria-label="Level">${tabs}</div>
         ${lv}
-        ${motionBlock(id)}
+        ${saved.lessons[id].st ? motionBlock(id) : ""}
         ${p.explore.length ? `<h3>${bi("Explore the idea", "Explora la idea")}</h3>${list(p.explore)}` : ""}
         ${p.more.length ? `<details class="lp-more"><summary>${bi("More practice", "Más práctica")}</summary>${list(p.more)}</details>` : ""}`,
     )}
-    ${step(4, "check", "Check Yourself", "Compruébalo", `<p>${bi("Show what you know. If something is shaky, use a helper.", "Muestra lo que sabes. Si algo no está claro, usa una ayuda.")}</p>${list(p.check)}${sprint(lesson.unit)}${p.home.length ? `<h3>${bi("At home", "En casa")}</h3>${list(p.home)}` : ""}`)}
+    ${step(4, "check", "Check Yourself", "Compruébalo", `<p>${bi("Show what you know. If something is shaky, use a helper.", "Muestra lo que sabes. Si algo no está claro, usa una ayuda.")}</p>${list(p.check)}${Number(lesson.unit) === 10 ? "" : sprint(lesson.unit)}${p.home.length ? `<h3>${bi("At home", "En casa")}</h3>${list(p.home)}` : ""}`)}
   </main>`;
   const html = `<!doctype html>
 <html lang="en"><head>
@@ -329,6 +372,9 @@ ${body}
 <script src="/assets/ewl/rational.js?v=${stamp["rational.js"]}"></script>
 <script src="/assets/ewl/state-store.js?v=${stamp["state-store.js"]}"></script>
 <script src="/assets/ewl/lesson-path.js?v=${stamp["lesson-path.js"]}" defer></script>
+<script type="application/json" id="lp-saved-map">${JSON.stringify(sliceFor(saved, id)).replace(/</g, "\\u003c")}</script>
+<script src="/assets/my-progress/saved-work.js?v=${stamp["saved-work.js"]}" defer></script>
+<script src="/assets/my-progress/lesson-resume.js?v=${stamp["lesson-resume.js"]}" defer></script>
 <script src="/assets/ewl/reference-loader.js" defer></script>
 <script type="module" src="/shared/motion/lesson-path-motion.mjs"></script>
 ${NSR_BODY}
@@ -337,31 +383,48 @@ ${NSR_BODY}
   return withCurriculumShell(html, "");
 }
 
+const manifestOf = () => read("data/curriculum-launch-manifest.json");
+const savedMap = (manifest) =>
+  lessonMap(ROOT, manifest, { studioIds: studioLessonIds(), studioUrls });
+
 export function outputs() {
-  const manifest = read("data/curriculum-launch-manifest.json");
+  const manifest = manifestOf();
   const map = existsSync(join(ROOT, "data/ewl/integration-map.json"))
     ? read("data/ewl/integration-map.json")
     : null;
-  const ids = new Set(studioLessonIds());
+  const saved = savedMap(manifest);
   // one hash per file (first 8 hex of sha256), the scheme tools/curriculum-hub-assets.test.mjs checks
   const stamp = Object.fromEntries(
-    ["ewl.css", "lesson-path.css", "rational.js", "state-store.js", "lesson-path.js"].map((f) => [
-      f,
-      createHash("sha256")
-        .update(readFileSync(join(ROOT, "assets/ewl", f)))
-        .digest("hex")
-        .slice(0, 8),
+    [
+      [
+        "assets/ewl",
+        ["ewl.css", "lesson-path.css", "rational.js", "state-store.js", "lesson-path.js"],
+      ],
+      ["assets/my-progress", ["saved-work.js", "lesson-resume.js"]],
+    ].flatMap(([dir, files]) =>
+      files.map((f) => [
+        f,
+        createHash("sha256")
+          .update(readFileSync(join(ROOT, dir, f)))
+          .digest("hex")
+          .slice(0, 8),
+      ]),
+    ),
+  );
+  return new Map(
+    manifest.lessons.map((lesson) => [
+      `math/lesson-path/${lesson.id}/index.html`,
+      pageFor(lesson, map, stamp, saved),
     ]),
   );
-  const files = new Map();
-  for (const lesson of manifest.lessons)
-    if (ids.has(lesson.id))
-      files.set(`math/lesson-path/${lesson.id}/index.html`, pageFor(lesson, map, stamp));
-  return files;
 }
 
+export const LESSON_MAP = "assets/my-progress/lesson-map.js";
+export const lessonMapOutput = () => mapScript(savedMap(manifestOf()));
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const files = outputs();
+  const pages = outputs();
+  const files = new Map([...pages, [LESSON_MAP, lessonMapOutput()]]);
   let changed = 0;
   for (const [rel, html] of files) {
     const path = join(ROOT, rel);
@@ -377,7 +440,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (CHECK && changed) process.exit(1);
   console.log(
     CHECK
-      ? `Lesson paths are current: ${files.size} pages.`
-      : `Generated ${files.size} lesson path pages (${changed} written).`,
+      ? `Lesson paths are current: ${pages.size} pages.`
+      : `Generated ${pages.size} lesson path pages and the lesson map (${changed} files written).`,
   );
 }
