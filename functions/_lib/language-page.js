@@ -628,7 +628,7 @@ function brandHtml(html, pathname) {
       )
       .replace(
         "</head>",
-        `<link rel="stylesheet" href="/assets/language-home-mobile.css?v=0546f6fb" />\n</head>`,
+        `<link rel="stylesheet" href="/assets/language-home-mobile.css?v=a7648d81" />\n</head>`,
       );
   }
   const canonical = `https://${LANGUAGE_PAGE_HOST}${canonicalPath}`;
