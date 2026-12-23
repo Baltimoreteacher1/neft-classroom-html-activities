@@ -65,8 +65,9 @@ const els = {
 };
 
 const saved = storage.get(SETTINGS_KEY, {});
-// Motion is a site-wide choice (motion.mjs). A choice saved by the older build carries over.
-if (typeof saved.reduced === "boolean" && !storedMotion() && saved.reduced !== prefersCalm()) rememberMotion(saved.reduced);
+// Motion is a site-wide choice (motion.mjs). "Reduce motion" saved by the older build carries over;
+// its default "false" was never a choice and must not override the device setting.
+if (saved.reduced === true && !storedMotion() && !prefersCalm()) rememberMotion(true);
 const settings = Object.assign({ sfx: false, music: false, voice: false, flat: false, big: false }, saved, { reduced: prefersCalm() });
 
 function randomSeed() {
