@@ -42,6 +42,15 @@ const _COLOR_CORAL = "#FCE6DE";
 const _COLOR_GRAY = "#8A96A3";
 
 // Helper to escape HTML strings
+// Phone header: wrap instead of widening the page. Units 1 and 10 are frozen
+// until Joel says otherwise, so their slides keep the old header.
+const PHONE_HEADER_HELD = /^(1|10)-/;
+const PHONE_HEADER = `      .g-chrome { flex-wrap: wrap; height: auto; row-gap: 8px; }
+      .g-left { min-width: 0; }
+      .g-doc-title { display: block; }
+      .g-right { flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
+`;
+
 function esc(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -2171,7 +2180,7 @@ function generateSlidesHtml(lessonId, data, googleSlidesUrl) {
       .sidebar-slides { width: 120px; }
       .choice-board-grid, .twr-frames { grid-template-columns: 1fr; }
       .g-menu-bar { display: none; }
-      .presenter-hud { font-size: 10px; padding: 6px 10px; }
+${PHONE_HEADER_HELD.test(lessonId) ? "" : PHONE_HEADER}      .presenter-hud { font-size: 10px; padding: 6px 10px; }
     }
     ${SLIDES_EDITORIAL}
   </style>
