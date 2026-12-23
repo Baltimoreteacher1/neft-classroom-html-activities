@@ -181,7 +181,7 @@ jobs:
   repository-gates:
     name: Validation, build and browser journeys
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     permissions:
       contents: read
     steps:
@@ -237,15 +237,22 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx playwright install --with-deps chromium
 
-      - name: Static + reveal-math + hub-lock validation
-        id: validate
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm run validate:ci
+      # Build BEFORE validation: several gates read dist/ and SCORM packages. They used to get both as a side effect
+      # of the unit suite running earlier in the same job; with the suite in its own job they must be built here.
       - name: Vite production build
         id: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
 
+      # validate:scorm:shipped reads the built packages and refuses to pass without them.
+      - name: Build SCORM packages
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run scorm:build:all
+
+      - name: Static + reveal-math + hub-lock validation
+        id: validate
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run validate:ci
       # ── Browser journeys — gated on the build, not on the checks above ───────
       # With no dist/ there is nothing to serve, so this chain would cascade-fail
       # for a reason already reported one line up. That is noise, not a finding.
