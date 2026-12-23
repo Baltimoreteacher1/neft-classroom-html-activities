@@ -173,8 +173,13 @@ export function start() {
     bar.hidden = !on;
     hudButton.setAttribute("aria-expanded", String(on));
     document.body.classList.toggle("gnr-bar-open", on);
-    if (!on) player?.stop();
-    else paintBookmark();
+    if (!on) {
+      player?.stop();
+      return;
+    }
+    paintBookmark();
+    // the Listen button may be hidden now, and the bar is far from it in tab order
+    bar.querySelector("button:not([disabled])")?.focus({ preventScroll: true });
   }
   function paintBookmark() {
     const on = shown().some((i) => notebook.hasMark(i));

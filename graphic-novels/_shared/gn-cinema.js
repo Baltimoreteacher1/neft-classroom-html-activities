@@ -31,6 +31,14 @@ import {
 const TITLE_SEL = ".splashtitle";
 const textLength = (el) => el.textContent.replace(/\s+/g, "").length;
 
+/** The words of one Panel View line. A line break is a space: textContent alone runs the words together. */
+export function beatText(el) {
+  const copy = el.cloneNode(true);
+  for (const n of copy.querySelectorAll(".who,[data-gn-m]")) n.remove();
+  for (const br of copy.querySelectorAll("br")) br.replaceWith(" ");
+  return copy.textContent.replace(/\s+/g, " ").trim();
+}
+
 /** Cut the book's PAGES into shots. `parse(html)` returns a detached element holding the markup. */
 export function cutShots(pages, parse) {
   const shots = [];
@@ -1288,11 +1296,7 @@ export function start() {
     cam.style.transformOrigin = t ? `${t.x * 100}% ${t.y * 100}%` : "50% 50%";
     cam.style.transform = t && !calm() ? "scale(1.05)" : "";
   }
-  const textOf = (b) => {
-    const c = b.el.cloneNode(true);
-    for (const n of c.querySelectorAll(".who,[data-gn-m]")) n.remove();
-    return c.textContent.replace(/\s+/g, " ").trim();
-  };
+  const textOf = (b) => beatText(b.el);
   /** After every step: announce it, speak it if asked, and plan the next one when Auto is on. */
   function settle(silent) {
     const s = shots[at];
@@ -1353,16 +1357,24 @@ export function start() {
     if (!window.CSS?.highlights || typeof Highlight !== "function") return;
     CSS.highlights.delete("gnc-word");
     if (!el) return;
-    const walk = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) =>
-        n.parentElement.closest(".who") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    const walk = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      acceptNode: (n) => {
+        if (n.nodeType === 3) return NodeFilter.FILTER_ACCEPT;
+        if (n.matches(".who,[data-gn-m]")) return NodeFilter.FILTER_REJECT;
+        return n.tagName === "BR" ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      },
     });
-    // positions count collapsed whitespace, exactly as textOf() does
+    // positions count collapsed whitespace, exactly as beatText() does
     const range = doc.createRange();
     let pos = 0;
     let space = true;
     let open = false;
-    for (let n = walk.nextNode(); n; n = walk.nextNode())
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.nodeType === 1) {
+        if (!space) pos++;
+        space = true;
+        continue;
+      }
       for (let i = 0; i < n.data.length; i++) {
         const ws = /\s/.test(n.data[i]);
         if (ws && space) continue;
@@ -1378,6 +1390,7 @@ export function start() {
           return;
         }
       }
+    }
   }
   function hush() {
     speakingId++;

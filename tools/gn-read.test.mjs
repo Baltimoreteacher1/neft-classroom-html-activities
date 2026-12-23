@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { JSDOM, VirtualConsole } from "jsdom";
+import { beatText } from "../graphic-novels/_shared/gn-cinema.js";
 import { isHeldUnit, linesIn } from "../graphic-novels/_shared/gn-lines.js";
 import { CLUE_LIMIT, createNotebook } from "../graphic-novels/_shared/gn-notebook.js";
 import { createReadingView } from "../graphic-novels/_shared/gn-reading-view.js";
@@ -58,6 +59,12 @@ page.innerHTML = `
       <div class="gwidget"><p>widget</p></div><div class="gatehint" hidden>secret hint</div><button class="gatecheck">CHECK</button></div>
   </div>
   <div class="pagefoot"><span>PAGE 1 / 2</span></div>`;
+// Panel View reads a line from its markup: a line break must not run two words together
+const tally = new JSDOM(
+  '<p><span class="who">Dev</span>Half-hour blocks:<br>12 · 3<br><b>Count</b> them.<span data-gn-m>x</span></p>',
+).window.document.querySelector("p");
+assert.equal(beatText(tally), "Half-hour blocks: 12 · 3 Count them.");
+
 const got = linesIn(page, { pictures: true }).map((l) => [l.kind, l.who, l.text()]);
 assert.deepEqual(got, [
   ["picture", "", "Maya holds two paint cans."],

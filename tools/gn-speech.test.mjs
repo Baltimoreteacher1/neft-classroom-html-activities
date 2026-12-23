@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { JSDOM, VirtualConsole } from "jsdom";
+import { beatText, cutShots } from "../graphic-novels/_shared/gn-cinema.js";
 import { linesIn } from "../graphic-novels/_shared/gn-lines.js";
 import {
   createPlayer,
@@ -116,25 +117,38 @@ for (const { file } of listBooks()) {
     else if (v) Object.values(v).forEach(collect);
   };
   if (easy) collect(JSON.parse(easy.textContent));
-  for (const part of html) {
+  const parse = (markup) => {
     const box = dom.window.document.createElement("div");
-    box.innerHTML = part;
-    for (const line of linesIn(box, { pictures: true })) {
-      const printed = line.text();
-      const spoken = toSpeech(printed).say;
-      count++;
-      const where = `${basename(file)}: ${printed.slice(0, 90)} => ${spoken.slice(0, 90)}`;
-      if (!spoken && /[\p{L}\p{N}]/u.test(printed)) problems.push(`silent ${where}`);
-      if (RAW.test(spoken)) problems.push(`notation ${where}`);
-      for (const n of printed.replace(REWORDED, " ").match(/\d+/g) || [])
-        if (!spoken.includes(n)) problems.push(`lost ${n} ${where}`);
-      for (const time of printed.match(CLOCK) || [])
-        if (!spoken.includes(time.replace(/^0/, ""))) problems.push(`clock ${time} ${where}`);
-      if (heard(spoken, /\bto\b/g) < heard(printed.replace(CLOCK, " "), RATIO))
-        problems.push(`ratio without "to" ${where}`);
-      if (heard(spoken, /\b(minus|negative)\b/gi) < heard(printed, /−/g))
-        problems.push(`minus not said ${where}`);
-    }
+    box.innerHTML = markup;
+    return box;
+  };
+  const check = (printed) => {
+    const spoken = toSpeech(printed).say;
+    count++;
+    const where = `${basename(file)}: ${printed.slice(0, 90)} => ${spoken.slice(0, 90)}`;
+    if (!spoken && /[\p{L}\p{N}]/u.test(printed)) problems.push(`silent ${where}`);
+    if (RAW.test(spoken)) problems.push(`notation ${where}`);
+    for (const n of printed.replace(REWORDED, " ").match(/\d+/g) || [])
+      if (!spoken.includes(n)) problems.push(`lost ${n} ${where}`);
+    for (const time of printed.match(CLOCK) || [])
+      if (!spoken.includes(time.replace(/^0/, ""))) problems.push(`clock ${time} ${where}`);
+    if (heard(spoken, /\bto\b/g) < heard(printed.replace(CLOCK, " "), RATIO))
+      problems.push(`ratio without "to" ${where}`);
+    if (heard(spoken, /\b(minus|negative)\b/gi) < heard(printed, /−/g))
+      problems.push(`minus not said ${where}`);
+  };
+  for (const part of html)
+    for (const line of linesIn(parse(part), { pictures: true })) check(line.text());
+  // Panel View takes its lines from the markup its own way
+  const pages = JSON.parse(
+    dom.window.eval("JSON.stringify(PAGES.map(({ html, gate, ch }) => ({ html, gate, ch })))"),
+  );
+  for (const shot of cutShots(pages, parse)) {
+    const panel = shot.type === "panel" ? shot : shot.panel;
+    if (!panel) continue;
+    const inside = [...panel.el.children].filter((el) => !el.matches(".gn-art,.gn-sign"));
+    for (const el of [...panel.before, ...inside, ...panel.notes])
+      if (el.textContent.trim()) check(beatText(el));
   }
   dom.window.close();
 }
