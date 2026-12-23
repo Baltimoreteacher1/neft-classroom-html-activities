@@ -34,8 +34,10 @@ export function play(ctx) {
     const { scene } = stage;
     const sea = mesh(new THREE.CircleGeometry(90, 48), new THREE.MeshStandardMaterial({ color: "#2fa9bd", roughness: 0.35 }), [0, -0.62, 0], { cast: false });
     sea.rotation.x = -Math.PI / 2;
+    sea.material.userData.surface = "water";
     const sand = mesh(new Tube(R + 1.6, R + 2.6, 0.7, 40), "#f0d9a4", [0, -0.42, 0], { cast: false, receive: true });
     const grass = mesh(new Tube(R - 0.7, R - 0.2, 0.2, 34), "#74bf69", [0, -0.1, 0], { cast: false, receive: true });
+    sand.material.userData.surface = grass.material.userData.surface = "ground";
     scene.add(sea, sand, grass);
     const put = (o, x, z, turn = 0) => { o.position.set(x, 0, z); o.rotation.y = turn; scene.add(o); return o; };
     put(palm(2.4), -9, 1.4); put(palm(2.1), -9, 4.8, 2); put(palm(2.2), -3.2, 7.6, 1);

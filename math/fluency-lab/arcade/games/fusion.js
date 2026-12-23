@@ -4,7 +4,7 @@ import { Box, burst, crystal, group, mat, mesh, textTexture } from "../art/props
 import { COLS, NEED, ROWS, canDrop, drop, emptyBoard, isFull, melt, nextBlock, roundsFor } from "../models/fusion-model.js";
 import { L, esc, pick } from "../kit.js";
 
-const HUES = ["#e8663c", "#d99a14", "#2f9e78", "#2f78d0", "#b8508f", "#6b8f1f", "#1c97a8", "#c2473f", "#7a68c9"];
+const HUES = ["#e8663c", "#d99a14", "#2f9e78", "#2f78d0", "#b8508f", "#6b8f1f", "#1c97a8", "#c2473f", "#4f6d7a"];
 
 export function play(ctx) {
   const rounds = roundsFor(ctx.grade);
@@ -18,7 +18,7 @@ export function play(ctx) {
   let current = null;
   let next = null;
   const facts = [];
-  const stage = ctx.openStage({ label: pick(L("Number blocks stacked in five columns", "Bloques de números apilados en cinco columnas")), sky: ["#14204a", "#2c4a86", "#6a5fae"], fov: 34 }, { board: true });
+  const stage = ctx.openStage({ label: pick(L("Number blocks stacked in five columns", "Bloques de números apilados en cinco columnas")), sky: ["#14204a", "#2c4a86", "#3a7c96"], fov: 34 }, { board: true });
   const world = stage ? build() : null;
   const X = (c) => (c - (COLS - 1) / 2) * 1.12;
   const Y = (r) => r * 1.06 + 0.5;
@@ -27,16 +27,16 @@ export function play(ctx) {
     const { scene } = stage;
     stage.hemi.color.set("#cfd9ff");
     const base = mesh(new Box(COLS * 1.12 + 0.6, 0.4, 1.7), "#31457f", [0, -0.24, 0], { receive: true });
-    const back = mesh(new Box(COLS * 1.12 + 0.6, ROWS * 1.06 + 0.5, 0.16), new THREE.MeshStandardMaterial({ color: "#1d2c5e", roughness: 0.9 }), [0, (ROWS * 1.06) / 2, -0.72], { cast: false, receive: true });
+    const back = mesh(new Box(COLS * 1.12 + 0.6, ROWS * 1.06 + 0.5, 0.16), new THREE.MeshStandardMaterial({ color: "#33477f", roughness: 0.9 }), [0, (ROWS * 1.06) / 2, -0.72], { cast: false, receive: true });
     scene.add(base, back);
     const lanes = Array.from({ length: COLS }, (_, c) => {
-      const lane = mesh(new Box(1.04, ROWS * 1.06 + 0.2, 0.05), new THREE.MeshStandardMaterial({ color: "#2a3e7c", roughness: 1 }), [(c - 2) * 1.12, (ROWS * 1.06) / 2, -0.6], { cast: false, receive: true });
+      const lane = mesh(new Box(1.04, ROWS * 1.06 + 0.2, 0.05), new THREE.MeshStandardMaterial({ color: "#5570b8", roughness: 1 }), [(c - 2) * 1.12, (ROWS * 1.06) / 2, -0.6], { cast: false, receive: true });
       lane.userData.col = c;
       scene.add(lane);
       return lane;
     });
     for (let i = 0; i < 16; i += 1) {
-      const c = crystal(["#35c4c0", "#7a68c9", "#ffc53d", "#ff8a4c"][i % 4], 0.3 + (i % 4) * 0.16);
+      const c = crystal(["#35c4c0", "#5aa9e6", "#ffc53d", "#ff8a4c"][i % 4], 0.3 + (i % 4) * 0.16);
       const side = i % 2 ? 1 : -1;
       c.position.set(side * (4.3 + ((i * 5) % 7) * 0.75), 0.2 + ((i * 3) % 8) * 0.2, -1.5 - (i % 3) * 1.4);
       c.rotation.z = side * ((i % 5) * 0.12);
@@ -63,6 +63,8 @@ export function play(ctx) {
   function cube(block) {
     const color = HUES[rule.pieces.findIndex((p) => p.label === block.label) % HUES.length];
     const face = new THREE.MeshStandardMaterial({ map: textTexture(block.label, { color: "#ffffff", bg: color, wide: 1, radius: 0.12, size: block.label.length > 3 ? 0.4 : 0.56, line: "rgba(255,255,255,.55)" }), roughness: 0.45 });
+    // The number lights itself a little, so the night scene never dims it.
+    Object.assign(face, { emissive: new THREE.Color("#ffffff"), emissiveMap: face.map, emissiveIntensity: 0.3 });
     const side = mat(color, { roughness: 0.45 });
     const m = new THREE.Mesh(new Box(1, 1, 1), [side, side, side, side, face, side]);
     m.castShadow = true;

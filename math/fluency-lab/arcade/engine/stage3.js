@@ -2,6 +2,8 @@
 // a camera that fits its subject on any screen shape, and full clean-up. Returns null when WebGL is not available,
 // and the game then runs on its flat board.
 import * as THREE from "three";
+import { SUN, detailTexture, dressMaterial, environmentFor } from "./look.js";
+import { LABEL_LAYER, TIERS, createPipeline, pickTier } from "./post.js";
 
 export { THREE };
 export const calm = () =>
@@ -36,7 +38,10 @@ export function createStage(host, { label, sky = ["#8fd0ee", "#f6efe0"], fog = n
   renderer.setPixelRatio(ratio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  // Neutral tone mapping rolls off highlights without shifting hues, so coloured gates still match their buttons.
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.04;
   canvas.className = "ar-canvas";
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", label);
@@ -46,14 +51,57 @@ export function createStage(host, { label, sky = ["#8fd0ee", "#f6efe0"], fog = n
   scene.background = skyTexture(sky);
   if (fog) scene.fog = new THREE.Fog(fog[0], fog[1], fog[2]);
   const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 400);
-  const hemi = new THREE.HemisphereLight("#ffffff", "#c9bfa5", 1.9);
-  const sun = new THREE.DirectionalLight("#fff1d6", 2.6);
-  sun.position.set(-7, 14, 9);
+  camera.layers.enableAll();
+  // Most of the fill light now comes from the generated sky, so the flat fill is low.
+  const hemi = new THREE.HemisphereLight("#ffffff", "#c9bfa5", 0.5);
+  const sun = new THREE.DirectionalLight("#fff1d6", 2.1);
+  sun.position.copy(SUN).multiplyScalar(18);
   sun.castShadow = shadows;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.bias = -0.0006;
-  sun.shadow.normalBias = 0.03;
+  sun.shadow.radius = 2.5;
+  sun.shadow.bias = -0.001;
+  sun.shadow.normalBias = 0.07;
   scene.add(hemi, sun, sun.target);
+
+  let tier = pickTier(renderer);
+  sun.shadow.mapSize.setScalar(tier === "full" ? 2048 : 1024);
+  let environment = environmentFor(renderer, sky);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.55;
+  const horizon = new THREE.Color(sky.at(-1));
+  const shared = {
+    detail: { value: detailTexture() },
+    time: { value: 0 },
+    still: { value: 0 },
+    mirror: { uReflect: { value: null }, uReflectMatrix: { value: new THREE.Matrix4() }, uReflectOn: { value: 0 } },
+  };
+  let pipeline = null;
+  // Temporal anti-aliasing settles over a few extra frames after the last change, then drawing stops again.
+  let settle = 0;
+  function paint(now = 0) {
+    scene.traverse((o) => { if (o.material) for (const m of [o.material].flat()) dressMaterial(m, shared); });
+    if (ambient && !calm()) shared.time.value = (now / 1000) * 0.012;
+    if (tier === "basic") return renderer.render(scene, camera);
+    pipeline ??= createPipeline(renderer, scene, camera, { mirror: shared.mirror, horizon });
+    pipeline.render(tier, { calm: calm() });
+  }
+  // A modest device gives up effects first, then shadows, then sharpness.
+  function stepDown() {
+    if (tier !== "basic") {
+      tier = TIERS[TIERS.indexOf(tier) - 1];
+      try { sessionStorage.setItem("ar-quality", tier); } catch { /* storage may be blocked */ }
+      shared.mirror.uReflectOn.value = 0;
+      if (tier === "basic") { pipeline?.dispose(); pipeline = null; renderer.setRenderTarget(null); }
+      else pipeline?.reset();
+      dirty = true;
+    } else if (renderer.shadowMap.enabled) {
+      sun.castShadow = false;
+      renderer.shadowMap.enabled = false;
+      scene.traverse((o) => { if (o.material) for (const m of [o.material].flat()) m.needsUpdate = true; });
+    } else if (ratio > 1) {
+      renderer.setPixelRatio((ratio = 1));
+      resize();
+    }
+  }
 
   const tweens = new Set();
   const frameFns = new Set();
@@ -93,27 +141,27 @@ export function createStage(host, { label, sky = ["#8fd0ee", "#f6efe0"], fog = n
     const moving = tweens.size > 0 || stage.live;
     const idle = visible && ambient && !calm() && frameFns.size > 0;
     // Idle scenery moves at about 30 frames a second; only real action uses every frame.
-    if (!moving && !dirty && (!idle || now - last < 32)) return;
+    if (moving || dirty) settle = tier === "full" && !calm() ? 10 : 0;
+    else if (settle > 0) settle -= 1;
+    if (!moving && !dirty && !settle && (!idle || now - last < 32)) return;
     const gap = Math.min(80, now - last);
     last = now;
-    // Three slow stretches in a row mean a modest device: drop shadows first, then sharpness.
-    slow = moving && visible && gap > 45 ? slow + 1 : Math.max(0, slow - 1);
+    // Missed frames add up, fast ones pay them back. One-off redraws after a rest say nothing about speed.
+    // Idle scenery is paced at about 33ms, so it needs a longer gap than motion does to count as missed.
+    if (visible && (moving || idle || settle)) slow = gap > (moving ? 45 : 55) ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 24) {
       slow = 0;
-      if (renderer.shadowMap.enabled) {
-        sun.castShadow = false;
-        renderer.shadowMap.enabled = false;
-        scene.traverse((o) => { if (o.material) for (const m of [o.material].flat()) m.needsUpdate = true; });
-      } else if (ratio > 1) renderer.setPixelRatio((ratio = 1));
+      stepDown();
     }
     dirty = false;
     for (const tween of [...tweens]) tween(now);
     for (const fn of frameFns) fn(now / 1000, gap / 1000);
-    if (visible) renderer.render(scene, camera);
+    if (visible) paint(now);
   }
   requestAnimationFrame(frame);
 
   const raycaster = new THREE.Raycaster();
+  raycaster.layers.enableAll();
   const pointer = new THREE.Vector2();
   const listeners = [];
   const on = (type, fn) => {
@@ -132,6 +180,7 @@ export function createStage(host, { label, sky = ["#8fd0ee", "#f6efe0"], fog = n
     // A game sets `live` while something moves under the learner's control.
     live: false,
     THREE, scene, camera, renderer, canvas, sun, hemi,
+    tier: () => tier,
     draw: () => { dirty = true; },
     resize,
     fit(fn) { onResize = fn; fn(camera.aspect); dirty = true; },
@@ -139,6 +188,11 @@ export function createStage(host, { label, sky = ["#8fd0ee", "#f6efe0"], fog = n
       scene.background?.dispose?.();
       scene.background = skyTexture(stops);
       if (scene.fog) scene.fog.color.set(stops.at(-1));
+      horizon.set(stops.at(-1));
+      environment.dispose();
+      environment = environmentFor(renderer, stops);
+      scene.environment = environment.texture;
+      pipeline?.reset();
       dirty = true;
     },
     onFrame(fn) { frameFns.add(fn); return () => frameFns.delete(fn); },
@@ -181,7 +235,8 @@ export function createStage(host, { label, sky = ["#8fd0ee", "#f6efe0"], fog = n
     },
     on,
     picture() {
-      renderer.render(scene, camera);
+      pipeline?.reset();
+      paint();
       return canvas.toDataURL("image/png");
     },
     dispose() {
@@ -195,6 +250,9 @@ export function createStage(host, { label, sky = ["#8fd0ee", "#f6efe0"], fog = n
       clear(scene);
       scene.background?.dispose?.();
       sun.shadow.map?.dispose();
+      pipeline?.dispose();
+      environment.dispose();
+      shared.detail.value.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

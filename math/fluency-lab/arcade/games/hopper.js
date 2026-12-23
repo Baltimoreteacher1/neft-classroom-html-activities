@@ -23,6 +23,7 @@ export function play(ctx) {
     const { scene } = stage;
     const sea = mesh(new THREE.PlaneGeometry(260, 160), new THREE.MeshStandardMaterial({ color: "#23a0b4", roughness: 0.3 }), [0, -0.5, 0], { cast: false, receive: true });
     sea.rotation.x = -Math.PI / 2;
+    sea.material.userData.surface = "water";
     scene.add(sea);
     const shine = Array.from({ length: 26 }, (_, i) => {
       const m = mesh(new THREE.PlaneGeometry(1.6 + (i % 3), 0.07), new THREE.MeshBasicMaterial({ color: "#c9f2f1", transparent: true, opacity: 0.55 }), [((i * 17) % 60) - 30, -0.48, 5 - ((i * 7) % 22)], { cast: false });

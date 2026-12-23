@@ -106,6 +106,8 @@ const RUNS = [
   { name: "calm", viewport: { width: 1280, height: 800 }, grade: 6, reducedMotion: "reduce" },
   { name: "flat", viewport: { width: 390, height: 780 }, grade: 2, flat: true, reducedMotion: "reduce" },
   { name: "phone", viewport: { width: 390, height: 640 }, grade: 8 },
+  // Headless browsers pick the basic tier on their own, so the full effect pipeline is asked for by name.
+  { name: "full", viewport: { width: 640, height: 480 }, grade: 4, quality: "full" },
   { name: "nowebgl", viewport: { width: 320, height: 700 }, grade: 0, noWebgl: true, lang: "es", reducedMotion: "reduce" },
 ];
 
@@ -126,7 +128,7 @@ try {
       const label = `${run.name}/${id}`;
       const started = Date.now();
       try {
-        await page.goto(`${url}?grade=${run.grade}&lang=${run.lang || "en"}#play=${id}`, { waitUntil: "load", timeout: 120000 });
+        await page.goto(`${url}?grade=${run.grade}&lang=${run.lang || "en"}${run.quality ? `&quality=${run.quality}` : ""}#play=${id}`, { waitUntil: "load", timeout: 120000 });
         await page.waitForSelector(`.ar-game[data-world="${id}"][data-ready]`);
         const toggle = page.locator("[data-flat]");
         if (run.flat && (await toggle.count()) && (await toggle.isVisible())) await toggle.click();

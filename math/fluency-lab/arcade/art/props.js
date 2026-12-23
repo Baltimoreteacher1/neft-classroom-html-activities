@@ -168,6 +168,8 @@ export function sign(text, { height = 0.6, wide = 2, both = false, ...look } = {
     new THREE.PlaneGeometry(height * wide, height),
     new THREE.MeshBasicMaterial({ map: textTexture(text, { wide, ...look }), transparent: true, side: both ? THREE.DoubleSide : THREE.FrontSide, toneMapped: false, fog: false }),
   );
+  // Layer 1: drawn after every effect, so the words stay crisp.
+  m.layers.set(1);
   m.userData.say = (next, style = {}) => {
     m.material.map.dispose();
     m.material.map = textTexture(next, { wide, ...look, ...style });
@@ -180,6 +182,7 @@ export function tag(text, { height = 0.5, wide = 2, ...look } = {}) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture(text, { wide, ...look }), depthTest: false, fog: false }));
   s.scale.set(height * wide, height, 1);
   s.renderOrder = 5;
+  s.layers.set(1);
   return s;
 }
 
