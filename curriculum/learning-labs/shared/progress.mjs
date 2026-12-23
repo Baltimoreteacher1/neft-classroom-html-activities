@@ -1,4 +1,5 @@
 // Activity completion derived from saved state. Progress is descriptive, never a grade.
+import { loopLabels } from './loop.mjs';
 export const tabs = [
   ['brief', 'Mission'],
   ['learn', 'Learn'],
@@ -110,5 +111,5 @@ export const noteLabels = (lab) => {
   const labels = { prediction: 'What I already knew', revision: 'What I revised or still wonder' };
   lab.lessons.forEach((l) => { labels[`learn-${l.id}`] = `Lesson ${l.id.replace('-', '.')} in my own words`; });
   lab.investigate.forEach((p, i) => { labels[`investigate-${i}`] = `Investigation ${i + 1}: ${p}`; });
-  return labels;
+  return { ...labels, ...loopLabels(lab) };
 };

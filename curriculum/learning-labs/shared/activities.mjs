@@ -1,6 +1,7 @@
 // Learn, Investigate, Practice, and Create activities. Each receives the shared lab context.
 import { bridgeFor } from './bridge-math.mjs';
 import { mountBridge } from './bridge.mjs';
+import { loopFields } from './loop.mjs';
 import { mountRecorder } from './recorder.mjs';
 import { esLabel } from './labels-es.mjs';
 import { WORDS_ES, judge } from './predict.mjs';
@@ -174,7 +175,7 @@ export function investigate(ctx, host) {
   state.investigated ||= [];
   // Workspace first: the open question, then the model beside Predict and the target, then the notes.
   const open = Math.max(0, lab.investigate.findIndex((_, i) => !state.investigated.includes(i)));
-  const notes = lab.investigate.map((p, i) => `<article class="${state.investigated.includes(i) ? 'is-done' : ''}" data-investigation="${i}"><div class="investigation-head"><h3>Investigation ${i + 1} of ${lab.investigate.length}</h3><label class="check-item done-check"><input type="checkbox" data-done="${i}" ${state.investigated.includes(i) ? 'checked' : ''}><span>Done</span></label></div><p class="question-prompt">${esc(p)}</p>${textArea(`investigate-${i}`, 'My prediction, test, and evidence', frames[state.level])}<button type="button" class="quiet small" data-capture="${i}">Add what the model shows now</button></article>`).join('');
+  const notes = lab.investigate.map((p, i) => `<article class="${state.investigated.includes(i) ? 'is-done' : ''}" data-investigation="${i}"><div class="investigation-head"><h3>Investigation ${i + 1} of ${lab.investigate.length}</h3><label class="check-item done-check"><input type="checkbox" data-done="${i}" ${state.investigated.includes(i) ? 'checked' : ''}><span>Done</span></label></div><p class="question-prompt">${esc(p)}</p>${textArea(`investigate-${i}`, 'My prediction, test, and evidence', frames[state.level])}<button type="button" class="quiet small" data-capture="${i}">Add what the model shows now</button>${loopFields(lab, state, i, textArea)}</article>`).join('');
   const stretch = state.level === 'stretch' ? '<div class="stretch-task"><h3>Push the idea further</h3><p>Find two different settings that produce the same result. Explain what the settings have in common, or show why that cannot happen when only one quantity changes.</p></div>' : '';
   host.innerHTML = `<div class="studio" data-studio="investigate"><header class="studio-ask"><p class="studio-eyebrow">${esc(lab.title)} · Investigation ${open + 1} of ${lab.investigate.length}</p><h2 class="studio-question">${esc(lab.investigate[open])}</h2><p class="studio-try"><strong>Try this:</strong> ${esc(tips.tip)}</p></header><div class="studio-grid"><div class="studio-stage"><div id="investigation-model"></div></div><aside class="studio-side" aria-label="Predict and challenge"></aside></div><details class="studio-how"><summary>What am I looking at?</summary><p>${esc(tips.show)}</p><ol class="method-strip" aria-label="How to investigate"><li><strong>Predict</strong> what will change before you touch a control.</li><li><strong>Change one thing</strong> and read the picture and readout.</li><li><strong>Explain</strong> with evidence, then record it below.</li></ol></details><div class="investigation-prompts">${notes}</div>${stretch}</div>`;
   let latest = null;
