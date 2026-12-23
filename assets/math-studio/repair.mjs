@@ -48,12 +48,22 @@ export const isRepeat = (itemId, before, after, tag) => priorHits(scope(), itemI
 const plain = (value) => String(value ?? '').toLowerCase().replace(/[−–—]/g, '-').replace(/[$,\s]/g, '').replace(/\.0+$/, '');
 const RELATION = /[≥≤]/;
 
-/** Would the small case hand over this question's answer? Same single result, or it states the rule for its symbol. */
+// Plain numbers, fractions and ratios. A shared expression such as "x < 4" or "2³" means the case works the question itself.
+const VALUE = /-?\d+(?:\.\d+)?(?:[/:]\d+)?/g;
+const EXPRESSION = /[a-z] *[<>≤≥] *-?\d+|\d+[²³]/g;
+const valuesIn = (text) => String(text ?? '').replace(/(\d),(\d{3})/g, '$1$2').replace(/−/g, '-').match(VALUE) || [];
+
+/** Would the small case hand over this question's answer? Errs toward yes: a hidden case costs less than a leak. */
 export function givesAway(task, item) {
-  const answer = String(item.kind === 'mc' ? item.choices?.[item.correct] : item.kind === 'num' ? item.answer : '');
-  const numbers = answer.match(/-?\d+(?:\.\d+)?(?:\/\d+)?/g) || [];
-  if (numbers.length === 1 && task.accept.some((a) => plain(a) === plain(numbers[0]))) return true;
-  return RELATION.test(`${task.probe} ${task.then}`) && RELATION.test(`${item.prompt} ${answer}`);
+  const answer = String((item.kind === 'mc' ? item.choices?.[item.correct] : item.kind === 'num' ? item.answer : '') ?? '');
+  const shown = `${task.probe} ${task.then}`;
+  const found = valuesIn(answer);
+  // The same answer, or the same leading value ("24 weeks", "n = 4", "3:5").
+  if (task.accept.some((a) => plain(a) === plain(answer) || plain(a) === plain(found[0]))) return true;
+  // A two-digit result that the case itself prints.
+  if (found.length === 1 && Math.abs(Number(found[0])) >= 10 && valuesIn(shown).includes(found[0])) return true;
+  if ((String(item.prompt).match(EXPRESSION) || []).some((e) => shown.includes(e))) return true;
+  return RELATION.test(shown) && RELATION.test(`${item.prompt} ${answer}`);
 }
 
 /** The small case that is safe to show on `item`, or null. No question that carries the tag may be answered by it. */

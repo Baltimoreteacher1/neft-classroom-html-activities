@@ -63,6 +63,35 @@ const graph = {
 };
 assert.equal(givesAway(interventionFor("inequality-boundary-inclusion"), graph), true);
 
+// Real questions the small case once answered.
+const lessonOf = (id) => {
+  const html = readFileSync(new URL(`../math/studio/${id}/index.html`, import.meta.url), "utf8");
+  const L = JSON.parse(/id="ms-data"[^>]*>(.*?)<\/script>/s.exec(html)[1]);
+  return [
+    L.understand.wordQuiz,
+    L.practice.regular,
+    L.practice.challenge,
+    L.reflect.checks,
+  ].flatMap((l) => l || []);
+};
+for (const [id, itemId, leak] of [
+  ["3-1", "onLevel-1", "ratio-as-difference"],
+  ["3-6", "onLevel-5", "op-added-instead-of-multiplied"],
+  ["6-4", "approaching-1", "exponent-as-multiplication"],
+  ["6-7", "onLevel-2", "factors-multiples-confused"],
+  ["6-7", "exit", "factors-multiples-confused"],
+  ["7-6", "approaching-2", "measure-area-perimeter-swap"],
+  ["8-1", "exit", "equation-answered-with-given-number"],
+  ["8-5", "approaching-1", "inequality-boundary-inclusion"],
+  ["8-5", "transfer", "inequality-graph-direction"],
+]) {
+  const items = lessonOf(id);
+  const item = items.find((i) => i.id === itemId);
+  assert.ok(item, `${id} ${itemId} exists`);
+  setRepairScope(() => [], items);
+  assert.equal(repairFor(item, leak), null, `${id} ${itemId}: no small case`);
+}
+
 // Every studio lesson: a case that may open on a question never answers it, or another question with the same tag.
 let lessons = 0;
 const reachable = new Set();
