@@ -4,7 +4,8 @@
 // the question dialog (QuestionOverlay.js), the upgrade shop, pause, settings, the results screen, a live region,
 // focus trapping and focus restoration. A game supplies its world (usually a canvas) and its own status line;
 // it never builds its own HUD, so a Shard, a streak or a shop means the same thing everywhere.
-import { esc, html, toHtml } from "../../util.js";
+import { BASE, esc, html, toHtml } from "../../util.js";
+import { GAMES } from "../../games/registry.js";
 import { SoundEngine } from "../../game-core/SoundEngine.js";
 import { Speech } from "../../game-core/Speech.js";
 import { ECONOMY_CONFIG, matrixMultiplier } from "../../game-core/Economy.js";
@@ -332,6 +333,9 @@ export class ArcadeUI {
     const ev = res.evidence;
     const dom = Object.entries(ev.byDomain).map(([d, o]) => html`<li><strong>${this.I.T(...tx(`dom_${d}`))}</strong>: ${o.firstOk}/${o.n} ${this.T("firstTry")}</li>`);
     this.resultsCtx = { res, onReplay, onExit };
+    const practiced = Object.keys(ev.byDomain);
+    const nextGame = GAMES.filter((g) => g.obj[this.ctx.band] && g.id !== this.game.id)
+      .sort((a, b) => Number(b.skills?.some((d) => practiced.includes(d))) - Number(a.skills?.some((d) => practiced.includes(d))) || a.difficulty - b.difficulty)[0];
     this.openDialog("results", html`<div class="ax-results ax-read"><h2 tabindex="-1" id="ax-res-t">${title || this.T("results")}</h2>${subtitle ? html`<p>${subtitle}</p>` : ""}
       <p class="ax-big-num">${raw(ico("shard"))}<b>${res.shards}</b> ${this.T("shards")}</p>
       ${typeof extra === "string" ? raw(extra) : extra}
@@ -342,7 +346,9 @@ export class ArcadeUI {
       ${ev.misconceptions.length ? html`<h3>${this.T("misconceptions")}</h3><ul>${ev.misconceptions.slice(0, 3).map((m) => html`<li>${m.note}</li>`)}</ul>` : ""}
       <p class="ax-fine">${describe(s.adaptive, s.profile)[this.I.mode === "es" ? "es" : "en"]}</p>
       <p class="ax-fine">${this.T("notOfficial")}</p>
-      <div class="ax-d-stack"><button type="button" class="ax-btn ax-btn-primary" data-ax="replay">${this.T("playAgain")}</button><button type="button" class="ax-btn" data-ax="print">${this.T("print")}</button><button type="button" class="ax-btn" data-ax="csv">${this.T("csv")}</button><button type="button" class="ax-btn" data-ax="leave">${this.T("exit")}</button></div>
+      <div class="ax-d-stack">
+        ${nextGame ? html`<a class="ax-btn ax-btn-primary" href="${BASE}/games/${nextGame.id}?grades=${this.ctx.band}">${this.I.T("Try next", "Prueba después")} · ${this.I.T(...nextGame.title)}</a>` : ""}
+        <button type="button" class="ax-btn ${nextGame ? "" : "ax-btn-primary"}" data-ax="replay">${this.T("playAgain")}</button><button type="button" class="ax-btn" data-ax="print">${this.T("print")}</button><button type="button" class="ax-btn" data-ax="csv">${this.T("csv")}</button><button type="button" class="ax-btn" data-ax="leave">${this.T("exit")}</button></div>
       </div>`, { label: this.S("results"), dismiss: false });
     SoundEngine.playVictory();
   }

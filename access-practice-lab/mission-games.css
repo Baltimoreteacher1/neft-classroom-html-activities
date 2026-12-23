@@ -270,3 +270,57 @@ body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chro
   inline-size: 100%;
   pointer-events: none;
 }
+
+.gs-next-progress {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: .2rem;
+  color: #28475d;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: .35rem .5rem;
+}
+.gs-route-review {
+  background: #f1f7fa;
+  color: #17344b;
+  border: 1px solid #9eb7c7;
+  border-radius: 10px;
+  padding: .5rem .8rem;
+}
+.gs-route-review > summary {
+  cursor: pointer;
+  min-block-size: 44px;
+  padding-block: .55rem;
+  font-weight: 700;
+}
+.gs-route-review > summary:focus-visible {
+  outline: 3px solid #175b83;
+  outline-offset: 2px;
+}
+.gs-route-review ol {
+  display: grid;
+  gap: .3rem;
+  padding-inline-start: 1.5rem;
+}
+.gs-route-review li > strong { margin-inline-start: .5rem; }
+@media (max-width: 600px) {
+  .gs-actions:has(.gs-next-progress) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .35rem;
+  }
+  .gs-actions .gs-next-progress { padding-inline: 0; }
+  .gs-route-review li > strong { display: block; margin-inline-start: 0; }
+}
+
+.gs-next-progress progress {
+  inline-size: 100%;
+  block-size: .55rem;
+  accent-color: #176447;
+}
+@media (max-width: 600px) {
+  .gs-next-progress progress { max-inline-size: none; }
+}

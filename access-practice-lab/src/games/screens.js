@@ -214,6 +214,15 @@ export function doneHTML({ g, I, band, session, awards, next, suggestion, pathNe
           ${row(I.T("Total Practice XP", "XP de práctica total"), `${prog.totalXp} XP`)}
         </dl>
         <p class="gs-goal"><strong>${I.T("You practiced:", "Practicaste:")}</strong> ${pair(I, g.obj[band])}</p>
+        ${session.rounds.some((r) => r.final !== false) ? html`<details class="gs-route-review">
+          <summary>${I.T("Review your practice steps", "Revisar tus pasos de práctica")}</summary>
+          <p>${I.T("Use this recap to choose what to practice next.", "Usa este resumen para elegir qué practicar después.")}</p>
+          <ol>${session.rounds.filter((r) => r.final !== false).map((r, i) => html`<li>
+            <span>${I.T(`Step ${i + 1}`, `Paso ${i + 1}`)}</span>
+            <strong>${r.ok === false ? I.T("Reviewed the model", "Revisaste el modelo") : r.revised ? I.T("Revised your answer", "Revisaste tu respuesta") : r.hints ? I.T("Used a hint", "Usaste una pista") : I.T("Completed", "Completado")}</strong>
+          </li>`)}</ol>
+          <p>${session.rounds.some((r) => r.ok === false || r.revised) ? I.T("For another try, read the prompt again and name the clue that supports your choice.", "Para otro intento, lee la pregunta otra vez y nombra la pista que apoya tu elección.") : I.T("Try explaining one of your choices aloud using “because.”", "Prueba explicar una de tus elecciones en voz alta usando «porque».")}</p>
+        </details>` : ""}
         ${awards.length ? html`<div class="gs-awards"><h2>${I.T("New achievements", "Nuevos logros")}</h2><ul>${awards.map((id) => { const a = ACHIEVEMENTS.find((x) => x.id === id); return html`<li>${icon(a.icon)}<span><strong>${pair(I, a.name)}</strong> ${pair(I, a.means)}</span></li>`; })}</ul></div>` : ""}
         ${session.transfer.saved ? html`<p class="fine">${icon("check")}${I.T("Your own writing was saved with this game.", "Tu escritura se guardó con este juego.")}</p>` : session.phase === "done" ? html`<p class="fine">${I.T("You can do the on-your-own task later from the Passport.", "Puedes hacer la tarea por tu cuenta después desde el Pasaporte.")}</p>` : ""}
         ${suggestion?.kind === "up" ? html`<p class="gs-suggest">${I.T("You did this with little help. When you are ready for more independence, try ", "Lo hiciste con poca ayuda. Cuando quieras más independencia, prueba el modo ")}<strong>${pair(I, supName(g, suggestion.to))}</strong>.</p>` : suggestion?.kind === "down" ? html`<p class="gs-suggest">${I.T("This was a stretch. More support is fine: try ", "Este fue un reto. Más apoyo está bien: prueba el modo ")}<strong>${pair(I, supName(g, suggestion.to))}</strong>.</p>` : ""}

@@ -308,6 +308,24 @@ export function mount(root, ctx) {
   if (LIVE) LIVE.cleanup = null;
   if (!LIVE || LIVE.session.phase !== "play" || !LIVE.session.state) { window.__ACCESS_GAMES__ = undefined; if (!LIVE) hubMount(root, i18nFor(ctx)); return; }
   const stage = root.querySelector(".gs-stage");
+  // Put the progress count beside the actual Continue control on long phone screens.
+  if (stage) {
+    const next = [...stage.querySelectorAll("button, a")].find(isGameAdvance);
+    if (next && !next.parentElement.querySelector(".gs-next-progress")) {
+      const p = LIVE.mod.progress(LIVE.session.state);
+      const I = i18nFor(ctx);
+      const note = document.createElement("span");
+      note.className = "gs-next-progress";
+      const label = document.createElement("span");
+      label.textContent = I.S(`${p.done} of ${p.total} steps complete`, `${p.done} de ${p.total} pasos completos`);
+      const meter = document.createElement("progress");
+      meter.max = Math.max(1, p.total);
+      meter.value = p.done;
+      meter.setAttribute("aria-label", label.textContent);
+      note.append(label, meter);
+      next.before(note);
+    }
+  }
   if (stage && LIVE.def.skill === "Listening") decorateAudio(stage, cleanListening(LIVE.session.lab), tierOfSupport(LIVE.session.support));
   stopMicWatch();
   const onAudioState = (e) => updateMicPill(root, i18nFor(ctx), e.detail?.state);

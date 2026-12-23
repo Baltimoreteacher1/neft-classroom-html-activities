@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "f3f9815d6703";
+const BUILD_HASH = "303d5f66692c";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=d26c4",
   "/access-practice-lab/home.css?v=21297",
@@ -230,7 +230,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/language-games.css?v=a8f3c",
   "/access-practice-lab/book-collab.css?v=38ea5",
   "/access-practice-lab/wayfinding.css?v=fd37e",
-  "/access-practice-lab/arcade.css?v=277eb",
+  "/access-practice-lab/arcade.css?v=42124",
   "/access-practice-lab/arcade-od.css?v=656ce",
   "/access-practice-lab/play-arcade.css?v=eadf0",
   "/access-practice-lab/registers.css?v=c9400",
@@ -423,7 +423,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/arcade/odyssey/strings.js?v=93dfb",
   "/access-practice-lab/src/arcade/odyssey/ui.js?v=1b62b",
   "/access-practice-lab/src/arcade/odyssey/world.js?v=9224b",
-  "/access-practice-lab/src/arcade/ui/ArcadeUI.js?v=31fe4",
+  "/access-practice-lab/src/arcade/ui/ArcadeUI.js?v=28dec",
   "/access-practice-lab/src/arcade/ui/Launcher.js?v=b26dc",
   "/access-practice-lab/src/arcade/ui/QuestionOverlay.js?v=14dfb",
   "/access-practice-lab/src/arcade/ui/strings.js?v=00be8",
@@ -1073,7 +1073,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/games/plan.js?v=ae43c",
   "/access-practice-lab/src/games/read-along-theater-stage.js?v=74194",
   "/access-practice-lab/src/games/read-along-theater.js?v=82810",
-  "/access-practice-lab/src/games/screens.js?v=e321e",
+  "/access-practice-lab/src/games/screens.js?v=8358e",
   "/access-practice-lab/src/games/sentence-factory.js?v=bfdd2",
   "/access-practice-lab/src/games/sentence-strategy.js?v=90034",
   "/access-practice-lab/src/games/sound-word-studio-view.js?v=6c585",
@@ -2031,7 +2031,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/four-domains.js?v=89f8a",
   "/access-practice-lab/src/views/future-language.js?v=2cb82",
   "/access-practice-lab/src/views/future-quick.js?v=4833b",
-  "/access-practice-lab/src/views/games.js?v=7991f",
+  "/access-practice-lab/src/views/games.js?v=c226d",
   "/access-practice-lab/src/views/goals.js?v=e8373",
   "/access-practice-lab/src/views/grammar.js?v=fcde0",
   "/access-practice-lab/src/views/growth.js?v=84502",
