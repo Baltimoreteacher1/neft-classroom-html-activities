@@ -88,20 +88,98 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # ── Stages 1+2: validation then build, in ONE job ───────────────────────────
-  # These were two jobs, each repeating checkout + setup-node + `npm ci`. GitHub
-  # bills every job rounded up to a full minute, so the split cost a guaranteed
-  # extra minute per run (plus a second dependency install) to buy nothing:
-  # steps within a job already run in order, and a failing step aborts the job,
-  # so "build only runs if validate passed" still holds exactly as before.
-  validate-and-build:
-    name: Required quality gate
+  # ── Stage 1: two parallel jobs, then one required verdict ───────────────────
+  # One job could not finish (2026-12-23): `npm test` took 57 minutes, then `npm run validate` ran the same suite a
+  # second time and the 75-minute budget cancelled it, so the build, the browser journeys and the audit never ran.
+  # The suite now runs once, in its own job, beside everything else. `validate:ci` is `validate` without the suite.
+  unit-tests:
+    name: Unit and contract tests
     runs-on: ubuntu-latest
-    # 25 -> 75 (Joel, 2026-11-25: "Handle all needs your attention"). `npm test` alone now takes about 24 minutes
-    # (1,049 scripts), so the 25-minute budget cancelled this job before it reached validation, the build or the
-    # browser journeys: the last five runs on main all ended `cancelled` at 25m, and the gate reported nothing.
-    # The checks below are independent and each reports even when an earlier one failed, so the job needs room
-    # for all of them. If this ever needs to be tighter again, SPLIT the suite; do not shrink the budget back.
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      # HARD GATE. Nothing below can mean anything without node_modules, so this
+      # one is deliberately still allowed to abort the rest.
+      - name: Install dependencies
+        id: install
+        run: npm ci
+
+      # Several repo sweeps shell out to ripgrep (validate:self-hosted-fonts,
+      # validate:level-labels, audit:dead-code, self-host-fonts). The runner
+      # image used to ship `rg`; ubuntu-latest moved to 24.04 and no longer
+      # does, so every one of them died with a bare `spawnSync rg ENOENT` and
+      # took the whole required gate red — on every PR, for a reason that had
+      # nothing to do with the PR. Install it explicitly rather than depending
+      # on what the image happens to include.
+      - name: Install ripgrep
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: sudo apt-get update && sudo apt-get install -y ripgrep
+
+      # validate:fluency-workshops-browser shells out to pdfinfo (poppler) when
+      # it checks generated workshop PDFs. ubuntu-latest does not ship it, so the
+      # gate died with spawnSync pdfinfo ENOENT — unrelated to the PR under test.
+      - name: Install poppler (pdfinfo)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: sudo apt-get install -y poppler-utils
+
+      # The introduction-guide tests convert each Word file to PDF with soffice to prove the printed QR scans.
+      - name: Install LibreOffice Writer (soffice)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation
+
+      # BEFORE the unit tests AND validation. `npm test` runs
+      # tools/focus-school-point-sync.test.mjs, which launches Playwright, and
+      # `npm run validate` includes validate:notebook-render, which does too.
+      # With the install sitting below either of them the step died with
+      # "Executable doesn't exist" and took the whole required gate red — main
+      # sat there from 2026-09-18 to 2026-09-20 on the test step after an
+      # earlier move only put it ahead of validation. The browser journeys
+      # further down need the same browser, so this is one install, early.
+      - name: Install Chromium
+        id: chromium
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx playwright install --with-deps chromium
+
+      - name: Unit and contract tests
+        id: tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+
+      # One table beats reading the collapsed step logs to find which failed.
+      - name: Gate summary
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOMES: |
+            Unit and contract tests|${{ steps.tests.outcome }}
+        run: |
+          {
+            echo "### Pre-deploy gate"
+            echo
+            echo "| check | result |"
+            echo "| --- | --- |"
+            printf '%s\n' "$OUTCOMES" | while IFS='|' read -r name outcome; do
+              [ -z "$name" ] && continue
+              case "$outcome" in
+                success) icon="✅ pass" ;;
+                failure) icon="❌ fail" ;;
+                skipped|"") icon="⏭️ skipped" ;;
+                *) icon="$outcome" ;;
+              esac
+              echo "| $name | $icon |"
+            done
+            echo
+            echo "Steps run independently, so this is every problem in the change, not just the first."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  repository-gates:
+    name: Validation, build and browser journeys
+    runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
       contents: read
@@ -140,9 +218,7 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation
 
-      # ── Independent checks — each reports even if an earlier one failed ──────
-      # `steps.install.outcome` guards them all: !cancelled() alone would run
-      # them with no node_modules and bury the real error under module-not-found.
+      # Each check below reports even if an earlier one failed; `steps.install.outcome` guards them all.
       - name: Biome check
         id: biome
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -160,15 +236,10 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx playwright install --with-deps chromium
 
-      - name: Unit and contract tests
-        id: tests
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm test
-
       - name: Static + reveal-math + hub-lock validation
         id: validate
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm run validate
+        run: npm run validate:ci
       - name: Vite production build
         id: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -239,13 +310,12 @@ jobs:
             node_modules/.cache/lhci-report/
           retention-days: 7
 
-      # One table beats reading seven collapsed step logs to find which failed.
+      # One table beats reading the collapsed step logs to find which failed.
       - name: Gate summary
         if: ${{ !cancelled() }}
         env:
           OUTCOMES: |
             Biome check|${{ steps.biome.outcome }}
-            Unit and contract tests|${{ steps.tests.outcome }}
             Repository validation|${{ steps.validate.outcome }}
             Vite production build|${{ steps.build.outcome }}
             Browser journeys|${{ steps.journeys.outcome }}
@@ -269,6 +339,23 @@ jobs:
             echo
             echo "Steps run independently, so this is every problem in the change, not just the first."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Keeps the name of the required status check. Fails unless both jobs above passed; a skipped one is not a pass.
+  validate-and-build:
+    name: Required quality gate
+    needs: [unit-tests, repository-gates]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require both gate jobs
+        env:
+          UNIT: ${{ needs.unit-tests.result }}
+          GATES: ${{ needs.repository-gates.result }}
+        run: |
+          echo "unit tests: $UNIT, repository gates: $GATES"
+          [ "$UNIT" = success ] && [ "$GATES" = success ]
 
   # ── Stage 2: Claude deploy-readiness review (only after validate + build) ────
   # Deliberately still its own job: it needs `id-token: write` and
