@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 57. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 58. Log fields: 1.
 
 ## D1 (server)
 
@@ -628,6 +628,7 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_family_mural_v1` | The Singing Mural: up to four sentences picked from fixed word lists and the lines a family drew on the picture. No name and no typed text. The picture leaves the device only if the family saves or shares it. | until the family starts a new mural or the browser clears site data | Start a new mural, or clear site data |
 | `ewl_family_table_*` | Math at the table on one family homework page: which of the four parts are done and the numbers a family measured for the Send step. No name and no typed text. The numbers leave the device only if the family enters a class code and sends them. | until the browser clears site data | clear site data |
 | `ewl_fs4_v1` | Family Math Studio 4.0 on homework pages: the chosen buddy picture and an optional buddy nickname the family types (free text, 14 characters at most, so it could hold a name), trophies for finished lessons (lesson id, unit, title, up to three vocabulary words, date), a count of problems answered per day, per-lesson progress (problems done, goal, completion date), which matching games were opened, and the reminder days and time. Never sent anywhere. | until the family presses Forget everything on this device (Family tab) or the browser clears site data | Forget everything on this device on the Family tab, then confirm; or clear site data |
+| `ewl_gn_read_rate` | Remember the read-aloud speed a reader chose for the graphic novels | Until the reader changes it or the browser data is removed | Clear this site's browser data |
 | `ewl_gn_read_rate` | Read-aloud speed chosen for the graphic novels on this device. | until site data is cleared | clear site data |
 | `ewl_lab_drafts_v1` | Drafts of the student's own written claims in the Investigate lab (free text the student types). | until browser site data is cleared | clear site data |
 | `ewl_lab_steps_*` | Learning Lab layout on family homework pages: which step each stage (Discover, Build, Celebrate) is on for one lesson, as numbers only. No name, no answers, no typed text. Never sent anywhere. | until the browser clears site data | clear site data |

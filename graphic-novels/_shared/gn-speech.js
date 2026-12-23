@@ -272,6 +272,7 @@ export function englishVoices(synth, { keepAll = false } = {}) {
 }
 
 /** One speed for every book on this device. Not part of a book's own prefs, which the engine rewrites. */
+// @data field=ewl_gn_read_rate store=device purpose="Remember the read-aloud speed a reader chose for the graphic novels" retention="Until the reader changes it or the browser data is removed" delete="Clear this site's browser data" source=graphic-novels/_shared/gn-speech.js
 export const RATE_KEY = "ewl_gn_read_rate";
 export const DEFAULT_RATE = RATES[1];
 export function readRate(store = globalThis.localStorage) {
