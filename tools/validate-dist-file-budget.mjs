@@ -67,6 +67,9 @@ export function mediaInR2(dist) {
   }).length;
 }
 
+/** Files the production deploy uploads: a local build still holds media that production serves from R2. */
+export const deployedFileCount = (dist) => countFiles(dist) - (dropsMedia() ? 0 : mediaInR2(dist));
+
 /** Verdict for a count: "fail" | "warn" | "ok". */
 export const verdict = (count) => (count > FAIL_AT ? "fail" : count >= WARN_AT ? "warn" : "ok");
 
@@ -101,7 +104,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   // A local build keeps the media the deploy build drops, so count what will actually be deployed.
-  const count = countFiles(dist) - (dropsMedia() ? 0 : mediaInR2(dist));
+  const count = deployedFileCount(dist);
   const state = verdict(count);
   const headroom = PAGES_LIMIT - count;
   if (state === "fail") {
