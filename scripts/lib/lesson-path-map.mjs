@@ -8,8 +8,11 @@ import { GAMES } from "../../math/games/universe/registry.js";
 
 /** Units 1 and 10 need Joel's approval before they get a path page or a suggestion. */
 export const HELD_UNITS = new Set([1, 10]);
-/** Lumen Harbor chapters with a known math error are not linked from new places ("two metals" in u3-locks). */
-const BROKEN_CHAPTERS = new Set(["u3-locks"]);
+/**
+ * Lumen Harbor chapters with a known error on the live reader are not linked from new places: u3-locks talks
+ * about two metals in a water gate, and u3-mixtures says no whole-number factor means two shades differ.
+ */
+const BROKEN_CHAPTERS = new Set(["u3-locks", "u3-mixtures"]);
 export const openLessons = (manifest) =>
   manifest.lessons.filter((l) => !HELD_UNITS.has(Number(l.unit)));
 

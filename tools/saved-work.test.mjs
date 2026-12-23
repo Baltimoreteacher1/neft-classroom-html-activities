@@ -38,7 +38,7 @@ assert.ok(
 assert.equal(map.lessons["9-4"].nx, undefined, "nothing points past Unit 9");
 assert.deepEqual(
   ["st", "ms", "game", "lab", "books", "ch"].map(count),
-  [72, 72, 72, 72, 66, 70],
+  [72, 72, 72, 72, 66, 69],
   "studio, Math Studio, game, lab, story and chapter coverage",
 );
 for (const id of map.order) {
