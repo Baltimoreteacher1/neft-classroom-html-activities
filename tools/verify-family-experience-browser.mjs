@@ -112,7 +112,8 @@ const startBox = (page) =>
     return { top: box.top + scrollY, bottom: box.bottom + scrollY };
   });
 
-async function openPage(context, lesson, query = "") {
+/** The page as a family first sees it: a "Math at the table" page still shows only its front door. */
+async function arrive(context, lesson, query = "") {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e.message)));
@@ -121,8 +122,14 @@ async function openPage(context, lesson, query = "") {
   await page.waitForFunction(
     "typeof hwRenderGoal === 'function' && document.body.dataset.homeworkRoute",
   );
-  await openAllTools(page);
   return { page, errors };
+}
+
+/** The page with the whole lesson open, which is what most checks drive. */
+async function openPage(context, lesson, query = "") {
+  const opened = await arrive(context, lesson, query);
+  await openAllTools(opened.page);
+  return opened;
 }
 
 async function sweepPhone(browser, lesson) {
@@ -518,7 +525,7 @@ async function sweepStops(browser, lesson) {
 
 async function sweepDesktop(browser, lesson) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const { page } = await openPage(context, lesson);
+  const { page } = await arrive(context, lesson);
   // Laptops and Chromebooks: the route choice and Start are on the first screen (button bottom <= 700px).
   const startBottom = (await startBox(page))?.bottom;
   if (!(startBottom <= 700))
@@ -526,6 +533,15 @@ async function sweepDesktop(browser, lesson) {
       `${lesson} @1280`,
       `the Start button ends ${Math.round(startBottom)}px down; keep it within 700px`,
     );
+  // A "Math at the table" page must also fit the shorter window a Chromebook leaves inside the browser.
+  if (await page.locator("#family_table").count()) {
+    await page.setViewportSize({ width: 1366, height: 650 });
+    const shortBottom = (await startBox(page))?.bottom;
+    if (!(shortBottom <= 650))
+      fail(`${lesson} @1366x650`, `the Start button ends ${Math.round(shortBottom)}px down`);
+    await page.setViewportSize({ width: 1280, height: 800 });
+  }
+  await openAllTools(page);
   for (const tab of ["connect", "check", "done"]) {
     await page.evaluate((t) => window.switchHomeworkTab(t), tab);
     await page.waitForTimeout(100);

@@ -868,6 +868,11 @@ try {
     "false",
     "no feeling is preselected: the family chooses it, and nothing is announced as pressed until then",
   );
+  assert.equal(
+    await studentPage.locator('.conf-chip[aria-pressed="true"]').count(),
+    0,
+    "none of the three feelings is preselected",
+  );
   const thinkingChoice = studentPage.getByRole("button", { name: /Thinking/ });
   await thinkingChoice.focus();
   await thinkingChoice.press("Enter");
