@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { drawBins } from "../curriculum/axiom-legends/engine/world.js";
 import { buildQuestion, QUESTION_BANK } from "../curriculum/class-boss/questions.js";
-import { addressedIds, PERSONAS } from "../curriculum/teach-the-machine/personas.js";
+import { addressedIds, evaluateTurns, PERSONAS } from "../curriculum/teach-the-machine/personas.js";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 
 const read = (f) => readFileSync(join(REPO_ROOT, f), "utf8");
@@ -134,12 +134,9 @@ test("Teach the Machine does not ask students to say a false rule about dividing
     [1, 2, 3, 7],
   ])
     assert.ok(Math.abs(a / c / (b / d) - a / b / (c / d)) < 1e-12);
-  const persona = PERSONAS["fraction-straight-across-division"];
-  const idea = persona.mustAddress.find((m) => /straight[- ]across/i.test(m.en));
-  assert.ok(idea, "the straight-across idea is still in the rubric");
-  assert.match(idea.en, /still works/i);
-  assert.match(idea.es, /sigue funcionando/i);
-  assert.doesNotMatch(JSON.stringify(idea), /"breaks"|"no funciona"/);
+  const tag = "fraction-straight-across-division";
+  const persona = PERSONAS[tag];
+  assert.doesNotMatch(JSON.stringify(persona.mustAddress), /shortcut breaks|falla en cuanto/);
 
   // The learner's own idea has to be false, or the seal question offers two true choices.
   // "Bigger by smaller" turns 2/4 ÷ 6/8 into 3/2; the quotient is 2/3.
@@ -147,13 +144,16 @@ test("Teach the Machine does not ask students to say a false rule about dividing
   assert.match(persona.wrongIdeaEs, /mayor entre el menor/);
   assert.notEqual(6 / 2 / (8 / 4), 2 / 4 / (6 / 8));
 
-  const ticks = (text) =>
-    addressedIds("fraction-straight-across-division", text).includes("shortcut-breaks");
-  assert.equal(ticks("The shortcut fails when the numbers do not divide evenly at all."), false);
-  assert.equal(ticks("It still works because it is just like multiplying across."), false);
-  assert.equal(
-    ticks("It still works when the top numbers do not divide evenly, it only gets longer."),
-    true,
-  );
-  assert.equal(ticks("Sigue funcionando aunque los números no se dividen exacto."), true);
+  // Agreeing with the learner must not win: one item has to correct the order.
+  const agrees =
+    "Yes, always divide the bigger number by the smaller one. It asks how many fit, and it still works when they do not divide evenly, you can draw a picture of it.";
+  assert.equal(evaluateTurns(tag, [{ role: "student", text: agrees }]).convinced, false);
+  const corrects =
+    "Division asks how many of the second amount fit in the first. The order matters, so divide the first fraction by the second even if it is smaller. Draw a bar model to see it.";
+  assert.equal(evaluateTurns(tag, [{ role: "student", text: corrects }]).convinced, true);
+
+  const ticks = (text) => addressedIds(tag, text).includes("order-matters");
+  assert.equal(ticks("The order does not matter, it is just like multiplying across."), false);
+  assert.equal(ticks("El orden no importa, igual que en la multiplicación."), false);
+  assert.equal(ticks("No, el orden importa: la primera entre la segunda."), true);
 });

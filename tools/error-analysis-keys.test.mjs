@@ -1,11 +1,9 @@
 // Find-the-mistake items: the keyed step must be a step that is really wrong.
 // Each block below is a defect that shipped. Indexes are 0-based, like `errorStep`.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
-
-const lessons = new URL("../lessons/", import.meta.url);
+import { lessonPath, listLessonDirs, loadLessonConfig } from "./lib/curriculum-source.mjs";
 
 function* walk(node, path, lesson) {
   if (Array.isArray(node)) {
@@ -18,18 +16,7 @@ function* walk(node, path, lesson) {
   for (const [key, child] of Object.entries(node)) yield* walk(child, `${path}.${key}`, lesson);
 }
 
-const items = readdirSync(fileURLToPath(lessons), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .flatMap((entry) => {
-    let raw;
-    try {
-      raw = readFileSync(new URL(`${entry.name}/config.json`, lessons), "utf8");
-    } catch (error) {
-      if (error.code === "ENOENT") return [];
-      throw error;
-    }
-    return [...walk(JSON.parse(raw), "", entry.name)];
-  });
+const items = listLessonDirs().flatMap((id) => [...walk(loadLessonConfig(id), "", id)]);
 
 const where = (found) => `${found.lesson}${found.path}`;
 const holding = (text) => items.filter((found) => found.work.some((w) => w.includes(text)));
@@ -107,6 +94,6 @@ test("the score histogram table matches its own data", () => {
 });
 
 test("the 25 mL per second question matches its keyed answer", () => {
-  const raw = readFileSync(new URL("3-6-group2/config.json", lessons), "utf8");
+  const raw = readFileSync(lessonPath("3-6-group2", "config.json"), "utf8");
   assert.doesNotMatch(raw, /in under 2 minutes|en menos de 2 minutos/i);
 });
