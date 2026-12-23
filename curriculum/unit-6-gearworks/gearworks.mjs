@@ -196,7 +196,7 @@ function staticCopy() {
   }
   document.documentElement.lang = state.lang;
   const langBtn = $("#lang-btn");
-  langBtn.setAttribute("aria-label", state.lang === "es" ? "Cambiar a inglés" : "Switch to Spanish");
+  langBtn.setAttribute("aria-label", state.lang === "es" ? "EN, cambiar a inglés" : "ES, switch to Spanish");
   langBtn.firstElementChild.textContent = state.lang === "es" ? "EN" : "ES";
 }
 
