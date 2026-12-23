@@ -2,10 +2,11 @@
 // a bell that went twice as far is twice as deep, and nothing on deck says how far is far.
 
 import { Person } from "../../runtime/cast.js";
-import { Baker, paint, rr } from "../../runtime/materials.js";
+import { Baker, contact, paint, rr } from "../../runtime/materials.js";
 import { drawTeo, face } from "./diver.js";
 import { parse, val } from "./math.js";
 import { LEDGE } from "./rules.js";
+import { paintCaustics, paintClouds, paintCoral, paintJelly, paintReflection, paintSea, paintSky } from "./scenery.js";
 
 const TAU = Math.PI * 2;
 const DROP = LEDGE + 10;
@@ -61,11 +62,15 @@ function drawTag(g, { text, x, y, size }, tone = "#f4ecd8", ink = "#17324d") {
   return w + 4;
 }
 
-const DEEP = [[0, "#66bdae"], [130, "#2f8a8c"], [380, "#17606f"], [700, "#0e4256"], [1000, "#0a3040"], [1600, "#061e2b"], [3000, "#041520"]];
+// How far down the far picture goes, in world units; past it the water is simply black.
+const SEA = 1800;
 
 export class Stage {
   constructor() {
     this.bake = new Baker();
+    // Sprites as wide as the window, thrown away when it changes size.
+    this.backs = new Baker();
+    this.width = 0;
     this.ama = new Person({ skin: "#6d4128", coat: "#2f7f7c", hair: "bun", hairTone: "#1c0f0a", build: 1, seed: 2, habit: "sway" });
     this.bruno = new Person({ skin: "#c48a5e", coat: "#8a7a3a", hair: "cap", hairTone: "#a84f31", build: 1.12, seed: 5, habit: "tap" });
     this.pose = { x: 0, y: 0, t: 0, scale: 1.05, mood: "wait", look: { x: 0, y: 0 } };
@@ -166,7 +171,11 @@ export class Stage {
     const s = c.s;
     ctx.fillStyle = "#041520";
     ctx.fillRect(0, 0, W, H);
-    this.sky(ctx, W, -c.y * s, t, calm);
+    if (this.width !== Math.ceil(W)) {
+      this.width = Math.ceil(W);
+      this.backs.clear();
+    }
+    this.sky(ctx, W, -c.y * s, t, calm, low);
     this.sea(ctx, W, H, c);
     ctx.save();
     ctx.translate(vw / 2 - c.x * s, -c.y * s);
@@ -181,10 +190,11 @@ export class Stage {
     if (view.y0 < 40) this.ship(ctx, w, t, calm, o);
     this.bell(ctx, w, t, age, calm, o);
     this.dark(ctx, w, view, s);
+    this.glows(ctx, w, view, calmT, low);
     this.glass(ctx, w, age);
     this.lamp(ctx, w, calmT, s);
     this.lens(ctx, w);
-    if (view.y0 < 30) this.surface(ctx, view, calmT);
+    if (view.y0 < 90) this.surface(ctx, view, calmT, low);
     this.tagged = tags.map((t) => {
       ctx.setTransform(t.m);
       const width = drawTag(ctx, t);
@@ -198,38 +208,20 @@ export class Stage {
   }
 
   // ---------- above ----------
-  sky(ctx, W, line0, t, calm) {
+  sky(ctx, W, line0, t, calm, low) {
     if (line0 <= 0) return;
-    const sky = this.bake.get("sky", 960, 400, (g, w, h) => {
-      const fade = g.createLinearGradient(0, 0, 0, h);
-      fade.addColorStop(0, "#8fbcb6");
-      fade.addColorStop(0.55, "#d8ddc4");
-      fade.addColorStop(1, "#f4e8c8");
-      g.fillStyle = fade;
-      g.fillRect(0, 0, w, h);
-      const sun = g.createRadialGradient(150, 120, 4, 150, 120, 220);
-      sun.addColorStop(0, "rgba(255,246,214,.95)");
-      sun.addColorStop(1, "rgba(255,246,214,0)");
-      g.fillStyle = sun;
-      g.fillRect(0, 0, w, h);
-      // A far headland with its lighthouse, soft in the fog.
-      g.fillStyle = "rgba(95,131,104,.45)";
-      g.beginPath();
-      g.moveTo(420, h);
-      g.bezierCurveTo(520, h - 70, 600, h - 40, 690, h - 92);
-      g.bezierCurveTo(760, h - 124, 850, h - 70, 960, h - 96);
-      g.lineTo(960, h);
-      g.fill();
-      g.fillStyle = "rgba(244,236,216,.9)";
-      g.fillRect(716, h - 154, 12, 50);
-      g.fillStyle = "rgba(168,79,49,.85)";
-      g.fillRect(713, h - 162, 18, 10);
-      for (let i = 0; i < 26; i++) oval(g, rnd(i) * w, h - 130 - rnd(i + 9) * 190, 30 + rnd(i + 3) * 70, 6 + rnd(i + 5) * 9, "rgba(255,250,232,.28)");
-    });
-    ctx.drawImage(sky.img, 0, line0 - 400, Math.max(W, 960), 400);
-    if (line0 > 400) {
-      ctx.fillStyle = "#8fbcb6";
-      ctx.fillRect(0, 0, W, line0 - 399);
+    const wide = Math.max(Math.ceil(W), 360);
+    const sky = this.backs.get("sky", wide, 420, paintSky);
+    ctx.drawImage(sky.img, 0, line0 - 420, wide, 420);
+    if (line0 > 420) {
+      ctx.fillStyle = "#3f7f9e";
+      ctx.fillRect(0, 0, W, line0 - 419);
+    }
+    if (!low) {
+      const clouds = this.bake.get("clouds", 680, 170, paintClouds);
+      const run = wide + 680;
+      const x = (((calm ? 0 : t * 5) + wide * 0.5) % run) - 680;
+      ctx.drawImage(clouds.img, x, line0 - 340, 680, 170);
     }
     ctx.strokeStyle = "#3d5a63";
     ctx.lineWidth = 2;
@@ -244,52 +236,91 @@ export class Stage {
       ctx.stroke();
     }
   }
+  /**
+   * The water and everything far off in it: daylight shafts, drop-off walls, the sunken
+   * ruins. Painted once as one opaque picture, so a frame pays for a single copy.
+   */
   sea(ctx, W, H, c) {
-    const strip = this.bake.get("deep", 4, 750, (g, w, h) => {
-      const fade = g.createLinearGradient(0, 0, 0, h);
-      for (const [d, tone] of DEEP) fade.addColorStop(d / 3000, tone);
-      g.fillStyle = fade;
-      g.fillRect(0, 0, w, h);
-    });
-    const y = -c.y * c.s;
-    if (y < H) ctx.drawImage(strip.img, 0, y, W, 3000 * c.s);
-  }
-  surface(ctx, view, t) {
-    ctx.beginPath();
-    ctx.moveTo(view.x0, 30);
-    for (let x = view.x0; x <= view.x1 + 40; x += 40) ctx.lineTo(x, Math.sin(x * 0.035 + t * 1.8) * 4);
-    ctx.lineTo(view.x1 + 40, 30);
-    ctx.fillStyle = "rgba(102,189,174,.45)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(244,250,236,.8)";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    for (let x = view.x0; x <= view.x1 + 40; x += 40) {
-      const y = Math.sin(x * 0.035 + t * 1.8) * 4;
-      if (x === view.x0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    const top = -c.y * c.s;
+    if (top >= H) return;
+    const sea = this.backs.get("sea", this.width, SEA, paintSea, 0.75);
+    const long = SEA * c.s;
+    if (top + long > 0) ctx.drawImage(sea.img, 0, top, this.width, long);
+    if (top + long < H) {
+      ctx.fillStyle = "#041520";
+      ctx.fillRect(0, Math.max(0, top + long - 1), W, H);
     }
+  }
+  /** Things that carry their own light, so the dark does not take them. */
+  glows(ctx, w, view, t, low) {
+    // Never on a close look at a miss, nor where chests and a raft fill the frame.
+    if (low || view.y1 < 330 || w.phase === "miss" || w.d.fits.some((f) => f.kind === "raft" || f.side === "lift")) return;
+    for (let i = 0; i < 10; i++) {
+      // Hugging the edges of the shot, clear of the cable, the bell and the ledge's work.
+      const size = 46 + rnd(i + 91) * 34;
+      const edge = 14 + rnd(i + 90) * 56 + Math.sin(t * 0.3 + i) * 12;
+      const x = i % 2 ? view.x1 - size - edge : view.x0 + edge;
+      const y = 360 + i * 92 + Math.sin(t * 0.7 + i * 2) * 16;
+      if (x > view.x1 || x + size < view.x0 || y > view.y1 || y + size * 1.2 < view.y0) continue;
+      const amber = i % 3 === 0;
+      const jelly = this.bake.get(amber ? "jellyA" : "jellyT", 80, 96, (g) => paintJelly(g, amber ? "255,190,120" : "118,236,214"));
+      ctx.drawImage(jelly.img, x, y, size, size * 1.2);
+    }
+  }
+  surface(ctx, view, t, low) {
+    const wave = (x) => Math.sin(x * 0.035 + t * 1.8) * 4 + Math.sin(x * 0.013 - t * 0.9) * 1.6;
+    const x0 = Math.floor(view.x0 / 24) * 24;
+    const top = () => {
+      ctx.moveTo(x0, wave(x0));
+      for (let x = x0 + 24; x <= view.x1 + 24; x += 24) ctx.lineTo(x, wave(x));
+    };
+    if (!low && this.hull && view.x0 < 10) this.reflect(ctx, t);
+    ctx.beginPath();
+    top();
+    ctx.lineTo(view.x1 + 40, 30);
+    ctx.lineTo(x0, 30);
+    ctx.fillStyle = "rgba(102,189,174,.38)";
+    ctx.fill();
+    if (!low) {
+      const net = this.bake.get("caustics", 400, 80, paintCaustics);
+      // The net slides and breathes, so the light never sits still.
+      const drift = t * 11;
+      ctx.globalAlpha = 0.6 + Math.sin(t * 1.3) * 0.12;
+      for (let x = Math.floor((view.x0 - drift) / 400) * 400 + drift; x < view.x1; x += 400) ctx.drawImage(net.img, x, 7, 400, 78 + Math.sin(t * 0.9) * 5);
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = "rgba(186,240,222,.35)";
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    top();
     ctx.stroke();
+    ctx.strokeStyle = "rgba(250,253,240,.92)";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    // Glints, and foam where the hull meets the sea.
+    ctx.fillStyle = "rgba(255,250,224,.75)";
+    for (let x = Math.floor(view.x0 / 90) * 90; x < view.x1; x += 90) {
+      const gx = x + rnd(x) * 70;
+      const shine = 0.5 + Math.sin(t * 1.7 + x) * 0.5;
+      ctx.fillRect(gx, wave(gx) + 7 + rnd(x + 1) * 9, 6 + shine * 14, 1.4);
+    }
+    if (view.x0 < -30) {
+      for (let i = 0; i < 10; i++) {
+        const fx = i < 5 ? -462 + i * 12 : -92 + (i - 5) * 12;
+        oval(ctx, fx + Math.sin(t * 2 + i) * 3, wave(fx) + 2 + (i % 3) * 2, 7 - (i % 4), 2.2, "rgba(248,252,240,.7)");
+      }
+    }
+  }
+  reflect(ctx, t) {
+    const image = this.bake.get("mirror", 470, 120, (g, w, h) => paintReflection(g, w, h, this.hull, 246));
+    ctx.globalAlpha = 0.3;
+    const rows = image.img.height / 4;
+    for (let i = 0; i < 4; i++) ctx.drawImage(image.img, 0, i * rows, image.img.width, rows, -462 + Math.sin(t * 1.6 + i * 1.3) * (2 + i * 1.6), 33 + i * 21, 470, 21);
+    ctx.globalAlpha = 1;
   }
 
   // ---------- below ----------
   water(ctx, view, t, low) {
-    // One shaft of daylight from the upper left, thinning as it goes down.
-    const shaft = this.bake.get("shaft", 500, 700, (g, w, h) => {
-      for (const [x, wide, a] of [[20, 90, 0.2], [150, 40, 0.13], [230, 120, 0.1]]) {
-        const fade = g.createLinearGradient(0, 0, 0, h);
-        fade.addColorStop(0, `rgba(214,252,232,${a})`);
-        fade.addColorStop(1, "rgba(214,252,232,0)");
-        g.fillStyle = fade;
-        g.beginPath();
-        g.moveTo(x, 0);
-        g.lineTo(x + wide, 0);
-        g.lineTo(x + wide + 190, h);
-        g.lineTo(x + 130, h);
-        g.fill();
-      }
-    });
-    ctx.drawImage(shaft.img, -400, 0, 700, 900);
     // Snow, drifting.
     if (!low) {
       ctx.fillStyle = "rgba(214,240,226,.4)";
@@ -319,6 +350,10 @@ export class Stage {
         ctx.quadraticCurveTo(x + bend + (k % 2 ? 16 : -16), y + tall / 12, x + bend, y);
       }
       ctx.stroke();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(170,214,130,.55)";
+      ctx.stroke();
+      ctx.strokeStyle = i % 3 ? "#2f6b4c" : "#4c7c46";
       for (let k = 1; k <= 6; k++) {
         const bend = Math.sin(t * 0.9 + i + k * 0.7) * (4 + k * 2.4);
         oval(ctx, x + bend + (k % 2 ? 12 : -12), base - (tall * k) / 6 + 3, 15, 5, ctx.strokeStyle);
@@ -375,9 +410,32 @@ export class Stage {
         c.quadraticCurveTo(40, 160, 4, 100);
         c.closePath();
       }, 0, 28, 750, 160, { tone: "#426a68" });
+      // The underside turns away from the light.
+      g.globalCompositeOperation = "source-atop";
+      const under = g.createLinearGradient(0, 40, 0, 184);
+      under.addColorStop(0, "rgba(150,230,205,.14)");
+      under.addColorStop(0.35, "rgba(3,22,30,0)");
+      under.addColorStop(1, "rgba(3,22,30,.72)");
+      g.fillStyle = under;
+      g.fillRect(0, 0, 760, 190);
+      g.globalCompositeOperation = "source-over";
       for (let i = 0; i < 9; i++) box(g, "stone", 20 + i * 75, 24 + (i % 2) * 2, 72, 17, i % 2 ? "#6d8f86" : "#62847d", 3);
+      g.fillStyle = "rgba(3,22,30,.4)";
+      g.fillRect(12, 43, 672, 7);
     });
+    // A pinnacle of rock holds the ledge up from the deep.
+    ctx.fillStyle = "rgba(10,44,52,.72)";
+    ctx.beginPath();
+    ctx.moveTo(-170, LEDGE + 80);
+    ctx.bezierCurveTo(-90, LEDGE + 130, -100, LEDGE + 200, -62, LEDGE + 420);
+    ctx.lineTo(150, LEDGE + 420);
+    ctx.bezierCurveTo(120, LEDGE + 230, 210, LEDGE + 140, 230, LEDGE + 80);
+    ctx.fill();
     ctx.drawImage(shelf.img, -330, LEDGE - 30, 760, 190);
+    const reef = this.bake.get("coral", 110, 64, paintCoral);
+    // on the far lip of the ledge, past everything the dive came for
+    ctx.drawImage(reef.img, 372, LEDGE - 78, 100, 58);
+    ctx.drawImage(reef.img, -318, LEDGE + 74, 78, 45);
     const stairs = this.bake.get("stairs", 180, 150, (g) => {
       for (let i = 0; i < 5; i++) box(g, "stone", 4 + i * 20, 118 - i * 24, 150 - i * 20, 27, "#587d78", 3);
     });
@@ -389,7 +447,13 @@ export class Stage {
       ctx.drawImage(halo.img, -10, LEDGE - 330, 420, 380);
       ctx.globalAlpha = 1;
     }
+    contact(ctx, 220, LEDGE - 6, 130, 0.6);
     ctx.drawImage(set.img, 70, LEDGE - 252, 300, 260);
+    if (lit) {
+      // The lit windows spill warm light on the paving.
+      const spill = this.halo("255,196,110");
+      ctx.drawImage(spill.img, 20, LEDGE - 62, 400, 96);
+    }
     if (lit) windows(ctx, scene, 70, LEDGE - 252, Math.min(1, age));
     // Lamps carried down stand where Teo puts them.
     if (w.result) {
@@ -408,6 +472,7 @@ export class Stage {
     // The octopus, unimpressed. It moves in for good once a ledge is lit.
     const x = lit ? 355 : -215;
     const y = LEDGE - 24;
+    contact(ctx, x, y + 21, 42, 0.55);
     ctx.strokeStyle = "#c9704c";
     ctx.lineCap = "round";
     for (let i = 0; i < 5; i++) {
@@ -510,7 +575,9 @@ export class Stage {
       oval(g, 462, 62, 11, 11, "#10282f");
       oval(g, 462, 62, 8, 8, "#e6b455");
     });
+    this.hull = hull;
     const bob = calm ? 0 : Math.sin(t * 1.3) * 2;
+    contact(ctx, -228, 36, 190, 0.5);
     ctx.save();
     ctx.translate(0, bob * 0.4);
     ctx.drawImage(hull.img, -462, -246, 470, 290);
@@ -535,6 +602,9 @@ export class Stage {
       line(ctx, [x, y, x + Math.cos(a) * 31, y + Math.sin(a) * 31], 5, "#e6b455");
     }
     oval(ctx, x, y, 9, 9, "#c98a1f");
+    contact(ctx, x, y + 38, 40, 0.5);
+    contact(ctx, -398, -46, 26, 0.55);
+    contact(ctx, -318, -46, 28, 0.55);
     // The captains share the deck and a thermos.
     const mood = w.phase === "miss" ? "sad" : w.phase === "ledge" || w.phase === "done" ? "glad" : "wait";
     const p = this.pose;
@@ -636,6 +706,8 @@ export class Stage {
     const swing = calm ? 0 : Math.sin(t * 1.1) * 0.035 + (w.phase === "down" ? Math.sin(t * 3.3) * 0.03 : 0);
     // Ballast is felt the moment the bell leaves the deck.
     const tilt = felt * Math.min(0.42, calm ? 0.42 : go / 90) + swing + (w.phase === "miss" && r.fail === "cable" && r.ratio > 1 ? 0.3 : 0);
+    // The bell's weight on the paving, once it is down there.
+    if (down && y > bellY(LEDGE) - 40) contact(ctx, x, LEDGE - 4, 62, 0.65);
     ctx.save();
     ctx.translate(x, y);
     if (w.phase === "miss") {
