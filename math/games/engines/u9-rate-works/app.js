@@ -1,7 +1,7 @@
 // Rate Works — screens, controls, saving. All decisions come from logic.js;
 // this file only shows them. Every control is a real button, input or select,
 // so the whole game runs from the keyboard and a screen reader, with or
-// without the 3D island.
+// without the 3D works floor.
 
 import { LEVELS, MACHINES, MACHINE_BY_ID, PARTS, STORY, VOCAB, CELLS_PER_CHALLENGE } from "./content.js";
 import {
@@ -21,6 +21,8 @@ import {
 } from "./logic.js";
 import { graphSVG, tableHTML } from "./mathvis.js";
 import * as audio from "./audio.js";
+import { flatDiagram } from "./flat.js";
+import { offerMotion, prefersCalm, rememberMotion, storedMotion } from "../../../../shared/arena3d/motion.mjs";
 
 /* ------------------------------------------------------------ storage -- */
 // Progress stays on this device only. Nothing is sent anywhere.
@@ -62,11 +64,10 @@ const els = {
   stage: $("#stage"),
 };
 
-const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const settings = Object.assign(
-  { sfx: false, music: false, voice: false, reduced: prefersReduced, flat: false, big: false },
-  storage.get(SETTINGS_KEY, {}),
-);
+const saved = storage.get(SETTINGS_KEY, {});
+// Motion is a site-wide choice (motion.mjs). A choice saved by the older build carries over.
+if (typeof saved.reduced === "boolean" && !storedMotion() && saved.reduced !== prefersCalm()) rememberMotion(saved.reduced);
+const settings = Object.assign({ sfx: false, music: false, voice: false, flat: false, big: false }, saved, { reduced: prefersCalm() });
 
 function randomSeed() {
   try {
@@ -87,92 +88,6 @@ let wordFound = null; // level 0: the island line after a correct find
 
 const save = () => state && storage.set(SAVE_KEY, state);
 const challenge = () => makeChallenge(state.level, state.index, state.seed, state.regen, state.misses);
-
-/* ------------------------------------------------------ flat diagram -- */
-// The 2D fallback: the same machine parts, drawn flat. Used when WebGL is
-// missing or the student picks the flat view. Same API as the 3D world.
-function flatDiagram(host) {
-  host.hidden = false;
-  const partSvg = {
-    lever: '<g data-part="lever"><rect x="40" y="70" width="12" height="80" rx="4"/><circle cx="46" cy="66" r="11"/></g>',
-    gear: '<g data-part="gear"><circle cx="180" cy="115" r="26"/><circle class="hole" cx="180" cy="115" r="8"/></g>',
-    hopper: '<g data-part="hopper"><path d="M268 80 L322 80 L306 128 L284 128 Z"/></g>',
-    table:
-      '<g data-part="table"><rect x="62" y="150" width="62" height="50" rx="3"/><line x1="70" y1="164" x2="116" y2="164"/><line x1="70" y1="176" x2="116" y2="176"/><line x1="70" y1="188" x2="116" y2="188"/></g>',
-    plotter:
-      '<g data-part="plotter"><rect x="146" y="22" width="68" height="46" rx="4"/><circle class="dot" cx="162" cy="56" r="3"/><circle class="dot" cx="178" cy="46" r="3"/><circle class="dot" cx="194" cy="36" r="3"/></g>',
-    console: '<g data-part="console"><rect x="236" y="150" width="60" height="44" rx="4"/></g>',
-  };
-  const labels = {
-    lever: [46, 44, "Crank lever"],
-    gear: [180, 160, "Gear"],
-    hopper: [295, 70, "Output hopper"],
-    table: [93, 214, "Logbook"],
-    plotter: [180, 14, "Plotter screen"],
-    console: [266, 210, "Console"],
-  };
-  let machine = "lantern";
-  let restored = new Set();
-  let lit = null;
-  function draw() {
-    const m = MACHINE_BY_ID[machine] || MACHINES[0];
-    host.innerHTML = `<figure class="rw-flat-fig">
-<svg viewBox="0 0 360 230" class="rw-flat-svg${restored.has(machine) ? " restored" : ""}" aria-hidden="true">
-<rect class="base" x="60" y="128" width="240" height="22" rx="6"/>
-<rect class="body" x="120" y="74" width="120" height="58" rx="18"/>
-<circle class="lamp" cx="180" cy="90" r="0"/>
-${Object.values(partSvg).join("")}
-${Object.entries(labels)
-  .map(([id, [x, y, t]]) => `<text class="lbl" data-for="${id}" x="${x}" y="${y}" text-anchor="middle">${t}</text>`)
-  .join("")}
-</svg>
-<figcaption>${esc(m.name)}${restored.has(machine) ? " · running" : ""}</figcaption></figure>
-<p class="rw-lamps" aria-hidden="true">${MACHINES.map((x) => `<span class="${restored.has(x.id) ? "on" : ""}" title="${esc(x.name)}"></span>`).join("")}</p>`;
-    if (lit) host.querySelectorAll(`[data-part="${lit}"], [data-for="${lit}"]`).forEach((n) => n.classList.add("on"));
-  }
-  const pulse = (cls, ms) =>
-    new Promise((r) => {
-      const svg = host.querySelector("svg");
-      if (!svg || settings.reduced) return r();
-      svg.classList.add(cls);
-      setTimeout(() => {
-        svg.classList.remove(cls);
-        r();
-      }, ms);
-    });
-  draw();
-  return {
-    focus(id) {
-      machine = id || "lantern";
-      draw();
-      return Promise.resolve();
-    },
-    highlightPart(id, part) {
-      machine = id || machine;
-      lit = part;
-      draw();
-    },
-    crank: () => pulse("crank", 450),
-    emit: () => Promise.resolve(),
-    jam: () => pulse("jam", 500),
-    restore(id) {
-      restored.add(id);
-      draw();
-      return pulse("glow", 600);
-    },
-    setRestored(ids) {
-      restored = new Set(ids);
-      draw();
-    },
-    sail: () => Promise.resolve(),
-    clearCrates() {},
-    setReduced() {},
-    dispose() {
-      host.innerHTML = "";
-      host.hidden = true;
-    },
-  };
-}
 
 /* ------------------------------------------------------------- world -- */
 // Cheap check before downloading the 3D library, so devices without WebGL
@@ -195,9 +110,10 @@ async function startWorld() {
   els.flat.hidden = true;
   // The flat diagram shows at once, so the stage is never empty while the
   // 3D library downloads on a slow connection.
-  world = flatDiagram(els.flat);
+  world = flatDiagram(els.flat, () => settings.reduced);
   els.stage.dataset.mode = "flat";
   syncWorld();
+  els.stage.querySelector(":scope > .motion-offer")?.remove();
   if (settings.flat || !hasWebGL()) return;
   try {
     const mod = await import("./world3d.js");
@@ -209,6 +125,17 @@ async function startWorld() {
     world = w3;
     els.stage.dataset.mode = "3d";
     syncWorld();
+    const chip = offerMotion(els.stage, {
+      onEnable: () => {
+        settings.reduced = false;
+        applySettings("reduced");
+        renderSettings();
+      },
+    });
+    // Inés speaks along the bottom of the stage, so the chip sits at the top.
+    if (chip) Object.assign(chip.style, { top: "8px", bottom: "auto" });
+    w3.reframe();
+    chip?.addEventListener("click", () => w3.reframe());
   } catch (e) {
     if (token !== worldToken) return;
     console.info("Rate Works: using the flat view.", e?.message || e);
@@ -216,12 +143,22 @@ async function startWorld() {
   }
 }
 
+/** On a stacked layout the stage can be scrolled away; bring the machine into view for its run. */
+function showStage() {
+  if (matchMedia("(max-width: 860px)").matches) els.stage.scrollIntoView({ block: "start", behavior: settings.reduced ? "auto" : "smooth" });
+}
+
 function restoredIds() {
   return state?.restored || [];
 }
 
+let floorKey = "";
 function syncWorld() {
   if (!world || !state) return;
+  // A finished run stays on the floor until the job changes.
+  const key = `${view}:${state.level}:${state.index}:${state.regen}`;
+  if (key !== floorKey) world.clearCrates();
+  floorKey = key;
   world.setRestored(restoredIds());
   if (view !== "play") {
     world.highlightPart?.(null, null);
@@ -559,20 +496,19 @@ async function runWire(ch) {
   const g = gradeWire(ch, placement);
   if (!g.complete) return say("Every socket needs a cable before you run.");
   busy = true;
+  showStage();
   lastResult = g;
   for (const mid of ch.machines) {
     await world.focus(mid);
     if (g.machines[mid] === "ok") {
       audio.sfx.crank();
-      await world.crank(mid, 3);
       audio.sfx.item();
-      await world.emit(mid, 3);
+      await world.run(mid);
     } else {
       audio.sfx.jam();
       await world.jam(mid);
     }
   }
-  world.clearCrates();
   busy = false;
   if (g.ok) {
     state.restored = [...new Set([...restoredIds(), ...ch.machines])];
@@ -630,20 +566,13 @@ async function runOrder(ch, raw) {
   }
   busy = true;
   const turns = ch.mode === "fill" ? g.x : ch.n;
+  showStage();
   audio.sfx.crank();
   await world.crank(m.id, turns);
   audio.sfx.item();
-  await world.emit(m.id, ch.k * turns);
+  await world.emit(m.id, ch.k * turns, { per: ch.k, target: ch.mode === "fill" ? ch.target : 0 });
   busy = false;
   if (g.ok) {
-    // The last try's rows no longer describe the crane; show this shift instead.
-    const rows = els.screen.querySelectorAll(".rw-runs tbody tr");
-    g.runs.forEach((r, i) => {
-      if (!rows[i]) return;
-      rows[i].className = "ok";
-      rows[i].cells[2].textContent = fmt(r.made);
-      rows[i].cells[3].textContent = "✓ right";
-    });
     state.restored = [...new Set([...restoredIds(), m.id])];
     await world.sail();
     await world.restore(m.id);
@@ -654,7 +583,6 @@ async function runOrder(ch, raw) {
         : `<strong>The label was right.</strong> The machine made exactly what you wrote.`,
     );
   }
-  world.clearCrates();
   if (ch.mode === "fill") {
     return miss(
       g,
@@ -717,11 +645,9 @@ async function runCrane(ch, input) {
   g.input = input;
   busy = true;
   audio.sfx.crank();
-  await world.crank(m.id, 4);
-  if (g.ok) {
-    audio.sfx.item();
-    await world.emit(m.id, 12);
-  }
+  showStage();
+  audio.sfx.item();
+  await world.shift(m.id, g.runs);
   busy = false;
   if (g.ok) {
     // The last try's rows no longer describe the crane; show this shift instead.
@@ -816,6 +742,9 @@ async function runContract(ch, input) {
   if (g.numOk && !g.decisionOk) why = "Your number is right. Now compare it with what the contract asks for, and decide again.";
   else if (g.roundedDown) why = "Check that number: would that many floats really reach the goal? Multiply it back.";
   else why = `The mainland's clerk got a different number of ${esc(t.unit)}. Write the equation first, then check each step.`;
+  busy = true;
+  await world.jam(world.focused);
+  busy = false;
   miss(g, why);
 }
 
@@ -890,7 +819,7 @@ function renderSettings() {
     box("music", "Music"),
     box("voice", "Read Inés's lines aloud", "Uses your device's voice."),
     box("reduced", "Reduce motion", "No camera moves, shaking or sparks."),
-    box("flat", "Flat view", "A simple diagram instead of the 3D island. Faster on older devices."),
+    box("flat", "Flat view", "A simple diagram instead of the 3D works floor. Faster on older devices."),
     box("big", "Larger text"),
   ].join("");
   for (const id of ["sfx", "music", "voice", "reduced", "flat", "big"]) {
@@ -906,7 +835,11 @@ function applySettings(changed) {
   document.documentElement.classList.toggle("rw-reduced", !!settings.reduced);
   document.documentElement.classList.toggle("rw-bigtext", !!settings.big);
   for (const ch of ["sfx", "music", "voice"]) audio.setChannel(ch, settings[ch]);
-  if (changed === "reduced") world?.setReduced(settings.reduced);
+  if (changed === "reduced") {
+    rememberMotion(settings.reduced);
+    els.stage.querySelector(":scope > .motion-offer")?.remove();
+    world?.setReduced(settings.reduced);
+  }
   if (changed === "flat") startWorld();
 }
 

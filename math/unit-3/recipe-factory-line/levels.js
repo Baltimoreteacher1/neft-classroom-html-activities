@@ -1,0 +1,90 @@
+// Orders for each level.
+
+export const LEVEL_DATA = {
+  0: {
+    hints: true,
+    persistentHints: true,
+    noTimer: true,
+    orders: [
+      { kind: "ratio", a: 1, b: 1, tag: "ratio-1-to-1" },
+      { kind: "ratio", a: 2, b: 1, tag: "ratio-simple" },
+      { kind: "ratio", a: 1, b: 2, tag: "ratio-simple" },
+    ],
+  },
+  1: {
+    hints: true,
+    persistentHints: true,
+    noTimer: true,
+    orders: [
+      { kind: "ratio", a: 1, b: 1, tag: "ratio-1-to-1" },
+      { kind: "ratio", a: 2, b: 1, tag: "ratio-simple" },
+      { kind: "ratio", a: 1, b: 2, tag: "ratio-simple" },
+      { kind: "ratio", a: 2, b: 3, tag: "ratio-part-to-part" },
+      { kind: "ratio", a: 3, b: 2, tag: "ratio-part-to-part" },
+    ],
+  },
+  2: {
+    hints: true,
+    persistentHints: true,
+    noTimer: true,
+    orders: [
+      {
+        kind: "ratio",
+        a: 4,
+        b: 6,
+        baseLabel: "2 : 3, doubled",
+        tag: "ratio-scale-up",
+      },
+      {
+        kind: "ratio",
+        a: 6,
+        b: 4,
+        baseLabel: "3 : 2, doubled",
+        tag: "ratio-scale-up",
+      },
+      {
+        kind: "ratio",
+        a: 6,
+        b: 9,
+        baseLabel: "2 : 3, tripled",
+        tag: "ratio-scale-up",
+      },
+      {
+        kind: "rate",
+        prompt: "$6 for 3 smoothies. Price each?",
+        total: 6,
+        count: 3,
+        unit: "$",
+        answer: 2,
+        tag: "unit-rate-price",
+      },
+      {
+        kind: "rate",
+        prompt: "12 scoops make 4 servings. Scoops per serving?",
+        total: 12,
+        count: 4,
+        unit: "",
+        answer: 3,
+        tag: "unit-rate-quantity",
+      },
+      {
+        kind: "rate",
+        prompt: "$10 for 5 smoothies. Price each?",
+        total: 10,
+        count: 5,
+        unit: "$",
+        answer: 2,
+        tag: "unit-rate-price",
+      },
+      {
+        kind: "rate",
+        prompt: "$15 for 5 smoothies. Price each?",
+        total: 15,
+        count: 5,
+        unit: "$",
+        answer: 3,
+        tag: "unit-rate-price",
+      },
+    ],
+  },
+};

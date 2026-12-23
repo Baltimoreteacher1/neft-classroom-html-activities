@@ -46,7 +46,8 @@ body {
 .rw-top-btns { display: flex; gap: 8px; }
 
 .rw-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr); min-height: 0; }
-.rw-stage { position: relative; background: linear-gradient(#2c5677, #f3d9a8); min-height: 420px; overflow: hidden; }
+.rw-stage { position: relative; background: linear-gradient(#071027, #1b4470); min-height: 420px; overflow: hidden; }
+[hidden] { display: none !important; }
 .rw-world, .rw-flat { position: absolute; inset: 0; }
 .rw-world canvas { width: 100% !important; height: 100% !important; display: block; touch-action: manipulation; }
 .rw-flat { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 16px 120px; background: var(--cream); }
@@ -77,7 +78,6 @@ body {
 @keyframes rw-glow { 50% { filter: drop-shadow(0 0 12px var(--amber)); } }
 @keyframes rw-spin { to { transform: rotate(360deg); } }
 html.rw-reduced *, html.rw-reduced *::before { animation: none !important; transition: none !important; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 .rw-ines {
   position: absolute; left: 12px; right: 12px; bottom: 12px;

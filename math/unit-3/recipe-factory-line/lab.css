@@ -1,0 +1,169 @@
+#recipe-lab-ui {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 70px 24px 80px 24px;
+  pointer-events: none;
+  font-family: var(--font-body, system-ui, sans-serif);
+  box-sizing: border-box;
+}
+.ui-card {
+  background: rgba(11, 28, 52, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+.ui-card-left {
+  width: 250px;
+  border-left: 5px solid var(--amber, #f2c15b);
+}
+.ui-card-right {
+  width: 310px;
+  border-left: 5px solid var(--teal, #1fa6a2);
+  align-items: center;
+}
+.ticket-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber, #f2c15b);
+  margin-bottom: 8px;
+  border-bottom: 1px dashed rgba(255,255,255,0.2);
+  padding-bottom: 4px;
+}
+.ticket-body {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 6px 0;
+}
+.ticket-badge {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  margin-top: 8px;
+  font-weight: bold;
+  color: #e0f2fe;
+}
+.visualizer-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal, #1fa6a2);
+  margin-bottom: 10px;
+  align-self: flex-start;
+}
+.controls-bar {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 500px;
+  background: rgba(11, 28, 52, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 12px 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  z-index: 20;
+}
+.lab-btn {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.1s, box-shadow 0.1s, opacity 0.2s;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.lab-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.lab-btn-strawberry {
+  background: linear-gradient(135deg, #e0556b, #c2384e);
+}
+.lab-btn-banana {
+  background: linear-gradient(135deg, #f2c15b, #d9a438);
+  color: #12355b;
+  text-shadow: none;
+}
+.lab-btn-undo {
+  background: linear-gradient(135deg, #5c7596, #41556e);
+}
+.lab-btn-serve {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  box-shadow: 0 3px 12px rgba(46, 204, 113, 0.35);
+}
+.lab-btn-rate-down {
+  background: linear-gradient(135deg, #e0556b, #c2384e);
+}
+.lab-btn-rate-up {
+  background: linear-gradient(135deg, #1fa6a2, #188784);
+}
+
+@media (max-width: 768px) {
+  #recipe-lab-ui {
+    flex-direction: column;
+    padding: 60px 12px 100px 12px;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .ui-card {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 10px 14px;
+  }
+  .ui-card-right {
+    margin-top: 0;
+  }
+  .controls-bar {
+    bottom: 10px;
+    padding: 8px 12px;
+    width: calc(100% - 24px);
+  }
+}
+
+/* Clear of the sound widget and Save / Resume pill along the bottom edge. */
+.controls-bar { bottom: 76px; }
+#recipe-lab-ui { padding-bottom: 150px; }
+@media (max-width: 768px) {
+  #recipe-lab-ui { gap: 8px; }
+  .controls-bar { bottom: 104px; gap: 6px; }
+  .lab-btn { padding: 8px 4px; font-size: 13px; }
+  .ui-card { padding: 8px 12px; }
+  .ticket-title, .visualizer-title { margin-bottom: 4px; }
+  .ticket-body { margin: 2px 0; font-size: 13px; }
+  .ticket-badge { margin-top: 4px; padding: 4px 8px; }
+  #math-visualizer svg { height: 100px; }
+}

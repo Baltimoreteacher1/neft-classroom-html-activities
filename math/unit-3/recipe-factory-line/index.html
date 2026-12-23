@@ -205,9 +205,12 @@
       import recipeFactorySmoothieLab from "./game.js";
 
       try {
+        // The lab's renderer starts after the level click, so check for WebGL now.
+        if (!document.createElement("canvas").getContext("webgl2")) throw new Error("WebGL 2 unavailable");
         // Omit `level` to show the Level 1 / Level 2 selector first.
+        // floor.js draws the factory; the engine canvas stays hidden and as cheap as possible.
         mountGame(document.getElementById("game"), recipeFactorySmoothieLab, {
-          sceneOpts: { background: 0x123a6b, cameraPos: [0, 6.5, 12] },
+          sceneOpts: { bloom: false, environment: false, shadows: false, antialias: false, maxPixelRatio: 0.25 },
         });
       } catch (err) {
         console.error("Failed to mount Unit 1 game:", err);
