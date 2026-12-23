@@ -72,11 +72,14 @@ html[data-ft] #family_table{display:block;max-width:560px;margin:0 auto 24px;fon
 html[data-ft] :is(.hw-lab-start,.fm-hero__meta,.fm-hero__lead,.hw-hero .hw-mission-start){display:none!important}
 html[data-ft]:not([data-ft-more]):not([data-ft-live="solve"]) .homework-tabs-shell,html[data-ft]:not([data-ft-more]) :is(.hw-lab-extras,.bottom-status-bar,.hw-tonight),html[data-ft]:not([data-ft-more]):not([data-ft-live="solve"]) #mathpad_fab,html[data-ft-live] :is(.hw-hero,.hw-lab-extras,.family-shell,.bottom-status-bar,.hw-skip,.ft-home,.ft-mural-card,.ft-under){display:none!important}
 html[data-ft-live]:not([data-ft-live="solve"]) :is(.homework-tabs-shell,[id="mathpad_fab"]){display:none!important}
+html[data-ft]:not([data-ft-more]) body.lang-mode-bilingual :is(.hw-hero .fm-eyebrow,.hw-session-banner){display:none!important}
 .ft-home{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px #17324d1f,0 10px 28px #17324d14}
 .ft-scene{display:block;width:100%;height:auto}
 .ft-home>.ft-scene{background:linear-gradient(#14263e 95.18%,#2c3f58 0)}
 @media (min-width:700px){.ft-home>.ft-scene{height:clamp(130px,100vh - 510px,200px)}}
 @media (max-width:699px){.ft-home>.ft-scene{max-height:max(88px,100svh - 576px)}}
+@media (min-width:700px){body.lang-mode-bilingual .ft-home>.ft-scene{height:clamp(70px,100vh - 580px,200px)}}
+@media (max-width:699px){body.lang-mode-bilingual .ft-home>.ft-scene{max-height:max(72px,100svh - 592px)}}
 .ft-w{fill:#22364f;transition:fill .6s}.ft-room{opacity:0;transition:opacity .6s}
 [data-next]>.ft-w{fill:#53647c}[data-done]>.ft-w{fill:#ffd977}[data-done]>.ft-room{opacity:1}
 .ft-home__in{padding:20px 20px 12px}

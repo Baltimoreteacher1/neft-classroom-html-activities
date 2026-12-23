@@ -523,6 +523,34 @@ async function sweepStops(browser, lesson) {
   await context.close();
 }
 
+/** EN·ES prints every line twice, so its first screen is measured on its own. */
+async function checkBilingualStart(context, lesson) {
+  const { page } = await arrive(context, lesson, "?lang=bilingual");
+  // A wrong ?lang value falls back to English, which would pass without testing anything.
+  if (!(await page.locator("body.lang-mode-bilingual").count()))
+    fail(`${lesson} EN·ES`, "the page did not open in both languages");
+  for (const [width, height] of [
+    [1280, 800],
+    [1366, 650],
+    [390, 664],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const bottom = (await startBox(page))?.bottom;
+    if (!(bottom <= height))
+      fail(
+        `${lesson} EN·ES @${width}x${height}`,
+        `the Start button ends ${Math.round(bottom)}px down`,
+      );
+  }
+  // What the first screen leaves out comes back with the lesson tools.
+  const left = page.locator(".hw-hero .fm-eyebrow, .hw-session-banner");
+  await openAllTools(page);
+  for (const part of await left.all())
+    if (!(await part.isVisible()))
+      fail(`${lesson} EN·ES`, "a heading row stays hidden under All lesson tools");
+  await page.close();
+}
+
 async function sweepDesktop(browser, lesson) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const { page } = await arrive(context, lesson);
@@ -546,6 +574,7 @@ async function sweepDesktop(browser, lesson) {
         fail(`${lesson} @${width}x${height}`, `the Start button ends ${Math.round(bottom)}px down`);
     }
     await page.setViewportSize({ width: 1280, height: 800 });
+    await checkBilingualStart(context, lesson);
   }
   await openAllTools(page);
   for (const tab of ["connect", "check", "done"]) {
