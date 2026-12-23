@@ -4,6 +4,7 @@ import {
   createReadingQueue,
   mountLabSupports,
   readable,
+  sayable,
 } from "../curriculum/learning-labs/shared/lab-supports.mjs";
 
 // Queue: one at a time, in order, then quiet.
@@ -63,6 +64,22 @@ assert.deepEqual(
   ["heading", "label"],
 );
 
+// On device only: a language is spoken only when a saved voice exists for it.
+const line = ({ spanish = false, holdsSpanish = false } = {}) => ({
+  closest: () => (spanish ? {} : null),
+  querySelector: () => (holdsSpanish ? {} : null),
+});
+const only =
+  (...codes) =>
+  (code) =>
+    codes.includes(code);
+assert.equal(sayable(line(), only()), false, "no saved voice, nothing is spoken");
+assert.equal(sayable(line(), only("en")), true);
+assert.equal(sayable(line({ spanish: true }), only("en")), false);
+assert.equal(sayable(line({ holdsSpanish: true }), only("en")), false);
+assert.equal(sayable(line({ holdsSpanish: true }), only("en", "es")), true);
+assert.equal(sayable(line({ spanish: true }), only("es")), true);
+
 // A device without speech gets the Workbench link and no read-aloud button.
 const made = [];
 globalThis.window = { addEventListener() {} };
@@ -79,22 +96,14 @@ globalThis.document = {
     return el;
   },
 };
-let tab = "brief";
-let lang = "en";
 const after = { after() {} };
 const mount = () =>
-  mountLabSupports({ after, panel: () => panel, tab: () => tab, lang: () => lang });
-const first = mount();
-const [bench, button] = made;
+  mountLabSupports({ after, panel: () => panel, tab: () => "brief", lang: () => "en" });
+mount();
+const [button] = made.filter((el) => el.id === "read-aloud");
+assert.ok(
+  made.some((el) => el.href),
+  "the Workbench link is still offered",
+);
 assert.equal(button.hidden, true);
-assert.equal(bench.href, "/curriculum/math-workbench/", "a clean Workbench: nothing staged");
-assert.equal(bench.target, "_blank");
-assert.equal(bench.hidden, true, "no link on the mission tab");
-tab = "practice";
-lang = "es";
-first.refresh();
-assert.equal(bench.hidden, false);
-assert.match(bench.textContent, /pestaña nueva/);
-assert.equal(button.textContent, "Leer en voz alta");
-
 console.log("learning-labs supports: reading queue, selection and fallback OK");

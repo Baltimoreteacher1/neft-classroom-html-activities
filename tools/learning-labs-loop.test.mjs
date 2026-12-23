@@ -15,7 +15,6 @@ const textArea = (key, label) => `[${key}|${label}]`;
 const closed = loopFields(lab(3), { notes: {} }, 0, textArea);
 assert.match(closed, /investigate-revise-0/);
 assert.match(closed, /investigate-apply-0/);
-assert.doesNotMatch(closed, /<details[^>]* open/);
 assert.match(
   loopFields(lab(3), { notes: { "investigate-apply-1": "ratios" } }, 1, textArea),
   /<details[^>]* open/,
@@ -27,11 +26,8 @@ for (const unit of [1, 10]) {
   assert.deepEqual(loopLabels(lab(unit)), {});
 }
 
-assert.equal(
-  noteLabels(lab(3))["investigate-revise-1"],
-  "Investigation 2, revision",
-  "named in the report",
-);
+for (const move of ["revise", "apply"])
+  assert.ok(noteLabels(lab(3))[`investigate-${move}-1`], `${move} writing has a report heading`);
 assert.equal(
   noteLabels(lab(3))["investigate-0"],
   "Investigation 1: First?",

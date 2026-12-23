@@ -11,6 +11,20 @@ const SKIP = '.model-workspace,.model-lens,.model-readout,.model-motion,.model-r
   + '.practice-progress,.practice-feedback,.explanation,.predict-score,.predict-result,[role="status"],table,details:not([open]) > :not(summary)';
 const WORKBENCH_TABS = ['investigate', 'practice', 'create'];
 
+const SPANISH = '[lang^="es"],.i18n-es';
+
+/**
+ * Can this element be spoken without leaving the device? The shared reader falls back to the
+ * browser's default voice, which may be a network one, when no saved voice matches a language.
+ */
+export function sayable(el, saved) {
+  if (el.closest(SPANISH)) return saved('es');
+  return saved('en') && (!el.querySelector(SPANISH) || saved('es'));
+}
+
+const savedVoice = (code) => window.speechSynthesis.getVoices()
+  .some((voice) => voice.localService !== false && String(voice.lang).toLowerCase().startsWith(code));
+
 /** The outermost direction and question elements of a panel, in page order. */
 export function readable(panel) {
   const all = [...panel.querySelectorAll(PICK)].filter((el) => !el.closest(SKIP));
@@ -62,9 +76,13 @@ export function mountLabSupports({ after, panel, tab, lang }) {
   Object.assign(bench, { id: 'lab-workbench', className: 'lab-link', href: '/curriculum/math-workbench/', target: '_blank', rel: 'noopener' });
   const button = document.createElement('button');
   Object.assign(button, { id: 'read-aloud', className: 'quiet', type: 'button', hidden: true });
-  after.after(button, bench);
+  const note = document.createElement('span');
+  Object.assign(note, { id: 'read-note', className: 'lab-note' });
+  note.setAttribute('role', 'status');
+  after.after(button, bench, note);
 
   let reader = null;
+  let gap = ''; // 'none': no saved voice at all; 'some': part of the page was skipped
   const queue = createReadingQueue(
     (element) => reader.read({ root: element, kind: 'direction' }),
     () => reader.stop(),
@@ -75,8 +93,23 @@ export function mountLabSupports({ after, panel, tab, lang }) {
     button.setAttribute('aria-pressed', String(queue.reading));
     bench.textContent = es() ? 'Math Workbench (pestaña nueva)' : 'Math Workbench (new tab)';
     bench.hidden = !WORKBENCH_TABS.includes(tab());
+    const text = {
+      none: es() ? 'Este dispositivo no tiene una voz guardada para leer en voz alta.' : 'This device has no saved voice for reading aloud.',
+      some: es() ? 'Algunas líneas se omiten: falta una voz guardada para ese idioma.' : 'Some lines are skipped: no saved voice for that language.',
+    }[gap] || '';
+    note.textContent = text;
+    note.hidden = !text;
+  };
+  // Voices can load late, so they are checked at the press, never only at mount.
+  const read = () => {
+    const all = readable(panel());
+    const ready = all.filter((el) => sayable(el, savedVoice));
+    gap = ready.length === all.length ? '' : ready.length ? 'some' : 'none';
+    if (ready.length) queue.start(ready);
+    else paint();
   };
   if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices(); // starts the browser loading its list
     import('/assets/learning-supports/ls-read-aloud.js').then(({ createReader }) => {
       reader = createReader({
         getPrefs: () => ({ rate: 0.9, offlineVoices: true, readLang: 'auto', calm: matchMedia('(prefers-reduced-motion: reduce)').matches }),
@@ -84,10 +117,10 @@ export function mountLabSupports({ after, panel, tab, lang }) {
         onState: (state) => { if (state === 'idle' || state === 'empty') queue.next(); },
       });
       button.hidden = false;
-      button.onclick = () => (queue.reading ? queue.stop() : queue.start(readable(panel())));
+      button.onclick = () => (queue.reading ? queue.stop() : read());
     }).catch(() => { /* reading aloud is optional; the lab never depends on it */ });
   }
   paint();
-  active = { refresh: () => queue.stop() };
+  active = { refresh: () => { gap = ''; queue.stop(); } };
   return active;
 }
