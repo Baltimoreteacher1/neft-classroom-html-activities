@@ -101,7 +101,7 @@
       box.hidden = false;
       box.className = `q-feedback ${res.correct ? "is-ok" : final ? "is-final" : "is-retry"}`;
       if (res.correct)
-        box.innerHTML = `<p><b>Correct.</b> ${q.feedback.correct || ""}</p>`;
+        box.innerHTML = `<p><b>Correct.</b> ${(q.feedback.correct || "").replace(/^\s*Correct[.!]\s*/, "")}</p>`;
       else {
         let why;
         try {

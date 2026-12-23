@@ -4,6 +4,12 @@
   justify-content: center;
   padding: 8px 12px;
 }
+.sr-bar:not([hidden]) + #app {
+  min-height: calc(100vh - 64px);
+}
+.sr-bar:not([hidden]) + #app .title {
+  min-height: calc(100vh - 124px);
+}
 .sr-bar[hidden],
 .sr[hidden] {
   display: none;
@@ -134,6 +140,9 @@ body.sr-open #app {
 .sr-results .btn {
   display: flex;
   width: fit-content;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
   margin-top: 8px;
 }
 .sr-ideas {

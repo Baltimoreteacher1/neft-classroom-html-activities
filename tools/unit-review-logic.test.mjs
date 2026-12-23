@@ -33,6 +33,16 @@ for (const u of UNITS) {
     assert.notEqual(make(ctx, key, 1).type, "cr", `${key} needs a person to score it`);
   }
 
+  // Practice: a generator used twice must not show the same question again.
+  for (const [lesson, keys] of Object.entries(cat)) {
+    for (let seed = 1; seed <= 10; seed++) {
+      const shown = R.practiceItems(keys, seed, false).map(
+        (x) => `${x.key} ${make(ctx, x.key, x.seed).prompt}`,
+      );
+      assert.equal(new Set(shown).size, shown.length, `lesson ${lesson} repeats a question`);
+    }
+  }
+
   // Quick check: one first question per part of the unit, from the lesson it names.
   for (let seed = 1; seed <= 20; seed++) {
     const plan = R.checkPlan(lessons, cat, seed);
@@ -79,6 +89,13 @@ const rec = R.recommend(
 assert.equal(rec.rows.map((x) => x.status).join(), "again,practice,ok,unchecked");
 assert.equal(rec.next.map((x) => x.lesson).join(), "6-2,6-1");
 assert.ok(rec.rows.every((x) => x.reason && !/master/i.test(x.reason)));
+
+// Targeted Support must still give one question with no hint up front.
+assert.equal([0, 1, 2].map((i) => R.hintFirst("support", i, 0)).join(), "true,true,false");
+assert.equal([0, 1, 2].map((i) => R.hintFirst("core", i, 0)).join(), "false,false,false");
+
+// Dates are the student's own day, not UTC's.
+assert.equal(R.today(new Date(2026, 11, 23, 23, 30)), "2026-12-23");
 
 // "On your own" means no help of any kind.
 const clean = { correct: true, tries: 1, hinted: false, sawExample: false };

@@ -14,7 +14,7 @@
       level: 0,
       hard: false,
       label: "Targeted Support",
-      desc: "A worked example first, a hint on screen and Spanish help.",
+      desc: "A worked example and hints, then one question on your own. Spanish help.",
     },
     {
       id: "core",
@@ -58,6 +58,31 @@
     const order = r.shuffle(keys.slice());
     return Array.from({ length: n }, (_, i) => order[i % order.length]);
   }
+
+  const face = (q) =>
+    `${q.prompt} ${q.work || ""} ${q.template || ""}`.replace(/<[^>]+>/g, " ");
+
+  /** Guided practice items. A generator used twice gets a different question. */
+  function practiceItems(keys, seed, hard) {
+    const r = RX.R.make(seed);
+    const seen = new Set();
+    return pickKeys(keys, PRACTICE_ITEMS, r).map((key) => {
+      let next;
+      let text;
+      for (let i = 0; i < 12; i++) {
+        next = seedFrom(r);
+        const q = RX.G.make(key, RX.R.make(next), hard ? { hard: true } : {});
+        text = `${key} ${face(q)}`;
+        if (!seen.has(text)) break;
+      }
+      seen.add(text);
+      return { key, seed: next };
+    });
+  }
+
+  /** Targeted Support shows a hint up front except on the last question. */
+  const hintFirst = (pathId, i, stuck) =>
+    (pathId === "support" && i < PRACTICE_ITEMS - 1) || stuck >= 2;
 
   /** Split lesson ids into at most `max` groups of neighbouring lessons. */
   function groups(ids, max) {
@@ -106,8 +131,6 @@
     });
   }
 
-  const face = (q) =>
-    `${q.prompt} ${q.work || ""} ${q.template || ""}`.replace(/<[^>]+>/g, " ");
   const numbers = (text) => (text.match(/\d+(\.\d+)?/g) || []).join(" ");
 
   /**
@@ -239,12 +262,20 @@
     }
   }
 
+  /** The student's own calendar day, as YYYY-MM-DD. */
+  function today(now = new Date()) {
+    const two = (n) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  }
+
   RX.Review = {
     PATHWAYS,
-    PRACTICE_ITEMS,
     pathway,
     catalog,
     pickKeys,
+    practiceItems,
+    hintFirst,
+    today,
     groups,
     checkPlan,
     example,

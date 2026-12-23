@@ -14,8 +14,7 @@
   const ids = () => lessons.map((l) => l.id).filter((id) => cat[id]);
   const newSeed = () => 1 + Math.floor(Math.random() * 2147483000);
   const persist = () => R.save(root.localStorage, unit, store);
-  const today = () => new Date().toISOString().slice(0, 10);
-  const { button, workedHtml } = R;
+  const { button, workedHtml, today } = R;
   // `path` is a suggested pathway for this one run; it does not change the student's choice.
   const practiceButton = (id, label, kind = "btn-primary", path = "") =>
     button(
@@ -24,6 +23,15 @@
       `data-lesson="${id}" data-path="${path}"`,
       kind,
     );
+  const recommendedButton = (row) =>
+    row.status === "ok"
+      ? practiceButton(row.lesson, "", "btn-ghost")
+      : practiceButton(
+          row.lesson,
+          `Practice ${row.lesson} with ${R.pathway(row.pathway).label}`,
+          "btn-primary",
+          row.pathway,
+        );
   const longDate = (iso) => {
     const [y, m, d] = String(iso).split("-").map(Number);
     return y && m && d
@@ -56,7 +64,7 @@
   function links(l) {
     const list = [
       [l.links.path, "Lesson steps"],
-      [l.links.studio, "Math Studio"],
+      [l.links.studio, "Math Studio: common mistakes"],
       [l.links.help, "Step-by-step help"],
       [l.links.lab, "Learning lab"],
       [l.links.practice, "More practice"],
@@ -100,7 +108,7 @@
     if (!store.check) return "";
     const items = rec.next.map(
       (x) =>
-        `<li><b>Lesson ${x.lesson}: ${esc(info(x.lesson).title)}.</b> ${x.reason} ${practiceButton(x.lesson, `Practice ${x.lesson} with ${R.pathway(x.pathway).label}`, "btn-primary", x.pathway)}</li>`,
+        `<li><b>Lesson ${x.lesson}: ${esc(info(x.lesson).title)}.</b> ${x.reason} ${recommendedButton(x)}</li>`,
     );
     const body = items.length
       ? `<ol class="sr-next">${items.join("")}</ol>`
@@ -165,11 +173,7 @@
     const l = info(id);
     if (!l || !cat[id]) return home();
     const path = R.pathway(pathId || store.pathway);
-    const r = RX.R.make(newSeed());
-    const items = R.pickKeys(cat[id], R.PRACTICE_ITEMS, r).map((key) => ({
-      key,
-      seed: r.int(1, 2147483000),
-    }));
+    const items = R.practiceItems(cat[id], newSeed(), path.hard);
     let i = 0;
     let own = 0;
     let firstTry = 0;
@@ -184,7 +188,7 @@
     const run = (sawExample) => {
       const note =
         stuck >= 2
-          ? `<p class="sr-note">These are still tricky. <a href="${esc(l.links.help)}">Open the step-by-step help for Lesson ${id}</a>, or ask your teacher.</p>`
+          ? `<p class="sr-note">These are still tricky. <a href="${esc(l.links.help)}">Open the step-by-step help for Lesson ${id}</a>, check the <a href="${esc(l.links.studio)}">common mistakes in Math Studio</a>, or ask your teacher.</p>`
           : "";
       R.ask({ host, view, home }, items[i], {
         tag: `Guided practice · Lesson ${id}`,
@@ -193,8 +197,8 @@
         hard: path.hard,
         feedback: true,
         help: true,
-        hintOnMiss: path.id === "core",
-        showHint: path.id === "support" || stuck >= 2,
+        hintOnMiss: path.id !== "challenge",
+        showHint: R.hintFirst(path.id, i, stuck),
         sawExample,
         note,
         done: (result) => {
@@ -212,7 +216,7 @@
     };
     view(
       `<section class="sr-card"><p class="eyebrow">Guided practice · ${path.label}</p><h1 tabindex="-1" data-focus>Lesson ${id}: ${esc(l.title)}</h1><p>${esc(l.canDo)}</p>
-      ${keyIdeas(id, path.id === "support")}${shownFirst ? workedHtml(shownFirst) : ""}<p>${items.length} questions. You can use hints here.</p>${button("Start", "start", "", "btn-primary")}${links(l)}</section>`,
+      ${keyIdeas(id, path.id === "support")}${shownFirst ? workedHtml(shownFirst) : ""}<p>${items.length} questions. ${path.id === "support" ? "Try the last one without a hint first." : "You can ask for a hint."}</p>${button("Start", "start", "", "btn-primary")}${links(l)}</section>`,
       // The first question after a worked example is practice with help, not on your own.
       { home, start: () => run(Boolean(shownFirst)) },
     );
@@ -222,8 +226,8 @@
     const { total, firstTry, onOwn } = score;
     view(
       `<section class="sr-card"><h1 tabindex="-1" data-focus>Practice finished</h1><p>${practiceLine(score)}</p>
-      <p>${onOwn === total ? "Next, check that it still works on another day or in the mixed questions." : firstTry === total ? "Now try it without hints: take the mixed questions." : "Try three new questions on this skill."}</p>
-      <div class="sr-actions">${practiceButton(l.id, "Three new questions", "btn-primary", pathId)}${button("Mixed questions on your own", "rehearse")}</div>${links(l)}</section>${reflection()}`,
+      <p>${onOwn === total ? "Next, check that it still works on another day or in the mixed questions." : firstTry === total ? "Now try it without hints: take the mixed questions." : "Try three more questions on this skill."}</p>
+      <div class="sr-actions">${practiceButton(l.id, "Three more questions", "btn-primary", pathId)}${button("Mixed questions on your own", "rehearse")}</div>${links(l)}</section>${reflection()}`,
       { home, rehearse, reflect },
     );
   }
@@ -285,7 +289,7 @@
       `<section class="sr-card"><h1 tabindex="-1" data-focus>Quick check results</h1><ul class="sr-results">${asked
         .map(
           (x) =>
-            `<li><b>Lesson ${x.lesson}: ${esc(info(x.lesson).title)}.</b> ${x.reason} ${practiceButton(x.lesson, `Practice Lesson ${x.lesson}`, x.status === "ok" ? "btn-ghost" : "btn-primary")}</li>`,
+            `<li><b>Lesson ${x.lesson}: ${esc(info(x.lesson).title)}.</b> ${x.reason} ${recommendedButton(x)}</li>`,
         )
         .join(
           "",
