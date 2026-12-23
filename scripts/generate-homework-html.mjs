@@ -143,6 +143,12 @@ const startersSpanish = existsSync(startersSpanishPath)
   ? JSON.parse(readFileSync(startersSpanishPath, "utf8"))
   : {};
 const tableEs = (en, authored) => authored || tableSpanish[String(en)] || "";
+/** What a table row already prints, in both languages: copying it into a blank is not an answer. */
+const rowGivens = (row) =>
+  row
+    .filter((cell) => !cell.isEditable)
+    .flatMap((cell) => [cell.val, tableEs(cell.val, cell.valEs)])
+    .filter(Boolean);
 function langOption(value, en, es = "") {
   return `<option value="${esc(value)}" data-text-en="${esc(en)}" data-text-es="${esc(es || en)}">${esc(en)}</option>`;
 }
@@ -1045,6 +1051,7 @@ function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
                                    class="custom-input table-input"
                                    name="q_${pIdx}_table_${rIdx}_${cIdx}"
                                    data-correct="${esc(cell.correctValue)}" data-self-review="${cell.selfReview ? "true" : "false"}" data-correct-es="${esc(tableEs(cell.correctValue, cell.valEs))}"
+                                   data-row-context="${esc(JSON.stringify({ accept: cell.accept?.length ? cell.accept : undefined, givens: rowGivens(row) }))}"
                                    aria-label="${esc(headers[cIdx])}, row ${rIdx + 1}: ${esc(row[0]?.val || "")} / ${esc(tableEs(headers[cIdx], headersEs[cIdx]))}, fila ${rIdx + 1}"
                                    placeholder="${cell.selfReview ? "Explain / Explica" : "Answer / Respuesta"}"
                                    ${actOn("input", "saveState updateProgress", [])}>
@@ -3667,6 +3674,7 @@ function checkProblem(idx, options) {
 
     } else if (type === "fill-table") {
       const inputs = section.querySelectorAll(".table-input");
+      let unconfirmed = 0;
 
       inputs.forEach(input => {
         input.parentElement.querySelector(".table-sample")?.remove();
@@ -3682,20 +3690,34 @@ function checkProblem(idx, options) {
 
         const correctVal = input.dataset.correct;
         const studentVal = input.value;
+        const row = JSON.parse(input.dataset.rowContext || "{}");
+        const review = input.dataset.selfReview === "true";
+        // A self-review cell with listed forms gets no mark for other wording: the example is there
+        // to compare, and the problem is then neither right nor wrong.
 
         if (studentVal.trim() === "") {
           isProblemCorrect = false;
           input.classList.add("is-incorrect");
           feedbackBadge.classList.add("error-cross");
-        } else if (input.dataset.selfReview === "true" || NTAnswerMatch.isRight(studentVal, correctVal) || (input.dataset.correctEs && NTAnswerMatch.isRight(studentVal, input.dataset.correctEs))) {
+        } else if ((review && !row.accept) || NTAnswerMatch.isRight(studentVal, [correctVal, input.dataset.correctEs], row)) {
           input.classList.add("is-correct");
           feedbackBadge.classList.add("success-check");
-        } else {
+        } else if (!review) {
           isProblemCorrect = false;
           input.classList.add("is-incorrect");
           feedbackBadge.classList.add("error-cross");
+        } else {
+          unconfirmed++;
         }
       });
+
+      if (isProblemCorrect && unconfirmed) {
+        reviewOnly = true;
+        feedbackMessage = pickLangText(
+          "Saved. What you wrote is not marked right or wrong here. Compare it with the example beside the box.",
+          "Guardado. Lo que escribiste no se marca como correcto ni incorrecto. Compáralo con el ejemplo junto a la casilla."
+        );
+      }
 
     } else if (type === "error-analysis") {
       const select = section.querySelector(".error-step-select");

@@ -1,3 +1,4 @@
+import { uniqueTerms } from "@eduwonderlab/engine/core/vocab-identity.js";
 import { familyGuidance, householdMission } from "./homework-family-guidance.mjs";
 import { renderExplainStudio } from "./lib/homework-explain-studio.mjs";
 import { renderLearningReplayShell } from "./lib/homework-learning-replay.mjs";
@@ -6535,7 +6536,7 @@ const FAMILY_SORT_GAMES = {
   },
   factors: {
     a: { en: "Prime", es: "Primo" },
-    b: { en: "Composite", es: "Compuesto" },
+    b: { en: "Not prime", es: "No es primo" },
     cards: [
       { t: "13", bucket: 0, en: "Only 1 and 13 divide it.", es: "Solo 1 y 13 lo dividen." },
       { t: "21", bucket: 1, en: "3 × 7.", es: "3 × 7." },
@@ -6555,8 +6556,8 @@ const FAMILY_SORT_GAMES = {
       {
         t: "1",
         bucket: 1,
-        en: "Trick card — 1 is NEITHER. It has one factor, and a prime needs two.",
-        es: "Carta trampa: el 1 no es NINGUNO. Tiene un factor, y un primo necesita dos.",
+        en: "Trick card — 1 is NOT prime, and it is not composite either. It has only one factor, and a prime needs two.",
+        es: "Carta trampa: el 1 NO es primo, y tampoco es compuesto. Tiene un solo factor, y un primo necesita dos.",
       },
     ],
   },
@@ -8182,7 +8183,7 @@ export function renderVocabMatchChallenge(vocabList) {
  */
 export function vocabQuizItems(vocabList, resolveVocabImage, vocabImageAlt) {
   if (!Array.isArray(vocabList) || vocabList.length < 2) return "";
-  return vocabList.map((v) => ({
+  return uniqueTerms(vocabList).map((v) => ({
     term: v.term || "",
     termEs: v.termEs || v.term || "",
     def: v.definition || "",
@@ -8222,7 +8223,7 @@ export function renderWordsToKnow(vocabList, resolveVocabImage, vocabImageAlt, v
 
   const hasVocabGame = vocabList.length >= 2;
   const quizHtml = hasVocabGame ? renderVocabQuiz(vocabList, vocabDataUrl) : "";
-  const matchHtml = hasVocabGame ? renderVocabMatchChallenge(vocabList) : "";
+  const matchHtml = hasVocabGame ? renderVocabMatchChallenge(uniqueTerms(vocabList)) : "";
 
   return `
     <section class="guided-section card section-vocab vocab-section" aria-label="Words to know">

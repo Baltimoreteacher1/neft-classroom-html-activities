@@ -1,6 +1,8 @@
 // @ts-nocheck — not yet type-clean. This file is INSIDE the checkJs program
 // (see tsconfig.json); the marker is the debt, and removing it is the unit of
 // work. tools/typecheck-ratchet.test.mjs pins the count so it can only shrink.
+
+import { uniqueTerms } from "../core/vocab-identity.js";
 import {
   renderMatchingGame,
   renderVocabCloze,
@@ -168,6 +170,8 @@ export function renderActivityChooser(container, { config, renderComponent, only
   // the Vocab tab. Everything else behaves exactly as before.
   const vocabOnly = only === "vocab";
   const terms = Array.isArray(config.vocabulary) ? config.vocabulary : [];
+  // Games pair a term with a meaning, so one idea gets one card there.
+  const gameTerms = uniqueTerms(terms);
   const hasVocab = terms.length > 0;
   const optional = Array.isArray(config.practice?.optional) ? config.practice.optional : [];
   const hasOptional = optional.length > 0;
@@ -190,13 +194,14 @@ export function renderActivityChooser(container, { config, renderComponent, only
         icon: "🔗",
         title: "Term Match",
         desc: "Match each term to its meaning.",
-        run: (host, done) => renderVocabDragMatch(host, { terms, onComplete: () => done() }),
+        run: (host, done) =>
+          renderVocabDragMatch(host, { terms: gameTerms, onComplete: () => done() }),
       },
       {
         icon: "✍️",
         title: "Fill-the-Blanks",
         desc: "Complete sentences with the right word.",
-        run: (host, done) => renderVocabCloze(host, { terms, onComplete: () => done() }),
+        run: (host, done) => renderVocabCloze(host, { terms: gameTerms, onComplete: () => done() }),
       },
       // Example Sort removed at Joel's request. The activity worked, but the
       // sorting task it sets up is weaker than the other three: a lesson's
@@ -217,8 +222,8 @@ export function renderActivityChooser(container, { config, renderComponent, only
             </div>`;
           host.append(header);
           renderMatchingGame(host, {
-            pairs: terms.map((v) => ({ term: v.term, match: v.definition })),
-            columns: Math.min(4, terms.length),
+            pairs: gameTerms.map((v) => ({ term: v.term, match: v.definition })),
+            columns: Math.min(4, gameTerms.length),
             onComplete: () => done(),
           });
         },

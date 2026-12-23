@@ -29,18 +29,23 @@ export function tableModel(item) {
   const headers = item.headers || item.columns || [];
   if (Array.isArray(item.rows?.[0])) {
     const edits = new Map(
-      (item.editableCells || []).map((cell) => [`${cell.row}-${cell.col}`, cell.answer]),
+      (item.editableCells || []).map((cell) => [`${cell.row}-${cell.col}`, cell]),
     );
     return {
       headers,
       headersEs: item.headersEs || [],
       rows: item.rows.map((row, r) =>
-        row.map((val, c) => ({
-          val: String(val ?? ""),
-          valEs: item.rowsEs?.[r]?.[c],
-          isEditable: edits.has(`${r}-${c}`),
-          correctValue: String(edits.get(`${r}-${c}`) ?? ""),
-        })),
+        row.map((val, c) => {
+          const edit = edits.get(`${r}-${c}`);
+          return {
+            val: String(val ?? ""),
+            valEs: item.rowsEs?.[r]?.[c],
+            isEditable: Boolean(edit),
+            correctValue: String(edit?.answer ?? ""),
+            selfReview: edit?.selfReview === true,
+            accept: [...(edit?.accept || []), ...(edit?.acceptEs || [])],
+          };
+        }),
       ),
     };
   }

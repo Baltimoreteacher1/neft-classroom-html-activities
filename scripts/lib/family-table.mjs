@@ -44,11 +44,11 @@ const MURAL_LINE = {
   en: "Make art and music together. Build language as you go.",
   es: "Hagan arte y música en equipo. Aprendan palabras al hacerlo.",
 };
-const muralArt = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#cfe8f6"/><path d="M0 44q18-10 34-3t30-2v11a14 14 0 0 1-14 14H14A14 14 0 0 1 0 50z" fill="#a9d18e"/><circle cx="18" cy="19" r="9" fill="#f4c430" stroke="#14263e" stroke-width="2"/><path d="M43 46V18l14-4v27" fill="none" stroke="#14263e" stroke-width="3"/><ellipse cx="38" cy="46" rx="6" ry="4.5" fill="#d9483b"/><ellipse cx="52" cy="42" rx="6" ry="4.5" fill="#8a5bb5"/></svg>`;
+const muralArt = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#cfe8f6"/><path d="M0 44q18-10 34-3t30-2v11a14 14 0 0 1-14 14H14A14 14 0 0 1 0 50z" fill="#a9d18e"/><circle cx="18" cy="19" r="9" fill="#f4c430" stroke="#14263e" stroke-width="2"/><path d="M43 46V18l14-4v27" fill="none" stroke="#14263e" stroke-width="3"/><ellipse cx="38" cy="46" rx="6" ry="4.5" fill="#d9483b"/><ellipse cx="52" cy="42" rx="6" ry="4.5" fill="#1FA6A2"/></svg>`;
 const min = (n) => ({ en: `${n} min`, es: `${n} min` });
 
 /* Four Baltimore rowhouses at night, one for each part. A house lights up when its part is finished. */
-const BRICK = ["#8f4338", "#6d4763", "#a4603f", "#4d6480"];
+const BRICK = ["#8f4338", "#6d4c41", "#a4603f", "#4d6480"];
 function house([beat], i) {
   const x = 14 + i * 84;
   const top = [38, 30, 42, 34][i];

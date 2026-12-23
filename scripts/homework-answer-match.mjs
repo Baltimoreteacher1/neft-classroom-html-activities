@@ -16,11 +16,16 @@ export const ANSWER_MATCH_SOURCE_PATH = join(HERE, "..", "engine", "core", "answ
 
 const EXPORTED = ["norm", "numberOf", "stripLabel", "numericValue", "isRight", "fullerFormHint"];
 
-const source = readFileSync(ANSWER_MATCH_SOURCE_PATH, "utf8").replace(/^export\s+/gm, "");
+const readInlined = (path) => readFileSync(path, "utf8").replace(/^export\s+/gm, "");
+const source = readInlined(ANSWER_MATCH_SOURCE_PATH);
+// The row-variable rule is shared with the lesson-page table (engine/components/fill-table.js).
+const variableSource = readInlined(join(HERE, "..", "engine", "core", "answer-variable.js"));
 
 // Homework tables may show both equivalent numeric forms (5/2 = 2 1/2)
 // or ask for an inequality. Preserve the shared matcher's other contracts,
 // including refusing an incomplete bare number for an inequality.
+// A table cell also passes its row: accept lists other correct forms, and givens
+// is what the row already prints, which is never an answer on its own.
 const HOMEWORK_EQUIVALENCES = String.raw`
 const sharedIsRight = isRight;
 const comparisonSymbols = (value) => String(value ?? "")
@@ -40,10 +45,31 @@ function simpleComparison(value) {
   }
   return null;
 }
+// The algebra check reads every letter as a variable, so words must never reach it: it calls "VI" equal to "IV".
+function sameAlgebra(a, b) {
+  // The algebra check ignores spaces, so "2 1/2" is written out as a sum first.
+  // (x+3)6 is a product too; the check only reads it with the times sign written.
+  const readable = (value) => String(value)
+    .replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g, "($1+$2/$3)")
+    .replace(/\)(?=\s*[0-9])/g, ")*");
+  return typeof window !== "undefined" && typeof window.__hwAlgEq === "function" &&
+    !/[a-z]{2}|\d\s+\d/i.test(readable(a) + "," + readable(b)) &&
+    window.__hwAlgEq(readable(a), readable(b));
+}
+// One-word graph choices, and the longer way a family writes the same choice.
+const choicePhrases = [
+  [/^(open|abierto)$/, /^(an?)?open(circle|dot)$|^(un)?(circulo|punto)(abierto|vacio)$/],
+  [/^(closed|cerrado)$/, /^a?(closed|filled|filledin|solid)(circle|dot)$|^(un)?(circulo|punto)(cerrado|relleno)$/],
+  [/^(left|izquierda)$/, /^totheleft$|^(a|hacia)laizquierda$/],
+  [/^(right|derecha)$/, /^totheright$|^(a|hacia)laderecha$/],
+];
+function sameChoice(typed, target) {
+  return choicePhrases.some(([word, phrase]) => word.test(tightForm(target)) && phrase.test(tightForm(typed)));
+}
 function equivalentHomeworkAnswer(input, answer) {
   const typed = comparisonSymbols(input), target = comparisonSymbols(answer);
-  if (sharedIsRight(typed, target)) return true;
-  if (typeof window !== "undefined" && typeof window.__hwAlgEq === "function" && window.__hwAlgEq(typed, target)) return true;
+  if (sharedIsRight(typed, target) || sameChoice(typed, target)) return true;
+  if (sameAlgebra(typed, target)) return true;
   const typedComparison = simpleComparison(typed), targetComparison = simpleComparison(target);
   if (typedComparison && targetComparison) {
     return typedComparison.variable === targetComparison.variable &&
@@ -58,18 +84,52 @@ function equivalentHomeworkAnswer(input, answer) {
   const studentValue = numericValue(stripLabel(typed));
   return studentValue != null && Math.abs(studentValue - values[0]) < 1e-9;
 }
-isRight = (input, answer) => {
+// Spacing and case never matter here, and no unit is stripped: "5" is not "5n".
+// A space between two digits stays: "2 1/2" is not "21/2".
+function tightForm(value) {
+  return norm(comparisonSymbols(value)).replace(/(\d) (?=\d)/g, "$1|").replace(/\s+/g, "");
+}
+// How an expression is written: bracketed, wrapped whole in brackets, and its count of top-level terms.
+function writtenForm(value) {
+  // "+ (-5y)" is one way to write "- 5y": no bracketing of its own.
+  const text = tightForm(value).replace(/\+\((-(?:\d+(?:\.\d+)?)?[a-z]?)\)(?=$|[+\-=)])/g, "+$1");
+  let depth = 0, terms = 1, wrapped = text.startsWith("(");
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charAt(i);
+    if (c === "(") depth++;
+    else if (c === ")") { depth--; if (depth === 0 && i < text.length - 1) wrapped = false; }
+    // A sign that follows an operator ("+ -5y") is not another term.
+    else if (depth === 0 && i > 0 && (c === "+" || c === "-") && !"+-/^=(".includes(text.charAt(i - 1))) terms++;
+  }
+  return [text.includes("("), wrapped, terms].join();
+}
+function isRowAnswer(input, keys, row) {
+  const typed = tightForm(input);
+  const accept = row.accept || [], givens = row.givens || [];
+  if (keys.concat(accept).some((value) => tightForm(value) === typed)) return true;
+  if (givens.some((given) => tightForm(given) === typed)) return false;
+  if (lacksRowVariable(input, keys, givens)) return false;
+  // A rewrite task prints an expression equal to the answer, so a reshuffled copy of it is not the rewrite.
+  const rewritten = (form) =>
+    !givens.some((given) => sameAlgebra(given, form)) || writtenForm(input) === writtenForm(form);
+  if (accept.some((value) => sameAlgebra(comparisonSymbols(input), value) && rewritten(value))) return true;
+  // A key with two equations is two pieces of work: one side of it ("11") is not the answer.
+  return keys.some((key) =>
+    String(key).split("=").length < 3 && equivalentHomeworkAnswer(input, key) && rewritten(key));
+}
+isRight = (input, answer, row) => {
   if (answer == null || !String(input ?? "").trim()) return false;
-  return (Array.isArray(answer) ? answer : [answer]).some((value) =>
-    value != null && equivalentHomeworkAnswer(input, value));
+  const keys = (Array.isArray(answer) ? answer : [answer]).filter((value) => value != null && value !== "");
+  if (row) return isRowAnswer(input, keys, row);
+  return keys.some((value) => equivalentHomeworkAnswer(input, value));
 };
 `;
 
-// A backtick or "${" in the module would break the generator's template
+// A backtick or "${" in either module would break the generator's template
 // literals downstream; fail loudly rather than emit a corrupted page.
-if (/[`]|\$\{/.test(source)) {
+if (/[`]|\$\{/.test(source + variableSource)) {
   throw new Error(
-    "answer-match.js now contains a backtick or ${ — it can no longer be inlined verbatim into homework HTML.",
+    "answer-match.js or answer-variable.js now contains a backtick or ${ — it can no longer be inlined verbatim into homework HTML.",
   );
 }
 
@@ -80,7 +140,7 @@ if (/[`]|\$\{/.test(source)) {
 // of alignment. Keep the matcher's prose free of those signals.
 const AUDIT_TOPIC_SIGNALS =
   /Base = \d · Exponent|introduction-to-exponents|2³|Multiply 2 three times/i;
-if (AUDIT_TOPIC_SIGNALS.test(source)) {
+if (AUDIT_TOPIC_SIGNALS.test(source + variableSource)) {
   throw new Error(
     "answer-match.js contains text that audit:homework reads as an exponents visual. " +
       "Write powers as 2^3 rather than with a superscript glyph.",
@@ -94,7 +154,9 @@ if (AUDIT_TOPIC_SIGNALS.test(source)) {
 // `npm run check`.
 export function answerMatchBlock(indent = 0, includeHomework = true) {
   const pad = " ".repeat(indent);
-  const body = (includeHomework ? source + "\n" + HOMEWORK_EQUIVALENCES : source)
+  const body = (
+    includeHomework ? [source, variableSource, HOMEWORK_EQUIVALENCES].join("\n") : source
+  )
     .split("\n")
     .map((line) => (line ? `${pad}  ${line}` : line))
     .join("\n");

@@ -1,4 +1,5 @@
 import { isRight, norm } from "../core/answer-match.js";
+import { lacksRowVariable } from "../core/answer-variable.js";
 import { stackContent } from "../core/i18n.js";
 
 // ── How generously a table cell is judged ────────────────────────────────────
@@ -38,7 +39,12 @@ function tidy(value) {
  */
 function evaluateArithmetic(text) {
   const src = norm(tidy(text))
-    .replace(/x(?=\d)|(?<=\d)x/g, "*")
+    // A mixed number is one value; without this "2 1/2" reads as 21/2.
+    .replace(/(\d+) (\d+)\/(\d+)/g, "($1+$2/$3)")
+    // "1 000" is one thousands number; any other spaced digits stay apart.
+    .replace(/(?<![\d./])\d{1,3}(?: \d{3})+(?![\d/])/g, (n) => n.replace(/ /g, ""))
+    .replace(/(\d) (?=\d)/g, "$1|")
+    .replace(/x(?=[\d(])|(?<=[\d)])x/g, "*")
     .replace(/\s/g, "");
   if (!src || !/^[-+*/().\d]+$/.test(src) || !/\d/.test(src)) return null;
   let i = 0;
@@ -98,10 +104,21 @@ function equationParts(value) {
     .filter((part) => part && /\d/.test(part));
 }
 
-/** Judge one table cell. `expected` may be a string or a list of accepted forms. */
-export function cellMatches(input, expected) {
+/**
+ * Judge one table cell. `expected` may be a string or a list of accepted forms.
+ * `accept` lists extra forms compared as written. `givens` is what the row
+ * prints: a variable it names must appear in the answer.
+ */
+export function cellMatches(input, expected, accept = [], givens = []) {
   if (!String(input ?? "").trim()) return false;
+  // Spacing is ignored, except between two digits: "2 1/2" is not "21/2".
+  const tight = (value) =>
+    norm(value)
+      .replace(/(\d) (?=\d)/g, "$1|")
+      .replace(/\s+/g, "");
+  if (accept.some((value) => tight(value) === tight(input))) return true;
   const accepted = Array.isArray(expected) ? expected : [expected];
+  if (lacksRowVariable(input, accepted, givens)) return false;
   return accepted.some((one) => matchesOneCell(input, one));
 }
 
@@ -275,6 +292,8 @@ export function renderFillTable(container, config) {
   // Correct answers are kept in a closure keyed by cell, never written to the
   // DOM — otherwise a student can read every answer via "Inspect Element".
   const answerByKey = new Map();
+  const acceptByKey = new Map();
+  const givensByKey = new Map();
 
   rows.forEach((row, ri) => {
     const tr = document.createElement("tr");
@@ -317,6 +336,11 @@ export function renderFillTable(container, config) {
         input.dataset.row = String(ri);
         input.dataset.col = String(ci);
         answerByKey.set(cellKey, String(editable.answer));
+        acceptByKey.set(cellKey, [...(editable.accept || []), ...(editable.acceptEs || [])]);
+        givensByKey.set(
+          cellKey,
+          row.filter((_, col) => !editableCells.some((e) => e.row === ri && e.col === col)),
+        );
         td.append(input);
         inputs.push(input);
         (rowInputs[ri] ||= []).push(input);
@@ -418,7 +442,8 @@ export function renderFillTable(container, config) {
     if (!value) return;
     const expected = answerByKey.get(input.dataset.key);
     const ci = Number(input.dataset.col);
-    if (cellMatches(value, expected)) {
+    const { key } = input.dataset;
+    if (cellMatches(value, expected, acceptByKey.get(key), givensByKey.get(key))) {
       confirmCell(input);
       // Asked AFTER confirming, because confirming is what opens the next cell.
       const rowLeft = (rowInputs[Number(input.dataset.row)] || []).some(
@@ -497,7 +522,8 @@ export function renderFillTable(container, config) {
       if (input.dataset.locked) return;
       const userVal = input.value.trim();
       const expected = answerByKey.get(input.dataset.key);
-      const isMatch = cellMatches(userVal, expected);
+      const { key } = input.dataset;
+      const isMatch = cellMatches(userVal, expected, acceptByKey.get(key), givensByKey.get(key));
 
       input.style.borderColor = isMatch ? "var(--success)" : "var(--error)";
       input.style.background = isMatch ? "var(--success-bg)" : "var(--error-bg)";

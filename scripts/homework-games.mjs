@@ -3,6 +3,7 @@
  * Generator-driven HTML + inline JS — no external deps (2D/CSS fallback).
  */
 
+import { uniqueTerms } from "@eduwonderlab/engine/core/vocab-identity.js";
 import { decimalOperation, detectVisualTopic } from "./homework-alignment.mjs";
 import { act, actOn, EL, EV } from "./lib/homework-actions.mjs";
 
@@ -47,7 +48,7 @@ export function esc(s) {
 
 function gameMeta(config) {
   const topic = detectVisualTopic(config);
-  const vocab = (config.vocabulary || []).slice(0, 4);
+  const vocab = uniqueTerms(config.vocabulary).slice(0, 4);
   return { topic, vocab, title: config.title || "Tonight's math" };
 }
 
@@ -400,11 +401,11 @@ function buildExpressionGame(_config, { title }) {
 function buildStatsSortGame(_config, { title }) {
   const items = [
     { text: "How many pets do students have?", bucket: "stat" },
-    { text: "What is your favorite color?", bucket: "stat" },
+    { text: "What are the favorite colors of students in our class?", bucket: "stat" },
     { text: "What is 2 + 2?", bucket: "not" },
-    { text: "Heights of plants in cm", bucket: "stat" },
-    { text: "Spell the word cat", bucket: "not" },
-    { text: "Minutes spent on homework", bucket: "stat" },
+    { text: "How tall are the plants in a garden, in cm?", bucket: "stat" },
+    { text: "How do you spell the word cat?", bucket: "not" },
+    { text: "How many minutes do students spend on homework?", bucket: "stat" },
   ];
   return dragBucketGame(
     "stats",
