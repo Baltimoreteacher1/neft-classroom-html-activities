@@ -2378,6 +2378,13 @@
     /*  VALIDATION                              */
     /* ======================================== */
     function parseNumber(text) {
+      // "14/2" or "7 1/2": read the fraction before the spaces and "/" are stripped.
+      const frac = String(text).match(/^[^\d.\-]*(-?)\s*(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)\D*$/);
+      if (frac) {
+        const value = Number(frac[2] || 0) + Number(frac[3]) / Number(frac[4]);
+        if (!Number.isFinite(value)) return NaN;
+        return frac[1] ? -value : value;
+      }
       const cleaned = String(text).trim().replace(/[^0-9.\-]/g, '');
       return Number(cleaned);
     }

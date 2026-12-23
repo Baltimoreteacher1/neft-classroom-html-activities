@@ -196,7 +196,7 @@
     const got = e.lhs(test);
     // distractors: the same-operation slip (e.g. subtracting when the equation adds), an off-by-one, and the other side of the equation
     const slip = e.kind === 'add' ? n2(test - e.a) : e.kind === 'sub' ? n2(test + e.a) : n2(test + e.a);
-    const alts = [got, slip, hard ? n2(got + 1) : got + (e.kind === 'mul' ? e.a : 1), n2(got - 1), e.b].filter((x, i, arr) => arr.indexOf(x) === i && x > 0).slice(0, hard ? 4 : 3);
+    const alts = [got, slip, hard ? n2(got + 1) : got + (e.kind === 'mul' ? e.a : 1), n2(got - 1), e.b].filter((x, i, arr) => arr.indexOf(x) === i && (x > 0 || x === got)).slice(0, hard ? 4 : 3);
     const c0 = r.shuffle(alts.map(String));
     return {
       type: 'cloze',
@@ -320,7 +320,8 @@
       },
       () => {
         const a = d(3, 25),
-          b = d(20, 60);
+          t = d(20, 60),
+          b = t > a ? t : round(a + t, 2); // the total has to be more than the part
         return {
           text: hard
             ? `${name} now has ${m$(b)} saved, after adding ${m$(a)} this month to what was saved last month.`
@@ -368,7 +369,8 @@
       },
       () => {
         const a = d(2, 12),
-          b = d(10, 30);
+          t = d(10, 30),
+          b = t > a ? t : round(a + t, 2); // the total has to be more than the part
         return {
           text: hard
             ? `${name} biked ${b} miles in all today. ${a} of those miles came after lunch. The rest came before lunch.`

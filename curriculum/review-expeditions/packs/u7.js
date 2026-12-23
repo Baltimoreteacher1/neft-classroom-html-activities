@@ -915,7 +915,7 @@
           if (x == null) return 'Type one number: a decimal like -2.75 or a fraction like -11/4.';
           if (near(x, v, 0.001)) return 'That is the number itself. The opposite has the other sign.';
           if (recip != null && (near(x, recip, 0.001) || near(x, -recip, 0.001))) return `You flipped the fraction. That is the reciprocal, not the opposite. The opposite keeps the same digits and changes only the sign.`;
-          if (typo != null && near(x, typo, 0.001)) return 'It looks like you typed a mixed number with a space, which the panel reads as a different number. Type a decimal or an improper fraction instead.';
+          if (typo != null && near(x, typo, 0.001)) return 'A mixed number needs a space between the whole number and the fraction, like 2 3/4. You can also type a decimal or an improper fraction.';
           if (near(x, 0, 0.001)) return 'Only 0 is its own opposite. This number is not 0, so its opposite is on the other side of 0.';
           if (near(Math.abs(x), Math.abs(v), 0.001)) return 'Right distance from 0, wrong sign. The opposite must be on the other side of 0 from the original number.';
           return `Keep the distance from 0 the same (${mixedText(Math.abs(v))}) and switch the sign.`;
@@ -1009,7 +1009,7 @@
           const got = parseNum(ans[id]);
           const given = i === back ? -vals[i] : vals[i];
           if (got != null && near(got, given, 0.001)) return `Sample ${labels[i]}: you copied the number that is already in the row. Switch its sign.`;
-          if (got != null && typedMixed(answers[i]) != null && near(got, typedMixed(answers[i]), 0.001)) return `Sample ${labels[i]}: a mixed number typed with a space is read as a different number. Type a decimal or an improper fraction instead.`;
+          if (got != null && typedMixed(answers[i]) != null && near(got, typedMixed(answers[i]), 0.001)) return `Sample ${labels[i]}: a mixed number needs a space between the whole number and the fraction, like 2 3/4. You can also type a decimal or an improper fraction.`;
           if (got != null && fracParts(answers[i]) && improperParts(answers[i]) && near(Math.abs(got), improperParts(answers[i]).d / improperParts(answers[i]).n, 0.001)) return `Sample ${labels[i]}: you flipped the fraction. The opposite keeps the fraction and changes only the sign.`;
           return `Check Sample ${labels[i]}: the missing number has the same distance from 0 (${mixedText(Math.abs(vals[i]))}) with the other sign.`;
         },
@@ -1083,7 +1083,7 @@
           const got = parseNum(ans.fix);
           if (got != null && near(got, v, 0.001)) return 'You found the mistake. For the fix, remember the opposite has the other sign.';
           if (got != null && near(Math.abs(got), d / n, 0.001)) return 'You found the mistake, but the fix is still flipped. Keep the fraction as it is and change the sign.';
-          if (got != null && typedMixed(-v) != null && near(got, typedMixed(-v), 0.001)) return 'You found the mistake. Type the fix as an improper fraction or a decimal; a mixed number with a space is read as a different number.';
+          if (got != null && typedMixed(-v) != null && near(got, typedMixed(-v), 0.001)) return 'You found the mistake. In the fix, put a space between the whole number and the fraction, like 2 3/4, or type a decimal.';
           return `You found the mistake. The fix is the same distance from 0 as ${shownTxt}, with a ${negative ? 'positive' : 'negative'} sign.`;
         },
       },
@@ -1190,7 +1190,7 @@
         wrong(ans, d) {
           const x = d.value;
           if (x == null) return 'Type one number. Use a minus sign for a negative number.';
-          if (typedMixed(answer) != null && near(x, typedMixed(answer), 0.001)) return 'A mixed number typed with a space is read as a different number. Type a decimal or an improper fraction instead.';
+          if (typedMixed(answer) != null && near(x, typedMixed(answer), 0.001)) return 'A mixed number needs a space between the whole number and the fraction, like 2 3/4. You can also type a decimal or an improper fraction.';
           if (near(x, -answer, 0.001)) {
             if (form === 'negAbs') return 'You found the absolute value, but the minus sign outside the bars still applies. Take the opposite of the distance.';
             if (form === 'picture') return 'P is on the negative side, but |P| is a distance. A distance is never negative.';
@@ -2654,7 +2654,7 @@
           if (hard && is(first)) return `${show(first[0], first[1])} is the point after the first reflection. Now reflect it across the ${second}-axis too.`;
           if (hard && is(reflect(p, second))) return `That is only the second reflection. Do the ${axis}-axis reflection first, then the ${second}-axis reflection.`;
           if (is([q[1], q[0]])) return 'You have the right numbers but swapped x and y. A reflection never swaps the coordinates.';
-          if (hard && (gx != null && RX.N7.typedMixed(q[0]) != null && near(gx, RX.N7.typedMixed(q[0]), 0.001))) return 'A mixed number typed with a space is read as a different number. Type a decimal or an improper fraction.';
+          if (hard && (gx != null && RX.N7.typedMixed(q[0]) != null && near(gx, RX.N7.typedMixed(q[0]), 0.001))) return 'A mixed number needs a space between the whole number and the fraction, like 2 3/4. You can also type a decimal or an improper fraction.';
           return hard ? 'Do one reflection at a time. Each one changes the sign of exactly one coordinate.' : `Keep ${axis} the same and change the sign of the other coordinate.`;
         },
       },

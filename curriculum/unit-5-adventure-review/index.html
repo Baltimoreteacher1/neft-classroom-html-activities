@@ -542,7 +542,7 @@ a.btn { text-decoration: none; }
   function plural(n, one, many) { return n === 1 ? one : (many || one + 's'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  /** Parse a student-typed number. Accepts "1,200", "$5.65", "3/4", " 7 ". Returns null if invalid. */
+  /** Parse a student-typed number. Accepts "1,200", "$5.65", "3/4", "9 1/2", " 7 ". Returns null if invalid. */
   function parseNum(s) {
     if (s == null) return null;
     let t = String(s).trim().replace(/[\u2212\u2013]/g, '-').replace(/[$,]/g, '');
@@ -2331,12 +2331,14 @@ a.btn { text-decoration: none; }
         { html: `${fmt(p.b)} × ${fmt(p.h)}`, ok: true },
         { html: `${fmt(p.b)} × ${fmt(p.s)}`, why: `${fmt(p.s)} ${p.u} is the slanted side. Area uses the perpendicular height, ${fmt(p.h)} ${p.u}.` },
         { html: `½ × ${fmt(p.b)} × ${fmt(p.h)}`, why: 'The ½ belongs to the triangle formula. A parallelogram is a full base × height.' },
-        hard
+        hard && p.s !== p.b
           ? {
               html: `${fmt(p.s)} × ${fmt(p.h)}`,
               why: `The height ${fmt(p.h)} is perpendicular to the ${fmt(p.b)} ${p.u} base, not to the slanted side. A base and its height must go together.`,
             }
-          : { html: `${fmt(p.b)} + ${fmt(p.h)} + ${fmt(p.b)} + ${fmt(p.h)}`, why: 'Adding sides gives perimeter (the distance around), not area (the space inside).' },
+          : 2 * (p.b + p.h) === p.b * p.h
+            ? { html: `${fmt(p.b)} + ${fmt(p.h)}`, why: 'Adding the base and the height gives a length, not the space inside.' }
+            : { html: `${fmt(p.b)} + ${fmt(p.h)} + ${fmt(p.b)} + ${fmt(p.h)}`, why: 'Adding sides gives perimeter (the distance around), not area (the space inside).' },
       ],
       0,
     );
@@ -3387,7 +3389,9 @@ a.btn { text-decoration: none; }
           { html: `${fmt(round(t.b * t.h, 2))} ${sq(t.u)}`, why: 'That is base × height without the ½.' },
           hard
             ? { html: `${fmt(round((t.b * t.s) / 2, 2))} ${sq(t.u)}`, why: `That uses the slanted side ${fmt(t.s)} instead of the dashed height.` }
-            : { html: `${fmt(t.b + t.h)} ${sq(t.u)}`, why: 'That adds the base and height.' },
+            : t.b + t.h === t.A
+              ? { html: `${fmt(round(t.b * t.h * 2, 2))} ${sq(t.u)}`, why: 'That doubles base × height. A triangle is half of base × height.' }
+              : { html: `${fmt(t.b + t.h)} ${sq(t.u)}`, why: 'That adds the base and height.' },
         ],
         0,
       );
@@ -4648,12 +4652,14 @@ a.btn { text-decoration: none; }
       w1 = r.int(3, W - 3),
       h1 = r.int(2, H - 3);
     const A = W * H - (W - w1) * (H - h1);
+    // With two equal-area corners, "− w1 × h1" is also correct, so it is not offered as wrong.
+    const wrongCorner = hard && w1 * h1 !== (W - w1) * (H - h1);
     const opts = [
       { html: `${W} × ${h1} + ${w1} × ${H - h1}`, ok: true },
       { html: `${w1} × ${H} + ${W - w1} × ${h1}`, ok: true },
       { html: `${W} × ${H} − ${W - w1} × ${H - h1}`, ok: true },
       // hard swaps the obvious "whole rectangle" distractor for a subtler wrong corner
-      hard ? { html: `${W} × ${H} − ${w1} × ${h1}` } : { html: `${W} × ${H}` },
+      wrongCorner ? { html: `${W} × ${H} − ${w1} × ${h1}` } : { html: `${W} × ${H}` },
       { html: `${W} × ${h1} + ${w1} × ${H}` },
     ];
     const keep = r.chance(0.5) ? [0, 1, 2, 3, 4] : r.shuffle([0, 1, 2]).slice(0, 2).concat([3, 4]);
@@ -4678,7 +4684,7 @@ a.btn { text-decoration: none; }
         'Compute each option. The correct ones all give the same number.',
       ],
       hintEs: 'Hay más de una manera correcta: cortar a lo ancho, cortar a lo alto o restar la esquina que falta. Cada expresión correcta cuenta cada parte una sola vez.',
-      solution: `<p>Three expressions work: cut across, ${W} × ${h1} + ${w1} × ${H - h1}; cut down, ${w1} × ${H} + ${W - w1} × ${h1}; or subtract the corner, ${W} × ${H} − ${W - w1} × ${H - h1}. Each equals <b>${A} ${sq(u)}</b>. ${hard ? `${W} × ${H} − ${w1} × ${h1} subtracts a corner of the wrong size` : `${W} × ${H} ignores the missing corner`}, and ${W} × ${h1} + ${w1} × ${H} counts the ${w1} by ${h1} overlap twice.</p>`,
+      solution: `<p>Three expressions work: cut across, ${W} × ${h1} + ${w1} × ${H - h1}; cut down, ${w1} × ${H} + ${W - w1} × ${h1}; or subtract the corner, ${W} × ${H} − ${W - w1} × ${H - h1}. Each equals <b>${A} ${sq(u)}</b>. ${wrongCorner ? `${W} × ${H} − ${w1} × ${h1} subtracts a corner of the wrong size` : `${W} × ${H} ignores the missing corner`}, and ${W} × ${h1} + ${w1} × ${H} counts the ${w1} by ${h1} overlap twice.</p>`,
       feedback: {
         correct: `Correct. Every selected expression counts each part of the figure exactly once and equals ${A}.`,
         wrong(ans, d) {
@@ -4901,7 +4907,10 @@ a.btn { text-decoration: none; }
         : [
             { html: `${d.l} × ${d.w} × ${d.h}`, ok: true },
             { html: `${d.l} + ${d.w} + ${d.h}`, why: 'Adding the edges gives a length. Volume multiplies all three edges.' },
-            { html: `2 × (${d.l} × ${d.w}) + 2 × (${d.l} × ${d.h}) + 2 × (${d.w} × ${d.h})`, why: 'That is surface area, the total area of the six faces. Volume is the space inside, l × w × h.' },
+            // For a few prisms (a 6-unit cube) the surface area equals the volume.
+            2 * (d.l * d.w + d.l * d.h + d.w * d.h) === d.V
+              ? { html: `(${d.l} × ${d.w}) + ${d.h}`, why: `${d.l} × ${d.w} is the base area. Adding the height does not stack layers; multiply by the height ${d.h}.` }
+              : { html: `2 × (${d.l} × ${d.w}) + 2 × (${d.l} × ${d.h}) + 2 × (${d.w} × ${d.h})`, why: 'That is surface area, the total area of the six faces. Volume is the space inside, l × w × h.' },
             { html: `${d.l} × ${d.w}`, why: `${d.l} × ${d.w} is the area of the base only. Multiply by the height ${d.h} to fill the prism.` },
           ];
       const sh = shuffleOptions(r, opts, 0);

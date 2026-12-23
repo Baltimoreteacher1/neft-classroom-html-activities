@@ -1500,10 +1500,19 @@ body.in-trek .at-top {
   function plural(n, one, many) { return n === 1 ? one : (many || one + 's'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  /** Parse a student-typed number. Accepts "1,200", "$5.65", "3/4", " 7 ". Returns null if invalid. */
+  /** Parse a student-typed number. Accepts "1,200", "$5.65", "3/4", "9 1/2", " 7 ". Returns null if invalid. */
   function parseNum(s) {
     if (s == null) return null;
-    let t = String(s).trim().replace(/[$,\s]/g, '');
+    let t = String(s).trim().replace(/[\u2212\u2013]/g, '-').replace(/[$,]/g, '');
+    // A mixed number keeps its space: "2 1/2" is two and a half, not 21/2.
+    const mixed = t.match(/^(-?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+    if (mixed) {
+      const d = Number(mixed[4]);
+      if (!d) return null;
+      const v = Number(mixed[2]) + Number(mixed[3]) / d;
+      return mixed[1] ? -v : v;
+    }
+    t = t.replace(/\s/g, '');
     if (!t) return null;
     const frac = t.match(/^(-?\d+)\/(\d+)$/);
     if (frac) { const d = Number(frac[2]); if (!d) return null; return Number(frac[1]) / d; }
@@ -6053,7 +6062,7 @@ body.in-trek .at-top {
     const q = improperParts(v);
     return q ? (v < 0 ? '−' : '') + V.frac(q.n, q.d) : dec(v);
   };
-  /** What the shared number parser reads when a student types a mixed number with a space ("-2 3/4" -> -23/4). */
+  /** What is read when a mixed number is typed without its space ("-23/4" for -2 3/4). */
   const typedMixed = (v) => {
     const p = fracParts(v);
     if (!p || !p.n || !p.w) return null;

@@ -542,7 +542,7 @@ a.btn { text-decoration: none; }
   function plural(n, one, many) { return n === 1 ? one : (many || one + 's'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  /** Parse a student-typed number. Accepts "1,200", "$5.65", "3/4", " 7 ". Returns null if invalid. */
+  /** Parse a student-typed number. Accepts "1,200", "$5.65", "3/4", "9 1/2", " 7 ". Returns null if invalid. */
   function parseNum(s) {
     if (s == null) return null;
     let t = String(s).trim().replace(/[\u2212\u2013]/g, '-').replace(/[$,]/g, '');
@@ -2243,7 +2243,8 @@ a.btn { text-decoration: none; }
       };
     }
     const w = r.int(2, 9);
-    const d = r.pick([2, 3, 4, 5, 6, 8]);
+    let d = r.pick([2, 3, 4, 5, 6, 8]);
+    if (w === 2 && d === 2) d = 3; // 2 × 2 and 2 + 2 are both 4
     const flipped = `${d}/1`;
     const stepOne = r.shuffle([`${w}/1`, `1/${w}`, `${w}/${d}`]);
     const stepTwo = r.shuffle([flipped, `1/${d}`, `${d}/${w}`]);
@@ -4047,8 +4048,9 @@ a.btn { text-decoration: none; }
       };
     },
     (r) => {
-      const a = r.int(6, 15),
-        b = r.int(1, 5);
+      const a = r.int(6, 15);
+      let b = r.int(1, 5);
+      if (a - b === 2) b -= 1; // with a difference of 2, "× 2" equals the square
       return {
         words: `the square of the difference of ${a} and ${b}`,
         text: `(${a} − ${b})${U.supText(2)}`,
@@ -4061,7 +4063,7 @@ a.btn { text-decoration: none; }
       };
     },
     (r) => {
-      const a = r.int(2, 9),
+      const a = Math.max(3, r.int(2, 9)), // 2 squared equals 2 × 2
         b = r.int(3, 20);
       return {
         words: `the sum of ${a} squared and ${b}`,
@@ -4092,8 +4094,9 @@ a.btn { text-decoration: none; }
     },
     (r) => {
       const k = r.int(2, 6),
-        a = r.int(3, 9),
-        b = r.int(1, 7);
+        a = r.int(3, 9);
+      let b = r.int(1, 7);
+      if (b === k * a) b -= 1; // a result of 0 makes the reversed subtraction equal
       return {
         words: `${b} less than the product of ${k} and ${a}`,
         text: `${k} × ${a} − ${b}`,
@@ -4106,8 +4109,9 @@ a.btn { text-decoration: none; }
       };
     },
     (r) => {
-      const a = r.int(6, 15),
-        b = r.int(1, 5);
+      const a = r.int(6, 15);
+      let b = r.int(1, 5);
+      if (a - b === 2) b -= 1; // with a difference of 2, squaring or adding 2 equals doubling
       return {
         words: `twice the difference of ${a} and ${b}`,
         text: `2 × (${a} − ${b})`,
@@ -4138,8 +4142,9 @@ a.btn { text-decoration: none; }
   const HARD_PHRASES = [
     (r) => {
       const k = r.int(2, 5),
-        a = r.int(2, 6),
-        b = r.int(2, 9);
+        a = r.int(2, 6);
+      let b = r.int(2, 9);
+      if (b === k * sq(a)) b -= 1; // otherwise (k × a)² + b equals the key
       return {
         words: `the product of ${k} and the sum of ${a} squared and ${b}`,
         text: `${k} × (${a}${U.supText(2)} + ${b})`,
@@ -4185,7 +4190,8 @@ a.btn { text-decoration: none; }
     },
     (r) => {
       const a = r.int(4, 9);
-      const b = 2 * r.int(1, 6) + (sq(a) % 2);
+      let b = 2 * r.int(1, 6) + (sq(a) % 2);
+      if (b === 2 * a - 1) b += 2; // otherwise (a − b)² ÷ 2 equals the key
       return {
         words: `half of the difference of ${a} squared and ${b}`,
         text: `(${a}${U.supText(2)} − ${b}) ÷ 2`,
@@ -5155,8 +5161,8 @@ a.btn { text-decoration: none; }
   G.define('e5_storyCloze', (r, o) => {
     const hard = !!o.hard;
     const name = r.pick(NAMES);
-    const k = r.int(2, 9),
-      f = r.int(1, 12) * (r.chance(0.5) ? 1 : 5);
+    const k = r.int(2, 9);
+    let f = r.int(1, 12) * (r.chance(0.5) ? 1 : 5);
     if (hard) {
       // two items, two variables, plus a one-time fee
       const [A, Bq] = r.pickN(STORE, 2);
@@ -5198,6 +5204,7 @@ a.btn { text-decoration: none; }
     }
     const ctx = r.pick(STORE);
     const v = ctx.v;
+    if (f === k) f += 1; // with price = fee, two choices would read the same
     const exprs = r.shuffle([`${k}${v} + ${f}`, `${f}${v} + ${k}`, `${k + f}${v}`]);
     const varMeans = r.shuffle([`the number of ${ctx.unitPlural}`, `the cost of one ${ctx.item}`, 'the total cost']);
     const constChoices = r.shuffle([String(f), String(k), String(k + f)]);
