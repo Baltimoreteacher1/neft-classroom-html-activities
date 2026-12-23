@@ -350,8 +350,13 @@ export class UniverseGame extends HTMLElement {
     return this.subject.world;
   }
 
+  /**
+   * The level being played. One level can practise several lessons (`lessons`), so a launch from one of them
+   * files its evidence and report under that lesson, not the level's first.
+   */
   get level() {
-    return this.def.levels[this.levelIndex];
+    const l = this.def.levels[this.levelIndex];
+    return l.lessons?.includes(this.lesson) ? { ...l, lesson: this.lesson } : l;
   }
 
   startLevel(index, checkpoint = null) {

@@ -420,4 +420,18 @@ assert.equal(usesInput(rules, fresh(), IN.UP), false);
   assert.match(css, /\n\.frame\{[^}]*overflow:clip/, "the stage cannot be scrolled by focus");
 }
 
+// A level that practises several lessons files its work under the lesson the student launched from.
+{
+  globalThis.HTMLElement ??= class {};
+  const { UniverseGame } = await import("../../math/games/universe/runtime/shell.js");
+  const level = Object.getOwnPropertyDescriptor(UniverseGame.prototype, "level").get;
+  const at = (lesson) => {
+    const levels = [{ id: "the-tip", lesson: "2-1", lessons: ["2-1", "2-2"] }];
+    return level.call({ lesson, levelIndex: 0, def: { levels } }).lesson;
+  };
+  assert.equal(at("2-2"), "2-2", "launched from 2-2, the shared level is 2-2's work");
+  assert.equal(at("2-9"), "2-1", "a lesson the level does not cover changes nothing");
+  assert.equal(at(""), "2-1", "launched from the arcade, the level keeps its own lesson");
+}
+
 console.log("PASS universe runtime: timeline, multiverse, apprentice, evidence, language, layout");
