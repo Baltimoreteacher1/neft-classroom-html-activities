@@ -554,6 +554,9 @@ function homeworkInteractiveDevEntry() {
 
 export default defineConfig({
   root: ".",
+  // The 3D models import three lazily. Unlisted, the dev server discovers it on first use,
+  // re-bundles and reloads the page, which drops the model the reader had just opened.
+  optimizeDeps: { include: ["three", "three/addons/controls/OrbitControls.js"] },
   build: {
     outDir: "dist",
     rollupOptions: {

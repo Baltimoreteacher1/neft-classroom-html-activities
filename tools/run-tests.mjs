@@ -343,7 +343,14 @@ if (skipped.length) {
   console.log(`${skipped.length} SKIPPED (verified nothing): ${skipped.join(", ")}`);
   if (process.env.CI) {
     console.error("CI must not report skipped tests as a pass.");
-    process.exit(1);
+    failed += skipped.length;
   }
 }
-process.exit(failed > 0 ? 1 : 0);
+exitAfterFlush(failed > 0 ? 1 : 0);
+
+/* process.exit() discards output still queued on a pipe. In CI that cut off the summary and the
+ * failing tests' own messages, so drain both streams first. */
+function exitAfterFlush(code) {
+  process.exitCode = code;
+  process.stdout.write("", () => process.stderr.write("", () => process.exit(process.exitCode)));
+}
