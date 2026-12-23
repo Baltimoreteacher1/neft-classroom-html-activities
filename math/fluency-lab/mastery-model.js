@@ -115,6 +115,17 @@ export function itemSignature(text) {
   return hash.toString(36);
 }
 
+// What makes two items different to a learner: the sentence and, on a counting item, the picture it asks about.
+// Every other item is its sentence alone, so signatures saved for those do not change.
+export function itemKey(item) {
+  const question = String(item?.question ?? "");
+  const model = item?.model;
+  if (model?.dots) return `${question} ${JSON.stringify(model.dots)}`;
+  if (model?.type === "counters") return `${question} ${model.layout}:${model.filled}/${model.total}`;
+  return question;
+}
+export const signatureOf = (item) => itemSignature(itemKey(item));
+
 // The new three-dimension fluency rule coexists with the established numeric
 // meter until every practice mode can record strategy and explanation evidence.
 export const REVIEW_GAPS_DAYS = REVIEW_LADDER;

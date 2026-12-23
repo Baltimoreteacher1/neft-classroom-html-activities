@@ -22,7 +22,7 @@ import {
   evidenceFor,
 } from "./mastery-evidence.js";
 import { findSkill, recordAnswer } from "../tutor-engine.js";
-import { itemSignature } from "../mastery-model.js";
+import { signatureOf } from "../mastery-model.js";
 import { validateAnswer } from "../problem-bank.js";
 
 const lang = () => (getLang() === "es" ? "es" : "en");
@@ -146,12 +146,12 @@ function runPlacement(stage, ctx, done) {
           correct,
           independent: true,
           level: q.level,
-          sig: itemSignature(q.problem.question),
+          sig: signatureOf(q.problem),
         });
         if (!correct)
           store.update((s) =>
             recordDiagnosis(s.misconceptions, analysis, {
-              sig: itemSignature(q.problem.question),
+              sig: signatureOf(q.problem),
               skillKey: q.key,
             }),
           );

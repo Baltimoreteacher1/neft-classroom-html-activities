@@ -3,7 +3,7 @@ import { cleanResponse } from "./response-check.js";
 import { sanitizeAbility, updateAbility } from "./ability.js";
 import { isTier, levelToTier, tierToLevel } from "./difficulty-levels.js";
 import { sanitizeRescues } from "./rescue-history.js";
-import { REVIEW_LADDER, ladderIndex, masteryScore, masteryState, nextInterval, normalizeMasteryEvent } from "./mastery-model.js";
+import { REVIEW_LADDER, itemKey, ladderIndex, masteryScore, masteryState, nextInterval, normalizeMasteryEvent } from "./mastery-model.js";
 import { classifyMistake, isKnownMistakeCategory, likelyMistake } from "./mistake-notes.js";
 import { ALL_SKILLS, GENERATOR_PARTS, baseGenerator, generateProblem, getGrade, opsOf, resolveOp, seededRandom } from "./problem-bank.js";
 import { storyFor } from "./story-problems.js";
@@ -395,9 +395,20 @@ export function markExampleViewed(tutor, skill) {
   if (recent?.length) recent[recent.length - 1].ex = 1;
 }
 
+// A counting question cannot be answered without its picture, so the picture is saved with a missed one.
+function countingPicture(model) {
+  const caption = String(model?.caption || "").slice(0, 200);
+  if (model?.type === "dotpattern" && Array.isArray(model.dots))
+    return { type: "dotpattern", dots: model.dots.slice(0, 30).map((dot) => [Number(dot?.[0]) || 0, Number(dot?.[1]) || 0]), pattern: String(model.pattern || "").slice(0, 40), caption };
+  if (model?.type !== "counters") return null;
+  const count = (value) => Math.min(120, Math.max(0, Math.round(Number(value) || 0)));
+  return { type: "counters", kind: String(model.kind || "").slice(0, 30), layout: String(model.layout || "").slice(0, 20),
+    total: count(model.total), filled: count(model.filled), target: count(model.target), shown: count(model.shown), caption };
+}
+
 export function rememberMistake(tutor, skill, item, submitted, now = Date.now()) {
   const key = skillKey(skill);
-  const existing = tutor.mistakes.find((entry) => entry.key === key && entry.question === item.question && !entry.resolvedAt);
+  const existing = tutor.mistakes.find((entry) => entry.key === key && itemKey(entry.original || entry) === itemKey(item) && !entry.resolvedAt);
   if (existing) return;
   const original = {
     question: String(item.question || "").slice(0, 500),
@@ -406,6 +417,7 @@ export function rememberMistake(tutor, skill, item, submitted, now = Date.now())
     ...(typeof item.unit === "string" ? { unit: item.unit.slice(0, 40) } : {}),
     ...(Array.isArray(item.choices) ? { choices: item.choices.slice(0, 12).map((choice) => String(choice).slice(0, 120)) } : {}),
     ...(cleanResponse(item.response) ? { response: cleanResponse(item.response) } : {}),
+    ...(countingPicture(item.model) ? { model: countingPicture(item.model) } : {}),
   };
   const category = classifyMistake(item, submitted);
   tutor.mistakes.unshift({ id: `${now}-${tutor.mistakes.length}`, key, question: item.question,
@@ -635,7 +647,7 @@ export function sanitizeTutor(value) {
     studentInput: String(entry.studentInput || entry.submitted || "").slice(0, 120),
     expectedAnswer: String(entry.expectedAnswer || entry.original?.answers?.[0] || "").slice(0, 120),
     original: entry.original && typeof entry.original === "object" && typeof entry.original.question === "string" && entry.original.question.length <= 500 && Array.isArray(entry.original.answers) && entry.original.answers.length > 0
-      ? { question: entry.original.question, answers: entry.original.answers.slice(0, 8).map((answer) => String(answer).slice(0, 120)), kind: String(entry.original.kind || "number").slice(0, 30), ...(typeof entry.original.unit === "string" ? { unit: entry.original.unit.slice(0, 40) } : {}), ...(Array.isArray(entry.original.choices) ? { choices: entry.original.choices.slice(0, 12).map((choice) => String(choice).slice(0, 120)) } : {}), ...(cleanResponse(entry.original.response) ? { response: cleanResponse(entry.original.response) } : {}) }
+      ? { question: entry.original.question, answers: entry.original.answers.slice(0, 8).map((answer) => String(answer).slice(0, 120)), kind: String(entry.original.kind || "number").slice(0, 30), ...(typeof entry.original.unit === "string" ? { unit: entry.original.unit.slice(0, 40) } : {}), ...(Array.isArray(entry.original.choices) ? { choices: entry.original.choices.slice(0, 12).map((choice) => String(choice).slice(0, 120)) } : {}), ...(cleanResponse(entry.original.response) ? { response: cleanResponse(entry.original.response) } : {}), ...(countingPicture(entry.original.model) ? { model: countingPicture(entry.original.model) } : {}) }
       : null,
     at: Number(entry.at) || 0, resolvedAt: Number(entry.resolvedAt) || null,
   }));

@@ -10,7 +10,7 @@ import {
 } from "./problem-bank.js";
 import { FEEDBACK_PHASES, feedbackView, nextPhase } from "./feedback-machine.js";
 import { paintActions, paintFeedback } from "./feedback-panel.js";
-import { itemSignature, masterySummary, recordMasteryEvent, recordMasteryReflection } from "./mastery-model.js";
+import { itemKey, itemSignature, signatureOf, masterySummary, recordMasteryEvent, recordMasteryReflection } from "./mastery-model.js";
 import { adaptiveProblem, dailyPlan, emptyTutor, evidence, feedbackFor, findSkill, localDay, missionPlan, prerequisites, prerequisiteGraph, recommendations, markExampleViewed, recordAnswer, rememberMistake, sanitizeTutor, skillForItem, skillKey as tutorSkillKey } from "./tutor-engine.js";
 import { checkupPlan, checkupSummary, recordCheckupAnswer } from "./placement.js";
 import { adaptiveItem, builtAnswerItem } from "./adaptive-item.js"; // fl4:adaptive
@@ -1224,9 +1224,9 @@ function nextProblem(restoredItem = null, publisherSnapshot = null) {
       // About one problem in four is a story version of the same numbers, never in the checkup. A built answer keeps its own stem.
       if (!built && (state.session.storyMode || queueEntry?.transfer)) state.item = storyFor(state.item, state.session.rng, skill) || state.item;
       else if (!built && state.session.mode !== "diagnostic" && level >= 1 && state.session.rng() < 0.25) state.item = storyFor(state.item, state.session.rng) || state.item;
-      if (!state.recentQuestions.includes(state.item.question)) break;
+      if (!state.recentQuestions.includes(itemKey(state.item))) break;
     }
-    state.recentQuestions = [...state.recentQuestions, state.item.question].slice(-8);
+    state.recentQuestions = [...state.recentQuestions, itemKey(state.item)].slice(-8);
   }
   state.item.skill = skill;
   if (!state.item.isIsomorphicSibling) siblingSequence = 0;
@@ -7651,7 +7651,7 @@ function submitAnswer(value) {
     );
     const nudge = missNudge(state.item, value);
     const anchor = pubRule?.conceptualAnchor ? ` ${pubRule.conceptualAnchor}` : "";
-    const diagnostic = state.tutor.mistakes.find((entry) => entry.key === tutorSkillKey(state.item.skill) && entry.question === state.item.question && !entry.resolvedAt);
+    const diagnostic = state.tutor.mistakes.find((entry) => entry.key === tutorSkillKey(state.item.skill) && itemKey(entry.original || entry) === itemKey(state.item) && !entry.resolvedAt);
     if (diagnostic?.misconceptionCode) {
       const label = mistakeCategoryLabel(diagnostic.misconceptionCode);
       if (label) showFeedback("Let’s check the idea", `${label}. ${nudge}${anchor}`, "try", "incorrect", sendFeedback("wrong"));
@@ -7762,7 +7762,7 @@ function finalizeProblem(correct, { unsure = false } = {}) {
         tier: state.item.tier, // fl4:adaptive
         strategyTags,
         viewedExample: state.exampleViewed,
-        sig: itemSignature(state.item.question),
+        sig: signatureOf(state.item),
         responseMs: state.firstResponseMs,
         // Practice is untimed. This is a descriptive first-response sample, never a speed score.
         calm: true,
@@ -8549,7 +8549,7 @@ function openHubView(view) {
 function noteMisconception(item, value) {
   try {
     const analysis = analyzeResponse({ skill: item.skill, question: item.question, answers: item.answers || [], response: value });
-    e8Store.update((s) => recordDiagnosis(s.misconceptions, analysis, { sig: itemSignature(item.question), skillKey: tutorSkillKey(item.skill) }));
+    e8Store.update((s) => recordDiagnosis(s.misconceptions, analysis, { sig: signatureOf(item), skillKey: tutorSkillKey(item.skill) }));
   } catch {
     /* evidence is optional; practice must never break */
   }
@@ -9169,7 +9169,7 @@ function startRepairEntry(id) {
   }
   const seed = (Date.now() + [...String(entry.id)].reduce((sum, char) => sum + char.charCodeAt(0), 0)) >>> 0;
   let freshProblem = adaptiveProblem(skill, seededRandom(seed), 0);
-  for (let attempt = 1; attempt <= 40 && freshProblem.question === entry.question; attempt += 1)
+  for (let attempt = 1; attempt <= 40 && itemKey(freshProblem) === itemKey(entry.original || entry); attempt += 1)
     freshProblem = adaptiveProblem(skill, seededRandom((seed + attempt * 104729) >>> 0), 0);
   entry.repairStatus = "in-progress";
   saveProgress();
@@ -10114,7 +10114,7 @@ function clearCRAVisualBridge() {
 
 function updateLeitnerBox(item, isFluent) {
   if (!item || !item.question) return 1;
-  const key = `ewl_leitner_${item.skill?.id || "skill"}_${item.question}`;
+  const key = `ewl_leitner_${item.skill?.id || "skill"}_${itemKey(item)}`;
   let currentBox = 1;
   try {
     currentBox = Number(window.localStorage.getItem(key)) || 1;

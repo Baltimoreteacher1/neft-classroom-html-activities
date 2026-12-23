@@ -9,7 +9,7 @@
 // facts) and a plain-language `reason` built from the numbers in the item. `confidence` is "high" when the numbers
 // leave one explanation and "check" when others remain possible; a teacher should read "check" as a prompt to ask.
 import { t } from "../i18n.js";
-import { itemSignature } from "../mastery-model.js";
+import { signatureOf } from "../mastery-model.js";
 import { classifyMistake, mistakeCategoryLabel } from "../mistake-notes.js";
 import { skillKey } from "../tutor-engine.js";
 
@@ -860,7 +860,7 @@ const median = (values) => {
 // What the learner's own record says about this skill and this exact problem.
 function history(item, ctx) {
   const recent = Array.isArray(ctx.record?.recent) ? ctx.record.recent : [];
-  const sig = itemSignature(item.question);
+  const sig = signatureOf(item);
   const independent = recent.filter((entry) => entry.independent);
   const correct = independent.filter((entry) => entry.correct).length;
   const known =

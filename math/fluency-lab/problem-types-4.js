@@ -10,6 +10,7 @@
 // plus { level, type, questionEs, model?: { graphic, config }, meta }. meta holds what an independent checker needs.
 // `avoid` is a list of itemKey()s already shown in the run; a variant is redrawn until it is new.
 // null means "no variant for this skill, level or type": callers fall back to adaptiveProblem.
+import { itemKey } from "./mastery-model.js";
 import { FAMILIES } from "./problem-types/families.js";
 import { errorAnalysisDraft } from "./problem-types/error-analysis.js";
 import { finish } from "./problem-types/kit.js";
@@ -75,9 +76,7 @@ function chooseType(types, level, rng) {
 export const lastError = { message: "" };
 const clampLevel = (level) => Math.min(5, Math.max(1, Math.round(Number(level) || 3)));
 
-/** What makes two items different to a learner: the sentence and, on a counting item, the picture it asks about. */
-export const itemKey = (item) =>
-  item.model?.dots ? `${item.question} ${JSON.stringify(item.model.dots)}` : item.question;
+export { itemKey };
 
 export function generateVariant(skill, rng, options = {}) {
   const entry = INDEX.get(skillKey(skill));
