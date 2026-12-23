@@ -6,6 +6,10 @@ import { line, rect, rows, svg, table, text } from './lens-kit.mjs';
 import { fmt, statistics } from './math.mjs';
 import { rel } from './models/util.mjs';
 
+/** "2 units", "1 unit", "3/4 unit": the English and Spanish wording for an amount of num/den units. */
+const units = (shown, num, den) =>
+  num > den ? [`${shown} units`, `${shown} unidades`] : [`${shown} unit`, num === den ? `${shown} unidad` : `${shown} de unidad`];
+
 const n = (x) => fmt(x).replace('-', '−');
 const point = (x, y) => `(${n(x)}, ${n(y)})`;
 const SIGN = { '>=': '≥', '>': '>', '<=': '≤', '<': '<' };
@@ -24,9 +28,9 @@ const jumpLens = (noun) => ({
     for (let i = 0; i < j.full; i++) body += arc(i * size, (i + 1) * size, '#1FA6A2') + (j.full <= 12 ? text(sx((i + 0.5) * size), 50, i + 1) : '');
     if (!j.exact) body += arc(j.full * size, supply, '#a84820', true);
     return svg(body, t(`Number line from 0 to ${j.supply} with ${j.full} full jumps of ${j.jump}`, `Recta numérica de 0 a ${j.supply} con ${j.full} saltos completos de ${j.jump}`), 128, 320)
-      + rows([t(`Each jump is ${j.jump} unit. Full jumps: ${j.full}. They reach ${j.reached}.`, `Cada salto mide ${j.jump} de unidad. Saltos completos: ${j.full}. Llegan a ${j.reached}.`),
+      + rows([t(`Each jump is ${units(j.jump, num, den)[0]}. Full jumps: ${j.full}. They reach ${j.reached}.`, `Cada salto mide ${units(j.jump, num, den)[1]}. Saltos completos: ${j.full}. Llegan a ${j.reached}.`),
         j.exact ? t(`They land exactly on ${j.supply}, so ${j.supply} ÷ ${j.jump} = ${j.quotient}.`, `Caen exactamente en ${j.supply}, así que ${j.supply} ÷ ${j.jump} = ${j.quotient}.`)
-          : t(`Left over: ${j.leftUnits} unit. That is ${j.leftOfJump} of a jump, so ${j.supply} ÷ ${j.jump} = ${j.quotient}.`, `Sobra ${j.leftUnits} de unidad. Eso es ${j.leftOfJump} de un salto, así que ${j.supply} ÷ ${j.jump} = ${j.quotient}.`)]);
+          : t(`Left over: ${units(j.leftUnits, j.leftOver, 1)[0]}. That is ${j.leftOfJump} of a jump, so ${j.supply} ÷ ${j.jump} = ${j.quotient}.`, `Sobra ${units(j.leftUnits, j.leftOver, 1)[1]}. Eso es ${j.leftOfJump} de un salto, así que ${j.supply} ÷ ${j.jump} = ${j.quotient}.`)]);
   },
 });
 

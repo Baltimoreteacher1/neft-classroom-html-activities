@@ -255,7 +255,7 @@ export function investigate(ctx, host) {
     lens: true,
     lang: () => state.lang,
   });
-  if (bridge) bridgeCtl = mountBridge(host.querySelector('.studio-stage'), { bridge, getValues: () => invModel.values, apply: (v) => invModel.set(full(v)), record: (e) => recorder.add(e), lang: () => state.lang });
+  if (bridge) bridgeCtl = mountBridge(host.querySelector('.studio-stage'), { bridge, getValues: () => invModel.values, hidden: () => invModel.offDefault, apply: (v) => invModel.set(full(v)), record: (e) => recorder.add(e), lang: () => state.lang });
   const mission = unitMission(lab);
   if (mission) { const slot = document.createElement('div'); host.querySelector('.studio-stage').append(slot); mission.mount(slot, lab, state, save); }
   bindNotes(host);

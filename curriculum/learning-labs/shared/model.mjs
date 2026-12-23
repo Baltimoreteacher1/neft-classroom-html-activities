@@ -5,10 +5,14 @@ import { play } from './sound.mjs';
 import { esLabel } from './labels-es.mjs';
 import { esc, line, text, rect, dot, svg } from './models/draw.mjs';
 import { registered } from './models/index.mjs';
+import { rel } from './models/util.mjs';
 import { drawsQuantity, quantityPicture } from './rate-pictures.mjs';
 import { describe, exponentModel } from '../../../shared/motion/exponent-copies.mjs';
 import { renderExponent } from '../../../shared/motion/exponent-copies-render.mjs';
 import { enterLatest } from '../../../shared/motion/exponent-copies-motion.mjs';
+
+/** A number as the picture prints it: rounding is marked, so a rounded value is never shown as exact. */
+const approx = (n) => (rel(n) === '≈' ? '≈ ' : '') + fmt(n);
 export { esc };
 
 /** A power as what it means (shared/motion): `base` copies of the block before, step by step, then the expanded form, the notation
@@ -16,7 +20,7 @@ export { esc };
 function powerPicture(a, b, c, result, lang, width) {
   const m = exponentModel(a, b), r = renderExponent(m, { lang, compact: true, width });
   let body = `<desc>${esc(describe(m, lang))}</desc>${r.body}`, height = r.height;
-  if (c) { body += text(width / 2, height + 18, `${lang === 'es' ? 'Luego suma' : 'Then add'} ${c}: ${fmt(a ** b)} + ${c} = ${fmt(result.value)}`); height += 30; }
+  if (c) { body += text(width / 2, height + 18, `${lang === 'es' ? 'Luego suma' : 'Then add'} ${c}: ${fmt(a ** b)} + ${c} = ${approx(result.value)}`); height += 30; }
   return svg(body, `${result.equation}. ${result.note}`, `0 0 ${width} ${height}`);
 }
 
@@ -82,7 +86,7 @@ export function visual(model, values, result, lang = 'en', width = 400) {
     // The Unit 1 budget lab (see drawsQuantity).
     body += rect(45, 55, 210, 115, 'shape-light') + text(150, 118, `$${a.toFixed(2)} each`) + text(300, 120, '×');
     body += rect(345, 55, 210, 115, 'shape-light') + text(450, 118, `${b}`);
-    body += text(300, 230, `${result.label}: ${fmt(result.value)} ${result.unit}`) + line(150, 180, 300, 202) + line(450, 180, 300, 202);
+    body += text(300, 230, `${result.label}: ${approx(result.value)} ${result.unit}`) + line(150, 180, 300, 202) + line(450, 180, 300, 202);
   } else if (k === 'ratio') {
     body += text(40, 55, model.mode === 'compare' ? 'Color' : 'Juice', 'start');
     body += text(40, 170, model.mode === 'compare' ? 'White' : 'Water', 'start');
@@ -107,18 +111,18 @@ export function visual(model, values, result, lang = 'en', width = 400) {
       body += grids === 2 ? text(x, 215, `Whole ${g + 1}`) + text(x, 241, shaded) : text(x, 255, `Whole 1: ${shaded}`);
     }
     body += text(493, 85, grids === 2 && a > 100 ? `${fmt(a)} hundredths` : `${fmt(a)} out of 100`) + text(493, 132, `${fmt(a / 100)}`) + text(493, 179, `${fmt(a)}%`);
-    body += text(300, 288, `${result.label}: ${fmt(result.value)}`);
+    body += text(300, 288, `${result.label}: ${approx(result.value)}`);
   } else if (k === 'area') {
     if (model.mode === 'polygon') {
       const points = Array.from({ length: a }, (_, i) => [300 + 105 * Math.cos(i * 2 * Math.PI / a - Math.PI / 2), 135 + 105 * Math.sin(i * 2 * Math.PI / a - Math.PI / 2)]);
       body += `<polygon points="${points.map(p => p.join(',')).join(' ')}" class="shape-light"/>`;
       points.forEach(p => { body += line(300, 135, ...p); });
-      body += text(300, 271, `${a} congruent triangles · side ${b} · apothem ≈ ${fmt(result.apothem)}`);
+      body += text(300, 271, `${a} congruent triangles · side ${b} · apothem ${rel(result.apothem)} ${fmt(result.apothem)}`);
     } else if (model.mode === 'parallelogram') {
       const baseScale = 360 / Math.max(a + c, 12), width = a * baseScale, shift = c * baseScale, height = b * 16, x = 90, bottom = 235;
       body += `<polygon points="${x},${bottom} ${x+width},${bottom} ${x+width+shift},${bottom-height} ${x+shift},${bottom-height}" class="shape-light"/>`;
       body += line(x + shift, bottom, x + shift, bottom - height, 'dashed');
-      body += text(x + shift + 38, bottom - height / 2, `h = ${b}`) + text(x + width / 2, bottom + 22, `Base ${a}`) + text(x + width + shift - 20, bottom - height / 2 - 12, `Side ${fmt(result.slantedSide)}`);
+      body += text(x + shift + 38, bottom - height / 2, `h = ${b}`) + text(x + width / 2, bottom + 22, `Base ${a}`) + text(x + width + shift - 20, bottom - height / 2 - 12, `Side ${approx(result.slantedSide)}`);
     } else {
       const baseScale = 360 / Math.max(a, b, 12), h = (model.mode === 'trapezoid' ? c : b) * 16;
       if (model.mode === 'trapezoid') body += `<polygon points="${300-a*baseScale/2},235 ${300+a*baseScale/2},235 ${300+b*baseScale/2},${235-h} ${300-b*baseScale/2},${235-h}" class="shape-light"/>`;
@@ -158,7 +162,7 @@ export function visual(model, values, result, lang = 'en', width = 400) {
       body += rect(50, 20 + i * size, supplyWidth * Math.min(1, a - i), size - 5, 'shape');
       for (let j = 1; j < c; j++) body += line(50 + j * supplyWidth / c, 20 + i * size, 50 + j * supplyWidth / c, 20 + i * size + size - 5);
     }
-    body += text(300, 273, `Each full strip = 1 unit, divided into ${c} equal parts`) + text(300, 296, `A ${portionNoun(model.mode)} uses ${b} of those parts (${fmt(portion)} units).`);
+    body += text(300, 273, `Each full strip = 1 unit, divided into ${c} equal parts`) + text(300, 296, `A ${portionNoun(model.mode)} uses ${b} of those parts (${approx(portion)} units).`);
   } else if (['expression', 'factors'].includes(k)) {
     if (k === 'factors') {
       body += text(300, 57, `Factors of ${a}: ${result.first.join(', ')}`) + text(300, 112, `Factors of ${b}: ${result.second.join(', ')}`);
@@ -188,7 +192,7 @@ export function visual(model, values, result, lang = 'en', width = 400) {
   } else if (k === 'balance') {
     const tilt = Math.max(-30, Math.min(30, result.value * 3));
     body += `<polygon points="300,145 265,255 335,255" class="shape-light"/>` + line(125, 145 + tilt, 475, 145 - tilt, 'heavy');
-    body += rect(60, 50 + tilt, 160, 80, 'shape-light') + text(140, 98 + tilt, `${model.mode === 'add' ? `${c} + ${a}` : `${a} × ${c}`} = ${fmt(result.lhs)}`);
+    body += rect(60, 50 + tilt, 160, 80, 'shape-light') + text(140, 98 + tilt, `${model.mode === 'add' ? `${c} + ${a}` : `${a} × ${c}`} = ${approx(result.lhs)}`);
     body += rect(380, 50 - tilt, 160, 80, 'shape-light') + text(460, 98 - tilt, `${b}`) + text(300, 290, result.value === 0 ? 'Balanced: this value solves the equation.' : 'Test another x to make both sides equal.');
   }
   return svg(body, `${result.equation}. ${result.note}`, k === 'coordinates' ? '135 -8 330 305' : model.mode === 'histogram' ? '0 0 600 340' : '0 0 600 300');
@@ -334,7 +338,7 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
   });
   update();
   return {
-    get values() { return [...values]; }, get valid() { return valid; }, result: () => evaluate(model, values, { symbol, shape }),
+    get values() { return [...values]; }, get valid() { return valid; }, get offDefault() { return offDefault(); }, result: () => evaluate(model, values, { symbol, shape }),
     /** Put the model at these values (the Bridge and the Experiment Recorder restore settings this way). */
     set(next) { values = [...next]; valid = true; host.querySelectorAll('[data-control]').forEach((el) => { el.value = values[Number(el.dataset.control)]; }); host.querySelector('.model-error').textContent = ''; update(); },
     /** Forward check/misconception outcomes into the Rive visual companion without changing math truth. */

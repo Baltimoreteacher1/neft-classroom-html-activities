@@ -93,6 +93,8 @@ export function mountLabSupports({ after, panel, tab, lang }) {
     button.setAttribute('aria-pressed', String(queue.reading));
     bench.textContent = es() ? 'Math Workbench (pestaña nueva)' : 'Math Workbench (new tab)';
     bench.hidden = !WORKBENCH_TABS.includes(tab());
+    // Spanish labels are read with Spanish pronunciation.
+    for (const element of [button, bench, note]) element.lang = es() ? 'es' : 'en';
     const text = {
       none: es() ? 'Este dispositivo no tiene una voz guardada para leer en voz alta.' : 'This device has no saved voice for reading aloud.',
       some: es() ? 'Algunas líneas se omiten: falta una voz guardada para ese idioma.' : 'Some lines are skipped: no saved voice for that language.',

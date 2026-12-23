@@ -162,7 +162,7 @@ export function jumps(supply, num, den) {
   return {
     full, exact: left === 0,
     supply: mixed(halves, 2), jump: mixed(num, den), reached: mixed(full * num, den),
-    leftUnits: mixed(left, 2 * den), leftOfJump: mixed(left, 2 * num), quotient: mixed(halves * den, 2 * num),
+    leftUnits: mixed(left, 2 * den), leftOver: left / (2 * den), leftOfJump: mixed(left, 2 * num), quotient: mixed(halves * den, 2 * num),
   };
 }
 

@@ -192,3 +192,18 @@ assert.equal(M.mixed(10, 2), "5");
   assert.match(out("percent:discount", [33, 47], { second: 15 }), /≈ \$26\.77/);
 }
 console.log("learning-labs-sync: second pictures agree with the readouts");
+
+// The main picture marks rounding the same way: a rounded value is never printed as exact.
+{
+  const { visual } = await import("../curriculum/learning-labs/shared/model.mjs");
+  const picture = (key, values) => {
+    const model = blueprints.find((x) => `${x.model.kind}:${x.model.mode}` === key)?.model;
+    assert.ok(model, `no lab uses ${key}`);
+    return visual(model, values, evaluate(model, values, {}));
+  };
+  assert.match(picture("area:polygon", [4, 6, 0]), /apothem = 3</, "a square's apothem is exact");
+  assert.match(picture("area:polygon", [5, 6, 0]), /apothem ≈ 4\.1291</);
+  assert.match(picture("fraction:field", [4.5, 2, 3]), /\(≈ 0\.6667 units\)/);
+  assert.match(picture("percent:whole", [30, 50]), /Recovered whole: ≈ 166\.6667</);
+}
+console.log("learning-labs-sync: picture labels mark rounded values");
