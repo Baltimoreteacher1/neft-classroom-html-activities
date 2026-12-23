@@ -110,7 +110,15 @@ export function offerMotion(container, { lang = "en", onEnable } = {}) {
     chip.remove();
     onEnable?.();
   });
-  chip.append(pick(PROMPT.note, document.createElement("span")), button);
+  // The chip sits over the view, so it can be closed without changing the motion setting.
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "×";
+  close.setAttribute("aria-label", lang === "es" ? "Cerrar" : "Close");
+  close.style.cssText =
+    "min-width:36px;min-height:36px;border:0;border-radius:999px;background:transparent;color:#eef7ff;font:700 1.2rem system-ui,sans-serif;cursor:pointer";
+  close.addEventListener("click", () => chip.remove());
+  chip.append(pick(PROMPT.note, document.createElement("span")), button, close);
   if (getComputedStyle(container).position === "static") container.style.position = "relative";
   container.append(chip);
   return chip;

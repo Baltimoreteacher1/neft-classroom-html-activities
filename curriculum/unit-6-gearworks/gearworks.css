@@ -1813,6 +1813,7 @@ sup {
 
 .world-screen {
   position: relative;
+  container-type: inline-size;
   display: grid;
   place-items: center;
   background: radial-gradient(120% 90% at 50% 20%, #13294d, #04081a);
@@ -1821,7 +1822,7 @@ sup {
 
 #world-canvas {
   width: 100%;
-  height: clamp(320px, 70vh, 680px);
+  height: min(clamp(320px, 70vh, 680px), 96cqi);
   display: block;
 }
 
