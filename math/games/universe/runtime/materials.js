@@ -9,7 +9,6 @@
 //   });
 //   put(ctx, shelf, x, y);
 
-import { relieve } from "./relief.js";
 import { sheet } from "./surface.js";
 import { alpha, darken, lighten, mix } from "./palette.js";
 
@@ -307,7 +306,6 @@ export function paint(g, kind, trace, x, y, w, h, o = {}) {
     g.fillStyle = c;
     g.fillRect(x, y, w, h);
     surface(g, kind, x, y, w, h, tone, r, o);
-    relieve(g, kind, x, y, w, h);
   }
   // Edge light: bright where the key light catches, dark where it cannot reach.
   const e = g.createLinearGradient(x, y, x + Math.min(w, h * 2), y + h);
