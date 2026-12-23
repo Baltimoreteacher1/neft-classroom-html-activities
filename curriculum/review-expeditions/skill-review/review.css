@@ -1,0 +1,211 @@
+/* Skill Review on a unit review page. Colors and type come from the page's tokens. */
+.sr-bar {
+  display: flex;
+  justify-content: center;
+  padding: 8px 12px;
+}
+.sr-bar[hidden],
+.sr[hidden] {
+  display: none;
+}
+.sr-bar .btn {
+  text-decoration: none;
+}
+body.sr-open #app {
+  display: none;
+}
+.sr {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 14px 12px 40px;
+}
+.sr-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sr-card {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 16px;
+  border-top: 5px solid var(--teal);
+  box-shadow: var(--shadow-sm);
+  padding: clamp(16px, 3vw, 28px);
+}
+.sr-card h1 {
+  font-size: 1.6rem;
+  color: var(--navy);
+}
+.sr-card h2 {
+  font-size: 1.3rem;
+  color: var(--navy);
+}
+.sr h1[data-focus]:focus {
+  box-shadow: none;
+}
+.sr-paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  border: 0;
+  margin: 0 0 14px;
+  padding: 0;
+}
+.sr-paths legend,
+.sr-feel legend {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.sr-path {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+}
+.sr-path input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--teal-btn);
+}
+.sr-path:has(input:checked) {
+  border-color: var(--teal-btn);
+  background: var(--teal-soft);
+}
+.sr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sr-lessons {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sr-lesson {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+}
+.sr-lesson h3 {
+  color: var(--navy);
+}
+.sr-status {
+  border-left: 4px solid var(--amber);
+  padding-left: 10px;
+  font-weight: 600;
+}
+.sr-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 6px 0 0;
+}
+.sr-links a,
+.sr-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--navy);
+  font-weight: 700;
+}
+.sr-hide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sr-next li,
+.sr-results li {
+  margin-bottom: 12px;
+}
+.sr-next .btn,
+.sr-results .btn {
+  display: flex;
+  width: fit-content;
+  margin-top: 8px;
+}
+.sr-ideas {
+  margin: 10px 0 14px;
+}
+.sr summary {
+  display: list-item;
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--navy);
+}
+.sr-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.sr-key article {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 0;
+  overflow-x: auto;
+}
+.sr .worked {
+  margin: 0 0 12px;
+}
+.sr > * {
+  min-width: 0;
+}
+.sr .q-prompt,
+.sr .worked-q,
+.sr .worked-s,
+.sr .sr-results details {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.sr .q-card {
+  width: 100%;
+}
+.sr .q-feedback .btn {
+  margin-top: 8px;
+}
+.sr-note {
+  background: var(--warn-soft);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.sr-feel {
+  border: 0;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.sr-feel label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-right: 18px;
+}
+.sr-feel input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--teal-btn);
+}
+.sr textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0 10px;
+  padding: 10px;
+  font: inherit;
+  border: 2px solid var(--line-strong);
+  border-radius: 10px;
+}
