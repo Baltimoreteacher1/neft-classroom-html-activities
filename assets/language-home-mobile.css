@@ -1,0 +1,66 @@
+/* The Language Page home uses the full card width for reading on phones. */
+@media screen and (max-width: 640px) {
+  body:has(.lpa) .lab-top .lab-wordmark:not(#language-home-mobile) {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+  body:has(.lpa) .lab-top .lab-wordmark strong {
+    font-size: 1rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+  body:has(.lpa) .lab-top .lab-wordmark small {
+    display: none;
+  }
+  body:has(.lpa) .lpa-head h1 {
+    max-inline-size: 100%;
+    font-size: clamp(1.9rem, 7.6vw, 2.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    overflow-wrap: break-word;
+  }
+  body:has(.lpa) .lpa-lead {
+    max-inline-size: 42ch;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  body:has(.lpa) .lpa .lpa-door:not(#language-home-mobile) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  body:has(.lpa) .lpa-door-art {
+    display: none;
+  }
+  body:has(.lpa) .lpa-door-text {
+    min-inline-size: 0;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 1rem 0.5rem 1rem 1rem;
+  }
+  body:has(.lpa) .lpa-door-text strong {
+    font-size: 1.3rem;
+    line-height: 1.25;
+    letter-spacing: normal;
+  }
+  body:has(.lpa) .lpa-door-text > span {
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  body:has(.lpa) .lpa-door-text > span:first-child:not(:last-child) {
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  body:has(.lpa) .lpa-door-go {
+    position: static;
+    margin-inline-end: 0.75rem;
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+}

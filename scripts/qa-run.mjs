@@ -2344,7 +2344,7 @@ const COVERAGE = [
   // hub structure, syntax, and tests reading these files cover their changes.
   // The browser audit is run against a local server with tools/site-mobile-audit.mjs.
   [
-    /^(assets\/(?:grade6-editorial|mobile-access)\.css|card-builder\/styles\.css|(?:family-jeopardy|misconception-museum|sports-analytics)\/index\.html|tools\/site-mobile-audit\.mjs)$/,
+    /^(assets\/(?:grade6-editorial|mobile-access|language-home-mobile)\.css|card-builder\/styles\.css|(?:family-jeopardy|misconception-museum|sports-analytics)\/index\.html|tools\/site-mobile-audit\.mjs)$/,
     ["test", "validate:static", "validate:hub", "validate:js-syntax", "check"],
   ],
   // Family app (family-app/**): a static PWA shell. Its behaviour is pinned by

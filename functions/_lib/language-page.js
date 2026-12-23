@@ -620,11 +620,17 @@ function brandHtml(html, pathname) {
   const canonicalPath = pathname === LAB_BASE || pathname === `${LAB_BASE}/` ? "/" : pathname;
   // The home route gets the full picker (tools/sync-access-shell.mjs): the page without JavaScript, and what the shell's
   // script copies in before any module loads. Every other route keeps the shell as it is.
-  if (canonicalPath === "/")
-    html = html.replace(
-      HOME_PICKER_MARK,
-      `<noscript><style>#app>.boot{display:none}#app{visibility:visible}</style></noscript><noscript id="labHomeNoJs">${HOME_PICKER}</noscript><noscript>${HOME_SUBJECTS}</noscript>${HOME_PICKER_MARK}`,
-    );
+  if (canonicalPath === "/") {
+    html = html
+      .replace(
+        HOME_PICKER_MARK,
+        `<noscript><style>#app>.boot{display:none}#app{visibility:visible}</style></noscript><noscript id="labHomeNoJs">${HOME_PICKER}</noscript><noscript>${HOME_SUBJECTS}</noscript>${HOME_PICKER_MARK}`,
+      )
+      .replace(
+        "</head>",
+        `<link rel="stylesheet" href="/assets/language-home-mobile.css?v=0546f6fb" />\n</head>`,
+      );
+  }
   const canonical = `https://${LANGUAGE_PAGE_HOST}${canonicalPath}`;
   const titled = hubTitle(html)
     .replace(
