@@ -185,10 +185,6 @@ function copyStandaloneHtml() {
       }
       mkdirSync(dirname(fluencySharedDest), { recursive: true });
       cpSync(fluencySharedSource, fluencySharedDest);
-      // Math Studio's repair step imports the misconception interventions (a module with no imports).
-      const interventions = "engine/core/misconception-interventions.js";
-      mkdirSync(dirname(resolve(__dirname, "dist", interventions)), { recursive: true });
-      cpSync(resolve(__dirname, interventions), resolve(__dirname, "dist", interventions));
       // lessons/ is skipped above (its index.html files are Rollup entries), but
       // the generated guided-notes are plain static HTML that must be copied.
       const lessonsDir = resolve(__dirname, "lessons");
@@ -580,6 +576,8 @@ export default defineConfig({
         "published-qr-mini": resolve(__dirname, "engine/core/qr-mini.js"),
         // The algebra checker, imported by Family Math Studio (and other pages) at its source path.
         "published-algebra": resolve(__dirname, "engine/core/algebra/index.js"),
+        // Math Studio's repair step imports these at their source path.
+        "published-interventions": resolve(__dirname, "engine/core/misconception-interventions.js"),
         // Small Group Level 3 (assets/level3/checker.js) and the Almost-Right Lab import these at their source paths.
         "published-answer-match": resolve(__dirname, "engine/core/answer-match.js"),
         "published-publisher-models": resolve(__dirname, "engine/core/publisher-models.js"),
@@ -627,6 +625,9 @@ export default defineConfig({
           }
           if (chunk.name === "published-algebra") {
             return "engine/core/algebra/index.js";
+          }
+          if (chunk.name === "published-interventions") {
+            return "engine/core/misconception-interventions.js";
           }
           if (chunk.name === "published-answer-match") {
             return "engine/core/answer-match.js";

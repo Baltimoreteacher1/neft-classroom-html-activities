@@ -58,6 +58,19 @@ for (const [answer, typed, expected] of [
   ["7t + 4", "7x + 4", "retry"],
   ["7t + 4", "7t +", "retry"],
   ["7t + 4", "seven t plus four", "retry"],
+  ["7t + 4", "7 x t + 4", "retry"],
+  ["7t + 4", "7t + 4 dollars", "retry"],
+  ["6(x + 3)", "6 x (x + 3)", "retry"],
+  ["4b = 36", "4 x b = 36", "retry"],
+  ["h > 48", "h > 48 inches", "retry"],
+  ["7t + 4", "7•t + 4", "right"],
+  ["w ≤ 12", "w =< 12", "right"],
+  ["n + 8 = 21", "(n + 8) = 21", "right"],
+  ["4b = 36", "4(b) = 36", "right"],
+  ["4p + 6 ≤ 30", "(4p) + 6 <= 30", "right"],
+  ["8k − 6", "8k + (-6)", "right"],
+  ["y ≥ 12", "-y <= -12", "retry"],
+  ["d < 9", "-d > -9", "retry"],
 ])
   assert.equal(verdict(answer, typed), expected, `${answer} <- ${typed}`);
 console.log(

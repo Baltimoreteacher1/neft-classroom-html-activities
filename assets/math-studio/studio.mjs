@@ -386,7 +386,7 @@ function setupUnderstand() {
   }));
 
   // Questions: the word check from the lesson's words, then an easier and a harder practice question.
-  const regular = L.practice.regular;
+  const regular = L.practice.regular.filter((it) => it.kind !== 'expr'); // typed questions never gate Continue
   const harder = regular.find((it) => /^onLevel/.test(it.id) && it !== regular[0]) || regular[regular.length - 1];
   const sources = { words: L.understand.wordQuiz || [], 0: regular.slice(0, 1), 1: harder && harder !== regular[0] ? [harder] : regular.slice(1, 2) };
   $$('#understand [data-ucheck]').forEach((host) => {

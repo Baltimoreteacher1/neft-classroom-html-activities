@@ -2,6 +2,10 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import {
+  coveredTags,
+  interventionFor,
+} from "@eduwonderlab/engine/core/misconception-interventions.js";
+import {
   addHit,
   givesAway,
   isRepeat,
@@ -9,7 +13,6 @@ import {
   repairFor,
   setRepairScope,
 } from "../assets/math-studio/repair.mjs";
-import { coveredTags, interventionFor } from "../engine/core/misconception-interventions.js";
 
 const tag = "op-added-instead-of-multiplied";
 assert.ok(coveredTags().includes(tag));
