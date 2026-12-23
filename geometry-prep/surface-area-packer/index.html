@@ -7,6 +7,10 @@
   <meta name="description" content="Surface Area Cyber-Packer: An interactive cyberpunk geometry sandbox. Adjust dimensions, unfold 3D net structures, and calculate surface areas dynamically.">
   <title>Surface Area Cyber-Packer | Neft Studio</title>
 
+  <script type="importmap">
+  { "imports": { "three": "/assets/vendor/three-0.160.0/build/three.module.js" } }
+  </script>
+
   <!-- Google Typography -->
   <link href="/assets/fonts/outfit-space-grotesk-608f96.css" rel="stylesheet">
   <link rel="stylesheet" href="/assets/shared.css">
@@ -322,23 +326,54 @@
       transform: scale(1.15);
     }
 
-    /* ── SVG Plot Viewport ── */
+    /* ── Net blueprint + 3D folder ── */
     .model-viewport {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 14px;
+    }
+    .view-pane {
       background: #020308;
-      border: 1px solid rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: var(--radius-md);
-      min-height: 380px;
-      position: relative;
-      overflow: hidden;
       box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.6);
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      min-width: 0;
     }
-    .model-viewport svg {
-      width: 100%;
-      height: 380px;
-      display: block;
+    .view-title {
+      margin: 0;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+    .view-pane svg { width: 100%; height: 440px; display: block; }
+    #packerStage {
+      position: relative;
+      height: 390px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1d1650, #050510 75%);
+      cursor: grab;
+    }
+    #packerStage:active { cursor: grabbing; }
+    #packerStage:focus-visible { outline: 3px solid var(--warning); outline-offset: 2px; }
+    #packerStage canvas { display: block; width: 100%; height: 100%; }
+    #packerStage .p3d-fallback { padding: 24px; color: var(--text-main); }
+    .fold-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+    .fold-row input { flex: 1 1 160px; width: auto; }
+    .sa-banner {
+      text-align: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      border: 1.5px solid var(--primary);
+      border-radius: 8px;
+      background: rgba(168, 85, 247, 0.1);
+      padding: 8px;
     }
 
     /* SVG net styles */
@@ -773,8 +808,7 @@
       /* TWR lanes: 3-col to single column stack */
       .twr-lanes { grid-template-columns: 1fr; }
 
-      /* SVG viewport stays fluid; let it scroll if it needs min width */
-      .model-viewport { min-height: 300px; overflow: auto; }
+      .model-viewport { grid-template-columns: minmax(0, 1fr); }
 
       .diag-overlay {
         width: auto;
@@ -818,9 +852,8 @@
       .report-actions { justify-content: stretch; }
       .report-actions .cyber-btn { width: 100%; justify-content: center; }
 
-      /* Keep the SVG stage usable: fit width, scroll if it hits min size */
-      .model-viewport { min-height: 240px; overflow: auto; }
-      .model-viewport svg { min-width: 480px; }
+      .view-pane svg { height: 360px; }
+      #packerStage { height: 320px; }
 
       .diag-overlay {
         left: 8px;
@@ -898,7 +931,7 @@
               <span id="labelWidth"><span class="vocab-word" data-vocab="width" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('width')">Width</span> (w)</span>
               <span class="val-label" id="valWidth">4 cm</span>
             </div>
-            <input type="range" id="sliderWidth" min="1" max="8" value="4" step="1" oninput="updateDimensions()">
+            <input type="range" id="sliderWidth" aria-label="Width in centimeters" min="1" max="8" value="4" step="1" oninput="updateDimensions()">
           </div>
 
           <div class="control-slider-group">
@@ -906,7 +939,7 @@
               <span id="labelHeight"><span class="vocab-word" data-vocab="height" style="border-bottom:2px dotted #0284C7; color:#0284C7; font-weight:800; cursor:pointer;" onclick="openVocabModal('height')">Height</span> (h)</span>
               <span class="val-label" id="valHeight">4 cm</span>
             </div>
-            <input type="range" id="sliderHeight" min="1" max="8" value="4" step="1" oninput="updateDimensions()">
+            <input type="range" id="sliderHeight" aria-label="Height in centimeters" min="1" max="8" value="4" step="1" oninput="updateDimensions()">
           </div>
 
           <div class="control-slider-group">
@@ -914,28 +947,26 @@
               <span id="labelDepth">Depth (d)</span>
               <span class="val-label" id="valDepth">4 cm</span>
             </div>
-            <input type="range" id="sliderDepth" min="1" max="8" value="4" step="1" oninput="updateDimensions()">
+            <input type="range" id="sliderDepth" aria-label="Depth in centimeters" min="1" max="8" value="4" step="1" oninput="updateDimensions()">
           </div>
         </div>
 
         <div class="model-viewport" id="viewport">
-          <svg id="canvasSvg" viewBox="0 0 800 380">
-            <!-- Background grids/axes can go here -->
-            <rect width="800" height="380" fill="none" />
-            
-            <!-- Separator line between Net and 3D view -->
-            <line x1="450" y1="20" x2="450" y2="360" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4" />
-            
-            <!-- Labels -->
-            <text x="225" y="30" fill="#64748b" font-size="11" font-family="'Space Grotesk'" text-anchor="middle" letter-spacing="1" id="lblNetView">2D UNFOLDED NET BLUEPRINT</text>
-            <text x="625" y="30" fill="#64748b" font-size="11" font-family="'Space Grotesk'" text-anchor="middle" letter-spacing="1" id="lbl3dView">3D ISO-PROJECTION VIEW</text>
-
-            <!-- Net elements group -->
-            <g id="netGroup"></g>
-            
-            <!-- 3D projection elements group -->
-            <g id="projectionGroup"></g>
-          </svg>
+          <div class="view-pane">
+            <p class="view-title" id="lblNetView">2D UNFOLDED NET BLUEPRINT</p>
+            <svg id="canvasSvg" viewBox="0 0 440 440">
+              <g id="netGroup"></g>
+            </svg>
+          </div>
+          <div class="view-pane">
+            <p class="view-title" id="lbl3dView">3D ISO-PROJECTION VIEW</p>
+            <div id="packerStage"></div>
+            <label class="fold-row">
+              <span id="labelFold">Fold the net → box</span>
+              <input type="range" id="sliderFold" min="0" max="1" step="0.01" value="1" data-nsr-ignore>
+            </label>
+            <div class="sa-banner" id="saBanner">Total SA = 96 cm²</div>
+          </div>
         </div>
 
         <!-- Case Objective HUD -->
@@ -1030,6 +1061,7 @@
   </footer>
 
   <script src="/assets/app.js" defer></script>
+  <script type="module" src="./packer3d.mjs"></script>
 
   <script>
     // ── Educational Publishing Layer Architecture ──
@@ -1319,6 +1351,10 @@
         lbl3d.textContent = "3D ISO-PROJECTION VIEW";
       }
 
+      document.getElementById("labelFold").textContent =
+        STATE.lang === "es" ? "Plegar la plantilla → caja" : "Fold the net → box";
+      document.dispatchEvent(new CustomEvent("packer:change"));
+
       // Re-populate elements
       populateQuestCatalog();
       populateObjectiveHUD();
@@ -1398,10 +1434,7 @@
 
     function recomputeBlueprint() {
       const netGroup = document.getElementById("netGroup");
-      const projectionGroup = document.getElementById("projectionGroup");
-      
       netGroup.innerHTML = "";
-      projectionGroup.innerHTML = "";
       
       const s = CONFIG.scaleFactor;
       const X_c = 220; // 2D Net center coordinate
@@ -1441,58 +1474,15 @@
       const rightX = frontX + wPx;
       drawFaceRect(rightX, frontY, dPx, hPx, "#f43f5e", `Right: ${faces.right} cm²`, "Right", netGroup);
       
-      // 2. Draw 3D Isometric View
-      const isoX = 620;
-      const isoY = 220;
-      const isoScale = 14;
-      
-      // Isometric projection points
-      const cos30 = Math.cos(Math.PI / 6);
-      const sin30 = Math.sin(Math.PI / 6);
-      
-      const p0 = { x: isoX, y: isoY }; // Front bottom center
-      const p1 = { x: p0.x - STATE.w * isoScale * cos30, y: p0.y + STATE.w * isoScale * sin30 }; // Front bottom left
-      const p2 = { x: p0.x + STATE.d * isoScale * cos30, y: p0.y + STATE.d * isoScale * sin30 }; // Back bottom right / center right
-      const p3 = { x: p0.x, y: p0.y - STATE.h * isoScale * 1.2 }; // Front top center
-      const p4 = { x: p1.x, y: p1.y - STATE.h * isoScale * 1.2 }; // Front top left
-      const p5 = { x: p2.x, y: p2.y - STATE.h * isoScale * 1.2 }; // Front top right
-      const p6 = { x: p4.x + STATE.d * isoScale * cos30, y: p4.y + STATE.d * isoScale * sin30 }; // Back top center
-      
-      // Draw 3D Visible Faces
-      // Front (cyan)
-      draw3dFace(`${p0.x},${p0.y} ${p1.x},${p1.y} ${p4.x},${p4.y} ${p3.x},${p3.y}`, "rgba(6, 182, 212, 0.12)", "#06b6d4", projectionGroup);
-      // Right (rose)
-      draw3dFace(`${p0.x},${p0.y} ${p2.x},${p2.y} ${p5.x},${p5.y} ${p3.x},${p3.y}`, "rgba(244, 63, 94, 0.12)", "#f43f5e", projectionGroup);
-      // Top (purple)
-      draw3dFace(`${p3.x},${p3.y} ${p4.x},${p4.y} ${p6.x},${p6.y} ${p5.x},${p5.y}`, "rgba(168, 85, 247, 0.12)", "#a855f7", projectionGroup);
-      
-      // Draw Isometric Labels
-      draw3dText((p0.x + p1.x) / 2 - 16, (p0.y + p1.y) / 2 + 16, `w=${STATE.w}`, "#06b6d4", projectionGroup);
-      draw3dText((p0.x + p2.x) / 2 + 16, (p0.y + p2.y) / 2 + 16, `d=${STATE.d}`, "#f43f5e", projectionGroup);
-      draw3dText(p3.x - 24, (p0.y + p3.y) / 2, `h=${STATE.h}`, "#a855f7", projectionGroup);
-      
-      // Display total SA banner
-      const bannerBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      bannerBg.setAttribute("x", 500);
-      bannerBg.setAttribute("y", 305);
-      bannerBg.setAttribute("width", 250);
-      bannerBg.setAttribute("height", 45);
-      bannerBg.setAttribute("rx", "6");
-      bannerBg.setAttribute("fill", "rgba(168, 85, 247, 0.08)");
-      bannerBg.setAttribute("stroke", "var(--primary)");
-      bannerBg.setAttribute("stroke-width", "1.5");
-      projectionGroup.appendChild(bannerBg);
-      
-      const bannerText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      bannerText.setAttribute("x", 625);
-      bannerText.setAttribute("y", 332);
-      bannerText.setAttribute("fill", "#fff");
-      bannerText.setAttribute("font-size", "13");
-      bannerText.setAttribute("font-weight", "900");
-      bannerText.setAttribute("font-family", "Space Grotesk");
-      bannerText.setAttribute("text-anchor", "middle");
-      bannerText.textContent = `Total SA = ${STATE.sa} cm²`;
-      projectionGroup.appendChild(bannerText);
+      // Frame the whole net, whatever its size (never zoomed in past 1:1).
+      const spanW = Math.max(wPx + 2 * dPx + 24, 320);
+      const spanH = Math.max(2 * hPx + 2 * dPx + 24, 440);
+      const midY = (topY + backY + hPx) / 2;
+      document.getElementById("canvasSvg").setAttribute("viewBox", `${X_c - spanW / 2} ${midY - spanH / 2} ${spanW} ${spanH}`);
+
+      document.getElementById("saBanner").textContent = `Total SA = ${STATE.sa} cm²`;
+      // packer3d.mjs folds the matching 3D net.
+      document.dispatchEvent(new CustomEvent("packer:change"));
 
       evaluateQuestObjectives();
     }
@@ -1534,29 +1524,6 @@
       }
       
       parent.appendChild(g);
-    }
-
-    function draw3dFace(pointsStr, fill, stroke, parent) {
-      const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-      poly.setAttribute("points", pointsStr);
-      poly.setAttribute("fill", fill);
-      poly.setAttribute("stroke", stroke);
-      poly.setAttribute("stroke-width", "2.5");
-      poly.setAttribute("stroke-linejoin", "round");
-      parent.appendChild(poly);
-    }
-
-    function draw3dText(x, y, text, color, parent) {
-      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      t.setAttribute("x", x);
-      t.setAttribute("y", y);
-      t.setAttribute("fill", color);
-      t.setAttribute("font-size", "11");
-      t.setAttribute("font-family", "Share Tech Mono");
-      t.setAttribute("font-weight", "900");
-      t.setAttribute("text-anchor", "middle");
-      t.textContent = text;
-      parent.appendChild(t);
     }
 
     // 5. EVALUATION Engine
@@ -1617,38 +1584,7 @@
     }
 
     function triggerQuestCelebration() {
-      const svg = document.getElementById("canvasSvg");
-      
-      for (let i = 0; i < 20; i++) {
-        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        const x = 500 + Math.random() * 250;
-        const y = 100 + Math.random() * 100;
-        
-        circle.setAttribute("cx", x);
-        circle.setAttribute("cy", y);
-        circle.setAttribute("r", 2 + Math.random() * 5);
-        circle.setAttribute("fill", i % 2 === 0 ? "#06b6d4" : "#a855f7");
-        circle.setAttribute("opacity", "1");
-        
-        const animate = document.createElementNS("http://www.w3.org/2000/svg", "animate");
-        animate.setAttribute("attributeName", "cy");
-        animate.setAttribute("from", y);
-        animate.setAttribute("to", y - 60 - Math.random() * 40);
-        animate.setAttribute("dur", "1s");
-        animate.setAttribute("fill", "freeze");
-        circle.appendChild(animate);
-        
-        const animFade = document.createElementNS("http://www.w3.org/2000/svg", "opacity");
-        animFade.setAttribute("attributeName", "opacity");
-        animFade.setAttribute("from", "1");
-        animFade.setAttribute("to", "0");
-        animFade.setAttribute("dur", "1s");
-        animFade.setAttribute("fill", "freeze");
-        circle.appendChild(animFade);
-
-        svg.appendChild(circle);
-      }
-      
+      document.dispatchEvent(new CustomEvent("packer:celebrate"));
       setTimeout(() => {
         populateQuestCatalog();
       }, 100);
