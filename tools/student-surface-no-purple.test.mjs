@@ -4,15 +4,17 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { posix } from "node:path";
+import { posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LESSONS_DIR, REPO_ROOT } from "./lib/curriculum-source.mjs";
 import { findForbiddenPaints } from "./validate-no-purple.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 // Every tracked text file under these folders, plus whatever those files load.
 const SURFACE_DIRS = [
-  "lessons/",
+  // The lessons folder, as tools/lib/curriculum-source.mjs defines it.
+  `${relative(REPO_ROOT, LESSONS_DIR)}/`,
   "data/family/",
   "data/practice/",
   "data/family-background/",
