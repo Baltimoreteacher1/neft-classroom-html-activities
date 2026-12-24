@@ -122,19 +122,19 @@
    "mccrs": "6.DS.4",
    "hints": {
     "conceptual": {
-     "en": "Mean means the average of all five numbers — you'll need both a total and how many numbers there are.",
-     "es": "La media es el promedio de los cinco números: necesitarás tanto un total como cuántos números hay."
+     "en": "The median is the middle value, not a total or an average.",
+     "es": "La mediana es el valor del medio, no un total ni un promedio."
     },
     "procedural": {
-     "en": "Use the formula: mean = sum of the values ÷ how many values. Count first: there are 5 numbers here.",
-     "es": "Usa la fórmula: media = suma de los valores ÷ cuántos valores hay. Cuenta primero: aquí hay 5 números."
+     "en": "Write the values in order from least to greatest before you look for the middle.",
+     "es": "Escribe los valores en orden de menor a mayor antes de buscar el del medio."
     }
    },
    "source": "lessons/2-3/config.json",
    "type": "numeric",
    "prompt": {
-    "en": "Find the mean of: 10, 14, 8, 12, 16",
-    "es": "Halla la media de: 10, 14, 8, 12, 16"
+    "en": "Find the median of: 10, 14, 8, 12, 16",
+    "es": "Halla la mediana de: 10, 14, 8, 12, 16"
    },
    "answer": "12",
    "answerType": "number",
@@ -143,41 +143,41 @@
      "value": "10",
      "tag": null,
      "why": {
-      "en": "10 is one of the data values, not the mean. Add all five values (60) and divide by 5.",
-      "es": "10 es uno de los datos, no la media. Suma los cinco valores (60) y divide entre 5."
+      "en": "10 is one step below the middle. Put all five values in order and take the third one.",
+      "es": "10 está un lugar debajo del medio. Ordena los cinco valores y toma el tercero."
      },
-     "whyEsSource": "translated"
+     "whyEsSource": "authored"
     },
     {
      "value": "14",
      "tag": null,
      "why": {
-      "en": "Add the numbers first—does 14 equal the sum divided by 5?",
-      "es": "Suma primero los números. ¿14 es igual a la suma dividida entre 5?"
+      "en": "14 is one step above the middle. Put all five values in order and take the third one.",
+      "es": "14 está un lugar arriba del medio. Ordena los cinco valores y toma el tercero."
      },
-     "whyEsSource": "translated"
+     "whyEsSource": "authored"
     },
     {
      "value": "60",
-     "tag": "stat-summed-instead-of-averaged",
+     "tag": "stat-mean-vs-median",
      "why": {
-      "en": "Is 60 the mean, or the sum?",
-      "es": "Eso es el total de los datos, no su promedio. ¿Tu respuesta podría ser un valor real de esa lista? Un promedio tiene que caer dentro de los datos."
+      "en": "60 is the sum of all the values. The median is the middle value once the list is in order.",
+      "es": "60 es la suma de todos los valores. La mediana es el valor del medio cuando la lista está en orden."
      },
-     "whyEsSource": "taxonomy"
+     "whyEsSource": "authored"
     }
    ],
    "solution": {
     "en": [
-     "Sum = 10 + 14 + 8 + 12 + 16 = 60.",
-     "Mean = 60 ÷ 5 = 12."
+     "In order: 8, 10, 12, 14, 16.",
+     "The middle (third) value is 12, so the median is 12."
     ],
     "es": [
-     "Suma = 10 + 14 + 8 + 12 + 16 = 60.",
-     "Media = 60 ÷ 5 = 12."
+     "En orden: 8, 10, 12, 14, 16.",
+     "El valor del medio (el tercero) es 12, así que la mediana es 12."
     ]
    },
-   "misconception": "stat-summed-instead-of-averaged",
+   "misconception": "stat-mean-vs-median",
    "origin": "1:0:mc->numeric",
    "id": "2-3-p1",
    "misconceptionSource": "item"
@@ -692,19 +692,19 @@
    "mccrs": "6.DS.4",
    "hints": {
     "conceptual": {
-     "en": "Watch out: one tempting answer is just the total of the list. The mean asks you to go one step further.",
-     "es": "Cuidado: una respuesta tentadora es solo el total de la lista. La media te pide dar un paso más."
+     "en": "The median is the middle value, not a total or an average.",
+     "es": "La mediana es el valor del medio, no un total ni un promedio."
     },
     "procedural": {
-     "en": "Mean = total ÷ count. There are 5 values in this list, so after adding you must divide by 5.",
-     "es": "Media = total ÷ cantidad. Hay 5 valores en esta lista, así que después de sumar debes dividir entre 5."
+     "en": "Write the values in order from least to greatest before you look for the middle.",
+     "es": "Escribe los valores en orden de menor a mayor antes de buscar el del medio."
     }
    },
    "source": "lessons/2-3/config.json",
    "type": "numeric",
    "prompt": {
-    "en": "Find the mean of: 6, 8, 10, 12, 14",
-    "es": "Halla la media de: 6, 8, 10, 12, 14"
+    "en": "Find the median of: 6, 8, 10, 12, 14",
+    "es": "Halla la mediana de: 6, 8, 10, 12, 14"
    },
    "answer": "10",
    "answerType": "number",
@@ -713,41 +713,41 @@
      "value": "8",
      "tag": null,
      "why": {
-      "en": "8 is one of the data values, not the mean. Add all five values (50) and divide by 5.",
-      "es": "8 es uno de los datos, no la media. Suma los cinco valores (50) y divide entre 5."
+      "en": "8 is one step below the middle. Put all five values in order and take the third one.",
+      "es": "8 está un lugar debajo del medio. Ordena los cinco valores y toma el tercero."
      },
-     "whyEsSource": "translated"
+     "whyEsSource": "authored"
     },
     {
      "value": "12",
      "tag": null,
      "why": {
-      "en": "Count the numbers (5)—divide the sum by 5.",
-      "es": "Cuenta los números (5). Divide la suma entre 5."
+      "en": "12 is one step above the middle. Put all five values in order and take the third one.",
+      "es": "12 está un lugar arriba del medio. Ordena los cinco valores y toma el tercero."
      },
-     "whyEsSource": "translated"
+     "whyEsSource": "authored"
     },
     {
      "value": "50",
-     "tag": "stat-summed-instead-of-averaged",
+     "tag": "stat-mean-vs-median",
      "why": {
-      "en": "This is the sum—is sum the same as mean?",
-      "es": "Eso es el total de los datos, no su promedio. ¿Tu respuesta podría ser un valor real de esa lista? Un promedio tiene que caer dentro de los datos."
+      "en": "50 is the sum of all the values. The median is the middle value once the list is in order.",
+      "es": "50 es la suma de todos los valores. La mediana es el valor del medio cuando la lista está en orden."
      },
-     "whyEsSource": "taxonomy"
+     "whyEsSource": "authored"
     }
    ],
    "solution": {
     "en": [
-     "Sum = 6 + 8 + 10 + 12 + 14 = 50.",
-     "Mean = 50 ÷ 5 = 10."
+     "In order: 6, 8, 10, 12, 14.",
+     "The middle (third) value is 10, so the median is 10."
     ],
     "es": [
-     "Suma = 6 + 8 + 10 + 12 + 14 = 50.",
-     "Media = 50 ÷ 5 = 10."
+     "En orden: 6, 8, 10, 12, 14.",
+     "El valor del medio (el tercero) es 10, así que la mediana es 10."
     ]
    },
-   "misconception": "stat-summed-instead-of-averaged",
+   "misconception": "stat-mean-vs-median",
    "origin": "1:3:mc->numeric",
    "id": "2-3-a2",
    "misconceptionSource": "item"

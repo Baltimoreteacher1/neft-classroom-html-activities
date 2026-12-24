@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ALL_FIGURE_CSS } from "../engine/core/small-group-build-figures.js";
+import { ALL_FIGURE_CSS } from "@eduwonderlab/engine/core/small-group-build-figures.js";
 import { REPO_ROOT } from "../tools/lib/curriculum-source.mjs";
 import { studioUrls } from "./generate-lesson-paths.mjs";
 import { practiceStudioLabCard } from "./lib/learning-lab-card.mjs";

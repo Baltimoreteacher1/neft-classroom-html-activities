@@ -7,7 +7,7 @@
 // Figures use the kinds of engine/core/small-group-build-figures.js; tools use assets/math-studio/vis-tools.mjs.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { figureMarkup } from "../../engine/core/small-group-build-figures.js";
+import { figureMarkup } from "@eduwonderlab/engine/core/small-group-build-figures.js";
 import { REPO_ROOT } from "../../tools/lib/curriculum-source.mjs";
 
 const esc = (s) =>
@@ -29,7 +29,29 @@ export function figureHtml(figure) {
   const cap = caption
     ? `<span class="t-en">${esc(caption)}</span>${captionEs ? `<span class="t-es" lang="es">${esc(captionEs)}</span>` : ""}`
     : "";
-  return figureMarkup(figure, { caption: cap });
+  const en = figureMarkup(figure, { caption: cap });
+  const es = spanishLabels(en);
+  return es === en
+    ? en
+    : `<div class="ms-fig-en">${en}</div><div class="ms-fig-es" lang="es">${es}</div>`;
+}
+
+let labelsEs;
+/** A drawn word or unit in Spanish, or unchanged when the text is only numbers and symbols. */
+export function labelEs(text) {
+  labelsEs ||= JSON.parse(
+    readFileSync(join(REPO_ROOT, "data/math-studio/figure-labels-es.json"), "utf8"),
+  );
+  if (Object.hasOwn(labelsEs, text)) return labelsEs[text];
+  return text.replace(/^([\d.,]+) ft(²?)$/, "$1 pies$2").replace(/^([\d.,]+) in$/, "$1 pulg");
+}
+
+// Only drawn text nodes change, never attributes such as view or face names that the drawing code reads.
+function spanishLabels(html) {
+  return html.replace(
+    /(<(?:text|tspan|title)\b[^>]*>)([^<]+)(?=<)/g,
+    (_, tag, text) => tag + labelEs(text),
+  );
 }
 
 export function framesHtml(slot) {

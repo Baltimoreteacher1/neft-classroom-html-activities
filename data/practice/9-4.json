@@ -348,34 +348,34 @@
      "es": "h está multiplicada por 2.5 — deshazlo con una división."
     },
     "procedural": {
-     "en": "Divide 1,000 by 2.5.",
-     "es": "Divide 1,000 entre 2.5."
+     "en": "Divide 750 by 2.5.",
+     "es": "Divide 750 entre 2.5."
     }
    },
    "source": "lessons/9-4/config.json",
    "type": "mc",
    "prompt": {
-    "en": "The order requires 1,000 cars. Using 2.5h = 1,000, how many hours will the plant need?",
-    "es": "El pedido requiere 1,000 carros. Usando 2.5h = 1,000, ¿cuántas horas necesitará la planta?"
+    "en": "A second order requires 750 cars. Using 2.5h = 750, how many hours will the plant need?",
+    "es": "Un segundo pedido requiere 750 carros. Usando 2.5h = 750, ¿cuántas horas necesitará la planta?"
    },
    "choices": [
     {
      "text": {
-      "en": "40 hours",
-      "es": "40 horas"
+      "en": "30 hours",
+      "es": "30 horas"
      },
      "correct": false,
      "tag": null,
      "why": {
-      "en": "40 hours would produce only 2.5 × 40 = 100 cars — one-tenth of the order.",
-      "es": "40 horas producirían solo 2.5 × 40 = 100 carros, la décima parte del pedido."
+      "en": "30 hours would produce only 2.5 × 30 = 75 cars — one-tenth of the order.",
+      "es": "30 horas producirían solo 2.5 × 30 = 75 carros, la décima parte del pedido."
      },
      "whyEsSource": "translated"
     },
     {
      "text": {
-      "en": "400 hours",
-      "es": "400 horas"
+      "en": "300 hours",
+      "es": "300 horas"
      },
      "correct": true,
      "tag": null,
@@ -383,26 +383,26 @@
     },
     {
      "text": {
-      "en": "997.5 hours",
-      "es": "997.5 horas"
+      "en": "747.5 hours",
+      "es": "747.5 horas"
      },
      "correct": false,
      "tag": "equation-not-inverse-operation",
      "why": {
-      "en": "That subtracts 2.5 from 1,000 instead of dividing by 2.5.",
+      "en": "That subtracts 2.5 from 750 instead of dividing by 2.5.",
       "es": "Para dejar sola la variable hay que deshacer lo que se le está haciendo, y eso significa la operación opuesta. Repetir la misma —multiplicar otra vez, sumar otra vez— te aleja más. ¿Qué le está pasando a la variable ahora mismo?"
      },
      "whyEsSource": "taxonomy"
     },
     {
      "text": {
-      "en": "2,500 hours",
-      "es": "2,500 horas"
+      "en": "1,875 hours",
+      "es": "1,875 horas"
      },
      "correct": false,
      "tag": "op-multiplied-instead-of-divided",
      "why": {
-      "en": "That multiplies 1,000 × 2.5 instead of dividing. Check: 2,500 hours at 2.5 cars each hour would make 6,250 cars, not 1,000.",
+      "en": "That multiplies 750 × 2.5 instead of dividing. Check: 1,875 hours at 2.5 cars each hour would make 4,687.5 cars, not 750.",
       "es": "Parece que multiplicaste. Estima antes de calcular: ¿la respuesta debe ser más grande o más pequeña que con lo que empezaste?"
      },
      "whyEsSource": "taxonomy"
@@ -410,10 +410,10 @@
    ],
    "solution": {
     "en": [
-     "Divide both sides by 2.5: h = 1,000 ÷ 2.5 = 400 hours."
+     "Divide both sides by 2.5: h = 750 ÷ 2.5 = 300 hours."
     ],
     "es": [
-     "Divide ambos lados entre 2.5: h = 1,000 ÷ 2.5 = 400 horas."
+     "Divide ambos lados entre 2.5: h = 750 ÷ 2.5 = 300 horas."
     ]
    },
    "misconception": "equation-not-inverse-operation",
@@ -439,8 +439,8 @@
    "source": "lessons/9-4/config.json",
    "type": "mc",
    "prompt": {
-    "en": "The plant needs 400 hours to fill the order. Running 24 hours a day, about how many days is that?",
-    "es": "La planta necesita 400 horas para cumplir el pedido. Trabajando 24 horas al día, ¿aproximadamente cuántos días son?"
+    "en": "A large order needs 400 hours of production. Running 24 hours a day, about how many days is that?",
+    "es": "Un pedido grande necesita 400 horas de producción. Trabajando 24 horas al día, ¿aproximadamente cuántos días son?"
    },
    "choices": [
     {
@@ -452,9 +452,9 @@
      "tag": null,
      "why": {
       "en": "4 days would be only 4 × 24 = 96 hours, far short of 400.",
-      "es": "4 días serían solo 4 × 24 = 96 horas, muy lejos de 400."
+      "es": "Pista: ¿Cuántas horas tiene un día completo?"
      },
-     "whyEsSource": "translated"
+     "whyEsSource": "hint"
     },
     {
      "text": {
@@ -474,9 +474,9 @@
      "tag": null,
      "why": {
       "en": "50 comes from dividing by 8 (one shift per day) — this question says the plant runs 24 hours a day.",
-      "es": "50 sale de dividir entre 8 (un turno al día), pero esta pregunta dice que la planta trabaja 24 horas al día."
+      "es": "Pista: ¿Cuántas horas tiene un día completo?"
      },
-     "whyEsSource": "translated"
+     "whyEsSource": "hint"
     },
     {
      "text": {
@@ -487,9 +487,9 @@
      "tag": null,
      "why": {
       "en": "400 is the number of HOURS — a day holds 24 of those hours.",
-      "es": "400 es el número de HORAS, y un día tiene 24 de esas horas."
+      "es": "Pista: ¿Cuántas horas tiene un día completo?"
      },
-     "whyEsSource": "translated"
+     "whyEsSource": "hint"
     }
    ],
    "solution": {

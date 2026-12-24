@@ -823,12 +823,13 @@ export const FACILITATION_BY_LESSON = {
     group: 1,
     label: "Extra Support",
     duration: "15–20 min",
-    who: "Pull 3–5 students by the error they actually made on this lesson's check — this one diagnoses: Added the data set instead of averaging it; Used the mean where the median was asked (or the reverse); Chose the mean when an outlier distorts it. Group students who made the SAME error; they need different repairs.",
+    who: "Pull 3–5 students by the error they actually made on this lesson's check — this one diagnoses: Used the mean where the median was asked (or the reverse); Added the data set instead of averaging it; Chose the mean when an outlier distorts it. Group students who made the SAME error; they need different repairs.",
     teacherMoves: {
-      ask: "Could your answer be one real value from this list? An average has to land inside.",
+      ask: "Which word did the question use? What does that word tell you to DO?",
       lookFor:
-        "Watch for the “Added the data set instead of averaging it” error — that is the one this lesson's check diagnoses.",
-      ifStuck: "Ask whether the answer could be a realistic single value in that set.",
+        "Watch for the “Used the mean where the median was asked (or the reverse)” error — that is the one this lesson's check diagnoses.",
+      ifStuck:
+        "Ask them to say which word the question used, then what that word tells you to DO with the numbers.",
     },
     frames: [
       "My first step is ___ , because the problem asks for ___ .",
@@ -849,10 +850,10 @@ export const FACILITATION_BY_LESSON = {
     duration: "15–20 min",
     who: "Pull students who showed mastery on the formative check and are ready to extend.",
     teacherMoves: {
-      ask: "Why must a mean sit between the smallest and largest value? Prove it.",
+      ask: "When do the mean and median agree? What has to be true of the data?",
       lookFor:
-        "A student who can explain why the “Added the data set instead of averaging it” error fails in every case, not just this one.",
-      ifStuck: "Hand them a second data set on the dot plot and ask which claim survives both.",
+        "A student who can explain why the “Used the mean where the median was asked (or the reverse)” error fails in every case, not just this one.",
+      ifStuck: "Ask what has to be true of the data for the two measures to agree.",
       extend: "Ask which measure they would report to argue each side, and what that reveals.",
     },
     frames: [
@@ -1753,7 +1754,7 @@ export const FACILITATION_BY_LESSON = {
     listenFor: [
       "A strong answer names both landmark percents (50% and 75%) and explains why 4 GB sits closer to one than the other. A weak answer just says 'it's close to 70%' without placing it between benchmarks.",
       "Listen for students naming WHICH part of the problem each strategy changes — the percent or the quantity — not just labeling the cards by feel.",
-      "A strong answer explains that the whole is defined by the question's wording ('of the used storage'), not by habit, and can place 3.5 GB between the 75% and 100% marks of a 4 GB whole to get about 87%. A weak answer keeps using 6 GB out of habit.",
+      "A strong answer explains that the whole is defined by the question's wording ('of the used storage'), not by habit, and can place 3.5 GB between the 75% and 100% marks of a 4 GB whole to get about 88%. A weak answer keeps using 6 GB out of habit.",
       "Listen for students explaining the DIRECTION their rounding pushed the estimate (higher or lower than exact), not just stating a final number.",
     ],
   },
@@ -1777,7 +1778,7 @@ export const FACILITATION_BY_LESSON = {
     listenFor: [
       "A strong answer names both landmark percents (50% and 75%) and explains why 4 GB sits closer to one than the other. A weak answer just says 'it's close to 70%' without placing it between benchmarks.",
       "Listen for students naming WHICH part of the problem each strategy changes — the percent or the quantity — not just labeling the cards by feel.",
-      "A strong answer explains that the whole is defined by the question's wording ('of the used storage'), not by habit, and can place 3.5 GB between the 75% and 100% marks of a 4 GB whole to get about 87%. A weak answer keeps using 6 GB out of habit.",
+      "A strong answer explains that the whole is defined by the question's wording ('of the used storage'), not by habit, and can place 3.5 GB between the 75% and 100% marks of a 4 GB whole to get about 88%. A weak answer keeps using 6 GB out of habit.",
       "Listen for students explaining the DIRECTION their rounding pushed the estimate (higher or lower than exact), not just stating a final number.",
     ],
   },

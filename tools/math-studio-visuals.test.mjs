@@ -289,3 +289,34 @@ if (all.length) {
   process.exit(1);
 }
 console.log(`PASS Learning Lab visuals: ${lessons.length} lessons.`);
+
+// Every word drawn inside a figure has a Spanish label.
+{
+  const { figureHtml, labelEs, loadVisuals } = await import(
+    "../scripts/lib/math-studio-visuals.mjs"
+  );
+  const { readdirSync } = await import("node:fs");
+  const missing = new Set();
+  const walk = (o) => {
+    if (!o || typeof o !== "object") return;
+    if (o.figure) {
+      const english = figureHtml({ ...o.figure, caption: undefined, captionEs: undefined }).split(
+        '<div class="ms-fig-es"',
+      )[0];
+      for (const m of english.matchAll(/<(?:text|tspan|title)\b[^>]*>([^<]+)</g))
+        if (
+          /\p{L}{4,}/u.test(m[1]) &&
+          labelEs(m[1]) === m[1] &&
+          !["Pizza", "Toronto 9", "Sundaes", "total", "base", "variable"].includes(m[1])
+        )
+          missing.add(m[1]);
+    }
+    for (const [key, value] of Object.entries(o)) if (key !== "tool") walk(value);
+  };
+  for (const file of readdirSync(new URL("../data/math-studio/visuals/", import.meta.url)))
+    walk(loadVisuals(file.replace(".json", "")));
+  if (missing.size)
+    throw new Error(
+      `Figure labels with no Spanish in data/math-studio/figure-labels-es.json: ${[...missing].join(", ")}`,
+    );
+}

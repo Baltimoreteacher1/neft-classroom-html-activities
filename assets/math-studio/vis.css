@@ -139,3 +139,37 @@ body.ms .ms-ustep { scroll-margin-top: 96px; }
 
 @media print {
   .vis-scroll > svg.sgf-svg { min-width: 0 !important; max-width: 100%; } .vt-actions, .vt-nudge, .ms-fold { display: none !important; } body.ms .ms-ustep.is-folded > :not(h3) { display: revert; } }
+
+/* Figures with words come in two copies; Spanish support swaps the drawing, it does not stack two. */
+body.ms .ms-fig-es { display: none; }
+body.ms.ms-es .ms-fig-es { display: block; }
+body.ms.ms-es .ms-fig-en { display: none; }
+
+/* Shorter tools: less padding, pickers two-up on phones, pickers beside the drawing when there is room. */
+.vt { container-type: inline-size; padding: 8px 10px; margin: 8px 0 10px; }
+.vt-body { margin-top: 4px; }
+.vt-actions { margin-top: 4px; }
+.vt-nudge { margin: 2px 0 0; }
+body.ms .vt-fb:empty { margin: 0; }
+.vt-svg--plane { max-width: 420px; }
+.vt-svg--bars { max-width: 480px; }
+body.ms .vt-chips .vt-chip { padding: 4px 8px; }
+.vt-chips:has(> [data-pick]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+.vt-sort { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.vt-sort li { align-content: center; padding: 4px 8px; }
+@container (min-width: 600px) {
+  .vt-body:has(> .vt-chips:first-child + .vt-stage) { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 0 10px; align-items: start; }
+  .vt-body:has(> .vt-chips:first-child + .vt-stage) > .vt-chips:first-child { grid-template-columns: 1fr; grid-row: 1 / span 2; }
+  .vt-body:has(> .vt-chips:first-child + .vt-stage) > :not(.vt-chips:first-child) { grid-column: 2; }
+}
+
+/* Apply and Reflect: the work starts higher on the page. */
+body.ms .ms-apply-hud { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 10px; margin-block: 4px; }
+body.ms .ms-apply-hud .ms-btn { min-height: 44px; padding-block: 4px; }
+body.ms .ms-vbench { margin-block: 4px; }
+body.ms .ms-vbench__sum { padding-block: 4px; min-height: 44px; }
+body.ms .ms-task { padding-block: 10px; }
+body.ms .ms-task .ms-prompt { font-size: 1.05rem; line-height: 1.45; margin-block: 4px; }
+body.ms .ms-task textarea { min-height: 84px; height: 84px; resize: vertical; }
+body.ms .ms-apply-step { margin-block: 8px; }
+body.ms .ms-optional { margin-block: 8px; padding-block: 8px; }
