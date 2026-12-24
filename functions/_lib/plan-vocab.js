@@ -8690,7 +8690,7 @@ export const ACTIVITIES = [
   },
   {
     path: "/math/games/engines/u4-percent-cylinder/",
-    title: "Calibration Cylinder | Unit 4 Percent",
+    title: "Percent Rocket | Unit 4 Percent",
     category: "Game",
     unit: 4,
   },

@@ -12,7 +12,7 @@ shell should make those worlds feel related without turning them into copies.
 | Circuit Breaker | Align decimal places, route a charge, and build a quotient from partial quotients | A lit place-value circuit with five live terminals |
 | Pulse Matrix | Balance a distribution, read its center, and set spread and quartile clamps | A nine-node pulse instrument |
 | Bio-Resonance Mixer | Tune equivalent ratios, compare rates, and convert units through linked gears | A pair of meshing mixer drums |
-| Calibration Cylinder | Calibrate a whole, a part, and a percentage on a measurement instrument | A marked gauge ring |
+| Percent Rocket | Launch a rocket to a station: give a percent, a part, or the whole as fuel, on a double number line | A rocket that docks at the station |
 | Forge Run | Build and inspect geometric plates, solids, chambers, and regular polygons | An anvil and forge platform |
 | Assembly Matrix | Pack, unpack, fuse, and power algebraic structures | A block assembly bench |
 | Kinetic Slicer | Predict and inspect slices through a moving solid | A visible cutting plane |

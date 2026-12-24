@@ -1,4 +1,4 @@
-// Calibration Cylinder round generators, checked independently of the game's own judge.
+// Percent Rocket round generators, checked independently of the game's own judge.
 // 300 seeds x 4 levels x 3 modes: each target is recomputed here with exact
 // integer arithmetic (num·1000/den, p·N/100, 100·P/p), its three text forms are
 // re-derived and cross-checked, the judge must accept the true setting and reject
@@ -39,8 +39,9 @@ for (let seed = 1; seed <= 300; seed++) {
     const T = (c.num * 1000) / c.den;
     assert.equal(T, c.T);
     assert.ok(T > 0 && T < 1000, "inside the cylinder");
-    if (level < 4) assert.equal(T % 10, 0, "levels 1-3 land on hundredths (no thousandths wheel)");
-    else assert.notEqual(T % 10, 0, "level 4 needs the thousandths wheel");
+    if (level < 4) assert.equal(T % 10, 0, "levels 1-3 land on whole percents");
+    else assert.notEqual(T % 10, 0, "level 4 needs tenths of a percent");
+    assert.notEqual(c.form, "percent", "a percent target would only need copying");
     assert.equal(c.thou, level === 4);
     // Three forms, re-derived independently: fraction, decimal, percent all equal T.
     const g = gcd(T, 1000);
@@ -51,12 +52,12 @@ for (let seed = 1; seed <= 300; seed++) {
     const t = Math.floor(T / 100);
     const h = Math.floor(T / 10) % 10;
     const th = T % 10;
-    assert.ok(t <= 9 && h <= 9 && th <= 9, "fits the wheels");
+    assert.ok(t <= 9 && h <= 9 && th <= 9, "fits the step buttons");
     assert.equal(judgeCalibrate(c, t * 100 + h * 10 + th), "ok");
     assert.notEqual(judgeCalibrate(c, 0), "ok", "calibrate starts solved");
     for (const d of [-10, 10, -1, 1])
       if (T + d > 0 && T + d < 1000) assert.notEqual(judgeCalibrate(c, T + d), "ok");
-    if (c.form === "percent" && T % 10 === 0) assert.equal(judgeCalibrate(c, T / 10), "shift");
+    if (c.form === "decimal" && T % 10 === 0) assert.equal(judgeCalibrate(c, T / 10), "shift");
 
     // PART
     const p = makePart(level, next);
@@ -96,7 +97,7 @@ for (let seed = 1; seed <= 300; seed++) {
     n += 3;
   }
 }
-for (const k of ["cal-fraction", "cal-percent", "cal-decimal", "part-exact", "part-estimate"])
+for (const k of ["cal-fraction", "cal-decimal", "part-exact", "part-estimate"])
   assert.ok(kinds.has(k), `round kind ${k} never generated`);
 console.log(
   `ok u4-percent-cylinder: ${n} rounds checked independently (3 modes x 4 levels x 300 seeds)`,

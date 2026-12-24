@@ -1,197 +1,143 @@
-// Calibration Cylinder's 3D field: a view of the game in game.js. It reads state and never writes it.
-import { createFramer, createHud, createStamp } from "../core/kit3d.js";
-import { buildWorld, CELL, H, R, setHeight } from "./arena-world.js";
-import { S_CAP, S_LEVEL, S_VALVE } from "./render.js";
+// Percent Rocket's 3D view of the game in game.js. It reads state and never writes it.
+import * as THREE from "three";
+import { createFramer, createStamp } from "../core/kit3d.js";
+import { CEILING } from "./game.js";
+import { buildWorld, H, setSky, SPREAD } from "./arena-world.js";
 
-const GOLD = [0xffd166, 0xfff1b8, 0xffa02e];
-const AQUA = [0x46c2b8, 0x8be8de, 0xd5fffb];
-const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const FIRE = [0xff8a3a, 0xfff1b8, 0xf2c15b];
+const SMOKE = [0x8fa3c4, 0xdbe7fa];
+const PARTY = [0xf2c15b, 0x5fd4d0, 0x7bdc8f, 0xf7f4ec, 0xff7a59];
+const LAMP_WAITING = new THREE.Color(0xf2c15b).multiplyScalar(1.4);
+const LAMP_DOCKED = new THREE.Color(0x7bdc8f).multiplyScalar(1.8);
+const TAG_X = SPREAD + 0.9;
 
 export function createArena(host) {
   const { stage, rig, tweens, particles, flash } = host;
   const world = buildWorld(stage);
   const framer = createFramer(host);
   const stamp = createStamp();
-  const markTag = host.tag("mark");
-  const flaskTag = host.tag("flask");
-  const blockTag = host.tag("blocks");
-  let hud = null;
+  const tags = {
+    pct: Array.from({ length: 11 }, () => host.tag("pct")),
+    station: host.tag("gold"),
+    mark: host.tag("teal"),
+    top: host.tag("teal"),
+    zero: host.tag("pct"),
+    cloud: host.tag("cloud"),
+    you: host.tag("you"),
+    last: host.tag("last"),
+  };
   let game = null;
   let seen = -1;
 
-  const value = (spring) => (stage.calm ? game.springs.target[spring] : game.springs.pos[spring]);
+  const place = (tag, text, x, y) => {
+    tag.at.set(x, y, 0);
+    tag.set(text).show(Boolean(text));
+  };
 
-  function boardValue(level) {
-    const { board } = world;
-    const t = (level * 1000 + 0.5) | 0;
-    const lit = (t / 10) | 0;
-    for (let i = 0; i < 100; i++) board.tiles.setColorAt(i, i < lit ? board.on : board.off);
-    board.tiles.instanceColor.needsUpdate = true;
-    const sliver = t % 10;
-    board.sliver.visible = sliver > 0 && lit < 100;
-    const width = (CELL * 0.88 * sliver) / 10;
-    board.sliver.scale.x = width || 1;
-    board.sliver.position.set(
-      ((lit % 10) - 4.5) * CELL - CELL * 0.44 + width / 2,
-      (((lit / 10) | 0) - 4.5) * CELL,
-      0.01,
-    );
-  }
-
-  let ruled = Number.NaN;
-  function rule(capacity, tier) {
-    const c = Math.max(1, capacity);
-    const key = c * 4 + tier;
-    if (key === ruled) return;
-    ruled = key;
-    const { ticks, labels } = world.ruler;
-    for (let i = 0; i < 16; i++) {
-      const u = i * 10;
-      const shown = u <= c;
-      const y = (H * u) / c;
-      setHeight(ticks, i, shown ? y : -50);
-      const named = shown && tier >= 1 && (u % 20 === 0 || c < 60);
-      labels[i].set(named ? String(u) : "");
-      labels[i].position.set(R + 0.72, y, 0.35);
-    }
-    ticks.instanceMatrix.needsUpdate = true;
-  }
-
-  function stack(mesh, count, step, base) {
-    mesh.count = count;
-    for (let i = 0; i < count; i++) setHeight(mesh, i, base + (i + 0.5) * step);
-    mesh.instanceMatrix.needsUpdate = true;
-  }
-
-  /** Everything that only changes on a move: shapes, visibility, HUD words and framing. */
-  function refresh(snap) {
-    const { q, mode, tier, labels: L } = game;
-    const { board, tube, ruler, flask, mark, band, rings } = world;
+  /** Words and fixed shapes: everything that changes on a move, not on a frame. */
+  function refresh() {
+    const { q, mode, labels: L, tier } = game;
     const cal = mode === "calibrate";
     const whole = mode === "whole";
-    rings.visible = tier >= 1;
-    ruler.holder.visible = whole;
-    flask.holder.visible = whole;
-    flask.inside.visible = !game.poured;
-    board.holder.visible = cal && tier >= 1;
-    mark.visible = !cal;
-    band.visible = q.variant === "estimate";
-    if (!cal) mark.position.y = (H * q.p) / 100;
-    if (band.visible) {
-      // Within one unit of the exact part counts, so the band is one unit above and below.
-      band.scale.y = (2 * H) / q.N;
-      band.position.y = mark.position.y;
+    const at = game.stationAt();
+    const shown = game.revealed;
+    for (let i = 0; i <= 10; i++) {
+      const wanted = tier >= 1 || i % 5 === 0;
+      const crowded = shown && Math.abs(i / 10 - at) < 0.055;
+      place(tags.pct[i], wanted && !crowded ? L.pct[i] : "", -TAG_X, (H * i) / 10);
     }
-    markTag.set(L.pMark).show(!cal);
-    markTag.at.set(R * 0.72, mark.position.y + 0.32, R * 0.72);
-    flaskTag.set(L.flask).show(whole);
-    flaskTag.at.set(-4.7, -0.55, 0.9);
+    place(tags.station, L.station, -TAG_X, H * at);
+    place(tags.zero, L.zero, TAG_X, 0);
+    place(tags.mark, L.mark, TAG_X, H * L.markAt);
+    place(tags.top, L.top, TAG_X, H);
+    // Gold is the question on screen: the liters at the station, or a full tank.
+    tags.mark.element.className = `stage-tag ${whole ? "teal" : "gold"}`;
+    tags.top.element.className = `stage-tag ${whole ? "gold" : "teal"}`;
+    place(tags.cloud, L.cloud, 0, H + 1.45);
+    place(tags.you, L.you, 0, H * game.flight[0] + 1.75);
+    place(tags.last, L.last, 1.85, H * Math.min(CEILING, Math.max(0, game.lastTry)));
 
-    const blocks = tier >= 2;
-    tube.holder.visible = blocks;
-    tube.holder.position.x = whole ? 4.4 : 3.3;
-    stack(tube.tens, game.b10, H * 0.1, 0);
-    stack(tube.ones, game.b1, H * 0.01, game.b10 * H * 0.1);
-    blockTag.set(L.blocks).show(blocks);
-    blockTag.at.set(tube.holder.position.x, H + 0.6, 0);
-    board.holder.position.set(blocks ? 5.6 : 4.2, H / 2, 0);
-
-    const narrow = stage.size.width < 560;
-    const side = narrow ? "top" : "left";
-    const state = game.lamp === 1 ? "ok" : game.lamp === 2 ? "no" : "";
-    hud.card("lens", side, [["head", L.lensTitle], L.lens0, L.lens1, L.lens2]);
-    hud.card("plates", narrow ? "top" : "right", [L.plate0, L.plate1, ["head", L.plate2]], state);
-    hud.card(
-      "legend",
-      narrow ? "bottom" : "right",
-      blocks
-        ? [
-            ["hot", L.block10],
-            ["hot", L.block1],
-          ]
-        : [],
-    );
-
-    const x0 = whole ? -5.9 : -3.5;
-    let x1 = R + 0.6;
-    if (whole) x1 = 3.5;
-    if (blocks) x1 = tube.holder.position.x + 0.9;
-    if (board.holder.visible) x1 = board.holder.position.x + 1.6;
-    // A centered cylinder reads best, so both sides get the same room when the screen allows it.
-    const half = Math.max(-x0, x1);
-    framer.fit(
-      narrow ? [x0, x1, -1.75, H + 1.6] : [-half, half, -1.75, H + 1.6],
-      { elevation: 0.15, inset: hud.insets(stage.size), margin: 1.02 },
-      snap,
-    );
+    world.right.visible = world.rightEnds.visible = !cal;
+    world.parts.visible = !cal && tier >= 2;
+    world.station.visible = shown;
+    world.station.position.y = H * at;
+    for (let i = 0; i < world.wings.length; i++) world.wings[i].visible = i <= game.solvedAtLevel % 3;
+    world.goal.visible = !cal;
+    world.goal.position.y = H * at;
+    world.test.visible = whole;
+    world.test.position.y = H * L.markAt;
+    world.zone.visible = q.variant === "estimate";
+    if (world.zone.visible) {
+      // Within 1 L of the exact part docks, so the zone reaches one liter above and below.
+      world.zone.scale.y = (2 * H) / q.N;
+      world.zone.position.y = H * at;
+    }
+    world.ghost.visible = game.phase === 0 && game.lastTry >= 0;
+    world.ghost.position.y = H * Math.min(CEILING, Math.max(0, game.lastTry));
+    world.clouds.visible = cal;
+    world.material.opacity = shown ? 0.07 : 0.34;
+    world.lamp.color.copy(game.docked && game.phase === 2 ? LAMP_DOCKED : LAMP_WAITING);
   }
 
-  function pour(fraction) {
+  function frame(snap) {
+    framer.fit([-TAG_X - 0.45, TAG_X + 0.45, -1.7, H + 2.1], { elevation: 0.07, margin: 1 }, snap);
+  }
+
+  function celebrate() {
+    const y = H * game.stationAt();
+    particles.burst({ x: 0, y, z: 0.8 }, { colors: PARTY, count: 160, speed: 8, up: 3, life: 1.6, size: 0.22 });
+    particles.burst({ x: 0, y, z: 0 }, { colors: [0x7bdc8f, 0xd8ffe4], count: 70, speed: 6, ring: true, gravity: 0 });
+    flash(0x9dffc0, 0.4);
+    rig.punch(0.9);
     if (stage.calm) return;
-    particles.burst(
-      { x: 0, y: H * clamp01(fraction) + 0.1, z: R * 0.6 },
-      { colors: AQUA, count: 36, speed: 3, up: 3 },
-    );
-    if (fraction <= 1) return;
-    for (const side of [-1, 1])
-      particles.burst(
-        { x: side * R, y: H, z: 0.4 },
-        { colors: AQUA, count: 80, speed: 3, up: 1, gravity: 9, life: 1.4 },
-      );
-    rig.shake(0.4);
+    for (const [delay, x] of [
+      [0.25, -2.4],
+      [0.5, 2.4],
+      [0.75, 0],
+    ])
+      tweens.add({
+        key: `firework${x}`,
+        duration: delay,
+        update: (v) => {
+          if (v < 1) return;
+          particles.burst({ x, y: y + 1.4, z: 0 }, { colors: PARTY, count: 70, speed: 5, life: 1.2 });
+        },
+      });
   }
 
   const react = {
     round() {
-      hud ||= createHud(game);
       particles.clear();
-      world.pulse.visible = false;
-      ruled = Number.NaN;
       seen = -1;
-      refresh(false);
+      setSky(world.sky, game.level);
+      refresh();
+      frame(false);
       framer.enter();
     },
     lang() {
       seen = -1;
     },
-    pour,
-    block(total) {
-      particles.burst(
-        { x: world.tube.holder.position.x, y: (H * total) / 100, z: 0.7 },
-        { colors: GOLD, count: 18, speed: 2 },
-      );
-      rig.punch(0.2);
+    tier() {
+      seen = -1;
     },
-    solved() {
-      const top = H * clamp01(game.springs.target[S_LEVEL]);
-      particles.burst(
-        { x: 0, y: top + 0.3, z: R * 0.8 },
-        { colors: GOLD, count: 150, speed: 6, up: 4, life: 1.5, size: 0.2 },
-      );
-      particles.burst(
-        { x: 0, y: top, z: 0 },
-        { colors: [0x7bdc8f, 0xd8ffe4], count: 80, speed: 5, ring: true, gravity: 0 },
-      );
-      flash(0x9dffc0, 0.45);
-      rig.punch(1.1);
+    pad() {
+      seen = -1;
+    },
+    launch() {
+      particles.burst({ x: 0, y: -1, z: 0.6 }, { colors: SMOKE, count: 70, speed: 4, ring: true, gravity: 0, life: 1.1 });
       if (stage.calm) return;
-      tweens.add({
-        key: "pulse",
-        duration: 1.1,
-        update: (v) => {
-          world.pulse.visible = v < 1;
-          world.pulse.scale.y = Math.max(0.01, v * H);
-          world.pulse.position.y = (v * H) / 2;
-        },
-      });
-    },
-    miss() {
       rig.shake(0.55);
-      flash(0xff8a3a, 0.4, 0.6);
-      particles.burst(
-        { x: 0, y: H * clamp01(game.springs.target[S_LEVEL]), z: R },
-        { colors: [0xff6b6b, 0xffb45c], count: 40, speed: 3 },
-      );
+      rig.punch(0.45);
+      flash(0xffc27a, 0.18);
+    },
+    arrive(docked) {
+      seen = -1;
+      if (docked) return celebrate();
+      const y = H * game.flight[0];
+      particles.burst({ x: 0, y, z: 0.6 }, { colors: [0xff7a59, 0xf2c15b], count: 45, speed: 3 });
+      if (stage.calm) return;
+      rig.shake(0.5);
+      flash(0xff8a3a, 0.25, 0.4);
     },
   };
 
@@ -201,44 +147,44 @@ export function createArena(host) {
       react[name]?.(data);
     },
     shot(_width, _height, snap) {
-      if (!game || !hud) return;
+      if (!game?.q) return;
       seen = -1;
-      refresh(snap);
+      refresh();
+      frame(snap);
     },
     watch(engine) {
       return stamp(engine, [
-        engine.lamp,
-        engine.poured ? 1 : 0,
-        engine.b10,
-        engine.b1,
-        engine.stKey.length,
+        engine.flight[0],
+        engine.phase,
+        engine.revealed ? 1 : 0,
+        engine.docked ? 1 : 0,
+        engine.lastTry,
       ]);
     },
-    tick(engine, _dt, time, calm) {
+    tick(engine, dt, time, calm) {
       game = engine;
-      const mark = this.watch(engine);
-      const changed = mark !== seen;
-      if (changed) {
+      // A plain number, so an idle frame allocates nothing; events force the rest.
+      const mark =
+        engine.phase + (engine.revealed ? 4 : 0) + engine.tier * 8 + engine.roundIndex * 64;
+      if (mark !== seen) {
         seen = mark;
-        refresh(false);
+        refresh();
       }
-      const lv = clamp01(value(S_LEVEL));
-      world.fluid.visible = world.surface.visible = lv > 0.0005;
-      world.fluid.scale.y = Math.max(0.001, H * lv);
-      world.surface.position.y = H * lv;
-      const rising = calm ? 0 : clamp01(game.springs.target[S_LEVEL]) - lv;
-      world.stream.visible = rising > 0.012;
-      if (world.stream.visible) {
-        const length = H + 0.7 - H * lv;
-        world.stream.scale.set(1 + Math.sin(time * 40) * 0.18, length, 1);
-        world.stream.position.y = H * lv + length / 2;
+      const h = engine.flight[0];
+      const flying = engine.phase === 1 && !calm;
+      const bounce = calm ? 0 : engine.springs.pos[0];
+      world.rocket.position.y = H * h;
+      world.rocket.scale.set(1 - bounce * 0.5, 1 + bounce, 1 - bounce * 0.5);
+      world.rocket.rotation.z = flying ? Math.sin(time * 34) * 0.025 : 0;
+      world.flame.visible = flying;
+      if (flying) {
+        world.flame.scale.set(1 + Math.sin(time * 47) * 0.15, 1 + Math.sin(time * 31) * 0.28, 1);
+        particles.burst(
+          { x: 0, y: H * h - 1.3, z: 0 },
+          { colors: FIRE, count: 8, speed: 1.8, up: -3, gravity: 0, life: 0.75, size: 0.3 },
+        );
       }
-      world.wheel.rotation.z = -value(S_VALVE);
-      if (engine.mode === "whole") rule(value(S_CAP), engine.tier);
-      if (engine.mode === "calibrate" && engine.tier >= 1) boardValue(lv);
-    },
-    dispose() {
-      hud?.dispose();
+      if (engine.docked && engine.phase === 2 && !calm) world.ring.rotation.y += dt * 0.7;
     },
   };
 }

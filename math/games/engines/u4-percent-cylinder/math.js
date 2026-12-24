@@ -1,4 +1,4 @@
-// Calibration Cylinder rounds: percent (6.AT.4; lessons 4-1..4-5).
+// Percent Rocket rounds: percent (6.AT.4; lessons 4-1..4-5).
 // Pure functions, no DOM: the game and tools/engines/u4-percent-cylinder.test.mjs
 // share them. Levels are integer thousandths of the cylinder, or integer units,
 // and every comparison is integer arithmetic — no repeating decimals anywhere.
@@ -41,12 +41,12 @@ const DENS = {
 };
 
 /**
- * CALIBRATE: a target level in thousandths, given in ONE form.
- * Levels 1-3 land on hundredths; level 4 needs the thousandths wheel.
+ * CALIBRATE (convert): a height in thousandths, given as a fraction or a decimal. The student
+ * answers with a percent, so the target is never already a percent. Levels 1-3 land on whole
+ * percents; level 4 needs tenths of a percent.
  */
 export function makeCalibrate(level, next) {
-  const forms = level === 1 ? ["fraction", "percent"] : ["fraction", "percent", "decimal"];
-  const form = pick(next, forms);
+  const form = pick(next, ["fraction", "decimal"]);
   for (;;) {
     const den = pick(next, DENS[level]);
     const num = randInt(next, 1, den - 1);
@@ -68,7 +68,7 @@ export function formText(T, form) {
 export function judgeCalibrate(q, v) {
   if (v === q.T) return "ok";
   const f = frac(q.T, 1000);
-  if (q.form === "percent" && v * 10 === q.T) return "shift";
+  if (q.form === "decimal" && v * 10 === q.T) return "shift";
   if (q.form === "fraction" && f.n < 10 && v === f.n * 100) return "numTenths";
   return v > q.T ? "high" : "low";
 }
