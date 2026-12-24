@@ -42,7 +42,7 @@ try {
 const ROOT = `${base}/access-practice-lab`;
 const read = (p) =>
   JSON.parse(readFileSync(new URL(`../access-practice-lab/${p}`, import.meta.url), "utf8"));
-const activities = Object.values(read("content/g6-8/reading.json").levels).flatMap(
+const activities = Object.values(read("content/g6-8/Reading.json").levels).flatMap(
   (L) => L.activities,
 );
 const [first, second] = activities.filter((a) => a.type === "multipleChoice");

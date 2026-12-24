@@ -297,12 +297,16 @@
   .ewl-course-nav .ewl-course-links li a,
   .ewl-course-more > summary { padding-left: 4px; padding-right: 4px; }
 }
-@media (max-width: 340px) {
+@media (max-width: 400px) {
   /* The name keeps its width; the hub's button takes what is left and wraps. */
   .ewl-course-nav__inner { grid-template-columns: auto minmax(0,1fr); }
   .ewl-course-tools { flex-shrink: 1; justify-self: end; }
   .ewl-course-nav .ewl-course-links li a,
   .ewl-course-more > summary { font-size: 14px; white-space: normal; overflow-wrap: normal; word-break: keep-all; text-align: center; line-height: 1.15; }
+}
+@media (max-width: 340px) {
+  .ewl-course-nav .ewl-course-links li a,
+  .ewl-course-more > summary { padding-left: 2px; padding-right: 2px; }
 }
 @media print { .ewl-course-more, .ewl-course-tools { display: none !important; } }
 
