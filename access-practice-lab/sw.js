@@ -11,14 +11,14 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "303d5f66692c";
+const BUILD_HASH = "5d39c7ae2347";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=d26c4",
   "/access-practice-lab/home.css?v=21297",
   "/access-practice-lab/home-start.css?v=01273",
   "/access-practice-lab/progress.css?v=a65bf",
   "/access-practice-lab/journey.css?v=c8d9f",
-  "/access-practice-lab/acc.css?v=7869e",
+  "/access-practice-lab/acc.css?v=e66d2",
   "/access-practice-lab/studios.css?v=438a7",
   "/access-practice-lab/src/main.js?v=49894",
   "/access-practice-lab/src/brand.js?v=b018a",
@@ -157,7 +157,7 @@ const PRECACHE_CORE = [
   "/shared/math-language-bridge/v1.js",
 ];
 const PRECACHE_MORE = [
-  "/access-practice-lab/library.css?v=dfc99",
+  "/access-practice-lab/library.css?v=628c8",
   "/access-practice-lab/studio.css?v=27b18",
   "/access-practice-lab/launch-studio.css?v=d4c05",
   "/access-practice-lab/sim.css?v=be4cd",
@@ -1060,13 +1060,13 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/games/language-expeditions-world.js?v=8603c",
   "/access-practice-lab/src/games/language-expeditions.js?v=390c4",
   "/access-practice-lab/src/games/lantern-harbor-logic.js?v=92028",
-  "/access-practice-lab/src/games/lantern-harbor-scene.js?v=cc674",
+  "/access-practice-lab/src/games/lantern-harbor-scene.js?v=34f7a",
   "/access-practice-lab/src/games/lantern-harbor.js?v=3488c",
   "/access-practice-lab/src/games/match-mania-view.js?v=93639",
   "/access-practice-lab/src/games/match-mania.js?v=9c497",
   "/access-practice-lab/src/games/mission-guide.js?v=efea8",
   "/access-practice-lab/src/games/moonlight-bakery-logic.js?v=15204",
-  "/access-practice-lab/src/games/moonlight-bakery-scene.js?v=d6df2",
+  "/access-practice-lab/src/games/moonlight-bakery-scene.js?v=02b84",
   "/access-practice-lab/src/games/moonlight-bakery.js?v=a625f",
   "/access-practice-lab/src/games/mystery-word-board.js?v=4aa44",
   "/access-practice-lab/src/games/mystery-word.js?v=e7d40",
@@ -1093,7 +1093,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/games/story-world-view.js?v=bcf46",
   "/access-practice-lab/src/games/story-world.js?v=675c9",
   "/access-practice-lab/src/games/tidepool-twins-logic.js?v=5f51e",
-  "/access-practice-lab/src/games/tidepool-twins-scene.js?v=05274",
+  "/access-practice-lab/src/games/tidepool-twins-scene.js?v=7d318",
   "/access-practice-lab/src/games/tidepool-twins.js?v=e1bc0",
   "/access-practice-lab/src/games/vocab-quest.js?v=b3dba",
   "/access-practice-lab/src/games/word-bingo.js?v=33cb3",
@@ -1477,8 +1477,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/my-lesson/view.js?v=b136a",
   "/access-practice-lab/src/my-level-strip.js?v=097cf",
   "/access-practice-lab/src/my-tools.js?v=60a38",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=b5746",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=51376",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=94f24",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=25f65",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
