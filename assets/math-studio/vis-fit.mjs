@@ -52,4 +52,6 @@ export function fitPictures(root = document) {
     if (svg) requestAnimationFrame(() => fit(svg));
   }));
   root.querySelectorAll('svg.sgf-svg').forEach((svg) => watcher.observe(svg.parentElement));
+  // Widths measured before the web font arrives are wrong; measure once more when it has.
+  document.fonts?.ready.then(() => root.querySelectorAll('svg.sgf-svg').forEach((svg) => { if (svg.getBoundingClientRect().width) fit(svg); }));
 }
