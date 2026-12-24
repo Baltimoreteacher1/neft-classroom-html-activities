@@ -288,7 +288,7 @@ export default {
   ["room-studio.css",8398,"231e88fa9173c0e8d10727dd63fd8eef"],
   ["scene-stage.css",7940,"15181b9b0edd629b543fb44dc7f67d6c"],
   ["speak-stage.css",2955,"4f123bf0cfab439b225858ba5f93644d"],
-  ["student-chrome.css",19952,"dc142ca80cbeba7f9e50507470e9df6e"],
+  ["student-chrome.css",20112,"eb030c77cf2ab163eb0cd126aba22b80"],
   ["units.css",37585,"27ac5aa95e11ce84943341852b045ae1"],
   ["writing-support.css",8783,"253a96f3a175f1a9f100311072ad97f7"]
 ],
