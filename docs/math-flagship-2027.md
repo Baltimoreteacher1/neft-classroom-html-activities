@@ -83,8 +83,7 @@ inequality questions (Units 6 and 8), phone labels in all the labs, and two corr
 
 Still not done (coverage counts from the 84-lesson matrix run on 2026-12-23):
 
-- Labs: a linked second representation in 76 of 84 lessons (the other 8 are Unit 1 and 10 lessons, which need
-  Joel's say-so) and a context bridge in 38 of 84. No Spanish lab
+- Labs: a linked second representation in all 84 lessons and a context bridge in 38 of 84. No Spanish lab
   body text and no read-aloud on labs.
 - Units 1 and 10 (12 lessons): no Math Studio, Practice Studio or universe game.
 - Unit review items tagged to the lesson: 54 of 84. Some older tags are stale.

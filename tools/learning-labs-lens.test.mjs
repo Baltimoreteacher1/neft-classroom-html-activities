@@ -341,20 +341,37 @@ for (let a = -6; a <= 6; a++)
     for (const mirror of ["x", "y"]) {
       const [p, q] = mirror === "y" ? [0 - a, b] : [a, 0 - b];
       const hit = plain("coordinates:symmetry", [a, b, p, q], { mirror });
-      assert.ok(hit.includes("B is the mirror image of A.") && !/(^|[^\d])-0\b/.test(hit));
+      assert.ok(
+        hit.includes(`B is the mirror image of A over the ${mirror}-axis.`) &&
+          !/(^|[^\d])-0\b/.test(hit),
+      );
       const miss = plain("coordinates:symmetry", [a, b, p === 6 ? 5 : p + 1, q], { mirror });
       assert.ok(miss.includes(`need to be at (${p}, ${q})`));
     }
 for (let a = 1; a <= 12; a++)
   for (let b = 1; b <= 12; b++) {
-    const out = plain("array:design", [a, b]),
-      sides = [...out.matchAll(/\|(\d+) × (\d+)\|/g)].map((m) => [+m[1], +m[2]]);
+    const out = plain("array:design", [a, b], { show: "all" }),
+      mine = plain("array:design", [a, b]),
+      sides = [...out.matchAll(/\|(\d+)\s×\s(\d+)\|/g)].map((m) => [+m[1], +m[2]]);
     const want = [];
     for (let r = 1; r <= a * b; r++)
       if ((a * b) % r === 0 && r <= (a * b) / r) want.push([r, (a * b) / r]);
     assert.deepEqual(sides, want);
     assert.equal(out.split("|yes|").length - 1, 1, "exactly one row is the student's design");
+    assert.ok(!mine.includes("smallest perimeter is") && mine.split("|yes|").length === 2);
+    assert.equal(
+      [...mine.matchAll(/\|(\d+)\s×\s(\d+)\|/g)].length,
+      1,
+      "only their rectangle at first",
+    );
   }
+
+// Screen-reader labels use the singular too, and a square is called a square.
+const label = (key, values) =>
+  LENSES[key].render({ values, view: {}, t: (en) => en }).match(/aria-label="([^"]*)"/)[1];
+assert.ok(label("decimal:budget", [10, 1]).includes("1 equal part of"));
+assert.ok(label("growth:tiles", [3, 1, 2]).includes("1 starting tile and"));
+assert.ok(plain("array:design", [2, 8], { show: "all" }).includes("It is a square."));
 
 /* ---- every lens renders in both languages for the lab's own values and for edge values -------------- */
 const bad = /NaN|undefined|Infinity|\[object|null/;

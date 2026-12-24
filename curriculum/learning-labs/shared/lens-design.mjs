@@ -22,7 +22,7 @@ export const DESIGN = {
       } else {
         const unit = 300 / count;
         const parts = Array.from({ length: count }, (_, i) => rect(10 + i * unit, 12, unit - 2, 40) + (unit >= 50 ? text(10 + (i + 0.5) * unit - 1, 37, money(each)) : '')).join('');
-        body = svg(parts + text(160, 76, t(`total ${money(total)}`, `total ${money(total)}`)), t(`Tape diagram: ${count} equal parts of ${money(each)}`, `Diagrama de cinta: ${count} partes iguales de ${money(each)}`), 86, 320)
+        body = svg(parts + text(160, 76, t(`total ${money(total)}`, `total ${money(total)}`)), t(`Tape diagram: ${count} equal ${count === 1 ? 'part' : 'parts'} of ${money(each)}`, `Diagrama de cinta: ${count} ${count === 1 ? 'parte igual' : 'partes iguales'} de ${money(each)}`), 86, 320)
           + rows([t(`${count} equal ${count === 1 ? 'part' : 'parts'}. Each part is one item: ${money(each)}.`, `${count} ${count === 1 ? 'parte igual' : 'partes iguales'}. Cada parte es un artículo: ${money(each)}.`)]);
       }
       return body + rows([`${count} × ${money(each)} = ${money(total)} (${count} ${items})`,
@@ -33,8 +33,8 @@ export const DESIGN = {
   },
 
   'growth:tiles': {
-    title: ['Tiles and a table', 'Fichas y una tabla'],
-    intro: ['Build the pattern with tiles. Each step adds one more group of the same size.', 'Construye el patrón con fichas. Cada paso agrega un grupo más del mismo tamaño.'],
+    title: ['Tiles and a table', 'Baldosas y una tabla'],
+    intro: ['Build the pattern with tiles. Each step adds one more group of the same size.', 'Construye el patrón con baldosas. Cada paso agrega un grupo más del mismo tamaño.'],
     controls: [],
     render({ values, t }) {
       const [a, b, c] = values, total = a * c + b, size = 20;
@@ -43,11 +43,11 @@ export const DESIGN = {
       for (let i = 0; i < b; i++) body += rect(4 + Math.floor(i / 4) * size, 4 + (i % 4) * size, size - 3, size - 3, 'shape-alt');
       for (let n = 0; n < c; n++) for (let i = 0; i < a; i++) body += rect(4 + shift + n * size, 4 + i * size, size - 3, size - 3);
       const height = Math.max(a, Math.min(b, 4)) * size + 8, width = shift + c * size + 8;
-      const picture = svg(body, t(`Step ${c}: ${b} starting tiles and ${c} ${c === 1 ? 'group' : 'groups'} of ${a}`, `Paso ${c}: ${b} fichas iniciales y ${c} ${c === 1 ? 'grupo' : 'grupos'} de ${a}`), height, Math.max(width, 160));
+      const picture = svg(body, t(`Step ${c}: ${b} starting ${b === 1 ? 'tile' : 'tiles'} and ${c} ${c === 1 ? 'group' : 'groups'} of ${a}`, `Paso ${c}: ${b} ${b === 1 ? 'baldosa inicial' : 'baldosas iniciales'} y ${c} ${c === 1 ? 'grupo' : 'grupos'} de ${a}`), height, Math.max(width, 160));
       return picture
         + rows([t(`Blue: ${b} to start. Yellow: one column of ${a} for each step.`, `Azul: ${b} al inicio. Amarillo: una columna de ${a} por cada paso.`)])
-        + table(t('Table of values', 'Tabla de valores'), [t('Step', 'Paso'), t('Start + added', 'Inicio + agregadas'), t('Tiles', 'Fichas')], Array.from({ length: c }, (_, i) => [String(i + 1), `${b} + ${a} × ${i + 1}`, String(b + a * (i + 1))]))
-        + rows([t(`Pattern rule: add ${a} each step. At step ${c} there ${total === 1 ? 'is' : 'are'} ${total} ${total === 1 ? 'tile' : 'tiles'}.`, `Regla del patrón: suma ${a} en cada paso. En el paso ${c} hay ${total} ${total === 1 ? 'ficha' : 'fichas'}.`)]);
+        + table(t('Table of values', 'Tabla de valores'), [t('Step', 'Paso'), t('Start + added', 'Inicio + agregadas'), t('Tiles', 'Baldosas')], Array.from({ length: c }, (_, i) => [String(i + 1), `${b} + ${a} × ${i + 1}`, String(b + a * (i + 1))]))
+        + rows([t(`Pattern rule: add ${a} each step. At step ${c} there ${total === 1 ? 'is' : 'are'} ${total} ${total === 1 ? 'tile' : 'tiles'}.`, `Regla del patrón: suma ${a} en cada paso. En el paso ${c} hay ${total} ${total === 1 ? 'baldosa' : 'baldosas'}.`)]);
     },
   },
 
@@ -69,26 +69,31 @@ export const DESIGN = {
           ? [t(`A is on the ${axis}, so A is its own mirror image.`, `A está en el ${axis}, así que A es su propia imagen.`)]
           : [keep, t(`A and its image are each ${away} ${units} from the ${axis}, on opposite sides.`, `A y su imagen están a ${away} ${units} del ${axis}, en lados opuestos.`)])
         + rows([c === image[0] && d === image[1]
-          ? t('B is the mirror image of A.', 'B es la imagen reflejada de A.')
-          : t(`B is not the mirror image of A. It would need to be at (${image[0]}, ${image[1]}).`, `B no es la imagen de A. Tendría que estar en (${image[0]}, ${image[1]}).`)]);
+          ? t(`B is the mirror image of A over the ${axis}.`, `B es la imagen de A reflejada sobre el ${axis}.`)
+          : t(`B is not the mirror image of A over the ${axis}. It would need to be at (${image[0]}, ${image[1]}).`, `B no es la imagen de A sobre el ${axis}. Tendría que estar en (${image[0]}, ${image[1]}).`)]);
     },
   },
 
   'array:design': {
-    title: ['Other designs with the same tiles', 'Otros diseños con las mismas fichas'],
-    intro: ['Rearrange your tiles into every possible rectangle. Compare the distance around each one.', 'Reacomoda tus fichas en todos los rectángulos posibles. Compara la distancia alrededor de cada uno.'],
-    controls: [],
-    render({ values, t }) {
+    title: ['Other designs with the same tiles', 'Otros diseños con las mismas baldosas'],
+    intro: ['The same tiles can make other rectangles. Predict which one has the smallest perimeter, then check.', 'Las mismas baldosas pueden formar otros rectángulos. Predice cuál tiene el perímetro más pequeño y luego compruébalo.'],
+    controls: [choice('show', [['mine', ['My rectangle', 'Mi rectángulo']], ['all', ['All rectangles', 'Todos los rectángulos']]])],
+    render({ values, view, t }) {
       const [a, b] = values, n = a * b, low = Math.min(a, b);
       const pairs = [];
       for (let r = 1; r * r <= n; r++) if (n % r === 0) pairs.push([r, n / r]);
+      const all = view.show === 'all';
+      const shown = all ? pairs : pairs.filter(([x]) => x === low);
       const [r, s] = pairs[pairs.length - 1];
-      return table(t(`Rectangles made from ${n} ${n === 1 ? 'tile' : 'tiles'}`, `Rectángulos hechos con ${n} ${n === 1 ? 'ficha' : 'fichas'}`), [t('Sides', 'Lados'), t('Border', 'Borde'), t('Yours?', '¿El tuyo?')],
-        pairs.map(([x, y]) => [`${x} × ${y}`, t(`${2 * (x + y)} units`, `${2 * (x + y)} unidades`), x === low ? t('yes', 'sí') : '']))
-        + rows([pairs.length === 1
-          ? t(`Only one rectangle works: ${r} × ${s}.`, `Solo funciona un rectángulo: ${r} × ${s}.`)
-          : t(`The shortest border is ${2 * (r + s)} units, for ${r} × ${s}. It is the closest to a square.`, `El borde más corto mide ${2 * (r + s)} unidades, con ${r} × ${s}. Es el más parecido a un cuadrado.`),
-        t('Turning a rectangle a quarter turn swaps its sides. It is the same design.', 'Si giras un rectángulo un cuarto de vuelta, los lados se intercambian. Es el mismo diseño.')]);
+      const count = t(`${n} ${n === 1 ? 'tile' : 'tiles'}`, `${n} ${n === 1 ? 'baldosa' : 'baldosas'}`);
+      const body = table(t(`Rectangles made from ${count}`, `Rectángulos hechos con ${count}`), [t('Sides', 'Lados'), t('Perimeter (distance around)', 'Perímetro (distancia alrededor)'), t('Yours?', '¿El tuyo?')],
+        shown.map(([x, y]) => [`${x}\u00a0×\u00a0${y}`, t(`${2 * (x + y)} units`, `${2 * (x + y)} unidades`), x === low ? t('yes', 'sí') : '']));
+      if (!all) return body + rows([t(`Find another way to arrange ${count}. Then choose “All rectangles”.`, `Busca otra forma de acomodar ${count}. Luego elige “Todos los rectángulos”.`)]);
+      const best = r === s ? t('It is a square.', 'Es un cuadrado.') : t('It is the closest to a square.', 'Es el más parecido a un cuadrado.');
+      return body + rows([pairs.length === 1
+        ? t(`Only one rectangle works: ${r} × ${s}.`, `Solo funciona un rectángulo: ${r} × ${s}.`)
+        : t(`The smallest perimeter is ${2 * (r + s)} units, for ${r} × ${s}. ${best}`, `El perímetro más pequeño mide ${2 * (r + s)} unidades, con ${r} × ${s}. ${best}`),
+      t('Turning a rectangle a quarter turn swaps its sides. It is the same design.', 'Si giras un rectángulo un cuarto de vuelta, los lados se intercambian. Es el mismo diseño.')]);
     },
   },
 };
