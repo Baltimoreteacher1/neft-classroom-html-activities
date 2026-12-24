@@ -285,7 +285,7 @@ export const ES = {
   "Green": "Verde",
   "Pink": "Rosa",
   "Orange": "Naranja",
-  "Purple": "Morado",
+  "Turquoise": "Turquesa",
   "Teal": "Turquesa",
   "Hat": "Sombrero",
   "Face": "Cara",

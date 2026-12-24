@@ -12,11 +12,11 @@
   const M = window.EQ_MISSIONS;
   if (!X || !M || !M.genScale) return;
   const { L } = M;
-  const CRATE = 0x9d7dff;
+  const CRATE = 0x3594ff;
   const GOLD = 0xffc857;
   const BALLOON = 0xff8fb8;
   const STONE = 0x8b93a8;
-  const PANEL = 0x120e26;
+  const PANEL = 0x0a121c;
   const OK = 0x7ee3a0;
   const BAD = 0xff8a6b;
 
@@ -100,8 +100,8 @@
     };
     api.setBrief(
       L(
-        `The bridge counterweight reads ${M.eqText(start)}. Each purple crate weighs x. Get one crate alone with the scale level, and the bridge lowers.`,
-        `El contrapeso del puente marca ${M.eqText(start)}. Cada caja morada pesa x. Deja una caja sola con la balanza nivelada y el puente baja.`,
+        `The bridge counterweight reads ${M.eqText(start)}. Each blue crate weighs x. Get one crate alone with the scale level, and the bridge lowers.`,
+        `El contrapeso del puente marca ${M.eqText(start)}. Cada caja azul pesa x. Deja una caja sola con la balanza nivelada y el puente baja.`,
       ),
     );
 
@@ -109,9 +109,9 @@
     const g = scene.add.graphics().setDepth(22);
     const labels = textPool(kit, 14, "#ffffff", 23);
     const panLabels = [0, 1].map(() =>
-      kit.text(0, 0, "", 17, "#f1ecff", { weight: "900", depth: 24, stroke: "#120e26" }),
+      kit.text(0, 0, "", 17, "#e3f0ff", { weight: "900", depth: 24, stroke: "#0a121c" }),
     );
-    const tipText = kit.text(PX, 150, "", 14, "#cfc6ff", { weight: "800", depth: 24 });
+    const tipText = kit.text(PX, 150, "", 14, "#a8d0ff", { weight: "800", depth: 24 });
 
     // Control panel.
     kit.panel(536, 140, 264, 334, { fill: PANEL, alpha: 0.92 });
@@ -122,47 +122,47 @@
     const opBtns = M.OPS.map((op, i) =>
       kit.button(574 + i * 62, 198, 52, 42, op, () => setOp(i), {
         size: 24,
-        fill: 0x3a3160,
-        color: "#f1ecff",
+        fill: 0x28394e,
+        color: "#e3f0ff",
       }),
     );
     kit.button(590, 250, 44, 40, "−", () => bumpAmount(-1), {
       size: 22,
-      fill: 0x3a3160,
-      color: "#f1ecff",
+      fill: 0x28394e,
+      color: "#e3f0ff",
     });
     const amountText = kit.text(668, 250, "", 28, "#ffffff", { weight: "900", depth: 31 });
     kit.button(746, 250, 44, 40, "+", () => bumpAmount(1), { size: 22 });
     const tgtBtns = [
       kit.button(598, 302, 92, 38, api.t(L("Both", "Ambos")), () => setTarget("both"), {
         size: 15,
-        fill: 0x3a3160,
-        color: "#f1ecff",
+        fill: 0x28394e,
+        color: "#e3f0ff",
       }),
       kit.button(688, 302, 76, 38, api.t(L("Left", "Izq.")), () => setTarget("left"), {
         size: 15,
-        fill: 0x3a3160,
-        color: "#f1ecff",
+        fill: 0x28394e,
+        color: "#e3f0ff",
       }),
       kit.button(762, 302, 64, 38, api.t(L("Right", "Der.")), () => setTarget("right"), {
         size: 15,
-        fill: 0x3a3160,
-        color: "#f1ecff",
+        fill: 0x28394e,
+        color: "#e3f0ff",
       }),
     ];
-    const preview = kit.text(668, 346, "", 15, "#cfc6ff", { weight: "800", depth: 31, wrap: 240 });
+    const preview = kit.text(668, 346, "", 15, "#a8d0ff", { weight: "800", depth: 31, wrap: 240 });
     kit.button(668, 392, 210, 44, api.t(L("Apply ▶", "Aplicar ▶")), () => applyMove(), {
       size: 17,
     });
     kit.button(616, 446, 100, 34, api.t(L("↶ Undo", "↶ Deshacer")), () => undoMove(), {
       size: 14,
-      fill: 0x3a3160,
-      color: "#f1ecff",
+      fill: 0x28394e,
+      color: "#e3f0ff",
     });
     kit.button(722, 446, 100, 34, api.t(L("Reset", "Reiniciar")), () => reset(), {
       size: 14,
-      fill: 0x3a3160,
-      color: "#f1ecff",
+      fill: 0x28394e,
+      color: "#e3f0ff",
     });
 
     function drawControls() {
@@ -184,8 +184,8 @@
     function drawWorld() {
       world.clear();
       // Cliffs and the drawbridge deck, hinged on the left cliff.
-      world.fillStyle(0x2b2443, 1).fillRect(18, 452, 66, 26);
-      world.fillStyle(0x2b2443, 1).fillRect(456, 452, 66, 26);
+      world.fillStyle(0x1e2a37, 1).fillRect(18, 452, 66, 26);
+      world.fillStyle(0x1e2a37, 1).fillRect(456, 452, 66, 26);
       world.fillStyle(0x4a7a52, 1).fillRect(18, 448, 66, 6).fillRect(456, 448, 66, 6);
       const len = 376;
       const tx = 84 + Math.cos(deckAngle) * len;
@@ -204,8 +204,8 @@
           );
       }
       // Pivot post.
-      world.fillStyle(0x3d335f, 1).fillRect(PX - 9, PY, 18, 168);
-      world.fillStyle(0x5b4d8a, 1).fillTriangle(PX - 34, PY + 172, PX + 34, PY + 172, PX, PY + 120);
+      world.fillStyle(0x2a3b4f, 1).fillRect(PX - 9, PY, 18, 168);
+      world.fillStyle(0x415874, 1).fillTriangle(PX - 34, PY + 172, PX + 34, PY + 172, PX, PY + 120);
     }
 
     function draw() {
@@ -217,14 +217,14 @@
         { x: PX - HL * ca, y: PY - HL * sa },
         { x: PX + HL * ca, y: PY + HL * sa },
       ];
-      g.lineStyle(9, 0x7a6bb8, 1).lineBetween(ends[0].x, ends[0].y, ends[1].x, ends[1].y);
-      g.fillStyle(0xc8b9ff, 1).fillCircle(PX, PY, 9);
+      g.lineStyle(9, 0x5079a7, 1).lineBetween(ends[0].x, ends[0].y, ends[1].x, ends[1].y);
+      g.fillStyle(0x95c6ff, 1).fillCircle(PX, PY, 9);
       ends.forEach((e, side) => {
         const baseY = e.y + HANG;
-        g.lineStyle(2, 0xb9b0d8, 0.9);
+        g.lineStyle(2, 0xa1b8d1, 0.9);
         g.lineBetween(e.x, e.y, e.x - 70, baseY);
         g.lineBetween(e.x, e.y, e.x + 70, baseY);
-        g.fillStyle(0x5b4d8a, 1).fillRoundedRect(e.x - 80, baseY, 160, 10, 5);
+        g.fillStyle(0x415874, 1).fillRoundedRect(e.x - 80, baseY, 160, 10, 5);
         if (side === 0) drawLeftPan(e.x, baseY);
         else drawWeights(g, labels, e.x, baseY, st.C, 150);
         panLabels[side]
@@ -256,11 +256,11 @@
         const x = left + col * 34;
         const y = baseY - 32 - row * 34;
         const isPart = part && i === crates - 1;
-        g.fillStyle(0x4b3a8a, 1).fillRoundedRect(x, y, 30, 30, 5);
+        g.fillStyle(0x2d496a, 1).fillRoundedRect(x, y, 30, 30, 5);
         if (isPart) {
           for (let k = 0; k < st.q; k++) {
             const w = 30 / st.q;
-            g.fillStyle(k < part ? CRATE : 0x2a2148, k < part ? 1 : 0.6).fillRect(
+            g.fillStyle(k < part ? CRATE : 0x1a2839, k < part ? 1 : 0.6).fillRect(
               x + k * w + 1,
               y + 2,
               w - 2,
@@ -270,7 +270,7 @@
           labels.put(x + 15, y + 15, part + "/" + st.q, { color: "#ffffff" });
         } else {
           g.fillStyle(CRATE, 1).fillRoundedRect(x + 2, y + 2, 26, 26, 4);
-          labels.put(x + 15, y + 15, "x", { color: "#1a1036" });
+          labels.put(x + 15, y + 15, "x", { color: "#0b1826" });
         }
       }
       if (st.B > 0) drawWeights(g, labels, left + cratesW + unitsW / 2, baseY, st.B, 62);
@@ -601,15 +601,15 @@
     const arch = scene.add.graphics().setDepth(20);
     const stoneG = scene.add.graphics().setDepth(22);
     const valText = pz.values.map((v) =>
-      kit.text(0, 0, String(v), 24, "#1b1830", { weight: "900", depth: 23 }),
+      kit.text(0, 0, String(v), 24, "#131c26", { weight: "900", depth: 23 }),
     );
     const subText = pz.values.map(() =>
       kit.text(0, 0, "", 13, "#ffffff", { weight: "800", depth: 24 }),
     );
-    kit.text(410, 470, api.t(L("QUARRY", "CANTERA")), 12, "#9c95c4", { weight: "800" });
+    kit.text(410, 470, api.t(L("QUARRY", "CANTERA")), 12, "#849dba", { weight: "800" });
     // The arch: two piers and a curved band with a slot over each column.
-    arch.fillStyle(0x3a3456, 1).fillRect(70, 250, 34, 130).fillRect(716, 250, 34, 130);
-    arch.lineStyle(14, 0x4b4470, 1);
+    arch.fillStyle(0x2c3a49, 1).fillRect(70, 250, 34, 130).fillRect(716, 250, 34, 130);
+    arch.lineStyle(14, 0x3a4b60, 1);
     const curve = new Phaser.Curves.QuadraticBezier(
       new Phaser.Math.Vector2(86, 252),
       new Phaser.Math.Vector2(410, 214),
@@ -617,7 +617,7 @@
     );
     curve.draw(arch, 32);
     for (let i = 0; i < n; i++) {
-      arch.lineStyle(2, 0x8e86c0, 0.55).strokeRoundedRect(colX(i) - 44, ARCH_Y - 30, 88, 60, 10);
+      arch.lineStyle(2, 0x6f90b4, 0.55).strokeRoundedRect(colX(i) - 44, ARCH_Y - 30, 88, 60, 10);
     }
 
     function stonePos(i) {
@@ -638,7 +638,7 @@
           stoneG.lineBetween(x - 10, y - 26, x + 2, y - 4);
           stoneG.lineBetween(x + 2, y - 4, x - 6, y + 24);
         }
-        stoneG.lineStyle(active ? 4 : 2, active ? 0xffd76a : 0x5d567f, 1);
+        stoneG.lineStyle(active ? 4 : 2, active ? 0xffd76a : 0x4c5d70, 1);
         stoneG.strokeRoundedRect(x - 40, y - 26, 80, 50, 10);
         valText[i].setPosition(x, y - 1);
       }

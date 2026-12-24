@@ -74,7 +74,7 @@ export function buildLayers() {
     g.fillStyle = "#060c18";
     g.fillRect(0, 0, W, H);
     const sky = g.createLinearGradient(0, MAP_Y0, 0, OY);
-    sky.addColorStop(0, "#1a1440");
+    sky.addColorStop(0, "#0e1c2b");
     sky.addColorStop(1, "#2a3a6a");
     g.fillStyle = sky;
     g.fillRect(MAP_X0, MAP_Y0, MAP_X1 - MAP_X0, OY - MAP_Y0);

@@ -363,8 +363,8 @@
           // decorative; the live order text lives on the HUD as before.
           this.bgCard = this.add.container(W - 230, 330).setDepth(1);
           const cardBg = this.add
-            .rectangle(0, 0, 240, 300, 0x2e2150, 0.55)
-            .setStrokeStyle(3, 0x6b53a8, 0.7);
+            .rectangle(0, 0, 240, 300, 0x1a2a3e, 0.55)
+            .setStrokeStyle(3, 0x446489, 0.7);
           const cardPin = this.add.circle(0, -150, 9, 0xff7eb6, 0.85);
           const cardTitle = this.add
             .text(0, -118, "RECIPE", {
@@ -381,7 +381,7 @@
               -70 + i * 30,
               170 - (i % 2) * 40,
               7,
-              0x6b53a8,
+              0x446489,
               0.5,
             );
             this.bgCardLines.push(ln);
@@ -539,7 +539,7 @@
               fn();
             });
           };
-          mkBtn(W / 2 - 280, "▼ Pour back", 0x4c3d7a, "#ffffff", () => this.stepMarks(-1));
+          mkBtn(W / 2 - 280, "▼ Pour back", 0x314963, "#ffffff", () => this.stepMarks(-1));
           mkBtn(W / 2, "▲ Pour 1 mark", 0xffd166, "#17324D", () => this.stepMarks(1));
           mkBtn(W / 2 + 280, "✓ Serve", 0x51cf66, "#0b2a12", () => this.release());
           const kb = this.input.keyboard;

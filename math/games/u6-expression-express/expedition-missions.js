@@ -108,14 +108,14 @@
         const w = widths[i];
         const cx = x + w / 2;
         if (it.t === "n" || it.t === "p") {
-          drawCar(rowG, cx, 178, w, 44, it.t === "p" ? 0x9a5a3c : 0x4a3a52);
+          drawCar(rowG, cx, 178, w, 44, it.t === "p" ? 0x9a5a3c : 0x36414c);
           if (i === sel)
             rowG.lineStyle(4, BRASS, 1).strokeRoundedRect(cx - w / 2 - 3, 175, w + 6, 50, 9);
           row.push(kit.text(cx, 200, labels[i], 26, "#ffffff", { weight: "900", depth: 23 }));
         } else if (it.t === "o") {
           const on = fire.includes(i);
-          rowG.fillStyle(on ? 0x2f2238 : 0x1d1624, 1).fillCircle(cx, 201, 19);
-          rowG.lineStyle(i === sel ? 4 : 2, i === sel ? BRASS : on ? COPPER : 0x5a4a60, 1);
+          rowG.fillStyle(on ? 0x1f2832 : 0x141920, 1).fillCircle(cx, 201, 19);
+          rowG.lineStyle(i === sel ? 4 : 2, i === sel ? BRASS : on ? COPPER : 0x47505c, 1);
           rowG.strokeCircle(cx, 201, 19);
           row.push(
             kit.text(cx, 200, labels[i], 22, on ? "#ffe2cf" : "#8a7a90", {
@@ -414,7 +414,7 @@
     const load = scene.add.graphics().setDepth(22);
     const labels = pb.cars.map((c, i) => {
       kit.panel(xs[i] - CW / 2, 146, CW, 42, {
-        fill: 0x2a1d33,
+        fill: 0x1a232d,
         alpha: 0.95,
         line: COPPER,
         depth: 21,
@@ -459,7 +459,7 @@
           TOP,
           CW,
           CH,
-          st ? (st.ok ? 0x3f6b4f : st.over ? 0x7a3a2c : 0x5a4a3a) : 0x4a3a52,
+          st ? (st.ok ? 0x3f6b4f : st.over ? 0x7a3a2c : 0x5a4a3a) : 0x36414c,
           {
             sink,
             springs: st && st.over ? BAD : undefined,

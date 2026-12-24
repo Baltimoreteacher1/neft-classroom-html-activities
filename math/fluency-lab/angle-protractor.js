@@ -13,7 +13,7 @@ export function classifyAngle(degrees) {
   if (degrees < 90) return { type: "acute", label: "Acute Angle (< 90°)", color: "#2563eb" };
   if (degrees === 90) return { type: "right", label: "Right Angle (Exactly 90°)", color: "#16a34a" };
   if (degrees < 180) return { type: "obtuse", label: "Obtuse Angle (90°–180°)", color: "#d97706" };
-  if (degrees === 180) return { type: "straight", label: "Straight Angle (180°)", color: "#7c3aed" };
+  if (degrees === 180) return { type: "straight", label: "Straight Angle (180°)", color: "#0b736c" };
   return { type: "reflex", label: "Reflex Angle (> 180°)", color: "#dc2626" };
 }
 
@@ -63,11 +63,11 @@ export function renderAngleProtractor(state = {}) {
   } else if (mode === "supplementary") {
     const suppDeg = Math.max(0, 180 - Math.min(180, deg));
     pairedRay = `
-      <line x1="${cx}" y1="${cy}" x2="${cx - rayLen}" y2="${cy}" stroke="#7c3aed" stroke-width="3" stroke-dasharray="4 3"/>
-      <text x="${cx - rayLen / 2}" y="${cy + 18}" text-anchor="middle" font-size="11" font-weight="800" fill="#6d28d9">180° Baseline</text>
+      <line x1="${cx}" y1="${cy}" x2="${cx - rayLen}" y2="${cy}" stroke="#0b736c" stroke-width="3" stroke-dasharray="4 3"/>
+      <text x="${cx - rayLen / 2}" y="${cy + 18}" text-anchor="middle" font-size="11" font-weight="800" fill="#11635d">180° Baseline</text>
     `;
     pairedAngleBadge = `
-      <span class="coord-badge" style="background:#f3e8ff; color:#6b21a8">
+      <span class="coord-badge" style="background:#d9f1f0; color:#115450">
         Supplement: 180° − ${deg}° = <strong>${suppDeg}°</strong>
       </span>
     `;

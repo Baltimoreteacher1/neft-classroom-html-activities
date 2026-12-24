@@ -10,7 +10,7 @@ const SHORT = [0xff6b6b, 0xffd0a0];
 
 export function createArena(host) {
   const { stage, rig, particles, flash } = host;
-  dress(stage, { top: 0x0a0718, horizon: 0x2a1a3e, glow: 0xb0662a, grid: 0xffb14a, floor: -2.6 });
+  dress(stage, { top: 0x0a0718, horizon: 0x152332, glow: 0xb0662a, grid: 0xffb14a, floor: -2.6 });
   const stations = {};
   const framer = createFramer(host);
   const stamp = createStamp();

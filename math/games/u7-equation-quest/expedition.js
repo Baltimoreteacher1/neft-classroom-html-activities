@@ -16,7 +16,7 @@
 
   /* Mosslight Crossing: a rope footbridge with moss lanterns. */
   function footbridge(g, kit, cx, y, whole) {
-    g.fillStyle(0x3a3150, 1)
+    g.fillStyle(0x2b3745, 1)
       .fillRect(cx - 104, y - 40, 8, 56)
       .fillRect(cx + 96, y - 40, 8, 56);
     const pts = [];
@@ -49,7 +49,7 @@
       const x = cx - 96 + i * 48;
       const dy = whole ? 0 : [12, -16, 20, -6, 16][i];
       const tilt = whole ? 0 : [6, -8, 4, -10, 8][i];
-      g.fillStyle(whole ? 0x6e6496 : 0x403a58, 1);
+      g.fillStyle(whole ? 0x586d84 : 0x333f4e, 1);
       g.fillPoints(
         [
           { x: x - 20, y: y + dy - tilt / 2 },
@@ -59,17 +59,17 @@
         ],
         true,
       );
-      if (whole) kit.glow(x, y + 16, 50, 0xc8b9ff, 0.35, -83);
+      if (whole) kit.glow(x, y + 16, 50, 0x95c6ff, 0.35, -83);
     }
   }
   /* Citadel Bridge: a stone arch between two towers; the keystone is missing until restored. */
   function citadel(g, kit, cx, y, whole) {
-    g.fillStyle(0x352d4f, 1)
+    g.fillStyle(0x263343, 1)
       .fillRect(cx - 110, y - 70, 26, 96)
       .fillRect(cx + 84, y - 70, 26, 96);
     g.fillTriangle(cx - 116, y - 70, cx - 78, y - 70, cx - 97, y - 96);
     g.fillTriangle(cx + 78, y - 70, cx + 116, y - 70, cx + 97, y - 96);
-    g.fillStyle(whole ? 0x6e6496 : 0x463e62, 1);
+    g.fillStyle(whole ? 0x586d84 : 0x364455, 1);
     for (let i = 0; i < 9; i++) {
       if (!whole && i === 4) continue;
       const a = Math.PI + (i / 8) * Math.PI;
@@ -77,44 +77,44 @@
       const yy = y + 14 + Math.sin(a) * 40;
       g.fillRect(x - 10, yy - 8, 20, 16);
     }
-    g.fillStyle(whole ? 0xffd76a : 0x2a2440, 1)
+    g.fillStyle(whole ? 0xffd76a : 0x1e2936, 1)
       .fillRect(cx - 101, y - 50, 8, 10)
       .fillRect(cx + 93, y - 50, 8, 10);
     if (whole) {
       kit.glow(cx, y - 30, 120, 0xffd76a, 0.3, -83);
-      g.fillStyle(0xc8b9ff, 1).fillTriangle(cx + 97, y - 96, cx + 97, y - 118, cx + 116, y - 110);
+      g.fillStyle(0x95c6ff, 1).fillTriangle(cx + 97, y - 96, cx + 97, y - 118, cx + 116, y - 110);
     }
   }
 
   function paint(scene, kit, ctx) {
     const r = ctx.restored;
     const play = ctx.mode === "play";
-    kit.sky(0x0b0a22, kit.mix(0x2a2346, 0x3c4f78, r), "eq-sky-" + Math.round(r * 10));
+    kit.sky(0x060e16, kit.mix(0x1c2939, 0x3c4f78, r), "eq-sky-" + Math.round(r * 10));
     kit.illustration(play ? 0.82 : 0.95);
-    kit.glow(150, 120, 260, 0xe8e2ff, play ? 0.18 : 0.34, -98);
-    scene.add.circle(150, 120, 26, 0xf3efff, 0.85).setDepth(-97);
-    kit.stars(46, 13, 0xe6e0ff);
+    kit.glow(150, 120, 260, 0xd3e8ff, play ? 0.18 : 0.34, -98);
+    scene.add.circle(150, 120, 26, 0xe8f2ff, 0.85).setDepth(-97);
+    kit.stars(46, 13, 0xd1e6ff);
     // Far citadel spires.
     const far = scene.add.graphics().setDepth(-95);
-    far.fillStyle(kit.mix(0x1c1835, 0x2b3558, r), 1);
+    far.fillStyle(kit.mix(0x121d28, 0x2b3558, r), 1);
     [90, 160, 610, 700, 760].forEach((x, i) => {
       const h = 90 + ((i * 37) % 60);
       far.fillRect(x, 330 - h, 22, h);
       far.fillTriangle(x - 4, 330 - h, x + 26, 330 - h, x + 11, 300 - h);
     });
-    kit.ridge(kit.mix(0x1f1a38, 0x263c4f, r), 330, 60, 21, { parallax: 0.15, depth: -94 });
-    kit.ridge(kit.mix(0x2a2340, 0x2f5a4c, r), 410, 54, 33, {
+    kit.ridge(kit.mix(0x141f2c, 0x263c4f, r), 330, 60, 21, { parallax: 0.15, depth: -94 });
+    kit.ridge(kit.mix(0x1d2835, 0x2f5a4c, r), 410, 54, 33, {
       parallax: 0.3,
       depth: -90,
-      rim: kit.mix(0x6a5c8a, 0x9cf2a8, r),
+      rim: kit.mix(0x52657b, 0x9cf2a8, r),
     });
     // The chasm: fog bands thin out as the world is restored.
     const fog = scene.add.graphics().setDepth(-87);
     for (let i = 0; i < 4; i++) {
-      fog.fillStyle(0xd8d0ff, (0.16 - 0.1 * r) * (1 - i * 0.18));
+      fog.fillStyle(0xb7d9ff, (0.16 - 0.1 * r) * (1 - i * 0.18));
       fog.fillEllipse(W / 2 + (i % 2 ? -120 : 140), 470 + i * 26, 900, 34);
     }
-    kit.ridge(kit.mix(0x241d3a, 0x2c4a3e, r), 548, 30, 47, { parallax: 0.55, depth: -86 });
+    kit.ridge(kit.mix(0x18222f, 0x2c4a3e, r), 548, 30, 47, { parallax: 0.55, depth: -86 });
     // Landmarks, one per chapter; whole and glowing once that chapter is restored.
     const g = scene.add.graphics().setDepth(-84);
     const done = (i) => !!ctx.state && chapterDone(def.chapters[i], ctx.state);
@@ -128,15 +128,15 @@
       g.fillStyle(0xffd76a, 1).fillCircle(x, 560, 4);
       kit.glow(x, 560, 40, 0xffd76a, 0.35, -83);
     }
-    kit.motes(r > 0.3 ? 0xb8ffc8 : 0xc8b9ff, 22);
+    kit.motes(r > 0.3 ? 0xb8ffc8 : 0x95c6ff, 22);
     if (play) {
       const veil = scene.add.graphics().setDepth(-60);
-      veil.fillStyle(0x05040e, 0.24).fillRect(0, 0, W, H);
+      veil.fillStyle(0x030509, 0.24).fillRect(0, 0, W, H);
     }
   }
 
   function onRestore(scene, kit) {
-    kit.burst(W / 2, 470, 0xc8b9ff, 30, { gravity: -40, speed: 180 });
+    kit.burst(W / 2, 470, 0x95c6ff, 30, { gravity: -40, speed: 180 });
     kit.sfx.hum();
   }
 
@@ -144,7 +144,7 @@
     id: "u7-equation-quest",
     art: "/math/games/shared/art/bridgekeepers.webp",
     title: L("Bridgekeepers", "Guardianes del Puente"),
-    accent: "#c8b9ff",
+    accent: "#95c6ff",
     music: { root: 174.6, mode: "dorian", bpm: 72 },
     skills: {
       solutions: {

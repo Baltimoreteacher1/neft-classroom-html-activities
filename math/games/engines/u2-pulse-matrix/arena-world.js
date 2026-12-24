@@ -86,7 +86,7 @@ function buildSupports(scene) {
 function buildOrbs(scene) {
   const shape = new THREE.SphereGeometry(0.33, 24, 18);
   const halo = new THREE.TorusGeometry(0.42, 0.016, 6, 32);
-  const idle = glow(0x8f9dff, 0.55, { metalness: 0.3 });
+  const idle = glow(0x5ba7ff, 0.55, { metalness: 0.3 });
   const done = glow(0x62e08a, 0.6, { metalness: 0.3 });
   const orbs = many(MAX_N, () => {
     const orb = add(scene, shape, idle);
@@ -257,7 +257,7 @@ function buildClamps(scene) {
 
 export function buildWorld(stage) {
   const { scene } = stage;
-  dress(stage, { top: 0x04071a, horizon: 0x1a1c4e, glow: 0x3a55c8, grid: 0x6a7cff, floor: FLOOR });
+  dress(stage, { top: 0x04071a, horizon: 0x122336, glow: 0x3a55c8, grid: 0x1d87ff, floor: FLOOR });
   const flare = add(
     scene,
     new THREE.CylinderGeometry(0.5, 0.9, 7, 32, 1, true),

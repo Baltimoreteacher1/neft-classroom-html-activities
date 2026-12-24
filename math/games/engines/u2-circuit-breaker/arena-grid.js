@@ -94,7 +94,7 @@ export function alignStation(scene, host) {
         sums[p].set(tier >= 1 ? L.col[p] : "");
         wheels[p].tint(game.solved ? "#7bdc8f" : "#46c2b8");
       }
-      op.show(L.op, 0x3a3150, "#ffd166");
+      op.show(L.op, 0x2b3745, "#ffd166");
       op.position.set(colX(span[2]) - 1.15, ROW_B, 0);
       carriage.scale.x = (span[3] - span[2] + 1) * STEP;
       carriage.position.x = colX((span[2] + span[3]) / 2);
@@ -225,7 +225,7 @@ export function divideStation(scene, host) {
         charge[p].show(has ? String(game.charge[p]) : "");
         charge[p].position.set(colX(p), ROW_A, 0);
         const inChunk = p >= Math.min(cPlace, 3) && p <= Math.max(cPlace, 3);
-        chunk[p].show(inChunk ? String(p === cPlace ? game.cDigit : 0) : "", 0x3a3150, "#ffd166");
+        chunk[p].show(inChunk ? String(p === cPlace ? game.cDigit : 0) : "", 0x2b3745, "#ffd166");
         chunk[p].position.set(colX(p), ROW_B, 0);
       }
       dotCharge.visible = Boolean(game.round.decimal);

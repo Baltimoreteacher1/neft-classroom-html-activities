@@ -965,8 +965,8 @@ function longDivisionFigure(dividend, divisor, quotient) {
       <text x="232" y="119" text-anchor="middle" font-size="11" font-weight="900" fill="#b45309">S</text>
       ${label(250, 119, "Subtract (13 − 12 = 1)", { size: 11, weight: 700, anchor: "start", color: NAVY })}
 
-      <rect x="222" y="132" width="20" height="20" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5" />
-      <text x="232" y="147" text-anchor="middle" font-size="11" font-weight="900" fill="#6d28d9">B</text>
+      <rect x="222" y="132" width="20" height="20" rx="4" fill="#fee7e2" stroke="#c12f12" stroke-width="1.5" />
+      <text x="232" y="147" text-anchor="middle" font-size="11" font-weight="900" fill="#9f321c">B</text>
       ${label(250, 147, "Bring Down (4 → 14)", { size: 11, weight: 700, anchor: "start", color: NAVY })}
 
       <line x1="220" y1="162" x2="400" y2="162" stroke="#e2e8f0" stroke-width="1" />

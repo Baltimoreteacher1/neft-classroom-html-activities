@@ -251,7 +251,7 @@ for (const item of ITEMS) {
   keys.add(item.name);
   keys.add(item.hint);
 }
-for (const word of ["Blue", "Green", "Pink", "Orange", "Purple", "Teal", "Hat", "Face", "Back"])
+for (const word of ["Blue", "Green", "Pink", "Orange", "Turquoise", "Teal", "Hat", "Face", "Back"])
   keys.add(word);
 keys.add("Everything on my trail");
 for (const level of LEVELS) {

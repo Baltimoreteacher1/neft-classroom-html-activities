@@ -168,7 +168,7 @@
         svg+=text(245,120,ops[d[0]],35)+text(475,120,ops[d[1]],35)+text(360,225,`(${n[0]} ${ops[d[0]]} ${n[1]}) ${ops[d[1]]} ${n[2]} = ${expressionValue(d,c)}`,26);break;
       }
       case 'equation':
-        svg='<path d="M360 65v150M170 65h380M190 65l-65 100h130zM530 65l-65 100h130z" fill="#274154" stroke="#c8b9ff" stroke-width="4"/><path d="M300 225l60-80 60 80z" fill="#617b8c"/>'+text(190,130,`${d[0]===1?'':d[0]}x${d[1]?' + '+d[1]:''}`,30)+text(530,130,d[2],32)+text(360,35,'Balanced on both sides',22);break;
+        svg='<path d="M360 65v150M170 65h380M190 65l-65 100h130zM530 65l-65 100h130z" fill="#274154" stroke="#95c6ff" stroke-width="4"/><path d="M300 225l60-80 60 80z" fill="#617b8c"/>'+text(190,130,`${d[0]===1?'':d[0]}x${d[1]?' + '+d[1]:''}`,30)+text(530,130,d[2],32)+text(360,35,'Balanced on both sides',22);break;
       case 'data':
         for(let i=0;i<5;i++){const x=140+i*110;svg+=`<path d="M${x} 210v-130" stroke="#5a8f87" stroke-width="4"/>`+text(x,239,i+1,22);for(let j=0;j<d[i];j++)svg+=`<path d="M${x-21} ${192-j*31}q12-21 21-5q10-16 22 5q-23 16-43 0" fill="#cfebc5"/>`;}
         svg+=text(360,36,`${d.reduce((a,b)=>a+b,0)} / 5 birds assigned`,24);break;

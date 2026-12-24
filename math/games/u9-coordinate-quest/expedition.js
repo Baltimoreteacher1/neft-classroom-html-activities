@@ -78,8 +78,8 @@
     const r = ctx.restored;
     const play = ctx.mode === "play";
     kit.sky(
-      kit.mix(0x2a1222, 0x090d24, r),
-      kit.mix(0x8a4424, 0x4a2c4c, r),
+      kit.mix(0x101b26, 0x06101a, r),
+      kit.mix(0x8a4424, 0x2a3848, r),
       "cq-sky-" + Math.round(r * 10),
     );
     kit.illustration(play ? 0.82 : 0.95);
@@ -103,7 +103,7 @@
     gg.lineStyle(3, 0xffd7b0, 0.25 + 0.45 * r).strokeEllipse(PX, PY + 6, 236, 40);
     gg.fillStyle(0xe8ddd0, 0.35 + 0.5 * r).fillCircle(170, 92, 13);
     // Layered mesas and dunes.
-    kit.ridge(kit.mix(0x3d1e22, 0x2c2140, r), 330, 70, 41, {
+    kit.ridge(kit.mix(0x3d1e22, 0x1b2835, r), 330, 70, 41, {
       parallax: 0.15,
       depth: -94,
       points: 7,

@@ -19,7 +19,7 @@ const COLORS = {
   slot: 0x1c3357,
   slotActive: 0xf2c15b,
   number: 0x1fa6a2,
-  variable: 0x9b78e0,
+  variable: 0xdb6483,
   operation: 0xe6973f,
   paren: 0x4f8fd0,
   amber: 0xf2c15b,

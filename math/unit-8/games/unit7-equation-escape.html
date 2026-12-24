@@ -694,7 +694,7 @@
           bg: 0x1a1a2e,
           wall: 0x16213e,
           floor: 0x0f3460,
-          door: 0x533483,
+          door: 0x294768,
           accent: 0xe94560,
           name: tr("Science Lab", "Laboratorio"),
           particleColor: [0x00ff88, 0x00ffcc, 0x88ff00],
@@ -711,13 +711,13 @@
           ambientColor: 0xffd700,
         },
         Spaceship: {
-          bg: 0x0a0e27,
-          wall: 0x1a1f4e,
-          floor: 0x12163a,
+          bg: 0x07111b,
+          wall: 0x132539,
+          floor: 0x0d1a2a,
           door: 0x4361ee,
           accent: 0x00d4ff,
           name: tr("Space Station", "Estación espacial"),
-          particleColor: [0x00d4ff, 0x4361ee, 0x8b5cf6],
+          particleColor: [0x00d4ff, 0x4361ee, 0x0d78f1],
           ambientColor: 0x00d4ff,
         },
       };
@@ -1420,7 +1420,7 @@
             .text(520, 10, "", { fontSize: "15px", color: "#f59e0b" })
             .setDepth(11);
           this.hudMultiplier = this.add
-            .text(680, 10, "", { fontSize: "15px", color: "#a78bfa" })
+            .text(680, 10, "", { fontSize: "15px", color: "#52a0f8" })
             .setDepth(11);
           this.hudTimer = this.add
             .text(W - 100, 10, "", { fontSize: "15px", color: "#94a3b8" })
@@ -1714,7 +1714,7 @@
             {
               key: "doublePoints",
               label: "2x PTS",
-              color: 0xa78bfa,
+              color: 0x52a0f8,
               hotkey: "D",
             },
           ];
@@ -1775,7 +1775,7 @@
             this.powerUps.doublePoints--;
             this.doublePointsActive = true;
             sfx.powerup();
-            this.showFloatingText(W / 2, H - 220, tr("DOUBLE POINTS!", "¡PUNTOS DOBLES!"), "#a78bfa", "18px");
+            this.showFloatingText(W / 2, H - 220, tr("DOUBLE POINTS!", "¡PUNTOS DOBLES!"), "#52a0f8", "18px");
           }
           // Rebuild power-up buttons
           if (this.powerUpGroup) this.powerUpGroup.destroy(true);
@@ -1896,7 +1896,7 @@
             sfx.unlock();
             this.showFloatingText(130 + idx * 220, H - 190, `+${subtotal}`, "#22c55e");
             if (this.doublePointsActive) {
-              this.showFloatingText(W / 2, H - 220, tr("DOUBLE!", "¡DOBLE!"), "#a78bfa", "16px");
+              this.showFloatingText(W / 2, H - 220, tr("DOUBLE!", "¡DOBLE!"), "#52a0f8", "16px");
             }
 
             // Streak milestone effects
@@ -2634,9 +2634,9 @@
       .ee-pad-btn.ee-pu {
         min-width: 60px;
         font-size: 14px;
-        background: rgba(167, 139, 250, 0.85);
-        border-color: #a78bfa;
-        color: #1b1145;
+        background: rgba(82, 160, 248, 0.85);
+        border-color: #52a0f8;
+        color: #0b1b2e;
       }
       .ee-pad-btn:focus-visible {
         outline: 3px solid #2f6df0;

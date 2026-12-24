@@ -12,7 +12,7 @@ export const TILES = [
   { id: "square", name: "Unit Square", area: 1, color: "#3b82f6", stroke: "#1d4ed8" },
   { id: "triangle", name: "Equilateral Triangle", area: 0.433, color: "#10b981", stroke: "#047857" },
   { id: "hexagon", name: "Regular Hexagon", area: 2.598, color: "#f59e0b", stroke: "#b45309" },
-  { id: "rhombus", name: "Symmetric Rhombus", area: 0.866, color: "#8b5cf6", stroke: "#6d28d9" },
+  { id: "rhombus", name: "Symmetric Rhombus", area: 0.866, color: "#ea320d", stroke: "#9f321c" },
   { id: "cube", name: "Isometric 3D Cube", area: 1, color: "#06b6d4", stroke: "#0e7490" },
 ];
 

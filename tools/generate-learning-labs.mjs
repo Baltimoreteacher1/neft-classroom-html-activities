@@ -122,6 +122,15 @@ const version = createHash("sha256")
   )
   .digest("hex")
   .slice(0, 10);
+// Units 1 and 10 keep the prediction colour in studio.css; every other lab overrides it.
+const predictVersion = createHash("sha256")
+  .update(readFileSync(join(destination, "shared", "studio-predict.css")))
+  .digest("hex")
+  .slice(0, 10);
+const predictStyles = (unit) =>
+  unit === 1 || unit === 10
+    ? ""
+    : `<link rel="stylesheet" href="/curriculum/learning-labs/shared/studio-predict.css?v=${predictVersion}">`;
 const page = (title, body, extra = "") => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | EduWonderLab</title><meta name="description" content="Interactive Grade 6 mathematics: learn, investigate, practice at three levels, create, and play."><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/fonts/hub-curriculum.css"><link rel="stylesheet" href="/assets/curriculum-system.css"><link rel="stylesheet" href="/curriculum/learning-labs/shared/lab.css?v=${version}"><link rel="stylesheet" href="/curriculum/learning-labs/shared/lab-dimension.css?v=${version}"><link rel="stylesheet" href="/curriculum/learning-labs/shared/studio.css?v=${version}">${extra}</head><body class="curriculum-product">${body}</body></html>\n`;
 
@@ -315,7 +324,7 @@ for (const blueprint of blueprints) {
       page(
         blueprint.title,
         `<a class="skip-link" href="#workspace">Skip to activity</a>${courseNav("labs")}${mathStudioBar(blueprint)}<div id="lab-root" data-lab="${blueprint.id}"><nav class="crumbs" aria-label="Breadcrumb"><a href="/curriculum/">Curriculum</a><a href="/curriculum/learning-labs/">Learning labs</a></nav><main><h1>${esc(blueprint.title)}</h1><p>${esc(blueprint.mission)}</p><p>Lessons ${label}. Loading your activities…</p><noscript>This lab needs JavaScript. You can still <a href="/lessons/${blueprint.lessons[0]}/">open the connected lesson</a>.</noscript></main></div><script type="module" src="/curriculum/learning-labs/shared/app.mjs?v=${version}"></script>${assets.body}`,
-        `<link rel="canonical" href="https://eduwonderlab.com/curriculum/learning-labs/${blueprint.id}/"><link rel="stylesheet" href="/curriculum/learning-labs/shared/phone-shell.css?v=${version}">${mathStudioBar(blueprint) ? '<link rel="stylesheet" href="/assets/math-studio/stage-bar.css">' : ""}${assets.head}`,
+        `${predictStyles(unit)}<link rel="canonical" href="https://eduwonderlab.com/curriculum/learning-labs/${blueprint.id}/"><link rel="stylesheet" href="/curriculum/learning-labs/shared/phone-shell.css?v=${version}">${mathStudioBar(blueprint) ? '<link rel="stylesheet" href="/assets/math-studio/stage-bar.css">' : ""}${assets.head}`,
       ),
       join(dir, "index.html"),
     ),

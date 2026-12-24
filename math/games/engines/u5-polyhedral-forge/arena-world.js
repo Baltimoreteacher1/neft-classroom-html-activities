@@ -49,7 +49,7 @@ function buildBackdrop(stage) {
     glow: 0xff7a2f,
     stars: 0.8,
   });
-  ridge(scene, -24, 6.4, 0x1d1730, 2);
+  ridge(scene, -24, 6.4, 0x121c26, 2);
   ridge(scene, -17, 4.2, 0x140f22, 7);
   const window = neon(0xff9a3c, 1.5);
   const stack = metal(0x171a2c, { roughness: 0.7 });

@@ -6,7 +6,7 @@ import { L, esc, pick } from "../kit.js";
 
 const GATES = 8;
 const LEG = 62;
-const SKIES = [["#7cc7ee", "#fbefd9"], ["#5a7fc4", "#ffc7a1"], ["#1d2b5c", "#7a6bb0"]];
+const SKIES = [["#7cc7ee", "#fbefd9"], ["#5a7fc4", "#ffc7a1"], ["#1d2b5c", "#55789f"]];
 
 export function play(ctx) {
   const deck = ctx.deck();

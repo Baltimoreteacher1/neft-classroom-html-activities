@@ -109,7 +109,7 @@
             cx + dx,
             565,
             0.9 + (k % 2) * 0.3,
-            lush ? [0xff8f7a, 0xffc35a, 0xb59cff, 0x63eed8][k] : BLEACH,
+            lush ? [0xff8f7a, 0xffc35a, 0x68afff, 0x63eed8][k] : BLEACH,
             70 + k,
           ),
         );
@@ -118,19 +118,19 @@
         // The Deep Garden: anemones and sea fans that glow when restored.
         for (let k = 0; k < 5; k++) {
           const ax = cx - 80 + k * 40;
-          const col = lush ? [0xb59cff, 0x63eed8, 0xff9fd0, 0xffd76a, 0x8fe388][k] : BLEACH;
+          const col = lush ? [0x68afff, 0x63eed8, 0xff9fd0, 0xffd76a, 0x8fe388][k] : BLEACH;
           g.fillStyle(col, 1).fillEllipse(ax, 556, 26, 14);
           for (let t = 0; t < 6; t++)
             g.lineStyle(3, col, 1).lineBetween(ax, 552, ax - 12 + t * 5, 528 - (t % 2) * 8);
         }
-        if (lush) kit.glow(cx, 540, 240, 0xb59cff, 0.35, -83);
+        if (lush) kit.glow(cx, 540, 240, 0x68afff, 0.35, -83);
       }
     });
     // Coral and kelp spread across the reef as more of it is restored.
     const n = 4 + Math.round(r * 10);
     for (let i = 0; i < n; i++) {
       const x = 30 + ((i * 97) % (W - 60));
-      const col = kit.mix(BLEACH, [0xff8f7a, 0xffc35a, 0xb59cff, 0x63eed8, 0xff9fd0][i % 5], r);
+      const col = kit.mix(BLEACH, [0xff8f7a, 0xffc35a, 0x68afff, 0x63eed8, 0xff9fd0][i % 5], r);
       if (i % 2)
         coral(scene.add.graphics().setDepth(-85), x, 590, 0.55 + (i % 3) * 0.12, col, 200 + i);
       else kelp(g, x, 594, 30 + r * 60, kit.mix(0x6f7a66, 0x5fd38a, r), i);

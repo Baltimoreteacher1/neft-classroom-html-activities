@@ -47,7 +47,7 @@
     function draw() {
       g.clear();
       towers.forEach((t) => {
-        g.fillStyle(0x10142a, 1).fillRect(t.x, y + h - t.h, t.w, t.h);
+        g.fillStyle(0x0d1622, 1).fillRect(t.x, y + h - t.h, t.w, t.h);
         g.lineStyle(1, 0x2c3558, 1).strokeRect(t.x, y + h - t.h, t.w, t.h);
       });
       const n = Math.round(Math.min(1, level) * wins.length);

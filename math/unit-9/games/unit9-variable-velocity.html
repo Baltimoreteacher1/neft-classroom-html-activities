@@ -1199,14 +1199,14 @@
           g.lineBetween(this.sx(q.plotX), this.sy(0), this.sx(q.plotX), this.sy(this.yMax));
           this.plotCtl.push(g);
           this.beacon = this.add.container(this.sx(q.plotX), this.sy(last)).setDepth(7);
-          const ring = this.add.circle(0, 0, 11, 0x000000, 0).setStrokeStyle(3, 0xff9de2);
-          const dotC = this.add.circle(0, 0, 5, 0xff9de2);
+          const ring = this.add.circle(0, 0, 11, 0x000000, 0).setStrokeStyle(3, 0xffa2bb);
+          const dotC = this.add.circle(0, 0, 5, 0xffa2bb);
           this.beaconLabel = this.add
             .text(14, -14, "", {
               fontFamily: "Arial, sans-serif",
               fontSize: "14px",
               fontStyle: "bold",
-              color: "#ffd1f1",
+              color: "#ffd3df",
               backgroundColor: "#10263fdd",
               padding: { x: 4, y: 2 },
             })
@@ -1302,7 +1302,7 @@
           this.answerWrong(q, why, () => {
             if (this.beacon) {
               this.beacon.list[0].setStrokeStyle(3, C.bad);
-              this.time.delayedCall(500, () => this.beacon?.list[0].setStrokeStyle(3, 0xff9de2));
+              this.time.delayedCall(500, () => this.beacon?.list[0].setStrokeStyle(3, 0xffa2bb));
             }
           });
         }

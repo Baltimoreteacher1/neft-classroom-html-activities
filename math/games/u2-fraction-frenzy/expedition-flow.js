@@ -382,7 +382,7 @@
     } else {
       const ax = X0 + val(total) * px;
       base.fillStyle(0x3a7d8c, 0.9).fillRect(X0, 206, ax - X0, 8);
-      base.fillStyle(0x8a6fd1, 0.9).fillRect(ax, 206, endX - ax, 8);
+      base.fillStyle(0xc7624e, 0.9).fillRect(ax, 206, endX - ax, 8);
       kit.text(
         (X0 + ax) / 2,
         152,
@@ -396,7 +396,7 @@
         152,
         api.t(L(`ledge B: ${Ps} m`, `repisa B: ${Ps} m`)),
         13,
-        "#cdb9ff",
+        "#ffb0a1",
         { weight: "800", depth: 23 },
       );
     }

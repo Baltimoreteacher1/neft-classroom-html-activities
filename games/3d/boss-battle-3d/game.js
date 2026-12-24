@@ -148,6 +148,10 @@ export default {
       shardMat.color.copy(c);
       shardMat.emissive.copy(c);
       ringMat.emissive.copy(c);
+      // Units 1 and 10 keep the original shield colour; every other unit is blue.
+      const shieldHex = [1, 10].includes(unitMeta().u) ? 0x7c5cff : 0x0074f8;
+      shieldMat.color.setHex(shieldHex);
+      shieldMat.emissive.setHex(shieldHex);
       updateLabel(nameLabel, unitMeta().title);
       // The label canvas changes size with the name; drop the GPU copy so the
       // texture is re-uploaded at the new size instead of keeping the old name.
@@ -438,7 +442,7 @@ export default {
             left = Math.max(0, left - pulse);
             panel.setGauge(left / total);
             flashShield();
-          } else feel.burst(shieldPt, { color: 0xc77dff, count: 6, spread: 1 });
+          } else feel.burst(shieldPt, { color: 0x4ea0ff, count: 6, spread: 1 });
           if (reduced) step();
           else later(step, 60);
         };

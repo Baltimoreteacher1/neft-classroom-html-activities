@@ -3,13 +3,13 @@ import * as THREE from "three";
 const THEMES = {
   "u2-pulse-matrix": { colors: [0x73e7dc, 0x749cff], kind: "octahedron", world: "pulse" },
   "u2-circuit-breaker": { colors: [0xffc56d, 0xff6d83], kind: "knot", world: "circuit" },
-  "u3-ratio-mixer": { colors: [0x71e2c1, 0xbaa0ff], kind: "dodecahedron", world: "mixer" },
+  "u3-ratio-mixer": { colors: [0x71e2c1, 0x70b3ff], kind: "dodecahedron", world: "mixer" },
   "u4-percent-cylinder": { colors: [0x68dded, 0xffbf6a], kind: "cylinder", world: "percent" },
   "u6-kinetic-slicer": { colors: [0x8de8d3, 0x7ba7ff], kind: "blade", world: "slicer" },
   "u6-assembly-matrix": { colors: [0x83e3a7, 0xffc567], kind: "assembly", world: "assembly" },
-  "u7-abyssal-drift": { colors: [0x65dfec, 0xa792ff], kind: "submarine", world: "abyss" },
+  "u7-abyssal-drift": { colors: [0x65dfec, 0x55a5ff], kind: "submarine", world: "abyss" },
   "u8-aero-torque": { colors: [0xffd16e, 0x87dcff], kind: "gyro", world: "torque" },
-  "u9-flux-plotter": { colors: [0x85e7d3, 0xc097ff], kind: "plot", world: "plot" },
+  "u9-flux-plotter": { colors: [0x85e7d3, 0x68aeff], kind: "plot", world: "plot" },
 };
 
 const noop = Object.freeze({ celebrate() {}, stumble() {}, dispose() {} });

@@ -26,15 +26,15 @@ export const group = (parent) => {
 export function buildSky(stage) {
   const { scene } = stage;
   scene.environment = makeEnvironment(stage.renderer);
-  scene.add(new THREE.HemisphereLight(0xffe9d6, 0x2a1c4a, 1.5));
+  scene.add(new THREE.HemisphereLight(0xffe9d6, 0x152638, 1.5));
   const sun = new THREE.DirectionalLight(0xffc98a, 2);
   sun.position.set(-7, 8, 9);
   const back = new THREE.DirectionalLight(0x6f8cff, 1.2);
   back.position.set(8, 2, -5);
   scene.add(sun, back);
-  createSky(stage, { top: 0x0b1030, horizon: 0x7a3a5c, bottom: 0x1a1236, glow: 0xff8a4a, stars: 0.5 });
+  createSky(stage, { top: 0x081421, horizon: 0x7a3a5c, bottom: 0x0d1926, glow: 0xff8a4a, stars: 0.5 });
   const cloudShape = new THREE.IcosahedronGeometry(1, 2);
-  const cloud = new THREE.MeshStandardMaterial({ color: 0x8b5f86, roughness: 1, emissive: 0x2a1434, flatShading: true });
+  const cloud = new THREE.MeshStandardMaterial({ color: 0x89655d, roughness: 1, emissive: 0x111e2d, flatShading: true });
   const drift = [];
   for (let i = 0; i < 9; i++) {
     const bank = group(scene);
@@ -43,7 +43,7 @@ export function buildSky(stage) {
       add(bank, cloudShape, cloud, j * 1.3 - 2, Math.sin(i + j * 2) * 0.35, 0).scale.set(1.6, 0.7 + (j % 2) * 0.35, 1.1);
     drift.push(bank);
   }
-  const rock = metal(0x2b2150, { roughness: 0.9, metalness: 0.1 });
+  const rock = metal(0x192a3c, { roughness: 0.9, metalness: 0.1 });
   for (const [x, y, z, s] of [
     [-15, 2, -16, 2.2],
     [16, 4.5, -20, 2.8],

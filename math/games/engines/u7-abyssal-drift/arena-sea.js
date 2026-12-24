@@ -144,12 +144,12 @@ export function buildSea(stage) {
   const sun = new THREE.DirectionalLight(0xfff3da, 1.7);
   sun.position.set(-6, 14, 10);
   scene.add(sun);
-  createSky(stage, { top: 0x0d0c2c, horizon: 0x1c4a72, bottom: 0x010a14, glow: 0x1c7f8f, stars: 0.6 });
+  createSky(stage, { top: 0x07111b, horizon: 0x1c4a72, bottom: 0x010a14, glow: 0x1c7f8f, stars: 0.6 });
 
   // Water in front of and behind the plane, darker with depth.
   for (let i = 0; i < 5; i++)
     add(scene, new THREE.PlaneGeometry(22, 2.2), flat([0x12638a, 0x0e5078, 0x0a3d62, 0x072d4c, 0x051f38][i], 0.72), 0, -1.1 - i * 2.2, -0.2);
-  add(scene, new THREE.PlaneGeometry(22, 11), flat(0x3b3478, 0.34), 0, 5.5, -0.2);
+  add(scene, new THREE.PlaneGeometry(22, 11), flat(0x273f5b, 0.34), 0, 5.5, -0.2);
   const surface = add(scene, new THREE.PlaneGeometry(22, 2.4, 44, 3), flat(0x6fd8ff, 0.2), 0, 0, -1.1);
   surface.rotation.x = -Math.PI / 2;
   const rest = Float32Array.from(surface.geometry.attributes.position.array);

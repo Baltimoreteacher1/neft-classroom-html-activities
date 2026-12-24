@@ -31,13 +31,13 @@ export function buildBay(stage) {
   scene.add(key, rim);
   createSky(stage, {
     top: 0x06040f,
-    horizon: 0x2a1030,
+    horizon: 0x0e1c2b,
     bottom: 0x07040c,
     glow: 0x7a1f4a,
     stars: 0.5,
   });
   createGridFloor(stage, { size: 90, cell: 2, y: -11, color: 0xff4d8a, strength: 0.45 });
-  const frame = metal(0x1c1830, { roughness: 0.65 });
+  const frame = metal(0x131c27, { roughness: 0.65 });
   const rings = [];
   for (let i = 0; i < 4; i++) {
     const ring = add(

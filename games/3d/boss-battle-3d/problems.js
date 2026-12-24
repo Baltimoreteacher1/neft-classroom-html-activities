@@ -37,7 +37,7 @@ export const UNITS = [
     standard: "6.NOS.B.2–4",
     theme: "Decimals, GCF & LCM",
     title: "Factor Fiend",
-    color: 0x7c5cff,
+    color: 0x0074f8,
   },
   {
     u: 5,
@@ -72,7 +72,7 @@ export const UNITS = [
     standard: "6.NOS.C.6, 8",
     theme: "The Coordinate Plane",
     title: "Quadrant Quaker",
-    color: 0xc77dff,
+    color: 0x4ea0ff,
   },
   {
     u: 10,

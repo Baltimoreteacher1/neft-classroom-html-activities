@@ -105,7 +105,7 @@ export function registerStation(scene) {
         wheels[k].tint(solved && k >= game.regLead ? "#7bdc8f" : color);
       }
       const longest = String(Math.max(round.a.w, round.b.w)).length;
-      times.show("×", 0x3a3150, "#ffd166");
+      times.show("×", 0x2b3745, "#ffd166");
       times.position.set(slotX(REG - longest) - 1.05, ROW_FB, 0);
       ghosts.forEach((ghost, i) => {
         const places = i ? round.b.dp : round.a.dp;
@@ -129,7 +129,7 @@ export function registerStation(scene) {
           const on = order >= 0 && order < lit;
           piece.show(
             glyph,
-            on ? GOLD : order >= 0 ? 0x3a3150 : 0x1b2742,
+            on ? GOLD : order >= 0 ? 0x2b3745 : 0x1b2742,
             on ? "#111a2e" : "#eef4ff",
           );
           piece.position.x = (i - (glyphs.length - 1) / 2) * TRAY;

@@ -6,7 +6,7 @@ export function spawnParticleBurst(originElement, options = {}) {
 
   const {
     count = 35,
-    colors = ["#2563eb", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899"],
+    colors = ["#2563eb", "#10b981", "#f59e0b", "#088a81", "#ec4899"],
     durationMs = 900,
   } = options;
 

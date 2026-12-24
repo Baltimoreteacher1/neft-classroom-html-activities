@@ -9,16 +9,16 @@
   const L = (en, es) => ({ en, es });
   const COPPER = 0xffb795;
   const BRASS = 0xffd76a;
-  const PANEL = 0x160f1f;
+  const PANEL = 0x0c131a;
   const STEEL = 0x5b6472;
   const GOOD = 0x7ee3a0;
   const BAD = 0xff8a5c;
-  const KIND = { x2: 0xb68cff, x: 0x5fd3c6, c: 0xf2a65a };
+  const KIND = { x2: 0x55a5ff, x: 0x5fd3c6, c: 0xf2a65a };
 
   /* ── Shared art ───────────────────────────────────────────────────────── */
   function drawCar(g, cx, top, w, h, color, opts = {}) {
     const sink = opts.sink || 0;
-    g.fillStyle(0x0b0710, 0.55).fillRoundedRect(cx - w / 2 + 4, top + 6 + sink, w, h, 8);
+    g.fillStyle(0x06090d, 0.55).fillRoundedRect(cx - w / 2 + 4, top + 6 + sink, w, h, 8);
     g.fillStyle(color, 1).fillRoundedRect(cx - w / 2, top + sink, w, h, 8);
     g.fillStyle(0xffffff, 0.16).fillRoundedRect(
       cx - w / 2 + 6,
@@ -28,7 +28,7 @@
       5,
     );
     g.fillStyle(0x000000, 0.28).fillRect(cx - w / 2, top + h - 8 + sink, w, 8);
-    g.fillStyle(0x2a2230, 1);
+    g.fillStyle(0x1f262c, 1);
     [-w / 2 + 18, -w / 2 + 38, w / 2 - 38, w / 2 - 18].forEach((dx) =>
       g.fillCircle(cx + dx, top + h + 6, 9),
     );
@@ -54,14 +54,14 @@
   function makeLoco(scene, x, y, color = COPPER, depth = 26) {
     const c = scene.add.container(x, y).setDepth(depth);
     const g = scene.add.graphics();
-    g.fillStyle(0x0b0710, 0.5).fillRoundedRect(-30, -20, 64, 26, 6);
+    g.fillStyle(0x06090d, 0.5).fillRoundedRect(-30, -20, 64, 26, 6);
     g.fillStyle(color, 1).fillRoundedRect(-32, -24, 46, 22, 5);
     g.fillStyle(0x3b2a33, 1).fillRoundedRect(-34, -40, 22, 20, 4);
     g.fillStyle(0xfff2c4, 1).fillRect(-30, -36, 12, 8);
     g.fillStyle(0x3b2a33, 1).fillRect(2, -36, 8, 12);
-    g.fillStyle(0x2a2230, 1).fillTriangle(14, -2, 26, -2, 14, -16);
+    g.fillStyle(0x1f262c, 1).fillTriangle(14, -2, 26, -2, 14, -16);
     g.fillStyle(0xfff2c4, 1).fillCircle(14, -16, 3);
-    g.fillStyle(0x2a2230, 1);
+    g.fillStyle(0x1f262c, 1);
     [-24, -8, 8].forEach((dx) => g.fillCircle(dx, 0, 7));
     g.fillStyle(0x9aa3ad, 1);
     [-24, -8, 8].forEach((dx) => g.fillCircle(dx, 0, 2.5));

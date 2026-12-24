@@ -48,7 +48,7 @@
     const r = ctx.restored;
     const play = ctx.mode === "play";
     const done = (i) => !!ctx.state && chapterDone(def.chapters[i], ctx.state);
-    kit.sky(0x050d1c, kit.mix(0x2c2840, 0x1d5650, r), "dd-sky-" + Math.round(r * 10));
+    kit.sky(0x050d1c, kit.mix(0x222c37, 0x1d5650, r), "dd-sky-" + Math.round(r * 10));
     kit.illustration(play ? 0.82 : 0.95);
     // Signal aurora: the network's data streams light the sky as stations come online.
     const aur = scene.add.graphics().setDepth(-97);

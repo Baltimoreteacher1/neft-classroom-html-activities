@@ -9,11 +9,11 @@
     { id: "azure", name: "Azure", body: 0x00aaff, trim: 0x0077bb, need: 0 },
     { id: "ember", name: "Ember", body: 0xff6a2b, trim: 0xc94a14, need: 40 },
     { id: "mint", name: "Mint Runner", body: 0x2ee59d, trim: 0x1ba871, need: 90 },
-    { id: "violet", name: "Violet Comet", body: 0xa86bff, trim: 0x7a3fd1, need: 160 },
+    { id: "violet", name: "Rose Comet", body: 0xff3f73, trim: 0xb62c50, need: 160 },
     { id: "gold", name: "Golden Ratio", body: 0xffc933, trim: 0xd19a10, need: 260 },
   ];
   const TIERS = [
-    { min: 7, name: "UNSTOPPABLE", mult: 2, color: "#ff7cf5" },
+    { min: 7, name: "UNSTOPPABLE", mult: 2, color: "#ff8aa9" },
     { min: 5, name: "ON FIRE", mult: 2, color: "#ff8a4a" },
     { min: 3, name: "HOT STREAK", mult: 1.5, color: "#ffd23d" },
   ];
@@ -239,7 +239,7 @@
         g.fillStyle(0x6b6478);
         g.fillCircle(14, 13, 12);
         g.fillCircle(22, 15, 8);
-        g.fillStyle(0x4e4860);
+        g.fillStyle(0x424c58);
         g.fillCircle(10, 10, 3);
         g.fillCircle(20, 18, 2.5);
       },
@@ -301,9 +301,9 @@
       26,
       26,
       (g) => {
-        g.fillStyle(0xa855f7, 0.35);
+        g.fillStyle(0x167ef4, 0.35);
         g.fillCircle(13, 13, 13);
-        g.fillStyle(0xc084fc);
+        g.fillStyle(0x55a2fb);
         g.fillCircle(13, 13, 9);
         g.fillStyle(0xffffff);
         g.fillCircle(10, 10, 3);

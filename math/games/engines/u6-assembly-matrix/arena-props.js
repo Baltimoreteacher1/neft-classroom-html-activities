@@ -123,7 +123,7 @@ export function gate(parent, x, y, color) {
 export function buildHall(stage) {
   const { scene } = stage;
   scene.environment = makeEnvironment(stage.renderer);
-  scene.add(new THREE.HemisphereLight(0xd6e6ff, 0x1a1030, 1.4));
+  scene.add(new THREE.HemisphereLight(0xd6e6ff, 0x0c1723, 1.4));
   const key = new THREE.DirectionalLight(0xfff2dc, 1.8);
   key.position.set(-5, 9, 10);
   const rim = new THREE.DirectionalLight(0x46c2ff, 1.2);

@@ -1153,7 +1153,7 @@
         rectangle: 0x4488ff,
         parallelogram: 0xff8844,
         triangle: 0x44cc88,
-        trapezoid: 0xcc44cc,
+        trapezoid: 0xd15576,
         composite: 0xddaa00,
         polygon: 0x22bbcc,
       };
@@ -1240,7 +1240,7 @@
                 wy,
                 6,
                 8,
-                Math.random() > 0.3 ? 0xffdd88 : 0x222244,
+                Math.random() > 0.3 ? 0xffdd88 : 0x1a2735,
                 0.7,
               );
               // Random window flicker
@@ -1265,7 +1265,7 @@
           { type: "rect", x: 160, y: 280, w: 60, h: 40, color: 0x4488ff },
           { type: "tri", x: 350, y: 270, w: 50, h: 45, color: 0x44cc88 },
           { type: "para", x: 540, y: 280, w: 65, h: 35, color: 0xff8844 },
-          { type: "trap", x: 680, y: 275, w: 55, h: 40, color: 0xcc44cc },
+          { type: "trap", x: 680, y: 275, w: 55, h: 40, color: 0xd15576 },
         ];
         shapes.forEach((s) => {
           const g = this.add.graphics();
@@ -1838,7 +1838,7 @@
             lifespan: 1200,
             emitting: false,
             quantity: 30,
-            tint: [0x44cc88, 0x4488ff, 0xffdd00, 0xff8844, 0xcc44cc],
+            tint: [0x44cc88, 0x4488ff, 0xffdd00, 0xff8844, 0xd15576],
             gravityY: 200,
           })
           .setDepth(25);
@@ -2740,7 +2740,7 @@
         );
 
         // City skyline celebration
-        const colors = [0x4488ff, 0x44cc88, 0xff8844, 0xcc44cc, 0xddaa00];
+        const colors = [0x4488ff, 0x44cc88, 0xff8844, 0xd15576, 0xddaa00];
         for (let i = 0; i < 10; i++) {
           const bw = randInt(25, 55),
             bh = randInt(40, 150);
@@ -2765,7 +2765,7 @@
               rotate: { min: 0, max: 360 },
               lifespan: 1500,
               quantity: 20,
-              tint: [0x44cc88, 0x4488ff, 0xffdd00, 0xff8844, 0xcc44cc],
+              tint: [0x44cc88, 0x4488ff, 0xffdd00, 0xff8844, 0xd15576],
               gravityY: 150,
             });
             p.emitParticleAt(randInt(100, W - 100), randInt(30, 150));
@@ -2865,7 +2865,7 @@
           { label: tr(AU.wrongLocks), val: String(d.totalWrong), color: "#ffaa66" },
           { label: tr(AU.bestStreak), val: "x" + d.maxCombo, color: "#ffaa00" },
           { label: tr(AU.stageReached), val: String(d.stage), color: "#88aacc" },
-          { label: tr(AU.levelLbl), val: tr(AU.levelN, { n: d.levelNum }), color: "#cc88ff" },
+          { label: tr(AU.levelLbl), val: tr(AU.levelN, { n: d.levelNum }), color: "#5da8ff" },
         ];
         stats.forEach((s, i) => {
           const y = statsStartY + i * 40;

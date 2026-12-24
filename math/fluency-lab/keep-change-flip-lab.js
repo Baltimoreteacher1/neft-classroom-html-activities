@@ -833,7 +833,7 @@ function renderAreaGridSvg({ a, b, c, d }) {
       const isDividendCol = col < a;
       const isDivisorRow = r < c;
       let fill = "#f8fafc";
-      if (isDividendCol && isDivisorRow) fill = "#818cf8"; // Overlap
+      if (isDividendCol && isDivisorRow) fill = "#09a79d"; // Overlap
       else if (isDividendCol) fill = "#bae6fd"; // Dividend column
       else if (isDivisorRow) fill = "#fde68a"; // Divisor row
 

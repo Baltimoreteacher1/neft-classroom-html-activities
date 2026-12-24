@@ -41,16 +41,16 @@
     g.fillStyle(0x6b3f2e, 1).fillRect(cx - 34, 386, 68, 38);
     g.fillStyle(0x2a1d22, 1).fillTriangle(cx - 42, 388, cx + 42, 388, cx, 362);
     for (let i = 0; i < 3; i++)
-      g.fillStyle(lit ? 0xffd27a : 0x2c2430, 1).fillRect(cx - 26 + i * 19, 396, 14, 16);
+      g.fillStyle(lit ? 0xffd27a : 0x22272e, 1).fillRect(cx - 26 + i * 19, 396, 14, 16);
     // Signal mast: green and gold lights once the junction is restored.
     g.lineStyle(4, 0x6b7380, 1).lineBetween(cx + 58, 500, cx + 58, 392);
-    g.fillStyle(0x1d1624, 1).fillRoundedRect(cx + 48, 384, 20, 40, 6);
+    g.fillStyle(0x141920, 1).fillRoundedRect(cx + 48, 384, 20, 40, 6);
     g.fillStyle(lit ? 0x7ee3a0 : 0x5a2a2a, 1).fillCircle(cx + 58, 395, 5);
     g.fillStyle(lit ? 0xffd76a : 0x3a2a2a, 1).fillCircle(cx + 58, 412, 5);
   }
   function trestle(g, cx, done) {
     // The canyon under the crossing.
-    g.fillStyle(0x0d0812, 1).fillPoints(
+    g.fillStyle(0x070a0f, 1).fillPoints(
       [
         { x: cx - 90, y: 506 },
         { x: cx + 90, y: 506 },
@@ -73,9 +73,9 @@
       for (let k = 0; k < 5; k++) g.fillStyle(0xffd27a, 1).fillCircle(cx - 80 + k * 40, 498, 3);
   }
   function terminal(g, cx, lit) {
-    g.fillStyle(0x2c2234, 1).fillRect(cx - 80, 430, 160, 72);
-    g.fillStyle(lit ? 0x3c4f7a : 0x241c2c, 1).fillEllipse(cx, 432, 170, 90);
-    g.fillStyle(0x2c2234, 1).fillRect(cx - 86, 432, 172, 6);
+    g.fillStyle(0x1f272f, 1).fillRect(cx - 80, 430, 160, 72);
+    g.fillStyle(lit ? 0x3c4f7a : 0x192027, 1).fillEllipse(cx, 432, 170, 90);
+    g.fillStyle(0x1f272f, 1).fillRect(cx - 86, 432, 172, 6);
     if (lit) {
       g.fillStyle(0xfff2c4, 1);
       [
@@ -85,22 +85,22 @@
         [44, 418],
         [2, 420],
       ].forEach(([dx, y]) => g.fillCircle(cx + dx, y, 2.5));
-    } else g.lineStyle(2, 0x0d0812, 1).lineBetween(cx - 20, 400, cx + 6, 428);
+    } else g.lineStyle(2, 0x070a0f, 1).lineBetween(cx - 20, 400, cx + 6, 428);
     for (let i = 0; i < 5; i++)
-      g.fillStyle(lit ? 0xffd27a : 0x1d1624, 1).fillRect(cx - 66 + i * 28, 452, 16, 26);
+      g.fillStyle(lit ? 0xffd27a : 0x141920, 1).fillRect(cx - 66 + i * 28, 452, 16, 26);
   }
 
   function paint(scene, kit, ctx) {
     const r = ctx.restored;
     const play = ctx.mode === "play";
-    kit.sky(0x0b0820, kit.mix(0x2a1838, 0xd9826a, r * 0.8), "ee-sky-" + Math.round(r * 10));
+    kit.sky(0x050c15, kit.mix(0x14212f, 0xd9826a, r * 0.8), "ee-sky-" + Math.round(r * 10));
     kit.illustration(play ? 0.82 : 0.95);
     kit.glow(600, 330, 520, 0xffb795, 0.18 + 0.32 * r, -98);
     kit.stars(48, 13, 0xffe9d6);
-    const far = mesas(scene, kit, kit.mix(0x241a34, 0x5a3148, r), 360, 5, -94);
+    const far = mesas(scene, kit, kit.mix(0x15202b, 0x5a3148, r), 360, 5, -94);
     far.parallax = 0.12;
     kit._parallax.push(far);
-    kit.ridge(kit.mix(0x2e2030, 0x7a3e34, r), 430, 46, 19, {
+    kit.ridge(kit.mix(0x1e252e, 0x7a3e34, r), 430, 46, 19, {
       parallax: 0.3,
       depth: -90,
       rim: kit.mix(0x8a5a4a, 0xffb795, r),
@@ -144,7 +144,7 @@
         car.fillStyle(0xffd27a, 0.9).fillRect(560 - 30 - i * 60 - 18, 484, 36, 5);
       }
     }
-    kit.motes(r > 0.3 ? 0xffd2a8 : 0xb9a0c8, 22);
+    kit.motes(r > 0.3 ? 0xffd2a8 : 0x97abc3, 22);
     if (play) {
       const veil = scene.add.graphics().setDepth(-60);
       veil.fillStyle(0x07040c, 0.24).fillRect(0, 0, W, H);

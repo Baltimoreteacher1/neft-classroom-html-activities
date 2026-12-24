@@ -178,7 +178,7 @@ function drawTrayRow(ctx, glyphs, point, lit, y) {
     const x = TRAY_X0 + i * TRAY_STEP;
     const ord = point >= 0 && i > point ? i - point - 1 : -1;
     const on = ord >= 0 && ord < lit;
-    ctx.fillStyle = on ? "#ffd166" : ord >= 0 ? "#3a3150" : "#1b2742";
+    ctx.fillStyle = on ? "#ffd166" : ord >= 0 ? "#2b3745" : "#1b2742";
     roundRect(ctx, x - 15, y - 18, 30, 34, 6);
     ctx.fill();
     ctx.fillStyle = on ? "#111a2e" : "#e8eefc";
