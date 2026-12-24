@@ -172,6 +172,13 @@ for (const [name, count] of Object.entries(seen)) assert.ok(count > 0, `plan cov
 // Words: hub workbook links name the sheets, and no link into the practice hub
 // offers students an answer key.
 assert.doesNotMatch(hub, />\s*Practice workbooks\s*</, "hub workbook links say Practice sheets");
+// The navigator adds its own workbook link to the hub at runtime.
+const navigator = readFileSync(`${REPO_ROOT}/assets/curriculum-navigator.js`, "utf8");
+assert.doesNotMatch(
+  navigator,
+  /"Practice workbooks"/,
+  "the injected hub link says Practice sheets",
+);
 const unitsPage = readFileSync(`${REPO_ROOT}/curriculum/units/index.html`, "utf8");
 for (const [name, html] of [
   ["hub", hub],
