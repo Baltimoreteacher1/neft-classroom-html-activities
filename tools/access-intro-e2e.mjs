@@ -82,7 +82,7 @@ let page = await open("/");
 // No door opens a tour: the Teacher door opens the Teacher Hub, the Family door the family start page, and the
 // Teacher start page (/start, in More) offers the tour among other choices.
 ok(
-  (await page.locator(".lpa-doors .lpa-door").count()) === 5, // + Future Language Lab (5779d338a3)
+  (await page.locator(".lpa-doors .lpa-door").count()) === 6, // + Future Language Lab (5779d338a3), Bridge City (f59364143c)
   "home shows the five audience doors",
 );
 ok(
