@@ -160,7 +160,7 @@
 }
 .lib-page .lib-item {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: var(--s-3);
   min-width: 0;
@@ -221,6 +221,12 @@
   flex-shrink: 0;
   min-height: 2.75rem;
 }
+/* The card's actions sit under the text. A column of their own, or the icon's column, takes the
+   button's width and squeezes the text until it runs off the screen. */
+.lib-page .lib-item > .btn {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
 .lib-page .library-add .ico {
   vertical-align: 0;
 }
@@ -272,13 +278,6 @@
 @media (max-width: 560px) {
   .lib-page .lib-filters {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .lib-page .lib-item {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .lib-page .library-add {
-    grid-column: 1 / -1;
-    width: 100%;
   }
 }
 @media print {

@@ -148,6 +148,19 @@ function place(selected, days, block) {
   return { plan, unplaced: pending };
 }
 
+/* Greedy filling leaves the last day empty when the chosen work is smaller than the week. Lower the
+ * per-day cap until every day has something; any other plan is returned unchanged. */
+function level(result, days, block) {
+  if (result.plan.every((items) => items.length)) return result;
+  const selected = result.plan.flat();
+  const total = selected.reduce((n, it) => n + it.minutes, 0);
+  for (let cap = Math.ceil(total / days); cap < block; cap++) {
+    const even = place(selected, days, cap);
+    if (!even.unplaced.length && even.plan.every((items) => items.length)) return even;
+  }
+  return result;
+}
+
 const median = (nums) => {
   const s = [...nums].sort((a, b) => a - b);
   const mid = s.length >> 1;
@@ -211,6 +224,7 @@ export function planWeek(candidates, params, { unit = null, dates = null } = {})
     );
   }
   if (budget <= 0) result = { plan: Array.from({ length: params.days }, () => []), unplaced: [] };
+  else result = level(result, params.days, params.block);
 
   const placed = new Set(result.plan.flat().map((it) => it.id));
   const days = result.plan.map((list, i) => ({
