@@ -37,7 +37,7 @@ export const UNITS = [
     standard: "6.NOS.B.2–4",
     theme: "Decimals, GCF & LCM",
     title: "Factor Fiend",
-    color: 0x0074f8,
+    color: 0x9fb3c8,
   },
   {
     u: 5,
