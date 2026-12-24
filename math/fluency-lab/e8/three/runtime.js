@@ -1,38 +1,130 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-const reduceMotion = () =>
+export const reduceMotion = () =>
   Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ||
   document.body?.dataset.reducedMotion === "true";
 
 export const copyFor = (lang, en, es) => (lang === "es" ? es : en);
 
-export function makeLabel(text, color = "#17324d") {
+/** Frame-rate independent damped spring. `value` is a { x, v } pair; returns the new x. */
+export function spring(value, target, delta, { stiffness = 130, damping = 15 } = {}) {
+  if (reduceMotion()) {
+    value.x = target;
+    value.v = 0;
+    return target;
+  }
+  const dt = delta / 1000;
+  value.v += ((target - value.x) * stiffness - value.v * damping) * dt;
+  value.x += value.v * dt;
+  if (Math.abs(target - value.x) < 0.001 && Math.abs(value.v) < 0.01) {
+    value.x = target;
+    value.v = 0;
+  }
+  return value.x;
+}
+
+export function makeLabel(text, color = "#eaf6ff", { accent = "#4fd8ff" } = {}) {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 128;
   const context = canvas.getContext("2d");
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "rgba(255,255,255,.94)";
+  context.fillStyle = "rgba(9,18,40,.9)";
   context.beginPath();
-  context.roundRect(10, 12, 492, 104, 24);
+  context.roundRect(10, 12, 492, 104, 26);
   context.fill();
-  context.strokeStyle = "rgba(23,50,77,.16)";
-  context.lineWidth = 4;
+  context.strokeStyle = accent;
+  context.lineWidth = 6;
   context.stroke();
   context.fillStyle = color;
-  context.font = "700 58px Lexend, Arial, sans-serif";
+  context.font = "700 66px Lexend, Arial, sans-serif";
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillText(String(text).slice(0, 18), canvas.width / 2, canvas.height / 2, 460);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }),
+    new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+      toneMapped: false,
+      fog: false,
+    }),
   );
   sprite.scale.set(1.55, 0.39, 1);
   sprite.renderOrder = 4;
   return sprite;
+}
+
+export function disposeLabel(sprite) {
+  sprite.removeFromParent();
+  sprite.material.map?.dispose();
+  sprite.material.dispose();
+}
+
+function skyTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 16;
+  canvas.height = 256;
+  const context = canvas.getContext("2d");
+  const gradient = context.createLinearGradient(0, 0, 0, 256);
+  gradient.addColorStop(0, "#050b1e");
+  gradient.addColorStop(0.58, "#142a5c");
+  gradient.addColorStop(1, "#0a1330");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 16, 256);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+const SPARKS = 90;
+
+/** A short burst of light that confirms a change to the model. Silent under reduced motion. */
+function createBurst(scene) {
+  const positions = new Float32Array(SPARKS * 3);
+  const velocity = Array.from({ length: SPARKS }, () => new THREE.Vector3());
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  const material = new THREE.PointsMaterial({
+    color: "#9ff3ff",
+    size: 0.09,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const points = new THREE.Points(geometry, material);
+  points.frustumCulled = false;
+  points.visible = false;
+  scene.add(points);
+  return {
+    fire(origin) {
+      if (reduceMotion()) return;
+      for (let i = 0; i < SPARKS; i += 1) {
+        const angle = (i / SPARKS) * Math.PI * 2 * 7;
+        const speed = 0.8 + ((i * 37) % 23) / 14;
+        velocity[i].set(Math.cos(angle) * speed, 0.6 + ((i * 13) % 17) / 8, Math.sin(angle) * speed);
+        positions.set([origin.x, origin.y, origin.z], i * 3);
+      }
+      material.opacity = 1;
+      points.visible = true;
+    },
+    step(delta) {
+      if (!points.visible) return;
+      const dt = delta / 1000;
+      for (let i = 0; i < SPARKS; i += 1) {
+        velocity[i].y -= 3.2 * dt;
+        positions[i * 3] += velocity[i].x * dt;
+        positions[i * 3 + 1] += velocity[i].y * dt;
+        positions[i * 3 + 2] += velocity[i].z * dt;
+      }
+      geometry.attributes.position.needsUpdate = true;
+      material.opacity -= dt * 1.25;
+      if (material.opacity <= 0) points.visible = false;
+    },
+  };
 }
 
 export function createStage(
@@ -80,21 +172,30 @@ export function createStage(
   }
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#f7f4ec");
-  scene.fog = new THREE.Fog("#f7f4ec", 10, 24);
-  const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 60);
+  const sky = skyTexture();
+  scene.background = sky;
+  scene.fog = new THREE.Fog("#0b1735", 30, 70);
+  const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 90);
   const cameraHome = new THREE.Vector3(5.4, 4.1, 7.2);
   const targetHome = new THREE.Vector3(0, 0.45, 0);
   camera.position.copy(cameraHome);
   camera.lookAt(targetHome);
 
-  scene.add(new THREE.HemisphereLight("#ffffff", "#d6d4c9", 2.15));
-  const keyLight = new THREE.DirectionalLight("#ffffff", 2.25);
+  scene.add(new THREE.HemisphereLight("#dff1ff", "#14305a", 1.7));
+  const keyLight = new THREE.DirectionalLight("#ffffff", 2.3);
   keyLight.position.set(-4, 8, 6);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  Object.assign(keyLight.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 30 });
+  keyLight.shadow.bias = -0.0008;
   scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight("#78c9c2", 0.72);
-  fillLight.position.set(5, 3, -5);
-  scene.add(fillLight);
+  const rimLight = new THREE.DirectionalLight("#46d9ff", 1.6);
+  rimLight.position.set(5, 3, -6);
+  scene.add(rimLight);
+  const warmLight = new THREE.PointLight("#ffb45c", 9, 14);
+  warmLight.position.set(-4.5, 2.5, -2);
+  scene.add(warmLight);
+  const burst = createBurst(scene);
 
   const renderer = new THREE.WebGLRenderer({
     alpha: false,
@@ -105,8 +206,10 @@ export function createStage(
   renderer.setSize(720, 370, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
-  renderer.setClearColor("#f7f4ec", 1);
+  renderer.toneMappingExposure = 1.05;
+  renderer.setClearColor("#0b1735", 1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.domElement.className = "e8ml-three-canvas";
   renderer.domElement.setAttribute("role", "img");
   renderer.domElement.setAttribute("aria-label", label);
@@ -137,7 +240,9 @@ export function createStage(
   const draw = (time = 0) => {
     if (destroyed || !active || !visible || document.hidden) return;
     controls.update();
-    tick(time, Math.min(40, Math.max(0, time - lastDraw)));
+    const delta = Math.min(40, Math.max(0, time - lastDraw));
+    tick(time, delta);
+    burst.step(delta);
     lastDraw = time;
     renderer.render(scene, camera);
   };
@@ -185,10 +290,12 @@ export function createStage(
   renderer.setAnimationLoop(draw);
 
   const preset = (name) => {
+    const reach = cameraHome.distanceTo(targetHome);
+    const from = (x, y, z) => new THREE.Vector3(x, y, z).setLength(reach).add(targetHome);
     const poses = {
       iso: [cameraHome, targetHome],
-      top: [new THREE.Vector3(0.05, 9, 0.01), targetHome],
-      side: [new THREE.Vector3(0, 1.55, 9), targetHome],
+      top: [from(0.005, 1, 0.001), targetHome],
+      side: [from(0, 0.12, 1), targetHome],
       "reset-view": [cameraHome, targetHome],
     };
     const [position, target] = poses[name] || poses.iso;
@@ -239,6 +346,16 @@ export function createStage(
     controls.maxDistance = Math.max(12, position.length() * 1.5);
     preset("iso");
   };
+  /** Re-frame for a model that changed size, keeping the direction the student turned to. */
+  const frame = (target, distance) => {
+    const direction = camera.position.clone().sub(controls.target).normalize();
+    cameraHome.sub(targetHome).setLength(distance).add(target);
+    targetHome.copy(target);
+    controls.maxDistance = Math.max(12, distance * 1.5);
+    controls.target.copy(target);
+    camera.position.copy(direction.multiplyScalar(distance).add(target));
+    controls.update();
+  };
   const destroy = (owned = []) => {
     if (destroyed) return;
     destroyed = true;
@@ -258,6 +375,8 @@ export function createStage(
       }
     });
     for (const object of owned) object?.dispose?.();
+    sky.dispose();
+    keyLight.shadow.map?.dispose();
     for (const geometry of geometries) geometry.dispose();
     for (const material of materials) material.dispose();
     renderer.dispose();
@@ -277,7 +396,9 @@ export function createStage(
     setHelp,
     setTick,
     setHome,
+    frame,
     setControls,
+    celebrate: (x, y, z) => burst.fire({ x, y, z }),
     destroy,
   };
 }
@@ -313,29 +434,40 @@ export function pickFromCanvas(stage, event, objects) {
 }
 
 export function standardMaterial(color, options = {}) {
-  return new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.52,
-    metalness: 0.035,
-    ...options,
-  });
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.34, metalness: 0.18, ...options });
+}
+
+export function castShadows(...objects) {
+  for (const object of objects)
+    object.traverse((child) => {
+      if (child.isMesh) child.castShadow = child.receiveShadow = true;
+    });
 }
 
 export function stageBase(scene, { width = 6.8, depth = 3.7 } = {}) {
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(width, depth),
-    standardMaterial("#ffffff", { roughness: 0.96 }),
+  const deck = new THREE.Mesh(
+    new THREE.BoxGeometry(width, 0.14, depth),
+    standardMaterial("#16244a", { roughness: 0.42, metalness: 0.45 }),
   );
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.28;
-  scene.add(floor);
-  const rim = new THREE.Mesh(
-    new THREE.BoxGeometry(width + 0.08, 0.1, depth + 0.08),
-    standardMaterial("#d9e7e4", { roughness: 0.78 }),
+  deck.position.y = -0.36;
+  deck.receiveShadow = true;
+  scene.add(deck);
+  const lines = [];
+  for (let x = -width / 2; x <= width / 2 + 0.01; x += 0.7) lines.push(x, 0, -depth / 2, x, 0, depth / 2);
+  for (let z = -depth / 2; z <= depth / 2 + 0.01; z += 0.7) lines.push(-width / 2, 0, z, width / 2, 0, z);
+  const grid = new THREE.LineSegments(
+    new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(lines, 3)),
+    new THREE.LineBasicMaterial({ color: "#3a62b8", transparent: true, opacity: 0.45 }),
   );
-  rim.position.y = -0.36;
-  scene.add(rim);
-  return [floor, rim];
+  grid.position.y = -0.285;
+  scene.add(grid);
+  const edge = new THREE.LineSegments(
+    new THREE.EdgesGeometry(deck.geometry),
+    new THREE.LineBasicMaterial({ color: "#4fd8ff", toneMapped: false }),
+  );
+  edge.position.copy(deck.position);
+  scene.add(edge);
+  return [deck, grid, edge];
 }
 
 export { THREE };
