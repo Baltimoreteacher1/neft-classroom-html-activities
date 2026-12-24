@@ -848,6 +848,7 @@ const TOP_SKIP = new Set([
   "directory",
   "dist",
   "docs",
+  "dovy", // a private family comic: unlisted by design (noindex, not in the directory or sitemap)
   "engine",
   "families",
   "functions",

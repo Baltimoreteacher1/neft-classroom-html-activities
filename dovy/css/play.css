@@ -1,0 +1,50 @@
+/* Challenge pages */
+.challenge, .card-page { background: var(--paper); border: var(--line); border-radius: 16px; box-shadow: 0 6px 0 var(--ink); padding: 1.1rem; }
+.badge { display: inline-block; background: var(--ink); color: #fff; border-radius: 999px; padding: .1rem .8rem; font-weight: 700; font-size: .9rem; }
+.ask { margin: .4rem 0 .8rem; font-size: 1.2rem; }
+.hints { margin-top: 1.2rem; border-top: 2px dashed var(--ink); padding-top: .8rem; }
+.hints p { margin-top: .5rem; background: #e8f3ff; border-radius: 10px; padding: .4rem .7rem; }
+.feedback { min-height: 1.6em; margin-top: .8rem; font-weight: 700; }
+.solved { margin-top: 1rem; background: #c8f2d8; border: var(--line); border-radius: 14px; padding: .8rem 1rem; }
+.bank { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.picks .card { flex: 1 1 180px; }
+.slots { list-style-position: inside; padding: 0; display: grid; gap: .5rem; }
+.slot { display: flex; align-items: center; gap: .6rem; min-height: 56px; border: 3px dashed #6b74a0; border-radius: 12px; padding: .2rem .7rem; font-weight: 700; }
+.slot button { flex: 1; }
+.check-me { background-image: repeating-linear-gradient(45deg, #0000 0 6px, #c2185b55 6px 11px) !important; border-color: #c2185b !important; }
+.counter { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .7rem; }
+.counter-name { flex: 1 1 150px; font-weight: 700; }
+.counter output { min-width: 3ch; text-align: center; font-size: 1.6rem; font-weight: 800; }
+.signals { display: flex; flex-wrap: wrap; gap: .5rem; min-height: 64px; padding: .5rem; background: #fff; border: 2px solid var(--ink); border-radius: 12px; margin-top: .4rem; }
+.signal { display: grid; text-align: center; background: #ffe9a8; border-radius: 8px; padding: .2rem .6rem; }
+.cipher-key { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; font-size: 1.25rem; }
+.secret { font-size: clamp(1.7rem, 7vw, 2.6rem); margin-top: 1rem; }
+.answer { font: 800 2rem/1.4 ui-monospace, Menlo, monospace; }
+.letter { font-size: 1.4rem; }
+.hanukkiah { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: .6rem; padding-bottom: 8px; border-bottom: 10px solid #d8a62b; }
+.hanukkiah .holder { min-width: 0; min-height: 76px; padding: 0; font-size: 1.5rem; align-items: flex-end; }
+.board { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 3px; max-width: calc(var(--cols) * 72px); margin-top: .6rem; }
+.board span { aspect-ratio: 1; display: grid; place-items: center; background: #e6f0d6; border: 2px solid var(--ink); border-radius: 8px; font-size: clamp(1.3rem, 6vw, 2rem); }
+.queue { min-height: 2.2em; font-size: 1.5rem; margin-top: .7rem; word-spacing: .2em; }
+.arrows { display: grid; grid-template-columns: repeat(3, 60px); grid-template-areas: ". u ." "l d r"; gap: .5rem; }
+.arrows button { font-size: 1.5rem; }
+.dir-U { grid-area: u; } .dir-L { grid-area: l; } .dir-D { grid-area: d; } .dir-R { grid-area: r; }
+.palette { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
+.swatch { border-left-width: 16px; border-left-color: var(--brick); }
+.grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 2px; max-width: calc(var(--cols) * 56px); padding: 4px; background: #b9c4d9; border: var(--line); border-radius: 10px; }
+.grid > * { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: 1px solid #56607f; border-radius: 6px; box-shadow: none; display: grid; place-items: center; background: #eef2fa; font-size: 1rem; }
+.grid > .filled { background: var(--brick); box-shadow: inset 0 0 0 5px #ffffff66; border: 2px solid var(--ink); }
+.plan { max-width: calc(var(--cols) * 32px); }
+.plan > * { font-size: .7rem; }
+.reward { text-align: center; }
+.reward svg { width: min(100%, 420px); height: auto; border: var(--line); border-radius: 12px; }
+.reward > * { margin-top: .8rem; }
+.choices { display: grid; gap: .7rem; margin-top: .8rem; }
+.choices button { text-align: left; justify-content: flex-start; }
+.fact { margin-top: .9rem; background: #e8f3ff; border-left: 8px solid var(--blue); border-radius: 8px; padding: .5rem .8rem; }
+.board i, .board i svg { display: block; width: 100%; height: 100%; }
+.board span { overflow: hidden; }
+.grid > * { position: relative; }
+.grid > .filled::before { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 2px solid #0005; box-shadow: inset 0 3px 0 #fff7, 0 2px 0 #0004; }
+.grid > .filled { z-index: 0; color: #000a; }
+.shamash { font-weight: 700; margin-top: .4rem; }
