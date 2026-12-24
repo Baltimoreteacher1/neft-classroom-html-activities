@@ -98,7 +98,17 @@ function ensureChrome(panel) {
   if (!panel.querySelector(":scope > .hw-lab-nav")) {
     var nav = document.createElement("nav");
     nav.className = "hw-lab-nav";
-    nav.setAttribute("aria-label", "Steps");
+    /* Units 1 and 10 are held. */
+    if (/^(1|10)$/.test(document.documentElement.getAttribute("data-unit") || ""))
+      nav.setAttribute("aria-label", "Steps");
+    else {
+      nav.setAttribute("data-aria-en", "Steps");
+      nav.setAttribute("data-aria-es", "Pasos");
+      nav.setAttribute(
+        "aria-label",
+        document.body.classList.contains("lang-mode-es") ? "Pasos" : "Steps",
+      );
+    }
     nav.innerHTML =
       '<button type="button" class="hw-lab-btn" data-lab="back">' +
       bi("Back", "Atrás") +

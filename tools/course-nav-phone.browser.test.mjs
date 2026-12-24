@@ -56,6 +56,15 @@ try {
   for (const file of pages) {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto(`${origin}/${file}`, { waitUntil: "load" });
+    // The bar's font is not bundled, so each device brings its own. Sweep with a wide one:
+    // CI's fallback put the bar 39px past a 360px phone while a Mac showed nothing wrong.
+    // Not addStyleTag: with scripts off it waits for a load event that never arrives.
+    await page.evaluate(() => {
+      const style = document.createElement("style");
+      style.textContent =
+        '.ewl-course-nav, .ewl-course-nav * { font-family: Verdana, "DejaVu Sans", sans-serif !important }';
+      document.head.append(style);
+    });
     for (const width of [320, 360, 375]) {
       await page.setViewportSize({ width, height: 800 });
       const { right, brandLines, covered } = await page.evaluate(() => {
@@ -70,15 +79,16 @@ try {
         const button = document
           .querySelector(".ewl-course-nav button#udlFloatingLauncher")
           ?.getBoundingClientRect();
-        const b = brand?.getBoundingClientRect();
-        const covered = Boolean(
-          button?.width && b && button.left < b.right - 1 && button.top < b.bottom,
-        );
         const name = [...(brand?.childNodes ?? [])].find(
           (n) => n.nodeType === 3 && n.textContent.trim(),
         );
         const range = document.createRange();
         if (name) range.selectNodeContents(name);
+        // The text, not the brand's box: a squeezed box stays short while its text runs on under the button.
+        const text = name ? range.getBoundingClientRect() : null;
+        const covered = Boolean(
+          button?.width && text && button.left < text.right - 1 && button.top < text.bottom,
+        );
         return {
           right: Math.round(max),
           brandLines: name ? range.getClientRects().length : 1,

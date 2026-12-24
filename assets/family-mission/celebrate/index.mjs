@@ -131,6 +131,13 @@ export function mountCelebration(host, data, hooks = {}) {
   function render() {
     const stars = starsFor(d);
     const earned = stars.filter((s) => s.earned).length;
+    // Units 1 and 10 are held: they keep the English names and the days-in-a-row count.
+    const held = /^(1|10)$/.test(document.documentElement.getAttribute("data-unit") || "");
+    const named = (en, es) => {
+      if (held) return `aria-label="${esc(en)}"`;
+      const now = document.body.classList.contains("lang-mode-es") ? es : en;
+      return `aria-label="${esc(now)}" data-aria-en="${esc(en)}" data-aria-es="${esc(es)}"`;
+    };
     const badges = achievements(d);
     // Earned badges are shown; the locked ones wait behind one line, so a first night does not end on a wall of padlocks.
     const won = badges.filter((b) => b.earned);
@@ -161,7 +168,7 @@ export function mountCelebration(host, data, hooks = {}) {
           <div class="fm-ce-trophy${earned >= 1 ? " is-lit" : ""}">${TROPHY}</div>
           <h3 id="fm_ce_title" class="fm-ce-title">${bi(...headline)}</h3>
           <p class="fm-ce-sub">${bi(...sub)}</p>
-          <ol class="fm-ce-stars" aria-label="${esc(`${earned} of 3 stars`)}">
+          <ol class="fm-ce-stars" ${named(`${earned} of 3 stars`, `${earned} de 3 estrellas`)}>
             ${stars
               .map(
                 (s, i) => `<li class="fm-ce-star${s.earned ? " is-on" : ""}" style="--d:${i * 260}ms">
@@ -176,8 +183,8 @@ export function mountCelebration(host, data, hooks = {}) {
 
         ${d.done > 0 ? "" : `<p class="fm-ce-go"><button type="button" class="fm-btn fm-btn--primary fm-btn--lg" data-ce-go>${bi("Go to the problems", "Ir a los problemas")}</button></p>`}
         ${
-          d.done + d.bonus > 0 || /^(1|10)$/.test(document.documentElement.getAttribute("data-unit") || "")
-            ? `<ul class="fm-ce-stats" aria-label="${esc("Tonight in numbers")}">
+          d.done + d.bonus > 0 || held
+            ? `<ul class="fm-ce-stats" ${named("Tonight in numbers", "Hoy en números")}>
           <li><strong>${d.done}/${d.goal}</strong><span>${bi("solved", "resueltos")}</span></li>
           <li><strong>${d.firstTry}</strong><span>${bi("first try", "a la primera")}</span></li>
           <li><strong>${d.fixed}</strong><span>${bi("mistakes fixed", "errores corregidos")}</span></li>
@@ -218,7 +225,7 @@ export function mountCelebration(host, data, hooks = {}) {
           <ul class="fm-ce-case-row">
             <li><strong>${trophy.total}</strong><span>${bi("stars in all", "estrellas en total")}</span></li>
             <li><strong>${trophy.lessons}</strong><span>${bi("lessons with stars", "lecciones con estrellas")}</span></li>
-            <li><strong>${trophy.streak}</strong><span>${bi(trophy.streak === 1 ? "day in a row" : "days in a row", trophy.streak === 1 ? "día seguido" : "días seguidos")}</span></li>
+            ${held ? `<li><strong>${trophy.streak}</strong><span>${bi(trophy.streak === 1 ? "day in a row" : "days in a row", trophy.streak === 1 ? "día seguido" : "días seguidos")}</span></li>` : ""}
           </ul>
           <p class="fm-ce-note">${bi("Saved only on this device.", "Se guarda solo en este dispositivo.")}</p>
         </div>`

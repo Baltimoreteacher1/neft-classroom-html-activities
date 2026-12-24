@@ -94,6 +94,16 @@ function mode() {
   return c.contains("lang-mode-es") ? "es" : c.contains("lang-mode-bilingual") ? "both" : "en";
 }
 
+/* The picture descriptions are written in English. On a Spanish page the word beside the picture says it instead, so
+   the description is left off there and comes back with English. Units 1 and 10 are held. */
+function describe(img, entry) {
+  img.setAttribute("data-alt-en", entry.alt || "Picture of " + entry.en);
+  redescribe(img);
+}
+function redescribe(img) {
+  var held = /^(1|10)$/.test(document.documentElement.dataset.unit || "");
+  img.alt = !held && mode() === "es" ? "" : img.getAttribute("data-alt-en");
+}
 function wrapText(node) {
   var lang = langOf(node),
     re = lang === "es" ? esRe : enRe;
@@ -177,7 +187,7 @@ function addPicture(card) {
   b.setAttribute("aria-haspopup", "dialog");
   var img = document.createElement("img");
   img.src = e.img;
-  img.alt = e.alt || "Picture of " + e.en;
+  describe(img, e);
   img.width = 120;
   img.height = 90;
   img.loading = "lazy";
@@ -252,7 +262,7 @@ function openTerm(key, from) {
   if (e.img) {
     var img = document.createElement("img");
     img.src = e.img;
-    img.alt = e.alt || "Picture of " + e.en;
+    describe(img, e);
     img.className = "hw-vpop-img";
     d.appendChild(img);
   }
@@ -305,6 +315,9 @@ function start(rows) {
   }
   var root = document.querySelector("main") || document.body;
   queue(root);
+  new MutationObserver(function () {
+    Array.prototype.forEach.call(document.querySelectorAll("img[data-alt-en]"), redescribe);
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   new MutationObserver(function (list) {
     list.forEach(function (rec) {
       rec.addedNodes.forEach(function (n) {

@@ -3393,7 +3393,9 @@ export function resolveKitchenTableActivity(config) {
   };
 }
 
-export function renderCelebration(config = null, _lessonId = "") {
+export function renderCelebration(config = null, lessonId = "") {
+  // Units 1 and 10 are held and keep the streak wording; everywhere else counts nights.
+  const held = /^(1|10)-/.test(lessonId);
   const tiers = selectTieredQuickCheckProblems(config?.practice || {}, config || {});
   const hasMorePractice =
     selectMorePracticeProblems(config?.practice || {}, config || {}, [
@@ -3406,7 +3408,7 @@ export function renderCelebration(config = null, _lessonId = "") {
       <h2 class="section-title">🎉 <span class="lang-en">Finished for today</span><span class="lang-es" lang="es">Terminaste por hoy</span></h2>
       ${renderTeachBack(config)}
       ${renderConfidence("after")}
-      ${renderFamilyNights()}
+      ${renderFamilyNights(lessonId)}
       <div class="done-summary" id="hw_done_summary" role="status" aria-live="polite"></div>
       <ol class="done-problem-list" id="hw_done_problems" aria-label="Problems / Problemas"></ol>
       <p class="celebrate-text lang-en">Name one strategy that helped, or one question to ask next time. You can stop here; no adult signature is needed.</p>
@@ -3427,7 +3429,7 @@ export function renderCelebration(config = null, _lessonId = "") {
       <div class="homework-extra-actions">
         <button type="button" class="btn btn-secondary" ${act("hwOpenMorePractice", "check")}><span class="lang-en">➕ ${hasMorePractice ? "Try more practice problems" : "Review practice problems"}</span><span class="lang-es" lang="es">➕ ${hasMorePractice ? "Hacer más ejercicios" : "Repasar los ejercicios"}</span></button>
         <button type="button" class="btn btn-secondary" ${act("switchHomeworkTab", "photobooth")}><span class="lang-en">📸 Open the math work photobooth</span><span class="lang-es" lang="es">📸 Abrir la cabina de fotos</span></button>
-        <a class="btn btn-secondary" href="/curriculum/family-connections/math-studio/?lesson=${encodeURIComponent(_lessonId || config?.lessonId || "")}"><span class="lang-en">🌍 Try it in your world (Math Studio)</span><span class="lang-es" lang="es">🌍 Pruébalo en tu mundo (estudio familiar)</span></a>
+        <a class="btn btn-secondary" href="/curriculum/family-connections/math-studio/?lesson=${encodeURIComponent(lessonId || config?.lessonId || "")}"><span class="lang-en">🌍 Try it in your world (Math Studio)</span><span class="lang-es" lang="es">🌍 Pruébalo en tu mundo (estudio familiar)</span></a>
         <a class="btn btn-secondary" href="#parent_reflection_input" ${act("hwOpenDetails", "homework_extras_more")}><span class="lang-en">✍️ Write a reflection below</span><span class="lang-es" lang="es">✍️ Escribir una reflexión abajo</span></a>
       </div>
       <!-- The three choices above stay visible (2026-10-02, "visible practice
@@ -3556,7 +3558,7 @@ export function renderCelebration(config = null, _lessonId = "") {
               <p class="cert-detail"><strong id="display_parent_name"></strong></p>
               <p class="cert-date"><span class="lang-en">Saved on:</span><span class="lang-es" lang="es">Guardado el:</span> <span id="display_signoff_date"></span></p>
               <div id="display_family_streak_box" class="cert-streak-box">
-                <p>🔥 <strong id="display_family_streak_text"><span class="lang-en">1-Night Streak</span><span class="lang-es" lang="es">Racha de 1 noche</span></strong></p>
+                <p>${held ? "🔥" : "📅"} <strong id="display_family_streak_text"><span class="lang-en">${held ? "1-Night Streak" : "1 night of practice"}</span><span class="lang-es" lang="es">${held ? "Racha de 1 noche" : "1 noche de práctica"}</span></strong></p>
               </div>
               <div id="display_family_feeling_box" class="cert-feeling-box" style="margin:6px 0;">
                 <span id="display_family_feeling_badge" class="badge-feeling u-tint-sunken" style="display:inline-block;padding:3px 8px;"></span>
@@ -3621,8 +3623,8 @@ export function renderCelebration(config = null, _lessonId = "") {
           <span class="achieve-name"><span class="lang-en">Game Master</span><span class="lang-es" lang="es">Maestro del Juego</span></span>
         </div>
         <div class="achievement-badge badge-streak is-unlocked" id="badge_achieve_streak">
-          <span class="achieve-icon" aria-hidden="true">🔥</span>
-          <span class="achieve-name"><span class="lang-en">Family Streak</span><span class="lang-es" lang="es">Racha Familiar</span></span>
+          <span class="achieve-icon" aria-hidden="true">${held ? "🔥" : "📅"}</span>
+          <span class="achieve-name"><span class="lang-en">${held ? "Family Streak" : "Family Night"}</span><span class="lang-es" lang="es">${held ? "Racha Familiar" : "Noche en Familia"}</span></span>
         </div>
         <div class="achievement-badge badge-mission" id="badge_achieve_mission">
           <span class="achieve-icon" aria-hidden="true">🏡</span>
@@ -8519,6 +8521,7 @@ export function renderCheckTab(
   coreCount = 6,
   basicHtml = "",
   hasMystery = false,
+  spanishLabels = false,
 ) {
   /* The goal is the number of problems that are actually here. It used to read
      "Complete 3 problems" beside six problems, under a status bar counting
@@ -8564,10 +8567,15 @@ export function renderCheckTab(
     </div>`;
 
   const tierNo = (n) => (basicHtml ? n + 1 : n);
+  const yourTurn =
+    `aria-label="Your Turn problems"` +
+    (spanishLabels
+      ? ` data-aria-en="Your Turn problems" data-aria-es="Problemas de tu turno"`
+      : "");
   const basicBlock = basicHtml
     ? `
-      <section class="practice-tier practice-tier-basic fp-problems" aria-label="Your Turn problems" data-fp-problems>
-        <section class="problems-container" aria-label="Your Turn problems">${basicHtml}</section>
+      <section class="practice-tier practice-tier-basic fp-problems" ${yourTurn} data-fp-problems>
+        <section class="problems-container" ${yourTurn}>${basicHtml}</section>
       </section>`
     : "";
 
@@ -10616,7 +10624,10 @@ function setLanguageMode(mode) {
   var saveLabel = document.querySelector('.nsr-launcher-label');
   if (saveLabel) saveLabel.textContent = mode === 'es' ? 'Guardar / Continuar' : 'Save / Resume';
   initHomeworkShareLinks();
-  document.querySelectorAll('[data-aria-en]').forEach(function (el) { el.setAttribute('aria-label', mode === 'es' ? el.dataset.ariaEs : el.dataset.ariaEn); });
+  document.querySelectorAll('[data-aria-es]').forEach(function (el) {
+    if (el.dataset.ariaEn === undefined) el.dataset.ariaEn = el.getAttribute('aria-label') || '';
+    el.setAttribute('aria-label', mode === 'es' ? el.dataset.ariaEs : el.dataset.ariaEn);
+  });
   document.querySelectorAll('[data-title-en]').forEach(function (el) { el.setAttribute('title', mode === 'es' ? el.dataset.titleEs : el.dataset.titleEn); });
   document.querySelectorAll('[data-placeholder-en]').forEach(function (el) { el.setAttribute('placeholder', mode === 'es' ? el.dataset.placeholderEs : el.dataset.placeholderEn); });
   document.querySelectorAll('.lang-toggle-btn').forEach(function(btn) {
@@ -11017,9 +11028,12 @@ function updateSignoffUI(data) {
   }
 
   const streakText = document.getElementById('display_family_streak_text');
-  if (streakText) {
+  if (streakText && typeof hwUnitHeld === 'function' && hwUnitHeld()) {
     var sc = getFamilyStreakCount();
     streakText.innerHTML = '<span class="lang-en">' + sc + (sc === 1 ? ' Night Streak' : ' Nights Streak') + '</span><span class="lang-es" lang="es">Racha de ' + sc + (sc === 1 ? ' noche' : ' noches') + '</span>';
+  } else if (streakText) {
+    var nights = Math.max(1, hwNightsRead().length);
+    streakText.innerHTML = '<span class="lang-en">' + nights + (nights === 1 ? ' night' : ' nights') + ' of practice</span><span class="lang-es" lang="es">' + nights + (nights === 1 ? ' noche' : ' noches') + ' de práctica</span>';
   }
   
   const formWrap = document.getElementById('signoff_form_wrapper');

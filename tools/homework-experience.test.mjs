@@ -328,7 +328,8 @@ test("the goal records tonight once, and a restore never records a night", () =>
   first.solve(MISSION_PRACTICE_COUNT);
   const nights = JSON.parse(first.localStorage.getItem("hw_family_nights_v1"));
   assert.equal(nights.length, 1);
-  assert.match(first.document.getElementById("hw_nights_streak").textContent, /1 night in a row/);
+  // No streak wording: the brief of 2026-12-22 bans streak pressure on family practice.
+  assert.equal(first.document.getElementById("hw_nights_streak").textContent, "1 night this week");
   const today = new Date();
   const isSchoolNight = today.getDay() !== 0 && today.getDay() !== 6;
   assert.equal(
@@ -499,4 +500,20 @@ test("family models match pattern and percent lesson topics", () => {
     "patterns",
   );
   assert.equal(detectVisualTopic({ standard: "6.AT.4", title: "Find Percents" }), "percent");
+});
+
+test("a later night on a finished lesson counts once the family solves the goal again", () => {
+  const w = page({
+    storage: { "hw_exp_4-3_goal_met": "1", hw_family_nights_v1: '["2026-01-05"]' },
+  });
+  const goal = w.hwGoalSnapshot().goal;
+  const nights = () => JSON.parse(w.localStorage.getItem("hw_family_nights_v1"));
+  const check = (i) => w.hwNoteSolved(w.document.getElementById(`problem_${i}`));
+  w.solve(goal);
+  assert.equal(nights().length, 1, "drawing the meter records nothing");
+  for (let i = 0; i < goal - 1; i++) check(i);
+  check(0);
+  assert.equal(nights().length, 1, "short of the goal, and one problem checked twice is not two");
+  check(goal - 1);
+  assert.equal(nights().length, 2);
 });

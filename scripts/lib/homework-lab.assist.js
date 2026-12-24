@@ -68,7 +68,11 @@ function addGuide(section) {
       "<summary>" +
       assistBi("Need help? Draw the arrows", "\u00bfNecesitas ayuda? Dibuja las flechas") +
       "</summary>";
-    window.EWLDistributeArrows.mount(guide, parsed, { bilingual: true, compact: true });
+    window.EWLDistributeArrows.mount(guide, parsed, {
+      bilingual: true,
+      compact: true,
+      swapAria: !/^(1|10)$/.test(document.documentElement.dataset.unit || ""),
+    });
   } else guide.innerHTML = guideHtml(/factor/i.test(text));
   var stem = section.querySelector(".problem-stem");
   if (stem && stem.parentNode) stem.parentNode.insertBefore(guide, stem.nextSibling);

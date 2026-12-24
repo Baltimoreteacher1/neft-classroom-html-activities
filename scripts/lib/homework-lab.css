@@ -375,3 +375,32 @@ html[data-hw-lab] .hw-hero .hw-tonight .fm-chip {
   font-size: var(--fm-fs-sm);
   font-weight: 600;
 }
+
+/* The language control stays on one line. The top bar may not wrap at these widths, so the
+   "saved on this device" note gives up its space first; screen readers still get it.
+   Units 1 and 10 are held. */
+html[data-hw-lab]:not([data-unit="1"], [data-unit="10"]) .hw-hero .hw-hero-controls,
+html[data-hw-lab]:not([data-unit="1"], [data-unit="10"]) .hw-hero .fm-seg {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+}
+@media (max-width: 44rem) {
+  html[data-hw-lab]:not([data-unit="1"], [data-unit="10"]) .hw-hero .fm-topbar__brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 37rem) {
+  html[data-hw-lab]:not([data-unit="1"], [data-unit="10"]) .hw-hero .fm-save {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -108,6 +108,13 @@
       "aria-label",
       plain("Draw the arrows, then multiply", "Dibuja las flechas y luego multiplica"),
     );
+    // A bilingual page changes language later; its switch reads these two.
+    if (opts.swapAria) {
+      root.setAttribute("data-aria-en", "Draw the arrows, then multiply");
+      root.setAttribute("data-aria-es", "Dibuja las flechas y luego multiplica");
+      if (document.documentElement.lang === "es")
+        root.setAttribute("aria-label", "Dibuja las flechas y luego multiplica");
+    }
     root.innerHTML =
       (opts.compact
         ? ""

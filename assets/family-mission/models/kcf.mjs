@@ -181,11 +181,11 @@ export const create = defineFamily({
 // ── Rendering ────────────────────────────────────────────────────────────────
 
 /** "3/4" -> stacked fraction, "2 1/2" -> whole + stacked fraction, "6" -> plain number. */
-function numeral(text) {
+function numeral(text, lang) {
   const m = String(text).match(/^(?:(\d+) )?(\d+)\/(\d+)$/);
   if (!m) return h("span", { class: "fm-kcf-num" }, text);
   const frac = h("span", { class: "fm-kcf-frac", "aria-hidden": "true" }, h("span", null, m[2]), h("span", null, m[3]));
-  return h("span", { class: "fm-kcf-num", role: "text", "aria-label": `${m[1] ? `${m[1]} and ` : ""}${m[2]} over ${m[3]}` }, m[1] || null, frac);
+  return h("span", { class: "fm-kcf-num", role: "text", "aria-label": `${m[1] ? `${m[1]} ${lang === "es" ? "y" : "and"} ` : ""}${m[2]} ${lang === "es" ? "sobre" : "over"} ${m[3]}` }, m[1] || null, frac);
 }
 
 const problemLabel = (p) => `${p.dividend} ÷ ${p.divisor}`;
@@ -312,9 +312,9 @@ export function mount(root, model, { lang = "en", onChange, readonly = false } =
     const word = (k, on) => (on ? h("span", { class: `fm-kcf-tag fm-kcf-tag-${k}` }, t(L, STEP[k])) : h("span", { class: "fm-kcf-tag fm-kcf-tag-none", "aria-hidden": "true" }, "·"));
     const cell = (cls, node, tag) => h("span", { class: `fm-kcf-cell ${cls}` }, node, tag);
     ui.expr.replaceChildren(
-      cell(d.applied.keep ? "is-keep" : "", numeral(d.tokens.a), word("keep", d.applied.keep)),
+      cell(d.applied.keep ? "is-keep" : "", numeral(d.tokens.a, L), word("keep", d.applied.keep)),
       cell(d.applied.change ? "is-change" : "", h("span", { class: "fm-kcf-op" }, d.tokens.op), word("change", d.applied.change)),
-      cell(d.applied.flip ? "is-flip" : "", numeral(d.tokens.b), word("flip", d.applied.flip)),
+      cell(d.applied.flip ? "is-flip" : "", numeral(d.tokens.b, L), word("flip", d.applied.flip)),
     );
     ui.expr.setAttribute("aria-label", equation(d));
     const hadFocus = ui.moves.contains(globalThis.document.activeElement);

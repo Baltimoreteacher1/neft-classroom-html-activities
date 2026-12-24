@@ -3,7 +3,7 @@
  * Inlined into the shared homework bundle. Written in the same plain ES5 style as
  * the rest of the shared script so it parses on every phone a family might own.
  */
-import { DEFAULT_ROUTE, ROUTE_TIMES } from "./homework-experience.mjs";
+import { DEFAULT_ROUTE, MISSION_PRACTICE_COUNT, ROUTE_TIMES } from "./homework-experience.mjs";
 
 export const EXPERIENCE_JS = `
 /* ── Family experience: goal, mystery, confidence, share, dialogs ─────────── */
@@ -301,6 +301,28 @@ function hwRecordNight() {
   }
   document.dispatchEvent(new CustomEvent('family-math-complete'));
 }
+/* Units 1 and 10 are held: their pages keep the night record and wording they had. */
+function hwUnitHeld() { return /^(1|10)-/.test(window.LESSON_ID || ''); }
+
+/* A night also counts on any later day the family practises on this page: as many different
+   problems checked right today as tonight's choice asks for, up to the Quick practice amount
+   (the 3-minute choice asks for one; Extended practice does not ask for all twelve). Only a
+   check gets here, so a reload or a language switch records nothing. Today's problems are
+   saved, so a reload in the middle does not lose them. */
+var HW_QUICK_COUNT = ${MISSION_PRACTICE_COUNT};
+function hwNoteSolved(section) {
+  if (hwUnitHeld() || !section) return;
+  if (!section.classList.contains('correct') && !section.classList.contains('reviewed')) return;
+  var day = hwDateKey(new Date());
+  var today = {};
+  try { today = JSON.parse(hwGet('night_today') || '{}') || {}; } catch (e) {}
+  if (today.day !== day || !today.ids) today = { day: day, ids: {} };
+  today.ids[section.id] = true;
+  hwSet('night_today', JSON.stringify(today));
+  if (Object.keys(today.ids).length < Math.min(HW_QUICK_COUNT, hwGoalSnapshot().goal)) return;
+  hwRecordNight();
+  hwRenderNights();
+}
 /* Counts back from today. A school night that was missed ends the streak; tonight not being
    finished yet does not; a weekend is never required, and counts if the family did one. */
 function hwStreakCount(today) {
@@ -334,6 +356,16 @@ function hwRenderNights() {
     html += '<li class="hw-night' + (on ? ' is-on' : '') + '" aria-label="' + name + (on ? (es ? ': hecho' : ': done') : '') + '"><span aria-hidden="true">' + short + '</span></li>';
   }
   week.innerHTML = html;
+  if (!hwUnitHeld()) {
+    var nextMonday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7);
+    var count = Object.keys(done).filter(function (key) {
+      return key >= hwDateKey(monday) && key < hwDateKey(nextMonday);
+    }).length;
+    streak.textContent = count === 0
+      ? hwBi("Finish tonight's problems and tonight shows here.", 'Cuando terminen los problemas de hoy, la noche aparecerá aquí.')
+      : hwBi(count + (count === 1 ? ' night' : ' nights') + ' this week', count + (count === 1 ? ' noche' : ' noches') + ' esta semana');
+    return;
+  }
   var n = hwStreakCount(today);
   streak.textContent = n === 0
     ? hwBi("Finish tonight's goal to start your family streak.", 'Cumplan la meta de hoy para empezar su racha familiar.')

@@ -830,6 +830,13 @@ function renderAnswerKey(it, pIdx, solvedVisualSvg = "") {
       </details>`;
 }
 
+/* The spoken name of a control, in both languages; setLanguageMode picks one.
+   Units 1 and 10 are held and keep the English-only label they had. */
+function spokenLabel(unit, en, es) {
+  const held = unit === 1 || unit === 10;
+  return `aria-label="${en}"` + (held ? "" : ` data-aria-en="${en}" data-aria-es="${es}"`);
+}
+
 function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
   const type = it.type;
   let problemSubtype = "";
@@ -1201,14 +1208,14 @@ function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
     <section class="problem-section card" id="problem_${pIdx}"${opts.role ? ` data-role="${opts.role}"` : ""} data-problem-index="${pIdx}" data-set-id="${escAttr(opts.setId || "confidence")}" data-problem-type="${type}" data-topic="${esc(it.topic || it.skill || it.standard || topic)}"${problemSubtype ? ` data-problem-subtype="${problemSubtype}"` : ""}>
       <div class="problem-header-row">
         <div class="problem-number-badge"${opts.role ? ` data-role="${opts.role}"` : ""}><span class="lang-en">${esc(opts.badgeEn || "Quick Check")}</span><span class="lang-es" lang="es">${esc(opts.badgeEs || opts.badgeEn || "Quick Check")}</span>${opts.num === "" ? "" : ` ${opts.num || pIdx + 1}`}</div>
-        <button type="button" class="btn-listen-prob" ${act("hwSpeakProblem", pIdx)} title="Listen to question / Escuchar pregunta" aria-label="Listen to question">🔊 <span class="lang-en">Listen</span><span class="lang-es" lang="es">Escuchar</span></button>
+        <button type="button" class="btn-listen-prob" ${act("hwSpeakProblem", pIdx)} title="Listen to question / Escuchar pregunta" ${spokenLabel(opts.unit, "Listen to question", "Escuchar la pregunta")}>🔊 <span class="lang-en">Listen</span><span class="lang-es" lang="es">Escuchar</span></button>
         ${opts.role ? "" : typeChip}
       </div>
       <div class="problem-hint-row">${renderProblemHintButton(it, SVG_GRID, coachLadder)}</div>
       ${content}
       ${scaffold}
       <div class="problem-check-row">
-        <button type="button" class="btn btn-primary btn-check-one" ${act("checkProblem", pIdx)} aria-label="Check answer for problem ${pIdx + 1}">
+        <button type="button" class="btn btn-primary btn-check-one" ${act("checkProblem", pIdx)} ${spokenLabel(opts.unit, `Check answer for problem ${pIdx + 1}`, `Revisar la respuesta del problema ${pIdx + 1}`)}>
           ✓ Check This Problem / Revisar
         </button>
         <div class="problem-check-result" id="problem_result_${pIdx}" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -1473,6 +1480,7 @@ function generateHtml(lessonId, config, vocabDataUrl = "", vocabPanelUrl = "") {
       coreSelected.length,
       basicHtml,
       Boolean(mystery),
+      unitNum !== 1 && unitNum !== 10,
     ),
     renderImprove(lessonId),
     renderDoneTab(config, lessonId),
@@ -2741,7 +2749,7 @@ function loadState() {
       const streakBanner = document.getElementById("hw_streak_banner");
       const streakCount = document.getElementById("hw_streak_count");
       const streakCountEs = document.getElementById("hw_streak_count_es");
-      if (streakBanner && streakCount && currentStreak >= 2) {
+      if (streakBanner && streakCount && currentStreak >= 2 && typeof hwUnitHeld === "function" && hwUnitHeld()) {
         streakCount.textContent = currentStreak;
         if (streakCountEs) streakCountEs.textContent = currentStreak;
         streakBanner.hidden = false;
@@ -3878,6 +3886,7 @@ function checkProblem(idx, options) {
   if (reviewOnly) {
     section.classList.add("reviewed");
     setProblemCheckResult(idx, true, feedbackMessage, "is-reviewed");
+    if (typeof hwNoteSolved === "function") hwNoteSolved(section);
     if (!silent) updateScoreSummary();
     return { correct: false, done: true, message: feedbackMessage };
   }
@@ -3889,13 +3898,14 @@ function checkProblem(idx, options) {
     section.classList.add("incorrect");
     currentStreak = 0;
   }
+  if (typeof hwNoteSolved === "function") hwNoteSolved(section);
 
   // Update live streak banner
   const streakBanner = document.getElementById("hw_streak_banner");
   const streakCount = document.getElementById("hw_streak_count");
   const streakCountEs = document.getElementById("hw_streak_count_es");
   if (streakBanner && streakCount) {
-    if (currentStreak >= 2) {
+    if (currentStreak >= 2 && typeof hwUnitHeld === "function" && hwUnitHeld()) {
       streakCount.textContent = currentStreak;
       if (streakCountEs) streakCountEs.textContent = currentStreak;
       streakBanner.hidden = false;
@@ -4693,6 +4703,15 @@ function stripAuthorComments(html) {
   );
 }
 
+/**
+ * The language switch keeps the served aria-label as the English name, so a second copy in data-aria-en is only bytes
+ * in that same first view. Units 1 and 10 are held and keep their markup.
+ */
+function stripRepeatedNames(html, lessonId) {
+  if (/^(1|10)-/.test(lessonId)) return html;
+  return html.replace(/(\saria-label="([^"]*)") data-aria-en="\2"/g, "$1");
+}
+
 function main() {
   const lessons = lessonConfigs().filter(({ id }) => !ONLY || ONLY.includes(id));
   if (ONLY && lessons.length !== ONLY.length) {
@@ -4726,8 +4745,11 @@ function main() {
       sharedFiles[asset] = panelMarkup;
       vocabPanelUrl = `/assets/homework/${asset}`;
     }
-    const homeworkHtml = stripAuthorComments(
-      a11yMarkup(localizeBilingualLabels(generateHtml(id, config, vocabDataUrl, vocabPanelUrl))),
+    const homeworkHtml = stripRepeatedNames(
+      stripAuthorComments(
+        a11yMarkup(localizeBilingualLabels(generateHtml(id, config, vocabDataUrl, vocabPanelUrl))),
+      ),
+      id,
     );
     const lessonPath = join(lessonsDir, id, "homework.html");
     const split = externalizeSharedCode(
