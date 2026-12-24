@@ -158,7 +158,8 @@ export function mountTool(host, spec, key) {
   const record = saved[key] && typeof saved[key] === 'object' ? saved[key] : null;
   let state = cleanState(spec, record?.state);
   let tries = Number.isInteger(record?.tries) ? record.tries : 0;
-  let solved = ['own', 'shown'].includes(record?.solved) ? record.solved : false;
+  // A saved "solved" only stands while the saved work still answers the tool as it is written today.
+  let solved = ['own', 'shown'].includes(record?.solved) && !wrongParts(spec, state).length ? record.solved : false;
   const ui = { pick: 0, bad: [] };
   host.classList.add('vt');
   host.innerHTML = `<div class="vt-head"><span class="vt-badge">${bi('Try it', 'Pruébalo')}</span><p class="vt-ask">${bi(spec.ask, spec.askEs)}</p></div><div class="vt-body"></div>
