@@ -3,6 +3,7 @@
 // A lens never changes the model's values; it reads them and draws something more.
 // English and Spanish only. All numbers come from lens-math.mjs, which the tests re-derive.
 import { esc, line, rect, rows, svg, text } from './lens-kit.mjs';
+import { DESIGN } from './lens-design.mjs';
 import * as M from './lens-math.mjs';
 import { NUMBER } from './lens-number.mjs';
 import { RELATIONS } from './lens-relations.mjs';
@@ -319,6 +320,7 @@ export const LENSES = {
   ...SECOND,
   ...NUMBER,
   ...RELATIONS,
+  ...DESIGN,
 };
 
 export const lensFor = (model) => LENSES[`${model.kind}:${model.mode}`] || null;

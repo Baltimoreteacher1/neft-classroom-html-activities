@@ -309,6 +309,53 @@ for (const es of [false, true])
     ),
   );
 
+/* ---- Unit 1 and 10 views, over every setting their controls allow ------------------------------ */
+const plain = (key, values, view = {}) =>
+  LENSES[key].render({ values, view, t: (en) => en }).replace(/<[^>]+>/g, "|");
+for (let cents = 25; cents <= 1000; cents += 25)
+  for (let n = 1; n <= 12; n++)
+    for (const tool of ["tape", "table"]) {
+      const out = plain("decimal:budget", [cents / 100, n], { tool }),
+        left = 5000 - cents * n;
+      assert.ok(out.includes(`= $${((cents * n) / 100).toFixed(2)} (`));
+      assert.ok(
+        out.includes(
+          left > 0
+            ? `$${(left / 100).toFixed(2)} is left`
+            : left === 0
+              ? "exactly $50.00"
+              : `need $${(-left / 100).toFixed(2)} more`,
+        ),
+      );
+    }
+for (let a = 1; a <= 8; a++)
+  for (let b = 0; b <= 12; b++)
+    for (let c = 1; c <= 12; c++) {
+      const out = plain("growth:tiles", [a, b, c]),
+        html = LENSES["growth:tiles"].render({ values: [a, b, c], view: {}, t: (en) => en });
+      assert.equal(html.match(/<rect /g).length, b + a * c, "one tile drawn per counted tile");
+      assert.ok(out.includes(`|${b} + ${a} × ${c}|`) && out.includes(`|${b + a * c}|`));
+    }
+for (let a = -6; a <= 6; a++)
+  for (let b = -6; b <= 6; b++)
+    for (const mirror of ["x", "y"]) {
+      const [p, q] = mirror === "y" ? [0 - a, b] : [a, 0 - b];
+      const hit = plain("coordinates:symmetry", [a, b, p, q], { mirror });
+      assert.ok(hit.includes("B is the mirror image of A.") && !/(^|[^\d])-0\b/.test(hit));
+      const miss = plain("coordinates:symmetry", [a, b, p === 6 ? 5 : p + 1, q], { mirror });
+      assert.ok(miss.includes(`need to be at (${p}, ${q})`));
+    }
+for (let a = 1; a <= 12; a++)
+  for (let b = 1; b <= 12; b++) {
+    const out = plain("array:design", [a, b]),
+      sides = [...out.matchAll(/\|(\d+) × (\d+)\|/g)].map((m) => [+m[1], +m[2]]);
+    const want = [];
+    for (let r = 1; r <= a * b; r++)
+      if ((a * b) % r === 0 && r <= (a * b) / r) want.push([r, (a * b) / r]);
+    assert.deepEqual(sides, want);
+    assert.equal(out.split("|yes|").length - 1, 1, "exactly one row is the student's design");
+  }
+
 /* ---- every lens renders in both languages for the lab's own values and for edge values -------------- */
 const bad = /NaN|undefined|Infinity|\[object|null/;
 let renders = 0;
