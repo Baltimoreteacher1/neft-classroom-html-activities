@@ -107,6 +107,8 @@ const version = createHash("sha256")
       "lens-relations.mjs",
       "lab-supports.mjs",
       "loop.mjs",
+      "phone-shell.mjs",
+      "phone-shell.css",
       ...readdirSync(join(destination, "shared", "models"))
         .filter((f) => f.endsWith(".mjs"))
         .sort()
@@ -313,7 +315,7 @@ for (const blueprint of blueprints) {
       page(
         blueprint.title,
         `<a class="skip-link" href="#workspace">Skip to activity</a>${courseNav("labs")}${mathStudioBar(blueprint)}<div id="lab-root" data-lab="${blueprint.id}"><nav class="crumbs" aria-label="Breadcrumb"><a href="/curriculum/">Curriculum</a><a href="/curriculum/learning-labs/">Learning labs</a></nav><main><h1>${esc(blueprint.title)}</h1><p>${esc(blueprint.mission)}</p><p>Lessons ${label}. Loading your activities…</p><noscript>This lab needs JavaScript. You can still <a href="/lessons/${blueprint.lessons[0]}/">open the connected lesson</a>.</noscript></main></div><script type="module" src="/curriculum/learning-labs/shared/app.mjs?v=${version}"></script>${assets.body}`,
-        `<link rel="canonical" href="https://eduwonderlab.com/curriculum/learning-labs/${blueprint.id}/">${mathStudioBar(blueprint) ? '<link rel="stylesheet" href="/assets/math-studio/stage-bar.css">' : ""}${assets.head}`,
+        `<link rel="canonical" href="https://eduwonderlab.com/curriculum/learning-labs/${blueprint.id}/"><link rel="stylesheet" href="/curriculum/learning-labs/shared/phone-shell.css?v=${version}">${mathStudioBar(blueprint) ? '<link rel="stylesheet" href="/assets/math-studio/stage-bar.css">' : ""}${assets.head}`,
       ),
       join(dir, "index.html"),
     ),

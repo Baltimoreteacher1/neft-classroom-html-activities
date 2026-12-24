@@ -175,7 +175,11 @@ export function mountScratchpad(shellEl, ctx) {
     drawer.hidden = !open;
     if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(open));
     if (open) drawer.querySelector('#scratchpad-pen')?.focus();
-    else toggleBtn?.focus();
+    else {
+      // On a phone the toggle can sit in a closed disclosure, where it cannot take focus.
+      const folded = toggleBtn?.closest('details:not([open])');
+      (folded ? folded.querySelector('summary') : toggleBtn)?.focus();
+    }
   };
 
   if (toggleBtn) {

@@ -10,8 +10,10 @@ import { expeditionWorlds } from './expedition-worlds.mjs';
 import { mountScratchpad, renderSnapshotsCard } from './scratchpad.mjs';
 import { mountTeacherRadarHUD, syncUnifiedStorage } from './nextgen.mjs';
 import { reportLines } from './recorder.mjs';
+import { createPhoneShell } from './phone-shell.mjs';
 
 const root = document.getElementById('lab-root');
+const phoneShell = createPhoneShell();
 let lab, state, storeKey, memoryOnly = false, bridge = null, celebrator = null, scratchpadCtrl = null;
 const fresh = () => ({
   version: 1,
@@ -49,8 +51,10 @@ function save() {
   } catch {
     memoryOnly = true;
   }
+  const unsaved = memoryOnly ? 'Browser save unavailable. Download your work before leaving.' : '';
   const el = document.getElementById('save-status');
-  if (el) el.textContent = memoryOnly ? 'Browser save unavailable. Download your work before leaving.' : 'Saved in this browser';
+  if (el) el.textContent = unsaved || 'Saved in this browser';
+  phoneShell.warn(unsaved);
 }
 const writeNote = (key, value) => { state.notes[key] = value; save(); refreshProgress(); };
 const textArea = (key, label, hint = '') => `<label class="writing" for="note-${esc(key)}">${esc(label)}${hint ? `<span class="field-hint">${esc(hint)}</span>` : ''}<textarea id="note-${esc(key)}" data-note="${esc(key)}" rows="3">${esc(state.notes[key] || '')}</textarea></label>`;
@@ -139,6 +143,7 @@ function shell() {
   document.documentElement.style.setProperty('--accent', lab.accent);
   root.innerHTML = `<div class="page-shell"><nav class="crumbs" aria-label="Breadcrumb"><a href="/curriculum/">Curriculum</a><a href="/curriculum/learning-labs/#unit-${lab.unit}">Learning labs</a><span>Unit ${lab.unit}: ${esc(lab.unitName)}</span></nav><div class="micro-hud" role="region" aria-label="Session Micro-HUD"><div class="hud-progress-group"><span id="hud-segments" class="hud-segments" aria-hidden="true"></span><span id="progress-summary" class="progress-pill"></span><span id="streak-anchor" class="streak-pill" role="status">Mastery streak: ${state.streak || 0}</span></div><details id="session-summary-details" class="hud-session-summary"><summary>Session summary</summary><div id="session-summary-body"></div></details><div class="hud-actions"><button type="button" class="quiet small" id="scratchpad-toggle" aria-expanded="false" aria-controls="scratchpad-drawer">📝 Scratchpad (Alt+S)</button><button type="button" class="quiet small" id="theme-toggle" aria-pressed="${state.theme === 'dark'}">🌙 Dark mode</button><button type="button" class="quiet small" id="hud-reset-btn">↺ Reset Activity</button><span id="hud-reset-area"></span></div></div><header class="lab-header"><div class="lab-emblem" aria-hidden="true">${lab.emblem || lab.icon}</div><div><p class="lesson-label">Unit ${lab.unit} · Lessons ${lab.lessons.map((l) => lessonNumber(l.id)).join(' & ')}</p><h1>${esc(lab.title)}</h1><p class="mission-lead">${esc(lab.mission)}</p><ul class="lesson-chips" aria-label="Connected lessons">${lab.lessons.map((l) => `<li><a class="lesson-chip" href="/lessons/${l.id}/">${lessonNumber(l.id)} ${esc(l.title)}</a></li>`).join('')}<li><span class="lesson-chip quiet-chip">About 45 minutes</span></li></ul></div></header><div class="toolbar"><label for="level">Choose your level<select id="level">${Object.entries(levels).map(([id, l]) => `<option value="${id}">${l.label}</option>`).join('')}</select></label><p id="level-detail">${levels[state.level].detail}</p><div class="save-tools"><span id="save-status" role="status"></span><div><button type="button" class="quiet" id="download">Download work</button><button type="button" class="quiet" id="print">Print work</button></div></div></div><nav class="tabs" role="tablist" aria-label="Lab activities">${tabs.map(([id, title], i) => `<button type="button" id="tab-${id}" role="tab" aria-controls="panel-${id}" aria-describedby="tab-status-${id}" aria-selected="${state.tab === id}" tabindex="${state.tab === id ? 0 : -1}" data-tab="${id}"><span class="tab-step">${i + 1}</span><span class="tab-title">${title}</span><span class="tab-mark" aria-hidden="true"></span><span class="tab-status" id="tab-status-${id}" hidden></span></button>`).join('')}</nav><main id="workspace">${tabs.map(([id]) => `<section id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0" ${state.tab === id ? '' : 'hidden'}></section>`).join('')}</main><div class="bottom-nav"><button type="button" class="quiet" id="previous">Previous activity</button><p id="activity-position"></p><button type="button" id="next">Next activity</button></div><footer><p>Progress is saved in this browser on this device. No name or account is needed. Use Download work to keep a copy.</p><details><summary>For teachers: connected lessons and timing</summary><div class="lesson-links">${lab.lessons.map((l) => `<a href="/lessons/${l.id}/">${lessonNumber(l.id)}: ${esc(l.title)}${l.standard ? ` (${esc(l.standard)})` : ''}</a>`).join('')}</div><p>Suggested timing: ${tabs.map(([id, title]) => `${title} ${timing[id]}`).join('; ')}. Split across two sessions when useful. Levels are choices students make, not labels.</p><p>${esc(lab.source)}</p><button type="button" class="quiet" id="reset">Start fresh</button><span id="reset-area"></span></details></footer><section id="print-report" class="print-only"></section></div>`;
   const shellContainer = root.querySelector('.page-shell');
+  phoneShell.mount(shellContainer, lab.unit);
   celebrator = createCelebrator(shellContainer, lab, state, save);
   scratchpadCtrl = mountScratchpad(shellContainer, ctx);
   mountTeacherRadarHUD(shellContainer, ctx);
@@ -244,6 +249,7 @@ function brief(host) {
     scene.innerHTML = `${worldArt(world.theme, lit)}<figcaption><strong>${esc(world.goal)}.</strong> ${esc(world.brief)} Your route: ${world.locations.map((l, i) => `<span class="${lit.includes(i) ? 'is-lit' : ''}">${esc(l)}</span>`).join(' → ')}. Finish two activities to light each stop.</figcaption>`;
     host.prepend(scene);
   }
+  phoneShell.placeStart(host);
 }
 function games(host) {
   host.innerHTML = `<div class="section-intro"><h2>Finish with a game</h2><p>Choose your expedition route, restore three locations with mathematical constructions, then decode the field guide. Your world and discoveries stay saved on this device.</p></div><details class="how-to-play"><summary>How to play</summary><ol><li>Choose a level, then select ${esc(lab.finale)}, ${lab.unit >= 2 && lab.unit <= 9 ? 'Math Mission, or ' : ''}Connection Quest.</li><li>In ${esc(lab.finale)}, choose a destination, read its target, adjust the unlocked model control, and restore the location. Each destination has a different construction.</li><li>In Connection Quest, match each term with its meaning. Arrow keys move between cards; Enter selects. Completed puzzles and pairs are saved on this device.</li></ol></details><div class="games-root"></div>`;

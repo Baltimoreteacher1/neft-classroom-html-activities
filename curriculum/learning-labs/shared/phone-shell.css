@@ -1,0 +1,50 @@
+/* Styles for phone-shell.mjs. Every rule needs what only a folded lab has (Units 2–9). */
+.lab-tools-warn {
+  margin: 0;
+}
+.lab-tools-warn:not(:empty) {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 5px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+  font-weight: 700;
+}
+@media screen and (max-width: 600px) {
+  .page-shell[data-phone-fold] .lab-header .lab-emblem,
+  .page-shell[data-phone-fold] .lab-header .mission-lead {
+    display: none;
+  }
+  .page-shell[data-phone-fold] .lab-header {
+    margin-block: 0;
+    padding-block: 8px;
+  }
+  .lab-tools {
+    margin: 8px 0;
+  }
+  .lab-tools > summary {
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-weight: 700;
+  }
+  .lab-tools .crumbs {
+    align-items: center;
+    gap: 4px 16px;
+    padding: 4px 0;
+  }
+  .lab-tools .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .lab-tools .lesson-chips {
+    margin: 8px 0;
+  }
+  .page-shell[data-phone-fold] [role="tabpanel"] > [data-start] {
+    width: 100%;
+    min-height: 48px;
+    margin: 0 0 12px;
+  }
+}
