@@ -7,6 +7,7 @@ import {
   answerState,
   blankState,
   blanks,
+  cleanState,
   num,
   wrongParts,
 } from "../assets/math-studio/vis-check.mjs";
@@ -263,6 +264,15 @@ export function problems(lesson, vis) {
   }
   return out;
 }
+
+// Saved work is untrusted: off-shape values fall back to blank and never reach the page as markup.
+const bad = '"><img src=x onerror=alert(1)>';
+const bars = { kind: "bars", labels: ["a", "b"], max: 5, answer: [1, 2] };
+assert.deepEqual(cleanState(bars, [bad, 1e9]), [0, 0]);
+assert.deepEqual(cleanState(bars, { 0: 1, 1: 2 }), [0, 0]);
+assert.deepEqual(cleanState(bars, null), [0, 0]);
+assert.deepEqual(cleanState(bars, [1, 2]), [1, 2]);
+assert.deepEqual(cleanState({ kind: "line", min: 0, max: 5, targets: [{ v: 1 }] }, [bad]), [null]);
 
 const only = process.argv.slice(2);
 const registry = await buildRegistry();

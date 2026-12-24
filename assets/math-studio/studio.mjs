@@ -369,7 +369,8 @@ function setupUnderstand() {
       state.understand.step = Math.max(reached(), i + 1);
       show();
       save();
-      steps[i + 1]?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      // Next frame: the finished step has folded by then, so the new heading is where the scroll aims.
+      requestAnimationFrame(() => steps[i + 1]?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
       steps[i + 1]?.querySelector('h3')?.focus?.();
     });
   });

@@ -74,7 +74,8 @@ export function slotsOf(L) {
       u.youDo && "youdo",
       ...items.map((it) => `items.${it.id}`),
       ...["word", "scenario", "reasoning", "create"]
-        .filter((k) => L.apply[k])
+        // The spec calls the word problem "word"; the lesson calls it "wordProblem".
+        .filter((k) => L.apply[k === "word" ? "wordProblem" : k])
         .map((k) => `apply.${k}`),
     ].filter(Boolean),
   };

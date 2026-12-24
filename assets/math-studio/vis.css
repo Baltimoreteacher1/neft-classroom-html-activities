@@ -133,5 +133,9 @@ body.ms.ms-es :is(.vt-table, .sgf table) .t-es { display: block; margin: 0; }
 .vis-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
 .vis-scroll > svg.sgf-svg { max-width: none; }
 
+.vt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.ms .vt-chip { min-width: 44px; }
+body.ms .ms-ustep { scroll-margin-top: 96px; }
+
 @media print {
   .vis-scroll > svg.sgf-svg { min-width: 0 !important; max-width: 100%; } .vt-actions, .vt-nudge, .ms-fold { display: none !important; } body.ms .ms-ustep.is-folded > :not(h3) { display: revert; } }

@@ -3,7 +3,7 @@
 // on this device under its own key, so the lesson's saved state keeps its shape.
 import { barsSvg, esc, fmt, inequalitySvg, LETTERS, lineGeo, lineValue, numberLineSvg, planeGeo, planeSvg, shadeSvg, snap } from './vis-draw.mjs';
 import { fitPictures } from './vis-fit.mjs';
-import { answerState, blankState, started, wrongParts } from './vis-check.mjs';
+import { answerState, blankState, cleanState, started, wrongParts } from './vis-check.mjs';
 
 export const VIS_PREFIX = 'ewl:math-studio:vis:';
 const data = JSON.parse(document.getElementById('ms-vis')?.textContent || 'null');
@@ -13,6 +13,7 @@ const bi = (en, es) => `<span class="t-en">${esc(en)}</span>${es && es !== en ? 
 const say = (en, es) => (spanish() && es ? es : en);
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(VIS_PREFIX + lessonId) || '{}'); } catch { saved = {}; }
+if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
 const persist = () => { try { localStorage.setItem(VIS_PREFIX + lessonId, JSON.stringify(saved)); } catch { /* storage off: keep in memory */ } };
 
 // A point is A, B, C unless the lesson names it (A′ for the image of A).
@@ -154,12 +155,10 @@ export function mountTool(host, spec, key) {
   const view = KINDS[spec.kind];
   if (!view) return;
   const free = Boolean(spec.free);
-  const blank = blankState(spec);
-  const record = saved[key];
-  const fits = record && JSON.stringify(Object.keys(record.state || {})) === JSON.stringify(Object.keys(blank));
-  let state = fits ? record.state : blank;
-  let tries = fits ? record.tries || 0 : 0;
-  let solved = fits && record.solved;
+  const record = saved[key] && typeof saved[key] === 'object' ? saved[key] : null;
+  let state = cleanState(spec, record?.state);
+  let tries = Number.isInteger(record?.tries) ? record.tries : 0;
+  let solved = ['own', 'shown'].includes(record?.solved) ? record.solved : false;
   const ui = { pick: 0, bad: [] };
   host.classList.add('vt');
   host.innerHTML = `<div class="vt-head"><span class="vt-badge">${bi('Try it', 'Pruébalo')}</span><p class="vt-ask">${bi(spec.ask, spec.askEs)}</p></div><div class="vt-body"></div>
@@ -183,8 +182,16 @@ export function mountTool(host, spec, key) {
     body.innerHTML = view.draw(spec, state, ui);
     view.bind(body, spec, state, ui, (answered, typing) => {
       if (answered || typing) { ui.bad = []; solved = false; fb.textContent = ''; store(); }
+      const at = state?.[ui.pick];
+      if (answered && ['line', 'plane'].includes(spec.kind)) setTimeout(() => {
+        const last = typeof at === 'number' ? fmt(at) : at ? `(${fmt(at.x)}, ${fmt(at.y)})` : '';
+        fb.innerHTML = last ? `<span class="vt-sr">${esc(say('Point at', 'Punto en'))} ${esc(last)}</span>` : '';
+      }, 0);
       if (typing) verdict(); else paint();
     });
+    const stage = body.querySelector('.vt-stage');
+    const picture = stage?.querySelector('svg[role="img"]');
+    if (stage && picture && ['line', 'plane', 'inequality'].includes(spec.kind)) stage.setAttribute('aria-description', picture.getAttribute('aria-label'));
     if (mark) body.querySelector(mark)?.focus();
     else if (inStage) body.querySelector('.vt-stage')?.focus({ preventScroll: true });
     else if (row !== undefined) body.querySelector(`[data-row="${row}"] input`)?.focus();
@@ -254,7 +261,12 @@ document.querySelectorAll('[data-open-bench]').forEach((b) => b.addEventListener
   bench.querySelector('summary')?.focus({ preventScroll: true });
 }));
 if (data) {
-  document.querySelectorAll('[data-vtool]').forEach((host) => { const spec = data.tools?.[host.dataset.vtool]; if (spec) mountTool(host, spec, host.dataset.vtool); });
+  document.querySelectorAll('[data-vtool]').forEach((host) => {
+    const spec = data.tools?.[host.dataset.vtool];
+    if (!spec) return;
+    // One broken tool must not stop the others, the worked-example pictures or the folding.
+    try { mountTool(host, spec, host.dataset.vtool); } catch (error) { console.error('Learning Lab tool', host.dataset.vtool, error); }
+  });
 }
 followSteps();
 foldSteps();

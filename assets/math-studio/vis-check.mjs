@@ -67,3 +67,29 @@ export function wrongParts(s, state) {
 }
 
 export const started = (s, state) => JSON.stringify(state) !== JSON.stringify(blankState(s));
+
+/** Saved work comes from this device's storage, so it is rebuilt value by value; anything off-shape is dropped. */
+export function cleanState(s, raw) {
+  const blank = blankState(s);
+  if (blank === null || raw === null || typeof raw !== 'object') return blank;
+  const within = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) && v >= lo - 1e-6 && v <= hi + 1e-6 ? v : null);
+  const whole = (v, hi) => (Number.isInteger(v) && v >= 0 && v <= hi ? v : null);
+  if (s.kind === 'inequality') {
+    return { value: within(raw.value, s.min, s.max), closed: typeof raw.closed === 'boolean' ? raw.closed : null, dir: ['left', 'right'].includes(raw.dir) ? raw.dir : null };
+  }
+  if (!Array.isArray(raw) || raw.length !== blank.length) return blank;
+  return raw.map((v, i) => {
+    switch (s.kind) {
+      case 'line': return within(v, s.min, s.max);
+      case 'plane': {
+        const x = within(v?.x, s.xMin, s.xMax), y = within(v?.y, s.yMin, s.yMax);
+        return x === null || y === null ? null : { x, y };
+      }
+      case 'table': return typeof v === 'string' ? v.slice(0, 60) : '';
+      case 'shade': return whole(v, s.grid ? 100 : s.rows[i].parts) ?? 0;
+      case 'bars': return whole(v, s.max) ?? 0;
+      case 'sort': return whole(v, s.bins.length - 1);
+      default: return null;
+    }
+  });
+}
