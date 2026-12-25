@@ -1527,3 +1527,164 @@
   .dl-quests li { grid-template-columns: 1fr auto; }
   .dl-quests progress { grid-column: 1 / -1; width: 100%; }
 }
+
+/* Play first: big start buttons, settings folded away. */
+.gm-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 0.6rem 0;
+}
+
+.gm-quick button {
+  min-height: 56px;
+  padding: 0.5rem 1.2rem;
+  border: 2px solid var(--t-rule);
+  border-radius: 18px;
+  background: var(--t-paper);
+  color: var(--t-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gm-quick .gm-play {
+  flex: 1 1 100%;
+  border-color: #17324d;
+  background: #17324d;
+  color: #fff;
+  font-size: 1.35rem;
+}
+
+.gm-play small {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.gm-quick .gm-surprise,
+.gm-quick .gm-sound {
+  flex: 1 1 8rem;
+}
+
+.gm-settings summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .gm-quick .gm-play {
+    flex: 0 0 18rem;
+  }
+
+  .gm-quick .gm-surprise,
+  .gm-quick .gm-sound {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .gm-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .gm-game {
+    align-content: start;
+    padding: 0.8rem 0.4rem;
+  }
+
+  .gm-game b {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .gm-game small {
+    display: none;
+  }
+
+  .gm-game .gm-icon svg {
+    max-width: 72px;
+    height: auto;
+  }
+}
+
+/* While a game is open, only the game is on screen. */
+body.trail-playing .intro,
+body.trail-playing .hub-subnav,
+body.trail-playing .grade-rail {
+  display: none !important;
+}
+
+.gj-pill {
+  position: fixed;
+  top: 0.6rem;
+  left: 50%;
+  z-index: 1500;
+  width: max-content;
+  max-width: 92vw;
+  margin: 0;
+  padding: 0.55rem 1.1rem;
+  transform: translateX(-50%);
+  border: 2px solid #f2c15b;
+  border-radius: 999px;
+  background: #17324d;
+  color: #fff;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.gj-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.gj-range input {
+  flex: 1;
+  min-width: 0;
+}
+
+.gj-step {
+  flex: 0 0 48px;
+  height: 48px;
+  border: 2px solid #17324d;
+  border-radius: 50%;
+  background: #fff;
+  color: #17324d;
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Phones: the Game Room starts near the top, not below a second banner and a tall grade picker. */
+@media (max-width: 640px) {
+  body:has(.gm-quick) .intro {
+    display: none !important;
+  }
+
+  body:has(.gm-quick) .grade-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+
+  .gm-quick .gm-play {
+    min-height: 72px;
+  }
+
+  body:has(.gm-quick) .grade-rail-heading,
+  .gm-head .section-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .gm-quick .gm-play span {
+    margin-right: 0.3rem;
+  }
+}
