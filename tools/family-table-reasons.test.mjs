@@ -12,6 +12,11 @@ const pages = listLessonDirs()
   .filter((id) => existsSync(lessonPath(id, "homework.html")));
 
 const filled = (el, lang) => Boolean(el?.querySelector(`.lang-${lang}`)?.textContent.trim());
+/** The note's label and its reason are separate language pairs; the reason is the last. */
+const reasonIn = (note, lang, label) => {
+  const text = note && [...note.querySelectorAll(`.lang-${lang}`)].at(-1)?.textContent.trim();
+  return Boolean(text) && text !== label;
+};
 
 test("every table answer gives a reason in English and Spanish", () => {
   const missing = [];
@@ -19,20 +24,21 @@ test("every table answer gives a reason in English and Spanish", () => {
   for (const id of pages) {
     const html = readFileSync(lessonPath(id, "homework.html"), "utf8");
     if (!html.includes('data-problem-type="fill-table"')) continue;
-    const { document } = new JSDOM(html).window;
-    for (const problem of document.querySelectorAll('[data-problem-type="fill-table"]')) {
-      const key = problem.querySelector(".hw-answer-key");
-      if (!key) continue;
+    // Parse only what is checked: 70 whole pages take gigabytes.
+    for (const chunk of html.split(/(?=<section class="problem-section)/)) {
+      if (!/^<section [^>]*data-problem-type="fill-table"/.test(chunk)) continue;
+      const problem = JSDOM.fragment(chunk).firstElementChild;
       tables += 1;
-      const note = key.querySelector(".hw-answer-key-note");
-      // The label and the reason are separate language pairs; the reason is the last.
-      const reason = note && [...note.querySelectorAll(".lang-es")].at(-1)?.textContent.trim();
-      if (!filled(note, "en") || !reason || reason === "Por qué:")
+      const note = problem.querySelector(".hw-answer-key .hw-answer-key-note");
+      if (!reasonIn(note, "en", "Why:") || !reasonIn(note, "es", "Por qué:"))
         missing.push(`${id} ${problem.id}`);
     }
+    const sheets = html.match(/<section class="hw-answer-sheet"[\s\S]*?<\/section>/g) || [];
+    const document = JSDOM.fragment(sheets.join(""));
     for (const row of document.querySelectorAll(".hw-answer-sheet li:has(> ul)")) {
       const isTable = [...row.querySelectorAll("li")].some((li) => li.textContent.includes(" · "));
-      if (isTable && !filled(row.querySelector(":scope > p"), "es"))
+      const why = row.querySelector(":scope > p");
+      if (isTable && !(filled(why, "en") && filled(why, "es")))
         missing.push(`${id} print: ${row.querySelector("strong").textContent.trim()}`);
     }
   }
