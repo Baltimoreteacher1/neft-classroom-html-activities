@@ -1,5 +1,5 @@
-const KEY = "dovy-adventures-v1";
-const blank = () => ({ pages: {}, solved: {}, bricks: [], sound: false, lab: [] });
+const KEY = "dovy-adventures-v2";
+const blank = () => ({ pages: {}, solved: {}, flags: {}, cores: [], sound: false, lab: [] });
 
 let data = blank();
 try {

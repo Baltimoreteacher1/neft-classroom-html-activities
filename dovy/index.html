@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Dovy and the Seven Light Bricks</title>
-    <meta name="description" content="A seven-book interactive superhero comic with Jewish adventures and building challenges." />
+    <title>Dovy: The Seven Lights</title>
+    <meta name="description" content="A seven-part interactive action comic with puzzles, codes and Jewish adventures." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='11' width='26' height='18' rx='3' fill='%23ffc531'/><rect x='7' y='5' width='7' height='7' fill='%23ffc531'/><rect x='18' y='5' width='7' height='7' fill='%23ffc531'/></svg>" />
     <link rel="stylesheet" href="./css/app.css" />
     <link rel="stylesheet" href="./css/play.css" />
@@ -13,23 +13,25 @@
   <body>
     <a class="skip" href="#main">Skip to the story</a>
     <header class="top">
-      <a class="home" href="#/">📚 All books</a>
-      <div class="tools">
-        <button type="button" id="read">🔊 Read to me</button>
-        <button type="button" id="sound" aria-pressed="false">🔈 Sounds: off</button>
-        <button type="button" id="calm">🌊 Calm break</button>
-      </div>
+      <a class="home" href="#/">◈ HQ</a>
+      <details class="menu">
+        <summary>Settings</summary>
+        <div class="tools">
+          <button type="button" id="read">Read aloud</button>
+          <button type="button" id="sound" aria-pressed="false">Sound: off</button>
+          <button type="button" id="calm">Take a break</button>
+        </div>
+      </details>
     </header>
     <main id="main" tabindex="-1">
       <noscript>This comic needs JavaScript turned on.</noscript>
     </main>
     <dialog id="calm-box" aria-labelledby="calm-title">
-      <h2 id="calm-title">Calm break</h2>
-      <p>Heroes take breaks. Your place is saved.</p>
+      <h2 id="calm-title">Break</h2>
+      <p>Your place is saved.</p>
       <div class="breath" aria-hidden="true"></div>
-      <p>Breathe in while you count to 4. Breathe out while you count to 4. Do it as many times as you like.</p>
-      <p>You can also stretch, get a drink of water, or ask a grown-up for help.</p>
-      <form method="dialog"><button class="primary">Back to my adventure</button></form>
+      <p>Follow the square: in for 4, out for 4. Or stretch and get some water.</p>
+      <form method="dialog"><button class="primary">Back to the mission</button></form>
     </dialog>
     <script type="module" src="./js/app.js"></script>
   </body>

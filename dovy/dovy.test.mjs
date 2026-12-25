@@ -1,57 +1,65 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BOOKS } from "./js/books/index.js";
-import { buildErrors, lightOrder, mix, orderErrors, runRoute } from "./js/logic.js";
+import { checkBeams, lightOrder, mirrors, solveBeams, solveDrone, solveLaser, runDrone, traceLaser } from "./js/logic.js";
 import { CHARACTERS } from "./js/art.js";
+import { GAMES } from "./js/games/index.js";
 import { PROPS, SCENES, drawPanel } from "./js/scenes.js";
 
 const pages = BOOKS.flatMap((b) => b.pages.map((p, n) => ({ ...p, at: `${b.id}/${n}` })));
-const COLORS = /^[RBYGWN.]+$/;
+const levels = pages.flatMap((p) => [...(p.levels || []), ...(p.expert ? [p.expert] : [])].map((l) => ({ ...l, at: p.at })));
 
-test("seven books with unique ids, each with a brick puzzle and three or more others", () => {
+test("seven files, each with story, several kinds of mission and a debrief", () => {
   assert.equal(BOOKS.length, 7);
   assert.equal(new Set(BOOKS.map((b) => b.id)).size, 7);
   for (const b of BOOKS) {
-    const need = b.pages.filter((p) => !["story", "choice"].includes(p.kind) && !p.optional);
-    assert.ok(need.some((p) => p.kind === "build"), `${b.id} has no build`);
-    assert.ok(need.length >= 4, `${b.id} has ${need.length} challenges`);
-    const panels = b.pages.flatMap((p) => p.panels || []);
-    assert.ok(panels.length >= 12, `${b.id} has ${panels.length} panels`);
+    const kinds = new Set(b.pages.flatMap((p) => (p.levels || []).map((l) => l.game)));
+    assert.ok(kinds.size >= 2, `${b.id} uses only ${[...kinds]}`);
+    assert.ok(b.pages.flatMap((p) => p.panels || []).length >= 10, `${b.id} is thin`);
+    assert.ok(b.gadget.length === 2 && b.coreName && b.mission, b.id);
   }
 });
 
 test("every panel draws with known scenes, characters and props", () => {
-  for (const b of BOOKS) drawPanel(b.cover, "cover");
-  for (const page of pages)
-    for (const panel of page.panels || []) {
-      assert.ok(SCENES[panel.bg], `${page.at}: scene ${panel.bg}`);
-      for (const [who] of panel.actors || []) assert.ok(CHARACTERS[who], `${page.at}: ${who}`);
-      for (const [who] of panel.say || []) assert.ok((panel.actors || []).some(([a]) => a === who), `${page.at}: ${who} speaks off panel`);
-      for (const [name] of [...(panel.props || []), ...(panel.front || [])]) assert.ok(PROPS[name], `${page.at}: prop ${name}`);
-      assert.doesNotMatch(drawPanel(panel, "x"), /undefined|NaN/, page.at);
+  const panels = [
+    ...BOOKS.map((b) => b.cover),
+    ...pages.flatMap((p) => p.panels || []),
+    ...levels.flatMap((l) => (l.scene ? [l.scene] : [])),
+  ];
+  for (const panel of panels) {
+    assert.ok(SCENES[panel.bg], `scene ${panel.bg}`);
+    for (const [who] of panel.actors || []) assert.ok(CHARACTERS[who], who);
+    for (const [who] of panel.say || []) assert.ok(panel.actors.some(([a]) => a === who), `${who} speaks off panel`);
+    for (const [name] of panel.props || []) assert.ok(PROPS[name], `prop ${name}`);
+    assert.doesNotMatch(drawPanel(panel, "x"), /undefined|NaN/);
+  }
+});
+
+test("every choice has a panel that follows from each answer, or says the outcome itself", () => {
+  for (const b of BOOKS)
+    for (const c of b.pages.filter((p) => p.kind === "choice")) {
+      assert.equal(new Set(c.options.map((o) => o[2])).size, c.options.length);
+      for (const p of b.pages.flatMap((q) => q.panels || []).filter((q) => q.when?.[0] === c.flag))
+        assert.ok(c.options.some((o) => o[2] === p.when[1]), `${b.id}: unreachable panel`);
     }
 });
 
-test("every challenge can be solved and has hints and a win message", () => {
-  for (const p of pages.filter((q) => !["story", "choice"].includes(q.kind))) {
-    assert.ok(p.hints?.length >= 2 && p.win && p.ask, p.at);
-    if (p.kind === "route") {
-      assert.ok(runRoute(p, p.solution).solved, `${p.at}: stored route fails`);
-      for (const cell of [p.start, p.goal, ...p.items]) assert.ok(!p.walls.some((w) => String(w) === String(cell)), `${p.at}: blocked ${cell}`);
+test("every mission level is solvable and does not start solved", () => {
+  for (const l of levels) {
+    assert.ok(GAMES[l.game], `${l.at}: ${l.game}`);
+    if (l.game === "drone") {
+      const solution = solveDrone(l);
+      assert.ok(solution && solution.length <= l.slots, `${l.at}: drone needs more than ${l.slots} blocks`);
+      assert.ok(runDrone(l, solution).solved, l.at);
     }
-    if (p.kind === "build") {
-      assert.ok(p.blueprint.every((r) => r.length === p.blueprint[0].length && COLORS.test(r)), `${p.at}: ragged blueprint`);
-      assert.deepEqual(buildErrors(p, p.blueprint.join("").split("")), []);
-      if (p.mirror) for (const r of p.blueprint) assert.equal(r, [...r].reverse().join(""), `${p.at}: not a mirror`);
+    if (l.game === "laser") {
+      assert.ok(solveLaser(l.map), `${l.at}: no mirror setting works`);
+      assert.ok(!traceLaser(l.map, mirrors(l.map)).solved, `${l.at}: starts solved`);
     }
-    if (p.kind === "order") {
-      assert.equal(new Set(p.steps).size, p.steps.length, p.at);
-      assert.ok(mix(p.steps, p.steps.length).filter((s, i) => s === p.steps[i]).length <= 1, `${p.at}: starts mostly solved`);
-      for (const alt of p.also || []) assert.deepEqual(orderErrors(p, alt), []);
-      assert.deepEqual(orderErrors(p, p.steps), []);
-    }
-    if (p.kind === "pick") assert.ok(p.items.some((i) => i.ok) && p.items.every((i) => i.why), p.at);
-    if (p.kind === "code") assert.ok(new Set(p.word).size <= 10, `${p.at}: not enough symbols`);
+    if (l.game === "beams") assert.ok(checkBeams(l, solveBeams(l) || []).ok, `${l.at}: beams cannot span`);
+    if (l.game === "lock") assert.ok(l.code.every((s) => l.symbols.includes(s)), l.at);
+    if (l.game === "cipher") assert.match(l.answer, /^[A-Z ]+$/);
+    if (l.game === "hunt") assert.ok(l.spots.filter((s) => s.clue).length >= 3, l.at);
   }
 });
 
