@@ -46,7 +46,8 @@ test("every challenge can be solved and has hints and a win message", () => {
     }
     if (p.kind === "order") {
       assert.equal(new Set(p.steps).size, p.steps.length, p.at);
-      assert.notDeepEqual(mix(p.steps, p.steps.length), p.steps, `${p.at}: starts solved`);
+      assert.ok(mix(p.steps, p.steps.length).filter((s, i) => s === p.steps[i]).length <= 1, `${p.at}: starts mostly solved`);
+      for (const alt of p.also || []) assert.deepEqual(orderErrors(p, alt), []);
       assert.deepEqual(orderErrors(p, p.steps), []);
     }
     if (p.kind === "pick") assert.ok(p.items.some((i) => i.ok) && p.items.every((i) => i.why), p.at);

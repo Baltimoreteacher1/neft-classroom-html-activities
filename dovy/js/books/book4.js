@@ -49,6 +49,8 @@ export default {
         [["muddler", "I pulled the wrong plug. I mix things up even when I try to help."], ["dovy", "Then try once more. I will show you."]]),
       P("library", "The Muddler tries again. Slowly this time.", [["muddler", 110, "stand", "happy"], ["chip", 300, "cheer", "happy"]],
         [["muddler", "Plug… here?"], ["chip", "Lights on!"]], { sfx: "FLASH!" }),
+      P("library", "Inside the box: a glowing blue brick.", [["dovy", 100, "cheer", "wow"], ["ora", 300, "stand", "happy"]],
+        [["dovy", "The Blue Light Brick!"], ["ora", "It glows for helpers. Next, the victory hanukkiah."]], { sfx: "GLOW!", props: [["brick", 200, 170, 1.8, "#6fb7ff"]] }),
       P("air", "Dovy carries the glow over Boca Raton.", [["dovy", 200, "fly", "happy", 1, 180]], [["dovy", "Keep-Going Light!"]],
         { shape: "splash", speed: true, sfx: "SHINE!", props: [["brick", 320, 40, 1.2, "#6fb7ff"]] }),
     ),
@@ -61,10 +63,6 @@ export default {
     story(
       P("dining", "Latkes, dreidels, and a warm window.", [["gold", 40, "stand", "happy"], ["dovy", 130, "cheer", "happy"], ["noa", 280, "stand", "happy"], ["muddler", 360, "stand", "happy", 0.65]],
         [["noa", "Spin it, Dovy!"], ["dovy", "Gimel!"]], { shape: "wide", props: [["dreidel", 205, 236, 1.5]] }),
-    ),
-    story(
-      P("library", "Inside the box: a glowing blue brick.", [["dovy", 100, "cheer", "wow"], ["ora", 300, "stand", "happy"]],
-        [["dovy", "The Blue Light Brick!"], ["ora", "Almost yours. Finish the hanukkiah first."]], { sfx: "GLOW!", props: [["brick", 200, 170, 1.8, "#6fb7ff"]] }),
       P("night", "Windows light up down the street.", [["dovy", 110, "point", "happy"], ["muddler", 300, "stand", "calm", 0.85]],
         [["dovy", "Each window shares the story."], ["muddler", "I did not mix up a single one."]], { props: [["hanukkiah", 210, 232, 0.8, 4]] }),
       P("air", "Chip flies too, with rocket boots made of bricks.", [["chip", 120, "cheer", "wow", 1, 170], ["dovy", 290, "fly", "happy", 0.9, 190]],

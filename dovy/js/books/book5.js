@@ -35,6 +35,8 @@ export default {
         [["esther", "I am Jewish. Please save my people."], ["dovy", "She told the truth!"]]),
       P("street", "Haman's plan is stopped. The city celebrates.", [["mordechai", 100, "cheer", "happy"], ["chip", 300, "cheer", "happy"]],
         [["mordechai", "Now we make Purim a day of joy and giving."]], { sfx: "HOORAY!" }),
+      P("palace", "Before they leave, Esther waves goodbye.", [["esther", 110, "wave", "happy"], ["dovy", 300, "stand", "happy"]],
+        [["esther", "Thank you for bringing the note."], ["dovy", "You did the brave part."]]),
     ),
     { kind: "order", title: "Tell the story back", ask: "Put the Purim story in order so the book can send you home.",
       steps: ["Esther becomes queen", "Haman makes a cruel plan", "Mordechai asks Esther to help", "Esther bravely goes to the king", "Esther speaks up at the feast", "The Jewish people are saved"],
@@ -65,16 +67,12 @@ export default {
     story(
       P("street", "Purim day in Boca Raton. Costumes everywhere.", [["noa", 60, "wave", "happy"], ["dovy", 170, "hero", "happy"], ["chip", 280, "cheer", "happy"], ["muddler", 360, "stand", "happy", 0.6]],
         [["noa", "Are you dressed as a hero?"], ["dovy", "This is my normal suit."]], { shape: "wide", props: [["basket", 225, 240, 0.8]] }),
-      P("library", "Ora closes the book.", [["ora", 100, "stand", "happy"], ["dovy", 300, "stand", "think"]],
-        [["ora", "God's name is not written in the Megillah. Many teach that Hashem helps in hidden ways."], ["dovy", "Hidden, but there."]]),
-    ),
-    story(
-      P("palace", "Before they leave, Esther waves goodbye.", [["esther", 110, "wave", "happy"], ["dovy", 300, "stand", "happy"]],
-        [["esther", "Thank you for bringing the note."], ["dovy", "You did the brave part."]]),
       P("street", "Delivery time. Knock, knock.", [["dovy", 100, "hold", "happy"], ["gold", 300, "cheer", "happy"]],
         [["dovy", "Mishloach manot for you!"], ["gold", "Two treats and one hero. Wonderful."]], { front: [["basket", 100, 204, 0.8]] }),
       P("air", "Basket patrol over the neighborhood.", [["dovy", 200, "fly", "brave", 1, 180]],
         [["dovy", "Hidden Strength, deliver!"]], { shape: "splash", speed: true, sfx: "ZIP!", props: [["basket", 70, 60, 1.2]] }),
+      P("library", "Ora closes the book.", [["ora", 100, "stand", "happy"], ["dovy", 300, "stand", "think"]],
+        [["ora", "God's name is not written in the Megillah. Many teach that Hashem helps in hidden ways."], ["dovy", "Hidden, but there."]]),
     ),
     { kind: "choice", title: "Your brave thing", ask: "What is a brave thing you could try?",
       options: [

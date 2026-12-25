@@ -51,13 +51,21 @@ function progress(book, n) {
       el("li", { class: i < n ? "done" : i === n ? "here" : "" }))));
 }
 
+// On wide screens, the last panel of an odd run of half-width panels takes the whole row.
+function fullRow(panels, i) {
+  if (panels[i].shape) return false;
+  let start = i;
+  while (start > 0 && !panels[start - 1].shape) start--;
+  return (i - start) % 2 === 0 && (i === panels.length - 1 || Boolean(panels[i + 1].shape));
+}
+
 function story(page) {
-  return el("div", { class: "panels" }, page.panels.map((p) => {
+  return el("div", { class: "panels" }, page.panels.map((p, i) => {
     const spoken = p.say || [];
     const seen = (p.actors || []).map(([who]) => NAMES[who]).join(", ");
     const side = (who) => ((p.actors || []).find(([n]) => n === who)?.[1] > 200 ? "right" : "left");
     const dark = ["dining", "night", "hill"].includes(p.bg);
-    return el("figure", { class: `panel ${p.shape || "box"}` },
+    return el("figure", { class: `panel ${p.shape || "box"}${fullRow(page.panels, i) ? " full" : ""}` },
       p.cap ? el("figcaption", { class: "caption" }, p.cap) : null,
       spoken.length ? el("div", { class: dark ? "bubbles dark" : "bubbles", style: `--air:${AIR[p.bg]}` }, spoken.map(([who, text]) =>
         el("p", { class: `bubble ${side(who)}` }, el("b", {}, NAMES[who]), text))) : null,

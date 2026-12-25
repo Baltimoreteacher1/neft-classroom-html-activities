@@ -58,15 +58,15 @@ export const SCENES = {
     [40, 130, 270, 360].map((x) => `<g ${line} fill="#fff6dc"><rect x="${x - 13}" y="34" width="26" height="174"/><rect x="${x - 22}" y="20" width="44" height="16"/></g>`).join("") +
     `<path d="M162 30 Q200 80 238 30 Z" fill="#d8323c" ${line}/>` + ground("#8b3f7c", 206),
   desert: () => sky("#ffcf8a", "#ffe9bd") + sun(330, 60, "#ff9b3d") +
-    `<path d="M0 190 Q80 110 180 190 Q270 130 400 188 V260 H0 Z" fill="#e3ad60" ${line}/>` + ground("#f0c57e", 214),
+    `<path d="M-124 205 Q-50 130 0 190 Q80 110 180 190 Q270 130 400 188 Q460 125 524 195 V264 H-124 Z" fill="#e3ad60" ${line}/>` + ground("#f0c57e", 214),
   sea: () => sky("#a8e0ff", "#fff1cc") + sun(200, 44) +
-    `<path d="M0 62 Q70 74 122 236 L0 260 Z" fill="#1f8fcf" ${line}/><path d="M400 62 Q330 74 278 236 L400 260 Z" fill="#1f8fcf" ${line}/>` +
+    `<path d="M-124 62 H0 Q70 74 122 236 L-124 264 Z" fill="#1f8fcf" ${line}/><path d="M524 62 H400 Q330 74 278 236 L524 264 Z" fill="#1f8fcf" ${line}/>` +
     ground("#e9c886", 218),
   air: () => sky("#3f9fe8", "#cdeeff") +
     [[60, 40], [300, 90], [150, 130], [420, 30], [-60, 100]].map(([x, y]) => `<path d="M${x} ${y} q8 -20 26 -12 q14 -16 28 0 q22 -4 20 14 q-36 12 -74 -2 Z" fill="#fff"/>`).join("") +
     [-90, -30, 30, 90, 150, 210, 270, 330, 390, 450].map((x, i) => `<g ${line}><rect x="${x}" y="${226 - (i % 3) * 6}" width="40" height="40" fill="${["#ffc9a8", "#bfeadd", "#ffe08a"][i % 3]}"/><path d="M${x - 5} ${228 - (i % 3) * 6} l25 -20 25 20 Z" fill="${["#c9533f", "#2b7f86", "#8a5ab0"][i % 3]}"/></g>`).join(""),
   hill: () => sky("#1f2a66", "#59489a") + stars() + moon(60, 50) +
-    `<path d="M0 214 Q200 96 400 214 V260 H0 Z" fill="#3d7a52" ${line}/>`,
+    `<path d="M-124 232 Q200 72 524 232 V264 H-124 Z" fill="#3d7a52" ${line}/>`,
 };
 
 const flame = (x, y) => `<path d="M${x} ${y - 16} q9 11 0 18 q-9 -7 0 -18 Z" fill="#ffb02e" ${line}/>`;

@@ -30,8 +30,11 @@ export function buildErrors(spec, cells) {
   return want.flatMap((c, i) => ((cells[i] || ".") === c ? [] : [i]));
 }
 
+/** Wrong positions against the closest accepted order. */
 export const orderErrors = (spec, chosen) =>
-  spec.steps.flatMap((s, i) => (chosen[i] === s ? [] : [i]));
+  [spec.steps, ...(spec.also || [])]
+    .map((steps) => steps.flatMap((s, i) => (chosen[i] === s ? [] : [i])))
+    .sort((a, b) => a.length - b.length)[0];
 
 export const pickSolved = (spec, chosen) =>
   spec.items.every((it, i) => Boolean(it.ok) === chosen.includes(i));
@@ -45,15 +48,17 @@ export const patternSolved = (spec, chosen) =>
 export const placeOrder = (night) => Array.from({ length: night }, (_, i) => i + 1);
 export const lightOrder = (night) => placeOrder(night).reverse();
 
-/** Stable shuffle so a puzzle looks the same every visit, and never starts already solved. */
+/** Stable shuffle so a puzzle looks the same every visit, with at most one card already in place. */
 export function mix(list, seed) {
-  const out = [...list];
-  let n = seed * 9301 + 49297;
-  for (let i = out.length - 1; i > 0; i--) {
-    n = (n * 9301 + 49297) % 233280;
-    const j = Math.floor((n / 233280) * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const out = [...list];
+    let n = (seed + attempt) * 9301 + 49297;
+    for (let i = out.length - 1; i > 0; i--) {
+      n = (n * 9301 + 49297) % 233280;
+      const j = Math.floor((n / 233280) * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    if (out.filter((v, i) => v === list[i]).length <= 1) return out;
   }
-  if (out.every((v, i) => v === list[i])) out.push(out.shift());
-  return out;
+  return [...list.slice(1), list[0]];
 }
