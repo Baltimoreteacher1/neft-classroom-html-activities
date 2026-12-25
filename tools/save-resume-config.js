@@ -51,6 +51,7 @@ export const SKIP_DIRS = new Set([
 // These get skipped to avoid showing a student "save your work" widget where it
 // makes no sense. Adjust here if a surface should be included.
 export const SKIP_TOPLEVEL = new Set([
+  "dovy", // unlisted interactive comic: keeps its own anonymous, device-local save (dovy-adventures-v2: page per book, solved puzzles) and resumes it; the generic widget would offer a second, conflicting save
   "design", // design-system specimens and the art gallery: no student state to save
   "dashboard",
   "teacher-data-dashboard",
