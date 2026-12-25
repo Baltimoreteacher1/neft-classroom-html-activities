@@ -43,7 +43,7 @@ const dom = await boot();
 try {
   const { document } = dom.window;
   assert.match(document.querySelector(".tonight-practice h2").textContent, /Static title|Título estático/);
-  assert.match(document.querySelector(".tonight-actions a").href, /\/lessons\/8-2(-part2)?\/homework\.html\?lang=es$/);
+  assert.match(document.querySelector(".tonight-actions a").href, /\/lessons\/8-2(-part2)?\/homework\.html\?lang=es&start=problem$/);
   assert.match(document.querySelector(".tonight-more-links a[href*=math-studio]").href, /math-studio\/\?lesson=8-2&lang=es$/);
   assert.match(document.querySelector(".tonight-more-links a[download]").href, /week-\d{4}-\d{2}-\d{2}-es\.pdf$/);
   assert.equal(document.querySelectorAll(".tonight-progress input[type=checkbox]").length, 5);

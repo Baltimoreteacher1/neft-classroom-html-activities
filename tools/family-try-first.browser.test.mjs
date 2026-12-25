@@ -117,6 +117,56 @@ try {
     await context.close();
   }
 
+  // A slow connection shows the page before the landing script arrives. A family who has already chosen a stop keeps it.
+  {
+    const context = await browser.newContext({
+      viewport: { width: 375, height: 667 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    await page.route("**/assets/homework/homework-try-*.js", async (route) => {
+      await new Promise((done) => setTimeout(done, 3500));
+      await route.continue();
+    });
+    await page.goto(`${origin}/lessons/6-6/homework.html?start=problem`, { waitUntil: "commit" });
+    await page.locator("#hw_tab_explore").tap();
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(1500);
+    assert.equal(
+      await page.evaluate(() => document.body.dataset.activeTab),
+      "explore",
+      "landing overrode a tap",
+    );
+    await context.close();
+  }
+
+  // Landing is not a visit to Discover, and once a family leaves Practice a reload keeps their place.
+  {
+    const { context, page } = await open("/lessons/6-6/homework.html?lang=es&start=problem");
+    await settle(page);
+    await page.waitForTimeout(1500);
+    assert.equal(
+      await page.evaluate(() =>
+        document.getElementById("hw_tab_connect").classList.contains("is-done"),
+      ),
+      false,
+      "Discover shows as done though nobody opened it",
+    );
+    await page.locator(".hw-try-back").click();
+    await page.waitForFunction(() => document.body.dataset.activeTab === "connect");
+    assert.equal(new URL(page.url()).search, "?lang=es", "the link still asks for problem 1");
+    await page.reload({ waitUntil: "load" });
+    await settle(page);
+    await page.waitForTimeout(1500);
+    assert.equal(
+      await page.evaluate(() => document.body.dataset.activeTab),
+      "connect",
+      "reload lost the place",
+    );
+    await context.close();
+  }
+
   // Without ?start=problem the page opens as before, and a held page never loads the script.
   for (const path of ["/lessons/6-6/homework.html", "/lessons/1-1/homework.html?start=problem"]) {
     const { context, page } = await open(path);

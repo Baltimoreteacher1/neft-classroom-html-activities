@@ -30,8 +30,14 @@ if (minified.errors?.length)
 const RUNTIME = `${minified.code.trim()}\n`;
 const NAME = `homework-try-${createHash("sha256").update(RUNTIME).digest("hex").slice(0, 10)}.bundle.js`;
 
+/* Inline, so it listens while the script below is still on its way: a tap on the visible page means the family has
+   already chosen, and the landing stands down. Taps on the still-blank page do not count. */
+const EARLY = `<script>(function(){function n(){if(document.documentElement.hasAttribute("data-hw-lab-release"))window.hwTryEarly=1}["pointerdown","touchstart","wheel","keydown","click"].forEach(function(t){addEventListener(t,n,{capture:true,passive:true})})})()</script>`;
+
 /** { name: content } for the shared files writer; nothing for a page that is not on the list. */
 export const tryFirstFiles = (lessonId) => (opensOnProblem(lessonId) ? { [NAME]: RUNTIME } : {});
 /** The tag placed right after the Learning Lab tag, or nothing. */
 export const tryFirstTag = (lessonId) =>
-  opensOnProblem(lessonId) ? `\n<script src="/assets/homework/${NAME}" defer></script>` : "";
+  opensOnProblem(lessonId)
+    ? `\n${EARLY}\n<script src="/assets/homework/${NAME}" defer></script>`
+    : "";

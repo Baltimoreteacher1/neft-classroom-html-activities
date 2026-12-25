@@ -7,12 +7,11 @@ import {
   PILOT_LESSONS,
   withProblemStart,
 } from "../curriculum/family-connections/shared/try-first.js";
+import { lessonPath, listLessonDirs } from "./lib/curriculum-source.mjs";
 
 const ROOT = new URL("../", import.meta.url);
-const pages = readdirSync(new URL("lessons/", ROOT)).filter((id) =>
-  existsSync(new URL(`lessons/${id}/homework.html`, ROOT)),
-);
-const html = (id) => readFileSync(new URL(`lessons/${id}/homework.html`, ROOT), "utf8");
+const pages = listLessonDirs().filter((id) => existsSync(lessonPath(id, "homework.html")));
+const html = (id) => readFileSync(lessonPath(id, "homework.html"), "utf8");
 const TAG = /<script src="\/assets\/homework\/(homework-try-[0-9a-f]{10}\.bundle\.js)" defer>/;
 
 test("the pilot list matches the Math at the table lessons", () => {

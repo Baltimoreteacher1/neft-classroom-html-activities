@@ -3,7 +3,7 @@
    link says ?start=problem, so a plain or ?route= link opens as it always has. It opens the Practice stop on the first
    problem not yet solved, with the question and its answers on screen. It adds no problem and no answer, and saves
    nothing. Plain ES5 like the page. */
-var TRY = { moved: false, landing: false, problem: null };
+var TRY = { moved: false, landing: false, problem: null, watching: false };
 
 function tryBi(en, es) {
   return '<span class="lang-en">' + en + '</span><span class="lang-es" lang="es">' + es + "</span>";
@@ -18,8 +18,23 @@ function tryOpenPractice() {
   if (typeof window.switchHomeworkTab !== "function") return;
   var booted = window.hwTabsBooted;
   window.hwTabsBooted = false;
+  /* With no stop to leave, the switcher does not mark Discover as visited: nobody opened it. */
+  delete document.body.dataset.activeTab;
   window.switchHomeworkTab("check");
   window.hwTabsBooted = booted;
+}
+/* Once a family goes to another stop, drop start=problem from the address: a reload (a phone that dropped the tab)
+   then reopens where they were, as a plain link does. */
+function tryForgetOnLeave() {
+  if (TRY.watching) return;
+  TRY.watching = true;
+  new MutationObserver(function (changes, observer) {
+    if (document.body.dataset.activeTab === "check") return;
+    observer.disconnect();
+    var url = new URL(window.location.href);
+    url.searchParams.delete("start");
+    window.history.replaceState(window.history.state, "", url.href);
+  }).observe(document.body, { attributes: true, attributeFilter: ["data-active-tab"] });
 }
 function tryNext() {
   var list = window.fpGetAllActiveProblems ? window.fpGetAllActiveProblems() : [];
@@ -96,6 +111,7 @@ function tryFocus(p) {
 function tryLand() {
   TRY.landing = true;
   tryOpenPractice();
+  tryForgetOnLeave();
   var p = tryNext();
   if (!p) {
     TRY.landing = false;
@@ -138,7 +154,7 @@ function tryMoved(e) {
   TRY.moved = true;
 }
 function tryBoot() {
-  if (!/[?&]start=problem(&|$)/.test(window.location.search)) return;
+  if (!/[?&]start=problem(&|$)/.test(window.location.search) || window.hwTryEarly) return;
   document.documentElement.setAttribute("data-try-first", "");
   ["pointerdown", "touchstart", "wheel", "keydown", "click", "change", "focusin"].forEach(
     function (type) {
