@@ -141,14 +141,14 @@ try {
   assert.equal((await nightsOn(page)).includes("2027-01-11"), false, "one redo counted");
   await page.close();
 
-  // Once the Quick goal has been met, one problem is still not a night: not a "More practice" one, and not one
-  // answered wrong and then right.
   // Finishing the goal after starting over is a night, even when one of the five was redone earlier.
   page = await open(context, "2027-01-09");
   await check(page, [1, 2, 3, 4]);
   assert.ok((await nightsOn(page)).includes("2027-01-09"), "finished goal not saved");
   await page.close();
 
+  // Once the Quick goal has been met, one problem is still not a night: not a "More practice" one, and not one
+  // answered wrong and then right.
   page = await open(context, "2027-01-13");
   const extra = await page.evaluate(() =>
     Number(
@@ -252,6 +252,42 @@ try {
     "no short later night, so nothing here tests the first-time rule",
   );
   await ladder.close();
+  // One extra problem after the goal was met on an earlier night is not a night.
+  const extraCore = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  page = await open(extraCore, "2027-01-06");
+  await practise(page);
+  await page.close();
+  page = await open(extraCore, "2027-01-07");
+  await page.evaluate(() => window.switchHomeworkTab("check"));
+  await page
+    .getByRole("button", { name: /Show \d+ more problems/ })
+    .filter({ visible: true })
+    .click();
+  await check(page, [5]);
+  assert.equal(
+    (await nightsOn(page)).includes("2027-01-07"),
+    false,
+    "one extra core problem counted",
+  );
+  await page.close();
+  await extraCore.close();
+
+  // Start over, a short night, then the rest: the last night must not be lost.
+  const again = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  page = await open(again, "2027-01-06");
+  await practise(page);
+  await page.close();
+  page = await open(again, "2027-01-07");
+  await startOver(page);
+  await page.evaluate(() => window.selectFamilyPracticeTime("3"));
+  await check(page, [0]);
+  await page.close();
+  page = await open(again, "2027-01-08");
+  await page.evaluate(() => window.selectFamilyPracticeTime("5"));
+  await check(page, [1, 2, 3, 4]);
+  assert.ok((await nightsOn(page)).includes("2027-01-08"), "night after start over was lost");
+  await page.close();
+  await again.close();
   console.log("family night record: OK (later nights, reload mid-way, Extended practice)");
 } finally {
   await browser.close();

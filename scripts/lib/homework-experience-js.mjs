@@ -170,6 +170,7 @@ function hwRestoreSolved() {
 }
 function hwClearProgress() {
   hwSet('solved', '{}');
+  if (!hwUnitHeld()) hwSet('ever_solved', '{}');
   hwSet('goal_met', '');
 }
 
@@ -315,8 +316,9 @@ function hwUnitHeld() { return /^(1|10)-/.test(window.LESSON_ID || ''); }
    check gets here, so a reload or a language switch records nothing. Today's problems are
    saved, so a reload in the middle does not lose them.
    A night also counts when a core problem solved for the first time finishes tonight's choice:
-   a family with four problems left can never reach five different ones in a day. "First time" is
-   kept through "Start this practice over", so redoing one problem is still not a night. */
+   a family with four problems left can never reach five different ones in a day. It must be the
+   problem that completes the choice: one extra problem past a met goal is not a night. "Start this
+   practice over" forgets what was solved, so finishing again counts. */
 var HW_QUICK_COUNT = ${MISSION_PRACTICE_COUNT};
 function hwEverSolved() {
   try { return JSON.parse(hwGet('ever_solved') || '{}') || {}; } catch (e) { return {}; }
@@ -336,7 +338,7 @@ function hwNoteSolved(section) {
   hwSet('ever_solved', JSON.stringify(ever));
   var snap = hwGoalSnapshot();
   var enough = Object.keys(today.ids).length >= Math.min(HW_QUICK_COUNT, snap.goal);
-  if (!enough && !(first && snap.done >= snap.goal)) return;
+  if (!enough && !(first && snap.done === snap.goal)) return;
   hwRecordNight();
   hwRenderNights();
 }
