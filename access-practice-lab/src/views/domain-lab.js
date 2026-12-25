@@ -92,6 +92,13 @@ const KIND_HOW = {
   ],
 };
 
+const COACH_START = {
+  Listening: ["You can replay the message and take your time.", "Puedes volver a escuchar el mensaje y tomarte tu tiempo."],
+  Reading: ["Look back at the text whenever you need evidence.", "Vuelve al texto cuando necesites buscar evidencia."],
+  Speaking: ["Rehearse first, or say your answer without recording.", "Ensaya primero o di tu respuesta sin grabarla."],
+  Writing: ["Use your notes to help build each sentence.", "Usa tus notas para ayudarte a escribir cada oración."],
+};
+
 export const dlHref = (domain, id) =>
   `${BASE}/domain-lab${domain ? `/${encodeURIComponent(domain)}` : ""}${id ? `/${encodeURIComponent(id)}` : ""}`;
 const domainOf = (route) => (DL_DOMAINS.includes(route.labDomain) ? route.labDomain : "");
@@ -335,6 +342,8 @@ function dlStudioState(task, state) {
   return { text: writingText(task, state), planned: Object.values(state.text || {}).some((v) => String(v || "").trim()), checked: Boolean(state.checked), solved: Boolean(state.solved || state.done) };
 }
 
+const openPracticeSupport = new Set();
+
 function taskHTML(ctx, I, band, task) {
   const state = taskState(band, task.id);
   if ((task.answerType === "order" || task.kind === "sequence") && !state.order) {
@@ -375,10 +384,14 @@ function taskHTML(ctx, I, band, task) {
             ${list.map((t, k) => html`<li class="${k === i ? "is-here" : statusOf(band, t) === "done" ? "is-done" : ""}" ${k === i ? raw('aria-current="step"') : ""}><span class="visually-hidden">${I.T(t.title, t.titleEs)}: ${k === i ? I.T("this activity", "esta actividad") : statusText(I, statusOf(band, t))}</span></li>`)}
           </ol>
         </div>
+        ${raw(dioramaHTML(task.domain))}
       </header>
-      ${levelHTML(I)}${toolsSlot()}
-      <div class="dl-coach-slot" data-dl-coach data-domain="${task.domain.toLowerCase()}" data-mood="${state.done || state.solved ? "celebrate" : state.checked && !state.solved ? "retry" : state.hints > 0 ? "hint" : state.played > 0 || state.read ? "thinking" : "ready"}" data-progress="${Math.round(((i + (state.done ? 1 : 0.25)) / Math.max(1, list.length)) * 100)}" data-msg="${state.done || state.solved ? I.S("Great language work! You completed this activity.", "¡Excelente trabajo! Completaste esta actividad.") : state.checked && !state.solved ? I.S("Good try! Read the feedback. Then fix your answer.", "¡Buen intento! Lee los comentarios. Luego corrige tu respuesta.") : I.S("Read the directions, listen or explore, and try your best.", "Lee las instrucciones, escucha o explora e inténtalo con calma.")}"></div>
-      ${directionsCardHTML(I, { learning: I.S(task.goal, task.goalEs), doThis: I.S(task.goal, task.goalEs), how: KIND_HOW[howKey(task)], id: `dl-dir-${task.id}` })}
+      <details class="dl-practice-support" ${openPracticeSupport.has(task.id) ? raw("open") : ""}>
+        <summary>${I.T("Optional practice supports", "Apoyos opcionales para practicar")}</summary>
+        <div class="dl-practice-support-body">${levelHTML(I)}${toolsSlot()}</div>
+      </details>
+      <div class="dl-coach-slot" data-dl-coach data-domain="${task.domain.toLowerCase()}" data-mood="${state.done || state.solved ? "celebrate" : state.checked && !state.solved ? "retry" : state.hints > 0 ? "hint" : state.played > 0 || state.read ? "thinking" : "ready"}" data-progress="${Math.round(((i + (state.done ? 1 : 0.25)) / Math.max(1, list.length)) * 100)}" data-msg="${state.done || state.solved ? I.S("Great language work! You completed this activity.", "¡Excelente trabajo! Completaste esta actividad.") : state.checked && !state.solved ? I.S("Good try! Read the feedback. Then fix your answer.", "¡Buen intento! Lee los comentarios. Luego corrige tu respuesta.") : I.S(...COACH_START[task.domain])}"></div>
+      ${directionsCardHTML(I, { doThis: I.S(task.goal, task.goalEs), how: KIND_HOW[howKey(task)], id: `dl-dir-${task.id}` })}
       ${body}
       ${state.done ? celebrateHTML(I, task) : ""}
       <nav class="dl-nav" aria-label="${I.S("Activity navigation", "Navegación de actividades")}">
@@ -657,6 +670,11 @@ export function mount(root, ctx) {
     const { task } = now;
     const I = i18nFor(ctx);
     mountMyTools(root, I, { id: `dl-${task.id}`, words: task.vocabulary || [], frames: task.frames, domain: task.domain, omit: task.domain === "Speaking" ? ["say"] : [] });
+    const support = root.querySelector(".dl-practice-support");
+    support?.addEventListener("toggle", () => {
+      if (support.open) openPracticeSupport.add(task.id);
+      else openPracticeSupport.delete(task.id);
+    });
     helpForLevel(root, I, `dl-${task.id}`, { folds: ".dl-task details:not(.dl-transcript)" });
   } else disposeMyTools();
   wireHintLadders(root, i18nFor(ctx));
