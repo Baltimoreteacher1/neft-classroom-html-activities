@@ -92,7 +92,7 @@ try {
       time: "2026-11-13T18:00:00",
     });
     await page.locator(".tonight-actions a").first().click();
-    await page.waitForURL(/start=problem/);
+    await page.waitForURL(/\/homework\.html/);
     await settle(page);
     await page.waitForTimeout(1500);
     const seen = await page.evaluate(inView);
@@ -110,7 +110,7 @@ try {
       box.querySelector(`input[value="${box.dataset.correct}"]`).click();
       document.querySelector("#problem_0 button.btn-check-one").click();
     });
-    await page.reload({ waitUntil: "load" });
+    await page.goto(`${origin}/lessons/6-6/homework.html?start=problem`, { waitUntil: "load" });
     await settle(page);
     await page.waitForTimeout(1500);
     assert.equal((await page.evaluate(inView)).problem, "problem_1", "did not move on");
@@ -138,6 +138,40 @@ try {
       "explore",
       "landing overrode a tap",
     );
+    assert.equal(
+      new URL(page.url()).searchParams.get("start"),
+      null,
+      "an early tap left the problem-1 link in place",
+    );
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(1500);
+    assert.equal(
+      await page.evaluate(() => document.body.dataset.activeTab),
+      "explore",
+      "a reload undid the early tap",
+    );
+    await context.close();
+  }
+
+  // The page shows before its scripts have all arrived. A family already reading further down is left there.
+  {
+    const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    await page.route("**/assets/homework/homework-core-*.js", async (route) => {
+      await new Promise((done) => setTimeout(done, 4500));
+      await route.continue();
+    });
+    await page.goto(`${origin}/lessons/6-6/homework.html?start=problem`, { waitUntil: "commit" });
+    await page.waitForFunction(() => document.documentElement?.dataset.hwLabRelease !== undefined);
+    await page.mouse.move(180, 400);
+    await page.mouse.wheel(0, 500);
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(1500);
+    assert.notEqual(
+      await page.evaluate(() => document.body.dataset.activeTab),
+      "check",
+      "landing overrode a scroll",
+    );
     await context.close();
   }
 
@@ -153,9 +187,9 @@ try {
       false,
       "Discover shows as done though nobody opened it",
     );
+    assert.equal(new URL(page.url()).search, "?lang=es", "the address still asks for problem 1");
     await page.locator(".hw-try-back").click();
     await page.waitForFunction(() => document.body.dataset.activeTab === "connect");
-    assert.equal(new URL(page.url()).search, "?lang=es", "the link still asks for problem 1");
     await page.reload({ waitUntil: "load" });
     await settle(page);
     await page.waitForTimeout(1500);

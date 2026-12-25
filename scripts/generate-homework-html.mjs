@@ -116,7 +116,7 @@ import {
 import { sparkFiles, sparkTag } from "./lib/homework-spark.mjs";
 import { renderStudioButtons, STUDIO_JS } from "./lib/homework-studio.mjs";
 import { STUDIO_PLUS_JS } from "./lib/homework-studio-plus-js.mjs";
-import { tryFirstFiles, tryFirstTag } from "./lib/homework-try-first.mjs";
+import { tryFirstFiles, tryFirstHead, tryFirstTag } from "./lib/homework-try-first.mjs";
 import { renderPrintFooter, renderProblemAsk } from "./lib/homework-v3-learn.mjs";
 import { V3_LEARN_JS } from "./lib/homework-v3-learn-assets.mjs";
 import { v4Files, v4Tags } from "./lib/homework-v4.mjs";
@@ -1557,7 +1557,7 @@ ${WEB_PRINT_CSS}
   <meta property="og:url" content="https://eduwonderlab.com/lessons/${esc(lessonId)}/homework.html">
   <meta property="og:image" content="https://eduwonderlab.com/assets/og-curriculum.png">
   <!-- enthead-injected:end -->
-${labHold()}${familyTableHead(lessonId)}
+${labHold()}${tryFirstHead(lessonId)}${familyTableHead(lessonId)}
 </head>
 <body${familyStyle === "standard" ? "" : ` data-family-style="${familyStyle}"`}>
 ${renderIconSprite()}
