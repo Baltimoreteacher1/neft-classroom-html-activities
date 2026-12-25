@@ -35,7 +35,7 @@ export default {
         spots: [
           { x: 15, y: 86, name: "the fallen board", text: "A bootprint under the board. Small. A kid's size, not an adult's.", clue: "Static's boots are about your size." },
           { x: 33, y: 90, name: "the scraps", text: "Gum wrappers and a bottle. Just storm litter." },
-          { x: 51, y: 46, name: "the sukkah roof", text: "A torn purple thread, snagged high up.", clue: "Purple thread from a hood." },
+          { x: 51, y: 46, name: "the sukkah roof", text: "A torn purple thread, snagged high up.", clue: "Purple thread from a sleeve." },
           { x: 86, y: 86, name: "the basket", text: "Under it: a keychain, a tiny brass lighthouse.", clue: "A brass lighthouse keychain." },
           { x: 72, y: 70, name: "the palm branch", text: "A perfectly good lulav. Put it somewhere safe." },
         ] }],

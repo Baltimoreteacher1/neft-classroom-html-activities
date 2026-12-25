@@ -14,7 +14,7 @@ export default {
     story(
       P("beach", "Early summer. Storm in thirty hours.", [["noa", 90, "point", "focus"], ["dovy", 200, "cross", "focus"], ["ezra", 310, "stand", "focus"]],
         [["noa", "Gold says the seventh core is in the old lighthouse."], ["ezra", "Across the inlet. With the bridge out."]], { shape: "wide" }),
-      P("beach", "One more problem, about four inches long.", [["turtle", 200, "stand"]], [["turtle", "..."]], { shot: "low" }),
+      P("beach", "One more problem, about two inches long.", [["turtle", 200, "stand"]], [["turtle", "..."]], { shot: "low" }),
       P("beach", null, [["dovy", 205, "stand", "focus"]], [["dovy", "Hatchlings follow light. Point ours the wrong way and they walk inland."]], { shot: "close" }),
       P("beach", null, [["ezra", 100, "stand", "wary"], ["dovy", 300, "stand", "focus"]],
         [["ezra", "So: no bridge, no bright lights, and a clock."], ["dovy", "Bridge first. We build."]]),
@@ -43,8 +43,8 @@ export default {
         { game: "cipher", mode: "shift", answer: "LIGHT IS FOR EVERY WINDOW", shift: 11, hints: ["The second word is two letters.", "Turn until it starts with LIGHT."] },
       ],
       "Two clicks, at the same moment."),
-    game("Last flight", "Chip carries the core up the tower. Grab the key, then 1, 2, 3 in order, and reach the lamp.",
-      [{ game: "drone", jump: true, map: ["S...1.", "####.#", "k..#..", "..#2..", "D###.#", "3....G"], slots: 11, hints: ["The key is top right.", "Number 1 is down the left side."] }],
+    game("Last flight", "Chip carries the core up the tower. Pick up 1, 2, 3 in order. Get the key before the locked hatch.",
+      [{ game: "drone", jump: true, map: ["S...1.", "####.#", "k..#..", "..#2..", "D###.#", "3....G"], slots: 11, hints: ["Number 1 is along the top row, then 2 is near the middle.", "After 2, go left for the key, then down through the hatch to 3."] }],
       "The Seventh Core locks in. East side, west side, every window."),
     choice("b7", "Who runs it now?", "Gold and Ruth say the network is yours.", [
       ["You and Ezra, together.", "Ezra pretends he has something in his eye.", "two"],

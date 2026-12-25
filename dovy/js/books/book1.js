@@ -26,7 +26,7 @@ export default {
     story(
       P("hq", "Mr. Gold's garage. Retired engineer. Worst filing system in Florida.", [["gold", 100, "cross", "wary"], ["dovy", 300, "stand", "focus"]],
         [["gold", "Forty years ago I built the Lamp Network. Seven cores. It keeps this neighborhood lit in a storm."], ["dovy", "You built a secret power grid and never mentioned it?"], ["gold", "You never asked."]], { dark: true, shape: "wide" }),
-      P("hq", null, [["gold", 205, "stand", "wary"]], [["gold", "Whoever took one core knows where the other six are."]], { shot: "close" }),
+      P("hq", null, [["gold", 205, "stand", "wary"]], [["gold", "Whoever went after one core knows where the other six are."]], { shot: "close" }),
       P("night", "Then every dead speaker on the street wakes up.", [["static", 200, "cross", "focus"]],
         [["static", "Nice block. Shame about the lights."]], { dark: true, shot: "low" }),
     ),

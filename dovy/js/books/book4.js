@@ -52,8 +52,6 @@ export default {
       P("dining", null, [["gold", 205, "stand", "focus"]], [["gold", "Nobody has asked me about Ruth in forty years. You did. Listen."]], { shot: "close", when: ["b4", "ask"] }),
       P("dining", "The letter is from Ruth.", [["gold", 205, "stand", "sad"]],
         [["gold", "She asked me to run the network east, to the apartments. I said there was no money. That was not the whole truth. I wanted it finished my way."]], { shot: "close" }),
-      P("library", null, [["ora", 90, "stand", "grin"], ["dovy", 290, "stand", "focus"]],
-        [["ora", "Forty years is a long time to leave a letter closed."], ["dovy", "He is opening it now."]]),
       P("night", "Latkes can wait ten minutes. Then they cannot.", [["gold", 60, "stand", "grin"], ["dovy", 170, "stand", "grin"], ["noa", 320, "stand", "grin"]],
         [["noa", "So Static is Ruth's... what?"], ["dovy", "Purim might tell us. Everyone wears a mask."]], { shape: "wide", props: [["hanukkiah", 250, 240, 0.8, 4]] }),
     ),

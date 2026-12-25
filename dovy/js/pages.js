@@ -41,6 +41,7 @@ function level(spec, host, onSolved) {
   const show = GAMES[spec.game](spec, host, () => {
     if (over) return;
     over = true;
+    host.querySelectorAll(".feedback:not(.good)").forEach((n) => { n.textContent = ""; });
     chime();
     onSolved(how);
   });
