@@ -159,6 +159,11 @@ function hwRestoreSolved() {
     var section = document.getElementById('problem_' + id);
     if (section && !section.classList.contains('incorrect')) section.classList.add(map[id]);
   });
+  if (!hwUnitHeld()) {
+    var ever = hwEverSolved();
+    Object.keys(map).forEach(function (id) { ever['problem_' + id] = true; });
+    hwSet('ever_solved', JSON.stringify(ever));
+  }
   hwSolvedRestored = true;
   var done = document.querySelector('[data-tab-panel="done"]');
   if (done && !done.hidden && typeof updateCelebrationTab === 'function') updateCelebrationTab();
@@ -308,8 +313,14 @@ function hwUnitHeld() { return /^(1|10)-/.test(window.LESSON_ID || ''); }
    problems checked right today as tonight's choice asks for, up to the Quick practice amount
    (the 3-minute choice asks for one; Extended practice does not ask for all twelve). Only a
    check gets here, so a reload or a language switch records nothing. Today's problems are
-   saved, so a reload in the middle does not lose them. */
+   saved, so a reload in the middle does not lose them.
+   A night also counts when a core problem solved for the first time finishes tonight's choice:
+   a family with four problems left can never reach five different ones in a day. "First time" is
+   kept through "Start this practice over", so redoing one problem is still not a night. */
 var HW_QUICK_COUNT = ${MISSION_PRACTICE_COUNT};
+function hwEverSolved() {
+  try { return JSON.parse(hwGet('ever_solved') || '{}') || {}; } catch (e) { return {}; }
+}
 function hwNoteSolved(section) {
   if (hwUnitHeld() || !section) return;
   if (!section.classList.contains('correct') && !section.classList.contains('reviewed')) return;
@@ -319,7 +330,13 @@ function hwNoteSolved(section) {
   if (today.day !== day || !today.ids) today = { day: day, ids: {} };
   today.ids[section.id] = true;
   hwSet('night_today', JSON.stringify(today));
-  if (Object.keys(today.ids).length < Math.min(HW_QUICK_COUNT, hwGoalSnapshot().goal)) return;
+  var ever = hwEverSolved();
+  var first = !ever[section.id] && activeCoreProblems().indexOf(section) !== -1;
+  ever[section.id] = true;
+  hwSet('ever_solved', JSON.stringify(ever));
+  var snap = hwGoalSnapshot();
+  var enough = Object.keys(today.ids).length >= Math.min(HW_QUICK_COUNT, snap.goal);
+  if (!enough && !(first && snap.done >= snap.goal)) return;
   hwRecordNight();
   hwRenderNights();
 }

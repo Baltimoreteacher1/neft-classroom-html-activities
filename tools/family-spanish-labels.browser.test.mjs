@@ -35,7 +35,7 @@ try {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const ENGLISH =
-  /^(Listen to question|Check answer for problem|Your Turn problems|Draw the arrows|Illustration of|Picture of|This week$|Steps$|Tonight in numbers|\d of 3 stars|\d+ (and \d+ )?over \d+$)|\d and \d+ over/;
+  /^(Listen to question|Check answer for problem|Your Turn problems|Draw the arrows|Illustration of|Picture of|This week$|Steps$|Tonight in numbers|Tonight at a glance|Problems$|Practice options|Adaptive practice actions|Gold trophy|Family question|Two-session lesson|\d of 3 stars|\d+ (and \d+ )?over \d+$)|\d and \d+ over/;
 
 /** Walks every stop and returns the spoken names it can see there. */
 async function names(page) {

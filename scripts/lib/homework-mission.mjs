@@ -266,7 +266,7 @@ export function renderReflect({ lessonId, next, prereq, question, studio = "" })
         <p class="hw-saved-note">${bi("Saved only on this device. Your teacher has not received it.", "Se guarda solo en este dispositivo. Su maestro o maestra no lo ha recibido.")}</p>
       </div>
       ${/^(1|10)-/.test(lessonId) ? `<div class="hw-math-win fp-card" id="hw_math_win" data-math-win hidden></div>` : "" /* "What happened today" already says this in plain words, from what was recorded */}
-      ${question?.en ? `<aside class="fp-family" aria-label="${esc("Family question")}"><p class="fp-label">${bi("Talk about it (optional)", "Conversen (opcional)")}</p><p>${pairText(question)}</p></aside>` : ""}
+      ${question?.en ? `<aside class="fp-family" aria-label="Family question"${/^(1|10)-/.test(lessonId) ? "" : ' data-aria-en="Family question" data-aria-es="Pregunta para la familia"'}><p class="fp-label">${bi("Talk about it (optional)", "Conversen (opcional)")}</p><p>${pairText(question)}</p></aside>` : ""}
       <div class="hw-next-actions fp-actions">
         ${rows(calm ? shown : all)}
       </div>

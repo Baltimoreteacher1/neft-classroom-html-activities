@@ -188,9 +188,12 @@ export function renderShareWin() {
 }
 
 /** The "tonight" strip: time, what you need, the goal. Times follow the chosen route. */
-export function renderTonightStrip() {
+export function renderTonightStrip(spanishNames = false) {
+  const es = spanishNames
+    ? ' data-aria-en="Tonight at a glance" data-aria-es="Resumen de hoy"'
+    : "";
   return `
-        <ul class="hw-tonight fm-cluster" aria-label="Tonight at a glance">
+        <ul class="hw-tonight fm-cluster" aria-label="Tonight at a glance"${es}>
           <li class="fm-chip"><strong><span data-hw-tonight-time>${ROUTE_TIMES[DEFAULT_ROUTE]}</span> min</strong></li>
           <li class="fm-chip">${icon("pencil", "sm")} <span>${bi("Pencil and paper", "Lápiz y papel")}</span></li>
           <li class="fm-chip">${icon("star", "sm")} <span>${bi("Goal:", "Meta:")} <strong><span data-hw-goal-count>${MISSION_PRACTICE_COUNT}</span> ${bi("problems", "problemas")}</strong></span></li>

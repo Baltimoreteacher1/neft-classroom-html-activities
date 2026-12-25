@@ -3022,7 +3022,7 @@ export function renderWelcomeBanner(config, lessonId) {
           <span class="hw-hero-bigidea-label"><span class="lang-en">Tonight's idea</span><span class="lang-es" lang="es">La idea de hoy</span></span>
           <span class="lang-en">${esc(completeSentence(bigIdea.en))}</span><span class="lang-es" lang="es">${esc(completeSentence(bigIdea.es))}</span>
         </p>
-        ${renderTonightStrip()}
+        ${renderTonightStrip(!/^(1|10)-/.test(lessonId))}
         ${renderExperienceBadge(experience)}`,
       sheet: renderMoreSheet({ standard }),
     })}`;
@@ -8645,7 +8645,7 @@ export function renderCheckTab(
       ${starsBar}
       ${streakBanner}
       ${goalReachedBanner}
-      <div class="fp-sets-nav" id="fp_sets_nav" role="navigation" aria-label="Problems">
+      <div class="fp-sets-nav" id="fp_sets_nav" role="navigation" aria-label="Problems"${spanishLabels ? ' data-aria-en="Problems" data-aria-es="Problemas"' : ""}>
         <button type="button" class="fp-nav-arrow" ${act("fpPrevCurrent")} aria-label="Previous problem" data-aria-en="Previous problem" data-aria-es="Problema anterior">‹</button>
         <span class="fp-step-indicator" id="fp_step_indicator"><span class="lang-en">Problem <strong id="fp_curr_prob_num">1</strong> of <strong id="fp_total_prob_num">${coreCount}</strong></span><span class="lang-es" lang="es">Problema <strong id="fp_curr_prob_num_es">1</strong> de <strong id="fp_total_prob_num_es">${coreCount}</strong></span></span>
         <button type="button" class="fp-nav-arrow" ${act("fpNextCurrent")} aria-label="Next problem" data-aria-en="Next problem" data-aria-es="Problema siguiente">›</button>

@@ -165,7 +165,7 @@ export function mountCelebration(host, data, hooks = {}) {
       <section class="fm-ce" aria-labelledby="fm_ce_title">
         <div class="fm-ce-hero${earned >= 2 ? " is-won" : ""}">
           <div class="fm-ce-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>
-          <div class="fm-ce-trophy${earned >= 1 ? " is-lit" : ""}">${TROPHY}</div>
+          <div class="fm-ce-trophy${earned >= 1 ? " is-lit" : ""}">${TROPHY.replace('aria-label="Gold trophy"', named("Gold trophy", "Trofeo de oro"))}</div>
           <h3 id="fm_ce_title" class="fm-ce-title">${bi(...headline)}</h3>
           <p class="fm-ce-sub">${bi(...sub)}</p>
           <ol class="fm-ce-stars" ${named(`${earned} of 3 stars`, `${earned} de 3 estrellas`)}>

@@ -43,10 +43,28 @@ async function check(page, indexes) {
         .getElementById(`problem_${index}`)
         ?.querySelector(".mc-options[data-correct]");
       if (!box) throw new Error(`problem_${index} is not a choice question`);
+      // A solved problem's Check row is hidden by CSS, so a family cannot press it again.
+      const row = box.closest(".problem-section").querySelector(".problem-check-row");
+      if (getComputedStyle(row).display === "none")
+        throw new Error(`problem_${index} shows no Check button to a family`);
       box.querySelector(`input[value="${box.dataset.correct}"]`).click();
       box.closest(".problem-section").querySelector("button.btn-check-one").click();
     }, n);
   }
+}
+
+/** The only way back to a solved problem: the button on the page, then its confirmation. */
+async function startOver(page) {
+  await page.evaluate(() => window.switchHomeworkTab("done"));
+  const button = page.locator('[data-tab-panel="done"] [data-act="resetWorksheet"]').last();
+  // It can sit inside a closed "more" section; a family opens that first.
+  await button.evaluate((el) =>
+    el.closest("details:not([open])")?.querySelector("summary").click(),
+  );
+  await button.click();
+  await page.getByRole("button", { name: /Yes, reset/ }).click();
+  await page.waitForFunction(() => !document.querySelector(".problem-section.correct"));
+  await page.evaluate(() => window.switchHomeworkTab("check"));
 }
 
 /** Checks every problem Quick practice shows. */
@@ -75,10 +93,11 @@ const nightsOn = (page) =>
 try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const stored = [];
-  for (const day of ["2027-01-06", "2027-01-07"]) {
+  for (const [night, day] of ["2027-01-06", "2027-01-07"].entries()) {
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(`${day}T18:00:00`));
     await page.goto(`${origin}/lessons/6-6/homework.html`, { waitUntil: "load" });
+    if (night > 0) await startOver(page);
     assert.equal(await practise(page), 5, "6-6 shows five problems in Quick practice");
     await page.waitForFunction(
       (date) => (localStorage.getItem("ws:v1:2027-01-04") || "").includes(date),
@@ -105,6 +124,7 @@ try {
 
   // A third night with a reload in the middle: four problems, reload, the fifth.
   let page = await open(context, "2027-01-08");
+  await startOver(page);
   await check(page, [0, 1, 2, 3]);
   assert.equal((await nightsOn(page)).includes("2027-01-08"), false, "four is not a night yet");
   await page.reload({ waitUntil: "load" });
@@ -114,6 +134,7 @@ try {
 
   // One redone problem and a reload are not a night.
   page = await open(context, "2027-01-11");
+  await startOver(page);
   await check(page, [0]);
   await page.reload({ waitUntil: "load" });
   await page.waitForTimeout(500);
@@ -122,6 +143,12 @@ try {
 
   // Once the Quick goal has been met, one problem is still not a night: not a "More practice" one, and not one
   // answered wrong and then right.
+  // Finishing the goal after starting over is a night, even when one of the five was redone earlier.
+  page = await open(context, "2027-01-09");
+  await check(page, [1, 2, 3, 4]);
+  assert.ok((await nightsOn(page)).includes("2027-01-09"), "finished goal not saved");
+  await page.close();
+
   page = await open(context, "2027-01-13");
   const extra = await page.evaluate(() =>
     Number(
@@ -134,6 +161,7 @@ try {
   assert.ok(extra >= 0, "no More practice problem to test with");
   await check(page, [extra]);
   assert.equal((await nightsOn(page)).includes("2027-01-13"), false, "one extra problem counted");
+  await startOver(page);
   await page.evaluate(() => {
     const box = document.querySelector("#problem_1 .mc-options[data-correct]");
     const wrong = [...box.querySelectorAll("input")].find((i) => i.value !== box.dataset.correct);
@@ -146,11 +174,29 @@ try {
 
   // The 3-minute choice asks for one problem, so redoing it on a later night counts.
   page = await open(context, "2027-01-14");
+  await startOver(page);
   await page.evaluate(() => window.selectFamilyPracticeTime("3"));
   assert.equal(await page.evaluate(() => window.hwGoalSnapshot().goal), 1, "3-minute goal is one");
   await check(page, [0]);
   assert.ok((await nightsOn(page)).includes("2027-01-14"), "3-minute night not saved");
   await page.close();
+
+  // Short night first, longer night later: fewer unsolved problems remain than the goal asks for.
+  const fresh = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  page = await open(fresh, "2027-01-06");
+  await page.evaluate(() => window.selectFamilyPracticeTime("3"));
+  await check(page, [0]);
+  assert.deepEqual(await nightsOn(page), ["2027-01-06"], "3-minute night");
+  await page.close();
+  page = await open(fresh, "2027-01-07");
+  await page.evaluate(() => window.selectFamilyPracticeTime("5"));
+  await check(page, [1, 2, 3, 4]);
+  assert.ok(
+    (await nightsOn(page)).includes("2027-01-07"),
+    "3 min then 5 min lost the second night",
+  );
+  await page.close();
+  await fresh.close();
 
   // Extended practice after the Quick goal was met on an earlier night: the other problems count.
   page = await open(context, "2027-01-12");
@@ -167,6 +213,45 @@ try {
   await check(page, rest);
   assert.ok((await nightsOn(page)).includes("2027-01-12"), "Extended practice night not saved");
   await page.close();
+
+  // Quick, then 10 minutes, then Extended: each longer night adds only the problems still unsolved.
+  const ladder = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const added = [];
+  for (const [day, choose] of [
+    ["2027-01-06", "5"],
+    ["2027-01-07", "10"],
+    ["2027-01-08", "extended"],
+  ]) {
+    page = await open(ladder, day);
+    await page.evaluate((time) => {
+      if (time === "extended") window.chooseExtendedPractice();
+      else window.selectFamilyPracticeTime(time);
+    }, choose);
+    // Typed problems have no single right click, so every one is marked the way its checker does it.
+    added.push(
+      await page.evaluate(() => {
+        let count = 0;
+        for (const s of document.querySelectorAll(".problem-section")) {
+          if (s.closest(".more-practice") || s.closest("[hidden]:not([data-tab-panel])")) continue;
+          if (s.classList.contains("correct") || s.classList.contains("reviewed")) continue;
+          s.classList.add("correct");
+          window.hwNoteSolved(s);
+          count++;
+        }
+        window.hwRenderGoal(true); // saves the solved list, as the checker does
+        return count;
+      }),
+    );
+    if (added.at(-1) > 0)
+      assert.ok((await nightsOn(page)).includes(day), `${choose}: a finished night was lost`);
+    await page.close();
+  }
+  console.log(`new problems per night: ${added.join(", ")}`);
+  assert.ok(
+    added.slice(1).some((n) => n > 0 && n < 5),
+    "no short later night, so nothing here tests the first-time rule",
+  );
+  await ladder.close();
   console.log("family night record: OK (later nights, reload mid-way, Extended practice)");
 } finally {
   await browser.close();
