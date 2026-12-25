@@ -502,6 +502,25 @@ test("family models match pattern and percent lesson topics", () => {
   assert.equal(detectVisualTopic({ standard: "6.AT.4", title: "Find Percents" }), "percent");
 });
 
+test("redrawing a finished lesson and re-checking some of it records no new night", () => {
+  const saved = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i, "correct"]));
+  const w = page({
+    storage: {
+      "hw_exp_4-3_goal_met": "1",
+      "hw_exp_4-3_solved": JSON.stringify(saved),
+      hw_family_nights_v1: '["2026-01-05"]',
+    },
+  });
+  const goal = w.hwGoalSnapshot().goal;
+  const nights = () => JSON.parse(w.localStorage.getItem("hw_family_nights_v1"));
+  const check = (i) => w.hwNoteSolved(w.document.getElementById(`problem_${i}`));
+  w.solve(goal);
+  assert.equal(nights().length, 1, "drawing the meter records nothing");
+  for (let i = 0; i < 4; i++) check(i);
+  check(0);
+  assert.equal(nights().length, 1, "four solved earlier, one of them twice, is not a night");
+});
+
 test("a later night on a finished lesson counts once the family solves the goal again", () => {
   const w = page({
     storage: { "hw_exp_4-3_goal_met": "1", hw_family_nights_v1: '["2026-01-05"]' },
