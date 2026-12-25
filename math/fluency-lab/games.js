@@ -48,6 +48,8 @@ import { playPuzzleWorld, PUZZLE_WORLD_ICONS, PUZZLE_WORLDS } from "./puzzle-wor
 import { playFluencyRally, playMathWorldBuilder, playNumberPuzzleStudio } from "./publisher-games.js";
 import { playFactorFractionPath, playPersonalGhost, playStrategyMatch, playTargetHive } from "./strategy-games.js";
 import { CLASSIC_GAME_ICONS } from "./game-icons.js";
+import { mountJuice } from "./game-juice.js";
+import { setSound, soundOn } from "./sounds.js";
 
 const PUBLISHER_GAME_ICONS = {
   mathworldbuilder: '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 71h84M25 68V38h70v30M36 38V27h48v11M35 48h18v20H35zm32 0h18v20H67zM53 38v-9m14 9v-9" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M20 25h10m-5-5v10m64-12h10m-5-5v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
@@ -248,6 +250,11 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
   let scenePick = "next";
   let filter = "all";
   let stopGame = null;
+  let juice = null;
+  const stopJuice = () => {
+    juice?.stop();
+    juice = null;
+  };
   let reviewItems = [];
   container.style.setProperty("--trail", getGrade(grade).color);
 
@@ -269,6 +276,7 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
   };
 
   function renderMenu(notice = "") {
+    stopJuice();
     stopGame?.();
     stopGame = null;
     container.onclick = null;
@@ -280,11 +288,16 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
     const rank = rankFor(summary);
     container.innerHTML = `
       <header class="gm-head">
-        <div><p class="section-label">${esc(t(getGrade(grade).label))}: ${esc(t(TRAILS[grade].focus))}</p><h2>${t("Game Room")}</h2><p>${t("No timers. Think it through, and play as long as you like. Facts you missed lately come back in mixed play.")}</p></div>
+        <div><p class="section-label">${esc(t(getGrade(grade).label))}: ${esc(t(TRAILS[grade].focus))}</p><h2>${t("Game Room")}</h2>
+      <div class="gm-quick">
+        <button type="button" class="gm-play" data-play="${dailyGame(Date.now(), grade)}"><span aria-hidden="true">▶</span> ${t("Play now")}<small>${t(GAMES.find((game) => game.id === dailyGame(Date.now(), grade))?.name || "")}</small></button>
+        <button type="button" class="gm-surprise" data-surprise><span aria-hidden="true">🎲</span> ${t("Surprise me")}</button>
+        <button type="button" class="gm-sound" data-gm-sound aria-pressed="${soundOn()}"><span aria-hidden="true">${soundOn() ? "🔊" : "🔈"}</span> ${soundOn() ? t("Sound on") : t("Sound off")}</button>
+      </div>
+          <p>${t("No timers. Think it through, and play as long as you like. Facts you missed lately come back in mixed play.")}</p></div>
         <p class="gm-rank"><b aria-hidden="true">${rank.icon}</b><span>${rank.name}<small>${rank.next ? t("{n} more points to {rank}", { n: rank.next.at - rank.score, rank: rank.next.name }) : t("Top rank reached")}</small></span></p>
       </header>
-      ${languagePromptHtml({ grade, name: TRAILS[grade].focus }, { compact: true, heading: t("Game talk: notice, explain, check") })}
-      <div class="gm-options">
+      <details class="gm-settings"><summary>${t("Game settings")}</summary><div class="gm-options">
         <label class="gm-stop">${t("Practice which facts?")}
           <select id="gm-stop">${stopOptions(stops, stop)}</select>
         </label>
@@ -296,18 +309,33 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
         </label>
         <label class="gm-calm"><input type="checkbox" id="gm-calm"${rewards.calm ? " checked" : ""} /> ${t("Calm mode")} <small>${t("Fewer cards, a head start on the picture")}</small></label>
         <label class="gm-calm gm-mastery-calm"><input type="checkbox" id="gm-mastery"${rewards.masteryMode ? " checked" : ""} /> 🧠 ${t("Deep Thinker Mode")} <small>${t("Untimed mastery; hints and persistent solving earn full stars")}</small></label>
-      </div>
+      </div></details>
       ${notice ? `<p class="gm-note" role="status">${esc(notice)}</p>` : ""}
       ${filterRowHtml(filter)}
       <p class="gm-shown" id="gm-shown" role="status">${shownText()}</p>
       <div class="gm-menu">${cardsHtml(rewards)}</div>
+      ${languagePromptHtml({ grade, name: TRAILS[grade].focus }, { compact: true, heading: t("Game talk: notice, explain, check") })}
       <p class="gm-goal-progress" id="gm-goal-progress">${t("This week: {a} of {b} days", { a: Math.min(daysThisWeek(rewards.days), rewards.goal), b: rewards.goal })}</p>
       ${buddyPanel(rewards, summary)}
       ${shopPanel(rewards, light)}
       <section class="gm-book" aria-labelledby="gm-book-title"><h3 id="gm-book-title">${t("My sticker book")}</h3>${stickerShelf(summary)}</section>`;
     container.onclick = (event) => {
-      const button = event.target.closest("[data-game]");
-      if (button) return start(button.dataset.game);
+      const button = event.target.closest("[data-game], [data-play]");
+      if (button) return start(button.dataset.game || button.dataset.play);
+      if (event.target.closest("[data-surprise]")) {
+        const games = visibleGames().filter((game) => !["challenge", "teamrelay", "flip"].includes(game.id));
+        return start((games[Math.floor(Math.random() * games.length)] || visibleGames()[0]).id);
+      }
+      const sound = event.target.closest("[data-gm-sound]");
+      if (sound) {
+        // The header switch owns the setting and its label; use it when the page has one.
+        const header = document.getElementById("sound-toggle");
+        if (header) header.click();
+        else setSound(!soundOn());
+        sound.setAttribute("aria-pressed", String(soundOn()));
+        sound.innerHTML = `<span aria-hidden="true">${soundOn() ? "🔊" : "🔈"}</span> ${soundOn() ? t("Sound on") : t("Sound off")}`;
+        return;
+      }
       const chip = event.target.closest("[data-gm-filter]");
       if (chip) {
         filter = chip.dataset.gmFilter;
@@ -373,6 +401,7 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
       renderMenu(t("Choose a game for your grade."));
       return;
     }
+    stopJuice();
     const rewards = loadRewards();
     const scene = gameId === "picture" ? nextScene(rewards) : null;
     document.body.classList.add("trail-playing");
@@ -383,8 +412,14 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
         stop,
         scene,
         calm: rewards.calm,
-        onFact: addFacts,
-        onEvidence,
+        onFact: (item, right) => {
+          addFacts(item, right);
+          juice?.answered(right);
+        },
+        onEvidence: (evidence) => {
+          onEvidence(evidence);
+          juice?.answered(evidence?.correct);
+        },
         finish: (result) => renderResult(result, gameId),
       });
     } catch {
@@ -393,6 +428,7 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
       return;
     }
     container.addEventListener("click", back);
+    juice = mountJuice(container);
     focusHeading(".gm-bar b");
     container.scrollIntoView?.({ block: "start" });
   }
@@ -413,6 +449,7 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
 
   function renderResult({ game, stars, missed, line, scene }, played) {
     container.removeEventListener("click", back);
+    stopJuice();
     stopGame?.();
     stopGame = null;
     const rewards = loadRewards();
@@ -448,7 +485,7 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
           <button type="button" class="tr-link" data-gm-menu>${t("Back to the Game Room")}</button>
         </div>
       </div>`;
-    if (stars === 3 || fresh.length) celebrate(container);
+    if (stars >= 2 || fresh.length) celebrate(container);
     container.onclick = (event) => {
       const next = event.target.closest("[data-step]");
       if (next) {
@@ -472,6 +509,7 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
   renderMenu();
   if (GAMES.some((game) => game.id === autostart)) start(autostart);
   return () => {
+    stopJuice();
     stopGame?.();
     container.onclick = null;
     container.onchange = null;

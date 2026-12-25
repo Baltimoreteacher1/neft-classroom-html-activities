@@ -54,6 +54,7 @@ try {
     page.on("pageerror", (e) => errors.push(`pills: ${e.message}`));
     await page.goto(`${base}?grade=4`, { waitUntil: "networkidle" });
     await page.locator('#hub-tabs button[data-view="games"]').click();
+    await page.locator(".gm-settings summary").click();
     await page.locator(".gm-calm").first().waitFor();
     const lines = await page.evaluate(() => [...document.querySelectorAll(".gm-calm")].map((label) => {
       const text = [...label.childNodes].find((n) => n.nodeType === 3 && /\S/.test(n.textContent));
