@@ -1,0 +1,60 @@
+/* Only on a page opened with ?start=problem (homework-try-first.runtime.js): the grown-up's line, the way back to the
+   lesson, and the folded picture and arrows helper drawn as buttons a child can see are there. */
+html[data-try-first] .problem-section .hw-try-adult {
+  margin: 8px 0;
+  color: var(--lab-teal);
+  font-weight: 700;
+  font-size: var(--fm-fs-sm);
+}
+html[data-try-first] .problem-section .hw-try-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 4px 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--lab-teal);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* The landing moves reading position to the question. On a touch screen the focus box reads as a text field, and the
+   question is not a control, so it is dropped there; a mouse-and-keyboard screen keeps the site's focus ring. */
+@media (pointer: coarse) {
+  html[data-try-first] .problem-section .problem-stem[tabindex="-1"]:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+}
+html[data-try-first] .problem-section details[data-try-folded] > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+html[data-try-first] .problem-section details.fs-pic[data-try-folded] > summary {
+  padding: 8px 14px;
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--lab-radius-sm);
+  color: var(--lab-teal);
+  font-weight: 700;
+}
+html[data-try-first] .problem-section details[data-try-folded] > summary::after {
+  content: "+";
+  content: "+" / "";
+  font-size: 1.3em;
+}
+html[data-try-first] .problem-section details[data-try-folded][open] > summary::after {
+  content: "\2212";
+  content: "\2212" / "";
+}
+@media print {
+  .hw-try-adult,
+  .hw-try-back {
+    display: none !important;
+  }
+}

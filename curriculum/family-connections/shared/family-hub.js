@@ -11,6 +11,7 @@ import {
   planTonight,
   unfinishedLesson,
 } from "./tonight-plan.js";
+import { opensOnProblem, withProblemStart } from "./try-first.js";
 
 const root = document.getElementById("tonight-hub");
 const replay = document.getElementById("hub-replay-days");
@@ -350,6 +351,11 @@ if (!week) {
         : `${choice.kind === "lesson" ? t("Tonight’s Practice", "Práctica de hoy") : choice.kind === "ahead" ? t("Coming up", "Próximamente") : t("Look back", "Para repasar")} · ${displayDay(choice.date)}`;
       const heading = safeText("h2", titleOf(choice));
       heading.tabIndex = -1;
+      const session = choice.session || 1;
+      const page = session === 2 ? `${baseLesson(choice.lessonId)}-part2` : choice.lessonId;
+      const { solved, done } = lessonProgress(page, storage);
+      // Most lesson pages can open straight on the first unsolved problem (try-first.js).
+      const tryFirst = opensOnProblem(page) && !done;
       card.append(
         safeText("p", kicker, "tonight-kicker"),
         heading,
@@ -357,29 +363,47 @@ if (!week) {
           "p",
           !picked && choice.kind !== "lesson"
             ? words(WHY[choice.kind === "ahead" ? "ahead" : choice.reason] || WHY["no-class"])
-            : t("Optional and ungraded. A few minutes together is enough.", "Opcional y sin calificación. Unos minutos juntos son suficientes."),
+            : tryFirst
+              ? t("Optional. No grade. Mistakes are OK.", "Opcional. Sin calificación. Está bien equivocarse.")
+              : t("Optional and ungraded. A few minutes together is enough.", "Opcional y sin calificación. Unos minutos juntos son suficientes."),
           "tonight-sub",
         ),
       );
 
-      const session = choice.session || 1;
-      const page = session === 2 ? `${baseLesson(choice.lessonId)}-part2` : choice.lessonId;
-      const { solved, done } = lessonProgress(page, storage);
       const actions = document.createElement("div");
       actions.className = "tonight-actions";
       const start = document.createElement("a");
-      start.href = lessonPage(choice.lessonId, { session, lang });
+      const pageHref = lessonPage(choice.lessonId, { session, lang });
+      start.href = tryFirst ? withProblemStart(pageHref) : pageHref;
       start.textContent = done
         ? t("Open it again", "Abrirla otra vez")
         : solved
           ? t(`Continue · ${solved} solved`, `Continuar · ${solved} ${solved === 1 ? "resuelto" : "resueltos"}`)
-          : t("Start here", "Empezar aquí");
+          : tryFirst
+            ? t("Try problem 1", "Prueba el problema 1")
+            : t("Start here", "Empezar aquí");
       actions.append(start);
       card.append(actions);
+      if (tryFirst)
+        card.append(
+          safeText(
+            "p",
+            t(
+              "Grown-up, you have one job: ask “How do you know?” You don’t need to know the math.",
+              "Adulto, solo tiene una tarea: preguntar «¿Cómo lo sabes?». No necesita saber la matemática.",
+            ),
+            "tonight-job",
+          ),
+        );
 
       const help = document.createElement("div");
       help.className = "tonight-help";
-      mountRefresher(help, { lessonId: choice.lessonId, lang, startHref: start.href, startLabel: t("Start the lesson", "Empezar la lección") });
+      mountRefresher(help, {
+        lessonId: choice.lessonId,
+        lang,
+        startHref: start.href,
+        startLabel: tryFirst ? start.textContent : t("Start the lesson", "Empezar la lección"),
+      });
       card.append(help);
 
       // One button and one way to get help; every other route waits behind one line.
@@ -455,7 +479,8 @@ if (!week) {
     const lesson = [...catalog.values()].flat().find((item) => item.id === baseLesson(open.id));
     const link = document.createElement("a");
     link.className = "tonight-resume";
-    link.href = lessonPage(open.id, { session: open.id.endsWith("-part2") ? 2 : 1, lang: es ? "es" : "en" });
+    const openHref = lessonPage(open.id, { session: open.id.endsWith("-part2") ? 2 : 1, lang: es ? "es" : "en" });
+    link.href = opensOnProblem(open.id) ? withProblemStart(openHref) : openHref;
     link.append(
       safeText("strong", t("Pick up where you left off", "Sigan donde se quedaron")),
       safeText(

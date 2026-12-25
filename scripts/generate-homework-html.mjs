@@ -116,6 +116,7 @@ import {
 import { sparkFiles, sparkTag } from "./lib/homework-spark.mjs";
 import { renderStudioButtons, STUDIO_JS } from "./lib/homework-studio.mjs";
 import { STUDIO_PLUS_JS } from "./lib/homework-studio-plus-js.mjs";
+import { tryFirstFiles, tryFirstTag } from "./lib/homework-try-first.mjs";
 import { renderPrintFooter, renderProblemAsk } from "./lib/homework-v3-learn.mjs";
 import { V3_LEARN_JS } from "./lib/homework-v3-learn-assets.mjs";
 import { v4Files, v4Tags } from "./lib/homework-v4.mjs";
@@ -4602,7 +4603,7 @@ if (document.readyState === "loading") {
 <script type="module" src="/assets/homework-lesson-models.js"></script>
 <script type="module" src="/curriculum/family-connections/shared/family-shell.js"></script>
 ${v4Tags({ id: lessonId, unit: unitNum, title, titleEs: V4_TITLES_ES[lessonId] || title, vocabUrl: vocabDataUrl })}${popTag(unitNum)}${sparkTag(unitNum)}
-${labTag()}
+${labTag()}${tryFirstTag(lessonId)}
 ${familyTableTag(lessonId)}<!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
   <!-- nsr-injected:end -->
@@ -4764,6 +4765,7 @@ function main() {
       popFiles(),
       sparkFiles(),
       labFiles(),
+      tryFirstFiles(id),
     );
     const normalizedHtml = split.html;
     // --check: report drift, write nothing. This page does NOT run in
