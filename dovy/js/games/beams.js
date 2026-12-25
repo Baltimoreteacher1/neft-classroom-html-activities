@@ -17,11 +17,11 @@ export function beams(spec, host, done) {
       x += len;
       return node;
     });
-    const pillars = spec.pillars.map((p) => el("span", { class: "pillar", style: `left:${pct(p)}` }, String(p)));
+    const pillars = spec.pillars.map((p) => el("span", { class: "pillar", style: `left:${pct(p)}` }, el("b", {}, String(p))));
     deck.replaceChildren(...pillars, ...laid, el("span", { class: "cart", style: `left:${pct(cart)}` }, "🛻"));
     deck.setAttribute("aria-label", `Gap of ${spec.span}. Pillars at ${spec.pillars.join(", ") || "none"}. Beams laid: ${lengths().join(", ") || "none"}.`);
     stock.replaceChildren(...spec.beams.map((len, i) =>
-      button(`Beam ${len}`, () => { used.push(i); draw(); say(""); }, { class: "card", disabled: used.includes(i) })));
+      button(`Beam ${len}`, () => { used.push(i); draw(); say(""); (stock.querySelector("button:not([disabled])") || host.querySelector(".actions button")).focus(); }, { class: "card", disabled: used.includes(i) })));
   };
   const test = () => {
     const r = checkBeams(spec, lengths());

@@ -43,14 +43,16 @@ export default {
         { game: "cipher", mode: "shift", answer: "LIGHT IS FOR EVERY WINDOW", shift: 11, hints: ["The second word is two letters.", "Turn until it starts with LIGHT."] },
       ],
       "Two clicks, at the same moment."),
-    game("Last flight", "Chip carries the core up the tower: keys first, then 1, 2, 3 in order.",
-      [{ game: "drone", jump: true, map: ["S..#...", ".#.#.#k", ".#...#.", ".####D#", ".1.#..2", "##.#.##", "3..#..G"], slots: 15, hints: ["The key is top right.", "Number 1 is down the left side."] }],
+    game("Last flight", "Chip carries the core up the tower. Grab the key, then 1, 2, 3 in order, and reach the lamp.",
+      [{ game: "drone", jump: true, map: ["S...1.", "####.#", "k..#..", "..#2..", "D###.#", "3....G"], slots: 11, hints: ["The key is top right.", "Number 1 is down the left side."] }],
       "The Seventh Core locks in. East side, west side, every window."),
     choice("b7", "Who runs it now?", "Gold and Ruth say the network is yours.", [
       ["You and Ezra, together.", "Ezra pretends he has something in his eye.", "two"],
       ["The whole neighborhood, with a sign-up sheet.", "Forty names by Friday. Noa runs the meetings. Strictly.", "all"],
     ]),
     story(
+      P("night", null, [["ezra", 205, "stand", "grin"]], [["ezra", "Partners. Fine. I get the night shift."]], { shot: "close", when: ["b7", "two"] }),
+      P("night", null, [["noa", 205, "stand", "grin"]], [["noa", "Forty-one sign-ups. Meeting is Tuesday. Nobody is late."]], { shot: "close", when: ["b7", "all"] }),
       P("night", "The storm hits. Every window stays lit.", [["gold", 70, "stand", "grin"], ["noa", 200, "up", "grin"], ["ora", 330, "stand", "grin"]],
         [["noa", "Fourth floor, east building: lights on!"]], { shape: "wide" }),
       P("night", "Ruth and Gold, on the phone, arguing happily about wire.", [["gold", 205, "stand", "grin"]],

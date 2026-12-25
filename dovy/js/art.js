@@ -35,8 +35,11 @@ function head(c, mood) {
       + P([[-15, -28], [-3, -24], [-4, -20], [-13, -21]], c.trim, 1.2) + P([[15, -28], [3, -24], [4, -20], [13, -21]], c.trim, 1.2);
   const [a, b, d, e] = BROWS[mood] || BROWS.focus;
   const eye = (x) => `<path d="M${x - 5} -21 Q${x} -24.5 ${x + 5} -22 Q${x} -18 ${x - 5} -21Z" fill="#fff" stroke="${INK}" stroke-width="1.2"/><circle cx="${x + 1}" cy="-21.2" r="1.9" fill="${INK}"/>`;
-  const face = P([[-19, -36], [-17, -16], [-10, -4], [0, 1], [10, -3], [17, -14], [19, -36], [8, -46], [-10, -46]], c.skin)
-    + P([[-19, -36], [-17, -16], [-10, -4], [-3, -1], [-9, -14], [-10, -36]], c.skinD, 0)
+  const jaw = c.kid
+    ? [[-20, -34], [-19, -18], [-13, -7], [0, -2], [13, -7], [19, -18], [20, -34], [9, -46], [-10, -46]]
+    : [[-19, -36], [-17, -16], [-10, -4], [0, 1], [10, -3], [17, -14], [19, -36], [8, -46], [-10, -46]];
+  const face = P(jaw, c.skin)
+    + P([jaw[0], jaw[1], jaw[2], [-5, jaw[3][1] - 1], [-9, -16], [-10, -36]], c.skinD, 0)
     + eye(-8.5) + eye(8.5)
     + `<path d="M-15 ${a} L-4 ${b} M4 ${d} L15 ${e}" stroke="${c.hair}" stroke-width="2.8" stroke-linecap="round" fill="none"/>`
     + `<path d="M1 -19 L3.5 -14 L0 -13.5" stroke="${c.skinD}" stroke-width="1.5" fill="none"/>`
@@ -64,24 +67,27 @@ function figure(c, pose, mood) {
     + P([[-21, -200], [0, -191], [21, -200], [16, -172], [0, -164], [-16, -172]], c.plate)
     + (c.core ? P([[-7, -188], [7, -188], [9, -178], [0, -171], [-9, -178]], c.trim, 1.5) : "")
     + P([[-17, -136], [17, -136], [15, -126], [-15, -126]], c.suitD);
-  return cape + leg([-13, -130], p.ll) + leg([13, -130], p.rl) + coat + limb([0, -216], [0, -203], 8, 8, c.skin, c.skinD)
-    + torso + arm([-27, -200], p.la) + arm([27, -200], p.ra) + `<g transform="translate(0 -213)">${head(c, mood)}</g>`;
+  const body = cape + leg([-13, -130], p.ll) + leg([13, -130], p.rl) + coat + limb([0, -216], [0, -203], 8, 8, c.skin, c.skinD)
+    + torso + arm([-27, -200], p.la) + arm([27, -200], p.ra) + `<g transform="translate(0 -213) scale(${c.kid ? 1.2 : 1})">${head(c, mood)}</g>`;
+  return c.kid ? `<g transform="scale(.84)">${body}</g>` : body;
 }
 
 const base = { skin: "#d99f7c", skinD: "#b47a5c", hair: "#2b1a12", trim: "#5ee6ff" };
 const cast = (o) => ({ ...base, ...o });
 export const CAST = {
-  dovy: cast({ suit: "#27406e", suitD: "#17264a", plate: "#3f67b0", glove: "#17264a", core: true, kippah: "#4fa8d8" }),
-  noa: cast({ suit: "#b4532a", suitD: "#7c3418", plate: "#1f8a86", pants: "#2c3352", cut: "long", hair: "#1c120c" }),
+  dovy: cast({ kid: true, suit: "#27406e", suitD: "#17264a", plate: "#3f67b0", glove: "#17264a", core: true, kippah: "#4fa8d8" }),
+  noa: cast({ kid: true, suit: "#b4532a", suitD: "#7c3418", plate: "#1f8a86", pants: "#2c3352", cut: "long", hair: "#1c120c" }),
   ora: cast({ suit: "#1f6f6b", suitD: "#124542", plate: "#c9a24a", robe: true, cut: "bun", glasses: true, skin: "#b9805c", skinD: "#8f5d40" }),
   gold: cast({ suit: "#6b4a33", suitD: "#46301f", plate: "#8a6a4a", pants: "#353a4c", hair: "#c9ccd4", beard: "#dfe2e8", kippah: "#222a52" }),
-  static: cast({ suit: "#3a2350", suitD: "#231433", plate: "#55357a", glove: "#11152a", trim: "#ff4fd8", hood: true, masked: true, core: true }),
-  ezra: cast({ suit: "#3a2350", suitD: "#231433", plate: "#55357a", hood: true, hair: "#6a3a1c", kippah: "#111633", trim: "#ff4fd8" }),
+  static: cast({ kid: true, suit: "#3a2350", suitD: "#231433", plate: "#55357a", glove: "#11152a", trim: "#ff4fd8", hood: true, masked: true, core: true }),
+  ezra: cast({ kid: true, suit: "#3a2350", suitD: "#231433", plate: "#55357a", hood: true, hair: "#6a3a1c", kippah: "#111633", trim: "#ff4fd8" }),
+  dovyHome: cast({ kid: true, suit: "#e8e4d8", suitD: "#b9b3a2", plate: "#e8e4d8", pants: "#2c3352", boots: "#2c3352", kippah: "#4fa8d8" }),
+  ezraHome: cast({ kid: true, suit: "#8fa8c8", suitD: "#66809f", plate: "#8fa8c8", pants: "#3a3f55", boots: "#3a3f55", hair: "#6a3a1c", kippah: "#111633" }),
   esther: cast({ suit: "#6b2a86", suitD: "#48195c", plate: "#d8a62b", robe: true, cut: "long", crown: true }),
   mordechai: cast({ suit: "#27566b", suitD: "#173846", plate: "#8a6a4a", robe: true, hair: "#3b2a1c", beard: "#4a3524" }),
 };
 
-export const NAMES = { dovy: "Dovy", noa: "Noa", ora: "Ora", gold: "Mr. Gold", static: "Static", ezra: "Ezra", esther: "Queen Esther", mordechai: "Mordechai", chip: "Chip", turtle: "Shelly" };
+export const NAMES = { dovy: "Dovy", dovyHome: "Dovy", ezraHome: "Ezra", noa: "Noa", ora: "Ora", gold: "Mr. Gold", static: "Static", ezra: "Ezra", esther: "Queen Esther", mordechai: "Mordechai", chip: "Chip", turtle: "Shelly" };
 
 const drone = (pose) => `<g transform="translate(0 ${pose === "up" || pose === "fly" ? -210 : -165})">
   <path d="M-58 -30 H58" ${line} fill="none"/><ellipse cx="-58" cy="-38" rx="26" ry="5" fill="#9fb4d8" ${line}/><ellipse cx="58" cy="-38" rx="26" ry="5" fill="#9fb4d8" ${line}/>

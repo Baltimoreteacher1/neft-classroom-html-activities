@@ -16,7 +16,13 @@ export function hunt(spec, host, done) {
     found.add(spot);
     play([[780, 0.08], [1040, 0.1]]);
     notes.append(el("li", {}, spot.clue));
-    if (found.size === need) done();
+    if (found.size === need) finish();
+  };
+  const verdict = el("div", { class: "accuse" });
+  const finish = () => {
+    if (!spec.suspects) return done();
+    verdict.replaceChildren(el("h3", {}, spec.accuse), el("div", { class: "bank" }, spec.suspects.map(([label, right, reply]) =>
+      button(label, () => { say(reply, right); if (right) done(); }, { class: "card" }))));
   };
   const spots = spec.spots.map((spot) => {
     const b = button("🔍", () => look(spot, b), { class: "spot", style: `left:${spot.x}%;top:${spot.y}%`, "aria-label": `Search ${spot.name}` });
@@ -25,6 +31,10 @@ export function hunt(spec, host, done) {
   stage.append(...spots);
   host.append(el("p", { class: "tally" }, `Find ${need} pieces of evidence.`), stage);
   const say = sayer(host);
-  host.append(notes);
-  return () => spec.spots.forEach((spot, i) => { if (spot.clue) look(spot, spots[i]); });
+  host.append(notes, verdict);
+  return () => {
+    spec.spots.forEach((spot, i) => { if (spot.clue) look(spot, spots[i]); });
+    const answer = spec.suspects?.find((x) => x[1]);
+    if (answer) { say(answer[2], true); done(); }
+  };
 }

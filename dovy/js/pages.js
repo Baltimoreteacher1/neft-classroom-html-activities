@@ -72,7 +72,7 @@ export function gamePage(page, key, unlock) {
       const box = el("div", { class: "solved", role: "status" },
         el("h3", {}, how ? "Here is the solution" : last ? "Mission complete" : "Level cleared"),
         last ? el("p", {}, page.win) : null);
-      if (!last) box.append(button("Next level ▶", () => { play(i + 1); host.querySelector("h2").scrollIntoView(); }, { class: "primary" }));
+      if (!last) box.append(button("Next level ▶", () => { play(i + 1); const h = host.querySelector("h2"); h.tabIndex = -1; h.focus(); h.scrollIntoView(); }, { class: "primary" }));
       else {
         if (!expert) { save((d) => { d.solved[key] = true; }); unlock(); }
         if (!expert && page.expert) box.append(button("Try the expert level (optional)", () => play(0, true)));

@@ -13,7 +13,7 @@ export default {
   pages: [
     story(
       P("night", "The night before Passover. Most houses are hunting for chametz.", [["dovy", 110, "run", "focus"], ["noa", 300, "run", "focus"]],
-        [["noa", "Five cores wired into one homemade box. What could go wrong?"]], { shape: "wide", speed: true }),
+        [["noa", "The last core he took, wired into a homemade box. What could go wrong?"]], { shape: "wide", speed: true }),
       P("vault", "Ezra's workshop. The door has sealed itself.", [["ezra", 205, "cross", "sad"]],
         [["ezra", "Go ahead. Say you told me so."]], { shot: "low" }),
       P("vault", null, [["dovy", 205, "stand", "grin"]], [["dovy", "Later, maybe. Where is the override?"]], { shot: "close" }),
@@ -33,7 +33,7 @@ export default {
       P("vault", "Below: a three-floor drop. Above: one exit.", [["dovy", 110, "cross", "focus"], ["ezra", 300, "point", "wary"]],
         [["ezra", "Spare beams. Do not ask why I own them."]], { shape: "wide" }),
     ),
-    game("Cross the gap", "Three is a long way down. Build it right.",
+    game("Cross the gap", "Three floors is a long way down. Build it right.",
       [
         { game: "beams", span: 14, pillars: [6, 9], beams: [6, 3, 5, 4, 4, 2], hints: ["The pillar at 6 is your first target.", "After 9 you need exactly 5."] },
         { game: "beams", span: 21, pillars: [5, 8, 12, 18], beams: [5, 3, 4, 6, 3, 2, 7, 4], hints: ["Gaps between pillars: 5, 3, 4, 6, 3."] },
@@ -44,8 +44,10 @@ export default {
       ["Ask Mr. Gold to invite him.", "Gold is on the phone before you finish the sentence. To Ezra, then to Ruth.", "gold"],
     ]),
     story(
-      P("dining", "Seder night. Every gadget is off.", [["dovy", 60, "stand", "grin"], ["ezra", 170, "stand", "grin"], ["gold", 340, "stand", "grin"]],
-        [["ezra", "Why is this night different?"], ["dovy", "You are asking the question this year."]], { shape: "wide", props: [["table", 215, 250], ["matzah", 230, 194], ["cup", 275, 194]] }),
+      P("night", null, [["ezra", 205, "stand", "wow"]], [["ezra", "You are inviting me? After the trap? ...What time."]], { shot: "close", when: ["b6", "invite"] }),
+      P("night", null, [["gold", 205, "stand", "grin"]], [["gold", "Done. He is coming, and Ruth says bring horseradish."]], { shot: "close", when: ["b6", "gold"] }),
+      P("dining", "Seder night. Every gadget is off.", [["dovyHome", 60, "stand", "grin"], ["ezraHome", 170, "stand", "grin"], ["gold", 340, "stand", "grin"]],
+        [["ezraHome", "Why is this night different?"], ["dovyHome", "You are asking the question this year."]], { shape: "wide", props: [["table", 215, 250], ["matzah", 230, 194], ["cup", 275, 194]] }),
       P("desert", "Maggid. Leaving Egypt, as if you were there yourself.", [["dovy", 200, "run", "focus"]],
         [["dovy", "Freedom is not just getting out. It is who you bring."]], { sfx: "ONWARD!", speed: true }),
       P("dining", "Somewhere between the soup and dessert.", [["gold", 205, "stand", "sad"]],

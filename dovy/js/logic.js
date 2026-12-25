@@ -32,7 +32,8 @@ export function droneMove(m, s, cmd) {
     const nx = x + dx * hop;
     const ny = y + dy * hop;
     const at = `${nx},${ny}`;
-    const locked = m.doors.has(at) && keys.length < m.keys.length;
+    const over = jump ? `${x + dx},${y + dy}` : at;
+    const locked = keys.length < m.keys.length && (m.doors.has(at) || m.doors.has(over));
     if (nx < 0 || ny < 0 || nx >= m.cols || ny >= m.rows || m.walls.has(at) || locked)
       return { state: { x, y, keys, next }, path, bumped: locked ? "door" : "wall" };
     x = nx;
@@ -170,15 +171,3 @@ export function buildErrors(spec, cells) {
 /** Hanukkiah positions are numbered 1 (rightmost) to 8 (leftmost). */
 export const placeOrder = (night) => Array.from({ length: night }, (_, i) => i + 1);
 export const lightOrder = (night) => placeOrder(night).reverse();
-
-/** Stable shuffle so a puzzle looks the same every visit. */
-export function mix(list, seed) {
-  const out = [...list];
-  let n = seed * 9301 + 49297;
-  for (let i = out.length - 1; i > 0; i--) {
-    n = (n * 9301 + 49297) % 233280;
-    const j = Math.floor((n / 233280) * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}

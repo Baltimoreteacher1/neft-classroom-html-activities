@@ -12,6 +12,7 @@ const spoken = (c) => (c[0] === "J" ? `hop ${WORD[c[1]]}` : `${WORD[c[0]]} ${c.s
 
 export function drone(spec, host, done) {
   const m = readMap(spec.map);
+  const par = solveDrone(spec).length;
   let program = [];
   let times = 1;
   let stop = () => {};
@@ -46,9 +47,9 @@ export function drone(spec, host, done) {
   const list = () => {
     queue.replaceChildren(...Array.from({ length: spec.slots }, (_, i) =>
       el("li", { class: program[i] ? "block" : "" }, program[i]
-        ? button(label(program[i]), () => { program.splice(i, 1); reset(); }, { "aria-label": `Block ${i + 1}: ${spoken(program[i])}. Tap to remove.` })
+        ? button(label(program[i]), () => { program.splice(i, 1); reset(); (queue.querySelectorAll("button")[Math.min(i, program.length - 1)] || pad.querySelector("button")).focus(); }, { "aria-label": `Block ${i + 1}: ${spoken(program[i])}. Tap to remove.` })
         : "")));
-    tally.textContent = `${program.length} of ${spec.slots} blocks used`;
+    tally.textContent = `${program.length} of ${spec.slots} blocks used. Best known: ${par}.`;
   };
   const reset = () => { stop(); list(); draw(); say(""); };
   const add = (cmd) => {

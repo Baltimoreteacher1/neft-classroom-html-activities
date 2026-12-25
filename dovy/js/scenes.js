@@ -1,5 +1,5 @@
 // Backgrounds (400x260 panels, ground near y=230) and props.
-import { CHARACTERS, INK, line } from "./art.js";
+import { CAST, CHARACTERS, INK, line } from "./art.js";
 
 // Backdrops run from x -120 to 520 and y -90 to 260 so wide and splash panels have somewhere to go.
 const FULL = `x="-120" y="-90" width="640" height="350"`;
@@ -104,12 +104,6 @@ const at = (inner, x, y, s, flip) =>
   `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">${inner}</g>`;
 
 const VIEWS = { box: "0 0 400 260", wide: "-120 30 640 230", splash: "0 -80 400 340" };
-// Bubble strip colour per backdrop, so speech sits on the scene's own sky or wall.
-export const AIR = {
-  street: "#8fd4ff", beach: "#7fd0ff", library: "#f3dfc1", kitchen: "#d9f1ec", dining: "#33406e", yard: "#9bdcff",
-  shul: "#ffb37a", night: "#171f4d", palace: "#f1d7f0", desert: "#ffcf8a", sea: "#a8e0ff", hill: "#1f2a66", air: "#141a45", vault: "#141a30", hq: "#10162b",
-};
-
 const speed = () => `<g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85">${[[20, 120], [6, 160], [44, 196], [30, 76]]
   .map(([x, y]) => `<path d="M${x} ${y} h70"/>`).join("")}</g>`;
 
@@ -125,10 +119,12 @@ const HALFTONE = `<defs><pattern id="dots" width="8" height="8" patternUnits="us
 
 function actor([name, x, pose = "stand", mood = "focus", s = 0.74, y = 242, shade], shot) {
   let body = CHARACTERS[name](pose, mood);
+  const chin = CAST[name]?.kid ? 213 * 0.84 : 213;
+  if (shot && name === "turtle") return at(body, x - 40, 236, 2.6);
   if (pose === "fly") body = `<g transform="rotate(58 0 -140)">${body}</g>`;
   if (shade === "shadow") body = `<g style="filter:brightness(.12)">${body}</g>`;
   // close: head and shoulders fill the frame. low: looming, cut off below the knees.
-  if (shot === "close") return at(body, x, 222 + 213 * 3.4, 3.4);
+  if (shot === "close") return at(body, x, 222 + chin * 3.4, 3.4);
   if (shot === "low") return at(body, x, 340, 1.18);
   return at(body, x, y, s, x > 230 && pose === "point");
 }
@@ -145,5 +141,5 @@ export function drawPanel(panel, label) {
     : "";
   const front = (panel.front || []).map(([name, x, y, s = 1, arg]) => at(PROPS[name](arg), x, y, s)).join("");
   return `<svg viewBox="${VIEWS[panel.shape] || VIEWS.box}" role="img" aria-label="${label.replace(/"/g, "&quot;")}" preserveAspectRatio="xMidYMid meet">
-    ${SCENES[panel.bg]()}${HALFTONE}${shot ? rays() : ""}${panel.speed ? speed() : ""}${props}${actors}${front}${sfx}</svg>`;
+    ${panel.dark ? SCENES[panel.bg]().replaceAll("#ffd36a", "#1c1a33") : SCENES[panel.bg]()}${HALFTONE}${shot ? rays() : ""}${panel.speed ? speed() : ""}${props}${actors}${front}${sfx}</svg>`;
 }

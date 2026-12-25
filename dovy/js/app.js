@@ -17,6 +17,10 @@ function shelf() {
     BOOKS.map((b, i) => el("li", { class: cores.includes(b.id) ? "have" : "", style: `--core:${b.core}` }, i + 1)));
   const files = BOOKS.map((b, i) => {
     const page = pages[b.id] || 0;
+    if (i && !cores.includes(BOOKS[i - 1].id) && !page)
+      return el("li", {}, el("div", { class: "cover sealed" },
+        el("div", {}, el("span", { class: "num" }, `File ${i + 1} · ${b.theme}`), el("h2", {}, "Classified"),
+          el("p", {}, `Close File ${i} to unseal this one.`))));
     const status = cores.includes(b.id) ? "✔ Case closed" : page ? `In progress: page ${page + 1}` : "Unopened";
     return el("li", {}, el("a", { class: "cover", href: `#/book/${b.id}/${page}` },
       el("span", { html: drawPanel(b.cover, `Cover of ${b.title}`) }),
