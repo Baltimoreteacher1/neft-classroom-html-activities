@@ -37,6 +37,10 @@ const ENTRIES = [
   "engine/core/small-group-renderer.js",
   "scripts/generate-lesson-support-pages.mjs",
 ];
+// The family homework pages have their own generator. It draws `family*Es`
+// fields only for this gate: counting it for every key would let lesson Spanish
+// pass when no lesson surface can show it.
+const FAMILY_ENTRIES = ["scripts/generate-homework-html.mjs"];
 
 function moduleGraph(entries) {
   const seen = new Set();
@@ -111,11 +115,13 @@ test("every authored *Es field has a consumer in one of the renderers", () => {
   const keys = authoredEsKeys();
   const graph = moduleGraph(ENTRIES);
   const sources = graph.map((f) => fs.readFileSync(f, "utf8"));
+  const familySources = moduleGraph(FAMILY_ENTRIES).map((f) => fs.readFileSync(f, "utf8"));
 
   const orphans = [];
   for (const [key, count] of keys) {
     const re = new RegExp(`\\b${key}\\b`);
-    if (!sources.some((src) => re.test(src))) orphans.push(`${key} (${count} uses)`);
+    const readers = key.startsWith("family") ? [...sources, ...familySources] : sources;
+    if (!readers.some((src) => re.test(src))) orphans.push(`${key} (${count} uses)`);
   }
 
   assert.deepEqual(
