@@ -509,11 +509,16 @@ test("a later night on a finished lesson counts once the family solves the goal 
   const goal = w.hwGoalSnapshot().goal;
   const nights = () => JSON.parse(w.localStorage.getItem("hw_family_nights_v1"));
   const check = (i) => w.hwNoteSolved(w.document.getElementById(`problem_${i}`));
-  w.solve(goal);
+  // As on the page: a problem is marked solved by the check that notes it.
+  const solveAndCheck = (i) => {
+    w.document.getElementById(`problem_${i}`).classList.add("correct");
+    w.hwRenderGoal(true);
+    check(i);
+  };
+  for (let i = 0; i < goal - 1; i++) solveAndCheck(i);
   assert.equal(nights().length, 1, "drawing the meter records nothing");
-  for (let i = 0; i < goal - 1; i++) check(i);
   check(0);
   assert.equal(nights().length, 1, "short of the goal, and one problem checked twice is not two");
-  check(goal - 1);
+  solveAndCheck(goal - 1);
   assert.equal(nights().length, 2);
 });
