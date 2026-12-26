@@ -38,7 +38,7 @@ export function bar(segments, den, wholes = 1) {
     .join("")}</div>`;
 }
 
-function area(a, b) {
+export function area(a, b) {
   const [w, h] = [a, b].map((x) => Math.max(1, Math.ceil(x.n / x.d)));
   const S = 120;
   const [aw, bh] = [(a.n / a.d) * S, (b.n / b.d) * S];
@@ -76,6 +76,11 @@ export function model(a, op, b, t) {
   if (extra) groups.push([`g${full % 2}`, extra]);
   return both + labelled(extra ? t.groupsPart(bn, d, full, extra) : t.groupsFull(bn, d, full), bar(groups, d, wholes));
 }
+
+/** Rows of small squares: teal for the first amount, gold stripes for the second. */
+export const chips = (n, cls) => `<div class="chips">${`<span class="key ${cls}"></span>`.repeat(n)}</div>`;
+export const chipGroups = (a, b, k) =>
+  `<div class="groups" aria-hidden="true">${`<div class="group">${chips(a, "a")}${chips(b, "b")}</div>`.repeat(k)}</div>`;
 
 /** Number line with the operation drawn as jumps. For ÷ the line shows the jumps, since the answer counts them. */
 export function numberLine(a, op, b, t) {
