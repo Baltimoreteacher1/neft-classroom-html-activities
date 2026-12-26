@@ -5,7 +5,7 @@ import { RationalNumber } from "../math-fluency-lab/src/engine/RationalNumber.js
 import {
   checkAnswer,
   checkRatioCell,
-  explain,
+  conclude,
   GOALS,
   gcd,
   limitReason,
@@ -60,8 +60,7 @@ for (const a of all)
           `${a.n}/${a.d} ${op} ${b.n}/${b.d}`,
         );
       }
-      for (const t of [en, es])
-        for (const [h, s] of explain(a, op, b, t)) assert.ok(clean(h) && clean(s), s);
+      for (const t of [en, es]) assert.ok(conclude(a, op, b, t).every(clean));
       for (const g of GOALS) if (g.met(a, op, b)) goalHits[g.id] += 1;
       checked += 1;
     }
@@ -79,8 +78,21 @@ assert.deepEqual(rawResult({ n: 3, d: 4 }, "+", { n: 1, d: 6 }), { n: 11, d: 12 
 assert.equal(mixed({ n: 9, d: 2 }), "4 {1/2}");
 assert.equal(mixed({ n: -7, d: 12 }), "−{7/12}");
 assert.equal(mixed({ n: 6, d: 3 }), "2");
-assert.match(explain({ n: 1, d: 6 }, "−", { n: 3, d: 4 }, en)[2][1], /less than 0: −\{7\/12\}/);
-assert.match(explain({ n: 1, d: 2 }, "÷", { n: 0, d: 4 }, en)[2][1], /no answer/);
+assert.match(conclude({ n: 1, d: 6 }, "−", { n: 3, d: 4 }, en)[1], /less than 0: −\{7\/12\}/);
+assert.match(conclude({ n: 1, d: 2 }, "÷", { n: 0, d: 4 }, en)[1], /no answer/);
+// Rewriting is explained, and simplifying is not confused with writing a mixed number.
+const ending = (a, op, b) => conclude(a, op, b, en)[1];
+const [half, third] = [
+  { n: 1, d: 2 },
+  { n: 1, d: 3 },
+];
+assert.match(ending({ n: 2, d: 3 }, "×", half), /by 2: \{2\/6\} = \{1\/3\}\.$/);
+assert.match(
+  ending({ n: 5, d: 6 }, "+", half),
+  /by 2: \{8\/6\} = \{4\/3\}\. That is the same as 1 \{1\/3\}\.$/,
+);
+assert.match(ending(half, "+", half), /The answer is \{2\/2\}\. That is the same as 1\.$/);
+assert.match(ending(half, "+", third), /The answer is \{5\/6\}\.$/);
 assert.equal(limitReason({ n: 8, d: 4 }), "");
 for (const bad of [
   { n: 9, d: 4 },
@@ -105,6 +117,9 @@ assert.deepEqual(tip(sum, 5, 6), { ok: true, tip: "" });
 assert.match(tip(sum, 10, 12).tip, /also write/);
 assert.match(tip(sum, 2, 5).tip, /different sizes/);
 assert.match(tip(sum, 2, 6).tip, /top numbers too/);
+assert.match(tip(sum, 4, 6).tip, /pieces are right.*3 \+ 2/);
+assert.match(tip({ ...sum, op: "×" }, 3, 6).tip, /bottom number is right/);
+assert.match(tip({ ...sum, op: "×" }, 1, 5).tip, /top number is right/);
 assert.match(tip(sum, 5, 0).tip, /cannot be 0/);
 assert.match(tip({ ...sum, op: "÷" }, 1, 6).tip, /how many groups/);
 assert.match(tip({ ...sum, op: "÷" }, 2, 3).tip, /Check the order/);
@@ -166,7 +181,14 @@ for (const a of all.filter((x) => x.n % 3 === 1))
       for (const t of [en, es]) sound(walkFraction(a, op, b, t));
       const raw = rawResult(a, op, b);
       if (!raw) continue;
-      const final = walkFraction(a, op, b, en).at(-2).answer;
+      const scenes = walkFraction(a, op, b, en);
+      const over = op === "÷" && raw.n % raw.d;
+      // Dividing with pieces left over asks what part of a group they are.
+      if (over)
+        assert.ok(
+          scenes.at(-2).answer === raw.d && scenes.at(-2).fact.includes(`{${over}/${raw.d}}`),
+        );
+      const final = scenes.at(over ? -3 : -2).answer;
       assert.equal(final, op === "÷" ? Math.floor(raw.n / raw.d) : Math.abs(raw.n));
     }
 for (const d of WALL)
