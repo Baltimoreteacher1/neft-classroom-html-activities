@@ -56,6 +56,17 @@ const SKIP_DIRS = new Set([
   // next run marks them reachable. Observed live — 24 findings became 7 on a
   // re-run with nothing else changed. An audit must not launder its own results.
   "reports",
+  // Test fixtures are SUPPOSED to be unreachable. tools/fixtures/browser-gates
+  // holds deliberately-broken pages — axe-violation.html, console-error.html,
+  // empty.html — that tools/lib/gate-test-kit.mjs drives to prove the browser
+  // gates actually fail when they should. Nothing links them because nothing
+  // should; a student reaching console-error.html would be the bug.
+  //
+  // They were 9 of 31 findings on 2026-12-26, so nearly a third of this
+  // report was noise. An audit that cries wolf gets skimmed, and then the
+  // real orphan in the list goes unread — which is the whole failure mode
+  // this tool was written to catch, turned on the tool itself.
+  "fixtures",
 ]);
 
 /* Pages that are reachable without being linked, by contract. */
