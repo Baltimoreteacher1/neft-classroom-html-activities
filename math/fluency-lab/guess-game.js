@@ -23,7 +23,7 @@ const X0 = 10;
 const WIDTH = 380;
 const px = (n) => `${Math.round(n * 100) / 100}px`;
 
-export function playGuess(host, { grade, calm, finish }) {
+export function playGuess(host, { grade, calm, finish, onAnswer = () => {} }) {
   const max = maxFor(grade);
   const par = parFor(max);
   const total = calm ? 2 : ROUNDS;
@@ -134,6 +134,7 @@ export function playGuess(host, { grade, calm, finish }) {
       hinted = null;
       if (verdict === "found") {
         solved = true;
+        onAnswer(true);
         const label = round + 1 >= total ? t("See results") : t("Next round");
         note = t(
           "You found it in {n} guesses! Halving the choices each time finds any number in {par} or fewer.",

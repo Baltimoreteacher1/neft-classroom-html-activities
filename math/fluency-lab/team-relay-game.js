@@ -30,7 +30,7 @@ const CHECK_LABEL = () => ({
   unchecked: t("Read it and solve it yourself before approving."),
 });
 
-export function playTeamRelay(host, { grade, stop, calm, finish }) {
+export function playTeamRelay(host, { grade, stop, calm, finish, onAnswer = () => {} }) {
   let studentDeck = loadDeck();
   const perTeam = calm ? 3 : 4;
   let teams = 0;
@@ -170,6 +170,7 @@ export function playTeamRelay(host, { grade, stop, calm, finish }) {
     const nextLabel = turn + 1 >= deck.length ? t("See results") : t("Next team");
     if (validateAnswer(typed, card)) {
       solved = true;
+      onAnswer(true);
       if (tries === 0) {
         points[teamForTurn(turn, teams)] += 1;
         firstTry += 1;

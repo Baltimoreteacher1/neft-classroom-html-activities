@@ -11,9 +11,13 @@ const node = (tag, className, value) => {
 };
 const fmt = (number) => Number(number.toFixed(4)).toString();
 const action = (label, className, handler) => { const b = node("button", className, label); b.type = "button"; b.addEventListener("click", handler); return b; };
-const header = (title, detail, onExit) => {
+const header = (title, detail) => {
   const bar = node("div", "gm-bar");
-  bar.append(action(t("← Games"), "tr-back", onExit), node("b", "", title), node("span", "", detail));
+  // games.js handles data-gm-menu: it stops the game and returns to the Game Room, with no result screen.
+  const back = node("button", "tr-back", t("← Games"));
+  back.type = "button";
+  back.dataset.gmMenu = "";
+  bar.append(back, node("b", "", title), node("span", "", detail));
   return bar;
 };
 
@@ -175,7 +179,7 @@ export function playStrategyMatch(container, { grade, stop, finish, onEvidence =
   const summary = () => ({ game: "strategymatch", stars: state.misses === 0 ? 3 : state.misses < 3 ? 2 : 1, missed: [], line: t("You matched {n} strategies with visual models.", { n: pairs.length }) });
   const render = (message = "", fb = null) => {
     const screen = node("section", "gm-play gm-strategy-match");
-    screen.append(header(t("Strategy Match"), t("{n} of {total} matches", { n: state.matched.size, total: pairs.length }), () => finish({ game: "strategymatch", stars: 0, missed: [], line: t("You can return to strategy match anytime.") })));
+    screen.append(header(t("Strategy Match"), t("{n} of {total} matches", { n: state.matched.size, total: pairs.length })));
     screen.append(node("p", "gm-ask", t("Match each expression with a visual model that shows the same quantities. There is no timer.")));
     const grid = node("div", "gm-match-grid"); grid.setAttribute("role", "group"); grid.setAttribute("aria-label", t("Expression and model match cards"));
     for (const [index, card] of deck.entries()) {
@@ -239,7 +243,7 @@ export function playTargetHive(container, { grade, stop, finish, onEvidence = ()
   };
   const render = (message, fb = null) => {
     const screen = node("section", "gm-play gm-target-hive");
-    screen.append(header(t("Target Number Hive"), t("Target {n} of {total}", { n: state.round + 1, total }), () => finish({ game: "targethive", stars: 0, missed: [], line: t("You can return to the hive anytime.") })));
+    screen.append(header(t("Target Number Hive"), t("Target {n} of {total}", { n: state.round + 1, total })));
     screen.append(node("p", "gm-ask", t("Use the number tiles and operations to build an expression for the target. Find two different ways. Take your time.")));
     const targetCard = node("div", "gm-hive-target"); targetCard.append(node("span", "", t("Target")), node("strong", "", fmt(target))); screen.append(targetCard);
     const row = node("div", "gm-hive-tiles"); row.setAttribute("role", "group"); row.setAttribute("aria-label", t("Available number tiles"));
@@ -287,7 +291,7 @@ export function playPersonalGhost(container, { grade, stop, finish, onEvidence =
   const complete = () => { if (closed) return; closed = true; const elapsed = Math.max(1, Math.round((Date.now() - started) / 1000)); const score = personalGhostScore(correct, attempted, elapsed); if (score > previous) { records[key] = { score, accuracy: attempted ? Math.round(correct / attempted * 100) : 0 }; writeLocal(storageKey, records); } finish({ game: "ghostsprint", stars: correct >= Math.ceil(Math.max(1, attempted) * .8) ? 3 : correct ? 2 : 1, missed: [], line: t("{correct} correct of {attempted} tries · accuracy-adjusted pace {score} · your previous best {best}", { correct, attempted, score, best: Math.max(score, previous) }) }); };
   const start = () => { items = Array.from({ length: 10 }, () => gameProblem(grade, stop)); at = 0; correct = 0; attempted = 0; hinted = false; hadMiss = false; settled = false; started = Date.now(); render(""); };
   const init = () => {
-    const screen = node("section", "gm-play gm-ghost-sprint"); screen.append(header(t("Personal Ghost Sprint"), t("Choose a calm run"), () => finish({ game: "ghostsprint", stars: 0, missed: [], line: t("You can return to this game anytime.") })), node("p", "gm-ask", t("Your ghost uses only your earlier accuracy-adjusted pace. There is no class leaderboard.")));
+    const screen = node("section", "gm-play gm-ghost-sprint"); screen.append(header(t("Personal Ghost Sprint"), t("Choose a calm run")), node("p", "gm-ask", t("Your ghost uses only your earlier accuracy-adjusted pace. There is no class leaderboard.")));
     const status = node("p", "gm-note", t("Your pace stays on this device only.")); status.setAttribute("role", "status");
     screen.append(node("p", "gm-note", t("10 cards · untimed")), action(t("Start my run"), "tr-go", start), status); container.replaceChildren(screen);
   };
@@ -323,7 +327,7 @@ export function playFactorFractionPath(container, { grade, stop, finish, onEvide
   const advance = () => { if (!settled) return; at += 1; hinted = false; missed = false; settled = false; render(""); };
   const render = (message, fb = null) => {
     if (at >= total) { finish({ game: "factorfractionpath", stars: first === total ? 3 : first >= 3 ? 2 : 1, missed: [], line: t("You built {n} bridges at your own pace.", { n: total }) }); return; }
-    const item = items[at]; const built = at + (settled ? 1 : 0); const screen = node("section", "gm-play gm-path-builder"); screen.append(header(t("Factor & Fraction Path Builder"), t("Bridge {a} of {b}", { a: at + 1, b: total }), () => finish({ game: "factorfractionpath", stars: 0, missed: [], line: t("You can return to this path anytime.") })));
+    const item = items[at]; const built = at + (settled ? 1 : 0); const screen = node("section", "gm-play gm-path-builder"); screen.append(header(t("Factor & Fraction Path Builder"), t("Bridge {a} of {b}", { a: at + 1, b: total })));
     const map = node("div", "gm-path-map"); map.setAttribute("role", "img"); map.setAttribute("aria-label", t("A calm path with {n} bridges; {done} are built", { n: total, done: built }));
     for (let i = 0; i < total; i += 1) { if (i) map.append(node("span", "gm-path-arrow", "→")); map.append(node("span", "gm-path-step " + (i < built ? "built" : i === built ? "current" : ""), i < built ? "✓" : i + 1)); }
     screen.append(map, node("p", "gm-ask", t("Solve to place the next bridge. There is no timer and you can ask for a hint at any time.")), node("p", "gm-q", item.question));
