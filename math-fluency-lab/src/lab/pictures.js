@@ -56,6 +56,14 @@ export function area(a, b) {
     <g fill="none" stroke="#17324d" stroke-width="3">${wholes}</g></svg>`;
 }
 
+/** Units split into groups, numbered while there is room. */
+export function groupsBar(an, bn, d, wholes) {
+  const full = Math.floor(an / bn);
+  const groups = range(full).map((i) => [`g${i % 2}`, bn, full <= 12 ? i + 1 : ""]);
+  if (an % bn) groups.push([`g${full % 2}`, an % bn]);
+  return bar(groups, d, wholes);
+}
+
 export function model(a, op, b, t) {
   const { rich } = makeFrac(t);
   const labelled = (text, picture) => `<div><p class="bar-label">${rich(text)}</p>${picture}</div>`;
@@ -72,9 +80,7 @@ export function model(a, op, b, t) {
   if (!bn) return both;
   const full = Math.floor(an / bn);
   const extra = an - full * bn;
-  const groups = range(full).map((i) => [`g${i % 2}`, bn, full <= 12 ? i + 1 : ""]);
-  if (extra) groups.push([`g${full % 2}`, extra]);
-  return both + labelled(extra ? t.groupsPart(bn, d, full, extra) : t.groupsFull(bn, d, full), bar(groups, d, wholes));
+  return both + labelled(extra ? t.groupsPart(bn, d, full, extra) : t.groupsFull(bn, d, full), groupsBar(an, bn, d, wholes));
 }
 
 /** Rows of small squares: teal for the first amount, gold stripes for the second. */
@@ -82,10 +88,11 @@ export const chips = (n, cls) => `<div class="chips">${`<span class="key ${cls}"
 export const chipGroups = (a, b, k) =>
   `<div class="groups" aria-hidden="true">${`<div class="group">${chips(a, "a")}${chips(b, "b")}</div>`.repeat(k)}</div>`;
 
-/** Number line with the operation drawn as jumps. For ÷ the line shows the jumps, since the answer counts them. */
+/** Number line with the operation drawn as jumps. a × b is a of b, so × starts from b. For ÷ the line shows the jumps, since the answer counts them. */
 export function numberLine(a, op, b, t) {
   const { rich, value } = makeFrac(t);
-  const [x, y] = [a.n / a.d, b.n / b.d];
+  const from = op === "×" ? b : a;
+  const [x, y] = [from.n / from.d, b.n / b.d];
   const ans = solve(a, op, b);
   const end = ans && op !== "÷" ? ans.n / ans.d : x;
   const lo = Math.min(0, Math.floor(end));
@@ -110,11 +117,11 @@ export function numberLine(a, op, b, t) {
     .map((i) => `<span class="n" style="left:${pct(i / (hi - lo))}">${lo + i < 0 ? `−${-(lo + i)}` : lo + i}</span>`)
     .join("");
   const mark = (v, cls, html) => `<span class="m ${cls}" style="left:${pct(at(v))}">${html}</span>`;
-  const caption = { "+": t.lineAdd, "−": t.lineSub, "×": y >= 1 ? t.lineMulMore : t.lineMul, "÷": t.lineDiv }[op](a, b);
+  const caption = { "+": t.lineAdd, "−": t.lineSub, "×": a.n >= a.d ? t.lineMulMore : t.lineMul, "÷": t.lineDiv }[op](a, b);
   const answer = ans && op !== "÷" ? mark(end, "ans", value(ans)) : "";
   const tail = op === "÷" && ans ? ` ${rich(mixed(rawResult(a, op, b)))}` : "";
   return `<div><p class="bar-label">${rich(caption)}${tail && ` <strong>${t.answer}:${tail}</strong>`}</p><div class="line" aria-hidden="true">
-    <svg viewBox="0 0 ${W} 100" preserveAspectRatio="none">${arcs}</svg><div class="axis">${ticks}${wholes}${mark(x, "", rich(`{${a.n}/${a.d}}`))}${answer}</div></div></div>`;
+    <svg viewBox="0 0 ${W} 100" preserveAspectRatio="none">${arcs}</svg><div class="axis">${ticks}${wholes}${mark(x, "", rich(`{${from.n}/${from.d}}`))}${answer}</div></div></div>`;
 }
 
 /** Graph of a ratio table: every finished column is a point; the line appears when all are done. */
