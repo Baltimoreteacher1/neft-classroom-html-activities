@@ -2720,6 +2720,7 @@
             <span class="chip">Target unchanged</span>
             <a
               class="chip chip-link"
+              data-padlet
               href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
               target="_blank"
               rel="noopener noreferrer"
@@ -2916,7 +2917,8 @@
               <a class="btn primary" href="#menu" data-open-page="menu">Choose your group</a>
               <a
                 class="btn secondary"
-                href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
+                data-padlet
+              href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
                 target="_blank"
                 rel="noopener noreferrer"
                 >Open Padlet ↗</a
@@ -3158,6 +3160,7 @@
             <button class="btn primary" type="button" data-copy-post="1">Copy gallery post</button>
             <a
               class="btn secondary"
+              data-padlet
               href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
               target="_blank"
               rel="noopener noreferrer"
@@ -3281,6 +3284,7 @@
             <button class="btn primary" type="button" data-copy-post="2">Copy gallery post</button>
             <a
               class="btn secondary"
+              data-padlet
               href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
               target="_blank"
               rel="noopener noreferrer"
@@ -3403,6 +3407,7 @@
             <button class="btn primary" type="button" data-copy-post="3">Copy gallery post</button>
             <a
               class="btn secondary"
+              data-padlet
               href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
               target="_blank"
               rel="noopener noreferrer"
@@ -3527,6 +3532,7 @@
             <button class="btn primary" type="button" data-copy-post="4">Copy gallery post</button>
             <a
               class="btn secondary"
+              data-padlet
               href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
               target="_blank"
               rel="noopener noreferrer"
@@ -3651,6 +3657,7 @@
             <button class="btn primary" type="button" data-copy-post="5">Copy gallery post</button>
             <a
               class="btn secondary"
+              data-padlet
               href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
               target="_blank"
               rel="noopener noreferrer"
@@ -3774,6 +3781,7 @@
             <button class="btn primary" type="button" data-copy-post="6">Copy gallery post</button>
             <a
               class="btn secondary"
+              data-padlet
               href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
               target="_blank"
               rel="noopener noreferrer"
@@ -3803,7 +3811,8 @@
           </div>
           <a
             class="btn primary"
-            href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
+            data-padlet
+              href="https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi"
             target="_blank"
             rel="noopener noreferrer"
             >Open Padlet ↗</a
@@ -3840,6 +3849,39 @@
 
     <script>
       document.documentElement.classList.add("js");
+
+      /* The Padlet board is per-cohort. Change DEFAULT_PADLET to move every
+         link on the page, or pass ?padlet=<board url> to point one session at
+         its own board without editing the file. Only https padlet.com URLs are
+         accepted; anything else falls back to the default, so a crafted
+         ?padlet= cannot turn these links into a javascript: or off-site
+         destination. */
+      const DEFAULT_PADLET =
+        "https://padlet.com/jdneft/fix-it-gallery-and-peer-showcase-q0xnwh8svcnlcfyi";
+
+      function resolvePadletUrl() {
+        const requested = new URLSearchParams(location.search).get("padlet");
+        if (!requested) return DEFAULT_PADLET;
+        try {
+          const url = new URL(requested, location.href);
+          const host = url.hostname.toLowerCase();
+          if (
+            url.protocol === "https:" &&
+            (host === "padlet.com" || host.endsWith(".padlet.com"))
+          ) {
+            return url.href;
+          }
+        } catch (error) {
+          /* Unparseable - fall through to the default. */
+        }
+        return DEFAULT_PADLET;
+      }
+
+      const PADLET_URL = resolvePadletUrl();
+
+      for (const link of document.querySelectorAll("[data-padlet]")) {
+        link.setAttribute("href", PADLET_URL);
+      }
 
       const GROUPS = [
         {
@@ -5064,6 +5106,10 @@ Group ${group.id} — ${group.short}; Fix-It; Rigor Preserved; ${osamrLabel}`;
       function buildPadletQr() {
         const callout = $("#gallery .padlet-callout");
         if (!callout || $(".qr-wrap", callout)) return;
+        // PADLET_QR is a baked image of DEFAULT_PADLET. When the session is
+        // pointed at another board the code no longer matches the links, and a
+        // QR that silently opens the wrong gallery is worse than no QR.
+        if (PADLET_URL !== DEFAULT_PADLET) return;
         const wrap = document.createElement("div");
         wrap.className = "qr-wrap";
         wrap.innerHTML = `
