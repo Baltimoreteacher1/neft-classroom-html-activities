@@ -21,6 +21,7 @@ import {
   wallMatches,
 } from "../math-fluency-lab/src/lab/lab-math.js";
 import { TEXT } from "../math-fluency-lab/src/lab/text.js";
+import { TRY, walkFraction, walkRatio, whyEqual } from "../math-fluency-lab/src/lab/walk.js";
 
 const { en, es } = TEXT;
 const clean = (s) =>
@@ -78,7 +79,7 @@ assert.deepEqual(rawResult({ n: 3, d: 4 }, "+", { n: 1, d: 6 }), { n: 11, d: 12 
 assert.equal(mixed({ n: 9, d: 2 }), "4 {1/2}");
 assert.equal(mixed({ n: -7, d: 12 }), "−{7/12}");
 assert.equal(mixed({ n: 6, d: 3 }), "2");
-assert.match(explain({ n: 1, d: 6 }, "−", { n: 3, d: 4 }, en)[2][1], /below zero: −\{7\/12\}/);
+assert.match(explain({ n: 1, d: 6 }, "−", { n: 3, d: 4 }, en)[2][1], /less than 0: −\{7\/12\}/);
 assert.match(explain({ n: 1, d: 2 }, "÷", { n: 0, d: 4 }, en)[2][1], /no answer/);
 assert.equal(limitReason({ n: 8, d: 4 }), "");
 for (const bad of [
@@ -101,9 +102,9 @@ for (const d of WALL)
 const sum = { a: { n: 1, d: 2 }, op: "+", b: { n: 1, d: 3 } };
 const tip = (p, n, d) => checkAnswer(p, { n, d }, en);
 assert.deepEqual(tip(sum, 5, 6), { ok: true, tip: "" });
-assert.match(tip(sum, 10, 12).tip, /simplest form/);
-assert.match(tip(sum, 2, 5).tip, /tops and the bottoms/);
-assert.match(tip(sum, 2, 6).tip, /rename each numerator/);
+assert.match(tip(sum, 10, 12).tip, /also write/);
+assert.match(tip(sum, 2, 5).tip, /different sizes/);
+assert.match(tip(sum, 2, 6).tip, /top numbers too/);
 assert.match(tip(sum, 5, 0).tip, /cannot be 0/);
 assert.match(tip({ ...sum, op: "÷" }, 1, 6).tip, /how many groups/);
 assert.match(tip({ ...sum, op: "÷" }, 2, 3).tip, /Check the order/);
@@ -149,6 +150,34 @@ for (const kind of [...OPS, "mix"])
       }
     }
 
+// Interactive explanations: every question has a whole-number answer that agrees with the engine, and clean words.
+const plain = (s) => clean(s.replace(/<[^>]+>/g, " "));
+const sound = (scenes) => {
+  assert.ok(clean(scenes.at(-1).end) && !scenes.at(-1).ask);
+  for (const s of scenes) assert.ok(clean(s.title) && plain(s.picture));
+  for (const s of scenes.slice(0, -1)) {
+    assert.ok(Number.isInteger(s.answer) && s.answer >= 0 && clean(s.ask) && clean(s.fact), s.ask);
+    for (const v of [null, 0, s.answer * 2, 999]) assert.ok(clean(s.hint(v)));
+  }
+};
+for (const a of all.filter((x) => x.n % 3 === 1))
+  for (const b of all.filter((x) => x.n % 2 === 0))
+    for (const op of OPS) {
+      for (const t of [en, es]) sound(walkFraction(a, op, b, t));
+      const raw = rawResult(a, op, b);
+      if (!raw) continue;
+      const final = walkFraction(a, op, b, en).at(-2).answer;
+      assert.equal(final, op === "÷" ? Math.floor(raw.n / raw.d) : Math.abs(raw.n));
+    }
+for (const d of WALL)
+  for (let n = 1; n <= d; n += 1)
+    for (const m of wallMatches({ n, d }))
+      for (const t of [en, es]) assert.ok(clean(whyEqual({ n, d }, m, t)));
+for (const [low, high, start, show] of Object.values(TRY)) {
+  assert.ok(low <= start && start <= high);
+  for (let v = low; v <= high; v += 1) for (const t of [en, es]) assert.ok(show(v, t).every(clean));
+}
+
 for (let i = 0; i < 2000; i += 1) {
   const table = makeTable(i % RATIOS.length, rand);
   assert.ok(validTable(table));
@@ -160,6 +189,9 @@ for (let i = 0; i < 2000; i += 1) {
       const additive = checkRatioCell(table, r, c, base[r] + base[1 - r] * (table.times[c] - 1), t);
       assert.ok(additive.additive && clean(additive.tip));
       assert.ok(clean(checkRatioCell(table, r, c, 999, t).tip));
+      const walk = walkRatio(table, c, t);
+      sound(walk);
+      assert.equal(walk[1].answer, base[r] * table.times[c]);
     }
   }
 }
