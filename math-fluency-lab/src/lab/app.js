@@ -1,7 +1,7 @@
 import {
   checkAnswer, checkRatioCell, GOALS, limitReason, makeSet, makeTable, mixed, OPS, RATIOS, rawResult, solve, validTable, WALL, wallMatches,
 } from "./lab-math.js";
-import { graph, makeFrac, model, numberLine } from "./pictures.js";
+import { bar, chipGroups, graph, makeFrac, model, numberLine } from "./pictures.js";
 import { TEXT } from "./text.js";
 import { TRY, walkFraction, walkRatio, whyEqual } from "./walk.js";
 
@@ -128,6 +128,16 @@ function openWalk(id, scenes, opener) {
   draw();
 }
 
+/** Redraws a picture so pieces that were already there slide to their new size. */
+function redraw(el, html) {
+  const old = [...el.querySelectorAll(".whole i")].map((x) => [x.className, x.style.cssText]);
+  el.innerHTML = html;
+  const moved = [...el.querySelectorAll(".whole i")].map((x, i) => [x, x.style.cssText, old[i]]).filter(([x, , was]) => was?.[0] === x.className);
+  for (const [x, , was] of moved) x.style.cssText = was[1];
+  el.getBoundingClientRect();
+  for (const [x, now] of moved) x.style.cssText = now;
+}
+
 /* ---------- Fraction wall ---------- */
 function drawWall() {
   const { n, d } = state.wall;
@@ -207,7 +217,8 @@ function drawExplore() {
   $("answer").innerHTML = ans
     ? value(ans) + (Math.abs(ans.n) > ans.d && ans.d > 1 ? `<span>= ${rich(mixed(rawResult(a, op, b)))}</span>` : "")
     : t.noAnswer;
-  $("model").innerHTML = (state.view === "line" ? numberLine : model)(a, op, b, t);
+  $("bench").dataset.sign = op;
+  redraw($("model"), (state.view === "line" ? numberLine : model)(a, op, b, t));
   drawGoal();
 }
 function drawGoal() {
@@ -305,6 +316,12 @@ function drawPractice() {
     return;
   }
   $("question").innerHTML = `${rich(problemText(p.queue[at]))} =`;
+  // First the two fractions as they are. Once solved: the picture that shows why.
+  const { a, op, b } = p.queue[at];
+  $("proof").innerHTML = p.done
+    ? model(a, op, b, t)
+    : [[a, "a"], [b, "b"]].map(([x, cls]) => `<div><p class="bar-label">${frac(x.n, x.d)}</p>${bar([[cls, x.n]], x.d, Math.max(1, Math.ceil(x.n / x.d)))}</div>`).join("");
+  $("problem").classList.toggle("solved", p.done);
   $("check").hidden = p.done;
   $("skip-one").hidden = p.done || at === size - 1;
   $("next").hidden = !p.done;
@@ -390,6 +407,8 @@ function drawGraph() {
   const names = t.stories[story].slice(1);
   const done = state.right.every(Boolean);
   const label = t.graph(names[0], names[1], points.map((p) => `(${p})`).join(" "));
+  const most = Math.max(...times.filter((_, c) => state.right[c]));
+  $("batches").innerHTML = chipGroups(...RATIOS[story], most);
   $("graph").innerHTML = graph(points, RATIOS[story].map((v) => v * times[3]), done, names, label);
 }
 function drawRatio() {
@@ -398,7 +417,7 @@ function drawRatio() {
   $("story").textContent = title;
   const rows = [0, 1].map(
     (r) =>
-      `<tr><th scope="row">${names[r]}</th>${times
+      `<tr><th scope="row"><span class="key ${"ab"[r]}"></span>${names[r]}</th>${times
         .map((_, c) =>
           c && blank[c] === r
             ? `<td class="${state.right[c] ? "ok" : ""}"><input id="cell-${c}" inputmode="numeric" autocomplete="off" maxlength="4" value="${state.cells[c]}" aria-label="${t.cell(names[r], names[1 - r], ratioValue(1 - r, c))}"></td>`
