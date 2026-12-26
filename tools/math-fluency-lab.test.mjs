@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+/** Math Fluency Lab page (/math-fluency-lab/): every fraction it can draw, its words, feedback, goals and ratio tables. */
+import assert from "node:assert/strict";
+import { RationalNumber } from "../math-fluency-lab/src/engine/RationalNumber.js";
+import {
+  checkAnswer,
+  checkRatioCell,
+  explain,
+  GOALS,
+  gcd,
+  limitReason,
+  makeSet,
+  makeTable,
+  mixed,
+  OPS,
+  RATIOS,
+  rawResult,
+  solve,
+  validTable,
+  WALL,
+  wallMatches,
+} from "../math-fluency-lab/src/lab/lab-math.js";
+import { TEXT } from "../math-fluency-lab/src/lab/text.js";
+
+const { en, es } = TEXT;
+const clean = (s) =>
+  typeof s === "string" && s.length > 0 && !/NaN|undefined|null|Infinity|\[object/.test(s);
+
+// Both languages have the same keys, kinds and lengths.
+const shape = (x) =>
+  Array.isArray(x)
+    ? x.map(shape)
+    : typeof x === "object"
+      ? Object.fromEntries(
+          Object.keys(x)
+            .sort()
+            .map((k) => [k, shape(x[k])]),
+        )
+      : typeof x;
+assert.deepEqual(shape(es), shape(en));
+assert.equal(en.stories.length, RATIOS.length);
+
+const all = [];
+for (let d = 2; d <= 12; d += 1) for (let n = 0; n <= 2 * d; n += 1) all.push({ n, d });
+
+// Every pair and operation agrees with the independent BigInt engine, and is explained in both languages.
+const METHOD = { "+": "add", "−": "sub", "×": "mul", "÷": "div" };
+const goalHits = Object.fromEntries(GOALS.map((g) => [g.id, 0]));
+let checked = 0;
+for (const a of all)
+  for (const b of all)
+    for (const op of OPS) {
+      const got = solve(a, op, b);
+      if (op === "÷" && b.n === 0) assert.equal(got, null);
+      else {
+        const want = new RationalNumber(a.n, a.d)[METHOD[op]](new RationalNumber(b.n, b.d));
+        assert.ok(
+          BigInt(got.n) === want.n && BigInt(got.d) === want.d,
+          `${a.n}/${a.d} ${op} ${b.n}/${b.d}`,
+        );
+      }
+      for (const t of [en, es])
+        for (const [h, s] of explain(a, op, b, t)) assert.ok(clean(h) && clean(s), s);
+      for (const g of GOALS) if (g.met(a, op, b)) goalHits[g.id] += 1;
+      checked += 1;
+    }
+assert.ok(checked > 100000);
+for (const g of GOALS) {
+  assert.ok(goalHits[g.id] > 0, `goal ${g.id} can be reached`);
+  assert.ok(
+    !g.met({ n: 3, d: 4 }, "+", { n: 1, d: 6 }),
+    `goal ${g.id} is not already met at the start`,
+  );
+  assert.ok(en.goals[g.id] && es.goals[g.id]);
+}
+
+assert.deepEqual(rawResult({ n: 3, d: 4 }, "+", { n: 1, d: 6 }), { n: 11, d: 12 });
+assert.equal(mixed({ n: 9, d: 2 }), "4 {1/2}");
+assert.equal(mixed({ n: -7, d: 12 }), "−{7/12}");
+assert.equal(mixed({ n: 6, d: 3 }), "2");
+assert.match(explain({ n: 1, d: 6 }, "−", { n: 3, d: 4 }, en)[2][1], /below zero: −\{7\/12\}/);
+assert.match(explain({ n: 1, d: 2 }, "÷", { n: 0, d: 4 }, en)[2][1], /no answer/);
+assert.equal(limitReason({ n: 8, d: 4 }), "");
+for (const bad of [
+  { n: 9, d: 4 },
+  { n: -1, d: 4 },
+  { n: 1, d: 1 },
+  { n: 1, d: 13 },
+])
+  assert.ok(clean(en[limitReason(bad)]) && clean(es[limitReason(bad)]));
+
+assert.deepEqual(
+  wallMatches({ n: 1, d: 2 }).map((x) => `${x.n}/${x.d}`),
+  ["1/2", "2/4", "3/6", "4/8", "5/10", "6/12"],
+);
+for (const d of WALL)
+  for (let n = 1; n <= d; n += 1)
+    for (const m of wallMatches({ n, d })) assert.equal(m.n * d, n * m.d);
+
+// Feedback: right answers in any form, and each known mix-up is named.
+const sum = { a: { n: 1, d: 2 }, op: "+", b: { n: 1, d: 3 } };
+const tip = (p, n, d) => checkAnswer(p, { n, d }, en);
+assert.deepEqual(tip(sum, 5, 6), { ok: true, tip: "" });
+assert.match(tip(sum, 10, 12).tip, /simplest form/);
+assert.match(tip(sum, 2, 5).tip, /tops and the bottoms/);
+assert.match(tip(sum, 2, 6).tip, /rename each numerator/);
+assert.match(tip(sum, 5, 0).tip, /cannot be 0/);
+assert.match(tip({ ...sum, op: "÷" }, 1, 6).tip, /how many groups/);
+assert.match(tip({ ...sum, op: "÷" }, 2, 3).tip, /Check the order/);
+assert.match(tip({ ...sum, op: "×" }, 5, 6).tip, /That is .* \+ /);
+
+// Generated sets: right level, simplified, unlike denominators, above zero, no repeats.
+let seed = 7;
+const rand = () => {
+  seed = (seed * 48271) % 2147483647;
+  return seed / 2147483647;
+};
+for (const kind of [...OPS, "mix"])
+  for (const level of [1, 2, 3])
+    for (let i = 0; i < 60; i += 1) {
+      const set = makeSet(kind, level, 8, rand);
+      assert.equal(new Set(set.map((p) => JSON.stringify(p))).size, 8);
+      for (const p of set) {
+        const { a, op, b } = p;
+        assert.ok(
+          a.d !== b.d &&
+            gcd(a.n, a.d) === 1 &&
+            gcd(b.n, b.d) === 1 &&
+            !limitReason(a) &&
+            !limitReason(b),
+        );
+        const related = a.d % b.d === 0 || b.d % a.d === 0;
+        if (level < 3) assert.ok(related === (level === 1) && a.n < a.d && b.n < b.d);
+        else assert.ok(a.n > a.d || b.n > b.d);
+        const ans = solve(a, op, b);
+        assert.ok(ans.n > 0);
+        for (const t of [en, es]) {
+          assert.ok(checkAnswer(p, ans, t).ok);
+          for (const [n, d] of [
+            [a.n + b.n, a.d + b.d],
+            [a.n * b.n, a.d * b.d],
+            [ans.d, ans.n],
+            [97, 89],
+          ]) {
+            const r = checkAnswer(p, { n, d }, t);
+            assert.ok(r.ok || clean(r.tip));
+          }
+        }
+      }
+    }
+
+for (let i = 0; i < 2000; i += 1) {
+  const table = makeTable(i % RATIOS.length, rand);
+  assert.ok(validTable(table));
+  const base = RATIOS[table.story];
+  for (const c of [1, 2, 3]) {
+    const r = table.blank[c];
+    for (const t of [en, es]) {
+      assert.ok(checkRatioCell(table, r, c, base[r] * table.times[c], t).ok);
+      const additive = checkRatioCell(table, r, c, base[r] + base[1 - r] * (table.times[c] - 1), t);
+      assert.ok(additive.additive && clean(additive.tip));
+      assert.ok(clean(checkRatioCell(table, r, c, 999, t).tip));
+    }
+  }
+}
+for (const bad of [
+  null,
+  {},
+  { story: 99, times: [1, 2, 3, 4], blank: [null, 0, 1, 0] },
+  { story: 0, times: [1, 3, 2, 4], blank: [null, 0, 1, 0] },
+])
+  assert.equal(validTable(bad), false);
+console.log(
+  `math-fluency-lab: ${checked} fraction results in 2 languages, 7200 problems and 2000 ratio tables passed`,
+);
