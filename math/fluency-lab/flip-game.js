@@ -19,7 +19,7 @@ export function deckFor(trail, grade, size) {
   return shuffle(own).slice(0, size);
 }
 
-export function playFlip(host, { grade, calm, finish }) {
+export function playFlip(host, { grade, calm, finish, onAnswer = () => {} }) {
   const data = loadTrail();
   const deck = deckFor(data, grade, calm ? 4 : 6);
   if (!deck.length) {
@@ -87,6 +87,7 @@ export function playFlip(host, { grade, calm, finish }) {
       if (first) firstTry += 1;
       else missed.push(card);
       note = t("Got it! This card is retired.");
+      onAnswer(true);
       solved = true;
       shown = typed;
       fb = { phase: phaseFor("flip", first ? "right" : "right-after-miss"), ctx: { expected: String(card.displayAnswer ?? card.answers?.[0] ?? ""), next: at + 1 >= deck.length ? t("See results") : t("Next") } };

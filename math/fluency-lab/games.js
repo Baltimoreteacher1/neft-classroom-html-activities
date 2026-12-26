@@ -49,6 +49,7 @@ import { playFluencyRally, playMathWorldBuilder, playNumberPuzzleStudio } from "
 import { playFactorFractionPath, playPersonalGhost, playStrategyMatch, playTargetHive } from "./strategy-games.js";
 import { CLASSIC_GAME_ICONS } from "./game-icons.js";
 import { mountJuice } from "./game-juice.js";
+import { mapHtml } from "./game-map.js";
 import { setSound, soundOn } from "./sounds.js";
 
 const PUBLISHER_GAME_ICONS = {
@@ -251,7 +252,9 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
   let filter = "all";
   let stopGame = null;
   let juice = null;
+  let lastSteps = 0;
   const stopJuice = () => {
+    if (juice) lastSteps = juice.steps();
     juice?.stop();
     juice = null;
   };
@@ -275,6 +278,18 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
       .join("");
   };
 
+  const recentHtml = (rewards) => {
+    const games = rewards.recent.map((id) => GAMES.find((game) => game.id === id)).filter((game) => game && (!game.grades || game.grades.includes(grade)));
+    return games.length
+      ? `<div class="gm-recent" role="group" aria-label="${t("Jump back in")}"><span>${t("Jump back in")}</span>${games.map((game) => `<button type="button" data-play="${game.id}">${t(game.name)}</button>`).join("")}</div>`
+      : "";
+  };
+
+  const surprise = (not = "") => {
+    const games = visibleGames().filter((game) => !["challenge", "teamrelay", "flip", not].includes(game.id));
+    start((games[Math.floor(Math.random() * games.length)] || visibleGames()[0]).id);
+  };
+
   function renderMenu(notice = "") {
     stopJuice();
     stopGame?.();
@@ -294,9 +309,11 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
         <button type="button" class="gm-surprise" data-surprise><span aria-hidden="true">🎲</span> ${t("Surprise me")}</button>
         <button type="button" class="gm-sound" data-gm-sound aria-pressed="${soundOn()}"><span aria-hidden="true">${soundOn() ? "🔊" : "🔈"}</span> ${soundOn() ? t("Sound on") : t("Sound off")}</button>
       </div>
+      ${recentHtml(rewards)}
           <p>${t("No timers. Think it through, and play as long as you like. Facts you missed lately come back in mixed play.")}</p></div>
         <p class="gm-rank"><b aria-hidden="true">${rank.icon}</b><span>${rank.name}<small>${rank.next ? t("{n} more points to {rank}", { n: rank.next.at - rank.score, rank: rank.next.name }) : t("Top rank reached")}</small></span></p>
       </header>
+      ${mapHtml(rewards.journey)}
       <details class="gm-settings"><summary>${t("Game settings")}</summary><div class="gm-options">
         <label class="gm-stop">${t("Practice which facts?")}
           <select id="gm-stop">${stopOptions(stops, stop)}</select>
@@ -322,10 +339,7 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
     container.onclick = (event) => {
       const button = event.target.closest("[data-game], [data-play]");
       if (button) return start(button.dataset.game || button.dataset.play);
-      if (event.target.closest("[data-surprise]")) {
-        const games = visibleGames().filter((game) => !["challenge", "teamrelay", "flip"].includes(game.id));
-        return start((games[Math.floor(Math.random() * games.length)] || visibleGames()[0]).id);
-      }
+      if (event.target.closest("[data-surprise]")) return surprise();
       const sound = event.target.closest("[data-gm-sound]");
       if (sound) {
         // The header switch owns the setting and its label; use it when the page has one.
@@ -420,6 +434,7 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
           onEvidence(evidence);
           juice?.answered(evidence?.correct);
         },
+        onAnswer: (right) => juice?.answered(right),
         finish: (result) => renderResult(result, gameId),
       });
     } catch {
@@ -428,7 +443,11 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
       return;
     }
     container.addEventListener("click", back);
-    juice = mountJuice(container);
+    juice = mountJuice(container, { help: t(selected.blurb) });
+    // Remember it even if the learner leaves before the end.
+    const seen = loadRewards();
+    seen.recent = [gameId, ...seen.recent.filter((id) => id !== gameId)].slice(0, 3);
+    saveRewards(seen);
     focusHeading(".gm-bar b");
     container.scrollIntoView?.({ block: "start" });
   }
@@ -478,10 +497,13 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
         <p class="tr-score">${esc(t(info.name))}: ${esc(line)}</p>
         ${coinsEarned ? `<p class="gm-coins" role="status"><span aria-hidden="true">🪙</span> ${t("+{n} coins for your Buddy shop", { n: coinsEarned })}</p>` : ""}
         ${languagePromptHtml({ grade, name: TRAILS[grade].focus }, { compact: true, heading: t("Tell someone how you knew") })}
+        ${lastSteps ? `<p class="gm-moved">${lastSteps === 1 ? t("You moved 1 step on your adventure map.") : t("You moved {n} steps on your adventure map.", { n: lastSteps })}</p>` : ""}
+        ${mapHtml(rewards.journey)}
         ${stickerToast(fresh)}
         ${reviewItems.length ? `<section class="gm-review"><h3>${t("Facts to look at again")}</h3><p>${t("Tap “Next step” to work through each one. Try to finish it before the last step.")}</p><div>${reviewItems.map((item, i) => `<article data-review="${i}">${reviewBody(item, `gm-review-${i}`, Math.max(1, peekCap(item)))}</article>`).join("")}</div></section>` : `<p class="tr-perfect">${t("No misses this game.")}</p>`}
         <div class="tr-done-actions">
           <button type="button" class="tr-go" data-again>${t("Play again")}</button>
+          <button type="button" class="tr-go" data-surprise>🎲 ${t("Try a different game")}</button>
           <button type="button" class="tr-link" data-gm-menu>${t("Back to the Game Room")}</button>
         </div>
       </div>`;
@@ -498,6 +520,7 @@ export function mountGames(container, { grade, autostart = null, assignedStop = 
         );
         card.querySelector("[data-step]")?.focus();
       } else if (event.target.closest("[data-again]")) start(played);
+      else if (event.target.closest("[data-surprise]")) surprise(played);
       else if (event.target.closest("[data-gm-menu]")) {
         renderMenu();
         focusHeading(".gm-head h2");

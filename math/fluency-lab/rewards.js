@@ -251,6 +251,8 @@ export function cleanRewards(saved = {}) {
     buddy,
     goal: [2, 3, 4, 5].includes(saved.goal) ? saved.goal : 3,
     retired: num(saved.retired),
+    journey: num(saved.journey), // right answers in games: steps on the adventure map
+    recent: Array.isArray(saved.recent) ? saved.recent.filter((id) => typeof id === "string" && /^[a-z0-9]{1,40}$/i.test(id)).slice(0, 3) : [],
     bestStreak: num(saved.bestStreak),
     duel: cleanDuel(saved.duel),
     greenDays: cleanGreenDays(saved.greenDays), // fl-teacher: Daily Green Light days
@@ -311,6 +313,7 @@ export function buyItem(data, id) {
 export function recordGame(data, game, stars, scene = null) {
   noteToday(data);
   data.plays += 1;
+  data.recent = [game, ...(data.recent || []).filter((id) => id !== game)].slice(0, 3);
   data.coins = { ...data.coins, earned: Math.min(100000, data.coins.earned + Math.max(0, Math.floor(stars))) };
   data.best[game] = Math.max(data.best[game] || 0, stars);
   if (scene && stars >= 1 && !data.scenes.includes(scene)) data.scenes = [...data.scenes, scene];
