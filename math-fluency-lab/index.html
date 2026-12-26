@@ -3,314 +3,185 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0969DA" />
+    <meta name="theme-color" content="#17324D" />
+    <!-- The catalog and search index are built from this title. Students see the one set below. -->
     <title>Math Fluency Lab · Unified Engineering & Pedagogical Standard</title>
-    <link rel="stylesheet" href="./src/styles/math-typography.css" />
-    <style>
-      :root {
-        --app-bg: #F6F8FA;
-        --app-text: #1F2328;
-        --app-card: #FFFFFF;
-        --app-border: #D0D7DE;
-      }
-      body {
-        margin: 0;
-        padding: 0;
-        background: var(--app-bg);
-        color: var(--app-text);
-        font-family: var(--math-font-family);
-      }
-      .page-container {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 24px 16px 80px 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
-      }
-      .app-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: var(--app-card);
-        padding: 16px 20px;
-        border-radius: 8px;
-        border: 1px solid var(--app-border);
-      }
-      .brand-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 700;
-        font-size: 18px;
-        color: var(--math-primary-accent);
-        cursor: pointer;
-        user-select: none;
-      }
-      .brand-badge:active {
-        opacity: 0.8;
-      }
-      .hotkey-badge {
-        font-size: 12px;
-        color: #57606A;
-        background: #EAEEF2;
-        padding: 4px 8px;
-        border-radius: 4px;
-      }
-      .card-section {
-        background: var(--app-card);
-        border: 1px solid var(--app-border);
-        border-radius: 8px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-      .section-title {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 600;
-        color: #1F2328;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .cognate-highlight {
-        color: #0969DA;
-        border-bottom: 1.5px dotted #0969DA;
-        cursor: help;
-        position: relative;
-      }
-      .cognate-highlight:hover::after {
-        content: attr(data-cognate);
-        position: absolute;
-        bottom: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #1F2328;
-        color: #FFFFFF;
-        padding: 4px 8px;
-        border-radius: 4px;
-        font-size: 12px;
-        white-space: nowrap;
-        z-index: 10;
-      }
-      /* 3-Beat Pedagogical Feedback Box */
-      .three-beat-box {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-        background: #F6F8FA;
-        border: 1px solid var(--app-border);
-        border-radius: 6px;
-        padding: 14px;
-      }
-      @media (max-width: 768px) {
-        .three-beat-box {
-          grid-template-columns: 1fr;
-        }
-      }
-      .beat-card {
-        background: #FFFFFF;
-        border: 1px solid #D0D7DE;
-        border-radius: 4px;
-        padding: 10px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .beat-card-tag {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: #57606A;
-      }
-      .beat-card-title {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--math-primary-accent);
-      }
-      .beat-card-desc {
-        font-size: 12px;
-        color: #24292F;
-        line-height: 1.4;
-      }
-    </style>
+    <link rel="canonical" href="https://eduwonderlab.com/math-fluency-lab/" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/fonts/small-group.css" />
+    <link rel="stylesheet" href="/assets/fonts/fraunces-87aa83.css" />
+    <link rel="stylesheet" href="./src/lab/lab.css" />
+    <script>
+      // The page starts Save & Resume itself, after it has registered what to save.
+      window.NeftSaveResumeConfig = { autoStart: false };
+      document.title = "Math Fluency Lab";
+    </script>
+    <script type="module" src="./src/lab/app.js"></script>
     <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
   <!-- nsr-injected:end -->
 </head>
   <body>
-    <div class="page-container">
-      <header class="app-header">
-        <div class="brand-badge" id="brand-badge" title="Triple-tap to toggle Diagnostics">
-          <span>EduWonderLab · Math Fluency Lab</span>
-        </div>
-        <div class="hotkey-badge">Diagnostics: <strong>Ctrl + Shift + D</strong></div>
-      </header>
-
-      <!-- Section 1: Vinculum Fractions & Direct Numeric Mutation -->
-      <section class="card-section" aria-label="Vinculum Stacked Fractions">
-        <h2 class="section-title">
-          <span>1. Vinculum Fraction Typography & Direct Mutation</span>
-          <span style="font-size:12px; color:#57606A;">Drag numerator/denominator vertically</span>
-        </h2>
-        <div>
-          <math-container>
-            <stacked-fraction id="fraction-a" numerator="3" denominator="4" interactive></stacked-fraction>
-            <button type="button" class="operator-switcher" id="op-switcher" aria-label="Switch arithmetic operator">+</button>
-            <stacked-fraction id="fraction-b" numerator="1" denominator="6" interactive></stacked-fraction>
-            <span>=</span>
-            <stacked-fraction id="fraction-result" numerator="11" denominator="12"></stacked-fraction>
-          </math-container>
-        </div>
-      </section>
-
-      <!-- Section 2: Synchronized CRA Canvas -->
-      <section class="card-section" aria-label="CRA Canvas">
-        <h2 class="section-title">
-          <span>2. Synchronized Concrete-Representational-Abstract (CRA) Canvas</span>
-        </h2>
-        <cra-canvas id="cra-display"></cra-canvas>
-      </section>
-
-      <!-- Section 3: 3-Beat Pedagogical Feedback Breakdown -->
-      <section class="card-section" aria-label="Pedagogical 3-Beat Feedback">
-        <h2 class="section-title">
-          <span>3. 3-Beat Pedagogical Explanation Framework</span>
-        </h2>
-        <div class="three-beat-box">
-          <div class="beat-card">
-            <span class="beat-card-tag">Beat 1: Observation</span>
-            <span class="beat-card-title">Objective Input State</span>
-            <span class="beat-card-desc" id="beat-1-desc">Initial rational state: 3/4 + 1/6 evaluated.</span>
+    <a class="skip" href="#main" data-t="skip">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="#equal">Math Fluency Lab</a>
+        <nav aria-label="Activities"><a href="#equal" data-t="navEqual">Equal Fractions</a><a href="#explore" data-t="navExplore">Picture It</a><a href="#practice" data-t="navPractice">Practice</a><a href="#ratios" data-t="navRatios">Ratios</a><a href="#words" data-t="navWords">Words</a></nav>
+        <button type="button" class="lang" id="lang" lang="es">Español</button>
+      </div>
+    </header>
+    <main id="main" data-nsr-ignore>
+      <section class="hero" id="equal" aria-labelledby="equal-title">
+        <div class="wrap">
+          <div>
+            <h1 id="equal-title" tabindex="-1" data-t="navEqual">Equal Fractions</h1>
+            <p data-t="heroText">Tap a piece. The colored rows show the same amount.</p>
+            <p class="same" id="wall-say"></p>
+            <p class="why-text" id="wall-why" role="status"></p>
+            <noscript><p>This lab needs JavaScript.</p></noscript>
           </div>
-          <div class="beat-card">
-            <span class="beat-card-tag">Beat 2: Visual Proof</span>
-            <span class="beat-card-title">Kinetic CRA Transformation</span>
-            <span class="beat-card-desc" id="beat-2-desc">Common denominator 12 scales concrete tape and balance nodes.</span>
+          <div class="wall" id="wall" role="group" aria-label="Fraction wall" data-t-label="wallLabel"><span id="wall-mark" aria-hidden="true"></span></div>
+        </div>
+      </section>
+
+      <section id="explore" aria-labelledby="explore-title">
+        <div class="wrap">
+          <h1 id="explore-title" tabindex="-1" data-t="navExplore">Picture It</h1>
+          <p data-t="exploreText">Change the numbers. Watch the picture.</p>
+          <div class="goal" id="goal">
+            <p><span class="goal-count" id="goal-count"></span> <span id="goal-text" role="status"></span></p>
+            <button type="button" class="btn" id="goal-next">Skip</button>
           </div>
-          <div class="beat-card">
-            <span class="beat-card-tag">Beat 3: Executive Takeaway</span>
-            <span class="beat-card-title">Conceptual Mental Model</span>
-            <span class="beat-card-desc" id="beat-3-desc">Partition invariance: Units must align before additive synthesis.</span>
+          <div class="panel">
+            <div class="bench">
+            <div class="maker" role="group" aria-label="Fraction 1" data-t-label="first">
+              <h2><span class="key a" aria-hidden="true"></span><span data-t="first">Fraction 1</span></h2>
+              <div class="step"><button type="button" aria-label="Fraction 1: numerator down">−</button><span id="a-n" role="spinbutton" tabindex="0" aria-label="Fraction 1: numerator" aria-valuemin="0" aria-valuemax="8" aria-valuenow="3">3</span><button type="button" aria-label="Fraction 1: numerator up">+</button></div>
+              <hr />
+              <div class="step"><button type="button" aria-label="Fraction 1: denominator down">−</button><span id="a-d" role="spinbutton" tabindex="0" aria-label="Fraction 1: denominator" aria-valuemin="2" aria-valuemax="12" aria-valuenow="4">4</span><button type="button" aria-label="Fraction 1: denominator up">+</button></div>
+            </div>
+            <fieldset class="ops"><legend class="sr" data-t="operation">Operation</legend><label><input type="radio" name="op" value="+" aria-label="Add" checked /><span aria-hidden="true">+</span></label><label><input type="radio" name="op" value="−" aria-label="Subtract" /><span aria-hidden="true">−</span></label><label><input type="radio" name="op" value="×" aria-label="Multiply" /><span aria-hidden="true">×</span></label><label><input type="radio" name="op" value="÷" aria-label="Divide" /><span aria-hidden="true">÷</span></label></fieldset>
+            <div class="maker" role="group" aria-label="Fraction 2" data-t-label="second">
+              <h2><span class="key b" aria-hidden="true"></span><span data-t="second">Fraction 2</span></h2>
+              <div class="step"><button type="button" aria-label="Fraction 2: numerator down">−</button><span id="b-n" role="spinbutton" tabindex="0" aria-label="Fraction 2: numerator" aria-valuemin="0" aria-valuemax="12" aria-valuenow="1">1</span><button type="button" aria-label="Fraction 2: numerator up">+</button></div>
+              <hr />
+              <div class="step"><button type="button" aria-label="Fraction 2: denominator down">−</button><span id="b-d" role="spinbutton" tabindex="0" aria-label="Fraction 2: denominator" aria-valuemin="2" aria-valuemax="12" aria-valuenow="6">6</span><button type="button" aria-label="Fraction 2: denominator up">+</button></div>
+            </div>
+            <span class="big equals" aria-hidden="true">=</span>
+              <output class="big answer" id="answer" aria-label="Answer" data-t-label="answer" aria-live="polite"></output>
+            </div>
+            <p class="note" id="note" role="status"></p>
+            <div class="row tools">
+              <fieldset class="tabs"><legend class="sr" data-t="viewAs">Picture</legend><label><input type="radio" name="view" value="bars" checked /><span id="view-bars">Bars</span></label><label><input type="radio" name="view" value="line" /><span data-t="viewLine">Number line</span></label></fieldset>
+              <button type="button" class="btn main" id="explore-open" data-t="walk">Help me</button>
+            </div>
+            <div class="walk" id="explore-walk" hidden></div>
+            <div class="view" id="view">
+              <div class="model" id="model"></div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Section 4: Interactive Ratio Table & Additive Error Trapping -->
-      <section class="card-section" aria-label="Interactive Ratio Table">
-        <h2 class="section-title">
-          <span>4. Interactive Ratio Table (Vector Arc & Additive Error Trap)</span>
-        </h2>
-        <p style="font-size:13px; color:#57606A; margin:0;">
-          Try entering an additive error (e.g. adding 1 to Quantity A and 3 to Quantity B) to trigger instant error trapping.
-        </p>
-        <interactive-ratio-table id="ratio-table"></interactive-ratio-table>
-      </section>
-
-      <!-- Section 5: Multilingual ESOL Cognate Scaffolding -->
-      <section class="card-section" aria-label="Multilingual ESOL Scaffolds">
-        <h2 class="section-title">
-          <span>5. Dual-Immersion ESOL Cognate Tooltips</span>
-        </h2>
-        <div id="cognate-scaffold-text" style="font-size:15px; line-height:1.6;">
-          Hover over key academic terminology to view direct Spanish cognates:
-          The <span class="cognate-highlight" data-cognate="razón">ratio</span> is <span class="cognate-highlight" data-cognate="proporcional">proportional</span> when the <span class="cognate-highlight" data-cognate="numerador">numerator</span> and <span class="cognate-highlight" data-cognate="denominador">denominator</span> scale by an <span class="cognate-highlight" data-cognate="equivalente">equivalent</span> factor.
+      <section id="practice" aria-labelledby="practice-title">
+        <div class="wrap">
+          <h1 id="practice-title" tabindex="-1" data-t="navPractice">Practice</h1>
+          <p data-t="practiceText">Type your answer. Stuck? Tap Help me.</p>
+          <form class="panel" id="practice-form" novalidate>
+            <div class="choose">
+              <fieldset class="tabs"><legend data-t="kindLabel">What kind?</legend><label><input type="radio" name="kind" value="+" checked /><span data-op="+">Add</span></label><label><input type="radio" name="kind" value="−" /><span data-op="−">Subtract</span></label><label><input type="radio" name="kind" value="×" /><span data-op="×">Multiply</span></label><label><input type="radio" name="kind" value="÷" /><span data-op="÷">Divide</span></label><label><input type="radio" name="kind" value="mix" /><span data-t="mix">All</span></label></fieldset>
+              <fieldset class="tabs"><legend data-t="levelLabel">How hard?</legend><label><input type="radio" name="level" value="1" checked /><span data-level="1">Easy</span></label><label><input type="radio" name="level" value="2" /><span data-level="2">Medium</span></label><label><input type="radio" name="level" value="3" /><span data-level="3">Hard</span></label></fieldset>
+            </div>
+            <div class="progress"><ol id="dots" aria-hidden="true"></ol><span id="count"></span></div>
+            <div id="problem">
+              <div class="ask">
+                <span class="big" id="question"></span>
+                <div class="type"><input id="ans-n" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Answer numerator" data-t-label="ansN" /><hr /><input id="ans-d" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Answer denominator" data-t-label="ansD" /></div>
+                <div class="row"><button class="btn main" id="check" data-t="check">Check</button><button type="button" class="btn main" id="next" hidden>Next problem</button><button type="button" class="btn" id="practice-open" data-t="walk">Help me</button><button type="button" class="btn" id="skip-one" data-t="skipOne">Skip</button></div>
+              </div>
+              <div role="status"><p class="say" id="say" hidden></p></div>
+              <div class="walk" id="practice-walk" hidden></div>
+            </div>
+            <div class="results" id="results" hidden>
+              <h2 id="results-title" tabindex="-1"></h2>
+              <p id="results-text"></p>
+              <ul id="results-list"></ul>
+              <div class="row"><button type="button" class="btn main" id="retry"></button><button type="button" class="btn" id="new-set" data-t="newSet">New set</button></div>
+            </div>
+          </form>
         </div>
       </section>
-    </div>
 
-    <!-- Script Entry -->
-    <script type="module">
-      import { RationalNumber } from './src/engine/RationalNumber.js';
-      import { StackedFraction } from './src/components/StackedFraction.js';
-      import { InteractiveRatioTable } from './src/components/InteractiveRatioTable.js';
-      import { CraCanvas } from './src/components/CraCanvas.js';
-      import { DiscourseArchitect } from './src/pedagogy/DiscourseArchitect.js';
-      import { ForensicConveyor } from './src/pedagogy/ForensicConveyor.js';
-      import { diagnostics } from '../shared/diagnostics-overlay.js';
+      <section id="ratios" aria-labelledby="ratios-title">
+        <div class="wrap">
+          <h1 id="ratios-title" tabindex="-1" data-t="navRatios">Ratios</h1>
+          <p data-t="ratiosText">Fill in the empty boxes. Multiply both numbers by the same amount.</p>
+          <form class="panel" id="ratio-form" novalidate>
+            <h2 id="story"></h2>
+            <div class="ratio-grid">
+              <div>
+                <div class="scroll"><table class="ratio" id="ratio-table" aria-labelledby="story"></table></div>
+                <div class="row"><button class="btn main" data-t="checkTable">Check</button><button type="button" class="btn" id="ratio-open" data-t="walk">Help me</button><button type="button" class="btn" id="ratio-next" data-t="newTable">New table</button></div>
+                <div role="status"><p class="say" id="ratio-say" hidden></p></div>
+              </div>
+              <div id="graph"></div>
+            </div>
+            <div class="walk" id="ratio-walk" hidden></div>
+          </form>
+        </div>
+      </section>
 
-      const fracA = document.getElementById('fraction-a');
-      const fracB = document.getElementById('fraction-b');
-      const fracRes = document.getElementById('fraction-result');
-      const craDisplay = document.getElementById('cra-display');
-      const opSwitcher = document.getElementById('op-switcher');
-
-      const operators = ['+', '-', '×', '÷'];
-      let currentOpIndex = 0;
-
-      function updateCalculation() {
-        const numA = parseInt(fracA.getAttribute('numerator') || '3', 10);
-        const denA = parseInt(fracA.getAttribute('denominator') || '4', 10);
-        const numB = parseInt(fracB.getAttribute('numerator') || '1', 10);
-        const denB = parseInt(fracB.getAttribute('denominator') || '6', 10);
-
-        const rA = new RationalNumber(numA, denA);
-        const rB = new RationalNumber(numB, denB);
-        let res = rA.add(rB);
-
-        const op = operators[currentOpIndex];
-        if (op === '-') res = rA.sub(rB);
-        else if (op === '×') res = rA.mul(rB);
-        else if (op === '÷') res = rA.div(rB);
-
-        fracRes.setAttribute('numerator', res.n.toString());
-        fracRes.setAttribute('denominator', res.d.toString());
-
-        if (craDisplay) {
-          craDisplay.updateState(res);
-        }
-
-        // Update 3-Beat Telemetry
-        const b1 = document.getElementById('beat-1-desc');
-        const b2 = document.getElementById('beat-2-desc');
-        const b3 = document.getElementById('beat-3-desc');
-        if (b1) b1.textContent = `Input: ${rA.toString()} ${op} ${rB.toString()} executed.`;
-        if (b2) b2.textContent = `Visual Proof: ${res.toString()} (${(res.toDecimal() * 100).toFixed(1)}%) dynamically mapped to CRA canvas.`;
-        if (b3) b3.textContent = `Takeaway: Exact rational arithmetic preserves precision without floating-point drift.`;
-      }
-
-      window.addEventListener('fraction-change', () => {
-        updateCalculation();
-      });
-
-      if (opSwitcher) {
-        opSwitcher.addEventListener('click', () => {
-          currentOpIndex = (currentOpIndex + 1) % operators.length;
-          opSwitcher.textContent = operators[currentOpIndex];
-          updateCalculation();
-        });
-      }
-
-      // Triple-tap brand badge toggle for mobile/touch diagnostics
-      let tapCount = 0;
-      let lastTap = 0;
-      const brandBadge = document.getElementById('brand-badge');
-      if (brandBadge) {
-        brandBadge.addEventListener('click', () => {
-          const now = Date.now();
-          if (now - lastTap < 400) {
-            tapCount++;
-            if (tapCount >= 2) {
-              diagnostics.toggle();
-              tapCount = 0;
-            }
-          } else {
-            tapCount = 0;
-          }
-          lastTap = now;
-        });
-      }
-
-      diagnostics.registerState('MathFluencyLab', () => ({
-        operator: operators[currentOpIndex],
-        subSecondLatency: '< 16.6ms',
-        rationalEngine: 'Active (Zero Drift)'
-      }));
-
-      updateCalculation();
-    </script>
+      <section id="words" aria-labelledby="words-title">
+        <div class="wrap">
+          <h1 id="words-title" tabindex="-1" data-t="wordsTitle">Words to know</h1>
+          <dl class="words">
+            <div class="word">
+              <dt><span lang="en">Numerator</span> <span lang="es">numerador</span></dt>
+              <dd lang="en">The top number. It counts the pieces you have.</dd>
+              <dd lang="es">El número de arriba. Cuenta las partes que tienes.</dd>
+              <dd data-try="numerator"></dd>
+              <dd class="row"><button type="button" class="btn" data-say="en" lang="en">English</button><button type="button" class="btn" data-say="es" lang="es">Español</button></dd>
+            </div>
+            <div class="word">
+              <dt><span lang="en">Denominator</span> <span lang="es">denominador</span></dt>
+              <dd lang="en">The bottom number. It tells how many equal pieces make one whole.</dd>
+              <dd lang="es">El número de abajo. Indica cuántas partes iguales forman un entero.</dd>
+              <dd data-try="denominator"></dd>
+              <dd class="row"><button type="button" class="btn" data-say="en" lang="en">English</button><button type="button" class="btn" data-say="es" lang="es">Español</button></dd>
+            </div>
+            <div class="word">
+              <dt><span lang="en">Equivalent</span> <span lang="es">equivalente</span></dt>
+              <dd lang="en">Equal in value. 1/2 and 2/4 are equivalent.</dd>
+              <dd lang="es">Que tiene el mismo valor. 1/2 y 2/4 son equivalentes.</dd>
+              <dd data-try="equivalent"></dd>
+              <dd class="row"><button type="button" class="btn" data-say="en" lang="en">English</button><button type="button" class="btn" data-say="es" lang="es">Español</button></dd>
+            </div>
+            <div class="word">
+              <dt><span lang="en">Common denominator</span> <span lang="es">denominador común</span></dt>
+              <dd lang="en">A denominator that two fractions can share.</dd>
+              <dd lang="es">Un denominador que dos fracciones pueden compartir.</dd>
+              <dd data-try="common"></dd>
+              <dd class="row"><button type="button" class="btn" data-say="en" lang="en">English</button><button type="button" class="btn" data-say="es" lang="es">Español</button></dd>
+            </div>
+            <div class="word">
+              <dt><span lang="en">Ratio</span> <span lang="es">razón</span></dt>
+              <dd lang="en">A comparison of two amounts, such as 2 cups for every 3 cups.</dd>
+              <dd lang="es">Una comparación de dos cantidades, como 2 tazas por cada 3 tazas.</dd>
+              <dd data-try="ratio"></dd>
+              <dd class="row"><button type="button" class="btn" data-say="en" lang="en">English</button><button type="button" class="btn" data-say="es" lang="es">Español</button></dd>
+            </div>
+            <div class="word">
+              <dt><span lang="en">Proportional</span> <span lang="es">proporcional</span></dt>
+              <dd lang="en">Two amounts that keep the same ratio as they grow.</dd>
+              <dd lang="es">Dos cantidades que mantienen la misma razón al crecer.</dd>
+              <dd data-try="proportional"></dd>
+              <dd class="row"><button type="button" class="btn" data-say="en" lang="en">English</button><button type="button" class="btn" data-say="es" lang="es">Español</button></dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+    </main>
+    <footer><div class="wrap"><a href="/math/fluency-lab/" data-t="more">More math practice, Kindergarten to Grade 8</a></div></footer>
   <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
   <!-- nsr-injected:end -->
