@@ -98,7 +98,8 @@ export function drawPractice(picture = true) {
   for (const id of ["ans-n", "ans-d"]) $(id).readOnly = p.done;
   $("bigger").textContent = document.body.classList.contains("big-work") ? t.smaller : t.bigger;
 }
-function clearAnswer() {
+/** Clears the typed answer, the message, the help and the pen: they belong to the problem that was on screen. */
+export function clearAnswer() {
   for (const id of ["ans-n", "ans-d"]) $(id).value = "";
   $("say").hidden = true;
   closeLesson();

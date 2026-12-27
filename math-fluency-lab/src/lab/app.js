@@ -2,7 +2,7 @@
 import { $, app, changed, hush, KEY, save, snapshot, speak, speech, spoken, useLanguage } from "./core.js";
 import { closeExplore, drawExplore } from "./explore.js";
 import { checkRatioCell, GOALS, limitReason, OPS, validTable, WALL } from "./lab-math.js";
-import { refreshPractice } from "./practice.js";
+import { clearAnswer, refreshPractice } from "./practice.js";
 import { drawRatio } from "./ratios.js";
 import { TRY } from "./walk.js";
 import { drawWall } from "./wall.js";
@@ -103,6 +103,7 @@ function restore(s) {
     next.batches = isInt(s.batches, 1, s.table.times[3]) ? s.batches : 1;
   }
   closeExplore();
+  clearAnswer();
   app.state = next;
   $("ans-n").value = digits(s.typed?.[0]);
   $("ans-d").value = digits(s.typed?.[1]);

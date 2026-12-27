@@ -242,6 +242,46 @@ const journeys = {
     assert.match(await page.locator("#results-title").innerText(), /1 of 2/);
     assert.ok(await page.locator(".top").isVisible());
   },
+  async "a resume code brings everything back"() {
+    const page = await open("practice", saved(f(3, 4), "+", f(5, 6)));
+    await page.click("#practice-open");
+    await page.click("#practice-walk [data-do=close]");
+    await page.click("#skip-one");
+    await cut(page, "a", 1);
+    await page.click(`${S} button.block.a`);
+    await page.fill("#ans-n", "7");
+    const panel = () => page.locator(".nsr-launcher-label").click();
+    await panel();
+    await page.fill("#nsr-name", "Test T.");
+    await page.click("#nsr-start");
+    const code = await page.locator("#nsr-code").innerText();
+    await page.click("#nsr-savebtn");
+    await page.waitForTimeout(300);
+    await page.click("#nsr-switch");
+    await page.click("#nsr-close");
+    // Another student's set and pen marks are on the screen when the code is typed.
+    await page.locator("label", { has: page.locator('input[name=kind][value="×"]') }).click();
+    await page.locator(".toolbar label", { hasText: "Pen" }).click();
+    const r = await page.locator("#ink").boundingBox();
+    await page.mouse.move(r.x + 60, r.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(r.x + 160, r.y + 90, { steps: 4 });
+    await page.mouse.up();
+    assert.ok(await page.locator("#ink-undo").isEnabled());
+    await panel();
+    await page.fill("#nsr-code-in", code);
+    await page.click("#nsr-continue");
+    await page.waitForSelector(`${S} .pieces .a`);
+    assert.ok(await page.locator("#ink-undo").isDisabled(), "old pen marks are gone");
+    assert.equal(await page.locator(`${S} [data-row=a] output`).innerText(), "2");
+    assert.equal(await page.inputValue("#ans-n"), "7");
+    await page.click("#nsr-close");
+    for (let i = 0; i < 2; i += 1) {
+      await answer(page, 19, 12);
+      await page.click("#next");
+    }
+    assert.match(await page.locator("#results-title").innerText(), /1 of 2/);
+  },
   async "playing the steps never pulls the student back"() {
     const page = await open("practice", saved(f(3, 4), "+", f(5, 6)));
     await page.click("#practice-open");
