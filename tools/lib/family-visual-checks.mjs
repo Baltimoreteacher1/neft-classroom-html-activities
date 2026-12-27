@@ -40,17 +40,34 @@ export function over([r, g, b, a], [br, bg, bb]) {
   return [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a), 1];
 }
 
+/** Every color a CSS gradient paints: its stops, and steps between neighbours (a blend can be darker than both). */
+export function gradientColors(text) {
+  if (!/gradient\(/.test(text) || /url\(|image-set\(|element\(/.test(text)) return null;
+  const stops = (text.match(/(?:rgba?|color)\([^()]*\)/g) ?? []).map(parseColor);
+  if (stops.length < 2 || stops.some((c) => !c)) return null;
+  const out = [stops[0]];
+  for (let i = 1; i < stops.length; i++)
+    for (const t of [0.25, 0.5, 0.75, 1])
+      out.push(stops[i].map((v, k) => stops[i - 1][k] + (v - stops[i - 1][k]) * t));
+  return out;
+}
+
 /**
- * Text contrast of one sample: { label, fg, bgs: [nearest ... farthest background-color], image, size, weight }.
- * A background image or gradient on the way up cannot be judged; the caller counts those, never guesses.
+ * Text contrast of one sample: { label, fg, bgs: [nearest ... farthest], image, size, weight }. Each background is a
+ * color or a gradient; over a gradient the text is judged at its worst point. A picture on the way up cannot be
+ * judged; the caller counts those, never guesses.
  */
 export function judgeContrast(sample) {
   if (sample.image) return { skipped: true };
-  const stack = sample.bgs.map(parseColor).filter(Boolean);
-  let bg = [255, 255, 255, 1];
-  for (const layer of [...stack].reverse()) bg = over(layer, bg);
-  const fg = over(parseColor(sample.fg) ?? [0, 0, 0, 1], bg);
-  const ratio = contrast(fg, bg);
+  let under = [[255, 255, 255, 1]];
+  for (const text of [...sample.bgs].reverse()) {
+    const isImage = !/^(?:rgba?|color)\(/.test(text) && text !== "transparent";
+    const layers = isImage ? gradientColors(text) : [parseColor(text)].filter(Boolean);
+    if (!layers) return { skipped: true };
+    if (layers.length) under = layers.flatMap((layer) => under.map((bg) => over(layer, bg)));
+  }
+  const ink = parseColor(sample.fg) ?? [0, 0, 0, 1];
+  const ratio = Math.min(...under.map((bg) => contrast(over(ink, bg), bg)));
   const large = sample.size >= 24 || (sample.size >= 18.66 && sample.weight >= 700);
   return { ratio, need: large ? 3 : 4.5, skipped: false };
 }
@@ -138,6 +155,20 @@ export function selfTest() {
   expect(
     "an image background is counted as unjudged, not passed",
     image.judged === 0 && image.bad.length === 0,
+  );
+  const onGradient = (fg, ...bgs) =>
+    contrastProblems([{ label: "grad", fg, bgs, size: 16, weight: 400 }]);
+  const fade = "linear-gradient(110deg, rgb(255, 255, 255) 30%, rgb(23, 50, 77))";
+  expect(
+    "judges a gradient at its worst point",
+    onGradient("rgb(23,50,77)", fade).bad.length === 1,
+  );
+  const pale = "linear-gradient(110deg, rgb(255, 255, 255) 30%, rgb(230, 244, 243))";
+  const paleRun = onGradient("rgb(23,50,77)", "rgba(0, 0, 0, 0)", pale, "rgb(23, 50, 77)");
+  expect("passes navy on a pale gradient", paleRun.judged === 1 && paleRun.bad.length === 0);
+  expect(
+    "a picture under a gradient is unjudged",
+    onGradient("rgb(23,50,77)", `${pale}, url("a.png")`).judged === 0,
   );
   expect(
     "flags overlapping fixed bars",

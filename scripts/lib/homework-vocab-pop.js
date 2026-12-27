@@ -9,7 +9,7 @@ try {
   cfg = {};
 }
 var SKIP =
-  "script,style,svg,canvas,textarea,input,select,option,button,a,summary,label,code,pre,kbd,math,h1,h2,h3,h4,h5,h6,[contenteditable],[data-act],[role=button],[role=tab],.hw-term,.hw-vis,.hw-vpop,.no-vocab,[aria-hidden=true]";
+  ".hw-hero .fm-eyebrow,script,style,svg,canvas,textarea,input,select,option,button,a,summary,label,code,pre,kbd,math,h1,h2,h3,h4,h5,h6,[contenteditable],[data-act],[role=button],[role=tab],.hw-term,.hw-vis,.hw-vpop,.no-vocab,[aria-hidden=true]";
 var byKey = {},
   enRe = null,
   esRe = null,
