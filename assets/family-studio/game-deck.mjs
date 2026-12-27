@@ -5,7 +5,9 @@
  * mathematics: every question, answer, wrong answer and explanation is the lesson's own, already
  * checked content (data/family-homework-notes/<id>.json).
  *
- *   dealGame(notes, words, id, plays)  ->  { rounds: [{ kind, ... }, { kind, ... }], final, hook }
+ *   dealGame(notes, words, id, plays, pageItems)  ->  { rounds: [{ kind, ... }, { kind, ... }], final, hook }
+ *
+ * `pageItems` are the page's own problems (game-page.mjs), for a lesson whose notes file has no questions.
  *
  * Five rounds rotate in pairs. Each pair shares nothing with the one before or after it, so two
  * lessons in a row never play the same rounds. A second session plays the one round neither
@@ -23,11 +25,18 @@ const PAIRS = [
   ["truth", "word"],
 ];
 const REVIEW_AT = 13;
-
-const at = (n) => PAIRS[((n % PAIRS.length) + PAIRS.length) % PAIRS.length];
+/* The fewest questions each round can run on. */
+const NEEDS = { truth: 3, face: 2, pop: 2, mind: 2, word: 0, step: 0 };
 
 /** The two rounds for a page. `plays` counts finished games on this lesson, so a replay is a new game. */
-export function roundKinds(id, { plays = 0, hasStep = false } = {}) {
+export function roundKinds(id, { plays = 0, hasStep = false, questions = Infinity } = {}) {
+  // A lesson short on questions swaps a pair it cannot fill for one that its neighbours are not playing.
+  const pairs = PAIRS.filter(([a, b]) => NEEDS[a] + NEEDS[b] <= questions);
+  const at = (k) => {
+    const turn = (i) => PAIRS[i % PAIRS.length];
+    if (pairs.length < 3) return pairs[k % pairs.length];
+    return pairs.includes(turn(k)) ? turn(k) : pairs.find((p) => p !== turn(k + 1) && p !== turn(k + PAIRS.length - 1));
+  };
   const [, lesson, rest = ""] = String(id).match(/^\d+-(\d+|review)(.*)$/) || [];
   const n = (lesson === "review" ? REVIEW_AT : Number(lesson || 0)) + plays;
   if (!rest) return at(n);
@@ -113,12 +122,13 @@ const plainScene = (p, lead) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-export function dealGame(notes, words, id, plays = 0) {
+export function dealGame(notes, words, id, plays = 0, pageItems = []) {
   const roll = dice(`${id}:${plays}`);
   const v3 = notes.v3 || {};
-  const all = faceOffPool(notes).filter((x) => !x.review);
-  const last = v3.transfer ? all.at(-1) : null;
-  const items = shuffle(last ? all.slice(0, -1) : all, roll);
+  const own = faceOffPool(notes).filter((x) => !x.review);
+  const all = own.length ? own : pageItems;
+  const last = v3.transfer ? all.at(-1) : all.find((x) => x.last) || null;
+  const items = shuffle(all.filter((x) => x !== last), roll);
   const cards = shuffle(wordCards(notes, words), roll);
   // A round that answers each wrong pick needs the lesson's reason for every wrong choice.
   const explained = (x) => x.choices.every((_, i) => i === x.correct || has(x.feedback[i]));
@@ -128,10 +138,13 @@ export function dealGame(notes, words, id, plays = 0) {
     return picked;
   };
 
+  const hasStep = Boolean(v3.glitch?.steps?.some((s) => s.isGlitch) && v3.glitch.fix);
+  const kinds = roundKinds(id, { plays, hasStep, questions: items.length - (last ? 0 : 1) });
+
   const make = {
     truth: () => {
       const four = take(last ? 4 : 3);
-      const trues = 1 + Math.floor(roll() * 3);
+      const trues = Math.min(1 + Math.floor(roll() * 3), four.length - 1); // at least one card is a trick
       const claims = four.map((item, i) => claimFrom(item, i < trues ? item.correct : trickOf(item, roll)));
       return { claims: shuffle(claims, roll) };
     },
@@ -147,7 +160,6 @@ export function dealGame(notes, words, id, plays = 0) {
       },
     }),
   };
-  const hasStep = Boolean(v3.glitch?.steps?.some((s) => s.isGlitch) && v3.glitch.fix);
-  const rounds = roundKinds(id, { plays, hasStep }).map((kind) => ({ kind, ...make[kind]() }));
+  const rounds = kinds.map((kind) => ({ kind, ...make[kind]() }));
   return { rounds, final: last || take(1)[0], hook: v3.hook, challenge: v3.kitchenTable || null };
 }

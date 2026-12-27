@@ -391,9 +391,9 @@ if (!week) {
             ? t("Try problem 1", "Prueba el problema 1")
             : t("Start here", "Empezar aquí");
       actions.append(start);
-      if (playFirst) actions.append(textLink(withProblemStart(pageHref), t("Go to the problems", "Ir a los problemas")));
+      if (playFirst) actions.append(textLink(tryFirst ? withProblemStart(pageHref) : pageHref, t("Go to the problems", "Ir a los problemas")));
       card.append(actions);
-      if (tryFirst)
+      if (playFirst || tryFirst)
         card.append(
           safeText(
             "p",

@@ -160,6 +160,12 @@ try {
     ["8-4", "bilingual", true],
     ["9-2", "es", false],
     ["5-4", "en", true],
+    ["1-2", "es", true],
+    ["1-review", "en", false],
+    ["10-1-part2", "bilingual", false],
+    ["10-3", "es", false],
+    ["10-4", "en", true],
+    ["10-6", "es", true],
   ];
   const play1 = async ([lesson, lang, solo]) => {
     const where = `${lesson} ${lang} ${solo ? "solo" : "two"}`;
@@ -296,6 +302,20 @@ try {
     await context.close();
   }
 
+  // A Unit 1 night: the game leads, and the other link opens the page as usual (it has no problem-first start).
+  {
+    const { context, page, errors } = await open("/curriculum/family-connections/", {
+      time: "2026-08-24T18:00:00",
+    });
+    const links = page.locator(".tonight-actions a");
+    await links.first().waitFor();
+    assert.match(await links.first().getAttribute("href"), /\/lessons\/1-[^/]+\/homework.*play=1/);
+    assert.doesNotMatch(await links.nth(1).getAttribute("href"), /start=problem|play=1/);
+    assert.match(await page.locator("body").innerText(), /you don’t need to know the math/);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
   // From the hub and back: tonight shows as done, no problem is marked solved, and one night is counted.
   {
     const { context, page, errors } = await open("/curriculum/family-connections/?lang=es", {
@@ -326,7 +346,7 @@ try {
     await context.close();
   }
 
-  // When the game cannot load, the lesson still opens and the page says so. Held lessons never show the button.
+  // When the game cannot load, the lesson still opens and the page says so.
   {
     const { context, page } = await open("/lessons/4-2/homework.html");
     await page.route("**/family-studio/game.mjs", (route) => route.abort());
@@ -347,12 +367,6 @@ try {
       "the second try has no styles",
     );
     await css.context.close();
-    for (const held of ["1-2", "10-2"]) {
-      const other = await open(`/lessons/${held}/homework.html?play=1`);
-      await other.page.waitForTimeout(1500);
-      assert.equal(await other.page.locator("[data-fg-open], #fg_game").count(), 0, held);
-      await other.context.close();
-    }
   }
   console.log("family game: ok");
 } finally {

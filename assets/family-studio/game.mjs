@@ -11,6 +11,7 @@
 import { dealGame } from "./game-deck.mjs";
 import { addTile, party, reveal, story, team } from "./game-end.mjs";
 import { button, el, line, screenShown, t } from "./game-kit.mjs";
+import { pageQuestions } from "./game-page.mjs";
 import { ROUNDS } from "./game-rounds.mjs";
 import { bi, langMode, lessonId, store } from "./kit.mjs";
 
@@ -51,10 +52,10 @@ function pageWords() {
   }
 }
 
-/** The next lesson's mystery, told early. Units 1 and 10 keep their own pages, so they are never teased. */
+/** The next lesson's mystery, told early. */
 async function nextMystery() {
   const id = document.querySelector("[data-next-lesson]")?.getAttribute("data-next-lesson") || "";
-  if (!/^[2-9]-[\w-]+$/.test(id)) return null;
+  if (!/^\d+-[\w-]+$/.test(id)) return null;
   return json(`/data/family-homework-notes/${id}.json`).then((n) => n.v3?.hook || null, () => null);
 }
 
@@ -210,7 +211,7 @@ function build(notes, words, pictureFor) {
     // The last screen is already counted, so opening again after it is a new game.
     if (state.at >= STEPS - 1) state.at = 0;
     ctx.luck = [...id].reduce((sum, c) => sum + c.charCodeAt(0), state.plays * 3);
-    ctx.deal = dealGame(notes, words, id, state.plays);
+    ctx.deal = dealGame(notes, words, id, state.plays, pageQuestions(document, id));
     show();
   }
 

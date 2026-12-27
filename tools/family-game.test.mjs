@@ -3,8 +3,10 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { JSDOM } from "jsdom";
 import { dealGame, hideWord, KINDS, roundKinds } from "../assets/family-studio/game-deck.mjs";
 import { addTile, TILES } from "../assets/family-studio/game-end.mjs";
+import { ANSWERS_MYSTERY, LEFT_OUT, pageQuestions } from "../assets/family-studio/game-page.mjs";
 import { ROUNDS } from "../assets/family-studio/game-rounds.mjs";
 import {
   lessonProgress,
@@ -28,11 +30,16 @@ function wordsOf(id) {
   assert.ok(url, `${id}: no word list`);
   return json(url);
 }
+const pageOf = (id) =>
+  new JSDOM(readFileSync(lessonPath(id, "homework.html"), "utf8")).window.document;
 const games = pages.map((id) => ({
   id,
   notes: json(`data/family-homework-notes/${id}.json`),
   words: wordsOf(id),
+  page: id.startsWith("10-") ? pageQuestions(pageOf(id), id) : [],
 }));
+/** The game as the page deals it. */
+const dealt = ({ id, notes, words, page }, plays = 0) => dealGame(notes, words, id, plays, page);
 
 const both = (pair, where) => {
   for (const lang of ["en", "es"]) {
@@ -117,10 +124,11 @@ const CHECK = {
 };
 
 test("every eligible lesson deals a full game in both languages, first time and on replays", () => {
-  assert.ok(games.length >= 140, `${games.length} lessons`);
-  for (const { id, notes, words } of games)
+  assert.ok(games.length >= 166, `${games.length} lessons`);
+  for (const game of games)
     for (let plays = 0; plays < 10; plays++) {
-      const deal = dealGame(notes, words, id, plays);
+      const { id } = game;
+      const deal = dealt(game, plays);
       assert.equal(deal.rounds.length, 2, id);
       assert.notEqual(deal.rounds[0].kind, deal.rounds[1].kind, id);
       for (const r of deal.rounds) CHECK[r.kind](r, `${id} play ${plays} ${r.kind}`);
@@ -139,27 +147,26 @@ test("every eligible lesson deals a full game in both languages, first time and 
 });
 
 test("the same lesson reloads to the same game, and a replay is a new one", () => {
-  for (const { id, notes, words } of games) {
-    assert.deepEqual(dealGame(notes, words, id, 0), dealGame(notes, words, id, 0), id);
-    assert.notDeepEqual(
-      dealGame(notes, words, id, 0).rounds.map((r) => r.kind),
-      dealGame(notes, words, id, 1).rounds.map((r) => r.kind),
-      id,
-    );
+  const kinds = (game, plays) => dealt(game, plays).rounds.map((r) => r.kind);
+  for (const game of games) {
+    assert.deepEqual(dealt(game), dealt(game), game.id);
+    for (let plays = 0; plays < 6; plays++)
+      assert.notDeepEqual(kinds(game, plays), kinds(game, plays + 1), `${game.id} play ${plays}`);
   }
 });
 
 test("neighbouring sessions never play the same pair", () => {
   const order = (id) => {
+    if (/^\d+-practice$/.test(id)) return Number(id.split("-")[0]) * 1000 + 980; // after the unit's lessons
     if (/-practice/.test(id))
       return order(id.match(/^\d+-\d+-(\d+-\d+)/)[1]) + (id.includes("part2") ? 6 : 5); // after both its lessons
     const [, unit, lesson, part = "1"] = id.match(/^(\d+)-(\d+|review)(?:-part(\d))?/);
     return Number(unit) * 1000 + (lesson === "review" ? 99 : Number(lesson)) * 10 + Number(part);
   };
   const kinds = games
-    .map(({ id, notes, words }) => ({
-      id,
-      pair: dealGame(notes, words, id, 0)
+    .map((game) => ({
+      id: game.id,
+      pair: dealt(game)
         .rounds.map((r) => r.kind)
         .sort()
         .join("+"),
@@ -206,14 +213,18 @@ test("a clue never says its own word", () => {
     hideWord("A table that lists equal ratios", "Ratio table"),
     "A _____ that lists equal _____",
   );
-  for (const { id, notes, words } of games)
+  for (const game of games)
     for (let plays = 0; plays < 10; plays++)
-      for (const r of dealGame(notes, words, id, plays).rounds.filter((x) => x.kind === "word"))
+      for (const r of dealt(game, plays).rounds.filter((x) => x.kind === "word"))
         for (const c of r.cards)
           for (const lang of ["en", "es"]) {
             const clue = new Set(roots(c.clue[lang]));
             const told = roots(c.term[lang]).filter((w) => clue.has(w));
-            assert.deepEqual(told, [], `${id} ${lang}: "${c.term[lang]}" in "${c.clue[lang]}"`);
+            assert.deepEqual(
+              told,
+              [],
+              `${game.id} ${lang}: "${c.term[lang]}" in "${c.clue[lang]}"`,
+            );
           }
 });
 
@@ -255,8 +266,62 @@ test("a damaged game record never hides real progress", () => {
   });
 });
 
-test("Units 1 and 10 keep their own front door", () => {
-  for (const id of ["1-1", "10-2"]) assert.equal(playsGame(id), false, id);
+test("Unit 10 plays the problems already on its page, whole and able to stand alone", () => {
+  const unit10 = games.filter((g) => g.id.startsWith("10-"));
+  assert.equal(unit10.length, 8);
+  for (const { id, page } of unit10) {
+    assert.ok(page.length >= 4, `${id}: ${page.length} questions`);
+    const stems = [...pageOf(id).querySelectorAll(".problem-stem .lang-en")].map((x) =>
+      x.textContent.trim(),
+    );
+    for (const start of [...(LEFT_OUT[id] || []), ANSWERS_MYSTERY[id]].filter(Boolean))
+      assert.equal(
+        stems.filter((s) => s.startsWith(start)).length,
+        1,
+        `${id}: "${start}" is gone from the page`,
+      );
+    for (const item of page) {
+      question(item, id);
+      item.feedback.forEach((f, i) => i !== item.correct && both(f, `${id} reason ${i}`));
+      assert.doesNotMatch(
+        JSON.stringify(item),
+        /Check your choice|Revisa tu|That same|Same pattern/,
+        id,
+      );
+    }
+  }
+});
+
+test("a Unit 10 game ends on the question that solves its mystery", () => {
+  const answers = {
+    "10-1-part2": "2,920",
+    "10-3": "7",
+    "10-4": "1.5",
+    "10-5": "blue triangle",
+    "10-6": "480",
+  };
+  assert.deepEqual(Object.keys(answers).sort(), Object.keys(ANSWERS_MYSTERY).sort());
+  for (const game of games.filter((g) => answers[g.id]))
+    for (let plays = 0; plays < 6; plays++) {
+      const { final, hook } = dealt(game, plays);
+      assert.ok(final.choices[final.correct].en.includes(answers[game.id]), game.id);
+      assert.ok(hook.reveal.en.includes(answers[game.id]), game.id);
+    }
+  // Nothing before the end prints the answer. (10-5 names its three shapes in the mystery itself.)
+  for (const { id, page } of games.filter((g) => answers[g.id] && g.id !== "10-5"))
+    for (const x of page.filter((x) => !x.last))
+      assert.ok(
+        !`${x.q.en} ${x.choices[x.correct].en}`
+          .split(/[^\d.,]+/)
+          .some((n) => n.replace(/[.,]$/, "") === answers[id]),
+        `${id}: "${x.q.en}" gives the ending away`,
+      );
+});
+
+test("every unit has the game", () => {
+  for (const id of ["1-1", "1-practice", "4-2", "10-2", "10-6"])
+    assert.equal(playsGame(id), true, id);
+  for (const id of ["", "index", undefined]) assert.equal(playsGame(id), false, String(id));
   assert.equal(withGameStart("/a/?lang=es"), "/a/?lang=es&play=1");
 });
 

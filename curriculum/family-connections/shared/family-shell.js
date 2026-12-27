@@ -122,7 +122,7 @@ if (isHomework) {
     import("/assets/family-studio/mstar.mjs")
       .then(({ mountMstar }) => mountMstar())
       .catch(() => {}); // Optional rehearsal may be unavailable offline.
-    // Tonight's Game, the main way in. Units 1 and 10 and the Math at the table lessons keep their own front door.
+    // Tonight's Game, the main way in. The Math at the table lessons keep their own front door.
     import("./try-first.js")
       .then(({ playsGame }) => playsGame(path.split("/")[2]) && import("/assets/family-studio/game-entry.mjs").then(({ mountGame }) => mountGame()))
       .catch(() => {}); // Offline: the lesson's own buttons stay as they were.
