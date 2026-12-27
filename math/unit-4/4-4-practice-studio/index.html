@@ -540,7 +540,15 @@
         }
       ];
 
-      function renderTapeSvg(m) {
+      // The picture and breakdown set the problem up; the values that ARE the answer wait until it is solved.
+      function tapeHint(m, solved) {
+        if (solved) return m.hint;
+        const shaded = Math.round((m.percent / 100) * m.parts);
+        const then = shaded === 1 ? '1 block is shaded.' : `Then count the ${shaded} shaded blocks.`;
+        return `The whole is split into ${m.parts} equal blocks, so each block is ${100 / m.parts}%. Find one block first: ${m.whole} ÷ ${m.parts}. ${then}`;
+      }
+
+      function renderTapeSvg(m, solved) {
         const w = 320, h = 90;
         const blockW = (w - 20) / m.parts;
         const shadedCount = Math.round((m.percent / 100) * m.parts);
@@ -550,14 +558,14 @@
           const fill = isShaded ? 'var(--pct)' : 'var(--surface)';
           const stroke = 'var(--brand)';
           rects += `<rect x="${10 + i * blockW}" y="25" width="${blockW}" height="32" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
-          rects += `<text x="${10 + i * blockW + blockW / 2}" y="45" font-size="11" font-weight="700" fill="${isShaded ? 'var(--on-pct)' : 'var(--brand)'}" text-anchor="middle">${m.unitVal}</text>`;
+          rects += `<text x="${10 + i * blockW + blockW / 2}" y="45" font-size="11" font-weight="700" fill="${isShaded ? 'var(--on-pct)' : 'var(--brand)'}" text-anchor="middle">${solved ? m.unitVal : `${100 / m.parts}%`}</text>`;
         }
         return `
           <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">
             <text x="10" y="16" font-size="11" font-weight="700" fill="var(--brand)">Total Whole: ${m.whole}</text>
             <text x="${w - 10}" y="16" font-size="11" font-weight="700" fill="var(--brand)" text-anchor="end">Shaded: ${m.percent}%</text>
             ${rects}
-            <text x="${w / 2}" y="76" font-size="12" font-weight="800" fill="var(--brand)" text-anchor="middle">${shadedCount} block(s) × ${m.unitVal} = ${m.targetAnswer}</text>
+            <text x="${w / 2}" y="76" font-size="12" font-weight="800" fill="var(--brand)" text-anchor="middle">${shadedCount} ${shadedCount === 1 ? 'block' : 'blocks'} × ${solved ? m.unitVal : '?'} = ${solved ? m.targetAnswer : '?'}</text>
           </svg>
         `;
       }
@@ -573,8 +581,11 @@
         document.getElementById('t1-step-label').textContent = `Model ${state.idx1 + 1} of ${T1_MODELS.length}`;
         document.getElementById('t1-question').textContent = m.question;
         document.getElementById('t1-question-es').textContent = m.questionEs;
-        document.getElementById('t1-diagram-slot').innerHTML = renderTapeSvg(m);
-        document.getElementById('t1-hint-box').innerHTML = `<strong>Model Breakdown:</strong> ${m.hint}`;
+        const drawModel = (solved) => {
+          document.getElementById('t1-diagram-slot').innerHTML = renderTapeSvg(m, solved);
+          document.getElementById('t1-hint-box').innerHTML = `<strong>Model Breakdown:</strong> ${tapeHint(m, solved)}`;
+        };
+        drawModel(isSolved);
 
         document.getElementById('t1-speak-btn').onclick = () => speak(state.showEs ? m.questionEs : m.question);
 
@@ -598,6 +609,7 @@
           if (val === m.targetAnswer) {
             playSound('correct');
             state.solved1[m.id] = true;
+            drawModel(true);
             fb.className = 'feedback-box show ok';
             fb.innerHTML = `Excellent! Each part is ${m.unitVal}, so ${m.percent}% is ${m.targetAnswer}.`;
             document.getElementById('t1-in').classList.add('ok');
@@ -609,7 +621,7 @@
             playSound('wrong');
             U4Studio.wrong(1);
             fb.className = 'feedback-box show warn';
-            fb.innerHTML = `Check the blocks: each block has value ${m.unitVal}. Multiply ${m.unitVal} by the number of shaded blocks.`;
+            fb.innerHTML = `Check the blocks: find one block with ${m.whole} ÷ ${m.parts}. Then multiply by the number of shaded blocks.`;
             document.getElementById('t1-in').classList.add('err');
             setTimeout(() => document.getElementById('t1-in').classList.remove('err'), 800);
           }

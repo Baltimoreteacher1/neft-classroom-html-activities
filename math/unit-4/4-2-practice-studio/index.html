@@ -878,7 +878,8 @@
 
       function renderT1Task() {
         const task = T1_TASKS[state.idx1];
-        setT1Value(task.val);
+        // The meter prints the fraction, decimal and percent, so it waits at 0 until the task is solved.
+        setT1Value(state.solved1[task.id] ? task.val : 0);
         renderDots('t1-dots', T1_TASKS, state.idx1, state.solved1, (ni) => {
           state.idx1 = ni;
           renderT1Task();
@@ -953,6 +954,7 @@
                 fb.className = 'feedback-box show ok';
                 fb.innerHTML = state.showEs && task.explainEs ? `${task.explain} (${task.explainEs})` : task.explain;
                 markSolved(state.solved1, task.id);
+                setT1Value(task.val);
                 renderDots('t1-dots', T1_TASKS, state.idx1, state.solved1, (ni) => { state.idx1 = ni; renderT1Task(); });
                 updateProgressHeader();
                 appendNext(document.getElementById('t1-fb'), 1, T1_TASKS.length, renderT1Task);
@@ -982,6 +984,7 @@
                 fb.className = 'feedback-box show ok';
                 fb.innerHTML = explainTxt;
                 markSolved(state.solved1, task.id);
+                setT1Value(task.val);
                 renderDots('t1-dots', T1_TASKS, state.idx1, state.solved1, (ni) => { state.idx1 = ni; renderT1Task(); });
                 updateProgressHeader();
                 appendNext(document.getElementById('t1-fb'), 1, T1_TASKS.length, renderT1Task);
@@ -1003,6 +1006,7 @@
                 fb.className = 'feedback-box show ok';
                 fb.innerHTML = explainTxt;
                 markSolved(state.solved1, task.id);
+                setT1Value(task.val);
                 renderDots('t1-dots', T1_TASKS, state.idx1, state.solved1, (ni) => { state.idx1 = ni; renderT1Task(); });
                 updateProgressHeader();
                 appendNext(document.getElementById('t1-fb'), 1, T1_TASKS.length, renderT1Task);
@@ -2490,7 +2494,7 @@ ${showPct ? `            <span class="trio-arrow">&harr;</span>
         },
       });
       initMiniGrid();
-      setT1Value(state.sliderVal || 50);
+      setT1Value(state.sliderVal);
       renderT1Task();
       renderT2Problem();
       renderT3Problem();
