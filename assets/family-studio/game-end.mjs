@@ -1,5 +1,6 @@
 /** Tonight's Game: the story at the start, the team answer, the story's ending, and the goodbye. */
-import { answers, because, bi, button, cubo, el, has, line, listen, pair, picture, question, row, t } from "./game-kit.mjs";
+import { confetti, sfx } from "./game-fx.mjs";
+import { answers, because, bi, button, cubo, el, has, line, listen, pair, picture, question, row, screenShown, t } from "./game-kit.mjs";
 
 const TILES_KEY = "fs_game_tiles_v1";
 export const TILES = 8;
@@ -33,6 +34,7 @@ export function team(ctx) {
       body: [cubo(hit ? "happy" : "wow"), el("p", "fg-slip", `${bi("True answer:", "Respuesta verdadera:")} <strong>${pair(item.choices[item.correct])}</strong>`), because(item), hit ? null : line(["Now explain it in your own words.", ctx.solo ? "Ahora explícalo con tus propias palabras." : "Ahora explíquenlo con sus propias palabras."])],
       actions: [button(["Solve the mystery", "Resolver el misterio"], ctx.next, "is-main")],
     });
+    if (hit) confetti(document.querySelector("#fg_game .fg-screen"));
   }, "is-main");
   lock.disabled = true;
   const list = answers(item, (i, b) => {
@@ -77,13 +79,31 @@ export function reveal(ctx) {
     tell(["Both of us", "Los dos"], ["Great minds! High five.", "¡Qué buen equipo! Choquen las manos."]);
     tell(["Nobody!", "¡Nadie!"], ["The mystery fooled everyone tonight.", "El misterio los sorprendió a todos."]);
   }
-  const answer = el("div", "fg-card fg-card--story", `<p class="fg-q__text">${pair(hook.reveal)}</p>`);
+  const answer = el("div", "fg-card fg-card--story fg-unsealed", `<p class="fg-q__text">${pair(hook.reveal)}</p>`);
   answer.append(listen(hook.reveal));
+  answer.tabIndex = -1;
+  const seal = el("div", "fg-seal", `<span aria-hidden="true">✉️</span>`);
+  // The answer waits behind the seal, so the family can say their guesses once more before it opens.
+  const after = [answer, el("p", "fg-ask", ctx.solo ? bi("How was your guess?", "¿Qué tal tu respuesta?") : bi("Whose guess was closer?", "¿Quién estuvo más cerca?")), who, said];
+  for (const node of after) node.hidden = true;
+  const open = button(["Open the answer", "Abrir la respuesta"], () => {
+    for (const node of after) node.hidden = false;
+    seal.remove();
+    ready.remove();
+    document.querySelector("#fg_game .fg-title").innerHTML = t(["Mystery solved", "Misterio resuelto"]);
+    open.replaceWith(button(["Finish", "Terminar"], ctx.next, "is-main"));
+    screenShown(); // Finish sits where Open was: a double tap must not skip the answer
+    sfx("open");
+    confetti(document.querySelector("#fg_game .fg-screen"));
+    answer.focus({ preventScroll: true });
+    answer.scrollIntoView({ block: "nearest" });
+  }, "is-main");
+  const ready = line(ctx.solo ? ["Say your guess one more time. Then open it!", "Di tu respuesta otra vez. ¡Luego ábrelo!"] : ["Each of you, say your guess one more time. Then open it!", "Cada persona dice su respuesta otra vez. ¡Luego ábranlo!"], "fg-line fg-big");
   ctx.screen({
     scene: true,
-    title: ["Mystery solved", "Misterio resuelto"],
-    body: [el("p", "fg-was fg-was--plain", pair(hook)), answer, el("p", "fg-ask", ctx.solo ? bi("How was your guess?", "¿Qué tal tu respuesta?") : bi("Whose guess was closer?", "¿Quién estuvo más cerca?")), who, said],
-    actions: [button(["Finish", "Terminar"], ctx.next, "is-main")],
+    title: ["The mystery answer", "La respuesta del misterio"],
+    body: [el("p", "fg-was fg-was--plain", pair(hook)), seal, ready, ...after],
+    actions: [open],
   });
 }
 
@@ -148,6 +168,7 @@ export function party(ctx) {
     const b = button(`<span aria-hidden="true">?</span><span class="fg-sr">${bi(`Card ${n + 1}`, `Tarjeta ${n + 1}`)}</span>`, () => {
       for (const x of cards.children) x.disabled = true;
       b.classList.add("is-turned");
+      sfx("flip");
       out.innerHTML = t(pool[(ctx.luck + n) % pool.length]);
     }, "fg-moment-card");
     cards.append(b);

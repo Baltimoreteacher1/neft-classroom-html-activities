@@ -111,6 +111,8 @@ the first tap and writes no math of its own: every question, answer, mix-up and 
 - **Rounds:** Truth or Trick, Straight Face, Pop the Tricks, Change My Mind, Secret Word (`v3.vocab`) and Broken Step
   (`v3.glitch`). The first four use the lesson's own questions (`basicPractice` and power-up), always shown whole, with every choice listed. `v3.confused` is not
   used: its lines lean on the worked example and cannot be judged alone. Pairs rotate by lesson, so a session and the one after it do not play the same pair. A replay deals a new game.
+- **Feel** (`game-fx.mjs`): short synthesized sounds, a phone buzz, confetti, and a sealed answer the family opens at the end. Every one
+  repeats something already in words. A speaker button turns sound off (`fs_game_sound_v1`); reduced motion turns movement off. No file downloads.
 - **Where:** `playsGame(id)` in `shared/try-first.js`. Every unit has it; the Math at the table lessons keep their own front door.
   Unit 10 notes hold no questions, so its games read the multiple-choice problems already on the page (`game-page.mjs`).
   `?play=1` opens the game straight away; the hub's Tonight card uses it.

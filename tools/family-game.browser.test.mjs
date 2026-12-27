@@ -222,7 +222,11 @@ try {
     await p.locator(".fg-actions .is-main").click();
     await p.waitForTimeout(450);
     await p.locator(".fg-actions .is-main").dblclick();
-    assert.match(await p.locator(".fg-title").innerText(), /Mystery solved/, "skipped a screen");
+    assert.match(await p.locator(".fg-title").innerText(), /mystery answer/, "skipped a screen");
+    assert.equal(await p.locator(".fg-chip").first().isVisible(), false, "answered before opening");
+    await p.waitForTimeout(450);
+    await p.locator(".fg-actions .is-main").dblclick();
+    assert.match(await p.locator(".fg-title").innerText(), /Mystery solved/, "skipped the answer");
     await p.waitForTimeout(450);
     const chip = p.locator(".fg-chip").first();
     await chip.click();
