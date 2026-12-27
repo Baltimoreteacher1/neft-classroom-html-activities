@@ -636,6 +636,11 @@
       scheduleFit();
     });
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(scheduleFit);
+    // A+ changes balloon sizes without touching the page content, so watch the setting itself.
+    // The larger text takes a frame or two to lay out (books give it a near-zero transition).
+    new MutationObserver(() => setTimeout(scheduleFit, 120)).observe(doc.documentElement, {
+      attributeFilter: ["data-textsize"],
+    });
 
     // The Ask-VEX worked example could only be left by answering it; give it a close button and Esc.
     const wm = doc.getElementById("workedModal");
