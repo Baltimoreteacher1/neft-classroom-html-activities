@@ -7,6 +7,7 @@ import { createStage } from "./stage.js";
 import { walkFraction } from "./walk.js";
 
 let lesson = null;
+let pull = null;
 const stage = createStage($("explore-stage"), (s) => lesson?.changed(s));
 export const closeExplore = () => lesson?.close(false);
 
@@ -46,7 +47,7 @@ export function drawExplore() {
     ? value(ans) + (Math.abs(ans.n) > ans.d && ans.d > 1 ? `<span>= ${rich(mixed(rawResult(a, op, b)))}</span>` : "")
     : t.noAnswer;
   $("bench").dataset.sign = op;
-  redraw($("model"), (view === "line" ? numberLine : model)(a, op, b, t));
+  redraw($("model"), view === "line" ? numberLine(a, op, b, t) : model(a, op, b, t, pull?.wholes));
   $("drag-hint").hidden = view === "line";
   $("model").classList.toggle("draggable", view !== "line");
   // The end of each colored bar shows that it can be pulled.
@@ -123,15 +124,15 @@ for (const el of document.querySelectorAll('[role="spinbutton"]')) {
 }
 
 /* ---------- Pull a bar, or pull the area picture in both directions ---------- */
-let pull = null;
+const scaleOf = (area) => (area ? $("model").querySelector("svg.area").getScreenCTM().a * 120 : $("model").querySelector(".whole").getBoundingClientRect().width);
+const wholesShown = () => $("model").querySelector(".bar")?.children.length || 1;
 $("model").addEventListener("pointerdown", (e) => {
   if (e.button || app.state.view === "line") return;
   const svg = e.target.closest("svg.area");
   const bar = e.target.closest(".bar");
   const row = [...$("model").querySelectorAll(".bar")].indexOf(bar);
   if (!svg && (row < 0 || row > 1)) return;
-  const one = svg ? svg.getScreenCTM().a * 120 : bar.querySelector(".whole").getBoundingClientRect().width;
-  pull = { x: e.clientX, y: e.clientY, one, who: svg ? ["a", "b"] : [row ? "b" : "a"], from: { a: app.state.a.n, b: app.state.b.n } };
+  pull = { x: e.clientX, y: e.clientY, one: scaleOf(svg), wholes: wholesShown(), who: svg ? ["a", "b"] : [row ? "b" : "a"], from: { a: app.state.a.n, b: app.state.b.n } };
   $("model").setPointerCapture(e.pointerId);
 });
 $("model").addEventListener("pointermove", (e) => {
@@ -142,8 +143,16 @@ $("model").addEventListener("pointermove", (e) => {
     const to = Math.min(2 * d, Math.max(0, Math.round(pull.from[who] + (by / pull.one) * d)));
     if (to !== n) change(who, { n: to, d });
   }
+  // The picture made room for another whole: carry on from here at the new scale.
+  const one = scaleOf(pull.who.length > 1);
+  if (Math.abs(one - pull.one) > 0.5) Object.assign(pull, { x: e.clientX, y: e.clientY, one, wholes: wholesShown(), from: { a: app.state.a.n, b: app.state.b.n } });
 });
-for (const end of ["pointerup", "pointercancel"]) $("model").addEventListener(end, () => (pull = null));
+for (const end of ["pointerup", "pointercancel"]) 
+  $("model").addEventListener(end, () => {
+    if (!pull) return;
+    pull = null;
+    drawExplore();
+  });
 
 for (const r of named("op"))
   r.addEventListener("change", () => {

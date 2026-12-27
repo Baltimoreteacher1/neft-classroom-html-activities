@@ -444,7 +444,9 @@ footer { padding: 32px 0 140px; }
 }
 @media (max-width: 960px) and (min-height: 640px) {
   /* While the steps are open the picture shrinks and stays at the top. */
-  .helping .toolbar, .helping .stage-foot, .helper .stage-foot, .helping .ask { display: none; }
+  .helping .toolbar, .helping .stage-foot .btn, .helper .stage-foot .btn, .helping .ask { display: none; }
+  /* The steps say what to do. The picture's own message is still read aloud, and shows when a move is not possible. */
+  :is(.helping, .helper) .stage-foot:not(:has(.no)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .helping .stage-card, .helper .stage-card { position: sticky; top: 72px; z-index: 3; }
   .helping .stage, .helper .stage { padding-block: 6px 10px; }
   .helping .track, .helper .track { height: 38px; }

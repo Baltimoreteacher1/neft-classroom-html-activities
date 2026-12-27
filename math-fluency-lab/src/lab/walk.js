@@ -60,14 +60,14 @@ export function walkFraction(a, op, b, t) {
   const count = { title: { "+": t.addTitle, "−": t.subTitle, "÷": t.divTitle }[op], why: a.d === b.d ? "" : t.whyCount, from: ready, point: op === "÷" ? "groups" : "out" };
   const sum = (n) => `${an} ${op} ${bn} = ${n}`;
   const done = { ...ready, inA: true, inB: true };
-  if (op === "+") return [...scenes, { ...count, doIt: t.doMove, ask: t.askAdd(an, bn), answer: raw.n, hint: () => t.hintAdd, fact: sum(raw.n), work: `${frac(an, d)} + ${frac(bn, d)} = ${frac(raw.n, d)}` }, { ...last, from: done }];
+  if (op === "+") return [...scenes, { ...count, doIt: a.n && b.n ? t.doMove : "", ask: t.askAdd(an, bn), answer: raw.n, hint: () => t.hintAdd, fact: sum(raw.n), work: `${frac(an, d)} + ${frac(bn, d)} = ${frac(raw.n, d)}` }, { ...last, from: done }];
   if (op === "−") {
     const short = raw.n < 0;
     return [
       ...scenes,
       short
         ? { ...count, ask: t.askShort(an, bn), answer: -raw.n, hint: () => t.hintShort(an, bn), fact: t.factShort(-raw.n) }
-        : { ...count, doIt: t.doTake, ask: t.askSub(an, bn), answer: raw.n, hint: () => t.hintSub(bn), fact: sum(raw.n), work: `${frac(an, d)} − ${frac(bn, d)} = ${frac(raw.n, d)}` },
+        : { ...count, doIt: a.n && b.n ? t.doTake : "", ask: t.askSub(an, bn), answer: raw.n, hint: () => t.hintSub(bn), fact: sum(raw.n), work: `${frac(an, d)} − ${frac(bn, d)} = ${frac(raw.n, d)}` },
       { ...last, from: done },
     ];
   }

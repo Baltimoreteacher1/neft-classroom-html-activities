@@ -3,7 +3,7 @@
  * Everything can be dragged, tapped or reached with the keyboard, and each change is said in words under the picture.
  */
 import { app, calm } from "./core.js";
-import { act, clean, cutsMatch, fresh, gridOf, isArea, status, wholesOf } from "./stage-model.js";
+import { act, clean, cutsMatch, gridOf, isArea, status, wholesOf } from "./stage-model.js";
 
 const pct = (x) => `${+(x * 100).toFixed(4)}%`;
 const val = (x) => x.n / x.d;
@@ -11,7 +11,7 @@ const range = (n) => Array.from({ length: n }, (_, i) => i);
 const SVG = (cls, body) => `<svg class="${cls}" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
 const cuts = (count, skip = 0) => range(Math.max(0, count - 1)).filter((i) => !skip || (i + 1) % skip).map((i) => `M${(((i + 1) * 1000) / count).toFixed(3)} 0V100`).join("");
 
-/** `onChange` hears what the student did. `set` and `reset` do not call it. */
+/** `onChange` hears what the student did. `set` does not call it. */
 export function createStage(host, onChange = () => {}) {
   let p = null;
   let s = null;
@@ -85,7 +85,7 @@ export function createStage(host, onChange = () => {}) {
     const [a, b] = [val(p.a), val(p.b)];
     const box = $$(".pieces");
     const parts = [];
-    const piece = (cls, who, at, len, n, d) => parts.push({ cls, who, at, len, n, d });
+    const piece = (cls, who, at, len, n, d) => len && parts.push({ cls, who, at, len, n, d });
     const [da, db] = [p.a.d * s.ka, p.b.d * s.kb];
     if (p.op === "+") {
       if (s.inA) piece("a", "a", 0, a, p.a.n * s.ka, da);
@@ -206,7 +206,9 @@ export function createStage(host, onChange = () => {}) {
   });
   const slideTo = (e) => {
     const [x, y] = areaAt(e);
-    const to = { cols: Math.round((x * p.a.d) / S), rows: Math.round((y * p.b.d) / S) };
+    // A handle goes to the nearest line. A finger on the sheet shades the piece it is on.
+    const snap = drag.who.length > 1 ? Math.ceil : Math.round;
+    const to = { cols: snap((x * p.a.d) / S), rows: snap((y * p.b.d) / S) };
     for (const who of drag.who) if (Math.min(gridOf(p)[who], Math.max(0, to[who])) !== s[who]) doIt(who, to[who]);
   };
   host.addEventListener("pointerdown", (e) => {
@@ -215,7 +217,7 @@ export function createStage(host, onChange = () => {}) {
     const svg = e.target.closest(".area-stage");
     if (svg) {
       const who = e.target.closest("[data-slide]")?.dataset.slide;
-      drag = { area: true, who: who ? [who] : ["cols", "rows"] };
+      drag = { area: true, who: who ? [who] : ["cols", "rows"], x: e.clientX, y: e.clientY, moved: false };
       svg.setPointerCapture(e.pointerId);
       if (!who) {
         // A tap on the sheet shades up to the piece under the finger.
@@ -232,10 +234,10 @@ export function createStage(host, onChange = () => {}) {
   });
   host.addEventListener("pointermove", (e) => {
     if (!drag) return;
-    if (drag.area) return slideTo(e);
     const [dx, dy] = [e.clientX - drag.x, e.clientY - drag.y];
     if (!drag.moved && Math.hypot(dx, dy) < 6) return;
     drag.moved = true;
+    if (drag.area) return slideTo(e);
     drag.block.classList.add("lifted");
     drag.block.style.transform = `translate(${dx}px,${dy}px)`;
     const target = $$(p.op === "÷" ? '[data-row="a"] .track' : ".tray");
@@ -291,9 +293,6 @@ export function createStage(host, onChange = () => {}) {
       draw(was);
       say();
     },
-    reset() {
-      this.set(fresh(p));
-    },
     get: () => s,
     /** Points at the part of the picture this step is about. */
     point(part) {
@@ -306,9 +305,6 @@ export function createStage(host, onChange = () => {}) {
       given = { x, text, ok };
       if (!isArea(p)) drawGiven();
       say();
-    },
-    relabel() {
-      if (p) build();
     },
   };
 }

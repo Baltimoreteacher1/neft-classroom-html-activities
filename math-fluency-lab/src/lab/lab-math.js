@@ -161,7 +161,7 @@ export function makeTable(story, rand = Math.random) {
 export function validTable(x) {
   const k = x?.times;
   return (
-    Boolean(RATIOS[x?.story]) && Array.isArray(k) && k.length === 4 && k[0] === 1 &&
+    Number.isInteger(x?.story) && Boolean(RATIOS[x.story]) && Array.isArray(k) && k.length === 4 && k[0] === 1 &&
     k.every((v, i) => Number.isInteger(v) && v <= 10 && (!i || v > k[i - 1])) &&
     Array.isArray(x.blank) && x.blank.length === 4 && x.blank.every((r, i) => (i ? r === 0 || r === 1 : true))
   );

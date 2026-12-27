@@ -79,7 +79,7 @@ $("lang").addEventListener("click", () => {
 /* ---------- Save and resume: saved work is checked before it is used ---------- */
 const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
 const okFrac = (x) => isInt(x?.n, 0, 24) && isInt(x?.d, 2, 12) && !limitReason(x);
-const okProblem = (p) => okFrac(p?.a) && okFrac(p?.b) && p.b.n > 0 && OPS.includes(p.op);
+const okProblem = (p) => okFrac(p?.a) && okFrac(p?.b) && p.b.n > 0 && OPS.includes(p.op) && [undefined, true].includes(p.seen);
 const okPractice = (p) =>
   [...OPS, "mix"].includes(p?.kind) && isInt(p.level, 1, 3) && isInt(p.misses, 0, 1e6) && typeof p.done === "boolean" &&
   [p.queue, p.log, p.missed].every(Array.isArray) && isInt(p.queue.length, 1, 8) && p.queue.every(okProblem) && p.missed.every(okProblem) &&

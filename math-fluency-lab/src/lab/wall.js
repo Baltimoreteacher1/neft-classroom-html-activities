@@ -4,9 +4,9 @@ import { WALL, wallMatches } from "./lab-math.js";
 import { whyEqual } from "./walk.js";
 
 const wall = $("wall");
-/** Targets that have at least three matches to find, easiest first. */
+/** Targets for the game, easiest first. */
 const QUESTS = [{ n: 1, d: 2 }, { n: 2, d: 3 }, { n: 3, d: 4 }, { n: 1, d: 3 }, { n: 1, d: 4 }];
-let quest = null; // { i, found: ["2/4", …] } while playing. Not saved: a game is quick.
+let quest = null; // { i, found: ["2/4", …], last: the piece just tried } while playing. Not saved: a game is quick.
 const key = (x) => `${x.n}/${x.d}`;
 const target = () => QUESTS[quest.i];
 const wanted = () => wallMatches(target()).filter((m) => m.d !== target().d);
@@ -35,6 +35,7 @@ export function drawWall() {
   $("quest-next").textContent = t.questNext;
   if (quest) {
     $("wall-say").innerHTML = `<span>${rich(t.questAsk(target()))}</span>`;
+    sayQuest();
     return;
   }
   const others = [...match].filter(([md]) => md !== d);
@@ -43,6 +44,19 @@ export function drawWall() {
     : rich(t.wallNone(app.state.wall));
   $("wall-why").textContent = others.length ? t.whyTap : "";
 }
+/** What the last try showed. Written only when it changes, so it is read aloud once. */
+function sayQuest() {
+  const { t, rich } = app;
+  const { found, last: m } = quest;
+  const x = target();
+  const [mine, line] = m ? [m.n * x.d, x.n * m.d] : [0, 0];
+  const count = t.questCount(found.length, wanted().length);
+  const all = found.length === wanted().length;
+  const text = !m ? count : mine < line ? t.questLess(m, x) : mine > line ? t.questMore(m, x) : all ? t.questDone(x) : `${t.questHit(m, x)} ${count}`;
+  if (quest.said === text) return;
+  quest.said = text;
+  $("wall-why").innerHTML = rich(text);
+}
 function pickWall(n, d, focus) {
   app.state.wall = { n, d };
   drawWall();
@@ -50,20 +64,16 @@ function pickWall(n, d, focus) {
   changed();
 }
 function guess(m) {
-  const { t, rich } = app;
   const x = target();
   const [mine, line] = [m.n * x.d, x.n * m.d];
   if (m.d === x.d && mine === line) return;
   if (mine === line && !quest.found.includes(key(m))) quest.found.push(key(m));
+  quest.last = m;
   drawWall();
-  const count = ` ${t.questCount(quest.found.length, wanted().length)}`;
-  const all = quest.found.length === wanted().length;
-  $("wall-why").innerHTML = rich(mine < line ? t.questLess(m, x) : mine > line ? t.questMore(m, x) : all ? t.questDone(x) : t.questHit(m, x) + count);
 }
 function startQuest(i) {
   quest = { i, found: [] };
   drawWall();
-  $("wall-why").textContent = app.t.questCount(0, wanted().length);
 }
 $("quest").addEventListener("click", () => {
   if (!quest) return startQuest(0);

@@ -11,7 +11,13 @@ const val = (x) => x.n / x.d;
 const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
 
 export const isArea = (p) => p.op === "×";
-export const fresh = (p) => (isArea(p) ? { cols: 0, rows: 0 } : { ka: 1, kb: 1, inA: false, inB: false, groups: 0, over: false });
+/** An amount of zero has nothing to pick up, so it counts as already moved. */
+function settle(p, s) {
+  if (isArea(p) || p.op === "÷") return s;
+  const inA = s.inA || !p.a.n;
+  return { ...s, inA, inB: s.inB || (!p.b.n && (p.op === "+" || inA)) };
+}
+export const fresh = (p) => (isArea(p) ? { cols: 0, rows: 0 } : settle(p, { ka: 1, kb: 1, inA: false, inB: false, groups: 0, over: false }));
 
 /** How many wholes each track shows. It never changes while the student works, so nothing jumps. */
 export function wholesOf({ a, op, b }) {
@@ -44,12 +50,12 @@ export function clean(p, s) {
     return { ...f, ka: s.ka, kb: s.kb, groups, over: s.over === true && groups === fullGroups(p) && hasLeft(p) };
   }
   const inA = s.inA === true;
-  return { ...f, ka: s.ka, kb: s.kb, inA, inB: s.inB === true && (p.op === "+" || inA) };
+  return settle(p, { ...f, ka: s.ka, kb: s.kb, inA, inB: s.inB === true && (p.op === "+" || inA) });
 }
 
 /** Do one thing. Returns the new state and, when it was not possible, which message says why. */
 export function act(p, s, what, value) {
-  const next = (more) => ({ s: { ...s, ...more }, no: "" });
+  const next = (more) => ({ s: settle(p, { ...s, ...more }), no: "" });
   if (what === "reset") return { s: fresh(p), no: "" };
   if (what === "ka" || what === "kb") {
     if (!isInt(value, 1, MAX_CUT)) return { s, no: value < 1 ? "cutLow" : "cutHigh" };
@@ -59,6 +65,7 @@ export function act(p, s, what, value) {
   if (what === "a") return next(s.inA && p.op === "−" ? { inA: false, inB: false } : { inA: !s.inA });
   if (what === "b") return p.op === "−" && !s.inA ? { s, no: "firstA" } : next({ inB: !s.inB });
   if (what === "group") {
+    if (!p.b.n) return { s, no: "divZero" };
     if (s.groups < fullGroups(p)) return next({ groups: s.groups + 1 });
     return hasLeft(p) ? { s: { ...s, over: true }, no: "" } : { s, no: "allOut" };
   }
@@ -83,6 +90,7 @@ export function status(p, s) {
   }
   const match = cutsMatch(p, s);
   const both = s.inA && s.inB;
+  if (both && op === "−" && val(a) < val(b)) return ["stNotEnough"];
   if (both) return [match ? (op === "+" ? "stCount" : "stCountLeft") : "stUneven"];
   if (!match) return ["stCut"];
   if (op === "−") return [s.inA ? "stTake" : "stMoveA", s.inA ? b : a];

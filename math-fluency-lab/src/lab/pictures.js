@@ -5,8 +5,10 @@ const range = (n) => Array.from({ length: n }, (_, i) => i);
 const pct = (x) => `${+(x * 100).toFixed(4)}%`;
 
 export function makeFrac(t) {
-  const frac = (n, d) =>
-    `<span class="frac" role="img" aria-label="${n === "?" ? t.what : n} ${t.over} ${d}"><span>${n}</span><span>${d}</span></span>`;
+  const frac = (n, d) => {
+    const top = String(n).replace(/^-/, "−");
+    return `<span class="frac" role="img" aria-label="${n === "?" ? t.what : top} ${t.over} ${d}"><span>${top}</span><span>${d}</span></span>`;
+  };
   const rich = (text) => text.replace(/\{(\?|\d+)\/(\d+)\}/g, (_, n, d) => frac(n, d));
   const value = (x) => {
     const { n, d } = simplify(x);
@@ -64,13 +66,14 @@ export function groupsBar(an, bn, d, wholes) {
   return bar(groups, d, wholes);
 }
 
-export function model(a, op, b, t) {
+/** `hold` keeps at least that many wholes on screen, so the scale stays put while a bar is pulled. */
+export function model(a, op, b, t, hold = 1) {
   const { rich } = makeFrac(t);
   const labelled = (text, picture) => `<div><p class="bar-label">${rich(text)}</p>${picture}</div>`;
   if (op === "×") return labelled(t.area, area(a, b));
   const d = lcm(a.d, b.d);
   const [an, bn] = [(a.n * d) / a.d, (b.n * d) / b.d];
-  const wholes = Math.max(1, Math.ceil((op === "+" ? an + bn : Math.max(an, bn)) / d));
+  const wholes = Math.max(hold, Math.ceil((op === "+" ? an + bn : Math.max(an, bn)) / d));
   const both = labelled(t.barIs(a, an, d), bar([["a", an]], d, wholes)) + labelled(t.barIs(b, bn, d), bar([["b", bn]], d, wholes));
   if (op === "+") return both + labelled(t.together, bar([["a", an], ["b", bn]], d, wholes));
   if (op === "−")

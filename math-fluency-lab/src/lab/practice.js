@@ -15,8 +15,18 @@ const stage = createStage($("practice-stage"), (s) => {
 });
 
 /* ---------- Pen ---------- */
-const ink = createInk($("ink"), (n) => {
-  for (const id of ["ink-undo", "ink-clear"]) $(id).disabled = !n;
+/** Lines of the picture that pen marks stay with when the picture changes size. */
+function edges() {
+  const from = $("ink").getBoundingClientRect();
+  const parts = [...$("practice-stage").querySelectorAll(".srow:not(.guess) .track, .stage-row, .area-stage")].map((el) => el.getBoundingClientRect());
+  return { x: parts.slice(0, 1).flatMap((r) => [r.left - from.left, r.right - from.left]), y: parts.flatMap((r) => [r.top - from.top, r.bottom - from.top]) };
+}
+const ink = createInk($("ink"), edges, (n) => {
+  const buttons = [$("ink-undo"), $("ink-clear")];
+  const held = buttons.includes(document.activeElement);
+  for (const el of buttons) el.disabled = !n;
+  // A button that turns off would drop the keyboard's place on the page.
+  if (!n && held) [...named("tool")].find((r) => r.checked).focus();
 });
 function pick(tool) {
   for (const r of named("tool")) r.checked = r.value === tool;
@@ -64,6 +74,7 @@ export function drawPractice(picture = true) {
   $("results").hidden = !over;
   $("count").textContent = over ? "" : t.problemOf(at + 1, size);
   if (over) {
+    setBig(false);
     const first = p.log.filter(Boolean).length;
     $("results-title").textContent = t.setDone(first, size);
     $("results-text").textContent = p.missed.length ? t.setMissed : t.setClean;
@@ -174,9 +185,9 @@ $("practice-open").addEventListener("click", () => {
   changed();
 });
 $("next").addEventListener("click", () => {
-  Object.assign(app.state.practice, { done: false, misses: 0, work: null });
   clearAnswer();
-  app.state.practice.work = null;
+  const p = app.state.practice;
+  Object.assign(p, { done: false, misses: p.queue[p.log.length]?.seen ? 1 : 0, work: null });
   drawPractice();
   const over = $("problem").hidden;
   $(over ? "results-title" : "ans-n").focus();
@@ -186,15 +197,17 @@ $("next").addEventListener("click", () => {
 $("skip-one").addEventListener("click", () => {
   const p = app.state.practice;
   clearAnswer();
-  p.queue.push(...p.queue.splice(p.log.length, 1));
-  Object.assign(p, { misses: 0, work: null });
+  // A problem that was missed or helped still counts that way when it comes back.
+  const [q] = p.queue.splice(p.log.length, 1);
+  p.queue.push(p.misses ? { ...q, seen: true } : q);
+  Object.assign(p, { misses: current().seen ? 1 : 0, work: null });
   drawPractice();
   $("ans-n").focus();
   changed();
 });
 $("retry").addEventListener("click", () => {
   const { kind, level, missed } = app.state.practice;
-  startSet({ ...freshSet(kind, level), queue: missed }, true);
+  startSet({ ...freshSet(kind, level), queue: missed.map(({ a, op, b }) => ({ a, op, b })) }, true);
 });
 $("new-set").addEventListener("click", () => startSet(freshSet(app.state.practice.kind, app.state.practice.level), true));
 for (const r of named("kind")) r.addEventListener("change", () => startSet(freshSet(r.value, app.state.practice.level)));

@@ -21,7 +21,7 @@ export function openLesson({ id, scenes, stage, opener, ending = "", onClose = (
     const el = box.querySelector("[data-do=play]");
     if (el) el.textContent = t.play;
   };
-  const draw = (focus = true) => {
+  const draw = () => {
     hush();
     const s = scenes[at];
     const lines = scenes.slice(0, s.end ? at + 1 : at).map((x, i, all) => ({ html: x.work || rich(x.fact || ""), fresh: i === all.length - 1 })).filter((x) => x.html);
@@ -40,7 +40,7 @@ export function openLesson({ id, scenes, stage, opener, ending = "", onClose = (
       stage.set(s.from);
       stage.point(s.point);
     }
-    if (focus) box.querySelector(s.ask && !timer ? "input" : "h2").focus({ preventScroll: true });
+    box.querySelector(s.ask && !timer ? "input" : "h2").focus({ preventScroll: true });
     // On a small screen the picture stays above the steps, so they start below it.
     const card = box.closest("form, .helper")?.querySelector(".stage-card");
     const above = card && card.getBoundingClientRect().top < box.getBoundingClientRect().top && matchMedia("(max-width: 960px)").matches;
@@ -82,6 +82,12 @@ export function openLesson({ id, scenes, stage, opener, ending = "", onClose = (
     if (refocus) opener.focus();
   };
   const tell = () => next(t.walkTold(scenes[at].answer));
+  // Playing stops by itself when the student goes to do something else, so it never pulls them back.
+  const tick = () => {
+    const on = document.activeElement;
+    if (!box.getClientRects().length || (on && on !== document.body && !box.contains(on))) return pause();
+    tell();
+  };
   const steps = {
     check,
     show: tell,
@@ -90,7 +96,7 @@ export function openLesson({ id, scenes, stage, opener, ending = "", onClose = (
     listen: (el) => speak(el, `${scenes[at].title}. ${scenes[at].why || ""} ${scenes[at].doIt || ""} ${scenes[at].ask || scenes[at].end}`, app.state.lang),
     close: () => close(true),
     play: () => {
-      timer = setInterval(tell, PLAY_MS);
+      timer = setInterval(tick, PLAY_MS);
       tell();
     },
   };

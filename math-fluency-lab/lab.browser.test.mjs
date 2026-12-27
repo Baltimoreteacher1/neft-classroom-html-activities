@@ -188,6 +188,77 @@ const journeys = {
     await page.keyboard.press("Escape");
     assert.ok(await page.locator(".top").isVisible());
   },
+  async "a shaky tap, and pen marks that stay put"() {
+    const page = await open("practice", saved(f(2, 3), "×", f(3, 4)));
+    const r = await page.locator(`${S} .frames rect`).boundingBox();
+    const [x, y] = [r.x + r.width * 0.36, r.y + r.height * 0.53];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 1, y + 1);
+    await page.mouse.up();
+    assert.match(await status(page), /matches the problem/);
+
+    const two = await open("practice", saved(f(3, 4), "+", f(5, 6)), { calm: true });
+    // How far the ink is from the middle of the answer bar, in shares of the bar.
+    const off = () => two.evaluate((s) => {
+      const c = document.getElementById("ink");
+      const { width, height, data } = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+      const rows = [];
+      for (let i = 3; i < data.length; i += 4) if (data[i]) rows.push(Math.floor(i / 4 / width));
+      const box = c.getBoundingClientRect();
+      const bar = document.querySelector(`${s} .tray`).getBoundingClientRect();
+      const mid = box.top + ((rows.reduce((a, b) => a + b, 0) / rows.length) * box.height) / height;
+      return Math.abs(mid - (bar.top + bar.height / 2)) / bar.height;
+    }, S);
+    await two.locator(".toolbar label", { hasText: "Pen" }).click();
+    const bar = await two.locator(`${S} .tray`).boundingBox();
+    await two.mouse.move(bar.x + 40, bar.y + bar.height / 2);
+    await two.mouse.down();
+    await two.mouse.move(bar.x + 160, bar.y + bar.height / 2, { steps: 4 });
+    await two.mouse.up();
+    assert.ok((await off()) < 0.1);
+    await answer(two, 8, 10);
+    await two.waitForTimeout(200);
+    assert.ok(await two.locator(`${S} .guess`).isHidden() || (await off()) < 0.1, "after a wrong answer");
+    await two.click("#bigger");
+    await two.waitForTimeout(300);
+    assert.ok((await off()) < 0.1, "in full screen");
+    await two.focus("#ink-undo");
+    await two.keyboard.press("Enter");
+    assert.equal(await two.evaluate(() => document.activeElement.name), "tool");
+  },
+  async "help still counts after a skip, and full screen ends with the set"() {
+    const page = await open("practice", saved(f(1, 2), "+", f(1, 4)));
+    await page.click("#practice-open");
+    await page.click("#practice-walk [data-do=close]");
+    await page.click("#skip-one");
+    await page.reload();
+    await page.waitForSelector(`${S} .board`);
+    await page.click("#bigger");
+    for (let i = 0; i < 2; i += 1) {
+      await answer(page, 3, 4);
+      await page.click("#next");
+    }
+    assert.match(await page.locator("#results-title").innerText(), /1 of 2/);
+    assert.ok(await page.locator(".top").isVisible());
+  },
+  async "playing the steps never pulls the student back"() {
+    const page = await open("practice", saved(f(3, 4), "+", f(5, 6)));
+    await page.click("#practice-open");
+    await page.click("#practice-walk [data-do=play]");
+    await page.click("#ans-n");
+    await page.keyboard.type("1");
+    await page.waitForTimeout(5600);
+    await page.keyboard.type("9");
+    assert.equal(await page.inputValue("#ans-n"), "19");
+    const step = () => page.locator("#practice-walk .rail [aria-current]").getAttribute("data-step");
+    const at = await step();
+    await page.click("#practice-walk [data-do=play]");
+    assert.equal(await step(), String(Number(at) + 1));
+    await page.click('.top nav a[href="#words"]');
+    await page.waitForTimeout(5600);
+    assert.equal(await step(), String(Number(at) + 1), "stops on another tab");
+  },
   async "work saved by the old page still opens"() {
     const old = saved(f(1, 2), "+", f(1, 4), { a: f(5, 6), op: "×", goal: 2 });
     old.practice.log = [1];
@@ -204,6 +275,9 @@ const journeys = {
     await page.click("#quest");
     await page.click('#wall [data-n="2"][data-d="4"]');
     await a11y(page, "wall");
+    await page.click("#lang");
+    assert.match(await page.locator("#wall-why").innerText(), /Encontraste 1 de/);
+    await page.click("#lang");
     await page.goto(`${base}#explore`);
     await page.waitForSelector("#model .bar");
     const bar = await page.locator("#model .bar").first().boundingBox();
@@ -213,6 +287,19 @@ const journeys = {
     await page.mouse.move(bar.x + bar.width * 0.26, bar.y + bar.height / 2, { steps: 6 });
     await page.mouse.up();
     assert.notEqual(await page.locator("#a-n").innerText(), before);
+    // Pulling past 1 whole changes the scale once. After that the bar follows the hand again.
+    const end = () => page.locator("#model .bar").first().locator("i").last().boundingBox().then((r) => r.x + r.width);
+    await page.mouse.move((await end()) - 4, bar.y + bar.height / 2);
+    await page.mouse.down();
+    const start = (await end()) - 4;
+    await page.mouse.move(start + bar.width, bar.y + bar.height / 2, { steps: 20 });
+    await page.waitForTimeout(400);
+    const [n1, e1] = [Number(await page.locator("#a-n").innerText()), await end()];
+    await page.mouse.move(start + bar.width - bar.width / 4, bar.y + bar.height / 2, { steps: 5 });
+    await page.waitForTimeout(400);
+    const [n2, e2] = [Number(await page.locator("#a-n").innerText()), await end()];
+    await page.mouse.up();
+    assert.ok(n1 > n2 && Math.abs(e1 - e2 - bar.width / 4) < bar.width / 6, `pull: ${n1} to ${n2}, ${e1} to ${e2}`);
     await a11y(page, "explore");
     await page.click("#explore-open");
     await page.waitForSelector("#explore-walk .rail");
@@ -232,6 +319,7 @@ const journeys = {
     assert.equal(await page.evaluate(() => document.documentElement.lang), "es");
     await a11y(page, "phone practice");
     await page.click("#practice-open");
+    assert.ok((await status(page)).length > 10, "the picture's message is still there for a screen reader");
     const [stage, title] = [await page.locator(`${S} .track`).first().boundingBox(), await page.locator("#practice-walk h2").boundingBox()];
     assert.ok(stage.y >= 0 && title.y > stage.y + stage.height && title.y < 600, "picture and step are both in sight");
     for (const tab of ["ratios", "explore", "equal", "words"]) {

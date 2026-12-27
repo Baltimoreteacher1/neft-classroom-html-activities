@@ -260,6 +260,18 @@ assert.ok(pictures > 50000);
   assert.equal(stage.act(p, stage.fresh(p), "ka", 13).no, "cutHigh");
   for (const bad of [null, 5, "x", { ka: 99 }, { ka: 1, kb: "2" }, { cols: 1, rows: 1 }])
     assert.deepEqual(stage.clean(p, bad), stage.fresh(p));
+  // Nothing to pick up: zero is already in place. Nothing to divide by: no false "nothing is left".
+  const zero = { n: 0, d: 4 };
+  const run = (q, ...moves) =>
+    stage.status(
+      q,
+      moves.reduce((s, m) => stage.act(q, s, ...m).s, stage.fresh(q)),
+    )[0];
+  assert.equal(run({ a: zero, op: "+", b: p.b }, ["ka", 3], ["kb", 2], ["b"]), "stCount");
+  assert.equal(run({ a: zero, op: "−", b: p.b }, ["ka", 3], ["kb", 2], ["b"]), "stNotEnough");
+  assert.equal(run({ a: p.a, op: "−", b: zero }, ["a"]), "stCountLeft");
+  const byZero = { a: p.a, op: "÷", b: zero };
+  assert.equal(stage.act(byZero, stage.fresh(byZero), "group").no, "divZero");
   const say = (op, n, d) => stage.sense({ ...p, op }, { n, d })?.[0];
   assert.deepEqual(
     [say("+", 4, 10), say("−", 5, 6), say("×", 5, 6), say("÷", 1, 2)],
@@ -296,6 +308,7 @@ for (let i = 0; i < 2000; i += 1) {
 for (const bad of [
   null,
   {},
+  { story: "length", times: [1, 2, 3, 4], blank: [null, 0, 1, 0] },
   { story: 99, times: [1, 2, 3, 4], blank: [null, 0, 1, 0] },
   { story: 0, times: [1, 3, 2, 4], blank: [null, 0, 1, 0] },
 ])
