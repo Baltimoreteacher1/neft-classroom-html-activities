@@ -7,19 +7,21 @@ import { stepNudge } from "../../engine/core/step-diagnosis-nudges.js";
 
 const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
-// Student notation -> what the engine reads correctly: whole superscript runs and negative exponents are bracketed,
-// a spaced x between numbers is "times", and a spaced slash is division.
-export const clean = (line) =>
-  String(line ?? "")
+// Student notation -> what the engine reads correctly: whole superscript runs and negative exponents are bracketed
+// and a spaced x between numbers is "times". A spaced slash is division only beside a fraction on a line with no ÷
+// (otherwise "3 / 4 ÷ 1 / 2" would lose its fraction bars). `minusTimes: false` reads "8 x -9" as 8x - 9.
+export const clean = (line, { minusTimes = true } = {}) => {
+  let text = String(line ?? "")
     .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
     .replace(/[−–]/g, "-")
-    .replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^(${[...run].map((c) => (c === "⁻" ? "-" : SUPERSCRIPTS.indexOf(c))).join("")})`)
+    .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^(${[...run].map((c) => (c === "⁻" ? "-" : SUPERSCRIPTS.indexOf(c))).join("")})`)
     .replace(/\^\s*-\s*(\d+(?:\.\d+)?)/g, "^(-$1)")
-    .replace(/([\d)])(\s*)x(?=\s*\d)/g, "$1$2×")
-    .replace(/([\d)])\s+x\s+(?=\(|-\d)/g, "$1 × ")
-    .replace(/\s+\/\s+/g, " ÷ ")
-    .replace(/[?.!]+\s*$/, "")
-    .trim();
+    .replace(/([\d)])(\s*)x(?=\s*\d)/gi, "$1$2×")
+    .replace(/([\d)])\s+x\s+(?=\(|x\b)/gi, "$1 × ");
+  if (minusTimes) text = text.replace(/([\d)])\s+x\s+(?=-\d)/gi, "$1 × ");
+  if (!text.includes("÷")) text = text.replace(/(\d\/\d+)\s+\/\s+/g, "$1 ÷ ").replace(/\s+\/\s+(?=\d+\/\d)/g, " ÷ ");
+  return text.replace(/[?.!]+\s*$/, "").trim();
+};
 
 const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 const side = (text) => {
@@ -55,6 +57,11 @@ function linear(parsed) {
   const at0 = values[0] - slope * POINTS[0];
   return POINTS.every((x, i) => close(values[i], at0 + slope * x)) ? { slope, at0 } : null;
 }
+
+const isIdentity = (parsed) => {
+  const line = linear(parsed);
+  return Boolean(line) && Math.abs(line.slope) < 1e-12 && Math.abs(line.at0) < 1e-9;
+};
 
 // true / false when the two equations can be compared, null when they cannot.
 export function sameSolutions(before, after) {
@@ -155,7 +162,8 @@ function numberLine(parts) {
   const written = /^-?\d*\.(\d+)$/.exec(flipped ? left : right);
   if (written && Math.abs(actual - claimed) <= 0.5 * 10 ** -written[1].length + 1e-12) return { status: "rounded" };
   const division = BINARY.exec(expression);
-  if (division && /[÷/]/.test(division[2]) && !Number.isInteger(actual) && claimed === Math.floor(actual))
+  const wholes = division && [division[1], division[3]].every((n) => /^\d+$/.test(n));
+  if (wholes && /[÷/]/.test(division[2]) && !Number.isInteger(actual) && claimed === Math.floor(actual))
     return { status: "leftover" };
   if (parts.length > 2) return { status: "wrong", key: "Each side of = must be equal. Start a new line for each step." };
   const mistake = numberMistake(expression, claimed);
@@ -175,6 +183,7 @@ export function checkLines(text, question) {
   let equation = start.kind === "equation" ? start.text : null;
   const given = start.kind === "number" || start.kind === "expression" ? start.text : null;
   let previous = given;
+  let above = null;
   const results = [];
   for (const [index, raw] of String(text ?? "").split("\n").entries()) {
     const line = clean(raw);
@@ -196,9 +205,20 @@ export function checkLines(text, question) {
       continue;
     }
     const parts = line.split("=").map((part) => part.trim());
+    // "8 x -9 = 79" may be 8 × (-9) or 8x - 9: the reading that keeps the equation's answer counts.
+    const asVariable = equation && equationOf(clean(raw, { minusTimes: false }));
+    if (asVariable && sameSolutions(parseLine(equation), asVariable) === true) {
+      add({ status: "ok" });
+      continue;
+    }
     const variable = /[a-z]/i.test(line);
     if (variable && parts.length === 2) {
       const next = equationOf(line);
+      // "4x ÷ 4 = x" is true for every x: a simplifying step, not a new equation.
+      if (next && equation && isIdentity(next)) {
+        add({ status: "ok" });
+        continue;
+      }
       const same = next && equation ? sameSolutions(parseLine(equation), next) : null;
       if (same === null) add({ status: "unchecked" });
       else if (same) {
@@ -208,7 +228,7 @@ export function checkLines(text, question) {
       continue;
     }
     // A step may follow the line above or the problem itself (side calculations come in between).
-    const targets = [previous, given].filter(Boolean);
+    const targets = [previous, given, above].filter(Boolean);
     if (parts.length > 1) {
       // "= 40 + 7" continues whichever of those it equals.
       if (!parts[0]) parts[0] = targets.find((target) => sameExpression(target, parts[1])) ?? targets[0] ?? "";
@@ -223,6 +243,7 @@ export function checkLines(text, question) {
       continue;
     }
     const same = targets.some((target) => sameExpression(target, line));
+    above = line;
     if (same) previous = line;
     add(same ? { status: "ok" } : { status: "differs" });
   }

@@ -80,6 +80,33 @@ assert.equal(one("x = 7 × 1", "x^2 = 49").status, "ok");
 for (const line of ["9 R 2", "= 25", "(3.8)", "+3.8", ".38"])
   assert.equal(one(line).status, "answer", line);
 
+assert.equal(one("3 / 4 ÷ 1 / 2 = 1 1/2").status, "ok");
+assert.equal(one("3 / 4 ÷ 1 / 2 = 3/8").status, "wrong");
+assert.equal(one("8 x -9 = 79", "8x − 9 = 79. Find x.").status, "ok");
+assert.equal(one("10¹⁰⁻⁷ = 10³").status, "ok");
+assert.notEqual(one("11.4 ÷ 3 = 3").status, "leftover");
+assert.equal(one("4 X 7 = 28", "4x = 28. Find x.").status, "ok");
+for (const line of ["4x ÷ 4 = x", "8x/8 = x"])
+  assert.equal(one(line, "4x = 28. Find x.").status, "ok", line);
+assert.equal(one("9 x 30 = 10 x x", "9/10 = x/30").status, "ok");
+assert.equal(verdicts("20 + 20\n= 10 + 30", "23 + 24 = ?"), "differs,ok");
+for (const [a, b, c, d] of [
+  [3, 4, 1, 2],
+  [2, 8, 5, 8],
+  [5, 6, 2, 3],
+  [1, 2, 1, 4],
+]) {
+  const value = `${a * d}/${b * c}`;
+  assert.equal(
+    one(`${a} / ${b} ÷ ${c} / ${d} = ${value}`).status,
+    "ok",
+    `spaced fractions ${value}`,
+  );
+  assert.equal(one(`${a}/${b} / ${c}/${d} = ${value}`).status, "ok", `spaced division ${value}`);
+}
+for (let a = 2; a < 9; a += 1)
+  assert.equal(one(`${a} x -9 = ${a * 6 - 9}`, `${a}x − 9 = ${a * 6 - 9}. Find x.`).status, "ok");
+
 // 4. A question followed by the bank's own answer is never marked wrong.
 const falselyMarked = [];
 for (const skill of ALL_SKILLS) {
