@@ -15,6 +15,7 @@ import {
   evidence,
   freshRecord,
   freshState,
+  hasLessonProgress,
   keywordEvidence,
   loadState,
   nextSupport,
@@ -559,6 +560,18 @@ t(
   () => {
     const mem = new Map();
     const store = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+    for (const [lesson, stage] of [
+      ["3-1", "understand"],
+      ["6-6", "properties"],
+    ]) {
+      const visit = { ...freshState(lesson), stage, visited: [stage], updatedAt: 100 };
+      assert.equal(hasLessonProgress(visit), false);
+      visit.understand.step = 1;
+      assert.equal(hasLessonProgress(visit), true);
+      visit.understand.step = 0;
+      visit.practice.studio = { regular: { done: 1 } };
+      assert.equal(hasLessonProgress(visit), true);
+    }
     const s = freshState("3-1");
     s.stage = "practice";
     s.practice.items.q = { ...freshRecord(), result: "independent", attempts: 1 };

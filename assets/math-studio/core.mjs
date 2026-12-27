@@ -225,6 +225,18 @@ export function loadState(storage, lessonId) {
   if (!STAGES.includes(merged.stage)) merged.stage = 'explore';
   return merged;
 }
+// A first visit also writes a timestamp. Keep it from replacing a lesson in progress.
+export function hasLessonProgress(state) {
+  const first = state.lessonId === '6-6' ? 'properties' : 'understand';
+  const beyondStart = (stage) => STAGES.includes(stage) && stage !== first && stage !== 'explore';
+  return Number.isFinite(state.updatedAt) && state.updatedAt > 0 && Boolean(
+    beyondStart(state.stage) || (Array.isArray(state.visited) && state.visited.some(beyondStart)) ||
+    state.understand.step > 0 || state.understand.answer ||
+    [state.understand.checks, state.practice.items, state.reflect.items].some((items) =>
+      Object.values(items || {}).some((item) => item?.attempts || item?.result || item?.hints)) ||
+    Object.values(state.practice.studio || {}).some((level) => level?.done > 0)
+  );
+}
 export function saveState(storage, state) {
   state.updatedAt = Date.now();
   try { storage.setItem(STORE_PREFIX + state.lessonId, JSON.stringify(state)); return true; } catch { return false; }

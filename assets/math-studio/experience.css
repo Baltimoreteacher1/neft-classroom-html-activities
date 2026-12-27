@@ -157,9 +157,9 @@ body.ms .ms-trail h3 { margin: 0; color: #fff; }
   .ms-hero__side { order: -1; display: flex; justify-content: space-between; align-items: center; }
   .ms-hero__tools { justify-items: start; text-align: start; }
   .ms-picture-fill { width: 116px; }
-  .ms-hero__words ul { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 4px 16px; scrollbar-width: none; }
+  .ms-hero__words ul { padding-block: 4px; }
   .ms-hero__words { display: block; margin-top: 8px; }
-  .ms-hero__words li { flex: 0 0 auto; }
+  .ms-hero__words li { max-width: 100%; overflow-wrap: anywhere; }
   .ms-picture-fill figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media print {
@@ -167,4 +167,61 @@ body.ms .ms-trail h3 { margin: 0; color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ms-picture-fill__color, .ms-more > summary::before { transition: none; }
+}
+
+/* Keep earlier steps within reach as a lesson grows. */
+.ms-uprogress { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.ms-uprogress__bar { grid-column: 1 / -1; }
+.ms-step-jump {
+  grid-column: 2; grid-row: 1; justify-self: end; max-width: min(100%, 22rem);
+  border: 1px solid var(--ms-teal); border-radius: 10px; padding: 6px;
+  color: var(--ms-teal-ink); background: white; font: inherit; min-height: 44px;
+}
+.ms-step-jump[hidden] { display: none; }
+.ms-uprogress__text { grid-area: 1 / 1; }
+body.ms .ms-example-open, body.ms .ms-example button {
+  min-height: 44px; border: 1px solid var(--ms-teal); border-radius: 12px;
+  background: white; color: var(--ms-teal-ink); padding: 8px 14px; cursor: pointer;
+  font: 800 1rem/1.35 Nunito, system-ui, sans-serif;
+}
+body.ms .ms-example-open { display: block; margin: 8px 0 12px; }
+.ms-example-open > span:first-child {
+  display: inline-block; padding: 2px 7px; margin-right: 8px;
+  background: var(--ms-mustard-soft); color: var(--ms-navy); border-radius: 6px;
+}
+.ms-example {
+  width: min(36rem, 94vw); max-height: 90dvh; margin: auto; padding: 0;
+  color: var(--ms-ink); background: white; border: 0; border-radius: 20px;
+  box-shadow: 0 20px 70px #102a4555; overflow-wrap: anywhere;
+}
+.ms-example[open] { display: flex; flex-direction: column; }
+.ms-example::backdrop { background: #102a45aa; }
+.ms-example header, .ms-example footer, .ms-example-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.ms-example header, .ms-example footer { padding: 12px 18px; background: var(--ms-teal-soft); }
+body.ms .ms-example h2 { font-size: 1.25rem; line-height: 1.2; color: var(--ms-navy); margin: 0; }
+.ms-example-body { padding: 18px; overflow-y: auto; overscroll-behavior: contain; }
+.ms-example-switch button { flex: 1; }
+body.ms .ms-example :is([aria-pressed="true"], [data-next]), body.ms .ms-example-open:hover {
+  color: white; background: var(--ms-teal-ink);
+}
+body.ms .ms-example button:disabled { border-color: var(--ms-line); color: var(--ms-muted); cursor: default; }
+body.ms .ms-example .t-es, body.ms .ms-example-open .t-es { color: inherit; }
+.ms-example-count { color: var(--ms-teal-ink); font-weight: 800; margin-bottom: 4px; }
+.ms-example progress { display: block; width: 100%; height: 10px; accent-color: var(--ms-teal); }
+.ms-example-now {
+  padding: 16px; border-radius: 0 12px 12px 0; border-left: 5px solid var(--ms-mustard);
+  background: var(--ms-mustard-soft); font-size: 1.16rem; font-weight: 700; color: var(--ms-navy);
+}
+.ms-example summary { cursor: pointer; font-weight: 800; color: var(--ms-teal-ink); padding-block: 10px; }
+@media print { .ms-example-open, .ms-step-jump { display: none !important; } }
+.ms-example :is(header, footer, button) { overflow-wrap: normal; }
+body.ms.ms-es .ms-example span.t-es { display: block; margin: 3px 0 0; }
+.ms-example header button, .ms-example [data-back] { flex-shrink: 0; }
+@media (max-width: 480px) {
+  .ms-example header, .ms-example footer, .ms-example-body { padding: 10px 12px; }
+  body.ms .ms-example button { padding: 8px; }
+  body.ms .ms-example h2 { font-size: 1.1rem; }
+  .ms-example-now { padding: 10px; }
 }
