@@ -1,63 +1,83 @@
 /**
  * Interactive explanations: short questions that build the answer one step at a time.
- * A scene is { title, why, picture, ask, answer, hint(given), fact }: the reason, one question, and what it shows.
+ * A scene is { title, why, ask, answer, hint(given), fact, work }: the reason, one question, what it shows, and the line of math it adds.
+ * Fractions also have { from, point, doIt, read(state) }: how the picture starts, where to look, what to do on it, and an answer read off it.
  * The last scene has `end` in place of a question.
  */
-import { conclude, lcm, RATIOS, rawResult, simplify } from "./lab-math.js";
-import { area, bar, chipGroups, chips, groupsBar, makeFrac, model } from "./pictures.js";
+import { conclude, lcm, mixed, RATIOS, rawResult, simplify } from "./lab-math.js";
+import { bar, chipGroups, chips, makeFrac } from "./pictures.js";
+import { batches } from "./ratio-art.js";
+import { cutsMatch, fresh, matched } from "./stage-model.js";
 
 export function walkFraction(a, op, b, t) {
+  const p = { a, op, b };
+  const { frac, rich } = makeFrac(t);
   const [endTitle, end] = conclude(a, op, b, t);
-  const last = { title: endTitle, picture: model(a, op, b, t), end };
+  const raw = rawResult(a, op, b);
+  // The finished line: the counted answer, then how else it can be written.
+  const low = raw && simplify(raw);
+  const forms = raw && [rich(mixed({ n: raw.n, d: raw.d })), low.n > low.d && low.d > 1 && frac(low.n, low.d), low.d !== raw.d && frac(raw.n, raw.d)].filter(Boolean).reverse();
+  const line = (x) => `<span class="ink-${x === a ? "a" : "b"}">${frac(x.n, x.d)}</span>`;
+  const whole = raw ? `${line(a)} ${op} ${line(b)} = ${[...new Set(op === "÷" ? forms.slice(-1) : forms)].join(" = ")}` : "";
+  const last = { title: endTitle, end, work: whole };
   if (op === "×") {
     const total = a.d * b.d;
     const over = a.n * b.n;
+    const none = { cols: 0, rows: 0 };
     return [
-      { title: t.cutTitle, why: t.whyMul(a, b), picture: area({ n: 0, d: a.d }, { n: 0, d: b.d }), ask: t.askGrid(a.d, b.d), answer: total, hint: () => t.hintTimes(a.d, b.d), fact: t.factGrid(total) },
-      { title: t.overlapTitle, picture: area(a, b), ask: t.askOverlap(a.n, b.n), answer: over, hint: () => t.hintTimes(a.n, b.n), fact: t.factOverlap(over) },
-      last,
+      { title: t.cutTitle, why: t.whyMul(a, b), from: none, ask: t.askGrid(a.d, b.d), answer: total, hint: () => t.hintTimes(a.d, b.d), fact: t.factGrid(total), work: `${a.d} × ${b.d} = ${total} ${rich(`→ {?/${total}}`)}` },
+      { title: t.overlapTitle, from: none, point: "area", doIt: t.doShade, ask: t.askOverlap(a.n, b.n), answer: over, hint: () => t.hintTimes(a.n, b.n), fact: t.factOverlap(over), work: `${frac(`${a.n} × ${b.n}`, `${a.d} × ${b.d}`)} = ${frac(over, total)}` },
+      { ...last, from: { cols: a.n, rows: b.n } },
     ];
   }
-  const { rich } = makeFrac(t);
   const d = lcm(a.d, b.d);
-  const [an, bn] = [(a.n * d) / a.d, (b.n * d) / b.d];
-  const wholes = Math.max(1, Math.ceil(Math.max(an, bn) / d));
-  const row = (x, cls, units, den) => `<div><p class="bar-label">${rich(`{${x.n}/${x.d}}`)}</p>${bar([[cls, units]], den, wholes)}</div>`;
-  const own = [row(a, "a", a.n, a.d), row(b, "b", b.n, b.d)];
-  const cut = [row(a, "a", an, d), row(b, "b", bn, d)].join("");
+  const cut = matched(p);
+  const whole1 = fresh(p);
+  const ready = { ...whole1, ...cut };
+  const [an, bn] = [a.n * cut.ka, b.n * cut.kb];
   // A fraction that already has the right pieces needs no question.
-  const rename = (x, n, picture) =>
-    x.d === d
-      ? []
-      : [{ title: t.renameTitle, picture, ask: t.askRename(x, d), answer: n, hint: () => t.hintRename(x, d / x.d), fact: t.factRename(x, n, d) }];
+  const rename = (x, who, n) => {
+    const k = d / x.d;
+    if (k === 1) return [];
+    return [{
+      title: t.renameTitle, from: ready, point: who, ask: t.askRename(x, d), answer: n, hint: () => t.hintRename(x, k), fact: t.factRename(x, n, d),
+      work: `<span class="ink-${who}">${frac(x.n, x.d)} = ${frac(`${x.n} × ${k}`, `${x.d} × ${k}`)} = ${frac(n, d)}</span>`,
+    }];
+  };
   const scenes =
     a.d === b.d
-      ? [{ title: t.sizeTitle, why: t.whySizeOk, picture: own.join(""), ask: t.askWhole, answer: d, hint: () => t.hintWhole, fact: t.factWhole(d) }]
+      ? [{ title: t.sizeTitle, why: t.whySizeOk, from: whole1, ask: t.askWhole, answer: d, hint: () => t.hintWhole, fact: t.factWhole(d) }]
       : [
           {
-            title: t.sameTitle, why: t.whySize(a.d, b.d), picture: own.join(""), ask: t.askLcm(a.d, b.d), answer: d, fact: t.factLcm(d),
+            title: t.sameTitle, why: t.whySize(a.d, b.d), from: whole1, point: "cut", doIt: t.doCut, ask: t.askLcm(a.d, b.d), answer: d, fact: t.factLcm(d),
             hint: (v) => (v > d && v % d === 0 ? t.hintLcmBig(v) : t.hintLcm(a.d, b.d)),
+            // Matching the two bars on the picture answers the question too.
+            read: (s) => (cutsMatch(p, s) ? a.d * s.ka : null),
           },
-          ...rename(a, an, row(a, "a", an, d) + own[1]),
-          ...rename(b, bn, cut),
+          ...rename(a, "a", an),
+          ...rename(b, "b", bn),
         ];
-  const count = { title: { "+": t.addTitle, "−": t.subTitle, "÷": t.divTitle }[op], why: a.d === b.d ? "" : t.whyCount, picture: cut };
-  const raw = rawResult(a, op, b);
-  if (op === "+") scenes.push({ ...count, ask: t.askAdd(an, bn), answer: raw.n, hint: () => t.hintAdd, fact: `${an} + ${bn} = ${raw.n}` });
-  else if (op === "−" && raw.n < 0)
-    scenes.push({ ...count, ask: t.askShort(an, bn), answer: -raw.n, hint: () => t.hintShort(an, bn), fact: t.factShort(-raw.n) });
-  else if (op === "−") scenes.push({ ...count, ask: t.askSub(an, bn), answer: raw.n, hint: () => t.hintSub(bn), fact: `${an} − ${bn} = ${raw.n}` });
-  else if (raw) {
-    const full = Math.floor(an / bn);
-    const extra = an % bn;
-    scenes.push({ ...count, why: t.whyDiv(a, b), ask: t.askGroups(bn, an), answer: full, hint: () => t.hintGroups(bn, an), fact: t.factGroups(full) });
-    if (extra)
-      scenes.push({
-        title: t.leftTitle, why: t.whyLeft, picture: cut + groupsBar(an, bn, d, wholes),
-        ask: t.askLeft(extra), answer: bn, hint: () => t.hintLeft(b, d), fact: t.factLeft(extra, bn),
-      });
+  const count = { title: { "+": t.addTitle, "−": t.subTitle, "÷": t.divTitle }[op], why: a.d === b.d ? "" : t.whyCount, from: ready, point: op === "÷" ? "groups" : "out" };
+  const sum = (n) => `${an} ${op} ${bn} = ${n}`;
+  const done = { ...ready, inA: true, inB: true };
+  if (op === "+") return [...scenes, { ...count, doIt: t.doMove, ask: t.askAdd(an, bn), answer: raw.n, hint: () => t.hintAdd, fact: sum(raw.n), work: `${frac(an, d)} + ${frac(bn, d)} = ${frac(raw.n, d)}` }, { ...last, from: done }];
+  if (op === "−") {
+    const short = raw.n < 0;
+    return [
+      ...scenes,
+      short
+        ? { ...count, ask: t.askShort(an, bn), answer: -raw.n, hint: () => t.hintShort(an, bn), fact: t.factShort(-raw.n) }
+        : { ...count, doIt: t.doTake, ask: t.askSub(an, bn), answer: raw.n, hint: () => t.hintSub(bn), fact: sum(raw.n), work: `${frac(an, d)} − ${frac(bn, d)} = ${frac(raw.n, d)}` },
+      { ...last, from: done },
+    ];
   }
-  return [...scenes, last];
+  if (!raw) return [...scenes, { ...last, from: ready }];
+  const full = Math.floor(an / bn);
+  const extra = an % bn;
+  scenes.push({ ...count, why: t.whyDiv(a, b), doIt: an ? t.doGroup : "", ask: t.askGroups(bn, an), answer: full, hint: () => t.hintGroups(bn, an), fact: t.factGroups(full) });
+  const out = { ...ready, groups: full, over: extra > 0 };
+  if (extra) scenes.push({ title: t.leftTitle, why: t.whyLeft, from: out, point: "groups", ask: t.askLeft(extra), answer: bn, hint: () => t.hintLeft(b, d), fact: t.factLeft(extra, bn) });
+  return [...scenes, { ...last, from: out }];
 }
 
 /** How to find the blank in column c of a ratio table. */
@@ -66,7 +86,7 @@ export function walkRatio({ story, times, blank }, c, t) {
   const [x, y] = [RATIOS[story][known], RATIOS[story][missing]];
   const name = (r) => t.stories[story][r + 1].replace(/ \(.*/, "");
   const k = times[c];
-  const picture = chipGroups(...RATIOS[story], k);
+  const picture = batches(story, RATIOS[story], k);
   return [
     { title: t.ratioWalkTitle, why: t.whyGroups(...RATIOS[story]), picture, ask: t.askTimes(name(known), x, x * k), answer: k, hint: () => t.hintFactor(x, x * k), fact: t.factTimes(k) },
     { title: t.ratioApplyTitle, why: t.whyRatio, picture, ask: t.askApply(name(missing), y, k), answer: y * k, hint: () => t.hintApply(y, k), fact: `${y} × ${k} = ${y * k}` },

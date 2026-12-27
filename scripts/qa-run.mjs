@@ -750,6 +750,19 @@ const COVERAGE = [
       "validate:gate-coverage",
     ],
   ],
+  // The Math Fluency Lab page: its unit test and its browser journeys, on top of the shared page checks.
+  [
+    /^(math-fluency-lab\/(index\.html$|lab\.browser\.test\.mjs$|src\/lab\/)|tools\/math-fluency-lab\.test\.mjs$)/,
+    [
+      "validate:math-fluency-lab",
+      "validate:js-syntax",
+      "check",
+      "validate:data-contracts",
+      "validate:static",
+      "validate:plan-notes",
+      "validate:gate-coverage",
+    ],
+  ],
   [
     /^(scripts\/qa-run\.mjs|qa-exempt\.json|math-fluency-lab\/|shared\/|tools\/validate-discourse-cra-studios\.mjs|data\/catalog\.json|functions\/_lib\/plan-vocab\.js|access-practice-lab\/(app-shell|index\.html|sw\.js|src\/studios\/|language-studios\.html|discourse-architect\.css|speaking-sparring\.css|translanguaging-bridge\.css)|math\/fluency-lab\/(cra-kinetic-engine|forensic-debugging|ghost-racing|fluency-innovations))/,
     [

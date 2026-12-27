@@ -125,7 +125,7 @@ export function numberLine(a, op, b, t) {
 }
 
 /** Graph of a ratio table: every finished column is a point; the line appears when all are done. */
-export function graph(points, max, done, [xName, yName], label) {
+export function graph(points, max, done, [xName, yName], label, ghost) {
   const [L, T, W, H] = [46, 12, 300, 210];
   const nice = (m) => [1, 2, 5, 10, 20].find((s) => m / s <= 6) || 25;
   const [sx, sy] = max.map(nice);
@@ -136,7 +136,8 @@ export function graph(points, max, done, [xName, yName], label) {
     range(my / sy + 1).map((i) => `<path d="M${L} ${py(i * sy)}h${W}"/><text x="${L - 8}" y="${py(i * sy) + 5}" text-anchor="end">${i * sy}</text>`).join("");
   const last = points[points.length - 1];
   const ray = done ? `<path class="ray" d="M${px(0)} ${py(0)}L${px(last[0])} ${py(last[1])}"/>` : "";
-  return `<svg class="graph" viewBox="0 0 360 272" role="img" aria-label="${label}"><g class="grid">${grid}</g>${ray}${points
+  const now = ghost ? `<circle class="ghost" cx="${px(ghost[0])}" cy="${py(ghost[1])}" r="11"/>` : "";
+  return `<svg class="graph" viewBox="0 0 360 272" role="img" aria-label="${label}"><g class="grid">${grid}</g>${ray}${now}${points
     .map(([x, y]) => `<circle cx="${px(x)}" cy="${py(y)}" r="7"/>`)
     .join("")}<text class="name" x="${L + W / 2}" y="266" text-anchor="middle">${xName}</text></svg><p class="y-name" aria-hidden="true">↑ ${yName}</p>`;
 }

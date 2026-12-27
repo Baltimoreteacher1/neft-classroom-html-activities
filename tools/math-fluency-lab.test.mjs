@@ -20,6 +20,7 @@ import {
   WALL,
   wallMatches,
 } from "../math-fluency-lab/src/lab/lab-math.js";
+import * as stage from "../math-fluency-lab/src/lab/stage-model.js";
 import { TEXT } from "../math-fluency-lab/src/lab/text.js";
 import { TRY, walkFraction, walkRatio, whyEqual } from "../math-fluency-lab/src/lab/walk.js";
 
@@ -167,9 +168,14 @@ for (const kind of [...OPS, "mix"])
 
 // Interactive explanations: every question has a whole-number answer that agrees with the engine, and clean words.
 const plain = (s) => clean(s.replace(/<[^>]+>/g, " "));
-const sound = (scenes) => {
+const sound = (scenes, p) => {
   assert.ok(clean(scenes.at(-1).end) && !scenes.at(-1).ask);
-  for (const s of scenes) assert.ok(clean(s.title) && plain(s.picture));
+  for (const s of scenes) {
+    assert.ok(clean(s.title) && (!s.work || plain(s.work)) && (!s.doIt || clean(s.doIt)));
+    // A fraction step starts from a picture the workspace can really show. A ratio step brings its own.
+    if (p) assert.deepEqual(stage.clean(p, s.from), s.from);
+    else assert.ok(plain(s.picture));
+  }
   for (const s of scenes.slice(0, -1)) {
     assert.ok(Number.isInteger(s.answer) && s.answer >= 0 && clean(s.ask) && clean(s.fact), s.ask);
     for (const v of [null, 0, s.answer * 2, 999]) assert.ok(clean(s.hint(v)));
@@ -178,7 +184,7 @@ const sound = (scenes) => {
 for (const a of all.filter((x) => x.n % 3 === 1))
   for (const b of all.filter((x) => x.n % 2 === 0))
     for (const op of OPS) {
-      for (const t of [en, es]) sound(walkFraction(a, op, b, t));
+      for (const t of [en, es]) sound(walkFraction(a, op, b, t), { a, op, b });
       const raw = rawResult(a, op, b);
       if (!raw) continue;
       const scenes = walkFraction(a, op, b, en);
@@ -191,6 +197,76 @@ for (const a of all.filter((x) => x.n % 3 === 1))
       const final = scenes.at(over ? -3 : -2).answer;
       assert.equal(final, op === "÷" ? Math.floor(raw.n / raw.d) : Math.abs(raw.n));
     }
+
+// The workspace: every reachable picture has a sentence, saves and reopens unchanged, and agrees with the engine.
+const speaks = (key, rest, t) => {
+  assert.ok(t[key] !== undefined, key);
+  return clean(typeof t[key] === "function" ? t[key](...rest) : t[key]);
+};
+let pictures = 0;
+for (const a of all.filter((x) => x.n % 3 === 1))
+  for (const b of all.filter((x) => x.n % 2 === 0))
+    for (const op of OPS) {
+      const p = { a, op, b };
+      const see = (s) => {
+        assert.deepEqual(stage.clean(p, JSON.parse(JSON.stringify(s))), s);
+        const [key, ...rest] = stage.status(p, s);
+        for (const t of [en, es]) assert.ok(speaks(key, rest, t));
+        pictures += 1;
+      };
+      const moves =
+        op === "×"
+          ? [
+              ["cols", 1],
+              ["rows", 1],
+              ["cols", 99],
+              ["rows", -3],
+            ]
+          : op === "÷"
+            ? [["group"], ["group"], ["ka", 2], ["ungroup"]]
+            : [["b"], ["a"], ["b"], ["kb", 3], ["a"]];
+      let s = stage.fresh(p);
+      see(s);
+      for (const [what, v] of moves) {
+        const r = stage.act(p, s, what, v);
+        if (r.no) for (const t of [en, es]) assert.ok(speaks(r.no, [a], t));
+        s = r.s;
+        see(s);
+      }
+      const done = stage.solved(p);
+      see(done);
+      const raw = rawResult(a, op, b);
+      if (op === "×") assert.deepEqual([done.cols * done.rows, a.d * b.d], [raw.n, raw.d]);
+      else {
+        assert.ok(stage.cutsMatch(p, done) && done.ka <= stage.MAX_CUT && done.kb <= stage.MAX_CUT);
+        const [na, nb] = [a.n * done.ka, b.n * done.kb];
+        if (op === "÷") assert.equal(done.groups, nb ? Math.floor(na / nb) : 0);
+        else assert.deepEqual({ n: op === "+" ? na + nb : na - nb, d: a.d * done.ka }, raw);
+      }
+      // A right answer is never called the wrong size.
+      if (raw && raw.n >= 0) assert.equal(stage.sense(p, raw), null);
+      // Only a true match on the picture answers the first question.
+      const read = walkFraction(a, op, b, en)[0].read;
+      if (read) {
+        assert.equal(read(stage.fresh(p)), null);
+        assert.equal(read(done), a.d * done.ka);
+      }
+    }
+assert.ok(pictures > 50000);
+{
+  const p = { a: { n: 3, d: 4 }, op: "−", b: { n: 1, d: 6 } };
+  assert.equal(stage.act(p, stage.fresh(p), "b").no, "firstA");
+  assert.equal(stage.act(p, stage.fresh(p), "ka", 0).no, "cutLow");
+  assert.equal(stage.act(p, stage.fresh(p), "ka", 13).no, "cutHigh");
+  for (const bad of [null, 5, "x", { ka: 99 }, { ka: 1, kb: "2" }, { cols: 1, rows: 1 }])
+    assert.deepEqual(stage.clean(p, bad), stage.fresh(p));
+  const say = (op, n, d) => stage.sense({ ...p, op }, { n, d })?.[0];
+  assert.deepEqual(
+    [say("+", 4, 10), say("−", 5, 6), say("×", 5, 6), say("÷", 1, 2)],
+    ["senseAdd", "senseSub", "senseMul", "senseDiv"],
+  );
+}
+
 for (const d of WALL)
   for (let n = 1; n <= d; n += 1)
     for (const m of wallMatches({ n, d }))
@@ -225,5 +301,5 @@ for (const bad of [
 ])
   assert.equal(validTable(bad), false);
 console.log(
-  `math-fluency-lab: ${checked} fraction results in 2 languages, 7200 problems and 2000 ratio tables passed`,
+  `math-fluency-lab: ${checked} fraction results in 2 languages, 7200 problems and 2000 ratio tables and ${pictures} workspace pictures passed`,
 );
