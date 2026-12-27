@@ -24,12 +24,15 @@ test("every homework page supports a bilingual rehearsal and links only to its o
       assert.ok(item.partA.explanation && item.partB.explanation, id);
     }
     const html = readFileSync(lessonPath(id, "homework.html"), "utf8");
-    const candidates = html.split('<section class="problem-section card"').slice(1).flatMap((block) => {
-      const set = block.match(/data-set-id="([^"]+)"/)?.[1];
-      const stem = block.match(/class="problem-stem".*?class="lang-en">([^<]+)/)?.[1];
-      const attrs = block.match(/class="mc-options" ([^>]+)/)?.[1];
-      return set && stem && attrs ? [{ attrs, priority: itemPriority(set, stem) }] : [];
-    });
+    const candidates = html
+      .split('<section class="problem-section card"')
+      .slice(1)
+      .flatMap((block) => {
+        const set = block.match(/data-set-id="([^"]+)"/)?.[1];
+        const stem = block.match(/class="problem-stem".*?class="lang-en">([^<]+)/)?.[1];
+        const attrs = block.match(/class="mc-options" ([^>]+)/)?.[1];
+        return set && stem && attrs ? [{ attrs, priority: itemPriority(set, stem) }] : [];
+      });
     const best = candidates.sort((a, b) => a.priority - b.priority)[0];
     assert.ok(best && best.priority < 10, id);
     assert.match(best.attrs, /data-explanation="[^"]+"/, id);
