@@ -564,7 +564,9 @@ export function start() {
           return half > 50 ? 50 : Math.min(Math.max(v, half), 100 - half);
         };
         s.style.left = `${inside(ax, s.offsetWidth, host.clientWidth)}%`;
-        s.style.top = `${inside(ay, s.offsetHeight, host.clientHeight)}%`;
+        // stacked balloons make the panel taller than the art the sign sits on
+        const art = s.classList.contains("gn-key") && $(".gn-art", host)?.clientHeight;
+        s.style.top = `${inside(ay, s.offsetHeight, art || host.clientHeight)}%`;
       }
       return;
     }
@@ -604,9 +606,10 @@ export function start() {
       }
       plate.style.fontSize = `${lo}px`;
     }
-    // plaques for a whole row collide on a phone: a row marked .gn-flow reads as one strip under the art
+    // plaques for a whole row collide on a phone page: a row marked .gn-flow reads as one strip under the art
+    // (Panel View has no room under the art, so it keeps the plaques)
     const strip = panel.querySelector(".gn-sign.gn-key.gn-flow[hidden]");
-    if (strip && $(".is-plaque[data-label]", panel) && w < 380) {
+    if (strip && $(".is-plaque[data-label]", panel) && w < 380 && !root?.contains(panel)) {
       for (const s of panel.querySelectorAll("[data-label]")) s.remove();
       for (const b of panel.querySelectorAll(".gn-board:empty")) b.remove();
       strip.hidden = false;

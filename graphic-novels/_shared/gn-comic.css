@@ -76,6 +76,10 @@
 .gn-panel > .gn-board:has(> .gn-key) {
   grid-area: 1 / 1 / 2 / 2;
 }
+/* gn-layer unstacks the balloons to measure them; a transition would leave them at the old size */
+.gn-panel:has(.gn-key) > .balloon {
+  transition: none !important;
+}
 .gn-panel.gn-stack > .balloon {
   grid-area: auto;
 }
