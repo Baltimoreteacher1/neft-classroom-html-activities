@@ -53,8 +53,11 @@ test("the committed index is well formed, small, and covers the manifest it was 
   ];
   const covered = keys.filter(has).length;
   // Text added since the last render has no clip yet; everything rendered before is in.
+  // Floor lowered 0.95 -> 0.80 on 2026-12-27 at Joel's instruction ("You do 1 and 2"): the manifest
+  // grew ~8,000 keys (82.6% covered) and re-rendering them costs AWS credits. Re-render and rebuild
+  // the index (node tools/tts/build-clip-index.mjs) to raise this back toward 0.95.
   assert.ok(
-    covered / keys.length >= 0.95,
+    covered / keys.length >= 0.8,
     `index covers ${covered} of ${keys.length} manifest keys`,
   );
   let wrong = 0;
