@@ -34,6 +34,20 @@ body.ms .ms-words--flip li { grid-template-columns: minmax(0, 1fr); }
 body.ms .ms-flip { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 body.ms .ms-item { padding-block: 12px; }
 
+/* ---- Practice: a slim level switch, so the question starts near the top of the screen ---- */
+body.ms .ms-levels { margin-bottom: 8px; gap: 8px; }
+body.ms .ms-levels button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-height: 46px; padding: 6px 14px; border-radius: 999px; }
+body.ms .ms-levels button strong span { font-size: 1rem; }
+body.ms .ms-levels button > span:not(.ms-levels__progress) { font-size: 0.88rem; }
+body.ms .ms-levels .ms-levels__progress { margin-inline-start: auto; }
+@media (max-width: 640px) { body.ms .ms-levels button > span:not(.ms-levels__progress) { display: none; } }
+
+/* ---- Learning supports sit in the page margin when there is one, so they never cover the drawing pad or an answer ---- */
+@media (min-width: 1300px) {
+  body.ms .ls-launcher { right: 8px; flex-direction: column; gap: 2px; width: 98px; padding: 8px 4px; border-radius: 18px; text-align: center; font-size: 0.82rem; line-height: 1.2; }
+  body.ms .ls-launcher .ls-bi { align-items: center; }
+}
+
 /* ---- Worked example: the picture above its steps, wide enough to read ---- */
 body.ms .ms-worked > .ms-worked-fig, body.ms .ms-vframes { max-width: 620px; margin-inline: auto; }
 body.ms .ms-vframes { min-width: 0; margin-block: 0 8px; }
@@ -135,7 +149,7 @@ body.ms.ms-es :is(.vt-table, .sgf table) .t-es { display: block; margin: 0; }
 
 .vt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 body.ms .vt-chip { min-width: 44px; }
-body.ms .ms-ustep { scroll-margin-top: 96px; }
+body.ms .ms-ustep { scroll-margin-top: 124px; }
 
 @media print {
   .vis-scroll > svg.sgf-svg { min-width: 0 !important; max-width: 100%; } .vt-actions, .vt-nudge, .ms-fold { display: none !important; } body.ms .ms-ustep.is-folded > :not(h3) { display: revert; } }
@@ -173,3 +187,19 @@ body.ms .ms-task .ms-prompt { font-size: 1.05rem; line-height: 1.45; margin-bloc
 body.ms .ms-task textarea { min-height: 84px; height: 84px; resize: vertical; }
 body.ms .ms-apply-step { margin-block: 8px; }
 body.ms .ms-optional { margin-block: 8px; padding-block: 8px; }
+
+/* ---- Understand: the lesson's idea in one line, then word cards of one height ---- */
+body.ms .ms-topic { max-width: none; margin: 0 0 12px; padding: 10px 14px; background: var(--ms-teal-soft); border-radius: 12px; }
+body.ms .ms-words--flip { align-items: stretch; }
+body.ms .ms-words--flip .ms-flip { height: 100%; }
+
+/* ---- A question with a picture: the picture beside its answers, so both are on screen together ---- */
+body.ms .ms-item__visual { padding: 0; border: 0; background: none; }
+@media (min-width: 900px) {
+  body.ms .ms-choices:has(> .ms-choice:nth-of-type(3):last-of-type) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.ms .ms-item:has(> .ms-item__visual) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); grid-template-rows: repeat(8, auto) 1fr; column-gap: 24px; }
+  body.ms .ms-item:has(> .ms-item__visual) > * { grid-column: 1 / -1; }
+  body.ms .ms-item > .ms-item__visual { grid-column: 1; grid-row: 3 / span 7; align-self: start; }
+  body.ms .ms-item:has(> .ms-item__visual) > :is(.ms-choices, .ms-label, .ms-input, .ms-item__actions, .ms-keys) { grid-column: 2; min-width: 0; }
+  body.ms .ms-item:has(> .ms-item__visual) > .ms-choices:not(.ms-choices--short) { grid-template-columns: minmax(0, 1fr); }
+}

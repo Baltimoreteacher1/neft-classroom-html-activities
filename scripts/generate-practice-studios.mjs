@@ -35,6 +35,7 @@ import {
   pedagogyLayerProblems,
   validateLessonData,
 } from "./lib/practice-studio-data.mjs";
+import { withLessonFigures } from "./lib/practice-studio-figures.mjs";
 import { languageFor, loadLayer } from "./lib/practice-studio-language.mjs";
 import { boostPage, indexPage, pageFor } from "./lib/practice-studio-pages.mjs";
 import { applyPedagogy, pedagogyData } from "./lib/practice-studio-pedagogy.mjs";
@@ -105,6 +106,7 @@ function assetPlan(/** @type {Map<string, string>} */ built) {
     "language",
     "language-write",
     "language-words",
+    "workbench",
     "runtime",
     "pathways",
   ].map((f) => `assets/studio/${f}.js`);
@@ -138,6 +140,8 @@ function assetPlan(/** @type {Map<string, string>} */ built) {
     "assets/studio-dimension.css",
     "assets/studio-polish.css",
     "assets/studio/compact.css",
+    "math/studio/figures.css", // the lesson page's drawn figures (written by scripts/generate-math-studio.mjs)
+    "assets/studio/workbench.css",
   ];
   // The studio typefaces, self-hosted (public/assets/fonts, served at /assets/fonts). Content-named, so never stamped.
   const fonts = ["/assets/fonts/inter-aee799.css", "/assets/fonts/plus-jakarta-sans-4f1f37.css"];
@@ -288,7 +292,9 @@ export function outputs(opts = {}) {
           cfg,
           ld,
           world,
-          sections: typographizeItems(applyPedagogy(sections, pedagogy.lessons[id], mode)),
+          sections: typographizeItems(
+            applyPedagogy(withLessonFigures(id, sections), pedagogy.lessons[id], mode),
+          ),
           assets,
           resources: studentResources(id, labs, ld.bench?.studio !== false),
           traps,

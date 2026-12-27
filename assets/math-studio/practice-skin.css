@@ -96,11 +96,43 @@ html:root body.lab-skin.lab-skin :is(.btn-primary, .btn-go):not(:disabled) {
 }
 html:root body.lab-skin.lab-skin :is(.btn-primary, .btn-go):not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #163f3c; }
 
-/* Unit 4: the workspace goes under the picture and the question, so the question sits beside its picture */
-html:root body.lab-skin.lab-skin .two-col-stage > .item-workspace { grid-column: 1 / -1; order: 9; }
+/* Unit 4, too narrow for a side panel (assets/studio/workbench.css): the workspace goes under the picture and the question */
+@media (max-width: 899px) {
+  html:root body.lab-skin.lab-skin .two-col-stage > .item-workspace { grid-column: 1 / -1; order: 9; }
+}
 @media (max-width: 560px) {
   html:root body.lab-skin.lab-skin .tab-bar .tab-btn { padding-inline-end: 6px; }
   html:root body.lab-skin.lab-skin .stage-card { padding-inline: 12px; }
+}
+
+/* One row above the question: the step's questions, then how far along the student is. The pill already names the step,
+   so its heading is for screen readers. (The generated studios; Unit 4 pages keep the rule that sits in their heading.) */
+html:root body.lab-skin.lab-skin .main-container:has(.topic-strip .dots-row) { position: relative; }
+html:root body.lab-skin.lab-skin .tab-panel.active:has(> .topic-strip .dots-row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
+}
+html:root body.lab-skin.lab-skin .tab-panel.active:has(> .topic-strip .dots-row) > * { flex: 1 1 100%; min-width: 0; }
+html:root body.lab-skin.lab-skin .tab-panel.active > .topic-strip:has(.dots-row) { flex: 0 1 auto; margin: 0 0 8px; padding: 0 2px; }
+html:root body.lab-skin.lab-skin .tab-panel.active:has(> .topic-strip .dots-row) > .cx-progress { flex: 1 1 240px; margin: 0 0 8px; }
+html:root body.lab-skin.lab-skin .topic-strip:has(.dots-row) h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html:root body.lab-skin.lab-skin .stage-card { scroll-margin-top: 124px; } /* clear of the lab's own stage bar */
+@media (max-width: 699px) {
+  html:root body.lab-skin.lab-skin .main-container:has(.topic-strip .dots-row) { display: flex; flex-direction: column; align-items: stretch; }
+  html:root body.lab-skin.lab-skin .main-container:has(.topic-strip .dots-row) > .focus-more-btn { order: 1; align-self: flex-start; float: none; }
+}
+@media (min-width: 700px) {
+  html:root body.lab-skin.lab-skin .main-container:has(.topic-strip .dots-row) > .focus-more-btn { position: absolute; inset: 0 2px auto auto; float: none; }
+  html:root body.lab-skin.lab-skin .main-container:has(> .focus-more-btn) .tab-panel.active > .topic-strip:has(.dots-row) + .cx-progress { margin-inline-end: 176px; }
 }
 
 /* Anything that opens over the page opens where the student is looking (the frame is taller than the screen) */

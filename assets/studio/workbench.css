@@ -1,0 +1,195 @@
+/* Practice Studio workbench (assets/studio/workbench.js): the question on the left, the work area on its right, on a
+ * wide screen. Below 900px nothing changes: the workspace is a bar under the question. Loaded after compact.css.
+ * assets/workspace/problem-workspace.css is shared with the family pages, so what only a studio needs lives here. */
+@media screen {
+  /* ---- the lesson's model, above the pad ---------------------------------------------------------------- */
+  .stage-card > .wb-model {
+    margin: 12px 0 0;
+    border: 1.5px solid var(--brand-line, #a9cfca);
+    border-radius: 12px;
+    background: var(--brand-tint, #e3f0ee);
+  }
+  .stage-card > .wb-model > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 12px;
+    color: var(--brand-dark, #1d3557);
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .stage-card > .wb-model > summary:focus-visible {
+    outline: 3px solid var(--brand, #23625e);
+    outline-offset: 2px;
+  }
+  .stage-card > .wb-model > p {
+    margin: 0 12px 8px;
+    color: var(--ink, #1f2a37);
+    font-size: 0.95rem;
+  }
+  .wb-model-host {
+    margin: 0 8px 8px;
+    min-height: 40px;
+  }
+
+  /* ---- the lesson page's drawing of a question's givens ----------------------------------------------------- */
+  html:root body .item-fig {
+    --sg: #0f7a77;
+    --sg-text: #17324d;
+    --sg-deep: #17324d;
+    --sg-muted: #4b5b70;
+    --sg-line: #d9d3c6;
+    max-width: 520px;
+    margin: 4px 0 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .item-fig .sgf {
+    padding: 8px 10px;
+  }
+  body:not(.show-es) .item-fig .ms-fig-es,
+  body.show-es .item-fig .ms-fig-en {
+    display: none;
+  }
+
+  /* One Spanish control per question: the button in the tool row opens every line, so the stem keeps no second pill. */
+  html:root body .stage-card:has(> .item-head [data-lang-all]) .item-q > .lang-es-tap {
+    display: none;
+  }
+  /* The tools stay on one line on a phone; the row scrolls sideways if a lesson has five of them. */
+  @media (max-width: 640px) {
+    html:root body.cx-compact .stage-card > .item-head .item-tools {
+      flex-wrap: nowrap;
+      max-width: 100%;
+      margin: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    html:root body.cx-compact .stage-card > .item-head .item-tools .tool-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding-inline: 6px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+  }
+}
+
+@media screen and (min-width: 900px) {
+  /* the page itself gets the room two columns need (the frame inside a lesson is already full width) */
+  html:root body.cx-compact:not(.lab-skin) .main-container {
+    max-width: 1280px;
+    padding-right: max(20px, calc(var(--studio-rail, 172px) - max(0px, (100% - 1280px) / 2)));
+  }
+
+  /* ---- generated studios: head across, question left, workspace right ------------------------------------- */
+  html:root body .stage-card.wb-side:has(> .item-workspace > details[open]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  html:root body .stage-card.wb-side.wb-wideitem:has(> .item-workspace > details[open]) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  }
+  /* the tool row sits over the question, so the pad starts at the top of the card */
+  html:root body .stage-card.wb-side:has(> .item-workspace > details[open]) {
+    /* the left column can hold more than the question (an offered example, a check-in); the last row takes the slack */
+    grid-template-rows: repeat(7, auto) 1fr;
+  }
+  html:root body .stage-card.wb-side:has(> .item-workspace > details[open]) > :not(.item-workspace) {
+    grid-column: 1;
+    min-width: 0;
+  }
+  html:root body .stage-card.wb-side:has(> .item-workspace > details[open]) > .item-head .item-tools {
+    margin-inline: -8px auto;
+  }
+  html:root body .stage-card.wb-side:has(> .item-workspace > details[open]) > .item-workspace {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+  /* the lesson model waits under the question; open, it takes the whole card so its picture has room */
+  html:root body .stage-card.wb-side:has(> .item-workspace > details[open]) > .wb-model[open] {
+    grid-column: 1 / -1;
+    grid-row: 9;
+  }
+
+  /* ---- Unit 4 pages ---------------------------------------------------------------------------------------- */
+  html:root body .tab-panel .two-col-stage.wb-pair {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+    row-gap: 12px;
+  }
+  html:root body .tab-panel .two-col-stage.wb-pair > :first-child {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  html:root body .tab-panel .two-col-stage.wb-pair > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    min-width: 0;
+  }
+  html:root body .tab-panel .two-col-stage.wb-pair > .item-workspace {
+    grid-column: 2;
+    grid-row: 2;
+    order: 0;
+  }
+  html:root body .tab-panel .wb-solo:has(> .item-workspace > details[open]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    column-gap: 20px;
+    align-items: start;
+  }
+
+  /* ---- the pad inside the side column --------------------------------------------------------------------- */
+  html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace {
+    min-width: 0;
+    margin: 0;
+  }
+  html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace > details.fw {
+    margin: 0;
+    border-style: solid;
+    background: #fbfdfd;
+  }
+  html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace .hw-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 2px 0 0;
+  }
+  html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace .hw-visual-caption {
+    display: none; /* the bar above already says it, and the pad has its own label */
+  }
+  html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace .fw-tools {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace .fw-btn {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace .fw-stage:not(.is-big) {
+    aspect-ratio: 9 / 5;
+  }
+  html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace .hw-work-input {
+    min-height: 92px;
+  }
+}
+
+/* ---- blank pad backgrounds (workbench.js STAMPS); no numbers, the student labels them ---- */
+.fw-stage[data-fw-bg="stamp"][data-fw-stamp="numberline"] {
+  background: #fff url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20400%20220'%20preserveAspectRatio='none'%3E%3Cline%20x1='12'%20y1='70'%20x2='388'%20y2='70'%20stroke='%233b5b7a'%20stroke-width='2'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='64'%20x2='20'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='56'%20y1='64'%20x2='56'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='92'%20y1='64'%20x2='92'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='128'%20y1='64'%20x2='128'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='164'%20y1='64'%20x2='164'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='200'%20y1='64'%20x2='200'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='236'%20y1='64'%20x2='236'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='272'%20y1='64'%20x2='272'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='308'%20y1='64'%20x2='308'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='344'%20y1='64'%20x2='344'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='380'%20y1='64'%20x2='380'%20y2='76'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='12'%20y1='150'%20x2='388'%20y2='150'%20stroke='%233b5b7a'%20stroke-width='2'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='144'%20x2='20'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='56'%20y1='144'%20x2='56'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='92'%20y1='144'%20x2='92'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='128'%20y1='144'%20x2='128'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='164'%20y1='144'%20x2='164'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='200'%20y1='144'%20x2='200'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='236'%20y1='144'%20x2='236'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='272'%20y1='144'%20x2='272'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='308'%20y1='144'%20x2='308'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='344'%20y1='144'%20x2='344'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='380'%20y1='144'%20x2='380'%20y2='156'%20stroke='%233b5b7a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.fw-stage[data-fw-bg="stamp"][data-fw-stamp="bars"] {
+  background: #fff url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20400%20200'%20preserveAspectRatio='none'%3E%3Crect%20x='14'%20y='40'%20width='372'%20height='34'%20fill='none'%20stroke='%233b5b7a'%20stroke-width='2'%20vector-effect='non-scaling-stroke'/%3E%3Crect%20x='14'%20y='120'%20width='372'%20height='34'%20fill='none'%20stroke='%233b5b7a'%20stroke-width='2'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.fw-stage[data-fw-bg="stamp"][data-fw-stamp="graph"] {
+  background: #fff url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20210%20200'%20preserveAspectRatio='xMidYMid%20meet'%3E%3Cline%20x1='38'%20y1='10'%20x2='38'%20y2='190'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='172'%20x2='200'%20y2='172'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='56'%20y1='10'%20x2='56'%20y2='190'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='154'%20x2='200'%20y2='154'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='74'%20y1='10'%20x2='74'%20y2='190'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='136'%20x2='200'%20y2='136'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='92'%20y1='10'%20x2='92'%20y2='190'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='118'%20x2='200'%20y2='118'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='110'%20y1='10'%20x2='110'%20y2='190'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='100'%20x2='200'%20y2='100'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='128'%20y1='10'%20x2='128'%20y2='190'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='82'%20x2='200'%20y2='82'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='146'%20y1='10'%20x2='146'%20y2='190'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='64'%20x2='200'%20y2='64'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='164'%20y1='10'%20x2='164'%20y2='190'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='46'%20x2='200'%20y2='46'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='182'%20y1='10'%20x2='182'%20y2='190'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='28'%20x2='200'%20y2='28'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='200'%20y1='10'%20x2='200'%20y2='190'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='10'%20x2='200'%20y2='10'%20stroke='%23c3cfdb'%20stroke-width='1'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='8'%20x2='20'%20y2='190'%20stroke='%233b5b7a'%20stroke-width='2.4'%20vector-effect='non-scaling-stroke'/%3E%3Cline%20x1='20'%20y1='190'%20x2='202'%20y2='190'%20stroke='%233b5b7a'%20stroke-width='2.4'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.fw-stage[data-fw-bg="stamp"][data-fw-stamp="isodots"] {
+  background: #fff url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2027.72'%20preserveAspectRatio='none'%3E%3Ccircle%20cx='0'%20cy='0'%20r='1.5'%20fill='%235f7890'/%3E%3Ccircle%20cx='24'%20cy='0'%20r='1.5'%20fill='%235f7890'/%3E%3Ccircle%20cx='0'%20cy='27.72'%20r='1.5'%20fill='%235f7890'/%3E%3Ccircle%20cx='24'%20cy='27.72'%20r='1.5'%20fill='%235f7890'/%3E%3Ccircle%20cx='12'%20cy='13.86'%20r='1.5'%20fill='%235f7890'/%3E%3C/svg%3E") 0 0 / 34px 39.27px;
+}

@@ -29,7 +29,7 @@
       it.viz && W.StudioViz
         ? `<div class="viz-host" data-viz="${esc(it.viz.t)}">${W.StudioViz.render(it.viz)}</div>`
         : ""
-    }`;
+    }${it.fig ? `<div class="viz-host item-fig">${it.fig}</div>` : ""}`;
   /** Number from "12", "+18", "$3.50", "3/4", "2 1/3", "−5", or "12 cm" (a trailing unit is ignored). */
   const value = (/** @type {any} */ raw) => {
     const lead = String(raw).match(/^\s*([+−-]?\s*\$?[\d.,]+(?:\s+\d+\/\d+|\s*\/\s*\d+)?)/);

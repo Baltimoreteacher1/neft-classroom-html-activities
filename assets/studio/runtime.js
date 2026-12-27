@@ -538,9 +538,10 @@
         notesId: `work_${it.id}`,
         notesAttr: "data-fw-persist",
         caption: WORKSPACE_CAPTION,
-        stamp: WS.stampForUnit(Number.parseInt(String(data.lesson), 10)),
+        stamp: W.StudioWorkbench?.stampFor(Number.parseInt(String(data.lesson), 10)) || null,
         dialect: "studio",
         lazy: true,
+        open: W.StudioWorkbench?.startsOpen(),
       })}</div>`,
     );
     WS.mount(stage);
@@ -559,6 +560,7 @@
     W.StudioPedagogy?.decorate(tab, it, host);
     W.StudioLanguage?.decorate(tab, it, host, stage);
     mountWorkspace(stage, it);
+    W.StudioWorkbench?.decorate(stage, tab, it);
     dots(tab);
     for (const b of /** @type {HTMLElement[]} */ ([...stage.querySelectorAll("[data-reroll]")]))
       b.addEventListener("click", () => {

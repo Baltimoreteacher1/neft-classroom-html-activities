@@ -271,6 +271,16 @@ export function pageFor({
     ...(sections.some((s) => s.items.some((it) => it.k === "lab" || it.k === "mission"))
       ? { labV: assets.labV }
       : {}),
+    // the lesson's own model, offered beside a question after a try (assets/studio/workbench.js)
+    ...(ld.bench?.model && !isPart2
+      ? {
+          labV: assets.labV,
+          workbench: {
+            model: ld.bench.model,
+            ...(ld.bench.labels ? { labels: ld.bench.labels } : {}),
+          },
+        }
+      : {}),
     sections,
     ...(ld.autoNext ? { autoNext: true } : {}),
     ...(concept

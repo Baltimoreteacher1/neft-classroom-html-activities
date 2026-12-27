@@ -15,7 +15,8 @@ import { REPO_ROOT } from "../tools/lib/curriculum-source.mjs";
 import { studioUrls } from "./generate-lesson-paths.mjs";
 import { practiceStudioLabCard } from "./lib/learning-lab-card.mjs";
 import { coverageReport } from "./lib/math-studio-coverage.mjs";
-import { finderPage, lessonPage } from "./lib/math-studio-page.mjs";
+import { finderPage } from "./lib/math-studio-finder.mjs";
+import { lessonPage } from "./lib/math-studio-page.mjs";
 import { buildRegistry } from "./lib/math-studio-registry.mjs";
 import {
   vizScripts,

@@ -158,7 +158,8 @@ function vocabLinks(L) {
 }
 
 /** Words to know, shown first: Explore gets the first four, Understand all of them. */
-function wordCards(list, { flip = false } = {}) {
+/** `from`: where `list` starts in the lesson's vocabulary, so a card opens its own word. */
+function wordCards(list, { flip = false, from = 0 } = {}) {
   const meaning = (v) =>
     `<p>${bi(v.definition, v.definitionEs)}</p>${v.example ? `<p class="ms-muted">${esc(v.example)}</p>` : ""}`;
   // Understand: each card is a button; the student says what the word means, then taps to open the word's card
@@ -167,7 +168,7 @@ function wordCards(list, { flip = false } = {}) {
     return `<ul class="ms-words ms-words--flip">${list
       .map(
         (v, i) =>
-          `<li><button type="button" class="ms-flip" data-word="${i}" aria-haspopup="dialog">${v.image ? `<img class="ms-flip__img" src="${esc(v.image)}" alt="" width="72" height="72" loading="lazy">` : ""}<strong>${bi(v.term, v.termEs)}</strong><span class="ms-flip__hint">${bi("Tap to see the picture and meaning", "Toca para ver la imagen y el significado")}</span></button></li>`,
+          `<li><button type="button" class="ms-flip" data-word="${i + from}" aria-haspopup="dialog">${v.image ? `<img class="ms-flip__img" src="${esc(v.image)}" alt="" width="72" height="72" loading="lazy">` : ""}<strong>${bi(v.term, v.termEs)}</strong><span class="ms-flip__hint">${bi("Tap to see the picture and meaning", "Toca para ver la imagen y el significado")}</span></button></li>`,
       )
       .join("")}</ul>`;
   return `<ul class="ms-words">${list
@@ -255,7 +256,7 @@ function partsFigure(x) {
  */
 function understand(L, vis) {
   const u = L.understand;
-  const list = u.vocabulary || [];
+  const { topic, list } = lessonWords(L);
   const cont = (en = "Continue", es = "Continuar") =>
     `<p class="ms-ustep__next"><button type="button" class="ms-btn" data-ucontinue>${bi(en, es)}</button></p>`;
   const step = (key, en, es, body, next = cont()) => ({ key, en, es, body, next });
@@ -272,7 +273,7 @@ function understand(L, vis) {
         "words",
         "Words to know",
         "Palabras clave",
-        `<p class="ms-muted">${bi("Say what each word means, then tap the card to check.", "Di qué significa cada palabra y luego toca la tarjeta para comprobar.")}</p>${wordCards(list, { flip: true })}<p class="ms-flip__score" aria-live="polite"></p>`,
+        `<p class="ms-muted">${bi("Say what each word means, then tap the card to check.", "Di qué significa cada palabra y luego toca la tarjeta para comprobar.")}</p>${topic ? `<p class="ms-topic"><strong>${bi(topic.term, topic.termEs)}:</strong> ${bi(topic.definition, topic.definitionEs)}</p>` : ""}${wordCards(list, { flip: true, from: topic ? 1 : 0 })}<p class="ms-flip__score" aria-live="polite"></p>`,
       ),
     wordQuiz(L).length &&
       step(
@@ -710,40 +711,4 @@ ${kitchenArcadeCard ? `\n${kitchenArcadeCard}` : ""}
 </html>
 `;
   return withCurriculumShell(html, "units", { nav: false });
-}
-
-export function finderPage(lessons, stamp) {
-  const units = [...new Set(lessons.map((l) => l.unit))];
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learning Lab (Practice HTML) | EduWonderLab</title>
-<meta name="description" content="Learning Lab (Practice HTML): one connected place to explore, understand, practice, apply and reflect for every Grade 6 lesson.">
-<link rel="icon" href="/assets/favicon.svg">
-<link rel="canonical" href="https://eduwonderlab.com/math/studio/">
-<link rel="stylesheet" href="/assets/math-studio/studio.css?v=${stamp}">
-</head>
-<body class="ms ms--finder">
-<header class="ms-hero"><div class="ms-wrap"><p class="ms-eyebrow">Grade 6 mathematics</p><h1>Learning Lab <span class="ms-h1-sub">(Practice HTML)</span></h1><p class="ms-objective">Explore a model, understand the idea, practice at your level, apply it, and show what you know. One lesson, one place.</p></div></header>
-<main id="ms-main" class="ms-wrap">
-${units
-  .map(
-    (u) =>
-      `<section class="ms-unit" aria-labelledby="u-${u}"><h2 id="u-${u}">Unit ${u}</h2><ul class="ms-cards">${lessons
-        .filter((l) => l.unit === u)
-        .map(
-          (l) =>
-            `<li><a class="ms-card" href="/math/studio/${esc(l.id)}/" data-ms-card="${esc(l.id)}"><span class="ms-card__id">${esc(l.id)}</span><strong>${esc(l.title)}</strong><span class="ms-muted">${esc(l.lab.title)}</span><span class="ms-card__status" data-ms-status></span></a></li>`,
-        )
-        .join("")}</ul></section>`,
-  )
-  .join("\n")}
-</main>
-<script type="module" src="/assets/math-studio/finder.mjs?v=${stamp}"></script>
-</body>
-</html>
-`;
-  return withCurriculumShell(html, "units");
 }

@@ -53,10 +53,19 @@
     return sheetPromise;
   };
 
+  // The model pictures are drawn for a wide panel. On a phone they keep a readable size and slide sideways, so labels do
+  // not run into each other. Power and quantity pictures already redraw themselves at the panel's own width.
+  const NARROW = `@media (max-width: 640px) {
+    .model-workspace:not([data-kind="power"], [data-kind="quantity"]) > .model-picture:not(.direct) { overflow-x: auto; justify-content: start; justify-items: start; text-align: start; }
+    .model-workspace:not([data-kind="power"], [data-kind="quantity"]) > .model-picture:not(.direct) > svg { width: 580px; min-width: 580px; max-width: none; }
+  }`;
   async function shadowStage(/** @type {HTMLElement} */ host, /** @type {string} */ label) {
     const root = host.shadowRoot || host.attachShadow({ mode: "open" });
     root.adoptedStyleSheets = [await sheet()];
     root.innerHTML = "";
+    const fit = document.createElement("style");
+    fit.textContent = NARROW;
+    root.append(fit);
     const stage = document.createElement("div");
     stage.setAttribute("role", "group");
     stage.setAttribute("aria-label", label);
@@ -70,6 +79,14 @@
     if (path?.scaffold) return "support";
     return it.level === "stretch" ? "stretch" : "core";
   };
+
+  // the workbench (assets/studio/workbench.js) opens the lesson's model beside a question with the same parts
+  /** A picture that slides sideways can be reached and moved with the keyboard. */
+  function reachable(/** @type {HTMLElement} */ stage) {
+    const pic = /** @type {HTMLElement|null} */ (stage.querySelector(".model-picture"));
+    if (pic && pic.scrollWidth > pic.clientWidth + 1) pic.tabIndex = 0;
+  }
+  RT.labKit = { lib, shadowStage, reachable };
 
   // Warm the lab modules and stylesheet while the student reads the page, so the first model or mission opens at once.
   // A student on Data Saver or a slow connection pays for the files only when they open an item.
@@ -265,6 +282,7 @@
             labels: it.labels || null,
             lang,
           });
+          reachable(stage);
           drawPredict();
 
           const reached = () => {

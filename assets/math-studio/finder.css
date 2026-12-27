@@ -1,0 +1,27 @@
+/* Lesson finder (/math/studio/): search, unit links, last lesson, unit titles. Cards are styled in studio.css. */
+.msf-tools { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: end; gap: 10px 18px; margin: 14px 0 0; padding: 12px 16px; background: var(--ms-paper); border: 1px solid var(--ms-line); border-radius: 16px; box-shadow: var(--ms-shadow); }
+.msf-search { flex: 1 1 300px; display: grid; gap: 4px; }
+.msf-search[hidden], .msf-resume[hidden], .ms-unit[hidden], .ms-cards > li[hidden] { display: none; }
+.msf-search label { font-weight: 800; color: var(--ms-navy); }
+.msf-search input { width: 100%; min-height: 48px; padding: 8px 14px; font: inherit; color: var(--ms-ink); background: #fff; border: 2px solid var(--ms-teal); border-radius: 12px; }
+.msf-search input::placeholder { color: #56657a; }
+.msf-search input:focus-visible, .msf-units a:focus-visible, .msf-resume:focus-visible { outline: 3px solid var(--ms-navy); outline-offset: 2px; }
+.msf-units { display: flex; flex-wrap: wrap; gap: 6px; }
+.msf-units a { display: inline-grid; place-items: center; min-height: 48px; padding: 0 14px; border: 1px solid var(--ms-line); border-radius: 999px; background: #fff; color: var(--ms-navy); font-weight: 700; text-decoration: none; }
+.msf-units a:hover { background: var(--ms-teal-soft); border-color: var(--ms-teal); }
+.msf-count { margin: 10px 2px 0; font-weight: 700; color: var(--ms-navy); }
+.msf-count:empty { margin: 0; }
+.msf-resume { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; margin: 14px 0 0; padding: 14px 18px; background: var(--ms-teal-soft); border: 1px solid var(--ms-teal); border-radius: 16px; color: var(--ms-ink); text-decoration: none; }
+.msf-resume strong { color: var(--ms-navy); font-size: 1.1rem; }
+.msf-resume > span:not(.msf-resume__go) { grid-column: 1; }
+.msf-resume__go { grid-column: 2; grid-row: 1 / span 2; padding: 12px 18px; border-radius: 12px; background: var(--ms-navy); color: #fff; font-weight: 800; }
+.ms--finder .ms-unit { scroll-margin-top: 110px; }
+.msf-title { color: var(--ms-teal-ink); font-weight: 700; }
+.ms--finder .ms-cards > li { display: grid; }
+.ms--finder .ms-card { align-content: start; }
+@media (max-width: 640px) {
+  .msf-tools { position: static; padding: 12px; }
+  .msf-units { flex-wrap: nowrap; overflow-x: auto; margin-inline: -12px; padding-inline: 12px; }
+  .msf-units a { flex: 0 0 auto; }
+  .ms--finder .ms-unit { scroll-margin-top: 12px; }
+}
