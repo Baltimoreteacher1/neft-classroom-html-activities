@@ -52,8 +52,8 @@ export const ANOTHER_68 = {
     "Dibuja el rectángulo alrededor del triángulo con la misma base y altura. Halla el área del rectángulo y luego toma la mitad.",
   ),
   "6:multi-digit-division": way(
-    "Use partial quotients: subtract big friendly chunks of the divisor (hundreds of it, then tens, then ones) and add up how many of each you took.",
-    "Usa cocientes parciales: resta partes cómodas grandes del divisor (centenas de él, luego decenas, luego unidades) y suma cuántas de cada una tomaste.",
+    "Before you start long division, list the multiples of the divisor from 1 to 9. In each cycle, pick the largest one that is not bigger than the number you are dividing.",
+    "Antes de empezar la división larga, haz una lista de los múltiplos del divisor del 1 al 9. En cada ciclo, elige el mayor que no pase del número que estás dividiendo.",
   ),
   "6:order-rational": way(
     "Change every number to a decimal, sort the negatives and the positives separately, then put all the negatives first.",

@@ -5,7 +5,7 @@ import { kidSteps } from "./kid-steps.js";
 import { columnHint, columnSteps } from "./regroup-plan.js";
 import { multiplySteps } from "./multiply-plan.js";
 import { leakCap } from "./step-leak.js";
-import { longDivisionSteps, needsLongDivision } from "./long-division-work.js";
+import { decimalLongDivisionSteps, longDivisionSteps, needsLongDivision } from "./long-division-work.js";
 import { workedSteps } from "./step-builders.js";
 import { factorText, keptPrimes, multiplyText, parsePrimes, powerText, primeList } from "./factor-tree.js";
 import { checkEquivalent, looseNumberMatch } from "./problem-types/equivalence.js"; // fl4:generators
@@ -47,24 +47,6 @@ const timeText = (minutes) => {
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const decimalPlaces = (text) => (String(text).split(".")[1] || "").length;
-
-// Steps before the worked line: move the divisor's decimal point first, or keep the point in line.
-function decimalDivisionSteps(dividend, divisor) {
-  const shift = decimalPlaces(divisor);
-  if (!shift) {
-    return [
-      `Set up ${dividend} ÷ ${divisor}. Put the decimal point in the quotient straight above the point in ${dividend}.`,
-      "Divide one place at a time. Bring down the next digit; add a zero if you need to keep dividing.",
-    ];
-  }
-  const factor = 10 ** shift;
-  const shiftedDividend = decimalText(Number(dividend) * factor, 4);
-  const shiftedDivisor = decimalText(Number(divisor) * factor, 4);
-  return [
-    `Move both decimal points ${shift} place${shift === 1 ? "" : "s"} right so the divisor is whole: ${dividend} ÷ ${divisor} becomes ${shiftedDividend} ÷ ${shiftedDivisor}.`,
-    `Divide: ${shiftedDividend} ÷ ${shiftedDivisor}. The quotient stays the same because both numbers moved equally.`,
-  ];
-}
 
 // Sign and size are separate decisions with rational numbers; each step names one of them and the worked line comes last.
 function signedFractionSteps(op, [n1, d1], [n2, d2], worked) {
@@ -255,7 +237,7 @@ function coachedFact(op, a, b, answer, config) {
   const model = factModel(op, a, b, answer, config);
   if (op === "div") {
     return problem(`${whole.format(a)} ÷ ${b} = ?`, answer, {
-      hint: `Think multiplication: ${b} × ? = ${whole.format(a)}.`,
+      hint: needsLongDivision(a, b) ? "Use long division: divide, multiply, subtract, bring down. Start on the left." : `Think multiplication: ${b} × ? = ${whole.format(a)}.`,
       explanation: `${whole.format(a)} ÷ ${b} = ${answer} because ${b} × ${answer} = ${whole.format(a)}.`,
       model,
       steps: factSteps(op, a, b, answer),
@@ -397,6 +379,8 @@ const generators = {
             ? "Find the difference. Count up or subtract in parts."
             : op === "mul"
               ? "Think in equal groups or use a fact you already know."
+              : needsLongDivision(a, b)
+              ? "Use long division: divide, multiply, subtract, bring down. Start on the left."
               : "Ask: what number times the divisor makes the dividend?",
       explanation: `${whole.format(a)} ${symbol} ${whole.format(b)} = ${whole.format(answer)}.`,
       model: factModel(op, a, b, answer, config),
@@ -791,7 +775,7 @@ const generators = {
               ? "Divide as usual. Keep the decimal point straight above."
               : "Move both decimal points right until the divisor is a whole number.",
       explanation: `${shownA} ${symbol} ${shownB} = ${shownAnswer}.`,
-      steps: op === "div" ? [...decimalDivisionSteps(shownA, shownB), `${shownA} ${symbol} ${shownB} = ${shownAnswer}.`] : undefined,
+      steps: op === "div" ? [...decimalLongDivisionSteps(shownA, shownB), `${shownA} ${symbol} ${shownB} = ${shownAnswer}.`] : undefined,
       model:
         op === "div" && !Number.isInteger(b)
           ? (() => {
@@ -1518,7 +1502,7 @@ export const GRADES = [
       S("subtract-large", "Multi-digit subtraction", "Operations", "fact", { op: "sub", min: 1000, max: 50000, maxResult: 99999 }, "4.NBT.B.4", L("Regroup one unit from the next place when needed.", ["Align place values.", "Regroup across zeros carefully.", "Subtract and check with addition."], "8,000 − 2,675 = 5,325", "When regrouping, reduce the place you borrowed from.")),
       S("multiply-1digit", "Multiply a three-digit number by a one-digit number", "Multiplication", "fact", { op: "mul", minA: 100, maxA: 999, minB: 2, maxB: 9 }, "4.NBT.B.5", L("Use place value to multiply a three-digit number by a one-digit number.", ["Break the three-digit number into hundreds, tens, and ones.", "Multiply each part by the one-digit factor.", "Add the partial products and regroup if needed."], "326 × 4 = 1,304", "Regrouped tens must be added to the next partial product.")),
       S("multiply-2digit", "Multiply two-digit numbers", "Multiplication", "fact", { op: "mul", minA: 10, maxA: 99, minB: 10, maxB: 99 }, "4.NBT.B.5", L("Break one factor into tens and ones.", ["Multiply by the ones part.", "Multiply by the tens part.", "Add the partial products."], "23 × 14 = 23 × 10 + 23 × 4 = 322", "The tens partial product is ten times its digit product.")),
-      S("division", "Whole-number division", "Division", "fact", { op: "div", minDivisor: 2, maxDivisor: 9, minQuotient: 10, maxQuotient: 99, longDivision: true }, "4.NBT.B.6", L("Division undoes multiplication.", ["Estimate the quotient.", "Use multiplication facts for each place.", "Multiply to check."], "384 ÷ 6 = 64 because 64 × 6 = 384.", "A quotient digit must match its place value.")),
+      S("division", "Whole-number division", "Division", "fact", { op: "div", minDivisor: 2, maxDivisor: 9, minQuotient: 10, maxQuotient: 99, longDivision: true }, "4.NBT.B.6", L("Long division repeats one cycle: divide, multiply, subtract, bring down.", ["Divide, then write the digit above the bar.", "Multiply, then subtract.", "Bring down the next digit and repeat."], "384 ÷ 6 = 64 because 64 × 6 = 384.", "A quotient digit must sit above the digit you divided into.")),
       S("factors", "Factors and multiples", "Number theory", "factorMultiple", { max: 100 }, "4.OA.B.4", L("Factors divide a number evenly; multiples come from repeated multiplication.", ["List factor pairs, or check whether dividing leaves a remainder.", "Count by the number to list its multiples.", "A prime number has only two factors: 1 and itself."], "Factors of 12: 1, 2, 3, 4, 6, 12. Multiples of 4: 4, 8, 12, 16.", "A factor is not the same as a multiple.")),
       S("fraction-equiv", "Generate equivalent fractions", "Fractions", "fractionEquivalent", { maxDenominator: 12, maxFactor: 8 }, "4.NF.A.1", L("Scale numerator and denominator by the same nonzero number.", ["Find the scale factor.", "Apply it to both parts.", "Check that the value stayed equal."], "3/5 = 12/20 using ×4.", "Adding the same number to both parts does not preserve a fraction.")),
       S("fraction-compare", "Compare fractions", "Fractions", "fractionCompare", { maxDenominator: 12 }, "4.NF.A.2", L("Fractions need a common whole before they can be compared.", ["Use a benchmark or common denominator.", "Compare equal-sized parts.", "Write the correct symbol."], "5/8 > 3/5 because 25/40 > 24/40.", "Do not compare denominators by themselves.")),
@@ -1532,7 +1516,7 @@ export const GRADES = [
     promise: "Become fluent with decimals, fractions, multi-digit operations, and volume.",
     skills: [
       S("multiply-whole", "Multi-digit multiplication", "Operations", "fact", { op: "mul", minA: 100, maxA: 999, minB: 10, maxB: 99 }, "5.NBT.B.5", L("Partial products show why the standard algorithm works.", ["Decompose a factor by place value.", "Find each partial product.", "Add and estimate-check."], "214 × 36 = 214 × 30 + 214 × 6 = 7,704", "Each partial product needs the correct place value.")),
-      S("divide-whole", "Whole-number division", "Operations", "fact", { op: "div", minDivisor: 2, maxDivisor: 24, maxQuotient: 200, longDivision: true }, "5.NBT.B.6", L("Division partitions a dividend into equal groups.", ["Estimate each quotient digit.", "Multiply and subtract.", "Bring down the next place and repeat."], "936 ÷ 12 = 78", "Check that divisor × quotient equals the dividend.")),
+      S("divide-whole", "Whole-number division", "Operations", "fact", { op: "div", minDivisor: 2, maxDivisor: 24, maxQuotient: 200, longDivision: true }, "5.NBT.B.6", L("Long division repeats one cycle: divide, multiply, subtract, bring down.", ["Divide, then write the digit above the bar.", "Multiply, then subtract.", "Bring down the next digit and repeat."], "936 ÷ 12 = 78", "Check that divisor × quotient equals the dividend.")),
       S("decimal-place", "Decimal place value", "Decimals", "decimalPlace", { places: 3 }, "5.NBT.A.3", L("Decimal places name parts of one: tenths, hundredths, thousandths.", ["Start immediately right of the decimal.", "Move one place at a time.", "Name the digit and place."], "In 4.307, the 7 is in the thousandths place.", "Zeros inside a decimal hold important places.")),
       S("decimal-add", "Add decimals", "Decimals", "decimalOp", { op: "add", places: 2 }, "5.NBT.B.7", L("Line up decimal points so equal place values combine.", ["Write numbers vertically.", "Add placeholder zeros if helpful.", "Add and bring the decimal straight down."], "4.8 + 2.35 = 7.15", "Do not line up the final digits instead of the decimal points.")),
       S("decimal-sub", "Subtract decimals", "Decimals", "decimalOp", { op: "sub", places: 2 }, "5.NBT.B.7", L("Subtract decimals by place value.", ["Align decimal points.", "Add placeholder zeros.", "Regroup and subtract."], "9.2 − 3.47 = 5.73", "A placeholder zero can make regrouping visible.")),

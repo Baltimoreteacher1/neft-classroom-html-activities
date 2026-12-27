@@ -7,7 +7,7 @@
 // 5. Embedded Reality Lab Micro-Portal (in-place simulation drawer without leaving the workspace)
 // 6. Unified Focus Stream & Geological Layer Consolidator (collapses competing heroes/navs cleanly)
 
-import { extractProblem, bareText } from "./problem-numbers.js";
+import { extractProblem } from "./problem-numbers.js";
 import { analyzeResponse } from "./e8/misconception-engine.js";
 import { getLang, t } from "./i18n.js";
 
@@ -25,25 +25,24 @@ const L = (en, es) => (getLang() === "es" ? es : en);
 // ============================================================================
 export function renderTriRepBench(item, state = {}) {
   const parsed = extractProblem(item);
-  const raw = bareText(item) || "8 + 5";
   const splitVal = state.splitVal ?? null;
+  if (parsed?.kind === "fractions" && parsed.parts?.length >= 2) return renderFractionTriRep(parsed, state);
+  if (parsed?.kind === "equation") return renderEquationTriRep(parsed, state);
+  if (parsed?.kind === "ratio") return renderRatioTriRep(parsed, state);
 
-  // Determine operation & operands for linked 3-way view
-  let a = 8, b = 5, op = "+";
-  if (parsed?.kind === "binary") {
-    a = Number(parsed.a) || 6;
-    b = Number(parsed.b) || 4;
-    op = parsed.op || "+";
-  } else if (parsed?.kind === "fractions" && parsed.parts?.length >= 2) {
-    return renderFractionTriRep(parsed, state);
-  } else if (parsed?.kind === "equation") {
-    return renderEquationTriRep(parsed, state);
-  } else if (parsed?.kind === "ratio") {
-    return renderRatioTriRep(parsed, state);
-  }
-
-  const absA = Math.min(24, Math.max(1, Math.round(Math.abs(a))));
-  const absB = Math.min(24, Math.max(1, Math.round(Math.abs(b))));
+  // The bench draws counters and unit squares, so it only shows the problem's own small whole numbers. Anything
+  // else (division, decimals, negatives, larger numbers) gets no bench rather than a picture of other numbers.
+  if (parsed?.kind !== "binary") return "";
+  const { op } = parsed;
+  const absA = Number(parsed.a);
+  const absB = Number(parsed.b);
+  const inRange = (n, max) => Number.isInteger(n) && n >= 1 && n <= max;
+  const fits =
+    op === "*"
+      ? inRange(absA, 24) && inRange(absB, 24) && absB > 1
+      : (op === "+" && inRange(absA, 10) && inRange(absB, 10)) ||
+        (op === "-" && inRange(absA, 10) && inRange(absB, absA));
+  if (!fits) return "";
 
   if (op === "*") {
     const split = splitVal !== null ? Math.min(absB - 1, Math.max(1, splitVal)) : Math.min(5, Math.max(1, Math.floor(absB / 2)));
@@ -101,7 +100,7 @@ export function renderTriRepBench(item, state = {}) {
   }
 
   // Addition / Subtraction Make-Ten / Place-Value Bridge
-  const toTen = a < 10 && a > 0 ? 10 - a : Math.min(absB, 5);
+  const toTen = absA < 10 ? 10 - absA : Math.min(absB, 5);
   const transfer = splitVal !== null ? Math.min(absB, Math.max(0, splitVal)) : Math.min(absB, toTen);
   const left = op === "-" ? Math.max(0, absA - transfer) : absA + transfer;
   const right = absB - transfer;
@@ -424,6 +423,8 @@ export function renderTactileExpressionDecomposer(item, splitState = {}) {
   const parsed = extractProblem(item);
   if (!parsed || parsed.kind !== "binary") return "";
   const { a, b, op } = parsed;
+  // A divisor cannot be split: a ÷ (c + d) is not a ÷ c + a ÷ d.
+  if (op === "÷" || op === "/") return "";
   // Only a positive second number splits this way: 15 − (−7) is not 15 − (3 + 4).
   if (!Number.isFinite(a) || !Number.isFinite(b) || b < 2) return "";
 

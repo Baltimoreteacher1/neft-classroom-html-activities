@@ -897,12 +897,12 @@ function learnRoutine(skill, example) {
       const shiftedDividend = String(Number(dividend) * factor);
       const shiftedDivisor = String(Number(divisor) * factor);
       return getLang() === "es"
-        ? [`Mueve ambos puntos ${places === 1 ? "un lugar" : `${places} lugares`} a la derecha: ${dividend} ÷ ${divisor} → ${shiftedDividend} ÷ ${shiftedDivisor}.`, "Divide los números enteros.", "Comprueba: cociente × divisor original = dividendo original."]
-        : [`Move both decimal points ${places === 1 ? "one place" : `${places} places`} right: ${dividend} ÷ ${divisor} → ${shiftedDividend} ÷ ${shiftedDivisor}.`, "Divide the whole numbers.", "Check: quotient × original divisor = original dividend."];
+        ? [`Mueve ambos puntos ${places === 1 ? "un lugar" : `${places} lugares`} a la derecha: ${dividend} ÷ ${divisor} → ${shiftedDividend} ÷ ${shiftedDivisor}.`, "Divide como en la división larga: dividir, multiplicar, restar y bajar.", "Comprueba: cociente × divisor original = dividendo original."]
+        : [`Move both decimal points ${places === 1 ? "one place" : `${places} places`} right: ${dividend} ÷ ${divisor} → ${shiftedDividend} ÷ ${shiftedDivisor}.`, "Use long division: divide, multiply, subtract, bring down.", "Check: quotient × original divisor = original dividend."];
     }
     return getLang() === "es"
-      ? ["Divide como siempre.", "Coloca el punto del cociente justo arriba del punto del dividendo.", "Comprueba multiplicando el cociente por el divisor."]
-      : ["Divide as usual.", "Put the quotient's decimal point straight above the dividend's decimal point.", "Check by multiplying the quotient by the divisor."];
+      ? ["Usa la división larga: dividir, multiplicar, restar y bajar.", "Coloca el punto del cociente justo arriba del punto del dividendo.", "Comprueba multiplicando el cociente por el divisor."]
+      : ["Use long division: divide, multiply, subtract, bring down.", "Put the quotient's decimal point straight above the dividend's decimal point.", "Check by multiplying the quotient by the divisor."];
   }
   return (skill.learn?.steps || [skill.learn?.rule]).filter(Boolean).slice(0, 3);
 }
@@ -1387,6 +1387,8 @@ const PUBLISHER_SHADOW_SKILLS = new Set([
 function mountPublisherPractice(restoredItem, publisherSnapshot) {
   const skillKey = `${state.item?.skill?.grade}:${state.item?.skill?.id}`;
   const forceShadow = initialParams.get("publisher") === "1" || PUBLISHER_SHADOW_SKILLS.has(skillKey);
+  // Long division is worked on its own board; the groups panel is another method.
+  if (state.item?.model?.type === "longDivision") return false;
   if ((restoredItem && !publisherSnapshot) || state.session?.mode !== "practice" || (!publisherSnapshot && state.initialSupport) || state.assignment || audioFirstOn() || state.item.choices || state.item.response || !forceShadow) return false;
   const schema = currentPublisherSchema || adaptPracticeItem(state.item, (input) => validateAnswer(input, state.item));
   if (!schema) return false;
@@ -10079,6 +10081,7 @@ let activeCRAEngine = null;
 function triggerCRAVisualBridge(triggerType = "hesitation") {
   const bridgeHost = document.querySelector("#cra-visual-bridge");
   if (!bridgeHost || !state.item || state.itemDone) return;
+  if (state.item.model?.type === "longDivision") return; // the long-division board is the model for these
   bridgeHost.hidden = false;
 
   const fact = parseProblemFact(state.item);

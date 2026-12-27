@@ -3,6 +3,16 @@
 // back in; {n} in the Spanish may be reordered or repeated. Covers every sentence that can reach a Spanish reader
 // (audited over all 128 skills); the test bank-es.test.mjs fails when a generated sentence has no entry here.
 export const BANK_ES = {
+  "Set up {1} ) {2}.": "Arma {1} ) {2}.",
+  "Set up {1} ) {2}. Put the quotient's decimal point straight above the point in the dividend.": "Arma {1} ) {2}. Pon el punto decimal del cociente justo arriba del punto del dividendo.",
+  "Set up {1} ) {2}. Put the quotient's decimal point straight above the point in the dividend. Write {3} zero after the last digit so you can keep dividing.": "Arma {1} ) {2}. Pon el punto decimal del cociente justo arriba del punto del dividendo. Escribe {3} cero después del último dígito para seguir dividiendo.",
+  "Set up {1} ) {2}. Put the quotient's decimal point straight above the point in the dividend. Write {3} zeros after the last digit so you can keep dividing.": "Arma {1} ) {2}. Pon el punto decimal del cociente justo arriba del punto del dividendo. Escribe {3} ceros después del último dígito para seguir dividiendo.",
+  "Divide: {1} goes into {2} {3} time. Multiply: {4} × {5} = {6}. Subtract: {7} − {8} = {9}.": "Divide: {1} cabe en {2} {3} vez. Multiplica: {4} × {5} = {6}. Resta: {7} − {8} = {9}.",
+  "Divide: {1} goes into {2} {3} time. Multiply: {4} × {5} = {6}. Subtract: {7} − {8} = {9}. Bring down the {10}.": "Divide: {1} cabe en {2} {3} vez. Multiplica: {4} × {5} = {6}. Resta: {7} − {8} = {9}. Baja el {10}.",
+  "Divide: {1} goes into {2} {3} times. Multiply: {4} × {5} = {6}. Subtract: {7} − {8} = {9}.": "Divide: {1} cabe en {2} {3} veces. Multiplica: {4} × {5} = {6}. Resta: {7} − {8} = {9}.",
+  "Divide: {1} goes into {2} {3} times. Multiply: {4} × {5} = {6}. Subtract: {7} − {8} = {9}. Bring down the {10}.": "Divide: {1} cabe en {2} {3} veces. Multiplica: {4} × {5} = {6}. Resta: {7} − {8} = {9}. Baja el {10}.",
+  "Move both decimal points {1} place right so the divisor is whole: {2} ÷ {3} becomes {4} ÷ {5}.": "Mueve los dos puntos decimales {1} lugar a la derecha para que el divisor sea entero: {2} ÷ {3} se convierte en {4} ÷ {5}.",
+  "Move both decimal points {1} places right so the divisor is whole: {2} ÷ {3} becomes {4} ÷ {5}.": "Mueve los dos puntos decimales {1} lugares a la derecha para que el divisor sea entero: {2} ÷ {3} se convierte en {4} ÷ {5}.",
   "({1} {2}) is |{3}| = {4} units above the x-axis.": "({1} {2}) está a |{3}| = {4} unidades arriba del eje x.",
   "({1} {2}) is |{3}| = {4} units below the x-axis.": "({1} {2}) está a |{3}| = {4} unidades abajo del eje x.",
   "({1} {2}) is |{3}| = {4} units left of the y-axis.": "({1} {2}) está a |{3}| = {4} unidades a la izquierda del eje y.",

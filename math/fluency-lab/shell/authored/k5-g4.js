@@ -418,21 +418,21 @@ export const G4 = {
       "Divide entre un número de un dígito",
     ),
     concept: L(
-      "Division splits a total into equal groups. Take out big, easy groups first (like 10 groups or 50 groups), then smaller ones, and add up how many groups you took.",
-      "La división reparte un total en grupos iguales. Saca primero grupos grandes y fáciles (como 10 grupos o 50 grupos), luego los más pequeños, y suma cuántos grupos sacaste.",
+      "Use long division. Work from the left, one place at a time: divide, multiply, subtract, bring down. Then repeat.",
+      "Usa la división larga. Trabaja desde la izquierda, un lugar a la vez: divide, multiplica, resta y baja. Luego repite.",
     ),
     reasons: [
       L(
-        "Each step is a multiplication you know: 50 × 6 = 300.",
-        "Cada paso es una multiplicación que sabes: 50 × 6 = 300.",
+        "Divide: write how many times the divisor fits above the digit you are on.",
+        "Divide: escribe cuántas veces cabe el divisor sobre el dígito en el que vas.",
       ),
       L(
-        "Subtract what you used and keep going with what is left.",
-        "Resta lo que usaste y sigue con lo que queda.",
+        "Multiply and subtract: what is left must be smaller than the divisor.",
+        "Multiplica y resta: lo que sobra debe ser menor que el divisor.",
       ),
       L(
-        "If something is left that is smaller than the divisor, it is the remainder.",
-        "Si sobra algo menor que el divisor, ese es el residuo.",
+        "Bring down the next digit and repeat. What is left after the last digit is the remainder.",
+        "Baja el siguiente dígito y repite. Lo que sobra después del último dígito es el residuo.",
       ),
     ],
     misconception: L(

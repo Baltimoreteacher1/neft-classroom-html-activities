@@ -1,6 +1,6 @@
 // Standard-algorithm long division board (DMSB: Divide, Multiply, Subtract, Bring Down).
-// Renders the bracket and checks each box as the learner types, with step dropdowns
-// and vertical step-by-step descent.
+// The learner fills the bracket the way it is written on paper, one box at a time, in cycle order:
+// quotient digit, product, difference, then the brought-down digit. Then the next cycle starts.
 // `hideAnswer` keeps every tooltip, remainder label and hint from stating a number
 // the learner has not typed.
 import { t } from "./i18n.js";
@@ -43,169 +43,77 @@ export const StandardLongDivisionModel = {
 
   renderHtml(dividend, divisor, opts = {}) {
     const { isSolver = false, hideAnswer = false } = opts;
-    const { quotient, remainder, digits, steps } = this.computeSteps(dividend, divisor);
-    const colPitch = 42;
+    const work = this.computeSteps(dividend, divisor);
+    const { quotient, remainder, digits, steps } = work;
+    const column = (index) => index + 2; // grid column 1 holds the divisor
+    // One input per number, spread over that number's place-value columns so digits line up.
+    const box = (kind, phase, sIdx, target, endIndex, row, label) => {
+      const width = String(target).length;
+      const start = column(endIndex - width + 1);
+      return `<input type="text" class="ld-cell ld-${kind}-cell${width === 1 ? " ld-cell-one" : ""}" inputmode="numeric" autocomplete="off" maxlength="${width}" style="grid-column:${start} / span ${width};grid-row:${row}" data-ld-target="${target}" data-ld-phase="${phase}" data-ld-step-idx="${sIdx}" placeholder="?" aria-label="${escapeHtml(t("Step {n}: {label}", { n: sIdx + 1, label }))}" />`;
+    };
 
-    const stepOptionsHtml = steps.flatMap((st, sIdx) => {
-      const opts = [];
-      const divLabel = hideAnswer
-        ? `Step ${sIdx + 1} (D): Divide into ${st.cur}`
-        : `Step ${sIdx + 1} (D): Divide ${st.cur} ÷ ${divisor} = ${st.qDigit}`;
-      const mulLabel = hideAnswer
-        ? `Step ${sIdx + 1} (M): Multiply quotient digit by ${divisor}`
-        : `Step ${sIdx + 1} (M): Multiply ${st.qDigit} × ${divisor} = ${st.prod}`;
-      const subLabel = hideAnswer
-        ? `Step ${sIdx + 1} (S): Subtract product from ${st.cur}`
-        : `Step ${sIdx + 1} (S): Subtract ${st.cur} − ${st.prod} = ${st.rem}`;
+    // DOM order is the order of the algorithm, so Tab, auto-advance and hints all follow it.
+    const cells = steps
+      .map((st, sIdx) => {
+        const row = 3 + sIdx * 2;
+        const width = Math.max(String(st.cur).length, String(st.prod).length);
+        return [
+          box("q", "divide", sIdx, st.qDigit, st.pos, 1, t("Quotient digit")),
+          box("prod", "multiply", sIdx, st.prod, st.pos, row, t("Product")),
+          `<span class="ld-sub-sign" aria-hidden="true" style="grid-column:${column(st.pos - String(st.prod).length)};grid-row:${row}">−</span>`,
+          `<span class="ld-rule-bar" aria-hidden="true" style="grid-column:${column(st.pos - width + 1)} / ${column(st.pos) + 1};grid-row:${row}"></span>`,
+          box("diff", "subtract", sIdx, st.rem, st.pos, row + 1, t("Difference")),
+          st.nextDigit === null
+            ? ""
+            : box("bring", "bringdown", sIdx, st.nextDigit, st.pos + 1, row + 1, t("Digit you bring down")),
+        ].join("");
+      })
+      .join("");
 
-      opts.push(`<option value="s${sIdx}-divide">${escapeHtml(divLabel)}</option>`);
-      opts.push(`<option value="s${sIdx}-multiply">${escapeHtml(mulLabel)}</option>`);
-      opts.push(`<option value="s${sIdx}-subtract">${escapeHtml(subLabel)}</option>`);
-      if (st.nextDigit !== null) {
-        const bdLabel = hideAnswer
-          ? `Step ${sIdx + 1} (B): Bring down next digit`
-          : `Step ${sIdx + 1} (B): Bring down ${st.nextDigit} to make ${st.rem * 10 + st.nextDigit}`;
-        opts.push(`<option value="s${sIdx}-bringdown">${escapeHtml(bdLabel)}</option>`);
-      }
-      return opts;
-    }).concat([
-      `<option value="complete">${escapeHtml(hideAnswer ? "Complete: Check Remainder" : `Complete: Quotient ${quotient}${remainder > 0 ? ` (Remainder: ${remainder})` : ""}`)}</option>`
-    ]).join("");
+    const phases = [
+      ["divide", "➗", t("1. Divide (D)")],
+      ["multiply", "✖️", t("2. Multiply (M)")],
+      ["subtract", "➖", t("3. Subtract (S)")],
+      ["bringdown", "⬇️", t("4. Bring Down (B)")],
+      ["repeat", "🔁", t("5. Repeat")],
+    ];
+    const remainderLabel = hideAnswer ? "" : `${t("Remainder")}: ${remainder}`;
 
     return `
       <div class="ld-model-container">
-        <!-- Standard Algorithm Cycle Breadcrumbs (DMSB) -->
-        <div class="ld-cycle-tracker" aria-label="Standard Algorithm Cycle (DMSB)">
-          <div class="ld-cycle-step is-active" data-ld-phase="divide">
-            <span class="ld-cycle-icon">➗</span>
-            <span class="ld-cycle-text">1. Divide (D)</span>
-          </div>
-          <span class="ld-cycle-arrow">→</span>
-          <div class="ld-cycle-step" data-ld-phase="multiply">
-            <span class="ld-cycle-icon">✖️</span>
-            <span class="ld-cycle-text">2. Multiply (M)</span>
-          </div>
-          <span class="ld-cycle-arrow">→</span>
-          <div class="ld-cycle-step" data-ld-phase="subtract">
-            <span class="ld-cycle-icon">➖</span>
-            <span class="ld-cycle-text">3. Subtract (S)</span>
-          </div>
-          <span class="ld-cycle-arrow">→</span>
-          <div class="ld-cycle-step" data-ld-phase="bringdown">
-            <span class="ld-cycle-icon">⬇️</span>
-            <span class="ld-cycle-text">4. Bring Down (B)</span>
-          </div>
-          <span class="ld-cycle-arrow">→</span>
-          <div class="ld-cycle-step" data-ld-phase="repeat">
-            <span class="ld-cycle-icon">🔁</span>
-            <span class="ld-cycle-text">5. Repeat</span>
-          </div>
+        <div class="ld-cycle-tracker" aria-label="${escapeHtml(t("Standard algorithm cycle"))}">
+          ${phases
+            .map(
+              ([phase, icon, label], i) =>
+                `${i ? `<span class="ld-cycle-arrow" aria-hidden="true">→</span>` : ""}<span class="ld-cycle-step ${i ? "" : "is-active"}" data-ld-phase="${phase}"><span class="ld-cycle-icon" aria-hidden="true">${icon}</span> ${escapeHtml(label)}</span>`,
+            )
+            .join("")}
         </div>
 
-        <!-- Master Step Selector Dropdown (DMSB Progression) -->
-        <div class="ld-step-control-bar">
-          <label for="ld-step-select" class="ld-step-select-label"><strong>Step (DMSB):</strong></label>
-          <select id="ld-step-select" class="ld-step-select" aria-label="Current Long Division Step">
-            ${stepOptionsHtml}
-          </select>
-        </div>
-
-        <!-- The Classic Standard Algorithm Bracket Board -->
         <div class="ld-bracket-board">
-          <!-- Quotient Row (above the bar) -->
-          <div class="ld-row ld-row-quotient">
-            <div class="ld-spacer-divisor"></div>
-            <div class="ld-digits-strip">
-              ${digits.map((_, idx) => {
-                const s = steps.find((st) => st.pos === idx);
-                if (!s) return `<div class="ld-col-box ld-col-empty"></div>`;
-                const sIdx = steps.indexOf(s);
-                return `
-                  <div class="ld-col-box">
-                    <input type="text" class="ld-cell ld-q-cell" inputmode="numeric" maxlength="1" data-ld-target="${s.qDigit}" data-ld-phase="divide" data-ld-step="${s.pos}" data-ld-step-idx="${sIdx}" placeholder="?" title="${hideAnswer ? t("Divide the divisor into this number") : `Divide: ${s.cur} ÷ ${divisor} = ${s.qDigit}`}" />
-                  </div>
-                `;
-              }).join("")}
-            </div>
+          <div class="ld-grid" style="grid-template-columns:auto repeat(${digits.length}, var(--ld-col))">
+            <span class="ld-divisor-box" style="grid-column:1;grid-row:2">${work.divisor}</span>
+            ${digits.map((d, i) => `<span class="ld-digit-cell ${i ? "" : "ld-first"}" style="grid-column:${column(i)};grid-row:2">${d}</span>`).join("")}
+            ${cells}
+          </div>
+          ${remainderLabel ? `<p class="ld-rem-pill">${escapeHtml(remainderLabel)}</p>` : ""}
+
+          <div class="ld-actions">
+            <button type="button" class="mini-tool-btn ld-btn-reveal">${escapeHtml(hideAnswer ? t("💡 Hint for the next box") : t("💡 Reveal Next Step"))}</button>
+            <button type="button" class="mini-tool-btn ld-btn-reset">🔄 ${escapeHtml(t("Reset"))}</button>
           </div>
 
-          <!-- Dividend Bracket Row -->
-          <div class="ld-row ld-row-dividend">
-            <div class="ld-divisor-box">${divisor}</div>
-            <div class="ld-bracket-arc">)</div>
-            <div class="ld-dividend-strip">
-              ${digits.map((d) => `<div class="ld-col-box ld-digit-cell">${d}</div>`).join("")}
-            </div>
-          </div>
-
-          <!-- Tower Work Steps (Descending Vertically) -->
-          <div class="ld-tower-body">
-            ${steps.map((st, sIdx) => {
-              const prodStr = String(st.prod);
-              const remStr = String(st.rem);
-              const prodStartCol = Math.max(0, st.pos - prodStr.length + 1);
-              const prodOffsetPx = prodStartCol * colPitch;
-              const prodWidthPx = Math.max(42, prodStr.length * 20 + 20);
-              const ruleWidthPx = Math.max(prodStr.length, (st.nextDigit !== null ? remStr.length + 1 : remStr.length)) * colPitch;
-              const diffStartCol = Math.max(0, st.pos - remStr.length + 1);
-              const diffOffsetPx = diffStartCol * colPitch;
-              const diffWidthPx = Math.max(42, remStr.length * 20 + 20);
-
-              return `
-                <div class="ld-step-section ${sIdx === 0 ? "is-current" : "is-pending"}" data-ld-step-idx="${sIdx}">
-                  <!-- Dropdown for each step in the vertical descent -->
-                  <div class="ld-step-header">
-                    <span class="ld-step-badge">Step ${sIdx + 1}</span>
-                    <select class="ld-row-step-select" data-ld-step-idx="${sIdx}" aria-label="Step ${sIdx + 1} DMSB phase">
-                      <option value="divide">➗ 1. Divide (D)</option>
-                      <option value="multiply">✖️ 2. Multiply (M)</option>
-                      <option value="subtract">➖ 3. Subtract (S)</option>
-                      ${st.nextDigit !== null ? `<option value="bringdown">⬇️ 4. Bring Down (B)</option>` : `<option value="remainder">🏁 4. Remainder</option>`}
-                    </select>
-                  </div>
-
-                  <!-- Multiply Row: − [ prod ] -->
-                  <div class="ld-work-row ld-row-multiply" style="margin-left:${prodOffsetPx}px">
-                    <span class="ld-sub-sign">−</span>
-                    <input type="text" class="ld-cell ld-prod-cell" inputmode="numeric" style="width:${prodWidthPx}px" data-ld-target="${st.prod}" data-ld-phase="multiply" data-ld-step-idx="${sIdx}" placeholder="?" title="${hideAnswer ? t("Multiply the quotient digit by the divisor") : `Multiply: ${st.qDigit} × ${divisor} = ${st.prod}`}" />
-                  </div>
-                  <!-- Subtraction Rule Line -->
-                  <div class="ld-rule-bar" style="margin-left:${prodOffsetPx + 16}px; width:${ruleWidthPx}px"></div>
-                  <!-- Subtract & Bring Down Row -->
-                  <div class="ld-work-row ld-row-diff" style="margin-left:${diffOffsetPx}px">
-                    <span class="ld-spacer-sign"> </span>
-                    <input type="text" class="ld-cell ld-diff-cell" inputmode="numeric" style="width:${diffWidthPx}px" data-ld-target="${st.rem}" data-ld-phase="subtract" data-ld-step-idx="${sIdx}" placeholder="?" title="${hideAnswer ? t("Subtract the product from the number above it") : `Subtract: ${st.cur} − ${st.prod} = ${st.rem}`}" />
-                    ${st.nextDigit !== null ? `
-                      <div class="ld-bring-indicator" title="${hideAnswer ? t("Bring down the next digit") : `Bring down next digit ${st.nextDigit}`}">
-                        <span class="ld-bring-arrow">↓</span>
-                        <span class="ld-bring-val">${st.nextDigit}</span>
-                      </div>
-                    ` : `
-                      <span class="ld-rem-pill">${hideAnswer ? t("Remainder") : st.rem === 0 ? "✓ Remainder: 0" : `Remainder: ${st.rem}`}</span>
-                    `}
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-
-          <!-- Bottom Action Controls & Status Banner -->
-          <div style="display:flex; gap:0.5rem; justify-content:center; align-items:center; margin-top:0.75rem; flex-wrap:wrap">
-            <button type="button" class="mini-tool-btn ld-btn-reveal" style="background:#fef3c7; color:#92400e; border-color:#fde68a; font-weight:700">${hideAnswer ? t("💡 Hint for the next box") : "💡 Reveal Next Step"}</button>
-            <button type="button" class="mini-tool-btn ld-btn-reset">🔄 Reset</button>
-          </div>
-
-          <div class="ld-status-banner">
-            <span class="ld-status-text">Follow the standard algorithm: <strong>Divide</strong> → <strong>Multiply</strong> → <strong>Subtract</strong> → <strong>Bring Down</strong> → <strong>Repeat</strong>.</span>
+          <div class="ld-status-banner" role="status" aria-live="polite">
+            <span class="ld-status-text">${escapeHtml(t("Divide, multiply, subtract, bring down. Then repeat."))}</span>
           </div>
         </div>
 
         ${isSolver ? `
           <div class="solver-calc-row" style="margin-top:0.75rem">
-            <span>Full Quotient: <strong>${dividend} ÷ ${divisor} =</strong></span>
-            <input type="text" class="lcm-prime-input" inputmode="numeric" data-target="${quotient}" data-group="div-final" style="width:78px" placeholder="Quotient" />
-            ${remainder > 0 && !hideAnswer ? `<span style="font-size:0.9rem; font-weight:700; color:#dc2626">R ${remainder}</span>` : ""}
-            <button type="button" class="outline-action" id="div-copy-ans" style="display:none">Copy to Answer</button>
+            <span>${escapeHtml(t("Full Quotient"))}: <strong>${work.dividend} ÷ ${work.divisor} =</strong></span>
+            <input type="text" class="lcm-prime-input" inputmode="numeric" data-target="${quotient}" data-group="div-final" style="width:78px" aria-label="${escapeHtml(t("Quotient"))}" placeholder="${escapeHtml(t("Quotient"))}" />
+            <button type="button" class="outline-action" id="div-copy-ans" style="display:none">${escapeHtml(t("Copy to Answer"))}</button>
           </div>
         ` : ""}
       </div>
@@ -216,165 +124,78 @@ export const StandardLongDivisionModel = {
     if (!container) return;
     const { quotient, remainder, steps } = this.computeSteps(dividend, divisor);
     const allCells = [...container.querySelectorAll(".ld-cell")];
-    const stepSections = [...container.querySelectorAll(".ld-step-section")];
-    const mainStepSelect = container.querySelector(".ld-step-select");
-    const rowStepSelects = [...container.querySelectorAll(".ld-row-step-select")];
     const trackerSteps = [...container.querySelectorAll(".ld-cycle-step")];
     const statusBanner = container.querySelector(".ld-status-banner");
-    const revealBtn = container.querySelector(".ld-btn-reveal");
-    const resetBtn = container.querySelector(".ld-btn-reset");
 
-    const updatePhase = (phase, sIdx = 0) => {
+    const say = (text) => {
+      if (statusBanner) statusBanner.innerHTML = `<span class="ld-status-text">${escapeHtml(text)}</span>`;
+    };
+    const updatePhase = (phase) =>
       trackerSteps.forEach((s) => s.classList.toggle("is-active", s.dataset.ldPhase === phase));
-      stepSections.forEach((sec, idx) => {
-        sec.classList.toggle("is-done", idx < sIdx);
-        sec.classList.toggle("is-current", idx === sIdx);
-        sec.classList.toggle("is-pending", idx > sIdx);
-      });
-      if (mainStepSelect) {
-        const targetVal = phase === "repeat" ? "complete" : `s${sIdx}-${phase}`;
-        if (mainStepSelect.querySelector(`option[value="${targetVal}"]`)) {
-          mainStepSelect.value = targetVal;
-        }
-      }
-      const rowSelect = rowStepSelects[sIdx];
-      if (rowSelect && ["divide", "multiply", "subtract", "bringdown"].includes(phase)) {
-        rowSelect.value = phase;
-      }
-    };
+    const nextCell = () => allCells.find((c) => !c.classList.contains("is-ok"));
 
-    const checkComplete = () => {
-      const allDone = allCells.every((c) => c.classList.contains("is-ok"));
-      if (allDone) {
-        updatePhase("repeat", steps.length - 1);
-        stepSections.forEach((sec) => {
-          sec.classList.remove("is-pending", "is-current");
-          sec.classList.add("is-done");
-        });
-        if (statusBanner) {
-          statusBanner.innerHTML = `<span style="color:#15803d; font-size:1.05rem; font-weight:800">🎉 Solved! ${dividend} ÷ ${divisor} = ${quotient}${remainder > 0 ? ` R ${remainder}` : ""}</span>`;
-        }
-        if (typeof chime === "function") chime("good");
-        if (typeof onSolved === "function") onSolved({ quotient, remainder });
-        return true;
-      }
-      return false;
-    };
-
-    // Focuses cell matching current phase and step
-    const focusCurrentCell = (sIdx, phase) => {
-      let cell = null;
-      if (phase === "divide") {
-        cell = container.querySelector(`.ld-q-cell[data-ld-step-idx="${sIdx}"]`);
-      } else if (phase === "multiply") {
-        cell = container.querySelector(`.ld-prod-cell[data-ld-step-idx="${sIdx}"]`);
-      } else if (phase === "subtract") {
-        cell = container.querySelector(`.ld-diff-cell[data-ld-step-idx="${sIdx}"]`);
-      }
-      if (cell) cell.focus();
-    };
-
-    // Master Dropdown change event
-    mainStepSelect?.addEventListener("change", () => {
-      const val = mainStepSelect.value;
-      if (val === "complete") {
-        checkComplete();
+    // Marks a box right, then moves to the next box of the algorithm.
+    const accept = (cell) => {
+      cell.classList.add("is-ok");
+      cell.classList.remove("is-wrong");
+      if (typeof chime === "function") chime("step");
+      const next = nextCell();
+      if (next) {
+        updatePhase(next.dataset.ldPhase);
+        next.focus();
         return;
       }
-      const match = val.match(/^s(\d+)-([a-z]+)$/);
-      if (match) {
-        const sIdx = Number(match[1]);
-        const phase = match[2];
-        updatePhase(phase, sIdx);
-        focusCurrentCell(sIdx, phase);
-      }
-    });
+      updatePhase("repeat");
+      say(`🎉 ${t("Solved!")} ${dividend} ÷ ${divisor} = ${quotient}${remainder > 0 ? ` R ${remainder}` : ""}`);
+      if (typeof chime === "function") chime("good");
+      if (typeof onSolved === "function") onSolved({ quotient, remainder });
+    };
 
-    // Row Dropdown change events
-    rowStepSelects.forEach((sel) => {
-      sel.addEventListener("change", () => {
-        const sIdx = Number(sel.dataset.ldStepIdx);
-        const phase = sel.value;
-        updatePhase(phase, sIdx);
-        focusCurrentCell(sIdx, phase);
-      });
-    });
-
-    // Input typing validation and vertical progression
     allCells.forEach((cell) => {
+      cell.addEventListener("focus", () => updatePhase(cell.dataset.ldPhase));
       cell.addEventListener("input", () => {
         const val = cell.value.trim();
         const target = cell.dataset.ldTarget;
-        if (val === target) {
-          cell.classList.add("is-ok");
-          cell.classList.remove("is-wrong");
-          if (typeof chime === "function") chime("step");
-
-          if (!checkComplete()) {
-            const nextIncomplete = allCells.find((c) => !c.classList.contains("is-ok"));
-            if (nextIncomplete) {
-              const nextPhase = nextIncomplete.dataset.ldPhase;
-              const nextSIdx = Number(nextIncomplete.dataset.ldStepIdx ?? 0);
-              updatePhase(nextPhase, nextSIdx);
-              nextIncomplete.focus();
-            }
-          }
-        } else if (val.length >= target.length) {
-          cell.classList.remove("is-ok");
-          cell.classList.add("is-wrong");
-        } else {
-          cell.classList.remove("is-ok");
-          cell.classList.remove("is-wrong");
-        }
+        // A full box keeps focus on the last answer: show it from its first digit.
+        requestAnimationFrame(() => (cell.scrollLeft = 0));
+        if (val === target) return accept(cell);
+        cell.classList.remove("is-ok");
+        cell.classList.toggle("is-wrong", val.length >= target.length);
       });
     });
 
-    // Hint / Ask Next
-    const askNext = (cell) => {
-      const sIdx = Number(cell.dataset.ldStepIdx ?? 0);
-      const step = steps[sIdx];
+    const hint = (cell) => {
+      const step = steps[Number(cell.dataset.ldStepIdx)];
       const phase = cell.dataset.ldPhase;
-      const text =
+      updatePhase(phase);
+      say(
         phase === "divide"
-          ? t("How many times does {divisor} fit into {cur}? Type that digit above the bar.", { divisor, cur: step?.cur })
+          ? t("How many times does {divisor} fit into {cur}? Type that digit above the bar.", { divisor, cur: step.cur })
           : phase === "multiply"
             ? t("Multiply the digit you just wrote above the bar by {divisor}.", { divisor })
-            : t("Subtract the product from {cur}. Type what is left.", { cur: step?.cur });
-      updatePhase(phase, sIdx);
-      if (statusBanner) statusBanner.innerHTML = `<span class="ld-status-text">${escapeHtml(text)}</span>`;
+            : phase === "subtract"
+              ? t("Subtract the product from {cur}. Type what is left.", { cur: step.cur })
+              : t("Bring down the next digit of {dividend}. Write it next to what is left.", { dividend }),
+      );
       cell.focus();
     };
 
-    revealBtn?.addEventListener("click", () => {
-      const incomplete = allCells.find((c) => !c.classList.contains("is-ok"));
-      if (incomplete && hideAnswer) askNext(incomplete);
-      else if (incomplete) {
-        incomplete.value = incomplete.dataset.ldTarget;
-        incomplete.classList.add("is-ok");
-        incomplete.classList.remove("is-wrong");
-        if (typeof chime === "function") chime("step");
-        if (!checkComplete()) {
-          const next = allCells.find((c) => !c.classList.contains("is-ok"));
-          if (next) {
-            const nextPhase = next.dataset.ldPhase;
-            const nextSIdx = Number(next.dataset.ldStepIdx ?? 0);
-            updatePhase(nextPhase, nextSIdx);
-            next.focus();
-          }
-        }
-      }
+    container.querySelector(".ld-btn-reveal")?.addEventListener("click", () => {
+      const cell = nextCell();
+      if (!cell) return;
+      if (hideAnswer) return hint(cell);
+      cell.value = cell.dataset.ldTarget;
+      accept(cell);
     });
 
-    resetBtn?.addEventListener("click", () => {
+    container.querySelector(".ld-btn-reset")?.addEventListener("click", () => {
       allCells.forEach((c) => {
         c.value = "";
         c.classList.remove("is-ok", "is-wrong");
       });
-      updatePhase("divide", 0);
-      if (statusBanner) {
-        statusBanner.innerHTML = `<span class="ld-status-text">Follow the standard algorithm: <strong>Divide</strong> → <strong>Multiply</strong> → <strong>Subtract</strong> → <strong>Bring Down</strong> → <strong>Repeat</strong>.</span>`;
-      }
-      if (allCells.length > 0) allCells[0].focus();
+      say(t("Divide, multiply, subtract, bring down. Then repeat."));
+      updatePhase("divide");
+      allCells[0]?.focus();
     });
   }
 };

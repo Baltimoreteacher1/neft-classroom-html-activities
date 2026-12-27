@@ -235,8 +235,8 @@ export const ANOTHER = {
     "Dibuja un modelo de área con cuatro casillas: decenas y unidades en cada lado. Multiplica dentro de cada casilla y suma las cuatro.",
   ),
   "4:division": L(
-    "Take away easy chunks, like ten groups at a time. Keep track of how many groups you took. Add them up at the end.",
-    "Quita partes fáciles, como diez grupos a la vez. Lleva la cuenta de cuántos grupos quitaste. Súmalos al final.",
+    "Use a place-value chart with long division. Divide the hundreds, trade what is left for tens, and keep going. Divide, multiply, subtract, bring down.",
+    "Usa una tabla de valor posicional con la división larga. Divide las centenas, cambia lo que sobra por decenas y sigue. Divide, multiplica, resta y baja.",
   ),
   "4:factors": L(
     "List factor pairs from the outside in, starting with one. When the pairs meet in the middle, you have them all.",
@@ -276,8 +276,8 @@ export const ANOTHER = {
     "Primero estima con números redondeados. Después de multiplicar, tu respuesta debe estar cerca de la estimación.",
   ),
   "5:divide-whole": L(
-    "Write a few easy multiples of the divisor first: one, two, five and ten times. Use them to take away big chunks.",
-    "Primero escribe algunos múltiplos fáciles del divisor: una, dos, cinco y diez veces. Úsalos para quitar partes grandes.",
+    "Before you start long division, list the first nine multiples of the divisor. In each cycle, pick the largest one that is not bigger than the number you are dividing.",
+    "Antes de empezar la división larga, haz una lista de los primeros nueve múltiplos del divisor. En cada ciclo, elige el mayor que no pase del número que estás dividiendo.",
   ),
   "5:decimal-place": L(
     "Read the decimal out loud the long way, like money or a meter stick. The last word you say names the smallest place.",
