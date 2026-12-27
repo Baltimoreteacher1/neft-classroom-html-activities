@@ -335,6 +335,14 @@ footer { padding: 32px 0 140px; }
   body > #nsr-root #nsr-panel { right: 16px; bottom: calc(100% - 8px); }
   body > #nsr-root #nsr-toast { position: fixed; right: 16px; bottom: 16px; }
 }
+/* Phones, upright or sideways: the shared Math Workbench and Save / Resume buttons sit under the page, not over it. */
+@media (max-width: 620px), (max-height: 480px) {
+  footer { padding: 24px 0; }
+  body > #nsr-root { position: relative; inset: auto; flex-flow: row wrap; justify-content: center; padding: 0 16px 24px; }
+  body > #nsr-root #nsr-launcher { min-height: 44px; }
+  body > #nsr-root #nsr-panel { right: 16px; bottom: calc(100% - 8px); }
+  body > #nsr-root #nsr-toast { position: fixed; right: 16px; bottom: 16px; }
+}
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
