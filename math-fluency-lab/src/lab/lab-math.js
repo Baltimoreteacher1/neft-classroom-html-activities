@@ -41,28 +41,22 @@ export function mixed(value) {
   return `${sign}${whole ? `${whole} ` : ""}{${rest}/${d}}`;
 }
 
-/** Three short steps that say what the picture shows. `t` is one language from text.js. */
-export function explain(a, op, b, t) {
+/** How a counted answer can also be written: divided down, then as a whole or mixed number. */
+function rewrite(raw, t) {
+  const s = simplify(raw);
+  const same = s.n > s.d || s.d === 1 || !s.n ? t.sameAs(mixed(raw)) : "";
+  return (s.d > 1 && s.d !== raw.d ? t.simplest(raw.d / s.d, raw, s) : "") + same;
+}
+
+/** The last step of an explanation, as [title, words]. `t` is one language from text.js. */
+export function conclude(a, op, b, t) {
   const raw = rawResult(a, op, b);
-  const tail = raw && raw.d !== simplify(raw).d ? t.simplest(mixed(raw)) : "";
-  if (op === "×")
-    return [
-      [t.cutTitle, t.cut(a.d, b.d)],
-      [t.overlapTitle, t.overlap(a.n, b.n, raw.n)],
-      [t.nameTitle, t.name(raw) + tail],
-    ];
+  if (op === "×") return [t.nameTitle, t.endMul(raw) + rewrite(raw, t)];
   const d = lcm(a.d, b.d);
-  const an = (a.n * d) / a.d;
-  const bn = (b.n * d) / b.d;
-  const steps = [
-    [t.sameTitle, a.d === b.d ? t.sameAlready(d) : t.sameCut(a.d, b.d, d)],
-    [t.renameTitle, t.rename(a, an, b, bn)],
-  ];
-  if (op === "+") steps.push([t.addTitle, t.total(`${an} + ${bn}`, raw) + tail]);
-  else if (op === "−" && raw.n < 0) steps.push([t.subTitle, t.below(a, b, -raw.n, mixed(raw))]);
-  else if (op === "−") steps.push([t.subTitle, t.total(`${an} − ${bn}`, raw) + tail]);
-  else steps.push([t.divTitle, raw ? t.div(an, bn, mixed(raw)) : t.divZero]);
-  return steps;
+  const [an, bn] = [(a.n * d) / a.d, (b.n * d) / b.d];
+  if (op === "÷") return raw ? [t.nameTitle, t.endDiv(a, b, an, bn, mixed(raw))] : [t.divTitle, t.divZero];
+  if (raw.n < 0) return [t.nameTitle, t.endBelow(a, b, -raw.n, mixed(raw))];
+  return [t.nameTitle, t.endCount(`${an} ${op} ${bn}`, raw) + rewrite(raw, t)];
 }
 
 /** Why this fraction cannot be drawn, as a key of text.js, or "". */
@@ -140,10 +134,13 @@ export function checkAnswer({ a, op, b }, given, t) {
     if (given.n === a.n + s * b.n && given.d === a.d + s * b.d) tip = t.tipAcross(op, d);
     else if (is(a.n + s * b.n, d)) tip = t.tipRename(a, d);
     else if (op === "−" && is(-answer.n, answer.d)) tip = t.tipSubOrder(a, b);
+    else if (given.d === d) tip = t.tipCount(`${(a.n * d) / a.d} ${op} ${(b.n * d) / b.d}`, d);
     else tip = t.tipAdd(d);
   } else if (op === "×") {
     if (is(a.n * b.d + b.n * a.d, a.d * b.d)) tip = t.tipMulOther(a, "+", b);
     else if (is(a.n * b.d, a.d * b.n)) tip = t.tipMulOther(a, "÷", b);
+    else if (given.d === a.d * b.d) tip = t.tipMulTop(a, b);
+    else if (given.n === a.n * b.n) tip = t.tipMulBottom(a, b);
     else tip = t.tipMul(a, b);
   } else if (is(a.n * b.n, a.d * b.d)) tip = t.tipDivMul(a, b);
   else if (is(answer.d, answer.n)) tip = t.tipDivOrder(a, b);

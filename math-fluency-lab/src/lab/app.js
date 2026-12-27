@@ -76,42 +76,51 @@ function closeWalk(id) {
   $(id).hidden = true;
   $(id).innerHTML = "";
   if (id === "explore-walk") $("view").hidden = false;
+  if (id === "ratio-walk") $("ratio-table").querySelector(".look")?.classList.remove("look");
 }
 function openWalk(id, scenes, opener) {
   const box = $(id);
   let at = 0;
+  let misses = 0;
+  let said = ""; // What the last step showed: read first, before the next question.
   const draw = () => {
     hush();
     const s = scenes[at];
-    const facts = scenes.slice(0, at).map((x) => `<li>${rich(x.fact)}</li>`).join("");
+    const facts = scenes.slice(0, Math.max(0, at - 1)).map((x) => `<li>${rich(x.fact)}</li>`).join("");
     box.innerHTML = `<div class="walk-picture">${s.picture}</div><div class="walk-talk">
-      <p class="walk-step">${t.walkStep(at + 1, scenes.length)}</p><h2 tabindex="-1">${s.title}</h2>
-      <p class="walk-ask">${rich(s.ask || s.end)}</p>
-      ${s.ask ? `<div class="row"><input inputmode="numeric" autocomplete="off" maxlength="4" aria-label="${t.walkInput}"><button type="button" class="btn main" data-do="check">${t.check}</button><button type="button" class="btn" data-do="show">${t.showMe}</button></div><p class="walk-hint" role="status"></p>` : `<div class="row"><button type="button" class="btn" data-do="again">${t.startOver}</button></div>`}
+      <p class="walk-step">${t.walkStep(at + 1, scenes.length)}</p>${said && `<p class="walk-said" id="${id}-said">${said}</p>`}<h2 tabindex="-1" aria-describedby="${id}-said ${id}-ask">${s.title}</h2>
+      ${s.why ? `<p id="${id}-why">${rich(s.why)}</p>` : ""}
+      <p class="walk-ask" id="${id}-ask">${rich(s.ask || s.end)}</p>
+      ${s.ask ? `<div class="row"><input inputmode="numeric" autocomplete="off" maxlength="4" aria-label="${t.walkInput}" aria-describedby="${id}-said ${id}-why ${id}-ask"><button type="button" class="btn main" data-do="check">${t.check}</button><button type="button" class="btn" data-do="show">${t.showMe}</button></div><p class="walk-hint" role="status"></p>` : `<div class="row"><button type="button" class="btn" data-do="again">${t.startOver}</button></div>`}
       ${facts && `<p class="walk-known">${t.youKnow}</p><ul>${facts}</ul>`}
       <div class="row"><button type="button" class="btn" data-do="listen">${t.listen}</button><button type="button" class="btn" data-do="close">${t.close}</button></div></div>`;
     if (!speech) box.querySelector("[data-do=listen]").hidden = true;
     box.querySelector(s.ask ? "input" : "h2").focus({ preventScroll: true });
     box.scrollIntoView({ block: "nearest" });
   };
-  const next = () => {
+  const next = (lead) => {
+    said = `<b>${lead}</b> ${rich(scenes[at].fact)}`;
+    misses = 0;
     at += 1;
     draw();
   };
   const check = () => {
     const input = box.querySelector("input");
     const v = readWhole(input);
-    if (v === scenes[at].answer) return next();
-    box.querySelector(".walk-hint").innerHTML = `<b>${t.notYet}</b> ${rich(scenes[at].hint(v))}`;
+    if (v === scenes[at].answer) return next(t.correct);
+    if (v !== null) misses += 1;
+    const hint = `<b>${t.notYet}</b> ${rich(scenes[at].hint(v))}${misses > 1 ? ` ${t.walkStuck}` : ""}`;
+    box.querySelector(".walk-hint").innerHTML = v === null ? t.walkBlank : hint;
     input.select();
   };
   box.onclick = (e) => {
     const what = e.target.closest("[data-do]")?.dataset.do;
     if (what === "check") check();
-    if (what === "show") next();
-    if (what === "listen") speak(e.target, `${scenes[at].title}. ${scenes[at].ask || scenes[at].end}`, state.lang);
+    if (what === "show") next(t.walkTold(scenes[at].answer));
+    if (what === "listen") speak(e.target, `${scenes[at].title}. ${scenes[at].why || ""} ${scenes[at].ask || scenes[at].end}`, state.lang);
     if (what === "again") {
       at = 0;
+      said = "";
       draw();
     }
     if (what === "close") {
@@ -361,9 +370,11 @@ $("practice-form").addEventListener("submit", (e) => {
     return;
   }
   const result = checkAnswer(current(), { n, d }, t);
-  say($("say"), result.ok, result.ok ? t.correct : t.notYet, result.tip);
-  if (result.ok) finish(!p.misses);
-  else {
+  say($("say"), result.ok, result.ok ? t.correct : t.notYet, result.tip || t.seeWhy);
+  if (result.ok) {
+    closeWalk("practice-walk");
+    finish(!p.misses);
+  } else {
     p.misses += 1;
     drawPractice();
   }
@@ -467,6 +478,8 @@ $("ratio-form").addEventListener("submit", (e) => {
 });
 $("ratio-open").addEventListener("click", () => {
   const c = [1, 2, 3].find((x) => !state.right[x]) || 1;
+  closeWalk("ratio-walk");
+  $(`cell-${c}`).parentElement.classList.add("look");
   openWalk("ratio-walk", walkRatio(state.table, c, t), $("ratio-open"));
 });
 $("ratio-next").addEventListener("click", () => {
