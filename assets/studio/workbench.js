@@ -132,6 +132,23 @@
     current.set(tab, { id: it.id, panel });
     if (modelAllowed(tab, it.id)) offerModel(panel);
   }
+  /** Open the lesson model under the question on this tab. False when the lesson or the tab has none. */
+  function openLessonModel(/** @type {number} */ tab) {
+    // A sorting question has no workspace, so the model goes at the end of its card.
+    const card = document.querySelector(`#stage-${tab}`);
+    const anchor = /** @type {HTMLElement|null} */ (
+      card?.querySelector(":scope > .item-workspace") || card?.lastElementChild || null
+    );
+    if (!anchor) return false;
+    offerModel(anchor);
+    const box = /** @type {HTMLDetailsElement|null} */ (
+      card?.querySelector(":scope > .wb-model") || null
+    );
+    if (!box) return false;
+    box.open = true;
+    return true;
+  }
+
   W.StudioBus?.on?.("answer", (/** @type {any} */ e) => {
     const c = e && current.get(e.tab);
     if (c && c.id === e.itemId && c.panel.isConnected && modelAllowed(e.tab, e.itemId))
@@ -144,6 +161,9 @@
     const card = /** @type {HTMLElement} */ (panel.querySelector(".stage-card"));
     const pair = /** @type {HTMLElement|null} */ (panel.querySelector(".two-col-stage"));
     if (pair) {
+      // These pages were written tool first, question second. The question leads, for the eye, the keyboard and a phone.
+      const question = [...pair.children].filter((c) => c !== host)[1];
+      if (question && !pair.classList.contains("wb-pair")) pair.prepend(question);
       pair.classList.add("wb-pair");
       pair.append(host);
       return;
@@ -154,7 +174,7 @@
     wrap.append(card, host);
   }
 
-  W.StudioWorkbench = { startsOpen, stampFor, decorate, place };
+  W.StudioWorkbench = { openLessonModel, startsOpen, stampFor, decorate, place };
   // A Unit 4 page may have drawn a workspace before this file arrived (that page adds the shared pad by itself).
   if (!document.getElementById("studio-data"))
     for (const host of document.querySelectorAll(".tab-panel .item-workspace"))

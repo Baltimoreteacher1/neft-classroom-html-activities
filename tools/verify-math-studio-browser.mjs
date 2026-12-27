@@ -384,9 +384,12 @@ async function lesson(ctx, id) {
   if (L.vocabLinks) {
     await page.click('.ms-stagebar [data-stage-link="understand"]');
     // On 6-5 the words are step 2 (the parts come first), so open the card without walking the steps.
-    await page.$eval("#understand .ms-flip", (el) => el.click());
+    const at = await page.$eval("#understand .ms-flip", (el) => {
+      el.click();
+      return Number(el.closest("[data-word]")?.dataset.word || 0);
+    });
     const card = await page.$eval(".ms-vpop", (el) => (el.hidden ? "" : el.innerText));
-    ok(card.includes(L.understand.vocabulary[0].term), id, "word card did not open");
+    ok(card.includes(L.understand.vocabulary[at].term), id, "word card did not open");
     await page.keyboard.press("Escape");
     ok(await page.$eval(".ms-vpop", (el) => el.hidden), id, "word card did not close");
     ok((await page.$$(".ms-term-link")).length > 0, id, "no underlined lesson words");

@@ -12,6 +12,7 @@ const SKIP = new Set([
   "lv",
   "seed",
   "viz",
+  "fig", // drawn markup: a true minus sign inside an SVG attribute breaks the drawing
   "p",
   "gen",
   "meta",
