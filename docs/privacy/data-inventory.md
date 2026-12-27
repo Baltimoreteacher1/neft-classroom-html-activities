@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 59. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 60. Log fields: 1.
 
 ## D1 (server)
 
@@ -660,6 +660,7 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_word_problems_lang` | Language choice for word problems. | until site data is cleared | clear site data |
 | `ewl_word_problems_steps_v1` | Word-problem step-by-step progress. | until site data is cleared | clear site data |
 | `ewl_word_problems_v2` | Word-problem studio progress. | until site data is cleared | clear site data |
+| `ewl_workbench_v1` | Whether the student left the practice workspace open or closed. No work and no name. | until site data is cleared | clear site data |
 | `ewl.ci.teacherKey` | Teacher key typed into Class Investigation, kept in sessionStorage only. | until the browser tab session ends | close the tab, or clear site data |
 | `ewl.classInvestigation.home.v1` | Class Investigation home mission state. | until site data is cleared | clear site data |
 | `ewl.classInvestigation.table.v1` | Contributions from the Send step for a class code: a random browser id, the class code, and the measurements waiting to send or already sent. | until the browser clears site data | clear site data; see docs/privacy/class-investigation.md |
