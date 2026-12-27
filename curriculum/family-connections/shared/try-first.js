@@ -10,4 +10,8 @@
  * ========================================================================== */
 export const PILOT_LESSONS = ["3-3", "5-2", "6-review"];
 export const opensOnProblem = (pageId) => /^[2-9]-/.test(pageId) && !PILOT_LESSONS.includes(pageId);
-export const withProblemStart = (href) => `${href}${href.includes("?") ? "&" : "?"}start=problem`;
+const withParam = (href, param) => `${href}${href.includes("?") ? "&" : "?"}${param}`;
+export const withProblemStart = (href) => withParam(href, "start=problem");
+/* Tonight's Game (assets/family-studio/game.mjs) is the way in on the same pages; ?play=1 opens it. */
+export const playsGame = opensOnProblem;
+export const withGameStart = (href) => withParam(href, "play=1");

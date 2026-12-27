@@ -126,12 +126,12 @@ try {
     await context.close();
   }
 
-  // From the hub: one tap.
+  // From the hub: the first link plays tonight's game (family-game.browser.test.mjs); the problems are one tap too.
   for (const lang of ["en", "es"]) {
     const { context, page } = await open(`/curriculum/family-connections/?lang=${lang}`, {
       time: "2026-11-13T18:00:00",
     });
-    await page.locator(".tonight-actions a").first().click();
+    await page.locator('.tonight-actions a[href*="start=problem"]').click();
     await page.waitForURL(/\/homework\.html/);
     await settle(page);
     await page.waitForTimeout(1500);

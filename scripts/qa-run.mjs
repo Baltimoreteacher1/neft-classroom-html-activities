@@ -2257,6 +2257,20 @@ const COVERAGE = [
     /^(assets\/family-studio\/picture-kit\.mjs|tools\/family-studio-picture\.test\.mjs)$/,
     ["test", "validate:family-body-tokens", "validate:family-visual", "check"],
   ],
+  // Tonight's Game on the family practice pages.
+  [
+    /^(assets\/family-studio\/game[\w-]*\.(mjs|css)|tools\/family-game(\.browser)?\.test\.mjs)$/,
+    [
+      "test",
+      "validate:js-syntax",
+      "validate:family-body-tokens",
+      "validate:family-performance",
+      "validate:family-a11y",
+      "validate:family-experience-browser",
+      "validate:no-purple",
+      "check",
+    ],
+  ],
   // Family Studio loader + Language Bridge (Read it 3 ways, Word Bridge) on the family practice pages.
   [
     /^(assets\/family-studio\/(index|language-bridge|language-logic)\.mjs|assets\/family-studio\/studio\.css|tools\/family-language-bridge\.test\.mjs|docs\/family-homework-v3\/language-bridge\.md)$/,
