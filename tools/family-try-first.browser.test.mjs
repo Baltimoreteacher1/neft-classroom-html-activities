@@ -86,6 +86,46 @@ try {
       await context.close();
     }
 
+  // Optional practice stays outside the lesson's attempts, including after a retry.
+  {
+    const { context, page, errors } = await open("/lessons/6-8-part4/homework.html");
+    await settle(page);
+    const card = page.locator("#fs-mstar");
+    const choices = card.locator(".ms-choices button");
+    const check = card.locator(".ms-body > button");
+    await card.locator("summary").click();
+    await choices.first().click();
+    await check.click();
+    assert.ok(await card.locator(".ms-note").innerText());
+    await choices.getByText("8", { exact: true }).click();
+    await check.click();
+    await choices.last().click();
+    await check.click();
+    assert.ok(await card.locator(".ms-result").isVisible());
+    await check.click();
+    assert.equal(await page.locator("#hw_panel_check input:checked").count(), 0);
+    await page.locator(".hw-lab-start [data-act=startFamilyPath]").click();
+    const problem = page.locator("#problem_0");
+    await problem.locator(".fs-eliminate summary").press("Enter");
+    await problem.locator(".fs-marks button").first().press("Space");
+    assert.equal(await problem.locator("[data-crossed]").count(), 1);
+    assert.equal(await problem.locator("input:checked").count(), 0);
+    await problem.locator(".mc-option-label").first().click();
+    assert.equal(await problem.locator("[data-crossed]").count(), 0);
+    await problem.locator(".mc-option-label").getByText("50", { exact: true }).click();
+    await problem.locator(".btn-check-one").click();
+    await problem.locator(".mc-option-label").getByText("5", { exact: true }).click();
+    await problem.locator(".btn-check-one").click();
+    await page.locator("#hw_tab_improve").click();
+    await page.locator(".fs-recall summary").click();
+    const reason = page.locator(".fs-reason");
+    assert.equal(await reason.textContent(), "");
+    await page.locator(".fs-recall button:visible").click();
+    assert.match(await reason.innerText(), /GCF is 5/);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
   // From the hub: one tap.
   for (const lang of ["en", "es"]) {
     const { context, page } = await open(`/curriculum/family-connections/?lang=${lang}`, {

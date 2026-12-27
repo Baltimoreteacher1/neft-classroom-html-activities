@@ -110,3 +110,17 @@ if (isHomework) {
   const watch = new MutationObserver(() => ready() && (watch.disconnect(), boot()));
   watch.observe(document.body, { childList: true, subtree: true });
 }
+
+// Screen-only lesson styling. Keep the hub, printable sheets and offline fallback independent.
+if (isHomework) {
+  const sheet = document.createElement("link");
+  sheet.rel = "stylesheet";
+  sheet.media = "screen";
+  sheet.href = "/assets/family-studio/practice.css";
+  document.head.append(sheet);
+  const start = () => import("/assets/family-studio/mstar.mjs")
+    .then(({ mountMstar }) => mountMstar())
+    .catch(() => {}); // Optional rehearsal may be unavailable offline.
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+}

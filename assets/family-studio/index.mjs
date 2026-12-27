@@ -202,6 +202,7 @@ export function closeStudio() {
 /* ── Practice: a picture under each problem the engine can read ────── */
 export async function decoratePractice() {
   ensureCss();
+  import("./practice.mjs").then(({ preparePractice }) => preparePractice()).catch(() => {});
   /* Language Bridge: "Read it 3 ways" on word problems and the Word Bridge card on Discover. A failure
      here must never cost the family the pictures below. */
   import("./language-bridge.mjs")
@@ -226,7 +227,9 @@ export async function decoratePractice() {
     if (factorSpec) {
       const host = document.createElement("div");
       host.className = "fs-pic-problem fs-factor-tool";
-      stem.after(host);
+      const tools = el("details", "fs-factors fm-no-print");
+      tools.append(el("summary", "", bi("Factor tools", "Herramientas de factores")), host);
+      stem.after(tools);
       factorMod.mountFactorPractice(host, factorSpec);
       added++;
       continue;
