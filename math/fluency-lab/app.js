@@ -37,6 +37,7 @@ import { clean as cleanDigits, columnSpec, verticalHtml } from "./vertical-colum
 import { canMultiply, multiplyHtml, wireMultiply } from "./vertical-multiply.js";
 import { createDrillToolbox } from "./drill-toolbox.js";
 import { labelHelpTabs, wireHelpTabs } from "./help-tabs.js";
+import { workspaceMiss, workspaceProblem } from "./workspace.js";
 import { StandardLongDivisionModel } from "./long-division-model.js";
 import { mountTrail } from "./trail-view.js";
 import { GAMES, mountGames } from "./games.js";
@@ -1332,6 +1333,12 @@ function nextProblem(restoredItem = null, publisherSnapshot = null) {
   }
   // The Math Tool Drawer opens with this problem's numbers.
   InteractiveDrillToolbox.onProblem(state.item);
+  workspaceProblem({
+    item: state.item,
+    key: `${state.session.id}:${state.session.answered}:${state.item.question}`,
+    timed: state.session.mode === "flashcard" || state.session.mode === "streak" || state.session.mode === "quick",
+    longDivisionBoard: state.item.model?.type === "longDivision" && state.session.mode !== "diagnostic" ? () => InteractiveDrillToolbox.openTool("longdivision", state.item) : null,
+  });
   document.querySelector("#kinetic-decomposer-host")?.remove();
   const isFlashcard = state.session.mode === "flashcard";
   if (els.flashcardStage) els.flashcardStage.hidden = !isFlashcard;
@@ -7552,6 +7559,7 @@ function recordPracticeAttempt(value) {
   const correct = validateAnswer(value, state.item);
   // Line-by-line work: after Check, each written line shows whether it follows from the line above.
   state.responseWidget?.showVerdict?.(checkResponse(value, state.item));
+  if (!correct) workspaceMiss();
   const e8Diag = !correct
     ? analyzeResponse({ skill: state.item.skill, question: state.item.question, answers: state.item.answers || [], response: value })
     : null;

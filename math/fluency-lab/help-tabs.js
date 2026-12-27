@@ -5,7 +5,7 @@ import { t } from "./i18n.js";
 
 const TABS = [
   { id: "help-tab-math", panel: "#drill-toolbox", icon: "🧮", label: () => t("Math tools") },
-  { id: "help-tab-pad", panel: ".scratchpad-wrap", icon: "✏️", label: () => t("Scratchpad") },
+  { id: "help-tab-pad", panel: ".scratchpad-wrap", icon: "✏️", label: () => t("Show your work") },
 ];
 
 let strip = null;

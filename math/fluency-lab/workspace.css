@@ -1,0 +1,58 @@
+/* "Show your work" (workspace.js). */
+.ws-panel .ws-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 4px;
+}
+
+.ws-panel .ws-problem {
+  margin: 0;
+  font-weight: 800;
+  color: #17324d;
+  overflow-wrap: anywhere;
+}
+
+.ws-panel .ws-board {
+  min-height: 44px;
+}
+
+.ws-panel .ws-nudge {
+  flex-basis: 100%;
+  margin: 0;
+  color: #854d0e;
+  font-weight: 700;
+}
+
+.ws-panel .ws-nudge:empty {
+  display: none;
+}
+
+.ws-panel textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 1.15rem;
+}
+
+/* One background picker (the drawing page's own); the instructions stay for screen readers only. */
+.ws-panel .scratchpad-backgrounds {
+  display: none;
+}
+
+.ws-panel .scratchpad-instructions {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 599px) {
+  .ws-panel .scratchpad-surface {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+}

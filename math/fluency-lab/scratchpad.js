@@ -5,7 +5,7 @@ let nextScratchpadId = 0;
 
 const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-const BACKGROUNDS = ["blank", "lined", "grid", "dots", "numberline"];
+const BACKGROUNDS = ["blank", "lined", "grid", "dots", "numberline", "coordinate"];
 const TOOLS = ["pen", "highlighter", "eraser"];
 const LABELS = {
   title: "Math scratchpad",
@@ -16,6 +16,7 @@ const LABELS = {
   grid: "Grid",
   dots: "Dot array",
   numberline: "Number line",
+  coordinate: "Coordinate plane",
   pen: "Pen",
   highlighter: "Highlighter",
   eraser: "Eraser",
@@ -29,14 +30,14 @@ const LABELS = {
 };
 const LABELS_ES = {
   title: "Borrador de matemáticas", backgrounds: "Elige el fondo del borrador", tools: "Elige una herramienta de dibujo",
-  blank: "En blanco", lined: "Con líneas", grid: "Cuadrícula", dots: "Arreglo de puntos", numberline: "Recta numérica",
+  blank: "En blanco", lined: "Con líneas", grid: "Cuadrícula", dots: "Arreglo de puntos", numberline: "Recta numérica", coordinate: "Plano de coordenadas",
   pen: "Lápiz", highlighter: "Resaltador", eraser: "Borrador", undo: "Deshacer la última acción", clear: "Borrar dibujos",
   drawingSurface: "Área de dibujo. Dibuja con un dispositivo señalador. Al enfocar el área, usa las flechas para mover el cursor, Enter para iniciar o terminar un trazo y Escape para cancelar.",
   cleared: "Dibujos borrados. Usa Deshacer para restaurarlos.", undone: "Se deshizo la última acción del borrador.", stroke: "Trazo agregado.", erased: "Dibujo borrado.",
 };
 
 /** Return the non-interactive SVG background layer for a scratchpad surface. */
-export function scratchpadBackgroundMarkup(background, id = "scratchpad") {
+export function scratchpadBackgroundMarkup(background, id = "scratchpad", height = HEIGHT) {
   const safeBackground = BACKGROUNDS.includes(background) ? background : "lined";
   const patternId = `${String(id).replace(/[^a-zA-Z0-9_-]/g, "-")}-${safeBackground}-pattern`;
   if (safeBackground === "blank") return "";
@@ -47,34 +48,41 @@ export function scratchpadBackgroundMarkup(background, id = "scratchpad") {
       const tickHeight = value % 5 === 0 ? 18 : 10;
       return `<path d="M${x} 250v${tickHeight}"/><text x="${x}" y="${278 + tickHeight - 10}" text-anchor="middle">${value}</text>`;
     }).join("");
-    return `<g class="scratchpad-background-layer scratchpad-background-numberline" aria-hidden="true"><path class="scratchpad-numberline-axis" d="M72 250H928"/><path class="scratchpad-numberline-arrow" d="m72 250 12-7v14zM928 250l-12-7v14z"/>${ticks}</g>`;
+    return `<g class="scratchpad-background-layer scratchpad-background-numberline" transform="translate(0 ${(height - HEIGHT) / 2})" aria-hidden="true"><path class="scratchpad-numberline-axis" d="M72 250H928"/><path class="scratchpad-numberline-arrow" d="m72 250 12-7v14zM928 250l-12-7v14z"/>${ticks}</g>`;
   }
   if (safeBackground === "lined") {
-    const lines = Array.from({ length: 11 }, (_, index) => `<path d="M28 ${44 + index * 40}H972"/>`).join("");
+    const lines = Array.from({ length: Math.floor((height - 60) / 40) }, (_, index) => `<path d="M28 ${44 + index * 40}H972"/>`).join("");
     return `<g class="scratchpad-background-layer scratchpad-background-lined" aria-hidden="true">${lines}</g>`;
+  }
+  if (safeBackground === "coordinate") {
+    const grid = scratchpadBackgroundMarkup("grid", id, height);
+    return `${grid}<g class="scratchpad-background-layer scratchpad-background-numberline" aria-hidden="true"><path class="scratchpad-numberline-axis" d="M20 ${height / 2}H980M500 20V${height - 20}"/><text x="972" y="${height / 2 - 14}">x</text><text x="516" y="40">y</text></g>`;
   }
   const spacing = safeBackground === "dots" ? 32 : 40;
   const marks = safeBackground === "dots"
     ? `<circle class="scratchpad-pattern-dot" cx="2" cy="2" r="2"/>`
     : `<path class="scratchpad-pattern-grid" d="M${spacing} 0H0V${spacing}"/>`;
-  return `<defs><pattern id="${esc(patternId)}" width="${spacing}" height="${spacing}" patternUnits="userSpaceOnUse">${marks}</pattern></defs><rect class="scratchpad-background-layer scratchpad-background-${safeBackground}" width="${WIDTH}" height="${HEIGHT}" fill="url(#${esc(patternId)})" aria-hidden="true"/>`;
+  return `<defs><pattern id="${esc(patternId)}" width="${spacing}" height="${spacing}" patternUnits="userSpaceOnUse">${marks}</pattern></defs><rect class="scratchpad-background-layer scratchpad-background-${safeBackground}" width="${WIDTH}" height="${height}" fill="url(#${esc(patternId)})" aria-hidden="true"/>`;
 }
 
 function toolbarButton({ action, value = "", label, pressed = false, disabled = false, icon }) {
   return `<button type="button" class="scratchpad-button" data-scratchpad-action="${action}" data-scratchpad-value="${esc(value)}" aria-label="${esc(label)}"${action === "background" || action === "tool" ? ` aria-pressed="${pressed}"` : ""}${disabled ? " disabled" : ""}><span aria-hidden="true">${icon}</span><span class="scratchpad-button-label">${esc(label)}</span></button>`;
 }
 
+const surfaceHeight = (svg) => Number(svg.getAttribute("viewBox")?.split(" ")[3]) || HEIGHT;
+
 function pointerPosition(event, svg) {
+  const height = surfaceHeight(svg);
   const rect = svg.getBoundingClientRect();
-  if (!rect.width || !rect.height) return { x: WIDTH / 2, y: HEIGHT / 2 };
-  const scale = Math.min(rect.width / WIDTH, rect.height / HEIGHT);
+  if (!rect.width || !rect.height) return { x: WIDTH / 2, y: height / 2 };
+  const scale = Math.min(rect.width / WIDTH, rect.height / height);
   const drawnWidth = WIDTH * scale;
-  const drawnHeight = HEIGHT * scale;
+  const drawnHeight = height * scale;
   const offsetX = (rect.width - drawnWidth) / 2;
   const offsetY = (rect.height - drawnHeight) / 2;
   return {
     x: Math.max(0, Math.min(WIDTH, ((event.clientX - rect.left - offsetX) / scale))),
-    y: Math.max(0, Math.min(HEIGHT, ((event.clientY - rect.top - offsetY) / scale))),
+    y: Math.max(0, Math.min(height, ((event.clientY - rect.top - offsetY) / scale))),
   };
 }
 
@@ -103,6 +111,8 @@ function makeStroke(svg, points, tool, labels) {
 export function mountScratchpad(container, { t = (label) => label, language = "en", background = "lined", tool = "pen" } = {}) {
   if (!container?.ownerDocument) throw new TypeError("mountScratchpad needs a DOM container");
   const id = `fluency-scratchpad-${++nextScratchpadId}`;
+  // A phone gets a square page; a 2:1 page would be a thin strip there.
+  const height = container.ownerDocument.defaultView?.innerWidth < 600 ? WIDTH : HEIGHT;
   let currentLanguage = language === "es" ? "es" : "en";
   const resolveLabels = () => Object.fromEntries(Object.entries(LABELS).map(([key, value]) => {
     const translated = t(value);
@@ -118,7 +128,7 @@ export function mountScratchpad(container, { t = (label) => label, language = "e
 
   container.innerHTML = `<section class="fluency-scratchpad" aria-label="${esc(labels.title)}">
     <div class="scratchpad-toolbar" role="toolbar" aria-label="${esc(labels.backgrounds)}">
-      <div class="scratchpad-control-group" data-label-group="backgrounds" role="group" aria-label="${esc(labels.backgrounds)}">${BACKGROUNDS.map((name) => toolbarButton({ action: "background", value: name, label: labels[name], pressed: name === activeBackground, icon: ({ blank: "□", lined: "▤", grid: "▦", dots: "⠿", numberline: "↔" })[name] })).join("")}</div>
+      <div class="scratchpad-control-group" data-label-group="backgrounds" role="group" aria-label="${esc(labels.backgrounds)}">${BACKGROUNDS.map((name) => toolbarButton({ action: "background", value: name, label: labels[name], pressed: name === activeBackground, icon: ({ blank: "□", lined: "▤", grid: "▦", dots: "⠿", numberline: "↔", coordinate: "✛" })[name] })).join("")}</div>
       <div class="scratchpad-control-group" data-label-group="tools" role="group" aria-label="${esc(labels.tools)}">${TOOLS.map((name) => toolbarButton({ action: "tool", value: name, label: labels[name], pressed: name === activeTool, icon: ({ pen: "✎", highlighter: "▰", eraser: "▱" })[name] })).join("")}</div>
       <div class="scratchpad-control-group scratchpad-actions" role="group" aria-label="${esc(labels.title)}">
         ${toolbarButton({ action: "undo", label: labels.undo, disabled: true, icon: "↶" })}
@@ -126,11 +136,11 @@ export function mountScratchpad(container, { t = (label) => label, language = "e
       </div>
     </div>
     <p class="scratchpad-instructions" id="${id}-instructions">${esc(labels.drawingSurface)}</p>
-    <svg class="scratchpad-surface" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid meet" tabindex="0" role="img" aria-label="${esc(labels.drawingSurface)}" aria-describedby="${id}-instructions" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter Escape">
-      <rect class="scratchpad-paper" width="${WIDTH}" height="${HEIGHT}" aria-hidden="true"/>
-      <g data-scratchpad-background>${scratchpadBackgroundMarkup(activeBackground, id)}</g>
+    <svg class="scratchpad-surface" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" preserveAspectRatio="xMidYMid meet" tabindex="0" role="img" aria-label="${esc(labels.drawingSurface)}" aria-describedby="${id}-instructions" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter Escape">
+      <rect class="scratchpad-paper" width="${WIDTH}" height="${height}" aria-hidden="true"/>
+      <g data-scratchpad-background>${scratchpadBackgroundMarkup(activeBackground, id, height)}</g>
       <g id="${drawingLayerId}" class="scratchpad-drawing-layer"></g>
-      <circle class="scratchpad-keyboard-cursor" cx="500" cy="250" r="12" aria-hidden="true"/>
+      <circle class="scratchpad-keyboard-cursor" cx="500" cy="${height / 2}" r="12" aria-hidden="true"/>
     </svg>
     <p class="scratchpad-status" role="status" aria-live="polite"></p>
   </section>`;
@@ -147,7 +157,7 @@ export function mountScratchpad(container, { t = (label) => label, language = "e
   const setBackground = (value) => {
     if (!BACKGROUNDS.includes(value)) return;
     activeBackground = value;
-    backgroundLayer.innerHTML = scratchpadBackgroundMarkup(value, id);
+    backgroundLayer.innerHTML = scratchpadBackgroundMarkup(value, id, height);
     root.querySelectorAll('[data-scratchpad-action="background"]').forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scratchpadValue === value)));
     svg.setAttribute("aria-label", `${labels.title}. ${labels[value]}. ${labels.drawingSurface}`);
   };
@@ -195,9 +205,9 @@ export function mountScratchpad(container, { t = (label) => label, language = "e
   };
   function eraseAt(point) {
     const screen = svg.getBoundingClientRect();
-    const scale = Math.min(screen.width / WIDTH, screen.height / HEIGHT);
+    const scale = Math.min(screen.width / WIDTH, screen.height / height);
     const x = screen.left + (screen.width - WIDTH * scale) / 2 + point.x * scale;
-    const y = screen.top + (screen.height - HEIGHT * scale) / 2 + point.y * scale;
+    const y = screen.top + (screen.height - height * scale) / 2 + point.y * scale;
     const hit = document.elementsFromPoint(x, y).find((element) => element?.classList?.contains("scratchpad-stroke") && drawingLayer.contains(element));
     if (hit && !pointerStroke.removed.some((entry) => entry.element === hit)) {
       const index = [...drawingLayer.children].indexOf(hit);
@@ -268,7 +278,7 @@ export function mountScratchpad(container, { t = (label) => label, language = "e
     const move = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[event.key];
     if (move) {
       event.preventDefault();
-      point = { x: Math.max(0, Math.min(WIDTH, point.x + move[0])), y: Math.max(0, Math.min(HEIGHT, point.y + move[1])) };
+      point = { x: Math.max(0, Math.min(WIDTH, point.x + move[0])), y: Math.max(0, Math.min(height, point.y + move[1])) };
       cursor.setAttribute("cx", point.x);
       cursor.setAttribute("cy", point.y);
       if (keyboardStroke) {
@@ -298,6 +308,12 @@ export function mountScratchpad(container, { t = (label) => label, language = "e
     setTool,
     setLanguage,
     clear,
+    /** A new problem: an empty page with nothing to undo back to the last one. */
+    reset() {
+      drawingLayer.replaceChildren();
+      undoStack.length = 0;
+      syncUndoButton();
+    },
     undo,
     getState,
   };

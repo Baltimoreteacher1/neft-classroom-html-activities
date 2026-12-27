@@ -1,6 +1,9 @@
 // Spanish for the model, solver and Math Tool Drawer text that loads each problem's own numbers.
 // English text is the key; placeholders such as {n} must match the English.
 export const ES_MODELS = {
+  "Show your work": "Muestra tu trabajo",
+  "Work it on the long-division board": "Resuélvelo en el tablero de división larga",
+  "Not yet. Check your work one line at a time, or press Show a step.": "Todavía no. Revisa tu trabajo línea por línea o presiona Mostrar un paso.",
   "Compare strategies for 48 × 25": "Compara estrategias para 48 × 25",
   "Choose a decomposition, inspect how it changes the area, and connect each partial product to the same total.": "Elige una descomposición, observa cómo cambia el área y relaciona cada producto parcial con el mismo total.",
   "Three equivalent ways to organize 48 groups of 25": "Tres maneras equivalentes de organizar 48 grupos de 25",
