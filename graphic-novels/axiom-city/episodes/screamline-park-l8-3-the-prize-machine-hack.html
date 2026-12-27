@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Screamline Park Lesson 8-3 — The Prize Machine Hack | Interactive Graphic Novel | Write and Solve Equations Using Multiplication or Division</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 8-3 (Screamline Park): how to solve one-step multiplication and division equations by using the inverse operation on both sides, and how to check the answer. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 8-3 (Screamline Park): how to solve multiplication and division equations with the inverse operation, and how to check. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#273b63 0%,#152036 55%,#0b1220 100%)}
 .balloon .who{color:#A3480F}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#ffffff}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -407,8 +407,8 @@ const GATE_SPECS = [
     "icon": "#sig-pow",
     "prompt": "Each gear shows an equation. Pick the move that gets the letter alone.",
     "hints": [
-      "Conceptual: multiplying and dividing undo each other. A number written right in front of a letter, like 6g, means multiply.",
-      "Procedural: ask what is done to the letter. If it is times 6, divide both sides by 6. If it is divided by 4, multiply both sides by 4."
+      "Think: multiplying and dividing undo each other. A number right in front of a letter means multiply.",
+      "Try: ask what is done to the letter. Is it multiplied or divided? Do the opposite to both sides."
     ],
     "worked": {
       "steps": [
@@ -426,7 +426,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Subtract 6 from both sides",
-            "fb": "6g means 6 TIMES g. Subtracting 6 gives 6g − 6, and g is still stuck to the 6. Divide instead."
+            "fb": "6g means 6 TIMES g. Subtracting 6 does not undo times 6. The g is still not alone."
           },
           {
             "t": "Divide both sides by 6",
@@ -434,11 +434,11 @@ const GATE_SPECS = [
           },
           {
             "t": "Multiply both sides by 6",
-            "fb": "That makes 36g. Multiplying again does not undo times 6. Divide."
+            "fb": "That makes 36g. Multiplying again does not undo times 6. Pick the opposite of multiplying."
           },
           {
             "t": "Divide only the left side by 6",
-            "fb": "Changing one side breaks the balance. Divide BOTH sides by 6."
+            "fb": "If you change only one side, the sides are not equal. Change BOTH sides."
           }
         ]
       },
@@ -448,15 +448,15 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Divide both sides by 4",
-            "fb": "m is already divided by 4. Dividing again does not undo it. Multiply."
+            "fb": "m is already divided by 4. Dividing again does not undo it. Pick the opposite of dividing."
           },
           {
             "t": "Add 4 to both sides",
-            "fb": "Adding undoes subtracting. Here m is DIVIDED by 4, so multiply."
+            "fb": "Adding undoes subtracting. Here m is DIVIDED by 4. What undoes dividing?"
           },
           {
             "t": "Subtract 4 from both sides",
-            "fb": "Subtracting undoes adding. Here m is DIVIDED by 4, so multiply."
+            "fb": "Subtracting undoes adding. Here m is DIVIDED by 4. What undoes dividing?"
           },
           {
             "t": "Multiply both sides by 4",
@@ -465,7 +465,7 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "Divide to undo times 6. Multiply to undo divided by 4. Two gears click into place."
+    "pass": "Divide to undo times 6. Multiply to undo divided by 4. Click! The gears are loose. Now they need the right numbers to turn."
   },
   {
     "id": "g2",
@@ -473,8 +473,8 @@ const GATE_SPECS = [
     "icon": "#sig-tile",
     "prompt": "Now solve each gear. Use the inverse operation on both sides.",
     "hints": [
-      "Conceptual: to isolate the letter, undo what is done to it. Divide to undo multiplying. Multiply to undo dividing.",
-      "Procedural: for 6g = 42, divide 42 by 6. For m ÷ 4 = 9, multiply 9 by 4."
+      "Think: to isolate the letter, undo what is done to it. Divide to undo multiplying. Multiply to undo dividing.",
+      "Try: find the number that is with the letter. Use that number to do the opposite operation on BOTH sides."
     ],
     "worked": {
       "steps": [
@@ -531,7 +531,7 @@ const GATE_SPECS = [
         "fbDefault": "What number divided by 4 is 9? Multiply both sides by 4."
       }
     ],
-    "pass": "g = 7 and m = 36. Two gears spin. Inside the glass, Bandit sits up and pays attention."
+    "pass": "g = 7 and m = 36. Two gears spin, and the claw jumps! Bandit sits up. Only Gear 3 is still stuck."
   },
   {
     "id": "g3",
@@ -539,8 +539,8 @@ const GATE_SPECS = [
     "icon": "#sig-graph",
     "prompt": "A wrong code jams the claw. Check each answer before it goes in.",
     "hints": [
-      "Conceptual: a solution makes both sides equal. Put the answer back in place of the letter and test it.",
-      "Procedural: multiply or divide with the answer, then compare the result with the other side of the equation."
+      "Think: a solution makes both sides equal. Put the answer back in place of the letter and test it.",
+      "Try: multiply or divide with the answer. Is the result the same as the other side?"
     ],
     "worked": {
       "steps": [
@@ -576,7 +576,7 @@ const GATE_SPECS = [
       },
       {
         "type": "choice",
-        "q": "The backup gear says \u003cb>n ÷ 5 = 3\u003c/b>. Which code checks out?",
+        "q": "A small gear in the back says \u003cb>n ÷ 5 = 3\u003c/b>. Which code is right?",
         "options": [
           {
             "t": "n = 15",
@@ -597,16 +597,16 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "8 × 7 = 56 and 15 ÷ 5 = 3. Both codes check out. Gus admits 48 was \"a warm-up guess.\""
+    "pass": "8 × 7 = 56 and 15 ÷ 5 = 3. Both codes work, and Gear 3 turns! Gus says 48 was \"only a practice guess.\" Then a truck stops outside."
   },
   {
     "id": "boss",
     "title": "Boss Gate · The Final Code",
     "icon": "#sig-table",
-    "prompt": "Three locks on the final code. Solve each one, then check it.",
+    "prompt": "Open all three locks, or the truck takes the Mega Claw away. Solve each one. Then check it.",
     "hints": [
-      "Conceptual: a number in front of a letter means multiply, so divide to undo it. A letter divided by a number is undone by multiplying.",
-      "Procedural: do the inverse operation to both sides. Then put your answer back in to check."
+      "Think: is the letter multiplied or divided? The inverse operation undoes it.",
+      "Try: do the inverse operation to both sides. Then put your answer back in to check."
     ],
     "worked": {
       "steps": [
@@ -677,7 +677,7 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "c = 8, t = 35, and 12 tickets a try. The last gear turns. CLUNK. The claw drops."
+    "pass": "c = 8, t = 35, and each try costs 12 tickets. CLUNK! The door opens, and the truck leaves empty. Gus gets his giant toy."
   }
 ];
 
@@ -810,11 +810,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">PRIZE MACHINE <em>HACK</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 8-3 — solving multiplication and division equations. The Mega Claw is the biggest prize machine in Screamline Park. Today it is jammed. Behind the glass sits the best prize in the park. Behind the back panel, three locked gears hide the prize code.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 8-3: multiplication and division equations. The Mega Claw is the biggest prize machine in the park. Today it is stuck. Three gears in the back hold the code to open it.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-arcade")}
-      <div class="balloon" style="top:6px;right:6px;max-width:70%"><span class="who">MR. KRANK</span>Crack the gear code and the prize goes to an intern.</div>
-      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">GUS</span>That's a giant funnel cake plush. I need it.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:70%"><span class="who">MR. KRANK</span>The Mega Claw is stuck. Open it today, or a truck takes it to the dump.</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">GUS</span>But Bandit is locked in there, under the toys! So is my giant funnel cake toy!</div>
       </div>
   </div>`
   },
@@ -823,13 +823,13 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-gears")}
-      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">RAFI</span>Gear 1 says 6g = 42. Find g and it turns.</div>
-      <div class="gn-sign gn-plate" data-gn-skip style="left:52%;top:42%">6g = 42</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">RAFI</span>Gear 1 says 6g = 42. Find g, and the gear turns.</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:52%;top:42%">6g = 42</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-gus")}
       <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>Easy! Take away the 6. 42 − 6 = 36. So g is 36!</div>
       </div>
-    <div class="caption">The gear doesn't move. <b>6g</b> means <b>6 times g</b>. Subtracting 6 doesn't undo multiplying by 6. The <b>inverse operation</b> of multiplying by 6 is dividing by 6.</div>
+    <div class="caption">The gear doesn't move. <b>6g</b> means <b>6 times g</b>. The 6 is the <b>coefficient</b>. Taking away 6 does not undo times 6. We need the <b>inverse operation</b>, the move that undoes it.</div>
   </div>`
   },
   {
@@ -838,7 +838,7 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-gears")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>First, name what is done to the letter. Then pick the move that undoes it.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>First, say what is done to the letter. Then pick the move that undoes it.</div>
       </div>
   </div>`
   },
@@ -848,10 +848,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-bandit")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BANDIT</span>Divide to undo times. Multiply to undo divide. Raccoon rules.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BANDIT</span>Take your time. It's soft in here. Divide to undo times. Multiply to undo divide.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p5-hana")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">HANA</span>And do it to BOTH sides. Every time. That's how you <b>isolate</b> the letter.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">HANA</span>Do it to BOTH sides. Every time. That's how you <b>isolate</b> the letter. Isolate means get it alone.</div>
       </div>
   </div>`
   },
@@ -861,10 +861,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-gus")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>Gear 3 says 8p = 56. My answer is 48. Probably.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>Gear 3 says 8p = 56. I got 48. Should I type it in?</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p6-odalys")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ODALYS</span>Let's check. Put your answer back in. Do both sides match?</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ODALYS</span>Wait! A wrong code jams the claw. Put 48 back in for p. Do both sides match?</div>
       </div>
   </div>`
   },
@@ -874,9 +874,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p7-krank")}
-      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">MR. KRANK</span>Final code. Three locks. Miss one, and the claw keeps the prize.</div>
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>Divide or multiply. Never just subtract the number in front.</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">MR. KRANK</span>The truck is here. And someone typed in g = 36 this morning. THAT jammed it!</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">GUS</span>Um. That was me. I took away the 6.</div>
       </div>
+    <div class="caption">So Gus jammed the claw! Now he wants to fix it. Open the last three locks, and Bandit goes free.</div>
   </div>`
   },
   {
@@ -884,24 +885,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p8-win")}
-      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>Plush funnel cake? Gross. I'll keep the real one.</div>
+      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>I knew another way out. I just liked the soft toys.</div>
       <div class="sfx" style="bottom:6px;left:6px">CLUNK-WHIRR!</div>
       </div>
-    <div class="caption">To solve a multiplication equation, divide both sides by the number times the letter. To solve a division equation, multiply both sides. Then check by putting the answer back in.</div>
+    <div class="caption">The Mega Claw stays! To undo times, divide both sides. To undo divide, multiply both sides. Then put your answer back in to check.</div>
   </div>`
   },
   {
     "ch": "End Matter · The Intern Handbook",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">THE <em>INTERN HANDBOOK</em></h2>
-  <div class="journal"><h4>Lesson 8-3 — what the claw machine taught us</h4>
+  <div class="journal"><h4>Lesson 8-3: what the claw machine taught us</h4>
     <div class="jrow"><b>Coefficient.</b><span>The number in front of a letter. In 6g = 42, the coefficient is 6, and 6g means 6 times g.</span></div>
     <div class="jrow"><b>Divide to undo times.</b><span>In 6g = 42, divide both sides by 6: g = 7.</span></div>
     <div class="jrow"><b>Multiply to undo divide.</b><span>In m ÷ 4 = 9, multiply both sides by 4: m = 36.</span></div>
     <div class="jrow"><b>Check it.</b><span>Put the answer back in. 6 × 7 = 42, so g = 7 is the solution.</span></div>
-    <div class="jrow"><b>Gus's trap.</b><span>Subtracting the 6 in 6g = 42 gives 36, but 6 × 36 = 216. Subtracting never undoes multiplying.</span></div>
+    <div class="jrow"><b>Gus's mistake.</b><span>In 6g = 42, Gus took away 6 and got 36. But 6 × 36 = 216, not 42. Subtracting never undoes multiplying.</span></div>
   </div>
-  <div class="caption">"A claw machine is just a box that keeps your tickets. A raccoon is just a box that keeps your funnel cake." — Bandit</div>`
+  <div class="caption">"A claw machine is a box that eats your tickets. I am a box that eats your funnel cake." — Bandit</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -931,7 +932,7 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Gear 1 says 6g = 42. Which move gets g alone? → Divide both sides by 6 (traps: Subtract 6 from both sides — 6g means 6 TIMES g. Subtracting 6 gives 6g − 6, and g is still stuck to the 6. Divide instead.; Multiply both sides by 6 — That makes 36g. Multiplying again does not undo times 6. Divide.; Divide only the left side by 6 — Changing one side breaks the balance. Divide BOTH sides by 6.) | Gear 2 says m ÷ 4 = 9. Which move gets m alone? → Multiply both sides by 4 (traps: Divide both sides by 4 — m is already divided by 4. Dividing again does not undo it. Multiply.; Add 4 to both sides — Adding undoes subtracting. Here m is DIVIDED by 4, so multiply.; Subtract 4 from both sides — Subtracting undoes adding. Here m is DIVIDED by 4, so multiply.)"
+      "Gear 1 says 6g = 42. Which move gets g alone? → Divide both sides by 6 (traps: Subtract 6 from both sides — 6g means 6 TIMES g. Subtracting 6 does not undo times 6. The g is still not alone.; Multiply both sides by 6 — That makes 36g. Multiplying again does not undo times 6. Pick the opposite of multiplying.; Divide only the left side by 6 — If you change only one side, the sides are not equal. Change BOTH sides.) | Gear 2 says m ÷ 4 = 9. Which move gets m alone? → Multiply both sides by 4 (traps: Divide both sides by 4 — m is already divided by 4. Dividing again does not undo it. Pick the opposite of dividing.; Add 4 to both sides — Adding undoes subtracting. Here m is DIVIDED by 4. What undoes dividing?; Subtract 4 from both sides — Subtracting undoes adding. Here m is DIVIDED by 4. What undoes dividing?)"
     ],
     [
       "Gate 2",
@@ -939,7 +940,7 @@ const TEACHER = {
     ],
     [
       "Gate 3",
-      "Gus says 8p = 56 gives p = 48. Check it. What is true? → 8 × 48 = 384, not 56. The answer is p = 7 (traps: 48 is right, because 56 − 8 = 48 — That's subtracting instead of dividing. Check: 8 × 48 = 384, not 56.; p = 64, because 56 + 8 = 64 — Adding doesn't undo times 8. Check: 8 × 64 = 512, not 56.; p = 448, because 56 × 8 = 448 — Multiplying again doesn't undo times 8. Check: 8 × 448 is far more than 56.) | The backup gear says n ÷ 5 = 3. Which code checks out? → n = 15 (traps: n = 8 — 8 is 3 + 5. Check: 8 ÷ 5 is not 3. Multiply both sides by 5.; n = 0.6 — 0.6 is 3 ÷ 5. Check: 0.6 ÷ 5 is not 3. Dividing again doesn't undo dividing.; n = 3 — That just copies the right side. Check: 3 ÷ 5 is not 3.)"
+      "Gus says 8p = 56 gives p = 48. Check it. What is true? → 8 × 48 = 384, not 56. The answer is p = 7 (traps: 48 is right, because 56 − 8 = 48 — That's subtracting instead of dividing. Check: 8 × 48 = 384, not 56.; p = 64, because 56 + 8 = 64 — Adding doesn't undo times 8. Check: 8 × 64 = 512, not 56.; p = 448, because 56 × 8 = 448 — Multiplying again doesn't undo times 8. Check: 8 × 448 is far more than 56.) | A small gear in the back says n ÷ 5 = 3. Which code is right? → n = 15 (traps: n = 8 — 8 is 3 + 5. Check: 8 ÷ 5 is not 3. Multiply both sides by 5.; n = 0.6 — 0.6 is 3 ÷ 5. Check: 0.6 ÷ 5 is not 3. Dividing again doesn't undo dividing.; n = 3 — That just copies the right side. Check: 3 ÷ 5 is not 3.)"
     ],
     [
       "Boss",
@@ -1027,19 +1028,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

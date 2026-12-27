@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mars Colony Alpha Lesson 9-3 — Hack the Habitat Door | Interactive Graphic Novel | Write Equations to Represent Relationships Between Two Variables</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 9-3 (Mars Colony Alpha): how to find the rule in a table, define the variables, write an equation like y = 3x or y = x + 5, and check it against every row. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 9-3 (Mars Colony Alpha): finding the rule in a table, writing an equation for it, and checking every row. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#5a2e1f 0%,#2a1712 55%,#140b08 100%)}
 .balloon .who{color:#9A4A1E}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#2A1E1B}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -407,16 +407,16 @@ const GATE_SPECS = [
     "icon": "#sig-pow",
     "prompt": "Lock one shows this table. Find the rule that turns every x into its y.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">x\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">y\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">9\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">12\u003c/td>\u003c/tr>\u003c/table>",
     "hints": [
-      "Conceptual: going up by the same amount each row can mean multiplying. Test any rule on EVERY row, starting with the first.",
-      "Procedural: divide y by x in each row. If the answer is the same every time, that number is the rate k, and y = kx."
+      "Think: Going up by the same amount can mean multiplying. Test your rule on EVERY row.",
+      "Try: Divide y by x in each row. Is the answer always the same? That number is the rate, \u003cb>k\u003c/b>. Then y = kx."
     ],
     "worked": {
       "steps": [
         "Practice table: 1 → 5, 2 → 10, 3 → 15.",
-        "Divide y by x: 5 ÷ 1 = 5, 10 ÷ 2 = 5, 15 ÷ 3 = 5. Same every row, so k = 5.",
-        "Rule: y is 5 times x. Check row 1 with \"x + 5\": 1 + 5 = 6, not 5, so adding is wrong."
+        "Divide y by x. 5 ÷ 1 = 5. 10 ÷ 2 = 5. 15 ÷ 3 = 5. It is always 5, so k = 5.",
+        "The rule is y = 5x. Is it x + 5? Test row 1: 1 + 5 = 6, not 5. So adding is wrong."
       ],
-      "q": "Table 1 → 7, 2 → 14. What is the rule?",
+      "q": "Here is a table: 1 → 7, 2 → 14. What is the rule?",
       "a": "y = 7x"
     },
     "items": [
@@ -426,15 +426,15 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "y is x plus 3",
-            "fb": "That's Takoda's shortcut. Row 1: 1 + 3 = 4, but y is 3. Going up by 3 each row means 3 times x."
+            "fb": "That is Takoda's shortcut. Test row 1: 1 + 3 = 4. What does the table say?"
           },
           {
             "t": "y is x plus 2",
-            "fb": "It works for row 1 (1 + 2 = 3) but not row 2: 2 + 2 = 4, and the table says 6."
+            "fb": "It works for row 1: 1 + 2 = 3. Now test row 2: 2 + 2 = 4. What does the table say?"
           },
           {
             "t": "x is 3 times y",
-            "fb": "That's swapped. 3 × 3 = 9, not 1. The dependent variable y is what you get from x."
+            "fb": "You switched x and y. In row 1, is 1 equal to 3 × 3?"
           },
           {
             "t": "y is 3 times x",
@@ -444,55 +444,55 @@ const GATE_SPECS = [
       },
       {
         "type": "number",
-        "label": "Constant rate, k = y ÷ x =",
+        "label": "The rate, k = y ÷ x =",
         "aria": "the constant rate k for lock one",
         "answer": "3",
         "calc": "12 / 4",
         "fb": [
           {
             "eq": "1/3",
-            "msg": "That's x ÷ y, flipped. Divide y by x: 12 ÷ 4."
+            "msg": "You divided x by y. Divide y by x. In the last row, y is 12 and x is 4."
           },
           {
             "eq": "8",
-            "msg": "8 is 12 − 4. The rate comes from dividing y by x, not subtracting."
+            "msg": "You subtracted 12 − 4. To find the rate, divide."
           },
           {
             "eq": "12",
-            "msg": "12 is one y-value. Divide it by its x-value, 4."
+            "msg": "12 is only y in the last row. Now divide it by its x, which is 4."
           }
         ],
-        "fbDefault": "Pick any row and divide y by x. Check that another row gives the same number."
+        "fbDefault": "Pick a row. Divide y by x. Then check another row. Do you get the same number?"
       }
     ],
-    "pass": "y = 3x. CLICK. Lock one opens. Takoda quietly deletes his y = x + 3."
+    "pass": "y = 3x. CLICK! Lock one opens, and the heater turns on again. Takoda warms his hands. Two more locks, then the last one."
   },
   {
     "id": "g2",
     "title": "Gate 2 · Write the Equation",
     "icon": "#sig-tile",
-    "prompt": "Lock two reads Leilani's water sensor. Let \u003cb>t\u003c/b> = number of trays and \u003cb>w\u003c/b> = liters of water. The water depends on the trays.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Trays, t\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Liters of water, w\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">12\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">5\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">20\u003c/td>\u003c/tr>\u003c/table>",
+    "prompt": "Let \u003cb>t\u003c/b> = the number of trays. Let \u003cb>w\u003c/b> = liters of water. The water depends on the trays.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Trays, t\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Liters of water, w\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">12\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">5\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">20\u003c/td>\u003c/tr>\u003c/table>",
     "hints": [
-      "Conceptual: the dependent variable (w) goes alone on one side. The other side shows what you do to the independent variable (t).",
-      "Procedural: find w ÷ t in every row. Then write w = (that number) × t, and test it on the row with 5 trays."
+      "Think: w is the dependent variable. It goes alone on one side. What do you do to t to get w?",
+      "Try: Find w ÷ t in every row. Write w = (that number) × t. Then test it on the row with 5 trays."
     ],
     "worked": {
       "steps": [
-        "Practice: each drone carries 6 sample tubes. 1 drone → 6 tubes, 2 → 12, 4 → 24.",
-        "Define the variables: d = number of drones, s = number of tubes. Tubes depend on drones.",
-        "s ÷ d = 6 in every row, so s = 6d. Check: 6 × 4 = 24. ✓"
+        "Practice: each drone carries 6 tubes. 1 → 6, 2 → 12, 4 → 24.",
+        "d = number of drones. s = number of tubes. The tubes depend on the drones.",
+        "s ÷ d = 6 in every row. So s = 6d. Check: 6 × 4 = 24. ✓"
       ],
-      "q": "Rovers r and wheels h: 1 → 6, 3 → 18. Equation?",
+      "q": "Rovers (r) and wheels (h): 1 → 6, 3 → 18. What is the equation?",
       "a": "h = 6r"
     },
     "items": [
       {
         "type": "choice",
-        "q": "Which equation represents the table?",
+        "q": "Which equation matches the table?",
         "options": [
           {
             "t": "w = t + 4",
-            "fb": "For 1 tray, 1 + 4 = 5, but the table says 4. The water goes up 4 for each tray, so you multiply by 4."
+            "fb": "Test 1 tray: 1 + 4 = 5. What does the table say? Try multiplying."
           },
           {
             "t": "w = 4t",
@@ -500,25 +500,25 @@ const GATE_SPECS = [
           },
           {
             "t": "t = 4w",
-            "fb": "That's swapped. Check row 1: t = 4 × 4 = 16, but there is only 1 tray. The water depends on the trays, so w goes alone: w = 4t."
+            "fb": "You switched the letters. Test row 1: 4 × 4 = 16 trays. Is that right?"
           },
           {
             "t": "w = 20t",
-            "fb": "20 liters is for 5 trays. The rate is the water for ONE tray."
+            "fb": "20 liters is for 5 trays. How much water does ONE tray need?"
           }
         ]
       },
       {
         "type": "choice",
-        "q": "In \u003cb>w = 4t\u003c/b>, what does \u003cb>t\u003c/b> stand for?",
+        "q": "In your equation, what does \u003cb>t\u003c/b> stand for?",
         "options": [
           {
             "t": "Liters of water",
-            "fb": "That's w, the dependent variable."
+            "fb": "That is the other letter, w. The water depends on t."
           },
           {
             "t": "4 liters per tray",
-            "fb": "4 is the constant rate. It stays the same. t is a variable that changes."
+            "fb": "4 is the rate. It stays the same. The letter t can change."
           },
           {
             "t": "The number of trays",
@@ -527,24 +527,24 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "w = 4t. CLICK. Lock two opens. Leilani's sensor blinks green."
+    "pass": "w = 4t. CLICK! Lock two opens. Leilani's sensor turns green. Everyone can smell soup behind the door."
   },
   {
     "id": "g3",
     "title": "Gate 3 · Check It",
     "icon": "#sig-graph",
-    "prompt": "Lock three tracks Pebble's rock bin. This morning the bin already had 5 rocks. Let \u003cb>x\u003c/b> = rocks found today and \u003cb>y\u003c/b> = rocks in the bin.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Rocks found today, x\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Rocks in Pebble's bin, y\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">7\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">9\u003c/td>\u003c/tr>\u003c/table>",
+    "prompt": "This lock counts the rocks in Pebble's bin. It had 5 rocks this morning. Let \u003cb>x\u003c/b> = rocks found today. Let \u003cb>y\u003c/b> = rocks in the bin.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Rocks found today, x\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Rocks in Pebble's bin, y\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">7\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">9\u003c/td>\u003c/tr>\u003c/table>",
     "hints": [
-      "Conceptual: not every rule is \"times k.\" If y is always the same amount MORE than x, the equation is y = x + c.",
-      "Procedural: test each choice on row 1 AND row 2. Throw out any equation that misses a row."
+      "Think: Not every rule is \"times a number.\" Is y always the same amount MORE than x?",
+      "Try: Test each equation on row 1. Then test it on row 2. Cross out any equation that misses a row."
     ],
     "worked": {
       "steps": [
-        "Practice: a tank had 10 liters, then you add x liters. 1 → 11, 2 → 12, 3 → 13.",
-        "y ÷ x is not the same in every row (11, 6, ...), so it is not y = kx.",
-        "y − x = 10 in every row, so y = x + 10. Check: 3 + 10 = 13. ✓"
+        "Practice: a tank has 10 liters. You add x liters. 1 → 11, 2 → 12, 3 → 13.",
+        "11 ÷ 1 = 11, but 12 ÷ 2 = 6. These are not the same. So it is not y = kx.",
+        "y − x = 10 in every row. So y = x + 10. Check: 3 + 10 = 13. ✓"
       ],
-      "q": "Table 1 → 9, 2 → 10, 3 → 11. Equation?",
+      "q": "Here is a table: 1 → 9, 2 → 10, 3 → 11. What is the equation?",
       "a": "y = x + 8"
     },
     "items": [
@@ -554,15 +554,15 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "y = 6x",
-            "fb": "It works for row 1 only: 6 × 2 = 12, but the table says 7."
+            "fb": "It works for row 1. Now test row 2: 6 × 2 = 12. What does the table say?"
           },
           {
             "t": "y = 5x",
-            "fb": "5 × 1 = 5, but the table says 6. The bin STARTED with 5, so add 5."
+            "fb": "Test row 1: 5 × 1 = 5. The table says 6. Pebble STARTED with 5. Should you multiply?"
           },
           {
             "t": "y = x + 6",
-            "fb": "1 + 6 = 7, but the table says 6. Check: how many more is y than x?"
+            "fb": "Test row 1: 1 + 6 = 7. The table says 6. How much more is y than x?"
           },
           {
             "t": "y = x + 5",
@@ -572,45 +572,45 @@ const GATE_SPECS = [
       },
       {
         "type": "number",
-        "label": "Using y = x + 5, rocks in the bin if Pebble finds 10 today:",
+        "label": "Pebble finds 10 rocks today. Use your equation. How many rocks are in the bin?",
         "aria": "rocks in the bin when Pebble finds 10 rocks",
         "answer": "15",
         "calc": "10 + 5",
         "fb": [
           {
             "eq": "50",
-            "msg": "50 is 10 × 5. The equation ADDS 5: the 5 rocks already in the bin."
+            "msg": "You multiplied 10 × 5. Look at the equation. Does it multiply or add?"
           },
           {
             "eq": "60",
-            "msg": "60 uses y = 6x, which only fit row 1."
+            "msg": "You multiplied 10 × 6. That rule worked only for row 1. Use y = x + 5."
           },
           {
             "eq": "16",
-            "msg": "16 uses y = x + 6. Row 1 shows y is 5 more than x."
+            "msg": "You added 6. Look at the equation again. What number do you add?"
           }
         ],
-        "fbDefault": "Put 10 in for x in y = x + 5."
+        "fbDefault": "Put 10 in place of x in y = x + 5."
       }
     ],
-    "pass": "y = x + 5. CLICK. Fifteen rocks. Pebble is thrilled. The crew is less thrilled."
+    "pass": "y = x + 5. CLICK! Lock three opens. \"I only wanted to keep my rocks safe,\" says Pebble's screen. Only one lock is left!"
   },
   {
     "id": "boss",
     "title": "Boss Gate · Crack the Door",
     "icon": "#sig-table",
-    "prompt": "The last lock skips rows. Its code is the y-value when x = 9.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">x\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">y\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">10\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">20\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">30\u003c/td>\u003c/tr>\u003c/table>",
+    "prompt": "The last lock shows only some rows. The door code is the y when x = 9.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">x\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">y\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">10\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">20\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">30\u003c/td>\u003c/tr>\u003c/table>",
     "hints": [
-      "Conceptual: when x jumps by 2, y jumps by 10. That does not mean \"add 10.\" Find what y is for each 1 of x.",
-      "Procedural: k = y ÷ x for each row. Write y = kx, test it on all three rows, then put in x = 9."
+      "Think: Here x goes up by 2 each time, not by 1. How much is y for each 1 of x?",
+      "Try: Find k = y ÷ x for each row. Write y = kx. Test all three rows. Then put 9 in place of x."
     ],
     "worked": {
       "steps": [
         "Practice table: 3 → 12, 6 → 24, 9 → 36.",
-        "k = 12 ÷ 3 = 4, 24 ÷ 6 = 4, 36 ÷ 9 = 4. So y = 4x.",
+        "12 ÷ 3 = 4. 24 ÷ 6 = 4. 36 ÷ 9 = 4. So k = 4, and y = 4x.",
         "For x = 10: y = 4 × 10 = 40."
       ],
-      "q": "Table 2 → 14, 4 → 28. Equation?",
+      "q": "Here is a table: 2 → 14, 4 → 28. What is the equation?",
       "a": "y = 7x"
     },
     "items": [
@@ -624,15 +624,15 @@ const GATE_SPECS = [
           },
           {
             "t": "y = x + 8",
-            "fb": "It works for row 1 (2 + 8 = 10), but 4 + 8 = 12, not 20. Check EVERY row."
+            "fb": "It works for row 1: 2 + 8 = 10. Now test row 2: 4 + 8 = 12. What does the table say?"
           },
           {
             "t": "y = x + 10",
-            "fb": "y goes up 10 each row, but x goes up 2. And 2 + 10 = 12, not 10."
+            "fb": "Test row 1: 2 + 10 = 12. The table says 10. Try dividing y by x."
           },
           {
             "t": "y = 10x",
-            "fb": "10 × 2 = 20, not 10. Find k = y ÷ x: 10 ÷ 2."
+            "fb": "Test row 1: 10 × 2 = 20. The table says 10. Remember, x goes up by 2 each time."
           }
         ]
       },
@@ -645,22 +645,22 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "14",
-            "msg": "14 is 9 + 5. The rule is 5 TIMES x."
+            "msg": "You added 9 + 5. Look at your equation. Does it add or multiply?"
           },
           {
             "eq": "17",
-            "msg": "17 uses y = x + 8, which only fit the first row."
+            "msg": "You added 9 + 8. That rule worked only for row 1."
           },
           {
             "eq": "90",
-            "msg": "90 uses y = 10x. Each 1 of x gives 5, not 10."
+            "msg": "You multiplied 9 × 10. How much is y for each 1 of x?"
           }
         ],
-        "fbDefault": "Use y = 5x and put in 9 for x."
+        "fbDefault": "Put 9 in place of x in the equation you found. Then multiply."
       },
       {
         "type": "choice",
-        "q": "Takoda tests his old \u003cb>y = x + 3\u003c/b> on lock one at x = 4. What does he find?",
+        "q": "Takoda tests his old rule, \u003cb>y = x + 3\u003c/b>, on lock one. He uses x = 4. What does he find?",
         "options": [
           {
             "t": "7, but the table says 12. So y = x + 3 is wrong.",
@@ -668,20 +668,20 @@ const GATE_SPECS = [
           },
           {
             "t": "12. It matches, so it is right.",
-            "fb": "4 + 3 is 7, not 12. Put 4 into Takoda's equation."
+            "fb": "Put 4 in place of x in Takoda's rule. What is 4 + 3?"
           },
           {
             "t": "7. That is close enough, so it is right.",
-            "fb": "An equation must match every row exactly. 7 is not 12."
+            "fb": "A rule must match every row exactly. Is 7 the same as 12?"
           },
           {
             "t": "12, because 4 × 3 = 12.",
-            "fb": "That is y = 3x, the correct rule, not Takoda's y = x + 3."
+            "fb": "4 × 3 multiplies. Takoda's rule ADDS 3."
           }
         ]
       }
     ],
-    "pass": "4-5. KSSSHHH. The door rolls open, and everyone gets to sleep in a real bed."
+    "pass": "The code is 45. The door moves, and moves. POP! Out comes Pebble's rock. Warm air fills the hall. It smells like soup!"
   }
 ];
 
@@ -814,10 +814,10 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">HACK THE <em>HABITAT DOOR</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 9-3 — writing equations for two variables. The dust storm jammed the door to Habitat B, and the crew's beds are on the other side. The door's code is hidden in tables of numbers. To hack it, the crew must find each rule and write it as an equation. Three gates and a boss lock.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 9-3: writing equations for two variables. A storm jammed the door to Habitat B. Dinner, beds and heat are all on the other side! It gets colder every minute.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-door")}
-      <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">ESME</span>The storm scrambled the lock. Only the right equations open it.</div>
+      <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">ESME</span>To <b>hack</b> this door, we find its secret code. Each lock hides a rule. We write the rule as an <b>equation</b>.</div>
       </div>
   </div>`
   },
@@ -826,12 +826,13 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-panel")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>First table: 3, 6, 9, 12. The y column goes up by 3 every row.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>The first table says y is 3, 6, 9, 12. It goes up by 3 every time.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-takoda")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TAKODA</span>Up by 3? Easy. y = x + 3. Type it in!</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TAKODA</span>Up by 3? Easy! y = x + 3. I already typed it in! Um. Why did the heater turn off?</div>
+      <div class="sfx" style="bottom:6px;left:6px">BZZZT!</div>
       </div>
-    <div class="caption">Careful. Going up by 3 each row does not mean "add 3 to x." Test it on the first row: 1 + 3 = 4, but the table says 3. <b>An equation has to work for every row.</b></div>
+    <div class="caption">A wrong code turns off the hall heater! Test Takoda's rule on row 1. 1 + 3 = 4. But the table says 3. <b>A rule must work for every row.</b></div>
   </div>`
   },
   {
@@ -840,7 +841,7 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-panel")}
-      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">IDRIS</span>Pattern time! Divide y by x in every row. If you get the same number, that's the rate.</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>No more guessing! I will divide y by x in every row. Is it always the same number? That is the <b>rate</b>.</div>
       </div>
   </div>`
   },
@@ -850,7 +851,7 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-sensors")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">LEILANI</span>My water sensor runs lock two!</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">LEILANI</span>Lock two uses my water sensor. It counts the water for my plant trays. More trays need more water!</div>
       </div>
   </div>`
   },
@@ -860,7 +861,8 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p4-bin")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:70%"><span class="who">PEBBLE</span><i>Bip-bip!</i> (Screen: The bin had 5 rocks this morning. Now it has more.)</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:70%"><span class="who">PEBBLE</span><i>Bip-bip!</i> (Screen: Lock three counts my rocks. I had 5 this morning. Then I found more.)</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">IDRIS</span>Why does a door need to count rocks? Pebble, did YOU set this lock?</div>
       </div>
   </div>`
   },
@@ -870,7 +872,8 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-door")}
-      <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">ESME</span>Last lock. Test every row. No shortcuts, Takoda.</div>
+      <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">ESME</span>This is the last lock. It skips some rows. Test every row before we type!</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>Boop.</i> (Screen: I must tell you something. It was not the storm. My rock is stuck in the door.)</div>
       </div>
   </div>`
   },
@@ -879,23 +882,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">TAKODA</span>Okay. y = 5x. Not y = x + 3. I tested every row this time!</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">TAKODA</span>I tested EVERY row this time! Now move. I smell dinner!</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>BEEP!</i> (Screen: Best day ever. I got my rock back.)</div>
       <div class="sfx" style="top:6px;right:6px">KSSSHHH!</div>
       </div>
-    <div class="caption">To write an equation, define the variables, find the rule (often the rate k = y ÷ x, so y = kx; sometimes a starting amount, so y = x + c), and check it on every row of the table.</div>
+    <div class="caption">Say what each letter means. Find the rule. It may be y = kx, where k = y ÷ x. Or it may be y = x + c. Then check every row.</div>
   </div>`
   },
   {
     "ch": "End Matter · The Colony Log",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">THE <em>COLONY LOG</em></h2>
-  <div class="journal"><h4>Lesson 9-3 — what the door hack taught us</h4>
-    <div class="jrow"><b>Define the variables.</b><span>Say what each letter means: t = trays, w = liters of water. The dependent variable goes alone: w = 4t.</span></div>
-    <div class="jrow"><b>Find the rate.</b><span>Divide y by x in every row. If it is always the same, that is k, and y = kx. For 3, 6, 9, 12: k = 3, so y = 3x.</span></div>
-    <div class="jrow"><b>Starting amount.</b><span>If y is always the same amount more than x, add it: Pebble's bin started with 5 rocks, so y = x + 5.</span></div>
-    <div class="jrow"><b>Takoda's trap.</b><span>"Goes up by 3" is not y = x + 3. Test row 1: 1 + 3 = 4, not 3. Check every row.</span></div>
+  <div class="journal"><h4>Lesson 9-3: what the door taught us</h4>
+    <div class="jrow"><b>Say what each letter means.</b><span>t = trays and w = liters of water. The dependent variable goes alone: w = 4t.</span></div>
+    <div class="jrow"><b>Find the rate.</b><span>Divide y by x in every row. If it is always the same, that is k. For 3, 6, 9, 12, k = 3. So y = 3x.</span></div>
+    <div class="jrow"><b>Starting amount.</b><span>Sometimes y is always the same amount more than x. Pebble started with 5 rocks. So y = x + 5.</span></div>
+    <div class="jrow"><b>Takoda's mistake.</b><span>"Goes up by 3" does not mean y = x + 3. Test row 1: 1 + 3 = 4, not 3. Check every row.</span></div>
   </div>
-  <div class="caption">"An equation is like a door code. Close is not open." — Esme</div>`
+  <div class="caption">Esme says: "A rule that works for one row is not a rule yet."</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -925,19 +929,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Which rule fits every row? → y is 3 times x (traps: y is x plus 3 — That's Takoda's shortcut. Row 1: 1 + 3 = 4, but y is 3. Going up by 3 each row means 3 times x.; y is x plus 2 — It works for row 1 (1 + 2 = 3) but not row 2: 2 + 2 = 4, and the table says 6.; x is 3 times y — That's swapped. 3 × 3 = 9, not 1. The dependent variable y is what you get from x.) | Constant rate, k = y ÷ x = 3 (traps: 1/3 — That's x ÷ y, flipped. Divide y by x: 12 ÷ 4.; 8 — 8 is 12 − 4. The rate comes from dividing y by x, not subtracting.; 12 — 12 is one y-value. Divide it by its x-value, 4.)"
+      "Which rule fits every row? → y is 3 times x (traps: y is x plus 3 — That is Takoda's shortcut. Test row 1: 1 + 3 = 4. What does the table say?; y is x plus 2 — It works for row 1: 1 + 2 = 3. Now test row 2: 2 + 2 = 4. What does the table say?; x is 3 times y — You switched x and y. In row 1, is 1 equal to 3 × 3?) | The rate, k = y ÷ x = 3 (traps: 1/3 — You divided x by y. Divide y by x. In the last row, y is 12 and x is 4.; 8 — You subtracted 12 − 4. To find the rate, divide.; 12 — 12 is only y in the last row. Now divide it by its x, which is 4.)"
     ],
     [
       "Gate 2",
-      "Which equation represents the table? → w = 4t (traps: w = t + 4 — For 1 tray, 1 + 4 = 5, but the table says 4. The water goes up 4 for each tray, so you multiply by 4.; t = 4w — That's swapped. Check row 1: t = 4 × 4 = 16, but there is only 1 tray. The water depends on the trays, so w goes alone: w = 4t.; w = 20t — 20 liters is for 5 trays. The rate is the water for ONE tray.) | In w = 4t, what does t stand for? → The number of trays (traps: Liters of water — That's w, the dependent variable.; 4 liters per tray — 4 is the constant rate. It stays the same. t is a variable that changes.)"
+      "Which equation matches the table? → w = 4t (traps: w = t + 4 — Test 1 tray: 1 + 4 = 5. What does the table say? Try multiplying.; t = 4w — You switched the letters. Test row 1: 4 × 4 = 16 trays. Is that right?; w = 20t — 20 liters is for 5 trays. How much water does ONE tray need?) | In your equation, what does t stand for? → The number of trays (traps: Liters of water — That is the other letter, w. The water depends on t.; 4 liters per tray — 4 is the rate. It stays the same. The letter t can change.)"
     ],
     [
       "Gate 3",
-      "Which equation fits every row of Pebble's bin? → y = x + 5 (traps: y = 6x — It works for row 1 only: 6 × 2 = 12, but the table says 7.; y = 5x — 5 × 1 = 5, but the table says 6. The bin STARTED with 5, so add 5.; y = x + 6 — 1 + 6 = 7, but the table says 6. Check: how many more is y than x?) | Using y = x + 5, rocks in the bin if Pebble finds 10 today: 15 (traps: 50 — 50 is 10 × 5. The equation ADDS 5: the 5 rocks already in the bin.; 60 — 60 uses y = 6x, which only fit row 1.; 16 — 16 uses y = x + 6. Row 1 shows y is 5 more than x.)"
+      "Which equation fits every row of Pebble's bin? → y = x + 5 (traps: y = 6x — It works for row 1. Now test row 2: 6 × 2 = 12. What does the table say?; y = 5x — Test row 1: 5 × 1 = 5. The table says 6. Pebble STARTED with 5. Should you multiply?; y = x + 6 — Test row 1: 1 + 6 = 7. The table says 6. How much more is y than x?) | Pebble finds 10 rocks today. Use your equation. How many rocks are in the bin? 15 (traps: 50 — You multiplied 10 × 5. Look at the equation. Does it multiply or add?; 60 — You multiplied 10 × 6. That rule worked only for row 1. Use y = x + 5.; 16 — You added 6. Look at the equation again. What number do you add?)"
     ],
     [
       "Boss",
-      "Which equation fits every row of the last lock? → y = 5x (traps: y = x + 8 — It works for row 1 (2 + 8 = 10), but 4 + 8 = 12, not 20. Check EVERY row.; y = x + 10 — y goes up 10 each row, but x goes up 2. And 2 + 10 = 12, not 10.; y = 10x — 10 × 2 = 20, not 10. Find k = y ÷ x: 10 ÷ 2.) | Door code: y when x = 9 = 45 (traps: 14 — 14 is 9 + 5. The rule is 5 TIMES x.; 17 — 17 uses y = x + 8, which only fit the first row.; 90 — 90 uses y = 10x. Each 1 of x gives 5, not 10.) | Takoda tests his old y = x + 3 on lock one at x = 4. What does he find? → 7, but the table says 12. So y = x + 3 is wrong. (traps: 12. It matches, so it is right. — 4 + 3 is 7, not 12. Put 4 into Takoda's equation.; 7. That is close enough, so it is right. — An equation must match every row exactly. 7 is not 12.; 12, because 4 × 3 = 12. — That is y = 3x, the correct rule, not Takoda's y = x + 3.)"
+      "Which equation fits every row of the last lock? → y = 5x (traps: y = x + 8 — It works for row 1: 2 + 8 = 10. Now test row 2: 4 + 8 = 12. What does the table say?; y = x + 10 — Test row 1: 2 + 10 = 12. The table says 10. Try dividing y by x.; y = 10x — Test row 1: 10 × 2 = 20. The table says 10. Remember, x goes up by 2 each time.) | Door code: y when x = 9 = 45 (traps: 14 — You added 9 + 5. Look at your equation. Does it add or multiply?; 17 — You added 9 + 8. That rule worked only for row 1.; 90 — You multiplied 9 × 10. How much is y for each 1 of x?) | Takoda tests his old rule, y = x + 3, on lock one. He uses x = 4. What does he find? → 7, but the table says 12. So y = x + 3 is wrong. (traps: 12. It matches, so it is right. — Put 4 in place of x in Takoda's rule. What is 4 + 3?; 7. That is close enough, so it is right. — A rule must match every row exactly. Is 7 the same as 12?; 12, because 4 × 3 = 12. — 4 × 3 multiplies. Takoda's rule ADDS 3.)"
     ]
   ]
 };
@@ -1021,19 +1025,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

@@ -534,7 +534,7 @@ export function start() {
     row.dataset.place = row.getAttribute("style") || "";
     row.style.display = "none";
     return [...row.children].map((item, i) => {
-      const s = make("div", "gn-sign gn-plate");
+      const s = make("div", `gn-sign gn-plate${row.classList.contains("gn-key") ? " gn-key" : ""}`);
       s.dataset.gnSkip = "";
       s.dataset.label = "";
       s.innerHTML = item.innerHTML;
@@ -603,6 +603,15 @@ export function start() {
         else lo = mid;
       }
       plate.style.fontSize = `${lo}px`;
+    }
+    // plaques for a whole row collide on a phone: a row marked .gn-flow reads as one strip under the art
+    const strip = panel.querySelector(".gn-sign.gn-key.gn-flow[hidden]");
+    if (strip && $(".is-plaque[data-label]", panel) && w < 380) {
+      for (const s of panel.querySelectorAll("[data-label]")) s.remove();
+      for (const b of panel.querySelectorAll(".gn-board:empty")) b.remove();
+      strip.hidden = false;
+      strip.setAttribute("style", strip.dataset.place);
+      return;
     }
     // a row of labels is lettered alike, by its tightest board
     const plates = [...panel.querySelectorAll(".gn-board")].filter((p) => $("[data-label]", p));

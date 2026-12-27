@@ -56,7 +56,7 @@ function cell(c, companion) {
     );
   if (c.sign)
     parts.push(
-      `<div class="gn-sign gn-${c.sign.style || "chalk"}" data-gn-skip style="left:${c.sign.x || "60%"};top:${c.sign.y || "44%"}">${c.sign.t}</div>`,
+      `<div class="gn-sign gn-key gn-${c.sign.style || "chalk"}" data-gn-skip style="left:${c.sign.x || "60%"};top:${c.sign.y || "44%"}">${c.sign.t}</div>`,
     );
   parts.push("</div>");
   return parts.join("\n      ");

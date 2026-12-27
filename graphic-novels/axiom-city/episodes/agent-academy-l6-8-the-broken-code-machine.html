@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent Academy Lesson 6-8 — The Broken Code Machine | Interactive Graphic Novel | Generate Equivalent Expressions</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-8 (Agent Academy): how the commutative, associative and identity properties rewrite an expression without changing its value, and why subtraction and division cannot be swapped or regrouped. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-8 (Agent Academy): How to use the commutative, associative and identity properties. They change how an expression looks, not its value. Why you cannot swap or regroup subtraction and division. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#1d3557 0%,#0f1b2d 55%,#080f1a 100%)}
 .balloon .who{color:#9A6B00}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#14213D}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,22 +381,22 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Gear Tester — Commutative Property"
+    "label": "Gear Tester: Safe Swaps"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Regrouper — Associative Property"
+    "label": "Regrouper: Move the Parentheses"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Zero-and-One Agent — Identity Property"
+    "label": "Zero-and-One Agent: Identity Property"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Machine Fixer — Boss Gate"
+    "label": "Machine Fixer: Boss Gate"
   }
 ];
 
@@ -405,16 +405,16 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · The Swap Gear",
     "icon": "#sig-pow",
-    "prompt": "The swap gear changes the \u003cb>order\u003c/b> of numbers. Name the property, then test which swaps are safe.",
+    "prompt": "The swap gear changes the \u003cb>order\u003c/b> of the numbers. Name the property. Then find the safe swaps.",
     "hints": [
-      "Conceptual: a swap is safe only if both sides have the same value. Work out each side and compare.",
-      "Procedural: compute the left side, then the right side. Equal values mean the swap is safe."
+      "Think: A swap is safe only if both sides have the same value. How can you check?",
+      "Try: Find the value of the left side. Find the value of the right side. Are they equal?"
     ],
     "worked": {
       "steps": [
-        "Practice: the gear turns 2 × 9 into 9 × 2. Both are 18, so the value stays. That is the Commutative Property.",
-        "Now test 9 − 2 and 2 − 9. 9 − 2 = 7, but taking 9 away from 2 does not give 7.",
-        "So addition and multiplication can swap. Subtraction cannot."
+        "Practice: The gear turns 2 × 9 into 9 × 2. Both are 18. The value stays the same. That is the Commutative Property.",
+        "Now test 9 − 2 and 2 − 9. 9 − 2 = 7. But 2 − 9 is not 7.",
+        "So we can swap numbers when we multiply. We can do it when we add, too. We cannot do it when we subtract."
       ],
       "q": "Is 3 + 11 = 11 + 3 true? Which property?",
       "a": "Yes, both are 14. Commutative Property."
@@ -426,7 +426,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Associative Property",
-            "fb": "Associative moves the parentheses. Here there are no parentheses. Only the order changed."
+            "fb": "Associative moves the parentheses. There are none here. Only the order changed."
           },
           {
             "t": "Commutative Property",
@@ -438,7 +438,7 @@ const GATE_SPECS = [
           },
           {
             "t": "Distributive Property",
-            "fb": "Distributive multiplies a number by everything in parentheses. Nothing is multiplied here."
+            "fb": "Distributive multiplies a number by everything in parentheses. We do not multiply here."
           }
         ]
       },
@@ -465,11 +465,11 @@ const GATE_SPECS = [
             "fb": "8 ÷ 2 = 4, but 2 ÷ 8 = ¼. Division is NOT commutative."
           }
         ],
-        "fbMiss": "One more swap is safe. Compute both sides of every swap.",
-        "fbExtra": "One of those swaps changes the value. Compute both sides."
+        "fbMiss": "One more swap is safe. Find the value of both sides of every swap.",
+        "fbExtra": "One of those swaps changes the value. Work out both sides."
       }
     ],
-    "pass": "The swap gear now locks on minus and divide. 9 − 4 stays 9 − 4. Teo says he knew that all along."
+    "pass": "Yes! Adding and multiplying can swap. Ozzie turns the swap gear off for − and ÷. No more bad swaps! Teo says he knew that."
   },
   {
     "id": "g2",
@@ -477,14 +477,14 @@ const GATE_SPECS = [
     "icon": "#sig-tile",
     "prompt": "The bracket gear moves the \u003cb>parentheses\u003c/b>. The numbers stay in the same order.",
     "hints": [
-      "Conceptual: parentheses say what to do first. Moving them changes the grouping, not the order.",
-      "Procedural: pick a grouping that makes an easy number, like 10 or 100. Then work out both groupings and compare."
+      "Think: Parentheses tell you what to do first. Did the numbers move, or did only the parentheses move?",
+      "Try: Look for two numbers that make 10. Group them first. Then work out both sides and compare."
     ],
     "worked": {
       "steps": [
         "Practice: (6 + 9) + 1 = 6 + (9 + 1).",
-        "Group 9 + 1 first: it makes 10. Then 6 + 10 = 16. The other way: 15 + 1 = 16.",
-        "Same numbers, same order, new grouping, same value. That is the Associative Property."
+        "Group 9 + 1 first. It makes 10. Then 6 + 10 = 16. Now try the other way: 15 + 1 = 16.",
+        "The numbers, the order and the value are the same. Only the grouping is new. That is the Associative Property."
       ],
       "q": "Use grouping to find (13 × 2) × 5.",
       "a": "13 × (2 × 5) = 13 × 10 = 130"
@@ -496,7 +496,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Commutative Property",
-            "fb": "The order stayed 8, 7, 3. Only the parentheses moved, so it is not a swap."
+            "fb": "The order is still 8, 7, 3. Only the parentheses moved. So it is not a swap."
           },
           {
             "t": "Identity Property",
@@ -508,7 +508,7 @@ const GATE_SPECS = [
           },
           {
             "t": "Distributive Property",
-            "fb": "No number multiplies a sum here. It is all addition."
+            "fb": "Distributive multiplies a sum by a number. Here, we only add."
           }
         ]
       },
@@ -532,15 +532,15 @@ const GATE_SPECS = [
             "msg": "34 is 17 × 2. You skipped the 5."
           }
         ],
-        "fbDefault": "Group 5 × 2 first. It makes 10. Then multiply 17 by 10."
+        "fbDefault": "Do 5 × 2 first. Then multiply 17 by your answer."
       },
       {
         "type": "choice",
-        "q": "Teo runs the bracket gear on subtraction: \u003cb>(12 − 5) − 3\u003c/b> and \u003cb>12 − (5 − 3)\u003c/b>. Same value?",
+        "q": "Teo tries the bracket gear on subtraction: \u003cb>(12 − 5) − 3\u003c/b> and \u003cb>12 − (5 − 3)\u003c/b>. Do they have the same value?",
         "options": [
           {
             "t": "Yes, both are 4",
-            "fb": "12 − (5 − 3) = 12 − 2 = 10, not 4. Regrouping subtraction changes the value."
+            "fb": "Check the second one. 5 − 3 = 2. Then 12 − 2 is not 4. New groups changed the value."
           },
           {
             "t": "No: one is 4, the other is 10",
@@ -548,31 +548,31 @@ const GATE_SPECS = [
           },
           {
             "t": "Yes, both are 10",
-            "fb": "(12 − 5) − 3 = 7 − 3 = 4, not 10. Do the parentheses first."
+            "fb": "Check the first one. 12 − 5 = 7. Then 7 − 3 is not 10. Do the parentheses first."
           },
           {
             "t": "No: one is 4, the other is 14",
-            "fb": "5 − 3 = 2, and 12 − 2 = 10, not 14. Subtract inside the parentheses first."
+            "fb": "Check the second one again. 5 − 3 = 2. Then take 2 away from 12."
           }
         ]
       }
     ],
-    "pass": "The bracket gear clicks in. It regroups plus and times, and it leaves minus alone. 17 × 10 = 170."
+    "pass": "Click! 17 × 10 = 170. The bracket gear works for + and ×. Ozzie turns it off for − and ÷. Two gears are ready!"
   },
   {
     "id": "g3",
     "title": "Gate 3 · The Do-Nothing Gear",
     "icon": "#sig-graph",
-    "prompt": "The tiny gear adds \u003cb>0\u003c/b> or multiplies by \u003cb>1\u003c/b>. Find the number that changes nothing.",
+    "prompt": "The tiny gear must not change the value. Find the special number for adding. Then find the one for multiplying.",
     "hints": [
-      "Conceptual: adding 0 keeps a number the same. Multiplying by 1 keeps a number the same.",
-      "Procedural: try your number in the blank. Does the left side come out equal to the right side?"
+      "Think: What can you add to a number so it stays the same? Is it the same number for multiplying?",
+      "Try: Put a number in the box. Is the left side equal to the right side?"
     ],
     "worked": {
       "steps": [
         "Practice: m + 0 = m. Adding 0 does not change m.",
-        "8 × 1 = 8. One group of 8 is still 8.",
-        "Careful: 8 × 0 = 0. Multiplying by 0 is NOT the identity."
+        "8 × 1 = 8. One group of 8 is still 8. This is the Identity Property.",
+        "Be careful: 8 × 0 = 0. Multiplying by 0 changes the value."
       ],
       "q": "What number makes 91 + ▢ = 91 true?",
       "a": "0"
@@ -584,7 +584,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "y × 0 = 0",
-            "fb": "Multiplying by 0 makes 0, not y. The identity for multiplying is 1."
+            "fb": "Multiplying by 0 makes 0, not y. The value changed."
           },
           {
             "t": "y + 2 = 2 + y",
@@ -627,7 +627,7 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "0",
-            "msg": "54 × 0 = 0, not 54. For multiplying, the number that changes nothing is not 0."
+            "msg": "54 × 0 = 0, not 54. A different number works for multiplying."
           },
           {
             "eq": "54",
@@ -637,22 +637,22 @@ const GATE_SPECS = [
         "fbDefault": "How many groups of 54 make exactly 54?"
       }
     ],
-    "pass": "The tiny gear spins. Plus 0, times 1, and every code keeps its value. Chip calls it the Teo gear."
+    "pass": "Add 0 or multiply by 1, and the value stays the same. All three gears spin! Then Vale walks in and leans on the machine."
   },
   {
     "id": "boss",
     "title": "Boss Gate · Repair the Machine",
     "icon": "#sig-table",
-    "prompt": "Fix the broken setting first. Then run the whole machine: put its moves in order and name the gears.",
+    "prompt": "Find the right repair. Then test the machine. Put its lines in order and name the gears.",
     "hints": [
-      "Conceptual: each line of the machine changes only one thing: the order, the grouping, or a 0 or 1.",
-      "Procedural: compare two lines. If only the order changed, it is commutative. If only the parentheses moved, it is associative."
+      "Think: Each line changes only one thing. Is it the order, or is it the grouping?",
+      "Try: Compare two lines. Did two numbers trade places? Or did only the parentheses move?"
     ],
     "worked": {
       "steps": [
         "Practice code: 5 + (8 + 5).",
-        "Swap 8 and 5: 5 + (5 + 8). Commutative. Move the parentheses: (5 + 5) + 8. Associative.",
-        "Now 10 + 8 = 18. Every line is worth 18."
+        "Swap 8 and 5: 5 + (5 + 8). That is commutative. Move the parentheses: (5 + 5) + 8. That is associative.",
+        "Now 10 + 8 = 18. Every line has a value of 18."
       ],
       "q": "Which property turns (2 × 7) × 5 into 2 × (7 × 5)?",
       "a": "Associative Property"
@@ -660,22 +660,22 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "The machine turned \u003cb>20 − 8\u003c/b> into \u003cb>8 − 20\u003c/b>, and \u003cb>20 ÷ 4\u003c/b> into \u003cb>4 ÷ 20\u003c/b>. What is the repair?",
+        "q": "The machine turned \u003cb>20 − 8\u003c/b> into \u003cb>8 − 20\u003c/b>. It turned \u003cb>20 ÷ 4\u003c/b> into \u003cb>4 ÷ 20\u003c/b>. What is the repair?",
         "options": [
           {
-            "t": "Nothing. Order never matters.",
-            "fb": "20 − 8 = 12, but 8 − 20 is not 12. That is Teo's mistake."
+            "t": "Do nothing. Order never matters.",
+            "fb": "20 − 8 = 12. But 8 − 20 is not 12. That is Teo's old mistake."
           },
           {
-            "t": "Lock the swap gear on + and ×",
-            "fb": "Swaps on + and × are safe: 3 + 5 = 5 + 3 and 3 × 5 = 5 × 3. Those are not the problem."
+            "t": "Turn off the swap gear for + and ×",
+            "fb": "Swaps for + and × are safe: 3 + 5 = 5 + 3 and 3 × 5 = 5 × 3. They are not the problem."
           },
           {
             "t": "Add 0 to every message",
-            "fb": "Adding 0 keeps a value the same, but it does not undo a swapped subtraction."
+            "fb": "Adding 0 keeps the value the same. But it does not fix a bad swap."
           },
           {
-            "t": "Lock the swap and bracket gears on − and ÷",
+            "t": "Turn off the swap and bracket gears for − and ÷",
             "ok": true
           }
         ]
@@ -707,15 +707,15 @@ const GATE_SPECS = [
           "c",
           "d"
         ],
-        "fb": "Start at 4 + (9 + 6). Swap 9 and 6 first. Then move the parentheses so 4 + 6 sits together. Then add."
+        "fb": "Start at 4 + (9 + 6). Which line changes only ONE thing? Put it next. Then look for the next small change."
       },
       {
         "type": "choice",
-        "q": "Which gears did the machine use, in order, to get from line 1 to line 3?",
+        "q": "Which gears did the machine use to get from line 1 to line 3? Put them in order.",
         "options": [
           {
             "t": "Associative, then Commutative",
-            "fb": "Line 1 to line 2 only swapped 9 and 6. That is a swap, so it comes first."
+            "fb": "From line 1 to line 2, 9 and 6 trade places. That is a swap, so the swap gear goes first."
           },
           {
             "t": "Commutative, then Associative",
@@ -723,16 +723,16 @@ const GATE_SPECS = [
           },
           {
             "t": "Identity, then Commutative",
-            "fb": "No line adds 0 or multiplies by 1, so the identity gear never ran."
+            "fb": "No line adds 0 or multiplies by 1. So the machine did not use the identity gear."
           },
           {
             "t": "Commutative, then Commutative",
-            "fb": "Line 2 to line 3 keeps the order 4, 6, 9. Only the parentheses moved."
+            "fb": "From line 2 to line 3, the order is still 4, 6, 9. Only the parentheses moved."
           }
         ]
       }
     ],
-    "pass": "WHIRR. Every message comes out scrambled but worth exactly the same. Vale checks it twice and finds nothing."
+    "pass": "WHIRR! Every code looks new, but its value is the same. The judges clap. Vale checks it twice and finds nothing wrong."
   }
 ];
 
@@ -865,11 +865,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">BROKEN <em>CODE MACHINE</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-8 — using properties to write equivalent expressions. Ozzie built a machine that scrambles secret codes. It is supposed to change how a code LOOKS, never what it is WORTH. Three reader gates and a boss repair stand between the cadets and a working machine.</div></div>
+  <div class="caption" style="display:inline-block">Ozzie's code machine must work at the Gadget Fair. If it breaks a code, it goes in the trash! It may change how a code LOOKS. It must never change its VALUE.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-lab")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>Meet the Shuffler. It scrambles codes. The <b>value</b> stays the same.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>In theory. Today it ate three messages.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>Meet the Shuffler! It mixes up a code so spies can't read it. The <b>value</b> stays the same.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>That's the plan. Today it ate three messages and part of my lunch.</div>
       </div>
   </div>`
   },
@@ -878,12 +878,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Easy fix. Order never matters. 9 − 4 or 4 − 9, same thing. That's classified.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Easy fix! Order never matters. 9 − 4, 4 − 9, same thing. That's classified. It means top secret!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-gears")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>Not classified. Just wrong. 9 − 4 is 5. But 4 − 9 is not 5.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>It's not secret. It's just wrong! 9 − 4 is 5. But 4 − 9 is not 5.</div>
       </div>
-    <div class="caption">The Shuffler has a <b>swap gear</b>. It changes the ORDER of numbers. Some swaps keep the value. Some swaps break the message.</div>
+    <div class="caption">The first gear is the <b>swap gear</b>. It changes the ORDER of the numbers. Some swaps are safe. Some swaps break the code.</div>
   </div>`
   },
   {
@@ -892,9 +892,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-gears")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>Gear one swaps the order. Which swaps are safe?</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Clue: the broken ones had − or ÷.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>Gear one swaps the order. We need to know which swaps are safe.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Work out both sides. If the values don't match, my lunch is in danger.</div>
       </div>
+    <div class="caption">If the gear makes even one bad swap, the judges will say no.</div>
   </div>`
   },
   {
@@ -904,9 +905,10 @@ const PAGES = [
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-board")}
       <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">FARAH</span>Gear two moves the parentheses. The numbers stay in the same order.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>Same numbers. New grouping. Does the value change? Check.</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:60%;top:42%">(8 + 7) + 3 = 8 + (7 + 3)</div>
+      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>Same numbers. New groups. Does the value change? Let's check.</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:60%;top:42%">(8 + 7) + 3 = 8 + (7 + 3)</div>
       </div>
+    <div class="caption">Gear one works! Next is the <b>bracket gear</b>. It changes which numbers we group first.</div>
   </div>`
   },
   {
@@ -915,11 +917,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-tiny")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>Last gear. It adds 0 or multiplies by 1. The value stays exactly the same.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>This is the last gear. It uses one special number. The value must stay exactly the same.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>A gear that changes nothing? Finally, a gear like me.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>A gear that works all day and changes nothing? That's my kind of gear!</div>
       </div>
+    <div class="caption">The tiny gear is easy to lose. Ozzie has already lost it twice. Once, it was in Chip's lunch.</div>
   </div>`
   },
   {
@@ -928,9 +931,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-vale")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">VALE</span>My squad's machine never jams. Yours swaps minus signs. Cute.</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">FARAH</span>Watch us fix it. One gear at a time.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">VALE</span>Oops! I leaned on a switch. Now it swaps subtraction AND division. Good luck at the fair!</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">FARAH</span>You did that on purpose! We know how these gears work. We can fix it.</div>
       </div>
+    <div class="caption">The judges are at the door. The machine is making bad codes again! Find the right repair. Then test every gear.</div>
   </div>`
   },
   {
@@ -938,24 +942,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">CHIP</span>Codes scrambled. Values safe.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">CHIP</span>We got the three lost messages back! They all say "Send snacks." I wrote them.</div>
       <div class="sfx" style="top:6px;left:6px">CLICK-WHIRR!</div>
       </div>
-    <div class="caption">Commutative: change the order. Associative: change the grouping. Identity: add 0 or multiply by 1. Commutative and associative work for addition and multiplication, but NOT for subtraction or division.</div>
+    <div class="caption">The Shuffler wins a ribbon! <b>Commutative</b> changes the order. <b>Associative</b> changes the grouping. <b>Identity</b> adds 0 or multiplies by 1. The value stays the same.</div>
   </div>`
   },
   {
     "ch": "End Matter · Chip's Field Notes",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">CHIP'S <em>FIELD NOTES</em></h2>
-  <div class="journal"><h4>Lesson 6-8 — what the code machine taught us</h4>
-    <div class="jrow"><b>Commutative.</b><span>Change the order, keep the value: 6 + 9 = 9 + 6 and 7 × 3 = 3 × 7.</span></div>
-    <div class="jrow"><b>Associative.</b><span>Change the grouping, keep the value: (8 + 7) + 3 = 8 + (7 + 3). Group to make 10: 17 × (5 × 2) = 170.</span></div>
-    <div class="jrow"><b>Identity.</b><span>Adding 0 or multiplying by 1 changes nothing: 37 + 0 = 37 and 54 × 1 = 54.</span></div>
-    <div class="jrow"><b>Equivalent expressions.</b><span>Every line the machine writes is worth the same. 4 + (9 + 6) and 10 + 9 are both 19.</span></div>
-    <div class="jrow"><b>Teo's trap.</b><span>Subtraction and division do NOT swap or regroup: 10 − 4 = 6, but 4 − 10 is not 6.</span></div>
+  <div class="journal"><h4>Lesson 6-8: what the code machine taught us</h4>
+    <div class="jrow"><b>Commutative.</b><span>Change the order. The value stays the same: 6 + 9 = 9 + 6 and 7 × 3 = 3 × 7.</span></div>
+    <div class="jrow"><b>Associative.</b><span>Change the grouping. The value stays the same: (8 + 7) + 3 = 8 + (7 + 3).</span></div>
+    <div class="jrow"><b>Identity.</b><span>Add 0 or multiply by 1. Nothing changes: 37 + 0 = 37 and 54 × 1 = 54.</span></div>
+    <div class="jrow"><b>Equivalent expressions.</b><span>They look different, but they have the same value. 4 + (9 + 6) and 10 + 9 are both 19.</span></div>
+    <div class="jrow"><b>Teo's mistake.</b><span>You can NOT swap or regroup when you subtract or divide. 10 − 4 = 6, but 4 − 10 is not 6.</span></div>
   </div>
-  <div class="caption">"Swap a minus sign and the message breaks. Swap Teo's opinion and nothing changes." — Chip</div>`
+  <div class="caption">"Change how it looks. Never change what it's worth. And never leave lunch near a gear." — Chip</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -985,19 +989,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "The gear turns 6 + 9 into 9 + 6. Which property is this? → Commutative Property (traps: Associative Property — Associative moves the parentheses. Here there are no parentheses. Only the order changed.; Identity Property — Identity means adding 0 or multiplying by 1. There is no 0 or 1 here.; Distributive Property — Distributive multiplies a number by everything in parentheses. Nothing is multiplied here.) | Which swaps keep the same value? Select all that apply. → 7 × 3 = 3 × 7, 12 + 5 = 5 + 12"
+      "The gear turns 6 + 9 into 9 + 6. Which property is this? → Commutative Property (traps: Associative Property — Associative moves the parentheses. There are none here. Only the order changed.; Identity Property — Identity means adding 0 or multiplying by 1. There is no 0 or 1 here.; Distributive Property — Distributive multiplies a number by everything in parentheses. We do not multiply here.) | Which swaps keep the same value? Select all that apply. → 7 × 3 = 3 × 7, 12 + 5 = 5 + 12"
     ],
     [
       "Gate 2",
-      "The gear turns (8 + 7) + 3 into 8 + (7 + 3). Which property is this? → Associative Property (traps: Commutative Property — The order stayed 8, 7, 3. Only the parentheses moved, so it is not a swap.; Identity Property — Nothing adds 0 or multiplies by 1 here.; Distributive Property — No number multiplies a sum here. It is all addition.) | (17 × 5) × 2 = 17 × (5 × 2) = 170 (traps: 85 — 85 is only 17 × 5. You still need to multiply by 2.; 24 — 24 is 17 + 5 + 2. These are times signs, not plus signs.; 34 — 34 is 17 × 2. You skipped the 5.) | Teo runs the bracket gear on subtraction: (12 − 5) − 3 and 12 − (5 − 3). Same value? → No: one is 4, the other is 10 (traps: Yes, both are 4 — 12 − (5 − 3) = 12 − 2 = 10, not 4. Regrouping subtraction changes the value.; Yes, both are 10 — (12 − 5) − 3 = 7 − 3 = 4, not 10. Do the parentheses first.; No: one is 4, the other is 14 — 5 − 3 = 2, and 12 − 2 = 10, not 14. Subtract inside the parentheses first.)"
+      "The gear turns (8 + 7) + 3 into 8 + (7 + 3). Which property is this? → Associative Property (traps: Commutative Property — The order is still 8, 7, 3. Only the parentheses moved. So it is not a swap.; Identity Property — Nothing adds 0 or multiplies by 1 here.; Distributive Property — Distributive multiplies a sum by a number. Here, we only add.) | (17 × 5) × 2 = 17 × (5 × 2) = 170 (traps: 85 — 85 is only 17 × 5. You still need to multiply by 2.; 24 — 24 is 17 + 5 + 2. These are times signs, not plus signs.; 34 — 34 is 17 × 2. You skipped the 5.) | Teo tries the bracket gear on subtraction: (12 − 5) − 3 and 12 − (5 − 3). Do they have the same value? → No: one is 4, the other is 10 (traps: Yes, both are 4 — Check the second one. 5 − 3 = 2. Then 12 − 2 is not 4. New groups changed the value.; Yes, both are 10 — Check the first one. 12 − 5 = 7. Then 7 − 3 is not 10. Do the parentheses first.; No: one is 4, the other is 14 — Check the second one again. 5 − 3 = 2. Then take 2 away from 12.)"
     ],
     [
       "Gate 3",
-      "Which one uses the Identity Property? → y × 1 = y (traps: y × 0 = 0 — Multiplying by 0 makes 0, not y. The identity for multiplying is 1.; y + 2 = 2 + y — That swaps the order. It is the Commutative Property.; (y + 2) + 3 = y + (2 + 3) — That moves the parentheses. It is the Associative Property.) | 37 + ▢ = 37. ▢ = 0 (traps: 1 — 37 + 1 = 38. Adding 1 changes the value. What can you add that changes nothing?; 37 — 37 + 37 = 74. That doubles it.) | 54 × ▢ = 54. ▢ = 1 (traps: 0 — 54 × 0 = 0, not 54. For multiplying, the number that changes nothing is not 0.; 54 — 54 × 54 is much bigger than 54.)"
+      "Which one uses the Identity Property? → y × 1 = y (traps: y × 0 = 0 — Multiplying by 0 makes 0, not y. The value changed.; y + 2 = 2 + y — That swaps the order. It is the Commutative Property.; (y + 2) + 3 = y + (2 + 3) — That moves the parentheses. It is the Associative Property.) | 37 + ▢ = 37. ▢ = 0 (traps: 1 — 37 + 1 = 38. Adding 1 changes the value. What can you add that changes nothing?; 37 — 37 + 37 = 74. That doubles it.) | 54 × ▢ = 54. ▢ = 1 (traps: 0 — 54 × 0 = 0, not 54. A different number works for multiplying.; 54 — 54 × 54 is much bigger than 54.)"
     ],
     [
       "Boss",
-      "The machine turned 20 − 8 into 8 − 20, and 20 ÷ 4 into 4 ÷ 20. What is the repair? → Lock the swap and bracket gears on − and ÷ (traps: Nothing. Order never matters. — 20 − 8 = 12, but 8 − 20 is not 12. That is Teo's mistake.; Lock the swap gear on + and × — Swaps on + and × are safe: 3 + 5 = 5 + 3 and 3 × 5 = 5 × 3. Those are not the problem.; Add 0 to every message — Adding 0 keeps a value the same, but it does not undo a swapped subtraction.) | Tap the machine's lines in order, from 4 + (9 + 6) to 10 + 9. → 4 + (9 + 6), 4 + (6 + 9), (4 + 6) + 9, 10 + 9 | Which gears did the machine use, in order, to get from line 1 to line 3? → Commutative, then Associative (traps: Associative, then Commutative — Line 1 to line 2 only swapped 9 and 6. That is a swap, so it comes first.; Identity, then Commutative — No line adds 0 or multiplies by 1, so the identity gear never ran.; Commutative, then Commutative — Line 2 to line 3 keeps the order 4, 6, 9. Only the parentheses moved.)"
+      "The machine turned 20 − 8 into 8 − 20. It turned 20 ÷ 4 into 4 ÷ 20. What is the repair? → Turn off the swap and bracket gears for − and ÷ (traps: Do nothing. Order never matters. — 20 − 8 = 12. But 8 − 20 is not 12. That is Teo's old mistake.; Turn off the swap gear for + and × — Swaps for + and × are safe: 3 + 5 = 5 + 3 and 3 × 5 = 5 × 3. They are not the problem.; Add 0 to every message — Adding 0 keeps the value the same. But it does not fix a bad swap.) | Tap the machine's lines in order, from 4 + (9 + 6) to 10 + 9. → 4 + (9 + 6), 4 + (6 + 9), (4 + 6) + 9, 10 + 9 | Which gears did the machine use to get from line 1 to line 3? Put them in order. → Commutative, then Associative (traps: Associative, then Commutative — From line 1 to line 2, 9 and 6 trade places. That is a swap, so the swap gear goes first.; Identity, then Commutative — No line adds 0 or multiplies by 1. So the machine did not use the identity gear.; Commutative, then Commutative — From line 2 to line 3, the order is still 4, 6, 9. Only the parentheses moved.)"
     ]
   ]
 };
@@ -1081,19 +1085,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

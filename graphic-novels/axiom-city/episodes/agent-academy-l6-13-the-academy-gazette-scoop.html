@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent Academy Lesson 6-13 — The Academy Gazette Scoop | Interactive Graphic Novel | Prime Factorization</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-13 (Agent Academy): how to write a whole number as a product of prime numbers with a factor tree, and how to write that product with exponents. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-13 (Agent Academy): How to use a factor tree to write a number as a product of primes. How to write that product with exponents. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#1d3557 0%,#0f1b2d 55%,#080f1a 100%)}
 .balloon .who{color:#9A6B00}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#14213D}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,22 +381,22 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Tree Builder — Factor Trees"
+    "label": "Tree Builder: Factor Trees"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Press Operator — Prime or Composite"
+    "label": "Press Helper: Prime or Composite"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Headline Writer — Exponents"
+    "label": "Card Writer: Exponents"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Editor in Chief — Boss Gate"
+    "label": "Boss Gate: The Last Try"
   }
 ];
 
@@ -407,14 +407,14 @@ const GATE_SPECS = [
     "icon": "#sig-pow",
     "prompt": "Teo's tree for \u003cb>36\u003c/b> stops at \u003cb>4 × 9\u003c/b>. Finish it.",
     "hints": [
-      "Conceptual: a branch can stop only at a prime number. A composite number can still split into smaller factors.",
-      "Procedural: look at each end of the tree. Can you split it into two numbers bigger than 1? If yes, keep going."
+      "Think: A branch can stop only at a prime. Can 4 split into smaller factors? Can 9?",
+      "Try: Look at the end of each branch. Can you split it into two numbers bigger than 1? If yes, keep going."
     ],
     "worked": {
       "steps": [
         "Practice tree: 20 = 4 × 5.",
         "5 is prime, so that branch stops. 4 is composite, so split it: 4 = 2 × 2.",
-        "Every branch now ends in a prime: 20 = 2 × 2 × 5."
+        "Now every branch ends in a prime: 20 = 2 × 2 × 5."
       ],
       "q": "Finish the tree: 18 = 2 × 9, and 9 = ? × ?",
       "a": "3 × 3"
@@ -426,19 +426,19 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Nothing. 4 × 9 = 36, so it is done.",
-            "fb": "4 × 9 is 36, but 4 and 9 are composite. A tree stops only at primes."
+            "fb": "4 × 9 is 36. But can 4 split more? Can 9? A tree stops only at primes."
           },
           {
-            "t": "4 and 9 are composite, so both must keep splitting.",
+            "t": "4 and 9 are composite, so both must split.",
             "ok": true
           },
           {
             "t": "He should split 36 into 1 × 36 first.",
-            "fb": "1 × 36 never gets smaller. 1 is not prime, so it does not help the tree."
+            "fb": "1 × 36 still has 36 in it. That does not split 36 into smaller numbers."
           },
           {
             "t": "Only 4 must split. 9 is prime.",
-            "fb": "9 = 3 × 3, so 9 is composite. It must split too."
+            "fb": "Check 9 again. Can you multiply two smaller numbers to get 9?"
           }
         ]
       },
@@ -451,7 +451,7 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "9",
-            "msg": "2 × 2 × 3 × 9 = 108, not 36. And 9 is composite: it splits into 3 × 3."
+            "msg": "2 × 2 × 3 × 9 = 108, not 36. And 9 is composite, so it can split more."
           },
           {
             "eq": "1",
@@ -462,27 +462,27 @@ const GATE_SPECS = [
             "msg": "2 × 2 × 3 × 6 = 72, not 36. And 6 is composite."
           }
         ],
-        "fbDefault": "4 = 2 × 2 and 9 = 3 × 3. Which prime is still missing?"
+        "fbDefault": "Split 4 into two primes. Split 9 into two primes. Which prime is still missing?"
       }
     ],
-    "pass": "36 = 2 × 2 × 3 × 3. Every branch ends in a prime. Teo calls his first tree \"a rough draft.\""
+    "pass": "36 = 2 × 2 × 3 × 3. Every branch ends in a prime! Teo erases his 8 × 9. Now the squad runs to the press."
   },
   {
     "id": "g2",
     "title": "Gate 2 · The Prime Press",
     "icon": "#sig-tile",
-    "prompt": "The press prints prime numbers only. Sort the numbers before they jam the gears.",
+    "prompt": "The press prints only prime numbers. Which numbers are safe? Find them before the press gets stuck.",
     "hints": [
-      "Conceptual: a prime number is bigger than 1 and has exactly two factors, 1 and itself. 1 has only one factor.",
-      "Procedural: try to divide by 2, 3, 5 and 7. If one goes in evenly (and is not the number itself), it is composite."
+      "Think: A prime has exactly two factors, 1 and itself. How many factors does 1 have?",
+      "Try: Divide the number by 2, 3, 5 and 7. Does a smaller number divide it evenly? Then it is composite."
     ],
     "worked": {
       "steps": [
-        "Practice: the tree for 30 is 30 = 5 × 6.",
+        "Practice: Start a tree for 30. 30 = 5 × 6.",
         "5 is prime. 6 is composite: 6 = 2 × 3.",
-        "The primes at the ends are 2, 3 and 5. Check: 2 × 3 × 5 = 30."
+        "The branches end in 2, 3 and 5. Check: 2 × 3 × 5 = 30."
       ],
-      "q": "Which primes end the tree for 14?",
+      "q": "Which primes are at the ends of the tree for 14?",
       "a": "2 and 7"
     },
     "items": [
@@ -501,12 +501,12 @@ const GATE_SPECS = [
           },
           {
             "t": "1",
-            "fb": "1 has only ONE factor. A prime needs exactly two, so 1 is not prime."
+            "fb": "1 has only ONE factor. A prime needs exactly two. So 1 is not prime."
           },
           {
             "t": "5",
             "ok": true,
-            "fb": "Yes: only 1 and 5 go into 5."
+            "fb": "Yes: only 1 and 5 divide 5 evenly."
           },
           {
             "t": "21",
@@ -515,23 +515,23 @@ const GATE_SPECS = [
           {
             "t": "11",
             "ok": true,
-            "fb": "Yes: only 1 and 11 go into 11."
+            "fb": "Yes: only 1 and 11 divide 11 evenly."
           }
         ],
-        "fbMiss": "You missed a prime. Check each number: does anything besides 1 and itself go in?",
-        "fbExtra": "One of your picks jams the press. Is it composite, or is it 1?"
+        "fbMiss": "You missed a prime. Check each number. Do only 1 and itself divide it evenly?",
+        "fbExtra": "One of your picks makes the press stop. Is it composite, or is it 1?"
       },
       {
         "type": "choice",
-        "q": "Ozzie runs \u003cb>42\u003c/b> through the press. Which primes come out?",
+        "q": "Ozzie makes a tree for \u003cb>42\u003c/b>. Which primes are at the ends?",
         "options": [
           {
             "t": "6 and 7",
-            "fb": "6 is composite (2 × 3). The press jams. Keep splitting."
+            "fb": "6 is composite, so the press gets stuck. Split 6 again."
           },
           {
             "t": "1, 2, 3 and 7",
-            "fb": "1 is not prime. Leave it out."
+            "fb": "1 is not prime. A tree never ends in 1."
           },
           {
             "t": "2, 3 and 7",
@@ -539,26 +539,26 @@ const GATE_SPECS = [
           },
           {
             "t": "2 and 21",
-            "fb": "21 is composite (3 × 7). Keep splitting."
+            "fb": "21 is composite, so the press gets stuck. Split 21 again."
           }
         ]
       }
     ],
-    "pass": "2, 5, 11 print clean. 42 comes out as 2, 3 and 7. Vale's 1 jams the press, just like it jams her front page."
+    "pass": "2, 5 and 11 print well. 42 gives 2, 3 and 7. Then Vale tries to print her 1. CRUNCH! The press spits it out."
   },
   {
     "id": "g3",
     "title": "Gate 3 · Write It Short",
     "icon": "#sig-graph",
-    "prompt": "The tree for \u003cb>72\u003c/b> ends in 2, 2, 2, 3 and 3. Write the headline with exponents.",
+    "prompt": "The tree for \u003cb>72\u003c/b> ends in 2, 2, 2, 3 and 3. Write it in a short way with exponents.",
     "hints": [
-      "Conceptual: an exponent tells how many times a factor is multiplied. 2 × 2 × 2 is 2³.",
-      "Procedural: count how many 2s and how many 3s. Write each prime once, with its count as the exponent."
+      "Think: The exponent tells how many times to use a factor. How many 2s are there? How many 3s?",
+      "Try: Count each prime. Write each prime once. Put its count up high as the exponent."
     ],
     "worked": {
       "steps": [
         "Practice: the tree for 24 ends in 2, 2, 2 and 3.",
-        "There are three 2s, so write 2³. There is one 3, so write 3.",
+        "There are three 2s, so write 2³. There is one 3, so just write 3.",
         "24 = 2³ × 3. Check: 8 × 3 = 24."
       ],
       "q": "Write 50 with exponents.",
@@ -571,15 +571,15 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "8 × 9",
-            "fb": "8 × 9 is 72, but 8 and 9 are composite. This is Teo's first try."
+            "fb": "8 × 9 is 72, but 8 and 9 are composite. That was Teo's first try. BUZZ!"
           },
           {
             "t": "2² × 3³",
-            "fb": "That's 4 × 27 = 108. The exponents are swapped: there are three 2s and two 3s."
+            "fb": "That's 4 × 27 = 108. You switched the exponents. Count the 2s and the 3s again."
           },
           {
             "t": "2 × 3 × 12",
-            "fb": "12 is composite. Split it into 2 × 2 × 3."
+            "fb": "12 is composite. Split it until every branch ends in a prime."
           },
           {
             "t": "2³ × 3²",
@@ -589,43 +589,43 @@ const GATE_SPECS = [
       },
       {
         "type": "number",
-        "label": "2³ × 5 =",
+        "label": "Test the card machine: 2³ × 5 =",
         "aria": "the value of two cubed times five",
         "answer": "40",
         "calc": "2 * 2 * 2 * 5",
         "fb": [
           {
             "eq": "30",
-            "msg": "30 is 2 × 3 × 5. The exponent 3 means 2 × 2 × 2, not times 3."
+            "msg": "30 is 2 × 3 × 5. But the exponent 3 means 2 × 2 × 2. It does not mean times 3."
           },
           {
             "eq": "13",
-            "msg": "2³ = 8, but then multiply by 5. You added."
+            "msg": "2³ = 8 is right. But then you added 5. Multiply by 5."
           },
           {
             "eq": "11",
-            "msg": "2³ is 2 × 2 × 2, not 2 + 2 + 2."
+            "msg": "You added 2 + 2 + 2 + 5. The exponent means multiply: 2 × 2 × 2."
           }
         ],
-        "fbDefault": "Find 2 × 2 × 2 first, then multiply by 5."
+        "fbDefault": "Find 2 × 2 × 2 first. Then multiply by 5."
       }
     ],
-    "pass": "72 = 2³ × 3². Short enough for the front page — and every factor is prime."
+    "pass": "72 = 2³ × 3² fits on the card! The door light turns green. Then a screen says: THREE MORE CARDS, PLEASE."
   },
   {
     "id": "boss",
-    "title": "Boss Gate · Stop the Presses",
+    "title": "Boss Gate · The Last Try",
     "icon": "#sig-table",
-    "prompt": "Three plates are left on the press. Each one must be a true prime factorization.",
+    "prompt": "Print three cards for the door. Use only primes in each prime factorization. Then find out if Vale is right.",
     "hints": [
-      "Conceptual: a prime factorization uses only primes, never 1 and never a composite. Any tree for a number ends in the same primes.",
-      "Procedural: build the tree, list the primes at the ends, then count them for the exponents. Multiply back to check."
+      "Think: A prime factorization has only primes. Can it have a 1? Can it have a composite number?",
+      "Try: Make a tree. List the primes at the ends. Count each one for the exponents. Multiply to check."
     ],
     "worked": {
       "steps": [
-        "Practice plate: 100 = 10 × 10.",
-        "Each 10 = 2 × 5, so the ends are 2, 5, 2 and 5.",
-        "Two 2s and two 5s: 100 = 2² × 5². Check: 4 × 25 = 100."
+        "Practice card: 100 = 10 × 10.",
+        "Each 10 = 2 × 5. So the branches end in 2, 5, 2 and 5.",
+        "There are two 2s and two 5s. 100 = 2² × 5². Check: 4 × 25 = 100."
       ],
       "q": "What number is 3² × 7?",
       "a": "63"
@@ -633,25 +633,25 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "number",
-        "label": "Plate 1 · 2 × 3² × 5 =",
+        "label": "Card 1 · 2 × 3² × 5 =",
         "aria": "the value of two times three squared times five",
         "answer": "90",
         "calc": "2 * 3 * 3 * 5",
         "fb": [
           {
             "eq": "30",
-            "msg": "That's 2 × 3 × 5. You left out the exponent: 3² means 3 × 3."
+            "msg": "That's 2 × 3 × 5. You left out the exponent. 3² means 3 × 3."
           },
           {
             "eq": "60",
-            "msg": "3² is 3 × 3 = 9, not 3 × 2 = 6."
+            "msg": "You used 3 × 2 = 6 for 3². The exponent 2 means 3 × 3."
           }
         ],
-        "fbDefault": "3² = 3 × 3 = 9. Now find 2 × 9 × 5."
+        "fbDefault": "Find 3 × 3 first. Multiply by 2. Then multiply by 5."
       },
       {
         "type": "choice",
-        "q": "Plate 2 · Which is the prime factorization of \u003cb>84\u003c/b>?",
+        "q": "Card 2 · Which is the prime factorization of \u003cb>84\u003c/b>?",
         "options": [
           {
             "t": "2² × 3 × 7",
@@ -659,11 +659,11 @@ const GATE_SPECS = [
           },
           {
             "t": "4 × 21",
-            "fb": "4 and 21 are composite. Split them: 4 = 2 × 2 and 21 = 3 × 7."
+            "fb": "4 and 21 are composite. Split them both."
           },
           {
             "t": "1 × 2² × 3 × 7",
-            "fb": "1 is not prime, so it never goes in a prime factorization."
+            "fb": "1 is not prime. So it never goes in a prime factorization."
           },
           {
             "t": "2 × 42",
@@ -673,28 +673,28 @@ const GATE_SPECS = [
       },
       {
         "type": "choice",
-        "q": "Plate 3 · Vale prints: \"A tree for 48 that starts 6 × 8 and one that starts 4 × 12 give different answers.\" True?",
+        "q": "Card 3 · One tree for 48 starts with 6 × 8. One starts with 4 × 12. Vale says they end in different primes. Is she right?",
         "options": [
           {
-            "t": "True. Different first splits give different primes.",
-            "fb": "Finish both trees. 6 × 8 and 4 × 12 both end in 2, 2, 2, 2 and 3."
+            "t": "Yes. Different first splits give different primes.",
+            "fb": "Finish both trees. Then list the primes at the ends. Are the two lists different?"
           },
           {
-            "t": "True. One tree can end at 1.",
-            "fb": "1 is not prime, so no finished tree ends at 1."
+            "t": "Yes. One tree can end in 1.",
+            "fb": "1 is not prime. So a finished tree never ends in 1."
           },
           {
-            "t": "False. Both trees end in 2⁴ × 3.",
+            "t": "No. Both trees end in 2⁴ × 3.",
             "ok": true
           },
           {
-            "t": "False. 48 is prime, so it has no tree.",
-            "fb": "48 is even, so 2 goes into it. 48 is composite."
+            "t": "No. 48 is prime, so it has no tree.",
+            "fb": "48 is even, so 2 divides it evenly. That makes 48 composite."
           }
         ]
       }
     ],
-    "pass": "KA-CHUNK. Three true plates: 90, 2² × 3 × 7, and 2⁴ × 3 from any tree. The archive door opens, and the Gazette has its scoop."
+    "pass": "KA-CHUNK! 90, then 2² × 3 × 7, then 2⁴ × 3. The door opens! On the wall is an old photo. \"GRANDMA?\" yells Teo."
   }
 ];
 
@@ -827,10 +827,10 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">GAZETTE <em>SCOOP</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-13 — prime factorization. The Academy Gazette needs a front page by morning. A secret tip is on its way, and Vale's rival paper wants it too. Three gates and a boss press stand between the Gazette and its scoop.</div></div>
+  <div class="caption" style="display:inline-block">The Gazette is our school newspaper. It needs a big story today, or it will close! Then Vale's newspaper gets this room.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-newsroom")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>The Gazette needs a scoop. Something big. Something TRUE.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>We need a <b>scoop</b>. That's a big story nobody else has. And it must be TRUE.</div>
       </div>
   </div>`
   },
@@ -839,12 +839,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-farah")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>Tip from the old archive! The door opens with the <b>prime factorization of 72</b>.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>A secret note! There's a story in the old locked room. The code is the <b>prime factorization of 72</b>.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>72 = 8 × 9. Done. Print it. That's classified.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>72 = 8 × 9. Done! What's in the room? That's classified. It means top secret!</div>
       </div>
-    <div class="caption">8 and 9 are not prime. They are <b>composite</b>, so they can still split. A factor tree keeps going until every branch ends in a <b>prime</b>.</div>
+    <div class="caption">BUZZ! Wrong code. The door gives only three tries. A <b>prime factorization</b> is a number written as <b>primes</b> multiplied. 8 and 9 are not prime.</div>
   </div>`
   },
   {
@@ -853,9 +853,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-board")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">IVY</span>Warm-up: 36. Keep splitting until every branch is prime.</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:62%;top:45%">36<br>4 × 9</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">IVY</span>Let's practice with 36. Keep splitting until every branch ends in a prime.</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:62%;top:45%">36<br>4 × 9</div>
       </div>
+    <div class="caption">A number that is not prime can split more. It is <b>composite</b>. A <b>factor tree</b> shows every split.</div>
   </div>`
   },
   {
@@ -864,11 +865,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-press")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>The press prints prime numbers only. Feed it a composite and it jams.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>We print the door code on a card. But this old press only likes prime numbers. Anything else gets stuck!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-vale")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>My paper says <b>1 is prime</b>. Front page. Try to keep up.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>My newspaper says <b>1 is prime</b>! I told the door that, too. It buzzed. How rude.</div>
       </div>
+    <div class="caption">Oh no! Vale used up the second try. Now there is only <b>one try</b> left.</div>
   </div>`
   },
   {
@@ -877,22 +879,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-board")}
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>The headline has room for exponents. Not for 2 × 2 × 2 × 3 × 3.</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:62%;top:45%">72 = 8 × 9<br>8 = 2 × 2 × 2<br>9 = 3 × 3</div>
+      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>The card is too small for 2 × 2 × 2 × 3 × 3. Can we write it shorter?</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:62%;top:45%">72 = 8 × 9<br>8 = 2 × 2 × 2<br>9 = 3 × 3</div>
       </div>
+    <div class="caption">An <b>exponent</b> is a small, raised number. It tells how many times to use a factor. 5 × 5 is 5².</div>
   </div>`
   },
   {
-    "ch": "Boss Gate · Stop the Presses",
+    "ch": "Boss Gate · The Last Try",
     "gate": "boss",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-vale")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>Two trees for one number give two answers. Everybody knows that.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>You can split a number in two ways. So you get two different answers! Your card must be wrong.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-press")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>Three plates left on the press. Get all three right.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>The door wants three more cards. They must ALL be right. This is our last try!</div>
       </div>
+    <div class="caption">Is Vale right? If she is, the card could be wrong. If she's wrong, the big story is behind this door.</div>
   </div>`
   },
   {
@@ -900,23 +904,23 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">CHIP</span>Headline: 72 = 2³ × 3². Vale's paper: still says 1 is prime.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">CHIP</span>Our big story: Teo's grandma was the first agent! She said "That's classified" before he did.</div>
       <div class="sfx" style="top:6px;left:6px">KA-CHUNK!</div>
       </div>
-    <div class="caption">A factor tree splits a number until every branch ends in a prime. 1 is not prime, so it never ends a branch. Any tree for the same number ends in the same primes, and exponents write the product short.</div>
+    <div class="caption">The Gazette is saved! A factor tree stops only at <b>primes</b>. 1 is not prime. Every tree for a number ends in the <b>same primes</b>. Exponents make it short.</div>
   </div>`
   },
   {
     "ch": "End Matter · Chip's Field Notes",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">CHIP'S <em>FIELD NOTES</em></h2>
-  <div class="journal"><h4>Lesson 6-13 — what the Gazette scoop taught us</h4>
-    <div class="jrow"><b>Prime or composite.</b><span>A prime number is bigger than 1 and has exactly two factors, like 2, 3, 5 and 7. A composite number has more, like 9 = 3 × 3. 1 is neither.</span></div>
-    <div class="jrow"><b>Factor tree.</b><span>Split a number into factors and keep splitting every composite branch. Stop only when every branch ends in a prime: 36 = 2 × 2 × 3 × 3.</span></div>
-    <div class="jrow"><b>Exponents.</b><span>Count each prime. 72 = 2 × 2 × 2 × 3 × 3 = 2³ × 3².</span></div>
-    <div class="jrow"><b>Teo's trap.</b><span>72 = 8 × 9 is true, but 8 and 9 are composite. Stopping early is not a prime factorization. Any finished tree for 72 ends in the same primes.</span></div>
+  <div class="journal"><h4>Lesson 6-13: what the Gazette scoop taught us</h4>
+    <div class="jrow"><b>Prime or composite.</b><span>A prime has exactly two factors, 1 and itself, like 2, 3, 5 and 7. A composite number has more, like 9 = 3 × 3. 1 is not prime or composite.</span></div>
+    <div class="jrow"><b>Factor tree.</b><span>Split a number into factors. Keep splitting until every branch ends in a prime: 36 = 2 × 2 × 3 × 3.</span></div>
+    <div class="jrow"><b>Exponents.</b><span>Count each prime. Write the count as an exponent. 72 = 2 × 2 × 2 × 3 × 3 = 2³ × 3².</span></div>
+    <div class="jrow"><b>Teo's mistake.</b><span>72 = 8 × 9 is true, but 8 and 9 are composite. Teo stopped too soon. Every finished tree for 72 ends in the same primes.</span></div>
   </div>
-  <div class="caption">"If it still splits, it's not news yet." — Chip</div>`
+  <div class="caption">"Can it still split? Then you're not done. Also, hello, Grandma!" — Chip</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -946,19 +950,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Teo's tree for 36 ends at 4 and 9. What is wrong? → 4 and 9 are composite, so both must keep splitting. (traps: Nothing. 4 × 9 = 36, so it is done. — 4 × 9 is 36, but 4 and 9 are composite. A tree stops only at primes.; He should split 36 into 1 × 36 first. — 1 × 36 never gets smaller. 1 is not prime, so it does not help the tree.; Only 4 must split. 9 is prime. — 9 = 3 × 3, so 9 is composite. It must split too.) | 36 = 2 × 2 × 3 × 3 (traps: 9 — 2 × 2 × 3 × 9 = 108, not 36. And 9 is composite: it splits into 3 × 3.; 1 — 2 × 2 × 3 × 1 = 12, not 36. Also, 1 is not prime.; 6 — 2 × 2 × 3 × 6 = 72, not 36. And 6 is composite.)"
+      "Teo's tree for 36 ends at 4 and 9. What is wrong? → 4 and 9 are composite, so both must split. (traps: Nothing. 4 × 9 = 36, so it is done. — 4 × 9 is 36. But can 4 split more? Can 9? A tree stops only at primes.; He should split 36 into 1 × 36 first. — 1 × 36 still has 36 in it. That does not split 36 into smaller numbers.; Only 4 must split. 9 is prime. — Check 9 again. Can you multiply two smaller numbers to get 9?) | 36 = 2 × 2 × 3 × 3 (traps: 9 — 2 × 2 × 3 × 9 = 108, not 36. And 9 is composite, so it can split more.; 1 — 2 × 2 × 3 × 1 = 12, not 36. Also, 1 is not prime.; 6 — 2 × 2 × 3 × 6 = 72, not 36. And 6 is composite.)"
     ],
     [
       "Gate 2",
-      "Which numbers can the press print? Pick all the primes. → 2, 5, 11 | Ozzie runs 42 through the press. Which primes come out? → 2, 3 and 7 (traps: 6 and 7 — 6 is composite (2 × 3). The press jams. Keep splitting.; 1, 2, 3 and 7 — 1 is not prime. Leave it out.; 2 and 21 — 21 is composite (3 × 7). Keep splitting.)"
+      "Which numbers can the press print? Pick all the primes. → 2, 5, 11 | Ozzie makes a tree for 42. Which primes are at the ends? → 2, 3 and 7 (traps: 6 and 7 — 6 is composite, so the press gets stuck. Split 6 again.; 1, 2, 3 and 7 — 1 is not prime. A tree never ends in 1.; 2 and 21 — 21 is composite, so the press gets stuck. Split 21 again.)"
     ],
     [
       "Gate 3",
-      "Which is the prime factorization of 72? → 2³ × 3² (traps: 8 × 9 — 8 × 9 is 72, but 8 and 9 are composite. This is Teo's first try.; 2² × 3³ — That's 4 × 27 = 108. The exponents are swapped: there are three 2s and two 3s.; 2 × 3 × 12 — 12 is composite. Split it into 2 × 2 × 3.) | 2³ × 5 = 40 (traps: 30 — 30 is 2 × 3 × 5. The exponent 3 means 2 × 2 × 2, not times 3.; 13 — 2³ = 8, but then multiply by 5. You added.; 11 — 2³ is 2 × 2 × 2, not 2 + 2 + 2.)"
+      "Which is the prime factorization of 72? → 2³ × 3² (traps: 8 × 9 — 8 × 9 is 72, but 8 and 9 are composite. That was Teo's first try. BUZZ!; 2² × 3³ — That's 4 × 27 = 108. You switched the exponents. Count the 2s and the 3s again.; 2 × 3 × 12 — 12 is composite. Split it until every branch ends in a prime.) | Test the card machine: 2³ × 5 = 40 (traps: 30 — 30 is 2 × 3 × 5. But the exponent 3 means 2 × 2 × 2. It does not mean times 3.; 13 — 2³ = 8 is right. But then you added 5. Multiply by 5.; 11 — You added 2 + 2 + 2 + 5. The exponent means multiply: 2 × 2 × 2.)"
     ],
     [
       "Boss",
-      "Plate 1 · 2 × 3² × 5 = 90 (traps: 30 — That's 2 × 3 × 5. You left out the exponent: 3² means 3 × 3.; 60 — 3² is 3 × 3 = 9, not 3 × 2 = 6.) | Plate 2 · Which is the prime factorization of 84? → 2² × 3 × 7 (traps: 4 × 21 — 4 and 21 are composite. Split them: 4 = 2 × 2 and 21 = 3 × 7.; 1 × 2² × 3 × 7 — 1 is not prime, so it never goes in a prime factorization.; 2 × 42 — 42 is composite. Keep splitting it.) | Plate 3 · Vale prints: \"A tree for 48 that starts 6 × 8 and one that starts 4 × 12 give different answers.\" True? → False. Both trees end in 2⁴ × 3. (traps: True. Different first splits give different primes. — Finish both trees. 6 × 8 and 4 × 12 both end in 2, 2, 2, 2 and 3.; True. One tree can end at 1. — 1 is not prime, so no finished tree ends at 1.; False. 48 is prime, so it has no tree. — 48 is even, so 2 goes into it. 48 is composite.)"
+      "Card 1 · 2 × 3² × 5 = 90 (traps: 30 — That's 2 × 3 × 5. You left out the exponent. 3² means 3 × 3.; 60 — You used 3 × 2 = 6 for 3². The exponent 2 means 3 × 3.) | Card 2 · Which is the prime factorization of 84? → 2² × 3 × 7 (traps: 4 × 21 — 4 and 21 are composite. Split them both.; 1 × 2² × 3 × 7 — 1 is not prime. So it never goes in a prime factorization.; 2 × 42 — 42 is composite. Keep splitting it.) | Card 3 · One tree for 48 starts with 6 × 8. One starts with 4 × 12. Vale says they end in different primes. Is she right? → No. Both trees end in 2⁴ × 3. (traps: Yes. Different first splits give different primes. — Finish both trees. Then list the primes at the ends. Are the two lists different?; Yes. One tree can end in 1. — 1 is not prime. So a finished tree never ends in 1.; No. 48 is prime, so it has no tree. — 48 is even, so 2 divides it evenly. That makes 48 composite.)"
     ]
   ]
 };
@@ -1042,19 +1046,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

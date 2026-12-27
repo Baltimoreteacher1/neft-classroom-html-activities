@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dungeon Delvers Lesson 7-6 — The Rope Bridge | Interactive Graphic Novel | Determine Distance on the Coordinate Plane</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 7-6 (Dungeon Delvers): how to find the distance between two points on a horizontal or vertical line of the coordinate plane with absolute value: subtract when the points are on the same side of zero, add when they are on opposite sides. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 7-6 (Dungeon Delvers): horizontal and vertical distances on the coordinate plane, using absolute value to add or subtract. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#2a3a4f 0%,#141c27 55%,#0a0f16 100%)}
 .balloon .who{color:#A0601A}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#ffffff}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -386,12 +386,12 @@ const BADGES = [
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Gap Crosser — Opposite Side Distance"
+    "label": "Gap Crosser — Opposite Sides Distance"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Tool Picker — Add or Subtract"
+    "label": "Rope Planner — Add or Subtract"
   },
   {
     "id": "boss",
@@ -403,17 +403,17 @@ const BADGES = [
 const GATE_SPECS = [
   {
     "id": "g1",
-    "title": "Gate 1 · Same Side",
+    "title": "Gate 1 · Same Side of Zero",
     "icon": "#sig-pow",
-    "prompt": "Both posts sit on the \u003cb>same side\u003c/b> of zero. Cut the rope to the right length, then set a new post.",
+    "prompt": "Both posts are on the \u003cb>same side\u003c/b> of zero. Find the rope length. Then place a new post.",
     "hints": [
-      "Conceptual: when both coordinates have the same sign, one point is farther from zero than the other. The rope only covers the extra part.",
-      "Procedural: find the coordinate that changes. Take both absolute values, then subtract the smaller from the larger."
+      "Think: Both posts are on one side of zero. The rope covers only the space BETWEEN them. It does not go to zero.",
+      "Try: Find the coordinate that changes. Take both absolute values. Subtract the smaller one from the larger one."
     ],
     "worked": {
       "steps": [
-        "Practice posts: (1, 7) and (1, 3). The x's match, so the rope is vertical. Look at the y's.",
-        "Both y's are positive, so both posts are above zero. Same side: subtract.",
+        "Practice posts: (1, 7) and (1, 3). The x's match. So the rope is vertical, up and down. Look at the y's.",
+        "7 and 3 are both above zero. They are on the same side. Subtract.",
         "|7| − |3| = 7 − 3 = 4. The rope is 4 units long."
       ],
       "q": "How far is (3, 1) from (3, 8)?",
@@ -429,22 +429,22 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "8",
-            "msg": "That's 6 + 2. Both x's are negative, so both posts are on the same side of zero. Adding counts the stretch from 0 to −2 twice. Subtract."
+            "msg": "You added 6 + 2. But both posts are left of zero. The rope does not go to zero. Subtract."
           },
           {
             "eq": "-4",
-            "msg": "Distance is never negative. Use absolute values: |−6| − |−2| = 6 − 2."
+            "msg": "A distance is never negative. Use the absolute values, 6 and 2."
           },
           {
             "eq": "0",
-            "msg": "The y's match, so the rope is horizontal. Look at the x's, −6 and −2. They are not the same."
+            "msg": "The y's match. That means the rope goes across. Look at the x's, −6 and −2."
           }
         ],
-        "fbDefault": "Find the x's, take their absolute values, and subtract the smaller from the larger."
+        "fbDefault": "Look at the x's. Take the absolute values. Subtract the smaller one from the larger one."
       },
       {
         "type": "grid",
-        "q": "A new post goes straight \u003cb>down\u003c/b> from (1, 4), and the rope is \u003cb>3 units\u003c/b> long. Tap where the new post goes.",
+        "q": "Put a new post straight \u003cb>down\u003c/b> from (1, 4). The rope is \u003cb>3 units\u003c/b> long. Tap the spot.",
         "range": 6,
         "answer": [
           [
@@ -458,41 +458,41 @@ const GATE_SPECS = [
               4,
               4
             ],
-            "msg": "That moves 3 units right. The rope goes straight down, so x stays 1 and y changes."
+            "msg": "You went 3 units right. Go straight down. The x stays 1."
           },
           {
             "at": [
               1,
               -3
             ],
-            "msg": "That post is 4 + 3 = 7 units below (1, 4). Start at y = 4 and count down only 3."
+            "msg": "You went down 7 units. Start at y = 4. Count down only 3."
           },
           {
             "at": [
               1,
               3
             ],
-            "msg": "That's only 1 unit down. Count 3 units down from y = 4."
+            "msg": "You went down only 1 unit. Start at y = 4. Count down 3."
           }
         ],
-        "fbDefault": "Start at (1, 4). Keep x = 1 and count 3 units down."
+        "fbDefault": "Start at (1, 4). Keep x = 1. Count 3 units down."
       }
     ],
-    "pass": "The first rope is cut to 4 units and fits post to post. Kwame watches with his hands in his pockets."
+    "pass": "The rope is 4 units long. It fits! No rope wasted. Now the crew can reach the edge of the gap."
   },
   {
     "id": "g2",
-    "title": "Gate 2 · Opposite Sides",
+    "title": "Gate 2 · Opposite Sides of Zero",
     "icon": "#sig-tile",
-    "prompt": "The main bridge crosses zero: one post on each side of the chasm. How long is each rope?",
+    "prompt": "Now zero is \u003cb>between\u003c/b> the posts. One post is on each side. Find the rope length. Then place the bottom post.",
     "hints": [
-      "Conceptual: when the signs are opposite, the rope goes from one post to zero AND from zero to the other post. Both parts count.",
-      "Procedural: find the coordinate that changes. Take both absolute values and add them."
+      "Think: The rope goes from one post to zero. Then it goes from zero to the other post. Both parts count.",
+      "Try: Find the coordinate that changes. Take both absolute values. Add them."
     ],
     "worked": {
       "steps": [
-        "Practice posts: (−2, 5) and (3, 5). The y's match, so the rope is horizontal. Look at the x's.",
-        "−2 is left of zero and 3 is right of zero. Opposite sides: add.",
+        "Practice posts: (−2, 5) and (3, 5). The y's match. So the rope is horizontal, going across. Look at the x's.",
+        "−2 is left of zero. 3 is right of zero. They are on opposite sides. Add.",
         "|−2| + |3| = 2 + 3 = 5. The rope is 5 units long."
       ],
       "q": "How far is (−1, −3) from (−1, 4)?",
@@ -508,22 +508,22 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "1",
-            "msg": "That's 5 − 4. The posts are on opposite sides of zero, so you need the part to zero AND the part after zero. Add."
+            "msg": "You subtracted 5 − 4. But zero is between the posts. Count the part to zero AND the part after zero."
           },
           {
             "eq": "-1",
-            "msg": "That's −5 + 4. Distance is never negative. Use absolute values: 5 and 4."
+            "msg": "You found −5 + 4. Use the absolute values, 5 and 4. Then count both parts."
           },
           {
             "eq": "-9",
-            "msg": "Right size, wrong sign. Distance is never negative: 9 units."
+            "msg": "The size is right. But a distance is never negative."
           }
         ],
-        "fbDefault": "Count from −5 to 0, then from 0 to 4, and add the two parts."
+        "fbDefault": "Count from −5 to 0. Count from 0 to 4. Then add the two parts."
       },
       {
         "type": "grid",
-        "q": "A rope hangs straight down from (−2, 3), crosses the x-axis, and is \u003cb>5 units\u003c/b> long. Tap the post at the bottom.",
+        "q": "A rope hangs straight down from (−2, 3). It crosses the x-axis. It is \u003cb>5 units\u003c/b> long. Tap the post at the bottom.",
         "range": 6,
         "answer": [
           [
@@ -537,48 +537,48 @@ const GATE_SPECS = [
               -2,
               -3
             ],
-            "msg": "That post is 3 + 3 = 6 units away. You need 5: 3 units down to zero, then only 2 more."
+            "msg": "That is 6 units down. The rope has only 5. Count 3 units to zero. How many are left?"
           },
           {
             "at": [
               -2,
               -5
             ],
-            "msg": "That's 3 + 5 = 8 units away. The 5 units start at y = 3, not at zero."
+            "msg": "You started counting at zero. Start at y = 3. Count 5 units down."
           },
           {
             "at": [
               3,
               3
             ],
-            "msg": "That moves 5 units right. The rope hangs straight down, so x stays −2."
+            "msg": "You went 5 units right. The rope hangs straight down. The x stays −2."
           },
           {
             "at": [
               2,
               -2
             ],
-            "msg": "Right height, wrong side. The rope hangs straight down, so x stays −2, not 2."
+            "msg": "The height is right. But the rope hangs straight down. The x must stay −2."
           }
         ],
-        "fbDefault": "Start at (−2, 3). Count 3 down to the x-axis, then 2 more."
+        "fbDefault": "Start at (−2, 3). Count 3 down to the x-axis. Then count the units that are left."
       }
     ],
-    "pass": "Nine units of rope stretch across the gap, and the hanging rope reaches (−2, −2). The bridge starts to look like a bridge."
+    "pass": "Nine units! The big rope goes all the way across. The bridge has its first side. But the rope bag looks very thin."
   },
   {
     "id": "g3",
-    "title": "Gate 3 · Choose the Tool",
+    "title": "Gate 3 · Add or Subtract?",
     "icon": "#sig-graph",
-    "prompt": "Before you cut, choose the tool: \u003cb>add\u003c/b> or \u003cb>subtract\u003c/b>? Look at the signs first.",
+    "prompt": "There is only a little rope left. Choose first: \u003cb>add\u003c/b> or \u003cb>subtract\u003c/b>? Then cut.",
     "hints": [
-      "Conceptual: first find which coordinate changes. Then ask: are the two points on the same side of zero, or on opposite sides?",
-      "Procedural: same sign → subtract the absolute values. Opposite signs → add the absolute values. The answer is never negative."
+      "Think: Which coordinate changes? Are those two numbers on the same side of zero, or on opposite sides?",
+      "Try: Same sign: subtract the absolute values. Opposite signs: add the absolute values."
     ],
     "worked": {
       "steps": [
-        "Practice: (5, −2) and (5, −6). The x's match, so look at the y's.",
-        "−2 and −6 are both negative. Same side of zero, so subtract.",
+        "Practice: (5, −2) and (5, −6). The x's match. So look at the y's.",
+        "−2 and −6 are both negative. They are on the same side of zero. Subtract.",
         "|−6| − |−2| = 6 − 2 = 4 units."
       ],
       "q": "Add or subtract for (−3, 1) and (2, 1)?",
@@ -591,7 +591,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Add: 6 + 1 = 7 units",
-            "fb": "Both y's are negative, so both posts are below the x-axis. Adding would measure from −6 all the way up to +1."
+            "fb": "You added. But both y's are negative. Both posts are below zero, on the same side."
           },
           {
             "t": "Subtract: 6 − 1 = 5 units",
@@ -599,53 +599,53 @@ const GATE_SPECS = [
           },
           {
             "t": "Subtract: 1 − 6 = −5 units",
-            "fb": "Distance is never negative. Subtract the smaller absolute value from the larger: 6 − 1."
+            "fb": "A distance is never negative. Subtract the smaller absolute value from the larger one."
           },
           {
             "t": "Add: 4 + 4 = 8 units",
-            "fb": "The x's match, so the rope is vertical. Use the y-coordinates, not the x's."
+            "fb": "You used the x's. But the x's match. Use the coordinate that changes, the y."
           }
         ]
       },
       {
         "type": "choice",
-        "q": "Kwame says the distance from \u003cb>(−3, 4)\u003c/b> to \u003cb>(5, 4)\u003c/b> is \u003cb>2\u003c/b>, because 5 − 3 = 2. Is he right?",
+        "q": "Kwame measures from \u003cb>(−3, 4)\u003c/b> to \u003cb>(5, 4)\u003c/b>. He says, \"It is \u003cb>2\u003c/b>, because 5 − 3 = 2.\" Is he right?",
         "options": [
           {
             "t": "Yes. Always subtract the absolute values.",
-            "fb": "Subtract only when the points are on the same side. −3 and 5 have opposite signs."
+            "fb": "Subtract only for the same side of zero. Look at the signs of −3 and 5."
           },
           {
-            "t": "No. It is 9, because there are 9 grid lines from −3 to 5.",
-            "fb": "Count the jumps, not the lines. From −3 to 5 there are 8 jumps."
+            "t": "No. It is 9. There are 9 grid lines from −3 to 5.",
+            "fb": "Count the jumps, not the lines. Start at −3 and jump one unit each time."
           },
           {
-            "t": "No. Opposite sides, so add: 3 + 5 = 8.",
+            "t": "No. They are on opposite sides, so add: 3 + 5 = 8.",
             "ok": true
           },
           {
             "t": "No. It is −8.",
-            "fb": "The size is right, but distance is never negative."
+            "fb": "The size is right. But a distance is never negative."
           }
         ]
       }
     ],
-    "pass": "Subtract for same side, add for opposite sides. Kwame writes it on his shield in big letters."
+    "pass": "The crew cuts 5 units and 8 units. Perfect! Now the bag is empty. One last part is missing. Only Grimble sells rope."
   },
   {
     "id": "boss",
     "title": "Boss Gate · Grimble's Rope Shop",
     "icon": "#sig-table",
-    "prompt": "The last bridge has three posts: \u003cb>A (−5, 4)\u003c/b>, \u003cb>B (3, 4)\u003c/b> and \u003cb>C (3, −2)\u003c/b>. Grimble always adds. You measure for real.",
+    "prompt": "The last part has three posts: \u003cb>A (−5, 4)\u003c/b>, \u003cb>B (3, 4)\u003c/b> and \u003cb>C (3, −2)\u003c/b>. Grimble always adds. Does adding work here? Check the signs.",
     "hints": [
-      "Conceptual: for each rope, find the coordinate that changes and check the signs. Grimble's adding only works for opposite sides.",
-      "Procedural: A to B is horizontal (look at x). B to C is vertical (look at y). Then count steps from C for the last post."
+      "Think: For each rope, which coordinate changes? Are those two numbers on the same side of zero, or on opposite sides?",
+      "Try: A to B goes across, so use the x's. B to C goes down, so use the y's."
     ],
     "worked": {
       "steps": [
-        "Practice bridge: P (−1, 6) to Q (4, 6) to R (4, 2).",
-        "P to Q: x goes from −1 to 4, opposite sides, so 1 + 4 = 5 units.",
-        "Q to R: y goes from 6 to 2, same side, so 6 − 2 = 4 units."
+        "Practice posts: P (−1, 6), Q (4, 6) and R (4, 2).",
+        "P to Q: x goes from −1 to 4. Opposite sides. Add: 1 + 4 = 5 units.",
+        "Q to R: y goes from 6 to 2. Same side. Subtract: 6 − 2 = 4 units."
       ],
       "q": "How far is R (4, 2) from S (−3, 2)?",
       "a": "7 units"
@@ -660,14 +660,14 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "2",
-            "msg": "That's 5 − 3. A is left of zero and B is right of zero, so add."
+            "msg": "You subtracted 5 − 3. A is left of zero. B is right of zero. Count both parts."
           },
           {
             "eq": "-2",
-            "msg": "That's −5 + 3. Use absolute values, and remember distance is never negative."
+            "msg": "You found −5 + 3. Use the absolute values, 5 and 3. Zero is between the posts."
           }
         ],
-        "fbDefault": "The y's match. Look at x: −5 and 3 are on opposite sides of zero."
+        "fbDefault": "The y's match. Look at the x's. −5 and 3 are on opposite sides of zero."
       },
       {
         "type": "number",
@@ -678,18 +678,18 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "2",
-            "msg": "That's 4 − 2. B is above the x-axis and C is below it. Opposite sides, so add."
+            "msg": "You subtracted 4 − 2. B is above zero. C is below zero. Count both parts."
           },
           {
             "eq": "0",
-            "msg": "The x's are both 3, so the rope is vertical. Use the y's: 4 and −2."
+            "msg": "The x's match. So the rope goes up and down. Use the y's, 4 and −2."
           }
         ],
-        "fbDefault": "The x's match. Look at y: 4 and −2 are on opposite sides of zero."
+        "fbDefault": "The x's match. Look at the y's. 4 and −2 are on opposite sides of zero."
       },
       {
         "type": "grid",
-        "q": "Grimble's last post D is \u003cb>4 units left\u003c/b> of C (3, −2). Tap where D goes.",
+        "q": "Rope 3 · The last post is D. It is \u003cb>4 units left\u003c/b> of C (3, −2). Tap the spot.",
         "range": 6,
         "answer": [
           [
@@ -703,34 +703,34 @@ const GATE_SPECS = [
               -1,
               2
             ],
-            "msg": "Right x, wrong sign on y. D stays level with C, so y is still −2."
+            "msg": "The x is right. But D is level with C. The y must stay −2."
           },
           {
             "at": [
               -2,
               -1
             ],
-            "msg": "Those are swapped. x comes first: D is at x = −1, y = −2."
+            "msg": "The numbers are switched. x comes first, then y."
           },
           {
             "at": [
               3,
               -6
             ],
-            "msg": "That moves 4 units down. Left means the x changes: 3 − 4."
+            "msg": "You went 4 units down. Left changes the x, not the y."
           },
           {
             "at": [
               -4,
               -2
             ],
-            "msg": "That's 7 units left of C. Start at x = 3 and count only 4 left."
+            "msg": "You went 7 units left. Start at x = 3. Count only 4."
           }
         ],
-        "fbDefault": "Start at C (3, −2). Keep y = −2 and count 4 units left."
+        "fbDefault": "Start at C (3, −2). Keep y = −2. Count 4 units left."
       }
     ],
-    "pass": "SNIP, SNIP, SNIP. Eight units, six units, and D at (−1, −2). Grimble counts his leftover rope and sighs."
+    "pass": "SNIP! 8 units and 6 units. Adding worked, because the posts are on opposite sides of zero. Grimble gives back the bridge. Kwame keeps his shield!"
   }
 ];
 
@@ -863,35 +863,35 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">ROPE <em>BRIDGE</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 7-6 — distance on the coordinate plane. Floor −7 of the dungeon is split by a deep chasm. The bridge is gone. Only the posts are left, and Sol's map shows exactly where each post stands.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 7-6: distance on the coordinate plane. The bridge home is gone! Only the posts are left. The crew has one bag of rope. If they cut it wrong, they are stuck on Floor −7.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-chasm")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">SOL</span>Each post is a point on my map. To fix the bridge, we cut each rope to the <b>distance</b> between two posts.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Measure twice, cut once! And Kwame, please do not cut anything yet.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">SOL</span>Each post is a point on my map. We cut each rope to match the <b>distance</b> between two posts.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>We cannot waste any rope! So please, nobody give the knife to Kwame.</div>
       </div>
   </div>`
   },
   {
-    "ch": "Chapter 1 · Too Much Rope",
+    "ch": "Chapter 1 · Somebody Gave the Knife to Kwame",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-slime")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>Posts at (2, 5) and (2, 1). I added: 5 + 1 = 6. So I cut 6 units! Why am I in the slime?</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>The posts are at (2, 5) and (2, 1). I added! 5 + 1 = 6. So why am I in slime?</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-map")}
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">SOL</span>Both y's are positive. Same side of zero! Subtract: 5 − 1 = <b>4</b>.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">SOL</span>Both posts are <b>above</b> zero. They are on the same side. So subtract! 5 − 1 = <b>4</b>.</div>
       </div>
-    <div class="caption">Kwame's rope was 2 units too long. When two points are on the <b>same side</b> of an axis, the distance is the difference of the absolute values.</div>
+    <div class="caption">Kwame cut 6 units. The crew needed 4 units. 6 − 4 = 2. He wasted 2 units of rope! The bag is getting empty.</div>
   </div>`
   },
   {
-    "ch": "Gate 1 · Same Side",
+    "ch": "Gate 1 · Same Side of Zero",
     "gate": "g1",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-map")}
-      <div class="balloon" style="top:6px;right:6px;max-width:70%"><span class="who">ANYA</span>These two posts are both left of zero. Same side again, so no adding!</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:80%;top:74%">(−6, −1) → (−2, −1)</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">ANYA</span>Look at the x's: −6 and −2. Both posts are left of zero. What should we do?</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:80%;top:74%">(−6, −1) → (−2, −1)</div>
       </div>
   </div>`
   },
@@ -901,11 +901,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-post")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ANYA</span>This post is at (−5, 2). The far post is at (4, 2). The chasm is right in the middle.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ANYA</span>My post is at (−5, 2). The far post is at (4, 2). Zero is in the middle!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-map")}
-      <div class="balloon vex gn-side tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">PIP</span>One post is left of zero, one is right. Walk to zero, then keep walking!</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">PIP</span>So walk to zero. Then keep walking to the other post. Count BOTH parts!</div>
       </div>
+    <div class="caption">This is the big rope. If it is too short, the bridge falls.</div>
   </div>`
   },
   {
@@ -914,8 +915,8 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p4-bao")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">BAO</span>Health check: Kwame, 1 slime bath. Rule check: look at the signs FIRST. Same sign, subtract. Opposite signs, add.</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">KWAME</span>So I pick the tool before I cut. Got it.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">BAO</span>You had one slime bath already. Look at the signs FIRST. Then pick add or subtract. Then cut.</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">KWAME</span>Signs. Pick. Cut. No bath. Got it!</div>
       </div>
   </div>`
   },
@@ -925,9 +926,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-grimble")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">GRIMBLE</span>Fresh rope! I always ADD, so you get more rope. More rope, more gold!</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">SOL</span>We measure it ourselves.</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">GRIMBLE</span>Out of rope? I have lots! I ALWAYS add. My price is only one wooden shield.</div>
+      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">SOL</span>Wait. I know that rope. Grimble, that is OUR BRIDGE!</div>
       </div>
+    <div class="caption">So that is where the bridge went! Grimble laughs. "Tell me the right lengths, and you can have it back."</div>
   </div>`
   },
   {
@@ -935,24 +937,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">KWAME</span>Next time, I measure first. Probably.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Tight ropes, dry feet. Even Kwame's!</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">KWAME</span>I crossed a bridge, and I am DRY! Write down this day!</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Kwame, do not jump on it. Kwame. KWAME!</div>
       <div class="sfx" style="top:6px;left:6px">TWANG!</div>
       </div>
-    <div class="caption">Distance is never negative. On a horizontal or vertical line, look at the coordinate that changes. Same side of zero: subtract the absolute values. Opposite sides: add them.</div>
+    <div class="caption">Distance is never negative. Look at the coordinate that changes. Same side of zero: subtract the absolute values. Opposite sides of zero: add the absolute values.</div>
   </div>`
   },
   {
     "ch": "End Matter · Pip's Dungeon Log",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">PIP'S <em>DUNGEON LOG</em></h2>
-  <div class="journal"><h4>Lesson 7-6 — what the rope bridge taught us</h4>
-    <div class="jrow"><b>Distance.</b><span>How far apart two points are. It is never negative, so a rope is never −4 units long.</span></div>
+  <div class="journal"><h4>Lesson 7-6: what the rope bridge taught us</h4>
+    <div class="jrow"><b>Distance.</b><span>How far apart two points are. It is never negative. A rope cannot be −4 units long.</span></div>
     <div class="jrow"><b>Same side: subtract.</b><span>(−6, −1) and (−2, −1) are both left of zero. |−6| − |−2| = 6 − 2 = 4 units.</span></div>
-    <div class="jrow"><b>Opposite sides: add.</b><span>(−5, 2) and (4, 2) are on both sides of zero. |−5| + |4| = 5 + 4 = 9 units.</span></div>
-    <div class="jrow"><b>Kwame's trap.</b><span>Adding (2, 5) and (2, 1) gave 6, a rope 2 units too long. Check the signs before you pick add or subtract.</span></div>
+    <div class="jrow"><b>Opposite sides: add.</b><span>(−5, 2) and (4, 2) are on opposite sides of zero. |−5| + |4| = 5 + 4 = 9 units.</span></div>
+    <div class="jrow"><b>Kwame's mistake.</b><span>He added for (2, 5) and (2, 1). His rope was 6 units. It should be 4. Check the signs first.</span></div>
   </div>
-  <div class="caption">"Measure the gap, not the whole cave." — Pip</div>`
+  <div class="caption">Pip says: "Look at the signs. Pick. Cut. And hide the knife from Kwame."</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -982,19 +984,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "(−6, −1) to (−2, −1) = 4 (traps: 8 — That's 6 + 2. Both x's are negative, so both posts are on the same side of zero. Adding counts the stretch from 0 to −2 twice. Subtract.; -4 — Distance is never negative. Use absolute values: |−6| − |−2| = 6 − 2.; 0 — The y's match, so the rope is horizontal. Look at the x's, −6 and −2. They are not the same.) | A new post goes straight down from (1, 4), and the rope is 3 units long. Tap where the new post goes. → (1, 1)"
+      "(−6, −1) to (−2, −1) = 4 (traps: 8 — You added 6 + 2. But both posts are left of zero. The rope does not go to zero. Subtract.; -4 — A distance is never negative. Use the absolute values, 6 and 2.; 0 — The y's match. That means the rope goes across. Look at the x's, −6 and −2.) | Put a new post straight down from (1, 4). The rope is 3 units long. Tap the spot. → (1, 1)"
     ],
     [
       "Gate 2",
-      "(−5, 2) to (4, 2) = 9 (traps: 1 — That's 5 − 4. The posts are on opposite sides of zero, so you need the part to zero AND the part after zero. Add.; -1 — That's −5 + 4. Distance is never negative. Use absolute values: 5 and 4.; -9 — Right size, wrong sign. Distance is never negative: 9 units.) | A rope hangs straight down from (−2, 3), crosses the x-axis, and is 5 units long. Tap the post at the bottom. → (-2, -2)"
+      "(−5, 2) to (4, 2) = 9 (traps: 1 — You subtracted 5 − 4. But zero is between the posts. Count the part to zero AND the part after zero.; -1 — You found −5 + 4. Use the absolute values, 5 and 4. Then count both parts.; -9 — The size is right. But a distance is never negative.) | A rope hangs straight down from (−2, 3). It crosses the x-axis. It is 5 units long. Tap the post at the bottom. → (-2, -2)"
     ],
     [
       "Gate 3",
-      "Posts at (−4, −6) and (−4, −1). Which is right? → Subtract: 6 − 1 = 5 units (traps: Add: 6 + 1 = 7 units — Both y's are negative, so both posts are below the x-axis. Adding would measure from −6 all the way up to +1.; Subtract: 1 − 6 = −5 units — Distance is never negative. Subtract the smaller absolute value from the larger: 6 − 1.; Add: 4 + 4 = 8 units — The x's match, so the rope is vertical. Use the y-coordinates, not the x's.) | Kwame says the distance from (−3, 4) to (5, 4) is 2, because 5 − 3 = 2. Is he right? → No. Opposite sides, so add: 3 + 5 = 8. (traps: Yes. Always subtract the absolute values. — Subtract only when the points are on the same side. −3 and 5 have opposite signs.; No. It is 9, because there are 9 grid lines from −3 to 5. — Count the jumps, not the lines. From −3 to 5 there are 8 jumps.; No. It is −8. — The size is right, but distance is never negative.)"
+      "Posts at (−4, −6) and (−4, −1). Which is right? → Subtract: 6 − 1 = 5 units (traps: Add: 6 + 1 = 7 units — You added. But both y's are negative. Both posts are below zero, on the same side.; Subtract: 1 − 6 = −5 units — A distance is never negative. Subtract the smaller absolute value from the larger one.; Add: 4 + 4 = 8 units — You used the x's. But the x's match. Use the coordinate that changes, the y.) | Kwame measures from (−3, 4) to (5, 4). He says, \"It is 2, because 5 − 3 = 2.\" Is he right? → No. They are on opposite sides, so add: 3 + 5 = 8. (traps: Yes. Always subtract the absolute values. — Subtract only for the same side of zero. Look at the signs of −3 and 5.; No. It is 9. There are 9 grid lines from −3 to 5. — Count the jumps, not the lines. Start at −3 and jump one unit each time.; No. It is −8. — The size is right. But a distance is never negative.)"
     ],
     [
       "Boss",
-      "Rope 1 · A (−5, 4) to B (3, 4): 8 (traps: 2 — That's 5 − 3. A is left of zero and B is right of zero, so add.; -2 — That's −5 + 3. Use absolute values, and remember distance is never negative.) | Rope 2 · B (3, 4) to C (3, −2): 6 (traps: 2 — That's 4 − 2. B is above the x-axis and C is below it. Opposite sides, so add.; 0 — The x's are both 3, so the rope is vertical. Use the y's: 4 and −2.) | Grimble's last post D is 4 units left of C (3, −2). Tap where D goes. → (-1, -2)"
+      "Rope 1 · A (−5, 4) to B (3, 4): 8 (traps: 2 — You subtracted 5 − 3. A is left of zero. B is right of zero. Count both parts.; -2 — You found −5 + 3. Use the absolute values, 5 and 3. Zero is between the posts.) | Rope 2 · B (3, 4) to C (3, −2): 6 (traps: 2 — You subtracted 4 − 2. B is above zero. C is below zero. Count both parts.; 0 — The x's match. So the rope goes up and down. Use the y's, 4 and −2.) | Rope 3 · The last post is D. It is 4 units left of C (3, −2). Tap the spot. → (-1, -2)"
     ]
   ]
 };
@@ -1078,19 +1080,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

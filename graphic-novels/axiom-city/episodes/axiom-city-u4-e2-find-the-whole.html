@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -358,14 +359,14 @@ body.reduced #turnSheet{display:none!important}
 const VOLUME = {
   num: 402, slug: "u4e2", title: "Find the Whole", unit: "Unit 4 · Episode 2 · Lessons 4-3, 4-4, 4-5",
   accent: "#E2674A",
-  nextTeaser: "VOL. 4 — THE HUNDRED MARKET"
+  nextTeaser: "VOL. 4: THE HUNDRED MARKET"
 };
 
 const BADGES = [
-  {id:"g1", icon:"#sig-watch", label:"Snap Judge — Estimating Percents"},
-  {id:"g2", icon:"#sig-tag",   label:"Honest Tagger — Percent of a Number"},
-  {id:"g3", icon:"#sig-whole", label:"Whole Finder — Part ÷ Percent"},
-  {id:"boss",icon:"#sig-boss", label:"Find the Whole — Boss Gate"}
+  {id:"g1", icon:"#sig-watch", label:"Quick Estimates: Estimate Percents"},
+  {id:"g2", icon:"#sig-tag",   label:"Exact Numbers: Percent of a Number"},
+  {id:"g3", icon:"#sig-whole", label:"Work Backward: Find the Whole"},
+  {id:"boss",icon:"#sig-boss", label:"Find the Whole: Boss Gate"}
 ];
 
 /* Comic pages: each story page is a .gn-comic grid of illustrated panels. ART(id) (injected above by
@@ -388,28 +389,28 @@ const PAGES = [
 { ch:"Unit 4 · Episode 2", html:`
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">FIND THE <em>WHOLE</em></h2>
-  <div class="caption" style="display:inline-block">Lessons 4-3, 4-4 &amp; 4-5 — estimate percents, compute them for real, then run them in reverse. Four reader gates stand between the night market and its goal.</div></div>
+  <div class="caption" style="display:inline-block">Lessons 4-3, 4-4 &amp; 4-5: estimate percents, find a percent of a number, and find the whole. Solve four gates to open the pier!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p1-crew")}
-      <div class="balloon vex" style="bottom:8px;left:8px;max-width:54%"><span class="who">VEX</span>Previously: the hundred-bulb lantern board taught the whole market that percent means per hundred. Distortion level: still flickering near Bram's stall.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:60%;--ty:14px"><span class="who">VEX</span>Market night number two! Our pier still needs lights and safe rails. If we get the money tonight, the pier opens.</div>
     </div>
     <div class="panel gn-panel">${ART("p1-board")}
-      <div class="caption loc">Previously, in Episode 1: Hana's lantern board turned the pier goal into one hundred glowing bulbs — and even Bram had to admit what "per hundred" means. Tonight the festival hits full swing.</div>
+      <div class="caption loc">If not, it stays locked all summer. One more problem! Rain washed the goal off our sign. We can see the percent, but not how many dollars we need.</div>
     </div>
   </div>`},
 
 /* p2 — chapter 1 splash */
-{ ch:"Chapter 1 · Mid-Festival", html:`
-  <div class="kicker">Chapter One</div><h2 class="splashtitle">MID-<em>FESTIVAL</em></h2>
+{ ch:"Chapter 1 · Night Two", html:`
+  <div class="kicker">Chapter One</div><h2 class="splashtitle">NIGHT <em>TWO</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p2-fest")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:9%">PIER FUND</div>
-      <div class="gn-sign" data-gn-skip style="left:50%;top:94%;color:#F2C15B">CLIMBING…</div>
-      <div class="balloon" style="top:8px;left:8px;max-width:38%"><span class="who">AMARA</span>Halfway night! I'm running the fund tracker — every pledge gets chalked, checked, and fed to the thermometer.</div>
-      <div class="balloon tail-r" style="top:8px;right:8px;max-width:38%"><span class="who">BRAM</span>No time to double-check anything, kids! Sales this hot check themselves!</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:9%">PIER FUND</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:94%;color:#F2C15B">GOING UP!</div>
+      <div class="balloon" style="top:8px;left:8px;max-width:38%"><span class="who">AMARA</span>I check every dollar. Then the thermometer goes up. At 100%, the pier opens!</div>
+      <div class="balloon tail-r" style="top:8px;right:8px;max-width:38%"><span class="who">BRAM</span>Checking? I never check! Checking is slow, and I am FAST!</div>
     </div>
     <div class="panel gn-panel">${ART("p2-lucas")}
-      <div class="balloon" style="top:6px;right:6px;max-width:64%;--tx:10px"><span class="who">LUCAS</span>For the record: nothing at that stall has been double-checked. Ever. Tonight we keep OUR numbers honest — fast ones first.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:64%;--tx:10px"><span class="who">LUCAS</span>It's true. He never checks. Yesterday he sold me one sock. We will check OUR numbers, thank you.</div>
     </div>
   </div>`},
 
@@ -417,127 +418,130 @@ const PAGES = [
 { ch:"Chapter 1 · The Games Alley", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p3-alley")}
-      <div class="caption loc">The games alley. Tokens everywhere, and a line that will not wait for long division.</div>
-      <div class="balloon" style="bottom:8px;left:8px;max-width:44%"><span class="who">ELIOT</span>Booth rules: 24% of these 81 ring-toss tokens earn prize stamps tonight. The line wants a number NOW, not a worksheet.</div>
-      <div class="balloon tail-r" style="bottom:8px;right:8px;max-width:42%"><span class="who">HANA</span>So estimate it. 24% is one step from a benchmark — and benchmarks are fast.</div>
+      <div class="caption loc">The games are full, and the line is very long. If people wait too long, they will leave.</div>
+      <div class="balloon" style="bottom:8px;left:8px;max-width:44%"><span class="who">ELIOT</span>I have 81 game tokens. 24% of them win a prize. About how many prizes do I need? Quick!</div>
+      <div class="balloon tail-r" style="bottom:8px;right:8px;max-width:42%"><span class="who">HANA</span>Let's estimate! We need a close number, not an exact one.</div>
     </div>
     <div class="panel gn-panel">${ART("p3-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:68%"><span class="who">VEX</span>Estimation protocol: trade ugly numbers for friendly neighbors. Snap the percent to a <b>benchmark</b> — 10%, 25%, 50% — and snap the number to one that plays nicely with it.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:68%"><span class="who">VEX</span>To <b>estimate</b>, change hard numbers to easy numbers close by. The easy percents are 10%, 25%, and 50%.</div>
     </div>
-    <div class="caption">To <b>estimate</b> a percent of a number, round both: the percent to a friendly benchmark, the number to a neighbor it divides evenly. Close and fast beats exact and late.</div>
+    <div class="caption">10% is one tenth, so divide by 10. 25% is one fourth, so divide by 4. 50% is one half, so divide by 2.</div>
+    <div class="caption">Hana tries 11% of 52. That is close to 10% of 50. 50 ÷ 10 = 5. So 11% of 52 is about 5.</div>
   </div>`},
 
 /* p4 — GATE g1 */
 { ch:"Chapter 1 · Reader Gate", gate:"g1", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p4-eliot")}
-      <div class="balloon" style="top:6px;right:6px;max-width:64%;--tx:10px"><span class="who">ELIOT</span>Speed round, reader — two estimates, zero calculators. The line is watching.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:64%;--tx:10px"><span class="who">ELIOT</span>Help me, reader! Two quick estimates. No calculator. Everyone in this line is looking at me!</div>
     </div>
   </div>`},
 
 /* p5 — lesson 4-4 scene */
-{ ch:"Chapter 2 · The Real Amounts", html:`
-  <div class="kicker">Chapter Two</div><h2 class="splashtitle">THE REAL <em>AMOUNTS</em></h2>
+{ ch:"Chapter 2 · The Exact Numbers", html:`
+  <div class="kicker">Chapter Two</div><h2 class="splashtitle">THE EXACT <em>NUMBERS</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p5-ledger")}
-      <div class="gn-sign gn-flow" data-gn-skip style="left:76%;top:26%;width:30%;font-family:Arial,sans-serif;font-weight:800;color:#17324D;text-shadow:none;font-size:13px"><b style="color:#C9472B">GARCIA PLEDGE</b><br>$140 — 30% paid tonight<br><span style="font-weight:700;font-size:12px;color:#5a4a22">tonight's amount: $__</span></div>
-      <div class="gn-sign gn-flow" data-gn-skip style="left:76%;top:62%;width:30%;font-family:Arial,sans-serif;font-weight:800;color:#17324D;text-shadow:none;font-size:13px"><b style="color:#C9472B">LANTERN CRATE</b><br>60 lanterns — 15% for gift bundles</div>
-      <div class="balloon" style="top:8px;left:8px;max-width:40%"><span class="who">AMARA</span>Estimates got us through the rush. The ledger wants the REAL numbers — the fund can't bank an "about."</div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:76%;top:26%;width:30%;font-family:Arial,sans-serif;font-weight:800;color:#17324D;text-shadow:none;font-size:13px"><b style="color:#C9472B">GARCIA FAMILY</b><br>Promised $140. Pays 30% tonight.<br><span style="font-weight:700;font-size:12px;color:#5a4a22">Tonight: $__</span></div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:76%;top:62%;width:30%;font-family:Arial,sans-serif;font-weight:800;color:#17324D;text-shadow:none;font-size:13px"><b style="color:#C9472B">LANTERN BOX</b><br>60 lanterns. 15% are gifts.</div>
+      <div class="balloon" style="top:8px;left:8px;max-width:40%"><span class="who">AMARA</span>An estimate was fine for the line. But this is real money. Now we need exact numbers.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-lucas")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">LUCAS</span>Percent OF a number means multiply — after the percent puts on its decimal disguise.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">LUCAS</span>To find a percent OF a number, multiply! But first, change the percent to a decimal.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-vex")}
-      <div class="balloon vex tail-r tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>And once a percent becomes an amount, you can finally compare it to real dollars.</div>
+      <div class="balloon vex tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>30% is 30 out of 100, so it is 0.30. Do not multiply by 30! That makes a very rich pier.</div>
     </div>
-    <div class="caption">To find a <b>percent of a number</b>, rewrite the percent as a decimal (30% = 0.30), then multiply. The ÷100 hides inside the % sign.</div>
+    <div class="caption">To find a <b>percent of a number</b>, change the percent to a decimal. Then multiply.</div>
+    <div class="caption">Lucas tries 20% of $50. 20% = 0.20. Then 0.20 × 50 = $10.</div>
   </div>`},
 
 /* p6 — GATE g2 */
 { ch:"Chapter 2 · Reader Gate", gate:"g2", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p6-amara")}
-      <div class="balloon" style="top:6px;right:6px;max-width:64%;--tx:10px"><span class="who">AMARA</span>Reader — chalk the real amounts. The ledger doesn't take "about."</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:64%;--tx:10px"><span class="who">AMARA</span>Your turn, reader! I need two exact numbers. If one is wrong, our total is wrong too.</div>
     </div>
   </div>`},
 
 /* p7 — lesson 4-5 scene */
-{ ch:"Chapter 3 · Reverse Gear", html:`
-  <div class="kicker">Chapter Three</div><h2 class="splashtitle">REVERSE <em>GEAR</em></h2>
+{ ch:"Chapter 3 · Work Backward", html:`
+  <div class="kicker">Chapter Three</div><h2 class="splashtitle">WORK <em>BACKWARD</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p7-stalls")}
-      <div class="caption loc">Closing-rush inventory. Two stalls, two counters — and nobody wrote down the starting totals.</div>
-      <div class="gn-sign gn-flow" data-gn-skip style="left:20%;top:62%;width:26%;font-family:Arial,sans-serif;font-weight:800;color:#17324D;text-shadow:none;font-size:13px">24 TICKETS SOLD<br><span style="color:#C9472B">= 40% OF THE ROLL</span></div>
-      <div class="gn-sign gn-flow" data-gn-skip style="left:80%;top:62%;width:26%;font-family:Arial,sans-serif;font-weight:800;color:#17324D;text-shadow:none;font-size:13px">18 SKEWERS GONE<br><span style="color:#C9472B">= 25% OF THE BATCH</span></div>
-      <div class="balloon" style="bottom:8px;left:28%;max-width:44%"><span class="who">HANA</span>This time we KNOW the part. The mystery is the whole — how big is the roll? How big is the batch?</div>
+      <div class="caption loc">Two stalls need more things to sell. But nobody wrote down how many they had at the start!</div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:20%;top:62%;width:26%;font-family:Arial,sans-serif;font-weight:800;color:#17324D;text-shadow:none;font-size:13px">24 TICKETS SOLD<br><span style="color:#C9472B">= 40% OF THE TICKETS</span></div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:80%;top:62%;width:26%;font-family:Arial,sans-serif;font-weight:800;color:#17324D;text-shadow:none;font-size:13px">18 FRUIT STICKS SOLD<br><span style="color:#C9472B">= 25% OF THE STICKS</span></div>
+      <div class="balloon" style="bottom:8px;left:28%;max-width:44%"><span class="who">HANA</span>We know the <b>part</b> they sold. We don't know the <b>whole</b>. How many were there at the start?</div>
     </div>
     <div class="panel gn-panel">${ART("p7-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:68%"><span class="who">VEX</span>Reverse protocol: <b>whole = part ÷ percent-as-a-decimal</b>. Dividing by a number less than one GROWS the part back into its hundred. The whole is always bigger than its part.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:68%"><span class="who">VEX</span>Work backward! <b>Whole = part ÷ percent as a decimal</b>. I can walk backward too. Watch! Ow. That was a wall.</div>
     </div>
-    <div class="caption">The <b>whole</b> is the original 100%. Know a part and its percent? Divide: whole = part ÷ (percent as a decimal). Then check forward by multiplying.</div>
+    <div class="caption">The <b>whole</b> is all of it, or 100%. When the percent is less than 100%, the whole is bigger than the part.</div>
+    <div class="caption">Hana tries one. 6 is 50% of what number? 6 ÷ 0.50 = 12. Check: 0.50 × 12 = 6. It works!</div>
   </div>`},
 
 /* p8 — GATE g3 */
 { ch:"Chapter 3 · Reader Gate", gate:"g3", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p8-hana")}
-      <div class="balloon" style="top:6px;right:6px;max-width:64%;--tx:10px"><span class="who">HANA</span>Run it backwards, reader — rebuild both wholes before the restock cart leaves.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:64%;--tx:10px"><span class="who">HANA</span>This cart is going to get more, reader! Find both wholes, or two stalls will have to close.</div>
     </div>
   </div>`},
 
 /* p9 — Bram's blunder */
 { ch:"Chapter 4 · The Megaphone", html:`
+  <div class="caption loc">The thermometer reaches 60%. Then it stops. Bram has found a megaphone!</div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p9-megaphone")}
-      <div class="caption loc">Late evening. The thermometer ticks past its sixtieth bulb — and Bram finds a megaphone.</div>
-      <div class="sfx" style="top:22%;left:14px">SKREEE!</div>
-      <div class="gn-sign" data-gn-skip style="left:84%;top:14%">$540</div>
-      <div class="gn-sign" data-gn-skip style="left:84%;top:92%;color:#F2C15B">60%</div>
-      <div class="balloon" style="bottom:8px;left:8px;max-width:40%"><span class="who">BRAM</span>Attention, market! Sixty percent done means only SIXTY DOLLARS to go! Practically finished! Go home happy!</div>
-      <div class="balloon tail-r" style="top:8px;right:22%;max-width:40%"><span class="who">AMARA</span>That's not how percents work — and if the crowd believes him, the pledges stop COLD.</div>
+      <div class="sfx" style="top:6px;left:38%">SKREEE!</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:84%;top:14%">$540</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:84%;top:92%;color:#F2C15B">60%</div>
+      <div class="balloon" style="bottom:8px;left:8px;max-width:40%"><span class="who">BRAM</span>Listen, everyone! We are at 60%! So we need only SIXTY DOLLARS more! Go home! No need to check!</div>
+      <div class="balloon" style="bottom:8px;right:20%;max-width:36%;--tx:24%"><span class="who">AMARA</span>That can't be right! Oh no. People are leaving!</div>
     </div>
     <div class="panel gn-panel">${ART("p9-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:68%"><span class="who">VEX</span>Distortion spike. A percent is not an amount — 60% only becomes dollars when it meets its whole. Crowd dispersal imminent. Compute fast.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:68%"><span class="who">VEX</span>Alert! Nobody is giving money now! Is Bram right? We must find the real goal!</div>
     </div>
   </div>`},
 
 /* p10 — boss setup */
-{ ch:"Chapter 4 · The Whole Goal", html:`
+{ ch:"Chapter 4 · The Missing Goal", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p10-goal")}
-      <div class="gn-sign gn-flow" data-gn-skip style="left:40%;top:40%;width:40%;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#17324D;text-shadow:none"><span style="color:#C9472B">PIER FUND</span><br>$540 RAISED<br><span style="font-family:Arial,sans-serif;font-weight:800;font-size:.8em">— that's 60% of the goal —</span></div>
-      <div class="gn-sign" data-gn-skip style="left:80%;top:12%">$540</div>
-      <div class="gn-sign" data-gn-skip style="left:80%;top:92%;color:#F2C15B">60%</div>
-      <div class="balloon" style="bottom:8px;left:8px;max-width:46%"><span class="who">AMARA</span>Three locks before the crowd drifts: the FULL goal, what's still missing, and what exactly broke inside Bram's announcement.</div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:40%;top:40%;width:40%;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#17324D;text-shadow:none"><span style="color:#C9472B">PIER FUND</span><br>$540 SO FAR<br><span style="font-family:Arial,sans-serif;font-weight:800;font-size:.8em">60% of the goal</span></div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:80%;top:12%">$540</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:80%;top:92%;color:#F2C15B">60%</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:30%"><span class="who">AMARA</span>We have $540. That is 60% of the goal. So we can FIND the goal!</div>
     </div>
     <div class="panel gn-panel">${ART("p10-lucas")}
-      <div class="balloon tail-r" style="top:6px;right:6px;max-width:64%;--tx:10px"><span class="who">LUCAS</span>The sign is honest. The megaphone isn't. Reader — take the boss.</div>
+      <div class="balloon tail-r" style="top:6px;right:6px;max-width:64%;--tx:10px"><span class="who">LUCAS</span>Find the goal, reader. Then I can tell Bram to check his numbers. I have waited all night for this.</div>
     </div>
-    <div class="caption">Boss Gate: the thermometer gives you a part ($540) and its percent (60%). Work backwards to the whole — then forwards to what's left.</div>
+    <div class="caption">Boss Gate: $540 is the part. It is 60% of the goal. Find the whole goal. Then find how much we still need.</div>
   </div>`},
 
 /* p11 — BOSS */
 { ch:"Boss Gate · Find the Whole", gate:"boss", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p11-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:68%"><span class="who">VEX</span>BOSS GATE. Three locks. The thermometer knows its part — you must find the whole.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:68%"><span class="who">VEX</span>BOSS GATE! It has three locks. We know the part. Find the whole, and the people will come back!</div>
     </div>
   </div>`},
 
 /* p12 — victory + teaser */
-{ ch:"Chapter 5 · Nine Hundred, Chalked", html:`
+{ ch:"Chapter 5 · One Hundred Percent", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p12-chalk")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:9%;width:86%;color:#F2C15B;font-family:'Arial Black',Arial,sans-serif;font-weight:900;text-shadow:none">GOAL: $900 — $360 TO GO — KEEP PLEDGING!</div>
-      <div class="sfx" style="top:24%;left:14px">CHALK-CHALK!</div>
-      <div class="balloon" style="bottom:8px;left:8px;max-width:50%"><span class="who">AMARA</span>Nine hundred. Chalked, checked, and TRUE. The crowd's back — and Bram is holding the megaphone upside down in shame.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:9%;width:86%;color:#F2C15B;font-family:'Arial Black',Arial,sans-serif;font-weight:900;text-shadow:none">$900 OUT OF $900. THE PIER IS OPEN!</div>
+      <div class="sfx" style="top:21%;left:52%">HOORAY!</div>
+      <div class="balloon" style="bottom:8px;left:8px;max-width:50%"><span class="who">AMARA</span>People came back and gave the last $360! 540 + 360 = 900. That's 100% of our goal!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p12-bram")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">BRAM</span>Fine. FINE. Three hundred sixty to go. I'll… double-check the megaphone next time.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">BRAM</span>At the very end, we really did need only $60. So I gave it. And I checked! Twice!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p12-poster")}
-      <div class="gn-sign gn-flow" data-gn-skip style="left:50%;top:52%;width:70%;font-family:Arial,sans-serif;font-weight:800;font-size:12px;color:#17324D;text-shadow:none">THE FULL STORY —<br><b style="color:#C9472B">VOL. 4: THE HUNDRED MARKET</b><br><span style="font-weight:600;font-size:11px;color:#5a4a22">the 50%-off lie · the hundred-bulb board · the scam</span></div>
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>One night was never the whole story. To be continued…</div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:50%;top:52%;width:70%;font-family:Arial,sans-serif;font-weight:800;font-size:12px;color:#17324D;text-shadow:none">MORE BRAM!<br><b style="color:#C9472B">VOL. 4: THE HUNDRED MARKET</b><br><span style="font-weight:600;font-size:11px;color:#5a4a22">Is his big sale real?</span></div>
+      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>Bram checked his numbers! I must sit down. I do not have legs, but I must sit down.</div>
     </div>
     <div class="caption" style="text-align:center"><b>NEXT: ${VOLUME.nextTeaser}</b></div>
   </div>`},
@@ -545,13 +549,13 @@ const PAGES = [
 /* p13 — journal */
 { ch:"End Matter · Ada Vex's Journal", html:`
   <h2 class="splashtitle" style="font-size:1.4rem">ADA VEX'S <em>JOURNAL</em></h2>
-  <div class="journal"><h4>Lessons 4-3 · 4-4 · 4-5 — what festival night taught us</h4>
-    <div class="jrow"><b>Estimate it.</b><span>Snap the percent to a benchmark (10%, 25%, 50%) and the number to a friendly neighbor. Close and fast beats exact and late.</span></div>
-    <div class="jrow"><b>Compute it.</b><span>Percent OF a number = decimal × number. The ÷100 hides inside the % sign — 30% is 0.30, never a plain 30.</span></div>
-    <div class="jrow"><b>Reverse it.</b><span>Know a part and its percent? whole = part ÷ (percent as a decimal). The whole always comes out bigger than its part.</span></div>
-    <div class="jrow"><b>The megaphone trap.</b><span>A percent is not an amount. "60%" only becomes dollars when it meets its whole — and the whole was $900, not $600.</span></div>
+  <div class="journal"><h4>Lessons 4-3 · 4-4 · 4-5: what we learned</h4>
+    <div class="jrow"><b>Estimate it.</b><span>Use easy numbers close to the real ones. 10%, 25%, and 50% are easy percents.</span></div>
+    <div class="jrow"><b>Percent of a number.</b><span>Change the percent to a decimal. Then multiply. 30% of 140 is 0.30 × 140 = 42.</span></div>
+    <div class="jrow"><b>Find the whole.</b><span>Whole = part ÷ percent as a decimal. When the percent is less than 100%, the whole is bigger than the part.</span></div>
+    <div class="jrow"><b>Bram's mistake.</b><span>A percent is not dollars. 60% of $900 is $540. It is not $60.</span></div>
   </div>
-  <div class="caption">"A percent without its whole is a rumor. Find the whole, and the rumor becomes arithmetic." — A.V.</div>`},
+  <div class="caption">"When you hear a percent, always ask: percent of what?" — A.V.</div>`},
 
 /* p14 — certificate */
 { ch:"End Matter · Certificate", html:`
@@ -560,126 +564,126 @@ const PAGES = [
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 4 · Episode 2: Find the Whole</b> and proved mastery over estimating percents, finding the percent of a number, and finding the whole from a part and its percent.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 4 · Episode 2: Find the Whole</b> and can estimate percents, find a percent of a number, and find the whole from a part and its percent.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
-  <div class="caption" style="text-align:center">The full story — Vol. 4: The Hundred Market — is glowing at the market gate.</div>`}
+  <div class="caption" style="text-align:center">Want more Bram? Read Volume 4: The Hundred Market.</div>`}
 ];
 
 function mkfeed(el,msg,ok){el.textContent=msg;el.className="gatefeedback "+(ok?"good":"bad");}
 const GATES = {
-g1:{ title:"Gate 1 · The Estimation Booth", icon:"#sig-watch",
-  prompt:`No calculators in the games alley. Snap each percent to a friendly benchmark, snap each number to a friendly neighbor, and pick the best estimate.`,
-  hints:[ "Conceptual: estimating means trading for friendly numbers. 24% sits right next door to 25% — one quarter. 52% sits right next door to 50% — one half.",
-          "Procedural: a quarter of a number is the number ÷ 4, and 81 is nearly 80. Half of a number is the number ÷ 2, and 198 is nearly 200." ],
-  worked:{ steps:[ "Different booth: about how much is 26% of 121 tokens?",
-    "Snap to benchmarks: 26% ≈ 25% — one quarter — and 121 ≈ 120.",
-    "One quarter of 120 = 30. So 26% of 121 is about 30. Fast, friendly, close enough for a festival line." ],
-    q:"About how much is 26% of 41?", a:"10" },
+g1:{ title:"Gate 1 · Quick Estimates", icon:"#sig-watch",
+  prompt:`The line is long, and there is no calculator. Use easy numbers close to the real ones. Pick the best estimate for each question.`,
+  hints:[ "Think: 24% is very close to an easy percent. Which one? 52% is close to a different easy percent.",
+          "Try: Change 81 and 198 to easy numbers close by. For 25%, divide by 4. For 50%, divide by 2." ],
+  worked:{ steps:[ "About how much is 26% of 121 tokens?",
+    "Use easy numbers. 26% is close to 25%. 121 is close to 120.",
+    "25% is one fourth. 120 ÷ 4 = 30. So 26% of 121 is about 30." ],
+    q:"Use 25% of 40 to estimate 26% of 41. About how much is it?", a:"10" },
   render(body,api){
     const Q=(t,id,opts)=>`<div style="font:700 .9rem 'Segoe UI';margin-top:4px">${t}</div><div class="choicebtns" data-q="${id}">${opts.map(o=>`<button class="choicebtn" data-v="${o}" aria-pressed="false">about ${o}</button>`).join("")}</div>`;
-    body.innerHTML=Q("Prize stamps — about how much is <b>24% of 81</b> tokens?","a",[8,20,40,60])
-      +Q("Fund-table stoppers — about how much is <b>52% of 198</b> visitors?","b",[10,100,150,400]);
+    body.innerHTML=Q("Prizes: about how much is <b>24% of 81</b> tokens?","a",[8,20,40,60])
+      +Q("People who gave money: about how many is <b>52% of 198</b> visitors?","b",[10,100,150,400]);
     const pick={a:null,b:null};
     body.querySelectorAll(".choicebtns").forEach(g=>g.querySelectorAll(".choicebtn").forEach(b=>b.addEventListener("click",()=>{
       g.querySelectorAll(".choicebtn").forEach(x=>x.setAttribute("aria-pressed","false"));
       b.setAttribute("aria-pressed","true");pick[g.dataset.q]=+b.dataset.v;api.sound("blip");})));
     api.onCheck(()=>{
-      if(pick.a===null||pick.b===null)return api.fail("Pick one estimate for EACH question, then check.");
+      if(pick.a===null||pick.b===null)return api.fail("Pick one answer for each question. Then check.");
       if(pick.a!==20){
-        if(pick.a===8)return api.fail("About 8 is the 10% benchmark of 81 — but 24% is far closer to the QUARTER benchmark.");
-        if(pick.a===40)return api.fail("About 40 is HALF of 81 — the 50% benchmark. 24% is a much thinner slice.");
-        return api.fail("About 60 is three quarters of 81 — way past 24%. Snap 24% to its nearest benchmark first.");
+        if(pick.a===8)return api.fail("8 is about 10% of 81. But 24% is much more than 10%. Which easy percent is closer to 24%?");
+        if(pick.a===40)return api.fail("40 is about half of 81. That is 50%. 24% is much less than half.");
+        return api.fail("60 is about 75% of 81. That is too much. Which easy percent is closest to 24%?");
       }
       if(pick.b!==100){
-        if(pick.b===10)return api.fail("About 10 of 198 is the 5% neighborhood. 52% is just past HALF — think bigger.");
-        if(pick.b===150)return api.fail("About 150 is three quarters of 198. 52% barely clears half — think smaller.");
-        return api.fail("About 400 is DOUBLE 198 — a percent under 100 can never grow the number.");
+        if(pick.b===10)return api.fail("10 is only about 5% of 198. But 52% is a little more than half.");
+        if(pick.b===150)return api.fail("150 is about 75% of 198. But 52% is only a little more than half.");
+        return api.fail("400 is more than all 198 visitors! 52% is only a part of them.");
       }
-      api.pass("24% of 81 ≈ a quarter of 80 = about 20. 52% of 198 ≈ half of 200 = about 100. The line moves!");});
+      api.pass("Yes! 24% of 81 is about 80 ÷ 4 = 20. 52% of 198 is about 200 ÷ 2 = 100. The line moves, and nobody leaves!");});
   }},
-g2:{ title:"Gate 2 · The Real Amounts", icon:"#sig-tag",
-  prompt:`The ledger wants exact. The Garcia pledge: <b>30% of $140</b> is paid tonight. The gift bundles: <b>15% of 60 lanterns</b> are reserved. Compute both for real.`,
-  hints:[ "Conceptual: 'percent OF a number' means multiply — after the percent puts on its decimal disguise. The ÷100 hides inside the % sign.",
-          "Procedural: 30% = 0.30, so multiply 0.30 × 140 — or find 10% of 140 and triple it. 15% = 0.15, so multiply 0.15 × 60 — or take 10% of 60 plus half of that again." ],
-  worked:{ steps:[ "Different tag: 20% of a $35 crate goes to the fund.",
-    "Decimal disguise first: 20% = 0.20. 'Of' means multiply: 0.20 × 35.",
-    "0.20 × 35 = 7 — so $7 to the fund. Decimal first, multiply second, every time." ],
+g2:{ title:"Gate 2 · The Exact Numbers", icon:"#sig-tag",
+  prompt:`The Garcia family promised <b>$140</b>. They pay <b>30%</b> of it tonight. We also have <b>60 lanterns</b>, and <b>15%</b> of them are gifts. Find both exact numbers.`,
+  hints:[ "Think: 30% means 30 out of every 100. Is 30% of $140 more than half of $140 or less than half?",
+          "Try: Change each percent to a decimal. 30% = 0.30 and 15% = 0.15. Then multiply by the whole amount." ],
+  worked:{ steps:[ "A box of toys costs $35. 20% of the money goes to the pier. How much is that?",
+    "Change the percent to a decimal. 20% = 0.20.",
+    "Now multiply. 0.20 × 35 = 7. So $7 goes to the pier." ],
     q:"What is 30% of 50?", a:"15" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">Pledge paid tonight: 30% of $140 = $</span><input class="numin" id="d1" inputmode="decimal" aria-label="30 percent of 140 dollars"></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">Gift-bundle lanterns: 15% of 60 = </span><input class="numin" id="d2" inputmode="decimal" aria-label="15 percent of 60 lanterns"> <span style="font:600 .85rem 'Segoe UI'">lanterns</span></div></div>`;
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">The Garcia family pays: 30% of $140 = $</span><input class="numin" id="d1" inputmode="decimal" aria-label="30 percent of 140 dollars"></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">Gift lanterns: 15% of 60 = </span><input class="numin" id="d2" inputmode="decimal" aria-label="15 percent of 60 lanterns"> <span style="font:600 .85rem 'Segoe UI'">lanterns</span></div></div>`;
     api.onCheck(()=>{const g=id=>parseFloat(body.querySelector(id).value);
       const a=g("#d1"),b=g("#d2");const ok1=a===42,ok2=b===9;
       body.querySelector("#d1").className="numin "+(ok1?"ok":"no");
       body.querySelector("#d2").className="numin "+(ok2?"ok":"no");
-      if(ok1&&ok2)return api.pass("$42 tonight and 9 bundle lanterns — chalked in ink. Exactly 30 per hundred, exactly 15 per hundred.");
-      if(a===170)return api.fail("170 is 30 + 140 — that ADDS the percent like it's dollars. 'Percent of' multiplies: 30% is 0.30 of the price.");
-      if(a===4200)return api.fail("4200 is 30 × 140 — but 30% isn't a plain 30. A percent hides a ÷100: use 0.30.");
-      if(b===900)return api.fail("900 is 15 × 60 — that treats 15% like a plain 15. Slide the decimal: 15% = 0.15 before you multiply.");
-      if(b===90)return api.fail("So close — check the decimal point. 15% = 0.15, and 0.15 × 60 must land far below 60.");
-      if(!ok1)return api.fail("The pledge first: turn 30% into a decimal, then multiply by 140. The answer is a slice of 140, not more.");
-      return api.fail("Now the lanterns: 15% = 0.15. Multiply by 60 — the reserved pile is a small slice of the crate.");});
+      if(ok1&&ok2)return api.pass("Yes! 0.30 × 140 = $42, and 0.15 × 60 = 9 lanterns. Every number is right. The thermometer goes up!");
+      if(a===170)return api.fail("You added 30 + 140. But 30% is not $30. Change 30% to 0.30. Then multiply.");
+      if(a===4200)return api.fail("You did 30 × 140. But 30% is 0.30, not 30. Multiply by 0.30.");
+      if(b===900)return api.fail("You did 15 × 60. But 15% is 0.15, not 15. Multiply by 0.15.");
+      if(b===90)return api.fail("Check the decimal point. We have only 60 lanterns, so 90 can't be gifts!");
+      if(!ok1)return api.fail("Not yet. Look at the $140 first. Change 30% to a decimal. Then multiply by 140.");
+      return api.fail("The money is right! Now change 15% to a decimal. Then multiply by 60.");});
   }},
-g3:{ title:"Gate 3 · Reverse Gear", icon:"#sig-whole",
-  prompt:`Closing-rush inventory. The booth sold <b>24 tickets</b> — and that's <b>40% of the roll</b>. The stand moved <b>18 skewers</b> — exactly <b>25% of tonight's batch</b>. Find each WHOLE.`,
-  hints:[ "Conceptual: this time you KNOW the part. The whole is the original 100% — so it must come out BIGGER than the part you started with.",
-          "Procedural: whole = part ÷ (percent as a decimal). Tickets: 24 ÷ 0.40. Skewers: 18 ÷ 0.25. Then check forward by multiplying." ],
-  worked:{ steps:[ "Different stand: 21 cocoa cups is 30% of the night's supply.",
-    "Reverse gear: whole = part ÷ percent-as-decimal = 21 ÷ 0.30.",
-    "21 ÷ 0.30 = 70 cups in the full supply. Check forward: 0.30 × 70 = 21 ✓." ],
+g3:{ title:"Gate 3 · Work Backward", icon:"#sig-whole",
+  prompt:`One stall sold <b>24 tickets</b>. That is <b>40% of all its tickets</b>. The other stall sold <b>18 fruit sticks</b>. That is <b>25% of all its fruit sticks</b>. Find each WHOLE.`,
+  hints:[ "Think: You know the part. The percent is less than 100%. So is the whole bigger or smaller than the part?",
+          "Try: Whole = part ÷ percent as a decimal. 40% = 0.40 and 25% = 0.25. Divide. Then multiply to check." ],
+  worked:{ steps:[ "21 cups of cocoa are 30% of all the cups. How many cups are there in all?",
+    "Whole = part ÷ percent as a decimal. 30% = 0.30, so we do 21 ÷ 0.30.",
+    "21 ÷ 0.30 = 70 cups. Check: 0.30 × 70 = 21. It works!" ],
     q:"12 is 25% of what number?", a:"48" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">The full ticket roll: 24 is 40% of </span><input class="numin" id="t1" inputmode="decimal" aria-label="size of the ticket roll"> <span style="font:600 .85rem 'Segoe UI'">tickets</span></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">Tonight's full batch: 18 is 25% of </span><input class="numin" id="t2" inputmode="decimal" aria-label="size of the skewer batch"> <span style="font:600 .85rem 'Segoe UI'">skewers</span></div></div>`;
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">All the tickets: 24 is 40% of </span><input class="numin" id="t1" inputmode="decimal" aria-label="number of tickets in all"> <span style="font:600 .85rem 'Segoe UI'">tickets</span></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">All the fruit sticks: 18 is 25% of </span><input class="numin" id="t2" inputmode="decimal" aria-label="number of fruit sticks in all"> <span style="font:600 .85rem 'Segoe UI'">fruit sticks</span></div></div>`;
     api.onCheck(()=>{const g=id=>parseFloat(body.querySelector(id).value);
       const a=g("#t1"),b=g("#t2");const ok1=a===60,ok2=b===72;
       body.querySelector("#t1").className="numin "+(ok1?"ok":"no");
       body.querySelector("#t2").className="numin "+(ok2?"ok":"no");
-      if(ok1&&ok2)return api.pass("A roll of 60 and a batch of 72 — both wholes bigger than their parts, both checked forward. Inventory: honest.");
-      if(a===9.6)return api.fail("24 × 0.40 = 9.6 — but the part should be SMALLER than the whole — did you shrink it instead? DIVIDE to grow 24 back into its 100%.");
-      if(b===4.5)return api.fail("18 × 0.25 = 4.5 — but the part should be SMALLER than the whole — did you shrink it instead? DIVIDE 18 by the percent to rebuild the batch.");
-      if(!ok1)return api.fail("Tickets: 24 is only 40 per hundred of the roll. Divide the part by 0.40 — the roll must be bigger than 24.");
-      return api.fail("Skewers: 18 is one quarter of the batch. What number has 18 as its quarter?");});
+      if(ok1&&ok2)return api.pass("Yes! 24 ÷ 0.40 = 60 tickets, and 18 ÷ 0.25 = 72 fruit sticks. The cart brings more. Both stalls stay open!");
+      if(a===9.6)return api.fail("You multiplied 24 × 0.40. That made 24 smaller. The whole must be bigger than 24. Divide!");
+      if(b===4.5)return api.fail("You multiplied 18 × 0.25. That made 18 smaller. The whole must be bigger than 18. Divide!");
+      if(!ok1)return api.fail("Not yet. The 24 tickets are only 40% of the whole. Divide 24 by 0.40.");
+      return api.fail("The tickets are right! 25% is one fourth. So 18 is one fourth of what number?");});
   }},
-boss:{ title:"BOSS GATE · The Thermometer Tells the Truth", icon:"#sig-boss",
-  prompt:`The pier-fund thermometer reads <b>$540 raised — 60% of the goal</b>. Bram's megaphone says "60% done means only 60 dollars to go!" — and the crowd is drifting. Three locks:`,
-  hints:[ "Conceptual: $540 is the PART and 60% is its percent. The goal is the WHOLE — work backwards to find it, then see what's left to raise.",
-          "Procedural: Lock 1: goal = 540 ÷ 0.60. Lock 2: still needed = goal − 540 — that's the remaining 40% of the goal." ],
-  worked:{ steps:[ "Different fund: $210 raised is 70% of a smaller goal.",
-    "Whole goal = part ÷ percent = 210 ÷ 0.70 = $300.",
-    "Still needed = 300 − 210 = $90 — which is exactly the leftover 30%. Part ÷ percent, then subtract." ],
-    q:"If $80 raised is 40% of a goal, what is the goal?", a:"200" },
+boss:{ title:"BOSS GATE · The Missing Goal", icon:"#sig-boss",
+  prompt:`We have <b>$540</b>. That is <b>60% of the goal</b>. Bram says we need only $60 more, so people are going home. Open three locks to bring them back.`,
+  hints:[ "Think: Is $540 the part or the whole? It is only 60%. So is the goal more than $540 or less than $540?",
+          "Try: Lock 1: divide the part by the percent. Write 60% as 0.60. Lock 2: subtract $540 from the goal. Lock 3: what does the 60 in 60% count?" ],
+  worked:{ steps:[ "Here is a smaller goal. $210 is 70% of the goal. What is the goal?",
+    "Goal = part ÷ percent as a decimal = 210 ÷ 0.70 = $300.",
+    "Still needed: 300 − 210 = $90. That is the other 30% of the goal." ],
+    q:"$80 is 40% of a goal. What is the goal?", a:"200" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">The full goal: $540 is 60% of $</span><input class="numin" id="b1" inputmode="decimal" aria-label="the full goal in dollars"></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">Still needed: $</span><input class="numin" id="b2" inputmode="decimal" aria-label="dollars still needed"></div>
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Bram claims "60% done means only 60 dollars to go!" What's his error?</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">The goal: $540 is 60% of $</span><input class="numin" id="b1" inputmode="decimal" aria-label="the full goal in dollars"></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">We still need: $</span><input class="numin" id="b2" inputmode="decimal" aria-label="dollars still needed"></div>
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Bram says, "We are at 60%, so we need only 60 dollars more!" What is his mistake?</div>
       <div class="choicebtns">
         <button class="choicebtn" data-v="rounded" aria-pressed="false">He rounded 60% to the nearest ten</button>
-        <button class="choicebtn" data-v="confused" aria-pressed="false">He confused the percent with a dollar amount</button>
-        <button class="choicebtn" data-v="goal" aria-pressed="false">He used the wrong goal in his math</button>
-        <button class="choicebtn" data-v="right" aria-pressed="false">Nothing — Bram is right</button></div></div></div>`;
+        <button class="choicebtn" data-v="confused" aria-pressed="false">He mixed up a percent and dollars</button>
+        <button class="choicebtn" data-v="goal" aria-pressed="false">He read the wrong percent on the sign</button>
+        <button class="choicebtn" data-v="right" aria-pressed="false">Nothing. Bram is right</button></div></div></div>`;
     let pick=null;
     body.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{body.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");pick=b.dataset.v;api.sound("blip");}));
     api.onCheck(()=>{const g=id=>parseFloat(body.querySelector(id).value);
       const a=g("#b1"),b=g("#b2");const ok1=a===900;
       body.querySelector("#b1").className="numin "+(ok1?"ok":"no");
-      if(a===324)return api.fail("Lock 1 holds. 540 × 0.6 shrinks the part even smaller — but $540 already IS the 60%. Divide to find the whole.");
-      if(!ok1)return api.fail("Lock 1 holds. $540 is 60 per hundred of the goal: whole = part ÷ percent-as-a-decimal.");
+      if(a===324)return api.fail("Lock 1 is still shut. You multiplied 540 × 0.60. But $540 is already the 60%. Divide to find the whole.");
+      if(!ok1)return api.fail("Lock 1 is still shut. $540 is the part. Divide it by 0.60 to find the whole.");
       const ok2=b===360;
       body.querySelector("#b2").className="numin "+(ok2?"ok":"no");
-      if(!ok2)return api.fail("Lock 2 holds. The thermometer is missing its last 40% — take the full goal and subtract the $540 already inside.");
+      if(!ok2)return api.fail("Lock 2 is still shut. Take the goal from Lock 1. Subtract the $540 we already have.");
       if(pick!=="confused"){
-        if(pick==="rounded")return api.fail("Lock 3 holds. Bram didn't round — he swapped UNITS. Look at what his '60' is counting.");
-        if(pick==="goal")return api.fail("Lock 3 holds. The sign's percent is honest — Bram's mistake happens AFTER he reads it, when 'percent' leaves his mouth as 'dollars.'");
-        if(pick==="right")return api.fail("Lock 3 holds. If only $60 were missing, $540 would be 90% of a $600 goal — but the sign says 60%. Pick what broke.");
-        return api.fail("Lock 3 holds. Pick the answer that names Bram's exact mix-up.");
+        if(pick==="rounded")return api.fail("Lock 3 is still shut. Bram did not round. The sign says 60%. What did he say?");
+        if(pick==="goal")return api.fail("Lock 3 is still shut. He read 60% correctly. What did he change it into?");
+        if(pick==="right")return api.fail("Lock 3 is still shut. Look at your Lock 2 answer. Do we need only $60?");
+        return api.fail("Lock 3 is still shut. Pick Bram's mistake.");
       }
-      api.pass("ALL LOCKS OPEN. Goal $900, $360 still to go — and Bram turned '60 PERCENT' into '60 DOLLARS.' A percent is never an amount until it meets its whole.");});
+      api.pass("ALL LOCKS OPEN! 540 ÷ 0.60 = $900, and 900 − 540 = $360. Bram mixed up 60% and $60. Amara writes the real goal on the sign. The people come back!");});
   }}
 };
 
@@ -692,10 +696,10 @@ const TEACHER = {
     ["6.AT.A.3c","Find the whole and the remaining part; critique percent reasoning","Boss (all three locks)"]
   ],
   answers:[
-    ["Gate 1","24% of 81 ≈ 25% of 80 = about 20 (exact 19.44). 52% of 198 ≈ half of 200 = about 100 (exact 102.96). Distractors map to the 10%, 50%, and 75% benchmarks and a doubling error."],
+    ["Gate 1","24% of 81 ≈ 25% of 80 = about 20 (exact 19.44). 52% of 198 ≈ half of 200 = about 100 (exact 102.96). The story calls the benchmark percents (10%, 25%, 50%) easy percents. Distractors map to the 10%, 50%, and 75% benchmarks and a doubling error."],
     ["Gate 2","30% of $140 = 0.30 × 140 = $42 (trap: 30 + 140 = 170 addition error). 15% of 60 = 0.15 × 60 = 9 lanterns (traps: 15 × 60 = 900 and the 90 place-value slip)."],
-    ["Gate 3","Roll: 24 ÷ 0.40 = 60 tickets. Batch: 18 ÷ 0.25 = 72 skewers. Trap: multiplying instead (24 × 0.4 = 9.6) shrinks the part instead of rebuilding the whole."],
-    ["Boss","Lock 1: goal = 540 ÷ 0.60 = $900. Lock 2: 900 − 540 = $360 (the remaining 40%). Lock 3: Bram confused the percent (60%) with a dollar amount ($60)."]
+    ["Gate 3","Tickets: 24 ÷ 0.40 = 60. Fruit sticks: 18 ÷ 0.25 = 72. Trap: multiplying instead (24 × 0.4 = 9.6) shrinks the part instead of rebuilding the whole."],
+    ["Boss","Lock 1: goal = 540 ÷ 0.60 = $900. Lock 2: 900 − 540 = $360 (the remaining 40%). Lock 3: Bram mixed up a percent (60%) and dollars ($60)."]
   ]
 };
 /* ================================================================
@@ -778,19 +782,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 
@@ -912,7 +943,7 @@ $("#hcBtn").addEventListener("click",()=>{prefs.hc=!prefs.hc;syncToggles()});
 /* ---------- teacher panel ---------- */
 function buildTeacher(){
   $("#teacherBody").innerHTML=`
-    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at six <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
+    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">SUGGESTED USE</h3>
     <p style="font:600 .88rem/1.45 'Segoe UI'">${TEACHER.suggested}</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">STANDARDS ALIGNMENT (CCSS)</h3>
@@ -1172,7 +1203,7 @@ buildBadges();syncToggles();buildProgress();
 <!-- nt-gn-teacher-gate:end -->
 <!-- gn-layer:begin (shared layer: vocabulary pop-ups, Easy read switch, formatting; vocabulary from named 4-3,4-4,4-5 — tools/inject-gn-layer.mjs) -->
 <script type="application/json" id="gn-vocab">[{"term":"estimate","termEs":"estimación","definition":"A reasoned answer that is close enough to be useful, found without exact computation.","definitionEs":"Una respuesta razonada, lo bastante cercana para ser útil, sin cálculo exacto.","visual":"8.6% of 216 ≈ 10% of 200 = 20 pounds of metal.","img":"/assets/vocab-images/estimate.svg","lesson":"4-3"},{"term":"benchmark percent","termEs":"porcentaje de referencia","definition":"A friendly percent — 1%, 10%, 25%, 50%, 75%, 100% — used as a landmark for estimating.","definitionEs":"Un porcentaje amigable — 1%, 10%, 25%, 50%, 75%, 100% — que sirve de punto de referencia.","visual":"1% · 10% · 25% · 50% · 75% · 100% — the landmarks you can find mentally.","img":"/assets/vocab-images/percent.svg","lesson":"4-3"},{"term":"compatible numbers","termEs":"números compatibles","definition":"Numbers close to the originals that are easy to compute with mentally.","definitionEs":"Números cercanos a los originales con los que es fácil calcular mentalmente.","visual":"8.6% of 216 → 10% of 220: both nudged to numbers that divide nicely.","img":"/assets/vocab-images/estimate.svg","lesson":"4-3"},{"term":"double number line","termEs":"recta numérica doble","definition":"Two parallel number lines that pair amounts with their percents at the same positions.","definitionEs":"Dos rectas paralelas que emparejan cantidades con sus porcentajes en las mismas posiciones.","visual":"0 · 25% · 50% · 75% · 100% above; 0 · 1.5 · 3 · 4.5 · 6 GB below.","img":"/assets/vocab-images/number-line.svg","lesson":"4-3"},{"term":"the whole","termEs":"el todo","definition":"The quantity that counts as 100% in a problem — and it can change between questions.","definitionEs":"La cantidad que representa el 100% en un problema, y puede cambiar entre preguntas.","visual":"“Of the USED storage” makes 4 GB the whole — not the 6 GB total.","img":"/assets/vocab-images/part-to-whole.svg","lesson":"4-3"},{"term":"Decompose","termEs":"Descomponer","definition":"Break a percent into friendly pieces that are easy to find.","definitionEs":"Separar un porcentaje en partes fáciles de calcular.","visual":"15% = 10% + 5%","img":"/assets/vocab-images/decompose.svg","lesson":"4-3"},{"term":"Percent of a Number","termEs":"Porcentaje de un número","definition":"A part of a number found by multiplying the number by the percent written as a decimal.","definitionEs":"Una parte de un número que se halla multiplicando el número por el porcentaje escrito como decimal.","visual":"25% of 80 = 0.25 × 80 = 20","role":"concept","img":"/assets/vocab-images/percent-of-a-number.svg","lesson":"4-4"},{"term":"Percent","termEs":"Porcentaje","definition":"A way to compare a number to 100, shown with the % sign.","definitionEs":"Una manera de comparar un número con 100, con el signo %.","visual":"30% means 30 out of 100","img":"/assets/vocab-images/percent.svg","lesson":"4-4"},{"term":"Base","termEs":"Base","definition":"The whole amount you start with — the number right after the word “of.”","definitionEs":"La cantidad total con la que empiezas: el número que va después de la palabra “de”.","visual":"25% of 80 → the whole is 80.","img":"/assets/vocab-images/percent-base.svg","lesson":"4-4"},{"term":"Part","termEs":"Parte","definition":"How much of the base (the whole) you get. It is your answer.","definitionEs":"Cuánto obtienes de la base (el total). Es tu respuesta.","visual":"25% of 80 = 20 → the part is 20 (20 out of the 80).","img":"/assets/vocab-images/percent-part.svg","lesson":"4-4"},{"term":"Equation","termEs":"Ecuación","definition":"A number sentence with an equal sign. The percent one is: part = percent × base.","definitionEs":"Una oración numérica con signo de igual. La de porcentaje es: parte = porcentaje × base.","visual":"part = percent × base — like 20 = 0.25 × 80.","img":"/assets/vocab-images/equation-percent-formula.svg","lesson":"4-4"},{"term":"Discount","termEs":"Descuento","definition":"Money taken off the first price to make it cheaper.","definitionEs":"Dinero que se quita del precio original para que sea más barato.","visual":"$40 shirt at 25% off: discount = $10","img":"/assets/vocab-images/discount.svg","lesson":"4-4"},{"term":"Equivalent fraction","termEs":"Fracción equivalente","definition":"A fraction with the same value written with different numbers.","definitionEs":"Una fracción con el mismo valor escrita con números diferentes.","visual":"18/24 = 75/100","img":"/assets/vocab-images/equivalent-ratio.svg","lesson":"4-4"},{"term":"Determine the Whole Given the Part and Percent","termEs":"Hallar el total dados la parte y el porcentaje","definition":"Working backwards from a part and its percent to find the whole amount it came from.","definitionEs":"Trabajar al revés a partir de una parte y su porcentaje para hallar el total del que proviene.","visual":"$42 is 60% of what? → $70","role":"concept","img":"/assets/vocab-images/percent-base.svg","lesson":"4-5"},{"term":"Whole","termEs":"Total","definition":"The full amount the percent is measured against. The whole is always 100%.","definitionEs":"La cantidad completa contra la que se mide el porcentaje. El total siempre es 100 %.","visual":"The original price is the whole = 100%","img":"/assets/vocab-images/part-to-whole.svg","lesson":"4-5"},{"term":"Inverse operation","termEs":"Operación inversa","definition":"The operation that undoes another operation.","definitionEs":"La operación que deshace otra operación.","visual":"Division undoes multiplication.","img":"/assets/vocab-images/equation.svg","lesson":"4-5"}]</script>
-<script type="application/json" id="gn-easy">{"v":1,"map":{"Lessons 4-3, 4-4 & 4-5 — estimate percents, compute them for real, then run them in reverse. Four reader gates stand between the night market and its goal.":"Lessons 4-3, 4-4 &amp; 4-5. Estimate percents. Find them for real. Then work them back. Four reader gates block the night market goal.","Previously: the hundred-bulb lantern board taught the whole market that percent means per hundred. Distortion level: still flickering near Bram's stall.":"Last time: a board of a hundred lights. It showed the whole market: percent means per hundred. The glitch still flickers near Bram's stall.","Previously, in Episode 1: Hana's lantern board turned the pier goal into one hundred glowing bulbs — and even Bram had to admit what \"per hundred\" means. Tonight the festival hits full swing.":"Last time, in Episode 1: Hana's board made the pier goal one hundred lights. Bram had to say what \"per hundred\" means. Tonight the fair is in full swing.","Halfway night! I'm running the fund tracker — every pledge gets chalked, checked, and fed to the thermometer.":"It is halfway night! I keep the fund chart. I write down each pledge. I check it. I add it to the chart.","No time to double-check anything, kids! Sales this hot check themselves!":"No time to check, kids! Hot sales check themselves!","For the record: nothing at that stall has been double-checked. Ever. Tonight we keep OUR numbers honest — fast ones first.":"Note: no one at that stall checks twice. Tonight we keep OUR numbers true. Fast ones first.","The games alley. Tokens everywhere, and a line that will not wait for long division.":"The games alley. Tokens are all over. The line will not wait for long division.","Booth rules: 24% of these 81 ring-toss tokens earn prize stamps tonight. The line wants a number NOW, not a worksheet.":"Booth rules: 24% of these 81 tokens win prize stamps. The line wants a number NOW. Not a worksheet.","So estimate it. 24% is one step from a benchmark — and benchmarks are fast.":"So estimate it. 24% is close to a benchmark. Benchmarks are fast.","Estimation protocol: trade ugly numbers for friendly neighbors. Snap the percent to a benchmark — 10%, 25%, 50% — and snap the number to one that plays nicely with it.":"Here is how to estimate. Swap hard numbers for easy ones. Change the percent to a \u003cb>benchmark\u003c/b>: 10%, 25%, 50%. Then change the number to one that fits it.","To estimate a percent of a number, round both: the percent to a friendly benchmark, the number to a neighbor it divides evenly. Close and fast beats exact and late.":"To \u003cb>estimate\u003c/b> a percent of a number, round both. Make the percent a benchmark. Make the number one that splits evenly. Close and fast beats exact and late.","Speed round, reader — two estimates, zero calculators. The line is watching.":"Speed round, reader! Two estimates. Do them in your head. The line is watching.","No calculators in the games alley. Snap each percent to a friendly benchmark, snap each number to a friendly neighbor, and pick the best estimate.":"Do it in your head. Change each percent to a benchmark. Change each number to an easy one. Then pick the best estimate.","Prize stamps — about how much is 24% of 81 tokens?":"Prize stamps. About how much is \u003cb>24% of 81\u003c/b> tokens?","Fund-table stoppers — about how much is 52% of 198 visitors?":"At the fund table. About how much is \u003cb>52% of 198\u003c/b> people?","Conceptual: estimating means trading for friendly numbers. 24% sits right next door to 25% — one quarter. 52% sits right next door to 50% — one half.":"Conceptual: to estimate, use easy numbers. 24% is right next to 25%. That is one quarter. 52% is right next to 50%. That is one half.","Procedural: a quarter of a number is the number ÷ 4, and 81 is nearly 80. Half of a number is the number ÷ 2, and 198 is nearly 200.":"Procedural: a quarter of a number is the number ÷ 4. 81 is close to 80. Half of a number is the number ÷ 2. 198 is close to 200.","Estimates got us through the rush. The ledger wants the REAL numbers — the fund can't bank an \"about.\"":"Estimates got us through the rush. Now the book wants the REAL numbers. The fund can't use an \"about.\"","Percent OF a number means multiply — after the percent puts on its decimal disguise.":"Percent OF a number means multiply. But first, make the percent a decimal.","And once a percent becomes an amount, you can finally compare it to real dollars.":"Then the percent becomes an amount. Now you can compare it to real dollars.","To find a percent of a number, rewrite the percent as a decimal (30% = 0.30), then multiply. The ÷100 hides inside the % sign.":"Want a \u003cb>percent of a number\u003c/b>? Write the percent as a decimal (30% = 0.30). Then multiply. The ÷100 hides in the % sign.","Reader — chalk the real amounts. The ledger doesn't take \"about.\"":"Reader, write the real amounts. The book does not take \"about.\"","The ledger wants exact. The Garcia pledge: 30% of $140 is paid tonight. The gift bundles: 15% of 60 lanterns are reserved. Compute both for real.":"The book wants exact numbers. The Garcia pledge: \u003cb>30% of $140\u003c/b> is paid tonight. The gift bundles: \u003cb>15% of 60 lanterns\u003c/b> are kept. Find both for real.","Conceptual: 'percent OF a number' means multiply — after the percent puts on its decimal disguise. The ÷100 hides inside the % sign.":"Conceptual: 'percent OF a number' means multiply. But first, make the percent a decimal. The ÷100 hides in the % sign.","Procedural: 30% = 0.30, so multiply 0.30 × 140 — or find 10% of 140 and triple it. 15% = 0.15, so multiply 0.15 × 60 — or take 10% of 60 plus half of that again.":"Procedural: 30% = 0.30, so multiply 0.30 × 140. Or find 10% of 140 and times it by 3. 15% = 0.15, so multiply 0.15 × 60. Or take 10% of 60. Then add half of that.","Closing-rush inventory. Two stalls, two counters — and nobody wrote down the starting totals.":"The end of the rush. Two stalls, two counts. No one wrote down the start totals.","This time we KNOW the part. The mystery is the whole — how big is the roll? How big is the batch?":"This time we KNOW the part. We need the whole. How big is the roll? How big is the batch?","Reverse protocol: whole = part ÷ percent-as-a-decimal. Dividing by a number less than one GROWS the part back into its hundred. The whole is always bigger than its part.":"Work back: \u003cb>whole = part ÷ percent-as-a-decimal\u003c/b>. You split by a number less than one. That makes the part GROW back to its hundred. The whole is bigger than its part.","The whole is the original 100%. Know a part and its percent? Divide: whole = part ÷ (percent as a decimal). Then check forward by multiplying.":"The \u003cb>whole\u003c/b> is the first 100%. Do you know a part and its percent? Divide: whole = part ÷ (percent as a decimal). Then multiply to check.","Run it backwards, reader — rebuild both wholes before the restock cart leaves.":"Work back, reader. Find both wholes before the cart leaves.","Closing-rush inventory. The booth sold 24 tickets — and that's 40% of the roll. The stand moved 18 skewers — exactly 25% of tonight's batch. Find each WHOLE.":"End of the rush. The booth sold \u003cb>24 tickets\u003c/b>. That is \u003cb>40% of the roll\u003c/b>. The stand sold \u003cb>18 skewers\u003c/b>. That is \u003cb>25% of tonight's batch\u003c/b>. Find each WHOLE.","Conceptual: this time you KNOW the part. The whole is the original 100% — so it must come out BIGGER than the part you started with.":"Conceptual: this time you KNOW the part. The whole is the first 100%. So the whole must be BIGGER than the part.","Procedural: whole = part ÷ (percent as a decimal). Tickets: 24 ÷ 0.40. Skewers: 18 ÷ 0.25. Then check forward by multiplying.":"Procedural: whole = part ÷ (percent as a decimal). Tickets: 24 ÷ 0.40. Skewers: 18 ÷ 0.25. Then multiply to check.","Late evening. The thermometer ticks past its sixtieth bulb — and Bram finds a megaphone.":"Late at night. The chart passes its sixtieth light. Then Bram finds a megaphone.","Attention, market! Sixty percent done means only SIXTY DOLLARS to go! Practically finished! Go home happy!":"Listen up, market! Sixty percent done means just SIXTY DOLLARS to go! We are done! Go home happy!","That's not how percents work — and if the crowd believes him, the pledges stop COLD.":"That is not how percents work. If the crowd believes him, the gifts stop COLD.","Distortion spike. A percent is not an amount — 60% only becomes dollars when it meets its whole. Crowd dispersal imminent. Compute fast.":"Glitch spike. A percent is not an amount. 60% turns into dollars only with its whole. The crowd is about to leave. Work fast.","Three locks before the crowd drifts: the FULL goal, what's still missing, and what exactly broke inside Bram's announcement.":"Three locks before the crowd leaves. The FULL goal. What is still missing. What went wrong in Bram's words.","The sign is honest. The megaphone isn't. Reader — take the boss.":"The sign is true. The megaphone is not. Reader, take the boss.","Boss Gate: the thermometer gives you a part ($540) and its percent (60%). Work backwards to the whole — then forwards to what's left.":"Boss Gate: the chart gives you a part ($540) and its percent (60%). Work back to the whole. Then work on to what is left.","BOSS GATE. Three locks. The thermometer knows its part — you must find the whole.":"BOSS GATE. Three locks. The chart knows its part. You must find the whole.","The pier-fund thermometer reads $540 raised — 60% of the goal. Bram's megaphone says \"60% done means only 60 dollars to go!\" — and the crowd is drifting. Three locks:":"The fund chart reads \u003cb>$540 raised — 60% of the goal\u003c/b>. Bram's megaphone says: \"60% done means only 60 dollars to go!\" The crowd leaves. Three locks:","The full goal: $540 is 60% of $":"The full goal: $540 is 60% of $","Bram claims \"60% done means only 60 dollars to go!\" What's his error?":"Bram says this: \"60% done means only 60 dollars to go!\" What is wrong?","Conceptual: $540 is the PART and 60% is its percent. The goal is the WHOLE — work backwards to find it, then see what's left to raise.":"Conceptual: $540 is the PART. 60% is its percent. The goal is the WHOLE. Work back to find it. Then see what is left to raise.","Procedural: Lock 1: goal = 540 ÷ 0.60. Lock 2: still needed = goal − 540 — that's the remaining 40% of the goal.":"Procedural: Lock 1: goal = 540 ÷ 0.60. Lock 2: still needed = goal − 540. That is the last 40% of the goal.","Nine hundred. Chalked, checked, and TRUE. The crowd's back — and Bram is holding the megaphone upside down in shame.":"Nine hundred. Checked and TRUE. The crowd is back. Bram holds his megaphone upside down. He is ashamed.","Fine. FINE. Three hundred sixty to go. I'll… double-check the megaphone next time.":"Fine. FINE. Three hundred sixty to go. Next time I will check the megaphone.","One night was never the whole story. To be continued…":"One night was not the whole story. More to come…","Estimate it.Snap the percent to a benchmark (10%, 25%, 50%) and the number to a friendly neighbor. Close and fast beats exact and late.":"\u003cb>Estimate it.\u003c/b>\u003cspan>Change the percent to a benchmark (10%, 25%, 50%). Change the number to an easy one. Close and fast beats exact and late.\u003c/span>","Compute it.Percent OF a number = decimal × number. The ÷100 hides inside the % sign — 30% is 0.30, never a plain 30.":"\u003cb>Compute it.\u003c/b>\u003cspan>Percent OF a number = decimal × number. The ÷100 hides in the % sign. 30% is 0.30. It is never just 30.\u003c/span>","Reverse it.Know a part and its percent? whole = part ÷ (percent as a decimal). The whole always comes out bigger than its part.":"\u003cb>Reverse it.\u003c/b>\u003cspan>Do you know a part and its percent? whole = part ÷ (percent as a decimal). The whole is bigger than its part.\u003c/span>","The megaphone trap.A percent is not an amount. \"60%\" only becomes dollars when it meets its whole — and the whole was $900, not $600.":"\u003cb>The megaphone trap.\u003c/b>\u003cspan>A percent is not an amount. \"60%\" turns into dollars only with its whole. The whole was $900. It was not $600.\u003c/span>","\"A percent without its whole is a rumor. Find the whole, and the rumor becomes arithmetic.\" — A.V.":"\"A percent with no whole is just talk. Find the whole. Then the talk becomes math.\" — A.V.","completed Unit 4 · Episode 2: Find the Whole and proved mastery over estimating percents, finding the percent of a number, and finding the whole from a part and its percent.":"did \u003cb>Unit 4 · Episode 2: Find the Whole\u003c/b>. You can estimate percents. You can find the percent of a number. You know a part and its percent. You can find the whole.","The full story — Vol. 4: The Hundred Market — is glowing at the market gate.":"The full story, Vol. 4: The Hundred Market, waits at the market gate.","Different booth: about how much is 26% of 121 tokens?":"\u003cspan>New booth: about how much is 26% of 121 tokens?\u003c/span>","Snap to benchmarks: 26% ≈ 25% — one quarter — and 121 ≈ 120.":"\u003cspan>Change to benchmarks. 26% ≈ 25%, one quarter. And 121 ≈ 120.\u003c/span>","One quarter of 120 = 30. So 26% of 121 is about 30. Fast, friendly, close enough for a festival line.":"\u003cspan>One quarter of 120 = 30. So 26% of 121 is about 30. Fast and close enough.\u003c/span>","Your turn — same idea, different numbers:":"Your turn. Same idea, new numbers:","Different tag: 20% of a $35 crate goes to the fund.":"\u003cspan>New tag: 20% of a $35 crate goes to the fund.\u003c/span>","Decimal disguise first: 20% = 0.20. 'Of' means multiply: 0.20 × 35.":"\u003cspan>First, make the decimal: 20% = 0.20. 'Of' means multiply: 0.20 × 35.\u003c/span>","0.20 × 35 = 7 — so $7 to the fund. Decimal first, multiply second, every time.":"\u003cspan>0.20 × 35 = 7. So $7 goes to the fund. Decimal first. Then multiply. Every time.\u003c/span>","Different stand: 21 cocoa cups is 30% of the night's supply.":"\u003cspan>New stand: 21 cups is 30% of the night's supply.\u003c/span>","Reverse gear: whole = part ÷ percent-as-decimal = 21 ÷ 0.30.":"\u003cspan>Work back: whole = part ÷ percent-as-decimal = 21 ÷ 0.30.\u003c/span>","21 ÷ 0.30 = 70 cups in the full supply. Check forward: 0.30 × 70 = 21 ✓.":"\u003cspan>21 ÷ 0.30 = 70 cups in the full supply. Multiply to check: 0.30 × 70 = 21 ✓.\u003c/span>","Different fund: $210 raised is 70% of a smaller goal.":"\u003cspan>New fund: $210 raised is 70% of a smaller goal.\u003c/span>","Still needed = 300 − 210 = $90 — which is exactly the leftover 30%. Part ÷ percent, then subtract.":"\u003cspan>Still needed = 300 − 210 = $90. That is the 30% left over. Part ÷ percent. Then subtract.\u003c/span>","If $80 raised is 40% of a goal, what is the goal?":"$80 raised is 40% of a goal. What is the goal?","Pick one estimate for EACH question, then check.":"Pick one estimate for EACH question. Then check.","About 8 is the 10% benchmark of 81 — but 24% is far closer to the QUARTER benchmark.":"About 8 is the 10% benchmark of 81. But 24% is near a QUARTER.","About 40 is HALF of 81 — the 50% benchmark. 24% is a much thinner slice.":"About 40 is HALF of 81. That is the 50% benchmark. 24% is a much smaller part.","About 60 is three quarters of 81 — way past 24%. Snap 24% to its nearest benchmark first.":"About 60 is three quarters of 81. That is way past 24%. First round 24% to a benchmark.","About 10 of 198 is the 5% neighborhood. 52% is just past HALF — think bigger.":"About 10 of 198 is close to 5%. 52% is just past HALF. Think bigger.","About 150 is three quarters of 198. 52% barely clears half — think smaller.":"About 150 is three quarters of 198. 52% is just over half. Think smaller.","About 400 is DOUBLE 198 — a percent under 100 can never grow the number.":"About 400 is DOUBLE 198. A percent under 100 can not make it grow.","24% of 81 ≈ a quarter of 80 = about 20. 52% of 198 ≈ half of 200 = about 100. The line moves!":"24% of 81 ≈ a quarter of 80 = about 20. 52% of 198 ≈ half of 200 = about 100. The line moves!","$42 tonight and 9 bundle lanterns — chalked in ink. Exactly 30 per hundred, exactly 15 per hundred.":"$42 tonight and 9 bundle lanterns. Written in ink. Just 30 per hundred. Just 15 per hundred.","170 is 30 + 140 — that ADDS the percent like it's dollars. 'Percent of' multiplies: 30% is 0.30 of the price.":"170 is 30 + 140. That ADDS the percent as if it were dollars. 'Percent of' means multiply. 30% is 0.30 of the price.","4200 is 30 × 140 — but 30% isn't a plain 30. A percent hides a ÷100: use 0.30.":"4200 is 30 × 140. But 30% is not just 30. A percent hides a ÷100. Use 0.30.","900 is 15 × 60 — that treats 15% like a plain 15. Slide the decimal: 15% = 0.15 before you multiply.":"900 is 15 × 60. That treats 15% as just 15. Move the decimal point. 15% = 0.15. Then multiply.","So close — check the decimal point. 15% = 0.15, and 0.15 × 60 must land far below 60.":"So close! Check the decimal point. 15% = 0.15. And 0.15 × 60 must be far below 60.","The pledge first: turn 30% into a decimal, then multiply by 140. The answer is a slice of 140, not more.":"Do the pledge first. Turn 30% into a decimal. Then multiply by 140. The answer is a part of 140. It is not more.","Now the lanterns: 15% = 0.15. Multiply by 60 — the reserved pile is a small slice of the crate.":"Now the lanterns: 15% = 0.15. Multiply by 60. It is a small part of the crate.","A roll of 60 and a batch of 72 — both wholes bigger than their parts, both checked forward. Inventory: honest.":"A roll of 60 and a batch of 72. Both wholes are bigger than their parts. Both checked. The count is true.","24 × 0.40 = 9.6 — but the part should be SMALLER than the whole — did you shrink it instead? DIVIDE to grow 24 back into its 100%.":"24 × 0.40 = 9.6. But the part should be SMALLER than the whole. Did you shrink it? DIVIDE to grow 24 back to its 100%.","18 × 0.25 = 4.5 — but the part should be SMALLER than the whole — did you shrink it instead? DIVIDE 18 by the percent to rebuild the batch.":"18 × 0.25 = 4.5. But the part should be SMALLER than the whole. Did you shrink it? DIVIDE 18 by the percent to find the batch.","Tickets: 24 is only 40 per hundred of the roll. Divide the part by 0.40 — the roll must be bigger than 24.":"Tickets: 24 is just 40 per hundred of the roll. Divide the part by 0.40. The roll must be bigger than 24.","Skewers: 18 is one quarter of the batch. What number has 18 as its quarter?":"Skewers: 18 is one quarter of the batch. 18 is a quarter of what number?","Lock 1 holds. 540 × 0.6 shrinks the part even smaller — but $540 already IS the 60%. Divide to find the whole.":"Lock 1 holds. 540 × 0.6 makes the part even smaller. But $540 IS the 60%. Divide to find the whole.","Lock 1 holds. $540 is 60 per hundred of the goal: whole = part ÷ percent-as-a-decimal.":"Lock 1 holds. $540 is 60 per hundred of the goal. whole = part ÷ percent-as-a-decimal.","Lock 2 holds. The thermometer is missing its last 40% — take the full goal and subtract the $540 already inside.":"Lock 2 holds. The chart is missing its last 40%. Take the full goal. Subtract the $540 already in it.","Lock 3 holds. Bram didn't round — he swapped UNITS. Look at what his '60' is counting.":"Lock 3 holds. Bram did not round. He mixed up UNITS. Look at what his '60' counts.","Lock 3 holds. The sign's percent is honest — Bram's mistake happens AFTER he reads it, when 'percent' leaves his mouth as 'dollars.'":"Lock 3 holds. The sign's percent is true. Bram's mistake comes AFTER he reads it. He says 'dollars' when he means 'percent.'","Lock 3 holds. If only $60 were missing, $540 would be 90% of a $600 goal — but the sign says 60%. Pick what broke.":"Lock 3 holds. Say only $60 were missing. Then $540 would be 90% of a $600 goal. But the sign says 60%. Pick what went wrong.","Lock 3 holds. Pick the answer that names Bram's exact mix-up.":"Lock 3 holds. Pick the answer that names Bram's mix-up.","ALL LOCKS OPEN. Goal $900, $360 still to go — and Bram turned '60 PERCENT' into '60 DOLLARS.' A percent is never an amount until it meets its whole.":"ALL LOCKS OPEN. Goal $900. $360 still to go. Bram turned '60 PERCENT' into '60 DOLLARS'. A percent is not an amount. It needs its whole.","Yes! Now head back and open that gate.":"Yes! Now go back and open that gate.","Walk the steps above again — you've got this.":"Go over the steps above again. You can do this."}}</script>
+<script type="application/json" id="gn-easy">{"v":1,"map":{"Market night number two! Our pier still needs lights and safe rails. If we get the money tonight, the pier opens.":"It's market night number two! Our pier still needs lights and safe rails. If we get the money tonight, it opens.","If not, it stays locked all summer. One more problem! Rain washed the goal off our sign. We can see the percent, but not how many dollars we need.":"If not, it stays locked all summer. One more problem! Rain washed the goal off our sign. We see the percent. We can't see how many dollars we need.","I check every dollar. Then the thermometer goes up. At 100%, the pier opens!":"I check every dollar. Then the thermometer goes up. At 100%, the pier opens!","It's true. He never checks. Yesterday he sold me one sock. We will check OUR numbers, thank you.":"It's true. He never checks. Yesterday he sold me one sock. We will check OUR numbers.","The games are full, and the line is very long. If people wait too long, they will leave.":"The games are full. The line is very long. If people wait too long, they will go.","I have 81 game tokens. 24% of them win a prize. About how many prizes do I need? Quick!":"I have 81 game tokens. 24% of them win a prize. About how many prizes is that? Quick!","To estimate, change hard numbers to easy numbers close by. The easy percents are 10%, 25%, and 50%.":"To \u003cb>estimate\u003c/b>, do not use hard numbers. Use easy numbers close by. The easy percents are 10%, 25%, and 50%.","10% is one tenth, so divide by 10. 25% is one fourth, so divide by 4. 50% is one half, so divide by 2.":"10% is one tenth. Divide by 10. 25% is one fourth. Divide by 4. 50% is one half. Divide by 2.","Hana tries 11% of 52. That is close to 10% of 50. 50 ÷ 10 = 5. So 11% of 52 is about 5.":"Hana tries 11% of 52. It is close to 10% of 50. 50 ÷ 10 = 5. So 11% of 52 is about 5.","Help me, reader! Two quick estimates. No calculator. Everyone in this line is looking at me!":"Help me, reader! Two quick estimates. No calculator. All these people are looking at me!","The line is long, and there is no calculator. Use easy numbers close to the real ones. Pick the best estimate for each question.":"The line is long. There is no calculator. Use easy numbers close to the real ones. Pick the best estimate for each question.","Think: 24% is very close to an easy percent. Which one? 52% is close to a different easy percent.":"Think: 24% is very close to an easy percent. Which one? 52% is close to another easy percent.","Try: Change 81 and 198 to easy numbers close by. For 25%, divide by 4. For 50%, divide by 2.":"Try: Change 81 and 198 to easy numbers. For 25%, divide by 4. For 50%, divide by 2.","25% is one fourth. 120 ÷ 4 = 30. So 26% of 121 is about 30.":"25% is one fourth. 120 ÷ 4 = 30. 26% of 121 is about 30.","8 is about 10% of 81. But 24% is much more than 10%. Which easy percent is closer to 24%?":"8 is about 10% of 81. 24% is a lot more than 10%. Which easy percent is closer to 24%?","40 is about half of 81. That is 50%. 24% is much less than half.":"40 is about half of 81. Half is 50%. 24% is much less than half.","150 is about 75% of 198. But 52% is only a little more than half.":"150 is about 75% of 198. But 52% is just a little more than half.","Yes! 24% of 81 is about 80 ÷ 4 = 20. 52% of 198 is about 200 ÷ 2 = 100. The line moves, and nobody leaves!":"Yes! 24% of 81 is about 80 ÷ 4 = 20. 52% of 198 is about 200 ÷ 2 = 100. The line moves. Nobody goes home!","An estimate was fine for the line. But this is real money. Now we need exact numbers.":"An estimate was okay for the line. But this is real money. We need exact numbers.","To find a percent OF a number, multiply! But first, change the percent to a decimal.":"To find a percent OF a number, multiply! First, change the percent to a decimal.","30% is 30 out of 100, so it is 0.30. Do not multiply by 30! That makes a very rich pier.":"30% is 30 out of 100. So it is 0.30. Do not multiply by 30! The pier would be too rich.","To find a percent of a number, change the percent to a decimal. Then multiply.":"Do you want a \u003cb>percent of a number\u003c/b>? Change the percent to a decimal. Then multiply.","Your turn, reader! I need two exact numbers. If one is wrong, our total is wrong too.":"Your turn, reader! I need two exact numbers. If one is wrong, our total is wrong.","The Garcia family promised $140. They pay 30% of it tonight. We also have 60 lanterns, and 15% of them are gifts. Find both exact numbers.":"The Garcia family said they will give \u003cb>$140\u003c/b>. They pay \u003cb>30%\u003c/b> of it tonight. We have \u003cb>60 lanterns\u003c/b>. \u003cb>15%\u003c/b> of them are gifts. Find both numbers.","Think: 30% means 30 out of every 100. Is 30% of $140 more than half of $140 or less than half?":"Think: 30% means 30 out of every 100. Is 30% of $140 more than half of $140? Or less?","Try: Change each percent to a decimal. 30% = 0.30 and 15% = 0.15. Then multiply by the whole amount.":"Try: Change each percent to a decimal. 30% = 0.30 and 15% = 0.15. Multiply by the whole amount.","A box of toys costs $35. 20% of the money goes to the pier. How much is that?":"A toy box costs $35. 20% of the money goes to the pier. How much is it?","You added 30 + 140. But 30% is not $30. Change 30% to 0.30. Then multiply.":"You added 30 + 140. But 30% is not $30. Use 0.30 for 30%. Then multiply.","Check the decimal point. We have only 60 lanterns, so 90 can't be gifts!":"Check the decimal point. We have just 60 lanterns. 90 can't be gifts!","Not yet. Look at the $140 first. Change 30% to a decimal. Then multiply by 140.":"Not yet. Do the $140 first. Change 30% to a decimal. Then multiply by 140.","The money is right! Now change 15% to a decimal. Then multiply by 60.":"The money is right! Now change 15% to a decimal. Multiply by 60.","Yes! 0.30 × 140 = $42, and 0.15 × 60 = 9 lanterns. Every number is right. The thermometer goes up!":"Yes! 0.30 × 140 = $42, and 0.15 × 60 = 9 lanterns. You got both! The thermometer goes up!","Two stalls need more things to sell. But nobody wrote down how many they had at the start!":"Two stalls need more to sell. But nobody wrote down how many they had first!","We know the part they sold. We don't know the whole. How many were there at the start?":"We know the \u003cb>part\u003c/b> they sold. We don't know the \u003cb>whole\u003c/b>. How many did they have first?","Work backward! Whole = part ÷ percent as a decimal. I can walk backward too. Watch! Ow. That was a wall.":"Work backward! \u003cb>Whole = part ÷ percent as a decimal\u003c/b>. I can walk backward too. Look! Ow. I hit a wall.","The whole is all of it, or 100%. When the percent is less than 100%, the whole is bigger than the part.":"The \u003cb>whole\u003c/b> is all of it, or 100%. Is the percent less than 100%? Then the whole is bigger than the part.","This cart is going to get more, reader! Find both wholes, or two stalls will have to close.":"This cart will go and get more, reader! Find both wholes. If not, two stalls must close.","One stall sold 24 tickets. That is 40% of all its tickets. The other stall sold 18 fruit sticks. That is 25% of all its fruit sticks. Find each WHOLE.":"One stall sold \u003cb>24 tickets\u003c/b>. That is \u003cb>40% of all its tickets\u003c/b>. One stall sold \u003cb>18 fruit sticks\u003c/b>. That is \u003cb>25% of all its fruit sticks\u003c/b>. Find each WHOLE.","Think: You know the part. The percent is less than 100%. So is the whole bigger or smaller than the part?":"Think: You know the part. The percent is less than 100%. Is the whole bigger than the part? Or smaller?","21 cups of cocoa are 30% of all the cups. How many cups are there in all?":"21 cups of cocoa are 30% of all the cups. How many cups are there?","Whole = part ÷ percent as a decimal. 30% = 0.30, so we do 21 ÷ 0.30.":"Whole = part ÷ percent as a decimal. 30% = 0.30. So we do 21 ÷ 0.30.","You multiplied 24 × 0.40. That made 24 smaller. The whole must be bigger than 24. Divide!":"You did 24 × 0.40. That made 24 smaller. The whole must be bigger than 24. Divide!","You multiplied 18 × 0.25. That made 18 smaller. The whole must be bigger than 18. Divide!":"You did 18 × 0.25. That made 18 smaller. The whole must be bigger than 18. Divide!","Not yet. The 24 tickets are only 40% of the whole. Divide 24 by 0.40.":"Not yet. 24 tickets are just 40% of the whole. Divide 24 by 0.40.","Yes! 24 ÷ 0.40 = 60 tickets, and 18 ÷ 0.25 = 72 fruit sticks. The cart brings more. Both stalls stay open!":"Yes! 24 ÷ 0.40 = 60 tickets, and 18 ÷ 0.25 = 72 fruit sticks. The cart brings more. Both stalls can stay open!","Listen, everyone! We are at 60%! So we need only SIXTY DOLLARS more! Go home! No need to check!":"Listen! We are at 60%! We need just SIXTY DOLLARS more! Go home! No need to check!","That can't be right! Oh no. People are leaving!":"That can't be right! Oh no. People are going home!","Alert! Nobody is giving money now! Is Bram right? We must find the real goal!":"Oh no! People stopped giving money! Is Bram right? We must find the real goal!","Find the goal, reader. Then I can tell Bram to check his numbers. I have waited all night for this.":"Find the goal, reader. Then I can tell Bram to check his numbers. I waited all night for this.","Boss Gate: $540 is the part. It is 60% of the goal. Find the whole goal. Then find how much we still need.":"Boss Gate: $540 is the part. It is 60% of the goal. Find the whole goal. Then find how much more we need.","BOSS GATE! It has three locks. We know the part. Find the whole, and the people will come back!":"BOSS GATE! It has three locks. We know the part. Find the whole. Then people will come back!","We have $540. That is 60% of the goal. Bram says we need only $60 more, so people are going home. Open three locks to bring them back.":"We have \u003cb>$540\u003c/b>. That is \u003cb>60% of the goal\u003c/b>. Bram says we need just $60 more. So people are going home. Open three locks. Bring them back.","Think: Is $540 the part or the whole? It is only 60%. So is the goal more than $540 or less than $540?":"Think: Is $540 the part or the whole? It is just 60%. Is the goal more than $540? Or less than $540?","Try: Lock 1: divide the part by the percent. Write 60% as 0.60. Lock 2: subtract $540 from the goal. Lock 3: what does the 60 in 60% count?":"Try: Lock 1: divide the part by the percent. Write 60% as 0.60. Lock 2: take $540 away from the goal. Lock 3: what does the 60 in 60% count?","Here is a smaller goal. $210 is 70% of the goal. What is the goal?":"This goal is smaller. $210 is 70% of the goal. What is the goal?","Still needed: 300 − 210 = $90. That is the other 30% of the goal.":"Still needed: 300 − 210 = $90. It is the other 30% of the goal.","Lock 1 is still shut. You multiplied 540 × 0.60. But $540 is already the 60%. Divide to find the whole.":"Lock 1 is shut. You did 540 × 0.60. But $540 is already the 60%. Divide to find the whole.","Lock 1 is still shut. $540 is the part. Divide it by 0.60 to find the whole.":"Lock 1 is shut. $540 is the part. Divide it by 0.60 to get the whole.","Lock 2 is still shut. Take the goal from Lock 1. Subtract the $540 we already have.":"Lock 2 is shut. Take the goal from Lock 1. Take away the $540 we have.","Lock 3 is still shut. Bram did not round. The sign says 60%. What did he say?":"Lock 3 is shut. Bram did not round. The sign says 60%. What did he say?","Lock 3 is still shut. He read 60% correctly. What did he change it into?":"Lock 3 is shut. He read 60% right. What did he change it to?","ALL LOCKS OPEN! 540 ÷ 0.60 = $900, and 900 − 540 = $360. Bram mixed up 60% and $60. Amara writes the real goal on the sign. The people come back!":"ALL LOCKS OPEN! 540 ÷ 0.60 = $900, and 900 − 540 = $360. Bram mixed up 60% and $60. Amara writes the real goal on the sign. People come back!","People came back and gave the last $360! 540 + 360 = 900. That's 100% of our goal!":"People came back! They gave the last $360! 540 + 360 = 900. That's 100% of our goal!","At the very end, we really did need only $60. So I gave it. And I checked! Twice!":"At the end, we really did need just $60. So I gave it. And I checked! Two times!","Bram checked his numbers! I must sit down. I do not have legs, but I must sit down.":"Bram checked his numbers! I must sit down. I have no legs, but I must sit down.","Percent of a number.Change the percent to a decimal. Then multiply. 30% of 140 is 0.30 × 140 = 42.":"\u003cb>Percent of a number.\u003c/b>\u003cspan>Make the percent a decimal. Then multiply. 30% of 140 is 0.30 × 140 = 42.\u003c/span>","Find the whole.Whole = part ÷ percent as a decimal. When the percent is less than 100%, the whole is bigger than the part.":"\u003cb>Find the whole.\u003c/b>\u003cspan>Whole = part ÷ percent as a decimal. If the percent is less than 100%, the whole is bigger than the part.\u003c/span>"}}</script>
 <script src="/graphic-novels/_shared/gn-layer.js" defer></script>
 <!-- gn-layer:end -->
 </body>

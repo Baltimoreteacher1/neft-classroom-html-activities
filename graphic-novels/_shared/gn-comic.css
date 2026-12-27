@@ -72,6 +72,10 @@
      container edge, not span 1, so `1 / 1` alone would size overlays against the whole panel */
   grid-area: 1 / 1 / 2 / 2;
 }
+/* the board is a share of the art, so it must not grow when the balloons stack under it */
+.gn-panel > .gn-board:has(> .gn-key) {
+  grid-area: 1 / 1 / 2 / 2;
+}
 .gn-panel.gn-stack > .balloon {
   grid-area: auto;
 }
@@ -259,6 +263,12 @@
   overflow: hidden;
   pointer-events: none;
 }
+/* fitSigns() sets a size and measures it at once. The books' reduced-motion rule gives everything a 1ms
+   transition, so the letters would still measure at their old size and the text would be cut off. */
+.gn-board:has(> .gn-key),
+.gn-board:has(> .gn-key) * {
+  transition: none !important; /* !important (documented: beats the reduced-motion rule's own !important) */
+}
 .gn-comic .gn-sign.is-set,
 .gnc .gn-sign.is-set,
 .gn-comic .gn-sign.is-plaque,
@@ -335,6 +345,10 @@
     padding: 8px 10px;
     background: #10243a;
     border-top: 2.5px solid #0b0f14;
+  }
+  /* a sign the reader needs fills its strip; the plaque's 48% cap is for signs on the art */
+  .gn-comic .gn-panel > .gn-sign.gn-key.gn-flow {
+    max-width: none !important; /* !important (documented: beats the plaque's inline max-width) */
   }
   /* off the drawn brass plate the sign sits on the navy strip: brass-light text, not the plate's dark ink */
   .gn-panel > .gn-sign.gn-plate.gn-flow {

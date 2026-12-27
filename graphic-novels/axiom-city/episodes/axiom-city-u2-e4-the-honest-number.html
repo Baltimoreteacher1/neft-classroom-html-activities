@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -353,13 +354,13 @@ body.reduced #turnSheet{display:none!important}
 const VOLUME = {
   num: 204, slug: "u2e4", title: "The Honest Number", unit: "Unit 2 · Episode 4 · Lessons 2-9 & 2-10",
   accent: "#3D74A8",
-  nextTeaser: "VOL. 3 — FULL VELOCITY"
+  nextTeaser: "VOL. 3: FULL VELOCITY"
 };
 
 const BADGES = [
-  {id:"g1", icon:"#sig-mad",  label:"Deviation Detective — MAD"},
-  {id:"g2", icon:"#sig-pick", label:"Measure Picker — Choosing Measures"},
-  {id:"boss",icon:"#sig-boss",label:"The Honest Number — Boss Gate"}
+  {id:"g1", icon:"#sig-mad",  label:"Steady or Not: MAD"},
+  {id:"g2", icon:"#sig-pick", label:"Best Pick: Choosing Measures"},
+  {id:"boss",icon:"#sig-boss",label:"The Honest Number: Boss Gate"}
 ];
 
 /* Comic pages: each story page is a .gn-comic grid of illustrated panels. ART(id) (injected above by
@@ -382,13 +383,13 @@ const PAGES = [
 { ch:"Axiom City · Unit Two Finale", html:`
   <div style="text-align:center;margin-top:10px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">THE HONEST <em>NUMBER</em></h2>
-  <div class="caption" style="display:inline-block">Unit 2 · Episode 4 — the permit hearing. Three reader gates stand between Rosa and her stall. Solve the math to move the story.</div></div>
+  <div class="caption" style="display:inline-block">Unit 2 · Episode 4: the big meeting. Rosa could lose her churro stall today. Solve three gates to save it!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p1-street")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:48%"><span class="who">VEX</span>Final distortion reading: City Hall, twelve o'clock. Reader — suit up.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:48%"><span class="who">VEX</span>Today is the big day, reader! City Hall will decide if Rosa can keep her churro stall.</div>
     </div>
     <div class="panel gn-panel">${ART("p1-ledger")}
-      <div class="caption loc">Previously, in Episode 3: Pimm's per-day ledger didn't divide right. The crew re-ran every division — decimal points and all — and the festival's fair shares were restored. One fight left: Rosa's permit hearing.</div>
+      <div class="caption loc">Rosa needs a permit. A permit is a paper that lets her sell food here. If City Hall says no, her stall closes forever.</div>
     </div>
   </div>`},
 
@@ -397,17 +398,17 @@ const PAGES = [
   <div class="kicker">Unit 2 · Episode 4</div><h2 class="splashtitle">ONE GIANT <em>NUMBER</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p2-hall")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:14%">CITY HALL</div>
-      <div class="gn-sign" data-gn-skip style="left:84%;top:44%;color:#E2674A">EXHIBIT A<br><span style="color:#17324D;font-size:1.4em">150!</span></div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:14%">CITY HALL</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:84%;top:44%;color:#E2674A">WOW!<br><span style="color:#17324D;font-size:1.4em">150!</span></div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p2-rosa")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROSA</span>The hearing is today. If the council says no, my stall is gone for good.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROSA</span>Mr. Pimm wants to give my spot to the Pretzel Palace. What if City Hall says yes?</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p2-maya")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MAYA</span>They won't say no. This time we bring the <b>whole</b> truth — not just one number.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MAYA</span>We won't let that happen! He has one big number. We have the <b>whole</b> story.</div>
     </div>
     <div class="panel gn-panel">${ART("p2-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:58%"><span class="who">VEX</span>Update: Clerk Pimm hired a lawyer. Scans show his briefcase contains exactly one number. It is very large, and it is from parade day.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:58%"><span class="who">VEX</span>Pimm sent a lawyer to speak for him. I looked inside his bag. There is only one number in it: 150!</div>
     </div>
   </div>`},
 
@@ -415,85 +416,90 @@ const PAGES = [
 { ch:"Episode 4 · The Steady Week", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p3-stall")}
-      <div class="caption loc">Rosa's stall, one hour before the hearing. The logbook smells like cinnamon. Again.</div>
-      <div class="gn-sign" data-gn-skip style="left:50%;top:70%;width:36%;color:#17324D"><span style="color:#3D74A8">ROSA'S LOGBOOK</span><br>Mon 10 · Tue 12 · Wed 14<br>Thu 16 · Fri 18<br><i style="font-size:.8em;color:#5a4a22">trays of churros, last five days</i></div>
-      <div class="balloon" style="bottom:8px;left:6px;max-width:40%"><span class="who">ROSA</span>My last five days — no parades, no tricks. Just steady work.</div>
+      <div class="caption loc">Rosa writes down every tray she sells. Her notebook smells like churros.</div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:50%;top:70%;width:36%;color:#17324D"><span style="color:#3D74A8">ROSA'S NOTEBOOK</span><br>Mon 10 · Tue 12 · Wed 14<br>Thu 16 · Fri 18<br><i style="font-size:.8em;color:#5a4a22">trays of churros, last five days</i></div>
+      <div class="balloon" style="bottom:8px;left:6px;max-width:40%"><span class="who">ROSA</span>Here are my last five days. There was no parade. It was just normal work.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p3-theo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>Steady is <i>provable</i>. Mean first: add the days, share the total equally. Then measure the wobble.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>Are your days close together or far apart? First, find the <b>mean</b>. Add the days. Share the total equally.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p3-vex")}
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>The wobble has a name: <b>mean absolute deviation</b>. MAD = the average distance between each data point and the mean. Small MAD: calm data. Large MAD: rollercoaster.</div>
+      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>Next, find how far each day is from the mean. The average distance is the <b>mean absolute deviation</b>, or <b>MAD</b>.</div>
     </div>
-    <div class="caption">A <b>deviation</b> is a distance from the mean — always positive. Average the distances and you get the MAD.</div>
+    <div class="caption">A <b>deviation</b> is how far a number is from the mean. A small MAD means the numbers stay close together.</div>
+    <div class="caption">Theo tries a small one: 2, 4, 6, 8. The total is 20. The mean is 20 ÷ 4 = 5.</div>
+    <div class="caption">The distances from 5 are 3, 1, 1, 3. The total is 8. The MAD is 8 ÷ 4 = 2.</div>
   </div>`},
 
 /* ---- p4: GATE 1 (MAD) ---- */
 { ch:"Episode 4 · Reader Gate", gate:"g1", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p4-theo")}
-      <div class="balloon" style="top:6px;right:6px;max-width:50%;--tx:10px"><span class="who">THEO</span>Reader — you run the consistency check. Mean first, then MAD.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:50%;--tx:10px"><span class="who">THEO</span>Your turn, reader! How steady is Rosa? Find the mean first. Then find the MAD.</div>
     </div>
   </div>`},
 
 /* ---- p5: scene — choosing measures modeled ---- */
 { ch:"Episode 4 · Which Number Do You Trust?", html:`
-  <div class="kicker">The Crew Preps Its Case</div><h2 class="splashtitle">WHICH NUMBER DO YOU <em>TRUST?</em></h2>
+  <div class="kicker">The Crew Gets Ready</div><h2 class="splashtitle">WHICH NUMBER DO YOU <em>TRUST?</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p5-chart")}
-      <div class="gn-sign" data-gn-skip style="left:36%;top:10%;color:#E2674A">PARADE</div>
-      <div class="balloon" style="bottom:12px;left:8px;max-width:48%"><span class="who">MAYA</span>There's the lawyer's whole case: one parade-day tower. An <b>outlier</b> — a value far from all the rest.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:36%;top:10%;color:#E2674A">PARADE</div>
+      <div class="balloon" style="bottom:12px;left:8px;max-width:48%"><span class="who">MAYA</span>This is the Pretzel Palace. Four normal days and one parade day! The giant number is an <b>outlier</b>, far from the rest.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-dev")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">DEV</span>Boss has one attack. We dodge, then counter with consistency.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">DEV</span>On parade day, EVERYONE buys snacks. My grandma ate nine pretzels! That is not a normal day.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-theo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>Rule of evidence: an outlier drags the <b>mean</b> toward itself, and stretches the <b>range</b> end to end. The <b>median</b> and the <b>IQR</b> only listen to the middle of the line-up — they don't flinch.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>One outlier pulls the <b>mean</b> up. It makes the <b>range</b> huge. The <b>median</b> and the <b>IQR</b> look at the middle.</div>
     </div>
-    <div class="caption">Choosing a measure is a math decision: match the measure to the data's <b>shape</b>. Skewed data or outliers? Reach for middle-based measures.</div>
+    <div class="caption">Dev tries five days: 5, 10, 15, 20, 150. The total is 200. The mean is 200 ÷ 5 = 40.</div>
+    <div class="caption">But four of the days were 20 or less! The median is 15. That is closer to a normal day.</div>
+    <div class="caption">The IQR is the spread of the middle half of the data. In a long list, one giant number hardly changes it.</div>
+    <div class="caption">This data is <b>skewed</b>. Most of it sits on one side, with a tail on the other. Pick measures that one giant number hardly changes.</div>
   </div>`},
 
 /* ---- p6: GATE 2 (choosing measures) ---- */
 { ch:"Episode 4 · Reader Gate", gate:"g2", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p6-maya")}
-      <div class="balloon" style="top:6px;right:6px;max-width:66%;--tx:10px"><span class="who">MAYA</span>Pick our weapons, reader. One measure of center, one of spread.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:66%;--tx:10px"><span class="who">MAYA</span>City Hall has a long list of festival days. One is the giant parade day. Which measures tell the truth?</div>
     </div>
   </div>`},
 
 /* ---- p7: scene — war room rehearsal ---- */
-{ ch:"Episode 4 · The War Room", html:`
+{ ch:"Episode 4 · One Last Trick", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p7-library")}
-      <div class="caption loc">Vexhall Library, back table. Ms. Ortiz pretends not to listen. She is absolutely listening.</div>
+      <div class="caption loc">The crew makes charts at the library. The big meeting is next.</div>
       <div class="sfx" style="top:52px;right:14px">SCRITCH!</div>
-      <div class="gn-sign" data-gn-skip style="left:50%;top:40%">STEADY</div>
-      <div class="balloon" style="bottom:8px;left:8px;max-width:46%"><span class="who">ZARA</span>Chart boards: built. Could I build a churro-scented courtroom display? Yes. Did Maya let me? No.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:40%">STEADY</div>
+      <div class="balloon" style="bottom:8px;left:8px;max-width:46%"><span class="who">ZARA</span>My charts are done! I wanted to make one that smells like churros. Maya said no.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p7-maya")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MAYA</span>Everyone gets one moment. Zara: charts. Dev: the graph. I open. Theo… you close.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MAYA</span>I talk first. Zara shows the week. Dev shows the big screen. Theo talks last. No churro smell, Zara!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p7-vex")}
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>Warning: my projection flickers near City Hall. The distortion ends today — or Rosa's stall does.</div>
+      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>Bad news! That lawyer smiled at me. Nobody smiles at a floating robot. He has one more trick.</div>
     </div>
   </div>`},
 
 /* ---- p8: scene — the hearing begins ---- */
-{ ch:"Episode 4 · The Hearing Begins", html:`
+{ ch:"Episode 4 · The Big Meeting", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p8-chamber")}
-      <div class="caption loc">City Hall hearing chamber, 12:00 sharp. The gavel is bigger than it needs to be.</div>
-      <div class="gn-sign" data-gn-skip style="left:24%;top:70%;color:#E2674A;font-size:1.4em">150!</div>
-      <div class="balloon tail-r" style="bottom:8px;right:6px;max-width:46%"><span class="who">PIMM'S LAWYER</span>Councilors! On parade day a stall in this market sold <b>150</b> churros. Rosa's "steady little stall"? Never once!</div>
+      <div class="caption loc">The big meeting starts. Three city leaders will decide.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:24%;top:70%;color:#E2674A;font-size:1.4em">150!</div>
+      <div class="balloon tail-r" style="bottom:8px;right:6px;max-width:46%"><span class="who">PIMM'S LAWYER</span>The Pretzel Palace sold <b>150</b> trays on parade day! Did Rosa ever sell 150? Never! Give the Palace her spot!</div>
     </div>
     <div class="panel gn-panel">${ART("p8-maya")}
-      <div class="balloon gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">MAYA</span>One day. One number. The council deserves the other 364 — here's Rosa's actual distribution.</div>
+      <div class="balloon gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">MAYA</span>That was one day! The whole city was at the parade. Please look at a normal week.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p8-zara")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ZARA</span>Exhibit B: the week, all five days. Notice how the bars barely wobble.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ZARA</span>Rosa's week: 10, 12, 14, 16, 18. The mean is 14. The MAD is 2.4. Yes, this chart smells like churros.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p8-rosa")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROSA</span>I open at eight. I sell what I sell. Every day, rain or shine.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROSA</span>I am here in the rain. I am here in the snow. I don't come only for the parade.</div>
     </div>
   </div>`},
 
@@ -501,17 +507,17 @@ const PAGES = [
 { ch:"Episode 4 · Two Stalls, One Mean", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p9-graph")}
-      <div class="caption loc">Dev wheels in the final chart. The councilors lean forward. Pimm's lawyer loosens his tie.</div>
-      <div class="gn-sign" data-gn-skip style="left:70%;top:52%;color:#E2674A;font-size:12px">PALACE · MAD 8</div>
-      <div class="gn-sign" data-gn-skip style="left:70%;top:62%;color:#7CF2EC;font-size:12px">ROSA · MAD 2</div>
-      <div class="gn-sign" data-gn-skip style="left:86%;top:66%;color:#F2C15B;font-size:12px">20</div>
-      <div class="balloon" style="bottom:8px;left:6px;max-width:52%"><span class="who">DEV</span>Hour-by-hour sales, both stalls. Rosa <i>and</i> Pimm's favorite — the Pretzel Palace — average the same <b>mean</b>: 20 churros per hour.</div>
+      <div class="caption loc">Then the lawyer uses his last trick. "Both stalls have a mean of 20 sales per hour. They are the SAME!"</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:70%;top:48%;color:#E2674A;font-size:12px">PALACE · MAD 8</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:70%;top:65%;color:#7CF2EC;font-size:12px">ROSA · MAD 2</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:86%;top:66%;color:#F2C15B;font-size:12px">20</div>
+      <div class="balloon" style="bottom:8px;left:6px;max-width:52%"><span class="who">DEV</span>The means ARE the same. But look at the two lines! Do they look the same to you?</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p9-theo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>Same center. Different wobble. Rosa's MAD is 2. The Palace's is 8. Now ask: which 20 do you <i>trust</i>?</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>Now we count sales per hour. Rosa's MAD is 2. The Palace's MAD is 8. Are the stalls <i>really</i> the same?</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p9-vex")}
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>BOSS GATE. Three locks. The council is listening. (So is Rosa.)</div>
+      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>BOSS GATE! It has three locks. The city leaders are waiting. So is Rosa.</div>
     </div>
   </div>`},
 
@@ -519,45 +525,45 @@ const PAGES = [
 { ch:"Boss Gate · The Honest Number", gate:"boss", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p10-theo")}
-      <div class="balloon" style="top:6px;right:6px;max-width:66%;--tx:10px"><span class="who">THEO</span>Reader — you're co-counsel. Open the locks and I'll deliver the closing.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:66%;--tx:10px"><span class="who">THEO</span>Help me, reader! Open the locks. Then I will give the last speech. My tie is too tight.</div>
     </div>
   </div>`},
 
 /* ---- p11: victory + next-volume teaser ---- */
-{ ch:"Episode 4 · Verdict", html:`
+{ ch:"Episode 4 · The Answer", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p11-verdict")}
       <div class="sfx" style="top:64px;right:18px">BANG!</div>
-      <div class="balloon" style="top:4px;left:6px;max-width:52%"><span class="who">COUNCILWOMAN ODE</span>Permit restored — <b>permanently</b>. And this council will take its statistics with both numbers from now on.</div>
+      <div class="balloon" style="top:4px;left:6px;max-width:52%"><span class="who">COUNCILWOMAN ODE</span>Rosa keeps her stall! Next time, show us the center <b>and</b> the spread. Now, who made this chart smell so good?</div>
     </div>
     <div class="panel gn-panel">${ART("p11-theo")}
-      <div class="balloon gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">THEO</span>That's all we ask. A number is honest when you know its center <i>and</i> its spread.</div>
+      <div class="balloon gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">THEO</span>The center tells you what is normal. The spread tells you how much to trust it. That is an honest number.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-rosa")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROSA</span>Churros for the crew. Forever. That's a constant, not a variable.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROSA</span>Free churros for the crew! And Zara, can I hang your churro chart on my stall?</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-poster")}
-      <div class="gn-sign gn-plate" data-gn-skip style="left:50%;top:70%;width:80%;color:#17324D"><span style="color:#E2674A">COURIER CUP</span><br><small>BIKE RELAY · RIDERS WANTED</small><br><small style="color:#1FA6A2">PRIZE FUNDS THE LIBRARY</small></div>
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>New distortion. It's moving at speed. To be continued…</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:50%;top:70%;width:80%;color:#17324D"><span style="color:#E2674A">COURIER CUP</span><br><small>BIKE RELAY · RIDERS WANTED</small><br><small style="color:#1FA6A2">PRIZE HELPS THE LIBRARY</small></div>
+      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>A bike race to help the library! I will win. Wait. I have no legs. To be continued…</div>
     </div>
   </div>
-  <div class="caption" style="text-align:center"><b>THE STORY CONTINUES — VOL. 3: FULL VELOCITY</b></div>`},
+  <div class="caption" style="text-align:center"><b>THE STORY CONTINUES IN VOL. 3: FULL VELOCITY</b></div>`},
 
 /* ---- p12: Ada Vex's journal mini-recap + certificate ---- */
 { ch:"End Matter · Journal & Certificate", html:`
   <h2 class="splashtitle" style="font-size:1.25rem">ADA VEX'S <em>JOURNAL</em></h2>
-  <div class="journal"><h4>Episode 4 · What the hearing taught us</h4>
-    <div class="jrow"><b>MAD.</b><span>Find the mean, measure each value's distance from it, then average those distances. Small MAD = steady data.</span></div>
-    <div class="jrow"><b>Choosing center.</b><span>One huge outlier drags the mean. The median holds its ground — use it when data is skewed.</span></div>
-    <div class="jrow"><b>Choosing spread.</b><span>Range and MAD feel an outlier; the IQR measures only the middle 50%, so it can't be bullied.</span></div>
-    <div class="jrow"><b>The honest number.</b><span>Center tells you the typical value; spread tells you how much to trust it. Report both.</span></div>
+  <div class="journal"><h4>Episode 4 · What we learned</h4>
+    <div class="jrow"><b>MAD.</b><span>Find the mean. Find how far each number is from it. Then find the average of those distances. A small MAD means steady data.</span></div>
+    <div class="jrow"><b>Choosing center.</b><span>One outlier can pull the mean up or down. The median stays near the middle. Use the median when the data is skewed or has an outlier.</span></div>
+    <div class="jrow"><b>Choosing spread.</b><span>An outlier makes the range and the MAD bigger. The IQR uses only the middle half of the data. Use the IQR when there is an outlier.</span></div>
+    <div class="jrow"><b>The honest number.</b><span>The center tells you what is normal. The spread tells you how much to trust it. Always share both.</span></div>
   </div>
   <div id="certificate">
     <div class="kicker">Axiom City · EduWonderLab</div>
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 2 · Episode 4: The Honest Number</b> and proved mastery over mean absolute deviation and choosing measures of center and variability.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 2 · Episode 4: The Honest Number</b> and can find the mean absolute deviation and choose measures of center and variability.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>`}
@@ -566,93 +572,93 @@ const PAGES = [
 /* ================= GATES ================= */
 function mkfeed(el,msg,ok){el.textContent=msg;el.className="gatefeedback "+(ok?"good":"bad");}
 const GATES = {
-g1:{ title:"Gate 1 · The Consistency Check", icon:"#sig-mad",
-  prompt:`Rosa's five days: <b>10, 12, 14, 16, 18</b> trays. Step 1: find the <b>mean</b> — the deviation chips will fill in. Step 2: average the five deviations to find the <b>MAD</b>.`,
-  hints:[ "Conceptual: the mean is the fair-share number — pool all five days, deal the total out equally. A deviation is a DISTANCE from the mean, so it is never negative.",
-          "Procedural: pair the smallest day with the largest, and the next-smallest with the next-largest — equal sums make the division by 5 quick. For the MAD: add the five deviation chips, then divide that total by 5." ],
-  worked:{ steps:[ "A different stall logs 4, 6, 8, 10 sales. Mean = 28 ÷ 4 = 7.",
-    "Deviations: |4−7|, |6−7|, |8−7|, |10−7| → 3, 1, 1, 3. Total = 8.",
-    "MAD = 8 ÷ 4 = 2. On a typical day this stall lands within about 2 of its mean." ],
-    q:"Data 1, 5, 6, 8 has mean 5 and deviations totaling 8. What is its MAD?", a:"2" },
+g1:{ title:"Gate 1 · How Steady Is Rosa?", icon:"#sig-mad",
+  prompt:`Rosa sold <b>10, 12, 14, 16, 18</b> trays in five days. Step 1: Find the <b>mean</b>. The boxes will show each day's distance from your mean. Step 2: Find the average of those distances. That is the <b>MAD</b>.`,
+  hints:[ "Think: If every day had the same number of trays, how many would each day have? That is the mean. A distance is never negative.",
+          "Try: Add the five days. Divide by 5 to get the mean. Then add the five distances. Divide by 5 again to get the MAD." ],
+  worked:{ steps:[ "Another stall sells 4, 6, 8, and 10 trays. Add: 4 + 6 + 8 + 10 = 28. The mean is 28 ÷ 4 = 7 trays.",
+    "Find the distances from 7. They are 3, 1, 1, and 3. Add: 3 + 1 + 1 + 3 = 8.",
+    "The MAD is 8 ÷ 4 = 2 trays. On average, a day is 2 trays away from the mean." ],
+    q:"The numbers 2, 4, 10, 12 have a mean of 7. The distances add up to 16. What is the MAD?", a:"4" },
   render(body,api){
     const data=[10,12,14,16,18];
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">STEP 1</b><span style="font:600 .88rem 'Segoe UI'">Mean: (10 + 12 + 14 + 16 + 18) ÷ 5 =</span><input class="numin" id="mean" inputmode="decimal" aria-label="mean of Rosa's five days"><span style="font:600 .88rem 'Segoe UI'">trays</span></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap" id="devrow" aria-label="Deviation chips: distance of each day from the mean you typed">${data.map(d=>`<span style="border:2px solid var(--navy);border-radius:8px;padding:5px 8px;font:700 .8rem 'Segoe UI';background:#fff">|${d} − ?| = <b>?</b></span>`).join("")}</div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">STEP 2</b><span style="font:600 .88rem 'Segoe UI'">MAD: average of the five deviations =</span><input class="numin" id="mad" inputmode="decimal" aria-label="mean absolute deviation"><span style="font:600 .88rem 'Segoe UI'">trays</span></div></div>`;
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="devrow" aria-label="The distance of each day from the mean you typed">${data.map(d=>`<span style="border:2px solid var(--navy);border-radius:8px;padding:5px 8px;font:700 .8rem 'Segoe UI';background:#fff">|${d} − ?| = <b>?</b></span>`).join("")}</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">STEP 2</b><span style="font:600 .88rem 'Segoe UI'">MAD: average of the five distances =</span><input class="numin" id="mad" inputmode="decimal" aria-label="mean absolute deviation"><span style="font:600 .88rem 'Segoe UI'">trays</span></div></div>`;
     const mean=body.querySelector("#mean");
     mean.addEventListener("input",()=>{const m=parseFloat(mean.value),ok=isFinite(m);
       body.querySelectorAll("#devrow span").forEach((s,i)=>{s.innerHTML=`|${data[i]} − ${ok?m:"?"}| = <b>${ok?Math.round(Math.abs(data[i]-m)*100)/100:"?"}</b>`});api.sound("blip");});
     api.onCheck(()=>{const m=parseFloat(mean.value),v=parseFloat(body.querySelector("#mad").value);
       const okm=m===14;mean.className="numin "+(okm?"ok":"no");
       const mad=body.querySelector("#mad");
-      if(!okm){mad.className="numin";return api.fail("Step 1 holds. The mean is the fair share — add all five days, then split the total equally among the 5 days.");}
-      if(Math.abs(v-2.4)<.005){mad.className="numin ok";api.pass("Deviations 4, 2, 0, 2, 4 — total 12, and 12 ÷ 5 = 2.4. Rosa's days stay within about 2.4 trays of typical. Steady as a metronome.");}
+      if(!okm){mad.className="numin";return api.fail("Look at Step 1 again. Add all five days. Then divide the total by 5.");}
+      if(Math.abs(v-2.4)<.005){mad.className="numin ok";api.pass("Yes! The distances are 4, 2, 0, 2, 4. They add up to 12. Then 12 ÷ 5 = 2.4 trays. Rosa is steady! Zara puts it on a chart.");}
       else{mad.className="numin no";
-        if(Math.abs(v-12)<.005)api.fail("That's the TOTAL deviation — now average it. Five days share that total equally.");
-        else api.fail("Read the deviation chips: average those five distances. Add them up, then divide by 5.");}});
+        if(Math.abs(v-12)<.005)api.fail("You added the distances. Good start! Now find their average. There are five days.");
+        else api.fail("Your mean is right. Now look at the five distances. Add them. Then divide by 5.");}});
   }},
 g2:{ title:"Gate 2 · Choose Your Measure", icon:"#sig-pick",
-  prompt:`Two calls to make before the hearing. Pick the most honest measure for each job.`,
-  hints:[ "Conceptual: ask what each measure listens to. Some hear EVERY value — including the spike. Others listen only to the middle of the ordered list, so one wild day can't shout them around.",
-          "Procedural: Scenario A — cross off every measure an outlier can drag (the mean, the maximum) or that ignores typicality. Scenario B — the full stretch runs end to end, straight through the outlier; pick the spread that trims to the middle half of the data." ],
-  worked:{ steps:[ "Game scores: 11, 12, 12, 13, 95 — one lucky round.",
-    "Mean = 143 ÷ 5 = 28.6, bigger than four of the five scores. The lucky round dragged it; the median, 12, matches the games actually played.",
-    "Spread: range = 95 − 11 = 84 — almost all outlier. The IQR uses only the middle half, so it stays honest about a normal game." ],
-    q:"What is the MEDIAN of the scores 11, 12, 12, 13, 95?", a:"12" },
+  prompt:`The festival list has many days and one giant parade day. Pick the best measure for each job.`,
+  hints:[ "Think: Some measures use every number, even the giant one. Others use only the middle of the list. Which kind shows a normal day?",
+          "Try: Picture the list from least to greatest. The giant number is at the end. Cross off each measure that uses it. For B, pick a measure of spread, not a center." ],
+  worked:{ steps:[ "Dev plays seven games. His scores are 11, 12, 12, 12, 13, 13, 95. The 95 was one lucky game.",
+    "The mean is 168 ÷ 7 = 24. Six of his seven scores are less than that! The median is 12. It shows a normal game.",
+    "The range is 95 − 11 = 84. The IQR is 13 − 12 = 1. The IQR shows that most of his scores are close together." ],
+    q:"What is the MEDIAN of the scores 4, 5, 6, 7, 90?", a:"6" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
-      <div><b style="font:900 .75rem 'Arial Black'">A · CENTER</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">The festival log has one huge parade-day outlier. Most honest measure of a <i>typical</i> day?</div>
+      <div><b style="font:900 .75rem 'Arial Black'">A · CENTER</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">The list has one giant outlier. Which center best shows a <i>normal</i> day?</div>
         <div class="choicebtns" role="group" aria-label="Best measure of center">
-          <button class="choicebtn" data-a="mean" aria-pressed="false">The mean — it uses every value</button>
-          <button class="choicebtn" data-a="median" aria-pressed="false">The median — middle of the ordered list</button>
-          <button class="choicebtn" data-a="mode" aria-pressed="false">The most common value</button>
-          <button class="choicebtn" data-a="max" aria-pressed="false">The maximum — the best day</button></div></div>
-      <div><b style="font:900 .75rem 'Arial Black'">B · SPREAD</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Rosa wants to show day-to-day consistency, but the set is skewed with outliers. Best measure of spread?</div>
+          <button class="choicebtn" data-a="mean" aria-pressed="false">The mean</button>
+          <button class="choicebtn" data-a="median" aria-pressed="false">The median</button>
+          <button class="choicebtn" data-a="mode" aria-pressed="false">The mode (the most common value)</button>
+          <button class="choicebtn" data-a="max" aria-pressed="false">The maximum (the greatest value)</button></div></div>
+      <div><b style="font:900 .75rem 'Arial Black'">B · SPREAD</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">The same list still has the outlier. Which spread best shows how close the normal days are?</div>
         <div class="choicebtns" role="group" aria-label="Best measure of spread">
-          <button class="choicebtn" data-b="range" aria-pressed="false">The range — biggest minus smallest</button>
-          <button class="choicebtn" data-b="madx" aria-pressed="false">The MAD — though it averages EVERY deviation, outlier included</button>
-          <button class="choicebtn" data-b="iqr" aria-pressed="false">The IQR — spread of the middle 50%</button>
+          <button class="choicebtn" data-b="range" aria-pressed="false">The range</button>
+          <button class="choicebtn" data-b="madx" aria-pressed="false">The MAD (mean absolute deviation)</button>
+          <button class="choicebtn" data-b="iqr" aria-pressed="false">The IQR (interquartile range)</button>
           <button class="choicebtn" data-b="mean" aria-pressed="false">The mean</button></div></div></div>`;
     let a=null,b=null;
     body.querySelectorAll("[data-a]").forEach(x=>x.addEventListener("click",()=>{body.querySelectorAll("[data-a]").forEach(y=>y.setAttribute("aria-pressed","false"));x.setAttribute("aria-pressed","true");a=x.dataset.a;api.sound("blip");}));
     body.querySelectorAll("[data-b]").forEach(x=>x.addEventListener("click",()=>{body.querySelectorAll("[data-b]").forEach(y=>y.setAttribute("aria-pressed","false"));x.setAttribute("aria-pressed","true");b=x.dataset.b;api.sound("blip");}));
     api.onCheck(()=>{
-      if(!a||!b)return api.fail("Pick one answer in BOTH scenarios — center and spread.");
-      if(a!=="median")return api.fail("Scenario A holds. The outlier drags every measure that uses all the values. Which center only cares about the middle of the line-up?");
-      if(b!=="iqr")return api.fail("Scenario B holds. The mean isn't a spread at all, and end-to-end measures run straight through the outlier. Which spread trims to the middle half?");
-      api.pass("Median for center, IQR for spread — two measures an outlier can't bully. Pack them for the hearing.");});
+      if(!a||!b)return api.fail("Pick one answer for A and one answer for B.");
+      if(a!=="median")return api.fail("Look at A again. The mean uses the giant number. The maximum IS the giant number. The mode can be far from the middle. Which one is always in the middle?");
+      if(b!=="iqr")return api.fail("Look at B again. The mean is a center, not a spread. The range and the MAD both use the giant number. Which spread uses only the middle half?");
+      api.pass("Yes! Use the median for center and the IQR for spread. Now one parade day can't trick City Hall. Off to the library to make charts!");});
   }},
 boss:{ title:"BOSS GATE · The Honest Number", icon:"#sig-boss",
-  prompt:`Two stalls, same <b>mean of 20 churros per hour</b>. Rosa's MAD = <b>2</b>. The Pretzel Palace's MAD = <b>8</b>. Three locks between Rosa and her permit:`,
-  hints:[ "Conceptual: MAD measures wobble — small MAD means hours hugging the mean; big MAD means wild swings. 'Consistent' means LESS wobble, not more sales.",
-          "Procedural: Lock 1 — compare the two MADs; the smaller one wins consistency. Lock 2 — on a typical hour, Rosa misses the mean by about her own MAD. Lock 3 — an honest closing uses BOTH numbers: center for 'typical,' spread for 'trustworthy.'" ],
-  worked:{ steps:[ "Two lemonade carts both average 30 cups a day. Cart A: MAD 3. Cart B: MAD 9.",
-    "Cart A's days land roughly 27 to 33 — tight. Cart B swings about 21 to 39 — wild. Same mean, very different stories.",
-    "If you must promise tomorrow's supply, trust the cart with the small MAD. The mean alone can't tell you that." ],
-    q:"On a typical day, Cart A stays within ± how many cups of 30?", a:"3" },
+  prompt:`Both stalls have a <b>mean of 20 sales per hour</b>. Rosa's MAD is <b>2</b>. The Pretzel Palace's MAD is <b>8</b>. Open three locks to save Rosa's stall.`,
+  hints:[ "Think: The MAD is the average distance from the mean. If the MAD is big, are the numbers close together or far apart?",
+          "Try: For Lock 1, compare the two MADs. For Lock 2, ask what a MAD measures. Then find Rosa's. For Lock 3, look for the speech that uses a center and a spread." ],
+  worked:{ steps:[ "Two lemonade carts both have a mean of 30 cups a day. The MAD for Cart A is 3. The MAD for Cart B is 9.",
+    "On average, Cart A's days are 3 cups away from 30. Cart B's days are 9 cups away from 30. Cart A's days are closer together.",
+    "So Cart A is more steady. The mean alone can't tell you that. You need the MAD too." ],
+    q:"Cart C also has a mean of 30. Its MAD is 5. On average, how many cups are its days away from 30?", a:"5" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Whose sales are more <i>consistent</i>?</div>
-        <div class="choicebtns"><button class="choicebtn" data-v="rosa" aria-pressed="false">Rosa — a smaller MAD means her hours stay close to the mean</button>
-        <button class="choicebtn" data-v="palace" aria-pressed="false">Pretzel Palace — a bigger MAD means bigger sales</button>
-        <button class="choicebtn" data-v="tie" aria-pressed="false">It's a tie — same mean, same consistency</button></div></div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">On a typical hour, Rosa's sales stay within ±</span><input class="numin" id="b2" inputmode="decimal" aria-label="plus or minus how many churros of twenty"><span style="font:600 .88rem 'Segoe UI'">of 20.</span></div>
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Theo's closing argument — choose the honest one:</div>
-        <div class="choicebtns"><button class="choicebtn" data-w="big" aria-pressed="false">"The bigger number is always the better number."</button>
-        <button class="choicebtn" data-w="trust" aria-pressed="false">"Center tells you the typical value; spread tells you how much to trust it."</button>
-        <button class="choicebtn" data-w="oneday" aria-pressed="false">"One great day proves a great stall."</button>
-        <button class="choicebtn" data-w="any" aria-pressed="false">"Numbers can say anything, so pick the one you like."</button></div></div></div>`;
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Whose sales are more <i>steady</i> from hour to hour?</div>
+        <div class="choicebtns"><button class="choicebtn" data-v="rosa" aria-pressed="false">Rosa, because her MAD is smaller</button>
+        <button class="choicebtn" data-v="palace" aria-pressed="false">The Pretzel Palace, because its MAD is bigger</button>
+        <button class="choicebtn" data-v="tie" aria-pressed="false">They are the same, because the means are the same</button></div></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">On average, Rosa's hours are</span><input class="numin" id="b2" inputmode="decimal" aria-label="average distance of Rosa's hours from the mean of 20"><span style="font:600 .88rem 'Segoe UI'">sales away from the mean of 20.</span></div>
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Theo needs a last speech. Which one is honest?</div>
+        <div class="choicebtns"><button class="choicebtn" data-w="big" aria-pressed="false">"The bigger number is always better."</button>
+        <button class="choicebtn" data-w="trust" aria-pressed="false">"The center shows a normal hour. The spread shows how steady it is."</button>
+        <button class="choicebtn" data-w="oneday" aria-pressed="false">"One great day means it is a great stall."</button>
+        <button class="choicebtn" data-w="any" aria-pressed="false">"Pick the number you like best."</button></div></div></div>`;
     let p1=null,p3=null;
     body.querySelectorAll("[data-v]").forEach(x=>x.addEventListener("click",()=>{body.querySelectorAll("[data-v]").forEach(y=>y.setAttribute("aria-pressed","false"));x.setAttribute("aria-pressed","true");p1=x.dataset.v;api.sound("blip");}));
     body.querySelectorAll("[data-w]").forEach(x=>x.addEventListener("click",()=>{body.querySelectorAll("[data-w]").forEach(y=>y.setAttribute("aria-pressed","false"));x.setAttribute("aria-pressed","true");p3=x.dataset.w;api.sound("blip");}));
     api.onCheck(()=>{
-      if(p1!=="rosa")return api.fail("Lock 1 holds. Consistency is about wobble, not size. Whose hours land closer to the mean of 20?");
+      if(p1!=="rosa")return api.fail("Lock 1 is still shut. Steady means the hours are close together. A MAD is a distance from the mean. Whose hours are closer to 20?");
       const v=parseFloat(body.querySelector("#b2").value),ok2=Math.abs(v-2)<.005;
       body.querySelector("#b2").className="numin "+(ok2?"ok":"no");
-      if(!ok2)return api.fail(Math.abs(v-8)<.005?"Lock 2 holds. 8 is the Palace's wobble. How far does ROSA's typical hour stray from 20?":"Lock 2 holds. On average, Rosa's hours miss 20 by exactly her MAD. Which number is that?");
-      if(p3!=="trust")return api.fail("Lock 3 holds. The council needs BOTH numbers — one for 'typical,' one for 'trustworthy.'");
-      api.pass("ALL LOCKS OPEN. Same mean, smaller wobble — Rosa's 20 is a promise, not a fluke. The council votes YES. THE HONEST NUMBER WINS.");});
+      if(!ok2)return api.fail(Math.abs(v-8)<.005?"Lock 2 is still shut. 8 is the MAD for the Palace. Look for ROSA'S number.":"Lock 2 is still shut. The average distance from the mean has a name. It is the MAD. Which MAD is Rosa's?");
+      if(p3!=="trust")return api.fail("Lock 3 is still shut. One number was the lawyer's trick! Pick the speech that uses a center AND a spread.");
+      api.pass("ALL LOCKS OPEN! The means are the same, but Rosa's MAD is smaller. Her sales are steady. The lawyer has no more tricks. City Hall is ready to decide!");});
   }}
 };
 
@@ -662,13 +668,13 @@ const TEACHER = {
   standards:[
     ["6.DS.B.5c","Give quantitative measures of variability (MAD); describe deviations from the center","Gate 1 (MAD of Rosa's week) + Boss Gate"],
     ["6.DS.B.5d","Relate the choice of measures of center and variability to the shape of the distribution and context","Gate 2 (median vs. mean; IQR vs. range) + Boss Lock 3"],
-    ["6.DS.A.3","Distributions described by center, spread, and overall shape","Hearing story arc — one number vs. the whole distribution"],
-    ["6.DS.A.4","A measure of center summarizes; a measure of variation describes spread","Boss Gate (same mean of 20, MADs of 2 vs. 8)"]
+    ["6.DS.A.3","Distributions described by center, spread, and overall shape","Big meeting story: one number vs. the whole distribution"],
+    ["6.DS.A.4","A measure of center summarizes; a measure of variation describes spread","Boss Gate (same mean of 20 sales per hour, MADs of 2 vs. 8)"]
   ],
   answers:[
-    ["Gate 1","Mean = 70 ÷ 5 = 14 trays; deviations |10−14|, |12−14|, |14−14|, |16−14|, |18−14| = 4, 2, 0, 2, 4 (total 12); MAD = 12 ÷ 5 = 2.4 trays. Trap: entering 12 — the total deviation before averaging."],
-    ["Gate 2","(a) Median — the parade-day outlier drags the mean (mode/maximum distractors). (b) IQR — range and MAD both feel the outlier; the IQR uses only the middle 50%."],
-    ["Boss","Lock 1: Rosa (MAD 2 < 8; same mean of 20, less wobble). Lock 2: ± 2 churros (her MAD). Lock 3: 'Center tells you the typical value; spread tells you how much to trust it.'"]
+    ["Gate 1","Mean = 70 ÷ 5 = 14 trays; deviations |10−14|, |12−14|, |14−14|, |16−14|, |18−14| = 4, 2, 0, 2, 4 (total 12); MAD = 12 ÷ 5 = 2.4 trays. Trap: entering 12, the total of the distances before averaging."],
+    ["Gate 2","(a) Median. The parade-day outlier pulls the mean up (other choices: mode, maximum). (b) IQR. The outlier makes the range and the MAD bigger. The IQR uses only the middle half, so in a long list one outlier hardly changes it."],
+    ["Boss","Lock 1: Rosa (MAD 2 < 8; same mean of 20, less wobble). Lock 2: 2 sales per hour (her MAD). Lock 3: 'The center shows a normal hour. The spread shows how steady it is.'"]
   ]
 };
 /* ================================================================
@@ -751,19 +757,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 
@@ -885,7 +918,7 @@ $("#hcBtn").addEventListener("click",()=>{prefs.hc=!prefs.hc;syncToggles()});
 /* ---------- teacher panel ---------- */
 function buildTeacher(){
   $("#teacherBody").innerHTML=`
-    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at six <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
+    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">SUGGESTED USE</h3>
     <p style="font:600 .88rem/1.45 'Segoe UI'">${TEACHER.suggested}</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">STANDARDS ALIGNMENT (CCSS)</h3>
@@ -1145,7 +1178,7 @@ buildBadges();syncToggles();buildProgress();
 <!-- nt-gn-teacher-gate:end -->
 <!-- gn-layer:begin (shared layer: vocabulary pop-ups, Easy read switch, formatting; vocabulary from named 2-9,2-10 — tools/inject-gn-layer.mjs) -->
 <script type="application/json" id="gn-vocab">[{"term":"Mean Absolute Deviation","termEs":"Desviación media absoluta","definition":"The average distance of data values from the mean; it describes spread.","definitionEs":"La distancia promedio de los valores de datos respecto a la media; describe la dispersión.","visual":"MAD = sum of absolute distances from the mean ÷ number of values.","img":"/assets/vocab-images/mean-absolute-deviation.svg","lesson":"2-9"},{"term":"Deviation","termEs":"Desviación","definition":"How far a number is from the mean.","definitionEs":"Qué tan lejos está un número de la media.","visual":"If mean = 20 and value = 17, deviation = 17 − 20 = −3 (3 below the mean)","img":"/assets/vocab-images/mean-absolute-deviation.svg","lesson":"2-9"},{"term":"Absolute Value","termEs":"Valor absoluto","definition":"How far a number is from zero. It is never negative.","definitionEs":"Qué tan lejos está un número de cero. Nunca es negativo.","visual":"|−3| = 3 and |3| = 3 — both are 3 units from zero","img":"/assets/vocab-images/absolute-value.svg","lesson":"2-9"},{"term":"Spread","termEs":"Dispersión","definition":"How far apart the numbers are.","definitionEs":"Qué tan separados están los números.","visual":"Low spread: 8, 9, 10, 11 (close together). High spread: 2, 9, 10, 25 (far apart)","img":"/assets/vocab-images/spread.svg","lesson":"2-9"},{"term":"Data distribution","termEs":"Distribución de datos","definition":"How the data looks: where it sits and how spread out it is.","definitionEs":"Cómo se ven los datos: dónde están y qué tan separados están.","visual":"A set clustered tightly around the mean has low MAD; a set spread far from the mean has high MAD","img":"/assets/vocab-images/distribution.svg","lesson":"2-9"},{"term":"Variability","termEs":"Variabilidad","definition":"How spread out the numbers are.","definitionEs":"Qué tan separados están los números.","visual":"Low variability (MAD = 1): very consistent. High variability (MAD = 8): very spread out","img":"/assets/vocab-images/spread.svg","lesson":"2-9"},{"term":"Mean","termEs":"Media","definition":"The total shared equally among all the values.","definitionEs":"El total repartido en partes iguales entre todos los valores.","visual":"Add the values, then divide by how many there are.","img":"/assets/vocab-images/mean.svg","lesson":"2-9"},{"term":"Variation","termEs":"Variación","definition":"How much the values in a data set differ from one another.","definitionEs":"Cuánto difieren entre sí los valores de un conjunto de datos.","visual":"A larger MAD means more variation.","img":"/assets/vocab-images/spread.svg","lesson":"2-9"},{"term":"Appropriate Measures of Center","termEs":"Medidas de centro apropiadas","definition":"A mean, median, or mode chosen because it describes a data set fairly.","definitionEs":"Una media, mediana o moda elegida porque describe un conjunto de datos de manera justa.","visual":"Use the median when an outlier would pull the mean too far.","role":"concept","img":"/assets/vocab-images/concept-appropriate-measures-of-center.svg","lesson":"2-10"},{"term":"Median","termEs":"Mediana","definition":"The middle number when you put them in order.","definitionEs":"El número del medio cuando los pones en orden.","visual":"Data: 5, 8, 12, 15, 20 → median is 12 (the 3rd of 5 values)","img":"/assets/vocab-images/median.svg","lesson":"2-10"},{"term":"Outlier","termEs":"Valor atípico","definition":"A number that is much bigger or smaller than the rest.","definitionEs":"Un número mucho mayor o menor que los demás.","visual":"Data: 12, 14, 13, 15, 45 → 45 is far from the cluster, so it is an outlier","img":"/assets/vocab-images/outlier.svg","lesson":"2-10"},{"term":"Skewed","termEs":"Sesgado","definition":"When most data sits on one side with a tail on the other.","definitionEs":"Cuando la mayoría de los datos está de un lado con una cola del otro.","visual":"Scores: 5, 6, 7, 8, 8, 35 → most scores are low, but 35 creates a tail to the right (skewed right)","img":"/assets/vocab-images/skewed.svg","lesson":"2-10"},{"term":"Cluster","termEs":"Grupo","definition":"Values bunched close together in one part of a display.","definitionEs":"Valores agrupados muy cerca en una parte de la representación.","visual":"Values packed near 3 on the dot plot.","img":"/assets/vocab-images/cluster.svg","lesson":"2-10"},{"term":"Gap","termEs":"Brecha","definition":"A space on a display where no data values fall.","definitionEs":"Un espacio en la representación donde no cae ningún valor de los datos.","visual":"Nothing between 11 and 32 on the number line.","img":"/assets/vocab-images/histogram.svg","lesson":"2-10"}]</script>
-<script type="application/json" id="gn-easy">{"v":1,"map":{"Unit 2 · Episode 4 — the permit hearing. Three reader gates stand between Rosa and her stall. Solve the math to move the story.":"Unit 2 · Episode 4 — the permit hearing. Rosa may lose her stall. Three gates stand in the way. Solve the math to move the story.","Final distortion reading: City Hall, twelve o'clock. Reader — suit up.":"Last glitch check: City Hall, twelve o'clock. Reader, get set.","Previously, in Episode 3: Pimm's per-day ledger didn't divide right. The crew re-ran every division — decimal points and all — and the festival's fair shares were restored. One fight left: Rosa's permit hearing.":"Last time, in Episode 3: Pimm's per-day ledger did not divide right. The crew did each division again. Decimal points too. The fair shares came back. One fight is left: Rosa's permit hearing.","The hearing is today. If the council says no, my stall is gone for good.":"The hearing is today. The council may say no. Then my stall is gone for good.","They won't say no. This time we bring the whole truth — not just one number.":"They will not say no. This time we bring the \u003cb>whole\u003c/b> truth. Not just one number.","Update: Clerk Pimm hired a lawyer. Scans show his briefcase contains exactly one number. It is very large, and it is from parade day.":"News: Clerk Pimm got a lawyer. His case holds just one number. It is very big. It is from parade day.","Rosa's stall, one hour before the hearing. The logbook smells like cinnamon. Again.":"Rosa's stall. One hour to go. The log book smells like cinnamon. Again.","My last five days — no parades, no tricks. Just steady work.":"My last five days. No parades. No tricks. Just steady work.","Steady is provable. Mean first: add the days, share the total equally. Then measure the wobble.":"We can \u003ci>prove\u003c/i> it. Mean first: add the days, share the total the same. Then measure the wobble.","The wobble has a name: mean absolute deviation. MAD = the average distance between each data point and the mean. Small MAD: calm data. Large MAD: rollercoaster.":"The wobble has a name: \u003cb>mean absolute deviation\u003c/b>. MAD = mean distance from the data to the mean. Small MAD: calm data. Large MAD: wild data.","A deviation is a distance from the mean — always positive. Average the distances and you get the MAD.":"A \u003cb>deviation\u003c/b> is a distance from the mean. It is always positive. The mean of the distances is the MAD.","Reader — you run the consistency check. Mean first, then MAD.":"Reader, you check if she is steady. Mean first, then MAD.","Rosa's five days: 10, 12, 14, 16, 18 trays. Step 1: find the mean — the deviation chips will fill in. Step 2: average the five deviations to find the MAD.":"Rosa's five days: \u003cb>10, 12, 14, 16, 18\u003c/b> trays. Step 1: find the \u003cb>mean\u003c/b>. The deviation chips will fill in. Step 2: find the mean of the five deviations. That is the \u003cb>MAD\u003c/b>.","MAD: average of the five deviations =":"MAD: the mean of the five deviations =","Conceptual: the mean is the fair-share number — pool all five days, deal the total out equally. A deviation is a DISTANCE from the mean, so it is never negative.":"Conceptual: the mean is the fair-share number. Put all five days in one pool. Share the total out the same way. A deviation is a DISTANCE from the mean. So it is never negative.","Procedural: pair the smallest day with the largest, and the next-smallest with the next-largest — equal sums make the division by 5 quick. For the MAD: add the five deviation chips, then divide that total by 5.":"Procedural: pair the smallest day with the largest. Pair the next-smallest with the next-largest. Same sums make the division by 5 quick. For the MAD: add the five deviation chips. Then divide that total by 5.","There's the lawyer's whole case: one parade-day tower. An outlier — a value far from all the rest.":"That's the lawyer's whole case: one parade-day tower. An \u003cb>outlier\u003c/b> is a value far from the rest.","Boss has one attack. We dodge, then counter with consistency.":"Boss has one attack. We dodge. Then we hit back: she is steady.","Rule of evidence: an outlier drags the mean toward itself, and stretches the range end to end. The median and the IQR only listen to the middle of the line-up — they don't flinch.":"Rule: an outlier pulls the \u003cb>mean\u003c/b> toward it. It stretches the \u003cb>range\u003c/b> end to end. The \u003cb>median\u003c/b> and \u003cb>IQR\u003c/b> use only the middle. They do not move.","Choosing a measure is a math decision: match the measure to the data's shape. Skewed data or outliers? Reach for middle-based measures.":"Picking a measure is a math choice. Match it to the data's \u003cb>shape\u003c/b>. Skewed data or outliers? Use the middle.","Pick our weapons, reader. One measure of center, one of spread.":"Pick our tools, reader. One measure of center. One of spread.","Two calls to make before the hearing. Pick the most honest measure for each job.":"Two choices before the hearing. Pick the most honest measure for each job.","The festival log has one huge parade-day outlier. Most honest measure of a typical day?":"The fair log has one huge outlier. It is from parade day. What best shows a \u003ci>typical\u003c/i> day?","Rosa wants to show day-to-day consistency, but the set is skewed with outliers. Best measure of spread?":"Rosa wants to show she is steady each day. But the set is skewed with outliers. Best measure of spread?","Conceptual: ask what each measure listens to. Some hear EVERY value — including the spike. Others listen only to the middle of the ordered list, so one wild day can't shout them around.":"Conceptual: ask what each measure looks at. Some look at ALL values, even the spike. Others use only the middle of the sorted list. One wild day can't push them.","Procedural: Scenario A — cross off every measure an outlier can drag (the mean, the maximum) or that ignores typicality. Scenario B — the full stretch runs end to end, straight through the outlier; pick the spread that trims to the middle half of the data.":"Procedural: Scenario A: an outlier can pull some (the mean, the maximum). Cross them off. Cross off ones that skip what is typical. Scenario B: the full stretch runs end to end. It goes right through the outlier. Pick the spread that keeps only the middle half.","Vexhall Library, back table. Ms. Ortiz pretends not to listen. She is absolutely listening.":"Vexhall Library. Ms. Ortiz acts like she can't hear. She can hear.","Chart boards: built. Could I build a churro-scented courtroom display? Yes. Did Maya let me? No.":"Chart boards: done. Could I make a churro-scented court display? Yes. Did Maya let me? No.","Everyone gets one moment. Zara: charts. Dev: the graph. I open. Theo… you close.":"Each of us gets one turn. Zara: charts. Dev: the graph. I start. Theo, you end it.","Warning: my projection flickers near City Hall. The distortion ends today — or Rosa's stall does.":"Warning: my light flickers near City Hall. The glitch ends today. Or Rosa's stall does.","City Hall hearing chamber, 12:00 sharp. The gavel is bigger than it needs to be.":"City Hall hearing room, 12:00 sharp. The gavel is too big.","Councilors! On parade day a stall in this market sold 150 churros. Rosa's \"steady little stall\"? Never once!":"Council! On parade day a stall here sold \u003cb>150\u003c/b> churros. Rosa's \"steady little stall\"? Not once!","One day. One number. The council deserves the other 364 — here's Rosa's actual distribution.":"One day. One number. The council should see the other 364. Here is all of Rosa's data.","Exhibit B: the week, all five days. Notice how the bars barely wobble.":"Exhibit B: the week, all five days. See how the bars hardly wobble.","I open at eight. I sell what I sell. Every day, rain or shine.":"I open at eight. I sell what I sell. Each day, rain or shine.","Dev wheels in the final chart. The councilors lean forward. Pimm's lawyer loosens his tie.":"Dev rolls in the last chart. The council leans in. Pimm's lawyer pulls at his tie.","Hour-by-hour sales, both stalls. Rosa and Pimm's favorite — the Pretzel Palace — average the same mean: 20 churros per hour.":"Sales each hour, both stalls. One is Rosa's. One is the Pretzel Palace, Pimm's pick. Both have the same \u003cb>mean\u003c/b>: 20 churros per hour.","Same center. Different wobble. Rosa's MAD is 2. The Palace's is 8. Now ask: which 20 do you trust?":"Same center. Not the same wobble. Rosa's MAD is 2. The Palace's is 8. Now ask: which 20 do you \u003ci>trust\u003c/i>?","BOSS GATE. Three locks. The council is listening. (So is Rosa.)":"BOSS GATE. Three locks. The council is listening. (So is Rosa.)","Reader — you're co-counsel. Open the locks and I'll deliver the closing.":"Reader, you help argue the case. Open the locks. Then I give the last speech.","Two stalls, same mean of 20 churros per hour. Rosa's MAD = 2. The Pretzel Palace's MAD = 8. Three locks between Rosa and her permit:":"Two stalls. Same \u003cb>mean of 20 churros per hour\u003c/b>. Rosa's MAD = \u003cb>2\u003c/b>. The Pretzel Palace's MAD = \u003cb>8\u003c/b>. Three locks stand between Rosa and her permit:","Whose sales are more consistent?":"Whose sales are more \u003ci>consistent\u003c/i>?","On a typical hour, Rosa's sales stay within ±":"In most hours, her sales stay within ±","Theo's closing argument — choose the honest one:":"Theo's last speech. Pick the honest one:","Conceptual: MAD measures wobble — small MAD means hours hugging the mean; big MAD means wild swings. 'Consistent' means LESS wobble, not more sales.":"Conceptual: MAD measures wobble. Small MAD means hours stay close to the mean. Big MAD means wild swings. 'Consistent' means LESS wobble, not more sales.","Procedural: Lock 1 — compare the two MADs; the smaller one wins consistency. Lock 2 — on a typical hour, Rosa misses the mean by about her own MAD. Lock 3 — an honest closing uses BOTH numbers: center for 'typical,' spread for 'trustworthy.'":"Procedural: Lock 1: compare the two MADs. The smaller one is more steady. Lock 2: take a typical hour. Rosa is off the mean by about her MAD. Lock 3: an honest speech uses BOTH numbers. Use center for 'typical'. Use spread for 'trustworthy'.","Permit restored — permanently. And this council will take its statistics with both numbers from now on.":"Permit back, \u003cb>permanently\u003c/b>. The council will now use both numbers. It is how to do statistics.","That's all we ask. A number is honest when you know its center and its spread.":"That is all we ask. Know a number's center \u003ci>and\u003c/i> its spread. Then it is honest.","Churros for the crew. Forever. That's a constant, not a variable.":"Churros for the crew. Forever. That's a constant, not a variable.","New distortion. It's moving at speed. To be continued…":"New glitch. It is moving fast. To be continued…","MAD.Find the mean, measure each value's distance from it, then average those distances. Small MAD = steady data.":"\u003cb>MAD.\u003c/b>\u003cspan>Find the mean. Find how far each value is from it. Then find the mean of those distances. Small MAD = steady data.\u003c/span>","Choosing center.One huge outlier drags the mean. The median holds its ground — use it when data is skewed.":"\u003cb>Choosing center.\u003c/b>\u003cspan>One huge outlier pulls the mean. The median holds still. Use it when data is skewed.\u003c/span>","Choosing spread.Range and MAD feel an outlier; the IQR measures only the middle 50%, so it can't be bullied.":"\u003cb>Choosing spread.\u003c/b>\u003cspan>Range and MAD feel an outlier. The IQR looks only at the middle 50%. So it can't be pushed.\u003c/span>","The honest number.Center tells you the typical value; spread tells you how much to trust it. Report both.":"\u003cb>The honest number.\u003c/b>\u003cspan>Center tells you the typical value. Spread tells you how much to trust it. Give both.\u003c/span>","completed Unit 2 · Episode 4: The Honest Number and proved mastery over mean absolute deviation and choosing measures of center and variability.":"beat \u003cb>Unit 2 · Episode 4: The Honest Number\u003c/b>. They know mean absolute deviation. They can pick a measure of center. And one of variability.","A different stall logs 4, 6, 8, 10 sales. Mean = 28 ÷ 4 = 7.":"\u003cspan>A new stall logs 4, 6, 8, 10 sales. Mean = 28 ÷ 4 = 7.\u003c/span>","MAD = 8 ÷ 4 = 2. On a typical day this stall lands within about 2 of its mean.":"\u003cspan>MAD = 8 ÷ 4 = 2. Take a typical day. This stall is within about 2 of its mean.\u003c/span>","Your turn — same idea, different numbers:":"Your turn. Same idea, new numbers:","Data 1, 5, 6, 8 has mean 5 and deviations totaling 8. What is its MAD?":"Data 1, 5, 6, 8 has mean 5. Its deviations add to 8. What is its MAD?","Game scores: 11, 12, 12, 13, 95 — one lucky round.":"\u003cspan>Game scores: 11, 12, 12, 13, 95. One lucky round.\u003c/span>","Mean = 143 ÷ 5 = 28.6, bigger than four of the five scores. The lucky round dragged it; the median, 12, matches the games actually played.":"\u003cspan>Mean = 143 ÷ 5 = 28.6. That is more than four of the five scores. The lucky round pulled it up. The median, 12, fits the real games.\u003c/span>","Spread: range = 95 − 11 = 84 — almost all outlier. The IQR uses only the middle half, so it stays honest about a normal game.":"\u003cspan>Spread: range = 95 − 11 = 84. It is almost all outlier. The IQR uses only the middle half. So it stays honest about a normal game.\u003c/span>","Two lemonade carts both average 30 cups a day. Cart A: MAD 3. Cart B: MAD 9.":"\u003cspan>Two carts. Both have a mean of 30 cups a day. Cart A: MAD 3. Cart B: MAD 9.\u003c/span>","Cart A's days land roughly 27 to 33 — tight. Cart B swings about 21 to 39 — wild. Same mean, very different stories.":"\u003cspan>Cart A's days land about 27 to 33. Tight. Cart B swings about 21 to 39. Wild. Same mean, very different stories.\u003c/span>","If you must promise tomorrow's supply, trust the cart with the small MAD. The mean alone can't tell you that.":"\u003cspan>Say you must promise how much you will have. Trust the cart with the small MAD. The mean alone can't tell you that.\u003c/span>","On a typical day, Cart A stays within ± how many cups of 30?":"Take a typical day. Cart A stays within ± how many cups of 30?","Step 1 holds. The mean is the fair share — add all five days, then split the total equally among the 5 days.":"Step 1 is not right. The mean is the fair share. Add all five days. Split the total the same among the 5 days.","Deviations 4, 2, 0, 2, 4 — total 12, and 12 ÷ 5 = 2.4. Rosa's days stay within about 2.4 trays of typical. Steady as a metronome.":"Each deviation: 4, 2, 0, 2, 4. Sum 12, and 12 ÷ 5 = 2.4. Rosa's days stay in about 2.4 trays of the mean. So steady.","That's the TOTAL deviation — now average it. Five days share that total equally.":"That's the TOTAL deviation. Now find its mean. Five days share that total.","Read the deviation chips: average those five distances. Add them up, then divide by 5.":"Read the deviation chips. Find the mean of the five distances. Add them up, then divide by 5.","Pick one answer in BOTH scenarios — center and spread.":"Pick one for BOTH scenarios. Center and spread.","Scenario A holds. The outlier drags every measure that uses all the values. Which center only cares about the middle of the line-up?":"Scenario A is not right. The outlier pulls on some measures. Those use all the values. Which center looks at just the middle?","Scenario B holds. The mean isn't a spread at all, and end-to-end measures run straight through the outlier. Which spread trims to the middle half?":"Scenario B is not right yet. The mean is not a spread at all. End-to-end measures run right through the outlier. Which spread cuts to the middle half?","Median for center, IQR for spread — two measures an outlier can't bully. Pack them for the hearing.":"Median for center, IQR for spread. An outlier can't push these two. Take them to the hearing.","Lock 1 holds. Consistency is about wobble, not size. Whose hours land closer to the mean of 20?":"Lock 1 is shut. Steady is about wobble, not size. Whose hours land closer to the mean of 20?","Lock 3 holds. The council needs BOTH numbers — one for 'typical,' one for 'trustworthy.'":"Lock 3 is shut. They need BOTH numbers. One for 'typical'. One for 'trustworthy'.","ALL LOCKS OPEN. Same mean, smaller wobble — Rosa's 20 is a promise, not a fluke. The council votes YES. THE HONEST NUMBER WINS.":"ALL LOCKS OPEN. Same mean, less wobble. Rosa's 20 is a promise, not luck. The council votes YES. THE HONEST NUMBER WINS.","Yes! Now head back and open that gate.":"Yes! Now go back and open that gate.","Walk the steps above again — you've got this.":"Read the steps above again. You can do this."}}</script>
+<script type="application/json" id="gn-easy">{"v":1,"map":{"Unit 2 · Episode 4: the big meeting. Rosa could lose her churro stall today. Solve three gates to save it!":"Unit 2 · Episode 4: the big meeting. Rosa could lose her churro stall today. Solve three gates to help her!","Today is the big day, reader! City Hall will decide if Rosa can keep her churro stall.":"Today is the big day, reader! Can Rosa keep her churro stall? City Hall will decide.","Rosa needs a permit. A permit is a paper that lets her sell food here. If City Hall says no, her stall closes forever.":"Rosa needs a permit. It is a paper that lets her sell food here. City Hall may say no. Then her stall closes forever.","Mr. Pimm wants to give my spot to the Pretzel Palace. What if City Hall says yes?":"Mr. Pimm wants to give my spot to the Pretzel Palace. City Hall may say yes!","We won't let that happen! He has one big number. We have the whole story.":"We will stop him! He has one big number. We have the \u003cb>whole\u003c/b> story.","Pimm sent a lawyer to speak for him. I looked inside his bag. There is only one number in it: 150!":"Pimm sent a lawyer to speak for him. I looked in his bag. It has only one number: 150!","Rosa writes down every tray she sells. Her notebook smells like churros.":"Rosa writes down each tray she sells. Her notebook smells like churros.","Here are my last five days. There was no parade. It was just normal work.":"Here are my last five days. No parade. Just normal work.","Are your days close together or far apart? First, find the mean. Add the days. Share the total equally.":"Are your days close together or far apart? First, find the \u003cb>mean\u003c/b>. Add the days. Share the total equally.","Next, find how far each day is from the mean. The average distance is the mean absolute deviation, or MAD.":"How far is each day from the mean? The average distance is the \u003cb>mean absolute deviation\u003c/b>, or \u003cb>MAD\u003c/b>.","A deviation is how far a number is from the mean. A small MAD means the numbers stay close together.":"A \u003cb>deviation\u003c/b> is how far a number is from the mean. A small MAD means the numbers are close together.","Theo tries a small one: 2, 4, 6, 8. The total is 20. The mean is 20 ÷ 4 = 5.":"Theo tries 2, 4, 6, 8. The total is 20. The mean is 20 ÷ 4 = 5.","The distances from 5 are 3, 1, 1, 3. The total is 8. The MAD is 8 ÷ 4 = 2.":"The distances from 5 are 3, 1, 1, 3. That is 8 in all. The MAD is 8 ÷ 4 = 2.","Your turn, reader! How steady is Rosa? Find the mean first. Then find the MAD.":"Your turn, reader! Is Rosa steady? First find the mean. Then find the MAD.","Rosa sold 10, 12, 14, 16, 18 trays in five days. Step 1: Find the mean. The boxes will show each day's distance from your mean. Step 2: Find the average of those distances. That is the MAD.":"Rosa sold \u003cb>10, 12, 14, 16, 18\u003c/b> trays in five days. Step 1: Find the \u003cb>mean\u003c/b>. The boxes show how far each day is from your mean. Step 2: Find the average of those distances. That is the \u003cb>MAD\u003c/b>.","Think: If every day had the same number of trays, how many would each day have? That is the mean. A distance is never negative.":"Think: Make every day the same. How many trays would each day have? That is the mean. A distance is never negative.","Try: Add the five days. Divide by 5 to get the mean. Then add the five distances. Divide by 5 again to get the MAD.":"Try: Add the five days. Divide by 5. That is the mean. Then add the five distances. Divide by 5. That is the MAD.","This is the Pretzel Palace. Four normal days and one parade day! The giant number is an outlier, far from the rest.":"This is the Pretzel Palace. Four normal days and one parade day! The giant number is an \u003cb>outlier\u003c/b>, far from the rest.","On parade day, EVERYONE buys snacks. My grandma ate nine pretzels! That is not a normal day.":"On parade day, EVERYONE buys snacks. My grandma ate nine pretzels! That day is not normal.","One outlier pulls the mean up. It makes the range huge. The median and the IQR look at the middle.":"One outlier pulls the \u003cb>mean\u003c/b> up. It makes the \u003cb>range\u003c/b> very big. The \u003cb>median\u003c/b> and the \u003cb>IQR\u003c/b> look at the middle.","Dev tries five days: 5, 10, 15, 20, 150. The total is 200. The mean is 200 ÷ 5 = 40.":"Dev tries 5, 10, 15, 20, 150. The total is 200. The mean is 200 ÷ 5 = 40.","But four of the days were 20 or less! The median is 15. That is closer to a normal day.":"But four of the days were 20 or less! The median is 15. That is more like a normal day.","The IQR is the spread of the middle half of the data. In a long list, one giant number hardly changes it.":"The IQR is the spread of the middle half of the data. In a long list, one giant number does not change it much.","This data is skewed. Most of it sits on one side, with a tail on the other. Pick measures that one giant number hardly changes.":"This data is \u003cb>skewed\u003c/b>. Most of it is on one side. There is a tail on the other. Pick measures that one giant number does not change much.","City Hall has a long list of festival days. One is the giant parade day. Which measures tell the truth?":"City Hall has a long list of festival days. One is the giant parade day. Which measures show a normal day?","The festival list has many days and one giant parade day. Pick the best measure for each job.":"The festival list has many days. One is a giant parade day. Pick the best measure for each job.","The same list still has the outlier. Which spread best shows how close the normal days are?":"The list still has the outlier. Which spread best shows how close the normal days are?","Think: Some measures use every number, even the giant one. Others use only the middle of the list. Which kind shows a normal day?":"Think: Some measures use every number, even the giant one. Some use only the middle of the list. Which kind shows a normal day?","Try: Picture the list from least to greatest. The giant number is at the end. Cross off each measure that uses it. For B, pick a measure of spread, not a center.":"Try: Put the list in order in your mind. The giant number is at the end. Cross off each measure that uses it. For B, pick a spread, not a center.","My charts are done! I wanted to make one that smells like churros. Maya said no.":"My charts are done! I wanted one that smells like churros. Maya said no.","I talk first. Zara shows the week. Dev shows the big screen. Theo talks last. No churro smell, Zara!":"I talk first. Zara shows the week. Dev shows the big screen. Theo talks last. Zara, no churro smell!","Bad news! That lawyer smiled at me. Nobody smiles at a floating robot. He has one more trick.":"Bad news! That lawyer smiled at me. Who smiles at a floating robot? He has one more trick.","The Pretzel Palace sold 150 trays on parade day! Did Rosa ever sell 150? Never! Give the Palace her spot!":"The Pretzel Palace sold \u003cb>150\u003c/b> trays on parade day! Did Rosa ever sell 150? No! Give the Palace her spot!","That was one day! The whole city was at the parade. Please look at a normal week.":"That was one day! The whole city was at the parade. Look at a normal week.","Rosa's week: 10, 12, 14, 16, 18. The mean is 14. The MAD is 2.4. Yes, this chart smells like churros.":"Rosa's week: 10, 12, 14, 16, 18. The mean is 14. The MAD is 2.4. And yes, my chart smells like churros.","I am here in the rain. I am here in the snow. I don't come only for the parade.":"I am here in the rain. I am here in the snow. I am not here only for the parade.","Then the lawyer uses his last trick. \"Both stalls have a mean of 20 sales per hour. They are the SAME!\"":"The lawyer has one last trick. \"Both stalls have a mean of 20 sales per hour. They are the SAME!\"","The means ARE the same. But look at the two lines! Do they look the same to you?":"The means ARE the same. But look at the two lines! Do they look the same to you?","Now we count sales per hour. Rosa's MAD is 2. The Palace's MAD is 8. Are the stalls really the same?":"Now we count sales per hour. Rosa's MAD is 2. The Palace's MAD is 8. Are the stalls \u003ci>really\u003c/i> the same?","BOSS GATE! It has three locks. The city leaders are waiting. So is Rosa.":"BOSS GATE! Open three locks. The city leaders are waiting. Rosa is too.","Help me, reader! Open the locks. Then I will give the last speech. My tie is too tight.":"Help me, reader! Open the locks. Then I will talk to the city. My tie is too tight.","Think: The MAD is the average distance from the mean. If the MAD is big, are the numbers close together or far apart?":"Think: The MAD is the average distance from the mean. The MAD is big. Are the numbers close together or far apart?","Try: For Lock 1, compare the two MADs. For Lock 2, ask what a MAD measures. Then find Rosa's. For Lock 3, look for the speech that uses a center and a spread.":"Try: Lock 1: compare the two MADs. Lock 2: what does a MAD measure? Find Rosa's. Lock 3: find the speech with a center and a spread.","Rosa keeps her stall! Next time, show us the center and the spread. Now, who made this chart smell so good?":"Rosa keeps her stall! Next time, show us the center \u003cb>and\u003c/b> the spread. Who made this chart smell so good?","The center tells you what is normal. The spread tells you how much to trust it. That is an honest number.":"The center shows what is normal. The spread shows how much to trust it. That is an honest number.","Free churros for the crew! And Zara, can I hang your churro chart on my stall?":"Free churros for the crew! Zara, can I put your churro chart on my stall?","A bike race to help the library! I will win. Wait. I have no legs. To be continued…":"A bike race to help the library! I will win. Oh no. I have no legs. To be continued…","Another stall sells 4, 6, 8, and 10 trays. Add: 4 + 6 + 8 + 10 = 28. The mean is 28 ÷ 4 = 7 trays.":"Another stall sells 4, 6, 8, and 10 trays. Add them: 4 + 6 + 8 + 10 = 28. The mean is 28 ÷ 4 = 7 trays.","Find the distances from 7. They are 3, 1, 1, and 3. Add: 3 + 1 + 1 + 3 = 8.":"How far is each one from 7? It is 3, 1, 1, and 3. Add: 3 + 1 + 1 + 3 = 8.","The MAD is 8 ÷ 4 = 2 trays. On average, a day is 2 trays away from the mean.":"The MAD is 8 ÷ 4 = 2 trays. The days are 2 trays from the mean, on average.","The numbers 2, 4, 10, 12 have a mean of 7. The distances add up to 16. What is the MAD?":"The mean of 2, 4, 10, 12 is 7. The distances add up to 16. What is the MAD?","Dev plays seven games. His scores are 11, 12, 12, 12, 13, 13, 95. The 95 was one lucky game.":"Dev plays seven games. He gets 11, 12, 12, 12, 13, 13, 95. The 95 was one lucky game.","The mean is 168 ÷ 7 = 24. Six of his seven scores are less than that! The median is 12. It shows a normal game.":"The mean is 168 ÷ 7 = 24. Six of the seven scores are less than that! The median is 12. That is a normal game.","The range is 95 − 11 = 84. The IQR is 13 − 12 = 1. The IQR shows that most of his scores are close together.":"The range is 95 − 11 = 84. The IQR is 13 − 12 = 1. The IQR shows that most scores are close together.","Two lemonade carts both have a mean of 30 cups a day. The MAD for Cart A is 3. The MAD for Cart B is 9.":"Two lemonade carts have the same mean: 30 cups a day. The MAD for Cart A is 3. The MAD for Cart B is 9.","On average, Cart A's days are 3 cups away from 30. Cart B's days are 9 cups away from 30. Cart A's days are closer together.":"On average, Cart A is 3 cups away from 30. Cart B is 9 cups away from 30. Cart A's days are closer together.","So Cart A is more steady. The mean alone can't tell you that. You need the MAD too.":"So Cart A is more steady. The mean does not show that. You need the MAD too.","Look at Step 1 again. Add all five days. Then divide the total by 5.":"Look at Step 1 again. Add all five days. Then divide by 5.","Yes! The distances are 4, 2, 0, 2, 4. They add up to 12. Then 12 ÷ 5 = 2.4 trays. Rosa is steady! Zara puts it on a chart.":"Yes! The distances are 4, 2, 0, 2, 4. They add up to 12. Then 12 ÷ 5 = 2.4 trays. Rosa is steady! Zara puts it on a chart.","You added the distances. Good start! Now find their average. There are five days.":"You added the distances. Good start! Now find the average. There are five days.","Look at A again. The mean uses the giant number. The maximum IS the giant number. The mode can be far from the middle. Which one is always in the middle?":"Look at A again. The mean uses the giant number. The maximum IS the giant number. The mode may be far from the middle. Which one is always in the middle?","Look at B again. The mean is a center, not a spread. The range and the MAD both use the giant number. Which spread uses only the middle half?":"Look at B again. The mean is not a spread. The range and the MAD both use the giant number. Which spread uses only the middle half?","Yes! Use the median for center and the IQR for spread. Now one parade day can't trick City Hall. Off to the library to make charts!":"Yes! Use the median for center. Use the IQR for spread. One parade day can't trick City Hall now. Go to the library to make charts!","Lock 1 is still shut. Steady means the hours are close together. A MAD is a distance from the mean. Whose hours are closer to 20?":"Lock 1 is still shut. Steady means the hours are close together. A MAD is a distance from the mean. Who is closer to 20?","Lock 3 is still shut. One number was the lawyer's trick! Pick the speech that uses a center AND a spread.":"Lock 3 is still shut. The lawyer used one number. It was a trick! Pick the speech with a center AND a spread.","ALL LOCKS OPEN! The means are the same, but Rosa's MAD is smaller. Her sales are steady. The lawyer has no more tricks. City Hall is ready to decide!":"ALL LOCKS OPEN! The means are the same, but Rosa's MAD is smaller. She is steady. The lawyer has no more tricks. City Hall is ready!"}}</script>
 <script src="/graphic-novels/_shared/gn-layer.js" defer></script>
 <!-- gn-layer:end -->
 </body>

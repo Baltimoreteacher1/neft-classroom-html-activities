@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mars Colony Alpha Lesson 9-1 — Who Depends on Whom? | Interactive Graphic Novel | Explore Relationships Between Two Variables</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 9-1 (Mars Colony Alpha): how two quantities change together, and how to name the independent variable (the input you choose) and the dependent variable (the output that responds). Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 9-1 (Mars Colony Alpha): how two quantities change together, and how to name the independent and dependent variables. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#5a2e1f 0%,#2a1712 55%,#140b08 100%)}
 .balloon .who{color:#9A4A1E}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#2A1E1B}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -405,18 +405,18 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · Name the Variables",
     "icon": "#sig-pow",
-    "prompt": "Commander Okafor \u003cb>chooses\u003c/b> how many crew members live in the colony. Each day, the crew uses oxygen canisters. More crew members means more canisters are used.",
+    "prompt": "Commander Okafor \u003cb>chooses\u003c/b> how many crew members live here. The crew uses oxygen canisters each day. A canister is a small tank. More crew members use more canisters.",
     "hints": [
-      "Conceptual: the independent variable is the one somebody chooses or that changes on its own. The dependent variable changes because of it.",
-      "Procedural: try both sentences: \"___ depends on ___.\" Keep the one that makes sense in real life."
+      "Think: The \u003cb>independent variable\u003c/b> is chosen, or it changes first. The \u003cb>dependent variable\u003c/b> changes because of it.",
+      "Try: Say it both ways: \"___ depends on ___.\" Keep the sentence that makes sense in real life."
     ],
     "worked": {
       "steps": [
-        "Practice: Takoda chooses how far to fly the drone. The battery it uses changes with the distance.",
-        "Takoda chose the distance, so distance is the independent variable.",
-        "The battery used responds, so it is the dependent variable: battery used depends on distance flown."
+        "Practice: Takoda chooses how far to fly the drone. A longer flight uses more battery.",
+        "Takoda chose the distance. So distance is the independent variable.",
+        "The battery used changed because of it. So battery used is the dependent variable."
       ],
-      "q": "In \"water used depends on the number of showers,\" which is the independent variable?",
+      "q": "Water used depends on the number of showers. Which one is the independent variable?",
       "a": "the number of showers"
     },
     "items": [
@@ -426,7 +426,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Liters of water in the greenhouse",
-            "fb": "The greenhouse water is not part of this story. Look for the two quantities that change together: crew and oxygen."
+            "fb": "The greenhouse water is not in this story. Look for the two quantities that change together."
           },
           {
             "t": "Number of crew members",
@@ -434,7 +434,7 @@ const GATE_SPECS = [
           },
           {
             "t": "Oxygen canisters used each day",
-            "fb": "That is Takoda's swap. The canisters used change BECAUSE the crew changes, so they are the dependent variable."
+            "fb": "This changes BECAUSE the crew changes. Is it chosen, or does it respond?"
           }
         ]
       },
@@ -444,11 +444,11 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "The number of crew members depends on the oxygen canisters used.",
-            "fb": "Backwards. Nobody picks the crew by counting canisters. The Commander chooses the crew; the canisters respond."
+            "fb": "That is backward, like Takoda's idea. Okafor chooses first. What changes after that?"
           },
           {
             "t": "The crew and the oxygen do not depend on each other.",
-            "fb": "They change together: more crew members use more canisters. That is a relationship."
+            "fb": "They change together. More crew members use more canisters. So they do have a relationship."
           },
           {
             "t": "The oxygen canisters used depend on the number of crew members.",
@@ -456,30 +456,30 @@ const GATE_SPECS = [
           },
           {
             "t": "The oxygen canisters used depend on the dust storm.",
-            "fb": "The storm is not one of the two quantities here. The canisters change when the number of crew changes."
+            "fb": "The storm is not in this gate. Which quantity makes the canisters change?"
           }
         ]
       }
     ],
-    "pass": "\"Oxygen used depends on the number of crew.\" Idris saves it. Takoda says he meant that all along."
+    "pass": "Oxygen used depends on the number of crew. Takoda closes the tank. \"I was only trying to make friends,\" he says."
   },
   {
     "id": "g2",
     "title": "Gate 2 · Cause and Effect",
     "icon": "#sig-tile",
-    "prompt": "Leilani \u003cb>chooses\u003c/b> how many hours of grow light each tray gets. After 3 weeks she measures how tall the bean plants grew. Meanwhile, Pebble carries rocks home. The more rocks in its scoop, the more battery the trip uses.",
+    "prompt": "Leilani \u003cb>chooses\u003c/b> the hours of light for each tray. After 3 weeks, she measures the height of the bean plants. Also, Pebble carries rocks home. More rocks in its scoop use more battery.",
     "hints": [
-      "Conceptual: the cause is the independent variable. The effect, the thing you measure after, is the dependent variable.",
-      "Procedural: ask \"Did someone choose this, or did it just happen because of the other one?\" The one that just happened is dependent."
+      "Think: The cause is the independent variable. The effect is the dependent variable. You measure the effect after.",
+      "Try: Ask: \"Did someone choose this? Or did it happen because of the other one?\" The one that happened is dependent."
     ],
     "worked": {
       "steps": [
-        "Practice: Esme turns the heater dial higher, and the dome gets warmer.",
-        "Esme chose the dial setting. That is the cause, the independent variable.",
-        "The dome temperature responded. That is the effect, the dependent variable."
+        "Practice: Esme turns up the heater. The room gets warmer.",
+        "Esme chose the heater setting. That is the cause. It is the independent variable.",
+        "The room temperature changed after. That is the effect. It is the dependent variable."
       ],
-      "q": "Idris changes the antenna height, and the signal gets clearer. Which is dependent?",
-      "a": "how clear the signal is"
+      "q": "Idris changes the height of the antenna. The radio sound gets clearer. Which one is dependent?",
+      "a": "how clear the sound is"
     },
     "items": [
       {
@@ -492,11 +492,11 @@ const GATE_SPECS = [
           },
           {
             "t": "Hours of grow light",
-            "fb": "Leilani chose the hours. A quantity that is chosen is the independent variable."
+            "fb": "Leilani chose the hours. Is a quantity that somebody chooses independent or dependent?"
           },
           {
             "t": "The number of trays",
-            "fb": "Leilani did not change the number of trays. The two quantities that change together are light hours and plant height."
+            "fb": "The number of trays did not change. Look for the two quantities that change together."
           }
         ]
       },
@@ -506,11 +506,11 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Number of rocks in the scoop",
-            "fb": "That is the swap. Pebble chooses how many rocks to carry. The battery used is what responds."
+            "fb": "Pebble chooses how many rocks to carry. Which quantity changes because of that?"
           },
           {
             "t": "Color of the rocks",
-            "fb": "Rock color does not change with the battery. Look at the two quantities that change together."
+            "fb": "The color does not change the battery. Look for the two quantities that change together."
           },
           {
             "t": "Battery used on the trip",
@@ -519,24 +519,24 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "Tallest beans got the most light. And yes, Pebble, the rocks really do drain your battery."
+    "pass": "The beans with the most light grew the tallest. There will be food for the new crew! Pebble hides a very big rock behind its back."
   },
   {
     "id": "g3",
     "title": "Gate 3 · The Table of Values",
     "icon": "#sig-graph",
-    "prompt": "Idris made a table of values for the colony's oxygen. The input is the independent variable. The output is the dependent variable.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Crew members (input)\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Oxygen canisters used each day (output)\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8\u003c/td>\u003c/tr>\u003c/table>",
+    "prompt": "Idris made a \u003cb>table of values\u003c/b> for the oxygen. The input is the independent variable. The output is the dependent variable.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Crew members (input)\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Oxygen canisters used each day (output)\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8\u003c/td>\u003c/tr>\u003c/table>",
     "hints": [
-      "Conceptual: in a table of values, the input column holds the independent variable and the output column holds the dependent variable.",
-      "Procedural: look how the output changes each time the input goes up by 1 crew member. Keep that pattern going."
+      "Think: The input column has the independent variable. The output column has the dependent variable.",
+      "Try: Look at the output. How much does it change when the input goes up by 1? Keep that pattern going."
     ],
     "worked": {
       "steps": [
-        "Practice table: rovers on a trip (input) and wheels to check (output): 1 → 6, 2 → 12, 3 → 18.",
-        "Each rover adds 6 wheels, and each output is 6 times the input.",
-        "So 4 rovers → 4 × 6 = 24 wheels. The wheels depend on the number of rovers."
+        "Practice table: rovers (input) and wheels (output). 1 → 6, 2 → 12, 3 → 18.",
+        "Each rover has 6 wheels. So each output is 6 times the input.",
+        "For 4 rovers: 4 × 6 = 24 wheels."
       ],
-      "q": "With that table, how many wheels for 5 rovers?",
+      "q": "Use the same table. How many wheels do 5 rovers have?",
       "a": "30"
     },
     "items": [
@@ -546,7 +546,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "It is the bigger number.",
-            "fb": "Size does not decide it. The output numbers are actually bigger here."
+            "fb": "Look at the table. The output numbers are bigger. So size does not decide it."
           },
           {
             "t": "It is the independent variable: the Commander chooses it.",
@@ -554,7 +554,7 @@ const GATE_SPECS = [
           },
           {
             "t": "It depends on the oxygen used.",
-            "fb": "That's backwards. The oxygen used depends on the crew, so oxygen goes in the output column."
+            "fb": "That is backward. Which one does Okafor choose?"
           }
         ]
       },
@@ -567,38 +567,38 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "7",
-            "msg": "7 is 5 + 2. Look again: 2 crew use 4, 3 crew use 6. Each output is 2 TIMES the input."
+            "msg": "You added 5 + 2. Look at the table: 2 → 4 and 3 → 6. Do you add 2, or multiply by 2?"
           },
           {
             "eq": "2.5",
-            "msg": "2.5 is 5 ÷ 2. More crew means MORE oxygen, so the output should be bigger than 5."
+            "msg": "You divided 5 by 2. More crew members use MORE oxygen. Should the output be smaller than 5?"
           },
           {
             "eq": "9",
-            "msg": "Count up from 4 crew: one more crew member adds 2 canisters, not 1."
+            "msg": "You added 1 to the last output. How much does the output go up for each new crew member?"
           }
         ],
-        "fbDefault": "Each crew member uses 2 canisters a day. How many for 5 crew members?"
+        "fbDefault": "Each crew member uses 2 canisters a day. How many canisters do 5 crew members use?"
       }
     ],
-    "pass": "Five crew, ten canisters a day. Esme orders two more tanks before the new crew lands."
+    "pass": "5 crew members use 10 canisters. Two more are coming. So 7 crew members use 7 × 2 = 14. The air plan is ready. \"Come and land!\" says Idris."
   },
   {
     "id": "boss",
     "title": "Boss Gate · The Storm Mystery",
     "icon": "#sig-table",
-    "prompt": "Three clues. A dust storm covers the solar panels. The thicker the dust, the less power the panels make. And here is Pebble's battery table.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Rocks in Pebble's scoop (input)\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Battery units used on the trip (output)\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">5\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">10\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">15\u003c/td>\u003c/tr>\u003c/table>",
+    "prompt": "Solve three clues to turn on the landing lights. First, more dust on the solar panels means less power. Pebble charges from the colony's battery. Look at its battery table.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Rocks in Pebble's scoop (input)\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Battery units used on the trip (output)\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">5\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">10\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">15\u003c/td>\u003c/tr>\u003c/table>",
     "hints": [
-      "Conceptual: in every relationship, one quantity changes first (the cause), and the other responds (the effect).",
-      "Procedural: write the sentence \"___ depends on ___\" for each clue. The quantity after \"depends on\" is the independent variable."
+      "Think: In each clue, one quantity changes first. The other one changes because of it.",
+      "Try: Say \"___ depends on ___\" for each clue. The independent variable comes after \"depends on.\""
     ],
     "worked": {
       "steps": [
-        "Practice clue: the longer Leilani runs the water pump, the more water fills the tank.",
-        "Pump time changes first. Water in the tank responds.",
-        "So water in the tank depends on pump time. Pump time is independent; water is dependent."
+        "Practice clue: Leilani runs the water pump longer. More water goes into the tank.",
+        "The pump time changes first. The water in the tank changes because of it.",
+        "Water in the tank depends on pump time. Pump time is independent. Water is dependent."
       ],
-      "q": "\"Cold outside makes the heaters use more power.\" Which is independent?",
+      "q": "When it is colder outside, the heaters use more power. Which one is independent?",
       "a": "how cold it is outside"
     },
     "items": [
@@ -608,11 +608,11 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Power the panels make",
-            "fb": "The power drops BECAUSE of the dust. A quantity that responds is the dependent variable."
+            "fb": "The power goes down BECAUSE of something else. What changed first?"
           },
           {
             "t": "Number of crew members",
-            "fb": "The crew is not part of this clue. Look at dust and power."
+            "fb": "The crew is not in this clue. Look at the dust and the power."
           },
           {
             "t": "Thickness of dust on the panels",
@@ -622,11 +622,11 @@ const GATE_SPECS = [
       },
       {
         "type": "choice",
-        "q": "Clue 2 · Takoda says, \"More oxygen used made more crew members come.\" What is wrong?",
+        "q": "Clue 2 · Takoda said, \"More oxygen makes more crew come.\" What is wrong?",
         "options": [
           {
             "t": "Nothing. That is correct.",
-            "fb": "Look at who chooses. The Commander chooses the crew, so the crew comes first, not the oxygen."
+            "fb": "Who chooses the number of crew members? Does the oxygen choose it?"
           },
           {
             "t": "He swapped the variables. The oxygen used depends on the crew.",
@@ -634,11 +634,11 @@ const GATE_SPECS = [
           },
           {
             "t": "Crew and oxygen are not related at all.",
-            "fb": "They are related: Idris's oxygen table shows more crew uses more canisters. Takoda just put them in the wrong order."
+            "fb": "Look at Idris's oxygen table. Do the two quantities change together?"
           },
           {
             "t": "He should say the dust depends on the crew.",
-            "fb": "Dust is a different clue. In this one, the quantities are crew and oxygen."
+            "fb": "Dust is in a different clue. This clue is about crew and oxygen."
           }
         ]
       },
@@ -651,21 +651,21 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "12",
-            "msg": "12 is 7 + 5. The table shows each rock uses 5 units, so the output is 5 TIMES the number of rocks."
+            "msg": "You added 7 + 5. Look at the table. Each rock uses 5 units. Should you add or multiply?"
           },
           {
             "eq": "20",
-            "msg": "20 is the next row after 15. For 7 rocks, keep going until the input is 7."
+            "msg": "You found the next row, for 4 rocks. Keep going until the input is 7."
           },
           {
             "eq": "1.4",
-            "msg": "1.4 is 7 ÷ 5. More rocks use MORE battery, so the output must be bigger than 15."
+            "msg": "You divided 7 by 5. More rocks use MORE battery. Look at how the output grows."
           }
         ],
-        "fbDefault": "Each rock in the scoop uses 5 battery units. How many for 7 rocks?"
+        "fbDefault": "Each rock uses 5 battery units. How many units do 7 rocks use?"
       }
     ],
-    "pass": "Mystery solved: dust drains the power, crew drains the oxygen, and rocks drain Pebble. Pebble still wants the rocks."
+    "pass": "It was PEBBLE! 7 rocks × 5 units = 35 battery units. The crew cleans the panels and parks Pebble. The lights come on. The ship lands!"
   }
 ];
 
@@ -798,10 +798,10 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">WHO DEPENDS <em>ON WHOM?</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 9-1 — relationships between two variables. Mars Colony Alpha is growing. New crew members are coming, and the oxygen tanks are draining faster. The kid crew must name what depends on what. Three gates and a boss stand between them and the answer.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 9-1: relationships between two variables. A ship is coming to Mars with two new crew members. One is Idris's best friend! If the air plan is wrong, the ship must turn around.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-brief")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OKAFOR</span>Two new crew members land next week. Our oxygen tanks are already draining faster. I need to know <b>what depends on what</b>.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OKAFOR</span>Our oxygen is going down fast. I need an air plan before the ship lands. What <b>depends on</b> what?</div>
       <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>Beep-beep-boop.</i> (Screen: I brought a rock. It depends on nothing.)</div>
       </div>
   </div>`
@@ -810,13 +810,13 @@ const PAGES = [
     "ch": "Chapter 1 · The Draining Tank",
     "html": `
   <div class="gn-comic">
-    <div class="panel gn-panel gn-half">${globalThis.ART("p1-tank")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>Four crew, eight canisters a day. More crew means more oxygen used.</div>
-      </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-takoda")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TAKODA</span>Easy. The number of crew depends on the oxygen. More oxygen made more people show up!</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TAKODA</span>More oxygen makes more crew come! So I opened the tank. Now we wait for people!</div>
       </div>
-    <div class="caption">Takoda swapped them. The Commander CHOOSES how many crew come. The oxygen used RESPONDS. Ask: <b>which one did somebody choose, and which one changed because of it?</b></div>
+    <div class="panel gn-panel gn-half">${globalThis.ART("p1-tank")}
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>Nobody came, Takoda! And now we lost a lot of oxygen. You have it backward.</div>
+      </div>
+    <div class="caption">A <b>variable</b> is a quantity that can change. Takoda mixed up two variables. Ask: <b>which one did somebody choose? Which one changed because of it?</b></div>
   </div>`
   },
   {
@@ -825,8 +825,8 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p4-radio")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IDRIS</span>Both numbers go up together. That's a relationship! Now, which one is the input?</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>Boop.</i> (Screen: The one you choose.)</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IDRIS</span>My best friend is on that ship! Please, let's get this right. Which one is the input?</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>Boop.</i> (Screen: The input is what you put in. Like a rock in a scoop.)</div>
       </div>
   </div>`
   },
@@ -836,7 +836,7 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-greenhouse")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">LEILANI</span>I chose the grow-light hours for each tray. Then I just waited and measured.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">LEILANI</span>More plants will help the new crew eat. I tested the lights to grow them faster. Now look at my beans!</div>
       </div>
   </div>`
   },
@@ -846,11 +846,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-radio")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IDRIS</span>I put the readings in a table. Input in the first column. Output in the second.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IDRIS</span>I made a table. The input is in the first column. The output is in the second.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-tank")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>So the input is the crew. The oxygen is what comes out.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>Good. Now we can find out how much oxygen a bigger crew needs.</div>
       </div>
+    <div class="caption">This is the air plan. If the number is too small, the ship cannot land.</div>
   </div>`
   },
   {
@@ -859,7 +860,8 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-storm")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">TAKODA</span>Now a dust storm. The panels make less power. Is that a relationship too?</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">TAKODA</span>A dust storm! And the landing lights just went off! The ship cannot see us!</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">ESME</span>The lights need power. Dust is on the solar panels. But something ALSO used up our battery. What was it?</div>
       </div>
   </div>`
   },
@@ -868,24 +870,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>BEEP-BEEP!</i> (Screen: Battery used depends on rocks carried. I regret nothing.)</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>BEEP-BEEP!</i> (Screen: The rocks are gifts for our new friends. One big pile each.)</div>
       <div class="sfx" style="top:6px;left:6px">WHOOSH!</div>
       </div>
-    <div class="caption">The independent variable is the one that is chosen or changes on its own. The dependent variable changes in response. Check it with a sentence: the oxygen used <b>depends on</b> the number of crew members.</div>
+    <div class="caption">The <b>independent variable</b> is chosen, or it changes first. The <b>dependent variable</b> changes because of it. Say it in a sentence: oxygen used <b>depends on</b> the number of crew members.</div>
   </div>`
   },
   {
     "ch": "End Matter · The Colony Log",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">THE <em>COLONY LOG</em></h2>
-  <div class="journal"><h4>Lesson 9-1 — what the colony mystery taught us</h4>
-    <div class="jrow"><b>Independent variable.</b><span>The quantity someone chooses, or that changes first. The Commander chooses the number of crew members.</span></div>
-    <div class="jrow"><b>Dependent variable.</b><span>The quantity that changes in response. The oxygen canisters used respond to the crew.</span></div>
-    <div class="jrow"><b>Sentence check.</b><span>Say "the (dependent) depends on the (independent)." Oxygen used depends on crew — never crew depends on oxygen.</span></div>
-    <div class="jrow"><b>Table of values.</b><span>The input column holds the independent variable. The output column holds the dependent variable: 2 crew → 4 canisters.</span></div>
-    <div class="jrow"><b>Takoda's trap.</b><span>Swapping the two. Ask: who chose it, and what changed because of it?</span></div>
+  <div class="journal"><h4>Lesson 9-1: what the colony mystery taught us</h4>
+    <div class="jrow"><b>Independent variable.</b><span>Someone chooses it, or it changes first. Commander Okafor chooses the number of crew members.</span></div>
+    <div class="jrow"><b>Dependent variable.</b><span>It changes because of the other one. The oxygen used changes when the crew changes.</span></div>
+    <div class="jrow"><b>Sentence check.</b><span>The dependent variable depends on the independent variable. Oxygen used depends on the number of crew.</span></div>
+    <div class="jrow"><b>Table of values.</b><span>The input column has the independent variable. The output column has the dependent variable. 2 crew members → 4 canisters.</span></div>
+    <div class="jrow"><b>Takoda's mistake.</b><span>He switched the two. Ask: who chose it? What changed because of it?</span></div>
   </div>
-  <div class="caption">"Battery used depends on rocks carried. Rocks carried depends on how cool the rock is." — Pebble (via Idris's screen)</div>`
+  <div class="caption">Pebble's screen says: "Battery used depends on rocks carried. I will carry more rocks."</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -915,19 +917,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Which quantity is the independent variable? → Number of crew members (traps: Liters of water in the greenhouse — The greenhouse water is not part of this story. Look for the two quantities that change together: crew and oxygen.; Oxygen canisters used each day — That is Takoda's swap. The canisters used change BECAUSE the crew changes, so they are the dependent variable.) | Which sentence is in the correct order? → The oxygen canisters used depend on the number of crew members. (traps: The number of crew members depends on the oxygen canisters used. — Backwards. Nobody picks the crew by counting canisters. The Commander chooses the crew; the canisters respond.; The crew and the oxygen do not depend on each other. — They change together: more crew members use more canisters. That is a relationship.; The oxygen canisters used depend on the dust storm. — The storm is not one of the two quantities here. The canisters change when the number of crew changes.)"
+      "Which quantity is the independent variable? → Number of crew members (traps: Liters of water in the greenhouse — The greenhouse water is not in this story. Look for the two quantities that change together.; Oxygen canisters used each day — This changes BECAUSE the crew changes. Is it chosen, or does it respond?) | Which sentence is in the correct order? → The oxygen canisters used depend on the number of crew members. (traps: The number of crew members depends on the oxygen canisters used. — That is backward, like Takoda's idea. Okafor chooses first. What changes after that?; The crew and the oxygen do not depend on each other. — They change together. More crew members use more canisters. So they do have a relationship.; The oxygen canisters used depend on the dust storm. — The storm is not in this gate. Which quantity makes the canisters change?)"
     ],
     [
       "Gate 2",
-      "In Leilani's test, which is the dependent variable? → Height of the bean plants (traps: Hours of grow light — Leilani chose the hours. A quantity that is chosen is the independent variable.; The number of trays — Leilani did not change the number of trays. The two quantities that change together are light hours and plant height.) | On Pebble's trips, which is the dependent variable? → Battery used on the trip (traps: Number of rocks in the scoop — That is the swap. Pebble chooses how many rocks to carry. The battery used is what responds.; Color of the rocks — Rock color does not change with the battery. Look at the two quantities that change together.)"
+      "In Leilani's test, which is the dependent variable? → Height of the bean plants (traps: Hours of grow light — Leilani chose the hours. Is a quantity that somebody chooses independent or dependent?; The number of trays — The number of trays did not change. Look for the two quantities that change together.) | On Pebble's trips, which is the dependent variable? → Battery used on the trip (traps: Number of rocks in the scoop — Pebble chooses how many rocks to carry. Which quantity changes because of that?; Color of the rocks — The color does not change the battery. Look for the two quantities that change together.)"
     ],
     [
       "Gate 3",
-      "Why is \"Crew members\" in the input column? → It is the independent variable: the Commander chooses it. (traps: It is the bigger number. — Size does not decide it. The output numbers are actually bigger here.; It depends on the oxygen used. — That's backwards. The oxygen used depends on the crew, so oxygen goes in the output column.) | Output for 5 crew members: 10 (traps: 7 — 7 is 5 + 2. Look again: 2 crew use 4, 3 crew use 6. Each output is 2 TIMES the input.; 2.5 — 2.5 is 5 ÷ 2. More crew means MORE oxygen, so the output should be bigger than 5.; 9 — Count up from 4 crew: one more crew member adds 2 canisters, not 1.)"
+      "Why is \"Crew members\" in the input column? → It is the independent variable: the Commander chooses it. (traps: It is the bigger number. — Look at the table. The output numbers are bigger. So size does not decide it.; It depends on the oxygen used. — That is backward. Which one does Okafor choose?) | Output for 5 crew members: 10 (traps: 7 — You added 5 + 2. Look at the table: 2 → 4 and 3 → 6. Do you add 2, or multiply by 2?; 2.5 — You divided 5 by 2. More crew members use MORE oxygen. Should the output be smaller than 5?; 9 — You added 1 to the last output. How much does the output go up for each new crew member?)"
     ],
     [
       "Boss",
-      "Clue 1 · In the storm, which is the independent variable? → Thickness of dust on the panels (traps: Power the panels make — The power drops BECAUSE of the dust. A quantity that responds is the dependent variable.; Number of crew members — The crew is not part of this clue. Look at dust and power.) | Clue 2 · Takoda says, \"More oxygen used made more crew members come.\" What is wrong? → He swapped the variables. The oxygen used depends on the crew. (traps: Nothing. That is correct. — Look at who chooses. The Commander chooses the crew, so the crew comes first, not the oxygen.; Crew and oxygen are not related at all. — They are related: Idris's oxygen table shows more crew uses more canisters. Takoda just put them in the wrong order.; He should say the dust depends on the crew. — Dust is a different clue. In this one, the quantities are crew and oxygen.) | Clue 3 · Pebble brings back 7 rocks. Battery units used: 35 (traps: 12 — 12 is 7 + 5. The table shows each rock uses 5 units, so the output is 5 TIMES the number of rocks.; 20 — 20 is the next row after 15. For 7 rocks, keep going until the input is 7.; 1.4 — 1.4 is 7 ÷ 5. More rocks use MORE battery, so the output must be bigger than 15.)"
+      "Clue 1 · In the storm, which is the independent variable? → Thickness of dust on the panels (traps: Power the panels make — The power goes down BECAUSE of something else. What changed first?; Number of crew members — The crew is not in this clue. Look at the dust and the power.) | Clue 2 · Takoda said, \"More oxygen makes more crew come.\" What is wrong? → He swapped the variables. The oxygen used depends on the crew. (traps: Nothing. That is correct. — Who chooses the number of crew members? Does the oxygen choose it?; Crew and oxygen are not related at all. — Look at Idris's oxygen table. Do the two quantities change together?; He should say the dust depends on the crew. — Dust is in a different clue. This clue is about crew and oxygen.) | Clue 3 · Pebble brings back 7 rocks. Battery units used: 35 (traps: 12 — You added 7 + 5. Look at the table. Each rock uses 5 units. Should you add or multiply?; 20 — You found the next row, for 4 rocks. Keep going until the input is 7.; 1.4 — You divided 7 by 5. More rocks use MORE battery. Look at how the output grows.)"
     ]
   ]
 };
@@ -1011,19 +1013,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

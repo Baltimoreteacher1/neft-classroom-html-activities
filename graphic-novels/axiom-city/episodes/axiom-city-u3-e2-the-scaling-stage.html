@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -341,14 +342,14 @@ body.reduced #turnSheet{display:none!important}
 const VOLUME = {
   num: 302, slug: "u3e2", title: "The Scaling Stage", unit: "Unit 3 · Episode 2 · Lessons 3-3, 3-4, 3-5",
   accent: "#1FA6A2",
-  nextTeaser: "EPISODE 3 — ACROSS THE LINE"
+  nextTeaser: "EPISODE 3: ACROSS THE LINE"
 };
 
 const BADGES = [
-  {id:"g1", icon:"#sig-table", label:"Table Scaler — Equivalent Ratios"},
-  {id:"g2", icon:"#sig-graph", label:"Line Reader — Ratio Graphs"},
-  {id:"g3", icon:"#sig-swap",  label:"Rate Referee — Comparing Ratios"},
-  {id:"boss",icon:"#sig-boss", label:"The Scaling Stage — Boss Gate"}
+  {id:"g1", icon:"#sig-table", label:"Snack Table: Equivalent Ratios"},
+  {id:"g2", icon:"#sig-graph", label:"Line Reader: Ratio Graphs"},
+  {id:"g3", icon:"#sig-swap",  label:"Fair Judge: Comparing Ratios"},
+  {id:"boss",icon:"#sig-boss", label:"The Scaling Stage: Boss Gate"}
 ];
 
 /* Comic pages: each story page is a .gn-comic grid of illustrated panels. ART(id) (injected above by
@@ -371,45 +372,45 @@ const PAGES = [
 { ch:"Unit 3 · Episode 2", html:`
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">THE SCALING <em>STAGE</em></h2>
-  <div class="caption" style="display:inline-block">Lessons 3-3, 3-4 &amp; 3-5 — ratio tables, ratio graphs, and comparing ratio relationships. Four reader gates between the crew and qualifier day.</div></div>
+  <div class="caption" style="display:inline-block">Lessons 3-3, 3-4 &amp; 3-5: ratio tables, ratio graphs, and comparing ratios. Solve four gates to keep our team in the race!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p1-track")}
-      <div class="balloon vex" style="top:6px;left:8px;max-width:52%"><span class="who">VEX</span>Previously: the team paint mixed true, and the reader's unit rates made Juno our anchor. New distortion detected: the supply tent.</div>
+      <div class="balloon vex" style="top:6px;left:8px;max-width:52%"><span class="who">VEX</span>It's race week! Our rider Juno is fast. But hungry riders fall over. I have seen it. So we need snacks!</div>
     </div>
     <div class="panel gn-panel">${ART("p1-riders")}
-      <div class="caption loc">Previously, in Episode 1: the crew earned their Courier Cup slot. Now it's training week — qualifier heats all weekend, and somebody has to feed the riders.</div>
+      <div class="caption loc">The winner of the Courier Cup gets money to keep the library open. Our job is to feed all the riders. If our snacks run out, our team is OUT.</div>
     </div>
   </div>`},
 
 /* p2 */
-{ ch:"Chapter 1 · Station Duty", html:`
-  <div class="kicker">Chapter One</div><h2 class="splashtitle">STATION <em>DUTY</em></h2>
+{ ch:"Chapter 1 · Snack Trouble", html:`
+  <div class="kicker">Chapter One</div><h2 class="splashtitle">SNACK <em>TROUBLE</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p2-station")}
-      <div class="gn-sign gn-plate" data-gn-skip style="left:84%;top:36%;width:24%;font-size:13px"><span style="color:#E2674A">QUALIFIER HEATS</span><small>HEAT 1: 10 RIDERS<br>HEAT 4: 50 RIDERS</small></div>
-      <div class="balloon" style="top:6px;left:8px;max-width:50%"><span class="who">SIENNA</span>Race office gave us the snack stations for the whole week. The recipe card says <b>4 snack packs for every 10 riders</b>.</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:83%;top:60%;width:15%;font-size:12px"><span style="color:#a8321a">RIDERS</span><small>RACE 1: 10<br>RACE 4: 50</small></div>
+      <div class="balloon" style="top:6px;left:8px;max-width:50%"><span class="who">SIENNA</span>The snack card says <b>4 snack packs for every 10 riders</b>. Race 1 has 10 riders. Easy!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p2-chloe")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CHLOE</span>Heat one is ten riders. Heat four is FIFTY. I build tables, not miracles.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CHLOE</span>Easy?! Race 4 has FIFTY riders! How many packs is THAT?</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p2-kofi")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KOFI</span>Then build a different table — a <b>ratio table</b>. Scale the recipe up without ever breaking it.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KOFI</span>Don't panic. Let's make a <b>ratio table</b>. It shows the same ratio with bigger and bigger numbers.</div>
     </div>
-    <div class="caption"><b>Equivalent ratios</b> show the same relationship. To scale one, multiply BOTH quantities by the same number.</div>
+    <div class="caption"><b>Equivalent ratios</b> are equal ratios with different numbers. To make one, multiply BOTH numbers by the same number.</div>
   </div>`},
 
 /* p3 */
-{ ch:"Chapter 1 · The Pack Math", html:`
+{ ch:"Chapter 1 · The Bad Note", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p3-notebook")}
-      <div class="caption loc">Sienna's notebook, snack-station page. One ratio, many sizes.</div>
-      <div class="gn-sign gn-plate gn-flow" data-gn-skip style="left:50%;top:56%;width:44%;font-size:14px"><span style="color:#3D74A8">SNACK PACKS PER HEAT</span><small>RIDERS &nbsp; 10 &nbsp; 20</small><small>PACKS &nbsp; 4 &nbsp; 8</small><span style="color:#E2674A">× 2</span></div>
+      <div class="caption loc">Team Torque left us a note: “Just add 4 packs for each new race. From your friends!”</div>
+      <div class="gn-sign gn-key gn-plate gn-flow" data-gn-skip style="left:63%;top:48%;width:30%;font-size:14px"><span style="color:#3D74A8">SNACK PACKS</span><small>RIDERS &nbsp; 10 &nbsp; 20</small><small>PACKS &nbsp; 4 &nbsp; 8</small><span style="color:#E2674A">× 2</span></div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p3-rohan")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROHAN</span>Heat two doubled the riders, so the packs doubled too. Ten to twenty is × 2, four to eight is × 2. Same move, both rows.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROHAN</span>Race 2 has 20 riders. 10 × 2 = 20. So 4 × 2 = 8 packs. Can I eat one?</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p3-vex")}
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>Scaling protocol: find the multiplier on the riders row, then apply the SAME multiplier to the packs row. Adding is how stations starve.</div>
+      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>No, Rohan. And don't trust that note! Riders don't always go up by 10. Multiply both rows by the same number.</div>
     </div>
   </div>`},
 
@@ -417,29 +418,30 @@ const PAGES = [
 { ch:"Chapter 1 · Reader Gate", gate:"g1", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p4-sienna")}
-      <div class="balloon" style="top:6px;right:6px;max-width:58%;--tx:10px"><span class="who">SIENNA</span>Reader — heat three and heat four are rolling up. Fill the last two columns!</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:58%;--tx:10px"><span class="who">SIENNA</span>Race 3 has 30 riders. Race 4 has 50. They are hungry, reader! How many packs do we need?</div>
     </div>
   </div>`},
 
 /* p5 */
-{ ch:"Chapter 2 · The Cups Line", html:`
-  <div class="kicker">Chapter Two</div><h2 class="splashtitle">THE CUPS <em>LINE</em></h2>
+{ ch:"Chapter 2 · The Water Line", html:`
+  <div class="kicker">Chapter Two</div><h2 class="splashtitle">THE WATER <em>LINE</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p5-banner")}
       <div class="sfx" style="top:8px;left:14px">SWISH!</div>
-      <div class="balloon" style="bottom:8px;left:8px;max-width:46%"><span class="who">CHLOE</span>Aid station two, water duty: <b>2 cups for every 1 rider</b>. I painted the pour plan as a picture.</div>
+      <div class="balloon" style="bottom:8px;left:8px;max-width:46%"><span class="who">CHLOE</span>Next job: water! We pour <b>2 cups for every 1 rider</b>. I painted a giant graph to help us.</div>
     </div>
     <div class="panel gn-panel">${ART("p5-kofi")}
-      <div class="balloon" style="top:6px;right:6px;max-width:56%;--tx:10px"><span class="who">KOFI</span>It's a <b>ratio graph</b>. Riders across, cups up. Test any point: (2, 4)? 2 × 2 = 4 — on the line. (4, 7)? 2 × 4 = 8, not 7 — off the line.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:56%;--tx:10px"><span class="who">KOFI</span>It's a <b>ratio graph</b>. Riders go across. Cups go up. Try (2, 4). 2 × 2 = 4. It's on the line!</div>
     </div>
-    <div class="caption">Equivalent ratios plot as points on one straight line through <b>(0, 0)</b> — zero riders, zero cups. Here the rule is <b>cups = 2 × riders</b>.</div>
+    <div class="caption">Now try (4, 7). 2 × 4 = 8, not 7. So (4, 7) is <b>not</b> on the line.</div>
+    <div class="caption">Equivalent ratios make a straight line through <b>(0, 0)</b>. That means 0 riders and 0 cups. Our rule is <b>cups = 2 × riders</b>.</div>
   </div>`},
 
 /* p6 GATE2 */
 { ch:"Chapter 2 · Reader Gate", gate:"g2", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p6-chloe")}
-      <div class="balloon" style="top:6px;right:6px;max-width:58%;--tx:10px"><span class="who">CHLOE</span>Someone stuck five pins in my chart, reader. Only TWO belong on our line — tap exactly those two.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:58%;--tx:10px"><span class="who">CHLOE</span>Hey! Somebody stuck five pins in my graph! Only TWO are right. Find them, reader. I'll find who did it!</div>
     </div>
   </div>`},
 
@@ -448,23 +450,23 @@ const PAGES = [
   <div class="kicker">Chapter Three</div><h2 class="splashtitle">THE BRAG <em>BOARD</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p7-board")}
-      <div class="gn-sign gn-plate gn-flow" data-gn-skip style="left:50%;top:34%;width:34%;font-size:13px"><span style="color:#E2674A">TEAM TORQUE</span><br>"4 PODIUM FINISHES<br>IN 8 HEATS!"<small style="color:#E2674A">DOMINANT.</small></div>
-      <div class="balloon tail-r" style="bottom:8px;right:6px;max-width:40%"><span class="who">ROHAN</span>Juno has 3 podiums in 5 heats. Four beats three… right? …Right?</div>
+      <div class="gn-sign gn-key gn-plate gn-flow" data-gn-skip style="left:69%;top:36%;width:30%;font-size:14px"><span style="color:#E2674A">TEAM TORQUE</span><br>4 MEDALS<br>IN 8 RACES!<small style="color:#E2674A">WE ARE THE BEST!</small></div>
+      <div class="balloon tail-r" style="bottom:8px;right:6px;max-width:40%"><span class="who">ROHAN</span>Oh no. Torque has 4 medals. Juno has only 3 medals in 5 races. Are they better than us?</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p7-kofi")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KOFI</span>Counts lie when the heats don't match. Divide — turn each record into podiums per ONE heat, then compare.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KOFI</span>Wait! Torque was in more races. More races means more chances. How many medals for ONE race?</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p7-vex")}
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>Rohan wins 6 of 8 game rounds: 6 ÷ 8 = 0.75 per round. Records become decimals. Decimals can be compared.</div>
+      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>Rohan won 6 of 8 video games. 6 ÷ 8 = 0.75. That is 0.75 wins for each game.</div>
     </div>
-    <div class="caption">To compare ratio relationships with different totals, find each <b>rate per one</b>, then compare the decimals.</div>
+    <div class="caption">To compare ratios with different totals, find each <b>rate</b> for ONE. Then compare the decimals.</div>
   </div>`},
 
 /* p8 GATE3 */
 { ch:"Chapter 3 · Reader Gate", gate:"g3", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p8-kofi")}
-      <div class="balloon" style="top:6px;right:6px;max-width:58%;--tx:10px"><span class="who">KOFI</span>Divide both records, reader. Then make the call — whose record is actually stronger?</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:58%;--tx:10px"><span class="who">KOFI</span>Divide for both, reader. Who has the better record? That rider starts the big race in the FRONT row!</div>
     </div>
   </div>`},
 
@@ -472,15 +474,15 @@ const PAGES = [
 { ch:"Chapter 4 · Triple Trouble", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p9-notices")}
-      <div class="caption loc">Friday evening. The race office pins a notice — and a rival station pins a brag.</div>
-      <div class="gn-sign gn-plate" data-gn-skip style="left:28%;top:44%;width:26%;font-size:13px"><span style="color:#E2674A">QUALIFIER DAY</span><small>FIELD TRIPLES —<br>EVERY HEAT × 3</small></div>
-      <div class="gn-sign gn-plate" data-gn-skip style="left:72%;top:44%;width:26%;font-size:13px"><span style="color:#E2674A">STATION SIX</span><small>"5 cups per 2 riders —<br>most generous pour!"</small></div>
+      <div class="caption loc">That evening, two new signs go up. Uh-oh.</div>
+      <div class="gn-sign gn-key gn-plate gn-flow" data-gn-skip style="left:19%;top:36%;width:28%;font-size:13px;background:#fff"><span style="color:#E2674A">BIG RACE DAY</span><small>EVERY RACE HAS 3 TIMES THE RIDERS!</small></div>
+      <div class="gn-sign gn-key gn-plate gn-flow" data-gn-skip style="left:80%;top:36%;width:28%;font-size:13px;background:#fff"><span style="color:#E2674A">STATION SIX</span><small>5 cups for every 2 riders! We pour the MOST!</small></div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p9-chloe")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CHLOE</span>Triple the riders means triple EVERY column — same recipe, bigger stage. I can build that.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CHLOE</span>3 times the riders? Then we need 3 times the packs too! Same ratio. Much bigger pile!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p9-rohan")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROHAN</span>And Station Six just talked trash about our pour. Scale the table, read the line, judge the rates — boss fight unlocked.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROHAN</span>Station Six is Team Torque's water table. They say they pour more than us. Is that TRUE? And can I eat now?</div>
     </div>
   </div>`},
 
@@ -488,35 +490,36 @@ const PAGES = [
 { ch:"Chapter 4 · The Night Before", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p10-night")}
-      <div class="balloon" style="top:6px;left:8px;max-width:48%"><span class="who">SIENNA</span>Tomorrow the field triples and Juno rides for a finals slot. Tonight, we lock the supply plan.</div>
+      <div class="balloon" style="top:6px;left:8px;max-width:48%"><span class="who">SIENNA</span>Tomorrow is the big race. If our food runs out, Juno can't ride. So we plan it all tonight.</div>
     </div>
     <div class="panel gn-panel">${ART("p10-kofi")}
-      <div class="balloon" style="top:6px;right:6px;max-width:56%;--tx:10px"><span class="who">KOFI</span>Three locks: scale the table, read the line, judge the pour. Reader takes point.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:56%;--tx:10px"><span class="who">KOFI</span>Three jobs. Count the packs. Count the cups. Then check Station Six. Help us, reader!</div>
     </div>
-    <div class="caption">Boss Gate: triple the 50-rider column, read the cups line at 12 riders, and settle Station Six's "most generous" claim with a rate.</div>
+    <div class="caption">Boss Gate: Find the packs for 150 riders. Find the cups for one table of 12 riders. Then find out if Station Six told the truth.</div>
   </div>`},
 
 /* p11 BOSS */
 { ch:"Boss Gate · The Scaling Stage", gate:"boss", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p11-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:60%"><span class="who">VEX</span>BOSS GATE. Three locks. Qualifier day does not wait for unscaled tables.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:60%"><span class="who">VEX</span>BOSS GATE! It has three locks. See my red light? That means I am nervous.</div>
     </div>
   </div>`},
 
 /* p12 victory */
-{ ch:"Chapter 5 · Qualifier Day", html:`
+{ ch:"Chapter 5 · Big Race Day", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p12-finish")}
       <div class="sfx" style="top:6px;left:14px">WHOOSH!</div>
-      <div class="balloon" style="bottom:8px;left:8px;max-width:50%"><span class="who">SIENNA</span>Sixty packs out, every cup poured on the line — and Juno just qualified for the final!</div>
+      <div class="balloon" style="bottom:8px;left:8px;max-width:44%"><span class="who">SIENNA</span>We fed everyone! And Juno WON! She is in the final race!</div>
+      <div class="balloon tail-r" style="bottom:8px;right:8px;max-width:38%"><span class="who">ROHAN</span>And she gave me her snack pack. FINALLY!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p12-rohan")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROHAN</span>Brag board update: 0.6 per heat beats 0.5. Torque filed a complaint against… division.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROHAN</span>Station Six poured so much that they ran OUT! We shared our water. Now their board says THANK YOU, KIDS.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p12-kofi")}
-      <div class="gn-sign gn-plate" data-gn-skip style="left:50%;top:66%;width:60%;font-size:13px"><span style="color:#3D74A8">FINALS COURSE</span><small style="color:#E2674A">distances in mi ?!</small><small>— RACE OFFICE</small></div>
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KOFI</span>Don't celebrate yet. The finals course map just arrived… and it's labeled in MILES.</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:50%;top:81%;width:60%;font-size:12px"><span style="color:#3D74A8">FINAL RACE MAP</span><small style="color:#E2674A">distances in mi ?!</small><small>RACE OFFICE</small></div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KOFI</span>Uh-oh. This is the map for the final race. It's in MILES. Our signs are in KILOMETERS!</div>
     </div>
     <div class="caption" style="text-align:center"><b>NEXT: ${VOLUME.nextTeaser}</b></div>
   </div>`},
@@ -524,13 +527,13 @@ const PAGES = [
 /* p13 journal */
 { ch:"End Matter · Ada Vex's Journal", html:`
   <h2 class="splashtitle" style="font-size:1.4rem">ADA VEX'S <em>JOURNAL</em></h2>
-  <div class="journal"><h4>Lessons 3-3 · 3-4 · 3-5 — what training week taught us</h4>
-    <div class="jrow"><b>Ratio tables.</b><span>Every column is the same ratio, scaled. Find the multiplier on one row, apply it to the other. 4 : 10 stays 4 : 10 whether it feeds ten riders or fifty.</span></div>
-    <div class="jrow"><b>Ratio graphs.</b><span>Equivalent ratios plot as a straight line through (0, 0). A point fits cups = 2 × riders, or it lies off the line — no in-between.</span></div>
-    <div class="jrow"><b>Comparing ratios.</b><span>Different totals? Divide each into a rate per one, then compare the decimals. 3 in 5 beats 4 in 8.</span></div>
-    <div class="jrow"><b>Adding is not scaling.</b><span>Adding the same amount to both rows bends the recipe. Multiplying both rows keeps it true.</span></div>
+  <div class="journal"><h4>Lessons 3-3 · 3-4 · 3-5: what we learned</h4>
+    <div class="jrow"><b>Ratio tables.</b><span>Every column shows the same ratio. Find the number that multiplies one row. Multiply the other row by the same number.</span></div>
+    <div class="jrow"><b>Ratio graphs.</b><span>Equivalent ratios make a straight line through (0, 0). If a point does not fit the rule, it is not on the line.</span></div>
+    <div class="jrow"><b>Comparing ratios.</b><span>Are the totals different? Divide to find each rate for ONE. Then compare the decimals. 3 in 5 is better than 4 in 8.</span></div>
+    <div class="jrow"><b>Do not add.</b><span>Adding the same number to both rows changes the ratio. Multiplying both rows by the same number keeps it the same.</span></div>
   </div>
-  <div class="caption">"A recipe doesn't change when the crowd does. Only the multiplier does." — A.V.</div>`},
+  <div class="caption">"More people came. The recipe stayed the same. We just made more of it." — A.V.</div>`},
 
 /* p14 certificate */
 { ch:"End Matter · Certificate", html:`
@@ -539,23 +542,23 @@ const PAGES = [
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 3 · Episode 2: The Scaling Stage</b> and proved mastery over ratio tables, ratio graphs, and comparing ratio relationships.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 3 · Episode 2: The Scaling Stage</b> and can use ratio tables, ratio graphs, and rates to compare ratios.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
-  <div class="caption" style="text-align:center">Episode 3 — Across the Line — waits at the finish banner.</div>`}
+  <div class="caption" style="text-align:center">Next is Episode 3: Across the Line. Watch out for the lake!</div>`}
 ];
 
 function mkfeed(el,msg,ok){el.textContent=msg;el.className="gatefeedback "+(ok?"good":"bad");}
 const GATES = {
-g1:{ title:"Gate 1 · Scale the Snack Table", icon:"#sig-table",
-  prompt:`The recipe card says <b>4 snack packs for every 10 riders</b>. Heat three brings 30 riders; heat four brings 50. Complete the ratio table.`,
-  hints:[ "Conceptual: every column must be the SAME ratio scaled up — multiply riders AND packs by the same factor. Adding the same amount to a column breaks the recipe.",
-          "Procedural: 10 → 30 is × 3, so packs = 4 × 3. 10 → 50 is × 5, so packs = 4 × 5." ],
-  worked:{ steps:[ "A different table: the info booth hands out 3 maps for every 12 visitors.",
-    "For 36 visitors: 12 × 3 = 36, so maps = 3 × 3 = 9.",
-    "For 60 visitors: 12 × 5 = 60, so maps = 3 × 5 = 15. Same multiplier, both rows — every column simplifies back to 3 : 12." ],
-    q:"Using 3 maps : 12 visitors, how many maps for 48 visitors?", a:"12" },
+g1:{ title:"Gate 1 · Fill the Snack Table", icon:"#sig-table",
+  prompt:`The card says <b>4 snack packs for every 10 riders</b>. Race 3 has 30 riders. Race 4 has 50 riders. Fill in the ratio table.`,
+  hints:[ "Think: Every column must show the same ratio. Start at 10 riders. How many times bigger is 30? How many times bigger is 50?",
+          "Try: 10 × 3 = 30 riders, so find 4 × 3. Then 10 × 5 = 50 riders, so find 4 × 5." ],
+  worked:{ steps:[ "The park gives out 3 maps for every 12 visitors.",
+    "There are 36 visitors. 12 × 3 = 36. So multiply the maps by 3 too. 3 × 3 = 9 maps.",
+    "There are 60 visitors. 12 × 5 = 60. So multiply the maps by 5 too. 3 × 5 = 15 maps." ],
+    q:"The park gives 3 maps for every 12 visitors. How many maps for 48 visitors?", a:"12" },
   render(body,api){
     body.innerHTML=`<table class="rt-table"><tr><th scope="row">Riders</th><td class="given">10</td><td class="given">20</td><td class="given">30</td><td class="given">50</td></tr>
       <tr><th scope="row">Packs</th><td class="given">4</td><td class="given">8</td><td><input class="numin" id="t1" style="width:72px" inputmode="numeric" aria-label="packs for 30 riders"></td><td><input class="numin" id="t2" style="width:72px" inputmode="numeric" aria-label="packs for 50 riders"></td></tr></table>`;
@@ -563,21 +566,21 @@ g1:{ title:"Gate 1 · Scale the Snack Table", icon:"#sig-table",
       const ok1=v("#t1")===12,ok2=v("#t2")===20;
       body.querySelector("#t1").className="numin "+(ok1?"ok":"no");
       body.querySelector("#t2").className="numin "+(ok2?"ok":"no");
-      if(ok1&&ok2)api.pass("12 packs for 30 riders, 20 for 50 — every column is still 4 : 10. Heat four eats!");
-      else if(v("#t2")===16)api.fail("16 comes from ADDING 4 each column — but the riders jumped from 30 to 50, not 30 to 40. Find the multiplier from the first column: 10 → 50 is × what?");
-      else api.fail("At least one cell breaks the 4 : 10 recipe. Find each column's multiplier on the riders row, then apply it to the packs row.");});
+      if(ok1&&ok2)api.pass("Yes! 4 × 3 = 12 packs. 4 × 5 = 20 packs. Torque's note said 16 for Race 4. Then 10 riders would get no snacks! Sienna rips up the note.");
+      else if(v("#t2")===16)api.fail("You added 4 for each new race. That's Torque's trick! Race 4 jumps from 30 riders to 50. Look at the first column. 10 times what number is 50?");
+      else api.fail("Not yet. Look at the riders row first. What number do you multiply 10 by? Multiply 4 by the same number.");});
   }},
-g2:{ title:"Gate 2 · Pins on the Pour Line", icon:"#sig-graph",
-  prompt:`Aid station two pours <b>2 cups for every 1 rider</b>, so honest points sit on the line through (0, 0) where <b>cups = 2 × riders</b>. Five pins landed on the chart. Tap the <b>TWO</b> pins that truly fit the pour. Tap again to un-pick.`,
-  hints:[ "Conceptual: every point that fits the pour lines up straight through (0, 0). A pin fits only if its cups number is exactly 2 × its riders number.",
-          "Procedural: test each pin by doubling its riders. (2, 5): 2 × 2 = 4, but the pin claims 5 — off the line. Keep testing until exactly two pass." ],
-  worked:{ steps:[ "A different station pours 3 cups per rider — its line is cups = 3 × riders.",
-    "Test (2, 6): 3 × 2 = 6 ✓ on the line. Test (4, 12): 3 × 4 = 12 ✓ on the line.",
-    "Test (5, 14): 3 × 5 = 15, not 14 ✗ — that pin floats off the line. Two fit, one fails." ],
-    q:"At 3 cups per rider, how many cups should the pin at 6 riders show?", a:"18" },
+g2:{ title:"Gate 2 · Pins on the Water Line", icon:"#sig-graph",
+  prompt:`We pour <b>2 cups for every 1 rider</b>. Points on the line follow the rule <b>cups = 2 × riders</b>. Tap the <b>TWO</b> pins that fit the rule. Tap a pin again to take it back.`,
+  hints:[ "Think: The first number is riders. The second number is cups. When do the two numbers fit the rule?",
+          "Try: Multiply the riders by 2. Test (2, 5): 2 × 2 = 4, but the pin says 5. It does not fit. Test the other pins the same way." ],
+  worked:{ steps:[ "Another table pours 3 cups for every rider. The rule is cups = 3 × riders.",
+    "Test (2, 6): 3 × 2 = 6. It fits! Test (4, 12): 3 × 4 = 12. It fits!",
+    "Test (5, 14): 3 × 5 = 15, not 14. It does not fit. This pin is not on the line." ],
+    q:"The rule is cups = 3 × riders. How many cups for 6 riders?", a:"18" },
   render(body,api){
     const P=[[2,5],[3,6],[4,6],[5,10],[6,10]];
-    body.innerHTML=`<svg class="gategrid" viewBox="0 0 360 250" style="width:100%;border:3px solid var(--navy);border-radius:8px;background:#06222b" role="group" aria-label="Graph of the cup log. Five pins are plotted. Select the two pins that fit cups equals 2 times riders.">
+    body.innerHTML=`<svg class="gategrid" viewBox="0 0 360 250" style="width:100%;border:3px solid var(--navy);border-radius:8px;background:#06222b" role="group" aria-label="Graph of riders and cups. It has five pins. Pick the two pins that fit cups equals 2 times riders.">
       <g stroke="#1FA6A2" opacity=".3">${[1,2,3,4,5,6,7].map(i=>`<line x1="${40+i*42}" y1="20" x2="${40+i*42}" y2="210"/>`).join("")}${[2,4,6,8,10,12].map(i=>`<line x1="40" y1="${210-i*15}" x2="334" y2="${210-i*15}"/>`).join("")}</g>
       <line x1="40" y1="210" x2="334" y2="210" stroke="#7CF2EC" stroke-width="2"/><line x1="40" y1="210" x2="40" y2="16" stroke="#7CF2EC" stroke-width="2"/>
       <text x="187" y="238" text-anchor="middle" fill="#7CF2EC" font-size="12" font-family="Arial">riders</text>
@@ -585,30 +588,30 @@ g2:{ title:"Gate 2 · Pins on the Pour Line", icon:"#sig-graph",
       <circle cx="40" cy="210" r="5" fill="#7CF2EC"/><text x="52" y="224" fill="#7CF2EC" font-size="10" font-family="Arial">(0, 0)</text>
       <circle cx="${40+1*42}" cy="${210-2*15}" r="5" fill="#1FA6A2" stroke="#7CF2EC" stroke-width="2"/><text x="${40+1*42}" y="${210-2*15+20}" text-anchor="middle" fill="#7CF2EC" font-size="10" font-family="Arial">1 rider → 2 cups</text>
       ${P.map(([r,c],i)=>`<g class="gp" data-i="${i}" tabindex="0" role="button" aria-pressed="false" aria-label="Pin: ${r} riders, ${c} cups"><circle cx="${40+r*42}" cy="${210-c*15}" r="14" fill="rgba(242,193,91,.15)"/><circle cx="${40+r*42}" cy="${210-c*15}" r="7" fill="#F2C15B" stroke="#fff" stroke-width="2"/><text x="${40+r*42}" y="${210-c*15-16}" text-anchor="middle" fill="#fff" font-size="11" font-family="Arial">(${r}, ${c})</text></g>`).join("")}
-      </svg><div style="font:700 .8rem 'Segoe UI'" id="g2pick">No pins selected.</div>`;
+      </svg><div style="font:700 .8rem 'Segoe UI'" id="g2pick">No pins picked.</div>`;
     const sel=new Set();
     body.querySelectorAll(".gp").forEach(g=>{const act=()=>{const i=+g.dataset.i;const c=g.querySelector("circle:nth-child(2)");
       if(sel.has(i)){sel.delete(i);c.setAttribute("fill","#F2C15B");g.setAttribute("aria-pressed","false");}
       else{sel.add(i);c.setAttribute("fill","#E2674A");g.setAttribute("aria-pressed","true");}
-      body.querySelector("#g2pick").textContent=sel.size?("Selected: "+[...sel].sort().map(j=>`(${P[j][0]}, ${P[j][1]})`).join(" and ")):"No pins selected.";api.sound("blip");};
+      body.querySelector("#g2pick").textContent=sel.size?("You picked: "+[...sel].sort().map(j=>`(${P[j][0]}, ${P[j][1]})`).join(" and ")):"No pins picked.";api.sound("blip");};
       g.addEventListener("click",act);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act();}});});
-    api.onCheck(()=>{if(sel.size!==2)return api.fail(`You have ${sel.size} pin${sel.size===1?"":"s"} picked — the pour log needs exactly TWO.`);
-      if(sel.has(1)&&sel.has(3))api.pass("(3, 6) and (5, 10) — both sit exactly on cups = 2 × riders. The pour line holds; restock approved!");
-      else{const bad=[...sel].find(j=>j!==1&&j!==3);api.fail(`Test (${P[bad][0]}, ${P[bad][1]}): 2 × ${P[bad][0]} = ${2*P[bad][0]} cups, but the pin claims ${P[bad][1]}. That one floats off the line.`);}});
+    api.onCheck(()=>{if(sel.size!==2)return api.fail(`You picked ${sel.size} pin${sel.size===1?"":"s"}. Pick exactly TWO.`);
+      if(sel.has(1)&&sel.has(3))api.pass("Yes! 2 × 3 = 6 and 2 × 5 = 10. So (3, 6) and (5, 10) are on the line. Chloe pulls out the other pins. They say TORQUE on the back!");
+      else{const bad=[...sel].find(j=>j!==1&&j!==3);api.fail(`Test (${P[bad][0]}, ${P[bad][1]}): 2 × ${P[bad][0]} = ${2*P[bad][0]} cups. But the pin says ${P[bad][1]} cups. It is not on the line. Try a different pin.`);}});
   }},
-g3:{ title:"Gate 3 · Rate Referee", icon:"#sig-swap",
-  prompt:`The brag board: Team Torque has <b>4 podium finishes in 8 heats</b>. Juno has <b>3 in 5</b>. Turn each record into podiums per heat (a decimal), then make the call.`,
-  hints:[ "Conceptual: you can't compare podium COUNTS when the teams rode different numbers of heats. Turn each record into podiums per ONE heat first — then the decimals can face off.",
-          "Procedural: Torque: 4 ÷ 8. Juno: 3 ÷ 5. Write each as a decimal, then compare them." ],
-  worked:{ steps:[ "Two snack stands: Stand A sold out 2 of its 5 trays, Stand B sold out 3 of its 4.",
-    "A: 2 ÷ 5 = 0.4 per tray. B: 3 ÷ 4 = 0.75 per tray.",
-    "0.75 > 0.4 — B is the stronger seller even with fewer trays. Rates, not raw counts." ],
-    q:"A team podiums 5 times in 8 heats. What is its rate per heat as a decimal?", a:"0.625" },
+g3:{ title:"Gate 3 · Who Is Better?", icon:"#sig-swap",
+  prompt:`Team Torque won <b>4 medals in 8 races</b>. Juno won <b>3 medals in 5 races</b>. Find the medals per race for each. Write decimals. Then pick the better record.`,
+  hints:[ "Think: They were not in the same number of races. How can you make it fair? What if you look at just ONE race?",
+          "Try: Divide the medals by the races. Torque: 4 ÷ 8. Juno: 3 ÷ 5. Then find the bigger decimal." ],
+  worked:{ steps:[ "Two kids shoot baskets. Kid A makes 2 of 5 shots. Kid B makes 3 of 4 shots.",
+    "Kid A: 2 ÷ 5 = 0.4 for each shot. Kid B: 3 ÷ 4 = 0.75 for each shot.",
+    "Compare: 0.75 is more than 0.4. So Kid B has the better record." ],
+    q:"A team wins 5 medals in 8 races. How many medals per race? Write a decimal.", a:"0.625" },
   render(body,api){
     body.innerHTML=`<div class="panelrow" style="align-items:center;gap:14px;flex-wrap:wrap">
-      <label style="font:700 .85rem 'Segoe UI'">Torque: 4 ÷ 8 = <input class="numin" id="r1" inputmode="decimal" aria-label="Torque's podiums per heat"> per heat</label>
-      <label style="font:700 .85rem 'Segoe UI'">Juno: 3 ÷ 5 = <input class="numin" id="r2" inputmode="decimal" aria-label="Juno's podiums per heat"> per heat</label></div>
-      <div class="choicebtns" role="group" aria-label="Whose record is stronger?">
+      <label style="font:700 .85rem 'Segoe UI'">Torque: 4 ÷ 8 = <input class="numin" id="r1" inputmode="decimal" aria-label="Torque's medals per race"> per race</label>
+      <label style="font:700 .85rem 'Segoe UI'">Juno: 3 ÷ 5 = <input class="numin" id="r2" inputmode="decimal" aria-label="Juno's medals per race"> per race</label></div>
+      <div class="choicebtns" role="group" aria-label="Whose record is better?">
         <button class="choicebtn" data-v="torque" aria-pressed="false">🏆 Team Torque's record</button>
         <button class="choicebtn" data-v="juno" aria-pressed="false">🏆 Juno's record</button></div>`;
     let pick=null;body.querySelectorAll(".choicebtn").forEach(b=>b.addEventListener("click",()=>{
@@ -617,37 +620,37 @@ g3:{ title:"Gate 3 · Rate Referee", icon:"#sig-swap",
     api.onCheck(()=>{const r1=parseFloat(body.querySelector("#r1").value),r2=parseFloat(body.querySelector("#r2").value);
       const ok1=Math.abs(r1-0.5)<.005,ok2=Math.abs(r2-0.6)<.005;
       body.querySelector("#r1").className="numin "+(ok1?"ok":"no");body.querySelector("#r2").className="numin "+(ok2?"ok":"no");
-      if(ok1&&ok2&&pick==="juno")api.pass("0.6 podiums per heat beats 0.5. Three-in-five outscores four-in-eight — sorry, brag board.");
-      else if(!ok1||!ok2)api.fail("Divide podiums by heats for each record — the answer per ONE heat is a decimal less than 1.");
-      else api.fail("Your rates are right… now compare the decimals. Which number is bigger, and whose is it?");});
+      if(ok1&&ok2&&pick==="juno")api.pass("Yes! 4 ÷ 8 = 0.5 and 3 ÷ 5 = 0.6. 0.6 is more than 0.5. Juno has the better record. She gets the FRONT row! Torque's captain kicks the board. Ouch.");
+      else if(!ok1||!ok2)api.fail("Not yet. Divide the medals by the races. Each answer is a decimal less than 1.");
+      else api.fail("Your decimals are right! Now compare them. Which one is bigger? Whose is it?");});
   }},
 boss:{ title:"BOSS GATE · The Scaling Stage", icon:"#sig-boss",
-  prompt:`Qualifier day <b>triples every heat</b>, and Station Six is still bragging. Three locks between the crew and the start horn:`,
-  hints:[ "Conceptual: tripling a heat triples BOTH rows of its column — riders and packs together. And the cups line never bends: cups stay 2 × riders even past the edge of the chart. For pours, compare cups per ONE rider.",
-          "Procedural: Lock 1: the 50-rider column held 20 packs — compute 20 × 3. Lock 2: 2 × 12. Lock 3: 5 ÷ 2, then compare it to our 2." ],
-  worked:{ steps:[ "A different station: 5 packs : 20 riders, with a 3-cups-per-rider line.",
-    "Triple the column: 20 × 3 = 60 riders and 5 × 3 = 15 packs. Read the line at 7 riders: 3 × 7 = 21 cups.",
-    "A rival pours 7 cups per 2 riders: 7 ÷ 2 = 3.5 per rider. 3.5 > 3, so the rival's riders get more per rider." ],
-    q:"A 5 packs : 20 riders column is scaled × 4. How many packs for 80 riders?", a:"20" },
+  prompt:`On big race day, every race has <b>3 times the riders</b>. Open three locks to get our tables ready.`,
+  hints:[ "Think: If there are 3 times the riders, what happens to the packs? For the cups, use our rule. For Station Six, how many cups does ONE rider get?",
+          "Try: Lock 1: Find 20 × 3. Lock 2: Find 2 × 12. Lock 3: Find 5 ÷ 2. Then compare it to our 2 cups." ],
+  worked:{ steps:[ "A table has 5 packs for every 20 riders. Now there are 3 times the riders. 20 × 3 = 60 riders. 5 × 3 = 15 packs.",
+    "It pours 3 cups for every rider. For 7 riders: 3 × 7 = 21 cups.",
+    "Another table pours 7 cups for every 2 riders. 7 ÷ 2 = 3.5 cups for each rider. 3.5 is more than 3, so its riders get more." ],
+    q:"A table has 5 packs for every 20 riders. How many packs for 80 riders?", a:"20" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">The 50-rider column (20 packs) triples. Packs for 150 riders: 20 × 3 =</span><input class="numin" id="b1" inputmode="numeric" aria-label="packs for 150 riders"></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">Read the cups line when 12 riders roll in: cups =</span><input class="numin" id="b2" inputmode="numeric" aria-label="cups for 12 riders"></div>
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Station Six mixes <b>5 cups per 2 riders</b>; we pour <b>2 cups per 1 rider</b>. Whose riders get more cups per rider?</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">50 riders needed 20 packs. Now there are 150 riders. Packs: 20 × 3 =</span><input class="numin" id="b1" inputmode="numeric" aria-label="packs for 150 riders"></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">One water table serves 12 riders. Our rule is cups = 2 × riders. Cups for 12 riders =</span><input class="numin" id="b2" inputmode="numeric" aria-label="cups for 12 riders"></div>
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Station Six pours <b>5 cups for every 2 riders</b>. We pour <b>2 cups for every 1 rider</b>. Who gets more cups for each rider?</div>
       <div class="choicebtns">
         <button class="choicebtn" data-v="theirs" aria-pressed="false">Station Six's riders</button>
         <button class="choicebtn" data-v="ours" aria-pressed="false">Our riders</button>
-        <button class="choicebtn" data-v="same" aria-pressed="false">Exactly equal</button></div></div></div>`;
+        <button class="choicebtn" data-v="same" aria-pressed="false">They get the same</button></div></div></div>`;
     let pick=null;
     body.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{body.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");pick=b.dataset.v;api.sound("blip");}));
     api.onCheck(()=>{const v1=parseFloat(body.querySelector("#b1").value),v2=parseFloat(body.querySelector("#b2").value);
       const ok1=v1===60,ok2=v2===24;
       body.querySelector("#b1").className="numin "+(ok1?"ok":"no");
       body.querySelector("#b2").className="numin "+(ok2?"ok":"no");
-      if(!ok1)return api.fail("Lock 1 holds. The column scales by × 3 on BOTH rows — 50 riders became 150, so 20 packs become…");
-      if(!ok2)return api.fail("Lock 2 holds. The line never bends: cups = 2 × riders, even at 12.");
-      if(pick!=="theirs")return api.fail("Lock 3 holds. Per rider: 5 cups ÷ 2 riders = ? Compare that decimal to our 2 cups per rider.");
-      api.pass("ALL LOCKS OPEN. 60 packs, 24 cups — and yes, 5 ÷ 2 = 2.5 beats our 2, so Station Six pours more per rider. Honest math both ways. Qualifier day is FED!");});
+      if(!ok1)return api.fail("Lock 1 is still shut. 50 riders × 3 = 150 riders. Do the same thing to the 20 packs.");
+      if(!ok2)return api.fail("Lock 2 is still shut. The rule is cups = 2 × riders. There are 12 riders.");
+      if(pick!=="theirs")return api.fail("Lock 3 is still shut. Station Six pours 5 cups for 2 riders. Find 5 ÷ 2. Then compare it to our 2 cups for each rider.");
+      api.pass("ALL LOCKS OPEN! 20 × 3 = 60 packs. 2 × 12 = 24 cups. 5 ÷ 2 = 2.5 cups, and 2.5 is more than 2. Station Six told the TRUTH! But will their water last all day?");});
   }}
 };
 
@@ -656,14 +659,14 @@ const TEACHER = {
   standards:[
     ["6.AT.A.3a","Make tables of equivalent ratios; find missing values in tables","Gate 1 (snack-pack table), Boss Lock 1"],
     ["6.AT.A.3a","Plot pairs of values on the coordinate plane; use tables and graphs","Gate 2 (cups line), Boss Lock 2"],
-    ["6.AT.A.3b","Solve unit rate problems; rates from ratios","Gate 3 (podiums per heat), Boss Lock 3"],
+    ["6.AT.A.3b","Solve unit rate problems; rates from ratios","Gate 3 (medals per race), Boss Lock 3"],
     ["6.AT.A.3","Use ratio and rate reasoning to compare ratio relationships","Gate 3 and Boss Lock 3 (comparison and justification)"]
   ],
   answers:[
-    ["Gate 1","Packs = 12 (30 riders, × 3) and 20 (50 riders, × 5); every column equals 4 : 10 = 2 : 5. Misconception trapped: adding 4 per column (16 for 50 riders)."],
+    ["Gate 1","Packs = 12 (30 riders, × 3) and 20 (50 riders, × 5); every column equals 4 : 10 = 2 : 5. Misconception trapped: adding 4 per column (16 for 50 riders). This is the advice in Team Torque's note. 16 packs feed only 40 riders."],
     ["Gate 2","Pins on cups = 2 × riders: (3, 6) and (5, 10). Off-line traps: (2, 5), (4, 6), (6, 10). Exactly two selections required."],
-    ["Gate 3","Torque 4 ÷ 8 = 0.5; Juno 3 ÷ 5 = 0.6; Juno's record is stronger (0.6 > 0.5). Misconception trapped: judging by raw podium counts."],
-    ["Boss","Lock 1: 20 × 3 = 60 packs (150 riders). Lock 2: 2 × 12 = 24 cups. Lock 3: Station Six — 5 ÷ 2 = 2.5 > 2 cups per rider."]
+    ["Gate 3","Torque 4 ÷ 8 = 0.5; Juno 3 ÷ 5 = 0.6; Juno's record is better (0.6 > 0.5). Misconception trapped: comparing only the number of medals."],
+    ["Boss","Lock 1: 20 × 3 = 60 packs (150 riders). Lock 2: 2 × 12 = 24 cups. Lock 3: Station Six, because 5 ÷ 2 = 2.5 > 2 cups per rider. The rival's claim is true."]
   ]
 };
 /* ================================================================
@@ -746,19 +749,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 
@@ -880,7 +910,7 @@ $("#hcBtn").addEventListener("click",()=>{prefs.hc=!prefs.hc;syncToggles()});
 /* ---------- teacher panel ---------- */
 function buildTeacher(){
   $("#teacherBody").innerHTML=`
-    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at six <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
+    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">SUGGESTED USE</h3>
     <p style="font:600 .88rem/1.45 'Segoe UI'">${TEACHER.suggested}</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">STANDARDS ALIGNMENT (CCSS)</h3>
@@ -1140,7 +1170,7 @@ buildBadges();syncToggles();buildProgress();
 <!-- nt-gn-teacher-gate:end -->
 <!-- gn-layer:begin (shared layer: vocabulary pop-ups, Easy read switch, formatting; vocabulary from named 3-3,3-4,3-5 — tools/inject-gn-layer.mjs) -->
 <script type="application/json" id="gn-vocab">[{"term":"Ratio Tables","termEs":"Tablas de razones","definition":"Tables that organize pairs of equivalent ratios.","definitionEs":"Tablas que organizan pares de razones equivalentes.","visual":"2:3, 4:6, and 6:9 belong in the same ratio table.","img":"/assets/vocab-images/concept-ratio-tables.svg","lesson":"3-3"},{"term":"Ratio table","termEs":"Tabla de razones","definition":"A table of equal ratios that shows a pattern.","definitionEs":"Una tabla de razones iguales que muestra un patrón.","visual":"Cups of juice: 2, 4, 6 | Cups of water: 3, 6, 9","img":"/assets/vocab-images/ratio-table.svg","lesson":"3-3"},{"term":"Equivalent ratio","termEs":"Razón equivalente","definition":"Two ratios that mean the same thing, like 1:2 and 2:4.","definitionEs":"Dos razones que significan lo mismo, como 1:2 y 2:4.","visual":"2:3 = 4:6 = 6:9","img":"/assets/vocab-images/equivalent-ratio.svg","lesson":"3-3"},{"term":"Scale factor","termEs":"Factor de escala","definition":"The number you multiply both parts of a ratio by to get an equal ratio.","definitionEs":"El número por el que multiplicas ambas partes de una razón para obtener una razón igual.","visual":"2:3 × 2 → 4:6 (scale factor is 2)","img":"/assets/vocab-images/scale-factor.svg","lesson":"3-3"},{"term":"Pattern","termEs":"Patrón","definition":"A rule that numbers follow again and again.","definitionEs":"Una regla que los números siguen una y otra vez.","visual":"Each row adds 2 cups juice and 3 cups water","img":"/assets/vocab-images/pattern.svg","lesson":"3-3"},{"term":"Additive pattern","termEs":"Patrón aditivo","definition":"Building new rows of a ratio table by adding each column's own constant amount, so the two columns grow together.","definitionEs":"Formar nuevas filas de una tabla de razones sumando a cada columna su propia cantidad constante, para que las dos columnas crezcan juntas.","visual":"2:3 → 4:6 → 6:9 (add 2 and 3 each time)","img":"/assets/vocab-images/pattern.svg","lesson":"3-3"},{"term":"Equivalent ratios","termEs":"Razones equivalentes","definition":"Ratios that use different numbers but compare the same way.","definitionEs":"Razones que usan números diferentes pero comparan de la misma manera.","visual":"5 : 2 = 15 : 6","img":"/assets/vocab-images/equivalent-ratio.svg","lesson":"3-3"},{"term":"Simplify","termEs":"Simplificar","definition":"Divide both terms of a ratio by the same number.","definitionEs":"Dividir ambos términos de una razón entre el mismo número.","visual":"8 : 20 ÷ 4 = 2 : 5","img":"/assets/vocab-images/fraction.svg","lesson":"3-3"},{"term":"Greatest common factor","termEs":"Máximo común divisor","definition":"The largest number that divides both terms evenly.","definitionEs":"El mayor número que divide a ambos términos exactamente.","visual":"The GCF of 8 and 20 is 4.","img":"/assets/vocab-images/greatest-common-factor.svg","lesson":"3-3"},{"term":"Graph Ratio Tables","termEs":"Representar tablas de razones en una gráfica","definition":"Plot the paired values from a ratio table as ordered pairs.","definitionEs":"Ubicar los valores emparejados de una tabla de razones como pares ordenados.","visual":"The ratio pairs 2:3 and 4:6 become points (2,3) and (4,6).","role":"concept","img":"/assets/vocab-images/concept-graph-ratio-tables.svg","lesson":"3-4"},{"term":"Coordinate plane","termEs":"Plano cartesiano","definition":"A grid with a line going across and a line going up to plot points.","definitionEs":"Una cuadrícula con una línea horizontal y una vertical para marcar puntos.","visual":"A + shape made by two number lines crossing at the center point (0, 0)","img":"/assets/vocab-images/coordinate-plane.svg","lesson":"3-4"},{"term":"Ordered pair","termEs":"Par ordenado","definition":"Two numbers (x, y) that tell where a point is on a grid.","definitionEs":"Dos números (x, y) que dicen dónde está un punto en una cuadrícula.","visual":"(3, 6) means go right 3, up 6","img":"/assets/vocab-images/ordered-pair.svg","lesson":"3-4"},{"term":"Linear pattern","termEs":"Patrón lineal","definition":"Points that make a straight line on a grid.","definitionEs":"Puntos que forman una línea recta en una cuadrícula.","visual":"(1,2), (2,4), (3,6) all line up","img":"/assets/vocab-images/pattern.svg","lesson":"3-4"},{"term":"Proportional","termEs":"Proporcional","definition":"Two amounts that grow together at the same rate.","definitionEs":"Dos cantidades que crecen juntas al mismo ritmo.","visual":"A straight line from (0,0) through (2,6) and (4,12)","img":"/assets/vocab-images/proportion.svg","lesson":"3-4"},{"term":"Origin","termEs":"Origen","definition":"The point (0, 0) where the two grid lines cross.","definitionEs":"El punto (0, 0) donde se cruzan las dos líneas de la cuadrícula.","visual":"The starting corner of the grid at (0, 0)","img":"/assets/vocab-images/origin.svg","lesson":"3-4"},{"term":"Unit rate point","termEs":"Punto de tasa unitaria","definition":"The point (1, r) on a graph, where r is the amount for one.","definitionEs":"El punto (1, r) en una gráfica, donde r es la cantidad que corresponde a uno.","visual":"(1, 9) means 9 for each 1.","img":"/assets/vocab-images/unit-rate.svg","lesson":"3-4"},{"term":"Interpret","termEs":"Interpretar","definition":"Say in words what a point on a graph means.","definitionEs":"Decir con palabras lo que significa un punto en una gráfica.","visual":"(4, 36) means 4 boxes hold 36 crayons.","img":"/assets/vocab-images/ordered-pair.svg","lesson":"3-4"},{"term":"Coordinates","termEs":"Coordenadas","definition":"The x-value and y-value that locate a point.","definitionEs":"El valor de x y el valor de y que ubican un punto.","visual":"x first, then y: (4, 20)","img":"/assets/vocab-images/ordered-pair.svg","lesson":"3-4"},{"term":"Compare Ratios","termEs":"Comparar razones","definition":"Decide which ratio is greater, less, or equal by using equivalent ratios or unit rates.","definitionEs":"Decidir cuál razón es mayor, menor o igual usando razones equivalentes o tasas unitarias.","visual":"Compare 6:2 and 8:4 using unit rates: 3 > 2.","role":"concept","img":"/assets/vocab-images/concept-compare-ratios.svg","lesson":"3-5"},{"term":"Unit rate","termEs":"Tasa unitaria","definition":"A rate for just 1 of something, like cost for 1 item.","definitionEs":"Una tasa para solo 1 de algo, como el precio de 1 artículo.","visual":"$3 per 1 pound → unit rate is $3/lb","img":"/assets/vocab-images/unit-rate.svg","lesson":"3-5"},{"term":"Compare","termEs":"Comparar","definition":"To look at ratios and see which is bigger, smaller, or equal.","definitionEs":"Mirar razones para ver cuál es mayor, menor o igual.","visual":"3:4 vs. 2:5 — which has more of the first ingredient per unit?","img":"/assets/vocab-images/inequality.svg","lesson":"3-5"},{"term":"Common denominator","termEs":"Denominador común","definition":"A bottom number that two fractions can share so you can compare them.","definitionEs":"Un número de abajo que dos fracciones pueden compartir para compararlas.","visual":"To compare 3/5 and 4/7, use LCD 35: 21/35 vs 20/35","img":"/assets/vocab-images/fraction.svg","lesson":"3-5"},{"term":"Common multiple","termEs":"Múltiplo común","definition":"A number that both terms can be scaled to.","definitionEs":"Un número al que ambos términos pueden escalarse.","visual":"2 and 3 both reach 6.","img":"/assets/vocab-images/least-common-multiple.svg","lesson":"3-5"},{"term":"Least common multiple","termEs":"Mínimo común múltiplo","definition":"The smallest common multiple of two numbers.","definitionEs":"El menor múltiplo común de dos números.","visual":"The LCM of 2 and 3 is 6.","img":"/assets/vocab-images/least-common-multiple.svg","lesson":"3-5"},{"term":"Benchmark","termEs":"Punto de referencia","definition":"A shared amount you scale both choices to so you can compare them.","definitionEs":"Una cantidad compartida a la que escalas ambas opciones para poder compararlas.","visual":"12 pounds for both stores.","img":"/assets/vocab-images/number.svg","lesson":"3-5"}]</script>
-<script type="application/json" id="gn-easy">{"v":1,"map":{"Lessons 3-3, 3-4 & 3-5 — ratio tables, ratio graphs, and comparing ratio relationships. Four reader gates between the crew and qualifier day.":"Lessons 3-3, 3-4 &amp; 3-5 — ratio tables, ratio graphs, and comparing ratios. Four gates stand in the way of race day.","Previously: the team paint mixed true, and the reader's unit rates made Juno our anchor. New distortion detected: the supply tent.":"Last time: the team paint was mixed right. The reader's unit rates made Juno our anchor. New glitch found: the supply tent.","Previously, in Episode 1: the crew earned their Courier Cup slot. Now it's training week — qualifier heats all weekend, and somebody has to feed the riders.":"Last time, in Episode 1: the crew won a spot in the Courier Cup. Now it is training week. Race heats run all weekend. Someone has to feed the riders.","Race office gave us the snack stations for the whole week. The recipe card says 4 snack packs for every 10 riders.":"We run the snack stops all week. The recipe card says \u003cb>4 snack packs for every 10 riders\u003c/b>.","Heat one is ten riders. Heat four is FIFTY. I build tables, not miracles.":"Heat one is ten riders. Heat four is FIFTY. I build tables, not magic.","Then build a different table — a ratio table. Scale the recipe up without ever breaking it.":"Then build a new kind of table: a \u003cb>ratio table\u003c/b>. Make the recipe bigger. Never break it.","Equivalent ratios show the same relationship. To scale one, multiply BOTH quantities by the same number.":"\u003cb>Equivalent ratios\u003c/b> show the same match-up. To scale one: multiply BOTH amounts by the same number.","Sienna's notebook, snack-station page. One ratio, many sizes.":"Sienna's book. The snack page. One ratio, many sizes.","Heat two doubled the riders, so the packs doubled too. Ten to twenty is × 2, four to eight is × 2. Same move, both rows.":"Heat two had twice the riders. So the packs doubled too. Ten to twenty is × 2. Four to eight is × 2. Same move, both rows.","Scaling protocol: find the multiplier on the riders row, then apply the SAME multiplier to the packs row. Adding is how stations starve.":"How to scale: find the multiplier on the riders row. Then use the SAME multiplier on the packs row. If you add, the food runs out.","Reader — heat three and heat four are rolling up. Fill the last two columns!":"Reader, heats three and four are here. Fill the last two columns!","The recipe card says 4 snack packs for every 10 riders. Heat three brings 30 riders; heat four brings 50. Complete the ratio table.":"The recipe card says \u003cb>4 snack packs for every 10 riders\u003c/b>. Heat three has 30 riders. Heat four has 50. Fill in the ratio table.","Conceptual: every column must be the SAME ratio scaled up — multiply riders AND packs by the same factor. Adding the same amount to a column breaks the recipe.":"Conceptual: each column must be the SAME ratio, scaled up. Multiply riders AND packs by the same factor. Adding the same amount to a column breaks it.","Aid station two, water duty: 2 cups for every 1 rider. I painted the pour plan as a picture.":"Aid stop two, water job: \u003cb>2 cups for every 1 rider\u003c/b>. I drew the pour plan as a picture.","It's a ratio graph. Riders across, cups up. Test any point: (2, 4)? 2 × 2 = 4 — on the line. (4, 7)? 2 × 4 = 8, not 7 — off the line.":"It is a \u003cb>ratio graph\u003c/b>. Riders go across. Cups go up. Test any point: (2, 4)? 2 × 2 = 4. On the line. (4, 7)? 2 × 4 = 8, not 7. Off the line.","Equivalent ratios plot as points on one straight line through (0, 0) — zero riders, zero cups. Here the rule is cups = 2 × riders.":"Equivalent ratios make points on one straight line. It goes through \u003cb>(0, 0)\u003c/b>: zero riders, zero cups. Here the rule is \u003cb>cups = 2 × riders\u003c/b>.","Someone stuck five pins in my chart, reader. Only TWO belong on our line — tap exactly those two.":"Someone put five pins in my chart, reader. Only TWO go on our line. Tap just those two.","Aid station two pours 2 cups for every 1 rider, so honest points sit on the line through (0, 0) where cups = 2 × riders. Five pins landed on the chart. Tap the TWO pins that truly fit the pour. Tap again to un-pick.":"Aid stop two pours \u003cb>2 cups for every 1 rider\u003c/b>. So true points are on the line through (0, 0). There, \u003cb>cups = 2 × riders\u003c/b>. Five pins are on the chart. Tap the \u003cb>TWO\u003c/b> pins that fit the pour. Tap again to un-pick.","No pins selected.":"No pins picked.","Conceptual: every point that fits the pour lines up straight through (0, 0). A pin fits only if its cups number is exactly 2 × its riders number.":"Conceptual: points that fit the pour make one straight line. It goes through (0, 0). Look at a pin's riders number. Its cups number must be just 2 × that.","Procedural: test each pin by doubling its riders. (2, 5): 2 × 2 = 4, but the pin claims 5 — off the line. Keep testing until exactly two pass.":"Procedural: test each pin. Double its riders. (2, 5): 2 × 2 = 4, but the pin says 5. Off the line. Keep testing until just two pass.","Juno has 3 podiums in 5 heats. Four beats three… right? …Right?":"Juno has 3 podiums in 5 heats. Four beats three… right? …Right?","Counts lie when the heats don't match. Divide — turn each record into podiums per ONE heat, then compare.":"Counts can trick you. The heats do not match. Divide. Make each record podiums per ONE heat. Then compare.","Rohan wins 6 of 8 game rounds: 6 ÷ 8 = 0.75 per round. Records become decimals. Decimals can be compared.":"Rohan wins 6 of 8 game rounds: 6 ÷ 8 = 0.75 per round. Records turn into decimals. Decimals can be compared.","To compare ratio relationships with different totals, find each rate per one, then compare the decimals.":"Two ratios can have different totals. To compare them, find each \u003cb>rate per one\u003c/b>. Then compare the decimals.","Divide both records, reader. Then make the call — whose record is actually stronger?":"Divide both records, reader. Then make the call. Whose record is better?","The brag board: Team Torque has 4 podium finishes in 8 heats. Juno has 3 in 5. Turn each record into podiums per heat (a decimal), then make the call.":"The brag board: Team Torque has \u003cb>4 podium finishes in 8 heats\u003c/b>. Juno has \u003cb>3 in 5\u003c/b>. Make each record podiums per heat (a decimal). Then make the call.","Conceptual: you can't compare podium COUNTS when the teams rode different numbers of heats. Turn each record into podiums per ONE heat first — then the decimals can face off.":"Conceptual: you can't compare podium COUNTS here. The teams rode a different number of heats. First make each record podiums per ONE heat. Then the decimals can go head to head.","Procedural: Torque: 4 ÷ 8. Juno: 3 ÷ 5. Write each as a decimal, then compare them.":"Procedural: Torque: 4 ÷ 8. Juno: 3 ÷ 5. Write each as a decimal. Then compare them.","Friday evening. The race office pins a notice — and a rival station pins a brag.":"Friday night. The race office pins up a notice. A rival station pins up a brag.","Triple the riders means triple EVERY column — same recipe, bigger stage. I can build that.":"Three times the riders? Then triple EACH column. Same recipe. Bigger stage. I can build that.","And Station Six just talked trash about our pour. Scale the table, read the line, judge the rates — boss fight unlocked.":"And Station Six just put down our pour. Scale the table. Read the line. Judge the rates. Boss fight!","Tomorrow the field triples and Juno rides for a finals slot. Tonight, we lock the supply plan.":"Tonight, we lock the supply plan. Then the field triples. Juno rides for a spot in the finals.","Three locks: scale the table, read the line, judge the pour. Reader takes point.":"Three locks: scale the table, read the line, judge the pour. Reader leads.","Boss Gate: triple the 50-rider column, read the cups line at 12 riders, and settle Station Six's \"most generous\" claim with a rate.":"Boss Gate: triple the 50-rider column. Read the cups line at 12 riders. Then check Station Six's \"most generous\" claim. Use a rate.","BOSS GATE. Three locks. Qualifier day does not wait for unscaled tables.":"BOSS GATE. Three locks. Race day will not wait for small tables.","Qualifier day triples every heat, and Station Six is still bragging. Three locks between the crew and the start horn:":"Race day \u003cb>triples every heat\u003c/b>. Station Six still brags. Three locks stand before the start horn:","Read the cups line when 12 riders roll in: cups =":"Read the cups line at 12 riders: cups =","Station Six mixes 5 cups per 2 riders; we pour 2 cups per 1 rider. Whose riders get more cups per rider?":"Station Six mixes \u003cb>5 cups per 2 riders\u003c/b>. We pour \u003cb>2 cups per 1 rider\u003c/b>. Whose riders get more cups per rider?","Conceptual: tripling a heat triples BOTH rows of its column — riders and packs together. And the cups line never bends: cups stay 2 × riders even past the edge of the chart. For pours, compare cups per ONE rider.":"Conceptual: triple a heat? Then triple BOTH rows of its column. Riders and packs go up together. And the cups line never bends. Cups stay 2 × riders, even off the chart. For pours, compare cups per ONE rider.","Procedural: Lock 1: the 50-rider column held 20 packs — compute 20 × 3. Lock 2: 2 × 12. Lock 3: 5 ÷ 2, then compare it to our 2.":"Procedural: Lock 1: the 50-rider column had 20 packs. Find 20 × 3. Lock 2: 2 × 12. Lock 3: 5 ÷ 2. Then compare it to our 2.","Sixty packs out, every cup poured on the line — and Juno just qualified for the final!":"Sixty packs out. Each cup poured on the line. And Juno just made the final!","Brag board update: 0.6 per heat beats 0.5. Torque filed a complaint against… division.":"Brag board news: 0.6 per heat beats 0.5. Torque filed a complaint against… division.","Don't celebrate yet. The finals course map just arrived… and it's labeled in MILES.":"Do not cheer yet. The map for the finals just came. It is in MILES.","Ratio tables.Every column is the same ratio, scaled. Find the multiplier on one row, apply it to the other. 4 : 10 stays 4 : 10 whether it feeds ten riders or fifty.":"\u003cb>Ratio tables.\u003c/b>\u003cspan>Each column is the same ratio, scaled. Find the multiplier on one row. Use it on the other. 4 : 10 stays 4 : 10 for ten riders or fifty.\u003c/span>","Ratio graphs.Equivalent ratios plot as a straight line through (0, 0). A point fits cups = 2 × riders, or it lies off the line — no in-between.":"\u003cb>Ratio graphs.\u003c/b>\u003cspan>Equivalent ratios make a straight line through (0, 0). A point fits cups = 2 × riders. Or it is off the line. No in-between.\u003c/span>","Comparing ratios.Different totals? Divide each into a rate per one, then compare the decimals. 3 in 5 beats 4 in 8.":"\u003cb>Comparing ratios.\u003c/b>\u003cspan>Different totals? Divide each to get a rate per one. Then compare the decimals. 3 in 5 beats 4 in 8.\u003c/span>","Adding is not scaling.Adding the same amount to both rows bends the recipe. Multiplying both rows keeps it true.":"\u003cb>Adding is not scaling.\u003c/b>\u003cspan>Add the same amount to both rows? The recipe breaks. Multiply both rows? It stays true.\u003c/span>","\"A recipe doesn't change when the crowd does. Only the multiplier does.\" — A.V.":"\"A recipe does not change when the crowd does. Only the multiplier does.\" — A.V.","completed Unit 3 · Episode 2: The Scaling Stage and proved mastery over ratio tables, ratio graphs, and comparing ratio relationships.":"beat \u003cb>Unit 3 · Episode 2: The Scaling Stage\u003c/b>. They can use ratio tables and graphs. They can compare ratios.","Episode 3 — Across the Line — waits at the finish banner.":"Up next is Episode 3: Across the Line. It is at the finish.","A different table: the info booth hands out 3 maps for every 12 visitors.":"\u003cspan>A new table. The info desk gives out 3 maps for each 12 people.\u003c/span>","For 60 visitors: 12 × 5 = 60, so maps = 3 × 5 = 15. Same multiplier, both rows — every column simplifies back to 3 : 12.":"\u003cspan>For 60 people: 12 × 5 = 60, so maps = 3 × 5 = 15. Same multiplier, both rows. Each column simplifies back to 3 : 12.\u003c/span>","Your turn — same idea, different numbers:":"Your turn. Same idea, new numbers:","Using 3 maps : 12 visitors, how many maps for 48 visitors?":"Use 3 maps : 12 people. How many maps for 48 people?","A different station pours 3 cups per rider — its line is cups = 3 × riders.":"\u003cspan>A new station pours 3 cups per rider. Its line is cups = 3 × riders.\u003c/span>","Test (5, 14): 3 × 5 = 15, not 14 ✗ — that pin floats off the line. Two fit, one fails.":"\u003cspan>Test (5, 14): 3 × 5 = 15, not 14 ✗. That pin is off the line. Two fit, one fails.\u003c/span>","At 3 cups per rider, how many cups should the pin at 6 riders show?":"It is 3 cups per rider. The pin is at 6 riders. How many cups?","Two snack stands: Stand A sold out 2 of its 5 trays, Stand B sold out 3 of its 4.":"\u003cspan>Two snack stands. Stand A sold out 2 of its 5 trays. Stand B sold out 3 of its 4.\u003c/span>","0.75 > 0.4 — B is the stronger seller even with fewer trays. Rates, not raw counts.":"\u003cspan>0.75 &gt; 0.4. B sells better, with fewer trays. Use rates, not raw counts.\u003c/span>","A team podiums 5 times in 8 heats. What is its rate per heat as a decimal?":"A team gets 5 podiums in 8 heats. What is its rate per heat as a decimal?","A different station: 5 packs : 20 riders, with a 3-cups-per-rider line.":"\u003cspan>A new station: 5 packs : 20 riders, with a 3-cups-per-rider line.\u003c/span>","Triple the column: 20 × 3 = 60 riders and 5 × 3 = 15 packs. Read the line at 7 riders: 3 × 7 = 21 cups.":"\u003cspan>Triple the column: 20 × 3 = 60 riders and 5 × 3 = 15 packs. Read the line at 7 riders: 3 × 7 = 21 cups.\u003c/span>","A rival pours 7 cups per 2 riders: 7 ÷ 2 = 3.5 per rider. 3.5 > 3, so the rival's riders get more per rider.":"\u003cspan>A rival pours 7 cups per 2 riders: 7 ÷ 2 = 3.5 per rider. 3.5 &gt; 3. So the rival gives more per rider.\u003c/span>","A 5 packs : 20 riders column is scaled × 4. How many packs for 80 riders?":"A 5 packs : 20 riders column is scaled × 4. How many packs for 80 riders?","12 packs for 30 riders, 20 for 50 — every column is still 4 : 10. Heat four eats!":"12 packs for 30 riders, 20 for 50. Each column is still 4 : 10. Heat four eats!","16 comes from ADDING 4 each column — but the riders jumped from 30 to 50, not 30 to 40. Find the multiplier from the first column: 10 → 50 is × what?":"16 comes from ADDING 4 each column. But the riders went from 30 to 50, not 30 to 40. Find the multiplier from the first column: 10 → 50 is × what?","At least one cell breaks the 4 : 10 recipe. Find each column's multiplier on the riders row, then apply it to the packs row.":"At least one cell breaks the 4 : 10 recipe. Find each column's multiplier on the riders row. Then use it on the packs row.","(3, 6) and (5, 10) — both sit exactly on cups = 2 × riders. The pour line holds; restock approved!":"(3, 6) and (5, 10) both sit right on cups = 2 × riders. The pour line holds. Stock up!","0.6 podiums per heat beats 0.5. Three-in-five outscores four-in-eight — sorry, brag board.":"0.6 podiums per heat beats 0.5. Three in five beats four in eight. Sorry, brag board.","Divide podiums by heats for each record — the answer per ONE heat is a decimal less than 1.":"Divide podiums by heats for each record. Each answer is per ONE heat. It is a decimal less than 1.","Your rates are right… now compare the decimals. Which number is bigger, and whose is it?":"Your rates are right… now compare the decimals. Which number is bigger? Whose is it?","Lock 1 holds. The column scales by × 3 on BOTH rows — 50 riders became 150, so 20 packs become…":"Lock 1 is shut. The column scales by × 3 on BOTH rows. 50 riders became 150. So 20 packs become…","Lock 2 holds. The line never bends: cups = 2 × riders, even at 12.":"Lock 2 is shut. The line never bends: cups = 2 × riders, even at 12.","Lock 3 holds. Per rider: 5 cups ÷ 2 riders = ? Compare that decimal to our 2 cups per rider.":"Lock 3 is shut. Per rider: 5 cups ÷ 2 riders = ? Compare that decimal to our 2 cups per rider.","ALL LOCKS OPEN. 60 packs, 24 cups — and yes, 5 ÷ 2 = 2.5 beats our 2, so Station Six pours more per rider. Honest math both ways. Qualifier day is FED!":"ALL LOCKS OPEN. 60 packs, 24 cups. And yes, 5 ÷ 2 = 2.5 beats our 2. So Station Six pours more per rider. Honest math both ways. Race day is FED!","Yes! Now head back and open that gate.":"Yes! Now go back and open that gate.","Walk the steps above again — you've got this.":"Read the steps above again. You can do this."}}</script>
+<script type="application/json" id="gn-easy">{"v":1,"map":{"Lessons 3-3, 3-4 & 3-5: ratio tables, ratio graphs, and comparing ratios. Solve four gates to keep our team in the race!":"Lessons 3-3, 3-4 &amp; 3-5: ratio tables, ratio graphs, and comparing ratios. Solve four gates to keep us in the race!","It's race week! Our rider Juno is fast. But hungry riders fall over. I have seen it. So we need snacks!":"It's race week! Our rider Juno is fast. But hungry riders fall over. I saw it. We need snacks!","The winner of the Courier Cup gets money to keep the library open. Our job is to feed all the riders. If our snacks run out, our team is OUT.":"The Courier Cup winner gets money to keep the library open. Our job is to feed all the riders. No more snacks? Then our team is OUT.","Don't panic. Let's make a ratio table. It shows the same ratio with bigger and bigger numbers.":"Don't worry. Let's make a \u003cb>ratio table\u003c/b>. It shows the same ratio with bigger numbers.","Equivalent ratios are equal ratios with different numbers. To make one, multiply BOTH numbers by the same number.":"\u003cb>Equivalent ratios\u003c/b> are equal ratios with different numbers. Multiply BOTH numbers by the same number.","Team Torque left us a note: “Just add 4 packs for each new race. From your friends!”":"Team Torque left a note: “Just add 4 packs for each new race. Your friends!”","Race 2 has 20 riders. 10 × 2 = 20. So 4 × 2 = 8 packs. Can I eat one?":"Race 2 has 20 riders. 10 × 2 = 20. 4 × 2 = 8 packs. Can I eat one?","No, Rohan. And don't trust that note! Riders don't always go up by 10. Multiply both rows by the same number.":"No, Rohan. And that note is bad! Riders don't always go up by 10. Multiply both rows by the same number.","Race 3 has 30 riders. Race 4 has 50. They are hungry, reader! How many packs do we need?":"Race 3 has 30 riders. Race 4 has 50. They are hungry! How many packs do we need?","The card says 4 snack packs for every 10 riders. Race 3 has 30 riders. Race 4 has 50 riders. Fill in the ratio table.":"We need \u003cb>4 snack packs for every 10 riders\u003c/b>. Race 3 has 30 riders. Race 4 has 50 riders. Fill in the ratio table.","Think: Every column must show the same ratio. Start at 10 riders. How many times bigger is 30? How many times bigger is 50?":"Think: Every column has the same ratio. Start at 10 riders. How many times bigger is 30? How many times bigger is 50?","Next job: water! We pour 2 cups for every 1 rider. I painted a giant graph to help us.":"Next job: water! We pour \u003cb>2 cups for every 1 rider\u003c/b>. I painted a big graph to help.","It's a ratio graph. Riders go across. Cups go up. Try (2, 4). 2 × 2 = 4. It's on the line!":"It's a \u003cb>ratio graph\u003c/b>. Riders go across. Cups go up. Try (2, 4). 2 × 2 = 4. It's on the line!","Equivalent ratios make a straight line through (0, 0). That means 0 riders and 0 cups. Our rule is cups = 2 × riders.":"Equivalent ratios make a straight line through \u003cb>(0, 0)\u003c/b>. That is 0 riders and 0 cups. Our rule is \u003cb>cups = 2 × riders\u003c/b>.","Hey! Somebody stuck five pins in my graph! Only TWO are right. Find them, reader. I'll find who did it!":"Hey! Who put five pins in my graph? Only TWO are right. Find them, reader!","We pour 2 cups for every 1 rider. Points on the line follow the rule cups = 2 × riders. Tap the TWO pins that fit the rule. Tap a pin again to take it back.":"We pour \u003cb>2 cups for every 1 rider\u003c/b>. The rule is \u003cb>cups = 2 × riders\u003c/b>. Tap the \u003cb>TWO\u003c/b> pins that fit the rule. Tap again to take a pin back.","Think: The first number is riders. The second number is cups. When do the two numbers fit the rule?":"Think: The first number is riders. The second number is cups. Do they fit the rule?","Try: Multiply the riders by 2. Test (2, 5): 2 × 2 = 4, but the pin says 5. It does not fit. Test the other pins the same way.":"Try: Multiply the riders by 2. Test (2, 5): 2 × 2 = 4, but the pin says 5. It does not fit. Test the other pins.","Oh no. Torque has 4 medals. Juno has only 3 medals in 5 races. Are they better than us?":"Oh no. Torque has 4 medals. Juno has 3 medals in 5 races. Is Torque better?","Wait! Torque was in more races. More races means more chances. How many medals for ONE race?":"Wait! Torque was in more races. That gives more chances. How many medals for ONE race?","Rohan won 6 of 8 video games. 6 ÷ 8 = 0.75. That is 0.75 wins for each game.":"Rohan won 6 of 8 video games. 6 ÷ 8 = 0.75. He won 0.75 for each game.","To compare ratios with different totals, find each rate for ONE. Then compare the decimals.":"To compare ratios, find each \u003cb>rate\u003c/b> for ONE. Then compare the decimals.","Divide for both, reader. Who has the better record? That rider starts the big race in the FRONT row!":"Divide for both, reader. Who has the better record? That rider gets the FRONT row!","Team Torque won 4 medals in 8 races. Juno won 3 medals in 5 races. Find the medals per race for each. Write decimals. Then pick the better record.":"Team Torque won \u003cb>4 medals in 8 races\u003c/b>. Juno won \u003cb>3 medals in 5 races\u003c/b>. Find the medals per race. Write decimals. Then pick the better record.","Think: They were not in the same number of races. How can you make it fair? What if you look at just ONE race?":"Think: One had more races. That is not fair. What if you look at just ONE race?","Try: Divide the medals by the races. Torque: 4 ÷ 8. Juno: 3 ÷ 5. Then find the bigger decimal.":"Try: Divide medals by races. Torque: 4 ÷ 8. Juno: 3 ÷ 5. Which decimal is bigger?","3 times the riders? Then we need 3 times the packs too! Same ratio. Much bigger pile!":"3 times the riders? Then we need 3 times the packs! Same ratio. Bigger pile!","Station Six is Team Torque's water table. They say they pour more than us. Is that TRUE? And can I eat now?":"Station Six is Team Torque's water table. They say they pour more than us. Is it TRUE? Can I eat now?","Tomorrow is the big race. If our food runs out, Juno can't ride. So we plan it all tonight.":"Tomorrow is the big race. If our food runs out, Juno can't ride. So we plan tonight.","Three jobs. Count the packs. Count the cups. Then check Station Six. Help us, reader!":"Three jobs. Count the packs. Count the cups. Check Station Six. Help us, reader!","Boss Gate: Find the packs for 150 riders. Find the cups for one table of 12 riders. Then find out if Station Six told the truth.":"Boss Gate: Find the packs for 150 riders. Find the cups for one table of 12 riders. Is Station Six telling the truth?","BOSS GATE! It has three locks. See my red light? That means I am nervous.":"BOSS GATE! It has three locks. See my red light? I am nervous.","On big race day, every race has 3 times the riders. Open three locks to get our tables ready.":"On big race day, every race has \u003cb>3 times the riders\u003c/b>. Open three locks to get ready.","Station Six pours 5 cups for every 2 riders. We pour 2 cups for every 1 rider. Who gets more cups for each rider?":"Station Six pours \u003cb>5 cups for every 2 riders\u003c/b>. We pour \u003cb>2 cups for every 1 rider\u003c/b>. Who gets more cups per rider?","Think: If there are 3 times the riders, what happens to the packs? For the cups, use our rule. For Station Six, how many cups does ONE rider get?":"Think: 3 times the riders. What happens to the packs? For the cups, use our rule. For Station Six, how many cups does ONE rider get?","Station Six poured so much that they ran OUT! We shared our water. Now their board says THANK YOU, KIDS.":"Station Six poured too much. They ran OUT! We shared our water. Now their board says THANK YOU, KIDS.","Uh-oh. This is the map for the final race. It's in MILES. Our signs are in KILOMETERS!":"Uh-oh. This is the final race map. It's in MILES. Our signs are in KILOMETERS!","Ratio tables.Every column shows the same ratio. Find the number that multiplies one row. Multiply the other row by the same number.":"\u003cb>Ratio tables.\u003c/b>\u003cspan>Every column shows the same ratio. Multiply both rows by the same number.\u003c/span>","Ratio graphs.Equivalent ratios make a straight line through (0, 0). If a point does not fit the rule, it is not on the line.":"\u003cb>Ratio graphs.\u003c/b>\u003cspan>Equivalent ratios make a straight line through (0, 0). A point that does not fit the rule is not on the line.\u003c/span>","Comparing ratios.Are the totals different? Divide to find each rate for ONE. Then compare the decimals. 3 in 5 is better than 4 in 8.":"\u003cb>Comparing ratios.\u003c/b>\u003cspan>Are the totals different? Divide to find each rate for ONE. Compare the decimals. 3 in 5 is better than 4 in 8.\u003c/span>","Do not add.Adding the same number to both rows changes the ratio. Multiplying both rows by the same number keeps it the same.":"\u003cb>Do not add.\u003c/b>\u003cspan>Do not add the same number to both rows. The ratio will change. Multiplying both rows by the same number keeps it the same.\u003c/span>","There are 36 visitors. 12 × 3 = 36. So multiply the maps by 3 too. 3 × 3 = 9 maps.":"\u003cspan>For 36 visitors: 12 × 3 = 36. Multiply the maps by 3 too. 3 × 3 = 9 maps.\u003c/span>","There are 60 visitors. 12 × 5 = 60. So multiply the maps by 5 too. 3 × 5 = 15 maps.":"\u003cspan>For 60 visitors: 12 × 5 = 60. Multiply the maps by 5 too. 3 × 5 = 15 maps.\u003c/span>","Another table pours 3 cups for every rider. The rule is cups = 3 × riders.":"\u003cspan>Another table pours 3 cups for each rider. The rule is cups = 3 × riders.\u003c/span>","Test (5, 14): 3 × 5 = 15, not 14. It does not fit. This pin is not on the line.":"\u003cspan>Test (5, 14): 3 × 5 = 15, not 14. It does not fit. It is not on the line.\u003c/span>","Two kids shoot baskets. Kid A makes 2 of 5 shots. Kid B makes 3 of 4 shots.":"\u003cspan>Two kids throw balls at a basket. Kid A makes 2 of 5. Kid B makes 3 of 4.\u003c/span>","Kid A: 2 ÷ 5 = 0.4 for each shot. Kid B: 3 ÷ 4 = 0.75 for each shot.":"\u003cspan>Kid A: 2 ÷ 5 = 0.4 for each throw. Kid B: 3 ÷ 4 = 0.75 for each throw.\u003c/span>","A table has 5 packs for every 20 riders. Now there are 3 times the riders. 20 × 3 = 60 riders. 5 × 3 = 15 packs.":"\u003cspan>A table has 5 packs for every 20 riders. Now there are 3 times the riders. 20 × 3 = 60 riders. 5 × 3 = 15 packs.\u003c/span>","Another table pours 7 cups for every 2 riders. 7 ÷ 2 = 3.5 cups for each rider. 3.5 is more than 3, so its riders get more.":"\u003cspan>Another table pours 7 cups for every 2 riders. 7 ÷ 2 = 3.5 cups each. 3.5 is more than 3. Its riders get more.\u003c/span>","Yes! 4 × 3 = 12 packs. 4 × 5 = 20 packs. Torque's note said 16 for Race 4. Then 10 riders would get no snacks! Sienna rips up the note.":"Yes! 4 × 3 = 12 packs. 4 × 5 = 20 packs. Torque's note said 16 for Race 4. Then 10 riders get no snacks! Sienna rips up the note.","You added 4 for each new race. That's Torque's trick! Race 4 jumps from 30 riders to 50. Look at the first column. 10 times what number is 50?":"You added 4 for each new race. That's Torque's trick! Race 4 goes from 30 riders to 50. 10 times what number is 50?","Not yet. Look at the riders row first. What number do you multiply 10 by? Multiply 4 by the same number.":"Not yet. Look at the riders. What do you multiply 10 by? Multiply 4 by the same number.","Yes! 2 × 3 = 6 and 2 × 5 = 10. So (3, 6) and (5, 10) are on the line. Chloe pulls out the other pins. They say TORQUE on the back!":"Yes! 2 × 3 = 6 and 2 × 5 = 10. (3, 6) and (5, 10) are on the line. Chloe pulls out the other pins. They say TORQUE!","Yes! 4 ÷ 8 = 0.5 and 3 ÷ 5 = 0.6. 0.6 is more than 0.5. Juno has the better record. She gets the FRONT row! Torque's captain kicks the board. Ouch.":"Yes! 4 ÷ 8 = 0.5 and 3 ÷ 5 = 0.6. 0.6 is more than 0.5. Juno has the better record. She gets the FRONT row! Torque's captain kicks the board. Ouch.","Lock 1 is still shut. 50 riders × 3 = 150 riders. Do the same thing to the 20 packs.":"Lock 1 is shut. 50 riders × 3 = 150 riders. Do the same to the 20 packs.","Lock 2 is still shut. The rule is cups = 2 × riders. There are 12 riders.":"Lock 2 is shut. The rule is cups = 2 × riders. There are 12 riders.","Lock 3 is still shut. Station Six pours 5 cups for 2 riders. Find 5 ÷ 2. Then compare it to our 2 cups for each rider.":"Lock 3 is shut. Station Six pours 5 cups for 2 riders. Find 5 ÷ 2. Then compare it to our 2 cups.","ALL LOCKS OPEN! 20 × 3 = 60 packs. 2 × 12 = 24 cups. 5 ÷ 2 = 2.5 cups, and 2.5 is more than 2. Station Six told the TRUTH! But will their water last all day?":"ALL LOCKS OPEN! 20 × 3 = 60 packs. 2 × 12 = 24 cups. 5 ÷ 2 = 2.5 cups. 2.5 is more than 2. Station Six told the TRUTH! But will they have water all day?"}}</script>
 <script src="/graphic-novels/_shared/gn-layer.js" defer></script>
 <!-- gn-layer:end -->
 </body>

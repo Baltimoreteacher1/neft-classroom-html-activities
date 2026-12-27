@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent Academy Lesson 6-12 — Meet on the Rooftop | Interactive Graphic Novel | Least Common Multiple</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-12 (Agent Academy): how to find the least common multiple of two numbers by skip counting their multiples and finding the first match. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-12 (Agent Academy): How to list multiples by skip counting. How to find the least common multiple of two numbers. It is the first number in both lists. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#1d3557 0%,#0f1b2d 55%,#080f1a 100%)}
 .balloon .who{color:#9A6B00}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#14213D}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,22 +381,22 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Skip Counter — List Multiples"
+    "label": "Skip Counter: List Multiples"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Match Maker — Least Common Multiple"
+    "label": "Match Maker: Least Common Multiple"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Planner — Apply the LCM"
+    "label": "Planner: Use the LCM"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Hatch Breaker — Boss Gate"
+    "label": "Door Opener: Boss Gate"
   }
 ];
 
@@ -405,16 +405,16 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · Skip Count",
     "icon": "#sig-pow",
-    "prompt": "Farah is at the hatch every \u003cb>4th\u003c/b> round. Ozzie is there every \u003cb>6th\u003c/b> round. List their rounds.",
+    "prompt": "Farah is at the ladder every \u003cb>4th\u003c/b> round. Ozzie is there every \u003cb>6th\u003c/b> round. List their rounds.",
     "hints": [
-      "Conceptual: a multiple of 4 is what you get when you multiply 4 by 1, 2, 3, and so on.",
-      "Procedural: skip count out loud. Start at the number and keep adding it again."
+      "Think: To get a multiple of 4, multiply 4 by 1, 2, 3 and so on. Which numbers will be in the list?",
+      "Try: Skip-count out loud. Start at the number. Then keep adding the same number."
     ],
     "worked": {
       "steps": [
-        "Practice loop: an agent with a 3-stop loop is at the hatch every 3rd round.",
-        "Skip count by 3: 3, 6, 9, 12, 15.",
-        "Each of those is a multiple of 3: 3 × 1, 3 × 2, 3 × 3, 3 × 4, 3 × 5."
+        "Practice: An agent is at the ladder every 3rd round.",
+        "Skip-count by 3: 3, 6, 9, 12, 15.",
+        "Each number is a multiple of 3. For example, 3 × 4 = 12."
       ],
       "q": "List the first four multiples of 5.",
       "a": "5, 10, 15, 20"
@@ -422,7 +422,7 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "multi",
-        "q": "Which rounds put \u003cb>Farah\u003c/b> (every 4th round) at the hatch? Pick all that apply.",
+        "q": "In which rounds is \u003cb>Farah\u003c/b> at the ladder? She is there every 4th round. Pick all that apply.",
         "options": [
           {
             "t": "8",
@@ -431,7 +431,7 @@ const GATE_SPECS = [
           },
           {
             "t": "14",
-            "fb": "14 is not a multiple of 4. Skip counting goes 12, then 16."
+            "fb": "14 is not a multiple of 4. You say 12, then 16. You skip 14."
           },
           {
             "t": "12",
@@ -440,7 +440,7 @@ const GATE_SPECS = [
           },
           {
             "t": "6",
-            "fb": "6 is Ozzie's first round. 4 does not go into 6 evenly."
+            "fb": "Farah is not there in round 6. 4 does not divide 6 evenly."
           },
           {
             "t": "20",
@@ -448,48 +448,48 @@ const GATE_SPECS = [
             "fb": "Yes: 4 × 5 = 20."
           }
         ],
-        "fbMiss": "You missed a multiple of 4. Skip count: 4, 8, 12, 16, 20.",
-        "fbExtra": "One of your picks is not a multiple of 4. Does 4 go into it evenly?"
+        "fbMiss": "You missed a multiple of 4. Start at 4. Keep adding 4 until you pass 20.",
+        "fbExtra": "One of your picks is not a multiple of 4. Does 4 divide it evenly?"
       },
       {
         "type": "number",
-        "label": "Ozzie's 5th time at the hatch is round",
+        "label": "Ozzie's 5th time at the ladder is in round",
         "aria": "the fifth multiple of 6",
         "answer": "30",
         "calc": "6 * 5",
         "fb": [
           {
             "eq": "11",
-            "msg": "That's 6 + 5. The 5th multiple is 6 × 5. Skip count by 6 five times."
+            "msg": "That's 6 + 5. Skip-count by 6 five times. Don't add 5."
           },
           {
             "eq": "24",
-            "msg": "24 is his 4th time: 6, 12, 18, 24. One more skip."
+            "msg": "24 is his 4th time: 6, 12, 18, 24. Skip-count one more time."
           },
           {
             "eq": "36",
-            "msg": "36 is his 6th time. Count again: 6, 12, 18, 24, 30."
+            "msg": "36 is his 6th time. You counted one time too many."
           }
         ],
-        "fbDefault": "Skip count by 6 five times: 6, 12, 18, …"
+        "fbDefault": "Skip-count by 6 five times: 6, 12, 18, …"
       }
     ],
-    "pass": "Farah: 4, 8, 12, 16, 20. Ozzie: 6, 12, 18, 24, 30. Two lists on the screen."
+    "pass": "Farah: 4, 8, 12, 16, 20. Ozzie: 6, 12, 18, 24, 30. Now both lists are on the big screen!"
   },
   {
     "id": "g2",
     "title": "Gate 2 · The First Match",
     "icon": "#sig-tile",
-    "prompt": "Farah's rounds are multiples of \u003cb>4\u003c/b>. Ozzie's are multiples of \u003cb>6\u003c/b>. When are they first at the hatch together?",
+    "prompt": "Farah's rounds are multiples of \u003cb>4\u003c/b>. Ozzie's rounds are multiples of \u003cb>6\u003c/b>. When are they first at the ladder together?",
     "hints": [
-      "Conceptual: a common multiple is in BOTH lists. The least common multiple is the first one you meet.",
-      "Procedural: skip count the bigger number, 6, 12, 18… and stop at the first one that 4 also goes into."
+      "Think: A common multiple is in BOTH lists. Which one do you come to first?",
+      "Try: Skip-count by the bigger number, 6. After each number, ask: does 4 divide it evenly? Stop at the first yes."
     ],
     "worked": {
       "steps": [
-        "Practice: the LCM of 6 and 8. Skip count the bigger number: 8, 16, 24.",
-        "Check each against 6: 8 no, 16 no, 24 yes (6 × 4 = 24).",
-        "So the LCM is 24. The product 6 × 8 = 48 is a common multiple, but 24 comes first."
+        "Practice: Find the LCM of 6 and 8. Skip-count by the bigger number: 8, 16, 24.",
+        "Does 6 divide 8? No. 16? No. 24? Yes, because 6 × 4 = 24.",
+        "So the LCM is 24. 6 × 8 = 48 is a common multiple too. But 24 comes first."
       ],
       "q": "What is the LCM of 6 and 10?",
       "a": "30"
@@ -497,131 +497,131 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "number",
-        "label": "First round they are BOTH at the hatch:",
+        "label": "The first round when they are BOTH at the ladder:",
         "aria": "least common multiple of 4 and 6",
         "answer": "12",
         "calc": "4 * 3",
         "fb": [
           {
             "eq": "24",
-            "msg": "24 is 4 × 6. It is in both lists, but it is not the FIRST match. Check 12."
+            "msg": "24 is 4 × 6. It is in both lists. But it is not the FIRST match. Look earlier in the lists."
           },
           {
             "eq": "2",
-            "msg": "2 goes INTO both numbers. That's a common factor. You want a number both go into."
+            "msg": "2 is a common FACTOR. It divides both numbers. You need a number that is in both skip-counting lists."
           },
           {
             "eq": "10",
-            "msg": "That's 4 + 6. Is 10 in Ozzie's list? 6, 12, 18… no."
+            "msg": "That's 4 + 6. Is 10 in Ozzie's list? 6, 12, 18… No."
           }
         ],
-        "fbDefault": "Write both lists and find the first number in both."
+        "fbDefault": "Write both lists. Find the first number that is in both."
       },
       {
         "type": "choice",
-        "q": "Which list shows \u003cb>common multiples\u003c/b> of 4 and 6?",
+        "q": "Which list shows \u003cb>common multiples\u003c/b> of 6 and 9?",
         "options": [
           {
-            "t": "4, 6, 8",
-            "fb": "4 and 8 are not multiples of 6, and 6 is not a multiple of 4."
+            "t": "6, 9, 12",
+            "fb": "6 and 12 are not multiples of 9. And 9 is not a multiple of 6."
           },
           {
-            "t": "1, 2",
-            "fb": "1 and 2 are common FACTORS. They go into 4 and 6, not the other way."
+            "t": "1, 3",
+            "fb": "1 and 3 are common FACTORS. They divide 6 and 9. Look for multiples."
           },
           {
-            "t": "12, 24, 36",
+            "t": "18, 36, 54",
             "ok": true
           },
           {
-            "t": "10, 20, 30",
-            "fb": "10 is 4 + 6, and 4 does not go into 10, 30… These are multiples of 10."
+            "t": "9, 18, 27",
+            "fb": "These are multiples of 9. But 6 does not divide 9 or 27 evenly."
           }
         ]
       }
     ],
-    "pass": "Round 12. Both agents at the hatch — twelve rounds sooner than Teo's 24."
+    "pass": "Round 12! That is 12 rounds sooner than Teo's 24. Farah and Ozzie run to the ladder together."
   },
   {
     "id": "g3",
-    "title": "Gate 3 · Second Ladder",
+    "title": "Gate 3 · The Second Ladder",
     "icon": "#sig-graph",
-    "prompt": "Ivy runs an \u003cb>8\u003c/b>-stop loop. Teo runs a \u003cb>10\u003c/b>-stop loop. Both start at the hatch. Plan the meeting.",
+    "prompt": "Ivy is at the ladder every \u003cb>8th\u003c/b> round. Teo is there every \u003cb>10th\u003c/b> round. When do they first meet there?",
     "hints": [
-      "Conceptual: you want the least number that both 8 and 10 go into evenly.",
-      "Procedural: skip count by 10 (the bigger number). Stop at the first one that 8 also goes into."
+      "Think: You need the least number that both 8 and 10 divide evenly. Is that always the product?",
+      "Try: Skip-count by the bigger number, 10. Stop at the first number that 8 divides evenly."
     ],
     "worked": {
       "steps": [
-        "Practice: loops of 6 and 9 stops. Skip count by 9: 9, 18.",
-        "Does 6 go in? 9 no, 18 yes (6 × 3 = 18).",
-        "They meet at round 18, not at 6 × 9 = 54."
+        "Practice: One path has 6 stops. One path has 9 stops. Skip-count by 9: 9, 18.",
+        "Does 6 divide 9 evenly? No. Does 6 divide 18? Yes, because 6 × 3 = 18.",
+        "They meet in round 18. That is sooner than 6 × 9 = 54."
       ],
-      "q": "Loops of 8 and 12 stops. First meeting round?",
+      "q": "One path has 8 stops. One path has 12 stops. In which round do they first meet?",
       "a": "24"
     },
     "items": [
       {
         "type": "number",
-        "label": "Ivy and Teo first meet at round",
+        "label": "Ivy and Teo first meet in round",
         "aria": "least common multiple of 8 and 10",
         "answer": "40",
         "calc": "8 * 5",
         "fb": [
           {
             "eq": "80",
-            "msg": "80 is 8 × 10, the product. It works, but 40 is in both lists first."
+            "msg": "80 is 8 × 10. It is in both lists. But an earlier number is in both lists too."
           },
           {
             "eq": "2",
-            "msg": "2 is a common factor of 8 and 10. You want a common MULTIPLE."
+            "msg": "2 is a common factor of 8 and 10. You need a common MULTIPLE."
           },
           {
             "eq": "18",
-            "msg": "That's 8 + 10. Neither 8 nor 10 goes into 18 evenly."
+            "msg": "That's 8 + 10. But 8 does not divide 18 evenly. Skip-count. Don't add."
           },
           {
             "eq": "20",
-            "msg": "20 is a multiple of 10, but 8 does not go into 20 evenly."
+            "msg": "20 is a multiple of 10. But 8 does not divide 20 evenly. Keep counting."
           }
         ],
-        "fbDefault": "Skip count by 10: 10, 20, 30, 40… Which one does 8 go into?"
+        "fbDefault": "Skip-count by 10: 10, 20, 30… Stop at the first number that 8 divides evenly."
       },
       {
         "type": "choice",
-        "q": "Teo says: \"The LCM of 8 and 10 is 80, because you always multiply.\" Is he right?",
+        "q": "Teo says: \"The LCM of 10 and 12 is 120. You always multiply!\" Is he right?",
         "options": [
           {
             "t": "Yes. Multiplying always gives the LCM.",
-            "fb": "Multiplying gives A common multiple. It is not always the least. 40 comes first here."
+            "fb": "Multiplying gives A common multiple. It is not always the least. Skip-count by 12 and check."
           },
           {
-            "t": "No. 80 is a common multiple, but 40 comes first.",
+            "t": "No. 120 is a common multiple, but 60 comes first.",
             "ok": true
           },
           {
             "t": "No. The LCM is 2.",
-            "fb": "2 is the greatest common factor. The LCM is a number both go INTO."
+            "fb": "2 is the greatest common factor. The LCM is never smaller than the bigger number."
           }
         ]
       }
     ],
-    "pass": "Round 40: the second ladder half arrives. Teo says the number 80 was \"a decoy.\" Nobody believes him."
+    "pass": "Round 40! The second half of the ladder unlocks. Teo says, \"I was only TESTING you with 120.\" Nobody believes him."
   },
   {
     "id": "boss",
-    "title": "Boss Gate · Vale's Hatch",
+    "title": "Boss Gate · Vale's Door",
     "icon": "#sig-table",
-    "prompt": "Vale's hatch has three locks. Each one is an LCM. Don't trust \"just multiply.\"",
+    "prompt": "Vale's door has three locks. Find the LCM for each one. Vale says \"just multiply.\" Is that a good plan?",
     "hints": [
-      "Conceptual: the LCM is the first number in both lists of multiples. The product is in both lists, but it may not be first.",
-      "Procedural: skip count the bigger number and test each one against the smaller number."
+      "Think: The product of two numbers is in both lists. Is it the FIRST number in both lists?",
+      "Try: Skip-count by the bigger number. Test each number. Does the smaller number divide it evenly?"
     ],
     "worked": {
       "steps": [
-        "Practice lock: the LCM of 8 and 12.",
-        "Skip count by 12: 12, 24. 8 goes into 24 (8 × 3 = 24).",
-        "LCM = 24. The product 8 × 12 = 96 is far too big."
+        "Practice lock: Find the LCM of 8 and 12.",
+        "Skip-count by 12: 12, 24. 8 does not divide 12 evenly. But 8 × 3 = 24. So 24 works.",
+        "The LCM is 24. Look at 8 × 12 = 96. It is a common multiple, but it is much too big."
       ],
       "q": "What is the LCM of 4 and 10?",
       "a": "20"
@@ -636,40 +636,40 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "108",
-            "msg": "108 is 9 × 12. Vale's trick! Skip count by 12 and stop at the first one 9 goes into."
+            "msg": "108 is 9 × 12. That's what Vale tried! Skip-count by 12. Stop at the first number 9 divides evenly."
           },
           {
             "eq": "3",
-            "msg": "3 is the greatest common factor. The LCM is a number both go into."
+            "msg": "3 is the greatest common factor. The LCM can't be smaller than 12."
           },
           {
             "eq": "21",
-            "msg": "That's 9 + 12. 9 does not go into 21 evenly."
+            "msg": "That's 9 + 12. But 9 does not divide 21 evenly. Skip-count. Don't add."
           }
         ],
-        "fbDefault": "Skip count by 12: 12, 24, 36… Which is the first one 9 goes into?"
+        "fbDefault": "Skip-count by 12: 12, 24… Stop at the first number that 9 divides evenly."
       },
       {
         "type": "number",
-        "label": "Lock 2 · Glow sticks come in packs of 6, batteries in packs of 8. Fewest glow sticks you can have when the number of glow sticks equals the number of batteries (whole packs only):",
+        "label": "Lock 2 · Glow sticks come in packs of 6. Batteries come in packs of 8. You buy whole packs. You want the same number of each. What is the fewest glow sticks you can buy?",
         "aria": "fewest glow sticks, least common multiple of 6 and 8",
         "answer": "24",
         "calc": "8 * 3",
         "fb": [
           {
             "eq": "48",
-            "msg": "48 is 6 × 8. That works, but 24 is in both lists first."
+            "msg": "48 is 6 × 8. It works, but it is not the fewest. Look for an earlier match."
           },
           {
             "eq": "14",
-            "msg": "That's 6 + 8. Neither pack size goes into 14 evenly."
+            "msg": "That's 6 + 8. You can't buy 14 glow sticks in packs of 6."
           },
           {
             "eq": "2",
-            "msg": "2 is a common factor. You want a common multiple."
+            "msg": "2 is a common factor. But one pack already has 6. You need a common multiple."
           }
         ],
-        "fbDefault": "Skip count by 8: 8, 16, 24… Which is the first one 6 goes into?"
+        "fbDefault": "Skip-count by 8: 8, 16… Stop at the first number that 6 divides evenly."
       },
       {
         "type": "choice",
@@ -677,15 +677,15 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "12",
-            "fb": "That's 5 + 7. Neither 5 nor 7 goes into 12."
+            "fb": "That's 5 + 7. 5 does not divide 12 evenly."
           },
           {
             "t": "70",
-            "fb": "70 is a common multiple, but 35 is in both lists first."
+            "fb": "70 is a common multiple, but it is not the least. Skip-count by 7 and look for an earlier one."
           },
           {
             "t": "1",
-            "fb": "1 is the only common factor. The LCM is a multiple, so it is at least 7."
+            "fb": "1 is a common factor. The LCM can't be smaller than 7."
           },
           {
             "t": "35",
@@ -694,7 +694,7 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "CLICK, CLICK, CLICK. 36, 24, 35. This time the product WAS the LCM (5 and 7 share no factor but 1). Vale's rule only works sometimes."
+    "pass": "CLICK! 36, 24, 35. The door opens! For 5 and 7, multiplying DID give the LCM. So Vale's rule works only sometimes."
   }
 ];
 
@@ -827,11 +827,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">ROOFTOP <em>RESCUE</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-12 — least common multiple. Chip chased a moth up the tower antenna and now he can't get down. The rescue ladder takes two agents, but both are stuck on patrol drills. Three gates and a boss lock stand between the cadets and the rescue.</div></div>
+  <div class="caption" style="display:inline-block">Chip chased a moth up the antenna. Now he can't get down, and a very big bird is flying over him! The rescue ladder is locked to the roof.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-roof")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">FARAH</span>The ladder needs <b>two</b> agents at the hatch at the same time. Ozzie and I are both on patrol drills.</div>
-      <div class="balloon vex gn-side tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>No rush. I love it up here. The wind. The cold. The very large bird.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">FARAH</span>The ladder unlocks when <b>two</b> patrol agents stand here together. But Ozzie and I walk different paths!</div>
+      <div class="balloon vex gn-side tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>No rush. I love it up here. The wind. The cold. The very big bird. Is it looking at me?</div>
       </div>
   </div>`
   },
@@ -840,15 +840,15 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-loops")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">IVY</span>Farah's loop has <b>4</b> stops. Ozzie's has <b>6</b>. Each round, they move one stop.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">FARAH</span>In each round, we all move one stop. I'm back here after <b>4</b> stops. Ozzie is back after <b>6</b>.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Both back at the hatch? Easy. 4 times 6 is 24. Round <b>24</b>. That's classified.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Easy! 4 times 6 is 24. They meet in round <b>24</b>. How do I know? That's classified. It means top secret!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-screen")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>24 works. But is it the FIRST time? Chip can't wait extra rounds. Let's list.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>They do meet in round 24. But is it the FIRST time? That bird is getting closer!</div>
       </div>
-    <div class="caption">Teo multiplied the two numbers. That always gives a common multiple, but maybe not the <b>least</b> one.</div>
+    <div class="caption">A <b>multiple</b> of 4 is a number you say when you skip-count by 4. A <b>common multiple</b> is in both lists. We need the <b>least</b> one.</div>
   </div>`
   },
   {
@@ -857,8 +857,9 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-loops")}
-      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>I'm at the hatch every 4th round. Skip count by 4!</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>I'm at the ladder every 4th round. So skip-count by 4!</div>
       </div>
+    <div class="caption">If Farah gets there and Ozzie does not, the ladder stays locked. The kids need both lists.</div>
   </div>`
   },
   {
@@ -867,32 +868,35 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-screen")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">IVY</span>Two lists. Look for the first number in BOTH.</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:30%;top:28%">4: 4, 8, 12, 16<br>6: 6, 12, 18</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">IVY</span>Now we have two lists. Look for the first number that is in BOTH.</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:30%;top:28%">4: 4, 8, 12, 16<br>6: 6, 12, 18</div>
       </div>
+    <div class="caption">The bird lands on the next roof. It looks at Chip. Chip tries to look like a leaf.</div>
   </div>`
   },
   {
-    "ch": "Chapter 3 · Ladder Up",
+    "ch": "Chapter 3 · The Second Ladder",
     "gate": "g3",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-ladder")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>Round 12. We're both here! Lift!</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>Round 12. We're both here! Click! It's unlocked. Lift!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Wait. The ladder is short. Ivy and I need to bring the second half.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Oh no. The ladder is too short! Ivy and I will walk the paths too. We can unlock the second half.</div>
       </div>
+    <div class="caption">Ivy's path has 8 stops. Teo's path has 10 stops. They start together. When do they meet again?</div>
   </div>`
   },
   {
-    "ch": "Boss Gate · Vale's Hatch",
+    "ch": "Boss Gate · Vale's Door",
     "gate": "boss",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-vale")}
-      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>Three locks. My code: just multiply. It's always the product, rookies.</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>The hook that joins your ladders is behind this door. The code? Just multiply. It ALWAYS works. Well, not today.</div>
       </div>
+    <div class="caption">Vale multiplied, and her own door stayed shut! The kids need that hook. The bird is now on Chip's antenna.</div>
   </div>`
   },
   {
@@ -900,23 +904,23 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">CHIP</span>Rescued in the least number of rounds. I'll allow it.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">CHIP</span>I'm safe! And the big bird? It only wanted the moth. We are friends now.</div>
       <div class="sfx" style="top:6px;left:6px">CLANK!</div>
       </div>
-    <div class="caption">The least common multiple is the FIRST number in both lists of multiples. The product of the two numbers is always a common multiple, but it is often not the least one.</div>
+    <div class="caption">Chip is down! The <b>least common multiple</b>, or LCM, is the FIRST number in both lists. Multiplying the two numbers gives a common multiple. It may not be the least.</div>
   </div>`
   },
   {
     "ch": "End Matter · Chip's Field Notes",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">CHIP'S <em>FIELD NOTES</em></h2>
-  <div class="journal"><h4>Lesson 6-12 — what the rooftop rescue taught us</h4>
-    <div class="jrow"><b>Multiples.</b><span>Skip count to list multiples. Farah's 4-stop loop: 4, 8, 12, 16, 20. Ozzie's 6-stop loop: 6, 12, 18, 24.</span></div>
-    <div class="jrow"><b>Common multiples.</b><span>A common multiple is in both lists. 12, 24 and 36 are all common multiples of 4 and 6.</span></div>
-    <div class="jrow"><b>Least common multiple.</b><span>The LCM is the FIRST match. The LCM of 4 and 6 is 12, so the agents meet at round 12.</span></div>
-    <div class="jrow"><b>Teo's trap.</b><span>4 × 6 = 24 is a common multiple, but not the least. The product is the LCM only when the numbers share no factor but 1, like 5 and 7.</span></div>
+  <div class="journal"><h4>Lesson 6-12: what the rooftop rescue taught us</h4>
+    <div class="jrow"><b>Multiples.</b><span>Skip-count to list multiples. Farah's rounds: 4, 8, 12, 16, 20. Ozzie's rounds: 6, 12, 18, 24.</span></div>
+    <div class="jrow"><b>Common multiples.</b><span>A common multiple is in both lists. 12, 24 and 36 are common multiples of 4 and 6.</span></div>
+    <div class="jrow"><b>Least common multiple.</b><span>The LCM is the FIRST match. The LCM of 4 and 6 is 12. So the agents meet in round 12.</span></div>
+    <div class="jrow"><b>Teo and Vale's mistake.</b><span>They always multiplied. 4 × 6 = 24 is a common multiple, but not the least. For 5 and 7, the product is the LCM. Their only common factor is 1.</span></div>
   </div>
-  <div class="caption">"Multiplying gets you there eventually. Listing gets me down sooner." — Chip</div>`
+  <div class="caption">"Multiplying gets me down later. Listing gets me down sooner. I like sooner." — Chip</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -946,19 +950,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Which rounds put Farah (every 4th round) at the hatch? Pick all that apply. → 8, 12, 20 | Ozzie's 5th time at the hatch is round 30 (traps: 11 — That's 6 + 5. The 5th multiple is 6 × 5. Skip count by 6 five times.; 24 — 24 is his 4th time: 6, 12, 18, 24. One more skip.; 36 — 36 is his 6th time. Count again: 6, 12, 18, 24, 30.)"
+      "In which rounds is Farah at the ladder? She is there every 4th round. Pick all that apply. → 8, 12, 20 | Ozzie's 5th time at the ladder is in round 30 (traps: 11 — That's 6 + 5. Skip-count by 6 five times. Don't add 5.; 24 — 24 is his 4th time: 6, 12, 18, 24. Skip-count one more time.; 36 — 36 is his 6th time. You counted one time too many.)"
     ],
     [
       "Gate 2",
-      "First round they are BOTH at the hatch: 12 (traps: 24 — 24 is 4 × 6. It is in both lists, but it is not the FIRST match. Check 12.; 2 — 2 goes INTO both numbers. That's a common factor. You want a number both go into.; 10 — That's 4 + 6. Is 10 in Ozzie's list? 6, 12, 18… no.) | Which list shows common multiples of 4 and 6? → 12, 24, 36 (traps: 4, 6, 8 — 4 and 8 are not multiples of 6, and 6 is not a multiple of 4.; 1, 2 — 1 and 2 are common FACTORS. They go into 4 and 6, not the other way.; 10, 20, 30 — 10 is 4 + 6, and 4 does not go into 10, 30… These are multiples of 10.)"
+      "The first round when they are BOTH at the ladder: 12 (traps: 24 — 24 is 4 × 6. It is in both lists. But it is not the FIRST match. Look earlier in the lists.; 2 — 2 is a common FACTOR. It divides both numbers. You need a number that is in both skip-counting lists.; 10 — That's 4 + 6. Is 10 in Ozzie's list? 6, 12, 18… No.) | Which list shows common multiples of 6 and 9? → 18, 36, 54 (traps: 6, 9, 12 — 6 and 12 are not multiples of 9. And 9 is not a multiple of 6.; 1, 3 — 1 and 3 are common FACTORS. They divide 6 and 9. Look for multiples.; 9, 18, 27 — These are multiples of 9. But 6 does not divide 9 or 27 evenly.)"
     ],
     [
       "Gate 3",
-      "Ivy and Teo first meet at round 40 (traps: 80 — 80 is 8 × 10, the product. It works, but 40 is in both lists first.; 2 — 2 is a common factor of 8 and 10. You want a common MULTIPLE.; 18 — That's 8 + 10. Neither 8 nor 10 goes into 18 evenly.; 20 — 20 is a multiple of 10, but 8 does not go into 20 evenly.) | Teo says: \"The LCM of 8 and 10 is 80, because you always multiply.\" Is he right? → No. 80 is a common multiple, but 40 comes first. (traps: Yes. Multiplying always gives the LCM. — Multiplying gives A common multiple. It is not always the least. 40 comes first here.; No. The LCM is 2. — 2 is the greatest common factor. The LCM is a number both go INTO.)"
+      "Ivy and Teo first meet in round 40 (traps: 80 — 80 is 8 × 10. It is in both lists. But an earlier number is in both lists too.; 2 — 2 is a common factor of 8 and 10. You need a common MULTIPLE.; 18 — That's 8 + 10. But 8 does not divide 18 evenly. Skip-count. Don't add.; 20 — 20 is a multiple of 10. But 8 does not divide 20 evenly. Keep counting.) | Teo says: \"The LCM of 10 and 12 is 120. You always multiply!\" Is he right? → No. 120 is a common multiple, but 60 comes first. (traps: Yes. Multiplying always gives the LCM. — Multiplying gives A common multiple. It is not always the least. Skip-count by 12 and check.; No. The LCM is 2. — 2 is the greatest common factor. The LCM is never smaller than the bigger number.)"
     ],
     [
       "Boss",
-      "Lock 1 · LCM of 9 and 12: 36 (traps: 108 — 108 is 9 × 12. Vale's trick! Skip count by 12 and stop at the first one 9 goes into.; 3 — 3 is the greatest common factor. The LCM is a number both go into.; 21 — That's 9 + 12. 9 does not go into 21 evenly.) | Lock 2 · Glow sticks come in packs of 6, batteries in packs of 8. Fewest glow sticks you can have when the number of glow sticks equals the number of batteries (whole packs only): 24 (traps: 48 — 48 is 6 × 8. That works, but 24 is in both lists first.; 14 — That's 6 + 8. Neither pack size goes into 14 evenly.; 2 — 2 is a common factor. You want a common multiple.) | Lock 3 · What is the LCM of 5 and 7? → 35 (traps: 12 — That's 5 + 7. Neither 5 nor 7 goes into 12.; 70 — 70 is a common multiple, but 35 is in both lists first.; 1 — 1 is the only common factor. The LCM is a multiple, so it is at least 7.)"
+      "Lock 1 · LCM of 9 and 12: 36 (traps: 108 — 108 is 9 × 12. That's what Vale tried! Skip-count by 12. Stop at the first number 9 divides evenly.; 3 — 3 is the greatest common factor. The LCM can't be smaller than 12.; 21 — That's 9 + 12. But 9 does not divide 21 evenly. Skip-count. Don't add.) | Lock 2 · Glow sticks come in packs of 6. Batteries come in packs of 8. You buy whole packs. You want the same number of each. What is the fewest glow sticks you can buy? 24 (traps: 48 — 48 is 6 × 8. It works, but it is not the fewest. Look for an earlier match.; 14 — That's 6 + 8. You can't buy 14 glow sticks in packs of 6.; 2 — 2 is a common factor. But one pack already has 6. You need a common multiple.) | Lock 3 · What is the LCM of 5 and 7? → 35 (traps: 12 — That's 5 + 7. 5 does not divide 12 evenly.; 70 — 70 is a common multiple, but it is not the least. Skip-count by 7 and look for an earlier one.; 1 — 1 is a common factor. The LCM can't be smaller than 7.)"
     ]
   ]
 };
@@ -1042,19 +1046,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

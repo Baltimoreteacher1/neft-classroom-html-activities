@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -357,14 +358,14 @@ body.reduced #turnSheet{display:none!important}
 const VOLUME = {
   num: 503, slug: "u5e3", title: "Wrap It Up", unit: "Unit 5 · Episode 3 · Lessons 5-6, 5-7, 5-8",
   accent: "#1FA6A2",
-  nextTeaser: "VOL. 5 — BLUEPRINT FOR BRIGHTSIDE"
+  nextTeaser: "VOL. 5: BLUEPRINT FOR BRIGHTSIDE"
 };
 
 const BADGES = [
-  {id:"g1", icon:"#sig-table", label:"Box Unfolder — Nets"},
-  {id:"g2", icon:"#sig-para",  label:"Paint Planner — SA of Prisms"},
-  {id:"g3", icon:"#sig-tri",   label:"Canvas Cutter — SA of Pyramids"},
-  {id:"boss",icon:"#sig-boss", label:"Wrap It Up — Boss Gate"}
+  {id:"g1", icon:"#sig-table", label:"Box Unfolder: Nets"},
+  {id:"g2", icon:"#sig-para",  label:"Paint Planner: Surface Area of Prisms"},
+  {id:"g3", icon:"#sig-tri",   label:"Cloth Cutter: Surface Area of Pyramids"},
+  {id:"boss",icon:"#sig-boss", label:"Wrap It Up: Boss Gate"}
 ];
 
 function mkfeed(el,msg,ok){el.textContent=msg;el.className="gatefeedback "+(ok?"good":"bad");}
@@ -386,40 +387,40 @@ const PAGES = [
 { ch:"Unit 5 · Episode 3", html:`
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">WRAP IT <em>UP</em></h2>
-  <div class="caption" style="display:inline-block">Lessons 5-6, 5-7 &amp; 5-8 — nets, surface area of prisms, surface area of pyramids. The finale of the Brightside build.</div></div>
+  <div class="caption" style="display:inline-block">Lessons 5-6, 5-7 &amp; 5-8: nets and surface area of prisms and pyramids. Solve four gates so the park can open!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p1-lot")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:56%;--ty:14px"><span class="who">VEX</span>Previously: the slab cured at 12 cubic metres exactly. Today the lot gets painted, wrapped, and FINISHED.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:56%;--ty:14px"><span class="who">VEX</span>The park opens TOMORROW! The city has one last rule. Every side of everything must be covered. Rain ruins bare wood.</div>
     </div>
     <div class="panel gn-panel">${ART("p1-pour")}
-      <div class="caption loc">Previously, in Episode 2: the pour went perfectly and Fenwick's doubled bill bounced. One week to opening day.</div>
+      <div class="caption loc">Last time, the crew poured the concrete floor. Now one bare side can keep the park shut. And Fenwick from Hargrove &amp; Sons still wants a parking lot here!</div>
     </div>
   </div>`},
 
 /* p2 */
-{ ch:"Chapter 1 · Finishing Week", html:`
-  <div class="kicker">Chapter One</div><h2 class="splashtitle">FINISHING <em>WEEK</em></h2>
+{ ch:"Chapter 1 · One Day Left", html:`
+  <div class="kicker">Chapter One</div><h2 class="splashtitle">ONE DAY <em>LEFT</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p2-lot")}
-      <div class="balloon" style="top:8px;left:8px;max-width:48%"><span class="who">DARIUS</span>Paint for the chests, canvas for the kiosk roof, weatherproofing for the planters. Everything gets covered.</div>
-      <div class="balloon tail-r" style="bottom:12px;right:6px;max-width:42%"><span class="who">MINA</span>And "covered" means we need the area of every FACE. All of them. Even the ones hiding.</div>
+      <div class="balloon" style="top:8px;left:8px;max-width:48%"><span class="who">DARIUS</span>We have paint for the storage chest. We have cloth for the kiosk roof. A kiosk is a tiny shop. Snacks!</div>
+      <div class="balloon tail-r" style="bottom:12px;right:6px;max-width:42%"><span class="who">MINA</span>We must cover every <b>face</b>. A face is a flat side. Noah always forgets the bottom!</div>
     </div>
     <div class="panel gn-panel">${ART("p2-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span><b>Surface area</b> protocol: unfold the solid into its <b>net</b> — a flat map of every face — and no face can hide from you.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Good idea: unfold the box! A flat shape that folds into a solid is called a <b>net</b>. Now no face can hide.</div>
     </div>
-    <div class="caption">A <b>net</b> is a 2-D pattern that folds into a 3-D solid. Surface area = the total area of the net.</div>
+    <div class="caption"><b>Surface area</b> is the area of all the faces added together. We measure it in square meters (m²).</div>
   </div>`},
 
 /* p3 */
 { ch:"Chapter 1 · The Chalk Test", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p3-chalk")}
-      <div class="caption loc">Noah chalks candidate box patterns on the fresh slab. Only one folds shut.</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:62%;top:62%">only 5?</div>
-      <div class="balloon tail-r" style="top:8px;right:6px;max-width:42%"><span class="who">NOAH</span>Speedrun strat: count the squares FIRST. A cube has six faces — a net with five is an instant fail.</div>
+      <div class="caption loc">First, the crew needs a cube for the chalk and toys. Noah draws some nets.</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:62%;top:62%">only 5?</div>
+      <div class="balloon tail-r" style="top:8px;right:6px;max-width:42%"><span class="who">NOAH</span>Count the squares first! My first net has only five. One side is open. Oops. I forgot the bottom!</div>
     </div>
     <div class="panel gn-panel">${ART("p3-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Counting is necessary, not sufficient. Six squares can still overlap when folded. Fold it in your head — every face needs its own landing spot.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Six squares is a good start. But the net must also fold well. No two squares can land on the same face.</div>
     </div>
   </div>`},
 
@@ -427,31 +428,33 @@ const PAGES = [
 { ch:"Chapter 1 · Reader Gate", gate:"g1", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p4-noah")}
-      <div class="balloon" style="top:6px;left:36%;max-width:46%;--tx:10px"><span class="who">NOAH</span>Reader — pick the net that actually folds into our storage cube!</div>
+      <div class="balloon" style="top:6px;left:36%;max-width:46%;--tx:10px"><span class="who">NOAH</span>Reader, which net folds into our toy cube? I checked the bottom this time. I think.</div>
     </div>
   </div>`},
 
 /* p5 */
-{ ch:"Chapter 2 · Paint Math", html:`
-  <div class="kicker">Chapter Two</div><h2 class="splashtitle">PAINT <em>MATH</em></h2>
+{ ch:"Chapter 2 · Paint the Chest", html:`
+  <div class="kicker">Chapter Two</div><h2 class="splashtitle">PAINT THE <em>CHEST</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p5-chest")}
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:58%;top:84%">6 m</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:88%;top:64%">2 m</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:82%;top:84%">3 m</div>
-      <div class="balloon tail-r" style="top:8px;right:6px;max-width:44%"><span class="who">DARIUS</span>The supply chest: 6 long, 3 deep, 2 tall. Six faces — but only three DIFFERENT ones. Each has a twin on the opposite side.</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:58%;top:84%">6 m</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:88%;top:64%">2 m</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:82%;top:84%">3 m</div>
+      <div class="balloon tail-r" style="top:8px;right:6px;max-width:44%"><span class="who">DARIUS</span>The chest is 6 m long, 3 m wide, and 2 m tall. It has six faces. Each face has a twin!</div>
     </div>
     <div class="panel gn-panel">${ART("p5-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Prism protocol: top &amp; bottom (6×3), front &amp; back (6×2), two ends (3×2). Three products, each counted TWICE.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Twins match, and they sit on opposite sides! Top and bottom. Front and back. Left end and right end.</div>
     </div>
-    <div class="caption">SA of a rectangular prism = 2(lw + lh + wh). The 2 is not decoration — every face has a twin.</div>
+    <div class="caption">This box shape is a <b>rectangular prism</b>. Find the areas of three different faces. Add them. Then multiply by 2 for the twins.</div>
+    <div class="caption">Darius tries a small box: 3 m by 2 m by 1 m. 3 × 2 = 6, 3 × 1 = 3, 2 × 1 = 2.</div>
+    <div class="caption">Add: 6 + 3 + 2 = 11. Then 2 × 11 = 22 m². The rule: Surface area = 2(lw + lh + wh).</div>
   </div>`},
 
 /* p6 GATE2 */
 { ch:"Chapter 2 · Reader Gate", gate:"g2", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p6-darius")}
-      <div class="balloon" style="top:6px;left:36%;max-width:46%;--tx:10px"><span class="who">DARIUS</span>One can of paint covers 80 square metres. Tell me the chest fits, reader.</div>
+      <div class="balloon" style="top:6px;left:36%;max-width:46%;--tx:10px"><span class="who">DARIUS</span>One can of paint covers 80 square meters. Is that enough for the whole chest, reader? Bottom too!</div>
     </div>
   </div>`},
 
@@ -460,54 +463,56 @@ const PAGES = [
   <div class="kicker">Chapter Three</div><h2 class="splashtitle">THE KIOSK <em>ROOF</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p7-roof")}
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:62%;top:86%">base edge 6 m</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:78%;top:34%">slant 5 m</div>
-      <div class="balloon" style="top:8px;left:8px;max-width:46%"><span class="who">MINA</span>Square pyramid roof: a 6-by-6 base and four triangle sides, each with slant height 5.</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:62%;top:86%">base edge 6 m</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:78%;top:34%">slant 5 m</div>
+      <div class="balloon" style="top:8px;left:8px;max-width:46%"><span class="who">MINA</span>The roof is a <b>square pyramid</b>. The base is 6 m by 6 m. Four triangles meet at the top!</div>
     </div>
     <div class="panel gn-panel">${ART("p7-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Pyramid net: one square + four identical triangles. Canvas covers ALL of it — the kiosk has a floor, and floors are faces.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Unfold it! You get one square and four matching triangles. We cover the square too. It keeps birds out of the snacks!</div>
     </div>
-    <div class="caption">SA of a square pyramid = base area + 4 × (triangle area), where each triangle = base edge × slant ÷ 2.</div>
+    <div class="caption">The <b>slant height</b> is the height of each triangle side. Area of one triangle = base edge × slant height ÷ 2.</div>
+    <div class="caption">Mina tries a small one. The base edge is 2 m. The slant height is 3 m. Square: 2 × 2 = 4 m².</div>
+    <div class="caption">One triangle: 2 × 3 ÷ 2 = 3 m². Four triangles: 4 × 3 = 12 m². Total: 4 + 12 = 16 m².</div>
   </div>`},
 
 /* p8 GATE3 */
 { ch:"Chapter 3 · Reader Gate", gate:"g3", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p8-mina")}
-      <div class="balloon" style="top:6px;left:36%;max-width:46%;--tx:10px"><span class="who">MINA</span>Cut the canvas order, reader — every face of that roof, floor included.</div>
+      <div class="balloon" style="top:6px;left:36%;max-width:46%;--tx:10px"><span class="who">MINA</span>How much cloth do I cut, reader? Count the square too. Nobody forgets the bottom today!</div>
     </div>
   </div>`},
 
 /* p9 */
-{ ch:"Chapter 4 · One Last Quote", html:`
+{ ch:"Chapter 4 · Fenwick's Last Trick", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p9-flyer")}
-      <div class="caption loc">Opening-day eve. Fenwick's final flyer flutters on the fence — one number, zero doubling.</div>
-      <div class="gn-sign gn-flow" data-gn-skip style="left:50%;top:60%;width:44%;color:#17324D;text-shadow:none"><span style="color:#E2674A">HARGROVE FINAL OFFER</span><br>"We'll paint your 6×3×2 chest:<br>36 m² of coverage, premium rate"<br><small>18 + 12 + 6 = 36. checked twice! — F.</small></div>
+      <div class="caption loc">That evening, a paper is on the fence. Fenwick came in while the crew was sewing!</div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:50%;top:60%;width:44%;color:#17324D;text-shadow:none"><span style="color:#E2674A">FENWICK WAS HERE!</span><br>"I painted your 6×3×2 chest.<br>All 36 m² of it. Done!"<br><small>18 + 12 + 6 = 36. I checked it twice! F.</small></div>
     </div>
     <div class="panel gn-panel">${ART("p9-valeria")}
-      <div class="balloon" style="top:6px;left:34%;max-width:62%;--tx:10px"><span class="who">VALERIA</span>He added the three faces… and stopped. Every one of those faces has a twin, Fenwick. Boss gate — let's close this out.</div>
+      <div class="balloon" style="top:6px;left:34%;max-width:62%;--tx:10px"><span class="who">VALERIA</span>Look! Some of this chest is still bare wood! The city comes in the morning. We have to finish tonight!</div>
     </div>
-    <div class="caption">The classic surface-area trap: finding the three different faces and forgetting to double them.</div>
+    <div class="caption">Fenwick says 36 m² covers the whole chest. Is he right? Remember the number 36.</div>
   </div>`},
 
 /* p10 boss setup */
-{ ch:"Chapter 4 · Opening Eve", html:`
+{ ch:"Chapter 4 · The Last Night", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p10-eve")}
-      <div class="balloon" style="top:8px;left:8px;max-width:48%"><span class="who">MINA</span>Last two jobs: weatherproof the planter crate, canvas the sandbox tent. Reader — final numbers!</div>
+      <div class="balloon" style="top:8px;left:8px;max-width:48%"><span class="who">MINA</span>We also need to paint a crate and cover a tent. Then we show the city Fenwick's mistake.</div>
     </div>
     <div class="panel gn-panel">${ART("p10-noah")}
-      <div class="balloon tail-r" style="top:6px;left:8px;max-width:50%;--tx:10px"><span class="who">NOAH</span>And spot Fenwick's classic. Three locks. Brightside opens tomorrow.</div>
+      <div class="balloon tail-r" style="top:6px;left:8px;max-width:50%;--tx:10px"><span class="who">NOAH</span>I'll paint the bottom myself! Reader, open three locks with us. Then the park can open!</div>
     </div>
-    <div class="caption">Boss Gate: a prism, a pyramid, and the oldest surface-area mistake in the book.</div>
+    <div class="caption">Boss Gate: one closed crate, one tent with a floor, and one mistake to find.</div>
   </div>`},
 
 /* p11 BOSS */
 { ch:"Boss Gate · Wrap It Up", gate:"boss", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p11-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:10px;max-width:62%"><span class="who">VEX</span>BOSS GATE. Three locks. Wrap it all — and wrap it RIGHT.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:10px;max-width:62%"><span class="who">VEX</span>BOSS GATE! Open three locks. Then every face is covered, and the park opens in the morning.</div>
     </div>
   </div>`},
 
@@ -515,27 +520,27 @@ const PAGES = [
 { ch:"Chapter 5 · Opening Day", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p12-open")}
-      <div class="gn-sign gn-plate gn-flow" data-gn-skip style="left:50%;top:20%;width:60%">BRIGHTSIDE LOT — GRAND OPENING</div>
+      <div class="gn-sign gn-key gn-plate gn-flow" data-gn-skip style="left:50%;top:20%;width:60%">BRIGHTSIDE PARK IS OPEN!</div>
       <div class="sfx" style="top:36%;left:18px">TA-DA!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p12-kiosk")}
     </div>
     <div class="panel gn-panel gn-half">${ART("p12-mina")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MINA</span>Painted, wrapped, weatherproofed — and every square metre accounted for. WE BUILT THIS.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MINA</span>WE BUILT THIS! And guess what? Fenwick sat on our wet chest. Now HIS bottom is painted too!</div>
     </div>
-    <div class="caption" style="text-align:center"><b>THE FULL STORY: ${VOLUME.nextTeaser}</b> — the bid, the rival, and the build, beginning to end.</div>
+    <div class="caption" style="text-align:center"><b>THE FULL STORY: ${VOLUME.nextTeaser}</b><br>Read about the park from the first plan to the big day.</div>
   </div>`},
 
 /* p13 journal */
 { ch:"End Matter · Ada Vex's Journal", html:`
   <h2 class="splashtitle" style="font-size:1.4rem">ADA VEX'S <em>JOURNAL</em></h2>
-  <div class="journal"><h4>Lessons 5-6 · 5-7 · 5-8 — what finishing week taught us</h4>
-    <div class="jrow"><b>Nets.</b><span>A solid unfolded flat. A cube's net needs exactly six squares — and they must fold without overlapping.</span></div>
-    <div class="jrow"><b>SA of prisms.</b><span>Three different faces, each with a twin: 2(lw + lh + wh). The chest: 2(18 + 12 + 6) = 72 m².</span></div>
-    <div class="jrow"><b>SA of pyramids.</b><span>Base + 4 triangles. The kiosk roof: 36 + 4(15) = 96 m².</span></div>
-    <div class="jrow"><b>The classic trap.</b><span>Adding the three faces and forgetting their twins — exactly half the truth.</span></div>
+  <div class="journal"><h4>Lessons 5-6 · 5-7 · 5-8: what we learned</h4>
+    <div class="jrow"><b>Nets.</b><span>A net is a flat shape that folds into a solid. A cube's net has six squares. They must fold without landing on each other.</span></div>
+    <div class="jrow"><b>Surface area of rectangular prisms.</b><span>There are three pairs of matching faces: 2(lw + lh + wh). The chest: 2 × (18 + 12 + 6) = 72 m².</span></div>
+    <div class="jrow"><b>Surface area of square pyramids.</b><span>Add the base and four triangles. The kiosk roof: 36 + 4 × 15 = 96 m².</span></div>
+    <div class="jrow"><b>Fenwick's mistake.</b><span>He added three faces and forgot their twins. He got only half of the surface area.</span></div>
   </div>
-  <div class="caption">"To cover a thing completely, you must first see every side of it." — A.V.</div>`},
+  <div class="caption">"Look at every side. The one you forget is the one that gets wet." — A.V.</div>`},
 
 /* p14 certificate */
 { ch:"End Matter · Certificate", html:`
@@ -544,106 +549,94 @@ const PAGES = [
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 5 · Episode 3: Wrap It Up</b> and proved mastery over nets and the surface area of prisms and pyramids.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 5 · Episode 3: Wrap It Up</b> and can use nets to find the surface area of prisms and pyramids.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
-  <div class="caption" style="text-align:center">Unit 5 complete — the full Brightside saga awaits in Volume 5.</div>`}
+  <div class="caption" style="text-align:center">Unit 5 is complete! Read the full park story in Volume 5.</div>`}
 ];
 
 const GATES = {
 g1:{ title:"Gate 1 · The Chalk Test", icon:"#sig-table",
-  prompt:`Which chalk pattern folds into the <b>storage cube</b>? Tap a net, then tell VEX how many faces every cube net must have.`,
-  hints:[ "Conceptual: a cube has 6 faces, so its net needs exactly 6 squares — AND they must fold so every face lands in its own spot.",
-          "Procedural: count squares first (eliminates two). For the rest, fold mentally: in a 2×3 block, squares stack onto each other." ],
-  worked:{ steps:[ "Test a T-shaped pattern of 6 squares: 4 in a column, 1 on each side of the second square.",
-    "Count: 6 ✓. Fold: the column wraps into 4 walls, the two side squares become lid and floor — no overlaps.",
-    "It folds clean → it's a valid net. Count, then fold in your head." ],
-    q:"How many rectangles does the net of a rectangular PRISM have?", a:"6" },
+  prompt:"Which net folds into a <b>cube</b>? Tap it. Then type how many faces a cube has.",
+  hints:["Think: How many faces does a cube have? Does the net have one square for each face?", "Try: Count the squares in each net. Then fold the rest in your mind. No two squares can land on the same face."],
+  worked:{ steps:["Noah tests a new net. It has 4 squares in a row. One square is above the first one. One square is below the last one.", "Count: 4 + 1 + 1 = 6 squares. A cube has 6 faces, so the number is right.", "Fold: The row of 4 goes around the sides. The other two make the top and the bottom. This net works!"],
+    q:"A net folds into a rectangular prism. How many rectangles does it have?", a:"6" },
   render(body,api){
     const nets=[
       {id:"cross",label:"Cross: 4 squares in a row, 1 above and 1 below the second square",ok:true,
        svg:'<g stroke="#17324D" stroke-width="2.5" fill="#EEF7F6"><rect x="2" y="32" width="28" height="28"/><rect x="30" y="32" width="28" height="28"/><rect x="58" y="32" width="28" height="28"/><rect x="86" y="32" width="28" height="28"/><rect x="30" y="4" width="28" height="28"/><rect x="30" y="60" width="28" height="28"/></g>'},
-      {id:"five",label:"Plus-sign of only 5 squares",ok:false,fb:"Count first! A cube has SIX faces — this pattern only brings five.",
+      {id:"five",label:"Plus-sign of only 5 squares",ok:false,fb:"This net has 5 squares. Fold it, and one side of the cube is open.",
        svg:'<g stroke="#17324D" stroke-width="2.5" fill="#EEF7F6"><rect x="30" y="32" width="28" height="28"/><rect x="2" y="32" width="28" height="28"/><rect x="58" y="32" width="28" height="28"/><rect x="30" y="4" width="28" height="28"/><rect x="30" y="60" width="28" height="28"/></g>'},
-      {id:"block",label:"A solid 2-by-3 block of 6 squares",ok:false,fb:"Six squares — but fold it: the rows stack onto each other and two faces collide. Overlap = not a net.",
+      {id:"block",label:"A solid 2-by-3 block of 6 squares",ok:false,fb:"This net has 6 squares. But fold it, and some squares land on the same face. Other faces stay open.",
        svg:'<g stroke="#17324D" stroke-width="2.5" fill="#EEF7F6"><rect x="16" y="18" width="28" height="28"/><rect x="44" y="18" width="28" height="28"/><rect x="72" y="18" width="28" height="28"/><rect x="16" y="46" width="28" height="28"/><rect x="44" y="46" width="28" height="28"/><rect x="72" y="46" width="28" height="28"/></g>'},
-      {id:"seven",label:"A cross with an extra 7th square",ok:false,fb:"Seven squares means one face too many — something will double-wrap.",
+      {id:"seven",label:"A cross with an extra 7th square",ok:false,fb:"This net has 7 squares. That is one too many. Two squares land on the same face.",
        svg:'<g stroke="#17324D" stroke-width="2.5" fill="#EEF7F6"><rect x="2" y="32" width="28" height="28"/><rect x="30" y="32" width="28" height="28"/><rect x="58" y="32" width="28" height="28"/><rect x="86" y="32" width="28" height="28"/><rect x="30" y="4" width="28" height="28"/><rect x="30" y="60" width="28" height="28"/><rect x="86" y="4" width="28" height="28"/></g>'}];
     body.innerHTML=`<div class="choicebtns" style="flex-wrap:wrap">${nets.map(n=>`<button class="choicebtn" data-n="${n.id}" aria-pressed="false" aria-label="${n.label}" style="min-width:150px"><svg viewBox="0 0 116 92" style="width:100%;max-width:130px;display:block">${n.svg}</svg></button>`).join("")}</div>
-      <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span style="font:700 .9rem 'Segoe UI'">Every cube net needs</span><input class="numin" id="nf" style="width:70px" inputmode="numeric" aria-label="number of faces"><span style="font:700 .9rem 'Segoe UI'">faces.</span></div>`;
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span style="font:700 .9rem 'Segoe UI'">A cube has</span><input class="numin" id="nf" style="width:70px" inputmode="numeric" aria-label="number of faces"><span style="font:700 .9rem 'Segoe UI'">faces.</span></div>`;
     let pick=null;
     body.querySelectorAll("[data-n]").forEach(b=>b.addEventListener("click",()=>{body.querySelectorAll("[data-n]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");pick=b.dataset.n;api.sound("blip");}));
     api.onCheck(()=>{const f=parseFloat(body.querySelector("#nf").value);
-      if(pick===null)return api.fail("Tap a chalk pattern first.");
+      if(pick===null)return api.fail("Tap a net first.");
       const n=nets.find(x=>x.id===pick);
       if(!n.ok)return api.fail(n.fb);
-      if(f!==6){body.querySelector("#nf").className="numin no";return api.fail("The cross folds perfectly — now the count: how many faces does a cube have?");}
+      if(f!==6){body.querySelector("#nf").className="numin no";return api.fail("Yes, that net folds into a cube! Now count its squares. How many faces does a cube have?");}
       body.querySelector("#nf").className="numin ok";
-      api.pass("The cross folds clean — six squares, six faces, zero overlaps. Chalk test passed.");});
+      api.pass("Yes! 6 squares make 6 faces. Even the bottom is there! The toy cube is done. Now the crew can paint.");});
   }},
 g2:{ title:"Gate 2 · Paint the Chest", icon:"#sig-para",
-  prompt:`The supply chest is a prism, <b>6 m × 3 m × 2 m</b>. Find its total surface area — then we'll see if one 80 m² can of paint covers it.`,
-  hints:[ "Conceptual: three DIFFERENT faces — top (6×3), front (6×2), end (3×2) — and each one has an identical twin on the opposite side.",
-          "Procedural: 6×3 = 18, 6×2 = 12, 3×2 = 6. Add them (36), then DOUBLE for the twins." ],
-  worked:{ steps:[ "A different crate: 5 × 2 × 1.",
-    "Faces: 5×2 = 10, 5×1 = 5, 2×1 = 2. Sum = 17.",
-    "Double it: SA = 34 m². The ×2 is the twins — never optional." ],
-    q:"SA of a 4 × 2 × 1 box (square metres)?", a:"28" },
+  prompt:"The chest is a rectangular prism. It is <b>6 m long, 3 m wide, and 2 m tall</b>. What is its surface area in square meters?",
+  hints:["Think: The chest has three different faces. Each one has a twin. How many faces must you cover?", "Try: Find the areas of the top, the front, and one end. Add the three areas. Then multiply by 2."],
+  worked:{ steps:["Darius tries a crate. It is 5 m long, 2 m wide, and 1 m tall.", "Three faces: 5 × 2 = 10, 5 × 1 = 5, and 2 × 1 = 2. Add them: 10 + 5 + 2 = 17.", "Each face has a twin. 2 × 17 = 34 m²."],
+    q:"A box is 4 m by 2 m by 1 m. What is its surface area in square meters?", a:"28" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">Surface area =</span>
       <input class="numin" id="sa" inputmode="numeric" aria-label="surface area"> <span style="font:600 .85rem 'Segoe UI'">m²</span></div>`;
     api.onCheck(()=>{const v=parseFloat(body.querySelector("#sa").value);
-      if(v===72){body.querySelector("#sa").className="numin ok";api.pass("2(18+12+6) = 72 m² — one 80 m² can covers it with paint to spare. Fenwick's 'premium' quote, pre-debunked.");}
-      else if(v===36){body.querySelector("#sa").className="numin no";api.fail("That's the three faces WITHOUT their twins — the chest has a back, a bottom, and a far end too.");}
-      else if(v===11){body.querySelector("#sa").className="numin no";api.fail("You added the edges. Surface area multiplies each face first: length × width per face.");}
-      else{body.querySelector("#sa").className="numin no";api.fail("Three face pairs: 6×3, 6×2, 3×2 — sum them, then double.");}});
+      if(v===72){body.querySelector("#sa").className="numin ok";api.pass("Yes! 18 + 12 + 6 = 36. Then 2 × 36 = 72 m². One can covers 80 m², so it is enough! But Fenwick is looking at the paint...");}
+      else if(v===36){body.querySelector("#sa").className="numin no";api.fail("You found three faces. Each one has a twin. Count the bottom, the back, and the other end too.");}
+      else if(v===11){body.querySelector("#sa").className="numin no";api.fail("You added 6 + 3 + 2. Those are lengths. First find the area of each face. Multiply two lengths.");}
+      else{body.querySelector("#sa").className="numin no";api.fail("Not yet. Find three areas: 6 × 3, 6 × 2, and 3 × 2. Add them. Then multiply by 2.");}});
   }},
-g3:{ title:"Gate 3 · Cut the Canvas", icon:"#sig-tri",
-  prompt:`The kiosk roof is a <b>square pyramid</b>: base edge 6 m, slant height 5 m. Canvas covers the base AND all four triangle sides. Total canvas?`,
-  hints:[ "Conceptual: the pyramid's net is one square plus four identical triangles. The base counts — the kiosk has a floor.",
-          "Procedural: base 6×6 = 36. Each triangle: 6 × 5 ÷ 2 = 15. Four of them, plus the base." ],
-  worked:{ steps:[ "A different tent: base edge 2, slant 4.",
-    "Base: 2×2 = 4. One triangle: 2 × 4 ÷ 2 = 4. Four triangles = 16.",
-    "SA = 4 + 16 = 20 m². Square plus four triangles, every time." ],
-    q:"Square pyramid, base edge 4, slant 5: total SA?", a:"56" },
+g3:{ title:"Gate 3 · Cut the Cloth", icon:"#sig-tri",
+  prompt:"The kiosk roof is a <b>square pyramid</b>. The base edge is <b>6 m</b>. The slant height is <b>5 m</b>. The cloth covers the base and all four triangles. How many square meters of cloth do we need?",
+  hints:["Think: Unfold the pyramid. How many squares do you see? How many triangles?", "Try: Find the area of the square base. Find the area of one triangle. Multiply that by 4. Then add the base."],
+  worked:{ steps:["Mina tries a small tent. The base edge is 2 m. The slant height is 4 m.", "Base: 2 × 2 = 4 m². One triangle: 2 × 4 ÷ 2 = 4 m². Four triangles: 4 × 4 = 16 m².", "Add the base and the triangles: 4 + 16 = 20 m²."],
+    q:"A square pyramid has base edge 4 m and slant height 5 m. What is its surface area in square meters?", a:"56" },
   render(body,api){
-    body.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">Canvas needed =</span>
+    body.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">Cloth =</span>
       <input class="numin" id="py" inputmode="numeric" aria-label="pyramid surface area"> <span style="font:600 .85rem 'Segoe UI'">m²</span></div>`;
     api.onCheck(()=>{const v=parseFloat(body.querySelector("#py").value);
-      if(v===96){body.querySelector("#py").className="numin ok";api.pass("36 + 4(15) = 96 m² of canvas. The roof — and the floor — are covered.");}
-      else if(v===60){body.querySelector("#py").className="numin no";api.fail("Those are just the four triangles — the kiosk has a floor, and floors are faces.");}
-      else if(v===156){body.querySelector("#py").className="numin no";api.fail("You counted four BASES. There's one square base — it's the triangles that come in fours.");}
-      else{body.querySelector("#py").className="numin no";api.fail("One square (6×6) plus four triangles (6 × 5 ÷ 2 each). Add them all.");}});
+      if(v===96){body.querySelector("#py").className="numin ok";api.pass("Yes! 36 + 60 = 96 m². The roof is ready, and the snacks are safe from birds! But who is that near the chest?");}
+      else if(v===60){body.querySelector("#py").className="numin no";api.fail("You found the four triangles. That's 60 m². Now add the square base. Don't forget the bottom!");}
+      else if(v===156){body.querySelector("#py").className="numin no";api.fail("You used 6 × 5 for each triangle. That is a whole rectangle. A triangle is half of it. Divide by 2.");}
+      else{body.querySelector("#py").className="numin no";api.fail("Not yet. The base is 6 × 6. Each triangle is 6 × 5 ÷ 2. Add the base and all four triangles.");}});
   }},
 boss:{ title:"BOSS GATE · Wrap It All", icon:"#sig-boss",
-  prompt:`Three locks before opening day: weatherproof the planter crate (<b>4 × 4 × 2</b>), canvas the sandbox tent (<b>square pyramid, base edge 4, slant 3</b>), and bust Fenwick's <b>36 m²</b> chest quote.`,
-  hints:[ "Conceptual: prism = three face pairs, doubled. Pyramid = base + 4 triangles. And Fenwick's number is suspiciously HALF of something you computed at Gate 2…",
-          "Procedural: Lock 1: 2(4×4 + 4×2 + 4×2). Lock 2: 4×4 + 4 × (4×3÷2). Lock 3: compare 36 to the chest's true 72." ],
-  worked:{ steps:[ "A different crate 3 × 3 × 1: 2(9 + 3 + 3) = 30 m².",
-    "A different tent, base 2, slant 5: 4 + 4(5) = 24 m².",
-    "A rival quotes the crate at 15: exactly half of 30 — the unpaired-faces classic." ],
-    q:"SA of a 2 × 2 × 2 cube (square metres)?", a:"24" },
+  prompt:"Open three locks so the park can open. Paint a closed crate. Cover a tent and its floor. Then find Fenwick's mistake.",
+  hints:["Think: A rectangular prism has three pairs of matching faces. A square pyramid has one base and four triangles. Which faces did Fenwick count?", "Try: For Lock 1, add three faces, then multiply by 2. For Lock 2, add the base and four triangles. For Lock 3, compare 36 with your answer from Gate 2."],
+  worked:{ steps:["A crate is 3 m by 3 m by 1 m. Add three faces: 9 + 3 + 3 = 15. Then 2 × 15 = 30 m².", "A tent has base edge 2 m and slant height 5 m. Base: 2 × 2 = 4. One triangle: 2 × 5 ÷ 2 = 5. Total: 4 + 4 × 5 = 24 m².", "Someone says the crate is 15 m². That is half of 30 m². They forgot the twin faces."],
+    q:"A cube is 2 m by 2 m by 2 m. What is its surface area in square meters?", a:"24" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Planter crate 4 × 4 × 2 — SA =</span><input class="numin" id="b1" inputmode="numeric" aria-label="crate surface area"> <span>m²</span></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">Sandbox tent, base 4, slant 3 — SA =</span><input class="numin" id="b2" inputmode="numeric" aria-label="tent surface area"> <span>m²</span></div>
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Fenwick quoted the 6×3×2 chest at 36 m². His mistake:</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Closed crate, 4 m × 4 m × 2 m. Surface area =</span><input class="numin" id="b1" inputmode="numeric" aria-label="crate surface area"> <span>m²</span></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">Tent, base edge 4 m, slant height 3 m. Surface area =</span><input class="numin" id="b2" inputmode="numeric" aria-label="tent surface area"> <span>m²</span></div>
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Fenwick wrote <b>18 + 12 + 6 = 36 m²</b> for the 6 × 3 × 2 chest. What did he do wrong?</div>
       <div class="choicebtns">
-        <button class="choicebtn" data-v="twins" aria-pressed="false">He found the three different faces but never doubled them</button>
-        <button class="choicebtn" data-v="vol" aria-pressed="false">He measured volume, not surface</button>
-        <button class="choicebtn" data-v="lid" aria-pressed="false">He skipped only the lid</button>
-        <button class="choicebtn" data-v="right" aria-pressed="false">Nothing — 36 is right</button></div></div></div>`;
+        <button class="choicebtn" data-v="twins" aria-pressed="false">He added three faces but forgot their twins</button>
+        <button class="choicebtn" data-v="vol" aria-pressed="false">He multiplied to find the volume</button>
+        <button class="choicebtn" data-v="lid" aria-pressed="false">He forgot only the top</button>
+        <button class="choicebtn" data-v="right" aria-pressed="false">Nothing. 36 m² is right</button></div></div></div>`;
     let pick=null;
     body.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{body.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");pick=b.dataset.v;api.sound("blip");}));
     api.onCheck(()=>{const v1=parseFloat(body.querySelector("#b1").value),v2=parseFloat(body.querySelector("#b2").value);
       const ok1=v1===64,ok2=v2===40;
       body.querySelector("#b1").className="numin "+(ok1?"ok":"no");
       body.querySelector("#b2").className="numin "+(ok2?"ok":"no");
-      if(!ok1)return api.fail(v1===32?"Lock 1 holds. You found the three faces — now their twins. Double it.":"Lock 1 holds. Faces: 4×4, 4×2, 4×2 — sum, then double.");
-      if(!ok2)return api.fail(v2===24?"Lock 2 holds. Those are the four triangles alone — the sandbox tent has a base too.":"Lock 2 holds. Base 4×4, plus four triangles of 4 × 3 ÷ 2 each.");
-      if(pick!=="twins")return api.fail("Lock 3 holds. 36 is exactly HALF of the chest's true 72 — which mistake cuts a surface area perfectly in half?");
-      api.pass("ALL LOCKS OPEN. 64 m² sealed, 40 m² stitched, and Fenwick's half-truth quote retired for good. BRIGHTSIDE OPENS TOMORROW.");});
+      if(!ok1)return api.fail(v1===32?"Lock 1 is still shut. You found three faces. Each one has a twin. Multiply by 2.":"Lock 1 is still shut. Three faces are 4 × 4, 4 × 2, and 4 × 2. Add them. Then multiply by 2.");
+      if(!ok2)return api.fail(v2===24?"Lock 2 is still shut. You found the four triangles. The tent has a floor too. Add the base.":"Lock 2 is still shut. The base is 4 × 4. Each triangle is 4 × 3 ÷ 2. Add the base and four triangles.");
+      if(pick!=="twins")return api.fail("Lock 3 is still shut. Look at his work: 18 + 12 + 6. How many faces did he add? How many faces does the chest have?");
+      api.pass("ALL LOCKS OPEN! The crate is 64 m². The tent is 40 m². The chest is 72 m², not 36. Noah paints the bottom. The park can open!");});
   }}
 };
 
@@ -653,13 +646,13 @@ const TEACHER = {
     ["6.GR.A.4","Represent 3-D figures using nets","Gate 1 (cube nets: count + fold test)"],
     ["6.GR.A.4","Use nets to find surface area of prisms","Gate 2 (6×3×2 chest), Boss Lock 1"],
     ["6.GR.A.4","Use nets to find surface area of pyramids","Gate 3 (base 6, slant 5), Boss Lock 2"],
-    ["MP3","Critique the reasoning of others","Boss Lock 3 (the un-doubled-faces error)"]
+    ["MP3","Critique the reasoning of others","Boss Lock 3 (three faces added, twins forgotten)"]
   ],
   answers:[
     ["Gate 1","Valid net = the cross (6 squares, folds without overlap); faces = 6. Distractors: 5 squares, 2×3 block (overlaps), 7 squares."],
-    ["Gate 2","2(6·3 + 6·2 + 3·2) = 2(36) = 72 m². Traps: 36 (no doubling), 11 (added edges)."],
-    ["Gate 3","36 + 4(6·5÷2) = 36 + 60 = 96 m². Traps: 60 (no base), 156 (four bases)."],
-    ["Boss","Lock 1: 2(16+8+8) = 64 m². Lock 2: 16 + 4(6) = 40 m². Lock 3: he never doubled the three faces (36 = 72 ÷ 2)."]
+    ["Gate 2","2(6·3 + 6·2 + 3·2) = 2(36) = 72 m². Traps: 36 (forgot the twin faces), 11 (added edges)."],
+    ["Gate 3","36 + 4(6·5÷2) = 36 + 60 = 96 m². Traps: 60 (no base), 156 (did not divide the triangles by 2: 36 + 4·30)."],
+    ["Boss","Lock 1: 2(16+8+8) = 64 m². Lock 2: 16 + 4(6) = 40 m². Lock 3: he added three faces and forgot their twins (36 = 72 ÷ 2). The volume is also 36 (m³), so point students to his work: 18 + 12 + 6."]
   ]
 };
 
@@ -743,19 +736,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 
@@ -877,7 +897,7 @@ $("#hcBtn").addEventListener("click",()=>{prefs.hc=!prefs.hc;syncToggles()});
 /* ---------- teacher panel ---------- */
 function buildTeacher(){
   $("#teacherBody").innerHTML=`
-    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at six <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
+    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">SUGGESTED USE</h3>
     <p style="font:600 .88rem/1.45 'Segoe UI'">${TEACHER.suggested}</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">STANDARDS ALIGNMENT (CCSS)</h3>
@@ -1137,7 +1157,7 @@ buildBadges();syncToggles();buildProgress();
 <!-- nt-gn-teacher-gate:end -->
 <!-- gn-layer:begin (shared layer: vocabulary pop-ups, Easy read switch, formatting; vocabulary from named 5-6,5-7,5-8 — tools/inject-gn-layer.mjs) -->
 <script type="application/json" id="gn-vocab">[{"term":"Surface Area Using Nets","termEs":"Área de superficie usando redes","definition":"The total area of all the faces of a solid. A net unfolds the solid flat so you can see every face and add their areas.","definitionEs":"El área total de todas las caras de un cuerpo. Una plantilla lo despliega para ver cada cara y sumar sus áreas.","visual":"A box with 6 faces: 2(8×5) + 2(8×3) + 2(5×3) = 158 square units","role":"concept","img":"/assets/vocab-images/surface-area-of-prisms.svg","lesson":"5-6"},{"term":"Surface area","termEs":"Área de superficie","definition":"The total area of all the flat sides of a solid.","definitionEs":"El área total de todos los lados planos de un sólido.","visual":"A box 6 × 4 × 2: SA = 2(24) + 2(12) + 2(8) = 88 in² — like wrapping paper needed","img":"/assets/vocab-images/surface-area.svg","lesson":"5-6"},{"term":"Net","termEs":"Plantilla (desarrollo plano)","definition":"A flat shape that folds up into a solid.","definitionEs":"Una figura plana que se dobla y forma un sólido.","visual":"Cut along the edges of a cereal box and unfold it flat — you see all 6 faces","img":"/assets/vocab-images/net.svg","lesson":"5-6"},{"term":"Face","termEs":"Cara","definition":"One flat side of a solid shape.","definitionEs":"Un lado plano de una figura sólida.","visual":"A rectangular prism has 6 faces: top, bottom, front, back, left, right","img":"/assets/vocab-images/rectangular-prism.svg","lesson":"5-6"},{"term":"Two-dimensional","termEs":"Bidimensional","definition":"A flat shape with length and width, but no thickness.","definitionEs":"Una figura plana con largo y ancho, pero sin grosor.","visual":"A rectangle drawn on paper is 2D — it has length and width but no depth","img":"/assets/vocab-images/square-unit.svg","lesson":"5-6"},{"term":"Edge","termEs":"Arista","definition":"The line where two flat sides of a solid meet.","definitionEs":"La línea donde se unen dos lados planos de un sólido.","visual":"A cube has 12 edges — the lines where two flat faces connect","img":"/assets/vocab-images/edge.svg","lesson":"5-6"},{"term":"Pyramid","termEs":"Pirámide","definition":"A solid with one base and triangular sides that meet at a point.","definitionEs":"Un sólido con una base y lados triangulares que se unen en un punto.","visual":"A square base with 4 triangles.","img":"/assets/vocab-images/pyramid.svg","lesson":"5-6"},{"term":"Vertex","termEs":"Vértice","definition":"A corner point where edges meet.","definitionEs":"Un punto de esquina donde se unen las aristas.","visual":"A cube has 8 vertices.","img":"/assets/vocab-images/ordered-pair.svg","lesson":"5-6"},{"term":"Surface Area of Prisms","termEs":"Área de superficie de prismas","definition":"The total area of all bases and lateral faces of a prism. Formula: SA = 2B + lateral area.","definitionEs":"El área total de las bases y caras laterales de un prisma. Fórmula: SA = 2B + área lateral.","visual":"SA = 2B + lateral area","role":"concept","img":"/assets/vocab-images/surface-area-of-prisms.svg","lesson":"5-7"},{"term":"Rectangular prism","termEs":"Prisma rectangular","definition":"A solid box shape with six flat rectangle sides.","definitionEs":"Una figura sólida en forma de caja con seis lados rectangulares.","visual":"A box with 6 flat rectangle sides: top, bottom, front, back, left, right","img":"/assets/vocab-images/rectangular-prism.svg","lesson":"5-7"},{"term":"Triangular prism","termEs":"Prisma triangular","definition":"A solid with two triangle ends and three flat rectangle sides.","definitionEs":"Un sólido con dos extremos triangulares y tres lados rectangulares.","visual":"Shaped like a tent or a wedge of cheese — 2 triangle ends + 3 rectangle sides","img":"/assets/vocab-images/rectangular-prism.svg","lesson":"5-7"},{"term":"Lateral face","termEs":"Cara lateral","definition":"The side faces of a solid, not the top or bottom.","definitionEs":"Los lados de un sólido, no la parte de arriba ni la de abajo.","visual":"On a triangular prism, the 3 rectangles that wrap around the sides are lateral faces","img":"/assets/vocab-images/surface-area.svg","lesson":"5-7"},{"term":"Congruent","termEs":"Congruente","definition":"Exactly the same size and shape.","definitionEs":"Exactamente del mismo tamaño y forma.","visual":"Opposite faces of a box match.","img":"/assets/vocab-images/regular-polygon.svg","lesson":"5-7"},{"term":"Surface Area of Pyramids","termEs":"Área de superficie de pirámides","definition":"The total area of a pyramid's base and triangular faces. Formula: SA = B + lateral area.","definitionEs":"El área total de la base y las caras triangulares de una pirámide. Fórmula: SA = B + área lateral.","visual":"Square base 6×6 with 4 triangles of ½ × 6 × 5: 36 + 60 = 96 square units","role":"concept","img":"/assets/vocab-images/surface-area-of-pyramids.svg","lesson":"5-8"},{"term":"Slant height","termEs":"Altura inclinada (apotema)","definition":"The height of a side triangle, measured along its slanted face.","definitionEs":"La altura de un triángulo lateral, medida por su cara inclinada.","visual":"If you slide your finger from the bottom edge up the triangle face to the top point — that distance is the slant height","img":"/assets/vocab-images/slant-height-pyramid.svg","lesson":"5-8"},{"term":"Base","termEs":"Base","definition":"The flat bottom of a pyramid.","definitionEs":"El fondo plano de una pirámide.","visual":"A square pyramid sits on a square base; base area = side × side","img":"/assets/vocab-images/pyramid-base.svg","lesson":"5-8"},{"term":"Apex","termEs":"Ápice","definition":"The point at the top of a pyramid where the sides meet.","definitionEs":"El punto en la parte de arriba de una pirámide donde se unen los lados.","visual":"The pointy top of a pyramid — all the slanted edges connect here","img":"/assets/vocab-images/pyramid.svg","lesson":"5-8"},{"term":"Lateral area","termEs":"Área lateral","definition":"The total area of just the side triangles, not the bottom.","definitionEs":"El área total solo de los triángulos laterales, sin el fondo.","visual":"For a square pyramid: lateral area = 4 × (½ × base edge × slant height)","img":"/assets/vocab-images/surface-area.svg","lesson":"5-8"}]</script>
-<script type="application/json" id="gn-easy">{"v":1,"map":{"Lessons 5-6, 5-7 & 5-8 — nets, surface area of prisms, surface area of pyramids. The finale of the Brightside build.":"Lessons 5-6, 5-7 &amp; 5-8. Nets. Surface area of prisms. Surface area of pyramids. The end of the Brightside build.","Previously: the slab cured at 12 cubic metres exactly. Today the lot gets painted, wrapped, and FINISHED.":"Last time: the slab set at just 12 cubic metres. Today we paint the lot. We wrap it. We FINISH it.","Previously, in Episode 2: the pour went perfectly and Fenwick's doubled bill bounced. One week to opening day.":"Last time, in Episode 2: the pour went well. Fenwick's doubled bill was sent back. One week to opening day.","Paint for the chests, canvas for the kiosk roof, weatherproofing for the planters. Everything gets covered.":"Paint for the chests. Cloth for the hut roof. Seal for the plant boxes. Each thing gets covered.","And \"covered\" means we need the area of every FACE. All of them. Even the ones hiding.":"\"Covered\" means: we need the area of each FACE. All of them. Even the ones that hide.","Surface area protocol: unfold the solid into its net — a flat map of every face — and no face can hide from you.":"\u003cb>Surface area\u003c/b> rule: unfold the solid into its \u003cb>net\u003c/b>. A net is a flat map of each face. Then no face can hide from you.","A net is a 2-D pattern that folds into a 3-D solid. Surface area = the total area of the net.":"A \u003cb>net\u003c/b> is a 2-D pattern. It folds into a 3-D solid. Surface area = the total area of the net.","Noah chalks candidate box patterns on the fresh slab. Only one folds shut.":"Noah draws box patterns on the new slab. Only one folds shut.","Speedrun strat: count the squares FIRST. A cube has six faces — a net with five is an instant fail.":"Speed tip: count the squares FIRST. A cube has six faces. A net with five fails right away.","Counting is necessary, not sufficient. Six squares can still overlap when folded. Fold it in your head — every face needs its own landing spot.":"You must count. But that is not enough. Six squares can still overlap when you fold. Fold it in your head. Each face needs its own spot.","Reader — pick the net that actually folds into our storage cube!":"Reader, pick the net. It must fold into our cube box!","Which chalk pattern folds into the storage cube? Tap a net, then tell VEX how many faces every cube net must have.":"Which pattern folds into the \u003cb>storage cube\u003c/b>? Tap a net. Then tell VEX: how many faces must each cube net have?","Conceptual: a cube has 6 faces, so its net needs exactly 6 squares — AND they must fold so every face lands in its own spot.":"Conceptual: a cube has 6 faces. So its net needs just 6 squares. AND they must fold right. Each face lands in its own spot.","Procedural: count squares first (eliminates two). For the rest, fold mentally: in a 2×3 block, squares stack onto each other.":"Procedural: count squares first. That rules out two. For the rest, fold in your head. In a 2×3 block, squares stack on each other.","The supply chest: 6 long, 3 deep, 2 tall. Six faces — but only three DIFFERENT ones. Each has a twin on the opposite side.":"The supply chest: 6 long, 3 deep, 2 tall. Six faces. But only three DIFFERENT ones. Each has a twin on the other side.","Prism protocol: top & bottom (6×3), front & back (6×2), two ends (3×2). Three products, each counted TWICE.":"Prism rule: top &amp; bottom (6×3), front &amp; back (6×2), two ends (3×2). Three products. Count each one TWICE.","SA of a rectangular prism = 2(lw + lh + wh). The 2 is not decoration — every face has a twin.":"SA of a rectangular prism = 2(lw + lh + wh). The 2 is not just for looks. Each face has a twin.","One can of paint covers 80 square metres. Tell me the chest fits, reader.":"One can of paint covers 80 square metres. Tell me it is enough, reader.","The supply chest is a prism, 6 m × 3 m × 2 m. Find its total surface area — then we'll see if one 80 m² can of paint covers it.":"The supply chest is a prism, \u003cb>6 m × 3 m × 2 m\u003c/b>. Find its total surface area. Then see: can one 80 m² can of paint cover it?","Conceptual: three DIFFERENT faces — top (6×3), front (6×2), end (3×2) — and each one has an identical twin on the opposite side.":"Conceptual: three DIFFERENT faces. Top (6×3). Front (6×2). End (3×2). Each one has a twin on the other side.","Procedural: 6×3 = 18, 6×2 = 12, 3×2 = 6. Add them (36), then DOUBLE for the twins.":"Procedural: 6×3 = 18, 6×2 = 12, 3×2 = 6. Add them (36). Then DOUBLE for the twins.","Square pyramid roof: a 6-by-6 base and four triangle sides, each with slant height 5.":"Square pyramid roof: a 6-by-6 base. Four triangle sides. Each has slant height 5.","Pyramid net: one square + four identical triangles. Canvas covers ALL of it — the kiosk has a floor, and floors are faces.":"Pyramid net: one square + four same triangles. Cloth covers ALL of it. The hut has a floor. Floors are faces.","SA of a square pyramid = base area + 4 × (triangle area), where each triangle = base edge × slant ÷ 2.":"SA of a square pyramid = base area + 4 × (triangle area). Each triangle = base edge × slant ÷ 2.","Cut the canvas order, reader — every face of that roof, floor included.":"Cut the cloth order, reader. Each face of that roof. The floor too.","The kiosk roof is a square pyramid: base edge 6 m, slant height 5 m. Canvas covers the base AND all four triangle sides. Total canvas?":"The hut roof is a \u003cb>square pyramid\u003c/b>: base edge 6 m, slant height 5 m. Cloth covers the base AND all four triangle sides. How much cloth in all?","Conceptual: the pyramid's net is one square plus four identical triangles. The base counts — the kiosk has a floor.":"Conceptual: the pyramid's net: one square plus four same triangles. The base counts. The hut has a floor.","Procedural: base 6×6 = 36. Each triangle: 6 × 5 ÷ 2 = 15. Four of them, plus the base.":"Procedural: base 6×6 = 36. Each triangle: 6 × 5 ÷ 2 = 15. Four of them. Then add the base.","Opening-day eve. Fenwick's final flyer flutters on the fence — one number, zero doubling.":"The night before opening day. Fenwick's last flyer flaps on the fence. One number. No doubling.","He added the three faces… and stopped. Every one of those faces has a twin, Fenwick. Boss gate — let's close this out.":"He added the three faces… and stopped. Each of those faces has a twin, Fenwick. Boss gate. Let's finish this.","The classic surface-area trap: finding the three different faces and forgetting to double them.":"The old surface-area trap. You find the three different faces. Then you forget to double them.","Last two jobs: weatherproof the planter crate, canvas the sandbox tent. Reader — final numbers!":"Last two jobs: seal the plant crate. Put cloth on the sandbox tent. Reader, last numbers!","And spot Fenwick's classic. Three locks. Brightside opens tomorrow.":"And spot Fenwick's old trick. Three locks. The lot opens tomorrow.","Boss Gate: a prism, a pyramid, and the oldest surface-area mistake in the book.":"Boss Gate: a prism and a pyramid. And the oldest surface-area mistake.","BOSS GATE. Three locks. Wrap it all — and wrap it RIGHT.":"BOSS GATE. Three locks. Wrap it all. And wrap it RIGHT.","Three locks before opening day: weatherproof the planter crate (4 × 4 × 2), canvas the sandbox tent (square pyramid, base edge 4, slant 3), and bust Fenwick's 36 m² chest quote.":"Three locks before opening day. Seal the plant crate (\u003cb>4 × 4 × 2\u003c/b>). Cover the tent (\u003cb>square pyramid, base edge 4, slant 3\u003c/b>). Bust Fenwick's \u003cb>36 m²\u003c/b> chest price.","Fenwick quoted the 6×3×2 chest at 36 m². His mistake:":"Fenwick priced the 6×3×2 chest at 36 m². His mistake:","Conceptual: prism = three face pairs, doubled. Pyramid = base + 4 triangles. And Fenwick's number is suspiciously HALF of something you computed at Gate 2…":"Conceptual: prism = three face pairs, doubled. Pyramid = base + 4 triangles. Look at Fenwick's number. It is HALF of a Gate 2 answer…","Procedural: Lock 1: 2(4×4 + 4×2 + 4×2). Lock 2: 4×4 + 4 × (4×3÷2). Lock 3: compare 36 to the chest's true 72.":"Procedural: Lock 1: 2(4×4 + 4×2 + 4×2). Lock 2: 4×4 + 4 × (4×3÷2). Lock 3: compare 36 to the chest's true 72.","Painted, wrapped, weatherproofed — and every square metre accounted for. WE BUILT THIS.":"Painted. Wrapped. Sealed. Each square metre is counted. WE BUILT THIS.","THE FULL STORY: VOL. 5 — BLUEPRINT FOR BRIGHTSIDE — the bid, the rival, and the build, beginning to end.":"\u003cb>THE FULL STORY: VOL. 5 — BLUEPRINT FOR BRIGHTSIDE\u003c/b>. The job, the other team, and the build. Start to end.","Nets.A solid unfolded flat. A cube's net needs exactly six squares — and they must fold without overlapping.":"\u003cb>Nets.\u003c/b>\u003cspan>A solid unfolded flat. A cube's net needs just six squares. They must fold with no overlaps.\u003c/span>","SA of prisms.Three different faces, each with a twin: 2(lw + lh + wh). The chest: 2(18 + 12 + 6) = 72 m².":"\u003cb>SA of prisms.\u003c/b>\u003cspan>Three different faces. Each has a twin: 2(lw + lh + wh). The chest: 2(18 + 12 + 6) = 72 m².\u003c/span>","The classic trap.Adding the three faces and forgetting their twins — exactly half the truth.":"\u003cb>The classic trap.\u003c/b>\u003cspan>You add the three faces. You forget their twins. That is just half the truth.\u003c/span>","\"To cover a thing completely, you must first see every side of it.\" — A.V.":"\"Want to cover a thing? First see each side of it.\" — A.V.","completed Unit 5 · Episode 3: Wrap It Up and proved mastery over nets and the surface area of prisms and pyramids.":"did \u003cb>Unit 5 · Episode 3: Wrap It Up\u003c/b>. You know nets. You can find the surface area of prisms. And of pyramids.","Unit 5 complete — the full Brightside saga awaits in Volume 5.":"Unit 5 is done. The full Brightside story waits in Volume 5.","Test a T-shaped pattern of 6 squares: 4 in a column, 1 on each side of the second square.":"\u003cspan>Test a T-shaped pattern of 6 squares. 4 are in a column. 1 is on each side of the second square.\u003c/span>","Count: 6 ✓. Fold: the column wraps into 4 walls, the two side squares become lid and floor — no overlaps.":"\u003cspan>Count: 6 ✓. Fold: the column wraps into 4 walls. The two side squares become lid and floor. No overlaps.\u003c/span>","It folds clean → it's a valid net. Count, then fold in your head.":"\u003cspan>It folds clean. So it is a valid net. Count. Then fold in your head.\u003c/span>","Your turn — same idea, different numbers:":"Your turn. Same idea, new numbers:","How many rectangles does the net of a rectangular PRISM have?":"A rectangular PRISM has a net. How many rectangles are in it?","Double it: SA = 34 m². The ×2 is the twins — never optional.":"\u003cspan>Double it: SA = 34 m². The ×2 is for the twins. Never skip it.\u003c/span>","A different tent: base edge 2, slant 4.":"\u003cspan>A new tent: base edge 2, slant 4.\u003c/span>","SA = 4 + 16 = 20 m². Square plus four triangles, every time.":"\u003cspan>SA = 4 + 16 = 20 m². One square plus four triangles. Every time.\u003c/span>","Square pyramid, base edge 4, slant 5: total SA?":"Square pyramid. Base edge 4. Slant 5. SA?","A different tent, base 2, slant 5: 4 + 4(5) = 24 m².":"\u003cspan>A new tent, base 2, slant 5: 4 + 4(5) = 24 m².\u003c/span>","A rival quotes the crate at 15: exactly half of 30 — the unpaired-faces classic.":"\u003cspan>Someone prices the crate at 15. That is just half of 30. They left out the twin faces.\u003c/span>","The cross folds perfectly — now the count: how many faces does a cube have?":"The cross folds just right. Now count. How many faces does a cube have?","The cross folds clean — six squares, six faces, zero overlaps. Chalk test passed.":"The cross folds clean. Six squares. Six faces. No overlaps. Test passed.","2(18+12+6) = 72 m² — one 80 m² can covers it with paint to spare. Fenwick's 'premium' quote, pre-debunked.":"2(18+12+6) = 72 m². One 80 m² can covers it. Some paint is left. Fenwick's 'best' price is already beaten.","That's the three faces WITHOUT their twins — the chest has a back, a bottom, and a far end too.":"That is the three faces WITHOUT their twins. The chest also has a back and a bottom. And a far end.","You added the edges. Surface area multiplies each face first: length × width per face.":"You added the edges. Surface area: multiply each face first. Do length × width per face.","Three face pairs: 6×3, 6×2, 3×2 — sum them, then double.":"Three face pairs: 6×3, 6×2, 3×2. Add them. Then double.","36 + 4(15) = 96 m² of canvas. The roof — and the floor — are covered.":"36 + 4(15) = 96 m² of cloth. The roof and the floor are covered.","Those are just the four triangles — the kiosk has a floor, and floors are faces.":"Those are just the four triangles. The hut has a floor. Floors are faces.","You counted four BASES. There's one square base — it's the triangles that come in fours.":"You counted four BASES. There is one square base. The triangles come in fours.","One square (6×6) plus four triangles (6 × 5 ÷ 2 each). Add them all.":"One square (6×6) plus four triangles (6 × 5 ÷ 2 each). Add them all.","Lock 3 holds. 36 is exactly HALF of the chest's true 72 — which mistake cuts a surface area perfectly in half?":"Lock 3 holds. 36 is just HALF of the chest's true 72. Which mistake cuts a surface area in half?","ALL LOCKS OPEN. 64 m² sealed, 40 m² stitched, and Fenwick's half-truth quote retired for good. BRIGHTSIDE OPENS TOMORROW.":"ALL LOCKS OPEN. 64 m² sealed. 40 m² sewn. Fenwick's half-true price is gone for good. BRIGHTSIDE OPENS TOMORROW.","Yes! Now head back and open that gate.":"Yes! Now go back and open that gate.","Walk the steps above again — you've got this.":"Go over the steps above again. You can do this."}}</script>
+<script type="application/json" id="gn-easy">{"v":1,"map":{"The park opens TOMORROW! The city has one last rule. Every side of everything must be covered. Rain ruins bare wood.":"The park opens TOMORROW! The city has one last rule. Cover every side of everything. Rain is bad for wood.","Last time, the crew poured the concrete floor. Now one bare side can keep the park shut. And Fenwick from Hargrove & Sons still wants a parking lot here!":"Last time, the crew made the concrete floor. Now one bare side can keep the park shut. And Fenwick still wants a parking lot here!","We have paint for the storage chest. We have cloth for the kiosk roof. A kiosk is a tiny shop. Snacks!":"We have paint for the storage chest. We have cloth for the kiosk roof. A kiosk is a tiny shop.","We must cover every face. A face is a flat side. Noah always forgets the bottom!":"We must cover every \u003cb>face\u003c/b>. A face is a flat side. Noah forgets the bottom!","Good idea: unfold the box! A flat shape that folds into a solid is called a net. Now no face can hide.":"Unfold the box! A flat shape that folds into a solid is a \u003cb>net\u003c/b>. Now we see every face.","Surface area is the area of all the faces added together. We measure it in square meters (m²).":"\u003cb>Surface area\u003c/b> is the area of all the faces together. We use square meters (m²).","First, the crew needs a cube for the chalk and toys. Noah draws some nets.":"First, the crew needs a cube for toys. Noah draws some nets.","Count the squares first! My first net has only five. One side is open. Oops. I forgot the bottom!":"Count the squares! My first net has five. One side is open. Oops. No bottom!","Six squares is a good start. But the net must also fold well. No two squares can land on the same face.":"Six squares is good. But the net must fold well too. Two squares can't land on the same face.","Reader, which net folds into our toy cube? I checked the bottom this time. I think.":"Reader, which net folds into our toy cube? I checked the bottom. I think.","Think: How many faces does a cube have? Does the net have one square for each face?":"Think: How many faces does a cube have? Does the net have a square for each face?","Try: Count the squares in each net. Then fold the rest in your mind. No two squares can land on the same face.":"Try: Count the squares in each net. Then fold it in your mind. Two squares can't land on the same face.","The chest is 6 m long, 3 m wide, and 2 m tall. It has six faces. Each face has a twin!":"The chest is 6 m long, 3 m wide, and 2 m tall. It has six faces. Each face has a twin!","Twins match, and they sit on opposite sides! Top and bottom. Front and back. Left end and right end.":"Twins match. They are on opposite sides! Top and bottom. Front and back. Left and right.","This box shape is a rectangular prism. Find the areas of three different faces. Add them. Then multiply by 2 for the twins.":"This box is a \u003cb>rectangular prism\u003c/b>. Find the areas of three different faces. Add them. Then multiply by 2.","One can of paint covers 80 square meters. Is that enough for the whole chest, reader? Bottom too!":"One can of paint covers 80 square meters. Is that enough for the chest, reader? Bottom too!","The chest is a rectangular prism. It is 6 m long, 3 m wide, and 2 m tall. What is its surface area in square meters?":"The chest is a rectangular prism. It is \u003cb>6 m long, 3 m wide, and 2 m tall\u003c/b>. What is its surface area?","Think: The chest has three different faces. Each one has a twin. How many faces must you cover?":"Think: The chest has three different faces. Each has a twin. How many faces is that?","Try: Find the areas of the top, the front, and one end. Add the three areas. Then multiply by 2.":"Try: Find the area of the top, the front, and one end. Add them. Then multiply by 2.","Unfold it! You get one square and four matching triangles. We cover the square too. It keeps birds out of the snacks!":"Unfold it! You get one square and four triangles. Cover the square too. No birds in the snacks!","The slant height is the height of each triangle side. Area of one triangle = base edge × slant height ÷ 2.":"The \u003cb>slant height\u003c/b> is the height of a triangle side. Area of one triangle = base edge × slant height ÷ 2.","How much cloth do I cut, reader? Count the square too. Nobody forgets the bottom today!":"How much cloth do I cut, reader? Count the square too. Remember the bottom!","The kiosk roof is a square pyramid. The base edge is 6 m. The slant height is 5 m. The cloth covers the base and all four triangles. How many square meters of cloth do we need?":"The kiosk roof is a \u003cb>square pyramid\u003c/b>. The base edge is \u003cb>6 m\u003c/b>. The slant height is \u003cb>5 m\u003c/b>. Cover the base and all four triangles. How much cloth do we need?","Think: Unfold the pyramid. How many squares do you see? How many triangles?":"Think: Unfold the pyramid. How many squares are there? How many triangles?","Try: Find the area of the square base. Find the area of one triangle. Multiply that by 4. Then add the base.":"Try: Find the area of the square base. Find the area of one triangle. Multiply that by 4. Add the base.","That evening, a paper is on the fence. Fenwick came in while the crew was sewing!":"That evening, a paper is on the fence. Fenwick was here!","Look! Some of this chest is still bare wood! The city comes in the morning. We have to finish tonight!":"Look! Some of the chest is still bare! The city comes in the morning. We must finish tonight!","Fenwick says 36 m² covers the whole chest. Is he right? Remember the number 36.":"Fenwick says 36 m² is the whole chest. Is he right? Remember the number 36!","We also need to paint a crate and cover a tent. Then we show the city Fenwick's mistake.":"We also need to paint a crate and cover a tent. Then we show Fenwick's mistake.","I'll paint the bottom myself! Reader, open three locks with us. Then the park can open!":"I'll paint the bottom! Reader, open three locks with us. Then the park can open!","Boss Gate: one closed crate, one tent with a floor, and one mistake to find.":"Boss Gate: one closed crate, one tent with a floor, and one mistake.","Open three locks so the park can open. Paint a closed crate. Cover a tent and its floor. Then find Fenwick's mistake.":"Open three locks to open the park. Paint a closed crate. Cover a tent and its floor. Find Fenwick's mistake.","BOSS GATE! Open three locks. Then every face is covered, and the park opens in the morning.":"BOSS GATE! Open three locks. Then every face is covered. The park can open!","Think: A rectangular prism has three pairs of matching faces. A square pyramid has one base and four triangles. Which faces did Fenwick count?":"Think: A rectangular prism has three pairs of matching faces. A square pyramid has one base and four triangles. Which faces did he count?","WE BUILT THIS! And guess what? Fenwick sat on our wet chest. Now HIS bottom is painted too!":"WE BUILT THIS! Fenwick sat on our wet chest. Now HIS bottom is painted too!","Noah tests a new net. It has 4 squares in a row. One square is above the first one. One square is below the last one.":"Noah tests a new net. It has 4 squares in a row. One square is above the first. One is below the last.","Fold: The row of 4 goes around the sides. The other two make the top and the bottom. This net works!":"Fold: The row of 4 goes around the sides. The other two are the top and bottom. This net works!","Yes! 6 squares make 6 faces. Even the bottom is there! The toy cube is done. Now the crew can paint.":"Yes! 6 squares make 6 faces. The bottom is there too! The toy cube is done. Now we paint.","Yes! 18 + 12 + 6 = 36. Then 2 × 36 = 72 m². One can covers 80 m², so it is enough! But Fenwick is looking at the paint...":"Yes! 18 + 12 + 6 = 36. Then 2 × 36 = 72 m². One can covers 80 m². It is enough! But Fenwick is looking at the paint...","You found three faces. Each one has a twin. Count the bottom, the back, and the other end too.":"You found three faces. Each has a twin. Count the bottom, the back, and the other end.","You added 6 + 3 + 2. Those are lengths. First find the area of each face. Multiply two lengths.":"You added 6 + 3 + 2. Those are lengths. Find the area of each face first. Multiply two lengths.","Yes! 36 + 60 = 96 m². The roof is ready, and the snacks are safe from birds! But who is that near the chest?":"Yes! 36 + 60 = 96 m². The roof is ready. No birds in the snacks! But who is near the chest?","You used 6 × 5 for each triangle. That is a whole rectangle. A triangle is half of it. Divide by 2.":"You used 6 × 5 for each triangle. That is a rectangle. A triangle is half. Divide by 2."}}</script>
 <script src="/graphic-novels/_shared/gn-layer.js" defer></script>
 <!-- gn-layer:end -->
 </body>

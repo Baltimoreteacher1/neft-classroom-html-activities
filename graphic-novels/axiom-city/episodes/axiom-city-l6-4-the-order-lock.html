@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -367,14 +368,14 @@ const VOLUME = {
   title: "The Order Lock",
   unit: "Lesson 6-4 · Write and Evaluate Expressions with Exponents",
   accent: "#F2C15B",
-  nextTeaser: "LESSON 6-5 — LETTERS JOIN THE LINE",
+  nextTeaser: "LESSON 6-5: LETTERS JOIN THE MATH",
 };
 
 const BADGES = [
-  { id: "g1", icon: "#sig-ops", label: "Order Keeper — Order of Operations" },
-  { id: "g2", icon: "#sig-tile", label: "Line Writer — Write &amp; Evaluate" },
-  { id: "g3", icon: "#sig-table", label: "Stall Keeper — Stories to Lines" },
-  { id: "boss", icon: "#sig-boss", label: "Lock Breaker — Boss Gate" },
+  { id: "g1", icon: "#sig-ops", label: "Order Keeper: Order of Operations" },
+  { id: "g2", icon: "#sig-tile", label: "Math Writer: Write &amp; Evaluate" },
+  { id: "g3", icon: "#sig-table", label: "Shop Keeper: Stories to Math" },
+  { id: "boss", icon: "#sig-boss", label: "Lock Breaker: Boss Gate" },
 ];
 
 function mkfeed(el, msg, ok) {
@@ -419,38 +420,40 @@ const PAGES = [
     html: `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">THE ORDER <em>LOCK</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-4 — writing and evaluating numerical expressions with exponents. Four reader gates stand between the crew and the vault's last notch, and every one is about reading a whole line of math in the right order.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 6-4: write and evaluate expressions with exponents. Solve four gates to open the last lock and go home!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-lock")}
       <div class="sfx" style="top:8px;right:14px">CL-CLUNK</div>
     </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-zara")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">LAYLA</span>It turned one click and JAMMED. This notch isn't a single power — it's a whole line of math.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">LAYLA</span>The last lock is stuck! It shows a whole line of math, not just one power. We can't get out!</div>
     </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-theo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ANDRE</span>Then the line has rules. You don't read math left to right like a comic. You read it by RANK.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ANDRE</span>GLITCH read the line from left to right. That's the wrong order! Math has its own order.</div>
     </div>
-    <div class="caption">The last notch only turns when a line of math is read in the right order. The glitch reads everything left to right, and it is about to get caught.</div>
+    <div class="caption">GLITCH is a messy little monster. It loves wrong answers.</div>
+    <div class="caption">The crew wants to go home for pizza night. But each wrong answer makes the lock tighter. If it gets too tight, it will never open!</div>
   </div>`,
   },
 
   /* p2 — lesson: order of operations with powers */
   {
-    ch: "Chapter 1 · Rank Order",
+    ch: "Chapter 1 · The Right Order",
     html: `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-board")}
-      <div class="caption loc">Andre unrolls chalk and a plan. Keiko holds the lantern. The glitch heckles from the dark.</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:65%;top:44%">3 + 4 × 2²<br>= 3 + 4 × 4<br>= 3 + 16 = 19</div>
-      <div class="balloon" style="bottom:8px;left:28%;max-width:36%;--tx:12px"><span class="who">ANDRE</span>Practice line: 3 + 4 × 2². The exponent goes first: 2² is 4. Then the multiplication: 4 × 4 is 16. Addition waits. Nineteen.</div>
+      <div class="caption loc">Andre writes a line of math. Keiko holds the light.</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:65%;top:44%">3 + 4 × 2²<br>= 3 + 4 × 4<br>= 3 + 16 = 19</div>
+      <div class="balloon" style="bottom:8px;left:28%;max-width:36%;--tx:12px"><span class="who">ANDRE</span>The exponent goes first: 2² = 4. Then multiply: 4 × 4 = 16. Then add: 3 + 16 = 19.</div>
     </div>
     <div class="panel gn-panel gn-third">${globalThis.ART("p2-glitch")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">GLITCH</span>LEFT TO RIGHT!! 3 + 4 is 7, times 2 is 14, squared is 196. OBVIOUSLY.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">GLITCH</span>LEFT TO RIGHT! 3 + 4 = 7. Times 2 is 14. Squared is 196! My number is BIGGER!</div>
     </div>
     <div class="panel gn-panel gn-two-thirds">${globalThis.ART("p2-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:72%"><span class="who">VEX</span>The <b>order of operations</b>: grouping symbols first. Then exponents. Then multiplication and division, together, sweeping left to right. Then addition and subtraction, together, left to right. A line of math with no equal sign is a <b>numerical expression</b>, and to <b>evaluate</b> it is to find its one value.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:72%"><span class="who">VEX</span>Here is the order! First, parentheses. Next, exponents. Then × and ÷, left to right. Last, + and −, left to right.</div>
     </div>
-    <div class="caption">Reading 3 + 4 × 2² straight left to right balloons it to 196 — exactly the kind of inflation the glitch adores. Reading it by rank keeps the number honest: 19.</div>
+    <div class="caption">This is the <b>order of operations</b>. Parentheses are <b>grouping symbols</b>. They show what to do first.</div>
+    <div class="caption">A <b>numerical expression</b> has numbers and operations, but no equal sign. <b>Evaluate</b> means find its value.</div>
   </div>`,
   },
 
@@ -461,28 +464,29 @@ const PAGES = [
     html: `
   <div class="gn-comic">
     <div class="panel gn-panel">${globalThis.ART("p4-maya")}
-      <div class="balloon" style="top:6px;right:6px;max-width:66%;--tx:10px"><span class="who">KEIKO</span>Reader — two lines, one lock. Read them by rank, not left to right.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:66%;--tx:10px"><span class="who">KEIKO</span>Two lines, one lock, reader! They look almost the same. Watch the parentheses!</div>
     </div>
   </div>`,
   },
 
   /* p4 — lesson: write the expression from a situation */
   {
-    ch: "Chapter 2 · Writing the Line",
+    ch: "Chapter 2 · Write the Math",
     html: `
-  <div class="kicker">Chapter Two</div><h2 class="splashtitle">WRITING THE <em>LINE</em></h2>
+  <div class="kicker">Chapter Two</div><h2 class="splashtitle">WRITE THE <em>MATH</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-crates")}
-      <div class="caption loc">One click down. The next notch reads a situation, and the crew has to write it as math before the lock will accept it.</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:70%;top:30%">3 crates of 4² bolts,<br>plus 5 loose bolts</div>
+      <div class="caption loc">Click! Now the lock tells a story. The crew must write it as math.</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:70%;top:30%">3 crates of 4² bolts,<br>plus 5 loose bolts</div>
     </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-maya")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KEIKO</span>Three crates, and each holds 4² bolts. So that's 3 groups of 4². Then 5 loose bolts get ADDED on the end.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KEIKO</span>There are 3 crates. Each crate has 4² bolts. That's 3 × 4². Then we add the 5 loose bolts.</div>
     </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-zara")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">LAYLA</span>So the expression is 3 × 4² + 5. Evaluate it by rank: 4² = 16, then 3 × 16 = 48, then + 5 = 53 bolts.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">LAYLA</span>So the expression is 3 × 4² + 5. Remember, the exponent goes first!</div>
     </div>
-    <div class="caption">To write an expression from a situation, say each part in order of how the story builds it: <b>3 crates of 4²</b> becomes 3 × 4², and <b>plus 5 loose</b> becomes + 5. Then evaluate it by the order of operations.</div>
+    <div class="caption">Bolts are small metal parts. The <b>loose</b> bolts are not in a crate, so we add them.</div>
+    <div class="caption">First, 4² = 16. Then 3 × 16 = 48. Then 48 + 5 = 53 bolts.</div>
   </div>`,
   },
 
@@ -493,29 +497,30 @@ const PAGES = [
     html: `
   <div class="gn-comic">
     <div class="panel gn-panel">${globalThis.ART("p2-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:60%"><span class="who">VEX</span>Write the line first. Then run it. The lock accepts only a true line with its true value.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:60%"><span class="who">VEX</span>Write the math first. Then find the answer. GLITCH wants to square the crates too. Please don't let it!</div>
     </div>
   </div>`,
   },
 
   /* p6 — lesson: stories with powers and sharing */
   {
-    ch: "Chapter 3 · The Market Stall",
+    ch: "Chapter 3 · The Hidden Shop",
     html: `
-  <div class="kicker">Chapter Three</div><h2 class="splashtitle">THE MARKET <em>STALL</em></h2>
+  <div class="kicker">Chapter Three</div><h2 class="splashtitle">THE HIDDEN <em>SHOP</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-market")}
-      <div class="caption loc">Past the second notch: an old vault market. Every price tag is a story the crew must turn into a line of math.</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:58%;top:36%">2 lanterns at $6<br>+ 3 gear boxes at $2³<br>= 2 × 6 + 3 × 2³</div>
-      <div class="balloon" style="bottom:8px;left:6px;max-width:46%;--tx:20px"><span class="who">ANDRE</span>Each product is one part of the story: 2 × 6 = 12 and 3 × 2³ = 3 × 8 = 24. Then add them: $36.</div>
+      <div class="caption loc">Behind the lock is an old shop. Every price tag is a math story.</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:58%;top:36%">2 lanterns at $6<br>+ 3 gear boxes at $2³<br>= 2 × 6 + 3 × 2³</div>
     </div>
+    <div class="caption">2 × 6 = 12. Next, 2³ = 8, and 3 × 8 = 24. Then add: 12 + 24 = 36. The total is $36.</div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p6-garden")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KEIKO</span>A square moss bed, 6 tiles on each side, holds 6² tiles. Two beds plus 4 spare tiles: 2 × 6² + 4 = 2 × 36 + 4 = 76.</div>
+      <div class="caption" style="max-width:none">This square garden has 6 tiles on each side. It has 6² = 36 tiles. Two gardens and 4 extra tiles: 2 × 36 + 4 = 76 tiles.</div>
     </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-theo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ANDRE</span>Shared by 4 gardeners? The WHOLE total gets shared, so it goes in parentheses: (2 × 6² + 4) ÷ 4 = 76 ÷ 4 = 19 each.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ANDRE</span>Now 4 friends share all the tiles. Put the total in parentheses! (2 × 6² + 4) ÷ 4.</div>
     </div>
-    <div class="caption">Story words become operations: "each" and "of" multiply, "plus" and "and" add, "a square 6 on a side" is 6², and "shared equally" divides. When a whole total is shared, wrap the total in grouping symbols first — otherwise only the last number gets divided.</div>
+    <div class="caption">Do the inside first: 2 × 36 + 4 = 76. Then 76 ÷ 4 = 19 tiles for each friend.</div>
+    <div class="caption">Without parentheses, only the extra 4 tiles are shared. That is GLITCH's favorite mistake!</div>
   </div>`,
   },
 
@@ -526,21 +531,21 @@ const PAGES = [
     html: `
   <div class="gn-comic">
     <div class="panel gn-panel">${globalThis.ART("p4-maya")}
-      <div class="balloon" style="top:6px;right:6px;max-width:62%;--tx:10px"><span class="who">KEIKO</span>Two more price tags. Write each story as a line, then run it by rank.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:62%;--tx:10px"><span class="who">KEIKO</span>Two more price tags, reader! Write the math, then solve it. I think GLITCH is hiding in this shop.</div>
     </div>
   </div>`,
   },
 
   /* p8 — the last line */
   {
-    ch: "Chapter 3 · The Last Line",
+    ch: "Chapter 3 · The Last Lock",
     html: `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p4-lock")}
-      <div class="balloon" style="top:6px;left:6px;max-width:44%;--tx:30px"><span class="who">ANDRE</span>Final notch. Three locks, all read by rank. Parentheses first, then exponents.</div>
-      <div class="balloon tail-r" style="bottom:8px;right:6px;max-width:44%;--tx:20px"><span class="who">GLITCH</span>LEFT TO RIGHT FOREVER!!</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:44%;--tx:30px"><span class="who">ANDRE</span>This is the last lock. GLITCH put a fake answer on it! Follow the order, and don't trust GLITCH.</div>
+      <div class="balloon tail-r" style="bottom:8px;right:6px;max-width:44%;--tx:20px"><span class="who">GLITCH</span>LEFT TO RIGHT FOREVER! You will live down here with ME!</div>
     </div>
-    <div class="caption">Boss Gate: read the last lines by rank — a grouped power, a shopping total with an exponent in it, and one lie that has to die in public.</div>
+    <div class="caption">Each wrong answer makes the lock tighter. If it stays shut: no pizza. Only GLITCH.</div>
   </div>`,
   },
 
@@ -551,7 +556,7 @@ const PAGES = [
     html: `
   <div class="gn-comic">
     <div class="panel gn-panel">${globalThis.ART("p4-vex")}
-      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:62%"><span class="who">VEX</span>BOSS GATE. Three locks. Read each line by rank and the notch turns; read it left to right and we live in a vault now.</div>
+      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:62%"><span class="who">VEX</span>BOSS GATE! Open three locks in the right order. Then we go home. I can't eat pizza, but I can smell it.</div>
     </div>
   </div>`,
   },
@@ -564,7 +569,8 @@ const PAGES = [
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-open")}
       <div class="sfx" style="top:8px;left:14px">KRRRUNNK!</div>
     </div>
-    <div class="caption" style="text-align:center"><b>NEXT: ${VOLUME.nextTeaser}</b> — the doorway ahead is labelled with expressions that have letters in them.<br><a href="/graphic-novels/axiom-city/episodes/axiom-city-l6-3-the-power-dial.html">Read The Power Dial (Lesson 6-3)</a> · <a href="/graphic-novels/axiom-city/episodes/axiom-city-u6-e2-the-power-ring.html">Read the full Power Ring episode (Lessons 6-3, 6-4 and 6-5)</a></div>
+    <div class="caption" style="text-align:center">The lock opens! Upstairs, the pizza is still hot. GLITCH asks for 2² slices. It gets 1² slice.</div>
+    <div class="caption" style="text-align:center"><b>NEXT: ${VOLUME.nextTeaser}.</b><br> <a href="/graphic-novels/axiom-city/episodes/axiom-city-l6-3-the-power-dial.html">Read The Power Dial (Lesson 6-3)</a>.<br> <a href="/graphic-novels/axiom-city/episodes/axiom-city-u6-e2-the-power-ring.html">Read the full Power Ring episode (Lessons 6-3, 6-4 and 6-5)</a>.</div>
   </div>`,
   },
 
@@ -573,14 +579,14 @@ const PAGES = [
     ch: "End Matter · Ada Vex's Journal",
     html: `
   <h2 class="splashtitle" style="font-size:1.4rem">ADA VEX'S <em>JOURNAL</em></h2>
-  <div class="journal"><h4>Lesson 6-4 — what the order lock taught us</h4>
-    <div class="jrow"><b>Order of operations.</b><span>Read math by rank, not left to right: grouping symbols, then exponents, then × and ÷ sweeping left to right together, then + and − last.</span></div>
-    <div class="jrow"><b>Numerical expression.</b><span>Numbers and operations with no equal sign and no letters. To evaluate it is to find the one value it is worth.</span></div>
-    <div class="jrow"><b>Writing from a situation.</b><span>Say each part of the story in order: 3 crates of 4² bolts plus 5 loose is 3 × 4² + 5 = 53.</span></div>
-    <div class="jrow"><b>Sharing a total.</b><span>When a whole total is shared, put the total in grouping symbols: 5 friends share 2 boxes of 3³ gems and 6 loose gems is (2 × 3³ + 6) ÷ 5 = 60 ÷ 5 = 12 each.</span></div>
-    <div class="jrow"><b>The glitch's lie.</b><span>Reading left to right inflates everything. (6 + 3) × 2² is 36, not 324, because the exponent only grips the 2.</span></div>
+  <div class="journal"><h4>Lesson 6-4: what we learned</h4>
+    <div class="jrow"><b>Order of operations.</b><span>First, grouping symbols. Next, exponents. Then × and ÷, from left to right. Last, + and −, from left to right.</span></div>
+    <div class="jrow"><b>Numerical expression.</b><span>It has numbers and operations. It has no equal sign and no letters. To evaluate it, find its value.</span></div>
+    <div class="jrow"><b>Writing from a story.</b><span>Write each part of the story as math. 3 crates of 4² bolts, plus 5 loose bolts: 3 × 4² + 5 = 53.</span></div>
+    <div class="jrow"><b>Sharing a total.</b><span>Put the whole total in parentheses. Then divide. 5 friends share 2 boxes of 3³ gems and 6 loose gems: (2 × 3³ + 6) ÷ 5 = 60 ÷ 5 = 12 each.</span></div>
+    <div class="jrow"><b>GLITCH's mistake.</b><span>GLITCH always goes left to right. In (6 + 3) × 2², only the 2 is squared. So the value is 9 × 4 = 36, not 324.</span></div>
   </div>
-  <div class="caption">"A line of math is a recipe. Follow the order and the answer never changes." — A.V.</div>`,
+  <div class="caption">"Follow the order, and everyone gets the same answer." — A.V.</div>`,
   },
 
   /* p12 — certificate */
@@ -592,29 +598,22 @@ const PAGES = [
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Lesson 6-4: The Order Lock</b> and proved mastery over writing numerical expressions from situations and evaluating them with the order of operations.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Lesson 6-4: The Order Lock</b> and can write numerical expressions from stories and evaluate them with the order of operations.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
-  <div class="caption" style="text-align:center">The doorway beyond is waiting at the top of the stairs.</div>`,
+  <div class="caption" style="text-align:center">Next is Lesson 6-5. The math gets letters!</div>`,
   },
 ];
 
 const GATES = {
   g1: {
-    title: "Gate 1 · Rank the Operations",
+    title: "Gate 1 · The Right Order",
     icon: "#sig-ops",
-    prompt: `The notch feeds the dial whole lines of math, and only turns when each line is read in the right ORDER. Evaluate <b>6 + 3 × 2²</b> and <b>(6 + 3) × 2²</b>.`,
-    hints: [
-      "Conceptual: an expression is read by RANK, not left to right — grouping symbols first, then exponents, then multiplication and division together, then addition and subtraction at the very end.",
-      "Procedural: settle the parentheses, rewrite any power as its value, then do the multiplication, and add last. The two lines use the same numbers but different groupings.",
-    ],
+    prompt: "Evaluate <b>6 + 3 × 2²</b> and <b>(6 + 3) × 2²</b>. Use the order of operations.",
+    hints: ["Think: What is different about the two lines? What do the parentheses tell you to do first?", "Try: Do any parentheses first. Next, find the value of the power. Then multiply. Add last if there is still a + sign."],
     worked: {
-      steps: [
-        "Andre's chalk warm-up: 3 + 4 × 2². No parentheses, so the exponent goes first: 2² = 4.",
-        "The line now reads 3 + 4 × 4. Multiplication outranks addition, so 4 × 4 = 16 fires next.",
-        "Add last: 3 + 16 = 19. Reading it straight left to right balloons it to 196 — glitch math.",
-      ],
+      steps: ["Andre tries 3 + 4 × 2². There are no parentheses, so the exponent goes first: 2² = 4.", "Now it says 3 + 4 × 4. Multiply before you add: 4 × 4 = 16.", "Add last: 3 + 16 = 19. GLITCH went left to right and got 196."],
       q: "Evaluate 10 − 2³ ÷ 4.",
       a: "8",
     },
@@ -636,50 +635,43 @@ const GATES = {
         if (a !== 18) {
           if (a === 36)
             return api.fail(
-              "You added 6 + 3 first. Addition goes LAST — the exponent and the multiplication both outrank it.",
+              "You added 6 + 3 first. Line A has no parentheses, so add last. Do the exponent first. Then multiply.",
             );
           return api.fail(
-            "Line A resists. Exponent first, then the multiplication, then — at the very end — the addition.",
+            "Line A is not right yet. Do the exponent first. Then multiply. Then add.",
           );
         }
         if (b !== 36) {
           if (b === 18)
             return api.fail(
-              "You skipped the parentheses. In line B the grouping comes FIRST: 6 + 3 = 9, then the exponent, then the multiplication.",
+              "Line B has parentheses. Do 6 + 3 first. Then do the exponent. Then multiply.",
             );
           if (b === 324)
             return api.fail(
-              "You squared 9 × 2 = 18. The exponent grips only the 2: 9 × 2² means 9 × 4.",
+              "You did 9 × 2 = 18, then squared it. Only the 2 is squared. Find 2² first. Then multiply by 9.",
             );
           return api.fail(
-            "Line A glows — line B resists. Parentheses first, then the exponent, then multiply.",
+            "Line A is right! Now fix line B. Do the parentheses first. Then the exponent. Then multiply.",
           );
         }
         api.pass(
-          "A = 18 and B = 36 — both lines read in perfect rank. CLICK. CLICK. The notch grinds onward!",
+          "Yes! A = 6 + 12 = 18. B = 9 × 4 = 36. Click! The lock turns, and a story appears on it.",
         );
       });
     },
   },
   g2: {
-    title: "Gate 2 · Write It, Then Run It",
+    title: "Gate 2 · Write It, Then Solve It",
     icon: "#sig-tile",
-    prompt: `The next plate reads: <i>"4 crates, each holding 3² bolts, plus 5 loose bolts."</i> First pick the expression that says it in symbols — then evaluate it to get the bolt count.`,
-    hints: [
-      "Conceptual: build the expression in the order the story builds it. '4 crates, each holding 3²' is a multiplication of 4 by the power 3². 'Plus 5 loose' is added after.",
-      "Procedural: to evaluate, do the exponent first, then the multiplication, then the addition. The exponent grips only the 3.",
-    ],
+    prompt: "The lock says: <i>\"4 crates have 3² bolts each. There are 5 more loose bolts.\"</i> Pick the expression that matches. Then find how many bolts there are.",
+    hints: ["Think: How many groups are there? How many bolts are in each group? What do you do with the loose bolts?", "Try: For equal groups, multiply. For the loose bolts, add. When you evaluate, do the exponent first, then multiply, then add."],
     worked: {
-      steps: [
-        "Keiko's warm-up: '3 crates of 4² bolts, plus 5 loose bolts.' Three groups of 4² is 3 × 4².",
-        "Plus 5 loose bolts adds on at the end: 3 × 4² + 5.",
-        "Evaluate by rank: 4² = 16, then 3 × 16 = 48, then 48 + 5 = 53.",
-      ],
-      q: "Evaluate 2 × 5² + 3.",
-      a: "53",
+      steps: ["Keiko tries this story: 3 crates have 4² bolts each. There are 5 loose bolts. Three groups of 4² is 3 × 4².", "Add the 5 loose bolts: 3 × 4² + 5.", "Evaluate it. 4² = 16. Then 3 × 16 = 48. Then 48 + 5 = 53 bolts."],
+      q: "Evaluate 2 × 5² + 4.",
+      a: "54",
     },
     render(body, api) {
-      body.innerHTML = `<div style="font:600 .9rem 'Segoe UI'">Which expression says <i>"4 crates of 3² bolts, plus 5 loose"</i>?</div>
+      body.innerHTML = `<div style="font:600 .9rem 'Segoe UI'">Which expression matches the story?</div>
       <div class="choicebtns">
         <button class="choicebtn" data-q="ex" data-v="right" aria-pressed="false">4 × 3² + 5</button>
         <button class="choicebtn" data-q="ex" data-v="sq" aria-pressed="false">(4 × 3)² + 5</button>
@@ -688,18 +680,18 @@ const GATES = {
       <div style="${ROW};margin-top:6px"><span style="${LBL}">Bolts:</span><input class="numin" id="a" inputmode="numeric" aria-label="number of bolts"></div>`;
       const picks = wirePicks(body, api);
       api.onCheck(() => {
-        if (!picks.ex) return api.fail("Pick the symbol expression first — then run it.");
+        if (!picks.ex) return api.fail("Pick an expression first. Then find how many bolts there are.");
         if (picks.ex !== "right") {
           if (picks.ex === "sq")
             return api.fail(
-              "Those parentheses multiply first and then square the whole thing — that squares the number of crates too. Only the 3 per crate is squared.",
+              "These parentheses square the 4 crates too. The story squares only the 3.",
             );
           if (picks.ex === "dbl")
             return api.fail(
-              "3² is not 3 × 2. The exponent counts copies of the 3 multiplied together: 3 × 3.",
+              "3² is not 3 × 2. The exponent 2 means 3 × 3.",
             );
           return api.fail(
-            "That ADDS the crates instead of multiplying: 4 crates of 3² means 4 × 3².",
+            "You added the crates. There are 4 equal groups of 3² bolts. What do you do with equal groups?",
           );
         }
         const A = body.querySelector("#a"),
@@ -707,38 +699,31 @@ const GATES = {
         if (a === 41) {
           A.className = "numin ok";
           return api.pass(
-            "4 × 3² + 5: 3² is 9, 4 × 9 is 36, plus 5 is 41. The plate sinks flush into the lock — line accepted!",
+            "Yes! 3² = 9. Then 4 × 9 = 36. Then 36 + 5 = 41 bolts. The lock clicks, and a hidden door opens!",
           );
         }
         A.className = "numin no";
         if (a === 149)
           return api.fail(
-            "Right symbols, wrong run — that is (4 × 3)² + 5. Square only the 3, multiply by 4, then add the 5.",
+            "You did 4 × 3 = 12, then squared it. Square only the 3. Then multiply by 4. Then add 5.",
           );
-        if (a === 29) return api.fail("3² is 9, not 3 × 2 = 6. Square the 3 first.");
-        api.fail("Exponent first, then the multiplication, then — last — the 5 loose bolts.");
+        if (a === 29) return api.fail("You used 3 × 2 = 6 for 3². But 3² means 3 × 3. Try again.");
+        api.fail("Not yet. Do the exponent first. Then multiply by 4. Then add the 5 loose bolts.");
       });
     },
   },
   g3: {
-    title: "Gate 3 · Price the Stall",
+    title: "Gate 3 · Two Price Tags",
     icon: "#sig-table",
-    prompt: `Two price tags hang on the stall. Tag one: <i>"5 friends share 2 boxes of 3³ gems and 6 loose gems equally."</i> Tag two: <i>"3 square moss beds, 5 tiles on each side, minus 7 cracked tiles."</i>`,
-    hints: [
-      "Conceptual: when a whole total is shared, the total goes in grouping symbols so the division waits for it. A square bed 5 tiles on a side holds 5² tiles.",
-      "Procedural: inside the parentheses, exponent first, then multiply, then add — then divide. For the beds: 5² first, then × 3, then − 7.",
-    ],
+    prompt: "There are two price tags. Tag one: <i>\"5 friends share 2 boxes of gems and 6 loose gems equally. Each box has 3³ gems.\"</i> Tag two: <i>\"There are 3 square gardens. Each has 5 tiles on every side. In all, 7 tiles are broken. How many are good?\"</i>",
+    hints: ["Think: On tag one, what do the friends share: only the 6 loose gems, or all the gems? How can you show that?", "Try: Work inside the parentheses first: exponent, then multiply, then add. Then divide. For tag two, do the exponent, then multiply, then subtract."],
     worked: {
-      steps: [
-        "Andre's warm-up: '5 friends share 3 bags of 2³ marbles and 6 loose marbles.' The whole pile is shared, so it goes in parentheses: (3 × 2³ + 6) ÷ 5.",
-        "Inside, exponent first: 2³ = 8. Then 3 × 8 = 24, and 24 + 6 = 30.",
-        "Now share: 30 ÷ 5 = 6 marbles each.",
-      ],
-      q: "Evaluate (3 × 2³ + 6) ÷ 5.",
-      a: "6",
+      steps: ["Andre tries this story: 5 friends share 3 bags of marbles and 6 loose marbles. Each bag has 2³ marbles. They share all of them, so use parentheses: (3 × 2³ + 6) ÷ 5.", "Work inside first. 2³ = 8. Then 3 × 8 = 24. Then 24 + 6 = 30.", "Now divide: 30 ÷ 5 = 6 marbles for each friend."],
+      q: "Evaluate (2 × 2³ + 4) ÷ 5.",
+      a: "4",
     },
     render(body, api) {
-      body.innerHTML = `<div style="font:600 .9rem 'Segoe UI'">Which line says tag one?</div>
+      body.innerHTML = `<div style="font:600 .9rem 'Segoe UI'">Which expression matches tag one?</div>
       <div class="choicebtns">
         <button class="choicebtn" data-q="ex" data-v="right" aria-pressed="false">(2 × 3³ + 6) ÷ 5</button>
         <button class="choicebtn" data-q="ex" data-v="nogroup" aria-pressed="false">2 × 3³ + 6 ÷ 5</button>
@@ -749,29 +734,29 @@ const GATES = {
       <div style="${ROW}"><span style="${LBL}">Tag two: 3 × 5² − 7 =</span><input class="numin" id="b" inputmode="numeric" aria-label="value of 3 times 5 squared minus 7"></div></div>`;
       const picks = wirePicks(body, api);
       api.onCheck(() => {
-        if (!picks.ex) return api.fail("Pick the line for tag one first — then run it.");
+        if (!picks.ex) return api.fail("Pick the expression for tag one first.");
         if (picks.ex !== "right") {
           if (picks.ex === "nogroup")
             return api.fail(
-              "Without parentheses, only the 6 loose gems get shared. The WHOLE pile is shared, so wrap the total.",
+              "With no parentheses, only the 6 loose gems are divided. The friends share all the gems.",
             );
           if (picks.ex === "cube")
             return api.fail(
-              "That cubes the number of boxes too. Only the 3 gems-per-box is cubed: 2 × 3³.",
+              "This cubes the 2 boxes too. The story cubes only the 3.",
             );
-          return api.fail("3³ is three 3s multiplied: 3 × 3 × 3, not just 3 × 3.");
+          return api.fail("3³ means three 3s: 3 × 3 × 3. This one has only two 3s.");
         }
         const A = body.querySelector("#a"),
           a = parseFloat(A.value);
         A.className = "numin " + (a === 12 ? "ok" : "no");
         if (a !== 12) {
           if (a === 60)
-            return api.fail("60 is the whole pile. The story shares it among 5 friends — divide.");
+            return api.fail("60 is all the gems. Now share them with 5 friends.");
           if (a === 55.2)
             return api.fail(
-              "That shares only the 6 loose gems. Finish the parentheses (60), then divide by 5.",
+              "You divided only the 6 loose gems. Finish the parentheses first. Then divide the total by 5.",
             );
-          return api.fail("Inside first: 3³ = 27, 2 × 27 = 54, 54 + 6 = 60. Then share it by 5.");
+          return api.fail("Not yet. Work inside first: 3³ = 27, then 2 × 27, then add 6. Then divide by 5.");
         }
         const B = body.querySelector("#b"),
           b = parseFloat(B.value);
@@ -779,39 +764,32 @@ const GATES = {
         if (b !== 68) {
           if (b === 218)
             return api.fail(
-              "That squares 3 × 5. The exponent grips only the 5: 5² = 25 tiles per bed.",
+              "You did 3 × 5 = 15, then squared it. Only the 5 is squared. Find 5² first.",
             );
-          if (b === 23) return api.fail("5² is 5 × 5 = 25, not 5 × 2. Square the 5 first.");
-          return api.fail("Exponent first: 5² = 25. Then 3 × 25 = 75. Then subtract the 7 cracked tiles.");
+          if (b === 23) return api.fail("You used 5 × 2 = 10 for 5². But 5² means 5 × 5.");
+          return api.fail("Not yet. Do 5² first. Then multiply by 3. Then subtract 7.");
         }
         api.pass(
-          "12 gems each and 68 good tiles — both tags flip to green and the third notch clicks home!",
+          "Yes! Each friend gets 60 ÷ 5 = 12 gems. There are 75 − 7 = 68 good tiles. The shop's back door opens, and there is the last lock!",
         );
       });
     },
   },
   boss: {
-    title: "BOSS GATE · Break the Lock",
+    title: "BOSS GATE · Open the Last Lock",
     icon: "#sig-boss",
-    prompt: `The glitch throws every left-to-right lie it has at the final notch. Three locks stand between the crew and the doorway:`,
-    hints: [
-      "Conceptual: grouping symbols are a package — finish the inside before anything else touches it. After that, exponents, then multiply and divide, then add and subtract.",
-      "Procedural: Lock 1 — finish the parentheses, then divide. Lock 2 — evaluate the power, then each product, then add the three products. Lock 3 — add inside the parentheses, square that result, then subtract.",
-    ],
+    prompt: "This is the last lock. It has three parts. Use the order of operations, not left to right!",
+    hints: ["Think: What do the parentheses tell you to do first? In Lock 3, which number is squared?", "Try: Lock 1: finish the parentheses, then divide. Lock 2: do the exponent, then multiply three times, then add. Lock 3: add inside, square that number, then subtract."],
     worked: {
-      steps: [
-        "Night-watch drill: (2 × 3² + 2) ÷ 4. Parentheses first, and inside them the exponent leads: 3² = 9.",
-        "Inside: 2 × 9 = 18, then 18 + 2 = 20. Now the division: 20 ÷ 4 = 5.",
-        "Without the parentheses the line would read 2 × 9 + 2 ÷ 4 = 18.5 — a different, wrong machine.",
-      ],
+      steps: ["Try (2 × 3² + 2) ÷ 4. Work inside the parentheses. Exponent first: 3² = 9.", "Then 2 × 9 = 18, and 18 + 2 = 20. Now divide: 20 ÷ 4 = 5.", "With no parentheses, you divide only the 2: 18 + 2 ÷ 4 = 18.5. That is a different answer."],
       q: "Evaluate (3 × 2² + 4) ÷ 2.",
       a: "8",
     },
     render(body, api) {
       body.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
       <div style="${ROW}"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">(5 × 2² + 4) ÷ 8 =</span><input class="numin" id="L1" inputmode="numeric" aria-label="value of 5 times 2 squared plus 4, all divided by 8"></div>
-      <div style="${ROW}"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">Shop total: 3 × 12 + 2 × 25 + 5 × 2³ =</span><input class="numin" id="L2" inputmode="numeric" aria-label="value of 3 times 12 plus 2 times 25 plus 5 times 2 cubed"></div>
-      <div style="${ROW}"><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><span style="font:600 .88rem 'Segoe UI'">The glitch scrawls "(4 + 1)² − 3 = 2." The true value is</span><input class="numin" id="L3" inputmode="numeric" aria-label="value of the quantity 4 plus 1 squared, minus 3"></div></div>`;
+      <div style="${ROW}"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">3 × 12 + 2 × 25 + 5 × 2³ =</span><input class="numin" id="L2" inputmode="numeric" aria-label="value of 3 times 12 plus 2 times 25 plus 5 times 2 cubed"></div>
+      <div style="${ROW}"><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><span style="font:600 .88rem 'Segoe UI'">GLITCH writes "(4 + 1)² − 3 = 2." That is wrong. (4 + 1)² − 3 =</span><input class="numin" id="L3" inputmode="numeric" aria-label="value of the quantity 4 plus 1 squared, minus 3"></div></div>`;
       api.onCheck(() => {
         const e1 = body.querySelector("#L1"),
           v1 = parseFloat(e1.value);
@@ -819,14 +797,14 @@ const GATES = {
         if (v1 !== 3) {
           if (v1 === 20.5)
             return api.fail(
-              "Lock 1 holds. You divided only the 4 by 8 — but the parentheses are a package. Finish 5 × 2² + 4 = 24 first, then divide by 8.",
+              "Lock 1 is still shut. You divided only the 4 by 8. Finish everything in the parentheses first. Then divide by 8.",
             );
           if (v1 === 13)
             return api.fail(
-              "Lock 1 holds. You squared 5 × 2. The exponent grips only the 2: 5 × 2² means 5 × 4.",
+              "Lock 1 is still shut. You did 5 × 2 = 10, then squared it. Only the 2 is squared. Find 2² first.",
             );
           return api.fail(
-            "Lock 1 holds. Inside the parentheses: exponent, then multiply, then add. Then divide the result by 8.",
+            "Lock 1 is still shut. Work inside the parentheses: exponent, then multiply, then add. Then divide by 8.",
           );
         }
         const e2 = body.querySelector("#L2"),
@@ -835,10 +813,10 @@ const GATES = {
         if (v2 !== 126) {
           if (v2 === 5 * 8)
             return api.fail(
-              "Lock 2 holds. That is just the last product. Add all three: 3 × 12, 2 × 25 and 5 × 2³.",
+              "Lock 2 is still shut. 40 is only the last part, 5 × 2³. Add all three parts.",
             );
           return api.fail(
-            "Lock 2 holds. Evaluate 2³ first (that is 8), then each of the three products, then add them.",
+            "Lock 2 is still shut. First find 2³ = 8. Then multiply three times: 3 × 12, 2 × 25, and 5 × 8. Then add.",
           );
         }
         const e3 = body.querySelector("#L3"),
@@ -847,18 +825,18 @@ const GATES = {
         if (v3 !== 22) {
           if (v3 === 2)
             return api.fail(
-              "Lock 3 holds. The glitch squared only the 1. The parentheses make 4 + 1 = 5 FIRST, and then the whole 5 is squared.",
+              "Lock 3 is still shut. GLITCH squared only the 1. Add 4 + 1 first. Then square that number.",
             );
           if (v3 === 7)
             return api.fail(
-              "Lock 3 holds. That treats the exponent 2 as × 2. Squared means 5 × 5.",
+              "Lock 3 is still shut. You did 5 × 2. Squared means 5 × 5.",
             );
           return api.fail(
-            "Lock 3 holds. Parentheses first: 4 + 1 = 5. Then square it, then subtract 3.",
+            "Lock 3 is still shut. Add 4 + 1 first. Then square that number. Then subtract 3.",
           );
         }
         api.pass(
-          "ALL LOCKS OPEN. 3, 126 and 22 — and the glitch's 'left to right forever' burns off the wall. The last notch TURNS!",
+          "ALL LOCKS OPEN! 24 ÷ 8 = 3. 36 + 50 + 40 = 126. 25 − 3 = 22. GLITCH says, \"Left to right... is wrong?\" Pizza time!",
         );
       });
     },
@@ -887,11 +865,11 @@ const TEACHER = {
     ],
     [
       "Gate 2",
-      "'4 crates of 3², plus 5 loose' → 4 × 3² + 5 (distractors: (4 × 3)² + 5, 4 × 3 × 2 + 5, 4 + 3² + 5); value 4 × 9 + 5 = 41 (traps: 149 = (4 × 3)² + 5; 29 = 4 × 3 × 2 + 5).",
+      "4 crates with 3² bolts each and 5 loose bolts → 4 × 3² + 5 (distractors: (4 × 3)² + 5, 4 × 3 × 2 + 5, 4 + 3² + 5); value 4 × 9 + 5 = 41 (traps: 149 = (4 × 3)² + 5; 29 = 4 × 3 × 2 + 5).",
     ],
     [
       "Gate 3",
-      "'5 friends share 2 boxes of 3³ gems and 6 loose gems' → (2 × 3³ + 6) ÷ 5 (distractors: 2 × 3³ + 6 ÷ 5, (2 × 3)³ + 6 ÷ 5, (2 × 3 × 3 + 6) ÷ 5); value 60 ÷ 5 = 12 (traps: 60 forgot to share; 55.2 shares only the 6). 3 × 5² − 7 = 68 (traps: 218 = (3 × 5)² − 7; 23 treats 5² as 5 × 2).",
+      "5 friends share 2 boxes of 3³ gems and 6 loose gems → (2 × 3³ + 6) ÷ 5 (distractors: 2 × 3³ + 6 ÷ 5, ((2 × 3)³ + 6) ÷ 5, (2 × 3 × 3 + 6) ÷ 5); value 60 ÷ 5 = 12 (traps: 60 forgot to share; 55.2 shares only the 6). 3 × 5² − 7 = 68 (traps: 218 = (3 × 5)² − 7; 23 treats 5² as 5 × 2).",
     ],
     [
       "Boss",
@@ -979,19 +957,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

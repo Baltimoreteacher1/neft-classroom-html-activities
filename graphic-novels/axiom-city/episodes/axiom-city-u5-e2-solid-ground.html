@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -297,7 +298,7 @@ body.reduced #turnSheet{display:none!important}
       <h1>SOLID<br><em>GROUND</em></h1>
       <span class="vol">UNIT 5 · EPISODE 2 · GEOMETRY</span>
     </div>
-    <div id="coverBottom"><span>AN INTERACTIVE<br>GRAPHIC NOVEL EPISODE</span><span>GRADE 6 · LESSONS 5-1, 5-2 &amp; 5-3<br>EDUWONDERLAB</span></div>
+    <div id="coverBottom"><span>AN INTERACTIVE<br>GRAPHIC NOVEL EPISODE</span><span>GRADE 6 · LESSONS 5-4 &amp; 5-5<br>EDUWONDERLAB</span></div>
   </div>
   <div id="coverActions">
       <button class="bigbtn" id="startBtn">START READING</button>
@@ -357,13 +358,13 @@ body.reduced #turnSheet{display:none!important}
 const VOLUME = {
   num: 502, slug: "u5e2", title: "Solid Ground", unit: "Unit 5 · Episode 2 · Lessons 5-4 & 5-5",
   accent: "#1FA6A2",
-  nextTeaser: "EPISODE 3 — WRAP IT UP"
+  nextTeaser: "EPISODE 3: WRAP IT UP"
 };
 
 const BADGES = [
-  {id:"g1", icon:"#sig-para", label:"Shape Splitter — Compound Area"},
-  {id:"g2", icon:"#sig-table",label:"Pour Master — Volume"},
-  {id:"boss",icon:"#sig-boss",label:"Solid Ground — Boss Gate"}
+  {id:"g1", icon:"#sig-para", label:"Split the Patio: Composite Area"},
+  {id:"g2", icon:"#sig-table",label:"Fill the Boxes: Volume"},
+  {id:"boss",icon:"#sig-boss",label:"Solid Ground: Boss Gate"}
 ];
 
 function mkfeed(el,msg,ok){el.textContent=msg;el.className="gatefeedback "+(ok?"good":"bad");}
@@ -388,13 +389,13 @@ const PAGES = [
 { ch:"Unit 5 · Episode 2", html:`
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">SOLID <em>GROUND</em></h2>
-  <div class="caption" style="display:inline-block">Lessons 5-4 &amp; 5-5 — compound area and the volume of rectangular prisms (fractional edges included). Three reader gates before the concrete sets.</div></div>
+  <div class="caption" style="display:inline-block">Lessons 5-4 &amp; 5-5: area of composite figures, and volume of rectangular prisms. Solve three gates to build the stage!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p1-lot")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:52%"><span class="who">VEX</span>Previously: the floor plans were drawn, and Hargrove's one-base trapezoid was exposed in front of the whole council.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:52%"><span class="who">VEX</span>Today we build our park! The city will pay for concrete one time. Only one time. So our numbers must be right.</div>
     </div>
     <div class="panel gn-panel">${ART("p1-plans")}
-      <div class="caption loc">Previously, in Episode 1: the crew's drawings beat Hargrove's. Now the cement truck is booked for Friday — and the forms have to be RIGHT.</div>
+      <div class="caption loc">Concrete starts out wet. Then it turns as hard as rock. One wrong number, and there is no stage and no first show.</div>
     </div>
   </div>`},
 
@@ -404,141 +405,146 @@ const PAGES = [
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p2-forms")}</div>
     <div class="panel gn-panel gn-half">${ART("p2-mina")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MINA</span>Form boards for the patio go down today. Concrete waits for nobody.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MINA</span>These boards hold the wet concrete. Then it dries in the right shape.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p2-fenwick")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">FENWICK (HARGROVE & SONS)</span>I'll just… independently verify your measurements. With my own tape. For the record.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">FENWICK</span>Hello, kids! Fenwick, from Hargrove &amp; Sons! I will check your numbers. With MY tape measure.</div>
     </div>
     <div class="panel gn-panel">${ART("p2-noah")}
-      <div class="balloon" style="top:8px;right:8px;max-width:64%;--tx:10px"><span class="who">NOAH</span>The patio's not a rectangle, it's an L. No single formula fits — so we SPLIT it into shapes that have formulas.</div>
+      <div class="balloon" style="top:8px;right:8px;max-width:64%;--tx:10px"><span class="who">NOAH</span>Oh no. Last time, he measured his own shoe three times. He got three different answers!</div>
     </div>
-    <div class="caption"><b>Compound figures</b> get decomposed: cut them into rectangles and triangles, find each area, add them up.</div>
+    <div class="caption">Hargrove &amp; Sons want a parking lot here, not a park. If the stage goes wrong, they win.</div>
   </div>`},
 
 /* p3 */
 { ch:"Chapter 1 · The L-Shaped Patio", html:`
   <div class="gn-comic">
-    <div class="caption loc">The survey sketch, taped to a form board. One L, five labels.</div>
+    <div class="caption loc">The patio is a flat place to sit. It has an L shape. It is a <b>composite figure</b>: a figure made of smaller shapes.</div>
     <div class="panel gn-panel panel3d">${ART("p3-sketch")}
-      <div class="gn-sign" data-gn-skip style="left:36%;top:12%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif">8 m</div>
-      <div class="gn-sign" data-gn-skip style="left:12%;top:48%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif">5 m</div>
-      <div class="gn-sign" data-gn-skip style="left:46%;top:88%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif">4 m</div>
-      <div class="gn-sign" data-gn-skip style="left:62%;top:70%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif">3 m</div>
-      <div class="balloon tail-r" style="top:8px;right:4px;max-width:36%"><span class="who">MINA</span>Big rectangle, 8 by 5. Little rectangle, 4 by 3. One cut line and it's two easy problems.</div>
+      <svg viewBox="0 0 870 490" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;grid-area:1/1/2/2"><rect x="70" y="56" width="526" height="384" fill="#fdfadf"/><path d="M150 150h256v64h128v96h-384z" fill="#1FA6A2" fill-opacity=".22" stroke="#17324D" stroke-width="6" stroke-linejoin="round"/><path d="M406 214v96" stroke="#C9472B" stroke-width="5" stroke-dasharray="12 9"/></svg>
+      <div class="gn-sign gn-key" data-gn-skip style="left:32%;top:24%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif">8 m</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:12%;top:47%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif">5 m</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:54%;top:71%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif">4 m</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:64%;top:53%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif">3 m</div>
+      <div class="balloon tail-r" style="top:8px;right:4px;max-width:36%"><span class="who">MINA</span>I cut the L into two rectangles. The big one is 8 by 5. The small one is 4 by 3.</div>
     </div>
     <div class="panel gn-panel">${ART("p3-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>Decomposition protocol: area survives cutting. The L's total is exactly the sum of its parts — no more, no less.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>When we cut a shape, we decompose it. The total area stays the same. So find each area, then add!</div>
     </div>
+    <div class="caption">Try a small L. One rectangle is 3 × 2 = 6. The other is 1 × 2 = 2. Then 6 + 2 = 8 square meters.</div>
   </div>`},
 
 /* p4 GATE1 */
 { ch:"Chapter 1 · Reader Gate", gate:"g1", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p4-mina")}
-      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">MINA</span>Reader — total the patio before Fenwick "verifies" it wrong!</div>
+      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">MINA</span>Quick, reader! Find the patio area before Fenwick measures it. We need ONE answer, not three!</div>
     </div>
   </div>`},
 
 /* p5 */
-{ ch:"Chapter 2 · The Pour", html:`
-  <div class="kicker">Chapter Two</div><h2 class="splashtitle">THE <em>POUR</em></h2>
+{ ch:"Chapter 2 · The Big Box", html:`
+  <div class="kicker">Chapter Two</div><h2 class="splashtitle">THE BIG <em>BOX</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p5-planter")}
-      <div class="gn-sign" data-gn-skip style="left:56%;top:40%;width:44%;color:#17324D;text-shadow:0 0 4px #fff;font-family:Arial,sans-serif;font-size:13px">PLANTER BOX — 4 m × 3 m × 2.5 m</div>
-      <div class="balloon" style="top:8px;left:8px;max-width:46%"><span class="who">NOAH</span>Soil order time. Volume is length × width × height — three dimensions, one multiply chain.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:56%;top:40%;width:44%;color:#17324D;text-shadow:0 0 4px #fff;font-family:Arial,sans-serif;font-size:13px">TREE BOX: 4 m × 3 m × 2.5 m</div>
+      <div class="balloon" style="top:8px;left:8px;max-width:46%"><span class="who">NOAH</span>This box is for our big tree. I dug all day. My arms hurt! How much soil do we need?</div>
     </div>
     <div class="panel gn-panel">${ART("p5-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>Fractional edges are not optional decimals. 2.5 metres of depth means every cubic metre counts — including the half-layers.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span><b>Volume</b> is the space inside. Count cubes that are 1 meter on each side. Half cubes count too!</div>
     </div>
-    <div class="caption"><b>Volume of a rectangular prism</b> = length × width × height. Works exactly the same when an edge is a fraction or decimal.</div>
+    <div class="caption">A <b>rectangular prism</b> is a box shape. Its <b>volume</b> = length × width × height. Try 2 × 2 × 1.5. First, 2 × 2 = 4. Then 4 × 1.5 = 6 cubic meters.</div>
   </div>`},
 
 /* p6 GATE2 */
 { ch:"Chapter 2 · Reader Gate", gate:"g2", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p6-noah")}
-      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">NOAH</span>Two boxes, two pours, reader. Don't drop the half metre.</div>
+      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">NOAH</span>Two boxes, reader! If we get too little soil, the tree falls over. Maybe on me!</div>
     </div>
   </div>`},
 
 /* p7 */
-{ ch:"Chapter 3 · Fenwick's Clipboard", html:`
+{ ch:"Chapter 3 · Fenwick's Paper", html:`
   <div class="gn-comic">
-    <div class="caption loc">Thursday. Fenwick posts his "independent verification" on the fence.</div>
+    <div class="caption loc">That night, Darius finds a paper on the fence. It is for the stage slab. A slab is flat, thick concrete.</div>
     <div class="panel gn-panel panel3d">${ART("p7-fence")}
-      <div class="gn-sign" data-gn-skip style="left:56%;top:44%;width:44%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px"><b style="color:#C9472B">HARGROVE VERIFICATION</b><br>Stage slab: 6 m × 4 m × 1 m deep<br><b>= 24 m³ of concrete</b><br><i style="color:#5a4a22">"bill accordingly" — F.</i></div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:56%;top:44%;width:44%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px"><b style="color:#C9472B">HARGROVE &amp; SONS</b><br>Stage slab:<br>6 m × 4 m × 1 m<br><b>= 24 m³</b><br><i style="color:#5a4a22">Checked by Fenwick</i></div>
     </div>
     <div class="panel gn-panel">${ART("p7-darius")}
-      <div class="balloon gn-side" style="top:8px;left:6px;max-width:64%"><span class="who">DARIUS</span>The plans say HALF a metre deep. He just doubled the city's concrete bill with one fake digit.</div>
+      <div class="balloon gn-side" style="top:8px;left:6px;max-width:64%"><span class="who">DARIUS</span>Wait! Something on this paper is wrong. Our plan needs less concrete than this!</div>
     </div>
-    <div class="caption">One wrong dimension doesn't add a little error — it MULTIPLIES the whole answer.</div>
+    <div class="caption">One wrong size makes the whole volume wrong. Which size is it?</div>
   </div>`},
 
 /* p8 */
-{ ch:"Chapter 3 · Stage Math", html:`
+{ ch:"Chapter 3 · The Stage Plan", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p8-deck")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:18%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px">10 m</div>
-      <div class="gn-sign" data-gn-skip style="left:28%;top:56%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px">6 m</div>
-      <div class="gn-sign" data-gn-skip style="left:74%;top:88%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px">base 6 m</div>
-      <div class="gn-sign" data-gn-skip style="left:86%;top:52%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px">h 4 m</div>
-      <div class="balloon" style="top:6px;left:22%;max-width:50%;--tx:10px"><span class="who">VALERIA</span>The stage deck: a 10-by-6 rectangle plus a triangle wing. Compound shape — Episode 1 rules apply.</div>
+      <svg viewBox="0 0 870 490" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;grid-area:1/1/2/2"><path d="M560 50H812L828 425H600V452H236V428H560z" fill="#fffee0"/><path d="M335 190h320l128 96-128 96h-320z" fill="#1FA6A2" fill-opacity=".22" stroke="#17324D" stroke-width="6" stroke-linejoin="round"/><path d="M655 190v192M655 286h128" fill="none" stroke="#C9472B" stroke-width="5" stroke-dasharray="12 9"/></svg>
+      <div class="gn-sign gn-key" data-gn-skip style="left:57%;top:86%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px">10 m</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:33%;top:58%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px">6 m</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:65%;top:58%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px">base 6 m</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:84%;top:75%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px">height 4 m</div>
+      <div class="balloon" style="top:6px;left:22%;max-width:74%;--tx:10px"><span class="who">VALERIA</span>Our stage is a composite figure too. It is a rectangle and a triangle!</div>
     </div>
     <div class="panel gn-panel">${ART("p8-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>Friday's pour needs BOTH numbers: the deck's area in square metres, and the slab's volume in cubic metres. Then we audit Fenwick.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>We need two numbers. The top of the stage has area, in square meters. The slab has volume, in cubic meters.</div>
     </div>
+    <div class="caption">Area of a triangle = base × height ÷ 2. Try base 8 m and height 5 m. 8 × 5 = 40. Then 40 ÷ 2 = 20 square meters.</div>
   </div>`},
 
 /* p9 boss setup */
 { ch:"Chapter 4 · Pour Day", html:`
   <div class="gn-comic">
+    <div class="caption loc">The concrete truck is here! But the driver has a paper that says 24. It is Fenwick's paper!</div>
     <div class="panel gn-panel panel3d">${ART("p9-truck")}
       <div class="sfx" style="top:8px;right:14px">RRRMMM!</div>
     </div>
     <div class="panel gn-panel">${ART("p9-mina")}
-      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">MINA</span>Truck's here! Reader — run the final numbers while I hold the chute!</div>
+      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">MINA</span>STOP! That is too much concrete! Reader, find the real numbers. I will keep the driver talking!</div>
     </div>
-    <div class="caption">Boss Gate: the deck's compound area, the slab's true volume, and the flaw in Fenwick's 24.</div>
+    <div class="caption">Boss Gate: Find the area of the stage. Find the volume of the slab. Then find Fenwick's mistake.</div>
   </div>`},
 
 /* p10 BOSS */
 { ch:"Boss Gate · Solid Ground", gate:"boss", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p10-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:66%"><span class="who">VEX</span>BOSS GATE. Three locks. The concrete is literally setting. No pressure. (Measurable pressure.)</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:66%"><span class="who">VEX</span>BOSS GATE! Three locks. If we pour 24, we make the biggest rock in the city. I do not want a rock.</div>
     </div>
   </div>`},
 
 /* p11 victory */
-{ ch:"Chapter 5 · Set in Stone", html:`
+{ ch:"Chapter 5 · The Shoe", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p11-slab")}
-      <div class="sfx" style="top:8px;left:14px">SMOOTH!</div>
-      <div class="gn-sign" data-gn-skip style="left:50%;top:76%;color:#5a6672;text-shadow:0 0 4px #fff;font-family:Arial,sans-serif;font-size:13px">FRESH — 12 m³ EXACTLY</div>
-      <div class="balloon tail-r" style="top:30px;right:6px;max-width:46%"><span class="who">MINA</span>Twelve cubic metres ordered, twelve poured, zero wasted. The city refused Fenwick's bill.</div>
+      <div class="sfx" style="top:8px;left:14px">SQUISH!</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:76%;color:#5a6672;text-shadow:0 0 4px #fff;font-family:Arial,sans-serif;font-size:13px">12 m³<br>STILL WET!</div>
+      <div class="balloon tail-r" style="top:30px;right:6px;max-width:46%"><span class="who">MINA</span>We needed 12. We poured 12. No giant rock! Wait. Whose shoe is that?</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-darius")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">DARIUS</span>Next week: paint and canvas. Everything we built has to get WRAPPED — and wrapping is surface area.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">DARIUS</span>It's Fenwick's! His shoe is stuck forever. We measured it. ONE answer! Next, we paint.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-net")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:90%;color:#F2C15B;font-family:Arial,sans-serif;font-size:13px">an unfolded box?…</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:90%;color:#F2C15B;font-family:Arial,sans-serif;font-size:13px">What is this box?</div>
     </div>
   </div>
   <div class="caption" style="text-align:center"><b>NEXT: ${VOLUME.nextTeaser}</b></div>`},
 
 /* p12 journal + certificate */
 { ch:"End Matter · Journal & Certificate", html:`
-  <div class="journal"><h4>Lessons 5-4 &amp; 5-5 — what build week taught us</h4>
-    <div class="jrow"><b>Compound area.</b><span>Cut the shape into pieces with formulas, then add: the L-patio = (8×5) + (4×3) = 52 m².</span></div>
-    <div class="jrow"><b>Volume.</b><span>Length × width × height — and a 2.5 m edge means the halves count: 4 × 3 × 2.5 = 30 m³.</span></div>
-    <div class="jrow"><b>Audit habit.</b><span>One faked dimension multiplies the whole bill. Check every factor.</span></div>
+  <div class="journal"><h4>Lessons 5-4 &amp; 5-5: what we learned</h4>
+    <div class="jrow"><b>Composite area.</b><span>Cut the figure into smaller shapes. Find each area. Then add. The patio is (8 × 5) + (4 × 3) = 52 m².</span></div>
+    <div class="jrow"><b>Volume.</b><span>Multiply length × width × height. Halves count too. The tree box is 4 × 3 × 2.5 = 30 m³.</span></div>
+    <div class="jrow"><b>Check every number.</b><span>If one size is two times too big, the volume is two times too big.</span></div>
   </div>
   <div id="certificate">
     <div class="kicker">Axiom City · EduWonderLab</div>
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 5 · Episode 2: Solid Ground</b> and proved mastery over compound area and the volume of rectangular prisms.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 5 · Episode 2: Solid Ground</b> and can find the area of composite figures and the volume of rectangular prisms.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>`}
@@ -546,90 +552,90 @@ const PAGES = [
 
 const GATES = {
 g1:{ title:"Gate 1 · Split the Patio", icon:"#sig-para",
-  prompt:`The L-shaped patio decomposes into a <b>8 m × 5 m</b> rectangle and a <b>4 m × 3 m</b> rectangle. What is the TOTAL area to pour?`,
-  hints:[ "Conceptual: area survives cutting — find each rectangle's area separately, then add the two together.",
-          "Procedural: big piece 8 × 5. Small piece 4 × 3. Then add the two products — not the side lengths." ],
-  worked:{ steps:[ "A different L: a 6 × 4 rectangle joined to a 3 × 2 rectangle.",
-    "Pieces: 6 × 4 = 24 and 3 × 2 = 6.",
-    "Total: 24 + 6 = 30 square metres. Cut, compute, combine." ],
-    q:"An L is a 5 × 4 rectangle plus a 2 × 3 rectangle. Total area?", a:"26" },
+  prompt:`The L-shaped patio is two rectangles. One is <b>8 m × 5 m</b>. The other is <b>4 m × 3 m</b>. What is the TOTAL area of the patio?`,
+  hints:[ "Think: The dashed line cuts the L into two rectangles. How do you find the area of one rectangle?",
+          "Try: Multiply length × width for the big rectangle. Do the same for the small one. Then add the two areas." ],
+  worked:{ steps:[ "A different L has two rectangles. One is 6 m × 4 m. The other is 3 m × 2 m.",
+    "Find each area. 6 × 4 = 24, and 3 × 2 = 6.",
+    "Add the areas. 24 + 6 = 30 square meters." ],
+    q:"An L has a 5 by 4 rectangle and a 2 by 3 rectangle. What is the total area?", a:"26" },
   render(body,api){
-    body.innerHTML=`<svg viewBox="0 0 300 160" style="width:100%;max-width:340px;border:3px solid var(--navy);border-radius:8px;background:#fff" role="img" aria-label="L-shaped patio: a large 8 by 5 metre rectangle with a 4 by 3 metre rectangle attached at the lower right.">
-      <path d="M40 24 h160 v60 h-80 v44 h-80 z" fill="rgba(31,166,162,.2)" stroke="#17324D" stroke-width="4"/>
-      <line x1="120" y1="84" x2="120" y2="128" stroke="#1FA6A2" stroke-width="2" stroke-dasharray="6 4"/>
-      <text x="120" y="16" text-anchor="middle" font-size="13" font-weight="800" font-family="Arial" fill="#17324D">8 m</text>
-      <text x="24" y="90" text-anchor="middle" font-size="13" font-weight="800" font-family="Arial" fill="#17324D">5 m</text>
-      <text x="160" y="148" text-anchor="middle" font-size="13" font-weight="800" font-family="Arial" fill="#17324D">4 m</text>
-      <text x="216" y="110" text-anchor="middle" font-size="13" font-weight="800" font-family="Arial" fill="#17324D">3 m</text></svg>
+    body.innerHTML=`<svg viewBox="0 0 300 160" style="width:100%;max-width:340px;border:3px solid var(--navy);border-radius:8px;background:#fff" role="img" aria-label="L-shaped patio: a large 8 by 5 meter rectangle with a 4 by 3 meter rectangle attached at the lower right.">
+      <path d="M30 28 h160 v40 h80 v60 h-240 z" fill="rgba(31,166,162,.2)" stroke="#17324D" stroke-width="4"/>
+      <line x1="190" y1="68" x2="190" y2="128" stroke="#1FA6A2" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="110" y="20" text-anchor="middle" font-size="13" font-weight="800" font-family="Arial" fill="#17324D">8 m</text>
+      <text x="15" y="82" text-anchor="middle" font-size="13" font-weight="800" font-family="Arial" fill="#17324D">5 m</text>
+      <text x="230" y="146" text-anchor="middle" font-size="13" font-weight="800" font-family="Arial" fill="#17324D">4 m</text>
+      <text x="284" y="102" text-anchor="middle" font-size="13" font-weight="800" font-family="Arial" fill="#17324D">3 m</text></svg>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">Total area =</span>
-      <input class="numin" id="a1" inputmode="numeric" aria-label="total area in square metres"> <span style="font:600 .85rem 'Segoe UI'">m²</span></div>`;
+      <input class="numin" id="a1" inputmode="numeric" aria-label="total area in square meters"> <span style="font:600 .85rem 'Segoe UI'">m²</span></div>`;
     api.onCheck(()=>{const v=parseFloat(body.querySelector("#a1").value);
-      if(v===52){body.querySelector("#a1").className="numin ok";api.pass("40 + 12 = 52 m². Forms locked — Fenwick's tape stays in his pocket.");}
-      else if(v===40){body.querySelector("#a1").className="numin no";api.fail("That's only the BIG rectangle. The L has a second piece — add it.");}
-      else if(v===23||v===20){body.querySelector("#a1").className="numin no";api.fail("You added side lengths. Area multiplies first: each rectangle is length × width, THEN add.");}
-      else{body.querySelector("#a1").className="numin no";api.fail("Cut along the dashed line: one 8×5 piece, one 4×3 piece. Two products, one sum.");}});
+      if(v===52){body.querySelector("#a1").className="numin ok";api.pass("Yes! 40 + 12 = 52 m². The patio is ready! Fenwick measured it three times. He got three answers. None of them was 52.");}
+      else if(v===40){body.querySelector("#a1").className="numin no";api.fail("You found the area of the big rectangle only. Now find the small rectangle, and add it.");}
+      else if(v===20||v===34){body.querySelector("#a1").className="numin no";api.fail("You added the side lengths. For area, multiply length × width in each rectangle. Then add the two areas.");}
+      else{body.querySelector("#a1").className="numin no";api.fail("Not yet. Look at the dashed line. Multiply 8 × 5. Multiply 4 × 3. Then add.");}});
   }},
-g2:{ title:"Gate 2 · Order the Soil", icon:"#sig-table",
-  prompt:`Two pours. The big planter is <b>4 m × 3 m × 2.5 m</b>. The herb box is <b>2 m × 1.5 m × 1 m</b>. Volume of each?`,
-  hints:[ "Conceptual: volume fills three directions — multiply all three edges. A 2.5 means the half-layer of cubes counts too.",
-          "Procedural: big planter: 4 × 3 = 12, then 12 × 2.5. Herb box: 2 × 1.5 = 3, then × 1." ],
-  worked:{ steps:[ "A different box: 3 m × 2 m × 1.5 m.",
-    "First two edges: 3 × 2 = 6.",
-    "Times the height: 6 × 1.5 = 9 cubic metres. The .5 added a half-layer: 6 + 3 = 9." ],
-    q:"Volume of a 5 × 2 × 1.5 box (cubic metres)?", a:"15" },
+g2:{ title:"Gate 2 · Fill the Boxes", icon:"#sig-table",
+  prompt:`We need soil for two boxes. The tree box is <b>4 m × 3 m × 2.5 m</b>. The herb box is <b>2 m × 1.5 m × 1 m</b>. What is the volume of each box?`,
+  hints:[ "Think: Volume is the space inside a box. A box has three sizes: length, width, and height. Did you use all three?",
+          "Try: Multiply length × width first. Then multiply by the height. Keep the .5 in each number." ],
+  worked:{ steps:[ "A different box is 3 m × 2 m × 1.5 m.",
+    "Multiply length × width. 3 × 2 = 6.",
+    "Multiply by the height. 6 × 1.5 = 9 cubic meters. One full layer is 6, and the half layer is 3." ],
+    q:"A box is 5 m × 2 m × 1.5 m. What is its volume in cubic meters?", a:"15" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">Big planter (4 × 3 × 2.5) =</span><input class="numin" id="v1" inputmode="decimal" aria-label="big planter volume"> <span>m³</span></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">Tree box (4 × 3 × 2.5) =</span><input class="numin" id="v1" inputmode="decimal" aria-label="tree box volume"> <span>m³</span></div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 .9rem 'Segoe UI'">Herb box (2 × 1.5 × 1) =</span><input class="numin" id="v2" inputmode="decimal" aria-label="herb box volume"> <span>m³</span></div></div>`;
     api.onCheck(()=>{const a=parseFloat(body.querySelector("#v1").value),b=parseFloat(body.querySelector("#v2").value);
       const ok1=Math.abs(a-30)<.01,ok2=Math.abs(b-3)<.01;
       body.querySelector("#v1").className="numin "+(ok1?"ok":"no");
       body.querySelector("#v2").className="numin "+(ok2?"ok":"no");
-      if(ok1&&ok2)api.pass("30 m³ and 3 m³ — soil ordered to the cubic centimetre. Noah's calculator bows to you.");
-      else if(a===24)api.fail("You dropped the half metre! 2.5, not 2 — the half-layer is real soil.");
-      else if(a===9.5||b===4.5)api.fail("You ADDED the edges. Volume multiplies: all three dimensions, one chain.");
-      else api.fail("Multiply all three edges of each box. Estimate first: 4×3 is 12, and 2.5 of those layers…");});
+      if(ok1&&ok2)api.pass("Yes! The tree box needs 30 m³, and the herb box needs 3 m³. The tree stands up tall. Noah is safe!");
+      else if(a===24)api.fail("You used 2, not 2.5. The half meter needs soil too. Multiply 4 × 3 × 2.5.");
+      else if(a===9.5||b===4.5)api.fail("You added the three sizes. For volume, multiply them: length × width × height.");
+      else api.fail("Not yet. For each box, multiply length × width. Then multiply by the height.");});
   }},
 boss:{ title:"BOSS GATE · Pour Day", icon:"#sig-boss",
-  prompt:`The truck is running. Three locks: the stage deck is a <b>10 m × 6 m rectangle plus a triangle (base 6 m, height 4 m)</b>; the slab below it is <b>6 m × 4 m × 0.5 m</b>; and Fenwick billed the slab at <b>24 m³</b>.`,
-  hints:[ "Conceptual: the deck is compound — rectangle area plus triangle area. The slab is a prism — three edges multiplied, and 0.5 is one of them.",
-          "Procedural: Lock 1: (10 × 6) + (6 × 4 ÷ 2). Lock 2: 6 × 4 × 0.5. Lock 3: compare Fenwick's 24 to your Lock 2 — what did he change?" ],
-  worked:{ steps:[ "A different deck: 8 × 5 rectangle plus a triangle base 4, height 3.",
-    "Area: 40 + (4 × 3 ÷ 2) = 40 + 6 = 46 m².",
-    "Its slab 5 × 4 × 0.5 = 10 m³ — half a metre of depth means HALF of 5 × 4." ],
-    q:"A slab is 8 m × 3 m × 0.5 m. Volume in cubic metres?", a:"12" },
+  prompt:`The top of the stage is a <b>10 m × 6 m rectangle and a triangle (base 6 m, height 4 m)</b>. The slab under the middle is <b>6 m × 4 m × 0.5 m</b>. Fenwick says the slab needs <b>24 m³</b>. Open all three locks before the driver pours!`,
+  hints:[ "Think: The stage has two shapes. How do you find the area of each one? The slab is a box. Which three sizes do you multiply?",
+          "Try: Lock 1: find the rectangle area. Find the triangle area with base × height ÷ 2. Add them. Lock 2: multiply all three sizes. Lock 3: look at the depth on Fenwick's paper." ],
+  worked:{ steps:[ "A different stage is an 8 m × 5 m rectangle and a triangle. The triangle has base 4 m and height 3 m.",
+    "Rectangle: 8 × 5 = 40. Triangle: 4 × 3 ÷ 2 = 6. Total: 40 + 6 = 46 square meters.",
+    "Its slab is 5 m × 4 m × 0.5 m. 5 × 4 = 20. Then 20 × 0.5 = 10 cubic meters." ],
+    q:"A slab is 8 m × 4 m × 0.5 m. What is its volume in cubic meters?", a:"16" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Deck area (rectangle + triangle) =</span><input class="numin" id="b1" inputmode="numeric" aria-label="deck area"> <span>m²</span></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Stage area (rectangle + triangle) =</span><input class="numin" id="b1" inputmode="numeric" aria-label="stage area"> <span>m²</span></div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">Slab volume (6 × 4 × 0.5) =</span><input class="numin" id="b2" inputmode="decimal" aria-label="slab volume"> <span>m³</span></div>
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Fenwick billed 24 m³. His trick:</div>
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Fenwick says 24 m³. What did he do wrong?</div>
       <div class="choicebtns">
-        <button class="choicebtn" data-v="depth" aria-pressed="false">He used a full metre of depth instead of half</button>
+        <button class="choicebtn" data-v="depth" aria-pressed="false">He used 1 meter deep, not half a meter</button>
         <button class="choicebtn" data-v="tri" aria-pressed="false">He forgot the triangle</button>
-        <button class="choicebtn" data-v="two" aria-pressed="false">He multiplied only two edges</button>
-        <button class="choicebtn" data-v="right" aria-pressed="false">Nothing — 24 is right</button></div></div></div>`;
+        <button class="choicebtn" data-v="two" aria-pressed="false">He added the three sizes</button>
+        <button class="choicebtn" data-v="right" aria-pressed="false">Nothing. 24 is right</button></div></div></div>`;
     let pick=null;
     body.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{body.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");pick=b.dataset.v;api.sound("blip");}));
     api.onCheck(()=>{const v1=parseFloat(body.querySelector("#b1").value),v2=parseFloat(body.querySelector("#b2").value);
       const ok1=v1===72,ok2=Math.abs(v2-12)<.01;
       body.querySelector("#b1").className="numin "+(ok1?"ok":"no");
       body.querySelector("#b2").className="numin "+(ok2?"ok":"no");
-      if(!ok1)return api.fail(v1===60?"Lock 1 holds. That's just the rectangle — the deck has a triangle wing too.":"Lock 1 holds. Rectangle (10×6) plus HALF of the triangle's 6×4.");
-      if(!ok2)return api.fail(v2===24?"Lock 2 holds. 24 would need a FULL metre of depth — the plans say 0.5.":"Lock 2 holds. 6 × 4 first, then × 0.5 — half of 24.");
-      if(pick!=="depth")return api.fail("Lock 3 holds. Compare 24 to your Lock 2 answer — it's exactly DOUBLE. Which dimension doubles it?");
-      api.pass("ALL LOCKS OPEN. 72 m² of deck, 12 m³ of slab, and Fenwick's doubled depth exposed before the bill cleared. SOLID GROUND.");});
+      if(!ok1)return api.fail(v1===60?"Lock 1 is shut. You found the rectangle only. Now find the triangle, and add it.":"Lock 1 is shut. Multiply 10 × 6 for the rectangle. Do 6 × 4 ÷ 2 for the triangle. Then add.");
+      if(!ok2)return api.fail(v2===24?"Lock 2 is shut. You got 24, just like Fenwick! The slab is 0.5 meter deep, not 1 meter.":"Lock 2 is shut. Multiply 6 × 4 first. Then multiply by 0.5.");
+      if(pick!=="depth")return api.fail("Lock 3 is shut. Fenwick's number is two times your number. Which size did he make two times too big?");
+      api.pass("ALL LOCKS OPEN! The stage is 72 m². The slab is 12 m³, not 24. The driver pours 12, and it fits just right!");});
   }}
 };
 
 const TEACHER = {
-  suggested:"Use after lessons 5-4 and 5-5 as a 1–2 day applied-geometry anchor. Whole-class on projector, pairs on devices, or independent practice. Progress saves on the device.",
+  suggested:"Use after lessons 5-4 and 5-5 as a 1–2 day geometry activity. Whole-class on projector, pairs on devices, or independent practice. Progress saves on the device.",
   standards:[
-    ["6.GR.A.1","Find area of compound figures by composing/decomposing","Gate 1 (L-patio), Boss Lock 1 (deck)"],
-    ["6.GR.A.2","Volume of right rectangular prisms with fractional edge lengths","Gate 2 (2.5 m planter), Boss Lock 2 (0.5 m slab)"],
-    ["MP3","Critique the reasoning of others","Boss Lock 3 (audit Fenwick's doubled depth)"]
+    ["6.GR.A.1","Find area of composite figures by composing/decomposing","Gate 1 (L-patio), Boss Lock 1 (stage)"],
+    ["6.GR.A.2","Volume of right rectangular prisms with fractional edge lengths","Gate 2 (2.5 m tree box), Boss Lock 2 (0.5 m slab)"],
+    ["MP3","Critique the reasoning of others","Boss Lock 3 (find the error in Fenwick's depth)"]
   ],
   answers:[
-    ["Gate 1","(8×5) + (4×3) = 40 + 12 = 52 m². Traps: 40 (big piece only), 23/20 (added side lengths)."],
+    ["Gate 1","(8×5) + (4×3) = 40 + 12 = 52 m². Traps: 40 (big piece only), 20/34 (added side lengths)."],
     ["Gate 2","4 × 3 × 2.5 = 30 m³; 2 × 1.5 × 1 = 3 m³. Traps: 24 (dropped the .5), added edges."],
     ["Boss","Lock 1: 60 + 12 = 72 m². Lock 2: 6 × 4 × 0.5 = 12 m³. Lock 3: Fenwick used 1 m of depth instead of 0.5 (24 = 2 × 12)."]
   ]
@@ -715,19 +721,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 
@@ -849,7 +882,7 @@ $("#hcBtn").addEventListener("click",()=>{prefs.hc=!prefs.hc;syncToggles()});
 /* ---------- teacher panel ---------- */
 function buildTeacher(){
   $("#teacherBody").innerHTML=`
-    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at six <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
+    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">SUGGESTED USE</h3>
     <p style="font:600 .88rem/1.45 'Segoe UI'">${TEACHER.suggested}</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">STANDARDS ALIGNMENT (CCSS)</h3>
@@ -1109,7 +1142,7 @@ buildBadges();syncToggles();buildProgress();
 <!-- nt-gn-teacher-gate:end -->
 <!-- gn-layer:begin (shared layer: vocabulary pop-ups, Easy read switch, formatting; vocabulary from named 5-4,5-5 — tools/inject-gn-layer.mjs) -->
 <script type="application/json" id="gn-vocab">[{"term":"Area of Composite Figures","termEs":"Área de figuras compuestas","definition":"The total space inside a figure made of basic shapes. Formula: A = A₁ + A₂ — add the parts (or subtract a missing piece).","definitionEs":"El espacio total dentro de una figura formada por figuras básicas. Fórmula: A = A₁ + A₂ — suma las partes (o resta la pieza que falta).","visual":"Total area = area of rectangle 1 + area of rectangle 2.","role":"concept","img":"/assets/vocab-images/area-of-composite-figures.svg","lesson":"5-4"},{"term":"Composite Figure","termEs":"Figura compuesta","definition":"A shape made by putting two or more simple shapes together.","definitionEs":"Una figura formada al juntar dos o más figuras simples.","visual":"An L-shaped room = a 12×8 rectangle joined to a 6×5 rectangle; total area = 96 + 30 = 126 sq ft","img":"/assets/vocab-images/composite-figure.svg","lesson":"5-4"},{"term":"Decompose","termEs":"Descomponer","definition":"To break a shape into smaller, simpler shapes.","definitionEs":"Separar una figura en figuras más pequeñas y simples.","visual":"Draw a dashed line across the L-shape to split it into two rectangles — now you can find each area separately","img":"/assets/vocab-images/decompose.svg","lesson":"5-4"},{"term":"Add","termEs":"Sumar","definition":"Add up the areas of the smaller shapes to get the total.","definitionEs":"Sumar las áreas de las figuras pequeñas para obtener el total.","visual":"T-shaped hallway: top rectangle = 30 sq ft, bottom rectangle = 28 sq ft → total = 30 + 28 = 58 sq ft","img":"/assets/vocab-images/add.svg","lesson":"5-4"},{"term":"Subtract","termEs":"Restar","definition":"Take away the area of a missing piece from a bigger shape.","definitionEs":"Quitar el área de una parte que falta de una figura más grande.","visual":"A 14×10 pool with a 6×4 cutout: 140 − 24 = 116 sq ft of water surface","img":"/assets/vocab-images/subtract.svg","lesson":"5-4"},{"term":"Formula","termEs":"Fórmula","definition":"A math rule written with symbols.","definitionEs":"Una regla matemática escrita con símbolos.","visual":"Rectangle: A = l × w; Triangle: A = ½ × b × h; use the right formula for each piece of a composite figure","img":"/assets/vocab-images/area-of-composite-figures.svg","lesson":"5-4"},{"term":"Regular polygon","termEs":"Polígono regular","definition":"A shape whose sides are all the same length and whose angles are all the same size.","definitionEs":"Una figura cuyos lados tienen la misma longitud y cuyos ángulos tienen la misma medida.","visual":"A stop sign is a regular octagon.","img":"/assets/vocab-images/regular-polygon.svg","lesson":"5-4"},{"term":"Congruent","termEs":"Congruente","definition":"Exactly the same size and shape.","definitionEs":"Exactamente del mismo tamaño y forma.","visual":"The 8 center triangles of a regular octagon all match.","img":"/assets/vocab-images/regular-polygon.svg","lesson":"5-4"},{"term":"Volume with Whole-Number Edges","termEs":"Volumen con aristas de números enteros","definition":"The number of unit cubes inside a rectangular prism. Formula: V = l × w × h.","definitionEs":"La cantidad de cubos unitarios dentro de un prisma rectangular. Fórmula: V = l × w × h.","visual":"V = l × w × h; 3 × 4 × 5 = 60 cubic units.","role":"concept","img":"/assets/vocab-images/volume-of-rectangular-prisms.svg","lesson":"5-5"},{"term":"Volume","termEs":"Volumen","definition":"How much space is inside a solid shape.","definitionEs":"Cuánto espacio hay dentro de una figura sólida.","visual":"A box 3 × 2 × 4 holds 24 unit cubes, so V = 24 cubic units","img":"/assets/vocab-images/volume.svg","lesson":"5-5"},{"term":"Rectangular prism","termEs":"Prisma rectangular","definition":"A solid box shape with six flat rectangle sides.","definitionEs":"Una figura sólida en forma de caja con seis lados rectangulares.","visual":"A cereal box or shoe box — it has length, width, and height","img":"/assets/vocab-images/rectangular-prism.svg","lesson":"5-5"},{"term":"Cubic units","termEs":"Unidades cúbicas","definition":"The units used to measure space inside, like cubic inches.","definitionEs":"Las unidades para medir el espacio interior, como pulgadas cúbicas.","visual":"A tiny cube that is 1 in × 1 in × 1 in = 1 in³ (one cubic inch)","img":"/assets/vocab-images/cubic-units.svg","lesson":"5-5"},{"term":"Length, width, height","termEs":"Largo, ancho, altura","definition":"How long, how wide, and how tall a box is.","definitionEs":"Qué tan largo, ancho y alto es una caja.","visual":"V = l × w × h: for a box 5 × 3 × 2, volume = 30 cubic units","img":"/assets/vocab-images/dimensions.svg","lesson":"5-5"},{"term":"Net","termEs":"Plantilla (desarrollo plano)","definition":"A flat shape that folds up into a solid.","definitionEs":"Una figura plana que se dobla y forma un sólido.","visual":"A cross-shaped pattern of 6 rectangles folds into a rectangular box","img":"/assets/vocab-images/net.svg","lesson":"5-5"},{"term":"Edge","termEs":"Arista","definition":"The line where two flat sides of a solid meet.","definitionEs":"La línea donde se unen dos lados planos de un sólido.","visual":"A cube has 12 edges — 4 along the top, 4 along the bottom, 4 vertical","img":"/assets/vocab-images/edge.svg","lesson":"5-5"},{"term":"Unit cube","termEs":"Cubo unitario","definition":"A cube that measures one unit on every edge.","definitionEs":"Un cubo que mide una unidad en cada arista.","visual":"Unit cubes fill a prism with no gaps.","img":"/assets/vocab-images/cubic-units.svg","lesson":"5-5"},{"term":"Base area","termEs":"Área de la base","definition":"The area of the bottom face of a prism.","definitionEs":"El área de la cara inferior de un prisma.","visual":"B = length × width","img":"/assets/vocab-images/base-area-prism.svg","lesson":"5-5"}]</script>
-<script type="application/json" id="gn-easy">{"v":1,"map":{"Lessons 5-4 & 5-5 — compound area and the volume of rectangular prisms (fractional edges included). Three reader gates before the concrete sets.":"Lessons 5-4 &amp; 5-5. Compound area. The volume of rectangular prisms, with fractional edges. Three gates come before the concrete sets.","Previously: the floor plans were drawn, and Hargrove's one-base trapezoid was exposed in front of the whole council.":"Last time: we drew the floor plans. Hargrove used one base for the trapezoid. We showed it to the whole council.","Previously, in Episode 1: the crew's drawings beat Hargrove's. Now the cement truck is booked for Friday — and the forms have to be RIGHT.":"Last time, in Episode 1: the crew's plans beat Hargrove's. Now the cement truck comes Friday. The forms have to be RIGHT.","Form boards for the patio go down today. Concrete waits for nobody.":"The boards for the patio go down today. Concrete waits for no one.","I'll just… independently verify your measurements. With my own tape. For the record.":"I will just… check your sizes myself. With my own tape. Just so you know.","The patio's not a rectangle, it's an L. No single formula fits — so we SPLIT it into shapes that have formulas.":"The patio is not a rectangle. It is an L. No one formula fits. So we SPLIT it into shapes. Each shape has a formula.","Compound figures get decomposed: cut them into rectangles and triangles, find each area, add them up.":"\u003cb>Compound figures\u003c/b> get decomposed. Cut them up. Use rectangles and triangles. Find each area. Then add them up.","The survey sketch, taped to a form board. One L, five labels.":"The sketch is taped to a board. One L, five labels.","Big rectangle, 8 by 5. Little rectangle, 4 by 3. One cut line and it's two easy problems.":"Big rectangle, 8 by 5. Small rectangle, 4 by 3. One cut line. Now it is two easy problems.","Decomposition protocol: area survives cutting. The L's total is exactly the sum of its parts — no more, no less.":"Decompose rule: cutting does not change area. The L's total is the sum of its parts. No more, no less.","Reader — total the patio before Fenwick \"verifies\" it wrong!":"Reader, add up the patio fast. Fenwick will \"check\" it wrong!","The L-shaped patio decomposes into a 8 m × 5 m rectangle and a 4 m × 3 m rectangle. What is the TOTAL area to pour?":"The L-shaped patio decomposes into two rectangles. One is \u003cb>8 m × 5 m\u003c/b>. One is \u003cb>4 m × 3 m\u003c/b>. What is the TOTAL area to pour?","Conceptual: area survives cutting — find each rectangle's area separately, then add the two together.":"Conceptual: cutting does not change area. Find each rectangle's area. Then add the two.","Procedural: big piece 8 × 5. Small piece 4 × 3. Then add the two products — not the side lengths.":"Procedural: big piece 8 × 5. Small piece 4 × 3. Then add the two products. Not the side lengths.","Soil order time. Volume is length × width × height — three dimensions, one multiply chain.":"Time to order soil. Volume is length × width × height. Three sides. Multiply them all.","Fractional edges are not optional decimals. 2.5 metres of depth means every cubic metre counts — including the half-layers.":"Fractional edges count too. 2.5 metres deep means each cubic metre counts. That includes the half-layers.","Volume of a rectangular prism = length × width × height. Works exactly the same when an edge is a fraction or decimal.":"\u003cb>Volume of a rectangular prism\u003c/b> = length × width × height. It works for a fraction or decimal edge too.","Two boxes, two pours, reader. Don't drop the half metre.":"Two boxes, two pours, reader. Do not drop the half metre.","Two pours. The big planter is 4 m × 3 m × 2.5 m. The herb box is 2 m × 1.5 m × 1 m. Volume of each?":"Two pours. The big plant box is \u003cb>4 m × 3 m × 2.5 m\u003c/b>. The herb box is \u003cb>2 m × 1.5 m × 1 m\u003c/b>. Volume of each?","Conceptual: volume fills three directions — multiply all three edges. A 2.5 means the half-layer of cubes counts too.":"Conceptual: volume fills three ways. So multiply all three edges. A 2.5 means the half-layer of cubes counts too.","Procedural: big planter: 4 × 3 = 12, then 12 × 2.5. Herb box: 2 × 1.5 = 3, then × 1.":"Procedural: big plant box: 4 × 3 = 12, then 12 × 2.5. Herb box: 2 × 1.5 = 3, then × 1.","Thursday. Fenwick posts his \"independent verification\" on the fence.":"Thursday. Fenwick puts his own \"check\" on the fence.","The plans say HALF a metre deep. He just doubled the city's concrete bill with one fake digit.":"The plans say HALF a metre deep. He made one fake digit. That doubled the city's concrete bill.","One wrong dimension doesn't add a little error — it MULTIPLIES the whole answer.":"One wrong side does not add a small error. It MULTIPLIES the whole answer.","The stage deck: a 10-by-6 rectangle plus a triangle wing. Compound shape — Episode 1 rules apply.":"The stage deck: a 10-by-6 rectangle plus a triangle wing. Two shapes in one. Episode 1 rules apply.","Friday's pour needs BOTH numbers: the deck's area in square metres, and the slab's volume in cubic metres. Then we audit Fenwick.":"Friday's pour needs BOTH numbers. The deck's area, in square metres. The slab's volume, in cubic metres. Then we check Fenwick.","Truck's here! Reader — run the final numbers while I hold the chute!":"The truck is here! Reader, do the last numbers. I will hold the chute!","Boss Gate: the deck's compound area, the slab's true volume, and the flaw in Fenwick's 24.":"Boss Gate: the deck's area. The slab's true volume. And the mistake in Fenwick's 24.","BOSS GATE. Three locks. The concrete is literally setting. No pressure. (Measurable pressure.)":"BOSS GATE. Three locks. The concrete is setting now. No rush. (Okay, some rush.)","The truck is running. Three locks: the stage deck is a 10 m × 6 m rectangle plus a triangle (base 6 m, height 4 m); the slab below it is 6 m × 4 m × 0.5 m; and Fenwick billed the slab at 24 m³.":"The truck is running. Three locks. The stage deck is a \u003cb>10 m × 6 m rectangle plus a triangle (base 6 m, height 4 m)\u003c/b>. The slab below it is \u003cb>6 m × 4 m × 0.5 m\u003c/b>. Fenwick billed the slab at \u003cb>24 m³\u003c/b>.","Conceptual: the deck is compound — rectangle area plus triangle area. The slab is a prism — three edges multiplied, and 0.5 is one of them.":"Conceptual: the deck is two shapes. Add the rectangle area and the triangle area. The slab is a prism. Multiply its three edges. 0.5 is one of them.","Procedural: Lock 1: (10 × 6) + (6 × 4 ÷ 2). Lock 2: 6 × 4 × 0.5. Lock 3: compare Fenwick's 24 to your Lock 2 — what did he change?":"Procedural: Lock 1: (10 × 6) + (6 × 4 ÷ 2). Lock 2: 6 × 4 × 0.5. Lock 3: compare Fenwick's 24 to your Lock 2. What did he change?","Twelve cubic metres ordered, twelve poured, zero wasted. The city refused Fenwick's bill.":"Twelve cubic metres ordered. Twelve poured. None wasted. The city said no to Fenwick's bill.","Next week: paint and canvas. Everything we built has to get WRAPPED — and wrapping is surface area.":"Next week: paint and cloth. All we built must get WRAPPED. Wrapping is surface area.","Compound area.Cut the shape into pieces with formulas, then add: the L-patio = (8×5) + (4×3) = 52 m².":"\u003cb>Compound area.\u003c/b>\u003cspan>Cut the shape into pieces with formulas. Then add: the L-patio = (8×5) + (4×3) = 52 m².\u003c/span>","Volume.Length × width × height — and a 2.5 m edge means the halves count: 4 × 3 × 2.5 = 30 m³.":"\u003cb>Volume.\u003c/b>\u003cspan>Length × width × height. A 2.5 m edge means the halves count: 4 × 3 × 2.5 = 30 m³.\u003c/span>","Audit habit.One faked dimension multiplies the whole bill. Check every factor.":"\u003cb>Audit habit.\u003c/b>\u003cspan>One fake side multiplies the whole bill. Check each factor.\u003c/span>","completed Unit 5 · Episode 2: Solid Ground and proved mastery over compound area and the volume of rectangular prisms.":"did \u003cb>Unit 5 · Episode 2: Solid Ground\u003c/b>. You can find compound area. You can find the volume of rectangular prisms.","A different L: a 6 × 4 rectangle joined to a 3 × 2 rectangle.":"\u003cspan>A new L: two rectangles. One is 6 × 4. One is 3 × 2.\u003c/span>","Total: 24 + 6 = 30 square metres. Cut, compute, combine.":"\u003cspan>Total: 24 + 6 = 30 square metres. Cut, find, add.\u003c/span>","Your turn — same idea, different numbers:":"Your turn. Same idea, new numbers:","An L is a 5 × 4 rectangle plus a 2 × 3 rectangle. Total area?":"An L is two rectangles: 5 × 4 and 2 × 3. Find the total area.","Times the height: 6 × 1.5 = 9 cubic metres. The .5 added a half-layer: 6 + 3 = 9.":"\u003cspan>Times the height: 6 × 1.5 = 9 cubic metres. The .5 adds a half-layer: 6 + 3 = 9.\u003c/span>","A different deck: 8 × 5 rectangle plus a triangle base 4, height 3.":"\u003cspan>A new deck: 8 × 5 rectangle plus a triangle base 4, height 3.\u003c/span>","Its slab 5 × 4 × 0.5 = 10 m³ — half a metre of depth means HALF of 5 × 4.":"\u003cspan>Its slab 5 × 4 × 0.5 = 10 m³. Half a metre deep means HALF of 5 × 4.\u003c/span>","40 + 12 = 52 m². Forms locked — Fenwick's tape stays in his pocket.":"40 + 12 = 52 m². Forms locked. Fenwick's tape stays in his pocket.","That's only the BIG rectangle. The L has a second piece — add it.":"That is only the BIG rectangle. The L has a second piece. Add it.","You added side lengths. Area multiplies first: each rectangle is length × width, THEN add.":"You added side lengths. Multiply first. Each rectangle is length × width. THEN add.","Cut along the dashed line: one 8×5 piece, one 4×3 piece. Two products, one sum.":"Cut on the dashed line. One 8×5 piece. One 4×3 piece. Two products, one sum.","30 m³ and 3 m³ — soil ordered to the cubic centimetre. Noah's calculator bows to you.":"30 m³ and 3 m³. The soil order is just right. Even Noah's math tool bows to you.","You dropped the half metre! 2.5, not 2 — the half-layer is real soil.":"You dropped the half metre! It is 2.5, not 2. The half-layer is real soil.","You ADDED the edges. Volume multiplies: all three dimensions, one chain.":"You ADDED the edges. Volume multiplies all three sides.","Multiply all three edges of each box. Estimate first: 4×3 is 12, and 2.5 of those layers…":"Multiply all three edges of each box. Estimate first: 4×3 is 12. And 2.5 of those layers…","Lock 3 holds. Compare 24 to your Lock 2 answer — it's exactly DOUBLE. Which dimension doubles it?":"Lock 3 holds. Compare 24 to your Lock 2 answer. It is just DOUBLE. Which side doubles it?","ALL LOCKS OPEN. 72 m² of deck, 12 m³ of slab, and Fenwick's doubled depth exposed before the bill cleared. SOLID GROUND.":"ALL LOCKS OPEN. 72 m² of deck. 12 m³ of slab. We caught Fenwick's doubled depth before the bill cleared. SOLID GROUND.","Yes! Now head back and open that gate.":"Yes! Now go back and open that gate.","Walk the steps above again — you've got this.":"Go over the steps above again. You can do this."}}</script>
+<script type="application/json" id="gn-easy">{"v":1,"map":{"Lessons 5-4 & 5-5: area of composite figures, and volume of rectangular prisms. Solve three gates to build the stage!":"Lessons 5-4 &amp; 5-5: area of composite figures, and volume of rectangular prisms. Open three gates to build the stage!","Today we build our park! The city will pay for concrete one time. Only one time. So our numbers must be right.":"Today we build our park! The city will pay for concrete just one time. So our numbers must be right.","Concrete starts out wet. Then it turns as hard as rock. One wrong number, and there is no stage and no first show.":"Concrete is wet at first. Then it gets hard like rock. One wrong number, and we have no stage. No first show!","These boards hold the wet concrete. Then it dries in the right shape.":"These boards hold the wet concrete. It gets hard in the right shape.","Hello, kids! Fenwick, from Hargrove & Sons! I will check your numbers. With MY tape measure.":"Hi, kids! I'm Fenwick, from Hargrove &amp; Sons! I will check your numbers. With MY tape measure.","Oh no. Last time, he measured his own shoe three times. He got three different answers!":"Oh no. Last time, he measured his own shoe three times. He got three answers!","Hargrove & Sons want a parking lot here, not a park. If the stage goes wrong, they win.":"Hargrove &amp; Sons want a place for cars here, not a park. If the stage goes wrong, they win.","The patio is a flat place to sit. It has an L shape. It is a composite figure: a figure made of smaller shapes.":"The patio is a flat place to sit. It looks like an L. It is a \u003cb>composite figure\u003c/b>. It is made of smaller shapes.","I cut the L into two rectangles. The big one is 8 by 5. The small one is 4 by 3.":"I cut the L into two rectangles. The big one is 8 by 5. The small one is 4 by 3.","When we cut a shape, we decompose it. The total area stays the same. So find each area, then add!":"When we cut a shape, we decompose it. The total area is the same. Find each area. Then add!","Try a small L. One rectangle is 3 × 2 = 6. The other is 1 × 2 = 2. Then 6 + 2 = 8 square meters.":"Try a small L. One part is 3 × 2 = 6. The other part is 1 × 2 = 2. Then 6 + 2 = 8 square meters.","Quick, reader! Find the patio area before Fenwick measures it. We need ONE answer, not three!":"Quick, reader! Find the patio area before Fenwick does. We need ONE answer, not three!","The L-shaped patio is two rectangles. One is 8 m × 5 m. The other is 4 m × 3 m. What is the TOTAL area of the patio?":"The patio looks like an L. It is two rectangles. One is \u003cb>8 m × 5 m\u003c/b>. One is \u003cb>4 m × 3 m\u003c/b>. What is the TOTAL area?","Think: The dashed line cuts the L into two rectangles. How do you find the area of one rectangle?":"Think: The dashed line cuts the L into two rectangles. How do you find the area of one?","Try: Multiply length × width for the big rectangle. Do the same for the small one. Then add the two areas.":"Try: Do length × width for the big rectangle. Do it again for the small one. Then add the two areas.","A different L has two rectangles. One is 6 m × 4 m. The other is 3 m × 2 m.":"This L has two rectangles. One is 6 m × 4 m. One is 3 m × 2 m.","An L has a 5 by 4 rectangle and a 2 by 3 rectangle. What is the total area?":"An L has a 5 by 4 rectangle and a 2 by 3 rectangle. Find the total area.","Yes! 40 + 12 = 52 m². The patio is ready! Fenwick measured it three times. He got three answers. None of them was 52.":"Yes! 40 + 12 = 52 m². The patio is ready! Fenwick measured it three times. He got three answers. Not one was 52.","You found the area of the big rectangle only. Now find the small rectangle, and add it.":"You found the area of just the big rectangle. Find the small one too. Then add.","You added the side lengths. For area, multiply length × width in each rectangle. Then add the two areas.":"You added the sides. For area, do length × width in each rectangle. Then add the two areas.","This box is for our big tree. I dug all day. My arms hurt! How much soil do we need?":"This box is for our big tree. I dug all day. My arms hurt! How much soil do we need?","Volume is the space inside. Count cubes that are 1 meter on each side. Half cubes count too!":"\u003cb>Volume\u003c/b> is the space inside. Count cubes. Each side of a cube is 1 meter. Half cubes count too!","A rectangular prism is a box shape. Its volume = length × width × height. Try 2 × 2 × 1.5. First, 2 × 2 = 4. Then 4 × 1.5 = 6 cubic meters.":"A \u003cb>rectangular prism\u003c/b> is a box. Its \u003cb>volume\u003c/b> = length × width × height. Try 2 × 2 × 1.5. Do 2 × 2 = 4. Then 4 × 1.5 = 6 cubic meters.","Two boxes, reader! If we get too little soil, the tree falls over. Maybe on me!":"Two boxes, reader! If we have too little soil, the tree falls. Maybe on me!","We need soil for two boxes. The tree box is 4 m × 3 m × 2.5 m. The herb box is 2 m × 1.5 m × 1 m. What is the volume of each box?":"Two boxes need soil. The tree box is \u003cb>4 m × 3 m × 2.5 m\u003c/b>. The herb box is \u003cb>2 m × 1.5 m × 1 m\u003c/b>. Find the volume of each box.","Think: Volume is the space inside a box. A box has three sizes: length, width, and height. Did you use all three?":"Think: Volume is the space inside a box. A box has length, width, and height. Did you use all three?","Try: Multiply length × width first. Then multiply by the height. Keep the .5 in each number.":"Try: Do length × width first. Then multiply by the height. Keep the .5 in each number.","Multiply by the height. 6 × 1.5 = 9 cubic meters. One full layer is 6, and the half layer is 3.":"Multiply by the height. 6 × 1.5 = 9 cubic meters. A full layer is 6. The half layer is 3.","A box is 5 m × 2 m × 1.5 m. What is its volume in cubic meters?":"A box is 5 m × 2 m × 1.5 m. Find its volume in cubic meters.","Yes! The tree box needs 30 m³, and the herb box needs 3 m³. The tree stands up tall. Noah is safe!":"Yes! The tree box needs 30 m³. The herb box needs 3 m³. The tree stands up. Noah is safe!","You used 2, not 2.5. The half meter needs soil too. Multiply 4 × 3 × 2.5.":"You used 2, not 2.5. The half meter needs soil too. Do 4 × 3 × 2.5.","You added the three sizes. For volume, multiply them: length × width × height.":"You added the three sizes. For volume, multiply: length × width × height.","Not yet. For each box, multiply length × width. Then multiply by the height.":"Not yet. For each box, do length × width. Then multiply by the height.","That night, Darius finds a paper on the fence. It is for the stage slab. A slab is flat, thick concrete.":"That night, Darius finds a paper on the fence. It is for the stage slab. A slab is flat, thick concrete.","Wait! Something on this paper is wrong. Our plan needs less concrete than this!":"Wait! Something on this paper is wrong. Our plan needs less concrete than this!","One wrong size makes the whole volume wrong. Which size is it?":"One wrong size makes the whole volume wrong. Which size is it?","Our stage is a composite figure too. It is a rectangle and a triangle!":"Our stage is a composite figure too. It has a rectangle and a triangle!","We need two numbers. The top of the stage has area, in square meters. The slab has volume, in cubic meters.":"We need two numbers. The top of the stage has area. Use square meters. The slab has volume. Use cubic meters.","Area of a triangle = base × height ÷ 2. Try base 8 m and height 5 m. 8 × 5 = 40. Then 40 ÷ 2 = 20 square meters.":"Area of a triangle = base × height ÷ 2. Try base 8 m and height 5 m. Do 8 × 5 = 40. Then 40 ÷ 2 = 20 square meters.","The concrete truck is here! But the driver has a paper that says 24. It is Fenwick's paper!":"The concrete truck is here! But the driver's paper says 24. It is Fenwick's paper!","STOP! That is too much concrete! Reader, find the real numbers. I will keep the driver talking!":"STOP! That is too much! Reader, find the real numbers. I will talk to the driver. I can talk a lot!","Boss Gate: Find the area of the stage. Find the volume of the slab. Then find Fenwick's mistake.":"Boss Gate: Find the area of the stage. Find the volume of the slab. Then find what Fenwick did wrong.","BOSS GATE! Three locks. If we pour 24, we make the biggest rock in the city. I do not want a rock.":"BOSS GATE! Three locks. If we pour 24, we make a very big rock. I do not want a rock.","The top of the stage is a 10 m × 6 m rectangle and a triangle (base 6 m, height 4 m). The slab under the middle is 6 m × 4 m × 0.5 m. Fenwick says the slab needs 24 m³. Open all three locks before the driver pours!":"The top of the stage is a \u003cb>10 m × 6 m rectangle and a triangle (base 6 m, height 4 m)\u003c/b>. The slab under the middle is \u003cb>6 m × 4 m × 0.5 m\u003c/b>. Fenwick says it needs \u003cb>24 m³\u003c/b>. Open three locks before the driver pours!","Think: The stage has two shapes. How do you find the area of each one? The slab is a box. Which three sizes do you multiply?":"Think: The stage has two shapes. How do you find each area? The slab is a box. Which three sizes do you multiply?","Try: Lock 1: find the rectangle area. Find the triangle area with base × height ÷ 2. Add them. Lock 2: multiply all three sizes. Lock 3: look at the depth on Fenwick's paper.":"Try: Lock 1: find the rectangle area. Find the triangle area: base × height ÷ 2. Add them. Lock 2: multiply all three sizes. Lock 3: look at how deep Fenwick's slab is.","A different stage is an 8 m × 5 m rectangle and a triangle. The triangle has base 4 m and height 3 m.":"This stage is an 8 m × 5 m rectangle and a triangle. The triangle has base 4 m and height 3 m.","Rectangle: 8 × 5 = 40. Triangle: 4 × 3 ÷ 2 = 6. Total: 40 + 6 = 46 square meters.":"Rectangle: 8 × 5 = 40. Triangle: 4 × 3 ÷ 2 = 6. Add: 40 + 6 = 46 square meters.","A slab is 8 m × 4 m × 0.5 m. What is its volume in cubic meters?":"A slab is 8 m × 4 m × 0.5 m. Find its volume in cubic meters.","Lock 3 is shut. Fenwick's number is two times your number. Which size did he make two times too big?":"Lock 3 is shut. Fenwick's number is two times your number. Which size is two times too big?","ALL LOCKS OPEN! The stage is 72 m². The slab is 12 m³, not 24. The driver pours 12, and it fits just right!":"ALL LOCKS OPEN! The stage is 72 m². The slab is 12 m³, not 24. The driver pours 12. It fits!","We needed 12. We poured 12. No giant rock! Wait. Whose shoe is that?":"We needed 12. We poured 12. No big rock! Wait. Whose shoe is that?","It's Fenwick's! His shoe is stuck forever. We measured it. ONE answer! Next, we paint.":"It's Fenwick's! His shoe is stuck. We measured it. ONE answer! Next, we paint.","Composite area.Cut the figure into smaller shapes. Find each area. Then add. The patio is (8 × 5) + (4 × 3) = 52 m².":"\u003cb>Composite area.\u003c/b>\u003cspan>Cut the figure into smaller shapes. Find each area. Add them. The patio is (8 × 5) + (4 × 3) = 52 m².\u003c/span>","Volume.Multiply length × width × height. Halves count too. The tree box is 4 × 3 × 2.5 = 30 m³.":"\u003cb>Volume.\u003c/b>\u003cspan>Do length × width × height. Halves count too. The tree box is 4 × 3 × 2.5 = 30 m³.\u003c/span>","Check every number.If one size is two times too big, the volume is two times too big.":"\u003cb>Check every number.\u003c/b>\u003cspan>If one size is two times too big, the volume is too.\u003c/span>"}}</script>
 <script src="/graphic-novels/_shared/gn-layer.js" defer></script>
 <!-- gn-layer:end -->
 </body>

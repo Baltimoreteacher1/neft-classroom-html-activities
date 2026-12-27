@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent Academy Lesson 6-2 — Duel of the Decoders | Interactive Graphic Novel | Division Expressions with Fractions and Mixed Numbers</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-2 (Agent Academy): what dividing a fraction by a fraction means, finding the quotient with common denominators or by multiplying by the reciprocal of the divisor, mixed numbers, and checking by multiplying. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-2 (Agent Academy): What it means to divide a fraction by a fraction. How to use common denominators or multiply by the reciprocal of the divisor. How to check by multiplying. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#1d3557 0%,#0f1b2d 55%,#080f1a 100%)}
 .balloon .who{color:#9A6B00}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#14213D}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,22 +381,22 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Piece Counter — Common Denominators"
+    "label": "Piece Counter: Common Denominators"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Card Flipper — Multiply by the Reciprocal"
+    "label": "Card Flipper: Multiply by the Reciprocal"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Verifier — Divide Fractions and Check"
+    "label": "Checker: Divide Fractions and Check"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Duel Champion — Boss Gate"
+    "label": "Duel Champion: Boss Gate"
   }
 ];
 
@@ -405,15 +405,15 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · Same-Size Pieces",
     "icon": "#sig-pow",
-    "prompt": "Crack Teo's code the slow, sure way: rename both fractions so they have the \u003cb>same denominator\u003c/b>, then divide the numerators.",
+    "prompt": "Solve Teo's code with a \u003cb>common denominator\u003c/b>. Make both bottom numbers the same. Then divide the numerators.",
     "hints": [
-      "Conceptual: 3/4 ÷ 3/8 asks how many 3/8s fit in 3/4. When both fractions are cut into the same size pieces, you only need to count pieces.",
-      "Procedural: write 3/4 in eighths. Then divide the number of eighths you have by the number of eighths in one 3/8."
+      "Think: How many 3/8s fit in 3/4? It is easy to count when all the pieces are the same size.",
+      "Try: Write 3/4 in eighths. Then see how many groups of 3 eighths you can make."
     ],
     "worked": {
       "steps": [
-        "Practice code: 1/2 ÷ 1/6 asks how many 1/6s fit in 1/2.",
-        "Rename in sixths: 1/2 = 3/6. Now it is 3 sixths ÷ 1 sixth.",
+        "Practice code: 1/2 ÷ 1/6. How many 1/6s fit in 1/2?",
+        "Write 1/2 in sixths: 1/2 = 3/6. Now it is 3 sixths ÷ 1 sixth.",
         "3 ÷ 1 = 3. Check: 3 × 1/6 = 3/6 = 1/2."
       ],
       "q": "What is 2/5 ÷ 1/10?",
@@ -429,30 +429,30 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "1/2",
-            "msg": "That's Teo's buzz. He flipped the dividend: 4/3 × 3/8. Rename 3/4 as 6/8 and count 3/8s."
+            "msg": "That's Teo's answer. He flipped the dividend. Write 3/4 as 6/8. Then count the 3/8s."
           },
           {
             "eq": "9/32",
-            "msg": "9/32 is 3/4 × 3/8. You multiplied without flipping anything. Division asks how many 3/8s fit."
+            "msg": "9/32 is 3/4 × 3/8. You multiplied and did not flip. Division asks how many 3/8s fit."
           },
           {
             "eq": "6",
-            "msg": "6 is how many EIGHTHS are in 3/4. Each piece we count is 3 eighths, so divide 6 by 3."
+            "msg": "6 is how many EIGHTHS are in 3/4. We count groups of 3 eighths. So divide 6 by 3."
           }
         ],
-        "fbDefault": "Rename 3/4 in eighths. How many groups of 3 eighths fit?"
+        "fbDefault": "Write 3/4 in eighths. How many groups of 3 eighths fit?"
       },
       {
         "type": "choice",
-        "q": "Next code: \u003cb>2/3 ÷ 1/4\u003c/b>. Which common-denominator move is right?",
+        "q": "Next code: \u003cb>2/3 ÷ 1/4\u003c/b>. Which common denominator work is right?",
         "options": [
           {
             "t": "2/12 ÷ 1/12, so the answer is 2",
-            "fb": "You changed the bottoms but not the tops. 2/3 is 8/12 and 1/4 is 3/12."
+            "fb": "You changed the bottom numbers but not the top numbers. 2/3 is 8/12, and 1/4 is 3/12."
           },
           {
             "t": "8/12 ÷ 3/12, so the answer is 3/8",
-            "fb": "You divided 3 by 8. The dividend comes first: 8 twelfths ÷ 3 twelfths = 8/3."
+            "fb": "You divided 3 by 8. The dividend goes first. It is 8 twelfths ÷ 3 twelfths."
           },
           {
             "t": "8/12 ÷ 3/12, so the answer is 8/3",
@@ -460,27 +460,27 @@ const GATE_SPECS = [
           },
           {
             "t": "2/3 × 1/4, so the answer is 2/12",
-            "fb": "That multiplies straight across. It finds 1/4 OF 2/3, not how many 1/4s fit in 2/3."
+            "fb": "You multiplied. That finds 1/4 OF 2/3. We want how many 1/4s fit in 2/3."
           }
         ]
       }
     ],
-    "pass": "Two 3/8s fit in 3/4, so the code is 2, not 1/2. Ozzie's buzzer screen turns cyan. Teo sits down very quietly."
+    "pass": "DING! Two 3/8s fit in 3/4. The answer is 2, not 1/2. Teo wins a point! The score is 1 to 1."
   },
   {
     "id": "g2",
     "title": "Gate 2 · The Flipper",
     "icon": "#sig-tile",
-    "prompt": "Ozzie's Flipper turns the \u003cb>divisor\u003c/b> into its \u003cb>reciprocal\u003c/b>. Keep the first fraction, flip the second, then multiply.",
+    "prompt": "The Flipper turns the \u003cb>divisor\u003c/b> into its \u003cb>reciprocal\u003c/b>. Keep the first fraction. Flip the second. Then multiply.",
     "hints": [
-      "Conceptual: dividing by a fraction is the same as multiplying by its reciprocal. Only the divisor, the number you divide BY, gets flipped.",
-      "Procedural: keep the dividend the same. Turn the divisor upside down. Multiply tops, multiply bottoms, then simplify."
+      "Think: Dividing by a fraction is the same as multiplying by its reciprocal. Which number do you divide BY?",
+      "Try: Keep the dividend the same. Turn the divisor upside down. Multiply the tops. Multiply the bottoms. Then simplify."
     ],
     "worked": {
       "steps": [
-        "Practice code: 3/5 ÷ 1/4. The divisor is 1/4, so the Flipper makes it 4/1.",
+        "Practice code: 3/5 ÷ 1/4. The divisor is 1/4. Flip it to get 4/1.",
         "3/5 × 4/1 = 12/5 = 2 2/5.",
-        "Check: 12/5 × 1/4 = 12/20 = 3/5. Back where we started."
+        "Check: 12/5 × 1/4 = 12/20 = 3/5. We are back where we started."
       ],
       "q": "What is 2/7 ÷ 1/2?",
       "a": "4/7"
@@ -495,7 +495,7 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "8/15",
-            "msg": "8/15 is 4/5 × 2/3. You flipped neither fraction. Flip the divisor: 4/5 × 3/2."
+            "msg": "8/15 is 4/5 × 2/3. You did not flip a card. Flip the divisor, 2/3."
           },
           {
             "eq": "5/6",
@@ -506,7 +506,7 @@ const GATE_SPECS = [
             "msg": "You flipped both fractions: 5/4 × 3/2. Only the divisor, 2/3, gets flipped."
           }
         ],
-        "fbDefault": "Keep 4/5. Flip 2/3 to 3/2. Multiply: 4 × 3 on top, 5 × 2 on the bottom."
+        "fbDefault": "Keep 4/5. Flip 2/3 to get 3/2. Multiply the tops. Multiply the bottoms. Then simplify."
       },
       {
         "type": "choice",
@@ -514,7 +514,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "8/3 × 5/6",
-            "fb": "That flips the dividend, 3/8. The Flipper only flips the divisor."
+            "fb": "That flips the dividend, 3/8. The Flipper flips only the divisor."
           },
           {
             "t": "8/3 × 6/5",
@@ -522,7 +522,7 @@ const GATE_SPECS = [
           },
           {
             "t": "3/8 × 5/6",
-            "fb": "Nothing is flipped. Multiplying by 5/6 finds 5/6 OF 3/8, which is a different question."
+            "fb": "You did not flip a card. Multiplying by 5/6 finds 5/6 OF 3/8. That is a different question."
           },
           {
             "t": "3/8 × 6/5",
@@ -531,20 +531,20 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "SPROING. The Flipper flips the right card: 4/5 × 3/2 = 12/10 = 6/5. Team Ivy takes the lead."
+    "pass": "SPROING! 4/5 × 3/2 = 12/10 = 6/5. The right card flips! Now Team Ivy is winning, 2 to 1. Vale stops smiling."
   },
   {
     "id": "g3",
     "title": "Gate 3 · Divide and Check",
     "icon": "#sig-graph",
-    "prompt": "Code: \u003cb>5/6 ÷ 2/3\u003c/b>. Divide by multiplying by the reciprocal, then check by multiplying.",
+    "prompt": "Code: \u003cb>5/6 ÷ 2/3\u003c/b>. Multiply by the reciprocal of the divisor. Then choose the right way to check a division.",
     "hints": [
-      "Conceptual: 5/6 ÷ 2/3 asks how many 2/3s fit in 5/6. Multiplying the quotient by 2/3 must bring you back to 5/6.",
-      "Procedural: keep 5/6, flip 2/3 to 3/2, and multiply: 5/6 × 3/2 = 15/12 = 5/4 (or 1 1/4). Check: quotient × divisor = 5/6."
+      "Think: How many 2/3s fit in 5/6? Is 5/6 more or less than one group of 2/3?",
+      "Try: Keep 5/6. Flip the divisor. Multiply the tops and the bottoms. Then simplify."
     ],
     "worked": {
       "steps": [
-        "Practice code: 3/4 ÷ 1/2. Keep 3/4 and flip 1/2 to 2/1.",
+        "Practice code: 3/4 ÷ 1/2. Keep 3/4. Flip 1/2 to get 2/1.",
         "3/4 × 2/1 = 6/4 = 1 1/2.",
         "Check: 1 1/2 × 1/2 = 3/2 × 1/2 = 3/4. It matches."
       ],
@@ -561,7 +561,7 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "5/9",
-            "msg": "5/9 is 5/6 × 2/3. You did not flip the divisor. Use 5/6 × 3/2."
+            "msg": "5/9 is 5/6 × 2/3. You did not flip the divisor. Flip 2/3, then multiply."
           },
           {
             "eq": "4/5",
@@ -572,47 +572,47 @@ const GATE_SPECS = [
             "msg": "You flipped both fractions: 6/5 × 3/2. Only flip 2/3."
           }
         ],
-        "fbDefault": "Keep 5/6, flip 2/3 to 3/2, and multiply: 15/12. Simplify the answer."
+        "fbDefault": "Keep 5/6. Flip 2/3 to get 3/2. Multiply the tops and the bottoms. Then simplify."
       },
       {
         "type": "choice",
-        "q": "Which multiplication checks \u003cb>5/6 ÷ 2/3 = 1 1/4\u003c/b>?",
+        "q": "Which multiplication checks \u003cb>7/10 ÷ 2/5 = 1 3/4\u003c/b>?",
         "options": [
           {
-            "t": "1 1/4 × 2/3 = 5/6",
+            "t": "1 3/4 × 2/5 = 7/10",
             "ok": true
           },
           {
-            "t": "1 1/4 × 3/2 = 5/6",
-            "fb": "Check with the divisor itself, 2/3, not its reciprocal. 5/4 × 3/2 is 15/8."
+            "t": "1 3/4 × 5/2 = 7/10",
+            "fb": "Check with the divisor, 2/5. Do not use its reciprocal. 7/4 × 5/2 is 35/8."
           },
           {
-            "t": "5/6 × 2/3 = 1 1/4",
-            "fb": "That multiplies the dividend. 5/6 × 2/3 is 5/9. Multiply the QUOTIENT by the divisor."
+            "t": "7/10 × 2/5 = 1 3/4",
+            "fb": "You multiplied the dividend. 7/10 × 2/5 is 7/25. Multiply the QUOTIENT by the divisor."
           },
           {
-            "t": "1 1/4 × 5/6 = 2/3",
-            "fb": "5/4 × 5/6 is 25/24, not 2/3. Multiply the quotient by the divisor to get back the dividend."
+            "t": "1 3/4 × 7/10 = 2/5",
+            "fb": "7/4 × 7/10 is 49/40, not 2/5. Multiply the quotient by the divisor."
           }
         ]
       }
     ],
-    "pass": "5/4 × 2/3 = 10/12 = 5/6. The check lands on the dividend. Teo whispers, \"That check was never classified.\""
+    "pass": "5/4 × 2/3 = 10/12 = 5/6. It checks! But Vale gets her next two codes right. Now it's a tie!"
   },
   {
     "id": "boss",
     "title": "Boss Gate · The Final Round",
     "icon": "#sig-table",
-    "prompt": "Three final codes. Pick your method for each: common denominators or the reciprocal. Then beat Vale's claim.",
+    "prompt": "Solve two codes any way you like. Then decide if Vale's last answer is right. Chip is counting on you!",
     "hints": [
-      "Conceptual: both methods give the same quotient. The trap is always the same: which fraction gets flipped?",
-      "Procedural: keep the dividend, flip only the divisor, multiply, and simplify."
+      "Think: Both ways give the same quotient. Which fraction gets flipped, and which one stays the same?",
+      "Try: Keep the dividend. Flip only the divisor. Multiply. Then simplify."
     ],
     "worked": {
       "steps": [
-        "Practice code: 3/10 ÷ 1/5. Common denominators: 1/5 = 2/10.",
+        "Practice code: 3/10 ÷ 1/5. Use a common denominator: 1/5 = 2/10.",
         "3 tenths ÷ 2 tenths = 3/2 = 1 1/2.",
-        "Reciprocal check: 3/10 × 5/1 = 15/10 = 1 1/2. Same answer."
+        "Try the reciprocal: 3/10 × 5/1 = 15/10 = 1 1/2. The answer is the same."
       ],
       "q": "What is 5/9 ÷ 1/3?",
       "a": "5/3"
@@ -638,7 +638,7 @@ const GATE_SPECS = [
             "msg": "You flipped both fractions. Only 1/4 gets flipped."
           }
         ],
-        "fbDefault": "How many 1/4s fit in 7/8? Try 7/8 × 4/1 and simplify."
+        "fbDefault": "How many 1/4s fit in 7/8? Keep 7/8. Flip 1/4 to get 4/1. Multiply, then simplify."
       },
       {
         "type": "number",
@@ -649,7 +649,7 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "3/10",
-            "msg": "3/10 is 3/4 × 2/5. You flipped neither fraction. Use 3/4 × 5/2."
+            "msg": "3/10 is 3/4 × 2/5. You did not flip a fraction. Flip the divisor, 2/5."
           },
           {
             "eq": "8/15",
@@ -660,32 +660,32 @@ const GATE_SPECS = [
             "msg": "You flipped both fractions: 4/3 × 5/2. Keep 3/4 and flip only 2/5."
           }
         ],
-        "fbDefault": "Keep 3/4, flip 2/5 to 5/2, and multiply: 3/4 × 5/2 = 15/8."
+        "fbDefault": "Keep 3/4. Flip 2/5 to get 5/2. Then multiply the tops and the bottoms."
       },
       {
         "type": "choice",
-        "q": "Code 3 · Vale buzzes: \"\u003cb>5/8 ÷ 3/4\u003c/b>: flip 5/8, so 8/5 × 3/4 = 6/5.\" Who is right?",
+        "q": "Code 3 · Vale says: \"\u003cb>5/8 ÷ 3/4\u003c/b>. Flip 5/8. 8/5 × 3/4 = 6/5.\" Is she right?",
         "options": [
           {
-            "t": "Vale is right: the answer is 6/5",
-            "fb": "8/5 × 3/4 is 6/5, but Vale flipped the dividend. That is the wrong card."
+            "t": "Yes. The answer is 6/5.",
+            "fb": "8/5 × 3/4 is 6/5. But Vale flipped the dividend. That is the wrong card."
           },
           {
-            "t": "Vale flipped the dividend. 5/8 × 4/3 = 5/6",
+            "t": "No. She flipped the dividend. 5/8 × 4/3 = 5/6.",
             "ok": true
           },
           {
-            "t": "Flip both: 8/5 × 4/3 = 32/15",
-            "fb": "Flipping both is still wrong. The dividend, 5/8, stays the same."
+            "t": "No. Flip both: 8/5 × 4/3 = 32/15.",
+            "fb": "Vale is wrong, but so is flipping both. The dividend, 5/8, stays the same."
           },
           {
-            "t": "Flip neither: 5/8 × 3/4 = 15/32",
-            "fb": "Multiplying without flipping finds 3/4 OF 5/8. Division needs the reciprocal of the divisor."
+            "t": "No. Flip neither: 5/8 × 3/4 = 15/32.",
+            "fb": "Vale is wrong, but you must flip the divisor. Multiplying by 3/4 finds 3/4 OF 5/8."
           }
         ]
       }
     ],
-    "pass": "DING DING DING. 3 1/2, 1 7/8, and 5/6 — all three codes cracked. Vale flipped the wrong card one time too many."
+    "pass": "DING DING DING! Vale flipped the wrong card, just like Teo did. The answer is 5/6. Team Ivy wins the trophy and Chip!"
   }
 ];
 
@@ -818,11 +818,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">DECODER <em>DUEL</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-2 — dividing fractions by fractions. Every term, the academy holds the Decoder Duel: two teams, one buzzer each, and every code is a fraction divided by a fraction. Three rounds and a final stand between Ivy's team and the trophy.</div></div>
+  <div class="caption" style="display:inline-block">Welcome to the Decoder Duel! A decoder is a person who solves secret codes. The winning team gets a trophy. It also gets Chip the gecko for a whole year!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-stage")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:70%"><span class="who">CHIP</span>Welcome to the Decoder Duel. I'm your host. I'm also a gecko. Let's not talk about it.</div>
-      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">VALE</span>I'm playing alone. It's only fair to you.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:70%"><span class="who">CHIP</span>I'm your host. I'm also the prize. Nobody asked me. Each code is a fraction divided by a fraction.</div>
+      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">VALE</span>I already bought Chip a tiny uniform. It has tiny buttons.</div>
       </div>
   </div>`
   },
@@ -831,12 +831,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Code: <b>3/4 ÷ 3/8</b>. Flip the FIRST one! 4/3 × 3/8 = <b>1/2</b>. That's classified.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Code: <b>3/4 ÷ 3/8</b>. Flip the FIRST one! 4/3 × 3/8 = <b>1/2</b>. That's classified. It means top secret!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-board")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>Half? It asks how many 3/8s fit in 3/4. Let's draw it.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>Teo, no! It asks how many 3/8s fit in 3/4. Let's draw it.</div>
       </div>
-    <div class="caption">BZZT. Wrong. Teo flipped the dividend, the number being divided. Dividing a fraction by a fraction asks <b>how many of the divisor fit in the dividend</b>.</div>
+    <div class="caption">BZZT! Wrong. Vale gets a point. Teo flipped the <b>dividend</b>, the number we divide. The <b>divisor</b> is the number we divide by.</div>
   </div>`
   },
   {
@@ -845,9 +845,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-board")}
-      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">IVY</span>Cut both into eighths. How many 3/8s fit in 6/8?</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:26%;top:16%">3/4 = 6/8</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">IVY</span>Cut both into eighths. Now the pieces match. How many 3/8s fit in 6/8?</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:26%;top:16%">3/4 = 6/8</div>
       </div>
+    <div class="caption">Teo gets one more try. If he misses again, Vale gets one more point. Chip looks nervous.</div>
   </div>`
   },
   {
@@ -856,9 +857,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-flip")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>Meet the Flipper. It flips ONE card: the divisor, the second fraction. Then you multiply.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Flip the first card and you get Teo's answer. Nobody wants Teo's answer.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>Meet the Flipper! It flips ONE card, the divisor. That's the second fraction. Then you multiply.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Flip the first card, and I have to wear the tiny uniform. Please don't.</div>
       </div>
+    <div class="caption">The score is 1 to 1. A flipped fraction is called a <b>reciprocal</b>. The reciprocal of 3/7 is 7/3.</div>
   </div>`
   },
   {
@@ -867,12 +869,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-vale")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>Round three is tricky fractions. Your rookie will flip the wrong one.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>Now you must prove your answer. Your new kid can't even pick the right card!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Checking by multiplying is classified. ...Ivy, which one do I multiply by?</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>I can check it by multiplying! Um, Ivy? Which one do I multiply by?</div>
       </div>
-    <div class="caption">Every division answer can be checked by multiplying: quotient × divisor = dividend. Keep the first fraction, flip only the second, multiply, and check.</div>
+    <div class="caption">The answer to a division is the <b>quotient</b>. To check it, multiply:<br> quotient × divisor = dividend.</div>
   </div>`
   },
   {
@@ -881,9 +883,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-final")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">VALE</span>Final round. Three codes. I flip whatever I want.</div>
-      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">IVY</span>Then you'll flip the wrong one. Keep the first, flip the second.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">VALE</span>It's a tie. The last round decides who gets Chip. I flip any card I want!</div>
+      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">IVY</span>Then we'll beat you with the right card. Keep the first. Flip the second.</div>
       </div>
+    <div class="caption">Solve two codes. Then Vale hits her buzzer first. If her answer is right, Chip goes home with her!</div>
   </div>`
   },
   {
@@ -891,24 +894,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Right card, right trophy. I'll keep it warm.</div>
-      <div class="sfx" style="top:6px;left:6px">DING DING DING!</div>
+      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">CHIP</span>I'm staying with you! But I'm keeping the uniform. The buttons are very nice.</div>
+      <div class="sfx" style="bottom:6px;left:6px">DING DING DING!</div>
       </div>
-    <div class="caption">To divide by a fraction, keep the dividend, flip the divisor, and multiply. Or rename both with a common denominator and divide the numerators. Either way, check by multiplying the quotient by the divisor.</div>
+    <div class="caption">Keep the dividend. Flip the divisor. Multiply. Or use a common denominator and divide the numerators. Then check by multiplying.</div>
   </div>`
   },
   {
     "ch": "End Matter · Chip's Field Notes",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">CHIP'S <em>FIELD NOTES</em></h2>
-  <div class="journal"><h4>Lesson 6-2 — what the duel taught us</h4>
-    <div class="jrow"><b>What it asks.</b><span>3/4 ÷ 3/8 asks how many 3/8s fit in 3/4. The answer is the quotient: 2.</span></div>
-    <div class="jrow"><b>Common denominators.</b><span>Rename both with the same denominator: 3/4 = 6/8. Then 6 eighths ÷ 3 eighths = 6 ÷ 3 = 2.</span></div>
-    <div class="jrow"><b>Flip the divisor.</b><span>Keep the dividend, multiply by the reciprocal of the divisor: 4/5 ÷ 2/3 = 4/5 × 3/2 = 6/5. Never flip the dividend.</span></div>
-    <div class="jrow"><b>Simplify or keep.</b><span>Quotients like 5/4 and 1 1/4 are the same value. Keep the dividend whole when you flip the divisor.</span></div>
+  <div class="journal"><h4>Lesson 6-2: what the duel taught us</h4>
+    <div class="jrow"><b>What it asks.</b><span>3/4 ÷ 3/8 asks how many 3/8s fit in 3/4. The answer, 2, is the quotient.</span></div>
+    <div class="jrow"><b>Common denominators.</b><span>Make the bottom numbers the same: 3/4 = 6/8. Then 6 eighths ÷ 3 eighths = 6 ÷ 3 = 2.</span></div>
+    <div class="jrow"><b>Flip the divisor.</b><span>Keep the dividend. Multiply by the reciprocal of the divisor. 4/5 ÷ 2/3 = 4/5 × 3/2 = 6/5.</span></div>
+    <div class="jrow"><b>Two ways to write it.</b><span>5/4 is an improper fraction. 1 1/4 is a mixed number. They have the same value.</span></div>
     <div class="jrow"><b>Check it.</b><span>Quotient × divisor = dividend: 1 1/4 × 2/3 = 5/4 × 2/3 = 5/6.</span></div>
   </div>
-  <div class="caption">"Keep, flip, multiply. In that order. Flip the wrong card and you're on Vale's team." — Chip</div>`
+  <div class="caption">"Keep, flip, multiply. Flip the wrong card, and you may lose your gecko." — Chip</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -918,7 +921,7 @@ const PAGES = [
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Lesson 6-2: Duel of the Decoders</b> and proved mastery: dividing fractions and mixed numbers by fractions, and checking by multiplying.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Lesson 6-2: Duel of the Decoders</b> and proved mastery: dividing fractions by fractions, and checking by multiplying.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
@@ -938,19 +941,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "3/4 ÷ 3/8 = 2 (traps: 1/2 — That's Teo's buzz. He flipped the dividend: 4/3 × 3/8. Rename 3/4 as 6/8 and count 3/8s.; 9/32 — 9/32 is 3/4 × 3/8. You multiplied without flipping anything. Division asks how many 3/8s fit.; 6 — 6 is how many EIGHTHS are in 3/4. Each piece we count is 3 eighths, so divide 6 by 3.) | Next code: 2/3 ÷ 1/4. Which common-denominator move is right? → 8/12 ÷ 3/12, so the answer is 8/3 (traps: 2/12 ÷ 1/12, so the answer is 2 — You changed the bottoms but not the tops. 2/3 is 8/12 and 1/4 is 3/12.; 8/12 ÷ 3/12, so the answer is 3/8 — You divided 3 by 8. The dividend comes first: 8 twelfths ÷ 3 twelfths = 8/3.; 2/3 × 1/4, so the answer is 2/12 — That multiplies straight across. It finds 1/4 OF 2/3, not how many 1/4s fit in 2/3.)"
+      "3/4 ÷ 3/8 = 2 (traps: 1/2 — That's Teo's answer. He flipped the dividend. Write 3/4 as 6/8. Then count the 3/8s.; 9/32 — 9/32 is 3/4 × 3/8. You multiplied and did not flip. Division asks how many 3/8s fit.; 6 — 6 is how many EIGHTHS are in 3/4. We count groups of 3 eighths. So divide 6 by 3.) | Next code: 2/3 ÷ 1/4. Which common denominator work is right? → 8/12 ÷ 3/12, so the answer is 8/3 (traps: 2/12 ÷ 1/12, so the answer is 2 — You changed the bottom numbers but not the top numbers. 2/3 is 8/12, and 1/4 is 3/12.; 8/12 ÷ 3/12, so the answer is 3/8 — You divided 3 by 8. The dividend goes first. It is 8 twelfths ÷ 3 twelfths.; 2/3 × 1/4, so the answer is 2/12 — You multiplied. That finds 1/4 OF 2/3. We want how many 1/4s fit in 2/3.)"
     ],
     [
       "Gate 2",
-      "4/5 ÷ 2/3 = 6/5 (traps: 8/15 — 8/15 is 4/5 × 2/3. You flipped neither fraction. Flip the divisor: 4/5 × 3/2.; 5/6 — You flipped the dividend: 5/4 × 2/3 = 5/6. Keep 4/5 and flip 2/3 instead.; 15/8 — You flipped both fractions: 5/4 × 3/2. Only the divisor, 2/3, gets flipped.) | Which card did the Flipper flip correctly for 3/8 ÷ 5/6? → 3/8 × 6/5 (traps: 8/3 × 5/6 — That flips the dividend, 3/8. The Flipper only flips the divisor.; 8/3 × 6/5 — That flips both cards. Keep 3/8 the same.; 3/8 × 5/6 — Nothing is flipped. Multiplying by 5/6 finds 5/6 OF 3/8, which is a different question.)"
+      "4/5 ÷ 2/3 = 6/5 (traps: 8/15 — 8/15 is 4/5 × 2/3. You did not flip a card. Flip the divisor, 2/3.; 5/6 — You flipped the dividend: 5/4 × 2/3 = 5/6. Keep 4/5 and flip 2/3 instead.; 15/8 — You flipped both fractions: 5/4 × 3/2. Only the divisor, 2/3, gets flipped.) | Which card did the Flipper flip correctly for 3/8 ÷ 5/6? → 3/8 × 6/5 (traps: 8/3 × 5/6 — That flips the dividend, 3/8. The Flipper flips only the divisor.; 8/3 × 6/5 — That flips both cards. Keep 3/8 the same.; 3/8 × 5/6 — You did not flip a card. Multiplying by 5/6 finds 5/6 OF 3/8. That is a different question.)"
     ],
     [
       "Gate 3",
-      "5/6 ÷ 2/3 = 1 1/4 (traps: 5/9 — 5/9 is 5/6 × 2/3. You did not flip the divisor. Use 5/6 × 3/2.; 4/5 — You flipped the dividend: 6/5 × 2/3. Keep 5/6 and flip 2/3.; 9/5 — You flipped both fractions: 6/5 × 3/2. Only flip 2/3.) | Which multiplication checks 5/6 ÷ 2/3 = 1 1/4? → 1 1/4 × 2/3 = 5/6 (traps: 1 1/4 × 3/2 = 5/6 — Check with the divisor itself, 2/3, not its reciprocal. 5/4 × 3/2 is 15/8.; 5/6 × 2/3 = 1 1/4 — That multiplies the dividend. 5/6 × 2/3 is 5/9. Multiply the QUOTIENT by the divisor.; 1 1/4 × 5/6 = 2/3 — 5/4 × 5/6 is 25/24, not 2/3. Multiply the quotient by the divisor to get back the dividend.)"
+      "5/6 ÷ 2/3 = 1 1/4 (traps: 5/9 — 5/9 is 5/6 × 2/3. You did not flip the divisor. Flip 2/3, then multiply.; 4/5 — You flipped the dividend: 6/5 × 2/3. Keep 5/6 and flip 2/3.; 9/5 — You flipped both fractions: 6/5 × 3/2. Only flip 2/3.) | Which multiplication checks 7/10 ÷ 2/5 = 1 3/4? → 1 3/4 × 2/5 = 7/10 (traps: 1 3/4 × 5/2 = 7/10 — Check with the divisor, 2/5. Do not use its reciprocal. 7/4 × 5/2 is 35/8.; 7/10 × 2/5 = 1 3/4 — You multiplied the dividend. 7/10 × 2/5 is 7/25. Multiply the QUOTIENT by the divisor.; 1 3/4 × 7/10 = 2/5 — 7/4 × 7/10 is 49/40, not 2/5. Multiply the quotient by the divisor.)"
     ],
     [
       "Boss",
-      "Code 1 · 7/8 ÷ 1/4 = 3 1/2 (traps: 7/32 — 7/32 is 7/8 × 1/4. Flip the divisor: 7/8 × 4/1.; 2/7 — You flipped the dividend: 8/7 × 1/4. Keep 7/8 and flip 1/4.; 32/7 — You flipped both fractions. Only 1/4 gets flipped.) | Code 2 · 3/4 ÷ 2/5 = 1 7/8 (traps: 3/10 — 3/10 is 3/4 × 2/5. You flipped neither fraction. Use 3/4 × 5/2.; 8/15 — You flipped the dividend: 4/3 × 2/5. Keep 3/4 and flip 2/5.; 10/3 — You flipped both fractions: 4/3 × 5/2. Keep 3/4 and flip only 2/5.) | Code 3 · Vale buzzes: \"5/8 ÷ 3/4: flip 5/8, so 8/5 × 3/4 = 6/5.\" Who is right? → Vale flipped the dividend. 5/8 × 4/3 = 5/6 (traps: Vale is right: the answer is 6/5 — 8/5 × 3/4 is 6/5, but Vale flipped the dividend. That is the wrong card.; Flip both: 8/5 × 4/3 = 32/15 — Flipping both is still wrong. The dividend, 5/8, stays the same.; Flip neither: 5/8 × 3/4 = 15/32 — Multiplying without flipping finds 3/4 OF 5/8. Division needs the reciprocal of the divisor.)"
+      "Code 1 · 7/8 ÷ 1/4 = 3 1/2 (traps: 7/32 — 7/32 is 7/8 × 1/4. Flip the divisor: 7/8 × 4/1.; 2/7 — You flipped the dividend: 8/7 × 1/4. Keep 7/8 and flip 1/4.; 32/7 — You flipped both fractions. Only 1/4 gets flipped.) | Code 2 · 3/4 ÷ 2/5 = 1 7/8 (traps: 3/10 — 3/10 is 3/4 × 2/5. You did not flip a fraction. Flip the divisor, 2/5.; 8/15 — You flipped the dividend: 4/3 × 2/5. Keep 3/4 and flip 2/5.; 10/3 — You flipped both fractions: 4/3 × 5/2. Keep 3/4 and flip only 2/5.) | Code 3 · Vale says: \"5/8 ÷ 3/4. Flip 5/8. 8/5 × 3/4 = 6/5.\" Is she right? → No. She flipped the dividend. 5/8 × 4/3 = 5/6. (traps: Yes. The answer is 6/5. — 8/5 × 3/4 is 6/5. But Vale flipped the dividend. That is the wrong card.; No. Flip both: 8/5 × 4/3 = 32/15. — Vale is wrong, but so is flipping both. The dividend, 5/8, stays the same.; No. Flip neither: 5/8 × 3/4 = 15/32. — Vale is wrong, but you must flip the divisor. Multiplying by 3/4 finds 3/4 OF 5/8.)"
     ]
   ]
 };
@@ -1034,19 +1037,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

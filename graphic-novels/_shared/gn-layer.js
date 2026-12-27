@@ -515,6 +515,13 @@
       Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
       Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
     const area = (r) => Math.max(1, r.width * r.height);
+    // A sign marked .gn-key holds words or numbers the reader needs: measure its lettering, not its wide box.
+    const keySigns = (panel) =>
+      [...panel.querySelectorAll(".gn-sign.gn-key")].map((sign) => {
+        const range = doc.createRange();
+        range.selectNodeContents(sign);
+        return range.getBoundingClientRect();
+      });
     function fitPanel(panel) {
       panel.classList.remove("gn-stack");
       const balloons = [...panel.querySelectorAll(":scope > .balloon")];
@@ -547,7 +554,8 @@
         rects.some((r, i) => rects.slice(i + 1).some((o) => overlap(r, o) > 16)) ||
         rects.some((r) =>
           art.some((a) => a.r.width && overlap(r, a.r) / area(a.r) > (a.t === "text" ? 0.3 : 0.14)),
-        );
+        ) ||
+        rects.some((r) => keySigns(panel).some((k) => overlap(r, k) / area(k) > 0.05));
       if (bad) panel.classList.add("gn-stack");
     }
     // A page taller than the book scrolls inside it; say so, or its lower panels are never found.

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Screamline Park Lesson 8-7 — The Park Report | Interactive Graphic Novel | Equations and Inequalities Problem Solving</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 8-7 (Screamline Park): how to choose an equation for one exact value or an inequality for a range of values, solve the model, and check that the answer makes sense. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 8-7 (Screamline Park): how to choose an equation or an inequality, solve it, and check the answer. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#273b63 0%,#152036 55%,#0b1220 100%)}
 .balloon .who{color:#A3480F}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#ffffff}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -391,7 +391,7 @@ const BADGES = [
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Fact Checker — Reasonableness"
+    "label": "Fact Checker — Does It Make Sense?"
   },
   {
     "id": "boss",
@@ -405,10 +405,10 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · Choose the Model",
     "icon": "#sig-pow",
-    "prompt": "Each incident needs the right model. Look for the key words: \u003cb>exactly, is, in all\u003c/b> mean one value. \u003cb>At least, no more than, fewer than\u003c/b> mean a range.",
+    "prompt": "Each story needs the right model. Look for key words. \u003cb>Exactly, is, in all\u003c/b> mean one number. \u003cb>At least, no more than, fewer than\u003c/b> mean many numbers can work.",
     "hints": [
-      "Conceptual: an equation says two sides are the same, so it has one answer. An inequality shows a constraint, so many values can work.",
-      "Procedural: find the key words in the clue. Then decide the operation: same amount from each group is multiplication, more added on is addition."
+      "Think: in these stories, an equation has one answer. An inequality shows a constraint, so many numbers can work.",
+      "Try: find the key words in the clue. Then pick the operation. Equal groups means multiply. More people joining means add."
     ],
     "worked": {
       "steps": [
@@ -444,7 +444,7 @@ const GATE_SPECS = [
       },
       {
         "type": "choice",
-        "q": "The Splash Boat holds \u003cb>no more than 12\u003c/b> riders. 5 are seated. Which model shows how many more riders, r, can board?",
+        "q": "The Splash Boat holds \u003cb>no more than 12\u003c/b> riders. 5 already have tickets. Which model shows how many more riders, r, can get on?",
         "options": [
           {
             "t": "r + 5 ≤ 12",
@@ -452,7 +452,7 @@ const GATE_SPECS = [
           },
           {
             "t": "r + 5 = 12",
-            "fb": "= says exactly 7 more MUST board. \"No more than\" also allows fewer, so it is a range."
+            "fb": "= means the boat must be full. \"No more than\" lets fewer people ride too, so many numbers work."
           },
           {
             "t": "r + 5 ≥ 12",
@@ -460,7 +460,7 @@ const GATE_SPECS = [
           },
           {
             "t": "5r ≤ 12",
-            "fb": "5r means 5 groups of r. The 5 seated riders are added to the new riders, not multiplied."
+            "fb": "5r means 5 groups of r. Add the 5 riders with tickets to the new riders. Do not multiply."
           }
         ]
       },
@@ -487,16 +487,16 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "Odalys sorts the clues: \"exactly\" goes to equations, limits go to inequalities. Rafi: \"So it IS ≤. Good. The boat stays afloat.\""
+    "pass": "\"Exactly\" needs an equation. A limit needs an inequality. Rafi picks ≤, and the boat does not sink. But who is crying at the money window?"
   },
   {
     "id": "g2",
     "title": "Gate 2 · Solve the Models",
     "icon": "#sig-tile",
-    "prompt": "Solve each model from the report. Use the inverse operation on both sides.",
+    "prompt": "Solve each model for the paper. Use the inverse operation on both sides.",
     "hints": [
-      "Conceptual: equations and inequalities are solved the same way. Undo the operation on both sides to get the variable alone.",
-      "Procedural: the inverse of × is ÷, the inverse of ÷ is ×, and the inverse of + is −. Do the same step to both sides."
+      "Think: solve equations and these inequalities the same way. Undo the operation on both sides to get the variable alone.",
+      "Try: multiplying and dividing undo each other. Adding and subtracting undo each other. Do the same step to both sides."
     ],
     "worked": {
       "steps": [
@@ -529,7 +529,7 @@ const GATE_SPECS = [
       {
         "type": "number",
         "label": "Splash Boat · r + 5 ≤ 12, so r ≤",
-        "aria": "the most riders who can still board",
+        "aria": "the most riders who can still get on",
         "answer": "7",
         "calc": "12 - 5",
         "fb": [
@@ -542,7 +542,7 @@ const GATE_SPECS = [
       },
       {
         "type": "number",
-        "label": "Refunds · m ÷ 4 = 15, so m = $",
+        "label": "Money back (refunds) · m ÷ 4 = 15, so m = $",
         "aria": "total refund money in dollars",
         "answer": "60",
         "calc": "15 * 4",
@@ -559,22 +559,22 @@ const GATE_SPECS = [
         "fbDefault": "Multiply both sides of m ÷ 4 = 15 by 4."
       }
     ],
-    "pass": "8 cakes per stand, up to 7 more riders, and $60 in refunds. Mr. Krank whispers, \"Sixty dollars...\""
+    "pass": "8 cakes from each stand. Up to 7 more riders. $60 given back. \"Sixty dollars!\" cries Mr. Krank. Odalys has her numbers. But do they make sense?"
   },
   {
     "id": "g3",
     "title": "Gate 3 · Does It Make Sense?",
     "icon": "#sig-graph",
-    "prompt": "A good report explains what each answer means and checks that it is reasonable.",
+    "prompt": "A good reporter says what each answer means. Then she checks that it makes sense. An answer that makes sense is \u003cb>reasonable\u003c/b>.",
     "hints": [
-      "Conceptual: an equation answer is one value. An inequality answer is a range. The words in the report must match the model.",
-      "Procedural: put the answer back into the story. Does it fit the numbers? Is it a sensible size?"
+      "Think: in these stories, an equation answer is one number. An inequality answer is many numbers. The words must match the model.",
+      "Try: put the answer back into the story. Does it fit the numbers? Is it much too big or too small?"
     ],
     "worked": {
       "steps": [
         "Practice: 48 interns split into 6 equal teams. 6t = 48, so t = 8.",
         "Check: 6 teams of 8 is 48. That matches the story.",
-        "8 interns on a team is a sensible size, so the answer is reasonable."
+        "8 interns on a team makes sense, so the answer is reasonable."
       ],
       "q": "Hana solves 3b = 27 and gets b = 81. Is that reasonable?",
       "a": "No. 3 × 81 = 243, not 27. b = 9."
@@ -585,16 +585,16 @@ const GATE_SPECS = [
         "q": "The Splash Boat answer is \u003cb>r ≤ 7\u003c/b>. Which sentence belongs in the report?",
         "options": [
           {
-            "t": "Exactly 7 more riders must board.",
-            "fb": "That reads it like an equation. r ≤ 7 is a range, so fewer riders are fine too."
+            "t": "Exactly 7 more riders must get on.",
+            "fb": "That sentence is for an equation. r ≤ 7 lets fewer than 7 riders get on too."
           },
           {
-            "t": "Up to 7 more riders can board: 7, 6, 5 and so on, down to 0.",
+            "t": "Up to 7 more riders can get on: 7, 6, 5 and so on, down to 0.",
             "ok": true
           },
           {
-            "t": "At least 7 more riders must board.",
-            "fb": "\"At least\" is ≥. That flips the rule: 8 more riders would make 13 in the boat."
+            "t": "At least 7 more riders must get on.",
+            "fb": "\"At least\" is ≥, the wrong direction. With 8 more riders, 8 + 5 = 13. That is too many."
           }
         ]
       },
@@ -617,16 +617,16 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "Gus re-solves: 65 ÷ 5 = 13 balloons per bunch. \"I knew 325 felt like a lot.\""
+    "pass": "65 ÷ 5 = 13 balloons in each bunch. \"325 did feel like a lot,\" says Gus. Odalys stops the mistake before it prints. The paper is still alive!"
   },
   {
     "id": "boss",
-    "title": "Boss Gate · Krank's Desk",
+    "title": "Boss Gate · The Last Two Stories",
     "icon": "#sig-table",
-    "prompt": "File the last two incidents. Choose the model, solve it, and solve the mascot-head equation.",
+    "prompt": "Finish the last two stories. Pick the Ferris wheel model and solve it. Then find the weight of one mascot head.",
     "hints": [
-      "Conceptual: \"at least\" is a constraint, so it needs an inequality. \"Exactly\" is one value, so it needs an equation.",
-      "Procedural: write the model with a variable, then undo the operation on both sides."
+      "Think: does the clue give one exact number or a limit? That tells you which model to use.",
+      "Try: write the model with a variable. Then undo the operation on both sides."
     ],
     "worked": {
       "steps": [
@@ -644,7 +644,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "x + 18 = 30",
-            "fb": "= means exactly 12 more. \"At least\" lets more riders get on too, so it is a range."
+            "fb": "= means one exact number. \"At least\" lets more riders get on too, so many numbers work."
           },
           {
             "t": "x + 18 ≤ 30",
@@ -662,7 +662,7 @@ const GATE_SPECS = [
       },
       {
         "type": "number",
-        "label": "Ferris wheel · x + 18 ≥ 30, so x ≥",
+        "label": "Ferris wheel · Solve your model. At least how many more riders?",
         "aria": "the fewest more riders the Ferris wheel needs",
         "answer": "12",
         "calc": "30 - 18",
@@ -693,7 +693,7 @@ const GATE_SPECS = [
         "fbDefault": "Divide both sides of 2w = 9 by 2."
       }
     ],
-    "pass": "Mr. Krank reads every line. \"Equations where it's exact. Inequalities where it's a limit. Print it.\""
+    "pass": "Mr. Krank reads every line. \"It is all correct. Print it.\" Then he looks at his shoes. \"The other mascot head was mine. Long ago.\""
   }
 ];
 
@@ -826,27 +826,27 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">THE PARK <em>REPORT</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 8-7 — choosing an equation or an inequality to solve real problems. Odalys writes the Screamline Park News. Today she must file the incident report. Three gates and a boss stand between her and the front page.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 8-7: equation or inequality? Odalys writes the Park News. Strange things happened in the park today. Everyone wants to know why.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-news")}
       <div class="caption loc">Park News trailer</div>
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>Today's incident report. Every incident gets a math <b>model</b>. No guessing. Rules are rules.</div>
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">ODALYS</span>Equation or inequality? A good reporter asks first.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>Most of these incidents are about me. I'm famous.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>Your last paper had a wrong number. One more mistake, and I close the Park News for good.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">ODALYS</span>Then every story gets a math <b>model</b>. That's an equation or an inequality.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>Most of these stories are about me. I'm famous.</div>
       </div>
   </div>`
   },
   {
-    "ch": "Chapter 1 · The Funnel Cake Incident",
+    "ch": "Chapter 1 · The Missing Funnel Cakes",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-stands")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>Bandit hit 3 stands. Same number from each. 24 funnel cakes, exactly!</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>Bandit robbed 3 stands! He took the same number from each. It was exactly 24 funnel cakes!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-desk")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ODALYS</span>"Exactly 24" is one total. But other clues say "no more than." Those can't use the same model.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ODALYS</span>"Exactly 24" is one number. But other clues say "no more than." Those need a different model.</div>
       </div>
-    <div class="caption">Some clues give ONE exact value: use an <b>equation</b> (=). Others give a limit, a <b>constraint</b> with a range of values: use an <b>inequality</b> (<, >, ≤, ≥).</div>
+    <div class="caption">One exact number? Use an <b>equation</b> (=). A limit, like "no more than"? A limit is a <b>constraint</b>. Many numbers can work, so use an <b>inequality</b> (<, >, ≤, ≥).</div>
   </div>`
   },
   {
@@ -855,19 +855,19 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-boat")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">HANA</span>Splash Boat: <b>no more than 12</b> riders. 5 are seated. Stop!</div>
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>So how many more can get on? Is that = or ≤?</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">HANA</span>Stop! The Splash Boat holds <b>no more than 12</b> riders. 5 already have tickets.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>So how many more can ride? Is it = or ≤? Pick wrong, and we sink.</div>
       </div>
   </div>`
   },
   {
-    "ch": "Chapter 2 · The Refund Window",
+    "ch": "Chapter 2 · The Money Window",
     "gate": "g2",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-refund")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>I split the refund money equally among 4 families. Each got $15. My poor heart.</div>
-      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">HANA</span>That's m ÷ 4 = 15. Time to solve every model.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>I had to give money back to 4 families. I split it equally. Each got $15. My poor heart.</div>
+      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">HANA</span>Call all the money m. Then m ÷ 4 = 15. Let's solve every model.</div>
       </div>
   </div>`
   },
@@ -877,22 +877,22 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-desk")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ODALYS</span>A report can't just have numbers. Every answer has to make sense in the story.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ODALYS</span>Last time, I printed a number that made no sense. This time, I check every answer.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-stands")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>I solved one too! I got 325 balloons per bunch. Is that a lot?</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>I solved one too! I got 325 balloons in each bunch. Is that a lot?</div>
       </div>
   </div>`
   },
   {
-    "ch": "Boss Gate · Krank's Desk",
+    "ch": "Boss Gate · The Last Two Stories",
     "gate": "boss",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-wheel")}
-      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">MR. KRANK</span>Two more incidents. Then it prints.</div>
+      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">MR. KRANK</span>Two more stories. The Ferris wheel. And the TWO mascot heads.</div>
       </div>
-    <div class="caption">Odalys has a plan: model first, then solve, then check.</div>
+    <div class="caption">Two heads? Gus has only one! Who wears the other one? Odalys must find out. First she picks a model. Then she solves it. Then she checks.</div>
   </div>`
   },
   {
@@ -900,18 +900,18 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p7-win")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BANDIT</span>Page one: me. Finally famous.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BANDIT</span>Mr. Krank got page one. I will steal it back.</div>
       <div class="sfx" style="bottom:6px;left:6px">EXTRA! EXTRA!</div>
       </div>
-    <div class="caption">Read the clue first. One exact value? Write an equation. A limit like "at least" or "no more than"? Write an inequality. Then solve with inverse operations and check that the answer makes sense.</div>
+    <div class="caption">The Park News is saved! One exact number? Write an equation. A limit? Write an inequality. Solve it with inverse operations. Then check that the answer makes sense.</div>
   </div>`
   },
   {
     "ch": "End Matter · The Intern Handbook",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">THE <em>INTERN HANDBOOK</em></h2>
-  <div class="journal"><h4>Lesson 8-7 — what the park report taught us</h4>
-    <div class="jrow"><b>Exact or limit?</b><span>"Exactly 24 in all" is one value: 3c = 24. "No more than 12" is a constraint: r + 5 ≤ 12.</span></div>
+  <div class="journal"><h4>Lesson 8-7: what the park report taught us</h4>
+    <div class="jrow"><b>Exact or limit?</b><span>"Exactly 24 in all" is one value: 3c = 24. "No more than 12" is a limit, or constraint: r + 5 ≤ 12.</span></div>
     <div class="jrow"><b>Key words.</b><span>Is, equals, exactly, in all: equation (=). At least (≥), no more than (≤), more than (>), fewer than (<): inequality.</span></div>
     <div class="jrow"><b>Solve the same way.</b><span>Use inverse operations on both sides. 3c = 24 gives c = 8. m ÷ 4 = 15 gives m = 60. r + 5 ≤ 12 gives r ≤ 7.</span></div>
     <div class="jrow"><b>Check it.</b><span>Put the answer back in the story. 5 × 325 is 1,625, not 65, so n = 325 is not reasonable. n = 13 is.</span></div>
@@ -945,19 +945,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Bandit took the same number of funnel cakes, c, from each of 3 stands. He took exactly 24 in all. Which model fits? → 3c = 24 (traps: 3c ≤ 24 — \"Exactly 24\" is one total. ≤ would let him take fewer than 24, like 12.; c + 3 = 24 — The same number from each of 3 stands is 3 groups of c. That is multiplication, not adding 3.; 3c > 24 — > means MORE than 24. The clue says exactly 24, one value.) | The Splash Boat holds no more than 12 riders. 5 are seated. Which model shows how many more riders, r, can board? → r + 5 ≤ 12 (traps: r + 5 = 12 — = says exactly 7 more MUST board. \"No more than\" also allows fewer, so it is a range.; r + 5 ≥ 12 — ≥ means 12 or more riders. That breaks the limit. \"No more than\" is ≤.; 5r ≤ 12 — 5r means 5 groups of r. The 5 seated riders are added to the new riders, not multiplied.) | Which headline needs an equation? → \"Two mascot heads weigh exactly 9 pounds in all\" (traps: \"Bandit ate fewer than 10 funnel cakes\" — \"Fewer than\" is a limit, so it needs the symbol <. That is an inequality.; \"Every rider must be at least 48 inches\" — \"At least\" is a limit, so it needs ≥. That is an inequality.; \"The line holds no more than 40 people\" — \"No more than\" is a limit, so it needs ≤. That is an inequality.)"
+      "Bandit took the same number of funnel cakes, c, from each of 3 stands. He took exactly 24 in all. Which model fits? → 3c = 24 (traps: 3c ≤ 24 — \"Exactly 24\" is one total. ≤ would let him take fewer than 24, like 12.; c + 3 = 24 — The same number from each of 3 stands is 3 groups of c. That is multiplication, not adding 3.; 3c > 24 — > means MORE than 24. The clue says exactly 24, one value.) | The Splash Boat holds no more than 12 riders. 5 already have tickets. Which model shows how many more riders, r, can get on? → r + 5 ≤ 12 (traps: r + 5 = 12 — = means the boat must be full. \"No more than\" lets fewer people ride too, so many numbers work.; r + 5 ≥ 12 — ≥ means 12 or more riders. That breaks the limit. \"No more than\" is ≤.; 5r ≤ 12 — 5r means 5 groups of r. Add the 5 riders with tickets to the new riders. Do not multiply.) | Which headline needs an equation? → \"Two mascot heads weigh exactly 9 pounds in all\" (traps: \"Bandit ate fewer than 10 funnel cakes\" — \"Fewer than\" is a limit, so it needs the symbol <. That is an inequality.; \"Every rider must be at least 48 inches\" — \"At least\" is a limit, so it needs ≥. That is an inequality.; \"The line holds no more than 40 people\" — \"No more than\" is a limit, so it needs ≤. That is an inequality.)"
     ],
     [
       "Gate 2",
-      "Funnel cakes · 3c = 24, so c = 8 (traps: 72 — 72 is 24 × 3. The inverse of multiplying by 3 is DIVIDING by 3.; 21 — 21 is 24 − 3. 3c means 3 times c, so divide by 3.) | Splash Boat · r + 5 ≤ 12, so r ≤ 7 (traps: 17 — 17 is 12 + 5. Undo + 5 by subtracting 5 from both sides.) | Refunds · m ÷ 4 = 15, so m = $ 60 (traps: 3.75 — 3.75 is 15 ÷ 4. The inverse of dividing by 4 is MULTIPLYING by 4.; 19 — 19 is 15 + 4. m ÷ 4 means m split into 4 parts, so multiply by 4.)"
+      "Funnel cakes · 3c = 24, so c = 8 (traps: 72 — 72 is 24 × 3. The inverse of multiplying by 3 is DIVIDING by 3.; 21 — 21 is 24 − 3. 3c means 3 times c, so divide by 3.) | Splash Boat · r + 5 ≤ 12, so r ≤ 7 (traps: 17 — 17 is 12 + 5. Undo + 5 by subtracting 5 from both sides.) | Money back (refunds) · m ÷ 4 = 15, so m = $ 60 (traps: 3.75 — 3.75 is 15 ÷ 4. The inverse of dividing by 4 is MULTIPLYING by 4.; 19 — 19 is 15 + 4. m ÷ 4 means m split into 4 parts, so multiply by 4.)"
     ],
     [
       "Gate 3",
-      "The Splash Boat answer is r ≤ 7. Which sentence belongs in the report? → Up to 7 more riders can board: 7, 6, 5 and so on, down to 0. (traps: Exactly 7 more riders must board. — That reads it like an equation. r ≤ 7 is a range, so fewer riders are fine too.; At least 7 more riders must board. — \"At least\" is ≥. That flips the rule: 8 more riders would make 13 in the boat.) | Gus solved 5n = 65, where n is the balloons in each of 5 equal bunches. He got n = 325. Is that reasonable? → No. 5 bunches of 325 is 1,625 balloons, not 65. Divide: n = 13. (traps: Yes, because 5 × 65 = 325 — That is Gus's mistake. 5n = 65 says 5 TIMES n is 65. Undo × 5 by dividing: 65 ÷ 5.; Yes, because 325 is a whole number — A whole number can still be wrong. Check it: 5 × 325 = 1,625, not 65.)"
+      "The Splash Boat answer is r ≤ 7. Which sentence belongs in the report? → Up to 7 more riders can get on: 7, 6, 5 and so on, down to 0. (traps: Exactly 7 more riders must get on. — That sentence is for an equation. r ≤ 7 lets fewer than 7 riders get on too.; At least 7 more riders must get on. — \"At least\" is ≥, the wrong direction. With 8 more riders, 8 + 5 = 13. That is too many.) | Gus solved 5n = 65, where n is the balloons in each of 5 equal bunches. He got n = 325. Is that reasonable? → No. 5 bunches of 325 is 1,625 balloons, not 65. Divide: n = 13. (traps: Yes, because 5 × 65 = 325 — That is Gus's mistake. 5n = 65 says 5 TIMES n is 65. Undo × 5 by dividing: 65 ÷ 5.; Yes, because 325 is a whole number — A whole number can still be wrong. Check it: 5 × 325 = 1,625, not 65.)"
     ],
     [
       "Boss",
-      "The Ferris wheel needs at least 30 riders for its big night spin. 18 are on. Which model shows how many more riders, x, it needs? → x + 18 ≥ 30 (traps: x + 18 = 30 — = means exactly 12 more. \"At least\" lets more riders get on too, so it is a range.; x + 18 ≤ 30 — ≤ means 30 or fewer. \"At least 30\" means 30 or MORE, which is ≥.; 18x ≥ 30 — 18x means 18 groups of x. The new riders are added to the 18, not multiplied.) | Ferris wheel · x + 18 ≥ 30, so x ≥ 12 (traps: 48 — 48 is 30 + 18. Undo + 18 by subtracting 18 from both sides.) | Mascot heads · 2 heads weigh exactly 9 pounds: 2w = 9, so w = 4.5 (traps: 18 — 18 is 9 × 2. Two heads weigh 9 pounds, so one head weighs LESS than 9. Divide by 2.; 7 — 7 is 9 − 2. 2w means 2 times w, so divide both sides by 2.)"
+      "The Ferris wheel needs at least 30 riders for its big night spin. 18 are on. Which model shows how many more riders, x, it needs? → x + 18 ≥ 30 (traps: x + 18 = 30 — = means one exact number. \"At least\" lets more riders get on too, so many numbers work.; x + 18 ≤ 30 — ≤ means 30 or fewer. \"At least 30\" means 30 or MORE, which is ≥.; 18x ≥ 30 — 18x means 18 groups of x. The new riders are added to the 18, not multiplied.) | Ferris wheel · Solve your model. At least how many more riders? 12 (traps: 48 — 48 is 30 + 18. Undo + 18 by subtracting 18 from both sides.) | Mascot heads · 2 heads weigh exactly 9 pounds: 2w = 9, so w = 4.5 (traps: 18 — 18 is 9 × 2. Two heads weigh 9 pounds, so one head weighs LESS than 9. Divide by 2.; 7 — 7 is 9 − 2. 2w means 2 times w, so divide both sides by 2.)"
     ]
   ]
 };
@@ -1041,19 +1041,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

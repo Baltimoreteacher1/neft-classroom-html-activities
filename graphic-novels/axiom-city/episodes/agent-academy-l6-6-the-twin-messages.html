@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent Academy Lesson 6-6 — The Twin Messages | Interactive Graphic Novel | Identify Equivalent Algebraic Expressions</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-6 (Agent Academy): how to decide if two expressions are equivalent by testing values, finding a counterexample, combining like terms and using properties. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-6 (Agent Academy): How to tell if two expressions are equivalent. Test a number, find a counterexample, combine like terms and use properties. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#1d3557 0%,#0f1b2d 55%,#080f1a 100%)}
 .balloon .who{color:#9A6B00}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#14213D}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,40 +381,40 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Tester — Substitute and Compare"
+    "label": "Tester: Substitute and Compare"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Combiner — Like Terms"
+    "label": "Combiner: Like Terms"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Judge — Properties and Counterexamples"
+    "label": "Judge: Properties and Counterexamples"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Chief Justice — Boss Gate"
+    "label": "Head Judge: Boss Gate"
   }
 ];
 
 const GATE_SPECS = [
   {
     "id": "g1",
-    "title": "Gate 1 · Test the Twins",
+    "title": "Gate 1 · Test the Messages",
     "icon": "#sig-pow",
-    "prompt": "Message A is \u003cb>2(y − 3)\u003c/b>. Message B is \u003cb>2y − 3\u003c/b>. Test them with \u003cb>y = 5\u003c/b>.",
+    "prompt": "Message A is \u003cb>2(y − 3)\u003c/b>. Message B is \u003cb>2y − 3\u003c/b>. Test both with \u003cb>y = 5\u003c/b>.",
     "hints": [
-      "Conceptual: equivalent expressions must give the same value for EVERY value of y. If one test value gives two different results, they are not equivalent.",
-      "Procedural: for A, do the parentheses first: 5 − 3, then times 2. For B, multiply 2 × 5 first, then subtract 3."
+      "Think: Equivalent expressions give the same value for EVERY y. What does it mean if they give different values?",
+      "Try: For A, do the parentheses first. Then multiply by 2. For B, multiply first. Then subtract 3."
     ],
     "worked": {
       "steps": [
-        "Practice case: 3(x + 1) and 3x + 1. Test x = 2.",
+        "Practice: 3(x + 1) and 3x + 1. Test x = 2.",
         "3(2 + 1) = 3 × 3 = 9. And 3 × 2 + 1 = 6 + 1 = 7.",
-        "9 is not 7, so x = 2 is a counterexample. They are not equivalent."
+        "9 is not 7. So x = 2 is a counterexample. The expressions are not equivalent."
       ],
       "q": "Test 4(a − 2) and 4a − 2 at a = 3. Do the values match?",
       "a": "No: 4 and 10"
@@ -429,7 +429,7 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "7",
-            "msg": "7 is 2 × 5 − 3. That is Message B. In A, the 2 multiplies the whole (y − 3)."
+            "msg": "7 is 2 × 5 − 3. That is Message B. In A, the 2 multiplies all of (y − 3)."
           },
           {
             "eq": "2",
@@ -437,22 +437,22 @@ const GATE_SPECS = [
           },
           {
             "eq": "16",
-            "msg": "You added 3 instead of subtracting: 2(5 + 3). Find 5 − 3 first, then times 2."
+            "msg": "You added 3. The message says to subtract 3. Find 5 − 3 first. Then multiply by 2."
           }
         ],
-        "fbDefault": "Parentheses first: 5 − 3 = 2. Then 2 × 2."
+        "fbDefault": "Do the parentheses first: 5 − 3. Then multiply by 2."
       },
       {
         "type": "choice",
-        "q": "At y = 5, Message A is 4 and Message B is 7. What does that prove?",
+        "q": "Suppose two messages give \u003cb>different\u003c/b> values at y = 5. What does that prove?",
         "options": [
           {
-            "t": "Nothing yet. One test can never decide.",
-            "fb": "One test CAN prove they are not equivalent. Twins must match for every value, and these do not match at 5."
+            "t": "Nothing yet. One test can never prove anything.",
+            "fb": "One test CAN prove they are not equivalent. They must match for every value."
           },
           {
-            "t": "They are equivalent. Both use 2, y and 3.",
-            "fb": "Looking alike is not evidence. Equivalent expressions give the same value, and 4 is not 7."
+            "t": "They are equivalent if they use the same numbers.",
+            "fb": "Looking alike is not proof. Equivalent expressions give the same value."
           },
           {
             "t": "They are not equivalent. y = 5 is a counterexample.",
@@ -460,27 +460,27 @@ const GATE_SPECS = [
           },
           {
             "t": "They are equivalent, but only when y = 5.",
-            "fb": "At y = 5 they give different values, 4 and 7. So they do not even match at 5."
+            "fb": "The values are different at y = 5. So they do not match there."
           }
         ]
       }
     ],
-    "pass": "Exhibit one: 4 is not 7. Ozzie's gadget buzzes. Vale's smile gets a little smaller."
+    "pass": "Message A says Door 4. Message B says Door 7. They don't match, so one message is wrong! Vale stops smiling."
   },
   {
     "id": "g2",
     "title": "Gate 2 · The Witness",
     "icon": "#sig-tile",
-    "prompt": "Help the witness simplify by \u003cb>combining like terms\u003c/b>. Then find the true twins of Message A.",
+    "prompt": "Simplify Teo's message by \u003cb>combining like terms\u003c/b>. Then find the expressions that really match Message A.",
     "hints": [
-      "Conceptual: like terms have the same letter. 3x and 2x are like terms. 5 and 1 are like terms. An x term and a plain number are not.",
-      "Procedural: add the coefficients of the x terms. Then combine the constants. Watch the minus sign."
+      "Think: Like terms have the same letter. Plain numbers go together too. Can you add an x term to a plain number?",
+      "Try: Add the numbers in front of the x's. Then combine the plain numbers. Watch the minus sign."
     ],
     "worked": {
       "steps": [
         "Practice: simplify 4a + 3 + a.",
         "a means 1a. Combine the a terms: 4a + 1a = 5a.",
-        "The constant 3 has no like term, so the answer is 5a + 3."
+        "The 3 has no like term. It stays by itself. The answer is 5a + 3."
       ],
       "q": "Simplify 2b + 7 + 3b.",
       "a": "5b + 7"
@@ -492,15 +492,15 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "9x",
-            "fb": "You combined everything. 5 and 1 have no x, so they are not like terms with 3x and 2x."
+            "fb": "You combined everything. 5 and 1 have no x. They are not like terms with 3x and 2x."
           },
           {
             "t": "5x + 6",
-            "fb": "The message says − 1, not + 1. 5 − 1 = 4."
+            "fb": "The message says − 1, not + 1. Take 1 away from 5."
           },
           {
             "t": "6x + 4",
-            "fb": "3x + 2x is 5x: 3 x's and 2 more x's."
+            "fb": "Count the x's again. You have 3 x's and 2 more x's."
           },
           {
             "t": "5x + 4",
@@ -510,7 +510,7 @@ const GATE_SPECS = [
       },
       {
         "type": "multi",
-        "q": "Which expressions are true twins of \u003cb>2(y − 3)\u003c/b>? Select all that apply.",
+        "q": "Which expressions really match \u003cb>2(y − 3)\u003c/b>? Pick all that apply.",
         "options": [
           {
             "t": "2y − 6",
@@ -519,7 +519,7 @@ const GATE_SPECS = [
           },
           {
             "t": "2y − 3",
-            "fb": "That is Vale's message. The 2 must multiply the 3 too: 2 × 3 = 6."
+            "fb": "That is Vale's answer. The 2 must multiply the 3 too."
           },
           {
             "t": "y − 3 + y − 3",
@@ -528,29 +528,29 @@ const GATE_SPECS = [
           },
           {
             "t": "y − 6",
-            "fb": "The 2 multiplies the y as well as the 3. That gives 2y, not y."
+            "fb": "The 2 must multiply the y too. Two groups of y is 2y, not y."
           }
         ],
-        "fbMiss": "There are two twins. 2(y − 3) means two groups of (y − 3).",
-        "fbExtra": "One of your picks is not a twin. Test it with y = 5: a twin must give 4."
+        "fbMiss": "You need two answers. 2(y − 3) means two groups of (y − 3).",
+        "fbExtra": "One of your picks does not match. Test it with y = 5. A match must give 4."
       }
     ],
-    "pass": "5x + 4, and 2(y − 3) is twins with 2y − 6. Teo leaves the witness box looking proud and sweaty."
+    "pass": "Teo's message is 5x + 4. That's just Pip's sandwich order! And 2(y − 3) matches 2y − 6. So Message B is the wrong one! But who wrote it?"
   },
   {
     "id": "g3",
-    "title": "Gate 3 · Claims and Counterclaims",
+    "title": "Gate 3 · Real or Fake?",
     "icon": "#sig-graph",
-    "prompt": "Judge Vale's and Teo's claims. Use a property to show twins, or a counterexample to show fakes.",
+    "prompt": "Vale says two more pairs match. Judge each pair. Use a property or a counterexample.",
     "hints": [
-      "Conceptual: the commutative property lets you change the order of addition. The distributive property means the number outside multiplies EVERY term inside.",
-      "Procedural: test each claim with a small number like 1 or 2. If the values differ, it is a fake. If they match, look for the property."
+      "Think: Does the order matter when you add? When a number is outside parentheses, what does it multiply?",
+      "Try: Test a small number, like 1 or 2. If the values are different, it is a fake."
     ],
     "worked": {
       "steps": [
-        "Practice claim: 2(k + 5) and 2k + 10 are twins.",
-        "Distribute: 2 × k + 2 × 5 = 2k + 10. They match.",
-        "Test k = 3: 2(8) = 16 and 6 + 10 = 16. Equivalent."
+        "Practice: Do 2(k + 5) and 2k + 10 match?",
+        "The 2 multiplies both terms. This is the distributive property. 2 × k + 2 × 5 = 2k + 10. They match.",
+        "Test k = 3. 2(3 + 5) = 2 × 8 = 16. And 2 × 3 + 10 = 16. They are equivalent."
       ],
       "q": "Is 6 + 2n equivalent to 2n + 6?",
       "a": "Yes, by the commutative property"
@@ -558,65 +558,65 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "Vale claims \u003cb>5 + 3x\u003c/b> and \u003cb>3x + 5\u003c/b> are twins. Rule on it.",
+        "q": "Vale says \u003cb>5 + 3x\u003c/b> and \u003cb>3x + 5\u003c/b> match. Is she right?",
         "options": [
           {
-            "t": "Twins: the commutative property lets you add in any order.",
+            "t": "Real match. The commutative property lets you add in any order.",
             "ok": true
           },
           {
-            "t": "Fakes: the order is different.",
-            "fb": "Order does not change a sum. 5 + 3 and 3 + 5 are both 8."
+            "t": "Fake. The order is different.",
+            "fb": "The order does not change a sum. 5 + 3 and 3 + 5 are both 8."
           },
           {
-            "t": "Fakes: at x = 1 they give 8 and 6.",
+            "t": "Fake. At x = 1, they give 8 and 6.",
             "fb": "Check again: 5 + 3 × 1 = 8 and 3 × 1 + 5 = 8. They match."
           },
           {
-            "t": "Twins: both are 8x.",
-            "fb": "5 and 3x are not like terms, so they cannot become 8x. They are twins for a different reason."
+            "t": "Real match. Both are 8x.",
+            "fb": "They do match, but not because of 8x. 5 and 3x are not like terms. You cannot combine them."
           }
         ]
       },
       {
         "type": "choice",
-        "q": "Teo claims \u003cb>4(m + 2)\u003c/b> and \u003cb>4m + 2\u003c/b> are twins. Rule on it.",
+        "q": "Vale says \u003cb>4(m + 2)\u003c/b> and \u003cb>4m + 2\u003c/b> match. Is she right?",
         "options": [
           {
-            "t": "Twins: the 4 goes on the m.",
-            "fb": "The 4 multiplies everything inside: the m AND the 2."
+            "t": "Real match. The 4 multiplies the m.",
+            "fb": "The 4 multiplies everything inside the parentheses. It multiplies the m AND the 2."
           },
           {
-            "t": "Fakes: 4(m + 2) = 4m + 6.",
-            "fb": "Right ruling, wrong reason. 4 × 2 is 8, not 6."
+            "t": "Fake. 4(m + 2) = 4m + 6.",
+            "fb": "It is a fake, but check your reason. 4 × 2 is 8, not 6."
           },
           {
-            "t": "Fakes: at m = 1, they give 12 and 6.",
+            "t": "Fake. At m = 1, they give 12 and 6.",
             "ok": true
           },
           {
-            "t": "Twins: both have a 4, an m and a 2.",
-            "fb": "Looking alike is not evidence. Test m = 1: 4 × 3 = 12, but 4 + 2 = 6."
+            "t": "Real match. Both have a 4, an m and a 2.",
+            "fb": "They look alike, but that is not proof. Test m = 1. 4 × 3 = 12, but 4 + 2 = 6."
           }
         ]
       }
     ],
-    "pass": "One true pair, one fake. Ivy holds up her evidence card. The gallery claps. Chip bangs the tiny gavel for no reason."
+    "pass": "One match and one fake. Then Farah runs in with a notebook. Message B is inside. It is VALE'S notebook!"
   },
   {
     "id": "boss",
-    "title": "Boss Gate · The Ruling",
+    "title": "Boss Gate · Who Wrote the Fake?",
     "icon": "#sig-table",
-    "prompt": "Rule on the twin messages, then close two more cases. Test values and simplify.",
+    "prompt": "Judge the first two messages. Then solve two more cases. Test numbers and simplify.",
     "hints": [
-      "Conceptual: to prove two expressions are equivalent, simplify both to the same form. To prove they are not, one counterexample is enough.",
-      "Procedural: distribute to every term inside the parentheses, then combine like terms. Check with a test value."
+      "Think: Simplify both expressions. Do they look the same now? To prove a fake, one counterexample is enough.",
+      "Try: Multiply every term inside the parentheses. Combine like terms. Then test a number."
     ],
     "worked": {
       "steps": [
-        "Practice case: 2(x + 4) + x.",
-        "Distribute: 2x + 8 + x. Combine the x terms: 3x + 8.",
-        "Test x = 1: 2(5) + 1 = 11 and 3 + 8 = 11. They match."
+        "Practice: Simplify 2(x + 4) + x.",
+        "Multiply both terms by 2: 2x + 8 + x. Combine the x terms: 3x + 8.",
+        "Test x = 1. 2(1 + 4) + 1 = 10 + 1 = 11. And 3 × 1 + 8 = 11. They match."
       ],
       "q": "Simplify 5(p − 1) + p.",
       "a": "6p − 5"
@@ -624,11 +624,11 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "Ruling 1 · Are the twin messages \u003cb>2(y − 3)\u003c/b> and \u003cb>2y − 3\u003c/b> equivalent?",
+        "q": "Case 1 · Are \u003cb>2(y − 3)\u003c/b> and \u003cb>2y − 3\u003c/b> equivalent?",
         "options": [
           {
             "t": "Yes. They use the same numbers.",
-            "fb": "That was Vale's argument. At y = 5 they give 4 and 7."
+            "fb": "That is what Vale said. But at y = 5, they give 4 and 7."
           },
           {
             "t": "No. 2(y − 3) = 2y − 6, not 2y − 3.",
@@ -649,18 +649,18 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "22",
-            "msg": "That is 3n − 2 + n: the 3 only hit the n. Distribute to both: 3n − 6."
+            "msg": "You multiplied only the n by 3. The 3 must multiply the 2 as well."
           },
           {
             "eq": "12",
-            "msg": "12 is only 3(6 − 2). Don't forget to add the last n, which is 6."
+            "msg": "12 is only 3(6 − 2). Now add the last n. It is 6."
           }
         ],
         "fbDefault": "Parentheses first: 6 − 2 = 4. Then 3 × 4, then add 6."
       },
       {
         "type": "multi",
-        "q": "Case 3 · Which expressions are true twins of \u003cb>4n − 6\u003c/b>? Select all that apply.",
+        "q": "Case 3 · Which expressions really match \u003cb>4n − 6\u003c/b>? Pick all that apply.",
         "options": [
           {
             "t": "3(n − 2) + n",
@@ -669,7 +669,7 @@ const GATE_SPECS = [
           },
           {
             "t": "4(n − 6)",
-            "fb": "4(n − 6) = 4n − 24. The 4 multiplies the 6 too."
+            "fb": "The 4 multiplies the 6 too. 4(n − 6) = 4n − 24."
           },
           {
             "t": "2n − 6 + 2n",
@@ -681,11 +681,11 @@ const GATE_SPECS = [
             "fb": "That combines to 4n − 2. At n = 6 it gives 22, not 18."
           }
         ],
-        "fbMiss": "There are two. Distribute each one and combine like terms.",
-        "fbExtra": "One pick is a fake. Test it with n = 6: a twin of 4n − 6 must give 18."
+        "fbMiss": "You need two answers. Multiply, then combine like terms in each one.",
+        "fbExtra": "One of your picks is a fake. Test n = 6. A match must give 18."
       }
     ],
-    "pass": "BONK. Message B is a fake, and 3(n − 2) + n = 2n − 6 + 2n = 4n − 6. Vale asks for an appeal. Chip denies it."
+    "pass": "BONK! Vale forgot to multiply the second term. It was a mistake, not a trick. She says sorry. Everyone runs to Door 4!"
   }
 ];
 
@@ -818,12 +818,12 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">TWIN <em>MESSAGES</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-6 — equivalent expressions. Two coded messages arrived from the same field agent. If they are twins, the mission is real. If not, one is a fake. Academy court is in session.</div></div>
+  <div class="caption" style="display:inline-block">Chip's cousin Pip is locked in a room. Two messages tell us the door number. But do they match? If one is fake, it will send us to the wrong door!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-court")}
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>Order in the court. Yes, I am the judge. Nobody else wanted the tiny robe.</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">VALE</span>Easy case. Same numbers, same letter. They're twins.</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:50%;top:9%">2(y − 3)  vs  2y − 3</div>
+      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>Welcome to Gecko Court! I am the judge. We must find out if these messages match. Cousin Pip is hungry.</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">VALE</span>Easy! They have the same numbers and the same letter. They match!</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:50%;top:9%">2(y − 3)  vs  2y − 3</div>
       </div>
   </div>`
   },
@@ -832,23 +832,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-vale")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>The 2 times the y is 2y. Then minus 3. So <b>2(y − 3) = 2y − 3</b>. Case closed.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>2 times y is 2y. Then minus 3. So <b>2(y − 3) = 2y − 3</b>. I'm right. Let's go!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-ivy")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>Objection. Looking alike is not evidence. Let's test a number.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>Wait! They LOOK alike. That is not proof. Let's test a number.</div>
       </div>
-    <div class="caption">Equivalent expressions give the <b>same value for every value of the variable</b>. Vale multiplied the 2 by the y but not by the 3.</div>
+    <div class="caption">Messages that always match are called <b>equivalent expressions</b>. They have the <b>same value for every value of the variable</b>.</div>
   </div>`
   },
   {
-    "ch": "Gate 1 · Test the Twins",
+    "ch": "Gate 1 · Test the Messages",
     "gate": "g1",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-screens")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">IVY</span>Exhibit one: let y = 5. Put 5 into both messages and compare.</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">OZZIE</span>My gadget will check your arithmetic. It's very judgy.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">IVY</span>The messages say y is 5. Put 5 into both of them. Each answer is a door number.</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">OZZIE</span>Let's see which door each message gives us!</div>
       </div>
+    <div class="caption">There is only one Pip. A real match must give the same door both times.</div>
   </div>`
   },
   {
@@ -857,33 +858,36 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-teo")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">TEO</span>I decoded a third message: <b>3x + 5 + 2x − 1</b>. How I did it? That's classified.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>The witness will combine like terms. Only x's with x's. Numbers with numbers.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">TEO</span>Pip sent me one more message: <b>3x + 5 + 2x − 1</b>. What does it mean? That's classified!</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">TEO</span>It means top secret. OK, fine. I just don't know! Can we put the x's together? And the plain numbers?</div>
       </div>
+    <div class="caption">Teo is the <b>witness</b>. A witness tells the judge what he saw. Terms with the same letter are called <b>like terms</b>.</div>
   </div>`
   },
   {
-    "ch": "Chapter 3 · Claims and Counterclaims",
+    "ch": "Chapter 3 · Real or Fake?",
     "gate": "g3",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-vale")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>Fine. Then judge my other claims. I bet you can't.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>So one message is wrong. That doesn't mean I wrote it! Here are two more. Judge those!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-ivy")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>For each claim: use a property, or find a counterexample.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>We can show they always match. Or we can find one number that proves they don't.</div>
       </div>
+    <div class="caption">One number that proves they don't match is called a <b>counterexample</b>. Vale is still smiling. So who wrote the fake?</div>
   </div>`
   },
   {
-    "ch": "Boss Gate · The Ruling",
+    "ch": "Boss Gate · Who Wrote the Fake?",
     "gate": "boss",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-ruling")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:70%"><span class="who">CHIP</span>The court needs a ruling on the twin messages. And two more cases. Then snacks.</div>
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">FARAH</span>Simplify both sides. If they match, they're twins.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:70%"><span class="who">CHIP</span>We found Message B in Vale's notebook! Vale, did you try to trick us?</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">FARAH</span>Maybe she just made a mistake. Let's check her math.</div>
       </div>
+    <div class="caption">Vale's notebook has three cases to check. Find what she did wrong. Then we can open the right door.</div>
   </div>`
   },
   {
@@ -891,24 +895,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Message B is a fake. Court is out. Snacks?</div>
+      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Pip was behind Door 4. He was asleep in a sandwich. Court is closed!</div>
       <div class="sfx" style="top:6px;left:6px">BONK!</div>
       </div>
-    <div class="caption">Two expressions are equivalent when they have the same value for every value of the variable. One counterexample proves they are NOT. Combining like terms and using properties proves they ARE: 2(y − 3) = 2y − 6.</div>
+    <div class="caption">Vale didn't mean to trick us. She copied the message and forgot to multiply the 3. The real match is <b>2(y − 3) = 2y − 6</b>.</div>
   </div>`
   },
   {
     "ch": "End Matter · Chip's Field Notes",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">CHIP'S <em>FIELD NOTES</em></h2>
-  <div class="journal"><h4>Lesson 6-6 — what the court taught us</h4>
-    <div class="jrow"><b>Equivalent means twins.</b><span>Equivalent expressions give the same value for every value of the variable. Looking alike is not enough.</span></div>
-    <div class="jrow"><b>One counterexample.</b><span>At y = 5, 2(y − 3) is 4 and 2y − 3 is 7. One test value that differs proves they are not equivalent.</span></div>
-    <div class="jrow"><b>Vale's trap.</b><span>The number outside the parentheses multiplies every term inside: 2(y − 3) = 2y − 6, not 2y − 3.</span></div>
-    <div class="jrow"><b>Combine like terms.</b><span>Only terms with the same letter combine: 3x + 5 + 2x − 1 = 5x + 4.</span></div>
-    <div class="jrow"><b>Properties prove it.</b><span>Commutative: 5 + 3x = 3x + 5. Distributive: 2(k + 5) = 2k + 10.</span></div>
+  <div class="journal"><h4>Lesson 6-6: what the court taught us</h4>
+    <div class="jrow"><b>Equivalent.</b><span>Equivalent expressions give the same value for every value of the variable. Looking alike is not enough.</span></div>
+    <div class="jrow"><b>Counterexample.</b><span>At y = 5, 2(y − 3) is 4 and 2y − 3 is 7. One test like this proves they are not equivalent.</span></div>
+    <div class="jrow"><b>Vale's mistake.</b><span>The number outside multiplies every term inside. 2(y − 3) = 2y − 6, not 2y − 3.</span></div>
+    <div class="jrow"><b>Combine like terms.</b><span>Combine terms with the same letter. Combine plain numbers. 3x + 5 + 2x − 1 = 5x + 4.</span></div>
+    <div class="jrow"><b>Properties.</b><span>Commutative: you can add in any order. 5 + 3x = 3x + 5. Distributive: multiply every term inside. 2(k + 5) = 2k + 10.</span></div>
   </div>
-  <div class="caption">"Look-alikes are not twins. Test them. Then simplify them. Then give the judge a snack." — Chip</div>`
+  <div class="caption">"They look alike? Test a number. Then feed your cousin." — Chip</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -938,19 +942,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Message A · 2(y − 3) when y = 5: 4 (traps: 7 — 7 is 2 × 5 − 3. That is Message B. In A, the 2 multiplies the whole (y − 3).; 2 — 2 is just 5 − 3. Now multiply it by 2.; 16 — You added 3 instead of subtracting: 2(5 + 3). Find 5 − 3 first, then times 2.) | At y = 5, Message A is 4 and Message B is 7. What does that prove? → They are not equivalent. y = 5 is a counterexample. (traps: Nothing yet. One test can never decide. — One test CAN prove they are not equivalent. Twins must match for every value, and these do not match at 5.; They are equivalent. Both use 2, y and 3. — Looking alike is not evidence. Equivalent expressions give the same value, and 4 is not 7.; They are equivalent, but only when y = 5. — At y = 5 they give different values, 4 and 7. So they do not even match at 5.)"
+      "Message A · 2(y − 3) when y = 5: 4 (traps: 7 — 7 is 2 × 5 − 3. That is Message B. In A, the 2 multiplies all of (y − 3).; 2 — 2 is just 5 − 3. Now multiply it by 2.; 16 — You added 3. The message says to subtract 3. Find 5 − 3 first. Then multiply by 2.) | Suppose two messages give different values at y = 5. What does that prove? → They are not equivalent. y = 5 is a counterexample. (traps: Nothing yet. One test can never prove anything. — One test CAN prove they are not equivalent. They must match for every value.; They are equivalent if they use the same numbers. — Looking alike is not proof. Equivalent expressions give the same value.; They are equivalent, but only when y = 5. — The values are different at y = 5. So they do not match there.)"
     ],
     [
       "Gate 2",
-      "Simplify Teo's message: 3x + 5 + 2x − 1. → 5x + 4 (traps: 9x — You combined everything. 5 and 1 have no x, so they are not like terms with 3x and 2x.; 5x + 6 — The message says − 1, not + 1. 5 − 1 = 4.; 6x + 4 — 3x + 2x is 5x: 3 x's and 2 more x's.) | Which expressions are true twins of 2(y − 3)? Select all that apply. → 2y − 6, y − 3 + y − 3"
+      "Simplify Teo's message: 3x + 5 + 2x − 1. → 5x + 4 (traps: 9x — You combined everything. 5 and 1 have no x. They are not like terms with 3x and 2x.; 5x + 6 — The message says − 1, not + 1. Take 1 away from 5.; 6x + 4 — Count the x's again. You have 3 x's and 2 more x's.) | Which expressions really match 2(y − 3)? Pick all that apply. → 2y − 6, y − 3 + y − 3"
     ],
     [
       "Gate 3",
-      "Vale claims 5 + 3x and 3x + 5 are twins. Rule on it. → Twins: the commutative property lets you add in any order. (traps: Fakes: the order is different. — Order does not change a sum. 5 + 3 and 3 + 5 are both 8.; Fakes: at x = 1 they give 8 and 6. — Check again: 5 + 3 × 1 = 8 and 3 × 1 + 5 = 8. They match.; Twins: both are 8x. — 5 and 3x are not like terms, so they cannot become 8x. They are twins for a different reason.) | Teo claims 4(m + 2) and 4m + 2 are twins. Rule on it. → Fakes: at m = 1, they give 12 and 6. (traps: Twins: the 4 goes on the m. — The 4 multiplies everything inside: the m AND the 2.; Fakes: 4(m + 2) = 4m + 6. — Right ruling, wrong reason. 4 × 2 is 8, not 6.; Twins: both have a 4, an m and a 2. — Looking alike is not evidence. Test m = 1: 4 × 3 = 12, but 4 + 2 = 6.)"
+      "Vale says 5 + 3x and 3x + 5 match. Is she right? → Real match. The commutative property lets you add in any order. (traps: Fake. The order is different. — The order does not change a sum. 5 + 3 and 3 + 5 are both 8.; Fake. At x = 1, they give 8 and 6. — Check again: 5 + 3 × 1 = 8 and 3 × 1 + 5 = 8. They match.; Real match. Both are 8x. — They do match, but not because of 8x. 5 and 3x are not like terms. You cannot combine them.) | Vale says 4(m + 2) and 4m + 2 match. Is she right? → Fake. At m = 1, they give 12 and 6. (traps: Real match. The 4 multiplies the m. — The 4 multiplies everything inside the parentheses. It multiplies the m AND the 2.; Fake. 4(m + 2) = 4m + 6. — It is a fake, but check your reason. 4 × 2 is 8, not 6.; Real match. Both have a 4, an m and a 2. — They look alike, but that is not proof. Test m = 1. 4 × 3 = 12, but 4 + 2 = 6.)"
     ],
     [
       "Boss",
-      "Ruling 1 · Are the twin messages 2(y − 3) and 2y − 3 equivalent? → No. 2(y − 3) = 2y − 6, not 2y − 3. (traps: Yes. They use the same numbers. — That was Vale's argument. At y = 5 they give 4 and 7.; Yes. The 2 only multiplies the y. — The 2 multiplies every term inside: 2 × y and 2 × 3.) | Case 2 · 3(n − 2) + n when n = 6: 18 (traps: 22 — That is 3n − 2 + n: the 3 only hit the n. Distribute to both: 3n − 6.; 12 — 12 is only 3(6 − 2). Don't forget to add the last n, which is 6.) | Case 3 · Which expressions are true twins of 4n − 6? Select all that apply. → 3(n − 2) + n, 2n − 6 + 2n"
+      "Case 1 · Are 2(y − 3) and 2y − 3 equivalent? → No. 2(y − 3) = 2y − 6, not 2y − 3. (traps: Yes. They use the same numbers. — That is what Vale said. But at y = 5, they give 4 and 7.; Yes. The 2 only multiplies the y. — The 2 multiplies every term inside: 2 × y and 2 × 3.) | Case 2 · 3(n − 2) + n when n = 6: 18 (traps: 22 — You multiplied only the n by 3. The 3 must multiply the 2 as well.; 12 — 12 is only 3(6 − 2). Now add the last n. It is 6.) | Case 3 · Which expressions really match 4n − 6? Pick all that apply. → 3(n − 2) + n, 2n − 6 + 2n"
     ]
   ]
 };
@@ -1034,19 +1038,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

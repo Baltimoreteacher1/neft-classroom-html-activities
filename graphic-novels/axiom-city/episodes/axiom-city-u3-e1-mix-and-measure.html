@@ -159,6 +159,7 @@ body.reduced #turnSheet{display:none!important}
 .rt-table{border-collapse:collapse;width:100%}
 .rt-table th,.rt-table td{border:2px solid var(--navy);padding:7px 9px;text-align:center;font:700 .92rem/1.2 'Segoe UI',sans-serif}
 .rt-table th{background:var(--navy);color:#fff;font:900 .7rem/1.2 'Arial Black',Arial,sans-serif;letter-spacing:.08em}
+@media (max-width:480px){.rt-table th,.rt-table td{padding:6px 4px;font-size:.82rem}.rt-table th,.rt-table td.given{white-space:nowrap}.rt-table th{font-size:.6rem;letter-spacing:0}.rt-table .numin{max-width:64px}}
 .rt-table td.given{background:#eef7f6;font-weight:800}
 .choicebtns{display:flex;gap:10px;flex-wrap:wrap}
 .choicebtn{flex:1;min-width:140px;min-height:48px;border:3px solid var(--navy);border-radius:10px;background:#fff;font:700 .9rem/1.3 'Segoe UI',sans-serif;padding:10px 12px;text-align:left;transition:background .15s}
@@ -194,6 +195,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -341,13 +343,13 @@ body.reduced #turnSheet{display:none!important}
 const VOLUME = {
   num: 301, slug: "u3e1", title: "Mix & Measure", unit: "Unit 3 · Episode 1 · Lessons 3-1 &amp; 3-2",
   accent: "#1FA6A2",
-  nextTeaser: "EPISODE 2 — THE SCALING STAGE"
+  nextTeaser: "EPISODE 2: THE SCALING STAGE"
 };
 
 const BADGES = [
-  {id:"g1", icon:"#sig-flask", label:"Flag Mixer — Understand Ratios"},
-  {id:"g2", icon:"#sig-watch", label:"Clock Coach — Rates & Unit Rates"},
-  {id:"boss",icon:"#sig-boss", label:"Mix & Measure — Boss Gate"}
+  {id:"g1", icon:"#sig-flask", label:"Flag Mixer: Ratios"},
+  {id:"g2", icon:"#sig-watch", label:"Speed Finder: Rates and Unit Rates"},
+  {id:"boss",icon:"#sig-boss", label:"Mix and Measure: Boss Gate"}
 ];
 
 /* Comic pages: each story page is a .gn-comic grid of illustrated panels. ART(id) (injected below by
@@ -370,193 +372,195 @@ const PAGES = [
 { ch:"Axiom City · Unit 3, Episode 1", html:`
   <div style="text-align:center;margin-top:10px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">MIX &amp; <em>MEASURE</em></h2>
-  <div class="caption" style="display:inline-block">An Axiom City episode — Lessons 3-1 &amp; 3-2 in one sitting, featuring three reader gates. Solve the math to move the story.</div></div>
+  <div class="caption" style="display:inline-block">Lessons 3-1 &amp; 3-2: ratios, rates, and unit rates. Solve three gates to save the library!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p1-crew")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:52%;--ty:14px"><span class="who">VEX</span>Race season status: ON. Training camp status: 06:00. Crew status: mostly awake.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:52%;--ty:14px"><span class="who">VEX</span>Good morning! The big bike race is next week. Wake up, please. I made a loud beep. Twice.</div>
     </div>
-    <div class="caption loc">Previously: on a rained-out field day, four sixth graders woke VEX — a fragment of Ada Vex's Pattern Engine — in the old observatory. Now race season begins: the Courier Cup, the bike relay that funds the library, is one week away. Training camp opens at dawn.</div>
+    <div class="caption loc">The race is called the Courier Cup. The winning team gets money to keep the library open. If our team loses, the library closes.</div>
   </div>`},
 /* ---- p2: episode splash — training camp dawn ---- */
-{ ch:"Episode 1 · Training Week", html:`
-  <div class="kicker">Episode One</div><h2 class="splashtitle">TRAINING <em>WEEK</em></h2>
+{ ch:"Episode 1 · The Wrong Blue", html:`
+  <div class="kicker">Episode One</div><h2 class="splashtitle">THE WRONG <em>BLUE</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p2-depot")}
-      <div class="caption loc">The old depot lot, dawn. Bikes on the rack, paint on the table, Team Torque already lurking.</div>
+      <div class="caption loc">Every team needs a flag in its own color. The wrong color means no race.</div>
       <div class="sfx" style="bottom:12px;left:30%">SLOSH!</div>
-      <div class="balloon tail-r" style="bottom:10px;right:6px;max-width:40%"><span class="who">BRAM</span>Cute flag, junior leaguers. Torque's flag is gold. Like our trophies. Like our FUTURE.</div>
+      <div class="balloon tail-r" style="bottom:10px;right:6px;max-width:40%"><span class="who">BRAM</span>See my trophy? I win everything! Here's a tip. Need more paint? Just add 3 cans of each color.</div>
     </div>
     <div class="panel gn-panel">${ART("p2-chloe")}
-      <div class="balloon" style="top:6px;right:6px;max-width:58%;--tx:10px"><span class="who">CHLOE</span>It's not cute, Bram, it's a recipe: two parts sky-blue to five parts white. Courier blue. I could build a cathedral out of this color.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:58%;--tx:10px"><span class="who">CHLOE</span>I added 3 cans of each color, like Bram said! Um. Why is our blue so dark?</div>
     </div>
     <div class="panel gn-panel">${ART("p2-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Distortion forecast for race day: high. Today's forecast: paint, pedals, and proportions. Mixing is mathematics, crew — get it wrong and the flag goes chalky.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Uh-oh. Adding changed the color! Bram is on Team Torque. He wants us to lose. Let's read the recipe.</div>
     </div>
   </div>`},
 /* ---- p3: the recipe — ratio reasoning ---- */
 { ch:"Episode 1 · The Recipe", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p3-table")}
-      <div class="caption loc">The paint table. One recipe card, many cans, zero room for error.</div>
-      <div class="gn-sign gn-plate" data-gn-skip style="left:50%;top:40%;width:30%;color:#17324D;background:#fff">FLAG PAINT<br>blue : white<br><b style="font-size:1.4em">2 : 5</b><br><small style="color:#E2674A">COURIER BLUE — DO NOT WING IT</small></div>
+      <div class="caption loc">The recipe card tells how to mix our team blue.</div>
+      <div class="gn-sign gn-key gn-plate gn-flow" data-gn-skip style="left:50%;top:40%;width:30%;color:#17324D;background:#fff">FLAG PAINT<br>blue : white<br><b style="font-size:1.4em">2 : 5</b><br><small style="color:#E2674A">TEAM BLUE. NO GUESSING!</small></div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p3-sienna")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">SIENNA</span>A ratio, not a riddle: 2 cans of blue for every 5 of white. Say it like a heartbeat — two FOR five.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">SIENNA</span>Look! 2 cans of blue for every 5 cans of white. That is a <b>ratio</b>! We write it 2:5.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p3-chloe")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CHLOE</span>The trim taught me the rule. Gray to amber is 1 to 3 — I doubled it once, 2 and 6, and the shade didn't budge. Multiply BOTH numbers or repaint everything.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CHLOE</span>My other paint was 1 gray to 3 amber. I doubled BOTH numbers. 2 gray and 6 amber. Same color!</div>
     </div>
     <div class="panel gn-panel">${ART("p3-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Definition loaded: a <b>ratio</b> compares amounts. 1:3 is part-to-PART — gray against amber. The whole trim batch is 1 + 3 = 4 parts, so gray-to-WHOLE is 1:4. Same paint, two different comparisons.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Count the cans. 1 gray and 3 amber. Gray to amber is 1:3. But gray to ALL the paint is 1:4!</div>
     </div>
-    <div class="caption">A <b>ratio</b> compares part to part (gray:amber, 1:3) or part to whole (gray:all the trim paint, 1:4). Scaling a batch multiplies every part by the same number.</div>
+    <div class="caption">A <b>ratio</b> compares two amounts. 1:3 compares part to part. There are 1 + 3 = 4 parts in all. So 1:4 compares part to whole.</div>
+    <div class="caption">To make more paint, <b>multiply</b> every part by the same number. Do not add.</div>
   </div>`},
 /* ---- p4: GATE 1 ---- */
 { ch:"Episode 1 · Reader Gate", gate:"g1", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p4-chloe")}
-      <div class="balloon" style="top:6px;left:34%;max-width:44%;--tx:10px"><span class="who">CHLOE</span>Reader — you're our fifth crew member. The flag needs a TRIPLE batch of Courier blue. Pour it true.</div>
+      <div class="balloon" style="top:6px;left:34%;max-width:44%;--tx:10px"><span class="who">CHLOE</span>Let's fix it, reader! Our flag is big. We need THREE times the recipe. No more tips from Bram!</div>
     </div>
   </div>`},
 /* ---- p5: time trials — rates ---- */
-{ ch:"Episode 1 · The Stopwatch Knows", html:`
-  <div class="kicker">Mid-Morning</div><h2 class="splashtitle">THE STOPWATCH <em>KNOWS</em></h2>
+{ ch:"Episode 1 · Who Is Fastest?", html:`
+  <div class="kicker">The Next Problem</div><h2 class="splashtitle">WHO IS <em>FASTEST?</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p5-track")}
-      <div class="caption loc">The depot loop. Rohan has a stopwatch and a clipboard. Juno — the new courier from Harbor Row — wants the tryout of her life.</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:84%;top:46%;width:26%;font-size:12px;color:#17324D">TIME-TRIAL LOG<br>Chloe · 5.4 km · 18 min<br>Juno · 4.4 km · 11 min</div>
-      <div class="balloon" style="bottom:8px;left:8px;max-width:40%"><span class="who">ROHAN</span>Tryout logged! Chloe: 5.4 km in 18 minutes. Juno: 4.4 km in 11. Two riders, two totally different rides.</div>
+      <div class="caption loc">The Courier Cup is a relay. Riders take turns. The last rider is the <b>anchor</b>. The anchor should be the fastest.</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:84%;top:43%;width:26%;font-size:12px;color:#17324D">PRACTICE RIDES<br>Chloe: 5.4 km<br>in 18 min<br>Juno: 4.4 km<br>in 11 min</div>
+      <div class="balloon" style="bottom:8px;left:8px;max-width:40%"><span class="who">ROHAN</span>Two riders want to be the anchor! Chloe rode 5.4 km in 18 minutes. Juno rode 4.4 km in 11 minutes.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-juno")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">JUNO</span>Shorter ride, I know. Don't read the odometer — interview the stopwatch.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">JUNO</span>Hi! I'm Juno. I'm new here. My ride was shorter. But look at my TIME!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-kofi")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KOFI</span>Like my warm-up: 2 km in 8 minutes. 2 ÷ 8 = 0.25 km a minute. The decimal doesn't care how long you rode.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KOFI</span>I ran 2 km in 8 minutes. 2 ÷ 8 = 0.25. So I run 0.25 km each minute.</div>
     </div>
     <div class="panel gn-panel">${ART("p5-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Definition loaded: a <b>rate</b> compares two different units — kilometers AND minutes. Divide distance by time: that is the <b>unit rate</b>, km per ONE minute. One number per rider.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>A <b>rate</b> compares two different units, like km and minutes. A <b>unit rate</b> tells how much for just ONE.</div>
     </div>
-    <div class="caption">A <b>rate</b> compares different units; a <b>unit rate</b> rescales it to "per one" — km per 1 minute — so any two riders can be compared fairly.</div>
+    <div class="caption">Unit rate = distance ÷ time. It tells how far a rider goes in 1 minute. Now we can compare fairly.</div>
   </div>`},
 /* ---- p6: GATE 2 ---- */
 { ch:"Episode 1 · Reader Gate", gate:"g2", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p6-rohan")}
-      <div class="balloon" style="top:6px;left:34%;max-width:60%;--tx:10px"><span class="who">ROHAN</span>Reader — run the division. Two unit rates, one anchor leg. Who takes it?</div>
+      <div class="balloon" style="top:6px;left:34%;max-width:60%;--tx:10px"><span class="who">ROHAN</span>Who is faster, reader? Find how far each rider goes in ONE minute. Then pick our anchor!</div>
     </div>
   </div>`},
 /* ---- p7: the anchor decision ---- */
 { ch:"Episode 1 · The Anchor", html:`
-  <div class="kicker">The Roster Board</div><h2 class="splashtitle">THE <em>ANCHOR</em></h2>
+  <div class="kicker">The Team Board</div><h2 class="splashtitle">THE <em>ANCHOR</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p7-roster")}
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:50%;top:30%;width:46%;font-size:12px;color:#17324D">RELAY ROSTER<br>Leg 1 Sienna · Leg 2 Rohan · Leg 3 Chloe<br><b style="color:#1FA6A2">ANCHOR · JUNO</b></div>
-      <div class="balloon" style="bottom:8px;left:6px;max-width:44%"><span class="who">BRAM</span>You benched the kid who rode FARTHEST? Farther means faster. Torque thanks you for the trophy.</div>
-      <div class="balloon tail-r" style="bottom:8px;right:6px;max-width:44%"><span class="who">KOFI</span>Farther in MORE minutes, Bram. Speed is distance PER minute — the stopwatch out-argues you every time.</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:45%;top:26%;width:20%;font-size:12px;color:#17324D">OUR TEAM<br>1 Sienna<br>2 Rohan<br>3 Chloe<br><b>4 JUNO</b></div>
+      <div class="balloon" style="bottom:8px;left:6px;max-width:44%"><span class="who">BRAM</span>You picked JUNO? Chloe rode farther! Farther means faster. My trophy and I say thanks for losing.</div>
+      <div class="balloon tail-r" style="bottom:8px;right:6px;max-width:44%"><span class="who">KOFI</span>Chloe rode farther, but she took more TIME. And what did you win that trophy for, Bram?</div>
     </div>
     <div class="panel gn-panel">${ART("p7-sienna")}
-      <div class="balloon" style="top:6px;left:34%;max-width:60%;--tx:10px"><span class="who">SIENNA</span>Welcome to the crew, Juno. You bring the legs — the math brought the proof.</div>
+      <div class="balloon" style="top:6px;left:34%;max-width:60%;--tx:10px"><span class="who">SIENNA</span>Welcome to the team, Juno! Hmm. Did you see that? Bram just hid his trophy.</div>
     </div>
   </div>`},
 /* ---- p8: bottles & budgets — unit price ---- */
-{ ch:"Episode 1 · Bottles &amp; Budgets", html:`
+{ ch:"Episode 1 · Water for the Riders", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p8-shed")}
-      <div class="caption loc">The supply shed, late afternoon. Race rule #12: every water station stocks 3 bottles for every 2 riders.</div>
-      <div class="gn-sign gn-plate" data-gn-skip style="left:84%;top:40%;width:24%;font-size:12px">BULK BOTTLES<br>5 for $7.50<br>4 for $6.40</div>
+      <div class="caption loc">Next job: we buy water for all the riders. The library is paying. It has only $55.</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:84%;top:40%;width:24%;font-size:12px">WATER BOTTLES<br>5 for $7.50<br>4 for $6.40</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p8-sienna")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">SIENNA</span>Three bottles per TWO riders — so the order scales by rider-pairs. Count the pairs, then deal each pair its three bottles.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">SIENNA</span>The race rule is 3 bottles for every 2 riders. So make groups of 2. Each group gets 3 bottles.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p8-rohan")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROHAN</span>And pack prices are decoys. Boss math is the price of ONE bottle — divide the tag by the pack.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROHAN</span>The packs are different sizes! So find the price of ONE bottle. Divide the price by the number of bottles.</div>
     </div>
     <div class="panel gn-panel">${ART("p8-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>Demo from Kofi's juice run: a 6-pack for $7.20 → 7.20 ÷ 6 = $1.20 per bottle. The shelf tag shouts; the unit price tells the truth.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>This juice pack costs $7.20. It has 6 bottles. 7.20 ÷ 6 = 1.20. So one bottle costs $1.20.</div>
     </div>
-    <div class="caption">A <b>unit price</b> is a unit rate in dollars: cost ÷ count = price of ONE. Compare per-one prices, never pack tags.</div>
+    <div class="caption">A <b>unit price</b> is the price of ONE thing. Unit price = total price ÷ number of things.</div>
+    <div class="caption">The shop will open a pack for us. So we pay only for the bottles we need.</div>
   </div>`},
 /* ---- p9: boss setup ---- */
-{ ch:"Episode 1 · The Supply Order", html:`
+{ ch:"Episode 1 · The Water Order", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p9-order")}
-      <div class="caption loc">Sundown. The order form is due at the race office tonight. Bram leans on the doorframe, smirking like it's cardio.</div>
-      <div class="gn-sign gn-plate" data-gn-skip style="left:50%;top:44%;width:34%;font-size:12px;color:#17324D;background:#fff"><b style="color:#E2674A">SUPPLY ORDER — DUE TONIGHT</b><br>24 riders registered.<br>Bottles: 3 per 2 riders.<br>Bulk: 5/$7.50 or 4/$6.40.</div>
+      <div class="caption loc">The race office needs our water order today. But somebody already filled it in!</div>
+      <div class="gn-sign gn-key gn-plate gn-flow" data-gn-skip style="left:50%;top:44%;width:34%;font-size:12px;color:#17324D;background:#fff"><b style="color:#E2674A">WATER ORDER</b><br>24 riders<br>Bottles: 72<br>Pack: 4 for $6.40<br><small>from BRAM. You're welcome!</small></div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p9-bram")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">BRAM</span>Torque's order took five minutes. Bet your crew blows the library's budget by breakfast. Triple bet you can't show the work.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">BRAM</span>I helped! 3 bottles for each rider. And I picked the smaller price. $6.40 is less than $7.50. Easy!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p9-sienna")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">SIENNA</span>Reader — three locks. Fill the form. Make every coin count.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">SIENNA</span>His order costs more than $100! The library has only $55. Reader, help me fix it!</div>
     </div>
-    <div class="caption">Boss Gate: scale the 3:2 bottle ratio to the whole field, price ONE bottle, then pick the pack that protects the library's money.</div>
+    <div class="caption">Boss Gate: Find how many bottles we need. Find the price of ONE bottle. Then pick the pack with the lower unit price.</div>
   </div>`},
 /* ---- p10: BOSS GATE ---- */
-{ ch:"Boss Gate · The Supply Order", gate:"boss", html:`
+{ ch:"Boss Gate · The Water Order", gate:"boss", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p10-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>BOSS GATE. Three locks. One smug rival. (No pressure. Some pressure.)</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:62%"><span class="who">VEX</span>BOSS GATE! It has three locks. Open them all to fix the order. No pressure! Okay, some pressure.</div>
     </div>
   </div>`},
 /* ---- p11: victory + teaser ---- */
-{ ch:"Episode 1 · Order, Filed", html:`
+{ ch:"Episode 1 · The Trophy", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p11-win")}
-      <div class="gn-sign gn-plate" data-gn-skip style="left:50%;top:18%;width:52%;font-size:13px;color:#F2C15B">SUPPLY ORDER — APPROVED<br><small style="color:#7CF2EC">36 bottles · 5-packs · under budget</small></div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:50%;top:40%;width:42%;font-size:13px;color:#0d7a4f">WATER ORDER: YES!<br><small style="color:#17324D">36 bottles<br>$1.50 each, $54 total</small></div>
       <div class="sfx" style="top:34%;left:18px">STAMP!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-bram")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">BRAM</span>…beginner's luck.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">BRAM</span>You just got lucky! I still have my trophy. I am still a champion.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-juno")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">JUNO</span>Nope. Division. You should try it before Saturday.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">JUNO</span>I read that trophy, Bram. It says BEST NAPPER, AGE 4. See you at the race!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-kofi")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KOFI</span>Camp's done. But race day feeds SIXTY volunteers — somebody has to scale Ms. Ortiz's whole recipe table.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">KOFI</span>Next job: we feed all the riders in race week. But this recipe is only for ten people!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-plans")}
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:50%;top:62%;width:80%;font-size:12px;color:#E2674A">MAIN STAGE PLANS<br><span style="color:#cfe8ff">rows and columns,<br>everything scaled up…</span></div>
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:20%"><span class="who">VEX</span>New distortion humming at the main stage. It grows in rows and columns. To be continued…</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:50%;top:62%;width:80%;font-size:12px;color:#a8321a">MAIN STAGE PLANS<br><span style="color:#17324D">10 riders? 50 riders?<br>How many snacks?</span></div>
+      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:20%"><span class="who">VEX</span>More riders are coming. A LOT more. I hope somebody bought snacks!</div>
     </div>
-    <div class="caption" style="text-align:center"><b>NEXT: EPISODE 2 — THE SCALING STAGE</b></div>
+    <div class="caption" style="text-align:center"><b>NEXT: EPISODE 2: THE SCALING STAGE</b></div>
   </div>`},
 /* ---- p12: journal mini-recap + certificate ---- */
 { ch:"End Matter · Journal &amp; Certificate", html:`
   <h2 class="splashtitle" style="font-size:1.25rem">ADA VEX'S <em>JOURNAL</em></h2>
-  <div class="journal"><h4>Episode 1 · What training week taught us</h4>
-    <div class="jrow"><b>Ratio.</b><span>2:5 means 2 of this for every 5 of that. Scale a batch by MULTIPLYING both parts by the same number; part-to-whole compares one part to the sum of all parts.</span></div>
-    <div class="jrow"><b>Rate &amp; unit rate.</b><span>A rate pairs two different units (km and minutes). Divide to get the per-ONE number — km per minute — and riders of any distance compare fairly.</span></div>
-    <div class="jrow"><b>Unit price.</b><span>Cost ÷ count = price of one. The smaller per-one price is the better deal, whatever the pack tag brags.</span></div>
+  <div class="journal"><h4>Lessons 3-1 · 3-2: what we learned</h4>
+    <div class="jrow"><b>Ratio.</b><span>2:5 means 2 of this for every 5 of that. To make more, multiply both parts by the same number. Part to whole compares one part to all the parts.</span></div>
+    <div class="jrow"><b>Rate and unit rate.</b><span>A rate compares two different units, like km and minutes. A unit rate tells how much for ONE. Divide to find it.</span></div>
+    <div class="jrow"><b>Unit price.</b><span>Unit price = total price ÷ number of things. It is the price of one. The lower unit price is the better deal.</span></div>
   </div>
-  <div class="caption">"Mix by multiplying. Judge by the unit. The city keeps its promises in ratios." — A.V.</div>
+  <div class="caption">"To compare fairly, ask about ONE." — A.V.</div>
   <div id="certificate">
     <div class="kicker">Axiom City · EduWonderLab</div>
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 3 · Episode 1: Mix &amp; Measure</b> and proved mastery over ratios, rates and unit rates.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 3 · Episode 1: Mix &amp; Measure</b> and can use ratios, rates, and unit rates.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
-  <div class="caption" style="text-align:center">Thank you for riding with the crew. Episode 2 is already being built — in rows and columns.</div>`}
+  <div class="caption" style="text-align:center">Next is Episode 2: The Scaling Stage. Bring snacks!</div>`}
 ];
 
 /* ================= GATES ================= */
 function mkfeed(el,msg,ok){el.textContent=msg;el.className="gatefeedback "+(ok?"good":"bad");}
 const GATES = {
 g1:{ title:"Gate 1 · Mix the Flag Paint", icon:"#sig-flask",
-  prompt:`Courier blue is mixed <b>2 parts blue : 5 parts white</b>. Chloe needs a <b>TRIPLE batch</b> for the flag. Fill the cans, then answer the inspector's follow-up.`,
-  hints:[ "Conceptual: a ratio keeps its color only when BOTH parts scale together — a triple batch repeats the WHOLE recipe three times. And a part-to-whole ratio compares one color to everything in the bucket, not to the other color.",
-          "Procedural: multiply each part of 2:5 by 3 — blue first, then white. For the follow-up, add the recipe's parts (blue + white) to get the whole batch, then write blue : whole." ],
-  worked:{ steps:[ "Different bucket — banner paint, green:gold = 3:5. A DOUBLE batch multiplies both parts by 2 → 6 green, 10 gold. Same color, bigger bucket.",
-    "Part-to-whole for that recipe: the bucket holds 3 + 5 = 8 parts, so green-to-whole is 3:8 — green against ALL the paint.",
-    "The trap: adding the same number to both parts (4:6, 5:7…) keeps the difference but ruins the color. Ratios scale by MULTIPLYING." ],
-    q:"Banner paint is green:gold = 3:5. How many GOLD cans in a double batch?", a:"10" },
+  prompt:`Team blue is <b>2 parts blue : 5 parts white</b>. Chloe needs a <b>triple batch</b>. That means 3 times the recipe. How many cans of each color? Then answer the question below.`,
+  hints:[ "Think: A triple batch is the whole recipe, three times. What happens to the blue? What happens to the white? For the question, count ALL the paint.",
+          "Try: Multiply both numbers in 2:5 by 3. For the question, add the blue parts and white parts to find the total. Then write blue : total." ],
+  worked:{ steps:[ "Chloe mixes a new color. Green to gold is 3:5. She wants to double it. Multiply both parts by 2. Green: 3 × 2 = 6 cans. Now do the same for gold.",
+    "Part to whole: There are 3 + 5 = 8 parts in all. So green to total is 3:8.",
+    "Be careful: Do not add the same number to both parts. That changes the color. Multiply both parts." ],
+    q:"Green to gold is 3:5. How many GOLD cans are in a double batch?", a:"10" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
       <label style="font:700 .85rem 'Segoe UI'">Blue: <input class="numin" id="pb" style="width:72px" inputmode="numeric" aria-label="cans of blue paint in the triple batch"> cans</label>
       <label style="font:700 .85rem 'Segoe UI'">White: <input class="numin" id="pw" style="width:72px" inputmode="numeric" aria-label="cans of white paint in the triple batch"> cans</label></div>
-      <div style="font:600 .9rem 'Segoe UI'">Then — in ANY batch of Courier blue, the ratio of blue to the <b>TOTAL</b> paint is:</div>
+      <div style="font:600 .9rem 'Segoe UI'">What is the ratio of blue to the <b>TOTAL</b> paint?</div>
       <div class="choicebtns" role="group" aria-label="ratio of blue to total paint">
         <button class="choicebtn" data-v="a" aria-pressed="false">2 : 5</button>
         <button class="choicebtn" data-v="b" aria-pressed="false">2 : 7</button>
@@ -571,33 +575,34 @@ g1:{ title:"Gate 1 · Mix the Flag Paint", icon:"#sig-flask",
       const okb=b===6, okw=w===15;
       body.querySelector("#pb").className="numin "+(okb?"ok":"no");
       body.querySelector("#pw").className="numin "+(okw?"ok":"no");
-      if(isNaN(b)||isNaN(w))return api.fail("Pour something first — both cans need a number.");
+      if(isNaN(b)||isNaN(w))return api.fail("Type a number for both colors first.");
       if(!okb||!okw){
-        if(w-b===3)return api.fail("Those cans went in by ADDING — the same bonus for each color keeps the DIFFERENCE, not the ratio. A triple batch multiplies BOTH parts of 2:5 by the same number.");
-        return api.fail("Not Courier blue yet. A triple batch means the whole 2:5 recipe happens three times — re-scale each part.");
+        if(b===2&&w===5)return api.fail("That is the recipe one time. Chloe needs it three times. Multiply each part by 3.");
+        if(w-b===3)return api.fail("You added the same number to both colors. That's Bram's trick! It changes the color. Multiply both parts of 2:5 by the same number.");
+        return api.fail("Not team blue yet. A triple batch is the recipe three times. Multiply each part by 3.");
       }
-      if(pick===null)return api.fail("Cans are perfect! Now tag the follow-up — blue compared to the TOTAL paint.");
-      if(pick==="a")return api.fail("2:5 compares blue to WHITE — part to part. The follow-up asks for blue against ALL the paint in the bucket.");
-      if(pick==="c")return api.fail("That's the WHITE share of the bucket. The follow-up asks about blue.");
-      if(pick==="d")return api.fail("Order matters: that ratio reads total-to-blue. Flip it.");
-      api.pass("Triple-true! 6 blue and 15 white still sing 2:5 — and a bucket holds 2 + 5 = 7 parts, so blue-to-total is 2:7. The flag dries gloriously Courier blue.");});
+      if(pick===null)return api.fail("The cans are right! Now answer the question. Compare blue to ALL the paint.");
+      if(pick==="a")return api.fail("2:5 compares blue to white. That is part to part. The question asks about blue and ALL the paint.");
+      if(pick==="c")return api.fail("That compares white to all the paint. The question asks about blue.");
+      if(pick==="d")return api.fail("You have the right numbers in the wrong order. Blue comes first.");
+      api.pass("Yes! 2 × 3 = 6 blue. 5 × 3 = 15 white. All the paint is 2 + 5 = 7 parts, so blue to total is 2:7. The flag is the right blue! Bram stops smiling.");});
   }},
-g2:{ title:"Gate 2 · The Anchor Audition", icon:"#sig-watch",
-  prompt:`Time-trial log: <b>Chloe — 5.4 km in 18 min</b>. <b>Juno — 4.4 km in 11 min</b>. Find each unit rate in km per minute, then pick the anchor.`,
-  hints:[ "Conceptual: raw distance can't crown a rider — the rides lasted different times. A unit rate says how far ONE minute carries each rider, so any two rides compare fairly.",
-          "Procedural: divide distance by time — Chloe: 5.4 ÷ 18, Juno: 4.4 ÷ 11. Write each as a decimal of kilometers per minute. The rider whose decimal is bigger covers more road every minute." ],
-  worked:{ steps:[ "Different tryout — scooters. Scooter A covers 4.5 km in 9 minutes: 4.5 ÷ 9 = 0.5 km per minute.",
-    "Scooter B covers 5 km in 25 minutes: 5 ÷ 25 = 0.2 km per minute. B went farther — but slower per minute.",
-    "Compare the per-minute decimals, not the trip lengths: 0.5 beats 0.2, so A is quicker even though its ride was shorter." ],
-    q:"Scooter C covers 3 km in 6 minutes — what is its unit rate in km per minute?", a:"0.5" },
+g2:{ title:"Gate 2 · Pick the Anchor", icon:"#sig-watch",
+  prompt:`<b>Chloe rode 5.4 km in 18 min.</b> <b>Juno rode 4.4 km in 11 min.</b> Find each unit rate in km per minute. Then pick the faster rider to be the anchor.`,
+  hints:[ "Think: The two rides took different amounts of time. How can you compare them fairly? What does each rider do in ONE minute?",
+          "Try: Divide the distance by the time. Chloe: 5.4 ÷ 18. Juno: 4.4 ÷ 11. Then find the bigger decimal." ],
+  worked:{ steps:[ "Two kids ride scooters. Scooter A goes 4.5 km in 9 minutes. 4.5 ÷ 9 = 0.5 km per minute.",
+    "Scooter B goes 5 km in 25 minutes. 5 ÷ 25 = 0.2 km per minute.",
+    "Compare: 0.5 is more than 0.2. So Scooter A is faster. Scooter B went farther, but it took much more time." ],
+    q:"Scooter C goes 3 km in 6 minutes. What is its unit rate in km per minute?", a:"0.5" },
   render(body,api){
     body.innerHTML=`<table class="rt-table" style="max-width:430px"><tr><th>Rider</th><th>Distance</th><th>Time</th><th>Unit rate</th></tr>
       <tr><td class="given">Chloe</td><td class="given">5.4 km</td><td class="given">18 min</td><td><input class="numin" id="rz" style="width:84px" inputmode="decimal" aria-label="Chloe's unit rate in km per minute"> km/min</td></tr>
       <tr><td class="given">Juno</td><td class="given">4.4 km</td><td class="given">11 min</td><td><input class="numin" id="rj" style="width:84px" inputmode="decimal" aria-label="Juno's unit rate in km per minute"> km/min</td></tr></table>
-      <div style="font:600 .9rem 'Segoe UI'">Who anchors the relay?</div>
+      <div style="font:600 .9rem 'Segoe UI'">Who should be the anchor?</div>
       <div class="choicebtns" role="group" aria-label="choose the anchor rider">
-        <button class="choicebtn" data-v="z" aria-pressed="false">🚲 Chloe anchors</button>
-        <button class="choicebtn" data-v="j" aria-pressed="false">🚲 Juno anchors</button></div>`;
+        <button class="choicebtn" data-v="z" aria-pressed="false">🚲 Chloe</button>
+        <button class="choicebtn" data-v="j" aria-pressed="false">🚲 Juno</button></div>`;
     let pick=null;
     body.querySelectorAll(".choicebtn").forEach(b=>b.addEventListener("click",()=>{
       body.querySelectorAll(".choicebtn").forEach(x=>x.setAttribute("aria-pressed","false"));
@@ -607,26 +612,26 @@ g2:{ title:"Gate 2 · The Anchor Audition", icon:"#sig-watch",
       const okz=Math.abs(vz-0.3)<=0.005, okj=Math.abs(vj-0.4)<=0.005;
       body.querySelector("#rz").className="numin "+(okz?"ok":"no");
       body.querySelector("#rj").className="numin "+(okj?"ok":"no");
-      if(isNaN(vz)||isNaN(vj))return api.fail("Divide first — each rider needs a km-per-minute number.");
-      if(!okz||!okj)return api.fail("Re-run the division: kilometers ÷ minutes, one rider at a time. Keep it as a decimal.");
-      if(pick===null)return api.fail("Rates locked. Now call the anchor.");
-      if(pick==="z")return api.fail("Look again — 5.4 km is the longer RIDE, not the faster rider. Which decimal buys more road in one minute?");
-      api.pass("0.4 km per minute beats 0.3. Juno takes the anchor leg — the stopwatch never brags, it just divides.");});
+      if(isNaN(vz)||isNaN(vj))return api.fail("Divide first. Each rider needs a number for km per minute.");
+      if(!okz||!okj)return api.fail("Not yet. Divide the kilometers by the minutes. Do one rider at a time. Write each answer as a decimal.");
+      if(pick===null)return api.fail("Your unit rates are right! Now pick the anchor.");
+      if(pick==="z")return api.fail("Chloe rode farther. But who goes farther in ONE minute? Compare your two decimals.");
+      api.pass("Yes! Chloe: 5.4 ÷ 18 = 0.3. Juno: 4.4 ÷ 11 = 0.4. Juno goes farther each minute. Juno is our anchor! Bram won't like this.");});
   }},
-boss:{ title:"BOSS GATE · The Supply Order", icon:"#sig-boss",
-  prompt:`The race office form. <b>24 riders</b> registered; each water station stocks <b>3 bottles for every 2 riders</b>. The shop sells bottles <b>5 for $7.50</b> or <b>4 for $6.40</b>. Three locks:`,
-  hints:[ "Conceptual: Lock 1 scales a ratio — 3:2 stays 3:2 however many riders register, so think in groups of two riders. Locks 2 and 3 are unit prices: a pack tag means nothing until you know the cost of ONE bottle.",
-          "Procedural: Lock 1 — 24 riders ÷ 2 riders per group, then 3 bottles for every group. Lock 2 — divide $7.50 by 5. Lock 3 — the 4-pack already confesses its per-bottle price; compare it with Lock 2 and pick the cheaper bottle." ],
-  worked:{ steps:[ "Different shed — snack bars at 5 bars for every 2 riders. For 8 riders: 8 ÷ 2 = 4 groups, then 4 × 5 = 20 bars. Scale the ratio by groups.",
-    "Unit price: a 4-pack of bars costs $5.20 → 5.20 ÷ 4 = $1.30 per bar.",
-    "Better deal: a 3-pack at $4.20 runs 4.20 ÷ 3 = $1.40 per bar — so the 4-pack wins. Cheaper PER BAR, whatever the pack size." ],
-    q:"One more 3-pack costs $3.90 — what is its price per bar?", a:"1.30" },
+boss:{ title:"BOSS GATE · The Water Order", icon:"#sig-boss",
+  prompt:`There are <b>24 riders</b>. The rule is <b>3 bottles for every 2 riders</b>. The shop sells <b>5 for $7.50</b> or <b>4 for $6.40</b>. It will open a pack, so we pay only for the bottles we need. Open three locks:`,
+  hints:[ "Think: For Lock 1, how many groups of 2 riders are there? For Locks 2 and 3, the packs are different sizes. What does ONE bottle cost?",
+          "Try: Lock 1: Divide 24 by 2 to find the groups. Then multiply by 3 bottles. Lock 2: Divide $7.50 by 5. Lock 3: Compare your Lock 2 answer to $1.60." ],
+  worked:{ steps:[ "The rule for snack bars is 5 bars for every 2 riders. There are 8 riders. 8 ÷ 2 = 4 groups. Then 4 × 5 = 20 bars.",
+    "Unit price: A pack of 4 bars costs $5.20. 5.20 ÷ 4 = 1.30. One bar costs $1.30.",
+    "Compare: A pack of 3 bars costs $4.20. 4.20 ÷ 3 = 1.40. One bar costs $1.40. $1.30 is less, so the 4-pack is the better deal." ],
+    q:"A new 3-pack costs $3.90. What is the price of one bar?", a:"1.30" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Bottles for all <b>24 riders</b>, at 3 bottles per 2 riders:</span><input class="numin" id="L1" inputmode="numeric" aria-label="bottles needed for twenty-four riders"> <span style="font:600 .88rem 'Segoe UI'">bottles</span></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">Bulk pack: <b>5 bottles for $7.50</b>. Price of ONE bottle: $</span><input class="numin" id="L2" inputmode="decimal" aria-label="price of one bottle in dollars"></div>
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Which pack is the better deal for the team?</div>
-        <div class="choicebtns" role="group" aria-label="choose the better deal">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Bottles for <b>24 riders</b> (3 bottles for every 2 riders):</span><input class="numin" id="L1" inputmode="numeric" aria-label="bottles needed for twenty-four riders"> <span style="font:600 .88rem 'Segoe UI'">bottles</span></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">A pack has <b>5 bottles for $7.50</b>. Price of ONE bottle: $</span><input class="numin" id="L2" inputmode="decimal" aria-label="price of one bottle in dollars"></div>
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Which pack has the lower price for ONE bottle?</div>
+        <div class="choicebtns" role="group" aria-label="choose the pack with the lower price for one bottle">
           <button class="choicebtn" data-v="five" aria-pressed="false">5 for $7.50</button>
           <button class="choicebtn" data-v="four" aria-pressed="false">4 for $6.40 ($1.60 each)</button></div></div></div>`;
     let pick=null;
@@ -637,36 +642,36 @@ boss:{ title:"BOSS GATE · The Supply Order", icon:"#sig-boss",
       const v1=parseFloat(body.querySelector("#L1").value);
       const ok1=v1===36;
       body.querySelector("#L1").className="numin "+(ok1?"ok":"no");
-      if(isNaN(v1))return api.fail("Lock 1 first — the bottle count drives the whole order.");
+      if(isNaN(v1))return api.fail("Start with Lock 1. How many bottles do we need?");
       if(!ok1){
-        if(v1===16)return api.fail("Lock 1 holds. Flipped! 3 is the BOTTLE side of 3:2 — the groups are 2 RIDERS each. Count rider-pairs first.");
-        if(v1===12)return api.fail("Lock 1 holds. 12 is the number of rider-PAIRS — each pair still needs its 3 bottles.");
-        if(v1===72)return api.fail("Lock 1 holds. That would be 3 bottles per ONE rider. The ratio says 3 per TWO riders.");
-        return api.fail("Lock 1 holds. Split 24 riders into groups of 2, then hand each group its 3 bottles.");
+        if(v1===16)return api.fail("Lock 1 is still shut. You made groups of 3 riders. The rule says groups of 2 riders. Each group gets 3 bottles.");
+        if(v1===12)return api.fail("Lock 1 is still shut. 12 is the number of groups. Each group needs 3 bottles.");
+        if(v1===72)return api.fail("Lock 1 is still shut. You gave 3 bottles to EACH rider. That's Bram's mistake! The rule is 3 bottles for every 2 riders.");
+        return api.fail("Lock 1 is still shut. Put 24 riders in groups of 2. Then give each group 3 bottles.");
       }
       const v2=parseFloat(body.querySelector("#L2").value);
       const ok2=Math.abs(v2-1.5)<=0.005;
       body.querySelector("#L2").className="numin "+(ok2?"ok":"no");
-      if(isNaN(v2))return api.fail("Lock 1 open! Lock 2: divide the pack price by the number of bottles in it.");
-      if(!ok2)return api.fail("Lock 2 holds. $7.50 split across 5 bottles — divide, and keep the decimal.");
-      if(pick===null)return api.fail("Locks 1 and 2 open! Lock 3: compare the per-bottle prices and choose a pack.");
-      if(pick==="four")return api.fail("Lock 3 holds. $1.60 each is printed right on the 4-pack — and Lock 2 just told you what ONE bottle from the 5-pack costs. The smaller per-bottle price wins.");
-      api.pass("ALL LOCKS OPEN. 24 riders → 12 pairs → 36 bottles; $7.50 ÷ 5 = $1.50 a bottle, and $1.50 beats $1.60 — the 5-packs protect the library's prize money. Order filed. Bram, kindly hush.");});
+      if(isNaN(v2))return api.fail("Lock 1 is open! For Lock 2, divide the price of the pack by the number of bottles.");
+      if(!ok2)return api.fail("Lock 2 is still shut. The pack costs $7.50. It has 5 bottles. Divide to find the price of one.");
+      if(pick===null)return api.fail("Locks 1 and 2 are open! For Lock 3, compare the prices for one bottle. Then pick a pack.");
+      if(pick==="four")return api.fail("Lock 3 is still shut. In this pack, one bottle costs $1.60. Look at your Lock 2 answer. Which price is lower?");
+      api.pass("ALL LOCKS OPEN! 24 ÷ 2 = 12 groups. 12 × 3 = 36 bottles. $7.50 ÷ 5 = $1.50 for one, and that is less than $1.60. 36 × $1.50 = $54. The library has $55. We did it!");});
   }}
 };
 
 /* ================= TEACHER PANEL DATA ================= */
 const TEACHER = {
-  suggested:"A single-class-period episode: use after lessons 3-1 (understand ratios) and 3-2 (rates and unit rates). Gate 1 reinforces 3-1 (scaling a part:part ratio; reading part:whole); Gate 2 is 3-2 (computing and comparing unit rates); the Boss Gate applies both to a supply order — unit pricing that previews the ratio-table work of lesson 3-3 / Episode 2. Whole-class on projector, pairs on devices, or independent practice. Progress saves on the device.",
+  suggested:"A single-class-period episode: use after lessons 3-1 (understand ratios) and 3-2 (rates and unit rates). Gate 1 reinforces 3-1 (scaling a part:part ratio; reading part:whole); Gate 2 is 3-2 (computing and comparing unit rates); the Boss Gate uses both to fix a water order. Its unit prices preview the ratio-table work of lesson 3-3 / Episode 2. Whole-class on projector, pairs on devices, or independent practice. Progress saves on the device.",
   standards:[
-    ["6.AT.A.1","Understand the concept of a ratio and use ratio language","Episode story + Gate 1 (scale the 2:5 flag-paint ratio; part-to-whole)"],
-    ["6.AT.A.2","Understand unit rates associated with ratios","Gate 2 (km per minute from the time-trial log)"],
+    ["6.AT.A.1","Understand the concept of a ratio and use ratio language","Episode story + Gate 1 (triple the 2:5 flag-paint ratio; part to whole)"],
+    ["6.AT.A.2","Understand unit rates associated with ratios","Gate 2 (km per minute from two practice rides)"],
     ["6.AT.A.3b","Solve unit rate problems, including unit pricing","Boss Gate (bottles for the field; per-bottle price comparison)"]
   ],
   answers:[
-    ["Gate 1","Triple batch of 2:5 → 6 blue, 15 white (multiply both parts by 3). Blue to TOTAL paint = 2:(2+5) = 2:7. Distractors trap part:part (2:5), white-to-whole (5:7) and reversed order (7:2); additive mixing (adding the same number of cans to each part) gets targeted feedback."],
+    ["Gate 1","Triple batch of 2:5 → 6 blue, 15 white (multiply both parts by 3). Blue to TOTAL paint = 2:(2+5) = 2:7. Distractors trap part:part (2:5), white-to-whole (5:7) and reversed order (7:2); Bram's tip in the story (add 3 cans of each color) is the additive mistake, and it gets its own feedback."],
     ["Gate 2","Chloe: 5.4 ÷ 18 = 0.3 km/min. Juno: 4.4 ÷ 11 = 0.4 km/min (inputs accept ±0.005). Juno anchors. Misconception trapped: 'Chloe rode farther, so she's faster' — raw distance versus rate."],
-    ["Boss","Lock 1: 24 riders ÷ 2 = 12 groups × 3 bottles = 36. Lock 2: $7.50 ÷ 5 = $1.50 per bottle (1.5 accepted). Lock 3: $1.50 < $1.60 per bottle, so 5 for $7.50 is the better deal. Targeted feedback for flipped-ratio (16), groups-only (12) and per-rider (72) errors."]
+    ["Boss","Lock 1: 24 riders ÷ 2 = 12 groups × 3 bottles = 36. Lock 2: $7.50 ÷ 5 = $1.50 per bottle (1.5 accepted). Lock 3: $1.50 < $1.60 per bottle, so 5 for $7.50 has the lower unit price. The shop opens packs, so 36 bottles cost 36 × $1.50 = $54, inside the library's $55. (At $1.60 each they would cost $57.60.) Bram's wrong order in the story: 72 bottles at $1.60 = $115.20. Targeted feedback for flipped-ratio (16), groups-only (12) and per-rider (72) errors."]
   ]
 };
 /* ================================================================
@@ -749,19 +754,46 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2), short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+function practiceValue(s,typedIn){
+  let t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\$/,"").replace(/^[a-z]\s*=\s*/i,"");
+  t=t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/^(-?)\s+/,"$1");
+  if(typedIn)t=t.replace(/(\d)\s*[a-z]$/i,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))(?:\s*%|\s+[a-z][a-z ]+|\s*[a-z]{2,}[a-z ]*)?[.²³]*$/i);
+  if(!m)return NaN;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return m[1]?-n:n;
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"");
+}
+/* 12 + 2n is as right as 2n + 12, and 7x = y as y = 7x. */
+function practiceOrder(t){
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x:"+"+x).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!Number.isNaN(practiceValue(a))||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+function practiceRight(v,a){
+  const x=practiceValue(a);
+  if(!Number.isNaN(x))return Math.abs(practiceValue(v,true)-x)<1e-9;
+  const k=practiceText(a),t=a.includes("×")?practiceText(v).replace(/x/g,"*"):practiceText(v);
+  return practiceOrder(t)===practiceOrder(k);
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 
@@ -883,7 +915,7 @@ $("#hcBtn").addEventListener("click",()=>{prefs.hc=!prefs.hc;syncToggles()});
 /* ---------- teacher panel ---------- */
 function buildTeacher(){
   $("#teacherBody").innerHTML=`
-    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at six <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
+    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">SUGGESTED USE</h3>
     <p style="font:600 .88rem/1.45 'Segoe UI'">${TEACHER.suggested}</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">STANDARDS ALIGNMENT (CCSS)</h3>
@@ -1143,7 +1175,7 @@ buildBadges();syncToggles();buildProgress();
 <!-- nt-gn-teacher-gate:end -->
 <!-- gn-layer:begin (shared layer: vocabulary pop-ups, Easy read switch, formatting; vocabulary from named 3-1,3-2 — tools/inject-gn-layer.mjs) -->
 <script type="application/json" id="gn-vocab">[{"term":"Understand Ratios","termEs":"Comprender razones","definition":"Use a ratio to compare two quantities by division.","definitionEs":"Usar una razón para comparar dos cantidades mediante la división.","visual":"3 red tiles to 5 blue tiles can be written 3:5 or 3/5.","role":"concept","img":"/assets/vocab-images/concept-understand-ratios.svg","lesson":"3-1"},{"term":"Ratio","termEs":"Razón","definition":"A way to compare two amounts, like 3 to 2.","definitionEs":"Una manera de comparar dos cantidades, como 3 a 2.","visual":"3 cups flour to 2 cups sugar → 3:2","img":"/assets/vocab-images/ratio.svg","lesson":"3-1"},{"term":"Comparison","termEs":"Comparación","definition":"Looking at two or more amounts to see how they are related.","definitionEs":"Mirar dos o más cantidades para ver cómo se relacionan.","visual":"5 eggs vs. 3 eggs — which recipe uses more?","img":"/assets/vocab-images/ratio.svg","lesson":"3-1"},{"term":"Part-to-part","termEs":"Parte a parte","definition":"A ratio comparing one part of a group to another part.","definitionEs":"Una razón que compara una parte de un grupo con otra parte.","visual":"3 teal counters to 5 amber counters → 3:5","img":"/assets/vocab-images/part-to-part.svg","lesson":"3-1"},{"term":"Part-to-whole","termEs":"Parte a todo","definition":"A ratio comparing one part to the whole group.","definitionEs":"Una razón que compara una parte con todo el grupo.","visual":"3 teal counters out of 8 counters in all → 3:8","img":"/assets/vocab-images/part-to-whole.svg","lesson":"3-1"},{"term":"Colon notation","termEs":"Notación con dos puntos","definition":"Writing a ratio with two dots between the numbers, like 3:2.","definitionEs":"Escribir una razón con dos puntos entre los números, como 3:2.","visual":"3 to 2 can be written as 3:2","img":"/assets/vocab-images/ratio.svg","lesson":"3-1"},{"term":"Tape diagram","termEs":"Diagrama de cintas","definition":"A bar cut into equal parts that shows how two amounts in a ratio compare, and how they make up the whole.","definitionEs":"Una barra dividida en partes iguales que muestra cómo se comparan dos cantidades de una razón y cómo forman el total.","visual":"3 equal parts of apple juice beside 2 equal parts of sparkling water — 5 parts of fruit drink in all.","img":"/assets/vocab-images/bar-model.svg","lesson":"3-1"},{"term":"Double number line","termEs":"Recta numérica doble","definition":"Two number lines lined up so matching tick marks show the two quantities in a ratio at the same time.","definitionEs":"Dos rectas numéricas alineadas para que las marcas correspondientes muestren las dos cantidades de una razón al mismo tiempo.","visual":"Cups of apple juice 0, 3, 6, 12 above cups of fruit drink 0, 5, 10, 20.","img":"/assets/vocab-images/number-line.svg","lesson":"3-1"},{"term":"Term","termEs":"Término","definition":"One of the two numbers in a ratio.","definitionEs":"Uno de los dos números en una razón.","visual":"In 3 : 5, the terms are 3 and 5.","img":"/assets/vocab-images/term.svg","lesson":"3-1"},{"term":"Simplest form","termEs":"Forma más simple","definition":"A ratio whose terms have been divided by the largest number that divides both.","definitionEs":"Una razón cuyos términos se han dividido entre el mayor número que divide a ambos.","visual":"6 : 9 → 2 : 3","img":"/assets/vocab-images/equivalent-ratio.svg","lesson":"3-1"},{"term":"Total parts","termEs":"Partes totales","definition":"The two terms of a ratio added together.","definitionEs":"Los dos términos de una razón sumados.","visual":"3 + 1 = 4 parts in a tape diagram.","img":"/assets/vocab-images/bar-model.svg","lesson":"3-1"},{"term":"Rates and Unit Rates","termEs":"Tasas y tasas unitarias","definition":"A rate compares different units; a unit rate compares a quantity to 1 unit.","definitionEs":"Una tasa compara unidades diferentes; una tasa unitaria compara una cantidad con 1 unidad.","visual":"180 miles in 3 hours = 60 miles per 1 hour.","img":"/assets/vocab-images/concept-rates-and-unit-rates.svg","lesson":"3-2"},{"term":"Rate","termEs":"Tasa","definition":"A ratio comparing two amounts with different units, like miles per hour.","definitionEs":"Una razón que compara dos cantidades con unidades distintas, como millas por hora.","visual":"$12 for 4 games is a rate","img":"/assets/vocab-images/rate.svg","lesson":"3-2"},{"term":"Unit Rate","termEs":"Tasa unitaria","definition":"A rate for just 1 of something, like cost for 1 item.","definitionEs":"Una tasa para solo 1 de algo, como el precio de 1 artículo.","visual":"$3 per 1 game","img":"/assets/vocab-images/unit-rate.svg","lesson":"3-2"},{"term":"Per","termEs":"Por","definition":"For each one. Example: 5 dollars per book.","definitionEs":"Por cada uno. Ejemplo: 5 dólares por libro.","visual":"60 miles per hour means 60 miles for every 1 hour","img":"/assets/vocab-images/unit-rate.svg","lesson":"3-2"},{"term":"Unit price","termEs":"Precio unitario","definition":"A unit rate that gives the cost of exactly 1 item, like $0.60 per game.","definitionEs":"Una tasa unitaria que da el costo de exactamente 1 artículo, como $0.60 por juego.","visual":"$3 for 5 games → $0.60 per 1 game","img":"/assets/vocab-images/unit-rate.svg","lesson":"3-2"},{"term":"Better Buy","termEs":"Mejor compra","definition":"The choice that costs less for each item.","definitionEs":"La opción que cuesta menos por cada artículo.","visual":"Pack A: $0.50 per pencil vs Pack B: $0.40 per pencil — Pack B is the better buy","img":"/assets/vocab-images/unit-rate.svg","lesson":"3-2"},{"term":"Divide","termEs":"Dividir","definition":"Splitting a total into equal groups.","definitionEs":"Repartir un total en grupos iguales.","visual":"$12 ÷ 4 games = $3 per game","img":"/assets/vocab-images/divide.svg","lesson":"3-2"},{"term":"Constant","termEs":"Constante","definition":"A speed, price, or rate that stays the same.","definitionEs":"Una velocidad, un precio o una tasa que se mantiene igual.","visual":"The same amount every hour.","img":"/assets/vocab-images/constant.svg","lesson":"3-2"},{"term":"Total price","termEs":"Precio total","definition":"What the whole package costs, not the cost of one item.","definitionEs":"Lo que cuesta el paquete completo, no el costo de un solo artículo.","visual":"$9.60 for the whole bag.","img":"/assets/vocab-images/unit-rate.svg","lesson":"3-2"}]</script>
-<script type="application/json" id="gn-easy">{"v":1,"map":{"An Axiom City episode — Lessons 3-1 & 3-2 in one sitting, featuring three reader gates. Solve the math to move the story.":"An Axiom City episode — Lessons 3-1 &amp; 3-2 at one time. It has three gates. Solve the math to move the story.","Race season status: ON. Training camp status: 06:00. Crew status: mostly awake.":"Race season: ON. Camp: 06:00. Crew: most of us are up.","Previously: on a rained-out field day, four sixth graders woke VEX — a fragment of Ada Vex's Pattern Engine — in the old observatory. Now race season begins: the Courier Cup, the bike relay that funds the library, is one week away. Training camp opens at dawn.":"Last time: it rained on field day. Four sixth graders woke VEX in the old lab. VEX is a piece of Ada Vex's Pattern Engine. Now race season starts. The Courier Cup is a bike relay. It pays for the library. It is one week away. Camp opens at dawn.","The old depot lot, dawn. Bikes on the rack, paint on the table, Team Torque already lurking.":"The old bus lot, at dawn. Bikes on the rack. Paint on the table. Team Torque is there, watching.","Cute flag, junior leaguers. Torque's flag is gold. Like our trophies. Like our FUTURE.":"Cute flag, kids. Torque's flag is gold. Like our trophies. Like our FUTURE.","It's not cute, Bram, it's a recipe: two parts sky-blue to five parts white. Courier blue. I could build a cathedral out of this color.":"It is not cute, Bram. It is a recipe: two parts sky-blue to five parts white. Courier blue. I love this color.","Distortion forecast for race day: high. Today's forecast: paint, pedals, and proportions. Mixing is mathematics, crew — get it wrong and the flag goes chalky.":"The glitch for race day: high. Today: paint, pedals, and proportions. Mixing is math, crew. Get it wrong and the flag looks like chalk.","The paint table. One recipe card, many cans, zero room for error.":"The paint table. One recipe card. Lots of cans. No room for mistakes.","A ratio, not a riddle: 2 cans of blue for every 5 of white. Say it like a heartbeat — two FOR five.":"A ratio, not a riddle: 2 cans of blue for every 5 of white. Say it like a beat: two FOR five.","The trim taught me the rule. Gray to amber is 1 to 3 — I doubled it once, 2 and 6, and the shade didn't budge. Multiply BOTH numbers or repaint everything.":"The trim taught me the rule. Gray to amber is 1 to 3. I doubled it once, 2 and 6. The shade did not change. Multiply BOTH numbers, or paint it all again.","Definition loaded: a ratio compares amounts. 1:3 is part-to-PART — gray against amber. The whole trim batch is 1 + 3 = 4 parts, so gray-to-WHOLE is 1:4. Same paint, two different comparisons.":"Here is the rule: a \u003cb>ratio\u003c/b> compares amounts. 1:3 is part-to-PART: gray against amber. The whole trim batch is 1 + 3 = 4 parts. So gray-to-WHOLE is 1:4. Same paint, two comparisons.","A ratio compares part to part (gray:amber, 1:3) or part to whole (gray:all the trim paint, 1:4). Scaling a batch multiplies every part by the same number.":"A \u003cb>ratio\u003c/b> compares part to part (gray:amber, 1:3). Or part to whole (gray:all the trim paint, 1:4). Scale a batch: multiply each part by the same number.","Reader — you're our fifth crew member. The flag needs a TRIPLE batch of Courier blue. Pour it true.":"Reader, you are our fifth crew member. The flag needs a TRIPLE batch of Courier blue. Pour it right.","Courier blue is mixed 2 parts blue : 5 parts white. Chloe needs a TRIPLE batch for the flag. Fill the cans, then answer the inspector's follow-up.":"Courier blue is mixed \u003cb>2 parts blue : 5 parts white\u003c/b>. Chloe needs a \u003cb>TRIPLE batch\u003c/b> for the flag. Fill the cans. Then answer one more question.","Then — in ANY batch of Courier blue, the ratio of blue to the TOTAL paint is:":"Then: take ANY batch of Courier blue. The ratio of blue to the \u003cb>TOTAL\u003c/b> paint is:","Conceptual: a ratio keeps its color only when BOTH parts scale together — a triple batch repeats the WHOLE recipe three times. And a part-to-whole ratio compares one color to everything in the bucket, not to the other color.":"Conceptual: BOTH parts must scale the same. Only then does a ratio keep its color. A triple batch makes the WHOLE recipe three times. Look at a part-to-whole ratio. It compares one color to all the paint. Not to the other color.","Procedural: multiply each part of 2:5 by 3 — blue first, then white. For the follow-up, add the recipe's parts (blue + white) to get the whole batch, then write blue : whole.":"Procedural: multiply each part of 2:5 by 3. Blue first, then white. Next question: add the recipe's parts (blue + white). That is the whole batch. Then write blue : whole.","The depot loop. Rohan has a stopwatch and a clipboard. Juno — the new courier from Harbor Row — wants the tryout of her life.":"The bus loop. Rohan has a stopwatch and a clipboard. Juno is the new courier from Harbor Row. She wants to do her best.","Tryout logged! Chloe: 5.4 km in 18 minutes. Juno: 4.4 km in 11. Two riders, two totally different rides.":"Tryout done! Chloe: 5.4 km in 18 minutes. Juno: 4.4 km in 11. Two riders. Not the same ride at all.","Shorter ride, I know. Don't read the odometer — interview the stopwatch.":"My ride was shorter, I know. Do not look at how far. Look at the stopwatch.","Definition loaded: a rate compares two different units — kilometers AND minutes. Divide distance by time: that is the unit rate, km per ONE minute. One number per rider.":"Here is the rule: a \u003cb>rate\u003c/b> compares two kinds of units. Here: kilometers AND minutes. Divide distance by time. That is the \u003cb>unit rate\u003c/b>, km per ONE minute. One number per rider.","Like my warm-up: 2 km in 8 minutes. 2 ÷ 8 = 0.25 km a minute. The decimal doesn't care how long you rode.":"Like my warm-up: 2 km in 8 minutes. 2 ÷ 8 = 0.25 km a minute. The decimal does not care how long you rode.","A rate compares different units; a unit rate rescales it to \"per one\" — km per 1 minute — so any two riders can be compared fairly.":"A \u003cb>rate\u003c/b> compares two kinds of units. A \u003cb>unit rate\u003c/b> makes it \"per one\": km per 1 minute. Then two riders can be compared fairly.","Reader — run the division. Two unit rates, one anchor leg. Who takes it?":"Reader, do the division. Two unit rates. One last leg. Who gets it?","Time-trial log: Chloe — 5.4 km in 18 min. Juno — 4.4 km in 11 min. Find each unit rate in km per minute, then pick the anchor.":"Time-trial log: \u003cb>Chloe — 5.4 km in 18 min\u003c/b>. \u003cb>Juno — 4.4 km in 11 min\u003c/b>. Find each unit rate in km per minute. Then pick the anchor.","Who anchors the relay?":"Who rides the last leg?","Conceptual: raw distance can't crown a rider — the rides lasted different times. A unit rate says how far ONE minute carries each rider, so any two rides compare fairly.":"Conceptual: how far alone can't pick a winner. The rides took different times. A unit rate: how far ONE minute takes each rider. Then any two rides compare fairly.","Procedural: divide distance by time — Chloe: 5.4 ÷ 18, Juno: 4.4 ÷ 11. Write each as a decimal of kilometers per minute. The rider whose decimal is bigger covers more road every minute.":"Procedural: divide distance by time. Chloe: 5.4 ÷ 18. Juno: 4.4 ÷ 11. Write each as a decimal of kilometers per minute. The bigger decimal goes more road each minute.","You benched the kid who rode FARTHEST? Farther means faster. Torque thanks you for the trophy.":"You left out the kid who rode FARTHEST? Farther means faster. Torque thanks you for the trophy.","Farther in MORE minutes, Bram. Speed is distance PER minute — the stopwatch out-argues you every time.":"Farther in MORE minutes, Bram. Speed is distance PER minute. The stopwatch wins each time.","Welcome to the crew, Juno. You bring the legs — the math brought the proof.":"Welcome to the crew, Juno. You bring the legs. The math brought the proof.","The supply shed, late afternoon. Race rule #12: every water station stocks 3 bottles for every 2 riders.":"The shed, late in the day. Race rule #12: each water stop has 3 bottles for each 2 riders.","Three bottles per TWO riders — so the order scales by rider-pairs. Count the pairs, then deal each pair its three bottles.":"Three bottles per TWO riders. So the order grows by rider-pairs. Count the pairs. Then give each pair its three bottles.","And pack prices are decoys. Boss math is the price of ONE bottle — divide the tag by the pack.":"And pack prices can trick you. The real math is the price of ONE bottle. Divide the tag by the pack.","Demo from Kofi's juice run: a 6-pack for $7.20 → 7.20 ÷ 6 = $1.20 per bottle. The shelf tag shouts; the unit price tells the truth.":"Look at Kofi's juice run: a 6-pack for $7.20 → 7.20 ÷ 6 = $1.20 per bottle. The shelf tag is loud. The unit price tells the truth.","A unit price is a unit rate in dollars: cost ÷ count = price of ONE. Compare per-one prices, never pack tags.":"A \u003cb>unit price\u003c/b> is a unit rate in dollars: cost ÷ count = price of ONE. Compare per-one prices. Never pack tags.","Sundown. The order form is due at the race office tonight. Bram leans on the doorframe, smirking like it's cardio.":"Sundown. The form is due at the race office tonight. Bram leans on the door and smirks.","Torque's order took five minutes. Bet your crew blows the library's budget by breakfast. Triple bet you can't show the work.":"Torque's order took five minutes. I bet your crew spends all the library's money. I bet you can't show the work.","Reader — three locks. Fill the form. Make every coin count.":"Reader, three locks. Fill the form. Make each coin count.","Boss Gate: scale the 3:2 bottle ratio to the whole field, price ONE bottle, then pick the pack that protects the library's money.":"Boss Gate: scale the 3:2 bottle ratio to all riders. Price ONE bottle. Then pick the pack that saves the library's money.","BOSS GATE. Three locks. One smug rival. (No pressure. Some pressure.)":"BOSS GATE. Three locks. One smug rival. (No stress. Some stress.)","The race office form. 24 riders registered; each water station stocks 3 bottles for every 2 riders. The shop sells bottles 5 for $7.50 or 4 for $6.40. Three locks:":"The race office form. \u003cb>24 riders\u003c/b> signed up. Each water stop has \u003cb>3 bottles for every 2 riders\u003c/b>. The shop sells bottles \u003cb>5 for $7.50\u003c/b> or \u003cb>4 for $6.40\u003c/b>. Three locks:","Bulk pack: 5 bottles for $7.50. Price of ONE bottle: $":"Big pack: \u003cb>5 bottles for $7.50\u003c/b>. Price of ONE bottle: $","Which pack is the better deal for the team?":"Which pack is the better deal for the team?","Conceptual: Lock 1 scales a ratio — 3:2 stays 3:2 however many riders register, so think in groups of two riders. Locks 2 and 3 are unit prices: a pack tag means nothing until you know the cost of ONE bottle.":"Conceptual: Lock 1 scales a ratio. 3:2 stays 3:2 for any number of riders. So think in groups of two riders. Locks 2 and 3 are unit prices. A pack tag means nothing. First know the cost of ONE bottle.","Procedural: Lock 1 — 24 riders ÷ 2 riders per group, then 3 bottles for every group. Lock 2 — divide $7.50 by 5. Lock 3 — the 4-pack already confesses its per-bottle price; compare it with Lock 2 and pick the cheaper bottle.":"Procedural: Lock 1: 24 riders ÷ 2 riders per group. Then 3 bottles for each group. Lock 2: divide $7.50 by 5. Lock 3: the 4-pack shows its per-bottle price. Compare it with Lock 2. Pick the cheaper bottle.","Nope. Division. You should try it before Saturday.":"Nope. Division. Try it before Saturday.","Camp's done. But race day feeds SIXTY volunteers — somebody has to scale Ms. Ortiz's whole recipe table.":"Camp is done. But race day feeds SIXTY helpers. We must scale all of Ms. Ortiz's recipe table.","New distortion humming at the main stage. It grows in rows and columns. To be continued…":"A new glitch hums at the main stage. It grows in rows and columns. To be continued…","Ratio.2:5 means 2 of this for every 5 of that. Scale a batch by MULTIPLYING both parts by the same number; part-to-whole compares one part to the sum of all parts.":"\u003cb>Ratio.\u003c/b>\u003cspan>2:5 means 2 of this for every 5 of that. Scale a batch: MULTIPLY both parts by the same number. Part-to-whole compares one part to all parts.\u003c/span>","Rate & unit rate.A rate pairs two different units (km and minutes). Divide to get the per-ONE number — km per minute — and riders of any distance compare fairly.":"\u003cb>Rate &amp; unit rate.\u003c/b>\u003cspan>A rate pairs two units (km and minutes). Divide to get the per-ONE number: km per minute. Then riders can compare fairly at any distance.\u003c/span>","Unit price.Cost ÷ count = price of one. The smaller per-one price is the better deal, whatever the pack tag brags.":"\u003cb>Unit price.\u003c/b>\u003cspan>Cost ÷ count = price of one. The smaller per-one price is the better deal. The pack tag does not matter.\u003c/span>","\"Mix by multiplying. Judge by the unit. The city keeps its promises in ratios.\" — A.V.":"\"Mix by multiplying. Judge by the unit. The city keeps its word in ratios.\" — A.V.","completed Unit 3 · Episode 1: Mix & Measure and proved mastery over ratios, rates and unit rates.":"beat \u003cb>Unit 3 · Episode 1: Mix &amp; Measure\u003c/b>. They know ratios, rates and unit rates. They know them well.","Thank you for riding with the crew. Episode 2 is already being built — in rows and columns.":"Thank you for riding with the crew. Episode 2 is being built now, in rows and columns.","Different bucket — banner paint, green:gold = 3:5. A DOUBLE batch multiplies both parts by 2 → 6 green, 10 gold. Same color, bigger bucket.":"\u003cspan>New bucket: banner paint, green:gold = 3:5. A DOUBLE batch multiplies both parts by 2 → 6 green, 10 gold. Same color. Bigger bucket.\u003c/span>","Part-to-whole for that recipe: the bucket holds 3 + 5 = 8 parts, so green-to-whole is 3:8 — green against ALL the paint.":"\u003cspan>Part-to-whole for that recipe: the bucket holds 3 + 5 = 8 parts. So green-to-whole is 3:8. That is green against ALL the paint.\u003c/span>","The trap: adding the same number to both parts (4:6, 5:7…) keeps the difference but ruins the color. Ratios scale by MULTIPLYING.":"\u003cspan>The trap: adding the same number to both parts (4:6, 5:7…). It keeps the difference. But it ruins the color. Ratios scale by MULTIPLYING.\u003c/span>","Your turn — same idea, different numbers:":"Your turn. Same idea, new numbers:","Banner paint is green:gold = 3:5. How many GOLD cans in a double batch?":"Banner paint is green:gold = 3:5. How many GOLD cans in a double batch?","Different tryout — scooters. Scooter A covers 4.5 km in 9 minutes: 4.5 ÷ 9 = 0.5 km per minute.":"\u003cspan>New tryout: scooters. Scooter A goes 4.5 km in 9 minutes: 4.5 ÷ 9 = 0.5 km per minute.\u003c/span>","Scooter B covers 5 km in 25 minutes: 5 ÷ 25 = 0.2 km per minute. B went farther — but slower per minute.":"\u003cspan>Scooter B goes 5 km in 25 minutes: 5 ÷ 25 = 0.2 km per minute. B went farther. But B is slower per minute.\u003c/span>","Compare the per-minute decimals, not the trip lengths: 0.5 beats 0.2, so A is quicker even though its ride was shorter.":"\u003cspan>Compare the per-minute decimals, not the trip lengths. 0.5 beats 0.2. So A is faster, but its ride was shorter.\u003c/span>","Scooter C covers 3 km in 6 minutes — what is its unit rate in km per minute?":"Scooter C goes 3 km in 6 minutes. What is its unit rate in km per minute?","Different shed — snack bars at 5 bars for every 2 riders. For 8 riders: 8 ÷ 2 = 4 groups, then 4 × 5 = 20 bars. Scale the ratio by groups.":"\u003cspan>New shed: snack bars at 5 bars for every 2 riders. For 8 riders: 8 ÷ 2 = 4 groups. Then 4 × 5 = 20 bars. Scale the ratio by groups.\u003c/span>","Unit price: a 4-pack of bars costs $5.20 → 5.20 ÷ 4 = $1.30 per bar.":"\u003cspan>Unit price: a 4-pack of bars costs $5.20 → 5.20 ÷ 4 = $1.30 per bar.\u003c/span>","Better deal: a 3-pack at $4.20 runs 4.20 ÷ 3 = $1.40 per bar — so the 4-pack wins. Cheaper PER BAR, whatever the pack size.":"\u003cspan>Better deal? A 3-pack at $4.20 is 4.20 ÷ 3 = $1.40 per bar. So the 4-pack wins. It costs less PER BAR at any pack size.\u003c/span>","One more 3-pack costs $3.90 — what is its price per bar?":"One more 3-pack costs $3.90. What is its price per bar?","Pour something first — both cans need a number.":"Pour something first. Both cans need a number.","Those cans went in by ADDING — the same bonus for each color keeps the DIFFERENCE, not the ratio. A triple batch multiplies BOTH parts of 2:5 by the same number.":"Those cans went in by ADDING. The same extra for each color keeps the DIFFERENCE. It does not keep the ratio. A triple batch: multiply BOTH parts of 2:5 by the same number.","Not Courier blue yet. A triple batch means the whole 2:5 recipe happens three times — re-scale each part.":"Not Courier blue yet. A triple batch is the whole 2:5 recipe, three times. Scale each part of it.","Cans are perfect! Now tag the follow-up — blue compared to the TOTAL paint.":"Cans are right! Now the next one: blue compared to the TOTAL paint.","2:5 compares blue to WHITE — part to part. The follow-up asks for blue against ALL the paint in the bucket.":"2:5 compares blue to WHITE. That is part to part. The next one asks: blue against ALL the paint.","That's the WHITE share of the bucket. The follow-up asks about blue.":"That is the WHITE share of the bucket. The next one asks about blue.","Order matters: that ratio reads total-to-blue. Flip it.":"Order matters. That ratio reads total-to-blue. Flip it.","Triple-true! 6 blue and 15 white still sing 2:5 — and a bucket holds 2 + 5 = 7 parts, so blue-to-total is 2:7. The flag dries gloriously Courier blue.":"Triple-true! 6 blue and 15 white are still 2:5. A bucket holds 2 + 5 = 7 parts. So blue-to-total is 2:7. The flag dries a bright Courier blue.","Divide first — each rider needs a km-per-minute number.":"Divide first. Each rider needs a km-per-minute number.","Re-run the division: kilometers ÷ minutes, one rider at a time. Keep it as a decimal.":"Do the division again: kilometers ÷ minutes, one rider at a time. Keep it as a decimal.","Rates locked. Now call the anchor.":"Rates are done. Now pick the anchor.","Look again — 5.4 km is the longer RIDE, not the faster rider. Which decimal buys more road in one minute?":"Look again. 5.4 km is the longer RIDE. It is not the faster rider. Which decimal gets more road in one minute?","0.4 km per minute beats 0.3. Juno takes the anchor leg — the stopwatch never brags, it just divides.":"0.4 km per minute beats 0.3. Juno rides the last leg. The stopwatch never brags. It just divides.","Lock 1 first — the bottle count drives the whole order.":"Lock 1 first. The bottle count drives the whole order.","Lock 1 holds. Flipped! 3 is the BOTTLE side of 3:2 — the groups are 2 RIDERS each. Count rider-pairs first.":"Lock 1 is shut. Flipped! 3 is the BOTTLE side of 3:2. Each group is 2 RIDERS. Count rider-pairs first.","Lock 1 holds. 12 is the number of rider-PAIRS — each pair still needs its 3 bottles.":"Lock 1 is shut. 12 is the number of rider-PAIRS. Each pair still needs its 3 bottles.","Lock 1 holds. That would be 3 bottles per ONE rider. The ratio says 3 per TWO riders.":"Lock 1 is shut. That is 3 bottles per ONE rider. The ratio says 3 per TWO riders.","Lock 1 holds. Split 24 riders into groups of 2, then hand each group its 3 bottles.":"Lock 1 is shut. Split 24 riders into groups of 2. Then give each group its 3 bottles.","Lock 1 open! Lock 2: divide the pack price by the number of bottles in it.":"Lock 1 open! Lock 2: divide the pack price by the bottles in it.","Lock 2 holds. $7.50 split across 5 bottles — divide, and keep the decimal.":"Lock 2 is shut. $7.50 split across 5 bottles. Divide, and keep the decimal.","Locks 1 and 2 open! Lock 3: compare the per-bottle prices and choose a pack.":"Locks 1 and 2 open! Lock 3: compare the per-bottle prices. Pick a pack.","Lock 3 holds. $1.60 each is printed right on the 4-pack — and Lock 2 just told you what ONE bottle from the 5-pack costs. The smaller per-bottle price wins.":"Lock 3 is shut. $1.60 each is printed on the 4-pack. Lock 2 found ONE bottle's cost in the 5-pack. The smaller per-bottle price wins.","ALL LOCKS OPEN. 24 riders → 12 pairs → 36 bottles; $7.50 ÷ 5 = $1.50 a bottle, and $1.50 beats $1.60 — the 5-packs protect the library's prize money. Order filed. Bram, kindly hush.":"ALL LOCKS OPEN. 24 riders → 12 pairs → 36 bottles. $7.50 ÷ 5 = $1.50 a bottle, and $1.50 beats $1.60. The 5-packs save the library's prize money. Order filed. Bram, hush.","Yes! Now head back and open that gate.":"Yes! Now go back and open that gate.","Walk the steps above again — you've got this.":"Read the steps above again. You can do this."}}</script>
+<script type="application/json" id="gn-easy">{"v":1,"map":{"Good morning! The big bike race is next week. Wake up, please. I made a loud beep. Twice.":"Good morning! The big bike race is next week. Please wake up. I beeped at you. Twice.","The race is called the Courier Cup. The winning team gets money to keep the library open. If our team loses, the library closes.":"The race is the Courier Cup. The winners get money to keep the library open. If we lose, the library closes.","Every team needs a flag in its own color. The wrong color means no race.":"Every team needs its own flag color. The wrong color means no race.","See my trophy? I win everything! Here's a tip. Need more paint? Just add 3 cans of each color.":"See my trophy? I win everything! Need more paint? Just add 3 cans of each color.","I added 3 cans of each color, like Bram said! Um. Why is our blue so dark?":"I added 3 cans of each color. Bram told me to! Um. Why is our blue so dark?","Uh-oh. Adding changed the color! Bram is on Team Torque. He wants us to lose. Let's read the recipe.":"Uh-oh. Adding changed the color! Bram is on Team Torque. He wants us to lose. Let's read the recipe.","Look! 2 cans of blue for every 5 cans of white. That is a ratio! We write it 2:5.":"Look! 2 cans of blue for every 5 cans of white. This is a \u003cb>ratio\u003c/b>! We write 2:5.","My other paint was 1 gray to 3 amber. I doubled BOTH numbers. 2 gray and 6 amber. Same color!":"My other paint was 1 gray to 3 amber. I doubled BOTH. 2 gray and 6 amber. Same color!","Count the cans. 1 gray and 3 amber. Gray to amber is 1:3. But gray to ALL the paint is 1:4!":"Count the cans. 1 gray and 3 amber. Gray to amber is 1:3. Gray to ALL the paint is 1:4!","A ratio compares two amounts. 1:3 compares part to part. There are 1 + 3 = 4 parts in all. So 1:4 compares part to whole.":"A \u003cb>ratio\u003c/b> compares two amounts. 1:3 is part to part. There are 1 + 3 = 4 parts. So 1:4 is part to whole.","To make more paint, multiply every part by the same number. Do not add.":"To make more paint, \u003cb>multiply\u003c/b> each part by the same number. Do not add.","Let's fix it, reader! Our flag is big. We need THREE times the recipe. No more tips from Bram!":"Help us fix it, reader! Our flag is big. We need THREE times the recipe.","Team blue is 2 parts blue : 5 parts white. Chloe needs a triple batch. That means 3 times the recipe. How many cans of each color? Then answer the question below.":"Team blue is \u003cb>2 parts blue : 5 parts white\u003c/b>. Chloe needs a \u003cb>triple batch\u003c/b>. That is 3 times the recipe. How many cans of each color? Then answer the question.","Think: A triple batch is the whole recipe, three times. What happens to the blue? What happens to the white? For the question, count ALL the paint.":"Think: A triple batch is the recipe three times. What happens to the blue? What happens to the white? For the question, count ALL the paint.","Try: Multiply both numbers in 2:5 by 3. For the question, add the blue parts and white parts to find the total. Then write blue : total.":"Try: Multiply both numbers in 2:5 by 3. For the question, add blue parts and white parts. That is the total. Then write blue : total.","The Courier Cup is a relay. Riders take turns. The last rider is the anchor. The anchor should be the fastest.":"The Courier Cup is a relay. Riders take turns. The last rider is the \u003cb>anchor\u003c/b>. We want a fast anchor.","Two riders want to be the anchor! Chloe rode 5.4 km in 18 minutes. Juno rode 4.4 km in 11 minutes.":"Two riders want to be the anchor! Chloe rode 5.4 km in 18 minutes. Juno rode 4.4 km in 11.","Hi! I'm Juno. I'm new here. My ride was shorter. But look at my TIME!":"Hi! I'm Juno. I'm new. My ride was shorter. But look at my TIME!","I ran 2 km in 8 minutes. 2 ÷ 8 = 0.25. So I run 0.25 km each minute.":"I ran 2 km in 8 minutes. 2 ÷ 8 = 0.25. I run 0.25 km each minute.","A rate compares two different units, like km and minutes. A unit rate tells how much for just ONE.":"A \u003cb>rate\u003c/b> compares two units, like km and minutes. A \u003cb>unit rate\u003c/b> is how much for just ONE.","Unit rate = distance ÷ time. It tells how far a rider goes in 1 minute. Now we can compare fairly.":"Unit rate = distance ÷ time. It is how far a rider goes in 1 minute. Now we can compare.","Who is faster, reader? Find how far each rider goes in ONE minute. Then pick our anchor!":"Who is faster? Find how far each rider goes in ONE minute. Then pick our anchor!","Chloe rode 5.4 km in 18 min. Juno rode 4.4 km in 11 min. Find each unit rate in km per minute. Then pick the faster rider to be the anchor.":"\u003cb>Chloe rode 5.4 km in 18 min.\u003c/b> \u003cb>Juno rode 4.4 km in 11 min.\u003c/b> Find each unit rate in km per minute. Then pick the faster rider.","Think: The two rides took different amounts of time. How can you compare them fairly? What does each rider do in ONE minute?":"Think: The rides took different amounts of time. How far does each rider go in ONE minute?","Try: Divide the distance by the time. Chloe: 5.4 ÷ 18. Juno: 4.4 ÷ 11. Then find the bigger decimal.":"Try: Divide distance by time. Chloe: 5.4 ÷ 18. Juno: 4.4 ÷ 11. Which decimal is bigger?","You picked JUNO? Chloe rode farther! Farther means faster. My trophy and I say thanks for losing.":"You picked JUNO? Chloe rode farther! Farther means faster. My trophy and I will win.","Chloe rode farther, but she took more TIME. And what did you win that trophy for, Bram?":"Chloe rode farther. But she took more TIME. Bram, how did you win that trophy?","Welcome to the team, Juno! Hmm. Did you see that? Bram just hid his trophy.":"Welcome to the team, Juno! Look. Bram just hid his trophy.","Next job: we buy water for all the riders. The library is paying. It has only $55.":"Next job: buy water for the riders. The library is paying. It has only $55.","The race rule is 3 bottles for every 2 riders. So make groups of 2. Each group gets 3 bottles.":"The rule is 3 bottles for every 2 riders. Make groups of 2. Each group gets 3 bottles.","The packs are different sizes! So find the price of ONE bottle. Divide the price by the number of bottles.":"The packs are not the same size! Find the price of ONE bottle. Divide the price by the number of bottles.","This juice pack costs $7.20. It has 6 bottles. 7.20 ÷ 6 = 1.20. So one bottle costs $1.20.":"This juice pack costs $7.20. It has 6 bottles. 7.20 ÷ 6 = 1.20. One bottle costs $1.20.","The shop will open a pack for us. So we pay only for the bottles we need.":"The shop will open a pack. So we pay only for the bottles we need.","The race office needs our water order today. But somebody already filled it in!":"The race office needs our water order today. But somebody already wrote on it!","I helped! 3 bottles for each rider. And I picked the smaller price. $6.40 is less than $7.50. Easy!":"I helped! 3 bottles for each rider. I picked the smaller price. $6.40 is less than $7.50. Easy!","His order costs more than $100! The library has only $55. Reader, help me fix it!":"His order costs more than $100! The library has only $55. Help me fix it!","Boss Gate: Find how many bottles we need. Find the price of ONE bottle. Then pick the pack with the lower unit price.":"Boss Gate: Find how many bottles we need. Find the price of ONE bottle. Pick the pack with the lower unit price.","BOSS GATE! It has three locks. Open them all to fix the order. No pressure! Okay, some pressure.":"BOSS GATE! It has three locks. Open them all to fix the order. You can do it!","There are 24 riders. The rule is 3 bottles for every 2 riders. The shop sells 5 for $7.50 or 4 for $6.40. It will open a pack, so we pay only for the bottles we need. Open three locks:":"There are \u003cb>24 riders\u003c/b>. The rule is \u003cb>3 bottles for every 2 riders\u003c/b>. The shop sells \u003cb>5 for $7.50\u003c/b> or \u003cb>4 for $6.40\u003c/b>. We pay only for the bottles we need. Open three locks:","Think: For Lock 1, how many groups of 2 riders are there? For Locks 2 and 3, the packs are different sizes. What does ONE bottle cost?":"Think: For Lock 1, how many groups of 2 riders are there? For Locks 2 and 3, what does ONE bottle cost?","Try: Lock 1: Divide 24 by 2 to find the groups. Then multiply by 3 bottles. Lock 2: Divide $7.50 by 5. Lock 3: Compare your Lock 2 answer to $1.60.":"Try: Lock 1: Divide 24 by 2. That is the number of groups. Multiply by 3. Lock 2: Divide $7.50 by 5. Lock 3: Compare Lock 2 to $1.60.","You just got lucky! I still have my trophy. I am still a champion.":"You got lucky! I still have my trophy. I am a champion.","I read that trophy, Bram. It says BEST NAPPER, AGE 4. See you at the race!":"I read your trophy, Bram. It says BEST NAPPER, AGE 4. See you at the race!","Next job: we feed all the riders in race week. But this recipe is only for ten people!":"Next job: feed all the riders in race week. But this recipe is for only ten people!","More riders are coming. A LOT more. I hope somebody bought snacks!":"More riders are coming. A LOT more. Who has snacks?","Ratio.2:5 means 2 of this for every 5 of that. To make more, multiply both parts by the same number. Part to whole compares one part to all the parts.":"\u003cb>Ratio.\u003c/b>\u003cspan>2:5 means 2 of this for every 5 of that. To make more, multiply both parts by the same number. Part to whole compares one part to all.\u003c/span>","Rate and unit rate.A rate compares two different units, like km and minutes. A unit rate tells how much for ONE. Divide to find it.":"\u003cb>Rate and unit rate.\u003c/b>\u003cspan>A rate compares two units, like km and minutes. A unit rate is how much for ONE. Divide to find it.\u003c/span>","Unit price.Unit price = total price ÷ number of things. It is the price of one. The lower unit price is the better deal.":"\u003cb>Unit price.\u003c/b>\u003cspan>Unit price = total price ÷ number of things. It is the price of one. The lower unit price is the better deal.\u003c/span>","Chloe mixes a new color. Green to gold is 3:5. She wants to double it. Multiply both parts by 2. Green: 3 × 2 = 6 cans. Now do the same for gold.":"\u003cspan>Chloe mixes a new color. Green to gold is 3:5. She wants two times as much. Multiply both parts by 2. Green: 3 × 2 = 6 cans. Do the same for gold.\u003c/span>","Part to whole: There are 3 + 5 = 8 parts in all. So green to total is 3:8.":"\u003cspan>Part to whole: 3 + 5 = 8 parts in all. So green to total is 3:8.\u003c/span>","Be careful: Do not add the same number to both parts. That changes the color. Multiply both parts.":"\u003cspan>Be careful: Do not add the same number to both parts. The color will change. Multiply both parts.\u003c/span>","Two kids ride scooters. Scooter A goes 4.5 km in 9 minutes. 4.5 ÷ 9 = 0.5 km per minute.":"\u003cspan>Two kids ride scooters. Scooter A goes 4.5 km in 9 minutes. 4.5 ÷ 9 = 0.5 km per minute.\u003c/span>","Compare: 0.5 is more than 0.2. So Scooter A is faster. Scooter B went farther, but it took much more time.":"\u003cspan>Compare: 0.5 is more than 0.2. Scooter A is faster. Scooter B went farther, but it took more time.\u003c/span>","The rule for snack bars is 5 bars for every 2 riders. There are 8 riders. 8 ÷ 2 = 4 groups. Then 4 × 5 = 20 bars.":"\u003cspan>The rule is 5 snack bars for every 2 riders. There are 8 riders. 8 ÷ 2 = 4 groups. 4 × 5 = 20 bars.\u003c/span>","Unit price: A pack of 4 bars costs $5.20. 5.20 ÷ 4 = 1.30. One bar costs $1.30.":"\u003cspan>Unit price: 4 bars cost $5.20. 5.20 ÷ 4 = 1.30. One bar costs $1.30.\u003c/span>","Compare: A pack of 3 bars costs $4.20. 4.20 ÷ 3 = 1.40. One bar costs $1.40. $1.30 is less, so the 4-pack is the better deal.":"\u003cspan>Compare: 3 bars cost $4.20. 4.20 ÷ 3 = 1.40. One bar costs $1.40. $1.30 is less. The 4-pack is the better deal.\u003c/span>","You added the same number to both colors. That's Bram's trick! It changes the color. Multiply both parts of 2:5 by the same number.":"You added the same number to both colors. That's Bram's trick! The color changes. Multiply both parts of 2:5 by the same number.","Not team blue yet. A triple batch is the recipe three times. Multiply each part by 3.":"Not yet. A triple batch is the recipe three times. Multiply each part by 3.","The cans are right! Now answer the question. Compare blue to ALL the paint.":"The cans are right! Now compare blue to ALL the paint.","2:5 compares blue to white. That is part to part. The question asks about blue and ALL the paint.":"2:5 is blue to white. That is part to part. We want blue and ALL the paint.","Yes! 2 × 3 = 6 blue. 5 × 3 = 15 white. All the paint is 2 + 5 = 7 parts, so blue to total is 2:7. The flag is the right blue! Bram stops smiling.":"Yes! 2 × 3 = 6 blue. 5 × 3 = 15 white. All the paint is 2 + 5 = 7 parts. Blue to total is 2:7. The flag is the right blue! Bram stops smiling.","Not yet. Divide the kilometers by the minutes. Do one rider at a time. Write each answer as a decimal.":"Not yet. Divide the kilometers by the minutes. Do one rider at a time. Write a decimal.","Chloe rode farther. But who goes farther in ONE minute? Compare your two decimals.":"Chloe rode farther. Who goes farther in ONE minute? Compare your two decimals.","Yes! Chloe: 5.4 ÷ 18 = 0.3. Juno: 4.4 ÷ 11 = 0.4. Juno goes farther each minute. Juno is our anchor! Bram won't like this.":"Yes! Chloe: 5.4 ÷ 18 = 0.3. Juno: 4.4 ÷ 11 = 0.4. Juno goes farther each minute. Juno is our anchor! Bram is not happy.","Lock 1 is still shut. You made groups of 3 riders. The rule says groups of 2 riders. Each group gets 3 bottles.":"Lock 1 is shut. You made groups of 3 riders. Make groups of 2 riders. Each group gets 3 bottles.","Lock 1 is still shut. 12 is the number of groups. Each group needs 3 bottles.":"Lock 1 is shut. 12 is the number of groups. Each group needs 3 bottles.","Lock 1 is still shut. You gave 3 bottles to EACH rider. That's Bram's mistake! The rule is 3 bottles for every 2 riders.":"Lock 1 is shut. You gave 3 bottles to EACH rider. That's Bram's mistake! It is 3 bottles for every 2 riders.","Lock 1 is still shut. Put 24 riders in groups of 2. Then give each group 3 bottles.":"Lock 1 is shut. Put 24 riders in groups of 2. Give each group 3 bottles.","Lock 1 is open! For Lock 2, divide the price of the pack by the number of bottles.":"Lock 1 is open! For Lock 2, divide the pack price by the number of bottles.","Lock 2 is still shut. The pack costs $7.50. It has 5 bottles. Divide to find the price of one.":"Lock 2 is shut. The pack costs $7.50. It has 5 bottles. Divide to find the price of one.","Locks 1 and 2 are open! For Lock 3, compare the prices for one bottle. Then pick a pack.":"Locks 1 and 2 are open! For Lock 3, compare the prices for one bottle.","Lock 3 is still shut. In this pack, one bottle costs $1.60. Look at your Lock 2 answer. Which price is lower?":"Lock 3 is shut. Here, one bottle costs $1.60. Look at your Lock 2 answer. Which price is lower?","ALL LOCKS OPEN! 24 ÷ 2 = 12 groups. 12 × 3 = 36 bottles. $7.50 ÷ 5 = $1.50 for one, and that is less than $1.60. 36 × $1.50 = $54. The library has $55. We did it!":"ALL LOCKS OPEN! 24 ÷ 2 = 12 groups. 12 × 3 = 36 bottles. $7.50 ÷ 5 = $1.50 for one. That is less than $1.60. 36 × $1.50 = $54. The library has $55. We did it!"}}</script>
 <script src="/graphic-novels/_shared/gn-layer.js" defer></script>
 <!-- gn-layer:end -->
 </body>
