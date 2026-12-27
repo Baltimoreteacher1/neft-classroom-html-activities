@@ -208,6 +208,8 @@ export function checkLines(text, question) {
     // "8 x -9 = 79" may be 8 × (-9) or 8x - 9: the reading that keeps the equation's answer counts.
     const asVariable = equation && equationOf(clean(raw, { minusTimes: false }));
     if (asVariable && sameSolutions(parseLine(equation), asVariable) === true) {
+      // The next line is judged and hinted against this one. An identity (4x ÷ 4 = x) is not a new equation.
+      if (!isIdentity(asVariable)) equation = clean(raw, { minusTimes: false });
       add({ status: "ok" });
       continue;
     }

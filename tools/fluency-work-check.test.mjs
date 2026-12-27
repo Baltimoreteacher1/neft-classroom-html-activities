@@ -107,6 +107,28 @@ for (const [a, b, c, d] of [
 for (let a = 2; a < 9; a += 1)
   assert.equal(one(`${a} x -9 = ${a * 6 - 9}`, `${a}x − 9 = ${a * 6 - 9}. Find x.`).status, "ok");
 
+// A hint is worked out from the line above, not from the original problem.
+let hinted = 0;
+for (const wrong of [
+  "x = 16 + 8",
+  "x = 16 - 8",
+  "x = 16 × 8",
+  "8x = 16 + 8",
+  "x = 8",
+  "x = -2",
+  "x = 128",
+]) {
+  const alone = checkLines(wrong, "8x = 16")[0];
+  if (alone.status !== "wrong" || !alone.nudge) continue;
+  hinted += 1;
+  assert.deepEqual(
+    checkLines(`8x = 16\n${wrong}`, "8x − 11 = 5. Find x.")[1].nudge,
+    alone.nudge,
+    wrong,
+  );
+}
+assert.ok(hinted > 0, "no wrong line produced a diagnosis, so the test proves nothing");
+
 // 4. A question followed by the bank's own answer is never marked wrong.
 const falselyMarked = [];
 for (const skill of ALL_SKILLS) {
