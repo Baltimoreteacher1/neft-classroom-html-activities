@@ -9,6 +9,29 @@ import { chime } from "./sounds.js";
 const escapeHtml = (value) =>
   String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
+// Keys boxMistake() hands to t() by variable, listed for the Spanish coverage test.
+export const LD_MISTAKE_KEYS = [
+  "Type digits only.",
+  "{q} × {divisor} is more than {cur}. Try a smaller digit.",
+  "With {q}, one more group of {divisor} still fits in {cur}. Try a bigger digit.",
+  "Multiply again: {q} × {divisor}.",
+  "Subtract again: {cur} − {prod}. What is left must be smaller than {divisor}.",
+  "Bring down the very next digit of {dividend}.",
+];
+
+// What went wrong in a full box, said without giving the digit: which direction, or which two numbers to redo.
+export function boxMistake(phase, typed, step, divisor, dividend) {
+  if (!/^\d+$/.test(typed)) return { key: "Type digits only." };
+  if (phase === "divide")
+    return Number(typed) * divisor > step.cur
+      ? { key: "{q} × {divisor} is more than {cur}. Try a smaller digit.", vars: { q: typed, divisor, cur: step.cur } }
+      : { key: "With {q}, one more group of {divisor} still fits in {cur}. Try a bigger digit.", vars: { q: typed, divisor, cur: step.cur } };
+  if (phase === "multiply") return { key: "Multiply again: {q} × {divisor}.", vars: { q: step.qDigit, divisor } };
+  if (phase === "subtract")
+    return { key: "Subtract again: {cur} − {prod}. What is left must be smaller than {divisor}.", vars: { cur: step.cur, prod: step.prod, divisor } };
+  return { key: "Bring down the very next digit of {dividend}.", vars: { dividend } };
+}
+
 export const StandardLongDivisionModel = {
   computeSteps(dividend, divisor) {
     dividend = Math.max(1, Math.floor(Number(dividend) || 432));
@@ -160,7 +183,14 @@ export const StandardLongDivisionModel = {
         requestAnimationFrame(() => (cell.scrollLeft = 0));
         if (val === target) return accept(cell);
         cell.classList.remove("is-ok");
-        cell.classList.toggle("is-wrong", val.length >= target.length);
+        const full = val.length >= target.length;
+        cell.classList.toggle("is-wrong", full);
+        if (!full) return;
+        const step = steps[Number(cell.dataset.ldStepIdx)];
+        const { key, vars } = boxMistake(cell.dataset.ldPhase, val, step, this.computeSteps(dividend, divisor).divisor, dividend);
+        say(t(key, vars));
+        // A mistake named for the learner is help: the attempt no longer counts as independent.
+        document.dispatchEvent(new CustomEvent("vc-help"));
       });
     });
 

@@ -584,6 +584,16 @@ export default defineConfig({
         // Small Group Level 3 (assets/level3/checker.js) and the Almost-Right Lab import these at their source paths.
         "published-answer-match": resolve(__dirname, "engine/core/answer-match.js"),
         "published-publisher-models": resolve(__dirname, "engine/core/publisher-models.js"),
+        // The Fluency Lab's "Check my work" reads and diagnoses lines with the Step Lab's modules.
+        "published-step-diagnosis-engine": resolve(
+          __dirname,
+          "engine/core/step-diagnosis-engine.js",
+        ),
+        "published-step-diagnosis": resolve(__dirname, "engine/core/step-diagnosis.js"),
+        "published-step-diagnosis-nudges": resolve(
+          __dirname,
+          "engine/core/step-diagnosis-nudges.js",
+        ),
         // Curriculum's foldable net is shared by the copied Fluency Lab app.
         // Publish this component at its source path while keeping engine/ out
         // of the static copy; Rollup bundles its localization dependency too.
@@ -637,6 +647,15 @@ export default defineConfig({
           }
           if (chunk.name === "published-publisher-models") {
             return "engine/core/publisher-models.js";
+          }
+          if (chunk.name === "published-step-diagnosis-engine") {
+            return "engine/core/step-diagnosis-engine.js";
+          }
+          if (chunk.name === "published-step-diagnosis") {
+            return "engine/core/step-diagnosis.js";
+          }
+          if (chunk.name === "published-step-diagnosis-nudges") {
+            return "engine/core/step-diagnosis-nudges.js";
           }
           if (chunk.name === "published-net-folder") {
             return "engine/components/net-folder.js";

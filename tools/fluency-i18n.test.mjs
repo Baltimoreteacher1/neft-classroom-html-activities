@@ -71,6 +71,10 @@ for (const key of PROGRESS_I18N_KEYS) keys.add(key);
 // Built answers pass their nudges and part names to t() by variable.
 const { RESPONSE_I18N_KEYS } = await import("../math/fluency-lab/response-check.js");
 for (const key of RESPONSE_I18N_KEYS) keys.add(key);
+const { WORK_CHECK_I18N_KEYS } = await import("../math/fluency-lab/work-check-ui.js");
+for (const key of WORK_CHECK_I18N_KEYS) keys.add(key);
+const { LD_MISTAKE_KEYS } = await import("../math/fluency-lab/long-division-model.js");
+for (const key of LD_MISTAKE_KEYS) keys.add(key);
 // The studio home passes its headlines and landscape state words to t() by variable.
 const { ATELIER_I18N_KEYS } = await import("../math/fluency-lab/atelier/copy.js");
 for (const key of ATELIER_I18N_KEYS) keys.add(key);

@@ -3,6 +3,7 @@
 // one press away for long-division problems (that opens the math tools, which does count).
 import { t } from "./i18n.js";
 import { resetScratchpad } from "./scratchpad-entry.js";
+import { workCheckProblem } from "./work-check-ui.js";
 
 const $ = (selector) => document.querySelector(selector);
 let problemKey = "";
@@ -21,7 +22,8 @@ function backgroundFor(question) {
   return /\d\s*[+−×÷]\s*\d/.test(question) ? "grid" : "lined";
 }
 
-const nudgeText = () => t("Not yet. Check your work one line at a time, or press Show a step.");
+const nudgeText = () =>
+  shown?.canCheck ? t("Not yet. Write your steps below and press Check my work.") : t("Not yet. Check your work one line at a time.");
 
 function ensureHead(panel) {
   let head = panel.querySelector(".ws-head");
@@ -40,8 +42,8 @@ function ensureHead(panel) {
 }
 
 /** Called each time a problem is shown, including after a language change (the work is kept then). */
-export function workspaceProblem({ item, key, timed, longDivisionBoard }) {
-  shown = { item, key, timed, longDivisionBoard };
+export function workspaceProblem({ item, key, timed, longDivisionBoard, canCheck }) {
+  shown = { item, key, timed, longDivisionBoard, canCheck };
   const panel = $(".scratchpad-wrap");
   if (!panel || !item) return;
   panel.classList.add("ws-panel");
@@ -51,6 +53,7 @@ export function workspaceProblem({ item, key, timed, longDivisionBoard }) {
   openBoard = longDivisionBoard || (() => {});
   board.hidden = !longDivisionBoard;
   board.textContent = t("Work it on the long-division board");
+  workCheckProblem(item, { allowed: canCheck, fresh: key !== problemKey });
   const nudge = head.querySelector(".ws-nudge");
   if (key === problemKey) {
     if (nudge.textContent) nudge.textContent = nudgeText();

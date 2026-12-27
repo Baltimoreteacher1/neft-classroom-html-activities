@@ -53,3 +53,14 @@ assert.match(decimalLongDivisionSteps("7", "4").join(" "), /Write 2 zeros/);
 console.log(
   "fluency long division: standard algorithm order, no counters for division, decimal cycles shown",
 );
+
+// A wrong box gets a direction or the two numbers to redo, never the digit itself.
+const { boxMistake } = await import("../math/fluency-lab/long-division-model.js");
+const step = { cur: 43, qDigit: 3, prod: 36, rem: 7 };
+assert.match(boxMistake("divide", "4", step, 12, 432).key, /smaller/);
+assert.match(boxMistake("divide", "2", step, 12, 432).key, /bigger/);
+assert.ok(
+  !Object.values(boxMistake("subtract", "9", step, 12, 432).vars).includes(7),
+  "difference leaked",
+);
+console.log("long division box mistakes: direction named, digit withheld");

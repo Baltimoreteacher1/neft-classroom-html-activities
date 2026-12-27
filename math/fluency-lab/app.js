@@ -1337,6 +1337,7 @@ function nextProblem(restoredItem = null, publisherSnapshot = null) {
     item: state.item,
     key: `${state.session.id}:${state.session.answered}:${state.item.question}`,
     timed: state.session.mode === "flashcard" || state.session.mode === "streak" || state.session.mode === "quick",
+    canCheck: !["diagnostic", "unit", "flashcard"].includes(state.session.mode) && examplePolicy() !== "hide" && state.item.response?.type !== "work",
     longDivisionBoard: state.item.model?.type === "longDivision" && state.session.mode !== "diagnostic" ? () => InteractiveDrillToolbox.openTool("longdivision", state.item) : null,
   });
   document.querySelector("#kinetic-decomposer-host")?.remove();
