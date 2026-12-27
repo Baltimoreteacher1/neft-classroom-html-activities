@@ -58,14 +58,26 @@ export function shuffle(list, roll) {
 
 export const wordKey = (term) => String(term || "").toLowerCase().trim().replace(/s$/, "");
 
-const hideOne = (text, word) => {
-  const safe = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return text.replace(new RegExp(`(?<![\\p{L}])${safe}(?:s|es)?(?![\\p{L}])`, "giu"), "_____");
-};
+/* A word as it may appear in a clue: with or without its accent, one or many (razón, razones; quantity, quantities). */
+const VOWELS = { a: "[aá]", e: "[eé]", i: "[ií]", o: "[oó]", u: "[uúü]" };
+const ENDINGS = [
+  [/(?:y|ies)$/, "(?:y|ies)"],
+  [/(?:z|ces)$/, "(?:z|ces)"],
+  [/nes$/, "n(?:es)?"],
+  [/s$/, "s?"],
+  [/$/, "(?:s|es)?"],
+];
+function forms(word) {
+  const base = word.toLowerCase().normalize("NFD").replace(/([aeiou])[\u0300-\u036f]+/g, "$1").normalize("NFC");
+  const [end, ending] = ENDINGS.find(([e]) => e.test(base));
+  const stem = base.replace(end, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return stem.replace(/[aeiou]/g, (v) => VOWELS[v]) + ending;
+}
+const hideOne = (text, word) => text.replace(new RegExp(`(?<![\\p{L}])${forms(word)}(?![\\p{L}])`, "giu"), "_____");
 /** Hide a word inside its own clue, whole or in pieces, so a clue never gives the word away. */
 export function hideWord(text, term) {
   const whole = String(term || "").trim();
-  const pieces = whole.split(/[\s-]+/).filter((w) => w.length > 3);
+  const pieces = whole.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3);
   return [whole, ...pieces].filter(Boolean).reduce(hideOne, String(text || ""));
 }
 

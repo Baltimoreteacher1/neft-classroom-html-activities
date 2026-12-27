@@ -31,7 +31,10 @@ function styles() {
       link.href = href;
       return new Promise((done, fail) => {
         link.addEventListener("load", done, { once: true });
-        link.addEventListener("error", () => fail(new Error(`${name} did not load`)), { once: true });
+        link.addEventListener("error", () => {
+          link.remove(); // or the next try would take it for loaded
+          fail(new Error(`${name} did not load`));
+        }, { once: true });
         document.head.append(link);
       });
     }),

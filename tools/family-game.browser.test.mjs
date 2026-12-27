@@ -226,9 +226,46 @@ try {
     await again.close();
   };
 
+  // Straight Face: a double tap on the true answer must not also choose what to say.
+  // Truth, Straight Face and Change My Mind: the choices are on the card, so the answer can be judged.
+  const cards = async () => {
+    const { context, page } = await open("/lessons/4-3/homework.html?play=1", {
+      viewport: { width: 412, height: 915 },
+    });
+    await ready(page);
+    let options = 0;
+    let doubled = false;
+    for (let n = 0; n < 60 && !doubled; n++) {
+      options += await page.locator(".fg-options li").count();
+      const right = await page.evaluate(async () => {
+        if (!/^Your secret/.test(document.querySelector(".fg-title").innerText)) return null;
+        const { dealGame } = await import("/assets/family-studio/game-deck.mjs");
+        const notes = await fetch("/data/family-homework-notes/4-3.json").then((r) => r.json());
+        return dealGame(notes, [], "4-3", 0).rounds.find((r) => r.kind === "face").items[1].correct;
+      });
+      if (right !== null) {
+        await page.waitForTimeout(450);
+        await page.locator(`.fg-answer[data-i="${right}"]`).dblclick();
+        assert.match(
+          await page.locator(".fg-title").innerText(),
+          /Your secret/,
+          "a double tap chose",
+        );
+        doubled = true;
+      } else {
+        await page.evaluate(step, [false, n]);
+        await page.keyboard.press("Enter");
+      }
+    }
+    assert.ok(doubled, "4-3 never reached the student's secret");
+    assert.ok(options >= 3, "the choices are not on the card");
+    await context.close();
+  };
+
   const waiting = runs.slice();
   await Promise.all([
     slips(),
+    cards(),
     ...[1, 2, 3].map(async () => {
       while (waiting.length) await play1(waiting.shift());
     }),
@@ -296,7 +333,21 @@ try {
     await page.locator("[data-fg-open]").click();
     await page.locator(".fg-note:has-text('did not load')").waitFor();
     await context.close();
-    for (const held of ["1-2", "3-3"]) {
+
+    // A stylesheet that fails once is fetched again, so the second try is not an unstyled game.
+    const css = await open("/lessons/4-2/homework.html");
+    await css.page.route("**/family-studio/game.css", (route) => route.abort(), { times: 1 });
+    await css.page.locator("[data-fg-open]").click();
+    await css.page.locator(".fg-note:has-text('did not load')").waitFor();
+    await css.page.locator("[data-fg-open]").click();
+    await ready(css.page);
+    assert.equal(
+      await css.page.evaluate(() => getComputedStyle(document.querySelector(".fg-bar")).display),
+      "flex",
+      "the second try has no styles",
+    );
+    await css.context.close();
+    for (const held of ["1-2", "10-2"]) {
       const other = await open(`/lessons/${held}/homework.html?play=1`);
       await other.page.waitForTimeout(1500);
       assert.equal(await other.page.locator("[data-fg-open], #fg_game").count(), 0, held);

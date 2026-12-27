@@ -14,6 +14,7 @@
  * injected storage. No DOM, no fetch.
  * ========================================================================== */
 import { SESSION_TWO_LESSONS } from "./hub-routes.js";
+import { gameUnderWay } from "./try-first.js";
 
 export const LAST_LESSON_KEY = "hw_family_last_v1";
 const LESSON_ID = /^\d{1,2}-\d{1,2}(?:-part\d)?$/;
@@ -137,7 +138,7 @@ export function lessonProgress(id, storage) {
     const game = saved(storage, `fs_game_${id}`);
     return {
       solved,
-      playing: !game.done && game.at > 0,
+      playing: game.done !== true && gameUnderWay(game),
       done: storage.getItem(`hw_exp_${id}_goal_met`) === "1" || game.done === true,
     };
   } catch {

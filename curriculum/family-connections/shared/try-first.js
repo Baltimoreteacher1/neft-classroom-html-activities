@@ -14,4 +14,6 @@ const withParam = (href, param) => `${href}${href.includes("?") ? "&" : "?"}${pa
 export const withProblemStart = (href) => withParam(href, "start=problem");
 /* Tonight's Game (assets/family-studio/game.mjs) is the way in on the same pages; ?play=1 opens it. */
 export const playsGame = opensOnProblem;
+/* A saved game (fs_game_<id>) that stopped partway: parts 2 to 5 of 6. Anything else starts from the beginning. */
+export const gameUnderWay = (kept) => Number.isInteger(kept?.at) && kept.at > 0 && kept.at < 5;
 export const withGameStart = (href) => withParam(href, "play=1");

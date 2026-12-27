@@ -3,14 +3,15 @@
  * and links that say ?play=1 (the hub's Tonight card). The game itself downloads on that first tap.
  * If it cannot load, the page stays as it was and says so.
  */
+import { gameUnderWay } from "../../curriculum/family-connections/shared/try-first.js";
 import { bi, el, store } from "./kit.mjs";
 
 const load = () => import("./game.mjs");
 
 function label(b) {
-  const { at = 0, done = false } = store("game").read({}) || {};
-  const mid = at > 0 && at < 5;
-  b.innerHTML = mid ? bi("Keep playing", "Seguir jugando") : done ? bi("Play again", "Jugar otra vez") : bi("Play tonight’s game", "Jugar el juego de hoy");
+  const kept = store("game").read({});
+  const done = kept?.done === true;
+  b.innerHTML = gameUnderWay(kept) ? bi("Keep playing", "Seguir jugando") : done ? bi("Play again", "Jugar otra vez") : bi("Play tonight’s game", "Jugar el juego de hoy");
 }
 
 function open(note) {
@@ -22,7 +23,7 @@ function open(note) {
       },
       (error) => {
         console.warn(error);
-        note.innerHTML = bi("The game did not load. The lesson below still works.", "El juego no se cargó. La lección de abajo sí funciona.");
+        note.innerHTML = bi("The game did not load. Reload the page to try again. The lesson below still works.", "El juego no se cargó. Vuelvan a cargar la página para intentarlo otra vez. La lección de abajo sí funciona.");
       },
     );
 }

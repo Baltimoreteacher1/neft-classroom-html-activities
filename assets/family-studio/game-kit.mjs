@@ -88,6 +88,20 @@ export function question(q, extra) {
   return box;
 }
 
+/**
+ * A question with somebody's answer to judge. Every choice is listed, because "Which number is greatest?" means nothing
+ * without the numbers. `extra` is read aloud after them.
+ */
+export function claimQuestion(item, extra) {
+  const said = (lang) => `${item.choices.map((c) => c[lang]).join("; ")}.${extra ? ` ${extra[lang]}` : ""}`;
+  const box = question(item.q, { en: `Choices: ${said("en")}`, es: `Opciones: ${said("es")}` });
+  box.append(
+    el("p", "fg-tag fg-options__name", bi("The choices", "Las opciones")),
+    el("ul", "fg-options", item.choices.map((c) => `<li>${pair(c)}</li>`).join("")),
+  );
+  return box;
+}
+
 /** A drawing of what the question gives, when the picture engine can read it. */
 export function picture(ctx, q, open = false) {
   const pic = ctx.pictureFor ? bilingualPicture(ctx.pictureFor, q.en) : null;

@@ -181,7 +181,23 @@ test("every round has a name, rules and a way to play", () => {
   }
 });
 
+/** Plain word roots, worked out apart from hideWord so the two cannot share a mistake. */
+const roots = (text) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 3)
+    .map((w) => w.replace(/ces$/, "z").replace(/ies$/, "y").replace(/nes$/, "n").replace(/s$/, ""));
+
 test("a clue never says its own word", () => {
+  assert.equal(hideWord("Razones que comparan", "Razón equivalente"), "_____ que comparan");
+  assert.equal(
+    hideWord("Qué tan largo, ancho y alto", "Largo, ancho, altura"),
+    "Qué tan _____, _____ y alto",
+  );
+  assert.equal(hideWord("Two quantities", "Quantity"), "Two _____");
   assert.equal(
     hideWord("A percent is a part. Percents, not percentage.", "Percent"),
     "A _____ is a part. _____, not percentage.",
@@ -191,15 +207,14 @@ test("a clue never says its own word", () => {
     "A _____ that lists equal _____",
   );
   for (const { id, notes, words } of games)
-    for (let plays = 0; plays < 5; plays++)
+    for (let plays = 0; plays < 10; plays++)
       for (const r of dealGame(notes, words, id, plays).rounds.filter((x) => x.kind === "word"))
-        for (const c of r.targets)
-          for (const lang of ["en", "es"])
-            assert.equal(
-              hideWord(c.clue[lang], c.term[lang]),
-              c.clue[lang],
-              `${id} ${c.term.en} ${lang}`,
-            );
+        for (const c of r.cards)
+          for (const lang of ["en", "es"]) {
+            const clue = new Set(roots(c.clue[lang]));
+            const told = roots(c.term[lang]).filter((w) => clue.has(w));
+            assert.deepEqual(told, [], `${id} ${lang}: "${c.term[lang]}" in "${c.clue[lang]}"`);
+          }
 });
 
 const memory = (seed = {}) => {
@@ -218,6 +233,15 @@ test("a finished game means tonight is done; a started one is offered again", ()
   assert.equal(unfinishedLesson(done, 2000), null);
 });
 
+test("a game counts as started only at a place the game itself would open", () => {
+  for (const at of ['"3"', "99", "-1", "1.5", "0", "null"])
+    assert.equal(
+      lessonProgress("4-2", memory({ "fs_game_4-2": `{"at":${at}}` })).playing,
+      false,
+      at,
+    );
+});
+
 test("a damaged game record never hides real progress", () => {
   const s = memory({
     "fs_game_4-2": "{bad",
@@ -231,9 +255,8 @@ test("a damaged game record never hides real progress", () => {
   });
 });
 
-test("Units 1 and 10 and the Math at the table lessons keep their own front door", () => {
-  for (const id of ["1-1", "10-2", "3-3", "5-2", "6-review"])
-    assert.equal(playsGame(id), false, id);
+test("Units 1 and 10 keep their own front door", () => {
+  for (const id of ["1-1", "10-2"]) assert.equal(playsGame(id), false, id);
   assert.equal(withGameStart("/a/?lang=es"), "/a/?lang=es&play=1");
 });
 

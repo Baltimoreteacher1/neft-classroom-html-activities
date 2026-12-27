@@ -2,7 +2,7 @@
  * Tonight's Game: the rounds. Each takes (ctx, round) and calls ctx.next() when it is over.
  * Two people play with one screen; alone, Cubo is the other player. Nothing is timed or scored.
  */
-import { BECAUSE, DISAGREE, answers, because, bi, bubble, button, cubo, el, has, line, listen, onTap, pair, picture, plain, question, row, secret, stamp, starter, status, t } from "./game-kit.mjs";
+import { BECAUSE, DISAGREE, answers, because, bi, bubble, button, claimQuestion, cubo, el, has, line, listen, onTap, pair, picture, plain, question, row, screenShown, secret, stamp, starter, status, t } from "./game-kit.mjs";
 
 const NEXT = ["Next", "Siguiente"];
 const count = (i, n) => [`${i + 1} of ${n}`, `${i + 1} de ${n}`];
@@ -14,7 +14,7 @@ function truth(ctx, { claims }) {
     if (i >= claims.length) return ctx.next();
     const c = claims[i];
     const paper = el("div", "fg-card fg-card--claim");
-    paper.append(question(c.q, { en: `Is it ${c.choices[c.pick].en}?`, es: `¿Es ${c.choices[c.pick].es}?` }), el("p", "fg-slip", `${bi("Answer:", "Respuesta:")} <strong>${pair(c.choices[c.pick])}</strong>`));
+    paper.append(claimQuestion(c, { en: `Is it ${c.choices[c.pick].en}?`, es: `¿Es ${c.choices[c.pick].es}?` }), el("p", "fg-slip", `${bi("Answer:", "Respuesta:")} <strong>${pair(c.choices[c.pick])}</strong>`));
     const pic = picture(ctx, c.q);
     if (pic) paper.append(pic);
     const call = (saysTrue) => {
@@ -67,7 +67,7 @@ function face(ctx, { items, bluffs }) {
     };
     const says = { cubo: ["Cubo says:", "Cubo dice:"], adult: ["Grown-up, say this with a straight face:", "Adultos, digan esto con cara seria:"], kid: ["Student, say this with a straight face:", "Estudiante, di esto con cara seria:"] }[by];
     const paper = el("div", "fg-card");
-    paper.append(question(item.q), line(says, "fg-says"), bubble(`${bi("My answer:", "Mi respuesta:")} <strong>${pair(item.choices[pick])}</strong>`));
+    paper.append(claimQuestion(item), line(says, "fg-says"), bubble(`${bi("My answer:", "Mi respuesta:")} <strong>${pair(item.choices[pick])}</strong>`));
     const pic = picture(ctx, item.q);
     if (pic) paper.append(pic);
     const hunt = () =>
@@ -105,6 +105,7 @@ function face(ctx, { items, bluffs }) {
           return say.say(`${bi("Not that one.", "Esa no es.")} ${has(item.feedback[k]) ? pair(item.feedback[k]) : bi("Try another answer.", "Prueba otra respuesta.")}`);
         }
         found = true;
+        screenShown(); // the same buttons now mean "say this": a double tap must not choose
         b.classList.add("is-answer");
         for (const other of list.children) other.disabled = ctx.solo && other === b;
         prompt.innerHTML = ctx.solo
@@ -236,7 +237,7 @@ function mind(ctx, { claims }) {
       title: ctx.solo ? ["Cubo is sure. Cubo is wrong.", "Cubo está seguro. Cubo se equivoca."] : ["Grown-up, be sure and be wrong", "Adultos: insistan en algo falso"],
       body: [
         cubo("sly"),
-        question(c.q),
+        claimQuestion(c),
         ctx.solo ? null : line(["Grown-up, say this like you are 100% sure:", "Adultos, digan esto con total seguridad:"]),
         bubble(`${bi("My answer:", "Mi respuesta:")} <strong>${pair(c.choices[c.pick])}</strong>`),
         picture(ctx, c.q),
