@@ -47,7 +47,55 @@ assert.match(one("8 + 5 = 3").key, /operation sign/i);
 assert.match(one("-3 + 1 = 2").key, /above zero or below/i);
 assert.equal(one("345 + 128 = 463").place, "tens");
 
-// 3. Every number sentence the problem bank itself writes passes, and breaking it is caught.
+// 3. Cases an independent review broke.
+const verdicts = (text, question) =>
+  checkLines(text, question)
+    .map((r) => r.status)
+    .join();
+assert.equal(one("8.8 × 10^-2 = 0.088", "8.8 × 10^-2 = ?").status, "ok");
+assert.equal(one("4 × 2^-3 = 1/2").status, "ok");
+assert.equal(one("(8 × 10⁷) × (7 × 10²) = 5.6 × 10¹⁰").status, "ok");
+assert.equal(one("10¹² = 10").status, "wrong");
+assert.equal(one("x = 12 + 80", "x ÷ 9 = 12. Find x.").status, "wrong");
+assert.equal(one("x = 100 + 8", "x ÷ 9 = 12. Find x.").status, "ok");
+assert.equal(one("x = 84 + 7", "12/8 = x/56. Find x.").status, "wrong");
+assert.equal(one("4 x (7) = 28", "4x = 28. Find x.").status, "ok");
+assert.equal(one("8 x -3 + 7 = -17", "8x + 7 = -17").status, "ok");
+assert.equal(one("2 x 2 x 2 = 8").status, "ok");
+assert.equal(one("187 ÷ 2 = 93").status, "leftover");
+for (const line of ["10 ÷ 3 = 3.33", "2/3 = 0.67", "22/7 = 3.14"])
+  assert.equal(one(line).status, "rounded", line);
+assert.equal(one("1/3 = 0.333...").status, "unchecked");
+assert.equal(one("2/8 / 5/8 = 2/5").status, "ok");
+assert.equal(verdicts("20 + 20 = 40\n3 + 4 = 7\n40 + 7", "23 + 24 = ?"), "ok,ok,ok");
+assert.equal(verdicts("23 + 20 = 43\n43 + 4", "23 + 24 = ?"), "ok,ok");
+assert.match(one("5 + 3 = 8 + 2 = 10").key, /new line/);
+for (const line of ["5 + 3 = 18", "20 + 20 = 50"])
+  assert.doesNotMatch(one(line).key ?? "", /carried/, line);
+assert.doesNotMatch(one("0.5 × 0.5 = 0.75").key ?? "", /group/);
+assert.doesNotMatch(one("6 - 3 = 2").key ?? "", /operation sign/);
+assert.equal(one("12 = 3x", "12/x = 3").status, "ok");
+assert.equal(one("9x = 72", "9/12 = 6/x").status, "ok");
+assert.equal(one("x = 7 × 1", "x^2 = 49").status, "ok");
+for (const line of ["9 R 2", "= 25", "(3.8)", "+3.8", ".38"])
+  assert.equal(one(line).status, "answer", line);
+
+// 4. A question followed by the bank's own answer is never marked wrong.
+const falselyMarked = [];
+for (const skill of ALL_SKILLS) {
+  const rng = seededRandom(skill.grade * 211 + 3);
+  for (let i = 0; i < 40; i += 1) {
+    const item = generateProblem(skill, rng);
+    const key = String(item.answers?.[0] ?? "");
+    const left = item.question.replace(/\s*=\s*\?\s*$/, "");
+    if (left === item.question || !/^-?[\d.,/ ]+$/.test(key) || /[a-wyz]{2}/i.test(left)) continue;
+    const line = `${left} = ${key}`;
+    if (one(line, item.question)?.status === "wrong") falselyMarked.push(`${skill.id}: ${line}`);
+  }
+}
+assert.deepEqual(falselyMarked.slice(0, 8), []);
+
+// 5. Every number sentence the problem bank itself writes passes, and breaking it is caught.
 const SENTENCE =
   /(?<![\w.,/)])-?\(?\d[\d,]*(?:\.\d+)?(?:\s*[+−×÷-]\s*\(?-?\d[\d,]*(?:\.\d+)?\)?)+\s*=\s*-?\d[\d,]*(?:\.\d+)?(?![\w/.(]|,\d|\s*[+−×÷^=/R-]|\s+\d)/g;
 let checked = 0;

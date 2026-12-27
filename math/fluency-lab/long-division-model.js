@@ -12,6 +12,7 @@ const escapeHtml = (value) =>
 // Keys boxMistake() hands to t() by variable, listed for the Spanish coverage test.
 export const LD_MISTAKE_KEYS = [
   "Type digits only.",
+  "Fill the box before this one first.",
   "{q} × {divisor} is more than {cur}. Try a smaller digit.",
   "With {q}, one more group of {divisor} still fits in {cur}. Try a bigger digit.",
   "Multiply again: {q} × {divisor}.",
@@ -186,6 +187,8 @@ export const StandardLongDivisionModel = {
         const full = val.length >= target.length;
         cell.classList.toggle("is-wrong", full);
         if (!full) return;
+        // A hint built from an earlier box would print a digit the learner has not found yet.
+        if (allCells.indexOf(cell) > allCells.indexOf(nextCell())) return say(t("Fill the box before this one first."));
         const step = steps[Number(cell.dataset.ldStepIdx)];
         const { key, vars } = boxMistake(cell.dataset.ldPhase, val, step, this.computeSteps(dividend, divisor).divisor, dividend);
         say(t(key, vars));

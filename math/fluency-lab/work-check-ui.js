@@ -15,6 +15,9 @@ export const WORK_CHECK_I18N_KEYS = [
   "Check this line.",
   "This does not match the line above. Is it a side calculation?",
   "Not checked.",
+  "This is rounded. Use ≈ instead of =.",
+  "There is something left over. Write the remainder with R.",
+  "Each side of = must be equal. Start a new line for each step.",
   "Put your answer in the answer box to check it.",
   "ones",
   "tens",
@@ -37,6 +40,8 @@ const TITLES = {
   ok: ["✓", "This line is true."],
   wrong: ["✗", "Check this line."],
   differs: ["?", "This does not match the line above. Is it a side calculation?"],
+  rounded: ["?", "This is rounded. Use ≈ instead of =."],
+  leftover: ["?", "There is something left over. Write the remainder with R."],
   answer: ["→", "Put your answer in the answer box to check it."],
   unchecked: ["–", "Not checked."],
 };
