@@ -171,7 +171,12 @@ main { min-height: 80vh; }
 .results h2 { font: 600 clamp(1.6rem, 4vw, 2.2rem)/1.2 var(--display); }
 .results h2:focus { outline: none; }
 .results p { margin-top: 8px; }
-.results ul { list-style: none; padding: 0; margin: 16px 0 24px; display: flex; flex-wrap: wrap; gap: 12px 28px; font-size: 1.2rem; font-weight: 600; color: var(--navy); }
+.results ul { list-style: none; padding: 0; margin: 16px 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; gap: 12px; }
+.results li { border: 1px solid var(--field); border-radius: 14px; padding: 4px 16px; background: #fff; min-width: 0; }
+.results summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 56px; cursor: pointer; font-size: 1.2rem; font-weight: 600; color: var(--navy); }
+.results .more-why { margin-left: auto; font-size: 1rem; text-decoration: underline; }
+.results details[open] { padding-bottom: 12px; }
+.results .why { margin: 0 0 12px; }
 .tabs label { position: relative; }
 .tabs input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .tabs span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--field); background: #fff; color: var(--navy); font-weight: 500; }
@@ -478,8 +483,8 @@ footer { padding: 32px 0 140px; }
   .top .wrap { flex-wrap: wrap; padding: 6px 0; }
   .top nav { order: 3; width: 100%; gap: 0; justify-content: space-between; }
   .top nav a { padding: 4px 5px; min-width: 44px; justify-content: center; text-align: center; font-size: 0.9rem; line-height: 1.2; }
-  .goal { flex-wrap: nowrap; padding: 12px 14px; }
-  .goal p { flex-basis: 0; }
+  .goal { justify-content: flex-end; gap: 8px; padding: 12px 14px; }
+  .goal p { flex-basis: 100%; }
   /* The picture sits right under the numbers that change it. */
   #explore .panel { display: flex; flex-direction: column; }
   #explore .view { order: 1; padding: 0 0 20px; width: 100%; }

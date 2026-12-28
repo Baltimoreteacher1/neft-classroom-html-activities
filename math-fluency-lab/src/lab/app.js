@@ -1,5 +1,5 @@
 /** Starts the Math Fluency Lab page: tabs, language, the word sliders, and saved work. */
-import { $, KEY, app, changed, hush, save, snapshot, speak, speech, spoken, startOver, useLanguage } from "./core.js";
+import { $, KEY, app, changed, hush, readable, save, snapshot, speak, speech, spoken, startOver, useLanguage } from "./core.js";
 import { closeExplore, drawExplore } from "./explore.js";
 import { checkRatioCell, GOALS, limitReason, OPS, validTable, WALL } from "./lab-math.js";
 import { clearAnswer, refreshPractice } from "./practice.js";
@@ -28,6 +28,9 @@ for (const el of document.querySelectorAll("[data-say]"))
     const words = el.closest(".word").querySelectorAll(`span[lang="${el.dataset.say}"], dd[lang="${el.dataset.say}"]`);
     speak(el, [...words].map((w) => w.textContent).join(". ").replace(/(\d)\/(\d)/g, "{$1/$2}"), el.dataset.say);
   });
+
+for (const el of document.querySelectorAll("[data-read]"))
+  el.addEventListener("click", () => speak(el, readable(el.dataset.read), app.state.lang));
 
 /* ---------- One activity at a time ---------- */
 const tabs = [...document.querySelectorAll(".top nav a")];
@@ -114,7 +117,7 @@ function restore(s) {
   setLanguage(s.lang === "es" ? "es" : "en");
 }
 
-if (!speech) for (const el of document.querySelectorAll("[data-say]")) el.hidden = true;
+if (!speech) for (const el of document.querySelectorAll("[data-say], [data-read]")) el.hidden = true;
 setLanguage("en");
 showTab(false);
 try {

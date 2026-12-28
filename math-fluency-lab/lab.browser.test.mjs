@@ -391,6 +391,31 @@ const journeys = {
       assert.equal(await page.locator("label[data-star]").count(), 0, `${button}: still gone after a reload`);
     }
   },
+  async "missed problems come back with a picture, and each place can be read aloud"() {
+    const queue = Array.from({ length: 8 }, () => ({ a: f(1, 4), op: "+", b: f(1, 2) }));
+    const practice = { kind: "+", level: 1, queue, log: [1, 1, 1, 1, 1, 1, 1], missed: [queue[0]], misses: 0, done: false };
+    for (const [lang, over, why] of [["en", " over ", "See why"], ["es", " sobre ", "Ver por qué"]]) {
+      const page = await open("practice", saved(f(1, 4), "+", f(1, 2), { lang, practice }));
+      await page.evaluate(() => {
+        window.said = [];
+        speechSynthesis.speak = (u) => window.said.push(u.text);
+      });
+      await page.click("[data-read*='#question']");
+      assert.ok((await page.evaluate(() => window.said.at(-1))).includes(`1${over}4`), "the problem is read as fractions");
+      await answer(page, 3, 4);
+      await page.click("#next");
+      assert.equal(await page.locator("#results-list summary .more-why").innerText(), why);
+      assert.ok(await page.locator("#results-list details[open] .model .bar").count(), "the finished picture is there");
+      await a11y(page, `${lang} review`);
+      await page.click("[data-read*='#results-title']");
+      assert.ok((await page.evaluate(() => window.said.at(-1))).includes(`3${over}4`), "the reason is read too");
+      for (const [hash, read] of [["ratios", "#story"], ["explore", "#goal-text"]]) {
+        await page.goto(`${base}#${hash}`);
+        await page.click(`[data-read*='${read}']`);
+        assert.ok((await page.evaluate(() => window.said.at(-1))).length > 30, `${hash} is read`);
+      }
+    }
+  },
   async "floating buttons never cover the work on a laptop"() {
     const page = await open("explore", null, { width: 1366, height: 768 });
     await page.waitForSelector("#nsr-launcher");

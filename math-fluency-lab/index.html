@@ -51,7 +51,7 @@
           <p data-t="exploreText">Change the numbers. Watch the picture.</p>
           <div class="goal" id="goal">
             <p><span class="goal-count" id="goal-count"></span> <span id="goal-text" role="status"></span></p>
-            <button type="button" class="btn" id="goal-next">Skip</button>
+            <button type="button" class="btn" data-read="#goal-count, #goal-text" data-t="listen">Listen</button><button type="button" class="btn" id="goal-next">Skip</button>
           </div>
           <div class="panel">
             <div class="bench" id="bench">
@@ -101,7 +101,7 @@
                   <span class="big" id="question"></span>
                   <div class="type"><input id="ans-n" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Answer numerator" data-t-label="ansN" /><hr /><input id="ans-d" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Answer denominator" data-t-label="ansD" /></div>
                 </div>
-                <div class="row ask-buttons"><button class="btn main" id="check" data-t="check">Check</button><button type="button" class="btn main" id="next" hidden>Next problem</button><button type="button" class="btn" id="practice-open" data-t="walk">Help me</button><button type="button" class="btn" id="skip-one" data-t="skipOne">Skip</button></div>
+                <div class="row ask-buttons"><button class="btn main" id="check" data-t="check">Check</button><button type="button" class="btn main" id="next" hidden>Next problem</button><button type="button" class="btn" id="practice-open" data-t="walk">Help me</button><button type="button" class="btn" id="skip-one" data-t="skipOne">Skip</button><button type="button" class="btn" data-read="#practice-title + p, #question, #say" data-t="listen">Listen</button></div>
                 <div role="status"><p class="say" id="say" hidden></p></div>
                 <div class="walk" id="practice-walk" hidden></div>
               </div>
@@ -119,7 +119,7 @@
               <p class="star-note" id="results-star" hidden><span aria-hidden="true">★</span> <span data-t="starEarned">You earned a star for this level.</span></p>
               <p id="results-text"></p>
               <ul id="results-list"></ul>
-              <div class="row"><button type="button" class="btn main" id="retry"></button><button type="button" class="btn main" id="level-up" hidden></button><button type="button" class="btn" id="new-set" data-t="newSet">New set</button></div>
+              <div class="row"><button type="button" class="btn main" id="retry"></button><button type="button" class="btn main" id="level-up" hidden></button><button type="button" class="btn" id="new-set" data-t="newSet">New set</button><button type="button" class="btn" data-read="#results-title, #results-star, #results-text, #results-list .why" data-t="listen">Listen</button></div>
             </div>
           </form>
         </div>
@@ -134,7 +134,7 @@
             <div class="ratio-grid">
               <div>
                 <div class="scroll"><table class="ratio" id="ratio-table" aria-labelledby="story"></table></div>
-                <div class="row"><button class="btn main" data-t="checkTable">Check</button><button type="button" class="btn" id="ratio-open" data-t="walk">Help me</button><button type="button" class="btn" id="ratio-next" data-t="newTable">New table</button></div>
+                <div class="row"><button class="btn main" data-t="checkTable">Check</button><button type="button" class="btn" id="ratio-open" data-t="walk">Help me</button><button type="button" class="btn" id="ratio-next" data-t="newTable">New table</button><button type="button" class="btn" data-read="#ratios-title + p, #story, #ratio-say" data-t="listen">Listen</button></div>
                 <div role="status"><p class="say" id="ratio-say" hidden></p></div>
               </div>
               <div id="graph"></div>

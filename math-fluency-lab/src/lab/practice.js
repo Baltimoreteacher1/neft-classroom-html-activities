@@ -1,8 +1,9 @@
 /** Practice: a problem on the left, a picture to work it out on, and a pen. */
-import { $, app, calm, changed, freshSet, named, readWhole } from "./core.js";
+import { $, app, calm, changed, freshSet, hush, named, readWhole } from "./core.js";
 import { createInk } from "./ink.js";
 import { checkAnswer, conclude } from "./lab-math.js";
 import { openLesson } from "./lesson.js";
+import { model } from "./pictures.js";
 import { createStage } from "./stage.js";
 import { sense, solved } from "./stage-model.js";
 import { walkFraction } from "./walk.js";
@@ -76,6 +77,12 @@ function keepScore({ kind, level, queue, log, again }) {
   const first = log.filter(Boolean).length;
   app.state.stars = { ...app.state.stars, [kind + level]: Math.max(first, app.state.stars[kind + level] || 0) };
 }
+/** A missed problem again, with the reason and the finished picture. */
+function review(q, i) {
+  const { t, rich } = app;
+  const why = rich(conclude(q.a, q.op, q.b, t)[1]);
+  return `<li><details${i ? "" : " open"}><summary>${problemHtml(q)}<span class="more-why">${t.showWhy}</span></summary><p class="why">${why}</p><div class="model">${model(q.a, q.op, q.b, t)}</div></details></li>`;
+}
 /** `picture` is false when only the words around the picture change. */
 export function drawPractice(picture = true) {
   const { t } = app;
@@ -96,7 +103,7 @@ export function drawPractice(picture = true) {
     const first = p.log.filter(Boolean).length;
     $("results-title").textContent = t.setDone(first, size);
     $("results-text").textContent = p.missed.length ? t.setMissed : t.setClean;
-    $("results-list").innerHTML = p.missed.map((q) => `<li>${problemHtml(q)}</li>`).join("");
+    $("results-list").innerHTML = p.missed.map(review).join("");
     $("retry").hidden = !p.missed.length;
     $("retry").textContent = t.retry(p.missed.length);
     const clean = !p.again && size === 8 && first === size;
@@ -124,6 +131,7 @@ export function drawPractice(picture = true) {
 export function clearAnswer() {
   for (const id of ["ans-n", "ans-d"]) $(id).value = "";
   $("say").hidden = true;
+  hush();
   closeLesson();
   ink.clear();
   pick("move");

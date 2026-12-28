@@ -68,6 +68,19 @@ export function hush() {
   speaking = null;
   speech.cancel();
 }
+/** The words a student can see in these places, with fractions said as fractions. */
+export function readable(selectors) {
+  return [...document.querySelectorAll(selectors)]
+    .filter((el) => !el.closest("[hidden]"))
+    .map((el) => {
+      const copy = el.cloneNode(true);
+      for (const x of copy.querySelectorAll("[aria-hidden], [hidden]")) x.remove();
+      for (const x of copy.querySelectorAll(".frac")) x.replaceWith(` ${x.getAttribute("aria-label")} `);
+      return copy.textContent.replace(/\s+/g, " ").trim();
+    })
+    .filter(Boolean)
+    .join(". ");
+}
 export function speak(button, text, lang) {
   const again = speaking === button;
   hush();
