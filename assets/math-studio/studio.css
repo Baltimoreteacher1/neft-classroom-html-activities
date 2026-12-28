@@ -1817,6 +1817,24 @@ body.ms .ms-stagebar li a[aria-current] .ms-step { background: var(--ms-navy); c
 .ms-prompt { font-size: 1.22rem; line-height: 1.5; color: var(--ms-navy); }
 .ms-choice { border-radius: 14px; padding: 12px 16px; transition: border-color 0.15s, background-color 0.15s, transform 0.15s; }
 .ms-choice:hover { transform: translateY(-1px); }
+.ms-choice__key {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--ms-cream);
+  border: 1.5px solid var(--ms-line);
+  color: var(--ms-navy);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.ms-choice:has(input:checked) .ms-choice__key { background: var(--ms-teal-ink); color: #fff; border-color: var(--ms-teal-ink); }
+.ms-choice.is-right .ms-choice__key { background: var(--ms-sage-ink); color: #fff; border-color: var(--ms-sage-ink); }
+.ms-choice.is-wrong .ms-choice__key { background: var(--ms-terra-ink); color: #fff; border-color: var(--ms-terra-ink); }
+@keyframes ms-pop-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ms-feedback:not(:empty), .ms-hint, .ms-workedout:not([hidden]) { animation: ms-pop-in 0.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
 .ms-feedback { border-radius: 14px; padding: 12px 16px 12px 52px; position: relative; }
 .ms-feedback.ms-ok::before,
 .ms-feedback.ms-no::before {
@@ -1837,6 +1855,7 @@ body.ms .ms-stagebar li a[aria-current] .ms-step { background: var(--ms-navy); c
 body.ms .ms-levels button[aria-selected="true"] { box-shadow: 0 6px 16px rgb(29 53 87 / 12%); }
 @media (prefers-reduced-motion: reduce) {
   .ms-choice, .ms-choice:hover { transition: none; transform: none; }
+  .ms-feedback:not(:empty), .ms-hint, .ms-workedout:not([hidden]) { animation: none; }
 }
 
 /* Apply cards pick up their stage colour. */

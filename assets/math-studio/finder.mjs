@@ -50,6 +50,10 @@ styles.textContent = `
   .ms-chip { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--ms-line); background: var(--ms-paper); color: var(--ms-navy); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease; }
   .ms-chip:hover { background: var(--ms-teal-soft); border-color: var(--ms-teal); }
   .ms-chip[aria-pressed="true"] { background: var(--ms-navy); color: #fff; border-color: var(--ms-navy); }
+  .ms-unit-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ms-unit-pill { min-height: 36px; padding: 4px 11px; border-radius: 8px; border: 1px solid var(--ms-line); background: var(--ms-cream); color: var(--ms-navy); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+  .ms-unit-pill:hover { background: var(--ms-teal-soft); border-color: var(--ms-teal); }
+  .ms-unit-pill[aria-pressed="true"] { background: var(--ms-teal-ink); color: #fff; border-color: var(--ms-teal-ink); }
   @media (prefers-reduced-motion: reduce) { .ms-finder-progress__bar > span, .ms-chip { transition: none; } }
 `;
 document.head.append(styles);
@@ -74,6 +78,9 @@ finder.innerHTML = `
     <button type="button" class="ms-chip" data-status-filter="done" aria-pressed="false">Completed</button>
     <button type="button" class="ms-chip" data-status-filter="new" aria-pressed="false">Not started</button>
   </div>
+  <div class="ms-unit-pills" role="group" aria-label="Quick unit filter">
+    <button type="button" class="ms-unit-pill" data-unit-pill="" aria-pressed="true">All units</button>
+  </div>
   <p role="status"></p>`;
 main.prepend(finder);
 const input = finder.querySelector('input');
@@ -87,6 +94,16 @@ const groups = Array.from(main.querySelectorAll('.ms-unit'), (section) => {
   const unit = heading.id.slice(2);
   if (topics[unit]) heading.textContent += ' · ' + topics[unit];
   select.add(new Option(heading.textContent, unit));
+  const pillBar = finder.querySelector('.ms-unit-pills');
+  if (pillBar) {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'ms-unit-pill';
+    pill.dataset.unitPill = unit;
+    pill.setAttribute('aria-pressed', 'false');
+    pill.textContent = `Unit ${unit}`;
+    pillBar.append(pill);
+  }
   const lessons = Array.from(section.querySelectorAll('[data-ms-card]'), (card) => {
     const id = card.dataset.msCard;
     const title = card.querySelector('strong').textContent;
@@ -163,7 +180,14 @@ function refreshProgress() {
 }
 
 input.addEventListener('input', filter);
-select.addEventListener('change', filter);
+const unitPills = Array.from(finder.querySelectorAll('[data-unit-pill]'));
+const syncUnitPills = () => unitPills.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.unitPill === select.value)));
+select.addEventListener('change', () => { syncUnitPills(); filter(); });
+unitPills.forEach((pill) => pill.addEventListener('click', () => {
+  select.value = pill.dataset.unitPill;
+  syncUnitPills();
+  filter();
+}));
 statusChips.forEach((chip) => chip.addEventListener('click', () => {
   statusFilter = chip.dataset.statusFilter;
   statusChips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
@@ -172,6 +196,7 @@ statusChips.forEach((chip) => chip.addEventListener('click', () => {
 finder.querySelector('[data-clear]').addEventListener('click', () => {
   input.value = select.value = '';
   statusFilter = '';
+  syncUnitPills();
   statusChips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.statusFilter === '')));
   filter();
   input.focus();

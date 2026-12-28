@@ -235,6 +235,17 @@
       }
       .prac-search-clear:hover { background: var(--prac-teal-light); border-color: var(--prac-teal); }
       .prac-search-status { font-size: 0.9rem; font-weight: 700; color: var(--prac-muted); margin: 0 0 14px; }
+      .prac-topic-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .prac-topic-chip {
+        min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--prac-border);
+        background: #fff; font: inherit; font-size: 0.85rem; font-weight: 800; color: var(--prac-navy); cursor: pointer;
+      }
+      .prac-topic-chip:hover { background: var(--prac-teal-light); border-color: var(--prac-teal); }
+      .prac-topic-chip[aria-pressed="true"] { background: var(--prac-teal); color: #fff; border-color: var(--prac-teal); }
+      .prac-portal-badge {
+        display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px;
+        background: var(--prac-teal-light); color: var(--prac-teal); font-size: 0.78rem; font-weight: 800;
+      }
       @media (prefers-reduced-motion: reduce) {
         .prac-portal-card, .prac-unit-tab, .prac-link-pill { transition: none !important; transform: none !important; }
       }
@@ -265,6 +276,7 @@
           <div>
             <h2 class="prac-portal-title">Interactive Learning Labs</h2>
             <p class="prac-portal-desc">Explore a model, practice with hints, and create your own mathematical ideas.</p>
+            <span id="prac-labs-badge" class="prac-portal-badge" hidden></span>
           </div>
           <span class="prac-portal-cta">Explore the labs →</span>
         </a>
@@ -316,6 +328,16 @@
         <input id="prac-search" type="search" placeholder="Search by lesson number or topic (e.g. 3.4, percent, ratio)..." autocomplete="off" />
         <button type="button" id="prac-search-clear" class="prac-search-clear" hidden>Show unit</button>
       </div>
+      <div class="prac-topic-chips" role="group" aria-label="Quick topic filters">
+        <button type="button" class="prac-topic-chip" data-topic="ratio" aria-pressed="false">Ratios</button>
+        <button type="button" class="prac-topic-chip" data-topic="percent" aria-pressed="false">Percents</button>
+        <button type="button" class="prac-topic-chip" data-topic="area" aria-pressed="false">Area</button>
+        <button type="button" class="prac-topic-chip" data-topic="volume" aria-pressed="false">Volume</button>
+        <button type="button" class="prac-topic-chip" data-topic="expression" aria-pressed="false">Expressions</button>
+        <button type="button" class="prac-topic-chip" data-topic="equation" aria-pressed="false">Equations</button>
+        <button type="button" class="prac-topic-chip" data-topic="integer" aria-pressed="false">Integers</button>
+        <button type="button" class="prac-topic-chip" data-topic="data" aria-pressed="false">Data</button>
+      </div>
       <p id="prac-search-status" class="prac-search-status" role="status" aria-live="polite"></p>
       <div class="prac-unit-selector" role="group" aria-label="Select Unit">
         <!-- Rendered dynamically (Unit 1 to Unit 10) -->
@@ -351,6 +373,15 @@
               banner.href = "/math/studio/" + best.id + "/#" + best.stage;
               titleEl.textContent = "Pick up where you left off: Lesson " + best.id.replace("-", ".");
               banner.hidden = false;
+            }
+            var labsBadge = document.getElementById("prac-labs-badge");
+            var master = JSON.parse(localStorage.getItem("eduwonder_master_v3") || "null");
+            if (labsBadge && master && master.labs) {
+              var startedLabs = Object.values(master.labs).filter(function(x) { return x && x.summary && x.summary.started; }).length;
+              if (startedLabs > 0) {
+                labsBadge.textContent = startedLabs + (startedLabs === 1 ? " lab started" : " labs started");
+                labsBadge.hidden = false;
+              }
             }
           } catch (e) { /* storage unavailable */ }
         }
@@ -447,17 +478,35 @@
         }
 
         var searchInput = document.getElementById("prac-search");
+        var topicChips = document.querySelectorAll("[data-topic]");
+        function syncTopicChips() {
+          var q = searchQuery.trim().toLowerCase();
+          topicChips.forEach(function(chip) {
+            chip.setAttribute("aria-pressed", String(chip.getAttribute("data-topic") === q));
+          });
+        }
         if (searchInput) {
           searchInput.addEventListener("input", function() {
             searchQuery = searchInput.value;
+            syncTopicChips();
             renderLessons();
           });
         }
+        topicChips.forEach(function(chip) {
+          chip.addEventListener("click", function() {
+            var topic = chip.getAttribute("data-topic");
+            searchQuery = searchQuery.trim().toLowerCase() === topic ? "" : topic;
+            if (searchInput) searchInput.value = searchQuery;
+            syncTopicChips();
+            renderLessons();
+          });
+        });
         var clearBtn = document.getElementById("prac-search-clear");
         if (clearBtn) {
           clearBtn.addEventListener("click", function() {
             searchQuery = "";
             if (searchInput) { searchInput.value = ""; searchInput.focus(); }
+            syncTopicChips();
             renderLessons();
           });
         }

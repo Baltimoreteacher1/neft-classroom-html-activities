@@ -32,7 +32,7 @@ export function renderItem(host, item, opts = {}) {
   const body =
     item.kind === 'mc'
       ? `<fieldset class="ms-choices${item.choices.every((c, i) => Math.max(String(c).length, String(item.choicesEs?.[i] ?? '').length) <= 16) ? ' ms-choices--short' : ''}"><legend class="sr-only">Choose one answer</legend>${item.choices
-          .map((c, i) => `<label class="ms-choice"><input type="radio" name="ms-q${n}" value="${i}"><span>${bi(c, item.choicesEs?.[i])}</span></label>`)
+          .map((c, i) => `<label class="ms-choice"><input type="radio" name="ms-q${n}" value="${i}"><span class="ms-choice__key" aria-hidden="true">${String.fromCharCode(65 + i)}</span><span>${bi(c, item.choicesEs?.[i])}</span></label>`)
           .join('')}</fieldset>`
       : item.kind === 'ea'
         ? `<fieldset class="ms-choices ms-steps"><legend>${bi('Which step has the mistake?', '¿Qué paso tiene el error?')}</legend>${item.steps
