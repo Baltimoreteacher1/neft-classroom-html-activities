@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/math/fluency-lab/arcade/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#14284b" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/math/fluency-lab/manifest.json" />
+    <meta name="description" content="Six 3D math games for Kindergarten to Grade 8: fly, build, hop, fuse, explore and plan. No timers." />
+    <link rel="canonical" href="https://eduwonderlab.com/math/fluency-lab/arcade/" />
+    <title>Fluency Arcade · Math Fluency Lab · EduWonderLab</title>
+    <link rel="preload" href="/assets/fonts/lexend-da864895.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/fonts/small-group.css" />
+    <link rel="stylesheet" href="/assets/fonts/fraunces-87aa83.css" />
+    <link rel="stylesheet" href="/assets/fonts/atkinson-hyperlegible-nunito-76729d.css" />
+    <link rel="stylesheet" href="/math/fluency-lab/shell/shell.css" />
+    <link rel="stylesheet" href="/math/fluency-lab/arcade/arcade.css" />
+    <link rel="stylesheet" href="/math/fluency-lab/arcade/games.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#app" data-skip>Skip to content</a>
+    <header class="topbar">
+      <a href="/math/fluency-lab/" class="brand"><span class="brand-mark" aria-hidden="true">8×</span><span data-brand>Math Fluency Lab</span></a>
+      <nav class="nav" data-nav aria-label="Main"></nav>
+      <div class="topbar-end"><button type="button" class="btn btn-quiet btn-sm" data-lang lang="es">Español</button></div>
+    </header>
+    <main id="app" tabindex="-1"><noscript>The Fluency Arcade needs JavaScript.</noscript></main>
+    <script type="module" src="/math/fluency-lab/arcade/app.js"></script>
+    <script src="/family-app/home-link.js" defer></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        addEventListener("load", function () {
+          navigator.serviceWorker.register("/math/fluency-lab/sw.js", { scope: "/math/fluency-lab/" }).catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>

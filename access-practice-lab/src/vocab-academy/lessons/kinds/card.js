@@ -10,8 +10,8 @@ export function htmlOf(S, step) {
   const early = isEarly(S.unit);
   return html`<div class="val-card-step">
     ${cardHTML(S, word)}
-    <section class="val-say" aria-labelledby="val-say-h">
-      <h3 id="val-say-h">${early ? I.T("Say it with me", "Dilo conmigo") : I.T("Say it", "Dilo")}</h3>
+    <details class="val-say" ${early ? "open" : ""}>
+      <summary>${I.T("Listen or say the word", "Escucha o di la palabra")}</summary>
       <p class="val-say-pron" lang="en">${word.pron || word.hw}</p>
       <div class="val-actions">
         ${sayButton(I, word.hw, I.T("Hear the word", "Escucha la palabra"))}
@@ -23,7 +23,7 @@ export function htmlOf(S, step) {
         ? I.T("Say the word three times. Then say the sentence out loud.", "Di la palabra tres veces. Luego di la oración en voz alta.")
         : I.T("Say the word out loud, then try it in a sentence of your own. Your voice is optional; thinking it counts too.", "Di la palabra en voz alta y luego pruébala en una oración tuya. Usar la voz es opcional; pensarla también cuenta.")}</p>
       <button type="button" class="btn val-toggle" data-val-said aria-pressed="${d.said ? "true" : "false"}">${d.said ? "✓ " : ""}${I.T("I said it", "Ya la dije")}</button>
-    </section>
+    </details>
     <section class="val-check" aria-labelledby="val-check-h">
       <h3 id="val-check-h">${I.T("Quick meaning check", "Comprobación rápida del significado")}</h3>
       <div data-val-runner></div>

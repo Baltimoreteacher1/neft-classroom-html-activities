@@ -147,7 +147,7 @@ export class CraKineticEngine {
 
               <!-- Tape B (5 blocks scaled by mult) -->
               <text x="10" y="68" fill="#94a3b8" font-size="11" font-weight="700">Quantity B:</text>
-              <rect x="80" y="54" width="${Number(scaled.d) * 9}" height="24" rx="4" fill="#7e22ce" stroke="#c084fc" stroke-width="1.5" />
+              <rect x="80" y="54" width="${Number(scaled.d) * 9}" height="24" rx="4" fill="#10645e" stroke="#04b2a7" stroke-width="1.5" />
               <text x="${80 + (Number(scaled.d) * 4.5)}" y="70" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">${scaled.d}</text>
 
               <!-- Proportional Ratio Handle Axis -->

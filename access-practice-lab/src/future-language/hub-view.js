@@ -1,16 +1,15 @@
 // Future Language Lab: the front page (one mission to start, four doors) and the missions list behind the first door.
 
 import { BAND_INFO } from "../bands.js";
-import { doorById, doorHeadHTML, doorsHTML, guideRowsHTML, photoCreditsHTML, PHOTOS, placesHTML, playSectionHTML, practiceSectionHTML } from "./hub-top.js";
+import { doorById, doorHeadHTML, doorsHTML, guideRowsHTML, photoCreditsHTML, placesHTML, playSectionHTML, practiceSectionHTML } from "./hub-top.js";
 import { html, icon, BASE, raw } from "../util.js";
-import { cardArtSVG } from "./card-art.js";
+import { cardArtHTML, missionHasArt } from "./mission-art.js";
 import { DOMAINS, domainCounts, missionDomainIds, missionDomains } from "./domains.js";
 import { immersionLayers } from "./immersion.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "./catalog.js";
 import { comebackCardHTML, dueWords, loadComeback } from "./comeback.js";
 import { labProgress } from "./engine-progress.js";
 import { missionMinutes } from "./mission-time.js";
-import { renderWorldSVG } from "./worlds-render.js";
 import { BAND_PROFILE, GRADE_BANDS } from "./schema.js";
 import { isFinished } from "./state.js";
 
@@ -163,12 +162,8 @@ export function missionCoverHTML(I, band, state) {
   if (!mission) return "";
   const useBrief = mission === suggested && !active;
   const verb = VERBS[mission.keyLanguageUse];
-  // The suggested mission opens on a real photo of its subject; any other mission shows its own drawn scene.
-  const art = useBrief
-    ? html`<img src="${PHOTOS}/band-${band}.webp" width="1200" height="675" alt="" fetchpriority="high" decoding="async" />`
-    : ["garden", "ocean", "city", "lunar"].includes(mission.sceneId)
-      ? renderWorldSVG(mission.sceneId)
-      : cardArtSVG(mission);
+  // The cover shows the mission's own opening scene, so the picture they tap is the place they arrive in.
+  const art = cardArtHTML(mission.id, { eager: true });
   return html`<header class="fl-cover" aria-labelledby="flCoverQuestion">
     <div class="fl-cover-art" aria-hidden="true">${art}</div>
     <div class="fl-cover-panel">
@@ -493,7 +488,7 @@ function missionCardHTML(I, m, state) {
     data-fl-card-verb="${m.keyLanguageUse}"
   >
     <div class="fl-mcard-art">
-      ${cardArtSVG(m)}${statusText ? html`<span class="fl-mcard-status is-${status}">${status === "done" ? "✓ " : ""}${statusText}</span>` : ""}
+      ${missionHasArt(m.id) ? cardArtHTML(m.id) : ""}${statusText ? html`<span class="fl-mcard-status is-${status}">${status === "done" ? "✓ " : ""}${statusText}</span>` : ""}
     </div>
     <div class="fl-mcard-body">
       <p class="fl-mcard-verb">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</p>

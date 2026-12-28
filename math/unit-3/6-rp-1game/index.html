@@ -33,7 +33,7 @@
         height: 100%;
         margin: 0;
         padding: 0;
-        background: #14082a;
+        background: #05101d;
         overflow: hidden;
       }
       #game-container {
@@ -820,16 +820,16 @@
         const W = 1024,
           H = 768;
         const C = {
-          bg: 0x14082a,
-          panel: 0x2a1850,
-          panelHi: 0x3a2270,
+          bg: 0x05101d,
+          panel: 0x11253a,
+          panelHi: 0x193352,
           gold: 0xf6c343,
           white: 0xffffff,
-          dim: 0x9b86c9,
+          dim: 0x6e94bf,
           green: 0x2ec26b,
           red: 0xe7556b,
-          glass: 0x0d0420,
-          stroke: 0x533a8f,
+          glass: 0x020a13,
+          stroke: 0x2d4c6f,
         };
         // Ingredients: colour + label + emoji. Colour is never the only cue —
         // every tube is labelled with the fruit name + emoji (colourblind-safe).
@@ -850,7 +850,7 @@
           ingredient("Blueberry", "Arándano", "\u{1FAD0}", 0x4a7cf0, "#4a7cf0"),
           ingredient("Lime", "Lima", "\u{1F33F}", 0x42c96a, "#42c96a"),
           ingredient("Mango", "Mango", "\u{1F96D}", 0xe6892b, "#e6892b"),
-          ingredient("Grape", "Uva", "\u{1F347}", 0xa569d6, "#a569d6"),
+          ingredient("Coconut", "Coco", "\u{1F965}", 0xb37731, "#b37731"),
         ];
 
         // ─── MATH HELPERS ───
@@ -964,14 +964,14 @@
               .text(W / 2, 178, "6.AT.1 · 6.AT.3a — " + t("tagline"), {
                 fontSize: "20px",
                 fontFamily: "Arial",
-                color: "#c9b6ff",
+                color: "#91c5ff",
               })
               .setOrigin(0.5);
             this.add
               .text(W / 2, 230, t("intro"), {
                 fontSize: "16px",
                 fontFamily: "Arial",
-                color: "#9b86c9",
+                color: "#6e94bf",
                 align: "center",
                 lineSpacing: 6,
               })
@@ -1022,7 +1022,7 @@
                 .text(x, y + 30, d.desc, {
                   fontSize: "13px",
                   fontFamily: "Arial",
-                  color: "#c9b6ff",
+                  color: "#91c5ff",
                   align: "center",
                   wordWrap: { width: 290 },
                 })
@@ -1054,7 +1054,7 @@
             this.add
               .text(W / 2, 712, t("titleKeys"), {
                 fontSize: "15px",
-                color: "#b9a6e8",
+                color: "#8cb3e1",
               })
               .setOrigin(0.5);
             this.cameras.main.fadeIn(400);
@@ -1112,11 +1112,11 @@
             this.feedbackFn = null; // rebuilds the persistent feedback line in the current language
 
             // backdrop
-            this.add.rectangle(W / 2, H / 2, W, H, 0x1a0d35);
-            this.add.rectangle(W / 2, 690, W, 156, 0x241048); // counter
+            this.add.rectangle(W / 2, H / 2, W, H, 0x091625);
+            this.add.rectangle(W / 2, 690, W, 156, 0x0b1e32); // counter
 
             // HUD bar
-            this.add.rectangle(W / 2, 28, W, 56, 0x0c0420, 0.96);
+            this.add.rectangle(W / 2, 28, W, 56, 0x020a12, 0.96);
             this.hScore = this.add.text(24, 14, "0", {
               fontSize: "26px",
               fontFamily: "Arial Black",
@@ -1124,7 +1124,7 @@
             });
             this.hPoints = this.add.text(26, 42, "", {
               fontSize: "10px",
-              color: "#8a76bf",
+              color: "#5c84b3",
             });
             this.hLevel = this.add
               .text(W / 2, 12, "", {
@@ -1136,7 +1136,7 @@
             this.hServed = this.add
               .text(W / 2, 36, "", {
                 fontSize: "12px",
-                color: "#9b86c9",
+                color: "#6e94bf",
               })
               .setOrigin(0.5, 0);
             this.hLives = this.add
@@ -1171,7 +1171,7 @@
               .text(176, 286, "", {
                 fontSize: "15px",
                 fontFamily: "Arial",
-                color: "#c9b6ff",
+                color: "#91c5ff",
                 align: "center",
                 lineSpacing: 4,
               })
@@ -1213,7 +1213,7 @@
               .text(830, 480, "", {
                 fontSize: "26px",
                 fontFamily: "Arial Black",
-                color: "#9b86c9",
+                color: "#6e94bf",
               })
               .setOrigin(0.5);
             this.fillNote = this.add
@@ -1243,7 +1243,7 @@
                 })
                 .setOrigin(0, 0.5);
               const keyhint = this.add
-                .text(x - 96, y + 8, "", { fontSize: "12px", color: "#b9a6e8" })
+                .text(x - 96, y + 8, "", { fontSize: "12px", color: "#8cb3e1" })
                 .setOrigin(0, 0.5);
               const addBtn = this.makeBtn(
                 x + 66,
@@ -1278,7 +1278,7 @@
               0xf6c343,
               () => this.serve(),
               "24px",
-              0x1a0d35,
+              0x091625,
             );
             this.undoBtn = this.makeBtn(
               300,
@@ -1286,7 +1286,7 @@
               160,
               50,
               "",
-              0x4a2d70,
+              0x243d5a,
               () => this.clearTubes(),
               "16px",
             );
@@ -1296,7 +1296,7 @@
               160,
               50,
               "",
-              0x4a2d70,
+              0x243d5a,
               () => this.showHint(),
               "16px",
             );
@@ -1431,7 +1431,7 @@
               const locked = r.locked && i === 0;
               d.addBtn.setAlpha(locked ? 0.35 : 1).setData("locked", locked);
               d.remBtn.setAlpha(locked ? 0.35 : 1).setData("locked", locked);
-              d.addBtn.fillColor = locked ? 0x3a2f50 : 0x2e7d46;
+              d.addBtn.fillColor = locked ? 0x283645 : 0x2e7d46;
             });
 
             this.updateHUD();
@@ -1661,7 +1661,7 @@
             const [ca, cb] = this.counts;
             this.liveRatio.setText(t("you", ca, cb));
             const match = crossMatch(ca, cb, this.round.a, this.round.b);
-            this.liveRatio.setColor(match ? "#2ec26b" : "#9b86c9");
+            this.liveRatio.setColor(match ? "#2ec26b" : "#6e94bf");
           }
 
           serve() {
@@ -2029,7 +2029,7 @@
                   : t("personalBest", Math.max(best, this.score).toLocaleString()),
                 {
                   fontSize: "16px",
-                  color: "#c9b6ff",
+                  color: "#91c5ff",
                 },
               )
               .setOrigin(0.5);
@@ -2051,7 +2051,7 @@
                 })
                 .setOrigin(0.5);
               this.add
-                .text(x, y + 26, s.l, { fontSize: "15px", color: "#c9b6ff" })
+                .text(x, y + 26, s.l, { fontSize: "15px", color: "#91c5ff" })
                 .setOrigin(0.5);
             });
 
@@ -2068,7 +2068,7 @@
             this.add
               .text(W / 2, 448, t("skillsPracticed") + seen.join(" · "), {
                 fontSize: "16px",
-                color: "#e6dcff",
+                color: "#cbe4ff",
                 align: "center",
                 wordWrap: { width: 820 },
               })
@@ -2092,7 +2092,7 @@
               .text(W / 2 - 140, 580, t("cookAgain"), {
                 fontSize: "17px",
                 fontFamily: "Arial Black",
-                color: "#1a0d35",
+                color: "#091625",
               })
               .setOrigin(0.5);
             const cookAgain = () => {
@@ -2174,7 +2174,7 @@
           parent: "game-container",
           width: W,
           height: H,
-          backgroundColor: "#14082a",
+          backgroundColor: "#05101d",
           scale: {
             mode: Phaser.Scale.FIT,
             autoCenter: Phaser.Scale.CENTER_BOTH,

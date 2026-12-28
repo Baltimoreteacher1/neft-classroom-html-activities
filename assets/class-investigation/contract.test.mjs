@@ -25,9 +25,9 @@ import {
 
 const hex = (n) => "a".repeat(n);
 
-test("three authored templates ship, with unique ids", () => {
-  assert.equal(TEMPLATES.length, 3);
-  assert.equal(new Set(TEMPLATES.map((t) => t.id)).size, 3);
+test("six authored templates ship, with unique ids", () => {
+  assert.equal(TEMPLATES.length, 6);
+  assert.equal(new Set(TEMPLATES.map((t) => t.id)).size, 6);
 });
 
 test("PRIVACY BY SHAPE: every field is a bounded number or a fixed choice; there is no free text", () => {

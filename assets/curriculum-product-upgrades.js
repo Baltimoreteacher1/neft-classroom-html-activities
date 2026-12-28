@@ -309,6 +309,7 @@
     var text = [
       lesson.id,
       lesson.title,
+      lesson.titleEs,
       lesson.standard,
       lesson.objective,
       lesson.languageObjective,
@@ -373,9 +374,7 @@
         " · " +
         lesson.title +
         "</strong><span>" +
-        lesson.standard +
-        " · " +
-        lesson.timeEstimate +
+        [lesson.standard, lesson.timeEstimate].filter(Boolean).join(" · ") +
         "</span><small>" +
         (lesson.objective || "Open lesson resources") +
         "</small>";
@@ -555,6 +554,13 @@
     Promise.all([loadJson(MANIFEST_URL), loadJson(LAUNCH_URL)])
       .then(function (data) {
         manifest = data[0];
+        // Manifest titles are {en, es}; search and results read plain strings.
+        (manifest.lessons || []).forEach(function (lesson) {
+          var title = lesson.title;
+          if (!title || typeof title !== "object") return;
+          lesson.title = title.en || "";
+          lesson.titleEs = title.es || "";
+        });
         launchData = data[1];
         catalogContract();
       })

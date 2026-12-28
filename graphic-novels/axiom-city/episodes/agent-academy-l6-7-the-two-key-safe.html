@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent Academy Lesson 6-7 — The Two-Key Safe | Interactive Graphic Novel | Find Factors and Multiples</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-7 (Agent Academy): how to list factors and multiples, find the greatest common factor and the least common multiple of two numbers, and choose which one a real problem needs. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-7 (Agent Academy): How to list factors and multiples. How to find the greatest common factor and the least common multiple of two numbers. How to choose the one a problem needs. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#1d3557 0%,#0f1b2d 55%,#080f1a 100%)}
 .balloon .who{color:#9A6B00}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#14213D}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,22 +381,22 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Factor Finder — Greatest Common Factor"
+    "label": "Factor Finder: Greatest Common Factor"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Multiple Tracker — Least Common Multiple"
+    "label": "Multiple Tracker: Least Common Multiple"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Tool Picker — GCF or LCM?"
+    "label": "Problem Picker: GCF or LCM?"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Safecracker — Boss Gate"
+    "label": "Safecracker: Boss Gate"
   }
 ];
 
@@ -405,16 +405,16 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · The Factor Key",
     "icon": "#sig-pow",
-    "prompt": "Farah has \u003cb>18\u003c/b> smoke pellets and \u003cb>30\u003c/b> flash cards. Every kit must be the same, with nothing left over. List the factors and find the GCF.",
+    "prompt": "Farah has \u003cb>18\u003c/b> smoke pellets and \u003cb>30\u003c/b> flash cards. Every kit must be the same. Nothing can be left over. What is the most kits she can make?",
     "hints": [
-      "Conceptual: the number of kits must divide 18 AND 30 evenly. That makes it a common factor. The most kits is the greatest one.",
-      "Procedural: list the factors of 18 in order, then the factors of 30. Circle the numbers in both lists and pick the biggest."
+      "Think: The number of kits must divide 18 AND 30 evenly. What do we call a number that does that?",
+      "Try: List the factors of 18. List the factors of 30. Circle the numbers in both lists. Pick the biggest."
     ],
     "worked": {
       "steps": [
-        "Practice: 12 badges and 20 maps.",
+        "Practice: We have 12 badges and 20 maps.",
         "Factors of 12: 1, 2, 3, 4, 6, 12. Factors of 20: 1, 2, 4, 5, 10, 20.",
-        "Common factors: 1, 2, 4. The GCF is 4, so 4 kits, each with 3 badges and 5 maps."
+        "Common factors: 1, 2, 4. The GCF is 4. So we make 4 kits. Each has 3 badges and 5 maps."
       ],
       "q": "What is the GCF of 8 and 14?",
       "a": "2"
@@ -449,11 +449,11 @@ const GATE_SPECS = [
           },
           {
             "t": "90",
-            "fb": "90 is a common MULTIPLE. A factor divides the number, so it can't be bigger than 18."
+            "fb": "90 is a common MULTIPLE. A factor divides the number. So it can't be bigger than 18."
           }
         ],
-        "fbMiss": "You missed a common factor. Factors of 18: 1, 2, 3, 6, 9, 18. Which of those also divide 30?",
-        "fbExtra": "One pick does not divide both numbers evenly."
+        "fbMiss": "You missed a common factor. Check each number again. Does it divide 18? Does it also divide 30?",
+        "fbExtra": "One of your picks does not divide both numbers evenly."
       },
       {
         "type": "number",
@@ -464,36 +464,36 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "90",
-            "msg": "90 is the LCM, a multiple of both. You can't make 90 kits from 18 pellets. You want a factor."
+            "msg": "90 is the LCM. You can't make 90 kits from 18 pellets! You need a factor."
           },
           {
             "eq": "3",
-            "msg": "3 is a common factor, but not the greatest. Is there a bigger one in both lists?"
+            "msg": "3 is a common factor, but it is not the greatest. Is there a bigger one in both lists?"
           },
           {
             "eq": "540",
-            "msg": "540 is 18 × 30. Kits must divide the numbers, so look for a factor."
+            "msg": "540 is 18 × 30. The number of kits must divide both numbers. Look for a factor."
           }
         ],
         "fbDefault": "List the factors of 18 and of 30. Pick the biggest number in both lists."
       }
     ],
-    "pass": "6 kits, each with 3 pellets and 5 cards. Key 1's keypad glows cyan. Teo's theory is officially unclassified."
+    "pass": "Yes! 6 kits. Each has 3 pellets and 5 cards. Nothing is left over. Click! A wall starts to slide open."
   },
   {
     "id": "g2",
     "title": "Gate 2 · The Tile Floor",
     "icon": "#sig-tile",
-    "prompt": "Every \u003cb>6th\u003c/b> tile glows cyan. Every \u003cb>8th\u003c/b> tile glows yellow. Which tile is the first one that glows \u003cb>both\u003c/b>?",
+    "prompt": "Every \u003cb>6th\u003c/b> tile glows blue. Every \u003cb>8th\u003c/b> tile glows yellow. Which tile is the first to glow \u003cb>both\u003c/b> colors?",
     "hints": [
-      "Conceptual: the tiles that glow cyan are multiples of 6. The yellow ones are multiples of 8. You want the first number in BOTH lists.",
-      "Procedural: skip-count by 6 and by 8. Write each list until you see the same number in both."
+      "Think: Blue tiles are multiples of 6. Yellow tiles are multiples of 8. Where will the code tile be?",
+      "Try: Skip-count by 6. Then skip-count by 8. Write both lists until the same number is in each one."
     ],
     "worked": {
       "steps": [
-        "Practice: every 3rd tile and every 4th tile.",
+        "Practice: Every 3rd tile is red. Every 4th tile is white.",
         "Multiples of 3: 3, 6, 9, 12. Multiples of 4: 4, 8, 12.",
-        "12 is the first number in both lists, so the LCM of 3 and 4 is 12."
+        "12 is the first number in both lists. So the LCM of 3 and 4 is 12."
       ],
       "q": "What is the LCM of 6 and 9?",
       "a": "18"
@@ -508,30 +508,30 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "48",
-            "msg": "48 glows both, but it's 6 × 8. Is there an earlier tile in both lists?"
+            "msg": "48 glows both colors. It is 6 × 8. But is there an earlier tile in both lists?"
           },
           {
             "eq": "2",
-            "msg": "2 is the GCF of 6 and 8, a factor. Tiles that glow are multiples: 6, 12, 18, ..."
+            "msg": "2 is the GCF of 6 and 8. It is a factor. Glowing tiles are multiples, like 6, 12, 18."
           },
           {
             "eq": "12",
-            "msg": "Tile 12 glows cyan, but 12 ÷ 8 is not whole, so it is not yellow."
+            "msg": "Tile 12 glows blue. But 8 does not divide 12 evenly. So it is not yellow."
           }
         ],
         "fbDefault": "Multiples of 6: 6, 12, 18, ... Multiples of 8: 8, 16, ... Find the first match."
       },
       {
         "type": "choice",
-        "q": "A second floor: every \u003cb>4th\u003c/b> tile and every \u003cb>10th\u003c/b> tile glow. What is the LCM of 4 and 10?",
+        "q": "The next floor has a new pattern. Every \u003cb>4th\u003c/b> tile and every \u003cb>10th\u003c/b> tile glow. What is the LCM of 4 and 10?",
         "options": [
           {
             "t": "40",
-            "fb": "40 is 4 × 10. It is a common multiple, but 20 comes first."
+            "fb": "40 is 4 × 10. It is a common multiple, but there is a smaller one."
           },
           {
             "t": "2",
-            "fb": "2 is the GCF, the biggest shared factor. The LCM is a shared multiple."
+            "fb": "2 is the GCF, the biggest factor they share. The LCM is a multiple they share."
           },
           {
             "t": "20",
@@ -539,39 +539,39 @@ const GATE_SPECS = [
           },
           {
             "t": "10",
-            "fb": "10 is a multiple of 10, but 10 ÷ 4 is not a whole number."
+            "fb": "10 is a multiple of 10. But 4 does not divide 10 evenly."
           }
         ]
       }
     ],
-    "pass": "Tile 24 flips up. Inside: the code for Key 2's keypad. Ozzie names the tile \"Gary.\""
+    "pass": "Tile 24 pops up! Ozzie finds the code and names the tile Gary. Then somebody knocks on the window. It's Vale."
   },
   {
     "id": "g3",
-    "title": "Gate 3 · Which Key?",
+    "title": "Gate 3 · Which One?",
     "icon": "#sig-graph",
-    "prompt": "Vale says it's always the LCM. Decide which one each problem needs, then solve.",
+    "prompt": "Vale says it is always the LCM. Read each problem. Decide which one it needs. Then solve it.",
     "hints": [
-      "Conceptual: GCF problems split things into the most equal groups, and the answer is smaller than the numbers. LCM problems find when two patterns match up, and the answer is bigger.",
-      "Procedural: ask, \"Am I splitting into groups, or waiting for a match?\" Then list factors or multiples."
+      "Think: The GCF is never bigger than the numbers. The LCM is never smaller. Which size of answer makes sense?",
+      "Try: Ask, \"Am I making equal groups? Or am I looking for a match?\" Then list factors or multiples."
     ],
     "worked": {
       "steps": [
-        "Practice: 9 red badges and 12 blue badges, shared into the most equal groups. That is splitting, so GCF.",
+        "Practice: Share 9 red badges and 12 blue badges. Make the most equal groups. That needs the GCF.",
         "Factors of 9: 1, 3, 9. Factors of 12: 1, 2, 3, 4, 6, 12. GCF = 3.",
-        "3 groups, each with 3 red and 4 blue badges."
+        "We make 3 groups. Each has 3 red badges and 4 blue badges."
       ],
-      "q": "Ropes come in 4 m pieces and poles in 6 m pieces. What is the shortest length you can make with whole ropes that also equals a length made with whole poles? GCF or LCM?",
+      "q": "Ropes are 4 m long. Poles are 6 m long. You make a line of ropes and a line of poles. What is the shortest length they can both be? GCF or LCM?",
       "a": "LCM: 12 m"
     },
     "items": [
       {
         "type": "choice",
-        "q": "Ozzie has \u003cb>16\u003c/b> batteries and \u003cb>40\u003c/b> wires. He makes gadget kits that are all the same, with nothing left over. What is the most kits? Which tool?",
+        "q": "Ozzie has \u003cb>16\u003c/b> batteries and \u003cb>40\u003c/b> wires. He makes matching gadget kits with nothing left over. How does he find the most kits?",
         "options": [
           {
             "t": "LCM, because the kits must match",
-            "fb": "Kits split the batteries and wires into equal groups. Splitting into groups is a GCF job."
+            "fb": "He splits the batteries and wires into equal groups. That needs a number that divides both."
           },
           {
             "t": "GCF, because he splits both into equal groups",
@@ -579,14 +579,14 @@ const GATE_SPECS = [
           },
           {
             "t": "Multiply: 16 × 40",
-            "fb": "16 × 40 = 640 kits, but there are only 16 batteries. The number of kits must divide both."
+            "fb": "16 × 40 = 640 kits. But he has only 16 batteries! The number of kits must divide both numbers."
           }
         ]
       },
       {
         "type": "number",
         "label": "Most gadget kits from 16 batteries and 40 wires:",
-        "aria": "greatest common factor of sixteen and forty",
+        "aria": "most gadget kits from sixteen batteries and forty wires",
         "answer": "8",
         "calc": "16 * 40 / 80",
         "fb": [
@@ -596,7 +596,7 @@ const GATE_SPECS = [
           },
           {
             "eq": "4",
-            "msg": "4 divides both, but it is not the greatest. Check 8: 16 ÷ 8 = 2 and 40 ÷ 8 = 5."
+            "msg": "4 divides both numbers, but it is not the greatest. Is there a bigger one in both lists?"
           },
           {
             "eq": "2",
@@ -607,15 +607,15 @@ const GATE_SPECS = [
       },
       {
         "type": "choice",
-        "q": "Tracker chips come in packs of \u003cb>10\u003c/b>. Chip cases come in packs of \u003cb>12\u003c/b>. Farah wants the same number of chips and cases. What is the fewest of each, and which tool?",
+        "q": "Tracker chips come in packs of \u003cb>10\u003c/b>. Cases come in packs of \u003cb>12\u003c/b>. Farah wants the same number of each. What is the fewest?",
         "options": [
           {
             "t": "GCF: 2",
-            "fb": "2 is the GCF, but you can't buy 2 chips in packs of 10. You need a number both packs reach: a multiple."
+            "fb": "2 is the GCF. But you can't buy 2 chips in packs of 10. You need a multiple of both."
           },
           {
             "t": "Multiply: 120",
-            "fb": "120 is a common multiple, but not the least. Check smaller multiples of 12: 12, 24, 36, 48, 60."
+            "fb": "120 is a common multiple, but it is not the least. Skip-count by 12 and check each number."
           },
           {
             "t": "LCM: 60",
@@ -623,27 +623,27 @@ const GATE_SPECS = [
           },
           {
             "t": "LCM: 30",
-            "fb": "30 is a multiple of 10, but 30 ÷ 12 is not whole."
+            "fb": "30 is a multiple of 10. But 12 does not divide 30 evenly."
           }
         ]
       }
     ],
-    "pass": "GCF for kits: 8 kits, each with 2 batteries and 5 wires. LCM for packs: 60 chips, 60 cases. Vale stops tapping on the window."
+    "pass": "8 kits need the GCF. 60 chips and 60 cases need the LCM. So Vale's hint was wrong! Then a side door opens. It's Vale. Again."
   },
   {
     "id": "boss",
     "title": "Boss Gate · Turn Both Keys",
     "icon": "#sig-table",
-    "prompt": "Key 1 is the \u003cb>GCF of 42 and 56\u003c/b>. Key 2 is the \u003cb>LCM of 9 and 12\u003c/b>. Then judge Vale's last claim.",
+    "prompt": "Key 1 is the \u003cb>GCF of 42 and 56\u003c/b>. Key 2 is the \u003cb>LCM of 9 and 12\u003c/b>. Then find out how Vale got stuck.",
     "hints": [
-      "Conceptual: the GCF can't be bigger than the smaller number. The LCM can't be smaller than the bigger number.",
-      "Procedural: for Key 1, list factors of 42 and 56 and find the biggest match. For Key 2, skip-count by 12 and check which multiple 9 also divides."
+      "Think: Can the GCF be bigger than the smaller number? Can the LCM be smaller than the bigger number?",
+      "Try: For Key 1, list the factors of both numbers. For Key 2, skip-count by 12. Check if 9 divides each number."
     ],
     "worked": {
       "steps": [
-        "Practice safe: GCF of 20 and 30, LCM of 4 and 6.",
+        "Practice safe: Find the GCF of 20 and 30. Find the LCM of 4 and 6.",
         "Factors of 20: 1, 2, 4, 5, 10, 20. Factors of 30: 1, 2, 3, 5, 6, 10, 15, 30. GCF = 10.",
-        "Multiples of 6: 6, 12. 12 ÷ 4 = 3, so LCM = 12."
+        "Multiples of 6: 6, 12. 4 does not divide 6 evenly. But 12 ÷ 4 = 3. So the LCM is 12."
       ],
       "q": "What is the GCF of 15 and 25?",
       "a": "5"
@@ -658,18 +658,18 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "168",
-            "msg": "168 is the LCM of 42 and 56. Key 1 needs a factor, and a factor can't be bigger than 42."
+            "msg": "168 is the LCM. Key 1 needs a factor. A factor can't be bigger than 42."
           },
           {
             "eq": "7",
-            "msg": "7 divides both, but it is not the greatest. Try 14: 42 ÷ 14 = 3 and 56 ÷ 14 = 4."
+            "msg": "7 divides both numbers, but it is not the greatest. Is there a bigger factor in both lists?"
           },
           {
             "eq": "2",
-            "msg": "2 is a common factor, but there is a much greater one."
+            "msg": "2 is a common factor, but there is a much bigger one."
           }
         ],
-        "fbDefault": "Factors of 42: 1, 2, 3, 6, 7, 14, 21, 42. Which is the biggest that also divides 56?"
+        "fbDefault": "Factors of 42: 1, 2, 3, 6, 7, 14, 21, 42. Which is the biggest one that also divides 56?"
       },
       {
         "type": "number",
@@ -680,7 +680,7 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "3",
-            "msg": "3 is the GCF. Key 2 needs a multiple, which can't be smaller than 12."
+            "msg": "3 is the GCF. Key 2 needs a multiple. It can't be smaller than 12."
           },
           {
             "eq": "108",
@@ -688,35 +688,35 @@ const GATE_SPECS = [
           },
           {
             "eq": "72",
-            "msg": "72 is a common multiple, but not the least. Check 36: 36 ÷ 9 = 4 and 36 ÷ 12 = 3."
+            "msg": "72 is a common multiple, but it is not the least. Look for a smaller one."
           }
         ],
-        "fbDefault": "Multiples of 12: 12, 24, 36, ... Which is the first one that 9 divides evenly?"
+        "fbDefault": "Skip-count by 12: 12, 24, 36, 48. Which is the first one that 9 divides evenly?"
       },
       {
         "type": "choice",
-        "q": "Vale says: \"The GCF of 9 and 12 is 36, because \u003cb>greatest\u003c/b> means the biggest number.\" Who is right?",
+        "q": "Vale says: \"The GCF of 8 and 12 is 24. \u003cb>Greatest\u003c/b> means the biggest number.\" Is she right?",
         "options": [
           {
-            "t": "Vale. Greatest always means the biggest number.",
-            "fb": "36 is the LCM. The GCF must divide 9, so it can't be bigger than 9."
+            "t": "Yes. Greatest always means the biggest number.",
+            "fb": "24 is the LCM. The GCF must divide 8. So it can't be bigger than 8."
           },
           {
-            "t": "Not Vale. The GCF is 1.",
-            "fb": "1 is a common factor, but 3 divides both 9 and 12, and 3 is greater."
+            "t": "No. The GCF is 1.",
+            "fb": "1 is a common factor. But is there a bigger number that divides both 8 and 12?"
           },
           {
-            "t": "Not Vale. The GCF is 108.",
-            "fb": "108 is 9 × 12, a multiple. A factor of 9 can't be bigger than 9."
+            "t": "No. The GCF is 96.",
+            "fb": "96 is 8 × 12. It is a multiple. A factor of 8 can't be bigger than 8."
           },
           {
-            "t": "Not Vale. 36 is the LCM. The GCF is 3.",
+            "t": "No. 24 is the LCM. The GCF is 4.",
             "ok": true
           }
         ]
       }
     ],
-    "pass": "CLICK-CLICK. 14 and 36. Both keys turn, the safe swings open, and the escape room door slides up. Vale was holding the wrong key the whole time."
+    "pass": "CLICK! CLICK! 14 and 36. Both keys turn, and the safe swings open. Vale says, \"So THAT'S what I did wrong.\""
   }
 ];
 
@@ -832,7 +832,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/agent-academy-l6-7 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/agent-academy-l6-7-the-two-key-safe.webp?v=d01df2f5c1","w":3047,"h":1252,"f":{"cover":[0,0,544,762,"Ivy and Farah each hold up a silver key on either side of a huge steel safe with two keyholes, while Chip the gecko sits on top of the safe.",[]],"p1-room":[2177,0,870,490,"Ivy, Farah and Teo stand in a locked steel escape room looking at a big safe with two keyholes and two glowing keypads, with Chip the gecko sitting on top.",[]],"p1-teo":[544,0,490,653,"Teo holds up one finger like he has a brilliant idea, eyebrows raised and grinning with confidence.",[]],"p2-piles":[0,762,870,490,"Farah kneels at a low table sorting gray smoke pellets and silver cards into neat equal piles while Ivy watches with her arms folded.",[]],"p3-tiles":[1034,0,653,653,"Ozzie crouches at the start of a row of floor tiles glowing cyan and yellow, and points at the one tile that glows green, while Chip sits on his shoulder.",[]],"p4-vale":[1687,0,490,653,"Vale peers through a small round window in a steel door, smirking and tapping on the glass.",[]],"p5-safe":[870,762,870,490,"Ivy and Farah stand ready at the big safe, each holding a silver key at a keyhole, while Vale leans against the wall with her arms crossed.",[]],"p6-win":[1740,762,870,490,"The big safe stands open with golden light inside as Ivy, Teo, Ozzie and Farah cheer and Chip the gecko sits on a stack of gold medals inside.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/agent-academy-l6-7-the-two-key-safe.webp?v=d01df2f5c1","w":3047,"h":1252,"f":{"cover":[0,0,544,762,"Ivy and Farah each hold up a silver key on either side of a huge steel safe with two keyholes, while Chip the gecko sits on top of the safe.",[]],"p1-room":[2177,0,870,490,"Ivy, Farah and Teo stand in a locked steel escape room looking at a big safe with two keyholes and two glowing keypads, with Chip the gecko sitting on top.",[[20,45,11,25],[34,47,13,25],[55,46,12,26],[72,12,8,8]]],"p1-teo":[544,0,490,653,"Teo holds up one finger like he has a brilliant idea, eyebrows raised and grinning with confidence.",[[26,33,41,39]]],"p2-piles":[0,762,870,490,"Farah kneels at a low table sorting gray smoke pellets and silver cards into neat equal piles while Ivy watches with her arms folded.",[[29,11,16,29],[60,20,20,36]]],"p3-tiles":[1034,0,653,653,"Ozzie crouches at the start of a row of floor tiles glowing cyan and yellow, and points at the one tile that glows green, while Chip sits on his shoulder.",[[32,15,26,29],[40,36,7,6]]],"p4-vale":[1687,0,490,653,"Vale peers through a small round window in a steel door, smirking and tapping on the glass.",[[28,19,40,32]]],"p5-safe":[870,762,870,490,"Ivy and Farah stand ready at the big safe, each holding a silver key at a keyhole, while Vale leans against the wall with her arms crossed.",[[7,24,17,33],[41,27,14,27],[86,30,13,27]]],"p6-win":[1740,762,870,490,"The big safe stands open with golden light inside as Ivy, Teo, Ozzie and Farah cheer and Chip the gecko sits on a stack of gold medals inside.",[[51,20,12,22],[73,16,17,24],[67,46,12,24],[83,50,12,24],[23,64,8,10]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -849,11 +849,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">TWO-KEY <em>SAFE</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-7 — factors, multiples, the GCF and the LCM. The squad is locked in the academy's escape room. The only way out is a safe with two keys: one is a greatest common factor, the other is a least common multiple.</div></div>
+  <div class="caption" style="display:inline-block">The cadets are locked in an escape room! The way out is a safe with two keys. If they don't open it, they miss the medals AND the pizza party.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-room")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>Key 1 opens with a <b>greatest common factor</b>. Key 2 opens with a <b>least common multiple</b>. Don't mix them up.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Mix them up and the safe locks us in. I hope you like this room.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>Key 1 needs a <b>greatest common factor</b>, or GCF. Key 2 needs a <b>least common multiple</b>, or LCM.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Mix them up and the safe stays shut. Then I have to eat Teo's old gum.</div>
       </div>
   </div>`
   },
@@ -862,13 +862,13 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>"Greatest" means the biggest number. "Least" means the smallest. Simple! That's classified.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>"Greatest" means the biggest number. "Least" means the smallest. That's classified. It means top secret!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-room")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">FARAH</span>Teo. The safe just buzzed at you.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">FARAH</span>Teo! You typed that in, and the safe shut one of its locks!</div>
       <div class="sfx" style="top:6px;right:6px">BZZT!</div>
       </div>
-    <div class="caption">The GCF is the biggest number that divides BOTH numbers, so it is never bigger than them. The LCM is the smallest number both divide INTO, so it is never smaller than them.</div>
+    <div class="caption">A <b>factor</b> divides a number with nothing left over. A <b>multiple</b> is a number you say when you skip-count. Teo forgot that part.</div>
   </div>`
   },
   {
@@ -877,8 +877,9 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-piles")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">FARAH</span>18 smoke pellets, 30 flash cards. Same kit for each agent, nothing left over. Most kits?</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">FARAH</span>We have 18 smoke pellets and 30 flash cards. Let's make matching kits. We can't have anything left over!</div>
       </div>
+    <div class="caption">A sign on the table says: "Make the MOST kits you can. That number is your clue."</div>
   </div>`
   },
   {
@@ -887,22 +888,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-tiles")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>Every <b>6th</b> tile glows cyan. Every <b>8th</b> tile glows yellow. The first tile that is BOTH hides the code.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Skip-count, people. Just don't skip-count on my tail.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>Every <b>6th</b> tile glows blue. Every <b>8th</b> tile glows yellow. The first tile with BOTH colors hides the next code!</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Skip-count, everyone. Just don't skip on my tail.</div>
       </div>
+    <div class="caption">The kits worked! A wall slides open. Behind it is a floor of glowing tiles. Step on the wrong one, and the wall shuts again.</div>
   </div>`
   },
   {
-    "ch": "Chapter 3 · Which Key?",
+    "ch": "Chapter 3 · Which One?",
     "gate": "g3",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-vale")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>My squad got out already. Need a hint? It's always the LCM. Probably.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>Hi! My squad got out already. Want a hint? It's ALWAYS the LCM. Bye!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-piles")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>Splitting into equal groups? GCF. Finding when things line up? LCM.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>Always? No. Do we need equal groups? Use the GCF. Do two patterns need to match? Use the LCM.</div>
       </div>
+    <div class="caption">Two more puzzles stand between the squad and the safe. If they trust Vale's hint, another lock will shut.</div>
   </div>`
   },
   {
@@ -911,9 +914,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-safe")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>Key 1: GCF of 42 and 56. Key 2: LCM of 9 and 12.</div>
-      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">VALE</span>Just swap them. What's the worst that could happen?</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>Key 1 is the GCF of 42 and 56. Key 2 is the LCM of 9 and 12.</div>
+      <div class="balloon tail-r" style="top:6px;right:6px;max-width:70%"><span class="who">VALE</span>Fine. I never got out. I used the LCM for everything, and my safe would not open.</div>
       </div>
+    <div class="caption">Vale came in through a side door. She was stuck in the next room! Now the safe is the only way out for everyone.</div>
   </div>`
   },
   {
@@ -921,22 +925,22 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:70%"><span class="who">CHIP</span>We're free. I'm staying in the safe. It's cozy.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:70%"><span class="who">CHIP</span>You can go eat pizza. I live in this safe now. Please send pizza.</div>
       </div>
-    <div class="caption">The GCF is the greatest factor two numbers share. Use it to split things into the most equal groups. The LCM is the least multiple two numbers share. Use it to find when two patterns first line up.</div>
+    <div class="caption">Everyone gets out, even Vale! Use the <b>GCF</b> to make the most equal groups. Use the <b>LCM</b> to find when two patterns first match.</div>
   </div>`
   },
   {
     "ch": "End Matter · Chip's Field Notes",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">CHIP'S <em>FIELD NOTES</em></h2>
-  <div class="journal"><h4>Lesson 6-7 — what the safe taught us</h4>
-    <div class="jrow"><b>Factors and multiples.</b><span>A factor divides a number evenly: 6 is a factor of 18. A multiple is where you land when you skip-count: 24 is a multiple of 6 and of 8.</span></div>
-    <div class="jrow"><b>GCF.</b><span>The greatest common factor is the biggest factor two numbers share. The GCF of 18 and 30 is 6. It splits things into the most equal groups.</span></div>
-    <div class="jrow"><b>LCM.</b><span>The least common multiple is the smallest multiple two numbers share. The LCM of 6 and 8 is 24. It tells when two patterns first line up.</span></div>
-    <div class="jrow"><b>Teo's and Vale's trap.</b><span>Don't swap them. The GCF is never bigger than the numbers. The LCM is never smaller than the numbers.</span></div>
+  <div class="journal"><h4>Lesson 6-7: what the safe taught us</h4>
+    <div class="jrow"><b>Factors and multiples.</b><span>A factor divides a number evenly. 6 is a factor of 18. A multiple is a number you skip-count to. 24 is a multiple of 6.</span></div>
+    <div class="jrow"><b>GCF.</b><span>The greatest common factor is the biggest factor two numbers share. The GCF of 18 and 30 is 6. Use it to make equal groups.</span></div>
+    <div class="jrow"><b>LCM.</b><span>The least common multiple is the smallest multiple two numbers share. The LCM of 6 and 8 is 24. Use it to find a match.</span></div>
+    <div class="jrow"><b>Teo and Vale's mistake.</b><span>They mixed up the GCF and the LCM. The GCF is never bigger than the numbers. The LCM is never smaller.</span></div>
   </div>
-  <div class="caption">"Splitting? GCF. Waiting for a match? LCM. Locked in a safe? Ask a gecko." — Chip</div>`
+  <div class="caption">"Equal groups? GCF. Looking for a match? LCM. Stuck in a safe? Send pizza." — Chip</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -966,19 +970,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Which numbers divide both 18 and 30 with nothing left over? Select all that apply. → 2, 3, 6 | GCF of 18 and 30 (most kits): 6 (traps: 90 — 90 is the LCM, a multiple of both. You can't make 90 kits from 18 pellets. You want a factor.; 3 — 3 is a common factor, but not the greatest. Is there a bigger one in both lists?; 540 — 540 is 18 × 30. Kits must divide the numbers, so look for a factor.)"
+      "Which numbers divide both 18 and 30 with nothing left over? Select all that apply. → 2, 3, 6 | GCF of 18 and 30 (most kits): 6 (traps: 90 — 90 is the LCM. You can't make 90 kits from 18 pellets! You need a factor.; 3 — 3 is a common factor, but it is not the greatest. Is there a bigger one in both lists?; 540 — 540 is 18 × 30. The number of kits must divide both numbers. Look for a factor.)"
     ],
     [
       "Gate 2",
-      "First tile that glows both: 24 (traps: 48 — 48 glows both, but it's 6 × 8. Is there an earlier tile in both lists?; 2 — 2 is the GCF of 6 and 8, a factor. Tiles that glow are multiples: 6, 12, 18, ...; 12 — Tile 12 glows cyan, but 12 ÷ 8 is not whole, so it is not yellow.) | A second floor: every 4th tile and every 10th tile glow. What is the LCM of 4 and 10? → 20 (traps: 40 — 40 is 4 × 10. It is a common multiple, but 20 comes first.; 2 — 2 is the GCF, the biggest shared factor. The LCM is a shared multiple.; 10 — 10 is a multiple of 10, but 10 ÷ 4 is not a whole number.)"
+      "First tile that glows both: 24 (traps: 48 — 48 glows both colors. It is 6 × 8. But is there an earlier tile in both lists?; 2 — 2 is the GCF of 6 and 8. It is a factor. Glowing tiles are multiples, like 6, 12, 18.; 12 — Tile 12 glows blue. But 8 does not divide 12 evenly. So it is not yellow.) | The next floor has a new pattern. Every 4th tile and every 10th tile glow. What is the LCM of 4 and 10? → 20 (traps: 40 — 40 is 4 × 10. It is a common multiple, but there is a smaller one.; 2 — 2 is the GCF, the biggest factor they share. The LCM is a multiple they share.; 10 — 10 is a multiple of 10. But 4 does not divide 10 evenly.)"
     ],
     [
       "Gate 3",
-      "Ozzie has 16 batteries and 40 wires. He makes gadget kits that are all the same, with nothing left over. What is the most kits? Which tool? → GCF, because he splits both into equal groups (traps: LCM, because the kits must match — Kits split the batteries and wires into equal groups. Splitting into groups is a GCF job.; Multiply: 16 × 40 — 16 × 40 = 640 kits, but there are only 16 batteries. The number of kits must divide both.) | Most gadget kits from 16 batteries and 40 wires: 8 (traps: 80 — 80 is the LCM. Ozzie can't make 80 kits from 16 batteries. Find the greatest common factor.; 4 — 4 divides both, but it is not the greatest. Check 8: 16 ÷ 8 = 2 and 40 ÷ 8 = 5.; 2 — 2 is a common factor, but there is a greater one.) | Tracker chips come in packs of 10. Chip cases come in packs of 12. Farah wants the same number of chips and cases. What is the fewest of each, and which tool? → LCM: 60 (traps: GCF: 2 — 2 is the GCF, but you can't buy 2 chips in packs of 10. You need a number both packs reach: a multiple.; Multiply: 120 — 120 is a common multiple, but not the least. Check smaller multiples of 12: 12, 24, 36, 48, 60.; LCM: 30 — 30 is a multiple of 10, but 30 ÷ 12 is not whole.)"
+      "Ozzie has 16 batteries and 40 wires. He makes matching gadget kits with nothing left over. How does he find the most kits? → GCF, because he splits both into equal groups (traps: LCM, because the kits must match — He splits the batteries and wires into equal groups. That needs a number that divides both.; Multiply: 16 × 40 — 16 × 40 = 640 kits. But he has only 16 batteries! The number of kits must divide both numbers.) | Most gadget kits from 16 batteries and 40 wires: 8 (traps: 80 — 80 is the LCM. Ozzie can't make 80 kits from 16 batteries. Find the greatest common factor.; 4 — 4 divides both numbers, but it is not the greatest. Is there a bigger one in both lists?; 2 — 2 is a common factor, but there is a greater one.) | Tracker chips come in packs of 10. Cases come in packs of 12. Farah wants the same number of each. What is the fewest? → LCM: 60 (traps: GCF: 2 — 2 is the GCF. But you can't buy 2 chips in packs of 10. You need a multiple of both.; Multiply: 120 — 120 is a common multiple, but it is not the least. Skip-count by 12 and check each number.; LCM: 30 — 30 is a multiple of 10. But 12 does not divide 30 evenly.)"
     ],
     [
       "Boss",
-      "Key 1 · GCF of 42 and 56: 14 (traps: 168 — 168 is the LCM of 42 and 56. Key 1 needs a factor, and a factor can't be bigger than 42.; 7 — 7 divides both, but it is not the greatest. Try 14: 42 ÷ 14 = 3 and 56 ÷ 14 = 4.; 2 — 2 is a common factor, but there is a much greater one.) | Key 2 · LCM of 9 and 12: 36 (traps: 3 — 3 is the GCF. Key 2 needs a multiple, which can't be smaller than 12.; 108 — 108 is 9 × 12. It is a common multiple, but there is a smaller one.; 72 — 72 is a common multiple, but not the least. Check 36: 36 ÷ 9 = 4 and 36 ÷ 12 = 3.) | Vale says: \"The GCF of 9 and 12 is 36, because greatest means the biggest number.\" Who is right? → Not Vale. 36 is the LCM. The GCF is 3. (traps: Vale. Greatest always means the biggest number. — 36 is the LCM. The GCF must divide 9, so it can't be bigger than 9.; Not Vale. The GCF is 1. — 1 is a common factor, but 3 divides both 9 and 12, and 3 is greater.; Not Vale. The GCF is 108. — 108 is 9 × 12, a multiple. A factor of 9 can't be bigger than 9.)"
+      "Key 1 · GCF of 42 and 56: 14 (traps: 168 — 168 is the LCM. Key 1 needs a factor. A factor can't be bigger than 42.; 7 — 7 divides both numbers, but it is not the greatest. Is there a bigger factor in both lists?; 2 — 2 is a common factor, but there is a much bigger one.) | Key 2 · LCM of 9 and 12: 36 (traps: 3 — 3 is the GCF. Key 2 needs a multiple. It can't be smaller than 12.; 108 — 108 is 9 × 12. It is a common multiple, but there is a smaller one.; 72 — 72 is a common multiple, but it is not the least. Look for a smaller one.) | Vale says: \"The GCF of 8 and 12 is 24. Greatest means the biggest number.\" Is she right? → No. 24 is the LCM. The GCF is 4. (traps: Yes. Greatest always means the biggest number. — 24 is the LCM. The GCF must divide 8. So it can't be bigger than 8.; No. The GCF is 1. — 1 is a common factor. But is there a bigger number that divides both 8 and 12?; No. The GCF is 96. — 96 is 8 × 12. It is a multiple. A factor of 8 can't be bigger than 8.)"
     ]
   ]
 };
@@ -1062,19 +1066,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

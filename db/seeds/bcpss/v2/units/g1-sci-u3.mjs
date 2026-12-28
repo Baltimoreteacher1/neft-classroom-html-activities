@@ -243,7 +243,7 @@ export default {
         items: [
           { sentences: ["The sun sets.", "It gets dark."], connector: "so", model: "The sun sets, so it gets dark." },
           { sentences: ["Summer has long days.", "We play outside late."], connector: "so", model: "Summer has long days, so we play outside late." },
-          { sentences: ["The moon changes shape.", "The sun stays round."], connector: "but", model: "The moon changes shape but the sun stays round." },
+          { sentences: ["The moon changes shape.", "The sun stays round."], connector: "but", model: "The moon changes shape, but the sun stays round." },
           { sentences: ["I can predict the sunrise.", "It follows a pattern."], connector: "because", model: "I can predict the sunrise because it follows a pattern." },
         ],
       },

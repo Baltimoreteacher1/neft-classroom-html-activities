@@ -19,6 +19,7 @@
  * mismatch is sent `no-store` so the next request fetches again. Anything without a 5-, 6-, 7-, 8- or 12-hex version keeps the Pages
  * default (revalidate on every load): it is not content-addressed.
  */
+import { withR2Media } from "../_lib/r2-media.js";
 import { withCameraSelf } from "../_lib/security/csp.js";
 
 /** The Home Word Hunt route: the only lab shell served with camera=(self). */
@@ -108,7 +109,7 @@ export async function onRequest(context) {
     STATIC_APP.test(url.pathname)
   ) {
     const asset = await env.ASSETS.fetch(request);
-    return withImmutableCaching(url, asset);
+    return withImmutableCaching(url, await withR2Media(context, asset));
   }
 
   const shellUrl = new URL("/access-practice-lab/app-shell", url.origin);

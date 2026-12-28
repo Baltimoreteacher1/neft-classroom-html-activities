@@ -63,6 +63,7 @@ export function createStore(storage = safeStorage(), opts = {}) {
     const parsed = raw ? JSON.parse(raw) : null;
     if (parsed && parsed.v === 1 && typeof parsed.clientId === "string") {
       state = { ...state, ...parsed };
+      if (!Array.isArray(state.queue)) state.queue = [];
     }
   } catch {
     /* unreadable saved state: start clean rather than crash */

@@ -554,6 +554,9 @@ function homeworkInteractiveDevEntry() {
 
 export default defineConfig({
   root: ".",
+  // The 3D models import three lazily. Unlisted, the dev server discovers it on first use,
+  // re-bundles and reloads the page, which drops the model the reader had just opened.
+  optimizeDeps: { include: ["three", "three/addons/controls/OrbitControls.js"] },
   build: {
     outDir: "dist",
     rollupOptions: {
@@ -576,6 +579,21 @@ export default defineConfig({
         "published-qr-mini": resolve(__dirname, "engine/core/qr-mini.js"),
         // The algebra checker, imported by Family Math Studio (and other pages) at its source path.
         "published-algebra": resolve(__dirname, "engine/core/algebra/index.js"),
+        // Math Studio's repair step imports these at their source path.
+        "published-interventions": resolve(__dirname, "engine/core/misconception-interventions.js"),
+        // Small Group Level 3 (assets/level3/checker.js) and the Almost-Right Lab import these at their source paths.
+        "published-answer-match": resolve(__dirname, "engine/core/answer-match.js"),
+        "published-publisher-models": resolve(__dirname, "engine/core/publisher-models.js"),
+        // The Fluency Lab's "Check my work" reads and diagnoses lines with the Step Lab's modules.
+        "published-step-diagnosis-engine": resolve(
+          __dirname,
+          "engine/core/step-diagnosis-engine.js",
+        ),
+        "published-step-diagnosis": resolve(__dirname, "engine/core/step-diagnosis.js"),
+        "published-step-diagnosis-nudges": resolve(
+          __dirname,
+          "engine/core/step-diagnosis-nudges.js",
+        ),
         // Curriculum's foldable net is shared by the copied Fluency Lab app.
         // Publish this component at its source path while keeping engine/ out
         // of the static copy; Rollup bundles its localization dependency too.
@@ -598,6 +616,10 @@ export default defineConfig({
         ...getLessonEntries(),
       },
       output: {
+        // The museum page and its lazy 3D scene both import the motion preference. Without its
+        // own chunk it lands in the page entry and the scene imports the entry (page-entry-guard).
+        manualChunks: (id) =>
+          id.endsWith("/shared/arena3d/motion.mjs") ? "arena3d-motion" : undefined,
         entryFileNames: (chunk) => {
           if (chunk.name === "class-investigation-engine") {
             return "assets/class-investigation/engine-tools.js";
@@ -616,6 +638,24 @@ export default defineConfig({
           }
           if (chunk.name === "published-algebra") {
             return "engine/core/algebra/index.js";
+          }
+          if (chunk.name === "published-interventions") {
+            return "engine/core/misconception-interventions.js";
+          }
+          if (chunk.name === "published-answer-match") {
+            return "engine/core/answer-match.js";
+          }
+          if (chunk.name === "published-publisher-models") {
+            return "engine/core/publisher-models.js";
+          }
+          if (chunk.name === "published-step-diagnosis-engine") {
+            return "engine/core/step-diagnosis-engine.js";
+          }
+          if (chunk.name === "published-step-diagnosis") {
+            return "engine/core/step-diagnosis.js";
+          }
+          if (chunk.name === "published-step-diagnosis-nudges") {
+            return "engine/core/step-diagnosis-nudges.js";
           }
           if (chunk.name === "published-net-folder") {
             return "engine/components/net-folder.js";

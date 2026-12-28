@@ -39,3 +39,16 @@ export function installCalmFocus() {
     keepInView(this);
   };
 }
+
+/** Move to the beginning of a new challenge after its previous controls disappear. */
+export function focusGameChallenge(el) {
+  if (!el?.isConnected) return;
+  if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ block: "start", behavior: "auto" });
+}
+
+export function isGameAdvance(el) {
+  return Boolean(el?.closest?.("[data-next],[data-g-next],[data-level-next],[data-next-step],[data-next-case]")) ||
+    Boolean(el?.closest && [...(el.closest("button, a")?.attributes || [])].some((a) => /^data-(?:[a-z0-9]+-)*next(?:-[a-z0-9]+)*$/.test(a.name)));
+}

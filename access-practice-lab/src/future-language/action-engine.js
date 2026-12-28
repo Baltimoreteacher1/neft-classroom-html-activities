@@ -24,18 +24,78 @@ function wordsOf(text) {
   return n ? n.split(" ").filter(Boolean) : [];
 }
 
-export function matchesAny(normText, patterns = []) {
-  for (const pat of patterns) {
-    const p = normalize(pat);
-    if (!p) continue;
-    if (p.includes(" ")) {
-      if (normText.includes(p)) return true;
-    } else {
-      const re = new RegExp(`\\b${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
-      if (re.test(normText)) return true;
-    }
+// Little words that only count when they stand alone: "so" is not in "soil", "but" is not in "butterfly".
+const EXACT_WORDS = new Set(
+  (
+    "a an and are as at be been both but by can did do for from had has have he her hi his i if in is it its " +
+    "just may me my no nor not now of off on one or our out over she since so than that the their them then " +
+    "they this to too up us was we when who why will with yes yet you your"
+  ).split(" "),
+);
+// Endings a short word may take and still be the same word: sun, sunny · grow, growth · read, reading.
+const SHORT_ENDING = /^(?:s|es|ed|en|ing|ings|er|ers|est|y|ly|ty|ier|iest|th|ness|ful|able)$/;
+// Compounds a short word is really the head of: sunlight, raincoat, waterfall, treetops.
+const COMPOUND_ENDING =
+  /^(?:light|lights|shine|set|rise|screen|flower|flowers|coat|coats|storm|storms|water|fall|falls|drop|drops|top|tops|house|houses|boat|boats|time|ist|ists|list|nasium|ever)$/;
+// Real words that only look like a form of a shorter one.
+const FALSE_FRIENDS = new Set([
+  "ready", "seed", "seeds", "seeding", "been", "party", "parties", "likely",
+  "planes", "planer", "busy", "busier", "highlight", "highlights", "calles", "comer",
+]);
+
+const IRREGULAR = { hear: "heard", mean: "meant", feed: "fed", keep: "kept", tell: "told", draw: "drew" };
+
+/** True when `token` is the short word `p` or an ordinary form of it (never just a word that starts the same). */
+function isShortForm(token, p) {
+  if (token === p || IRREGULAR[p] === token) return true;
+  if (!token.startsWith(p) || FALSE_FRIENDS.has(token)) return false;
+  const end = token.slice(p.length).replace(/-.*$/, "");
+  if (!end) return true; // "tree-lined"
+  const last = p[p.length - 1];
+  if (end === "d" || end === "r" || end === "rs" || end === "st") return last === "e";
+  if (end === "n" || end === "ns") return last === "w" || last === "e";
+  if (end[0] === last && end.length > 1 && SHORT_ENDING.test(end.slice(1))) return true; // stop, stopped
+  return SHORT_ENDING.test(end) || COMPOUND_ENDING.test(end);
+}
+
+const TOKEN = /[a-z0-9áéíóúñü]+(?:-[a-z0-9áéíóúñü]+)*/g;
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Every place `pattern` is really used in normalized text, as [start, end] pairs (end covers the whole word).
+ *  · a phrase must start at the start of a word ("so that" is not in "also that");
+ *  · a number must be the whole number (45 is not in 450);
+ *  · a little word must stand alone, and a word of up to 4 letters may only take ordinary endings;
+ *  · a longer word also matches its longer forms (reflect, reflective).
+ */
+function spansOf(normText, pattern) {
+  const p = normalize(pattern);
+  if (!p) return [];
+  const out = [];
+  if (p.includes(" ")) {
+    const re = new RegExp(`(^|[^a-z0-9áéíóúñü])(${escapeRe(p)}[a-z0-9áéíóúñü]*)`, "g");
+    for (const m of normText.matchAll(re)) out.push([m.index + m[1].length, m.index + m[0].length]);
+    return out;
   }
-  return false;
+  const strict = p.length <= 4 || EXACT_WORDS.has(p);
+  for (const m of normText.matchAll(TOKEN)) {
+    // A hyphenated word is itself and each of its parts: "wide-smooth", "grown-up".
+    let at = m.index;
+    const parts = m[0].includes("-") ? m[0].split("-") : [m[0]];
+    const whole = parts.length > 1 && m[0].startsWith(p) && !strict;
+    const hit = parts.some((part, i) => {
+      if (i) at += parts[i - 1].length + 1;
+      if (EXACT_WORDS.has(p)) return part === p;
+      if (/^\d+$/.test(p)) return part === p || (part.startsWith(p) && !/^\d/.test(part.slice(p.length)));
+      return strict ? isShortForm(part, p) : part.startsWith(p);
+    });
+    if (hit || whole) out.push([hit ? at : m.index, m.index + m[0].length]);
+  }
+  return out;
+}
+
+export function matchesAny(normText, patterns = []) {
+  return patterns.some((pat) => spansOf(normText, pat).length > 0);
 }
 
 /**
@@ -45,17 +105,42 @@ export function matchesAny(normText, patterns = []) {
 export function firstMatchIndex(normText, patterns = []) {
   let best = -1;
   for (const pat of patterns) {
-    const p = normalize(pat);
-    if (!p) continue;
-    let idx = -1;
-    if (p.includes(" ")) idx = normText.indexOf(p);
-    else {
-      const m = new RegExp(`\\b${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").exec(normText);
-      idx = m ? m.index : -1;
-    }
+    const idx = spansOf(normText, pat)[0]?.[0] ?? -1;
     if (idx >= 0 && (best < 0 || idx < best)) best = idx;
   }
   return best;
+}
+
+/** normalize(), keeping for every kept character its place in the original text. */
+function normalizeMapped(text) {
+  const src = String(text || "");
+  let norm = "";
+  const map = [];
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i].toLowerCase();
+    if (ch === "'" || ch === "’" || ch.length !== 1) continue;
+    const keep = /[a-z0-9áéíóúñü-]/.test(ch) ? ch : " ";
+    if (keep === " " && (!norm || norm.endsWith(" "))) continue;
+    norm += keep;
+    map.push(i);
+  }
+  return { norm, map };
+}
+
+/**
+ * The student's own words that carried an idea: [start, end, conceptId] in the ORIGINAL text, in order, no overlaps.
+ * Uses exactly the matcher the engine scores with, so what is lit is what counted.
+ */
+export function wordsThatDidIt(text, concepts = []) {
+  const { norm, map } = normalizeMapped(text);
+  const found = [];
+  for (const c of concepts)
+    for (const pat of c.keywords || [])
+      for (const [a, b] of spansOf(norm, pat)) found.push([map[a], map[b - 1] + 1, c.id]);
+  found.sort((x, y) => x[0] - y[0] || y[1] - x[1]);
+  const out = [];
+  for (const f of found) if (!out.length || f[0] >= out[out.length - 1][1]) out.push(f);
+  return out;
 }
 
 /**
@@ -206,6 +291,7 @@ export function evaluateResponse(text, mission, { attempt = 1, previousEval = nu
     const namesEn = actions.triggeredActions.map((a) => a.label.en).join(", ");
     const namesEs = actions.triggeredActions.map((a) => a.label.es).join(", ");
     strengths.push({
+      kind: "ideas",
       en: `These ideas worked: ${namesEn}.`,
       es: `Estas ideas funcionaron: ${namesEs}.`,
     });

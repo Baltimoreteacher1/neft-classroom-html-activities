@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Screamline Park Lesson 8-2 — The Wobbly Balance Ride | Interactive Graphic Novel | Write and Solve Equations Using Addition or Subtraction</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 8-2 (Screamline Park): how to solve one-step addition and subtraction equations by doing the same inverse operation to both sides, and how to check the answer. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 8-2 (Screamline Park): how to solve addition and subtraction equations by doing the same thing to both sides. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#273b63 0%,#152036 55%,#0b1220 100%)}
 .balloon .who{color:#A3480F}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#ffffff}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -405,10 +405,10 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · Keep It Level",
     "icon": "#sig-pow",
-    "prompt": "The ride shows \u003cb>x + 12 = 30\u003c/b>. Rafi wants the crate \u003cb>x\u003c/b> alone in the left car, and the ride must stay level.",
+    "prompt": "The ride shows \u003cb>x + 12 = 30\u003c/b>. Rafi wants the crate \u003cb>x\u003c/b> alone in the left car. The ride must stay level.",
     "hints": [
-      "Conceptual: the ride is level because both sides weigh the same. Change only one side and it tips.",
-      "Procedural: take the 12 sandbags off the left car. Then ask: what must happen to the right car so the ride stays level?"
+      "Think: the ride is level because both sides weigh the same. If you change only one side, it tips.",
+      "Try: take the 12 bags off the left car. Now what must happen to the right car?"
     ],
     "worked": {
       "steps": [
@@ -416,8 +416,8 @@ const GATE_SPECS = [
         "Take 5 bags off the left. Take 5 bags off the right too: 14 − 5 = 9.",
         "The crate is alone and the ride is level: x = 9."
       ],
-      "q": "Practice ride x + 8 = 20. Take 8 off both sides. What is x?",
-      "a": "12"
+      "q": "Practice ride x + 7 = 20. Take 7 off both sides. What is x?",
+      "a": "13"
     },
     "items": [
       {
@@ -425,7 +425,7 @@ const GATE_SPECS = [
         "q": "Rafi takes \u003cb>12\u003c/b> sandbags off the left car. What must he do to keep the ride level?",
         "options": [
           {
-            "t": "Nothing — only the left car changed",
+            "t": "Nothing. Only the left car changed.",
             "fb": "Changing only one side tips the ride. The left lost 12, so the right must lose 12 too."
           },
           {
@@ -438,7 +438,7 @@ const GATE_SPECS = [
           },
           {
             "t": "Take all 30 sandbags off the right car",
-            "fb": "Then the right car is empty and the crate's side drops. Take off the same amount: 12."
+            "fb": "Then the right car is empty, and the left car drops. Take off the same amount: 12."
           }
         ]
       },
@@ -461,16 +461,16 @@ const GATE_SPECS = [
         "fbDefault": "The right side had 30. Take 12 away from it."
       }
     ],
-    "pass": "30 − 12 = 18. The crate weighs 18 bags, and the beam doesn't wobble. Gus's car rises. Gus screams anyway."
+    "pass": "30 − 12 = 18. The crate weighs the same as 18 bags! The ride stays level. Then Hana finds more crates."
   },
   {
     "id": "g2",
     "title": "Gate 2 · Undo It",
     "icon": "#sig-tile",
-    "prompt": "Each load has a number stuck to the letter. Pick the \u003cb>inverse operation\u003c/b> that undoes it, on both sides.",
+    "prompt": "Each load has a letter and a number. Use the \u003cb>inverse operation\u003c/b> to undo the number. Do it to both sides.",
     "hints": [
-      "Conceptual: adding and subtracting undo each other. To undo − 9, add 9. To undo + 27, subtract 27.",
-      "Procedural: look at the sign in front of the number next to the letter. Do the opposite to BOTH sides."
+      "Think: adding and subtracting undo each other. Was the number added to the letter or taken away from it?",
+      "Try: look at the sign that goes with the number. Do the opposite to BOTH sides."
     ],
     "worked": {
       "steps": [
@@ -517,22 +517,22 @@ const GATE_SPECS = [
           },
           {
             "eq": "16",
-            "msg": "You dropped the 9 from one side only. Add 9 to both sides: 16 + 9."
+            "msg": "You took away the 9 on one side only. Add 9 to both sides: 16 + 9."
           }
         ],
         "fbDefault": "The 9 is subtracted from y. Add 9 to both sides."
       }
     ],
-    "pass": "Subtract to undo adding, add to undo subtracting: y = 25. Bandit nods like he taught them."
+    "pass": "Subtract to undo adding. Add to undo subtracting. y = 25, and two more loads are level. Now Bandit looks worried. What is in those crates?"
   },
   {
     "id": "g3",
     "title": "Gate 3 · Solve the Loads",
     "icon": "#sig-graph",
-    "prompt": "Solve each equation. Isolate the letter, then check by putting your answer back in.",
+    "prompt": "Solve each equation. Isolate the letter. Then put your answer back in to check.",
     "hints": [
-      "Conceptual: isolate means get the letter alone. Undo the number next to it with the inverse operation.",
-      "Procedural: subtract to undo +, add to undo −, on both sides. Then substitute to check that both sides match."
+      "Think: isolate means get the letter alone. Use the inverse operation to undo the number next to it.",
+      "Try: subtract to undo +, or add to undo −. Do it to both sides. Then check that both sides match."
     ],
     "worked": {
       "steps": [
@@ -546,7 +546,7 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "number",
-        "label": "A load on the ride: h + 17 = 41. h =",
+        "label": "A crate and 17 bags balance 41 bags: h + 17 = 41. h =",
         "aria": "value of h in h plus 17 equals 41",
         "answer": "24",
         "calc": "41 - 17",
@@ -581,16 +581,16 @@ const GATE_SPECS = [
         "fbDefault": "She gave 14 away. Add 14 to both sides to find what she started with."
       }
     ],
-    "pass": "h = 24 and p = 43. Checks: 24 + 17 = 41 and 43 − 14 = 29. Hana restocks her shelf."
+    "pass": "h = 24 and p = 43. Check: 24 + 17 = 41 and 43 − 14 = 29. Hana knows how many prizes to order. Only three loads are left."
   },
   {
     "id": "boss",
     "title": "Boss Gate · The Last Three Loads",
     "icon": "#sig-table",
-    "prompt": "Three loads before the ride opens. Solve each one and keep both sides equal.",
+    "prompt": "Three loads are left, and Gus did one of them wrong. Solve each one. Keep both sides equal.",
     "hints": [
-      "Conceptual: whatever you do to one side, do to the other. The inverse of adding is subtracting, and the inverse of subtracting is adding.",
-      "Procedural: find the number next to the letter, do the opposite operation to both sides, then substitute to check."
+      "Think: do the same thing to both sides. Adding and subtracting are inverse operations.",
+      "Try: find the number next to the letter. Do the opposite operation to both sides. Then substitute to check."
     ],
     "worked": {
       "steps": [
@@ -639,25 +639,25 @@ const GATE_SPECS = [
         "q": "Load 3 · Gus solves \u003cb>k + 8 = 20\u003c/b> and writes \u003cb>k = 28\u003c/b>. What is right?",
         "options": [
           {
-            "t": "k = 28 is right",
+            "t": "k = 28 is right. Gus did it!",
             "fb": "Check it: 28 + 8 = 36, not 20. Gus added 8 instead of subtracting it."
           },
           {
-            "t": "k = 20 — just drop the 8",
-            "fb": "Dropping the 8 from one side changes only that side. Check: 20 + 8 is 28, not 20."
+            "t": "k = 20. Just take off the 8.",
+            "fb": "That takes 8 off only one side. Check: 20 + 8 is 28, not 20."
           },
           {
-            "t": "k = 160 — multiply 20 by 8",
+            "t": "k = 160. Multiply 20 by 8.",
             "fb": "Multiplying does not undo adding. Subtract 8 from both sides."
           },
           {
-            "t": "k = 12 — subtract 8 from both sides",
+            "t": "k = 12. Subtract 8 from both sides.",
             "ok": true
           }
         ]
       }
     ],
-    "pass": "x = 37, w = 45, k = 12. The Big Balance swings smooth and level. Mr. Krank puts away the refund forms."
+    "pass": "x = 37, w = 45, k = 12. The Big Balance is level at last! Rafi opens a crate. It is full of funnel cake."
   }
 ];
 
@@ -773,7 +773,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/screamline-park-l8-2 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/screamline-park-l8-2-the-wobbly-balance-ride.webp?v=efaa14cec1","w":2993,"h":1742,"f":{"cover":[0,0,544,762,"Rafi holds up his wrench in front of a giant seesaw ride that is tipped to one side, with Gus in his mascot head stuck in the low car and Bandit the raccoon on the high car eating funnel cake.",[]],"p1-ride":[0,762,870,490,"Mr. Krank shakes his clipboard at a giant seesaw ride tipped badly to one side while Rafi studies the beam and Hana blows her whistle.",[]],"p2-gus":[544,0,490,653,"Gus sits squeezed in the low car of the tipped ride, his giant mascot head tilted, looking worried as the beam rises behind him.",[]],"p3-rafi":[1034,0,653,653,"Rafi kneels beside a pile of sandbags at the foot of the ride, holding one sandbag in each hand and thinking hard.",[]],"p4-beam":[870,762,870,490,"The seesaw ride hangs level with a closed crate and sandbags in the left car and a bigger stack of sandbags in the right car, while Rafi and Hana each hold a sandbag beside a blank sign.",[]],"p5-bandit":[1687,0,653,653,"Bandit the raccoon sits on the center of the ride's beam, balancing a piece of funnel cake on each paw and looking very wise.",[]],"p6-hana":[2340,0,653,653,"Hana stands behind her prize booth with a short row of plush prizes and a mostly empty shelf, explaining something with one hand raised.",[]],"p7-krank":[1740,762,870,490,"Mr. Krank stands at the ride's control panel with his clipboard raised and a stern look, while Rafi grips his wrench and Gus stands ready beside him.",[]],"p8-win":[0,1252,870,490,"The seesaw ride swings perfectly level as Gus waves from a car, Rafi and Hana cheer below, and Bandit rides the middle of the beam with funnel cake.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/screamline-park-l8-2-the-wobbly-balance-ride.webp?v=efaa14cec1","w":2993,"h":1742,"f":{"cover":[0,0,544,762,"Rafi holds up his wrench in front of a giant seesaw ride that is tipped to one side, with Gus in his mascot head stuck in the low car and Bandit the raccoon on the high car eating funnel cake.",[]],"p1-ride":[0,762,870,490,"Mr. Krank shakes his clipboard at a giant seesaw ride tipped badly to one side while Rafi studies the beam and Hana blows her whistle.",[[31,32,12,29],[63,50,11,23],[79,52,14,23]]],"p2-gus":[544,0,490,653,"Gus sits squeezed in the low car of the tipped ride, his giant mascot head tilted, looking worried as the beam rises behind him.",[[39,25,41,47]]],"p3-rafi":[1034,0,653,653,"Rafi kneels beside a pile of sandbags at the foot of the ride, holding one sandbag in each hand and thinking hard.",[[39,28,28,31]]],"p4-beam":[870,762,870,490,"The seesaw ride hangs level with a closed crate and sandbags in the left car and a bigger stack of sandbags in the right car, while Rafi and Hana each hold a sandbag beside a blank sign.",[[27,40,9,18],[63,44,10,17]]],"p5-bandit":[1687,0,653,653,"Bandit the raccoon sits on the center of the ride's beam, balancing a piece of funnel cake on each paw and looking very wise.",[[34,32,24,22]]],"p6-hana":[2340,0,653,653,"Hana stands behind her prize booth with a short row of plush prizes and a mostly empty shelf, explaining something with one hand raised.",[[29,34,32,36]]],"p7-krank":[1740,762,870,490,"Mr. Krank stands at the ride's control panel with his clipboard raised and a stern look, while Rafi grips his wrench and Gus stands ready beside him.",[[17,12,20,31],[66,33,14,27],[80,2,19,58]]],"p8-win":[0,1252,870,490,"The seesaw ride swings perfectly level as Gus waves from a car, Rafi and Hana cheer below, and Bandit rides the middle of the beam with funnel cake.",[[17,0,13,44],[48,33,10,16],[67,51,13,23],[82,56,12,21]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -790,11 +790,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">WOBBLY <em>BALANCE</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 8-2 — solving addition and subtraction equations. The Big Balance is Screamline Park's favorite ride: two cars on a long beam. When both sides weigh the same, it swings smooth and level. Today it is badly tipped, and Rafi is the only ride tech on duty.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 8-2: addition and subtraction equations. The Big Balance is the park's favorite ride. It has two cars on one long beam. When both sides weigh the same, the beam is level. Level means flat.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-ride")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>The ride is lopsided. Level it. NO refunds!</div>
-      <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>A balance ride is just an equation with seats.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>It's tipped! Make it level today, or I take this ride down forever. And NO money back!</div>
+      <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>A balance ride is like an equation with seats. We can fix it.</div>
       </div>
   </div>`
   },
@@ -803,12 +803,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-gus")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>My side is way down. Is it the mascot head? It's the head, isn't it.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>I got in to test it. Now I'm stuck down here. Is it the mascot head? It's the head, isn't it?</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-rafi")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">RAFI</span>Quick fix: I'll ADD sandbags to Gus's side. Wait. That makes it worse.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">RAFI</span>Easy fix! I'll ADD sandbags to Gus's side. Wait. That made it worse.</div>
       </div>
-    <div class="caption">Adding weight to only one side tips the ride even more. To keep an equation <b>balanced</b>, do the <b>same thing to both sides</b>.</div>
+    <div class="caption">Rafi added weight to only one side, so the ride tipped even more. To keep an equation <b>balanced</b>, do the <b>same thing to both sides</b>.</div>
   </div>`
   },
   {
@@ -817,10 +817,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p4-beam")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>Whatever leaves one side must leave the other.</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:50%;top:30%">x + 12 = 30</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>A crate was hiding in this car! How heavy is it? Let's call it <b>x</b>.</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:50%;top:30%">x + 12 = 30</div>
       </div>
-    <div class="caption">Left car: a mystery crate <b>x</b> and 12 sandbags. Right car: 30 sandbags. The ride is level, so x + 12 = 30.</div>
+    <div class="caption">Gus climbs out. Rafi adds bags until the ride is level. Left car: the crate <b>x</b> and 12 bags. Right car: 30 bags. So x + 12 = 30.</div>
   </div>`
   },
   {
@@ -832,7 +832,7 @@ const PAGES = [
       <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BANDIT</span>Adding undoes taking away. Taking away undoes adding. Even raccoons know that.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-rafi")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">RAFI</span>Those are <b>inverse operations</b>. Use the one that undoes what is stuck to the letter.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">RAFI</span>Those are <b>inverse operations</b>. One undoes the other. See what was done to the letter. Then undo it.</div>
       </div>
   </div>`
   },
@@ -842,10 +842,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p6-hana")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">HANA</span>My booth too! I had some prizes. I gave away 14. I have 29 left.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">HANA</span>My booth needs help too! I gave away 14 prizes. I have 29 left. How many did I start with?</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-beam")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">RAFI</span>Write it, then <b>isolate</b> the letter. Get it alone on one side.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">RAFI</span>Write the equation. Then <b>isolate</b> the letter. That means get it alone on one side.</div>
       </div>
   </div>`
   },
@@ -855,9 +855,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p7-krank")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>Three last loads. If it tips, no funnel cake for you.</div>
-      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">GUS</span>Sir, I get paid in funnel cake!</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>It's tipping again! Who did the last load?</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">GUS</span>Me. I wanted to help. I wrote k = 28.</div>
       </div>
+    <div class="caption">Gus loaded a crate by himself, and now the ride is tipped. Fix the last three loads, or the ride comes down forever.</div>
   </div>`
   },
   {
@@ -865,17 +866,17 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p8-win")}
-      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>Level ride. Now level my funnel cake supply.</div>
+      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>Thank you for weighing my snacks.</div>
       <div class="sfx" style="bottom:6px;left:6px">WHOOSH!</div>
       </div>
-    <div class="caption">To solve an addition or subtraction equation, use the inverse operation on both sides: subtract to undo adding, add to undo subtracting. Then check by putting the answer back in.</div>
+    <div class="caption">The ride is saved. And it was never Gus's head! To solve, use the inverse operation on both sides. Subtract to undo adding. Add to undo subtracting. Then check.</div>
   </div>`
   },
   {
     "ch": "End Matter · The Intern Handbook",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">THE <em>INTERN HANDBOOK</em></h2>
-  <div class="journal"><h4>Lesson 8-2 — what the balance ride taught us</h4>
+  <div class="journal"><h4>Lesson 8-2: what the balance ride taught us</h4>
     <div class="jrow"><b>Keep it balanced.</b><span>An equation is a level ride. Do the same thing to both sides and it stays level.</span></div>
     <div class="jrow"><b>Inverse operations.</b><span>Subtract to undo adding. Add to undo subtracting. In x + 12 = 30, subtract 12 from both sides: x = 18.</span></div>
     <div class="jrow"><b>Isolate the letter.</b><span>Get the letter alone. In p − 14 = 29, add 14 to both sides: p = 43.</span></div>
@@ -912,19 +913,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Rafi takes 12 sandbags off the left car. What must he do to keep the ride level? → Take 12 sandbags off the right car too (traps: Nothing — only the left car changed — Changing only one side tips the ride. The left lost 12, so the right must lose 12 too.; Add 12 sandbags to the right car — Adding to the right makes it even heavier. The left LOST 12, so the right must lose 12.; Take all 30 sandbags off the right car — Then the right car is empty and the crate's side drops. Take off the same amount: 12.) | After taking 12 off both sides, x = 18 (traps: 42 — That's 30 + 12. You added to the right side instead of taking 12 away.; 30 — That changed only the left side. Take 12 off the right side too.)"
+      "Rafi takes 12 sandbags off the left car. What must he do to keep the ride level? → Take 12 sandbags off the right car too (traps: Nothing. Only the left car changed. — Changing only one side tips the ride. The left lost 12, so the right must lose 12 too.; Add 12 sandbags to the right car — Adding to the right makes it even heavier. The left LOST 12, so the right must lose 12.; Take all 30 sandbags off the right car — Then the right car is empty, and the left car drops. Take off the same amount: 12.) | After taking 12 off both sides, x = 18 (traps: 42 — That's 30 + 12. You added to the right side instead of taking 12 away.; 30 — That changed only the left side. Take 12 off the right side too.)"
     ],
     [
       "Gate 2",
-      "Which move solves 27 + m = 45? → Subtract 27 from both sides (traps: Add 27 to both sides — The 27 is already added to m. Adding another 27 does not undo it. Subtract it.; Subtract 27 from the left side only — Changing only one side tips the ride. Subtract 27 from BOTH sides.; Divide both sides by 27 — Dividing undoes multiplying. Here 27 is ADDED to m, so subtract it.) | Solve y − 9 = 16. y = 25 (traps: 7 — That's 16 − 9. Subtracting again does not undo − 9. Add 9 to both sides.; 16 — You dropped the 9 from one side only. Add 9 to both sides: 16 + 9.)"
+      "Which move solves 27 + m = 45? → Subtract 27 from both sides (traps: Add 27 to both sides — The 27 is already added to m. Adding another 27 does not undo it. Subtract it.; Subtract 27 from the left side only — Changing only one side tips the ride. Subtract 27 from BOTH sides.; Divide both sides by 27 — Dividing undoes multiplying. Here 27 is ADDED to m, so subtract it.) | Solve y − 9 = 16. y = 25 (traps: 7 — That's 16 − 9. Subtracting again does not undo − 9. Add 9 to both sides.; 16 — You took away the 9 on one side only. Add 9 to both sides: 16 + 9.)"
     ],
     [
       "Gate 3",
-      "A load on the ride: h + 17 = 41. h = 24 (traps: 58 — That's 41 + 17. Adding does not undo + 17. Subtract 17 from both sides. Check: 58 + 17 is 75, not 41.; 41 — You took the 17 off only one side. Subtract 17 from 41 too.) | Hana's booth: p − 14 = 29. How many prizes did she start with? p = 43 (traps: 15 — That's 29 − 14. Subtracting does not undo − 14. Add 14 to both sides. Check: 15 − 14 is 1, not 29.; 29 — 29 is what she has LEFT. She started with more. Add the 14 she gave away.)"
+      "A crate and 17 bags balance 41 bags: h + 17 = 41. h = 24 (traps: 58 — That's 41 + 17. Adding does not undo + 17. Subtract 17 from both sides. Check: 58 + 17 is 75, not 41.; 41 — You took the 17 off only one side. Subtract 17 from 41 too.) | Hana's booth: p − 14 = 29. How many prizes did she start with? p = 43 (traps: 15 — That's 29 − 14. Subtracting does not undo − 14. Add 14 to both sides. Check: 15 − 14 is 1, not 29.; 29 — 29 is what she has LEFT. She started with more. Add the 14 she gave away.)"
     ],
     [
       "Boss",
-      "Load 1 · x + 38 = 75. x = 37 (traps: 113 — That's 75 + 38. You added instead of subtracting. Undo + 38 by subtracting 38.) | Load 2 · w − 26 = 19. w = 45 (traps: -7 — That's 19 − 26. Subtracting again does not undo − 26. Add 26 to both sides.; 7 — That's 26 − 19. Undo − 26 by adding 26 to both sides: 19 + 26.) | Load 3 · Gus solves k + 8 = 20 and writes k = 28. What is right? → k = 12 — subtract 8 from both sides (traps: k = 28 is right — Check it: 28 + 8 = 36, not 20. Gus added 8 instead of subtracting it.; k = 20 — just drop the 8 — Dropping the 8 from one side changes only that side. Check: 20 + 8 is 28, not 20.; k = 160 — multiply 20 by 8 — Multiplying does not undo adding. Subtract 8 from both sides.)"
+      "Load 1 · x + 38 = 75. x = 37 (traps: 113 — That's 75 + 38. You added instead of subtracting. Undo + 38 by subtracting 38.) | Load 2 · w − 26 = 19. w = 45 (traps: -7 — That's 19 − 26. Subtracting again does not undo − 26. Add 26 to both sides.; 7 — That's 26 − 19. Undo − 26 by adding 26 to both sides: 19 + 26.) | Load 3 · Gus solves k + 8 = 20 and writes k = 28. What is right? → k = 12. Subtract 8 from both sides. (traps: k = 28 is right. Gus did it! — Check it: 28 + 8 = 36, not 20. Gus added 8 instead of subtracting it.; k = 20. Just take off the 8. — That takes 8 off only one side. Check: 20 + 8 is 28, not 20.; k = 160. Multiply 20 by 8. — Multiplying does not undo adding. Subtract 8 from both sides.)"
     ]
   ]
 };
@@ -1008,19 +1009,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

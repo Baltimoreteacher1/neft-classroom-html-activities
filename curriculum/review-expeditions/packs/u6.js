@@ -113,7 +113,8 @@
       };
     }
     const w = r.int(2, 9);
-    const d = r.pick([2, 3, 4, 5, 6, 8]);
+    let d = r.pick([2, 3, 4, 5, 6, 8]);
+    if (w === 2 && d === 2) d = 3; // 2 × 2 and 2 + 2 are both 4
     const flipped = `${d}/1`;
     const stepOne = r.shuffle([`${w}/1`, `1/${w}`, `${w}/${d}`]);
     const stepTwo = r.shuffle([flipped, `1/${d}`, `${d}/${w}`]);
@@ -974,7 +975,7 @@
     return {
       type: 'blanks',
       skill: 'divide-mixed',
-      lesson: '6-2',
+      lesson: '6-10',
       title: 'Rewrite the mixed number',
       prompt: `<p>Before the blade can flip anything, every mixed number must be rewritten as a single fraction.</p><p>${name} reads ${hl(MT(w, a, b))} on the plate. Write it as an improper fraction.</p>`,
       fields: [
@@ -1031,7 +1032,7 @@
     return {
       type: 'blanks',
       skill: 'divide-mixed',
-      lesson: '6-2',
+      lesson: '6-10',
       title: hard ? 'Divide two mixed numbers' : 'Divide the ribbon',
       prompt: `${ctx}<p>Write the quotient as a mixed number in simplest form.</p>`,
       fields: [
@@ -1224,7 +1225,7 @@
     return {
       type: 'mc',
       skill: 'divide-mixed',
-      lesson: '6-2',
+      lesson: '6-10',
       title: hard ? 'Divide two mixed numbers' : 'Divide with a mixed number',
       prompt: `<p>${ctx[0]}</p><p>${ctx[1]}</p>`,
       options: sh.options,
@@ -1914,8 +1915,9 @@
       };
     },
     (r) => {
-      const a = r.int(6, 15),
-        b = r.int(1, 5);
+      const a = r.int(6, 15);
+      let b = r.int(1, 5);
+      if (a - b === 2) b -= 1; // with a difference of 2, "× 2" equals the square
       return {
         words: `the square of the difference of ${a} and ${b}`,
         text: `(${a} − ${b})${U.supText(2)}`,
@@ -1928,7 +1930,7 @@
       };
     },
     (r) => {
-      const a = r.int(2, 9),
+      const a = Math.max(3, r.int(2, 9)), // 2 squared equals 2 × 2
         b = r.int(3, 20);
       return {
         words: `the sum of ${a} squared and ${b}`,
@@ -1959,8 +1961,9 @@
     },
     (r) => {
       const k = r.int(2, 6),
-        a = r.int(3, 9),
-        b = r.int(1, 7);
+        a = r.int(3, 9);
+      let b = r.int(1, 7);
+      if (b === k * a) b -= 1; // a result of 0 makes the reversed subtraction equal
       return {
         words: `${b} less than the product of ${k} and ${a}`,
         text: `${k} × ${a} − ${b}`,
@@ -1973,8 +1976,9 @@
       };
     },
     (r) => {
-      const a = r.int(6, 15),
-        b = r.int(1, 5);
+      const a = r.int(6, 15);
+      let b = r.int(1, 5);
+      if (a - b === 2) b -= 1; // with a difference of 2, squaring or adding 2 equals doubling
       return {
         words: `twice the difference of ${a} and ${b}`,
         text: `2 × (${a} − ${b})`,
@@ -2005,8 +2009,9 @@
   const HARD_PHRASES = [
     (r) => {
       const k = r.int(2, 5),
-        a = r.int(2, 6),
-        b = r.int(2, 9);
+        a = r.int(2, 6);
+      let b = r.int(2, 9);
+      if (b === k * sq(a)) b -= 1; // otherwise (k × a)² + b equals the key
       return {
         words: `the product of ${k} and the sum of ${a} squared and ${b}`,
         text: `${k} × (${a}${U.supText(2)} + ${b})`,
@@ -2052,7 +2057,8 @@
     },
     (r) => {
       const a = r.int(4, 9);
-      const b = 2 * r.int(1, 6) + (sq(a) % 2);
+      let b = 2 * r.int(1, 6) + (sq(a) % 2);
+      if (b === 2 * a - 1) b += 2; // otherwise (a − b)² ÷ 2 equals the key
       return {
         words: `half of the difference of ${a} squared and ${b}`,
         text: `(${a}${U.supText(2)} − ${b}) ÷ 2`,
@@ -3018,8 +3024,8 @@
   G.define('e5_storyCloze', (r, o) => {
     const hard = !!o.hard;
     const name = r.pick(NAMES);
-    const k = r.int(2, 9),
-      f = r.int(1, 12) * (r.chance(0.5) ? 1 : 5);
+    const k = r.int(2, 9);
+    let f = r.int(1, 12) * (r.chance(0.5) ? 1 : 5);
     if (hard) {
       // two items, two variables, plus a one-time fee
       const [A, Bq] = r.pickN(STORE, 2);
@@ -3061,6 +3067,7 @@
     }
     const ctx = r.pick(STORE);
     const v = ctx.v;
+    if (f === k) f += 1; // with price = fee, two choices would read the same
     const exprs = r.shuffle([`${k}${v} + ${f}`, `${f}${v} + ${k}`, `${k + f}${v}`]);
     const varMeans = r.shuffle([`the number of ${ctx.unitPlural}`, `the cost of one ${ctx.item}`, 'the total cost']);
     const constChoices = r.shuffle([String(f), String(k), String(k + f)]);
@@ -3652,7 +3659,7 @@
     return {
       type: 'blanks',
       skill: 'like-terms',
-      lesson: '6-6',
+      lesson: '6-15',
       title: hard ? 'Simplify (two variables, with subtraction)' : 'Combine like terms',
       prompt: `<p>${name} sets a plate that reads ${hl(text)}. The balance hall only accepts the simplest form.</p><p>Combine like terms and write the equivalent expression.</p>`,
       fields,
@@ -3714,7 +3721,7 @@
       return {
         type: 'ms',
         skill: 'like-terms',
-        lesson: '6-6',
+        lesson: '6-15',
         title: 'Select every equivalent expression',
         prompt: `<p>A plate reads ${hl(text)}.</p><p>Select <b>every</b> expression that is equivalent to it.</p>`,
         options: sh.options,
@@ -3753,7 +3760,7 @@
     return {
       type: 'ms',
       skill: 'like-terms',
-      lesson: '6-6',
+      lesson: '6-15',
       title: 'Select every equivalent expression',
       prompt: `<p>A plate reads ${hl(text)}.</p><p>Select <b>every</b> expression that is equivalent to it.</p>`,
       options: sh.options,
@@ -3803,7 +3810,7 @@
       return {
         type: 'error',
         skill: 'like-terms',
-        lesson: '6-6',
+        lesson: '6-15',
         title: 'Find the mistake',
         prompt: `<p>${name} simplified ${hl(text)} and the balance tipped.</p><p>What is the mistake? Then test the original expression at ${hl(v + ' = ' + t)}.</p>`,
         work: `${text} = ${a + e}${v}${SQ} + ${b}`,
@@ -3847,7 +3854,7 @@
     return {
       type: 'error',
       skill: 'like-terms',
-      lesson: '6-6',
+      lesson: '6-15',
       title: 'Find the mistake',
       prompt: `<p>${name} simplified ${hl(text)} and the balance tipped.</p><p>What is the mistake?</p>`,
       work: `${text} = ${a + b + e}${v}`,
@@ -3935,7 +3942,7 @@
     return {
       type: 'tf',
       skill: 'like-terms',
-      lesson: '6-6',
+      lesson: '6-15',
       title: 'Will the balance stay level?',
       prompt: `<p>The left pan holds ${hl(leftText)}. The right pan holds ${hl(rightText)}.</p>${svg}<p>Are the two expressions equivalent? Choose the best reason.</p>`,
       answer: equivalent,
@@ -4565,7 +4572,7 @@
     return {
       type: 'num',
       skill: 'lcm',
-      lesson: '6-7',
+      lesson: '6-12',
       title: hard ? 'LCM of three numbers' : 'Find the least common multiple',
       prompt: `<p>${ctx}</p><p>What is the LCM of ${list(nums)}?</p>`,
       answer: l,
@@ -4656,7 +4663,7 @@
     return {
       type: 'mc',
       skill: 'lcm',
-      lesson: '6-7',
+      lesson: '6-12',
       title: 'When do they line up again?',
       prompt: `<p>${ctx[0]}</p><p>${ctx[1]}</p>`,
       options: sh.options,
@@ -5166,7 +5173,7 @@
       return {
         type: 'blanks',
         skill: 'distributive',
-        lesson: '6-8',
+        lesson: '6-14',
         title: form === 'twoVar' ? 'Expand (two variables)' : 'Expand (two coefficients)',
         prompt: `<p>${name} must expand ${hl(text)} so each part of the plate can be read.</p><p>Use the distributive property to write an equivalent expression without parentheses.</p>`,
         fields: [
@@ -5210,7 +5217,7 @@
     return {
       type: 'blanks',
       skill: 'distributive',
-      lesson: '6-8',
+      lesson: '6-14',
       title: 'Expand the expression',
       prompt: `<p>${name} must expand ${hl(text)} so each part of the plate can be read.</p>${svg}<p>Use the distributive property to write an equivalent expression without parentheses.</p>`,
       fields: [
@@ -5265,7 +5272,7 @@
       return {
         type: 'blanks',
         skill: 'distributive',
-        lesson: '6-8',
+        lesson: '6-14',
         title: 'Factor a three-term sum',
         prompt: `<p>${name} must make the plate ${hl(text)} compact. Factor it using the <b>greatest common factor</b> of all three terms.</p><p>Write the equivalent expression as a product.</p>`,
         fields: [
@@ -5310,7 +5317,7 @@
     return {
       type: 'blanks',
       skill: 'distributive',
-      lesson: '6-8',
+      lesson: '6-14',
       title: 'Factor using the GCF',
       prompt: `<p>${name} must make the plate ${hl(text)} compact. Factor it using the <b>greatest common factor</b> of the two terms.</p><p>Write the equivalent expression as a product.</p>`,
       fields: [
@@ -5376,7 +5383,7 @@
     return {
       type: 'ms',
       skill: 'distributive',
-      lesson: '6-8',
+      lesson: '6-14',
       title: 'Expressions for the perimeter',
       prompt: `<p>${name} measures a rectangular ${thing}. Its length is ${hl(side)} and its width is ${hl(b)}.</p>${svg}<p>Select <b>every</b> expression that gives the perimeter of the ${thing}.</p>`,
       options: sh.options,
@@ -5434,7 +5441,7 @@
     return {
       type: 'error',
       skill: 'distributive',
-      lesson: '6-8',
+      lesson: '6-14',
       title: 'Find the mistake',
       prompt: `<p>${name} expanded ${hl(text)} at the forge. The plate came out wrong.</p><p>What is the mistake?</p>`,
       work,
@@ -5522,7 +5529,7 @@
     return {
       type: 'blanks',
       skill: 'divide-mixed',
-      lesson: '6-2',
+      lesson: '6-10',
       title: 'Challenge: two mixed numbers',
       xp: 20,
       prompt: hard
@@ -5940,7 +5947,7 @@
     return {
       type: 'mc',
       skill: 'distributive',
-      lesson: '6-8',
+      lesson: '6-14',
       title: hard ? 'Challenge: combine, then factor' : 'Challenge: factor a three-term sum',
       xp: 20,
       prompt: hard

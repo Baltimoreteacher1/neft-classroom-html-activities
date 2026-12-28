@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dungeon Delvers Lesson 7-2 — The Loot Ledger | Interactive Graphic Novel | Represent Rational Numbers and Their Opposites on the Number Line</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 7-2 (Dungeon Delvers): placing fractions and decimals, positive and negative, at their exact spots on the number line, and pairing them with their opposites. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 7-2 (Dungeon Delvers): positive and negative fractions and decimals, and their opposites, on the number line. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#2a3a4f 0%,#141c27 55%,#0a0f16 100%)}
 .balloon .who{color:#A0601A}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#ffffff}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,40 +381,40 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Line Rod — Fractions and Decimals on the Line"
+    "label": "Spot Finder — Fractions and Decimals on the Line"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Mirror Clerk — Opposites"
+    "label": "Mirror Maker — Opposites"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Ledger Detective — Equivalent Forms"
+    "label": "Number Detective — Equivalent Forms"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Ledger Breaker — Boss Gate"
+    "label": "Book Boss — Boss Gate"
   }
 ];
 
 const GATE_SPECS = [
   {
     "id": "g1",
-    "title": "Gate 1 · Place the Numbers",
+    "title": "Gate 1 · Find the Exact Spot",
     "icon": "#sig-pow",
-    "prompt": "Sol's rod marks every \u003cb>quarter\u003c/b> between the integers. Place two ledger entries on two short stretches of the rod.",
+    "prompt": "Each space on Sol's number line is cut into \u003cb>4 equal parts\u003c/b>. Put two numbers from the gold book on it. Then Sol can cut the net.",
     "hints": [
-      "Conceptual: the denominator tells how many equal parts each whole is cut into. It does not tell where the number goes.",
-      "Procedural: find the two integers the number sits between. Cut that gap into equal parts. Count from the integer closer to 0."
+      "Think: The bottom number tells how many equal parts make one whole. It does not tell where the number goes.",
+      "Try: Find the two integers the number is between. Cut that space into equal parts. Count from the integer closer to 0."
     ],
     "worked": {
       "steps": [
         "Practice: place −1½.",
         "−1½ is between −1 and −2.",
-        "The ½ means cut that gap into 2 equal parts. The dot goes halfway between −1 and −2."
+        "The 2 in ½ means 2 equal parts. So the dot goes halfway between −1 and −2."
       ],
       "q": "Between which two integers is −2¼?",
       "a": "−3 and −2"
@@ -422,7 +422,7 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "numberline",
-        "q": "The first entry is a loss of \u003cb>−¾\u003c/b> of a gold bar. Mark −¾.",
+        "q": "The first number is a loss of \u003cb>¾\u003c/b> of a gold bar. Mark \u003cb>−¾\u003c/b>.",
         "min": -1,
         "max": 1,
         "step": 0.25,
@@ -444,26 +444,26 @@ const GATE_SPECS = [
         "fb": [
           {
             "at": -0.25,
-            "msg": "That's −¼, only one quarter. The 4 cuts the gap into 4 parts. Count 3 of them left of 0."
+            "msg": "That is −¼. It is only 1 part. How many parts does the 3 tell you to count?"
           },
           {
             "at": -1,
-            "msg": "That's −1, a whole step. −¾ stops after 3 of the 4 quarters."
+            "msg": "That is −1, a whole step. You counted all 4 parts. Look at the top number."
           },
           {
             "at": 0.75,
-            "msg": "That's +¾. The minus sign puts −¾ to the LEFT of 0."
+            "msg": "That is +¾, a win. The minus sign means go LEFT of 0."
           },
           {
             "at": -0.5,
-            "msg": "That's −½, two quarters. Count one more quarter to the left."
+            "msg": "That is −½. You counted 2 parts. Look at the top number again."
           }
         ],
-        "fbDefault": "−¾ is between 0 and −1. Cut that gap into 4 parts and count 3 to the left."
+        "fbDefault": "−¾ is between 0 and −1. Each part is ¼. Count 3 parts to the left of 0."
       },
       {
         "type": "numberline",
-        "q": "The next entry is \u003cb>−1.25\u003c/b>. Mark it.",
+        "q": "The next number is \u003cb>−1.25\u003c/b>. Mark it.",
         "min": -2,
         "max": 0,
         "step": 0.25,
@@ -485,36 +485,36 @@ const GATE_SPECS = [
         "fb": [
           {
             "at": -1.75,
-            "msg": "You counted ¼ from −2. Start at −1 and go one quarter MORE to the left."
+            "msg": "You started at −2. Start at −1. Then go one part to the left."
           },
           {
             "at": -0.25,
-            "msg": "You dropped the whole 1. −1.25 is past −1."
+            "msg": "You forgot the whole 1. −1.25 is to the left of −1."
           },
           {
             "at": -1.5,
-            "msg": "That's −1.5, halfway. 0.25 is only one quarter past −1."
+            "msg": "That is −1.5, halfway to −2. But 0.25 is only one part."
           }
         ],
-        "fbDefault": "−1.25 is between −1 and −2. Start at −1 and count one quarter to the left."
+        "fbDefault": "−1.25 is between −1 and −2. Start at −1. Count one part to the left."
       }
     ],
-    "pass": "Two dots, two exact spots: −¾ just left of 0 and −1.25 just past −1. Sol cuts Kwame out of the net."
+    "pass": "−¾ is a small loss, not 4 bars! Sol cuts the net. A piece stays on Kwame's head. The crew runs to the next door."
   },
   {
     "id": "g2",
-    "title": "Gate 2 · Mirror Entries",
+    "title": "Gate 2 · The Door of Opposites",
     "icon": "#sig-tile",
-    "prompt": "Each gain in the ledger has a matching loss: its \u003cb>opposite\u003c/b>.",
+    "prompt": "The door opens for \u003cb>opposites\u003c/b>. Opposites are the same distance from 0, on different sides.",
     "hints": [
-      "Conceptual: opposites are the same distance from 0, on different sides. The fraction part stays the same; only the side changes.",
-      "Procedural: count how many equal parts the number is from 0. Count the same number of parts on the other side."
+      "Think: The size stays the same. Only the side of 0 changes.",
+      "Try: Count the parts from the number to 0. Count the same number of parts on the other side."
     ],
     "worked": {
       "steps": [
-        "Practice: the opposite of −2.5.",
-        "−2.5 is 2½ units left of 0.",
-        "2½ units right of 0 is 2.5. So the opposite of −2.5 is 2.5."
+        "Practice: find the opposite of −2.5.",
+        "−2.5 is 2.5 units to the left of 0.",
+        "Now go 2.5 units to the right of 0. The opposite of −2.5 is 2.5."
       ],
       "q": "What is the opposite of −⅝?",
       "a": "⅝"
@@ -522,7 +522,7 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "numberline",
-        "q": "Anya found a gain of \u003cb>1½\u003c/b> bars. Mark its matching loss: the opposite of 1½.",
+        "q": "Anya holds a win of \u003cb>1½\u003c/b> bars. Where must Bao stand? Mark the opposite of 1½.",
         "min": -2,
         "max": 2,
         "step": 0.5,
@@ -544,26 +544,26 @@ const GATE_SPECS = [
         "fb": [
           {
             "at": 1.5,
-            "msg": "That's 1½ itself. Its opposite is on the other side of 0."
+            "msg": "That is where Anya stands. Bao goes on the other side of 0."
           },
           {
             "at": -0.5,
-            "msg": "You dropped the whole 1. 1½ is one and a half units from 0, so its opposite is too."
+            "msg": "You forgot the whole 1. How far is 1½ from 0?"
           },
           {
             "at": -1,
-            "msg": "Left side is right, but count again: 1½ is 3 halves from 0, not 2."
+            "msg": "You are on the correct side. But 1½ is farther than 1. Go another half."
           }
         ],
-        "fbDefault": "1½ is 1½ units right of 0. Go 1½ units left of 0."
+        "fbDefault": "1½ is right of 0. Go the same distance to the left of 0."
       },
       {
         "type": "choice",
-        "q": "Which pair of ledger entries are \u003cb>opposites\u003c/b>?",
+        "q": "Which two numbers are \u003cb>opposites\u003c/b>?",
         "options": [
           {
             "t": "−0.5 and −½",
-            "fb": "Those are the SAME number written two ways. Opposites sit on different sides of 0."
+            "fb": "Those are the SAME number, written two ways. Opposites are on different sides of 0."
           },
           {
             "t": "−0.5 and ½",
@@ -575,27 +575,27 @@ const GATE_SPECS = [
           },
           {
             "t": "−¾ and −¼",
-            "fb": "Both are left of 0. Opposites sit on different sides of 0."
+            "fb": "Both are left of 0. Opposites are on different sides of 0."
           }
         ]
       }
     ],
-    "pass": "Gain 1½, loss −1½. −0.5 and ½ sit the same distance from 0, like a mirror. The ledger glows a little."
+    "pass": "Anya is on 1½. Bao is on −1½. The door slides open! Bao grabs the gold book and looks closely."
   },
   {
     "id": "g3",
-    "title": "Gate 3 · Same Spot, New Clothes",
+    "title": "Gate 3 · One Loss or Two?",
     "icon": "#sig-graph",
-    "prompt": "Bao checks if two entries are really one number written two ways.",
+    "prompt": "\u003cb>Equivalent\u003c/b> numbers have the same value. They are written in different ways. Check Grimble's pages.",
     "hints": [
-      "Conceptual: a fraction and a decimal that are equivalent sit at the exact same point on the line.",
-      "Procedural: change the fraction to a decimal by dividing the top by the bottom. Keep the sign."
+      "Think: A fraction and a decimal can name the same spot. Then they are one number, not two.",
+      "Try: Divide the top number by the bottom number. That changes a fraction to a decimal. Keep the sign."
     ],
     "worked": {
       "steps": [
-        "Practice: is −0.5 the same as −½?",
-        "½ = 1 ÷ 2 = 0.5.",
-        "Both are negative, so −0.5 and −½ are the same point."
+        "Practice: are −0.5 and −½ the same number?",
+        "½ means 1 ÷ 2. And 1 ÷ 2 = 0.5.",
+        "Both numbers are negative. So −0.5 and −½ are at the same spot."
       ],
       "q": "Which fraction is the same point as −0.25?",
       "a": "−¼"
@@ -603,15 +603,15 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "Which entry lands on the same spot as \u003cb>−0.75\u003c/b>?",
+        "q": "Which number is at the same spot as \u003cb>−0.75\u003c/b>?",
         "options": [
           {
             "t": "−0.34",
-            "fb": "You read the digits 3 and 4 as a decimal. ¾ = 3 ÷ 4 = 0.75."
+            "fb": "You used the digits 3 and 4 as a decimal. A fraction means divide: 3 ÷ 4."
           },
           {
             "t": "−4/3",
-            "fb": "That's flipped. −4/3 is past −1, so it is farther left than −0.75."
+            "fb": "The top and bottom are switched. −4/3 is to the left of −1. Is −0.75?"
           },
           {
             "t": "−¾",
@@ -625,11 +625,11 @@ const GATE_SPECS = [
       },
       {
         "type": "choice",
-        "q": "A smudged entry says \u003cb>−2⅓\u003c/b>. Between which two integers is it?",
+        "q": "One number is hard to read. It says \u003cb>−2⅓\u003c/b>. Which two integers is it between?",
         "options": [
           {
             "t": "−2 and −1",
-            "fb": "−2⅓ is past −2, farther from 0. It is not between −2 and −1."
+            "fb": "−2⅓ is farther from 0 than −2. So go to the left of −2."
           },
           {
             "t": "−3 and −2",
@@ -637,31 +637,31 @@ const GATE_SPECS = [
           },
           {
             "t": "2 and 3",
-            "fb": "The minus sign puts it left of 0, between two negative integers."
+            "fb": "Look at the minus sign. The number is to the left of 0."
           },
           {
             "t": "−4 and −3",
-            "fb": "−2⅓ is only a little past −2. It has not reached −3."
+            "fb": "−2⅓ is only a little past −2. It does not reach −3."
           }
         ]
       }
     ],
-    "pass": "−0.75 and −¾ are one entry, not two. −2⅓ sits between −3 and −2. Bao crosses out Grimble's extra line."
+    "pass": "−0.75 and −¾ are the same loss. Grimble wrote it twice! Bao crosses one out. Grimble is not smiling now."
   },
   {
     "id": "boss",
-    "title": "Boss Gate · Grimble's Ledger",
+    "title": "Boss Gate · Grimble's Gold Book",
     "icon": "#sig-table",
-    "prompt": "Grimble's copy of the ledger has three locks. Read each entry at its exact spot.",
+    "prompt": "Three locks keep Grimble's book shut. Find each number's exact spot. Then the crew can see the pages he is hiding.",
     "hints": [
-      "Conceptual: every rational number has one point. Negative numbers sit left of 0, and the more negative, the farther left.",
-      "Procedural: for each number, find the two integers around it first, then count the equal parts."
+      "Think: Every number has one spot. Losses go left of 0. Wins go right of 0.",
+      "Try: Find the two integers around the number first. Then count the equal parts."
     ],
     "worked": {
       "steps": [
         "Practice: place −2.75.",
         "−2.75 is between −2 and −3.",
-        "0.75 is 3 quarters, so count 3 quarters left from −2."
+        "0.75 is 3 parts of ¼. Start at −2. Count 3 parts to the left."
       ],
       "q": "Is −⅖ between 0 and −1?",
       "a": "Yes"
@@ -669,7 +669,7 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "numberline",
-        "q": "Lock 1 · Grimble's last entry is a loss of \u003cb>−1¾\u003c/b> bars. Mark it.",
+        "q": "Lock 1 · Grimble's last page shows a loss of \u003cb>1¾\u003c/b> bars. Mark \u003cb>−1¾\u003c/b>.",
         "min": -2,
         "max": 0,
         "step": 0.25,
@@ -691,40 +691,40 @@ const GATE_SPECS = [
         "fb": [
           {
             "at": -0.75,
-            "msg": "You dropped the whole 1. −1¾ is past −1."
+            "msg": "You forgot the whole 1. −1¾ is to the left of −1."
           },
           {
             "at": -1.25,
-            "msg": "That's only ¼ past −1. ¾ means 3 quarters past −1."
+            "msg": "That is only 1 part past −1. How many parts are in ¾?"
           },
           {
             "at": -1.5,
-            "msg": "That's −1½, two quarters past −1. ¾ is three quarters past −1."
+            "msg": "That is −1½. It is 2 parts past −1. How many parts are in ¾?"
           }
         ],
-        "fbDefault": "Find −1 and −2. Count 3 quarters left from −1."
+        "fbDefault": "Find −1 and −2. Start at −1. Count 3 parts to the left."
       },
       {
         "type": "choice",
-        "q": "Lock 2 · Grimble says −¾ belongs right next to −4 \"because of the 4.\" Is he right?",
+        "q": "Lock 2 · Grimble says −¾ is at −4 \"because of the 4.\" Is he right?",
         "options": [
           {
-            "t": "Yes, the 4 tells where it goes",
-            "fb": "That's Kwame's trap. The 4 tells how many equal parts make a whole."
+            "t": "Yes. The 4 tells where it goes.",
+            "fb": "That is Kwame's mistake. The 4 tells how many equal parts make one whole."
           },
           {
-            "t": "No, it goes at −3",
-            "fb": "−3 is three whole steps from 0. −¾ is less than one step."
+            "t": "No. It is at −3.",
+            "fb": "−3 is three whole steps from 0. But ¾ is less than one whole step."
           },
           {
-            "t": "No, −¾ is between −1 and 0",
+            "t": "No. −¾ is between −1 and 0.",
             "ok": true
           }
         ]
       },
       {
         "type": "numberline",
-        "q": "Lock 3 · Grimble's fourth entry is a gain of \u003cb>½\u003c/b> bar. Mark it.",
+        "q": "Lock 3 · The stuck pages open. Here is a number Grimble hid! It is a win of \u003cb>½\u003c/b> bar. Mark it.",
         "min": -1,
         "max": 1,
         "step": 0.25,
@@ -746,17 +746,17 @@ const GATE_SPECS = [
         "fb": [
           {
             "at": -0.5,
-            "msg": "That is −½, the opposite. A gain sits to the right of 0."
+            "msg": "That is −½, a loss. A win goes to the right of 0."
           },
           {
             "at": 0.25,
-            "msg": "That is ¼. ½ is two quarters from 0."
+            "msg": "That is ¼. You counted 1 part. ½ is 2 parts of ¼."
           }
         ],
-        "fbDefault": "Find 0, then count two quarters to the right."
+        "fbDefault": "Start at 0. Count 2 parts to the right."
       }
     ],
-    "pass": "CLICK, CLICK, CLICK. The ledger is read right: −1¾, −¾ beside 0, and −1.25, −¾, 0.25, ½ in order. Grimble owes THEM two gold bars."
+    "pass": "CLICK, CLICK, CLICK! The hidden page shows a WIN. Grimble must give back the ½ bar he hid. And he cannot take Pip!"
   }
 ];
 
@@ -872,7 +872,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/dungeon-delvers-l7-2 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/dungeon-delvers-l7-2-the-loot-ledger.webp?v=01dcafb8d4","w":3047,"h":1252,"f":{"cover":[0,0,544,762,"Sol holds a huge open ledger with Bao looking over her shoulder, while Grimble sneaks away in the background hiding a quill pen and Pip glows above a small pile of gold bars.",[]],"p1-ledger":[2177,0,870,490,"The four delvers gather around a stone table on which a huge open ledger and a small stack of gold bars rest, while Pip floats over the book.",[]],"p1-kwame":[544,0,490,653,"Kwame proudly steps onto a stone floor tile that sinks under his boot while a rope net drops from the ceiling above him, and he has not noticed yet.",[]],"p2-rod":[0,762,870,490,"Sol kneels and lays a long notched wooden measuring rod along the corridor floor while Kwame sits behind her tangled in a rope net, grinning sheepishly.",[]],"p3-mirror":[1034,0,653,653,"Anya and Bao stand on opposite sides of a glowing line on the floor in matching mirror poses, each holding up a gold bar, with Pip floating above the line between them.",[]],"p4-check":[1687,0,490,653,"Bao leans over the open ledger with a big magnifying glass and one raised eyebrow while Pip hovers close to light the page.",[]],"p5-grimble":[870,762,870,490,"Grimble smirks behind the counter of his cluttered stall and taps a thick ledger with his quill while Anya and Sol stand across from him with arms crossed.",[]],"p6-win":[1740,762,870,490,"Anya, Kwame, Sol and Bao cheer around a table stacked with gold bars and the closed ledger, Kwame still wearing a piece of rope net, while Pip glows above the gold.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/dungeon-delvers-l7-2-the-loot-ledger.webp?v=01dcafb8d4","w":3047,"h":1252,"f":{"cover":[0,0,544,762,"Sol holds a huge open ledger with Bao looking over her shoulder, while Grimble sneaks away in the background hiding a quill pen and Pip glows above a small pile of gold bars.",[]],"p1-ledger":[2177,0,870,490,"The four delvers gather around a stone table on which a huge open ledger and a small stack of gold bars rest, while Pip floats over the book.",[[5,36,11,21],[20,26,8,18],[35,35,10,20],[46,45,10,18],[27,65,6,12]]],"p1-kwame":[544,0,490,653,"Kwame proudly steps onto a stone floor tile that sinks under his boot while a rope net drops from the ceiling above him, and he has not noticed yet.",[[39,38,17,16]]],"p2-rod":[0,762,870,490,"Sol kneels and lays a long notched wooden measuring rod along the corridor floor while Kwame sits behind her tangled in a rope net, grinning sheepishly.",[[17,31,13,26],[31,26,11,22]]],"p3-mirror":[1034,0,653,653,"Anya and Bao stand on opposite sides of a glowing line on the floor in matching mirror poses, each holding up a gold bar, with Pip floating above the line between them.",[[9,37,20,20],[70,39,21,19],[46,38,8,13]]],"p4-check":[1687,0,490,653,"Bao leans over the open ledger with a big magnifying glass and one raised eyebrow while Pip hovers close to light the page.",[[37,33,35,29],[17,56,15,16]]],"p5-grimble":[870,762,870,490,"Grimble smirks behind the counter of his cluttered stall and taps a thick ledger with his quill while Anya and Sol stand across from him with arms crossed.",[[14,34,21,23],[61,31,15,24],[79,33,11,22]]],"p6-win":[1740,762,870,490,"Anya, Kwame, Sol and Bao cheer around a table stacked with gold bars and the closed ledger, Kwame still wearing a piece of rope net, while Pip glows above the gold.",[[16,34,11,23],[29,22,16,26],[58,33,11,20],[74,42,11,21],[48,22,7,17]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -889,11 +889,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">THE LOOT <em>LEDGER</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 7-2 — rational numbers and their opposites on the number line. The Delvers keep a ledger of every gold bar they win or lose. Tonight, the numbers in it look strange. Three reader gates and a boss ledger stand between them and the truth.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 7-2: rational numbers on the number line. A <b>ledger</b> is a book that lists money. Grimble says it shows a huge debt. If the crew cannot read it, he will take Pip!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-ledger")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">BAO</span>Someone wrote in our ledger. Now it says <b>−¾</b>, <b>1¼</b>, <b>−0.5</b>… fractions and decimals!</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Gains are positive. Losses are negative. Every entry has ONE exact spot on the number line.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">BAO</span>Grimble sent us his gold book! It says <b>−¾</b>, <b>−1.25</b> and <b>1½</b>. What do those mean?</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>A win is positive. A loss is negative. And I do NOT want to live with a goblin!</div>
       </div>
   </div>`
   },
@@ -902,82 +902,85 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-kwame")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>−¾ has a 4 in it. So it goes way out at −4. I'll stand there!</div>
-      <div class="sfx" style="top:6px;right:6px">CLICK!</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>Easy! −¾ has a 4 in it. So it must be at −4. I will stand on tile 4!</div>
+      <div class="sfx" style="bottom:6px;right:6px">CLICK!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-rod")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">SOL</span>The 4 tells how many equal parts. It does not tell where to stand.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">SOL</span>Net! The 4 means <b>4 equal parts</b>. It does not tell you where to stand.</div>
       </div>
-    <div class="caption">Kwame used the denominator as a spot. Choose the right tool first: find the two integers the number sits between, then cut that space into equal parts.</div>
+    <div class="caption">Kwame read the bottom number as a place. That is how Grimble tricks people. If −¾ were −4, the crew would lose 4 whole bars!</div>
   </div>`
   },
   {
-    "ch": "Gate 1 · Place the Numbers",
+    "ch": "Gate 1 · Find the Exact Spot",
     "gate": "g1",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-rod")}
-      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">SOL</span>Step 1: which two integers? Step 2: cut that gap into equal parts. Step 3: count.</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">SOL</span>A <b>rational number</b> can be written as a fraction. Each one has ONE exact spot on my number line.</div>
       </div>
+    <div class="caption">First, find the two integers it is between. Next, cut that space into equal parts. Then count the parts.</div>
   </div>`
   },
   {
-    "ch": "Chapter 2 · Mirror Entries",
+    "ch": "Chapter 2 · The Door of Opposites",
     "gate": "g2",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-mirror")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">ANYA</span>Every gain has a matching loss. Same size. Other side of 0.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Opposites! Like a mirror, with 0 in the middle.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">ANYA</span>This door has a glowing line on 0. I hold a win. You hold a loss.</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">BAO</span>And we must stand the same distance from 0. We need <b>opposites</b>!</div>
       </div>
   </div>`
   },
   {
-    "ch": "Chapter 3 · Same Spot, New Clothes",
+    "ch": "Chapter 3 · One Loss or Two?",
     "gate": "g3",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-check")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BAO</span>This page says −0.75. That page says −¾. Are they two entries?</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BAO</span>Look! This page says −0.75. The next page shows a loss too, but as a fraction. Is that a new loss?</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-rod")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>From inside this net, I say: same spot, different clothes.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>Can two numbers share one spot? Also, I am stuck in the net again.</div>
       </div>
   </div>`
   },
   {
-    "ch": "Boss Gate · Grimble's Ledger",
+    "ch": "Boss Gate · Grimble's Gold Book",
     "gate": "boss",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-grimble")}
-      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">GRIMBLE</span>You owe ME. Unless you can read my ledger better.</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">GRIMBLE</span>My book says you lose. Read all three pages, or that little lantern is mine!</div>
       </div>
+    <div class="caption">Anya sees that two pages are stuck together. Grimble puts his hand over them fast. What is he hiding?</div>
   </div>`
   },
   {
-    "ch": "Chapter 4 · The Books Balance",
+    "ch": "Chapter 4 · Pip Stays",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Every entry in its exact spot. Even the sneaky ones.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>I get to stay! And we got back the gold he hid.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">KWAME</span>Great! Now can someone take this net off my head?</div>
       <div class="sfx" style="top:6px;left:6px">KA-CHING!</div>
       </div>
-    <div class="caption">A rational number has one exact spot on the number line. Find the two integers it is between, cut that gap into as many equal parts as the denominator says, and count. Negatives go left of 0. Opposites are the same distance from 0 on different sides.</div>
+    <div class="caption">Every rational number has one exact spot. Find the two integers it is between. Cut that space into equal parts. Count. Negative numbers go left of 0.</div>
   </div>`
   },
   {
     "ch": "End Matter · Pip's Dungeon Log",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">PIP'S <em>DUNGEON LOG</em></h2>
-  <div class="journal"><h4>Lesson 7-2 — what the ledger taught us</h4>
-    <div class="jrow"><b>One exact spot.</b><span>Every rational number, fraction or decimal, has one point on the number line. −¾ sits between 0 and −1.</span></div>
-    <div class="jrow"><b>Tool first.</b><span>Find the two integers. Cut the gap into as many equal parts as the denominator. Count from the integer closer to 0.</span></div>
+  <div class="journal"><h4>Lesson 7-2: what the gold book taught us</h4>
+    <div class="jrow"><b>One exact spot.</b><span>Every rational number has one spot on the number line. −¾ is between 0 and −1.</span></div>
+    <div class="jrow"><b>How to find it.</b><span>Find the two integers. Cut the space into equal parts. The bottom number tells how many. Then count.</span></div>
     <div class="jrow"><b>Opposites.</b><span>1½ and −1½ are the same distance from 0, on different sides. So are −0.5 and ½.</span></div>
-    <div class="jrow"><b>Same spot, new clothes.</b><span>−¾ and −0.75 are equivalent. They are one point, written two ways.</span></div>
-    <div class="jrow"><b>Kwame's trap.</b><span>The 4 in −¾ is not a place to stand. It means quarters.</span></div>
+    <div class="jrow"><b>Equivalent numbers.</b><span>−¾ and −0.75 are the same number. They are at one spot. They are just written two ways.</span></div>
+    <div class="jrow"><b>Kwame's mistake.</b><span>The 4 in −¾ is not a place to stand. It means 4 equal parts make one whole.</span></div>
   </div>
-  <div class="caption">"The denominator cuts the gap. It is NOT a floor tile." — Kwame</div>`
+  <div class="caption">Kwame says: "The bottom number cuts the space. It is NOT a floor tile."</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -1007,19 +1010,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "The first entry is a loss of −¾ of a gold bar. Mark −¾. → -0.75 | The next entry is −1.25. Mark it. → -1.25"
+      "The first number is a loss of ¾ of a gold bar. Mark −¾. → -0.75 | The next number is −1.25. Mark it. → -1.25"
     ],
     [
       "Gate 2",
-      "Anya found a gain of 1½ bars. Mark its matching loss: the opposite of 1½. → -1.5 | Which pair of ledger entries are opposites? → −0.5 and ½ (traps: −0.5 and −½ — Those are the SAME number written two ways. Opposites sit on different sides of 0.; ¼ and 4 — 4 is much farther from 0 than ¼. Opposites are the same distance from 0.; −¾ and −¼ — Both are left of 0. Opposites sit on different sides of 0.)"
+      "Anya holds a win of 1½ bars. Where must Bao stand? Mark the opposite of 1½. → -1.5 | Which two numbers are opposites? → −0.5 and ½ (traps: −0.5 and −½ — Those are the SAME number, written two ways. Opposites are on different sides of 0.; ¼ and 4 — 4 is much farther from 0 than ¼. Opposites are the same distance from 0.; −¾ and −¼ — Both are left of 0. Opposites are on different sides of 0.)"
     ],
     [
       "Gate 3",
-      "Which entry lands on the same spot as −0.75? → −¾ (traps: −0.34 — You read the digits 3 and 4 as a decimal. ¾ = 3 ÷ 4 = 0.75.; −4/3 — That's flipped. −4/3 is past −1, so it is farther left than −0.75.; 0.75 — The minus sign is missing. 0.75 is the OPPOSITE of −0.75.) | A smudged entry says −2⅓. Between which two integers is it? → −3 and −2 (traps: −2 and −1 — −2⅓ is past −2, farther from 0. It is not between −2 and −1.; 2 and 3 — The minus sign puts it left of 0, between two negative integers.; −4 and −3 — −2⅓ is only a little past −2. It has not reached −3.)"
+      "Which number is at the same spot as −0.75? → −¾ (traps: −0.34 — You used the digits 3 and 4 as a decimal. A fraction means divide: 3 ÷ 4.; −4/3 — The top and bottom are switched. −4/3 is to the left of −1. Is −0.75?; 0.75 — The minus sign is missing. 0.75 is the OPPOSITE of −0.75.) | One number is hard to read. It says −2⅓. Which two integers is it between? → −3 and −2 (traps: −2 and −1 — −2⅓ is farther from 0 than −2. So go to the left of −2.; 2 and 3 — Look at the minus sign. The number is to the left of 0.; −4 and −3 — −2⅓ is only a little past −2. It does not reach −3.)"
     ],
     [
       "Boss",
-      "Lock 1 · Grimble's last entry is a loss of −1¾ bars. Mark it. → -1.75 | Lock 2 · Grimble says −¾ belongs right next to −4 \"because of the 4.\" Is he right? → No, −¾ is between −1 and 0 (traps: Yes, the 4 tells where it goes — That's Kwame's trap. The 4 tells how many equal parts make a whole.; No, it goes at −3 — −3 is three whole steps from 0. −¾ is less than one step.) | Lock 3 · Grimble's fourth entry is a gain of ½ bar. Mark it. → 0.5"
+      "Lock 1 · Grimble's last page shows a loss of 1¾ bars. Mark −1¾. → -1.75 | Lock 2 · Grimble says −¾ is at −4 \"because of the 4.\" Is he right? → No. −¾ is between −1 and 0. (traps: Yes. The 4 tells where it goes. — That is Kwame's mistake. The 4 tells how many equal parts make one whole.; No. It is at −3. — −3 is three whole steps from 0. But ¾ is less than one whole step.) | Lock 3 · The stuck pages open. Here is a number Grimble hid! It is a win of ½ bar. Mark it. → 0.5"
     ]
   ]
 };
@@ -1103,19 +1106,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

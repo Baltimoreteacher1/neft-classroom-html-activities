@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Screamline Park Lesson 8-4 — The Height Rule Hall | Interactive Graphic Novel | Write and Represent Inequalities</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 8-4 (Screamline Park): how to turn "at least", "no more than", "more than" and "less than" rules into inequalities, test values, and show them on a number line. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 8-4 (Screamline Park): how to turn a rule in words into an inequality and test which numbers fit. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#273b63 0%,#152036 55%,#0b1220 100%)}
 .balloon .who{color:#A3480F}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#ffffff}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -391,7 +391,7 @@ const BADGES = [
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Sign Reader — Strict vs Inclusive"
+    "label": "Sign Reader — Does the Number Count?"
   },
   {
     "id": "boss",
@@ -407,8 +407,8 @@ const GATE_SPECS = [
     "icon": "#sig-pow",
     "prompt": "Turn each ride sign into an inequality.",
     "hints": [
-      "Conceptual: \"at least\" means that number or more, so it includes the number: ≥. \"No more than\" means that number or less, so it also includes it: ≤.",
-      "Procedural: put the letter first. Ask: can the rider be bigger or smaller than the number? Does the number itself count?"
+      "Think: \"at least\" means that number or more. \"No more than\" means that number or less.",
+      "Try: put the letter first. Can it be bigger or smaller than the number? Does the number itself count?"
     ],
     "worked": {
       "steps": [
@@ -430,7 +430,7 @@ const GATE_SPECS = [
           },
           {
             "t": "h ≤ 48",
-            "fb": "Wrong direction. ≤ means 48 or less, which is \"at most.\" Taller riders can ride."
+            "fb": "Wrong direction. ≤ means 48 or less. Here, taller riders can ride."
           },
           {
             "t": "h ≥ 48",
@@ -465,16 +465,16 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "h ≥ 48 and r ≤ 6. DING! Hana takes the lead. Gus buzzes in late with \"h is for head.\""
+    "pass": "h ≥ 48 and r ≤ 6. DING! Hana gets the first point. Gus shouts, \"H is for head!\" No point for Gus."
   },
   {
     "id": "g2",
     "title": "Round 2 · Test the Riders",
     "icon": "#sig-tile",
-    "prompt": "Put each value into the rule. If the statement is true, the value is a solution.",
+    "prompt": "Put each number into the rule. If the rule is true, the number is a solution.",
     "hints": [
-      "Conceptual: an inequality has many solutions. Any value that makes it true is one of them.",
-      "Procedural: replace the letter with the value. Read the statement out loud, like \"52 ≥ 48.\" Is it true?"
+      "Think: an inequality has many solutions. Any number that makes it true is one of them.",
+      "Try: put the number in place of the letter. Read it out loud, like \"60 ≥ 48.\" Is it true?"
     ],
     "worked": {
       "steps": [
@@ -533,21 +533,21 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "48 and 52 can ride, and the 12-pound bag stays behind. Bandit tries to sneak it on anyway."
+    "pass": "48 and 52 can ride. The 12-pound bag stays behind. DING! This point goes to Gus. Now the game is tied!"
   },
   {
     "id": "g3",
     "title": "Round 3 · Read the Signs",
     "icon": "#sig-graph",
-    "prompt": "Tell the rules apart: does the boundary number count or not?",
+    "prompt": "Does the boundary number count or not? Read each rule and decide.",
     "hints": [
-      "Conceptual: \"more than\" (>) and \"less than\" (\u003c) leave out the boundary number. \"At least\" (≥) and \"no more than\" (≤) include it.",
-      "Procedural: test the boundary number itself. If it makes the rule true, use ≥ or ≤. If it makes the rule false, use > or \u003c."
+      "Think: \"more than 5\" does not include 5. \"At least 5\" does include 5.",
+      "Try: test the boundary number. Does it fit the words? If yes, the symbol needs a line under it."
     ],
     "worked": {
       "steps": [
         "Practice rule: \"Fewer than 12 people per boat.\" Let p be the people.",
-        "Can 12 people ride? No — \"fewer than 12\" means 12 does not count.",
+        "Can 12 people ride? No. \"Fewer than 12\" means 12 does not count.",
         "So the rule is p \u003c 12."
       ],
       "q": "For \"more than 5 tickets\" with t, does 5 count?",
@@ -601,20 +601,20 @@ const GATE_SPECS = [
             "fb": "45 \u003c 42 is false. 45 is too tall for this ride."
           }
         ],
-        "fbMiss": "Check every height that is strictly less than 42.",
+        "fbMiss": "You missed one. Find every height that is less than 42.",
         "fbExtra": "Careful: 42 is NOT less than 42."
       }
     ],
-    "pass": "Two new signs hang at the rides. Gus reads one out loud. Correctly. The crowd gasps."
+    "pass": "Gus reads a whole sign out loud, and he gets it right! Hana gets it right too. It's still a tie. Mr. Krank looks at his cards."
   },
   {
     "id": "boss",
     "title": "Final Question · Krank's Last Rule",
     "icon": "#sig-table",
-    "prompt": "Three parts. Write the rule, test a rider, and match a real-world constraint.",
+    "prompt": "Hana and Gus are one team now. Write a rule, test a rider, and match a story to a rule.",
     "hints": [
-      "Conceptual: \"more than\" and \"less than\" do not include the number (> and \u003c). \"At least\" and \"no more than\" do (≥ and ≤).",
-      "Procedural: write the rule with the letter first, then test any value by substituting it for the variable."
+      "Think: does the boundary number count? If it counts, the symbol has a line under it.",
+      "Try: write the rule with the letter first. Then substitute a number for the letter and see if it is true."
     ],
     "worked": {
       "steps": [
@@ -653,47 +653,47 @@ const GATE_SPECS = [
         "q": "Part 2 · The Mega Drop rule is \u003cb>h ≥ 52\u003c/b>. Gus is \u003cb>47\u003c/b> inches tall. Can he ride?",
         "options": [
           {
-            "t": "Yes — 47 is close to 52",
-            "fb": "Close doesn't count. 47 ≥ 52 is false."
+            "t": "Yes, because 47 is close to 52",
+            "fb": "Close is not enough. 47 ≥ 52 is false."
           },
           {
-            "t": "Yes — ≥ means 52 or less",
+            "t": "Yes, because ≥ means 52 or less",
             "fb": "Wrong direction. ≥ means 52 or MORE."
           },
           {
-            "t": "Yes — the mascot head makes him taller",
+            "t": "Yes, because the mascot head makes him taller",
             "fb": "Nice try, Gus. Measure the rider, not the head: 47 ≥ 52 is false."
           },
           {
-            "t": "No — 47 ≥ 52 is false",
+            "t": "No, because 47 ≥ 52 is false",
             "ok": true
           }
         ]
       },
       {
         "type": "choice",
-        "q": "Part 3 · Which situation fits the rule \u003cb>t > 20\u003c/b>?",
+        "q": "Part 3 · Which situation fits the rule \u003cb>p > 15\u003c/b>?",
         "options": [
           {
-            "t": "You need at least 20 tickets for a big prize.",
-            "fb": "\"At least 20\" includes 20, which is t ≥ 20."
+            "t": "You need at least 15 points for a hat.",
+            "fb": "\"At least 15\" includes 15, which is p ≥ 15."
           },
           {
-            "t": "You need more than 20 tickets for a big prize.",
+            "t": "You need more than 15 points for a hat.",
             "ok": true
           },
           {
-            "t": "You can spend no more than 20 tickets here.",
-            "fb": "\"No more than 20\" means 20 or less, which is t ≤ 20."
+            "t": "You can score no more than 15 points.",
+            "fb": "\"No more than 15\" means 15 or less, which is p ≤ 15."
           },
           {
-            "t": "You have fewer than 20 tickets left.",
-            "fb": "\"Fewer than 20\" is t \u003c 20, the opposite direction."
+            "t": "You have fewer than 15 points.",
+            "fb": "\"Fewer than 15\" is p \u003c 15, the opposite direction."
           }
         ]
       }
     ],
-    "pass": "t > 20, \"no\" for Gus, and matching \"more than 20\" to t > 20. The board lights up. Hana and Gus win as a team."
+    "pass": "t > 20 is right. Then Gus takes a big breath. \"No, I can't ride. 47 is less than 52.\" DING! His true answer wins the game."
   }
 ];
 
@@ -809,7 +809,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/screamline-park-l8-4 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/screamline-park-l8-4-the-height-rule-hall.webp?v=0a996e3a46","w":2610,"h":1742,"f":{"cover":[0,0,544,762,"On a bright game show stage, Hana raises a fist at her podium and Gus waves his fuzzy arms at his, while Mr. Krank stands between them with a microphone and clipboard.",[]],"p1-hall":[0,762,870,490,"Mr. Krank hosts a game show on an outdoor stage with a microphone, Hana and Gus stand at their podiums, and Bandit the raccoon eats funnel cake up on the lighting rig.",[]],"p2-gus":[544,0,490,653,"Gus stands on his tiptoes beside a striped ride measuring post, stretching as tall as he can, with a roller coaster behind him.",[]],"p3-sign":[1034,0,653,653,"Hana points firmly at a big blank sign on a post at the entrance to a roller coaster line.",[]],"p4-board":[870,762,870,490,"Mr. Krank holds a microphone beside a huge blank game show board while Hana and Gus wait at their podiums, ready to buzz.",[]],"p5-bandit":[1687,0,653,653,"Bandit the raccoon sits on top of a striped ride measuring post with his legs dangling, holding funnel cake and looking like a know-it-all.",[]],"p6-rafi":[1740,762,870,490,"Rafi stands on a short ladder and paints a long straight line across a big blank sign board at a ride entrance.",[]],"p7-win":[0,1252,870,490,"Confetti falls as Hana and Gus lift a gold trophy together, Mr. Krank claps stiffly, and Bandit the raccoon sits on top of the trophy with funnel cake.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/screamline-park-l8-4-the-height-rule-hall.webp?v=0a996e3a46","w":2610,"h":1742,"f":{"cover":[0,0,544,762,"On a bright game show stage, Hana raises a fist at her podium and Gus waves his fuzzy arms at his, while Mr. Krank stands between them with a microphone and clipboard.",[]],"p1-hall":[0,762,870,490,"Mr. Krank hosts a game show on an outdoor stage with a microphone, Hana and Gus stand at their podiums, and Bandit the raccoon eats funnel cake up on the lighting rig.",[[62,6,12,13],[26,43,6,15],[47,36,6,15],[67,32,13,26]]],"p2-gus":[544,0,490,653,"Gus stands on his tiptoes beside a striped ride measuring post, stretching as tall as he can, with a roller coaster behind him.",[[30,29,29,33]]],"p3-sign":[1034,0,653,653,"Hana points firmly at a big blank sign on a post at the entrance to a roller coaster line.",[[61,26,19,20]]],"p4-board":[870,762,870,490,"Mr. Krank holds a microphone beside a huge blank game show board while Hana and Gus wait at their podiums, ready to buzz.",[[11,24,9,22],[63,33,11,18],[78,23,14,32]]],"p5-bandit":[1687,0,653,653,"Bandit the raccoon sits on top of a striped ride measuring post with his legs dangling, holding funnel cake and looking like a know-it-all.",[[30,8,32,28]]],"p6-rafi":[1740,762,870,490,"Rafi stands on a short ladder and paints a long straight line across a big blank sign board at a ride entrance.",[[60,21,12,22]]],"p7-win":[0,1252,870,490,"Confetti falls as Hana and Gus lift a gold trophy together, Mr. Krank claps stiffly, and Bandit the raccoon sits on top of the trophy with funnel cake.",[[42,0,16,27],[18,43,17,26],[59,27,23,47],[83,34,12,24]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -826,11 +826,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">HEIGHT RULE <em>HALL</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 8-4 — writing inequalities. Every ride at Screamline Park has a rule sign. Mr. Krank loves rules so much that he made a game show about them: The Height Rule Hall. Tonight Hana faces Gus, who has never read a ride sign in his life.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 8-4: writing inequalities. Every ride at the park has a rule sign. Mr. Krank loves rules, so he made a game show about them. Tonight Hana plays against Gus. Gus never reads signs.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-hall")}
-      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">MR. KRANK</span>Welcome to the Height Rule Hall! Break a rule, lose the game.</div>
-      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>Rules. Love them. Never follow them.</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">MR. KRANK</span>The winner gets the gold trophy. The loser scrapes old gum off every ride seat. All summer!</div>
+      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>That is a lot of gum. I put it there.</div>
       </div>
   </div>`
   },
@@ -839,13 +839,13 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-gus")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>The Screamer says "at least 48 inches." I'm 47. Close enough!</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>The Screamer says "at least 48 inches." I'm 47. But this head makes me tall! I'm riding!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-sign")}
-      <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">HANA</span>"At least 48" means 48 or MORE. 47 is not in.</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:62%;top:35%">AT LEAST 48 INCHES</div>
+      <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">HANA</span>"At least 48" means 48 or MORE. You are 47. The head doesn't count!</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:62%;top:35%">AT LEAST 48 INCHES</div>
       </div>
-    <div class="caption">An <b>inequality</b> compares two sides with <, >, ≤ or ≥. "At least" means ≥, so the number itself counts. "No more than" means ≤.</div>
+    <div class="caption">An <b>inequality</b> compares two sides with <, >, ≤ or ≥. "At least" means that number or more. "No more than" means that number or less. The number itself counts.</div>
   </div>`
   },
   {
@@ -854,9 +854,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p4-board")}
-      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">MR. KRANK</span>Round one. Turn the sign into math. Let h be the rider's height.</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:31%;top:24%">AT LEAST 48</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">MR. KRANK</span>Round one. Turn the sign into math. The letter h is the rider's height.</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:31%;top:24%">AT LEAST 48</div>
       </div>
+    <div class="caption">The symbol ≥ means greater than or equal to. The symbol ≤ means less than or equal to. The line under it means the number itself counts.</div>
   </div>`
   },
   {
@@ -865,12 +866,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p5-bandit")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BANDIT</span>Put each height in the rule. True? You ride. False? You watch me eat.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BANDIT</span>Put each height in the rule. True? You ride. False? You stay and watch me eat.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-sign")}
       <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">HANA</span>And 48 counts! "At least" includes the number on the sign.</div>
       </div>
-    <div class="caption">Every value that makes an inequality true is a solution. All of them together make the <b>solution set</b>.</div>
+    <div class="caption">A number that makes an inequality true is a solution. All the solutions together are the <b>solution set</b>.</div>
   </div>`
   },
   {
@@ -879,7 +880,7 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-rafi")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>"More than" and "less than" leave the boundary number out. "At least" and "no more than" keep it in.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">RAFI</span>The number in a rule is the <b>boundary</b>. "More than" leaves it out. "At least" keeps it in.</div>
       </div>
   </div>`
   },
@@ -889,9 +890,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p4-board")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>Final question! Three parts. Miss one, and the trophy goes to the raccoon.</div>
-      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">GUS</span>Wait. Can I wear the trophy as a hat?</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>A tie? Then you are one team now. Miss one, and you BOTH scrape gum.</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">GUS</span>Uh-oh. One question is about ME.</div>
       </div>
+    <div class="caption">Can Gus ride the Mega Drop? He really wants to say yes. But a wrong answer means gum all summer.</div>
   </div>`
   },
   {
@@ -899,24 +901,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p7-win")}
-      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">GUS</span>I didn't ride the Screamer. But I won a trophy!</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">GUS</span>I can't ride the Screamer yet. But I need just 1 more inch!</div>
       <div class="sfx" style="top:6px;left:6px">TA-DAAA!</div>
       </div>
-    <div class="caption">"At least" means ≥ and "no more than" means ≤: the boundary number counts. "More than" means > and "less than" means <: the boundary number does not count.</div>
+    <div class="caption">"At least" is ≥ and "no more than" is ≤. The number counts. "More than" is > and "less than" is <. The number does not count. And the gum? Mr. Krank scrapes it.</div>
   </div>`
   },
   {
     "ch": "End Matter · The Intern Handbook",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">THE <em>INTERN HANDBOOK</em></h2>
-  <div class="journal"><h4>Lesson 8-4 — what the Height Rule Hall taught us</h4>
+  <div class="journal"><h4>Lesson 8-4: what the Height Rule Hall taught us</h4>
     <div class="jrow"><b>Inequality.</b><span>A math sentence that compares with <, >, ≤ or ≥. It has many solutions, not just one.</span></div>
-    <div class="jrow"><b>At least / no more than.</b><span>"At least 48" is h ≥ 48. "No more than 6" is r ≤ 6. The boundary number counts.</span></div>
+    <div class="jrow"><b>At least / no more than.</b><span>"At least 48" is h ≥ 48. "No more than 6" is r ≤ 6. The boundary number counts, so the symbol has a line under it.</span></div>
     <div class="jrow"><b>More than / less than.</b><span>"More than 20" is t > 20. "Under 42" is h < 42. The boundary number does not count.</span></div>
     <div class="jrow"><b>Test a value.</b><span>Substitute it. 52 ≥ 48 is true, so 52 can ride. 47 ≥ 48 is false, so 47 waits.</span></div>
-    <div class="jrow"><b>Gus's trap.</b><span>Flipping the sign or forgetting whether the boundary number counts. Read the words, then test the boundary.</span></div>
+    <div class="jrow"><b>Gus's mistake.</b><span>Gus wanted to ride at 47 inches. But 47 ≥ 48 is false. Read the words. Then test the number.</span></div>
   </div>
-  <div class="caption">"No more than one funnel cake per raccoon. I read that as 'at least.'" — Bandit</div>`
+  <div class="caption">"The sign says no more than 1 funnel cake per raccoon. I read it as 'at least.'" — Bandit</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -926,7 +928,7 @@ const PAGES = [
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Lesson 8-4: The Height Rule Hall</b> and proved mastery: writing inequalities for real rules and showing them on a number line.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Lesson 8-4: The Height Rule Hall</b> and proved mastery: writing inequalities for real rules and testing numbers.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
@@ -946,7 +948,7 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "The Screamer: \"Riders must be at least 48 inches tall.\" Which inequality fits the height h? → h ≥ 48 (traps: h > 48 — That leaves out 48. A rider who is exactly 48 inches CAN ride, so use ≥.; h ≤ 48 — Wrong direction. ≤ means 48 or less, which is \"at most.\" Taller riders can ride.; h < 48 — That is the riders who CAN'T ride. It also leaves out 48.) | The Spin Cups: \"No more than 6 riders per cup.\" Which inequality fits the number of riders r? → r ≤ 6 (traps: r < 6 — That leaves out 6. Six riders is allowed, so use ≤.; r ≥ 6 — Wrong direction. ≥ means 6 or more. \"No more than\" means 6 or fewer.; r > 6 — That is too many riders. It is the wrong direction and leaves out 6.)"
+      "The Screamer: \"Riders must be at least 48 inches tall.\" Which inequality fits the height h? → h ≥ 48 (traps: h > 48 — That leaves out 48. A rider who is exactly 48 inches CAN ride, so use ≥.; h ≤ 48 — Wrong direction. ≤ means 48 or less. Here, taller riders can ride.; h < 48 — That is the riders who CAN'T ride. It also leaves out 48.) | The Spin Cups: \"No more than 6 riders per cup.\" Which inequality fits the number of riders r? → r ≤ 6 (traps: r < 6 — That leaves out 6. Six riders is allowed, so use ≤.; r ≥ 6 — Wrong direction. ≥ means 6 or more. \"No more than\" means 6 or fewer.; r > 6 — That is too many riders. It is the wrong direction and leaves out 6.)"
     ],
     [
       "Gate 2",
@@ -958,7 +960,7 @@ const TEACHER = {
     ],
     [
       "Boss",
-      "Part 1 · Hana's prize booth: \"You need more than 20 tickets for a big prize.\" Which rule fits the tickets t? → t > 20 (traps: t ≥ 20 — That includes 20. \"More than 20\" means 20 is NOT enough, so use >.; t < 20 — Wrong direction. < means fewer than 20 tickets.; t ≤ 20 — Wrong direction, and it includes 20. You need MORE than 20.) | Part 2 · The Mega Drop rule is h ≥ 52. Gus is 47 inches tall. Can he ride? → No — 47 ≥ 52 is false (traps: Yes — 47 is close to 52 — Close doesn't count. 47 ≥ 52 is false.; Yes — ≥ means 52 or less — Wrong direction. ≥ means 52 or MORE.; Yes — the mascot head makes him taller — Nice try, Gus. Measure the rider, not the head: 47 ≥ 52 is false.) | Part 3 · Which situation fits the rule t > 20? → You need more than 20 tickets for a big prize. (traps: You need at least 20 tickets for a big prize. — \"At least 20\" includes 20, which is t ≥ 20.; You can spend no more than 20 tickets here. — \"No more than 20\" means 20 or less, which is t ≤ 20.; You have fewer than 20 tickets left. — \"Fewer than 20\" is t < 20, the opposite direction.)"
+      "Part 1 · Hana's prize booth: \"You need more than 20 tickets for a big prize.\" Which rule fits the tickets t? → t > 20 (traps: t ≥ 20 — That includes 20. \"More than 20\" means 20 is NOT enough, so use >.; t < 20 — Wrong direction. < means fewer than 20 tickets.; t ≤ 20 — Wrong direction, and it includes 20. You need MORE than 20.) | Part 2 · The Mega Drop rule is h ≥ 52. Gus is 47 inches tall. Can he ride? → No, because 47 ≥ 52 is false (traps: Yes, because 47 is close to 52 — Close is not enough. 47 ≥ 52 is false.; Yes, because ≥ means 52 or less — Wrong direction. ≥ means 52 or MORE.; Yes, because the mascot head makes him taller — Nice try, Gus. Measure the rider, not the head: 47 ≥ 52 is false.) | Part 3 · Which situation fits the rule p > 15? → You need more than 15 points for a hat. (traps: You need at least 15 points for a hat. — \"At least 15\" includes 15, which is p ≥ 15.; You can score no more than 15 points. — \"No more than 15\" means 15 or less, which is p ≤ 15.; You have fewer than 15 points. — \"Fewer than 15\" is p < 15, the opposite direction.)"
     ]
   ]
 };
@@ -1042,19 +1044,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

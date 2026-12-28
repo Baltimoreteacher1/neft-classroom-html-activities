@@ -86,7 +86,10 @@ export const docx = async (text = "hello") => {
   const date = new Date(2026, 0, 1);
   const z = new JSZip();
   z.file("[Content_Types].xml", "<Types/>", { date });
-  z.file("word/document.xml", `<w:document><w:t>${text}</w:t></w:document>`, { date });
+  z.file("word/document.xml", `<w:document><w:t>${text}</w:t></w:document>`, {
+    date,
+    createFolders: false,
+  });
   return z.generateAsync({ type: "uint8array" });
 };
 export const deps = async (extra = {}) => ({

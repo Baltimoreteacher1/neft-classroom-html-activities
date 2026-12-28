@@ -13,7 +13,8 @@
 //   options?: [{ text, es?, why }]         choice items: the distractors (the key is added and shuffled in)
 //   check: { kind, ... } | [{...}]         what an independent checker recomputes (see the test's evaluator)
 //   hint, explanation, steps: string[]     steps never state the answer before the last one
-//   model?: { graphic, config, shows }     from models.js
+//   model?: { graphic, config, shows }     from models.js; `picture` (optional) adds the visual-lab.js model the
+//                                          practice page draws (it cannot draw graphic/config alone)
 //   bare?: string                          the bare expression (item.expr)
 //   meta?: {}                              extra facts for the checker
 // }
@@ -160,7 +161,7 @@ export function finish(draft, ctx) {
     kind: KIND[form],
     choices: null,
     unit: draft.unit || "",
-    model: draft.model ? { graphic: draft.model.graphic, config: draft.model.config } : null,
+    model: draft.model ? { graphic: draft.model.graphic, config: draft.model.config, ...draft.model.picture } : null,
     generator: ctx.skill.generator,
     level: ctx.level,
     type: ctx.type,

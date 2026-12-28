@@ -23,3 +23,18 @@ Cloudflare Pages refuses a deployment over 20,000 files. `lessons/<id>/downloads
 4. After any edit to a lesson download: re-run the upload, commit the manifest.
 
 Rollback: delete the manifest and ship — the files return to `dist/`.
+
+## Site media (pictures, audio, video, downloads)
+
+The deploy build (`CF_PAGES`, or `R2_MEDIA=1`) also leaves out media anywhere in `dist/` whose bytes are already in
+the bucket. `functions/_lib/r2-media.js` holds the one rule for what may move (icons, share images, fonts and root
+files stay static) and the fallback that serves it when no static file answers. Local builds keep the media.
+
+A new or changed file stays in `dist/` until uploaded, so nothing breaks if you skip this. To move new files:
+
+    npm run build && node tools/upload-downloads-to-r2.mjs --media
+
+Commit `data/r2-offload-manifest.json`. A new folder with its own `[[path]].js` Function must call `withR2Media`.
+
+An edited file is held in `dist/` for 14 days after upload (`holdUntil` in the manifest): Pages can keep serving the
+previous static copy of a removed file for up to a week, so the current one must be published until that has passed.

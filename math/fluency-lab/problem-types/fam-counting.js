@@ -29,8 +29,10 @@ const OBJECTS = [
   ["seeds", "semillas", "f"],
   ["stars", "estrellas", "f"],
 ];
-const objectFor = (rng) => {
-  const [en, es, gender] = pick(rng, OBJECTS);
+// Items that show a picture draw circles, so they name only what a circle can honestly stand for.
+const PICTURED = OBJECTS.filter(([en]) => en === "counters" || en === "dots");
+const objectFor = (rng, list = OBJECTS) => {
+  const [en, es, gender] = pick(rng, list);
   return {
     en,
     es,
@@ -39,6 +41,17 @@ const objectFor = (rng) => {
     hiddenAdjective: gender === "f" ? "escondidas" : "escondidos",
   };
 };
+
+// The practice page does not draw `array` graphics, so a counting picture also carries a dot pattern it does draw.
+// The screen-reader label names each dot so the learner can count by ear without being told the total.
+function dotRows(n) {
+  const top = n > 5 ? 35 : 50;
+  const dots = Array.from({ length: n }, (_, i) => [10 + 20 * (i % 5), top + 30 * Math.floor(i / 5)]);
+  return {
+    ...array(1, n, "One object in each space"),
+    picture: { type: "dotpattern", dots, pattern: Array(n).fill("dot").join(", "), caption: "Dots · Puntos" },
+  };
+}
 
 function drawSequence(rng, spec, level) {
   const steps = spec.steps;
@@ -63,14 +76,16 @@ function compute({ rng, level, spec }) {
   }
   if (spec.mode === "quantity") {
     const n = int(rng, 1, spec.max);
-    const object = objectFor(rng);
+    const object = objectFor(rng, PICTURED);
+    const one = object.en.slice(0, -1);
     return {
       q: bi(`How many ${object.en} are shown?`, `${object.howMany} ${object.es} se muestran?`),
       form: "int",
       answer: Q(n),
       check: [{ kind: "expr", expr: countExpr(n), role: "answer" }],
       wrong: uniqueWrongs(n),
-      steps: [`Look at each ${object.en} once.`, "Keep a count as you move from one to the next.", `There are ${n} ${object.en}.`],
+      steps: [`Look at each ${one} once.`, "Keep a count as you move from one to the next.", n === 1 ? `There is 1 ${one}.` : `There are ${n} ${object.en}.`],
+      model: dotRows(n),
     };
   }
   const { start, step, afterThree } = drawSequence(rng, spec, level);
@@ -138,15 +153,16 @@ function visualModel({ rng, level, spec }) {
   }
   if (spec.mode === "quantity") {
     const n = int(rng, 1, spec.max);
-    const object = objectFor(rng);
+    const object = objectFor(rng, PICTURED);
+    const one = object.en.slice(0, -1);
     return {
-      q: bi(`The array shows a group of ${object.en}. How many are there?`, `El arreglo muestra un grupo de ${object.es}. ${object.howMany} hay?`),
+      q: bi(`The picture shows a group of ${object.en}. How many are there?`, `El dibujo muestra un grupo de ${object.es}. ${object.howMany} hay?`),
       form: "int",
       answer: Q(n),
       check: [{ kind: "expr", expr: countExpr(n), role: "answer" }],
       wrong: uniqueWrongs(n),
-      steps: [`Count the ${object.en} in the row.`, "Check that each space has one object.", `The group has ${n} ${object.en}.`],
-      model: array(1, n, "One object in each space"),
+      steps: [`Count each ${one} in the picture once.`, "Keep a count as you move from one to the next.", n === 1 ? `The group has 1 ${one}.` : `The group has ${n} ${object.en}.`],
+      model: dotRows(n),
     };
   }
   const { start, step, next } = drawSequence(rng, spec, level);

@@ -467,6 +467,8 @@ try {
       await page.setViewportSize({ width, height });
       await page.goto(`${origin}/curriculum/learning-labs/${slug}/#${tab}`);
       await page.reload();
+      // On a phone the level and save tools sit in one disclosure.
+      if (width <= 600) await page.locator(".lab-tools > summary").click();
       await page.locator("#level").waitFor();
       assert.ok(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),

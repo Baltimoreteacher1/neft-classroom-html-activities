@@ -87,7 +87,15 @@
     const total = data.sections.reduce((a, /** @type {any} */ s) => a + s.items.length, 0);
     store.today = {
       date: t,
-      items: Core.plan(store, catalog, t, seeded(`boost|${t}`), total, opened),
+      items: Core.plan(
+        store,
+        catalog,
+        t,
+        seeded(`boost|${t}`),
+        total,
+        opened,
+        W.NTTaughtBy?.(W.__NT_PACING_DAYS || [], t),
+      ),
     };
     save(store);
   }

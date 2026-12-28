@@ -5,6 +5,7 @@ import { artSrc } from "../book/render.js";
 import { BASE, html, icon, raw } from "../util.js";
 import { flagArtSrc, FLAG_ART_FOR } from "./art.js";
 import { docHTML } from "./docs.js";
+import { guideHTML } from "../games/mission-guide.js";
 import {
   GAMES,
   activeSteps,
@@ -372,6 +373,7 @@ export function stepHTML(I, game, chapter, step, ss, ui, can) {
       ${sayBtn(I, step.prompt, I.S("Hear the question", "Escuchar la pregunta"))}
       ${docsFirst.length ? html`<a class="btn small ghost lg-to-docs" href="#lgEvidence">${icon("search")} ${I.T("Go to the evidence", "Ir a la evidencia")}</a>` : ""}
     </div>
+    ${!ss.ok ? guideHTML(I, { skill: step.domain || (step.type === "write" ? (step.say ? "Speaking" : "Writing") : "Reading"), game: game.id, open: !!ss.strategyOpen, choice: ss.strategyChoice ?? null, attr: "data-lg-strategy" }) : ""}
     ${step.type === "choose" ? chooseHTML(I, step, ss, ui, key) : step.type === "sort" ? sortHTML(I, step, ss, ui, key) : writeHTML(I, step, ss, ui, key, can)}
     ${feedbackHTML(I, step, ss)}
     ${

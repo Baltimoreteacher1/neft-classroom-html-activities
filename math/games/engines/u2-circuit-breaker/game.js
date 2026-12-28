@@ -15,6 +15,8 @@
 // Rendering lives in render.js; this file owns state, controls and judging.
 
 import { define, EduWonderEngine } from "../core/engine.js";
+import { playStage } from "../core/stage3d.js";
+import { createArena } from "./arena.js";
 import { staticLayer } from "../core/draw.js";
 import { ParticlePool } from "../core/particles.js";
 import { SpringBank } from "../core/spring.js";
@@ -65,6 +67,8 @@ class CircuitBreaker extends EduWonderEngine {
   };
 
   static strings = STRINGS;
+
+  static play3d = playStage(createArena, { fov: 28 });
 
   initWorld() {
     this.springs = new SpringBank(R.SPRINGS);
@@ -307,6 +311,7 @@ class CircuitBreaker extends EduWonderEngine {
       this.particles.emit(R.colX(R.DEC + v), R.ROW_B + 20, 14, 200, 0);
     }
     this.sync();
+    this.play?.emit("shift", v);
   }
 
   scaleBoth() {
@@ -324,6 +329,7 @@ class CircuitBreaker extends EduWonderEngine {
     this.setFeedback(text, true);
     this.say(text);
     this.sync(false);
+    this.play?.emit("scale");
   }
 
   divertChunk() {
@@ -358,6 +364,7 @@ class CircuitBreaker extends EduWonderEngine {
     this.setFeedback(text, true);
     this.say(text);
     this.sync(false);
+    this.play?.emit("divert");
   }
 
   refuse(key, tag, vars) {
@@ -367,6 +374,7 @@ class CircuitBreaker extends EduWonderEngine {
     this.setFeedback(text);
     this.shout(text);
     this.sync(false);
+    this.play?.emit("refuse", key);
   }
 
   /** Tier 2: break a rod (borrow) or bundle ten (carry) by hand. */
@@ -386,6 +394,7 @@ class CircuitBreaker extends EduWonderEngine {
       this.say(this.t("broke", { from: this.t(`placeArt${k}`), to: this.t(`placeArt${k + 1}`) }));
     }
     this.sync(false);
+    this.play?.emit("regroup");
   }
 
   wheelValues() {

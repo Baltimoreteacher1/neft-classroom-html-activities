@@ -7,7 +7,7 @@
 // a keyboard or screen-reader user can always leave a step, skip it, or return to the unit.
 import { announce, html, toHtml } from "../../util.js";
 import { LESSONS, bandOfGrade, sectionTitle, unitId as makeUnitId } from "../contract.js";
-import { crumbs, gradeName, lessonLabel, lessonTrail } from "../ui.js";
+import { gradeName, lessonLabel } from "../ui.js";
 import { loadDeps } from "./deps.js";
 import { GOALS, buildSteps } from "./steps.js";
 import { stopSpeech, tx, txS } from "./ui.js";
@@ -189,6 +189,8 @@ function attachMethods(S) {
     if (i < 0 || i >= S.steps.length) return;
     S.finished = false;
     S.idx = i;
+    const menu = S.root?.querySelector(".val-steps-menu");
+    if (menu) menu.open = false;
     paintStep(S, true);
   };
   S.next = () => {
@@ -248,7 +250,7 @@ function railHTML(S) {
       ></span>
     </div>
     <details class="val-steps-menu" ${S.menuOpen ? "open" : ""}>
-      <summary>${I.T("All steps", "Todos los pasos")}</summary>
+      <summary>${I.T("Jump to a step", "Ir a un paso")}</summary>
       <ol class="val-steps-list">
         ${steps.map(
           (s, i) =>
@@ -322,7 +324,7 @@ export function paintStep(S, focus = false) {
   host.innerHTML = toHtml(
     html`<section class="val-step" data-val-step="${step.id}" aria-labelledby="val-step-title">
       <h2 id="val-step-title" class="val-step-title" tabindex="-1">
-        ${S.I.T("Step", "Paso")} ${S.idx + 1} ${S.I.T("of", "de")} ${S.steps.length}: ${title}
+        ${title}
       </h2>
       <div data-val-kind="${step.kind}">
         ${kind ? kind.htmlOf(S, step) : html`<p>${S.I.T("This step is not available.", "Este paso no está disponible.")}</p>`}
@@ -425,16 +427,20 @@ export function shellHTML(S) {
   const { I, unit, letter, deps } = S;
   const g = S.grade;
   const key = S.key;
-  const trail = [...lessonTrail(I, g, key, S.lessonCount), [I.S(...sectionTitle(letter, key)), ""]];
   const goal = GOALS[letter];
-  return html`${crumbs(I, trail)}
+  return html`<nav class="val-return" aria-label="${I.S("Lesson navigation", "Navegación de la lección")}">
+      <a href="${deps.data.lessonHref(g, key)}">← ${I.T("Lesson overview", "Resumen de la lección")}</a>
+    </nav>
     <div class="val" data-val-lesson="${letter}" data-val-unit="${unit.id}">
       <header class="val-head">
         <p class="eyebrow">
           ${gradeName(I, g)} · ${lessonLabel(I, key)}: ${unit.title}
         </p>
         <h1 id="vaTitle" tabindex="-1">${lessonName(I, letter, key)}</h1>
-        <p class="val-goal"><strong>${I.T("Goal", "Meta")}:</strong> ${goal ? tx(I, goal) : ""}</p>
+        ${goal ? html`<details class="val-goal">
+          <summary>${I.T("Lesson goal", "Meta de la lección")}</summary>
+          <p>${tx(I, goal)}</p>
+        </details>` : ""}
         ${S.wasDone ? html`<p class="val-note">${I.T("You finished this section before. You can look back at any step or practice again.", "Ya terminaste esta sección. Puedes revisar cualquier paso o practicar otra vez.")}</p>` : ""}
         ${saveChipHTML(I, liveState)}
       </header>

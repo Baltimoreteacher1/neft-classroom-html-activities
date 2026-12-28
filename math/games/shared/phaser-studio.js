@@ -211,8 +211,14 @@
     window.addEventListener('keydown', event => {
       if (!event.target.closest || !(keyNames[event.key] || /^[1-4FWASDUC]$/i.test(event.key))) return;
       const isBody = event.target === document.body || event.target === document.documentElement;
-      const allowBodyKey = isBody && (event.key === 'Enter' || event.key === ' ');
-      if ((!allowBodyKey && event.target !== game.canvas) || adventure?.open) event.stopPropagation();
+      const confirms = event.key === 'Enter' || event.key === ' ';
+      // Using a button under the board must not switch typing off. Enter and Space
+      // still belong to that button, so they never reach the game twice. A button
+      // that redraws the deck drops focus to the page, hence digits from the body.
+      const allowBodyKey = isBody && (confirms || /^[0-9]$|^Backspace$/.test(event.key));
+      const allowDeckKey = !confirms && !!event.target.closest('.cabinet-controls');
+      const fromGame = event.target === game.canvas || allowBodyKey || allowDeckKey;
+      if (!fromGame || adventure?.open) event.stopPropagation();
     }, true);
     function ready() {
       const canvas = game.canvas;

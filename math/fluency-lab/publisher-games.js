@@ -78,6 +78,14 @@ function mount(container, name, gameId, grade, onEvidence, finish, makeRound, re
   const render = () => {
     container.innerHTML = shell(name, state.round + 1, total, task.prompt, renderBoard(task, state), task.hint);
     bindBoard(task, state, container);
+    // A solved round stays solved while the learner looks for another pair, so they can still move on.
+    if (state.roundSolved && !state.locked) {
+      const onward = document.createElement("button");
+      onward.type = "button"; onward.className = "outline-action"; onward.dataset.gmNext = "";
+      onward.textContent = state.round + 1 === total ? t("See results") : t("Next challenge");
+      onward.addEventListener("click", () => { state.locked = true; advance(); });
+      container.querySelector(".sig-actions").append(onward);
+    }
     container.querySelector("[data-hint]")?.addEventListener("click", () => { state.hinted = true; container.querySelector("[data-hint-copy]").hidden = false; });
     container.querySelector("[data-check]")?.addEventListener("click", () => {
       if (state.locked) return;
@@ -167,8 +175,8 @@ export function playNumberPuzzleStudio(container, { grade, finish, onEvidence = 
     const board = numberPuzzleBoard(grade, round);
     return { ...board, selected: [], worldId: grade <= 2 ? "tenframefactory" : grade <= 5 ? "arrayarchitect" : "equationfactory", prompt: t("Choose two number tiles and use {op} to make {target}.", { op: board.op, target: board.target }), hint: t("Look for a pair that composes the target. You may find more than one valid pair.") };
   }, (task, state) => `<p class="sig-instruction">${task.op === "−" ? t("Choose the larger tile first, then choose the amount to subtract.") : t("Select two different tiles. Use the same operation for both.")}</p><div class="gm-cards cols-4" role="group" aria-label="${t("Number tiles")}">${task.values.map((value, i) => `<button type="button" class="gm-card${state.selected?.includes(i) ? " pick" : ""}" data-choice="${i}" aria-pressed="${state.selected?.includes(i) || false}">${value}</button>`).join("")}</div><p class="sig-equation" aria-live="polite" data-puzzle-equation>${state.selected?.length === 2 ? `${task.values[state.selected[0]]} ${task.op} ${task.values[state.selected[1]]} = ?` : t("Choose two tiles")}</p>`, (task, state, host) => {
-    const chosen = [...host.querySelectorAll("[data-choice][aria-pressed=true]")].map((button) => Number(button.dataset.choice));
-    state.selected = chosen;
+    // Tap order, not board order: subtraction takes the second tile from the first.
+    const chosen = state.selected || [];
     if (chosen.length !== 2) return { ok: false, empty: true, message: t("Choose exactly two tiles before checking the puzzle.") };
     const [a, b] = chosen.map((i) => task.values[i]); const value = task.op === "+" ? a + b : task.op === "×" ? a * b : a - b;
     const key = (task.op === "−" ? chosen : chosen.slice().sort((x, y) => x - y)).join(":");

@@ -5,7 +5,12 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expandDynamicImports, importSpecifiers } from "./bundle-dist-modules.mjs";
+import {
+  entryFile,
+  expandDynamicImports,
+  importSpecifiers,
+  namedModules,
+} from "./bundle-dist-modules.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "bundle-dist-"));
 try {
@@ -45,6 +50,35 @@ try {
     ),
     ["./a.js", "./b.js", "./c.js", "./d.js", "./e.js"],
   );
+
+  // A page's own script is bundled whether it is linked relatively or from the site root. Missing the second
+  // form published every raw module beside its bundle (about 125 extra files) and put dist/ over budget.
+  const lab = "math/fluency-lab";
+  const page = join(process.cwd(), lab, "index.html");
+  const app = join(process.cwd(), lab, "shell/app.js");
+  assert.equal(entryFile("./shell/app.js", page, lab), app);
+  assert.equal(entryFile("/math/fluency-lab/shell/app.js", page, lab), app);
+  assert.equal(
+    entryFile("/assets/nt-web-vitals.js", page, lab),
+    null,
+    "shared scripts stay external",
+  );
+  assert.equal(entryFile("https://example.com/x.js", page, lab), null);
+
+  // An unbundled module ships only when something live names it (directly, or through another that is live).
+  const T = (file, text) => ({ file: join("/d", file), text });
+  const texts = [
+    T("page.html", 'src="./worker.js"'),
+    T("worker.js", 'importScripts("./helper.js")'),
+    T("helper.js", ""),
+    T("validate.js", 'import "./orphan.js"'),
+    T("orphan.js", ""),
+  ];
+  const loose = ["worker.js", "helper.js", "validate.js", "orphan.js"].map((f) => join("/d", f));
+  assert.deepEqual(namedModules(loose, texts).sort(), [
+    join("/d", "helper.js"),
+    join("/d", "worker.js"),
+  ]);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

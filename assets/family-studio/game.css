@@ -1,0 +1,334 @@
+/* Tonight's Game (game.mjs): one thing to do per screen, on a dark table with bright cards. Loaded on first play.
+   Unlayered on purpose: the page's own
+   element styles are unlayered and would win over a layer. Every color, size and radius is a family design token (assets/design/family/tokens.css). */
+.fg-game {
+  inline-size: 100vw;
+  max-inline-size: 100vw;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex-direction: column;
+  background: var(--fm-inverse);
+  color: var(--fm-text-inverse);
+  font-family: var(--fm-font-text);
+  font-size: var(--fm-fs-md);
+}
+.fg-game[open] { display: flex; }
+body.fg-open { overflow: hidden; }
+.fg-game p { margin: 0; }
+.fg-game :focus-visible { outline: 3px solid var(--fm-focus-inverse); outline-offset: 3px; }
+.fg-game h3.fg-title:is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important; }
+.fg-game .fg-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fg-game .fg-top-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--fm-space-3);
+  padding: var(--fm-space-2) var(--fm-space-3);
+}
+.fg-game .fg-bar { flex: 1; display: flex; gap: 6px; }
+.fg-game .fg-bar i { flex: 1; block-size: 8px; border-radius: 4px; background: rgb(255 255 255 / 0.25); }
+.fg-game .fg-bar .is-done { background: var(--fm-highlight); }
+.fg-game .fg-bar .is-now { background: linear-gradient(90deg, var(--fm-highlight) 50%, rgb(255 255 255 / 0.35) 50%); }
+.fg-game .fg-lang { display: flex; }
+
+.fg-game .fg-btn {
+  min-block-size: 52px;
+  padding: var(--fm-space-2) var(--fm-space-4);
+  border: 2px solid rgb(255 255 255 / 0.6);
+  border-radius: var(--fm-radius-md);
+  background: transparent;
+  color: inherit;
+  font-family: var(--fm-font-display);
+  font-size: var(--fm-fs-lg);
+  font-weight: 700;
+  inline-size: auto;
+  margin: 0;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.fg-game .fg-btn.is-main { background: var(--fm-highlight); border-color: var(--fm-highlight); color: var(--fm-on-highlight); }
+.fg-game .fg-btn.is-main:disabled { opacity: 0.55; cursor: default; }
+.fg-game .fg-btn.is-true { background: var(--fm-success-tint); border-color: var(--fm-success-tint); color: var(--fm-success-ink); }
+.fg-game .fg-btn.is-trick { background: var(--fm-highlight-tint); border-color: var(--fm-highlight-tint); color: var(--fm-highlight-ink); }
+.fg-game .fg-btn.fg-x { min-inline-size: 44px; min-block-size: 44px; padding: 0; border-color: transparent; font-size: var(--fm-fs-xl); }
+.fg-game .fg-btn.fg-lang__b { min-inline-size: 44px; min-block-size: 44px; padding: 0 8px; border-color: transparent; font-size: var(--fm-fs-sm); }
+.fg-game .fg-btn.fg-lang__b[aria-pressed="true"] { border-color: currentColor; }
+
+.fg-game .fg-stage { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.fg-game .fg-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+  max-inline-size: 42rem;
+  margin-inline: auto;
+}
+.fg-game .fg-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: var(--fm-space-4);
+  padding: var(--fm-space-4);
+}
+.fg-game .fg-actions {
+  position: sticky;
+  z-index: 2;
+  inset-block-end: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fm-space-3);
+  padding: var(--fm-space-3) var(--fm-space-4) max(var(--fm-space-4), env(safe-area-inset-bottom));
+  background: var(--fm-inverse);
+}
+.fg-game .fg-actions .fg-btn { flex: 1 1 9rem; }
+.fg-game .fg-row { display: flex; flex-wrap: wrap; gap: var(--fm-space-2); }
+
+.fg-game .fg-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--fm-text-inverse);
+  text-align: inherit;
+  font-family: var(--fm-font-display);
+  font-size: clamp(1.6rem, 6.5vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.fg-game .fg-step { display: block; margin-block-start: 4px; font-family: var(--fm-font-text); font-size: var(--fm-fs-sm); color: var(--fm-highlight); }
+.fg-game .fg-line { line-height: 1.45; }
+.fg-game .fg-big { font-size: var(--fm-fs-lg); font-weight: 700; }
+.fg-game .fg-ask, .fg-game .fg-turn { font-family: var(--fm-font-display); font-size: var(--fm-fs-lg); font-weight: 700; color: var(--fm-highlight); }
+.fg-game .fg-icon { font-size: 7.500rem; line-height: 1; }
+.fg-game .fg-tag { font-size: var(--fm-fs-sm); font-weight: 800; }
+
+.fg-game .fg-scene { aspect-ratio: 1200 / 320; overflow: hidden; background: var(--unit-accent-tint, var(--fm-accent-tint)); }
+.fg-game .fg-scene img { inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; object-position: 50% 100%; }
+
+/* Math words the page can define: a dotted line in the text's own color, readable on dark and on paper. */
+.fg-game .fg-stage button.hw-term {
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-decoration: underline dotted 2px;
+  text-underline-offset: 4px;
+  border: 0;
+}
+
+/* Moments with little to read: everything big and in the middle. */
+.fg-game .fg-screen--big .fg-body { align-items: center; text-align: center; gap: var(--fm-space-5); }
+.fg-game .fg-screen--big .fg-title { font-size: clamp(2.2rem, 10vw, 3.4rem); }
+.fg-game .fg-screen--big .fg-big { font-size: var(--fm-fs-xl); max-inline-size: 24ch; }
+.fg-game .fg-screen--big .fg-cubo svg { block-size: 190px; inline-size: 217px; }
+
+/* Paper: everything the players read or judge sits on a light card. */
+.fg-game .fg-card, .fg-game .fg-q, .fg-game .fg-why, .fg-game .fg-starter, .fg-game .fg-slip, .fg-game .fg-word, .fg-game .fg-help {
+  background: var(--fm-raised);
+  color: var(--fm-text);
+  border-radius: var(--fm-radius-lg);
+  padding: var(--fm-space-4);
+}
+.fg-game .fg-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--fm-space-3); }
+.fg-game .fg-card .fg-q { padding: 0; }
+.fg-game .fg-options__name { margin-block: var(--fm-space-3) 4px; }
+.fg-game .fg-options { display: flex; flex-wrap: wrap; gap: 6px var(--fm-space-2); margin: 0; padding: 0; list-style: none; }
+.fg-game .fg-options li { padding: 4px 10px; border: 1px solid currentColor; border-radius: var(--fm-radius-lg); font-size: var(--fm-fs-sm); }
+.fg-game .fg-q { display: flex; flex-direction: column; align-items: flex-start; gap: var(--fm-space-2); }
+.fg-game .fg-q__text { font-size: var(--fm-fs-lg); font-weight: 700; line-height: 1.4; }
+.fg-game .fg-why { display: grid; gap: var(--fm-space-2); line-height: 1.5; font-size: var(--fm-fs-lg); }
+.fg-game .fg-slip { inline-size: 100%; font-size: var(--fm-fs-xl); }
+.fg-game .fg-card .fg-slip { background: var(--fm-highlight-tint); padding: var(--fm-space-3); }
+.fg-game .fg-says { font-weight: 700; }
+.fg-game .fg-bubble {
+  position: relative;
+  inline-size: 100%;
+  padding: var(--fm-space-4);
+  border-radius: var(--fm-radius-lg);
+  background: var(--fm-highlight-tint);
+  color: var(--fm-text);
+  font-size: var(--fm-fs-xl);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.fg-game .fg-body > .fg-bubble::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -12px;
+  inset-inline-start: 44px;
+  border: 12px solid transparent;
+  border-block-start: 0;
+  border-block-end-color: var(--fm-highlight-tint);
+}
+.fg-game .fg-starter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--fm-space-2); padding: var(--fm-space-3) var(--fm-space-4); }
+.fg-game .fg-was { opacity: 0.85; text-decoration: line-through; text-decoration-thickness: 2px; }
+.fg-game .fg-was--plain { text-decoration: none; }
+.fg-game .fs-listen { flex: none; }
+.fg-game .fg-body > .fs-listen { align-self: flex-start; }
+.fg-game .fg-status:empty { display: none; }
+.fg-game .fg-status { padding: var(--fm-space-3) var(--fm-space-4); border-radius: var(--fm-radius-md); background: var(--fm-highlight-tint); color: var(--fm-text); line-height: 1.45; }
+.fg-game .fg-pic { inline-size: 100%; margin: 0; padding: 0; border: 0; background: var(--fm-raised); color: var(--fm-text); border-radius: var(--fm-radius-lg); }
+.fg-game .fg-pic summary { display: flex; align-items: center; justify-content: flex-start; gap: var(--fm-space-2); min-block-size: 48px; padding: 0 var(--fm-space-4); font-weight: 700; }
+.fg-game .fg-card .fg-pic summary { padding-inline: 0; }
+
+.fg-game .fg-stamp {
+  align-self: flex-start;
+  padding: 4px 18px;
+  border: 5px solid currentColor;
+  border-radius: var(--fm-radius-md);
+  background: var(--fm-raised);
+  font-family: var(--fm-font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  rotate: -5deg;
+}
+.fg-game .fg-stamp.is-true { color: var(--fm-success-ink); }
+.fg-game .fg-stamp.is-trick { color: var(--fm-highlight-ink); }
+
+.fg-game .fg-answers, .fg-game .fg-steps { display: grid; gap: var(--fm-space-3); margin: 0; padding: 0; list-style: none; }
+.fg-game .fg-answer { inline-size: 100%; text-align: start; background: var(--fm-raised); color: var(--fm-text); border-color: var(--fm-raised); font-family: var(--fm-font-text); }
+.fg-game .fg-answer[aria-pressed="true"], .fg-game .fg-answer.is-answer { border-color: var(--fm-highlight); box-shadow: 0 0 0 4px var(--fm-highlight); }
+.fg-game .fg-answer:disabled:not(.is-answer, .is-saved) { background: transparent; color: inherit; border: 2px dashed rgb(255 255 255 / 0.45); cursor: default; }
+.fg-game .fg-steps { counter-reset: s; }
+.fg-game .fg-steps li { counter-increment: s; }
+.fg-game .fg-steps .fg-answer::before { content: counter(s) ". "; color: var(--fm-accent-ink); }
+.fg-game .fg-steps .fg-answer:disabled::before { content: "✓ "; color: inherit; }
+
+.fg-game .fg-balloons { grid-template-columns: 1fr 1fr; gap: 26px var(--fm-space-3); padding-block-end: 18px; }
+.fg-game .fg-balloons .fg-answer {
+  position: relative;
+  min-block-size: 116px;
+  padding: var(--fm-space-3);
+  border-radius: 46% 46% 48% 48% / 42% 42% 58% 58%;
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: fg-float 3.4s ease-in-out infinite alternate;
+}
+.fg-game .fg-balloons .fg-answer:nth-child(1) { background: var(--unit-7-tint); }
+.fg-game .fg-balloons .fg-answer:nth-child(2) { background: var(--unit-3-tint); animation-delay: -1.2s; }
+.fg-game .fg-balloons .fg-answer:nth-child(3) { background: var(--unit-8-tint); animation-delay: -2s; }
+.fg-game .fg-balloons .fg-answer:nth-child(4) { background: var(--unit-5-tint); animation-delay: -0.6s; }
+.fg-game .fg-balloons .fg-answer::after { content: ""; position: absolute; inset-block-start: 100%; inset-inline-start: 50%; block-size: 18px; border-inline-start: 2px solid rgb(255 255 255 / 0.7); }
+.fg-game .fg-balloons .fg-answer.is-popped { background: transparent; animation: fg-pop 0.3s ease-out; text-decoration: line-through; }
+.fg-game .fg-balloons .is-popped::after { display: none; }
+.fg-game .fg-balloons .is-saved { color: var(--fm-text); box-shadow: 0 0 0 5px var(--fm-highlight); }
+
+.fg-game .fg-words { display: grid; grid-template-columns: 1fr 1fr; gap: var(--fm-space-3); }
+.fg-game .fg-word { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--fm-space-2); min-block-size: 104px; border: 3px solid var(--fm-raised); font-family: var(--fm-font-display); font-size: var(--fm-fs-lg); text-align: center; overflow-wrap: anywhere; }
+.fg-game button.fg-word { cursor: pointer; padding: var(--fm-space-2); }
+.fg-game button.fg-word:disabled { opacity: 0.55; border-style: dashed; cursor: default; }
+.fg-game .fg-word img { inline-size: 100%; block-size: 72px; object-fit: contain; }
+.fg-game .fg-body > .fg-word img { block-size: 120px; }
+.fg-game .fg-help summary { min-block-size: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.fg-game .fg-help summary::before { content: "+"; margin-inline-end: 8px; font-size: 1.4em; }
+.fg-game .fg-help[open] summary::before { content: "−"; }
+
+.fg-game .fg-chip { flex: 1 1 8rem; }
+.fg-game .fg-chip[aria-pressed="true"] { background: var(--fm-highlight); border-color: var(--fm-highlight); color: var(--fm-on-highlight); }
+.fg-game .fg-moments { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--fm-space-3); }
+.fg-game .fg-moment-card { min-block-size: 112px; background: var(--fm-accent-ink); color: var(--fm-on-primary); border-color: var(--fm-highlight); font-size: 2.4rem; }
+.fg-game .fg-moment-card:disabled { opacity: 0.45; cursor: default; }
+.fg-game .fg-moment-card.is-turned { opacity: 1; background: var(--fm-highlight); color: var(--fm-on-highlight); }
+.fg-game .fg-moment { min-block-size: 2.9em; font-size: var(--fm-fs-xl); }
+.fg-game .fg-soon:empty { display: none; }
+.fg-game .fg-soon { padding-inline-start: var(--fm-space-4); border-inline-start: 5px solid var(--fm-highlight); }
+
+.fg-game .fg-tiles { margin: 0; }
+.fg-game .fg-tiles__grid { position: relative; display: grid; grid-template: 1fr 1fr / repeat(4, 1fr); block-size: clamp(130px, 24vh, 200px); overflow: hidden; border-radius: var(--fm-radius-lg); background: var(--unit-accent-tint, var(--fm-accent-tint)); }
+.fg-game .fg-tiles__grid img { position: absolute; inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; object-position: 50% 100%; }
+.fg-game .fg-tiles__grid i { position: relative; background: var(--fm-accent-ink); border: 1px solid var(--fm-inverse); }
+.fg-game .fg-tiles__grid .is-open { opacity: 0; }
+.fg-game .fg-tiles__grid .is-new { animation: fg-open 1.1s 0.4s ease-in both; }
+.fg-game .fg-tiles figcaption { margin-block-start: var(--fm-space-2); font-size: var(--fm-fs-sm); }
+
+.fg-game .fg-cubo svg { display: block; block-size: 96px; inline-size: 110px; }
+.fg-game .fg-front { fill: var(--fm-accent); }
+.fg-game .fg-top { fill: color-mix(in srgb, var(--fm-accent) 60%, white); }
+.fg-game .fg-side { fill: color-mix(in srgb, var(--fm-accent) 65%, black); }
+.fg-game .fg-face { fill: #17324d; }
+.fg-game .fg-ln { fill: none; stroke: #17324d; stroke-width: 4; stroke-linecap: round; }
+.fg-game .fg-hand { fill: color-mix(in srgb, var(--fm-accent) 60%, white); }
+.fg-game .fg-cubo--happy svg { animation: fg-hop 0.5s ease-out 2; }
+.fg-game .fg-cubo--wow svg { animation: fg-hop 0.4s ease-out; }
+
+/* Screens arrive, stamps land, cards turn. All of it off for anyone who asks for less motion. */
+.fg-game .fg-body > * { animation: fg-rise 0.32s ease-out backwards; }
+.fg-game .fg-body > :nth-child(2) { animation-delay: 0.05s; }
+.fg-game .fg-body > :nth-child(3) { animation-delay: 0.1s; }
+.fg-game .fg-body > :nth-child(n + 4) { animation-delay: 0.15s; }
+.fg-game .fg-body > .fg-stamp { animation: fg-slam 0.4s 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
+.fg-game .fg-body > .fg-unsealed { animation: fg-unseal 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+.fg-game .fg-seal { align-self: center; font-size: 5rem; line-height: 1; }
+.fg-game .fg-moment-card.is-turned { animation: fg-turn-over 0.45s ease-out; }
+
+.fg-game .fg-burst { position: absolute; inset-block-start: 34%; inset-inline-start: 50%; z-index: 0; pointer-events: none; }
+.fg-game .fg-burst--pop { inset-block-start: 50%; z-index: 3; }
+.fg-game .fg-burst i { position: absolute; inline-size: 9px; block-size: 14px; border-radius: 2px; opacity: 0; animation: fg-bit 1.8s var(--d) cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
+.fg-game .fg-burst--pop i { inline-size: 8px; block-size: 8px; border-radius: 50%; animation-duration: 0.6s; }
+.fg-game .fg-screen:has(.fg-burst--big) { overflow: clip; }
+
+@keyframes fg-float { to { translate: 0 -7px; } }
+@keyframes fg-pop { 40% { scale: 1.18; } 100% { scale: 1; } }
+@keyframes fg-hop { 50% { translate: 0 -14px; rotate: -4deg; } }
+@keyframes fg-open { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.25; } }
+@keyframes fg-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes fg-slam { from { opacity: 0; scale: 2.4; } }
+@keyframes fg-unseal { from { opacity: 0; transform: perspective(600px) rotateX(-80deg); } }
+@keyframes fg-turn-over { from { transform: perspective(500px) rotateY(180deg); } }
+@keyframes fg-bit {
+  0% { opacity: 1; translate: 0 0; rotate: 0deg; }
+  55% { opacity: 1; translate: var(--x) var(--y); }
+  100% { opacity: 0; translate: var(--x) calc(var(--y) + var(--fall)); rotate: var(--turn); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-game *, .fg-game *::before { animation: none !important; }
+  .fg-game .fg-burst { display: none; }
+}
+@media (min-width: 48rem) {
+  .fg-game .fg-balloons { grid-template-columns: repeat(4, 1fr); }
+  .fg-game .fg-words { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+}
+@media print { .fg-game { display: none; } }
+
+/* A tall phone has room for more of the picture. */
+@media (min-height: 741px) {
+  .fg-game .fg-scene { aspect-ratio: 1200 / 500; }
+}
+
+/* A narrow phone: the progress bar keeps some width beside five header buttons. */
+.fg-game .fg-top-bar { gap: var(--fm-space-2); }
+.fg-game .fg-btn.fg-sound { min-inline-size: 44px; min-block-size: 44px; padding: 0; border-color: transparent; font-size: var(--fm-fs-lg); }
+@media (max-width: 22.5rem) {
+  .fg-game .fg-bar { gap: 3px; }
+  .fg-game .fg-top-bar { gap: 2px; padding-inline: 4px; }
+}
+
+/* A short screen (a small phone or a Chromebook) keeps the question and its answers together. */
+@media (max-height: 740px) {
+  .fg-game .fg-body { gap: var(--fm-space-3); padding-block: var(--fm-space-3); }
+  .fg-game .fg-q, .fg-game .fg-card { padding: var(--fm-space-3) var(--fm-space-4); }
+  .fg-game .fg-balloons { row-gap: 20px; }
+  .fg-game .fg-balloons .fg-answer { min-block-size: 88px; }
+  .fg-game .fg-cubo svg { block-size: 72px; inline-size: 82px; }
+}

@@ -1,145 +1,85 @@
-// Ratio Rush — level data and world construction. No DOM.
+// Ratio Rush — the line and its signals. No DOM.
 //
-// Distances are in miles and time in minutes; one simulated minute is 60
-// ticks (one second of play), and one mile is MI pixels. Three lanes: 0 is the
-// main line, 1 the upper track, 2 the lower track.
-//
-// A maintenance cart patrols [x0, x1] on the main line; its crossovers sit at least
-// 0.8 mi outside that patrol so the train can always pass it on the side track.
-//
-// Stops (where the train halts and a console opens):
-//   couple   set your gear ratio d : t; you and a partner train leave together
-//            and the coupling crane at x + span links you only if you arrive
-//            at the same moment (equivalent rates)
-//   junction choose the upper or lower branch to a station; a rival courier
-//            takes the other one; the station gate opens for whoever arrives
-//            first (posted rate and length per branch)
-//   depot    load charge cells for the next leg; efficiency is d miles per
-//            t cells; too few and the train coasts to a stop short of the
-//            charger, extra charge is released at the charger and lost
+// Distances along the line are in miles, one mile is MI pixels. The train
+// drives from signal to signal; each signal is one act (acts.js). Every signal
+// holds twelve sets of numbers, and `dealt` says how many have been shown, so a
+// miss, a reload, a restart or a rewind always meets numbers not yet answered.
+// The first three ids and their order are the save format: new levels go at
+// the end.
+
+import { ACTS } from "./acts.js";
 
 export const MI = 80;
-export const LANE_Y = [420, 300, 540];
+export const RAIL = 420;
+export const UPPER = 292;
+export const LOWER = 510;
 export const TICKS_PER_MIN = 60;
 
-const couple = (id, x, span, partner, dOptions, tMax, name) => ({
+const level = (id, lesson, sky, acts) => ({
   id,
-  kind: "couple",
-  x,
-  lane: 0,
-  span,
-  partner,
-  dOptions,
-  tMax,
-  name,
-});
-const junction = (id, x, span, upper, lower) => ({
-  id,
-  kind: "junction",
-  x,
-  lane: 0,
-  span,
-  upper,
-  lower,
-});
-const depot = (id, x, span, rate) => ({
-  id,
-  kind: "depot",
-  x,
-  lane: 0,
-  span,
-  rate,
+  lesson,
+  sky,
+  stops: acts.map(([kind, variant], i) => ({
+    id: `${id[0]}${i + 1}`,
+    kind,
+    variant,
+    // 2.5 miles of run-up, then a signal every 11 miles.
+    x: 3.5 + i * 11,
+    span: ACTS[kind].span,
+  })),
+  len: 38,
+  exit: 37,
 });
 
 export const LEVELS = [
-  {
-    id: "coupling-run",
-    lesson: "3-3",
-    len: 44,
-    start: 1,
-    stops: [
-      couple("c1", 4, 6, { d: 3, t: 2 }, [2, 4, 6, 8], 8, "Juniper"),
-      couple("c2", 16, 10, { d: 5, t: 4 }, [10, 15, 20], 16, "Maple"),
-      couple("c3", 31, 8, { d: 6, t: 8 }, [3, 9, 12], 16, "Cedar"),
-    ],
-    carts: [{ lane: 0, x0: 12.5, x1: 14.5, x: 13, dir: 1 }],
-    crossovers: [11.4, 15.6],
-    side: [{ lane: 1, x0: 11, x1: 16 }],
-    exit: 43,
-  },
-  {
-    id: "junction-run",
-    lesson: "3-5",
-    len: 46,
-    start: 1,
-    stops: [
-      junction(
-        "j1",
-        4,
-        8,
-        { len: 12, rate: { d: 8, t: 3 } },
-        { len: 10, rate: { d: 5, t: 2 } },
-      ),
-      junction("j2", 18, 8, { len: 15, rate: { d: 6, t: 2 } }, { len: 12, rate: { d: 2, t: 1 } }),
-      junction("j3", 32, 8, { len: 20, rate: { d: 10, t: 3 } }, { len: 18, rate: { d: 7, t: 2 } }),
-    ],
-    carts: [{ lane: 0, x0: 14.2, x1: 15.8, x: 15, dir: 1 }],
-    crossovers: [13.2, 16.8],
-    side: [{ lane: 1, x0: 12.8, x1: 17.2 }],
-    exit: 45,
-  },
-  {
-    id: "charge-line",
-    lesson: "3-8",
-    len: 54,
-    start: 1,
-    budget: 20,
-    stops: [
-      depot("d1", 3, 15, { d: 5, t: 2 }),
-      depot("d2", 20, 12, { d: 3, t: 1 }),
-      depot("d3", 34, 14, { d: 7, t: 4 }),
-    ],
-    carts: [{ lane: 0, x0: 50.5, x1: 51.8, x: 51, dir: 1 }],
-    crossovers: [49.6, 52.7],
-    side: [{ lane: 1, x0: 49.2, x1: 53.1 }],
-    exit: 53.5,
-  },
+  level("coupling-run", "3-3", "dusk", [["couple", 0], ["couple", 1], ["couple", 2]]),
+  level("junction-run", "3-5", "noon", [["junction", 0], ["junction", 1], ["junction", 2]]),
+  level("charge-line", "3-8", "night", [["depot", 0], ["depot", 1], ["depot", 2]]),
+  level("freight-yard", "3-1", "dawn", [["yard", 0], ["yard", 1], ["yard", 2]]),
+  level("fuel-dock", "3-2", "noon", [["market", 0], ["bridge", 0], ["coal", 0]]),
+  level("signal-tower", "3-4", "night", [["graph", 0], ["graph", 1], ["graph", 2]]),
+  level("sorting-yard", "3-9", "dawn", [["check", 0], ["missing", 0], ["pairs", 0]]),
 ];
+// Stop ids must be unique inside a level and short enough to read in the save.
 
-/** Build the world for a level. */
-export function createWorld(index, seed) {
+function random(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** The twelve sets of numbers one signal can deal, for one seed. */
+export function poolFor(seed, index, i) {
+  const s = LEVELS[index].stops[i];
+  return ACTS[s.kind].pool(s.variant, random(Math.imul(seed + 7, 2654435761) + index * 131 + i * 17));
+}
+
+/** The key a signal's deal count is saved under. */
+export const dealKey = (index, stopId) => `${LEVELS[index].id}:${stopId}`;
+
+/** Build the world for a level. `dealt` is the save's count per signal. */
+export function createWorld(index, seed, dealt = {}) {
   const L = LEVELS[index];
   return {
     rng: seed >>> 0 || 1,
+    seed: seed >>> 0 || 1,
     tick: 0,
     level: index,
     len: L.len,
-    // the player's locomotive
-    train: {
-      x: L.start,
-      lane: 0,
-      v: 0,
-      face: 1,
-      mode: "drive",
-      laneT: 0,
-      from: 0,
-      bump: 0,
-    },
-    stops: L.stops.map((s) => ({
-      ...s,
-      done: 0,
-      tries: 0,
-      // couple: the gear the student set; junction: the branch; depot: cells
-      gear: s.kind === "couple" ? { d: s.dOptions[0], t: 1 } : null,
-      branch: s.kind === "junction" ? 0 : null,
-      cells: s.kind === "depot" ? 0 : null,
-    })),
-    run: null,
-    carts: L.carts.map((c) => ({ ...c })),
-    crossovers: L.crossovers.slice(),
-    side: L.side.map((s) => ({ ...s })),
-    budget: L.budget ?? -1,
+    sky: L.sky,
     exit: L.exit,
     done: 0,
+    train: { x: 1, v: 0, mode: "drive" },
+    stops: L.stops.map((s, i) => {
+      const n = dealt[dealKey(index, s.id)] | 0;
+      const pool = poolFor(seed >>> 0 || 1, index, i);
+      return { ...s, i, n, form: pool[n % pool.length], done: 0, misses: 0, tries: 0, last: null };
+    }),
+    run: null,
   };
 }

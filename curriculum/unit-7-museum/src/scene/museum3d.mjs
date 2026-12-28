@@ -1,13 +1,11 @@
 // The 3D museum behind one small interface. The panel beside it stays the source of truth.
 import * as THREE from "three";
-import { createBuilding } from "./building.mjs";
 import { createEffects } from "./effects.mjs";
 import { createEngine } from "./engine.mjs";
-import { labeller, put } from "./look.mjs";
+import { labeller } from "./look.mjs";
 import { createRoom } from "./rooms.mjs";
+import { createTower } from "./tower.mjs";
 import { playTurn } from "./turn.mjs";
-
-const VEIL = 280;
 
 // `text` and `formatQ` are passed in, so this lazy chunk never reaches back into the page's entry chunk.
 export async function createMuseum(host, { calm, onLost, text, formatQ }) {
@@ -15,8 +13,9 @@ export async function createMuseum(host, { calm, onLost, text, formatQ }) {
   const engine = createEngine(host, { calm, onLost });
   if (!engine) return null;
   const labels = labeller();
-  const building = createBuilding(engine, labels);
+  const tower = createTower(engine, labels);
   const fx = createEffects(engine);
+  const canvas = engine.canvas;
   let roomLabels = null;
   let room = null;
   let film = null;
@@ -27,12 +26,8 @@ export async function createMuseum(host, { calm, onLost, text, formatQ }) {
   let solvedLocks = 0;
   let queued = null; // the latest view asked for while the elevator was moving
   let moving = false;
+  let arrived = false;
 
-  const pause = (ms) => new Promise((r) => setTimeout(r, calm() ? 0 : ms));
-  const veil = async (on) => {
-    host.classList.toggle("veil", on);
-    await pause(VEIL);
-  };
   function leave() {
     film?.dispose();
     film = null;
@@ -43,11 +38,18 @@ export async function createMuseum(host, { calm, onLost, text, formatQ }) {
   }
   function open(place) {
     leave();
-    building.show(false);
+    tower.show(false);
     roomLabels = labeller();
-    room = createRoom(engine, { kind: place.kind, floor: place.kind === "gallery" ? place.floor : 0, label: roomLabels, text: (m) => text(m), format: (m) => (m.label ? text(m.label) : formatQ(m.v)) });
+    room = createRoom(engine, { kind: place.kind, floor: place.kind === "gallery" ? place.floor : 0, label: roomLabels, fx, text: (m) => text(m), format: (m) => (m.label ? text(m.label) : formatQ(m.v)) });
     room.lights(state, true);
+    room.picking(!!pick);
     solvedLocks = 0;
+  }
+  function home(intro = false) {
+    leave();
+    tower.place(floor);
+    tower.show(true);
+    tower.settle(intro);
   }
   async function go(place, { instant = false } = {}) {
     const mine = ++trip;
@@ -56,45 +58,55 @@ export async function createMuseum(host, { calm, onLost, text, formatQ }) {
     const to = place.kind === "gallery" ? place.floor : 0;
     queued = { view: null, vertical: false, cursor: null };
     moving = true;
+    pick = null;
+    canvas.style.cursor = "";
     if (instant || calm()) {
+      engine.fade(1, 0);
+      floor = to;
+      tower.place(to);
       if (inside) open(place);
-      else home();
-      building.place(to);
+      else home(!arrived);
     } else {
       const wasInside = !!room;
       if (wasInside) {
-        await veil(true);
+        await room.exit();
+        if (stale()) return;
+        await engine.fade(0, 200);
         if (stale()) return;
         leave();
-        building.show(true);
-        building.place(floor);
+        tower.show(true);
+        tower.emerge(floor);
+      } else {
+        leave();
+        tower.show(true);
       }
-      if (to !== floor || (inside && !wasInside)) {
-        if (!wasInside) await building.zoomTo(floor);
+      engine.fade(1, 280);
+      if (to !== floor) {
+        if (!wasInside) await tower.zoomTo(floor);
         if (stale()) return;
-        host.classList.remove("veil");
-        await building.ride(to);
+        await tower.ride(to);
+        floor = to;
         if (stale()) return;
       }
       if (inside) {
-        await veil(true);
+        await tower.dive(to);
+        if (stale()) return;
+        await engine.fade(0, 180);
         if (stale()) return;
         open(place);
+        engine.fade(1, 380);
       } else home();
     }
     floor = to;
+    arrived = true;
     moving = false;
-    host.classList.remove("veil");
-    if (queued.view) show(queued.view, queued.vertical);
-    if (queued.cursor) cursor(queued.cursor);
+    const late = queued;
     queued = null;
-    if (inside && !instant) await room.enter();
-    else if (inside) room.enter();
-  }
-  function home() {
-    leave();
-    building.show(true);
-    building.settle();
+    if (late.view) show(late.view, late.vertical);
+    if (late.cursor) cursor(late.cursor);
+    if (!inside) return;
+    const entered = room.enter();
+    if (!instant) await entered;
   }
   function show(view, vertical) {
     if (moving) {
@@ -111,81 +123,101 @@ export async function createMuseum(host, { calm, onLost, text, formatQ }) {
     if (moving) queued.cursor = v;
     else room?.current()?.cursor(v);
   }
-  const centre = () => room?.current()?.focus() ?? new THREE.Vector3(0, 0, 1);
+  function setPick(fn) {
+    pick = fn;
+    canvas.style.cursor = fn ? "pointer" : "";
+    room?.picking(!!fn);
+    if (!fn) tower.hover(null);
+  }
 
-  let held = false;
-  const read = (e) => {
-    if (!pick || moving) return;
-    if (!room) {
-      if (e.type === "pointerup") {
-        const n = building.floorAt(e);
-        if (n !== null) pick(n);
-      }
-      return;
-    }
-    const at = room.current()?.read(e);
+  // A press on the exhibit moves a piece. A drag anywhere else looks around.
+  let press = null;
+  const down = (e) => {
+    if (e.button !== 0) return;
+    const at = pick && !moving && room ? room.current()?.read(e) : null;
+    press = { x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, placing: !!at, dragged: false };
     if (at) pick(...at);
   };
-  const down = (e) => {
-    held = true;
-    if (room) read(e);
+  const move = (e) => {
+    if (!press) {
+      if (!room && pick && !moving && e.pointerType !== "touch") tower.hover(tower.floorAt(e));
+      return;
+    }
+    if (press.placing) {
+      const at = e.pointerType !== "touch" && pick ? room?.current()?.read(e) : null;
+      if (at) pick(...at);
+      return;
+    }
+    if (!press.dragged && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8) return;
+    press.dragged = true;
+    const r = canvas.getBoundingClientRect();
+    engine.turnView(((e.clientX - press.px) / r.width) * 2.2, ((e.clientY - press.py) / r.height) * 1.1);
+    press.px = e.clientX;
+    press.py = e.clientY;
   };
-  const move = (e) => held && room && e.pointerType !== "touch" && read(e);
   const up = (e) => {
-    if (held && !room) read(e);
-    held = false;
+    if (press && !press.dragged && !room && pick && !moving) {
+      const n = tower.floorAt(e);
+      if (n !== null) pick(n);
+    }
+    press = null;
   };
-  engine.canvas.addEventListener("pointerdown", down);
-  engine.canvas.addEventListener("pointermove", move);
-  engine.canvas.addEventListener("pointerup", up);
+  const cancel = () => {
+    press = null;
+    tower.hover(null);
+  };
+  const reset = () => {
+    engine.view.yaw = engine.view.pitch = 0;
+    engine.wake();
+  };
+  const listeners = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, pointerleave: cancel, dblclick: reset };
+  for (const [type, fn] of Object.entries(listeners)) canvas.addEventListener(type, fn);
 
-  building.lights(state, true);
-  building.settle();
+  tower.lights(state, true);
+  tower.show(true);
+  tower.settle();
+  engine.warm();
   return {
     go, show, cursor,
-    pick(fn) {
-      pick = fn;
-      engine.canvas.style.cursor = fn ? "pointer" : "";
-    },
+    pick: setPick,
     lights(next) {
       if (!next) return;
       state = next;
-      building.lights(next, !!room);
+      tower.lights(next, !!room);
       room?.lights(next, false);
     },
     celebrate(kind) {
+      if (kind === "lock") solvedLocks++;
       if (calm()) {
-        if (kind === "lock") room?.unlock(++solvedLocks);
+        if (kind === "lock") room?.unlock(solvedLocks);
         if (kind === "finale") room?.unlock(9);
         engine.wake();
         return;
       }
-      if (kind === "spark") fx.burst(centre());
-      else if (kind === "power") for (const x of [-4, 0, 4]) fx.burst(new THREE.Vector3(x, 1.5, 2), { n: 34, spread: 3, size: 0.55, ms: 1500 });
-      else if (kind === "beam") fx.column(put(new THREE.Object3D(), 0, 8, -2).position);
-      else if (kind === "lock") {
-        room?.unlock(++solvedLocks);
-        fx.burst(new THREE.Vector3(0, 0.4, 1), { spread: 2.6 });
-      } else if (kind === "finale") {
-        room?.unlock(9);
-        fx.column(new THREE.Vector3(0, 8, -1));
-        fx.burst(new THREE.Vector3(0, 0.5, 1), { n: 70, spread: 5, size: 0.6, ms: 2200 });
-      }
+      room?.react(kind, solvedLocks);
+      if (kind === "lock") room?.unlock(solvedLocks);
+      if (kind === "finale") room?.unlock(9);
     },
     turn(onCaption) {
       home();
-      film = playTurn(engine, building, labels, onCaption);
+      film = playTurn(engine, tower, labels, fx, onCaption);
       return film;
+    },
+    /** Called when the motion preference changes. */
+    motion() {
+      const still = calm();
+      engine.setCalm(still);
+      if (still) return;
+      if (room) room.enter();
+      else if (!film) tower.settle(true);
     },
     debug: () => ({ ...engine.stats(), room: !!room, floor, moving }),
     dispose() {
       trip++;
-      engine.canvas.removeEventListener("pointerdown", down);
-      engine.canvas.removeEventListener("pointermove", move);
-      engine.canvas.removeEventListener("pointerup", up);
+      for (const [type, fn] of Object.entries(listeners)) canvas.removeEventListener(type, fn);
       leave();
       fx.dispose();
-      building.dispose();
+      tower.dispose();
       labels.dispose();
       engine.dispose();
     },

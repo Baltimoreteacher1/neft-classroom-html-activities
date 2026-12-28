@@ -11,7 +11,7 @@ One connected experience per lesson at `/math/studio/<lesson>/` (Units 2–9, 72
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Explore    | The lesson's Learning Lab model (`curriculum/learning-labs/shared/model.mjs`), mounted as a component, with the lab's investigation prompts                                                                                 |
 | Understand | `launch.conceptIntro` (intro, key idea, I do / we do / you do), Notice & Wonder picture, vocabulary, `practice.commonMistake`, sentence frame                                                                               |
-| Practice   | Regular: config `approaching`/`onLevel` multiple choice + the lab's core numeric items. Challenge: `extending` items, lab stretch items, error analysis. Full Practice/Challenge studios are linked and carry the stage bar |
+| Practice   | Regular: config `approaching`/`onLevel` multiple choice + the lab's core numeric items. Challenge: `extending` items, lab stretch items, error analysis. The Practice Studio **is** this stage (see "One Practice"); the lab's own questions are the optional "Extra questions" |
 | Apply      | Reveal word problem, Connect scenario, the lab's Create mission, the `extending` open-response reasoning task; projects and stories as optional, non-evidence links                                                         |
 | Reflect    | Exit ticket and a fresh transfer item (`familyCheck`, else `connect.check`), error analysis, written explanation with the lesson's sentence frame                                                                           |
 
@@ -42,8 +42,21 @@ No existing URL changed what it answers. Practice studios, Unit 4 studios and Le
 
 - Hero: the unit's emblem (`scripts/lib/math-studio-art.mjs`, decorative, mathematically correct: 3(x + 2) = 3x + 6, x + 3 = 7 on a level balance, 35 of 100 squares, mean 4 on a dot plot…), "Today's goal", and **Key words** chips (English + Spanish) that open the same word card as the underlined words.
 - Each stage has a colour and icon (Understand teal, Practice amber, Apply terracotta, Reflect sage) on its heading and in the stage bar; text stays navy/ink.
-- Route map: the journey trail (`assets/math-studio/journey.mjs`, Rive asset `lab-journey`, static SVG underneath).
+- Lesson trail in Reflect (`assets/math-studio/journey.mjs`, Rive asset `lab-journey`, static SVG underneath).
 - Question cards: one surface, larger prompt, feedback with a ✓ / ↻ symbol as well as colour.
+
+## One Practice (2026-12-22)
+
+The Practice Studio is the lab's Practice stage, so each lesson has one practice link on /curriculum/.
+
+- `assets/math-studio/practice-frame.mjs` loads the studio page (`?embed=1`) in a same-origin frame the first time Practice opens. The frame grows with its content, follows the lab's language, and reports "done / total" into `state.practice.studio.<level>`. The Regular / Challenge tabs switch it (6-5 also has Part II).
+- `practice-skin.css` gives the studio the lab's design and hides what the lab already shows. Generated and hand-built Unit 4 studios both use it.
+- Studio pages, URLs, saves and SCORM packages are unchanged. Homework links and old bookmarks still open them.
+- `scripts/lib/math-studio-overlap.mjs` finds lab questions the studio already asks (`practice.inStudio`). Those are not asked again, unless the student had already started one. Run `generate:practice-studios` before `generate:math-studio`.
+- 6-8 keeps its hand-picked lab questions first; the studio is an optional set under them.
+- "Start this lesson over" clears the lesson's studio saves too.
+
+`experience.css` and `delight.mjs` hold the 2026-12-22 design: unit accents, a hero picture that takes colour from finished work (never from opening a stage), lettered answer cards, math keys on touch screens, and word cards that keep their picture. All motion stops for reduced motion and calm mode.
 
 ## Checks
 
@@ -53,7 +66,7 @@ No existing URL changed what it answers. Practice studios, Unit 4 studios and Le
 ## Known limits
 
 - Spanish shows wherever the source has Spanish; lab investigation prompts, Create missions, word problems and some vocabulary examples are English-only in the source. No native-speaker review.
-- The full Practice Studio engine is linked, not embedded: its runtime is ~40 global scripts and its own save; embedding it would duplicate the engine.
+- The Practice Studio engine runs in a frame rather than in the lab page: its runtime is ~40 global scripts with its own save, and one copy of it serves both places.
 
 ## Keep, Change, Flip in Understand (6-1)
 

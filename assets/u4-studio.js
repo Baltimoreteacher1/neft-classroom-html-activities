@@ -413,7 +413,8 @@
       if (!host) {
         host = document.createElement("div");
         host.className = "item-workspace";
-        card.after(host);
+        if (W.StudioWorkbench) W.StudioWorkbench.place(panel, host);
+        else card.after(host);
       }
       if (host.dataset.key === key) continue;
       host.dataset.key = key;
@@ -428,6 +429,7 @@
         stamp: WS.stampForUnit(4),
         dialect: "studio",
         lazy: true,
+        open: W.StudioWorkbench?.startsOpen(),
       });
       WS.mount(host);
     }

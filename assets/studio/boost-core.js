@@ -71,9 +71,17 @@
     /** @type {() => number} */ rand,
     /** @type {number} */ n = 10,
     /** @type {string[]} */ lessons = [],
+    /** @type {Set<string>} */ taught = new Set(),
   ) {
     const skills = store.skills || {};
-    const byG = new Map(catalog.map((c) => [c.g, c]));
+    // A class is asked about what it has reached, plus anything this student opened on their own.
+    const reached = new Set([...taught, ...lessons]);
+    const inPlan = (/** @type {any} */ c) =>
+      reached.has(c.lesson) || reached.has(skills[c.g]?.lesson);
+    const narrowed = taught.size ? catalog.filter(inPlan) : catalog;
+    // The first school days reach nothing in the catalog: start gently, not across the whole year.
+    const eligible = narrowed.length ? narrowed : catalog.filter((c) => Number(c.unit) <= 3);
+    const byG = new Map(eligible.map((c) => [c.g, c]));
     const out = /** @type {any[]} */ ([]);
     const used = new Set();
     const add = (/** @type {string} */ g, /** @type {number} */ box) => {
@@ -104,10 +112,16 @@
         .map((s) => /** @type {any} */ (s).lesson)
         .filter(Boolean),
     ]);
-    const fresh = catalog.filter((c) => !skills[c.g]);
+    const fresh = eligible.filter((c) => !skills[c.g]);
     const mine = fresh.filter((c) => known.has(c.lesson));
     const start = fresh.filter((c) => Number(c.unit) <= 3);
-    const pool = mine.length ? mine : known.size ? fresh : start.length ? start : fresh;
+    const pool = mine.length
+      ? mine
+      : known.size || taught.size
+        ? fresh
+        : start.length
+          ? start
+          : fresh;
     shuffled(pool).forEach((c) => add(c.g, 0));
     // 3. weakest skills not yet due, to fill the set
     Object.entries(skills)

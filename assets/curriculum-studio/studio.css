@@ -27,7 +27,11 @@
   --st-muted: #172a3a;
 }
 
-[data-studio-motion="reduced"] *,
+[data-studio-motion="reduced"] * {
+  transition: none !important;
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -566,3 +570,49 @@ textarea:focus-visible {
     border-color: #000;
   }
 }
+
+/* Lesson navigation and district walkthrough */
+.studio-picker-grid > div { min-width: 0; }
+.studio-hero-actions, .studio-lesson-nav, .studio-variant-links,
+.studio-presentation-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.8rem;
+}
+.studio-hero-actions a, .studio-lesson-nav a, .studio-variant-links a {
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.studio-presentation-bar { display: none; }
+.studio-presenting .studio-presentation-bar {
+  display: flex;
+  padding: 1rem;
+  border: 2px solid var(--st-teal);
+  border-radius: var(--st-radius);
+  background: var(--st-teal-soft);
+}
+.studio-presenting .studio-extras,
+.studio-presenting .studio-pathway,
+.studio-presenting .studio-a11y-bar { display: none; }
+.studio-presenting .studio-lesson-hero { border-left: 5px solid var(--st-teal); }
+.studio-presenting .studio-lesson-nav { margin-bottom: 1rem; }
+.studio-phase-section[hidden] { display: none !important; }
+.studio-return-note { color: var(--st-muted); font-size: 1rem; }
+.studio-share-status { max-width: 100%; overflow-wrap: anywhere; }
+.studio-share-status input { max-width: 100%; }
+.studio-pathway li { margin: 0.5rem 0; }
+.studio-phase-tab[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 0.18em; }
+.studio-presentation-bar button:disabled { opacity: 0.6; cursor: default; }
+@media (max-width: 48rem) {
+  .studio-picker-grid { grid-template-columns: minmax(0, 1fr); }
+  .studio-hero-actions > *, .studio-lesson-nav > * { max-width: 100%; }
+}
+
+.studio-support-controls { margin-top: 0.7rem; }
+.studio-support-controls summary { cursor: pointer; color: var(--st-navy); font-weight: 700; padding: 0.5rem 0; }
+.studio-presenting .studio-res-card:nth-child(n+3),
+.studio-presenting .studio-more-drawer { display: none; }
+.studio-presenting .studio-controls-bar { margin-bottom: 0.5rem; }

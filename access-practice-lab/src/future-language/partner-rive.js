@@ -62,7 +62,7 @@ function sweep() {
       live.delete(host);
     }
   }
-  for (const host of document.querySelectorAll("[data-fl-char]")) hydrate(host);
+  for (const host of document.querySelectorAll("[data-fl-char]:not([data-painted])")) hydrate(host);
 }
 
 let observer = null;

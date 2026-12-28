@@ -49,6 +49,18 @@ async function runTests() {
     lessons.every((l) => l.unit >= 1 && l.unit <= 9 && !l.id.startsWith("10-")),
     "Unit 10 leaked",
   );
+
+  /* ---- graphic novels: every taught lesson has a shelf, and a missing library shows nothing ---- */
+  const library = readJson("graphic-novels/_shared/library.json");
+  for (const l of lessons) {
+    const books = C.novelsFor(library, l.id);
+    assert.ok(books.length >= 2, `${l.id} has no graphic novels`);
+    for (const b of books) {
+      assert.ok(b.title && b.from, `${l.id}: unnamed book`);
+      assert.ok(existsSync(rel(b.path.slice(1))), `${l.id}: ${b.path} is not on disk`);
+    }
+  }
+  deq(C.novelsFor(null, "7-1"), [], "no library, no shelf");
   deq(lessons.map((l) => l.id).sort(), taught.map((l) => l.id).sort());
   assert.equal(
     C.taughtLessons({ lessons: [{ id: "10-1", unit: 10, lesson: 1, resources: {} }] }).length,

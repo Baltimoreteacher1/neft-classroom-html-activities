@@ -1,16 +1,21 @@
 import {
   THREE,
+  castShadows,
   copyFor,
   createStage,
+  disposeLabel,
   listenForTap,
+  makeLabel,
   pickFromCanvas,
+  reduceMotion,
+  spring,
   stageBase,
   standardMaterial,
 } from "./runtime.js";
 
 const MAX = 8;
 const LIMIT = MAX * MAX;
-const LAYER_COLORS = ["#1fa6a2", "#327fbb", "#73b7bf", "#e7b94e", "#268e82", "#5b90c5", "#9bc7bb", "#d79c52"];
+const LAYER_COLORS = ["#22e0cf", "#3d9bff", "#7fd4ff", "#ffc44d", "#2fc9a4", "#6d8bff", "#a6e8d8", "#ff9e5c"];
 
 export function mount(slot, { lang = "en", onAction = () => {}, state: initialState = { l: 3, w: 2, h: 2 } } = {}) {
   let exploded = false;
@@ -28,7 +33,7 @@ export function mount(slot, { lang = "en", onAction = () => {}, state: initialSt
     onStageAction(action) {
       if (action === "volume-explode") {
         exploded = !exploded;
-        stage.setControls({ "volume-explode": exploded });
+        update();
         stage.setHelp(copyFor(lang, exploded ? "The separated layers make the repeated base area visible." : "The layers are stacked into one prism again.", exploded ? "Las capas separadas muestran cómo se repite el área de la base." : "Las capas se apilaron otra vez para formar un prisma."));
       }
       if (action === "volume-add-height") onAction({ type: "setH", value: current.h + 1 });
@@ -45,9 +50,18 @@ export function mount(slot, { lang = "en", onAction = () => {}, state: initialSt
   const object = new THREE.Object3D();
   let current = initialState;
   let targets = [];
+  let tags = [];
+  let shape = "";
+  const falls = Array.from({ length: MAX }, () => ({ x: 0, v: 0 }));
+  const footprint = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)),
+    new THREE.LineBasicMaterial({ color: "#ffe08a", toneMapped: false }),
+  );
+  footprint.position.y = -0.27;
+  scene.add(footprint);
 
   for (let layer = 0; layer < MAX; layer += 1) {
-    const material = standardMaterial("#ffffff", { roughness: 0.32, metalness: 0.045 });
+    const material = standardMaterial("#ffffff", { roughness: 0.22, metalness: 0.2 });
     materials.push(material);
     const mesh = new THREE.InstancedMesh(geometry, material, LIMIT);
     mesh.count = 0;
@@ -98,32 +112,62 @@ export function mount(slot, { lang = "en", onAction = () => {}, state: initialSt
         }
       }
       mesh.instanceMatrix.needsUpdate = true;
+      // Picking and culling read these cached bounds; a resized layer must rebuild them.
+      mesh.computeBoundingSphere();
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       const yTarget = 0.2 + layer * (exploded ? 1.48 : 1.01);
       targets.push(yTarget);
     }
     updateDimensionText();
+    // Keep the whole prism and its three dimension tags in view, stacked or separated.
+    const tall = (h - 1) * (exploded ? 1.48 : 1.01) + 1;
+    const wide = Math.max(l, w) * 1.01 + 3.5;
+    stage.frame(new THREE.Vector3(0, tall / 2 - 0.3, 0), Math.max(12, tall * 2.3, wide * 1.75));
     stage.setControls({ "volume-explode": exploded });
+    // The height tag stays beside the middle of the prism as the layers separate.
+    const heightAt = (tall - 1) / 2 + 0.2;
+    if (tags[2]) tags[2].position.y = heightAt;
+    const next = `${l}x${w}x${h}`;
+    if (next !== shape) {
+      // New layers fall into place from above; a wider base gives every layer a small pop.
+      const before = shape ? Number(shape.split("x")[2]) : 0;
+      for (let layer = 0; layer < h; layer += 1) {
+        if (layer >= before) falls[layer] = { x: targets[layer] + 2.4 + layer * 0.35, v: 0 };
+        if (shape && !reduceMotion()) meshes[layer].scale.setScalar(1.1);
+      }
+      if (shape) stage.celebrate(0, targets[h - 1] + 0.8, 0);
+      shape = next;
+      footprint.scale.set(l * 1.01 + 0.12, 1, w * 1.01 + 0.12);
+      for (const tag of tags) disposeLabel(tag);
+      const halfL = (l * 1.01) / 2;
+      const halfW = (w * 1.01) / 2;
+      tags = [
+        [copyFor(lang, `length ${l}`, `largo ${l}`), 0, -0.05, halfW + 0.9],
+        [copyFor(lang, `width ${w}`, `ancho ${w}`), halfL + 1.2, -0.05, 0],
+        [copyFor(lang, `height ${h}`, `altura ${h}`), -halfL - 1.2, heightAt, halfW],
+      ].map(([text, x, y, z]) => {
+        const tag = makeLabel(text, "#fff3cf", { accent: "#ffc44d" });
+        tag.position.set(x, y, z);
+        tag.scale.set(2.2, 0.55, 1);
+        scene.add(tag);
+        return tag;
+      });
+    }
     stage.wrapper.setAttribute("aria-label", description || copyFor(lang, `Prism with ${l} by ${w} base and ${h} layers, ${cubeCount} unit cubes total`, `Prisma con base de ${l} por ${w}, ${h} capas y ${cubeCount} cubos unitarios en total`));
     stage.renderer.domElement.setAttribute("aria-label", stage.wrapper.getAttribute("aria-label"));
     stage.draw(performance.now());
   };
 
-  stage.setHome(
-    new THREE.Vector3(9, 8.5, 11),
-    new THREE.Vector3(0, 0.2 + (current.h - 1) / 2, 0),
-  );
   const tick = (_time, delta) => {
-    const blend = document.body?.dataset.reducedMotion === "true" || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 1 : Math.min(1, delta / 130);
     for (let layer = 0; layer < MAX; layer += 1) {
-      const target = targets[layer] ?? -10;
       const mesh = meshes[layer];
-      const y = mesh.position.y + (target - mesh.position.y) * blend;
-      mesh.position.y = Math.abs(target - y) < 0.008 ? target : y;
       mesh.visible = layer < current.h;
+      if (!mesh.visible) continue;
+      mesh.position.y = spring(falls[layer], targets[layer], delta, { stiffness: 120, damping: 13 });
+      mesh.scale.setScalar(1 + (mesh.scale.x - 1) * Math.max(0, 1 - delta / 110));
     }
   };
-  stage.setTick(tick);
+  castShadows(...meshes);
   const unlisten = listenForTap(stage.renderer.domElement, (event) => {
     const hit = pickFromCanvas(stage, event, meshes);
     if (!hit) return;
@@ -133,6 +177,7 @@ export function mount(slot, { lang = "en", onAction = () => {}, state: initialSt
     else if (Math.abs(normal?.z || 0) > 0.55 && current.w < MAX) onAction({ type: "setW", value: current.w + 1 });
   });
   update();
+  stage.setTick(tick);
 
   return {
     attach: stage.attach,

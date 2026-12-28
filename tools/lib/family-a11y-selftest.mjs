@@ -17,6 +17,7 @@ import {
   SKIP_AND_LANDMARKS,
   UNNAMED_CONTROLS,
 } from "./family-a11y-probe.mjs";
+import { runAxe, scrollRest } from "./family-a11y-run.mjs";
 
 const page = (body, head = "", bodyClass = "lang-mode-en") =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>body{font-size:16px;margin:0}${head}</style></head><body class="${bodyClass}">${body}</body></html>`;
@@ -172,6 +173,43 @@ const CASES = [
   },
 ];
 
+/** A button under a sticky stage bar: its top sits `top` px from the top of the window once scrolled. */
+const underStageBar = async (p, top) => {
+  await p.setContent(
+    page(
+      '<div style="height:300px"></div><div class="homework-tab-chrome"><button type="button">Learn</button></div>' +
+        '<div style="height:200px"></div><button type="button" id="t">3 min</button><div style="height:2000px"></div>',
+      ".homework-tab-chrome{position:sticky;top:0;z-index:30;height:54px;background:#fff}" +
+        "button{display:block;width:200px;height:44px;margin:0}.homework-tab-chrome button{position:relative;top:5px}",
+    ),
+  );
+  await p.evaluate((y) => window.scrollTo(0, document.getElementById("t").offsetTop - y), top);
+  return (await runAxe(p)).filter((msg) => msg.includes("target-size"));
+};
+
+/** The gate's own reading of a scrolled page, proved the same way: each must fire, and each must be able to stay quiet. */
+const PAGE_CASES = [
+  {
+    name: "button left peeking under the stage bar",
+    run: async (p) => ({ hit: await underStageBar(p, 19), clean: await underStageBar(p, -12) }),
+  },
+  {
+    name: "measuring before a smooth scroll comes to rest",
+    run: async (p) => {
+      await p.setContent(page('<div style="height:6000px"></div>', "html{scroll-behavior:smooth}"));
+      const read = () =>
+        p.evaluate(() => (window.scrollY === 4000 ? [] : [`still at ${window.scrollY}`]));
+      // Read in the same task that starts the scroll: a round trip later the scroll may already be over.
+      const hit = await p.evaluate(() => {
+        window.scrollTo(0, 4000);
+        return window.scrollY === 4000 ? [] : [`still at ${window.scrollY}`];
+      });
+      await scrollRest(p);
+      return { hit, clean: await read() };
+    },
+  },
+];
+
 /** Returns the names of cases that did not behave (empty means every probe can fail and pass). */
 export async function selfTest(browser) {
   const broken = [];
@@ -186,5 +224,12 @@ export async function selfTest(browser) {
     if (clean.length) broken.push(`${c.name}: reported the clean twin (${clean[0]})`);
     await ctx.close();
   }
-  return { cases: CASES.length, broken };
+  for (const c of PAGE_CASES) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
+    const { hit, clean } = await c.run(await ctx.newPage());
+    if (!hit.length) broken.push(`${c.name}: did not report its seeded defect`);
+    if (clean.length) broken.push(`${c.name}: reported the clean twin (${clean[0]})`);
+    await ctx.close();
+  }
+  return { cases: CASES.length + PAGE_CASES.length, broken };
 }

@@ -144,6 +144,8 @@ try {
       const t2 = WORDS.filter((w) => w.p && w.p.length >= 2 && p2.includes(w.d)).sort(
         (a, b) => b.d.length - a.d.length,
       )[0];
+      // Both ends on screen, clear of the sticky header: a scroll in mid-drag cancels a native drag.
+      await page.locator(".wl-slots").evaluate((el) => el.scrollIntoView({ block: "center" }));
       await page.dragAndDrop(`[data-wl-tile="${t2.p[0]}"]`, ".wl-slots");
       ok((await page.locator(".wl-slot.is-filled").count()) === 1, "dragging a tile fills a slot");
       // Garden and Spanish.

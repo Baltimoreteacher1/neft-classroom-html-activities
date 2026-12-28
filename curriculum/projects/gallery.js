@@ -15,6 +15,7 @@
   const cards = [...grid.querySelectorAll(".pg-card")];
   const controls = {
     q: $("#pg-search"),
+    interest: $("#pg-interest"),
     unit: $("#pg-unit"),
     topic: $("#pg-topic"),
     standard: $("#pg-standard"),
@@ -85,11 +86,13 @@
     const { unit, topic, standard, type } = Object.fromEntries(
       FILTERS.slice(1).map((key) => [key, controls[key].value]),
     );
+    const members = controls.interest.selectedOptions[0]?.dataset.members?.split(" ");
     let shown = 0;
     for (const card of cards) {
       const set = card.dataset;
       const match =
         (!savedOnly || card.classList.contains("has-saved")) &&
+        (!members || members.includes(set.id)) &&
         (!unit || set.unit === unit) &&
         (!topic || set.topic === topic) &&
         (!type || set.type === type) &&
@@ -129,7 +132,7 @@
   }
   const reset = () => {
     clearTimeout(typingTimer);
-    writeControls({ q: "", unit: "", topic: "", standard: "", type: "", saved: false });
+    writeControls({ q: "", interest: "", unit: "", topic: "", standard: "", type: "", saved: false });
     applyFilters();
     history.pushState(null, "", toURL(stateFromControls()));
     controls.q.focus();
@@ -276,7 +279,7 @@
         ),
       ),
     );
-    $("#pg-d-body").replaceChildren(challenge, evidence, make, rubric, standards);
+    $("#pg-d-body").replaceChildren(make, challenge, evidence, standards, rubric);
 
     const actions = $("#pg-d-actions");
     const link = (cls, href, text) => el("a", { class: `pg-btn ${cls}`, href, text });
@@ -285,14 +288,27 @@
     if (saved.studio) next.push(link("pg-continue", project.urls.studio, "Continue in Studio"));
     if (saved.legacy && project.urls.classic)
       next.push(link("pg-continue", project.urls.classic, "Continue classic page"));
-    next.push(link("pg-primary", project.urls.studio, "Open in Studio"));
-    if (project.urls.classic) next.push(link("", project.urls.classic, "Classic page"));
+    if (!saved.studio) next.push(link("pg-primary", project.urls.studio, "Open in Studio"));
+    if (!saved.legacy && project.urls.classic) next.push(link("", project.urls.classic, "Classic page"));
     const others = project.versions.filter((v) => v.id !== project.id);
     for (const v of others)
       next.push(
         link("", v.url, `${v.label.length === 1 ? `Version ${v.label}` : v.label}: ${v.title}`),
       );
     actions.replaceChildren(...next);
+    const matches = cards.filter((item) => !item.hidden);
+    const index = matches.indexOf(card);
+    const browse = index >= 0 && matches.length > 1;
+    $("#pg-position").textContent = browse ? `${index + 1} of ${matches.length}` : "";
+    for (const [button, step] of [[$("#pg-prev"), -1], [$("#pg-next"), 1]]) {
+      button.hidden = !browse;
+      button.onclick = () => {
+        const target = matches[(index + step + matches.length) % matches.length];
+        openProject(target.dataset.id, null, false);
+        // One history entry for the entire preview, so Back always returns to the list.
+        history.replaceState(history.state, "", toURL(stateFromControls()));
+      };
+    }
     dialog.dataset.id = project.id;
     lastOpener = opener || lastOpener;
   }
@@ -303,7 +319,7 @@
     renderDialog(project, opener);
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
-    $("#pg-d-title").focus();
+    $("#pg-d-title").focus({ preventScroll: true });
     if (push)
       history.pushState({ pgDialog: true }, "", toURL({ ...stateFromControls(), project: id }));
   }
@@ -453,6 +469,8 @@
       $('[data-role="continue-studio"]', card).hidden = !studio;
       const classic = $('[data-role="continue-classic"]', card);
       if (classic) classic.hidden = !legacy;
+      $('[data-role="studio"]', card).hidden = Boolean(studio);
+      if (classic) $('[data-role="classic"]', card).hidden = Boolean(legacy);
       if (parts.length) resumeLinks.push(project);
     }
     const resume = $("#pg-resume");
@@ -474,6 +492,7 @@
 
   /* ---------- start ---------- */
   $("#pg-tools").hidden = false;
+  $("#pg-tools").prepend($("#pg-resume"));
   const initial = readURL();
   writeControls(initial);
   markSaved();

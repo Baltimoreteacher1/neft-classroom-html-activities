@@ -194,7 +194,7 @@ export function createWorld(canvas) {
     if (mission?.engine === "shadow" && !assist && !reduce) drawPatrol(ctx, t);
     if (phase === "payoff") drawPayoff(ctx, mission?.engine, ok, payoff, biome);
     ctx.restore();
-    if (bins && phase === "idle") drawBins(ctx, bins, w, h);
+    if (bins && phase === "idle") drawBins(ctx, bins, h, scale);
   }
 
   function frame(now) {
@@ -230,6 +230,16 @@ export function createWorld(canvas) {
     },
     setScene(scene) {
       bins = scene?.bins || null;
+      // The bars exist only on the canvas, so a screen reader needs the same readings in words.
+      if (bins) {
+        canvas.removeAttribute("aria-hidden");
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", `Histogram. ${bins.map((b) => `${b.label}: ${b.freq}`).join("; ")}`);
+      } else {
+        canvas.removeAttribute("role");
+        canvas.removeAttribute("aria-label");
+        canvas.setAttribute("aria-hidden", "true");
+      }
     },
     nearDoor() {
       return assist || player.x > door.x - 50;
@@ -348,14 +358,34 @@ function drawPayoff(ctx, engine, ok, payoff, biome) {
   ctx.globalAlpha = 1;
 }
 
-function drawBins(ctx, bins, w, h) {
+/** Histogram in CSS pixels. The count axis labels every whole number, so a bar can be read exactly. */
+export function drawBins(ctx, bins, h, scale = 1) {
   const max = Math.max(...bins.map((bin) => bin.freq), 1);
-  bins.forEach((bin, i) => {
-    const bh = (bin.freq / max) * (h * 0.35);
-    ctx.fillStyle = i % 2 ? "#2f6f5e" : "#e07a3d";
-    ctx.fillRect(24 + i * 70, h - 28 - bh, 48, bh);
+  const height = h / scale;
+  const unit = Math.min(18, Math.floor((height * 0.55) / max));
+  const base = height - 28;
+  const left = 44;
+  ctx.save();
+  ctx.scale(scale, scale);
+  ctx.fillStyle = "rgba(11, 27, 46, 0.86)";
+  ctx.fillRect(12, base - max * unit - 14, left + bins.length * 70, max * unit + 38);
+  ctx.font = "11px sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let n = 0; n <= max; n++) {
+    ctx.fillStyle = "rgba(247, 244, 239, 0.4)";
+    ctx.fillRect(left, base - n * unit, bins.length * 70 - 8, 1);
     ctx.fillStyle = "#f7f4ef";
-    ctx.font = "12px sans-serif";
-    ctx.fillText(bin.label, 24 + i * 70, h - 12);
+    ctx.fillText(String(n), left - 8, base - n * unit);
+  }
+  ctx.font = "12px sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  bins.forEach((bin, i) => {
+    ctx.fillStyle = i % 2 ? "#2f9e84" : "#e07a3d";
+    ctx.fillRect(left + 8 + i * 70, base - bin.freq * unit, 48, bin.freq * unit);
+    ctx.fillStyle = "#f7f4ef";
+    ctx.fillText(bin.label, left + 8 + i * 70, height - 12);
   });
+  ctx.restore();
 }

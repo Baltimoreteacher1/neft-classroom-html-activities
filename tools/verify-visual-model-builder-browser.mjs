@@ -407,7 +407,13 @@ async function main() {
     watch(lp, "student-mission");
     await lp.goto(langLink);
     const tier1 = lp.locator('[data-fl-tier="1"]');
-    await tier1.waitFor({ timeout: 20000 });
+    // The mission opens on Look; the supports are inside the answer step, under "Help with words and sentences".
+    await tier1.waitFor({ state: "attached", timeout: 20000 });
+    await lp.locator(".fl-nextstep .fl-primary-btn:visible").first().click();
+    // Outer fold first, then the level panel inside it.
+    const folds = lp.locator('details:not([open]):has([data-fl-tier="1"]) > summary');
+    while (!(await tier1.isVisible()) && (await folds.count())) await folds.first().click();
+    await tier1.waitFor({ timeout: 5000 });
     check(
       "the mission opens with sentence frames selected",
       (await tier1.getAttribute("aria-pressed")) === "true",

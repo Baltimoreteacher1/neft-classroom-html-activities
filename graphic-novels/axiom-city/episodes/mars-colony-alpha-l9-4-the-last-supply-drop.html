@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mars Colony Alpha Lesson 9-4 — The Last Supply Drop | Interactive Graphic Novel | Apply Two-Variable Relationships to Solve Problems</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 9-4 (Mars Colony Alpha): how to substitute into a two-variable equation, solve it for the independent variable, and predict an "at least" amount to make and justify a decision. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 9-4 (Mars Colony Alpha): substituting into equations, solving them, and using "at least" to make a choice. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#5a2e1f 0%,#2a1712 55%,#140b08 100%)}
 .balloon .who{color:#9A4A1E}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#2A1E1B}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -405,18 +405,18 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · Substitute",
     "icon": "#sig-pow",
-    "prompt": "The colony rations oxygen to 4 canisters each day. Let \u003cb>d\u003c/b> = days and \u003cb>c\u003c/b> = canisters used. The equation is \u003cb>c = 4d\u003c/b>.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Days, d\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Canisters used, c\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">5\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">20\u003c/td>\u003c/tr>\u003c/table>",
+    "prompt": "The colony uses 4 oxygen canisters each day. Let \u003cb>d\u003c/b> = days. Let \u003cb>c\u003c/b> = canisters used. The equation is \u003cb>c = 4d\u003c/b>.\u003ctable style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\">\u003ctr>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Days, d\u003c/th>\u003cth style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Canisters used, c\u003c/th>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8\u003c/td>\u003c/tr>\u003ctr>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">5\u003c/td>\u003ctd style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">20\u003c/td>\u003c/tr>\u003c/table>",
     "hints": [
-      "Conceptual: substitute means replace a letter with a number. A number of days replaces d; a number of canisters replaces c.",
-      "Procedural: 4d means 4 × d. Write c = 4 × (days), then multiply."
+      "Think: Is your number a number of days, or a number of canisters? Put it in place of that letter.",
+      "Try: 4d means 4 × d. Write c = 4 × (days). Then multiply."
     ],
     "worked": {
       "steps": [
-        "Practice: the water recycler uses 15 liters a day: w = 15d.",
-        "For 3 days, substitute 3 for d: w = 15 × 3.",
-        "w = 45. In 3 days the recycler uses 45 liters."
+        "Practice: the colony uses 15 liters of water each day. So w = 15d.",
+        "For 3 days, put 3 in place of d. w = 15 × 3.",
+        "w = 45. The colony uses 45 liters in 3 days."
       ],
-      "q": "Using w = 15d, how many liters in 4 days?",
+      "q": "Use w = 15d. How many liters is that for 4 days?",
       "a": "60"
     },
     "items": [
@@ -429,30 +429,30 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "10",
-            "msg": "10 is 4 + 6. 4d means 4 TIMES d."
+            "msg": "You added 4 + 6. But 4d means 4 TIMES d."
           },
           {
             "eq": "1.5",
-            "msg": "1.5 is 6 ÷ 4, the equation backwards. 6 is days, so it replaces d: c = 4 × 6."
+            "msg": "You divided 6 by 4. But 6 is a number of days. Put it in place of d. Then multiply."
           },
           {
             "eq": "46",
-            "msg": "4d means 4 × d. Writing 4 next to 6 makes forty-six."
+            "msg": "You wrote 4 and 6 next to each other. But 4d means 4 × d. Multiply."
           }
         ],
-        "fbDefault": "Replace d with 6 in c = 4d, then multiply."
+        "fbDefault": "Put 6 in place of d in c = 4d. Then multiply."
       },
       {
         "type": "choice",
-        "q": "Which shows substituting \u003cb>9 days\u003c/b> into c = 4d?",
+        "q": "Which one puts \u003cb>9 days\u003c/b> into c = 4d the right way?",
         "options": [
           {
             "t": "9 = 4d",
-            "fb": "That puts 9 in for c, the canisters. 9 is a number of DAYS, so it replaces d."
+            "fb": "You put 9 in place of c. But 9 is a number of DAYS. Which letter is days?"
           },
           {
             "t": "c = 4 + 9",
-            "fb": "4d means 4 times d, not 4 plus d."
+            "fb": "You added. But 4d means 4 TIMES d."
           },
           {
             "t": "c = 4 × 9",
@@ -460,27 +460,27 @@ const GATE_SPECS = [
           },
           {
             "t": "c = 49",
-            "fb": "4d means 4 × d. Writing 4 next to 9 makes forty-nine."
+            "fb": "You wrote 4 and 9 next to each other. But 4d means 4 × d."
           }
         ]
       }
     ],
-    "pass": "24 canisters for 6 days, 36 for 9 days. Esme writes it on the storeroom door."
+    "pass": "6 days use 24 canisters. 9 days use 4 × 9 = 36 canisters. Takoda looks at the shelf. 60 canisters is not very many!"
   },
   {
     "id": "g2",
     "title": "Gate 2 · Solve",
     "icon": "#sig-tile",
-    "prompt": "The storeroom has \u003cb>60\u003c/b> oxygen canisters. The colony uses them by \u003cb>c = 4d\u003c/b>. How many days will they last?",
+    "prompt": "The storeroom has \u003cb>60\u003c/b> oxygen canisters. The colony uses \u003cb>c = 4d\u003c/b>. How many days will they last?",
     "hints": [
-      "Conceptual: 60 is a number of canisters, so it replaces c. Then d is the unknown you solve for.",
-      "Procedural: write 4d = 60. Undo \"times 4\" with the inverse operation: divide both sides by 4."
+      "Think: 60 is a number of canisters. Which letter does it go in place of? The other letter is what you need to find.",
+      "Try: Write 4d = 60. The d is multiplied by 4. Do the \u003cb>inverse operation\u003c/b> to undo it, on both sides. Inverse means opposite."
     ],
     "worked": {
       "steps": [
-        "Practice: the water recycler uses w = 15d. The tank has 90 liters.",
-        "90 is liters, so it replaces w: 15d = 90.",
-        "Divide both sides by 15: d = 90 ÷ 15 = 6 days. Check: 15 × 6 = 90. ✓"
+        "Practice: the colony uses w = 15d. A small tank has 90 liters.",
+        "90 is liters. Put it in place of w: 15d = 90.",
+        "Divide both sides by 15. d = 90 ÷ 15 = 6 days. Check: 15 × 6 = 90. ✓"
       ],
       "q": "Solve 4d = 28.",
       "a": "d = 7"
@@ -496,15 +496,15 @@ const GATE_SPECS = [
           },
           {
             "t": "c = 4 × 60",
-            "fb": "That's Takoda's mistake: the equation backwards. 60 is canisters (c), not days (d)."
+            "fb": "That is Takoda's mistake. 60 is canisters. Did he put it in place of c or d?"
           },
           {
             "t": "d = 4 × 60",
-            "fb": "Each day uses 4 canisters, so there are FEWER days than canisters. Divide, don't multiply."
+            "fb": "Each day uses 4 canisters. So are there more days than canisters, or fewer?"
           },
           {
             "t": "d = 60 + 4",
-            "fb": "Adding does not undo \"times 4.\" Use the inverse operation, division."
+            "fb": "Adding does not undo \"times 4.\" Which operation is the opposite of multiplying?"
           }
         ]
       },
@@ -517,38 +517,38 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "240",
-            "msg": "240 is 4 × 60, the equation backwards. You treated 60 as days. Solve 4d = 60 instead."
+            "msg": "You multiplied 4 × 60. That is Takoda's mistake. 60 is canisters, not days. Solve 4d = 60."
           },
           {
             "eq": "56",
-            "msg": "56 is 60 − 4. To undo \"times 4,\" divide by 4."
+            "msg": "You subtracted 4. But d is multiplied by 4. What undoes multiplying?"
           },
           {
             "eq": "64",
-            "msg": "64 is 60 + 4. To undo \"times 4,\" divide by 4."
+            "msg": "You added 4. But d is multiplied by 4. What undoes multiplying?"
           }
         ],
-        "fbDefault": "Divide both sides of 4d = 60 by 4."
+        "fbDefault": "Look at 4d = 60. Divide both sides by 4."
       }
     ],
-    "pass": "15 days of oxygen, not 240. Takoda says 240 \"felt right.\" Leilani says feelings are not math."
+    "pass": "15 days of oxygen, not 240! Takoda calls the ship. \"Please cancel the trampoline,\" he says. It is the saddest call of his life."
   },
   {
     "id": "g3",
     "title": "Gate 3 · At Least",
     "icon": "#sig-graph",
-    "prompt": "Each food crate holds \u003cb>12 meal packs\u003c/b>. The crew needs \u003cb>at least 100\u003c/b> meal packs. Let n = number of crates: \u003cb>12n ≥ 100\u003c/b>. Crates only come whole.",
+    "prompt": "Each food crate has \u003cb>12 meal packs\u003c/b>. The crew needs \u003cb>at least 100\u003c/b> packs. Let n = the number of crates: \u003cb>12n ≥ 100\u003c/b>. You cannot send part of a crate.",
     "hints": [
-      "Conceptual: \"at least 100\" means 100 or more. Find the smallest whole number of crates that gets there. A part of a crate cannot be sent.",
-      "Procedural: divide 100 by 12. If it is not a whole number, try the whole numbers next to it: multiply each by 12."
+      "Think: \"At least 100\" means 100 or more. Find the smallest whole number of crates that is enough.",
+      "Try: Divide 100 by 12. If it is not a whole number, test the whole numbers next to it. Multiply each one by 12."
     ],
     "worked": {
       "steps": [
-        "Practice: each water jug holds 10 liters, and the crew needs at least 45 liters: 10j ≥ 45.",
-        "45 ÷ 10 = 4.5 jugs. Jugs come whole.",
-        "4 jugs hold 40 liters, not enough. 5 jugs hold 50 liters. At least 5 jugs."
+        "Practice: each jug has 10 liters. The crew needs at least 45 liters. 10j ≥ 45.",
+        "45 ÷ 10 = 4.5 jugs. But jugs come whole.",
+        "4 jugs: 4 × 10 = 40 liters. Not enough. 5 jugs: 5 × 10 = 50 liters. Enough! They need at least 5 jugs."
       ],
-      "q": "Each tank holds 20 L. The crew needs at least 50 L. At least how many tanks?",
+      "q": "Each tank has 20 liters. The crew needs at least 50 liters. How many tanks do they need?",
       "a": "3"
     },
     "items": [
@@ -561,22 +561,22 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "8 1/3",
-            "msg": "100 ÷ 12 is 8⅓, but crates come whole. 8 crates are not enough, so round UP."
+            "msg": "You divided 100 by 12. Good start! But crates come whole. Is 8 crates enough?"
           },
           {
             "eq": "8.33",
-            "msg": "100 ÷ 12 is about 8.33, but crates come whole. Round UP to have at least 100 packs."
+            "msg": "You divided 100 by 12. Good start! But crates come whole. Is 8 crates enough?"
           },
           {
             "eq": "8",
-            "msg": "8 crates × 12 = 96 packs. That is less than 100, so it is not enough."
+            "msg": "8 crates have 8 × 12 = 96 packs. Is that at least 100?"
           },
           {
             "eq": "1200",
-            "msg": "1200 is 12 × 100, the equation backwards. 100 is meal packs, not crates."
+            "msg": "You multiplied 12 × 100. But 100 is meal packs, not crates. Divide to find the crates."
           }
         ],
-        "fbDefault": "Try whole numbers of crates: how many packs do 8 crates hold? 9 crates?"
+        "fbDefault": "Test whole numbers of crates. Multiply each one by 12. Which is the first to reach 100?"
       },
       {
         "type": "choice",
@@ -584,11 +584,11 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "8⅓ is fine. Just cut a crate open.",
-            "fb": "The ship sends whole crates. A third of a crate cannot be ordered."
+            "fb": "The ship sends only whole crates. Can you order a third of a crate?"
           },
           {
             "t": "Round 8⅓ to 8, the nearest whole number.",
-            "fb": "8 crates hold 96 packs, less than 100. \"At least\" means round UP."
+            "fb": "8 crates have 8 × 12 = 96 packs. Is that at least 100?"
           },
           {
             "t": "Crates come whole, and 8 crates hold only 96 packs.",
@@ -596,29 +596,29 @@ const GATE_SPECS = [
           },
           {
             "t": "9 crates hold exactly 100 packs.",
-            "fb": "9 × 12 = 108, not 100. The statement is false, but 108 is still at least 100."
+            "fb": "Multiply 9 × 12. Is it exactly 100?"
           }
         ]
       }
     ],
-    "pass": "9 crates: 108 meal packs, at least 100. Leilani checks it off. Pebble's rock crate is denied."
+    "pass": "They need 9 crates. The back room has 10! But one is full of ROCKS. 10 − 1 = 9 crates of food. Just enough! Food is safe."
   },
   {
     "id": "boss",
     "title": "Boss Gate · Send the Drop",
     "icon": "#sig-table",
-    "prompt": "Oxygen: 60 canisters last 15 days (Gate 2). Water: the recycler uses \u003cb>w = 15d\u003c/b> liters, and the tank has \u003cb>180\u003c/b> liters. Choose the cargo, and justify it.",
+    "prompt": "You have \u003cb>60 canisters\u003c/b> of oxygen. You found how many days they last in Gate 2. The tank has \u003cb>180 liters\u003c/b> of water. The colony uses \u003cb>w = 15d\u003c/b>.",
     "hints": [
-      "Conceptual: compare supplies by how many DAYS each lasts, not by the size of the numbers. Liters and canisters are different units.",
-      "Procedural: 180 is liters, so it replaces w. Solve 15d = 180. Then compare with 15 days of oxygen."
+      "Think: Liters and canisters are different units. You cannot compare 180 and 60. What CAN you compare?",
+      "Try: 180 is liters. Put it in place of w: 15d = 180. Solve for the days. Then compare the days."
     ],
     "worked": {
       "steps": [
-        "Practice: power cells are used by p = 3d, and there are 24 cells. Solve 3d = 24: d = 8 days.",
-        "To last 10 days, the colony needs p = 3 × 10 = 30 cells.",
-        "So it needs at least 30 − 24 = 6 more cells."
+        "Practice: the colony uses p = 3d power cells. It has 24 cells. 3d = 24, so d = 24 ÷ 3 = 8 days.",
+        "How many cells for 10 days? p = 3 × 10 = 30 cells.",
+        "It has 24 cells. 30 − 24 = 6. It needs at least 6 more cells."
       ],
-      "q": "Using w = 15d, how many liters for 2 days?",
+      "q": "Use w = 15d. How many liters is that for 2 days?",
       "a": "30"
     },
     "items": [
@@ -631,18 +631,18 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "2700",
-            "msg": "2700 is 15 × 180, the equation backwards. 180 is liters (w), so solve 15d = 180."
+            "msg": "You multiplied 15 × 180. But 180 is liters, not days. Solve 15d = 180."
           },
           {
             "eq": "165",
-            "msg": "165 is 180 − 15. To undo \"times 15,\" divide by 15."
+            "msg": "You subtracted 15. But d is multiplied by 15. What undoes multiplying?"
           },
           {
             "eq": "195",
-            "msg": "195 is 180 + 15. To undo \"times 15,\" divide by 15."
+            "msg": "You added 15. But d is multiplied by 15. What undoes multiplying?"
           }
         ],
-        "fbDefault": "Substitute 180 for w, then divide both sides by 15."
+        "fbDefault": "Put 180 in place of w. Then divide both sides by 15."
       },
       {
         "type": "choice",
@@ -650,46 +650,46 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Oxygen, because it lasts 15 days.",
-            "fb": "15 days is LONGER than 12. The supply that runs out first is the one to send."
+            "fb": "Look at the days for each supply. Does oxygen run out first?"
           },
           {
-            "t": "Water, because it runs out in 12 days and oxygen lasts 15.",
+            "t": "Water, because it runs out in fewer days.",
             "ok": true
           },
           {
             "t": "Oxygen, because 60 is less than 180.",
-            "fb": "Canisters and liters are different units. Compare the DAYS each supply lasts."
+            "fb": "Canisters and liters are different units. Compare the DAYS."
           },
           {
             "t": "Water, because 180 is the biggest number.",
-            "fb": "Right cargo, wrong reason. A big number of liters does not mean it runs out first. Compare days: 12 vs 15."
+            "fb": "A big number does not mean it runs out first. Compare the DAYS."
           }
         ]
       },
       {
         "type": "number",
-        "label": "To have water for 20 days, at least how many MORE liters?",
+        "label": "The water must last 20 days. At least how many MORE liters do they need?",
         "aria": "extra liters of water needed for 20 days",
         "answer": "120",
         "calc": "15 * 20 - 180",
         "fb": [
           {
             "eq": "300",
-            "msg": "300 liters is ALL the water for 20 days. The tank already has 180."
+            "msg": "That is ALL the water for 20 days. But the tank already has 180 liters. What do you do next?"
           },
           {
             "eq": "8",
-            "msg": "8 is the extra DAYS. Each day uses 15 liters."
+            "msg": "8 is the number of extra DAYS. How many liters does each day use?"
           },
           {
             "eq": "480",
-            "msg": "480 is 300 + 180. Subtract what the tank already has."
+            "msg": "You added 180. But the tank already has 180 liters. Should you add or subtract?"
           }
         ],
-        "fbDefault": "Find w for 20 days with w = 15d. Then subtract the 180 liters already in the tank."
+        "fbDefault": "Put 20 in place of d in w = 15d. Then subtract the 180 liters in the tank."
       }
     ],
-    "pass": "Decision: water. 12 days is less than 15, and the pod needs at least 120 more liters. Okafor sends the order."
+    "pass": "Send water! 15 × 20 = 300, and 300 − 180 = 120 more liters. The oxygen lasts 15 days, and Esme needs only 14. Look up! Here comes the pod!"
   }
 ];
 
@@ -805,7 +805,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/mars-colony-alpha-l9-4 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/mars-colony-alpha-l9-4-the-last-supply-drop.webp?v=01c2760f39","w":2610,"h":1742,"f":{"cover":[0,0,544,762,"A white cargo pod drifts down under a big parachute over the Mars colony while Esme, Takoda, Leilani, Idris and Pebble look up and point from the red ground.",[]],"p1-radio":[0,762,870,490,"Commander Okafor speaks into a headset at a radio console while Idris listens with his headphones on and Leilani watches from the doorway.",[]],"p1-store":[544,0,490,653,"Esme stands in a narrow storeroom and points at shelves full of white oxygen canisters as she counts them.",[]],"p2-argue":[870,762,870,490,"In a habitat hallway, Takoda grins with his arms spread wide while Leilani frowns with her arms crossed, and Pebble looks back and forth between them holding a rock.",[]],"p3-food":[1034,0,653,653,"Leilani thinks hard beside a short stack of sealed food crates while Pebble tries to sneak a rock into an open crate.",[]],"p4-water":[1687,0,653,653,"Idris taps the side of a big round water recycling tank and listens closely, one headphone pressed to his ear.",[]],"p5-pad":[1740,762,870,490,"Esme, Takoda and Idris stand at the edge of a landing pad ringed with beacon lights and look up at the sky while Pebble places a rock in the middle of the pad.",[]],"p6-win":[0,1252,870,490,"Esme, Takoda, Leilani and Idris cheer around a landed cargo pod with its parachute beside it while Pebble stands on top of the pod holding up a rock.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/mars-colony-alpha-l9-4-the-last-supply-drop.webp?v=01c2760f39","w":2610,"h":1742,"f":{"cover":[0,0,544,762,"A white cargo pod drifts down under a big parachute over the Mars colony while Esme, Takoda, Leilani, Idris and Pebble look up and point from the red ground.",[]],"p1-radio":[0,762,870,490,"Commander Okafor speaks into a headset at a radio console while Idris listens with his headphones on and Leilani watches from the doorway.",[[30,21,13,27],[53,31,12,22],[78,31,13,22]]],"p1-store":[544,0,490,653,"Esme stands in a narrow storeroom and points at shelves full of white oxygen canisters as she counts them.",[[51,35,19,16]]],"p2-argue":[870,762,870,490,"In a habitat hallway, Takoda grins with his arms spread wide while Leilani frowns with her arms crossed, and Pebble looks back and forth between them holding a rock.",[[15,7,16,32],[48,56,7,12],[72,11,25,32]]],"p3-food":[1034,0,653,653,"Leilani thinks hard beside a short stack of sealed food crates while Pebble tries to sneak a rock into an open crate.",[[13,26,21,26],[71,52,9,6]]],"p4-water":[1687,0,653,653,"Idris taps the side of a big round water recycling tank and listens closely, one headphone pressed to his ear.",[[51,30,26,33]]],"p5-pad":[1740,762,870,490,"Esme, Takoda and Idris stand at the edge of a landing pad ringed with beacon lights and look up at the sky while Pebble places a rock in the middle of the pad.",[[8,20,11,22],[23,25,11,23],[88,25,11,23],[60,29,5,9]]],"p6-win":[0,1252,870,490,"Esme, Takoda, Leilani and Idris cheer around a landed cargo pod with its parachute beside it while Pebble stands on top of the pod holding up a rock.",[[15,23,9,19],[31,28,9,17],[61,30,10,19],[79,26,7,18],[54,5,6,9]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -822,10 +822,10 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">THE LAST <em>SUPPLY DROP</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 9-4 — using two-variable equations to solve problems. The last supply ship of the season can drop just ONE cargo pod before storm season. Oxygen, water or food? The crew has to predict which supply runs low first, and prove it. Three gates and a boss decide what drops.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 9-4: using equations to solve problems. Storms are coming. The last ship can drop only ONE pod, with only ONE kind of supply. If the crew picks wrong, something will run out!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-radio")}
-      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">OKAFOR</span>One pod. One kind of cargo. Show me with equations what we need most. And Pebble may NOT order rocks.</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">OKAFOR</span>Oxygen, water or food? Show me with equations which one we need most. And Pebble may NOT order rocks.</div>
       </div>
   </div>`
   },
@@ -834,12 +834,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-store")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>We ration oxygen now: 4 canisters a day. So c = 4d. And we have 60 canisters left.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>Our air machine is broken. We use 4 oxygen canisters a day. So c = 4d. We have 60 canisters left.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-argue")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TAKODA</span>Easy! 4 × 60 = 240. Oxygen for 240 days!</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TAKODA</span>4 × 60 = 240. We have air for 240 days! So I told the ship to send a TRAMPOLINE!</div>
       </div>
-    <div class="caption">Takoda used the equation backwards. In c = 4d, the 60 canisters is <b>c</b>, not <b>d</b>. Ask: which letter does this number belong to?</div>
+    <div class="caption">Oh no! Takoda put 60 in the wrong place. In c = 4d, <b>c</b> is canisters and <b>d</b> is days. Ask: which letter does 60 belong to?</div>
   </div>`
   },
   {
@@ -848,7 +848,7 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-store")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>Substitute means swap the letter for a number. Days go in for d.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ESME</span>To <b>substitute</b> means to put a number in place of a letter. A number of days goes in place of d.</div>
       </div>
   </div>`
   },
@@ -858,7 +858,7 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-argue")}
-      <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">LEILANI</span>60 is canisters, Takoda. We need to SOLVE for the days.</div>
+      <div class="balloon tail-r" style="bottom:6px;left:6px;max-width:70%"><span class="who">LEILANI</span>60 is canisters, Takoda! We need to SOLVE for the days. Then we call the ship. No trampoline!</div>
       </div>
   </div>`
   },
@@ -868,8 +868,8 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-food")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">LEILANI</span>Food comes in whole crates. 12 meal packs each. We need 100 packs.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>Bip.</i> (Screen: Rocks also come in whole crates.)</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">LEILANI</span>Now I check the food. Each crate has 12 meal packs. We need 100 packs. How many crates is that?</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>Bip.</i> (Screen: Please do not look inside the last crate.)</div>
       </div>
   </div>`
   },
@@ -879,11 +879,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-water")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IDRIS</span>The recycler uses 15 liters a day. The tank has 180.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IDRIS</span>Listen. The water tank sounds almost empty! It has 180 liters. We use 15 liters every day.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p5-pad")}
-      <div class="balloon tail-r" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">TAKODA</span>Oxygen or water? Pick the one that runs out first.</div>
+      <div class="balloon tail-r" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">TAKODA</span>Water or oxygen? This time I will count the DAYS. The ship is almost here!</div>
       </div>
+    <div class="caption">The storms will last 20 days. Esme can fix the air machine in 14 days. Which supply will run out too soon?</div>
   </div>`
   },
   {
@@ -891,24 +892,25 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>BEEP-BEEP-BEEP!</i> (Screen: Water delivered. Also, I found a rock in the pod.)</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">TAKODA</span>Water is here! And this parachute is bouncy. I got my trampoline after all!</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PEBBLE</span><i>BEEP-BEEP!</i> (Screen: Did anyone order a rock? I found one in the pod.)</div>
       <div class="sfx" style="top:6px;left:6px">WHUMP!</div>
       </div>
-    <div class="caption">To use an equation, substitute the number into the right variable. To find the input, solve it with the inverse operation. When things come whole, "at least" means round up. Then justify the choice with the math.</div>
+    <div class="caption">Put each number in place of the correct letter. To find the input, work backward. If things come whole, "at least" means round up. Then use the math to explain your choice.</div>
   </div>`
   },
   {
     "ch": "End Matter · The Colony Log",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">THE <em>COLONY LOG</em></h2>
-  <div class="journal"><h4>Lesson 9-4 — what the supply drop taught us</h4>
-    <div class="jrow"><b>Substitute.</b><span>Replace a letter with a number that matches it. 6 days replaces d in c = 4d: c = 4 × 6 = 24.</span></div>
-    <div class="jrow"><b>Solve.</b><span>To find the input, undo the operation. 4d = 60, so d = 60 ÷ 4 = 15 days.</span></div>
-    <div class="jrow"><b>At least.</b><span>When things come whole, round UP. 12n ≥ 100 gives 8⅓, so at least 9 crates.</span></div>
-    <div class="jrow"><b>Justify.</b><span>Compare in the same unit. Water lasts 12 days, oxygen 15, so water drops first.</span></div>
-    <div class="jrow"><b>Takoda's trap.</b><span>Using the equation backwards: 60 canisters is c, not d. 4 × 60 = 240 days was never true.</span></div>
+  <div class="journal"><h4>Lesson 9-4: what the supply drop taught us</h4>
+    <div class="jrow"><b>Substitute.</b><span>Put a number in place of the correct letter. For 6 days, c = 4d becomes c = 4 × 6 = 24.</span></div>
+    <div class="jrow"><b>Solve.</b><span>Undo the operation to find the input. 4d = 60, so d = 60 ÷ 4 = 15 days.</span></div>
+    <div class="jrow"><b>At least.</b><span>If things come whole, round UP. 12n ≥ 100 gives 8⅓. So they need at least 9 crates.</span></div>
+    <div class="jrow"><b>Explain your choice.</b><span>Compare the same unit. The water lasts 12 days. The oxygen lasts 15 days. So send water.</span></div>
+    <div class="jrow"><b>Takoda's mistake.</b><span>He put 60 canisters in place of d. But 60 belongs to c. So 240 days was wrong.</span></div>
   </div>
-  <div class="caption">"I solved for rocks. The answer was: more rocks." — Pebble (via Idris's screen)</div>`
+  <div class="caption">Pebble's screen says: "I solved for rocks. The answer was more rocks."</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -937,19 +939,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Canisters used in 6 days, c = 24 (traps: 10 — 10 is 4 + 6. 4d means 4 TIMES d.; 1.5 — 1.5 is 6 ÷ 4, the equation backwards. 6 is days, so it replaces d: c = 4 × 6.; 46 — 4d means 4 × d. Writing 4 next to 6 makes forty-six.) | Which shows substituting 9 days into c = 4d? → c = 4 × 9 (traps: 9 = 4d — That puts 9 in for c, the canisters. 9 is a number of DAYS, so it replaces d.; c = 4 + 9 — 4d means 4 times d, not 4 plus d.; c = 49 — 4d means 4 × d. Writing 4 next to 9 makes forty-nine.)"
+      "Canisters used in 6 days, c = 24 (traps: 10 — You added 4 + 6. But 4d means 4 TIMES d.; 1.5 — You divided 6 by 4. But 6 is a number of days. Put it in place of d. Then multiply.; 46 — You wrote 4 and 6 next to each other. But 4d means 4 × d. Multiply.) | Which one puts 9 days into c = 4d the right way? → c = 4 × 9 (traps: 9 = 4d — You put 9 in place of c. But 9 is a number of DAYS. Which letter is days?; c = 4 + 9 — You added. But 4d means 4 TIMES d.; c = 49 — You wrote 4 and 9 next to each other. But 4d means 4 × d.)"
     ],
     [
       "Gate 2",
-      "Which equation finds how many days 60 canisters last? → 4d = 60 (traps: c = 4 × 60 — That's Takoda's mistake: the equation backwards. 60 is canisters (c), not days (d).; d = 4 × 60 — Each day uses 4 canisters, so there are FEWER days than canisters. Divide, don't multiply.; d = 60 + 4 — Adding does not undo \"times 4.\" Use the inverse operation, division.) | d = 15 (traps: 240 — 240 is 4 × 60, the equation backwards. You treated 60 as days. Solve 4d = 60 instead.; 56 — 56 is 60 − 4. To undo \"times 4,\" divide by 4.; 64 — 64 is 60 + 4. To undo \"times 4,\" divide by 4.)"
+      "Which equation finds how many days 60 canisters last? → 4d = 60 (traps: c = 4 × 60 — That is Takoda's mistake. 60 is canisters. Did he put it in place of c or d?; d = 4 × 60 — Each day uses 4 canisters. So are there more days than canisters, or fewer?; d = 60 + 4 — Adding does not undo \"times 4.\" Which operation is the opposite of multiplying?) | d = 15 (traps: 240 — You multiplied 4 × 60. That is Takoda's mistake. 60 is canisters, not days. Solve 4d = 60.; 56 — You subtracted 4. But d is multiplied by 4. What undoes multiplying?; 64 — You added 4. But d is multiplied by 4. What undoes multiplying?)"
     ],
     [
       "Gate 3",
-      "At least how many crates? 9 (traps: 8 1/3 — 100 ÷ 12 is 8⅓, but crates come whole. 8 crates are not enough, so round UP.; 8.33 — 100 ÷ 12 is about 8.33, but crates come whole. Round UP to have at least 100 packs.; 8 — 8 crates × 12 = 96 packs. That is less than 100, so it is not enough.; 1200 — 1200 is 12 × 100, the equation backwards. 100 is meal packs, not crates.) | Why is the answer a whole number of crates and not 8⅓? → Crates come whole, and 8 crates hold only 96 packs. (traps: 8⅓ is fine. Just cut a crate open. — The ship sends whole crates. A third of a crate cannot be ordered.; Round 8⅓ to 8, the nearest whole number. — 8 crates hold 96 packs, less than 100. \"At least\" means round UP.; 9 crates hold exactly 100 packs. — 9 × 12 = 108, not 100. The statement is false, but 108 is still at least 100.)"
+      "At least how many crates? 9 (traps: 8 1/3 — You divided 100 by 12. Good start! But crates come whole. Is 8 crates enough?; 8.33 — You divided 100 by 12. Good start! But crates come whole. Is 8 crates enough?; 8 — 8 crates have 8 × 12 = 96 packs. Is that at least 100?; 1200 — You multiplied 12 × 100. But 100 is meal packs, not crates. Divide to find the crates.) | Why is the answer a whole number of crates and not 8⅓? → Crates come whole, and 8 crates hold only 96 packs. (traps: 8⅓ is fine. Just cut a crate open. — The ship sends only whole crates. Can you order a third of a crate?; Round 8⅓ to 8, the nearest whole number. — 8 crates have 8 × 12 = 96 packs. Is that at least 100?; 9 crates hold exactly 100 packs. — Multiply 9 × 12. Is it exactly 100?)"
     ],
     [
       "Boss",
-      "Days the water lasts, d = 12 (traps: 2700 — 2700 is 15 × 180, the equation backwards. 180 is liters (w), so solve 15d = 180.; 165 — 165 is 180 − 15. To undo \"times 15,\" divide by 15.; 195 — 195 is 180 + 15. To undo \"times 15,\" divide by 15.) | What should the pod carry, and why? → Water, because it runs out in 12 days and oxygen lasts 15. (traps: Oxygen, because it lasts 15 days. — 15 days is LONGER than 12. The supply that runs out first is the one to send.; Oxygen, because 60 is less than 180. — Canisters and liters are different units. Compare the DAYS each supply lasts.; Water, because 180 is the biggest number. — Right cargo, wrong reason. A big number of liters does not mean it runs out first. Compare days: 12 vs 15.) | To have water for 20 days, at least how many MORE liters? 120 (traps: 300 — 300 liters is ALL the water for 20 days. The tank already has 180.; 8 — 8 is the extra DAYS. Each day uses 15 liters.; 480 — 480 is 300 + 180. Subtract what the tank already has.)"
+      "Days the water lasts, d = 12 (traps: 2700 — You multiplied 15 × 180. But 180 is liters, not days. Solve 15d = 180.; 165 — You subtracted 15. But d is multiplied by 15. What undoes multiplying?; 195 — You added 15. But d is multiplied by 15. What undoes multiplying?) | What should the pod carry, and why? → Water, because it runs out in fewer days. (traps: Oxygen, because it lasts 15 days. — Look at the days for each supply. Does oxygen run out first?; Oxygen, because 60 is less than 180. — Canisters and liters are different units. Compare the DAYS.; Water, because 180 is the biggest number. — A big number does not mean it runs out first. Compare the DAYS.) | The water must last 20 days. At least how many MORE liters do they need? 120 (traps: 300 — That is ALL the water for 20 days. But the tank already has 180 liters. What do you do next?; 8 — 8 is the number of extra DAYS. How many liters does each day use?; 480 — You added 180. But the tank already has 180 liters. Should you add or subtract?)"
     ]
   ]
 };
@@ -1033,19 +1035,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

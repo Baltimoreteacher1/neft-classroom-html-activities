@@ -1120,12 +1120,12 @@
           for (let i = 1; i <= 4; i++) {
             const cx = i * cpSpacing;
             const cp = this.checkpoints.create(cx, H - 40, "coin").setScale(2);
-            cp.setTint(0xc084fc);
+            cp.setTint(0x04b2a7);
             cp.triggered = false;
             this.add
               .text(cx, H - 80, "?", {
                 fontSize: "28px",
-                color: "#c084fc",
+                color: "#04b2a7",
                 fontStyle: "bold",
                 stroke: "#000",
                 strokeThickness: 4,
@@ -1133,7 +1133,7 @@
               .setOrigin(0.5);
 
             // Glow
-            const glow = this.add.circle(cx, H - 40, 20, 0xc084fc, 0.15);
+            const glow = this.add.circle(cx, H - 40, 20, 0x04b2a7, 0.15);
             this.tweens.add({
               targets: glow,
               scale: 2,
@@ -1189,7 +1189,7 @@
           this.comboText = this.add
             .text(W - 16, 10, "", {
               fontSize: "14px",
-              color: "#c084fc",
+              color: "#04b2a7",
               fontStyle: "bold",
             })
             .setOrigin(1, 0)
@@ -1437,7 +1437,7 @@
             temp: "#ef4444",
             elev: "#38bdf8",
             money: "#fbbf24",
-            opp: "#c084fc",
+            opp: "#fc7196",
             tf: "#4ade80",
           };
           const catNames = {
@@ -2141,7 +2141,7 @@
               -10,
               Phaser.Math.Between(3, 6),
               Phaser.Math.RND.pick([
-                0x38bdf8, 0xef4444, 0xfbbf24, 0x4ade80, 0xc084fc,
+                0x38bdf8, 0xef4444, 0xfbbf24, 0x4ade80, 0x04b2a7,
               ]),
             );
             this.tweens.add({

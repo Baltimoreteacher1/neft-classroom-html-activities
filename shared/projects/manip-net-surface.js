@@ -184,7 +184,7 @@
         totalH +
         '" width="' +
         Math.min(totalW, 560) +
-        '" role="img" aria-label="Net of the box with six faces">';
+        '" role="group" aria-label="Net of the box with six faces">';
       f.forEach(function (face) {
         var x = colX[face.col];
         var y = rowY[face.row];
@@ -200,6 +200,12 @@
           on +
           '" data-face="' +
           face.id +
+          '" aria-label="' +
+          face.label +
+          " face, " +
+          face.a +
+          " by " +
+          face.b +
           '" x="' +
           x +
           '" y="' +
@@ -209,7 +215,7 @@
           '" height="' +
           fh +
           '" fill="' +
-          (on ? "#1fa6a2" : "#eef4f9") +
+          (on ? "#0f6f6c" : "#eef4f9") +
           '" stroke="#12355b" stroke-width="2"></rect>' +
           '<text x="' +
           (x + fw / 2) +
@@ -290,8 +296,12 @@
       var r = e.target.closest(".pki-ns-face");
       if (!r) return;
       if (e.key === "Enter" || e.key === " ") {
-        counted[r.dataset.face] = !counted[r.dataset.face];
+        var id = r.dataset.face;
+        counted[id] = !counted[id];
         render();
+        /* render() redraws the net, so put focus back on the same face. */
+        var again = stage.querySelector('[data-face="' + id + '"]');
+        if (again) again.focus();
         e.preventDefault();
       }
     });

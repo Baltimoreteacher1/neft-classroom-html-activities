@@ -87,6 +87,32 @@ try {
   {
     const page = await open("grade=5&view=models", { width: 1280, height: 900 });
     await choose(page, "Prism volume");
+    // A tap near a corner of the top face adds a layer: picking must cover the whole prism, not its middle.
+    {
+      const tag = (n) => page.locator(".e8ml-three-dimensions span").nth(n).locator("strong").innerText();
+      // Grow the prism first: a picker still using the old bounds misses the new cubes.
+      await page.locator('[data-stage-action="volume-add-length"]').click();
+      await page.locator('[data-stage-action="volume-add-length"]').click();
+      await page.locator('[data-stage-action="volume-add-width"]').click();
+      await page.locator('[data-stage-action="top"]').click();
+      await page.waitForTimeout(1500);
+      const [l, w, h] = [Number(await tag(0)), Number(await tag(1)), Number(await tag(2))];
+      const canvas = page.locator(".e8ml-three-canvas");
+      const box = await canvas.boundingBox();
+      const tall = (h - 1) * 1.01 + 1;
+      const distance = Math.max(12, tall * 2.3, (Math.max(l, w) * 1.01 + 3.5) * 1.75);
+      const target = new THREE.Vector3(0, tall / 2 - 0.3, 0);
+      const camera = new THREE.PerspectiveCamera(39, box.width / box.height, 0.1, 80);
+      // The orbit controls keep the top view 0.12 rad off vertical.
+      camera.position.setFromSphericalCoords(distance, 0.12, Math.atan2(0.005, 0.001)).add(target);
+      camera.lookAt(target);
+      camera.updateMatrixWorld();
+      const corner = new THREE.Vector3(((l - 1) / 2) * 1.01 + 0.3, 0.2 + (h - 1) * 1.01 + 0.47, ((w - 1) / 2) * 1.01 + 0.3).project(camera);
+      await tapCanvasAt(canvas, { x: ((corner.x + 1) / 2) * box.width, y: ((1 - corner.y) / 2) * box.height });
+      await page.waitForTimeout(400);
+      check(Number(await tag(2)) === Math.min(8, h + 1), `a tap on a corner of the top face did not add a layer (${l}x${w}x${h} -> ${await tag(2)})`);
+      await page.locator('[data-stage-action="reset-view"]').click();
+    }
     const before = await page.locator(".e8ml-eq").innerText();
     const heightBefore = await page.locator(".e8ml-three-dimensions span").nth(2).locator("strong").innerText();
     await page.locator('[data-stage-action="volume-add-height"]').click();

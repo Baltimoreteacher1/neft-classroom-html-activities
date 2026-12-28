@@ -17,6 +17,8 @@
 import { EduWonderEngine, define } from "../core/engine.js";
 import { ParticlePool } from "../core/particles.js";
 import { SpringBank } from "../core/spring.js";
+import { playStage } from "../core/stage3d.js";
+import { createArena } from "./arena.js";
 import {
   expandText,
   fieldText,
@@ -57,6 +59,7 @@ class AssemblyMatrix extends EduWonderEngine {
   };
 
   static strings = STRINGS;
+  static play3d = playStage(createArena);
 
   initWorld() {
     this.springs = new SpringBank(S_GHOST + 1);
@@ -348,6 +351,7 @@ class AssemblyMatrix extends EduWonderEngine {
       this.synth.lock();
     }
     this.sync(false);
+    this.play?.emit("step");
     this.say(
       m === "pack" ? this.labels.tiles : m === "unpack" ? this.labels.tiles : this.describe(),
     );
@@ -408,6 +412,7 @@ class AssemblyMatrix extends EduWonderEngine {
       if (!this.misconceptions.includes("combine-unlike"))
         this.misconceptions.push("combine-unlike");
       this.sync(false);
+      this.play?.emit("unlike", [i, j]);
       return this.note(this.t("unlike", { a, b }));
     }
     // Like terms: pod j flies into pod i and the two become one.
@@ -429,6 +434,7 @@ class AssemblyMatrix extends EduWonderEngine {
     this.synth.lock();
     this.layoutPods(false);
     this.sync(false);
+    this.play?.emit("fused", i);
     this.note(this.t("fused", { a, b, c: this.podTerm(i) }));
     // Keep keyboard focus in the field when the fused-away pod was focused.
     if (this.shadowRoot.activeElement === this.podButtons[j]) this.podButtons[i].focus();

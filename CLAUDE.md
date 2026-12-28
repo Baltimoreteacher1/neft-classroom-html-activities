@@ -127,6 +127,8 @@ If `node_modules` is missing, run `npm ci` first.
 
 ## Hard Constraints
 
+- thelanguagepage.com is built and shipped only from `~/thelanguagepage` (`npm run ship` there), since the repo split of 2026-12-17. Never deploy the `thelanguagepage` Pages project from this repo or its worktrees: an upload from here replaces the live Language Page with this repo's stale copy (happened 2026-12-23). Language Page changes belong in that repo.
+
 - **Deployment (as of 2026-06-08): push to `main` is the SINGLE deploy path.**
   The `neft-classroom-html-activities` Pages project (serving `eduwonderlab.com`)
   has Cloudflare Git integration **enabled** — production branch `main`, preview
@@ -264,3 +266,8 @@ Shared engine in `assets/casefile/`; read `docs/casefile/README.md` before touch
 ## Living language experience standards (thelanguagepage.com, Phase II)
 
 On `access-practice-lab/` activities, language is the mechanism: what the student says, writes or chooses changes the outcome (directions move the boat, a revised draft reads clearer, pinned evidence opens the next case). Read the project skill `.claude/skills/living-language/SKILL.md` first. Reuse `src/ui/character-state.js` (nine scripted states, always with the "not a live AI" disclosure and a text label for every state) and `src/ui/support-fade.js` (supports fade with independence and can always be restored); extend `src/activity-kit.js`, never fork it. Every state works without animation, sound, microphone, drag or WebGL; calm motion holds a still pose. Saved-state changes are additive or migrated. No learning-gain claims; classroom checks follow `docs/language-platform/classroom-validation-protocol.md`. Gates: `node tools/museum-living.test.mjs`, `node tools/access-museum-living-e2e.mjs`. The WIDA ACCESS practice tests are out of scope.
+
+## Principles
+
+Read before the matching kind of work: `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md`. Run the `verify`
+skill before saying a change is done.

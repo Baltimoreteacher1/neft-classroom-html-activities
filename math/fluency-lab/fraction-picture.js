@@ -152,12 +152,23 @@ function divide(question, worked) {
   const [x, g] = [(a * common) / b, (c * common) / d];
   const marks = [{ from: 0, count: x, cls: "fp-a", every: worked ? g : 0 }];
   if (worked) marks.push({ from: 0, count: g, cls: "", outline: true });
-  if (!worked) marks.push({ from: 0, count: g, cls: "fp-b" });
-  const note = worked ? `the outline is one ${c}/${d} piece` : `one ${c}/${d} piece`;
+  // Practice: the dividend row shades only the dividend. The divisor has its own row, as many wholes as it needs.
   return wrap(
     `How many ${c}/${d} pieces fit in ${a}/${b}?`,
-    row(`${a}/${b}`, "a", bar(common, marks, wholesFor(x, common)), note) +
-      (worked ? "" : row(`${c}/${d}`, "b", bar(common, [{ from: 0, count: g, cls: "fp-b" }], 1))),
+    row(
+      `${a}/${b}`,
+      "a",
+      bar(common, marks, wholesFor(x, common)),
+      worked ? `the outline is one ${c}/${d} piece` : "",
+    ) +
+      (worked
+        ? ""
+        : row(
+            `${c}/${d}`,
+            "b",
+            bar(common, [{ from: 0, count: g, cls: "fp-b" }], wholesFor(g, common)),
+            `one ${c}/${d} piece`,
+          )),
   );
 }
 

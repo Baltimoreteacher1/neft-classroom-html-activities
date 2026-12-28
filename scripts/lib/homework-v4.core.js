@@ -188,7 +188,9 @@ var SAY = {
   good: [
     ["Yes! That gave me energy.", "¡Sí! Eso me dio energía."],
     ["Nice thinking. I feel stronger.", "Buen razonamiento. Me siento más fuerte."],
-    ["You figured it out. Spin time!", "Lo resolviste. ¡A girar!"],
+    /^(1|10)$/.test(document.documentElement.getAttribute("data-unit") || "")
+      ? ["You figured it out. Spin time!", "Lo resolviste. ¡A girar!"]
+      : ["You figured it out!", "¡Lo resolviste!"],
     ["I like how you worked that out.", "Me gusta cómo lo resolviste."],
   ],
   think: [

@@ -10,7 +10,7 @@ const ROUNDS = 3;
 // Help counts: a hint is 1, showing the route is 3. No help is 3 stars.
 const starsFor = (help) => (help === 0 ? 3 : help <= 3 ? 2 : 1);
 
-export function playMake24(host, { grade, calm, finish }) {
+export function playMake24(host, { grade, calm, finish, onAnswer = () => {} }) {
   const total = calm ? 2 : ROUNDS;
   const wholeOnly = grade <= 5;
   let round = 0;
@@ -126,11 +126,13 @@ export function playMake24(host, { grade, calm, finish }) {
       if (tiles[0].value.d === 1 && tiles[0].value.n === TARGET) {
         settled = true;
         note = t("You made 24!");
+        onAnswer(true);
         fb = {
           phase: phaseFor("make24", hints ? "right-after-miss" : "right"),
           ctx: { expected: undo.map((entry) => entry.text).join(" · ") },
         };
       } else {
+        onAnswer(false);
         note = t("That makes {n}, not 24. Undo a move and try a different route.", {
           n: showFrac(tiles[0].value),
         });

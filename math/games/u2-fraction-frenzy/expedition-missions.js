@@ -641,7 +641,7 @@
         `${fs} kg = ${imp} kg: ${pieceN} partes de 1/${f.d} kg. Corta cada parte en ${n} trozos. Cada trozo es 1/${f.d * n} kg. ¿Cuántos trozos recibe cada lecho?`,
       ),
     ];
-    const BED_COLORS = [0xffc35a, 0x63eed8, 0xff8f7a, 0xb59cff, 0x8fe388, 0x6ec8ff];
+    const BED_COLORS = [0xffc35a, 0x63eed8, 0xff8f7a, 0xff85a6, 0x8fe388, 0x6ec8ff];
 
     return {
       checkLabel: L("Feed the beds", "Alimentar los lechos"),

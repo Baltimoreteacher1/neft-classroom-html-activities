@@ -9,7 +9,7 @@
     'u4-percent-power': ['city', 'Neon Grid', '#f8d877', ['Lantern Quarter', 'Skyline Transit', 'The Night Festival']],
     'u5-area-attack': ['garden', 'Terrace Architects', '#ccf589', ['River Terrace', 'Sunken Courtyard', 'The Hanging Garden']],
     'u6-expression-express': ['rail', 'Switchyard Odyssey', '#ffb795', ['Copper Junction', 'Canyon Crossing', 'Starlight Terminal']],
-    'u7-equation-quest': ['bridge', 'Bridgekeepers', '#c8b9ff', ['Mosslight Crossing', 'The Floating Span', 'Citadel Bridge']],
+    'u7-equation-quest': ['bridge', 'Bridgekeepers', '#95c6ff', ['Mosslight Crossing', 'The Floating Span', 'Citadel Bridge']],
     'u8-data-dash': ['wild', 'Wildlife Signal', '#a4dfb0', ['Heron Marsh', 'Foxwood Station', 'The Migration Observatory']],
     'u9-coordinate-quest': ['rover', 'Atlas Rover', '#ffb681', ['Dustfall Relay', 'Crater Beacon', 'The Lost Observatory']],
     'u10-volume-blast': ['orbit', 'Orbital Builders', '#a1c3ff', ['Supply Dock', 'Greenhouse Module', 'The New Station']]

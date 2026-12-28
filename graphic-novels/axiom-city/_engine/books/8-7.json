@@ -7,7 +7,7 @@
   "coverTitle": "THE PARK<br><em>REPORT</em>",
   "topic": "EQUATION OR INEQUALITY?",
   "pageTitle": "Equations and Inequalities Problem Solving",
-  "covers": "how to choose an equation for one exact value or an inequality for a range of values, solve the model, and check that the answer makes sense",
+  "covers": "how to choose an equation or an inequality, solve it, and check the answer",
   "cert": "choosing an equation or an inequality to model a real problem, solving it and checking it",
   "cover": {
     "prompt": "{{style}}. {{notext}}. Comic book cover, low-angle heroic shot in {{park}}. In front stands {{odalys}}, holding her notepad up high like a trophy. Behind her, {{gus}} and {{rafi}} lean in to look. {{bandit}} peeks over the edge of the notepad with funnel cake in his paws. A carousel and a candy-striped coaster fill the background, with plain open blue sky across the top quarter.",
@@ -16,49 +16,56 @@
   "panels": [
     {
       "id": "p1-news",
+      "faces": [[0.1, 0.13, 0.13, 0.19], [0.37, 0.16, 0.11, 0.24], [0.74, 0.46, 0.14, 0.22]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. Wide establishing panel inside a small cluttered park newsroom trailer with a desk, a laptop with a blank screen and a corkboard of blank papers. {{odalys}} sits at the desk. {{krank}} drops a tall stack of blank papers on the desk, grumpy. {{bandit}} sits on top of a filing cabinet. Plain open wall space above the heads.",
       "alt": "Mr. Krank drops a tall stack of papers on Odalys's desk in a cluttered park newsroom while Bandit the raccoon watches from a filing cabinet."
     },
     {
       "id": "p2-stands",
+      "faces": [[0.36, 0.35, 0.16, 0.25], [0.69, 0.11, 0.2, 0.43]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. Action panel: {{bandit}} tiptoes past a row of three identical striped funnel cake stands, carrying a tall pile of funnel cakes. {{gus}} chases behind him with arms out, the mascot head bouncing. Speed lines. Plain open blue sky above the heads.",
       "alt": "Bandit the raccoon tiptoes past three matching funnel cake stands with a tall pile of funnel cakes while Gus chases him with his arms out."
     },
     {
       "id": "p3-boat",
+      "faces": [[0.26, 0.14, 0.18, 0.25], [0.51, 0.4, 0.23, 0.24]],
       "size": "square",
       "prompt": "{{style}}. {{notext}}. At the loading dock of a splash boat water ride with one empty log-shaped boat floating in turquoise water. {{rafi}} kneels by the boat with his wrench. {{hana}} stands on the dock blowing her whistle and holding up one hand like a stop sign. The same scene continues up to the top edge with plain open sky above the heads.",
       "alt": "Rafi kneels by an empty log boat at a splash boat ride with his wrench while Hana blows her whistle and holds up one hand on the dock."
     },
     {
       "id": "p4-desk",
+      "faces": [[0.28, 0.33, 0.35, 0.33]],
       "size": "tall",
       "prompt": "{{style}}. {{notext}}. {{odalys}} sits alone at a cluttered desk covered in blank papers, chewing on her pencil and frowning in deep thought, notepad open in front of her. The same scene continues up to the top edge with plain open wall space above her head.",
       "alt": "Odalys sits at a cluttered desk chewing her pencil and frowning in thought over her open notepad."
     },
     {
       "id": "p5-refund",
+      "faces": [[0.45, 0.26, 0.13, 0.25], [0.71, 0.46, 0.13, 0.23]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. At a small blue-and-white striped booth with an open window and no signs anywhere in {{park}}. {{krank}} sits behind the window counting out a few plain green paper bills with a heartbroken face, a single tear on his cheek. {{hana}} stands at the window looking amused. Plain open blue sky above the booth roof.",
       "alt": "Mr. Krank sits in a refund booth counting out a few paper bills with a heartbroken face while Hana stands at the window looking amused."
     },
     {
       "id": "p6-wheel",
+      "faces": [[0.35, 0.25, 0.11, 0.25], [0.56, 0.46, 0.14, 0.22], [0.73, 0.53, 0.12, 0.19]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. Wide panel at the base of a giant colorful Ferris wheel in {{park}}. {{krank}} stands with his clipboard, tapping one foot. {{odalys}} hands him her notepad with a confident smile. {{hana}} stands beside her with arms crossed, grinning. Plain open blue sky across the top quarter.",
       "alt": "Odalys confidently hands her notepad to Mr. Krank at the base of a giant Ferris wheel while Hana grins with crossed arms."
     },
     {
       "id": "p7-win",
+      "faces": [[0.1, 0.38, 0.15, 0.25], [0.3, 0.48, 0.12, 0.21], [0.46, 0.46, 0.12, 0.23], [0.61, 0.09, 0.22, 0.56], [0.81, 0.6, 0.1, 0.15]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. Celebration panel in {{park}} under twinkling string lights: {{odalys}}, {{hana}}, {{rafi}} and {{gus}} cheer and hold up a big folded newspaper with blank pages. {{bandit}} sits on a bench nearby reading his own blank newspaper while eating funnel cake. The same scene continues up to the top edge with plain open sky above the heads.",
       "alt": "Odalys, Hana, Rafi and Gus cheer and hold up a big newspaper under string lights while Bandit the raccoon reads his own copy on a bench with funnel cake."
     }
   ],
   "intro": {
-    "caption": "Lesson 8-7 — choosing an equation or an inequality to solve real problems. Odalys writes the Screamline Park News. Today she must file the incident report. Three gates and a boss stand between her and the front page.",
+    "caption": "Lesson 8-7: equation or inequality? Odalys writes the Park News. Strange things happened in the park today. Everyone wants to know why.",
     "cells": [
       {
         "art": "p1-news",
@@ -67,17 +74,17 @@
         "balloons": [
           {
             "who": "Mr. Krank",
-            "t": "Today's incident report. Every incident gets a math <b>model</b>. No guessing. Rules are rules.",
+            "t": "Your last paper had a wrong number. One more mistake, and I close the Park News for good.",
             "pos": "tl"
           },
           {
             "who": "Odalys",
-            "t": "Equation or inequality? A good reporter asks first.",
+            "t": "Then every story gets a math <b>model</b>. That's an equation or an inequality.",
             "pos": "bl"
           },
           {
             "who": "Bandit",
-            "t": "Most of these incidents are about me. I'm famous.",
+            "t": "Most of these stories are about me. I'm famous.",
             "pos": "br"
           }
         ]
@@ -86,7 +93,7 @@
   },
   "pages": [
     {
-      "ch": "Chapter 1 · The Funnel Cake Incident",
+      "ch": "Chapter 1 · The Missing Funnel Cakes",
       "cells": [
         {
           "art": "p2-stands",
@@ -94,7 +101,7 @@
           "balloons": [
             {
               "who": "Gus",
-              "t": "Bandit hit 3 stands. Same number from each. 24 funnel cakes, exactly!",
+              "t": "Bandit robbed 3 stands! He took the same number from each. It was exactly 24 funnel cakes!",
               "pos": "top"
             }
           ]
@@ -105,14 +112,14 @@
           "balloons": [
             {
               "who": "Odalys",
-              "t": "\"Exactly 24\" is one total. But other clues say \"no more than.\" Those can't use the same model.",
+              "t": "\"Exactly 24\" is one number. But other clues say \"no more than.\" Those need a different model.",
               "pos": "top",
               "tail": "r"
             }
           ]
         }
       ],
-      "caption": "Some clues give ONE exact value: use an <b>equation</b> (=). Others give a limit, a <b>constraint</b> with a range of values: use an <b>inequality</b> (<, >, ≤, ≥)."
+      "caption": "One exact number? Use an <b>equation</b> (=). A limit, like \"no more than\"? A limit is a <b>constraint</b>. Many numbers can work, so use an <b>inequality</b> (<, >, ≤, ≥)."
     },
     {
       "ch": "Gate 1 · Choose the Model",
@@ -124,12 +131,12 @@
           "balloons": [
             {
               "who": "Hana",
-              "t": "Splash Boat: <b>no more than 12</b> riders. 5 are seated. Stop!",
+              "t": "Stop! The Splash Boat holds <b>no more than 12</b> riders. 5 already have tickets.",
               "pos": "tl"
             },
             {
               "who": "Rafi",
-              "t": "So how many more can get on? Is that = or ≤?",
+              "t": "So how many more can ride? Is it = or ≤? Pick wrong, and we sink.",
               "pos": "bl"
             }
           ]
@@ -137,7 +144,7 @@
       ]
     },
     {
-      "ch": "Chapter 2 · The Refund Window",
+      "ch": "Chapter 2 · The Money Window",
       "gate": "g2",
       "cells": [
         {
@@ -146,12 +153,12 @@
           "balloons": [
             {
               "who": "Mr. Krank",
-              "t": "I split the refund money equally among 4 families. Each got $15. My poor heart.",
+              "t": "I had to give money back to 4 families. I split it equally. Each got $15. My poor heart.",
               "pos": "tl"
             },
             {
               "who": "Hana",
-              "t": "That's m ÷ 4 = 15. Time to solve every model.",
+              "t": "Call all the money m. Then m ÷ 4 = 15. Let's solve every model.",
               "pos": "tr",
               "tail": "r"
             }
@@ -169,7 +176,7 @@
           "balloons": [
             {
               "who": "Odalys",
-              "t": "A report can't just have numbers. Every answer has to make sense in the story.",
+              "t": "Last time, I printed a number that made no sense. This time, I check every answer.",
               "pos": "top"
             }
           ]
@@ -180,7 +187,7 @@
           "balloons": [
             {
               "who": "Gus",
-              "t": "I solved one too! I got 325 balloons per bunch. Is that a lot?",
+              "t": "I solved one too! I got 325 balloons in each bunch. Is that a lot?",
               "pos": "top",
               "tail": "r"
             }
@@ -189,7 +196,7 @@
       ]
     },
     {
-      "ch": "Boss Gate · Krank's Desk",
+      "ch": "Boss Gate · The Last Two Stories",
       "gate": "boss",
       "cells": [
         {
@@ -198,14 +205,14 @@
           "balloons": [
             {
               "who": "Mr. Krank",
-              "t": "Two more incidents. Then it prints.",
+              "t": "Two more stories. The Ferris wheel. And the TWO mascot heads.",
               "pos": "tr",
               "tail": "r"
             }
           ]
         }
       ],
-      "caption": "Odalys has a plan: model first, then solve, then check."
+      "caption": "Two heads? Gus has only one! Who wears the other one? Odalys must find out. First she picks a model. Then she solves it. Then she checks."
     }
   ],
   "win": {
@@ -221,23 +228,23 @@
         "balloons": [
           {
             "who": "Bandit",
-            "t": "Page one: me. Finally famous.",
+            "t": "Mr. Krank got page one. I will steal it back.",
             "pos": "top"
           }
         ]
       }
     ],
-    "caption": "Read the clue first. One exact value? Write an equation. A limit like \"at least\" or \"no more than\"? Write an inequality. Then solve with inverse operations and check that the answer makes sense."
+    "caption": "The Park News is saved! One exact number? Write an equation. A limit? Write an inequality. Solve it with inverse operations. Then check that the answer makes sense."
   },
   "gates": [
     {
       "id": "g1",
       "title": "Gate 1 · Choose the Model",
       "badge": "Model Picker — Equation or Inequality",
-      "prompt": "Each incident needs the right model. Look for the key words: <b>exactly, is, in all</b> mean one value. <b>At least, no more than, fewer than</b> mean a range.",
+      "prompt": "Each story needs the right model. Look for key words. <b>Exactly, is, in all</b> mean one number. <b>At least, no more than, fewer than</b> mean many numbers can work.",
       "hints": [
-        "Conceptual: an equation says two sides are the same, so it has one answer. An inequality shows a constraint, so many values can work.",
-        "Procedural: find the key words in the clue. Then decide the operation: same amount from each group is multiplication, more added on is addition."
+        "Think: in these stories, an equation has one answer. An inequality shows a constraint, so many numbers can work.",
+        "Try: find the key words in the clue. Then pick the operation. Equal groups means multiply. More people joining means add."
       ],
       "worked": {
         "steps": [
@@ -273,7 +280,7 @@
         },
         {
           "type": "choice",
-          "q": "The Splash Boat holds <b>no more than 12</b> riders. 5 are seated. Which model shows how many more riders, r, can board?",
+          "q": "The Splash Boat holds <b>no more than 12</b> riders. 5 already have tickets. Which model shows how many more riders, r, can get on?",
           "options": [
             {
               "t": "r + 5 ≤ 12",
@@ -281,7 +288,7 @@
             },
             {
               "t": "r + 5 = 12",
-              "fb": "= says exactly 7 more MUST board. \"No more than\" also allows fewer, so it is a range."
+              "fb": "= means the boat must be full. \"No more than\" lets fewer people ride too, so many numbers work."
             },
             {
               "t": "r + 5 ≥ 12",
@@ -289,7 +296,7 @@
             },
             {
               "t": "5r ≤ 12",
-              "fb": "5r means 5 groups of r. The 5 seated riders are added to the new riders, not multiplied."
+              "fb": "5r means 5 groups of r. Add the 5 riders with tickets to the new riders. Do not multiply."
             }
           ]
         },
@@ -316,16 +323,16 @@
           ]
         }
       ],
-      "pass": "Odalys sorts the clues: \"exactly\" goes to equations, limits go to inequalities. Rafi: \"So it IS ≤. Good. The boat stays afloat.\""
+      "pass": "\"Exactly\" needs an equation. A limit needs an inequality. Rafi picks ≤, and the boat does not sink. But who is crying at the money window?"
     },
     {
       "id": "g2",
       "title": "Gate 2 · Solve the Models",
       "badge": "Solver — Inverse Operations",
-      "prompt": "Solve each model from the report. Use the inverse operation on both sides.",
+      "prompt": "Solve each model for the paper. Use the inverse operation on both sides.",
       "hints": [
-        "Conceptual: equations and inequalities are solved the same way. Undo the operation on both sides to get the variable alone.",
-        "Procedural: the inverse of × is ÷, the inverse of ÷ is ×, and the inverse of + is −. Do the same step to both sides."
+        "Think: solve equations and these inequalities the same way. Undo the operation on both sides to get the variable alone.",
+        "Try: multiplying and dividing undo each other. Adding and subtracting undo each other. Do the same step to both sides."
       ],
       "worked": {
         "steps": [
@@ -358,7 +365,7 @@
         {
           "type": "number",
           "label": "Splash Boat · r + 5 ≤ 12, so r ≤",
-          "aria": "the most riders who can still board",
+          "aria": "the most riders who can still get on",
           "answer": "7",
           "calc": "12 - 5",
           "fb": [
@@ -371,7 +378,7 @@
         },
         {
           "type": "number",
-          "label": "Refunds · m ÷ 4 = 15, so m = $",
+          "label": "Money back (refunds) · m ÷ 4 = 15, so m = $",
           "aria": "total refund money in dollars",
           "answer": "60",
           "calc": "15 * 4",
@@ -388,22 +395,22 @@
           "fbDefault": "Multiply both sides of m ÷ 4 = 15 by 4."
         }
       ],
-      "pass": "8 cakes per stand, up to 7 more riders, and $60 in refunds. Mr. Krank whispers, \"Sixty dollars...\""
+      "pass": "8 cakes from each stand. Up to 7 more riders. $60 given back. \"Sixty dollars!\" cries Mr. Krank. Odalys has her numbers. But do they make sense?"
     },
     {
       "id": "g3",
       "title": "Gate 3 · Does It Make Sense?",
-      "badge": "Fact Checker — Reasonableness",
-      "prompt": "A good report explains what each answer means and checks that it is reasonable.",
+      "badge": "Fact Checker — Does It Make Sense?",
+      "prompt": "A good reporter says what each answer means. Then she checks that it makes sense. An answer that makes sense is <b>reasonable</b>.",
       "hints": [
-        "Conceptual: an equation answer is one value. An inequality answer is a range. The words in the report must match the model.",
-        "Procedural: put the answer back into the story. Does it fit the numbers? Is it a sensible size?"
+        "Think: in these stories, an equation answer is one number. An inequality answer is many numbers. The words must match the model.",
+        "Try: put the answer back into the story. Does it fit the numbers? Is it much too big or too small?"
       ],
       "worked": {
         "steps": [
           "Practice: 48 interns split into 6 equal teams. 6t = 48, so t = 8.",
           "Check: 6 teams of 8 is 48. That matches the story.",
-          "8 interns on a team is a sensible size, so the answer is reasonable."
+          "8 interns on a team makes sense, so the answer is reasonable."
         ],
         "q": "Hana solves 3b = 27 and gets b = 81. Is that reasonable?",
         "a": "No. 3 × 81 = 243, not 27. b = 9."
@@ -414,16 +421,16 @@
           "q": "The Splash Boat answer is <b>r ≤ 7</b>. Which sentence belongs in the report?",
           "options": [
             {
-              "t": "Exactly 7 more riders must board.",
-              "fb": "That reads it like an equation. r ≤ 7 is a range, so fewer riders are fine too."
+              "t": "Exactly 7 more riders must get on.",
+              "fb": "That sentence is for an equation. r ≤ 7 lets fewer than 7 riders get on too."
             },
             {
-              "t": "Up to 7 more riders can board: 7, 6, 5 and so on, down to 0.",
+              "t": "Up to 7 more riders can get on: 7, 6, 5 and so on, down to 0.",
               "ok": true
             },
             {
-              "t": "At least 7 more riders must board.",
-              "fb": "\"At least\" is ≥. That flips the rule: 8 more riders would make 13 in the boat."
+              "t": "At least 7 more riders must get on.",
+              "fb": "\"At least\" is ≥, the wrong direction. With 8 more riders, 8 + 5 = 13. That is too many."
             }
           ]
         },
@@ -446,16 +453,16 @@
           ]
         }
       ],
-      "pass": "Gus re-solves: 65 ÷ 5 = 13 balloons per bunch. \"I knew 325 felt like a lot.\""
+      "pass": "65 ÷ 5 = 13 balloons in each bunch. \"325 did feel like a lot,\" says Gus. Odalys stops the mistake before it prints. The paper is still alive!"
     },
     {
       "id": "boss",
-      "title": "Boss Gate · Krank's Desk",
+      "title": "Boss Gate · The Last Two Stories",
       "badge": "Chief Reporter — Boss Gate",
-      "prompt": "File the last two incidents. Choose the model, solve it, and solve the mascot-head equation.",
+      "prompt": "Finish the last two stories. Pick the Ferris wheel model and solve it. Then find the weight of one mascot head.",
       "hints": [
-        "Conceptual: \"at least\" is a constraint, so it needs an inequality. \"Exactly\" is one value, so it needs an equation.",
-        "Procedural: write the model with a variable, then undo the operation on both sides."
+        "Think: does the clue give one exact number or a limit? That tells you which model to use.",
+        "Try: write the model with a variable. Then undo the operation on both sides."
       ],
       "worked": {
         "steps": [
@@ -473,7 +480,7 @@
           "options": [
             {
               "t": "x + 18 = 30",
-              "fb": "= means exactly 12 more. \"At least\" lets more riders get on too, so it is a range."
+              "fb": "= means one exact number. \"At least\" lets more riders get on too, so many numbers work."
             },
             {
               "t": "x + 18 ≤ 30",
@@ -491,7 +498,7 @@
         },
         {
           "type": "number",
-          "label": "Ferris wheel · x + 18 ≥ 30, so x ≥",
+          "label": "Ferris wheel · Solve your model. At least how many more riders?",
           "aria": "the fewest more riders the Ferris wheel needs",
           "answer": "12",
           "calc": "30 - 18",
@@ -522,15 +529,15 @@
           "fbDefault": "Divide both sides of 2w = 9 by 2."
         }
       ],
-      "pass": "Mr. Krank reads every line. \"Equations where it's exact. Inequalities where it's a limit. Print it.\""
+      "pass": "Mr. Krank reads every line. \"It is all correct. Print it.\" Then he looks at his shoes. \"The other mascot head was mine. Long ago.\""
     }
   ],
   "journal": {
-    "heading": "Lesson 8-7 — what the park report taught us",
+    "heading": "Lesson 8-7: what the park report taught us",
     "rows": [
       [
         "Exact or limit?",
-        "\"Exactly 24 in all\" is one value: 3c = 24. \"No more than 12\" is a constraint: r + 5 ≤ 12."
+        "\"Exactly 24 in all\" is one value: 3c = 24. \"No more than 12\" is a limit, or constraint: r + 5 ≤ 12."
       ],
       [
         "Key words.",

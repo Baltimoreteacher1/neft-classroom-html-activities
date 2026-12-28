@@ -34,11 +34,16 @@ export function flyAlong(element, points, { step = 450, easing = "linear" } = {}
   });
 }
 
+// Which keypad a phone opens. Grades 6-8 meet negative answers and iPhone's decimal keypad has no minus sign, so they
+// get the full keyboard; younger grades keep the number pad (with a decimal point) unless the answer is a fraction.
+export const answerInputMode = (card, grade) =>
+  card.kind === "number" && !(grade >= 6) ? "decimal" : "text";
+
 // The question, a typed answer box and (after a first miss) the steps up to, but never including, the answer step.
-export function askFormHtml(card, { solved, shown, tries, peek, label }) {
+export function askFormHtml(card, { solved, shown, tries, peek, label, grade }) {
   const steps = peekCap(card) > 0 ? card.steps : [];
   return `<form class="gm-ask-form" autocomplete="off"><p class="gm-q" id="gm-q">${mathText(card.question)}</p>
-    <div class="tr-answer"><label class="tr-sr" for="gm-input">${t("Your answer")}</label><input id="gm-input" class="tr-input" inputmode="${card.kind === "number" ? "decimal" : "text"}" spellcheck="false" aria-describedby="gm-q" value="${esc(shown)}"${solved ? " disabled" : ""} /><button type="submit" class="tr-check"${solved ? " disabled" : ""}>${label || t("Check")}</button></div>
+    <div class="tr-answer"><label class="tr-sr" for="gm-input">${t("Your answer")}</label><input id="gm-input" class="tr-input" inputmode="${answerInputMode(card, grade)}" spellcheck="false" aria-describedby="gm-q" value="${esc(shown)}"${solved ? " disabled" : ""} /><button type="submit" class="tr-check"${solved ? " disabled" : ""}>${label || t("Check")}</button></div>
     ${steps.length && tries && !solved ? stepsBlock(steps, Math.max(1, peek), { id: "gm-steps", cap: peekCap(card) }) : ""}</form>`;
 }
 

@@ -1,19 +1,24 @@
 import { Rational } from "../rational.js";
 import {
   THREE,
+  castShadows,
   copyFor,
   createStage,
+  disposeLabel,
   listenForTap,
   makeLabel,
   pickFromCanvas,
+  spring,
   stageBase,
   standardMaterial,
 } from "./runtime.js";
 
-const INK = "#17324d";
-const TEAL = "#1fa6a2";
-const AMBER = "#f2c15b";
-const CORAL = "#d8613c";
+const INK = "#eaf6ff";
+const TEAL = "#27d3c3";
+const AMBER = "#ffc44d";
+const CORAL = "#ff7a59";
+const LEVEL = "#5dffb0";
+const LABEL_Y = 0.52;
 
 const rat = (value) => Rational.of(value);
 function term(a, b) {
@@ -51,22 +56,30 @@ export function mount(slot, { lang = "en", onAction = () => {} } = {}) {
   });
   const { scene } = stage;
   const owned = stageBase(scene, { width: 8.4, depth: 4.2 });
+  // Head-on, so a level beam looks level: an angled view makes a true equation look lopsided.
+  stage.setHome(new THREE.Vector3(0, 3.1, 9.2), new THREE.Vector3(0, 1.15, 0));
   const fixed = new THREE.Group();
   scene.add(fixed);
-  const base = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.2, 1), standardMaterial("#8ca4ac"));
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.2, 1), standardMaterial("#33508f", { metalness: 0.5 }));
   base.position.y = -0.12;
   fixed.add(base);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.3, 2.1, 24), standardMaterial("#47727b"));
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.3, 2.1, 24), standardMaterial("#5b7fd1", { metalness: 0.6 }));
   post.position.y = 0.96;
   fixed.add(post);
   const pivot = new THREE.Mesh(new THREE.SphereGeometry(0.26, 28, 20), standardMaterial(AMBER, { metalness: 0.18, roughness: 0.32 }));
   pivot.position.y = 2.03;
   fixed.add(pivot);
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.42, 0.035, 12, 48),
+    new THREE.MeshBasicMaterial({ color: LEVEL, toneMapped: false }),
+  );
+  halo.position.set(0, 2.03, 0.22);
+  fixed.add(halo);
 
   const beam = new THREE.Group();
   beam.position.y = 2.03;
   scene.add(beam);
-  const beamBar = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.16, 0.32), standardMaterial(INK, { roughness: 0.38 }));
+  const beamBar = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.16, 0.32), standardMaterial("#c9d8ff", { metalness: 0.7, roughness: 0.24 }));
   beam.add(beamBar);
   const leftPan = new THREE.Group();
   const rightPan = new THREE.Group();
@@ -80,14 +93,15 @@ export function mount(slot, { lang = "en", onAction = () => {} } = {}) {
   const termMeshes = { left: [], right: [] };
   const labels = { left: null, right: null };
   const panPlateGeometry = new THREE.CylinderGeometry(0.76, 0.86, 0.12, 32);
-  const panMaterial = standardMaterial("#d7ece7", { metalness: 0.08, roughness: 0.34 });
-  const chainMaterial = standardMaterial("#7c9399", { metalness: 0.25, roughness: 0.36 });
+  const panMaterial = standardMaterial("#7fa4e8", { metalness: 0.55, roughness: 0.26 });
+  const chainMaterial = standardMaterial("#aebfe8", { metalness: 0.7, roughness: 0.3 });
 
   for (const side of ["left", "right"]) {
     const pan = pans[side];
-    for (const x of [-0.54, 0.54]) {
-      const chain = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.75, 0.035), chainMaterial);
-      chain.position.set(x, -0.38, 0);
+    for (const x of [-0.7, 0.7]) {
+      const chain = new THREE.Mesh(new THREE.BoxGeometry(0.03, Math.hypot(x, 0.76), 0.03), chainMaterial);
+      chain.position.set(x / 2, -0.38, 0);
+      chain.rotation.z = Math.atan2(x, 0.76);
       pan.add(chain);
     }
     const plate = new THREE.Mesh(panPlateGeometry, panMaterial.clone());
@@ -97,22 +111,25 @@ export function mount(slot, { lang = "en", onAction = () => {} } = {}) {
     selectable.push(plate);
     const variable = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.36, 0.48), standardMaterial(TEAL, { emissive: "#000000" }));
     const constant = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.36, 0.48), standardMaterial(AMBER, { emissive: "#000000" }));
-    variable.position.set(-0.39, -0.48, 0);
-    constant.position.set(0.39, -0.48, 0);
+    variable.position.set(-0.36, -0.52, 0);
+    constant.position.set(0.36, -0.52, 0);
     variable.userData.side = side;
     constant.userData.side = side;
     pan.add(variable, constant);
     termMeshes[side].push(variable, constant);
     selectable.push(variable, constant);
     const expression = makeLabel("", INK);
-    expression.position.set(0, -0.03, 0);
-    expression.scale.set(1.9, 0.48, 1);
+    expression.position.set(0, LABEL_Y, 0);
+    expression.scale.set(2.1, 0.53, 1);
     pan.add(expression);
     labels[side] = expression;
   }
 
   let current = { A: "2", B: "3", C: "0", D: "11" };
   let targetTilt = 0;
+  let equation = "";
+  const tilt = { x: 0, v: 0 };
+  const bob = { x: 0, v: 0 };
   const dimensions = document.createElement("div");
   dimensions.className = "e8ml-three-algebra-labels";
   dimensions.innerHTML = `<span class="e8ml-three-key"><i></i>${copyFor(lang, "variable term", "término variable")}</span><span class="e8ml-three-key is-constant"><i></i>${copyFor(lang, "constant term", "término constante")}</span>`;
@@ -121,20 +138,22 @@ export function mount(slot, { lang = "en", onAction = () => {} } = {}) {
     current = state;
     const left = term(current.A, current.B);
     const right = term(current.C, current.D);
-    leftPan.remove(labels.left);
-    rightPan.remove(labels.right);
-    labels.left.material.map?.dispose();
-    labels.right.material.map?.dispose();
-    labels.left.material.dispose();
-    labels.right.material.dispose();
+    disposeLabel(labels.left);
+    disposeLabel(labels.right);
     labels.left = makeLabel(left, INK);
     labels.right = makeLabel(right, INK);
-    labels.left.position.set(0, -0.03, 0);
-    labels.right.position.set(0, -0.03, 0);
-    labels.left.scale.set(1.9, 0.48, 1);
-    labels.right.scale.set(1.9, 0.48, 1);
-    leftPan.add(labels.left);
-    rightPan.add(labels.right);
+    for (const [side, pan] of Object.entries(pans)) {
+      labels[side].position.set(0, LABEL_Y, 0);
+      labels[side].scale.set(2.1, 0.53, 1);
+      pan.add(labels[side]);
+    }
+    const next = `${left}=${right}`;
+    if (equation && next !== equation) {
+      // The same move on both sides bounces both pans together; the beam stays level.
+      bob.v -= 1.1;
+      stage.celebrate(0, 2.1, 0.3);
+    }
+    equation = next;
 
     for (const [side, values] of [["left", [current.A, current.B]], ["right", [current.C, current.D]]]) {
       const [variable, constant] = termMeshes[side];
@@ -158,13 +177,12 @@ export function mount(slot, { lang = "en", onAction = () => {} } = {}) {
     stage.draw(performance.now());
   };
   const tick = (_time, delta) => {
-    const reduced = document.body?.dataset.reducedMotion === "true" || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    beam.rotation.z += (targetTilt - beam.rotation.z) * (reduced ? 1 : Math.min(1, delta / 110));
-    for (const side of ["left", "right"]) {
-      pans[side].rotation.z = -beam.rotation.z;
-      for (const label of [labels[side]]) label?.quaternion.copy(stage.camera.quaternion);
-    }
+    beam.rotation.z = spring(tilt, targetTilt, delta, { stiffness: 60, damping: 5 });
+    pans.left.rotation.z = pans.right.rotation.z = -beam.rotation.z;
+    pans.left.position.y = pans.right.position.y = spring(bob, 0, delta, { stiffness: 90, damping: 8 });
+    halo.material.color.set(targetTilt ? CORAL : LEVEL);
   };
+  castShadows(fixed, beam);
   stage.setTick(tick);
   const unlisten = listenForTap(stage.renderer.domElement, (event) => {
     const hit = pickFromCanvas(stage, event, selectable);
@@ -180,7 +198,7 @@ export function mount(slot, { lang = "en", onAction = () => {} } = {}) {
     update,
     destroy() {
       unlisten();
-      stage.destroy(owned.concat(panPlateGeometry, chainMaterial));
+      stage.destroy(owned.concat(panPlateGeometry, panMaterial, chainMaterial));
     },
   };
 }

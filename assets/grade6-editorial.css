@@ -768,3 +768,17 @@ body.grade6-unit-zero-page .lo {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* The overview hero has a more specific desktop grid than .compact-hero. */
+@media (max-width: 760px) {
+  body.grade6-overview-page .page-shell > .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.grade6-overview-page .page-shell > .hero > * {
+    min-width: 0;
+    grid-column: 1;
+  }
+  body.grade6-overview-page .page-shell > .hero .summary-card {
+    grid-row: auto;
+  }
+}

@@ -28,7 +28,50 @@ import fs from "node:fs";
 import { COMMON_WORDS } from "./lib/common-words.mjs";
 import { FIXTURES } from "./lib/fixtures-a.mjs";
 import { unitStudentText } from "./lib/texts.mjs";
-import { stemWord, wordsOf } from "./lib/words.mjs";
+import { stemWord as foldPlural, wordsOf } from "./lib/words.mjs";
+
+// Plurals that name a different thing than the singular. Folding "rights" to "right" scored a civics word as the everyday
+// word, so these keep their own form and are scored on their own.
+const OWN_FORM = new Set(["rights", "goods"]);
+const stemWord = (w) => (OWN_FORM.has(w.toLowerCase()) ? w.toLowerCase() : foldPlural(w));
+
+// Words whose technical meaning in this curriculum is the reason they are taught. The rubric reads their everyday form or
+// their use in several subjects' text and calls them Tier 1 or 2. When a unit authors Tier 3 for one of these, the rubric
+// does not score it (the term is reported as a candidate with no candidate tier). Reviewed by hand, one reason per group.
+// A word authored below Tier 3 is still scored, and a word that is not listed here is always scored.
+export const TECHNICAL_SENSE = {
+  "an everyday word with a fixed math meaning": [
+    "ones",
+    "tens",
+    "hundreds",
+    "thousands",
+    "round",
+    "side",
+    "face",
+    "even",
+    "mean",
+    "point",
+    "period",
+    "place",
+    "property",
+    "net",
+    "run",
+    "kilometer",
+  ],
+  "a science or social studies term that other subjects only mention": [
+    "elevation",
+    "thermometer",
+    "slope",
+    "front",
+    "runoff",
+    "watershed",
+    "goods",
+    "rowhouse",
+    "harbor",
+    "mayor",
+  ],
+};
+const TECHNICAL = new Set(Object.values(TECHNICAL_SENSE).flat());
 
 export const name = "vocab-tier";
 export const fixtures = FIXTURES["vocab-tier"];
@@ -87,14 +130,15 @@ export function verify(target, freq = FREQUENCY) {
     const p = profile(term, freq);
     const uses = stringTokens.filter((tok) => p.stems.every((w) => tok.has(w))).length;
     const authored = Math.min(...tiers);
-    const candidate = candidateTier(p, uses);
+    const technical = authored === 3 && TECHNICAL.has(term.toLowerCase());
+    const candidate = technical ? null : candidateTier(p, uses);
     if (candidate === null) {
       findings.push(
         at(
           "VOCAB_TIER_CANDIDATE",
           "info",
           path,
-          `${term}: authored tier ${authored}, phrase of everyday words, not scored`,
+          `${term}: authored tier ${authored}, ${technical ? "reviewed technical sense" : "phrase of everyday words"}, not scored`,
           { n: 1, term, authored, candidate: null, subjects: 0, uses, agree: null },
         ),
       );

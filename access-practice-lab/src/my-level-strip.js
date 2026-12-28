@@ -71,7 +71,8 @@ function build(root, strip, I, route, memory) {
   const level = readLevel() || "l3_4";
   const id = [route.view, route.id].filter(Boolean).join(":");
   live?.tools?.dispose();
-  live = { strip, key: `${id}|${I.mode}`, tools: null, memory };
+  const shell = live?.strip === strip ? live.shell : null;
+  live = { strip, shell, key: `${id}|${I.mode}`, tools: null, memory };
   const pageWords = root.textContent;
   const ready = ASKS_MEANINGS.has(route.view) ? Promise.resolve(null) : Promise.all([loadGlossary(), ensureTermPictures()]).then(([g]) => g);
   const mine = live;
@@ -114,7 +115,7 @@ export function mountLevelStrip(root, I, route) {
   const key = `${[route.view, route.id].filter(Boolean).join(":")}|${I.mode}`;
   // The view redrew itself: put the same strip back, with any open panel, drawing or recording untouched.
   if (live?.key === key) {
-    home.prepend(live.strip);
+    home.prepend(live.shell || live.strip);
     return help(root, live.strip, I, live.memory);
   }
   const strip = document.createElement("div");
@@ -135,7 +136,16 @@ export function mountLevelStrip(root, I, route) {
     build(root, strip, I, route, memory);
     help(root, strip, I, memory);
   });
-  home.prepend(strip);
+  let shell = null;
+  if (["games", "language-games"].includes(route.view) && route.id) {
+    shell = document.createElement("details");
+    shell.className = "game-tools-disclosure no-print";
+    const summary = document.createElement("summary");
+    summary.textContent = I.S("My level and tools", "Mi nivel y herramientas");
+    shell.append(summary, strip);
+    home.prepend(shell);
+  } else home.prepend(strip);
   build(root, strip, I, route, memory);
+  if (shell && live) live.shell = shell;
   if (!own) help(root, strip, I, memory);
 }

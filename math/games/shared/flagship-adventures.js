@@ -95,7 +95,7 @@
     },
     "unit4-discount-dash": {
       id: "discount",
-      color: "#dab7ec",
+      color: "#a9c6e8",
       en: {
         title: "The Night Market Rescue",
         role: "Supply captain",
@@ -203,13 +203,13 @@
     },
     "unit9-variable-velocity": {
       id: "variable",
-      color: "#bfaef0",
+      color: "#92bbeb",
       en: {
         title: "The Aurora Relay",
         role: "Starship navigator",
         story:
           "Reconnect the research satellites. Plot safe relay coordinates using each sector’s signal rule.",
-        sites: ["Orbit One", "The Violet Belt", "Aurora Crossing", "Deep-Space Relay"],
+        sites: ["Orbit One", "The Cobalt Belt", "Aurora Crossing", "Deep-Space Relay"],
         routes: ["Direct signal", "Boosted signal"],
         reward: ["Relay beacon", "Relay beacons"],
       },
@@ -220,7 +220,7 @@
           "Vuelve a conectar los satélites de investigación. Ubica coordenadas seguras para los relés con la regla de señal de cada sector.",
         sites: [
           "Órbita Uno",
-          "El Cinturón Violeta",
+          "El Cinturón Cobalto",
           "Cruce de la Aurora",
           "Relé del Espacio Profundo",
         ],

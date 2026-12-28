@@ -165,12 +165,14 @@ assert.equal(
 }
 {
   // Mission moments: one story per briefed mission, bilingual, and never a number or answer in a reveal line.
-  const heldOut = /^unit-(1|10)-/;
+  // unit-1-* and unit-10-* are old folder names; the missions belong to current Units 6 and 5.
+  const heldOut = new Set(PROJECTS.filter((p) => p.unit === 1 || p.unit === 10).map((p) => p.id));
+  assert.deepEqual([...heldOut].sort(), ["discovery", "synthesis"]);
   for (const id of Object.keys(MISSION_BRIEFS))
     assert.ok(MISSION_STORY[id], `${id} has no mission story`);
   for (const [id, story] of Object.entries(MISSION_STORY)) {
     assert.ok(MISSION_BRIEFS[id], `${id} has a story but no brief`);
-    assert.ok(!heldOut.test(id), `${id}: Units 1 and 10 keep the original Studio`);
+    assert.ok(!heldOut.has(id), `${id}: Units 1 and 10 keep the original Studio`);
     assert.equal(story.unlocks.length, 3, id);
     for (const pair of [story.crew, story.stamp, ...story.unlocks]) {
       assert.equal(pair.length, 2, `${id}: English and Spanish`);

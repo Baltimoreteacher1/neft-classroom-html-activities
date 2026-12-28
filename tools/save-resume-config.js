@@ -51,6 +51,7 @@ export const SKIP_DIRS = new Set([
 // These get skipped to avoid showing a student "save your work" widget where it
 // makes no sense. Adjust here if a surface should be included.
 export const SKIP_TOPLEVEL = new Set([
+  "dovy", // unlisted interactive comic: keeps its own anonymous, device-local save (dovy-adventures-v2: page per book, solved puzzles) and resumes it; the generic widget would offer a second, conflicting save
   "design", // design-system specimens and the art gallery: no student state to save
   "dashboard",
   "teacher-data-dashboard",
@@ -178,5 +179,7 @@ export const SKIP_FILE_RE =
 // remembered language choice) and are not activities, so the generic widget would add a Save button with nothing to save.
 // access-practice-lab/future-language/worldquest/: the WorldQuest AI Studio export app keeps its own anonymous,
 // device-local progress (tlp_worldquest_v1) and resumes it. The generic widget would offer a second, conflicting save.
+// math/fluency-lab/arcade/: saves its own progress per profile. The generic widget restores a saved page
+// hash and skill choice over the current profile's, so a shared device would hand a student someone else's game.
 export const SKIP_PATH_RE =
-  /(^|\/)(?:teacher(\/|$)|access-practice-lab\/living-evidence\/|access-practice-lab\/prototypes\/|(?:access-practice-lab\/)?videos\/index\.html$|living-school\/neft-city-|focus-school\/|shai-school\/|games-live\/|games\/3d\/|math\/games\/engines\/|math\/games\/universe\/|access-practice-lab\/family-tour\/|access-practice-lab\/audio-practice\/|access-practice-lab\/future-language\/worldquest\/|math\/(?:intervention|student-board)\/index\.html$|math\/fluency-lab\/(?:(?:adults|privacy)\.html|family\/investigate\.html|family-adventure\/index\.html|reality\/(?:lab\/)?index\.html|ratio-studio\/index\.html|mathsense\/index\.html|manipulatives\/index\.html|art\/contact-sheet\.html|graphics\/(?:gallery(?:-b)?\.html|animations\/gallery\.html))$|math\/studio\/|bcpss-teachers\/studio\/|today\/index\.html$)/i;
+  /(^|\/)(?:teacher(\/|$)|access-practice-lab\/living-evidence\/|access-practice-lab\/prototypes\/|(?:access-practice-lab\/)?videos\/index\.html$|living-school\/neft-city-|focus-school\/|shai-school\/|games-live\/|games\/3d\/|math\/games\/engines\/|math\/games\/universe\/|access-practice-lab\/family-tour\/|access-practice-lab\/audio-practice\/|access-practice-lab\/future-language\/worldquest\/|math\/(?:intervention|student-board)\/index\.html$|math\/fluency-lab\/(?:(?:adults|privacy)\.html|family\/investigate\.html|family-adventure\/index\.html|reality\/(?:lab\/)?index\.html|ratio-studio\/index\.html|mathsense\/index\.html|manipulatives\/index\.html|arcade\/index\.html|art\/contact-sheet\.html|graphics\/(?:gallery(?:-b)?\.html|animations\/gallery\.html))$|math\/studio\/|bcpss-teachers\/studio\/|today\/index\.html$)/i;

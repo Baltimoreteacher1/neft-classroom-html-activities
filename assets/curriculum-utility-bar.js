@@ -11,6 +11,12 @@
 (function () {
   "use strict";
 
+  const ROLE_LABELS = {
+    en: { student: "Student", teacher: "Teacher" },
+    es: { student: "Estudiante", teacher: "Maestro" },
+  };
+  const roleLabel = (role, lang) => (ROLE_LABELS[lang] || ROLE_LABELS.en)[role];
+
   function parseParams() {
     const params = new URLSearchParams(window.location.search);
     const hash = window.location.hash;
@@ -89,10 +95,10 @@
           <div class="mini-segment" role="group" aria-label="Role">
             <button type="button" class="mini-segment-btn" data-mini-role="student" aria-pressed="${
               !isTeacher ? "true" : "false"
-            }" title="Student Mode">S</button>
+            }">${roleLabel("student", lang)}</button>
             <button type="button" class="mini-segment-btn" data-mini-role="teacher" aria-pressed="${
               isTeacher ? "true" : "false"
-            }" title="Teacher Mode">T</button>
+            }">${roleLabel("teacher", lang)}</button>
           </div>
           <button type="button" class="mini-pill-btn" data-mini-supports aria-pressed="${
             isSupports ? "true" : "false"
@@ -156,7 +162,9 @@
 
     const roleBtns = bar.querySelectorAll("[data-mini-role]");
     for (let j = 0; j < roleBtns.length; j++) {
-      const isT = roleBtns[j].getAttribute("data-mini-role") === "teacher";
+      const role = roleBtns[j].getAttribute("data-mini-role");
+      const isT = role === "teacher";
+      roleBtns[j].textContent = roleLabel(role, lang);
       roleBtns[j].setAttribute("aria-pressed", isT === isTeacher ? "true" : "false");
     }
 

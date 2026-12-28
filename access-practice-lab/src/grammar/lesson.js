@@ -10,8 +10,9 @@ import { en, hearHTML, starsHTML } from "./bits.js";
 import { wireDrag } from "./drag.js";
 import { flipRows, isEarlyGrade, parseRich, reviewSet, ROLES, roundsOf, writingChecks } from "./model.js";
 import { printLesson } from "./print.js";
+import { freshStudioUI, studioAction, studioHTML } from "./studio.js";
 import { workshopAction, workshopHTML } from "./workshop.js";
-import { finishLesson, lessonKey, loadProgram, missesIn, noteFirst, patchRecord, recordOf } from "./store.js";
+import { finishLesson, lessonKey, loadProgram, missesIn, noteFirst, patchRecord, recordOf, rememberLesson } from "./store.js";
 
 let I = null;
 let ctx = null;
@@ -28,9 +29,10 @@ const STEPS = [
   ["read", ["Read", "Lee"], "book"],
   ["practice", ["Practice", "Practica"], "grid"],
   ["game", ["Game", "Juego"], "play"],
+  ["studio", ["Revision studio", "Estudio de revisión"], "writing"],
   ["write", ["Write", "Escribe"], "writing"],
 ];
-const WORKSHOP = ["explore", "read", "game"];
+const WORKSHOP = ["explore", "read", "game", "studio"];
 const PRACTICE = {
   scene: ["Match the picture", "Relaciona la imagen"],
   tap: ["Find the words", "Encuentra las palabras"],
@@ -57,6 +59,7 @@ function start(grade, lesson, kind) {
   const key = kind === "review" ? `${grade.key}:review` : lessonKey(grade, lesson);
   if (run?.key === key) return;
   const rec = recordOf(loadProgram(), key);
+  if (kind === "lesson") rememberLesson(key);
   const seed = `${key}:${Date.now()}`;
   run = { key, kind, grade, lesson, seed, states: {}, at: 0, flip: 0, done: false, write: { text: rec.text, checks: rec.checks, fb: null } };
   if (kind === "review") return newReview();
@@ -64,6 +67,8 @@ function start(grade, lesson, kind) {
   run.at = Math.min(rec.at, run.screens.length - 1);
   run.tab = WORKSHOP.includes(rec.tab) ? rec.tab : "";
   run.workshop = { read: {}, game: {} };
+  run.studio = rec.studio;
+  run.studioUI = freshStudioUI();
 }
 function newReview() {
   const state = loadProgram();
@@ -249,6 +254,7 @@ function practiceNavHTML(acts) {
 function bodyHTML() {
   if (run.done) return doneHTML();
   if (run.tab === "explore") return exploreHTML(run.lesson);
+  if (run.tab === "studio") return studioHTML(I, run.lesson, run.studio, run.studioUI);
   if (run.tab) return html`${workshopHTML(I, run.lesson, run.tab, run.workshop[run.tab])}
     ${run.tab === "read" ? html`<p class="gp-go"><button type="button" class="btn btn-primary" data-gp-open="practice">${I.T("Start practice", "Empieza a practicar")} ${icon("arrow-right")}</button></p>` : ""}`;
   const s = here();
@@ -507,6 +513,17 @@ export function onLessonClick(e) {
     openTab(d.gpOpen);
   } else if ("gpRound" in d) {
     go(run.screens.findIndex((s) => s.id === d.gpRound));
+  } else if ("gpStudio" in d && run.tab === "studio") {
+    const result = studioAction(run.lesson, run.studio, run.studioUI, d.gpStudio);
+    if (!result) return false;
+    run.studio = result.state;
+    run.studioUI = result.ui;
+    patchRecord(run.key, { studio: run.studio });
+    const action = d.gpStudio;
+    const focus = action === "hint" ? '[data-gp-studio="hint"]' : run.studio.solved ? "#gpStudioResult" : run.studioUI.wrong !== null ? `[data-gp-studio="${action}"]` : "#gpStageH";
+    draw(focus);
+    if (run.studioUI.wrong !== null) announce(I.S("Try another version.", "Prueba otra versión."), { toast: false });
+    if (action !== "hint") stage.scrollIntoView({ block: "start", behavior: "auto" });
   } else if ("gpWorkshop" in d && run.workshop?.[run.tab]) {
     const response = workshopAction(I, run.lesson, run.tab, run.workshop[run.tab], b);
     if (!response) return false;

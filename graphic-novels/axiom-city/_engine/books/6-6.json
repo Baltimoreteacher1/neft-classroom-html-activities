@@ -7,7 +7,7 @@
   "coverTitle": "TWIN<br><em>MESSAGES</em>",
   "topic": "EQUIVALENT EXPRESSIONS",
   "pageTitle": "Identify Equivalent Algebraic Expressions",
-  "covers": "how to decide if two expressions are equivalent by testing values, finding a counterexample, combining like terms and using properties",
+  "covers": "How to tell if two expressions are equivalent. Test a number, find a counterexample, combine like terms and use properties",
   "cert": "testing, simplifying and judging equivalent expressions",
   "cover": {
     "prompt": "{{style}}. {{notext}}. Comic book cover inside a steel courtroom in {{academy}}. {{chip}} sits on a tall judge's bench at the top center, holding a tiny wooden gavel. Below, {{ivy}} on the left and {{vale}} on the right face each other across two small tables, each pointing at one of two glowing blank wall screens behind them. Plain dark steel wall above the bench.",
@@ -16,49 +16,56 @@
   "panels": [
     {
       "id": "p1-court",
+      "faces": [[0.08, 0.34, 0.12, 0.25], [0.83, 0.33, 0.14, 0.24], [0.49, 0.39, 0.04, 0.07]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. Wide establishing panel of a small steel courtroom inside {{academy}}. {{chip}} sits on a tall judge's bench in the middle holding a tiny wooden gavel. {{ivy}} stands at a table on the left. {{vale}} stands at a table on the right. Two big blank glowing wall screens hang side by side behind the bench. Plain open wall space above the heads.",
       "alt": "A steel courtroom: Chip the gecko sits on the judge's bench with a tiny gavel, Ivy stands at the left table, Vale at the right, and two blank screens glow behind them."
     },
     {
       "id": "p1-vale",
+      "faces": [[0.18, 0.35, 0.5, 0.37]],
       "size": "tall",
       "prompt": "{{style}}. {{notext}}. Close-up panel of {{vale}} pointing one finger up in the air like a lawyer making a big point, smug smile, eyes half closed. Plain riveted steel courtroom wall behind her with a cyan light strip, no emblems or seals. The art runs edge to edge with no outline border, the same scene continues up to the top edge with plain open wall space above the heads.",
       "alt": "Vale points one finger in the air like a lawyer making a big point, smiling smugly with her eyes half closed."
     },
     {
       "id": "p2-screens",
+      "faces": [[0.35, 0.3, 0.16, 0.29], [0.74, 0.27, 0.17, 0.35]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. {{ivy}} stands between two big blank glowing wall screens, one hand pointing at each screen, looking back over her shoulder. {{ozzie}} stands beside her holding a clunky handheld gadget with a blank screen. Steel courtroom. The tops of both screens are plain and empty.",
       "alt": "Ivy stands between two big blank wall screens, pointing at both, while Ozzie stands beside her holding a clunky gadget."
     },
     {
       "id": "p3-teo",
+      "faces": [[0.38, 0.33, 0.2, 0.2]],
       "size": "square",
       "prompt": "{{style}}. {{notext}}. {{teo}} sits in a small steel witness box, sweating nervously, pulling at his collar with one finger, eyes wide. A small blank microphone stand in front of him. the same scene continues up to the top edge with plain open wall space above the heads.",
       "alt": "Teo sits in a small steel witness box, sweating and pulling at his collar with wide nervous eyes."
     },
     {
       "id": "p4-ivy",
+      "faces": [[0.33, 0.27, 0.39, 0.31]],
       "size": "tall",
       "prompt": "{{style}}. {{notext}}. Close-up panel of {{ivy}}, her single long black braid hanging over one shoulder, holding up a blank white card as evidence, confident and serious, pushing up her glasses with the other hand. Steel courtroom with a cyan light strip. the same scene continues up to the top edge with plain open wall space above the heads.",
       "alt": "Ivy holds up a blank white evidence card and pushes up her glasses, looking confident and serious."
     },
     {
       "id": "p5-ruling",
+      "faces": [[0.07, 0.51, 0.15, 0.27], [0.22, 0.52, 0.16, 0.29], [0.79, 0.36, 0.18, 0.32], [0.46, 0.18, 0.1, 0.11]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. Dramatic wide panel: {{chip}} stands up on the tall judge's bench, raising a tiny wooden gavel high. Below, {{ivy}} and {{farah}} stand on the left, {{vale}} on the right with her arms crossed. Cyan spotlight on the bench. Dark steel ceiling, the scene continues up to the top edge.",
       "alt": "Chip the gecko stands on the judge's bench and raises a tiny gavel high while Ivy and Farah wait on one side and Vale crosses her arms on the other."
     },
     {
       "id": "p6-win",
+      "faces": [[0.23, 0.34, 0.12, 0.25], [0.43, 0.32, 0.13, 0.24], [0.62, 0.28, 0.13, 0.26], [0.76, 0.36, 0.12, 0.22], [0.24, 0.26, 0.1, 0.13]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. Celebration panel outside the steel courtroom doors in {{academy}}: {{ivy}}, {{teo}}, {{ozzie}} and {{farah}} cheer and high-five. {{chip}} rides on the head of the girl with the braid, still holding its tiny gavel. the same scene continues up to the top edge with plain open wall space above the heads.",
       "alt": "Ivy, Teo, Ozzie and Farah cheer and high-five outside the courtroom doors while Chip rides on Ivy's head, still holding the tiny gavel."
     }
   ],
   "intro": {
-    "caption": "Lesson 6-6 — equivalent expressions. Two coded messages arrived from the same field agent. If they are twins, the mission is real. If not, one is a fake. Academy court is in session.",
+    "caption": "Chip's cousin Pip is locked in a room. Two messages tell us the door number. But do they match? If one is fake, it will send us to the wrong door!",
     "cells": [
       {
         "art": "p1-court",
@@ -72,12 +79,12 @@
         "balloons": [
           {
             "who": "Chip",
-            "t": "Order in the court. Yes, I am the judge. Nobody else wanted the tiny robe.",
+            "t": "Welcome to Gecko Court! I am the judge. We must find out if these messages match. Cousin Pip is hungry.",
             "pos": "bl"
           },
           {
             "who": "Vale",
-            "t": "Easy case. Same numbers, same letter. They're twins.",
+            "t": "Easy! They have the same numbers and the same letter. They match!",
             "pos": "br",
             "tail": "r"
           }
@@ -95,7 +102,7 @@
           "balloons": [
             {
               "who": "Vale",
-              "t": "The 2 times the y is 2y. Then minus 3. So <b>2(y − 3) = 2y − 3</b>. Case closed.",
+              "t": "2 times y is 2y. Then minus 3. So <b>2(y − 3) = 2y − 3</b>. I'm right. Let's go!",
               "pos": "top"
             }
           ]
@@ -106,17 +113,17 @@
           "balloons": [
             {
               "who": "Ivy",
-              "t": "Objection. Looking alike is not evidence. Let's test a number.",
+              "t": "Wait! They LOOK alike. That is not proof. Let's test a number.",
               "pos": "top",
               "tail": "r"
             }
           ]
         }
       ],
-      "caption": "Equivalent expressions give the <b>same value for every value of the variable</b>. Vale multiplied the 2 by the y but not by the 3."
+      "caption": "Messages that always match are called <b>equivalent expressions</b>. They have the <b>same value for every value of the variable</b>."
     },
     {
-      "ch": "Gate 1 · Test the Twins",
+      "ch": "Gate 1 · Test the Messages",
       "gate": "g1",
       "cells": [
         {
@@ -125,18 +132,19 @@
           "balloons": [
             {
               "who": "Ivy",
-              "t": "Exhibit one: let y = 5. Put 5 into both messages and compare.",
+              "t": "The messages say y is 5. Put 5 into both of them. Each answer is a door number.",
               "pos": "bl"
             },
             {
               "who": "Ozzie",
-              "t": "My gadget will check your arithmetic. It's very judgy.",
+              "t": "Let's see which door each message gives us!",
               "pos": "br",
               "tail": "r"
             }
           ]
         }
-      ]
+      ],
+      "caption": "There is only one Pip. A real match must give the same door both times."
     },
     {
       "ch": "Chapter 2 · The Witness",
@@ -148,20 +156,21 @@
           "balloons": [
             {
               "who": "Teo",
-              "t": "I decoded a third message: <b>3x + 5 + 2x − 1</b>. How I did it? That's classified.",
+              "t": "Pip sent me one more message: <b>3x + 5 + 2x − 1</b>. What does it mean? That's classified!",
               "pos": "tl"
             },
             {
-              "who": "Chip",
-              "t": "The witness will combine like terms. Only x's with x's. Numbers with numbers.",
+              "who": "Teo",
+              "t": "It means top secret. OK, fine. I just don't know! Can we put the x's together? And the plain numbers?",
               "pos": "br"
             }
           ]
         }
-      ]
+      ],
+      "caption": "Teo is the <b>witness</b>. A witness tells the judge what he saw. Terms with the same letter are called <b>like terms</b>."
     },
     {
-      "ch": "Chapter 3 · Claims and Counterclaims",
+      "ch": "Chapter 3 · Real or Fake?",
       "gate": "g3",
       "cells": [
         {
@@ -170,7 +179,7 @@
           "balloons": [
             {
               "who": "Vale",
-              "t": "Fine. Then judge my other claims. I bet you can't.",
+              "t": "So one message is wrong. That doesn't mean I wrote it! Here are two more. Judge those!",
               "pos": "top"
             }
           ]
@@ -181,16 +190,17 @@
           "balloons": [
             {
               "who": "Ivy",
-              "t": "For each claim: use a property, or find a counterexample.",
+              "t": "We can show they always match. Or we can find one number that proves they don't.",
               "pos": "top",
               "tail": "r"
             }
           ]
         }
-      ]
+      ],
+      "caption": "One number that proves they don't match is called a <b>counterexample</b>. Vale is still smiling. So who wrote the fake?"
     },
     {
-      "ch": "Boss Gate · The Ruling",
+      "ch": "Boss Gate · Who Wrote the Fake?",
       "gate": "boss",
       "cells": [
         {
@@ -199,17 +209,18 @@
           "balloons": [
             {
               "who": "Chip",
-              "t": "The court needs a ruling on the twin messages. And two more cases. Then snacks.",
+              "t": "We found Message B in Vale's notebook! Vale, did you try to trick us?",
               "pos": "tl"
             },
             {
               "who": "Farah",
-              "t": "Simplify both sides. If they match, they're twins.",
+              "t": "Maybe she just made a mistake. Let's check her math.",
               "pos": "bl"
             }
           ]
         }
-      ]
+      ],
+      "caption": "Vale's notebook has three cases to check. Find what she did wrong. Then we can open the right door."
     }
   ],
   "win": {
@@ -225,29 +236,29 @@
         "balloons": [
           {
             "who": "Chip",
-            "t": "Message B is a fake. Court is out. Snacks?",
+            "t": "Pip was behind Door 4. He was asleep in a sandwich. Court is closed!",
             "pos": "tr"
           }
         ]
       }
     ],
-    "caption": "Two expressions are equivalent when they have the same value for every value of the variable. One counterexample proves they are NOT. Combining like terms and using properties proves they ARE: 2(y − 3) = 2y − 6."
+    "caption": "Vale didn't mean to trick us. She copied the message and forgot to multiply the 3. The real match is <b>2(y − 3) = 2y − 6</b>."
   },
   "gates": [
     {
       "id": "g1",
-      "title": "Gate 1 · Test the Twins",
-      "badge": "Tester — Substitute and Compare",
-      "prompt": "Message A is <b>2(y − 3)</b>. Message B is <b>2y − 3</b>. Test them with <b>y = 5</b>.",
+      "title": "Gate 1 · Test the Messages",
+      "badge": "Tester: Substitute and Compare",
+      "prompt": "Message A is <b>2(y − 3)</b>. Message B is <b>2y − 3</b>. Test both with <b>y = 5</b>.",
       "hints": [
-        "Conceptual: equivalent expressions must give the same value for EVERY value of y. If one test value gives two different results, they are not equivalent.",
-        "Procedural: for A, do the parentheses first: 5 − 3, then times 2. For B, multiply 2 × 5 first, then subtract 3."
+        "Think: Equivalent expressions give the same value for EVERY y. What does it mean if they give different values?",
+        "Try: For A, do the parentheses first. Then multiply by 2. For B, multiply first. Then subtract 3."
       ],
       "worked": {
         "steps": [
-          "Practice case: 3(x + 1) and 3x + 1. Test x = 2.",
+          "Practice: 3(x + 1) and 3x + 1. Test x = 2.",
           "3(2 + 1) = 3 × 3 = 9. And 3 × 2 + 1 = 6 + 1 = 7.",
-          "9 is not 7, so x = 2 is a counterexample. They are not equivalent."
+          "9 is not 7. So x = 2 is a counterexample. The expressions are not equivalent."
         ],
         "q": "Test 4(a − 2) and 4a − 2 at a = 3. Do the values match?",
         "a": "No: 4 and 10"
@@ -262,7 +273,7 @@
           "fb": [
             {
               "eq": "7",
-              "msg": "7 is 2 × 5 − 3. That is Message B. In A, the 2 multiplies the whole (y − 3)."
+              "msg": "7 is 2 × 5 − 3. That is Message B. In A, the 2 multiplies all of (y − 3)."
             },
             {
               "eq": "2",
@@ -270,22 +281,22 @@
             },
             {
               "eq": "16",
-              "msg": "You added 3 instead of subtracting: 2(5 + 3). Find 5 − 3 first, then times 2."
+              "msg": "You added 3. The message says to subtract 3. Find 5 − 3 first. Then multiply by 2."
             }
           ],
-          "fbDefault": "Parentheses first: 5 − 3 = 2. Then 2 × 2."
+          "fbDefault": "Do the parentheses first: 5 − 3. Then multiply by 2."
         },
         {
           "type": "choice",
-          "q": "At y = 5, Message A is 4 and Message B is 7. What does that prove?",
+          "q": "Suppose two messages give <b>different</b> values at y = 5. What does that prove?",
           "options": [
             {
-              "t": "Nothing yet. One test can never decide.",
-              "fb": "One test CAN prove they are not equivalent. Twins must match for every value, and these do not match at 5."
+              "t": "Nothing yet. One test can never prove anything.",
+              "fb": "One test CAN prove they are not equivalent. They must match for every value."
             },
             {
-              "t": "They are equivalent. Both use 2, y and 3.",
-              "fb": "Looking alike is not evidence. Equivalent expressions give the same value, and 4 is not 7."
+              "t": "They are equivalent if they use the same numbers.",
+              "fb": "Looking alike is not proof. Equivalent expressions give the same value."
             },
             {
               "t": "They are not equivalent. y = 5 is a counterexample.",
@@ -293,27 +304,27 @@
             },
             {
               "t": "They are equivalent, but only when y = 5.",
-              "fb": "At y = 5 they give different values, 4 and 7. So they do not even match at 5."
+              "fb": "The values are different at y = 5. So they do not match there."
             }
           ]
         }
       ],
-      "pass": "Exhibit one: 4 is not 7. Ozzie's gadget buzzes. Vale's smile gets a little smaller."
+      "pass": "Message A says Door 4. Message B says Door 7. They don't match, so one message is wrong! Vale stops smiling."
     },
     {
       "id": "g2",
       "title": "Gate 2 · The Witness",
-      "badge": "Combiner — Like Terms",
-      "prompt": "Help the witness simplify by <b>combining like terms</b>. Then find the true twins of Message A.",
+      "badge": "Combiner: Like Terms",
+      "prompt": "Simplify Teo's message by <b>combining like terms</b>. Then find the expressions that really match Message A.",
       "hints": [
-        "Conceptual: like terms have the same letter. 3x and 2x are like terms. 5 and 1 are like terms. An x term and a plain number are not.",
-        "Procedural: add the coefficients of the x terms. Then combine the constants. Watch the minus sign."
+        "Think: Like terms have the same letter. Plain numbers go together too. Can you add an x term to a plain number?",
+        "Try: Add the numbers in front of the x's. Then combine the plain numbers. Watch the minus sign."
       ],
       "worked": {
         "steps": [
           "Practice: simplify 4a + 3 + a.",
           "a means 1a. Combine the a terms: 4a + 1a = 5a.",
-          "The constant 3 has no like term, so the answer is 5a + 3."
+          "The 3 has no like term. It stays by itself. The answer is 5a + 3."
         ],
         "q": "Simplify 2b + 7 + 3b.",
         "a": "5b + 7"
@@ -325,15 +336,15 @@
           "options": [
             {
               "t": "9x",
-              "fb": "You combined everything. 5 and 1 have no x, so they are not like terms with 3x and 2x."
+              "fb": "You combined everything. 5 and 1 have no x. They are not like terms with 3x and 2x."
             },
             {
               "t": "5x + 6",
-              "fb": "The message says − 1, not + 1. 5 − 1 = 4."
+              "fb": "The message says − 1, not + 1. Take 1 away from 5."
             },
             {
               "t": "6x + 4",
-              "fb": "3x + 2x is 5x: 3 x's and 2 more x's."
+              "fb": "Count the x's again. You have 3 x's and 2 more x's."
             },
             {
               "t": "5x + 4",
@@ -343,7 +354,7 @@
         },
         {
           "type": "multi",
-          "q": "Which expressions are true twins of <b>2(y − 3)</b>? Select all that apply.",
+          "q": "Which expressions really match <b>2(y − 3)</b>? Pick all that apply.",
           "options": [
             {
               "t": "2y − 6",
@@ -352,7 +363,7 @@
             },
             {
               "t": "2y − 3",
-              "fb": "That is Vale's message. The 2 must multiply the 3 too: 2 × 3 = 6."
+              "fb": "That is Vale's answer. The 2 must multiply the 3 too."
             },
             {
               "t": "y − 3 + y − 3",
@@ -361,29 +372,29 @@
             },
             {
               "t": "y − 6",
-              "fb": "The 2 multiplies the y as well as the 3. That gives 2y, not y."
+              "fb": "The 2 must multiply the y too. Two groups of y is 2y, not y."
             }
           ],
-          "fbMiss": "There are two twins. 2(y − 3) means two groups of (y − 3).",
-          "fbExtra": "One of your picks is not a twin. Test it with y = 5: a twin must give 4."
+          "fbMiss": "You need two answers. 2(y − 3) means two groups of (y − 3).",
+          "fbExtra": "One of your picks does not match. Test it with y = 5. A match must give 4."
         }
       ],
-      "pass": "5x + 4, and 2(y − 3) is twins with 2y − 6. Teo leaves the witness box looking proud and sweaty."
+      "pass": "Teo's message is 5x + 4. That's just Pip's sandwich order! And 2(y − 3) matches 2y − 6. So Message B is the wrong one! But who wrote it?"
     },
     {
       "id": "g3",
-      "title": "Gate 3 · Claims and Counterclaims",
-      "badge": "Judge — Properties and Counterexamples",
-      "prompt": "Judge Vale's and Teo's claims. Use a property to show twins, or a counterexample to show fakes.",
+      "title": "Gate 3 · Real or Fake?",
+      "badge": "Judge: Properties and Counterexamples",
+      "prompt": "Vale says two more pairs match. Judge each pair. Use a property or a counterexample.",
       "hints": [
-        "Conceptual: the commutative property lets you change the order of addition. The distributive property means the number outside multiplies EVERY term inside.",
-        "Procedural: test each claim with a small number like 1 or 2. If the values differ, it is a fake. If they match, look for the property."
+        "Think: Does the order matter when you add? When a number is outside parentheses, what does it multiply?",
+        "Try: Test a small number, like 1 or 2. If the values are different, it is a fake."
       ],
       "worked": {
         "steps": [
-          "Practice claim: 2(k + 5) and 2k + 10 are twins.",
-          "Distribute: 2 × k + 2 × 5 = 2k + 10. They match.",
-          "Test k = 3: 2(8) = 16 and 6 + 10 = 16. Equivalent."
+          "Practice: Do 2(k + 5) and 2k + 10 match?",
+          "The 2 multiplies both terms. This is the distributive property. 2 × k + 2 × 5 = 2k + 10. They match.",
+          "Test k = 3. 2(3 + 5) = 2 × 8 = 16. And 2 × 3 + 10 = 16. They are equivalent."
         ],
         "q": "Is 6 + 2n equivalent to 2n + 6?",
         "a": "Yes, by the commutative property"
@@ -391,65 +402,65 @@
       "items": [
         {
           "type": "choice",
-          "q": "Vale claims <b>5 + 3x</b> and <b>3x + 5</b> are twins. Rule on it.",
+          "q": "Vale says <b>5 + 3x</b> and <b>3x + 5</b> match. Is she right?",
           "options": [
             {
-              "t": "Twins: the commutative property lets you add in any order.",
+              "t": "Real match. The commutative property lets you add in any order.",
               "ok": true
             },
             {
-              "t": "Fakes: the order is different.",
-              "fb": "Order does not change a sum. 5 + 3 and 3 + 5 are both 8."
+              "t": "Fake. The order is different.",
+              "fb": "The order does not change a sum. 5 + 3 and 3 + 5 are both 8."
             },
             {
-              "t": "Fakes: at x = 1 they give 8 and 6.",
+              "t": "Fake. At x = 1, they give 8 and 6.",
               "fb": "Check again: 5 + 3 × 1 = 8 and 3 × 1 + 5 = 8. They match."
             },
             {
-              "t": "Twins: both are 8x.",
-              "fb": "5 and 3x are not like terms, so they cannot become 8x. They are twins for a different reason."
+              "t": "Real match. Both are 8x.",
+              "fb": "They do match, but not because of 8x. 5 and 3x are not like terms. You cannot combine them."
             }
           ]
         },
         {
           "type": "choice",
-          "q": "Teo claims <b>4(m + 2)</b> and <b>4m + 2</b> are twins. Rule on it.",
+          "q": "Vale says <b>4(m + 2)</b> and <b>4m + 2</b> match. Is she right?",
           "options": [
             {
-              "t": "Twins: the 4 goes on the m.",
-              "fb": "The 4 multiplies everything inside: the m AND the 2."
+              "t": "Real match. The 4 multiplies the m.",
+              "fb": "The 4 multiplies everything inside the parentheses. It multiplies the m AND the 2."
             },
             {
-              "t": "Fakes: 4(m + 2) = 4m + 6.",
-              "fb": "Right ruling, wrong reason. 4 × 2 is 8, not 6."
+              "t": "Fake. 4(m + 2) = 4m + 6.",
+              "fb": "It is a fake, but check your reason. 4 × 2 is 8, not 6."
             },
             {
-              "t": "Fakes: at m = 1, they give 12 and 6.",
+              "t": "Fake. At m = 1, they give 12 and 6.",
               "ok": true
             },
             {
-              "t": "Twins: both have a 4, an m and a 2.",
-              "fb": "Looking alike is not evidence. Test m = 1: 4 × 3 = 12, but 4 + 2 = 6."
+              "t": "Real match. Both have a 4, an m and a 2.",
+              "fb": "They look alike, but that is not proof. Test m = 1. 4 × 3 = 12, but 4 + 2 = 6."
             }
           ]
         }
       ],
-      "pass": "One true pair, one fake. Ivy holds up her evidence card. The gallery claps. Chip bangs the tiny gavel for no reason."
+      "pass": "One match and one fake. Then Farah runs in with a notebook. Message B is inside. It is VALE'S notebook!"
     },
     {
       "id": "boss",
-      "title": "Boss Gate · The Ruling",
-      "badge": "Chief Justice — Boss Gate",
-      "prompt": "Rule on the twin messages, then close two more cases. Test values and simplify.",
+      "title": "Boss Gate · Who Wrote the Fake?",
+      "badge": "Head Judge: Boss Gate",
+      "prompt": "Judge the first two messages. Then solve two more cases. Test numbers and simplify.",
       "hints": [
-        "Conceptual: to prove two expressions are equivalent, simplify both to the same form. To prove they are not, one counterexample is enough.",
-        "Procedural: distribute to every term inside the parentheses, then combine like terms. Check with a test value."
+        "Think: Simplify both expressions. Do they look the same now? To prove a fake, one counterexample is enough.",
+        "Try: Multiply every term inside the parentheses. Combine like terms. Then test a number."
       ],
       "worked": {
         "steps": [
-          "Practice case: 2(x + 4) + x.",
-          "Distribute: 2x + 8 + x. Combine the x terms: 3x + 8.",
-          "Test x = 1: 2(5) + 1 = 11 and 3 + 8 = 11. They match."
+          "Practice: Simplify 2(x + 4) + x.",
+          "Multiply both terms by 2: 2x + 8 + x. Combine the x terms: 3x + 8.",
+          "Test x = 1. 2(1 + 4) + 1 = 10 + 1 = 11. And 3 × 1 + 8 = 11. They match."
         ],
         "q": "Simplify 5(p − 1) + p.",
         "a": "6p − 5"
@@ -457,11 +468,11 @@
       "items": [
         {
           "type": "choice",
-          "q": "Ruling 1 · Are the twin messages <b>2(y − 3)</b> and <b>2y − 3</b> equivalent?",
+          "q": "Case 1 · Are <b>2(y − 3)</b> and <b>2y − 3</b> equivalent?",
           "options": [
             {
               "t": "Yes. They use the same numbers.",
-              "fb": "That was Vale's argument. At y = 5 they give 4 and 7."
+              "fb": "That is what Vale said. But at y = 5, they give 4 and 7."
             },
             {
               "t": "No. 2(y − 3) = 2y − 6, not 2y − 3.",
@@ -482,18 +493,18 @@
           "fb": [
             {
               "eq": "22",
-              "msg": "That is 3n − 2 + n: the 3 only hit the n. Distribute to both: 3n − 6."
+              "msg": "You multiplied only the n by 3. The 3 must multiply the 2 as well."
             },
             {
               "eq": "12",
-              "msg": "12 is only 3(6 − 2). Don't forget to add the last n, which is 6."
+              "msg": "12 is only 3(6 − 2). Now add the last n. It is 6."
             }
           ],
           "fbDefault": "Parentheses first: 6 − 2 = 4. Then 3 × 4, then add 6."
         },
         {
           "type": "multi",
-          "q": "Case 3 · Which expressions are true twins of <b>4n − 6</b>? Select all that apply.",
+          "q": "Case 3 · Which expressions really match <b>4n − 6</b>? Pick all that apply.",
           "options": [
             {
               "t": "3(n − 2) + n",
@@ -502,7 +513,7 @@
             },
             {
               "t": "4(n − 6)",
-              "fb": "4(n − 6) = 4n − 24. The 4 multiplies the 6 too."
+              "fb": "The 4 multiplies the 6 too. 4(n − 6) = 4n − 24."
             },
             {
               "t": "2n − 6 + 2n",
@@ -514,38 +525,38 @@
               "fb": "That combines to 4n − 2. At n = 6 it gives 22, not 18."
             }
           ],
-          "fbMiss": "There are two. Distribute each one and combine like terms.",
-          "fbExtra": "One pick is a fake. Test it with n = 6: a twin of 4n − 6 must give 18."
+          "fbMiss": "You need two answers. Multiply, then combine like terms in each one.",
+          "fbExtra": "One of your picks is a fake. Test n = 6. A match must give 18."
         }
       ],
-      "pass": "BONK. Message B is a fake, and 3(n − 2) + n = 2n − 6 + 2n = 4n − 6. Vale asks for an appeal. Chip denies it."
+      "pass": "BONK! Vale forgot to multiply the second term. It was a mistake, not a trick. She says sorry. Everyone runs to Door 4!"
     }
   ],
   "journal": {
-    "heading": "Lesson 6-6 — what the court taught us",
+    "heading": "Lesson 6-6: what the court taught us",
     "rows": [
       [
-        "Equivalent means twins.",
+        "Equivalent.",
         "Equivalent expressions give the same value for every value of the variable. Looking alike is not enough."
       ],
       [
-        "One counterexample.",
-        "At y = 5, 2(y − 3) is 4 and 2y − 3 is 7. One test value that differs proves they are not equivalent."
+        "Counterexample.",
+        "At y = 5, 2(y − 3) is 4 and 2y − 3 is 7. One test like this proves they are not equivalent."
       ],
       [
-        "Vale's trap.",
-        "The number outside the parentheses multiplies every term inside: 2(y − 3) = 2y − 6, not 2y − 3."
+        "Vale's mistake.",
+        "The number outside multiplies every term inside. 2(y − 3) = 2y − 6, not 2y − 3."
       ],
       [
         "Combine like terms.",
-        "Only terms with the same letter combine: 3x + 5 + 2x − 1 = 5x + 4."
+        "Combine terms with the same letter. Combine plain numbers. 3x + 5 + 2x − 1 = 5x + 4."
       ],
       [
-        "Properties prove it.",
-        "Commutative: 5 + 3x = 3x + 5. Distributive: 2(k + 5) = 2k + 10."
+        "Properties.",
+        "Commutative: you can add in any order. 5 + 3x = 3x + 5. Distributive: multiply every term inside. 2(k + 5) = 2k + 10."
       ]
     ],
-    "quote": "\"Look-alikes are not twins. Test them. Then simplify them. Then give the judge a snack.\" — Chip"
+    "quote": "\"They look alike? Test a number. Then feed your cousin.\" — Chip"
   },
   "teacher": {
     "suggested": "Use during or after lesson 6-6 (Identify Equivalent Algebraic Expressions) as one focused read. Whole-class on a projector, pairs on devices, or independent practice. It covers only this lesson: testing values, counterexamples, combining like terms, and the commutative and distributive properties to show two expressions are or are not equivalent. The trap is distributing to only the first term: 2(y − 3) = 2y − 3.",

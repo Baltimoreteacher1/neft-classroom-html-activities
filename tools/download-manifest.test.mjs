@@ -260,6 +260,33 @@ test("the committed manifest is what the generator would write", () => {
   );
 });
 
+/* ------------------------------------------------------- titles in the browser */
+
+test("every file the downloader names has a readable title, in either language", () => {
+  const source = readFileSync(resolve(ROOT, "assets/curriculum-download.js"), "utf8");
+  const start = source.indexOf("function decorate(");
+  assert.ok(start > 0, "assets/curriculum-download.js still defines decorate()");
+  const end = source.indexOf("\n}\n", start) + 3;
+  const context = createContext({});
+  runInContext(
+    `const idOf = (res) => res.type + "|" + res.url; ${source.slice(start, end)}; globalThis.__decorate = decorate;`,
+    context,
+  );
+  const data = context.__decorate(
+    JSON.parse(readFileSync(resolve(ROOT, "data/curriculum-download-manifest.json"), "utf8")),
+  );
+  const all = [...data.byId.values()];
+  assert.ok(all.length > 1000, `only ${all.length} resources were decorated`);
+  const bad = all.filter((res) => /\[object/i.test(`${res.title} ${res.searchText}`));
+  assert.deepEqual(
+    bad.slice(0, 3).map((res) => res.title),
+    [],
+  );
+  const lesson = all.find((res) => res.lessonRef?.id === "3-1");
+  assert.ok(lesson.title.startsWith(lesson.lessonRef.title.en), lesson.title);
+  assert.ok(lesson.searchText.includes(lesson.lessonRef.title.es.toLowerCase()));
+});
+
 if (failures) {
   console.error(`\nFAIL: ${failures} test${failures === 1 ? "" : "s"}`);
   process.exit(1);

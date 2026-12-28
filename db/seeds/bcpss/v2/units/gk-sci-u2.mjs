@@ -43,7 +43,7 @@ export default {
     { term: "strong", tier: 2, pos: "adjective", icon: "💪", def: "with a lot of power, not weak", example: "A strong push sends the ball far.", nonexample: "A tiny tap is not strong.", es: "fuerte", es_note: "Strong = fuerte. Also used for loud sounds in Spanish.", family: ["stronger"], cue: "A child with big arms pushing a heavy box." },
     { term: "gentle", tier: 2, pos: "adjective", icon: "🪶", def: "soft and light, not rough", example: "Give the ball a gentle push.", nonexample: "Slamming a door is not gentle.", es: "suave", es_note: "Gentle = suave. 'Gentil' means polite, not gentle.", family: ["gently"], cue: "A feather and a hand giving a tiny tap." },
     { term: "roll", tier: 2, pos: "verb", icon: "⚽", def: "to move by turning over and over", example: "The ball can roll down the hall.", nonexample: "A box does not roll when you slide it.", es: "rodar", es_note: "Roll = rodar. A bread roll is 'un panecillo'.", family: ["rolls", "rolling"], cue: "A ball turning along the floor with a curved arrow." },
-    { term: "stop", tier: 2, pos: "verb", icon: "🛑", def: "to quit moving", example: "A hard pull can stop a rolling ball.", nonexample: "A rolling ball has not yet stopped.", es: "parar", es_note: "Stop = parar or detenerse. The sign says 'ALTO' in many places.", family: ["stops", "stopped"], cue: "A ball with a red stop sign beside it." },
+    { term: "stop", tier: 1, pos: "verb", icon: "🛑", def: "to quit moving", example: "A hard pull can stop a rolling ball.", nonexample: "A rolling ball has not yet stopped.", es: "parar", es_note: "Stop = parar or detenerse. The sign says 'ALTO' in many places.", family: ["stops", "stopped"], cue: "A ball with a red stop sign beside it." },
   ],
   activities: [
     {
@@ -220,7 +220,7 @@ export default {
       payload: {
         items: [
           { sentences: ["I give a strong push.", "The ball rolls far."], connector: "so", model: "I give a strong push, so the ball rolls far." },
-          { sentences: ["I pull the wagon.", "It comes closer."], connector: "and", model: "I pull the wagon and it comes closer." },
+          { sentences: ["I pull the wagon.", "It comes closer."], connector: "and", model: "I pull the wagon, and it comes closer." },
           { sentences: ["The ball goes slowly.", "I gave a gentle push."], connector: "because", model: "The ball goes slowly because I gave a gentle push." },
           { sentences: ["I push the swing.", "It moves away."], connector: "so", model: "I push the swing, so it moves away." },
         ],

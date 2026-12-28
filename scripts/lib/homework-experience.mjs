@@ -153,16 +153,24 @@ export function renderTeachBack(config) {
 }
 
 /** Family nights: a Monday–Friday row and a school-night streak, kept only on this device. */
-export function renderFamilyNights() {
+export function renderFamilyNights(lessonId = "") {
+  // Units 1 and 10 are held, so their note and names stay as they were.
+  const held = /^(1|10)-/.test(lessonId);
+  const weekName = held
+    ? 'aria-label="This week"'
+    : 'aria-label="This week" data-aria-en="This week" data-aria-es="Esta semana"';
+  const note = held
+    ? bi(
+        "Weekends never break it. Saved only on this device.",
+        "Los fines de semana no la interrumpen. Se guarda solo en este dispositivo.",
+      )
+    : bi("Saved only on this device.", "Se guarda solo en este dispositivo.");
   return `
       <section class="hw-nights" id="hw_nights" aria-labelledby="hw_nights_title">
         <h3 id="hw_nights_title">${bi("Our family math nights", "Nuestras noches de matemáticas en familia")}</h3>
-        <ol class="hw-nights-week" id="hw_nights_week" aria-label="This week"></ol>
+        <ol class="hw-nights-week" id="hw_nights_week" ${weekName}></ol>
         <p class="hw-nights-streak" id="hw_nights_streak" role="status" aria-live="polite"></p>
-        <p class="hw-nights-note">${bi(
-          "Weekends never break it. Saved only on this device.",
-          "Los fines de semana no la interrumpen. Se guarda solo en este dispositivo.",
-        )}</p>
+        <p class="hw-nights-note">${note}</p>
       </section>`;
 }
 
@@ -180,9 +188,12 @@ export function renderShareWin() {
 }
 
 /** The "tonight" strip: time, what you need, the goal. Times follow the chosen route. */
-export function renderTonightStrip() {
+export function renderTonightStrip(spanishNames = false) {
+  const es = spanishNames
+    ? ' data-aria-en="Tonight at a glance" data-aria-es="Resumen de hoy"'
+    : "";
   return `
-        <ul class="hw-tonight fm-cluster" aria-label="Tonight at a glance">
+        <ul class="hw-tonight fm-cluster" aria-label="Tonight at a glance"${es}>
           <li class="fm-chip"><strong><span data-hw-tonight-time>${ROUTE_TIMES[DEFAULT_ROUTE]}</span> min</strong></li>
           <li class="fm-chip">${icon("pencil", "sm")} <span>${bi("Pencil and paper", "Lápiz y papel")}</span></li>
           <li class="fm-chip">${icon("star", "sm")} <span>${bi("Goal:", "Meta:")} <strong><span data-hw-goal-count>${MISSION_PRACTICE_COUNT}</span> ${bi("problems", "problemas")}</strong></span></li>

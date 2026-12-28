@@ -1,7 +1,7 @@
 // Generates printable per-lesson READINESS practice packets (.docx)
 // from the SAME JSON data files as the HTML generator.
 // Input:  scripts/readiness/data/<id>.json
-// Output: lessons/<id>/readiness/practice.docx
+// Output: lessons/<id>/readiness/practice.docx (students) and practice-answer-key.docx (teacher)
 // Title/standard come from the launch manifest (scripts/readiness/lesson-identity.mjs);
 // optional *_es fields print as a Spanish line under their English.
 //
@@ -14,7 +14,6 @@ import {
   BorderStyle,
   Document,
   Packer,
-  PageBreak,
   Paragraph,
   ShadingType,
   Table,
@@ -441,9 +440,30 @@ function buildDoc(d) {
     }),
   );
 
-  // Answer key on its own page
-  kids.push(new Paragraph({ children: [new PageBreak()] }));
-  kids.push(p("Answer Key (teacher)", { bold: true, size: 28, color: NAVY, after: 100 }));
+  return new Document({
+    creator: "Neft Teacher",
+    title: `Readiness — Lesson ${id} — ${plain(who.title)}`,
+    sections: [{ properties: {}, children: kids }],
+  });
+}
+
+// The teacher's key is its own file: the packet above is a student download. "answer-key" in the
+// name is what keeps this one behind the teacher password (functions/_lib/teacher-surface.js).
+function buildKeyDoc(d) {
+  const id = d.lessonId;
+  const who = lessonIdentity(id);
+  const tiers = [...d.tiers].sort((a, b) => a.level - b.level);
+  const kids = [];
+
+  kids.push(p("Answer Key (teacher)", { bold: true, size: 28, color: NAVY, after: 60 }));
+  kids.push(
+    p(`Get Ready: ${plain(who.title)}  ·  Lesson ${id} (${who.unitLabel})`, {
+      italics: true,
+      color: BLUE,
+      size: 20,
+      after: 100,
+    }),
+  );
   for (const tier of tiers) {
     kids.push(
       p(TIER_LABEL[tier.level], { bold: true, size: 22, color: BLUE, before: 100, after: 40 }),
@@ -457,7 +477,7 @@ function buildDoc(d) {
 
   return new Document({
     creator: "Neft Teacher",
-    title: `Readiness — Lesson ${id} — ${plain(who.title)}`,
+    title: `Readiness answer key — Lesson ${id} — ${plain(who.title)}`,
     sections: [{ properties: {}, children: kids }],
   });
 }
@@ -480,6 +500,7 @@ for (const f of files) {
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
   const buf = await Packer.toBuffer(buildDoc(d));
   writeFileSync(join(outDir, "practice.docx"), buf);
+  writeFileSync(join(outDir, "practice-answer-key.docx"), await Packer.toBuffer(buildKeyDoc(d)));
   count++;
 }
 console.log(`Generated ${count} readiness DOCX packet(s).`);

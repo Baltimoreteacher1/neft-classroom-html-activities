@@ -240,7 +240,7 @@ export default {
       support: { l1_2: "Copy the model and change one word.", l3_4: "Join the sentences and read them aloud.", l5_6: "Join them, then write a new sentence with the same connector." },
       payload: {
         items: [
-          { sentences: ["The bee drinks nectar.", "Pollen sticks to the bee."], connector: "and", model: "The bee drinks nectar and pollen sticks to the bee." },
+          { sentences: ["The bee drinks nectar.", "Pollen sticks to the bee."], connector: "and", model: "The bee drinks nectar, and pollen sticks to the bee." },
           { sentences: ["The bee flies to a new flower.", "The pollen rubs off."], connector: "then", model: "The bee flies to a new flower, then the pollen rubs off." },
           { sentences: ["The flower gets pollen.", "The flower can make seeds."], connector: "so", model: "The flower gets pollen, so the flower can make seeds." },
           { sentences: ["Plants need sunlight.", "Sunlight helps them grow."], connector: "because", model: "Plants need sunlight because sunlight helps them grow." },

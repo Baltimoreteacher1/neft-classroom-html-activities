@@ -110,3 +110,23 @@ if (isHomework) {
   const watch = new MutationObserver(() => ready() && (watch.disconnect(), boot()));
   watch.observe(document.body, { childList: true, subtree: true });
 }
+
+// Screen-only lesson styling. Keep the hub, printable sheets and offline fallback independent.
+if (isHomework) {
+  const sheet = document.createElement("link");
+  sheet.rel = "stylesheet";
+  sheet.media = "screen";
+  sheet.href = "/assets/family-studio/practice.css";
+  document.head.append(sheet);
+  const start = () => {
+    import("/assets/family-studio/mstar.mjs")
+      .then(({ mountMstar }) => mountMstar())
+      .catch(() => {}); // Optional rehearsal may be unavailable offline.
+    // Tonight's Game, the main way in. The Math at the table lessons keep their own front door.
+    import("./try-first.js")
+      .then(({ playsGame }) => playsGame(path.split("/")[2]) && import("/assets/family-studio/game-entry.mjs").then(({ mountGame }) => mountGame()))
+      .catch(() => {}); // Offline: the lesson's own buttons stay as they were.
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+}

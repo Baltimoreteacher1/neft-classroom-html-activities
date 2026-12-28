@@ -1,6 +1,7 @@
 // Robot Repair Lab on the page: read two readouts, send ordered steps, watch what Bolt really does, then replace the vague
 // step with a particular action and a reason. Drawn from the saved play; nothing is decided here (rules: loop-engine.js).
 
+import { openingArtHTML } from "./mission-art.js";
 import { BASE, html, icon, raw } from "../util.js";
 import {
   compare,
@@ -309,6 +310,7 @@ export function robotMissionHTML(I, play, view) {
         ${I.T("Robot lab, grades 3–5, about 15 minutes", "Laboratorio de robots, grados 3 a 5, unos 15 minutos")}
       </p>
       <h1 class="lp-title" id="lpTitle" tabindex="-1">${pair(I, view.mission.title)}</h1>
+      ${stage === "hear" ? openingArtHTML(I, view.mission.id) : ""}
     </header>
     ${railHTML(I, play)}
     ${stage === "brief" ? "" : html`<button type="button" class="lp-peek no-print" data-lp-jump="lpEvidence">${icon("worlds")} ${I.T("See Bolt and the readouts", "Ver a Bolt y los informes")}</button>`}

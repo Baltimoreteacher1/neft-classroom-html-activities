@@ -858,6 +858,18 @@ body.curriculum-home:not(.teacher-mode) :is(#curriculum-resources, #hub-workflow
   right: 0;
   top: 100%;
 }
+@media (max-width: 400px) {
+  .curriculum-home .ewl-course-tools #udlFloatingLauncher {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+}
+@media (max-width: 400px) {
+  .curriculum-home .ewl-course-tools #udlFloatingLauncher {
+    white-space: normal;
+    line-height: 1.15;
+  }
+}
 @media (max-width: 780px) {
   .curriculum-home .ewl-course-tools .hub-reading-control {
     position: static;
@@ -889,6 +901,10 @@ body.curriculum-home:not(.teacher-mode) :is(#curriculum-resources, #hub-workflow
   color: #15487f;
   font-weight: 700;
   text-decoration: none;
+}
+/* A long game title pushes the Spanish onto its own line instead of squeezing it. */
+.curriculum-home .hub-now__actions .hub-now__action {
+  flex-wrap: wrap;
 }
 .curriculum-home .hub-now__action:hover,
 .curriculum-home .hub-now__action:focus-visible {

@@ -1,7 +1,10 @@
 # Projects: legacy folder numbers vs current units (finding, 2026-11-03)
 
-Status: **open defect, not fixed**. Needs a sequencing decision from Joel because the fix changes
-student-visible picker rows, SCORM entries and pinned counts.
+Status: **fixed**. `endOfUnit` now takes each unit's project from `data/project-registry.json`
+(`hubs[].currentUnit`); Units 1 and 10 open their Project Studio missions. The count stays 10. The
+site catalog, the teacher Resource Finder and the badges on the project pages use the same registry
+(2026-12-22). Every old URL still answers as before. The rest of this page is the original finding,
+kept for the folder-to-unit table.
 
 ## What the footer count means
 

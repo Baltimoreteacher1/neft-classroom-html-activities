@@ -29,7 +29,7 @@
       it.viz && W.StudioViz
         ? `<div class="viz-host" data-viz="${esc(it.viz.t)}">${W.StudioViz.render(it.viz)}</div>`
         : ""
-    }`;
+    }${it.fig ? `<div class="viz-host item-fig">${it.fig}</div>` : ""}`;
   /** Number from "12", "+18", "$3.50", "3/4", "2 1/3", "−5", or "12 cm" (a trailing unit is ignored). */
   const value = (/** @type {any} */ raw) => {
     const lead = String(raw).match(/^\s*([+−-]?\s*\$?[\d.,]+(?:\s+\d+\/\d+|\s*\/\s*\d+)?)/);
@@ -51,17 +51,26 @@
       .replace(/[−–—]/g, "-")
       .replace(/[·*]/g, "×")
       .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
+      .replace(/(\d)\s+(?=\d+\s*\/\s*\d)/g, "$1_") // "1 1/4" is not "11/4"
       .replace(/\s+/g, "")
       .replace(/(\d)to(\d)/g, "$1:$2")
       .replace(/\.$/, "");
-  const LEAD = /^([+\-−]?\s*\$?\d[\d,]*(?:\.\d+)?(?:\s*\/\s*\d+)?)(.*)$/;
+  const LEAD = /^([+\-−]?\s*\$?\d[\d,]*(?:\.\d+)?(?:\s+\d+\s*\/\s*\d+|\s*\/\s*\d+)?)(.*)$/;
   const cellOk = (
     /** @type {any} */ typed,
     /** @type {any} */ want,
     /** @type {number} */ tol = 0.005,
+    /** @type {string | undefined} */ form = undefined,
   ) => {
     const t = String(typed ?? "").trim();
     if (!t) return false;
+    // "Write it as an improper fraction": the mixed number or decimal the row starts from is not an answer.
+    if (form === "improper") {
+      const got = /^(\d+)\s*\/\s*(\d+)$/.exec(t);
+      const key = /^(\d+)\/(\d+)$/.exec(String(want));
+      if (!got || !key || Number(got[1]) < Number(got[2])) return false;
+      return Number(got[1]) * Number(key[2]) === Number(key[1]) * Number(got[2]);
+    }
     for (const alt of String(want ?? "").split(/\s+or\s+/i)) {
       if (canon(t) === canon(alt)) return true;
       const a = LEAD.exec(alt.trim());
@@ -364,11 +373,11 @@
         let empty = 0;
         for (const inp of inputs) {
           const [r, c] = (inp.dataset.cell || "0:0").split(":").map(Number);
-          const want = it.cells.find((/** @type {any} */ x) => x.r === r && x.c === c).a;
+          const cell = it.cells.find((/** @type {any} */ x) => x.r === r && x.c === c);
           if (!inp.value.trim()) {
             empty++;
             inp.classList.remove("ok", "err");
-          } else if (cellOk(inp.value, want, 0.005)) {
+          } else if (cellOk(inp.value, cell.a, 0.005, cell.form)) {
             right++;
             inp.classList.add("ok");
             inp.classList.remove("err");

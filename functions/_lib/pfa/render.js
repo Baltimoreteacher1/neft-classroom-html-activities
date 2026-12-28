@@ -692,7 +692,7 @@ export function renderHub() {
           return `<tr><td><strong>${h(lid)}</strong></td><td>${h(L.title)}<br><span class="tier-note">${h(L.standard)}</span></td><td><div class="hub-links">${links
             .map(
               ([k, url, , student]) =>
-                `<a class="btn quiet" href="${url}"><span>${bi(k)}</span></a>${student ? `<button class="btn quiet" type="button" data-act="copy" data-url="${url}" aria-label="${h(`${UI.copyLink.en}: ${UI[k].en} ${lid}`)}">${icon("copy")}<span class="lbl sr">${bi("copyLink")}</span></button><details class="qr-pop"><summary class="btn quiet" aria-label="${h(`QR: ${UI[k].en} ${lid}`)}">${icon("qr")}</summary><div class="qr-card"><img src="/practice-hub/qr/${lid}/${kindOf[k]}.svg" width="176" height="176" loading="lazy" alt="${h(`QR code for ${UI[k].en}, lesson ${lid}`)}"></div></details>` : `<span class="teacher-only">${bi("keyTitle")}</span>`}`,
+                `<a class="btn quiet" href="${url}"><span>${bi(k)}</span></a>${student ? `<button class="btn quiet" type="button" data-act="copy" data-url="${url}" aria-label="${h(`${UI.copyLink.en}: ${UI[k].en} ${lid}`)}">${icon("copy")}<span class="lbl sr">${bi("copyLink")}</span></button><details class="qr-pop"><summary class="btn quiet" aria-label="${h(`QR: ${UI[k].en} ${lid}`)}">${icon("qr")}</summary><div class="qr-card"><img src="/practice-hub/qr/${lid}/${kindOf[k]}.svg" width="176" height="176" loading="lazy" alt="${h(`QR code for ${UI[k].en}, lesson ${lid}`)}"></div></details>` : `<span class="teacher-only">${bi({ en: "Teacher sign-in", es: "Acceso docente" })}</span>`}`,
             )
             .join("")}</div></td></tr>`;
         })

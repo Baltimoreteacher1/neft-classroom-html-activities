@@ -79,3 +79,40 @@ Image engines (`generate --engine`):
   flatter cel look closer to the Gemini books. It needs ~8.6 GB of RAM: on a 16 GB machine under other load it swaps and a
   step can take 15 minutes, so run it alone. Its download is ~17 GB in `~/.cache/huggingface/hub/blobs`; delete that when done.
 Keyless Pollinations now serves only its `sana` model (one image per 45 s, watermarked, not usable as comic art).
+
+## Panel View, HD art and lettering
+
+`graphic-novels/_shared/gn-layer.js` loads `gn-cinema.js` in every illustrated book. It never edits the engine.
+
+- **Panel View** shows a book full screen, one panel at a time, cut at run time from the book's own `PAGES`.
+  Gates are mounted by the engine's `mountGates()`, so a gate solved there is solved in the page view and in
+  saved work. Gates never block the next panel.
+- **HD art** is one file per book, `art/hd/<book>.bin`, made from the shipped atlas by `tools/gn-art-hd.py`
+  (`upscale`, then `pack`). The pack carries the atlas hash: after `inject-gn-art.mjs` ships a new atlas, the
+  book shows that atlas until its pack is rebuilt. No AVIF, data saver or offline: the atlas is the art.
+- **Signs** (`.gn-sign`) are set on the boards that are in the drawing. `_shared/gn-boards.js` says where each
+  board is; a sign with no board, or too long for it, gets a plaque. Redrawing a panel means checking its entry.
+- **Balloon tails** aim at a mouth only when the drawing leaves no doubt (one face, or an entry in `SPEAKERS`).
+
+## Listen & read
+
+`gn-layer.js` also loads `gn-read.js`. Nothing is spoken until a student presses a button.
+
+- **Listen** (HUD) opens a bar with Read aloud, Pause, Stop, a remembered speed, Bookmark and Text view. The line
+  being read is outlined.
+- **Text view** is the transcript, the accessible reading view and the printable view: every page as headings,
+  picture descriptions, lines and gate questions. Never hints, worked examples or teacher notes.
+- **Clue** keeps a line in the reader's notebook; saved clues show under an open gate question in the page view
+  (not in Panel View).
+- What is said for maths lives in one place, `_shared/gn-speech.js` (also used by Panel View).
+- Books for Units 1 and 10 are held as they were: `isHeldUnit()` in `_shared/gn-lines.js`. Panel View there
+  keeps its old controls and voices; it does use the shared maths reading.
+
+`node tools/gn-speech.test.mjs` and `node tools/gn-read.test.mjs` check this against every book.
+
+## Library pages
+
+`/graphic-novels/` and `/graphic-novels/axiom-city/` are built by `node tools/build-gn-library.mjs` from the
+books. After adding a book: run it, then `python3 tools/gn-art-hd.py covers`, then it again.
+
+`node tools/gn-cinema.test.mjs` checks all of the above against every book.

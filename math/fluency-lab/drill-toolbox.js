@@ -86,6 +86,7 @@ export function createDrillToolbox({ getState, longDivision }) {
           eaten: Array.from({ length: seed.pizza.shaded }, (_, i) => i),
         };
       if (seed.denominators) s.denominators = seed.denominators;
+      if (seed.kcfLab) s.kcfLab = { ...seed.kcfLab };
       if (seed.balance)
         s.balance = {
           lx: seed.balance.coeff,
@@ -180,7 +181,9 @@ export function createDrillToolbox({ getState, longDivision }) {
       if (!container) return;
       this.viewport = container;
       const locked = this.isLocked();
-      const html = renderTool(this.activeTool, this.s, {
+      // The fraction-division lab works out its own results, so it has to be told they are not earned yet.
+      const state = { ...this.s, kcfLab: { ...this.s.kcfLab, locked } };
+      const html = renderTool(this.activeTool, state, {
         locked,
         longDivisionHtml: (dividend, divisor, hide) =>
           longDivision.renderHtml(dividend, divisor, { isSolver: false, hideAnswer: hide }),

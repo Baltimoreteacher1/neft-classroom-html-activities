@@ -867,7 +867,7 @@
       ["/curriculum/arcade/", "Practice with a game", "student"],
       ["/curriculum/my-progress/", "Check my progress", "student"],
       ["/curriculum/planning/", "Open the pacing planner", "teacher"],
-      ["/curriculum/practice-workbooks/", "Practice workbooks", "teacher"],
+      ["/curriculum/practice-workbooks/", "Practice sheets", "teacher"],
     ].forEach(function (entry) {
       var link = /** @type {HTMLAnchorElement} */ (
         node("a", entry[2] === "teacher" ? "hub-teacher-only" : "hub-student-only", entry[1])

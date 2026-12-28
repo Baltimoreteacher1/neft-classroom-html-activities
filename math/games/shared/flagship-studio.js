@@ -741,7 +741,16 @@
     session = { correct: 0, total: 0, streak: 0, bestStreak: 0 };
     feedback.textContent = T("selfPaced");
     lastSignature = "";
+    // Hand the keyboard to the game: left on "Launch mission", Enter (the lock
+    // key) would press the button again and replace the problem.
+    const focusGame = () => {
+      const canvas = game?.canvas;
+      if (!canvas) return;
+      if (!canvas.hasAttribute("tabindex")) canvas.setAttribute("tabindex", "0");
+      canvas.focus({ preventScroll: true });
+    };
     if (isFactor || isVolume) {
+      focusGame();
       window.__flagshipStart?.(n);
       return;
     }
@@ -750,6 +759,7 @@
     game.scene.getScenes(true).forEach((s) => game.scene.stop(s.scene.key));
     const key = game.scene.scenes.find((s) => s.scene.key === "GameScene") ? "GameScene" : "Game";
     game.scene.start(key, config.data(n));
+    focusGame();
     refresh();
   }
   panel.querySelector("#fm-start").addEventListener("click", () => start(level.value));

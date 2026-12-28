@@ -190,3 +190,16 @@
 .ax-card:hover { box-shadow: var(--paper-step-hover); }
 @media (prefers-reduced-motion: reduce) { .ax-card, .ax-card:hover { transition: none; transform: none; } }
 @media (forced-colors: active) { .ax-host:has(> .ax-launch) { background: Canvas; border: 1px solid CanvasText; } }
+
+@media (max-width: 720px) {
+  .ax-q-actions { flex-direction: column; align-items: stretch; }
+  .ax-q-actions .ax-btn, .ax-results .ax-btn {
+    min-block-size: 48px;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+  .ax-q-head { gap: .4rem; }
+  .ax-q-shop { margin-inline-start: 0; }
+  .ax-dialog { max-inline-size: calc(100vw - 1rem); }
+}

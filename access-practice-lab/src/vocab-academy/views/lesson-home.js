@@ -327,8 +327,20 @@ export async function render(ctx, va) {
         >
       </section>
 
-      <section class="va-card va-card-wide va-wordlist" aria-labelledby="vaWordsH">
-        <h2 id="vaWordsH">${I.T("Word List", "Lista de palabras")}</h2>
+      <section class="va-card va-card-wide" aria-labelledby="vaLessonsH">
+        <h2 id="vaLessonsH">${I.T("In this lesson", "En esta lección")}</h2>
+        ${sectionList(I, g, { id: unit.id, wordIds }, key, progress, true)}
+        ${
+          assess.length
+            ? html`<p class="fine">
+                ${assess.map((f) => html`${I.T("Check", "Evaluación")} ${f}: ${st.assess[f].score}/${st.assess[f].total}. `)}
+              </p>`
+            : ""
+        }
+      </section>
+
+      <details class="va-card va-card-wide va-wordlist va-overview-details">
+        <summary>${I.T("Preview the word list", "Ver la lista de palabras")}</summary>
         <p class="fine">
           ${I.T(`Study the ${wordIds.length} words. Read each meaning and example out loud. Tap the speaker to hear a word.`, `Estudia las ${wordIds.length} palabras. Lee en voz alta cada significado y ejemplo. Toca el altavoz para escuchar una palabra.`)}
         </p>
@@ -345,31 +357,17 @@ export async function render(ctx, va) {
                 </ul>`
             : ""
         }
-      </section>
+      </details>
 
-      <section class="va-card va-card-wide" aria-labelledby="vaLessonsH">
-        <h2 id="vaLessonsH">${I.T("In this lesson", "En esta lección")}</h2>
-        ${sectionList(I, g, { id: unit.id, wordIds }, key, progress, true)}
-        ${
-          assess.length
-            ? html`<p class="fine">
-                ${assess.map((f) => html`${I.T("Check", "Evaluación")} ${f}: ${st.assess[f].score}/${st.assess[f].total}. `)}
-              </p>`
-            : ""
-        }
-      </section>
-
-      <section class="va-card va-card-wide" aria-labelledby="vaObjH">
-        <h2 id="vaObjH">${I.T("What you will be able to do", "Lo que podrás hacer")}</h2>
+      <details class="va-card va-card-wide va-overview-details">
+        <summary>${I.T("Lesson goals", "Metas de la lección")}</summary>
         <ul class="va-list" lang="en">
           ${(unit.objectives || []).map((o) => html`<li>${o}</li>`)}
         </ul>
-      </section>
+      </details>
 
-      <section class="va-card va-card-wide" aria-labelledby="vaMoreH">
-        <h2 id="vaMoreH">
-          ${I.T("Practice and play with these words", "Practica y juega con estas palabras")}
-        </h2>
+      <details class="va-card va-card-wide va-overview-details">
+        <summary>${I.T("More practice and unit tools", "Más práctica y herramientas de la unidad")}</summary>
         <p class="va-actions">
           <a class="btn va-btn" href="${practiceHref}"
             >${I.T("Practice activities", "Actividades de práctica")}</a
@@ -377,7 +375,7 @@ export async function render(ctx, va) {
           <a class="btn va-btn" href="${gamesHref}">${I.T("Word games", "Juegos de palabras")}</a>
           ${u ? html`<a class="btn btn-primary va-btn" href="${unitHref(g, u)}">${I.T(`Unit ${u}: activities with every unit word`, `Unidad ${u}: actividades con todas las palabras`)}</a>` : ""}
         </p>
-      </section>`,
+      </details>`,
   };
 }
 

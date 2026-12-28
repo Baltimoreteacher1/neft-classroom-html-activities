@@ -99,7 +99,7 @@ export function renderSessionBanner(lessonId, partner) {
         "It builds on today’s model. Open it when it is assigned.",
         "Se basa en el modelo de hoy. Ábranla cuando se las asignen.",
       );
-  return `<nav class="hw-session-banner" aria-label="Two-session lesson" data-session="${here.session}">
+  return `<nav class="hw-session-banner" aria-label="Two-session lesson"${/^(1|10)-/.test(lessonId) ? "" : ' data-aria-en="Two-session lesson" data-aria-es="Lección de dos sesiones"'} data-session="${here.session}">
     <ol class="hw-session-steps">${step(1)}<li class="hw-session-arrow" aria-hidden="true">➔</li>${step(2)}</ol>
     <details class="hw-session-more">
       <summary>${lead}</summary>

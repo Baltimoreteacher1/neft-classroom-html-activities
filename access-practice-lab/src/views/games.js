@@ -3,6 +3,7 @@
 // module (src/games/<module>.js) owns only its own mechanic. See src/games/engine.js for the contract.
 import { announce, BASE, ensureStylesheet, html } from "../util.js";
 import { speak } from "../speech.js";
+import { focusGameChallenge, isGameAdvance } from "../keep-in-view.js";
 import { gameMeta, tierOfSupport, DOMAINS } from "../lab/meta.js";
 import { supportFromQuery } from "../lab/query.js";
 import { decorateAudio, requestPlay, toggleSlow, cleanListening } from "../lab/listening.js";
@@ -176,7 +177,13 @@ function filterWeakSpotsState(state, weakSpots) {
 
 // ── render ───────────────────────────────────────────────────────────────────────────────
 export async function render(ctx) {
+  const out = await renderGame(ctx);
+  return ctx.route.id && !ctx.custom ? { ...out, chrome: "activity" } : out;
+}
+
+async function renderGame(ctx) {
   const I = i18nFor(ctx);
+  await ensureStylesheet("mission-games.css");
   const band = ctx.band;
   const id = ctx.route.id;
   const q = query();
@@ -288,11 +295,11 @@ export async function render(ctx) {
   live.fsm?.transition(FSM_STATES.ROUND_SUMMARY);
   if (custom) return { title, html: custom.doneHTML(I, s) };
   const path = parsePath(q.path);
-  const recs = recommend(games, band, { n: 2 }).filter((r) => r.game !== id);
+  const recs = recommend(games, band, { n: 12 }).filter((r) => r.game !== id && GAME[r.game]?.obj[band]);
   const sug = suggestSupport(s.rounds, s.support);
   const pathNext = path.length ? nextInPath(path, id) : null;
   const pathQuery = path.length ? `&path=${path.join(",")}` : "";
-  return { title, html: doneHTML({ g: def, I, band, session: s, awards: live.awards, next: { pathQuery }, suggestion: sug, pathNext, recommended: recs[0]?.game }) };
+  return { title, html: doneHTML({ g: def, I, band, session: s, awards: live.awards, next: { pathQuery }, suggestion: sug, pathNext, recommended: recs[0]?.game || Object.values(GAME).find((g) => g.id !== id && g.obj[band])?.id }) };
 }
 
 export function mount(root, ctx) {
@@ -301,6 +308,24 @@ export function mount(root, ctx) {
   if (LIVE) LIVE.cleanup = null;
   if (!LIVE || LIVE.session.phase !== "play" || !LIVE.session.state) { window.__ACCESS_GAMES__ = undefined; if (!LIVE) hubMount(root, i18nFor(ctx)); return; }
   const stage = root.querySelector(".gs-stage");
+  // Put the progress count beside the actual Continue control on long phone screens.
+  if (stage) {
+    const next = [...stage.querySelectorAll("button, a")].find(isGameAdvance);
+    if (next && !next.parentElement.querySelector(".gs-next-progress")) {
+      const p = LIVE.mod.progress(LIVE.session.state);
+      const I = i18nFor(ctx);
+      const note = document.createElement("span");
+      note.className = "gs-next-progress";
+      const label = document.createElement("span");
+      label.textContent = I.S(`${p.done} of ${p.total} steps complete`, `${p.done} de ${p.total} pasos completos`);
+      const meter = document.createElement("progress");
+      meter.max = Math.max(1, p.total);
+      meter.value = p.done;
+      meter.setAttribute("aria-label", label.textContent);
+      note.append(label, meter);
+      next.before(note);
+    }
+  }
   if (stage && LIVE.def.skill === "Listening") decorateAudio(stage, cleanListening(LIVE.session.lab), tierOfSupport(LIVE.session.support));
   stopMicWatch();
   const onAudioState = (e) => updateMicPill(root, i18nFor(ctx), e.detail?.state);
@@ -346,6 +371,13 @@ export function unmount() {
 }
 
 // ── events ───────────────────────────────────────────────────────────────────────────────
+function focusChallengeAfter(rendered) {
+  Promise.resolve(rendered).then(() => {
+    if (LIVE?.custom) return;
+    focusGameChallenge(document.querySelector(".gs-stage, .gs-transfer h1, .gs-done-copy h1"));
+  });
+}
+
 function changed() {
   const live = LIVE;
   if (!live) return;
@@ -378,6 +410,27 @@ export function onClick(e, ctx) {
   const s = live.session;
   const I = i18nFor(ctx);
   const tier = tierOfSupport(s.support);
+  const coachChoice = t.closest("[data-coach-choice]");
+  if (coachChoice && s.phase === "play" && s.state) {
+    const index = Number(coachChoice.dataset.coachChoice);
+    if (index >= 0 && index < 3) {
+      s.strategyChoice = { at: live.mod.progress(s.state).done, index };
+      persist(live);
+      Promise.resolve(ctx.rerender()).then(() => document.querySelector(`[data-coach-choice="${index}"]`)?.focus());
+    }
+    return true;
+  }
+  if (t.closest("[data-g-strategy]") && s.phase === "play" && s.state) {
+    const at = live.mod.progress(s.state).done;
+    if (s.strategyAt === at) delete s.strategyAt;
+    else {
+      s.strategyAt = at;
+      live.env.use("strategy");
+    }
+    persist(live);
+    Promise.resolve(ctx.rerender()).then(() => document.querySelector("[data-g-strategy]")?.focus());
+    return true;
+  }
   const say = t.closest("[data-say]");
   if (say && s.phase === "play" && live.def.skill === "Listening") {
     // Listening games: replays follow the scaffold tier (Independent 2, Guided / Hands-on unlimited, 0.85x toggle).
@@ -461,8 +514,7 @@ export function onClick(e, ctx) {
       SoundEngine.unlock();
       SoundEngine.playClick();
       persist(live);
-      ctx.rerender();
-      window.scrollTo({ top: 0 });
+      focusChallengeAfter(ctx.rerender());
       return true;
     }
     if (q.hasAttribute("data-g-resume")) {
@@ -471,8 +523,7 @@ export function onClick(e, ctx) {
       live.fsm?.togglePause(false);
       live.fsm?.transition(toFSMState(live.session.phase), { force: true });
       SoundEngine.unlock();
-      ctx.rerender();
-      window.scrollTo({ top: 0 });
+      focusChallengeAfter(ctx.rerender());
       return true;
     }
     if (q.hasAttribute("data-g-support")) {
@@ -495,12 +546,11 @@ export function onClick(e, ctx) {
       delete live.games.sessions[keyOf(live.def, live.band, live.custom)];
       persist(live);
       live.awards = [];
-      window.scrollTo({ top: 0 });
-      ctx.rerender();
+      focusChallengeAfter(ctx.rerender());
       return true;
     }
-    if (q.hasAttribute("data-g-transfer-save")) { s.transfer.saved = true; finish(live); ctx.rerender(); window.scrollTo({ top: 0 }); return true; }
-    if (q.hasAttribute("data-g-transfer-skip")) { finish(live); ctx.rerender(); window.scrollTo({ top: 0 }); return true; }
+    if (q.hasAttribute("data-g-transfer-save")) { s.transfer.saved = true; finish(live); focusChallengeAfter(ctx.rerender()); return true; }
+    if (q.hasAttribute("data-g-transfer-skip")) { finish(live); focusChallengeAfter(ctx.rerender()); return true; }
   }
   if (s.phase === "play" && s.state) {
     const env = live.env;
@@ -508,7 +558,8 @@ export function onClick(e, ctx) {
       const check = t.closest?.("[data-g-check]");
       const wasRevise = Boolean(t.closest?.("[data-g-revise]"));
       const rendered = changed();
-      if (live.def.id === "conversation-crossroads") {
+      if (isGameAdvance(t)) focusChallengeAfter(rendered);
+      else if (live.def.id === "conversation-crossroads") {
         const selector = check ? `[data-g-check="${check.dataset.gCheck}"]` : wasRevise ? "[data-cc-draft]" : ".cc [data-cc-focus], .gs-transfer h1";
         Promise.resolve(rendered).then(() => document.querySelector(selector)?.focus());
       }

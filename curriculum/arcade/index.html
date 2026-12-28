@@ -160,6 +160,25 @@
           border-color 0.18s ease;
         min-height: 132px;
       }
+      .uni { margin: 28px 0; }
+      .uni h2 { font-family: "Nunito", system-ui, sans-serif; font-size: 1.7rem; margin: 0 0 4px; }
+      .uni-lede { margin: 0 0 8px; color: var(--muted); }
+      .uni-unit { grid-column: 1 / -1; margin: 12px 16px 0; font-size: 0.8rem; font-weight: 800; color: #0b6b67; }
+      .uni-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+      .uni-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #b9c6d3; border-radius: 14px; overflow: hidden; }
+      .uni-card > :not(.uni-play) { margin-inline: 16px; }
+      .uni-card p { margin-block: 8px 0; font-size: 0.95rem; color: #24323f; }
+      .uni-card .uni-es { font-size: 0.88rem; font-style: italic; }
+      .uni-play { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; color: #17324d; }
+      .uni-play img { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; }
+      .uni-play h3 { font-family: "Nunito", system-ui, sans-serif; font-size: 1.2rem; font-weight: 800; margin: 0 0 0 16px; }
+      .uni-cta { margin: 0 16px 0 0; padding: 10px 16px; border-radius: 10px; background: #f2c15b; color: #17324d; font-weight: 800; }
+      .uni-play:hover .uni-cta { background: #f7d58a; }
+      .uni-card a:focus-visible { outline: 3px solid #0b5fae; outline-offset: -3px; }
+      .uni-lessons { margin-block: auto 14px; padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 700; }
+      .uni-lessons ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+      .uni-lessons a { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 44px; border: 1px solid #17324d; border-radius: 10px; color: #17324d; }
+      .uni-lessons a:hover { background: #eaf2fa; }
       .card-machine {
         border-color: rgba(32, 95, 166, 0.28);
         background: linear-gradient(145deg, #ffffff, #eff7fa);
@@ -654,13 +673,123 @@
 </head>
   <body class="arcade-discovery curriculum-product">
 <!-- curriculum-shell:begin -->
-<a class="ewl-skip" href="#curriculum-content">Skip to main content</a><nav class="ewl-course-nav" aria-label="Curriculum navigation"><div class="ewl-course-nav__inner"><a class="ewl-course-brand" href="/curriculum/"><img src="/assets/favicon.svg" width="28" height="28" alt="">EduWonderLab<span>Grade 6 math</span></a><div class="ewl-course-menu"><ul class="ewl-course-links"><li><a href="/curriculum/">Dashboard</a></li><li><a href="/curriculum/units/">Lessons</a></li><li><a href="/curriculum/practice-workbooks/">Practice</a></li><li><a href="/curriculum/arcade/" aria-current="page">Games</a></li><li><a href="/curriculum/learning-labs/">Learning labs</a></li><li><a href="/curriculum/family-connections/">Homework</a></li><li><a href="/curriculum/extra-help/">Extra Help</a></li><li><a href="/curriculum/fluency/">Fluency</a></li></ul><details class="ewl-course-more ewl-course-more--current"><summary>More</summary><ul><li><a href="/curriculum/arcade/" aria-current="page">Games</a></li><li><a href="/curriculum/learning-labs/">Learning labs</a></li><li><a href="/curriculum/family-connections/">Homework</a></li><li><a href="/curriculum/extra-help/">Extra Help</a></li><li><a href="/curriculum/fluency/">Fluency</a></li></ul></details></div></div></nav>
+<a class="ewl-skip" href="#curriculum-content">Skip to main content</a><nav class="ewl-course-nav" aria-label="Curriculum navigation"><div class="ewl-course-nav__inner"><a class="ewl-course-brand" href="/curriculum/"><img src="/assets/favicon.svg" width="28" height="28" alt="">EduWonderLab<span>Grade 6 math</span></a><div class="ewl-course-menu"><ul class="ewl-course-links"><li><a href="/curriculum/">Dashboard</a></li><li><a href="/curriculum/units/">Lessons</a></li><li><a href="/curriculum/practice-workbooks/">Practice sheets</a></li><li><a href="/curriculum/arcade/" aria-current="page">Games</a></li><li><a href="/curriculum/learning-labs/">Learning labs</a></li><li><a href="/curriculum/family-connections/">Homework</a></li><li><a href="/curriculum/extra-help/">Extra Help</a></li><li><a href="/curriculum/fluency/">Fluency</a></li></ul><details class="ewl-course-more ewl-course-more--current"><summary>More</summary><ul><li><a href="/curriculum/arcade/" aria-current="page">Games</a></li><li><a href="/curriculum/learning-labs/">Learning labs</a></li><li><a href="/curriculum/family-connections/">Homework</a></li><li><a href="/curriculum/extra-help/">Extra Help</a></li><li><a href="/curriculum/fluency/">Fluency</a></li></ul></details></div></div></nav>
 <!-- curriculum-shell:end -->
 <main id="curriculum-content" class="wrap">
       <section class="adventure-hero" aria-labelledby="arcade-title">
-        <div class="adventure-hero-copy"><p class="eyebrow">EduWonderLab · The adventure collection</p><h1 id="arcade-title">Arcade Games</h1><p class="lede">Navigate sky islands. Restore a reef. Build a city that runs on your ideas. Choose a world, solve its challenges, and leave it changed.</p><div class="adventure-hero-actions"><a href="#by-unit">Choose your adventure</a><a href="#topic-launcher">Launch by topic or lesson</a></div></div>
+        <div class="adventure-hero-copy"><p class="eyebrow">EduWonderLab · The adventure collection</p><h1 id="arcade-title">Arcade Games</h1><p class="lede">Navigate sky islands. Restore a reef. Build a city that runs on your ideas. Choose a world, solve its challenges, and leave it changed.</p><div class="adventure-hero-actions"><a href="#lesson-games">Choose your adventure</a><a href="#topic-launcher">Launch by topic or lesson</a></div></div>
         <img src="/assets/adventure-arcade/world-map.webp" width="1536" height="1024" alt="A connected archipelago of mountain observatories, a harbor, a citadel, and a skyship dock" fetchpriority="high">
       </section>
+
+      <!-- universe-arcade:begin (scripts/generate-universe-links.mjs) -->
+      <section class="uni" id="lesson-games" aria-labelledby="lesson-games-title">
+        <h2 id="lesson-games-title">Games where the math is how you play</h2>
+        <p class="uni-lede">Games are in unit order. Tap a lesson number to start on that lesson’s level. <span lang="es">Los juegos van en orden de unidad. Toca el número de una lección para empezar en su nivel.</span></p>
+        <div class="uni-grid">
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/long-legs-low-tide/"><img src="/assets/universe-shots/long-legs-low-tide.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 2</span><h3>Long Legs, Low Tide</h3><span class="uni-cta">Play →</span></a>
+            <p>Build huge creatures out of cane, climb on, and let the ebbing tide walk them home.</p>
+            <p class="uni-es" lang="es"><strong>Patas largas, marea baja.</strong> Construye criaturas enormes de caña, súbete y deja que la marea las lleve a casa.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/long-legs-low-tide/?lesson=2-6" aria-label="Long Legs, Low Tide, lesson 2-6">2-6</a></li><li><a href="/math/games/universe/games/long-legs-low-tide/?lesson=2-7" aria-label="Long Legs, Low Tide, lesson 2-7">2-7</a></li><li><a href="/math/games/universe/games/long-legs-low-tide/?lesson=2-11" aria-label="Long Legs, Low Tide, lesson 2-11">2-11</a></li><li><a href="/math/games/universe/games/long-legs-low-tide/?lesson=2-12" aria-label="Long Legs, Low Tide, lesson 2-12">2-12</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/data-chase/"><img src="/assets/universe-shots/data-chase.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 2</span><h3>The Data Chase</h3><span class="uni-cta">Play →</span></a>
+            <p>Report for the Meridian Ledger: chase down the data, then publish only what the numbers really say.</p>
+            <p class="uni-es" lang="es"><strong>La Caza de Datos.</strong> Reporta para el Meridian Ledger: persigue los datos y publica solo lo que los números de verdad dicen.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/data-chase/?lesson=2-1" aria-label="The Data Chase, lesson 2-1">2-1</a></li><li><a href="/math/games/universe/games/data-chase/?lesson=2-2" aria-label="The Data Chase, lesson 2-2">2-2</a></li><li><a href="/math/games/universe/games/data-chase/?lesson=2-3" aria-label="The Data Chase, lesson 2-3">2-3</a></li><li><a href="/math/games/universe/games/data-chase/?lesson=2-4" aria-label="The Data Chase, lesson 2-4">2-4</a></li><li><a href="/math/games/universe/games/data-chase/?lesson=2-5" aria-label="The Data Chase, lesson 2-5">2-5</a></li><li><a href="/math/games/universe/games/data-chase/?lesson=2-8" aria-label="The Data Chase, lesson 2-8">2-8</a></li><li><a href="/math/games/universe/games/data-chase/?lesson=2-9" aria-label="The Data Chase, lesson 2-9">2-9</a></li><li><a href="/math/games/universe/games/data-chase/?lesson=2-10" aria-label="The Data Chase, lesson 2-10">2-10</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/fathom/"><img src="/assets/universe-shots/fathom.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 3</span><h3>Fathom</h3><span class="uni-cta">Play →</span></a>
+            <p>Two captains, two kinds of units, one diving bell. Fit it out right and see what the sea is keeping.</p>
+            <p class="uni-es" lang="es"><strong>A Fondo.</strong> Dos capitanes, dos clases de unidades, una campana. Ajústala bien y descubre lo que guarda el mar.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/fathom/?lesson=3-6" aria-label="Fathom, lesson 3-6">3-6</a></li><li><a href="/math/games/universe/games/fathom/?lesson=3-7" aria-label="Fathom, lesson 3-7">3-7</a></li><li><a href="/math/games/universe/games/fathom/?lesson=3-10" aria-label="Fathom, lesson 3-10">3-10</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/ratio-rush/"><img src="/assets/universe-shots/ratio-rush.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 3</span><h3>Ratio Rush</h3><span class="uni-cta">Play →</span></a>
+            <p>The Meridian Line is shut. Write the ratios that run it, signal by signal.</p>
+            <p class="uni-es" lang="es"><strong>Carrera de Razones.</strong> La Línea Meridiana está cerrada. Escribe las razones que la mueven, señal por señal.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/ratio-rush/?lesson=3-1" aria-label="Ratio Rush, lesson 3-1">3-1</a></li><li><a href="/math/games/universe/games/ratio-rush/?lesson=3-2" aria-label="Ratio Rush, lesson 3-2">3-2</a></li><li><a href="/math/games/universe/games/ratio-rush/?lesson=3-3" aria-label="Ratio Rush, lesson 3-3">3-3</a></li><li><a href="/math/games/universe/games/ratio-rush/?lesson=3-4" aria-label="Ratio Rush, lesson 3-4">3-4</a></li><li><a href="/math/games/universe/games/ratio-rush/?lesson=3-5" aria-label="Ratio Rush, lesson 3-5">3-5</a></li><li><a href="/math/games/universe/games/ratio-rush/?lesson=3-8" aria-label="Ratio Rush, lesson 3-8">3-8</a></li><li><a href="/math/games/universe/games/ratio-rush/?lesson=3-9" aria-label="Ratio Rush, lesson 3-9">3-9</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/small-as-a-giant/"><img src="/assets/universe-shots/small-as-a-giant.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 4</span><h3>Small as a Giant</h3><span class="uni-cta">Play →</span></a>
+            <p>Tuck becomes a percent of whatever Tuck's tail wraps around. Find the right size for every arch in a sleeping giant's house.</p>
+            <p class="uni-es" lang="es"><strong>Pequeño como un gigante.</strong> Tuck se convierte en un porcentaje de lo que envuelve con la cola. Halla el tamaño justo para cada arco en la casa de un gigante dormido.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/small-as-a-giant/?lesson=4-1" aria-label="Small as a Giant, lesson 4-1">4-1</a></li><li><a href="/math/games/universe/games/small-as-a-giant/?lesson=4-2" aria-label="Small as a Giant, lesson 4-2">4-2</a></li><li><a href="/math/games/universe/games/small-as-a-giant/?lesson=4-3" aria-label="Small as a Giant, lesson 4-3">4-3</a></li><li><a href="/math/games/universe/games/small-as-a-giant/?lesson=4-4" aria-label="Small as a Giant, lesson 4-4">4-4</a></li><li><a href="/math/games/universe/games/small-as-a-giant/?lesson=4-5" aria-label="Small as a Giant, lesson 4-5">4-5</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/borrowed-wind/"><img src="/assets/universe-shots/borrowed-wind.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 5</span><h3>Borrowed Wind</h3><span class="uni-cta">Play →</span></a>
+            <p>Every square foot of sail lifts one link of chain. Cut the cloth, haul the right weight, and fly Bruma across the sea.</p>
+            <p class="uni-es" lang="es"><strong>Viento prestado.</strong> Cada pie cuadrado de vela levanta un eslabón. Corta la tela, sube el peso justo y haz volar a Bruma sobre el mar.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/borrowed-wind/?lesson=5-1" aria-label="Borrowed Wind, lesson 5-1">5-1</a></li><li><a href="/math/games/universe/games/borrowed-wind/?lesson=5-2" aria-label="Borrowed Wind, lesson 5-2">5-2</a></li><li><a href="/math/games/universe/games/borrowed-wind/?lesson=5-3" aria-label="Borrowed Wind, lesson 5-3">5-3</a></li><li><a href="/math/games/universe/games/borrowed-wind/?lesson=5-4" aria-label="Borrowed Wind, lesson 5-4">5-4</a></li><li><a href="/math/games/universe/games/borrowed-wind/?lesson=5-9" aria-label="Borrowed Wind, lesson 5-9">5-9</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/netfold-engineer/"><img src="/assets/universe-shots/netfold-engineer.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 5</span><h3>NetFold Engineer</h3><span class="uni-cta">Play →</span></a>
+            <p>The Kinetic Workshop builds in 3D. Fold nets on their real hinges, wrap with exactly the surface area, and pack crates cube by cube.</p>
+            <p class="uni-es" lang="es"><strong>Ingeniería de Plantillas.</strong> El Taller Cinético construye en 3D. Dobla plantillas por sus bisagras reales, envuelve con el área total justa y empaca cubo por cubo.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/netfold-engineer/?lesson=5-5" aria-label="NetFold Engineer, lesson 5-5">5-5</a></li><li><a href="/math/games/universe/games/netfold-engineer/?lesson=5-6" aria-label="NetFold Engineer, lesson 5-6">5-6</a></li><li><a href="/math/games/universe/games/netfold-engineer/?lesson=5-7" aria-label="NetFold Engineer, lesson 5-7">5-7</a></li><li><a href="/math/games/universe/games/netfold-engineer/?lesson=5-8" aria-label="NetFold Engineer, lesson 5-8">5-8</a></li><li><a href="/math/games/universe/games/netfold-engineer/?lesson=5-10" aria-label="NetFold Engineer, lesson 5-10">5-10</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/power-plant/"><img src="/assets/universe-shots/power-plant.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 6</span><h3>Power Plant</h3><span class="uni-cta">Play →</span></a>
+            <p>Stand prisms in a lighthouse beam. Every prism splits every beam. Light the whole harbor town.</p>
+            <p class="uni-es" lang="es"><strong>Planta de Energía.</strong> Pon prismas en el rayo del faro. Cada prisma divide todos los rayos. Ilumina todo el pueblo.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/power-plant/?lesson=6-3" aria-label="Power Plant, lesson 6-3">6-3</a></li><li><a href="/math/games/universe/games/power-plant/?lesson=6-4" aria-label="Power Plant, lesson 6-4">6-4</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/expression-factory/"><img src="/assets/universe-shots/expression-factory.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 6</span><h3>Expression Factory</h3><span class="uni-cta">Play →</span></a>
+            <p>The production line is the expression. Build it, run crates of x through it, and prove two lines agree for every x.</p>
+            <p class="uni-es" lang="es"><strong>Fábrica de Expresiones.</strong> La línea de producción es la expresión. Ármala, pasa cajas de x por ella y demuestra que dos líneas coinciden para cada x.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/expression-factory/?lesson=6-5" aria-label="Expression Factory, lesson 6-5">6-5</a></li><li><a href="/math/games/universe/games/expression-factory/?lesson=6-6" aria-label="Expression Factory, lesson 6-6">6-6</a></li><li><a href="/math/games/universe/games/expression-factory/?lesson=6-8" aria-label="Expression Factory, lesson 6-8">6-8</a></li><li><a href="/math/games/universe/games/expression-factory/?lesson=6-14" aria-label="Expression Factory, lesson 6-14">6-14</a></li><li><a href="/math/games/universe/games/expression-factory/?lesson=6-15" aria-label="Expression Factory, lesson 6-15">6-15</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/fraction-food-truck/"><img src="/assets/universe-shots/fraction-food-truck.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 6</span><h3>Fraction Food Truck</h3><span class="uni-cta">Play →</span></a>
+            <p>Every order is a batch to portion. Set the serving station and watch the ladle prove your division, one serving at a time.</p>
+            <p class="uni-es" lang="es"><strong>Food Truck de Fracciones.</strong> Cada pedido es una tanda para repartir. Ajusta la estación de servir y mira cómo el cucharón comprueba tu división, porción por porción.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/fraction-food-truck/?lesson=6-1" aria-label="Fraction Food Truck, lesson 6-1">6-1</a></li><li><a href="/math/games/universe/games/fraction-food-truck/?lesson=6-2" aria-label="Fraction Food Truck, lesson 6-2">6-2</a></li><li><a href="/math/games/universe/games/fraction-food-truck/?lesson=6-9" aria-label="Fraction Food Truck, lesson 6-9">6-9</a></li><li><a href="/math/games/universe/games/fraction-food-truck/?lesson=6-10" aria-label="Fraction Food Truck, lesson 6-10">6-10</a></li><li><a href="/math/games/universe/games/fraction-food-truck/?lesson=6-11" aria-label="Fraction Food Truck, lesson 6-11">6-11</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/the-long-nap/"><img src="/assets/universe-shots/the-long-nap.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 6</span><h3>The Long Nap</h3><span class="uni-cta">Play →</span></a>
+            <p>Turn the years and find when sleepers wake together. Share out a feast, hide from the owl and take numbers apart, shell by shell.</p>
+            <p class="uni-es" lang="es"><strong>La gran siesta.</strong> Haz girar los años y descubre cuándo despiertan juntos los dormilones. Reparte un banquete, escóndete del búho y separa los números, cáscara por cáscara.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/the-long-nap/?lesson=6-7" aria-label="The Long Nap, lesson 6-7">6-7</a></li><li><a href="/math/games/universe/games/the-long-nap/?lesson=6-12" aria-label="The Long Nap, lesson 6-12">6-12</a></li><li><a href="/math/games/universe/games/the-long-nap/?lesson=6-13" aria-label="The Long Nap, lesson 6-13">6-13</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/opposite-of-falling/"><img src="/assets/universe-shots/opposite-of-falling.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 7</span><h3>The Opposite of Falling</h3><span class="uni-cta">Play →</span></a>
+            <p>Pull the bar, let go, and the swing carries you to the opposite number. Make sure someone is standing there to catch you.</p>
+            <p class="uni-es" lang="es"><strong>Lo opuesto de caer.</strong> Tira de la barra, suelta, y el columpio te lleva al número opuesto. Que haya alguien allí para atraparte.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/opposite-of-falling/?lesson=7-1" aria-label="The Opposite of Falling, lesson 7-1">7-1</a></li><li><a href="/math/games/universe/games/opposite-of-falling/?lesson=7-2" aria-label="The Opposite of Falling, lesson 7-2">7-2</a></li><li><a href="/math/games/universe/games/opposite-of-falling/?lesson=7-3" aria-label="The Opposite of Falling, lesson 7-3">7-3</a></li><li><a href="/math/games/universe/games/opposite-of-falling/?lesson=7-4" aria-label="The Opposite of Falling, lesson 7-4">7-4</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/coordinate-couriers/"><img src="/assets/universe-shots/coordinate-couriers.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 7</span><h3>Coordinate Couriers</h3><span class="uni-cta">Play →</span></a>
+            <p>Meridia is one big coordinate plane. Deliver to addresses, run cable cars, flash mirrors and fence new parks.</p>
+            <p class="uni-es" lang="es"><strong>Mensajeros de Coordenadas.</strong> Meridia es un gran plano de coordenadas. Entrega en cada dirección, mueve teleféricos, usa espejos y cerca parques nuevos.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/coordinate-couriers/?lesson=7-5" aria-label="Coordinate Couriers, lesson 7-5">7-5</a></li><li><a href="/math/games/universe/games/coordinate-couriers/?lesson=7-6" aria-label="Coordinate Couriers, lesson 7-6">7-6</a></li><li><a href="/math/games/universe/games/coordinate-couriers/?lesson=7-7" aria-label="Coordinate Couriers, lesson 7-7">7-7</a></li><li><a href="/math/games/universe/games/coordinate-couriers/?lesson=7-8" aria-label="Coordinate Couriers, lesson 7-8">7-8</a></li><li><a href="/math/games/universe/games/coordinate-couriers/?lesson=7-9" aria-label="Coordinate Couriers, lesson 7-9">7-9</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/balance-breakout/"><img src="/assets/universe-shots/balance-breakout.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 8</span><h3>Balance Breakout</h3><span class="uni-cta">Play →</span></a>
+            <p>Every door in the Equilibrium Vault is locked by a balance. The balance is the equation: keep it level and get x alone.</p>
+            <p class="uni-es" lang="es"><strong>Fuga del Equilibrio.</strong> Cada puerta de la Bóveda del Equilibrio está cerrada con una balanza. La balanza es la ecuación: mantenla nivelada y deja x sola.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/balance-breakout/?lesson=8-1" aria-label="Balance Breakout, lesson 8-1">8-1</a></li><li><a href="/math/games/universe/games/balance-breakout/?lesson=8-2" aria-label="Balance Breakout, lesson 8-2">8-2</a></li><li><a href="/math/games/universe/games/balance-breakout/?lesson=8-3" aria-label="Balance Breakout, lesson 8-3">8-3</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/inequality-invasion/"><img src="/assets/universe-shots/inequality-invasion.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 8</span><h3>Inequality Invasion</h3><span class="uni-cta">Play →</span></a>
+            <p>Glimmers drift through Lantern Valley, each carrying a number. Set the gates' inequalities so every garden lights with exactly the glimmers it wants.</p>
+            <p class="uni-es" lang="es"><strong>Invasión de Desigualdades.</strong> Los destellos cruzan el Valle de los Faroles, cada uno con un número. Pon las desigualdades de las puertas para que cada jardín se encienda con los destellos que quiere.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/inequality-invasion/?lesson=8-4" aria-label="Inequality Invasion, lesson 8-4">8-4</a></li><li><a href="/math/games/universe/games/inequality-invasion/?lesson=8-5" aria-label="Inequality Invasion, lesson 8-5">8-5</a></li><li><a href="/math/games/universe/games/inequality-invasion/?lesson=8-6" aria-label="Inequality Invasion, lesson 8-6">8-6</a></li><li><a href="/math/games/universe/games/inequality-invasion/?lesson=8-7" aria-label="Inequality Invasion, lesson 8-7">8-7</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/skywritten/"><img src="/assets/universe-shots/skywritten.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Unit 9</span><h3>Skywritten</h3><span class="uni-cta">Play →</span></a>
+            <p>Every step Nela takes, the kite above answers. Write the rule on its ribbon, and the flight draws the graph across the sky.</p>
+            <p class="uni-es" lang="es"><strong>Escrito en el cielo.</strong> A cada paso de Nela, la cometa responde. Escribe la regla en su cinta y el vuelo dibuja la gráfica en el cielo.</p>
+            <div class="uni-lessons"><span>Start at lesson</span><ul><li><a href="/math/games/universe/games/skywritten/?lesson=9-1" aria-label="Skywritten, lesson 9-1">9-1</a></li><li><a href="/math/games/universe/games/skywritten/?lesson=9-2" aria-label="Skywritten, lesson 9-2">9-2</a></li><li><a href="/math/games/universe/games/skywritten/?lesson=9-3" aria-label="Skywritten, lesson 9-3">9-3</a></li><li><a href="/math/games/universe/games/skywritten/?lesson=9-4" aria-label="Skywritten, lesson 9-4">9-4</a></li></ul></div>
+          </article>
+          <article class="uni-card">
+            <a class="uni-play" href="/math/games/universe/games/final-reality/"><img src="/assets/universe-shots/final-reality.webp" width="640" height="360" loading="lazy" alt=""><span class="uni-unit">Year review</span><h3>The Final Reality</h3><span class="uni-cta">Play →</span></a>
+            <p>The Unraveling Engine is tearing the world apart. Every shield ring is mathematics you already know. Bring it down.</p>
+            <p class="uni-es" lang="es"><strong>La Realidad Final.</strong> El Motor del Desenredo está rompiendo el mundo. Cada anillo es matemática que ya conoces. Desármalo.</p>
+          </article>
+        </div>
+      </section>
+      <!-- universe-arcade:end -->
 
       <section class="start-here" aria-labelledby="start-title">
         <h2 id="start-title">Not sure? Start here</h2>
@@ -888,9 +1017,9 @@
       <section class="unit-block" id="unit-4" data-unit="4" aria-labelledby="unit-4-title">
         <h3 class="unit-head" id="unit-4-title"><span class="unit-chip">Unit 4</span> Percents</h3>
         <div class="grid">
-          <a class="card card-machine" href="/math/games/engines/u4-percent-cylinder/" data-search="machine lab percent cylinder calibrate percent part whole pressure tank interactive game">
-            <span class="card-kicker">Hands-on machine lab</span><h4><span aria-hidden="true">🧪</span> Percent Cylinder</h4>
-            <p>Set the pressure chamber to a percent, part, or whole and watch the gauge respond.</p><span class="card-cta">Calibrate the cylinder →</span>
+          <a class="card card-machine" href="/math/games/engines/u4-percent-cylinder/" data-search="machine lab percent rocket percent cylinder fraction decimal part whole fuel launch space station interactive game">
+            <span class="card-kicker">Hands-on machine lab</span><h4><span aria-hidden="true">🚀</span> Percent Rocket</h4>
+            <p>Load the fuel, launch, and dock at the space station using fractions, decimals and percents.</p><span class="card-cta">Launch the rocket →</span>
           </a>
           <a class="card" href="/math/games/u4-percent-power/" data-search="percent power find a percent of a number and sale prices with a bar model. percent discount sale price bar model skill game"><img class="adventure-card-art" src="/assets/adventure-arcade/u4-percent-power.webp" width="640" height="416" loading="lazy" alt=""><span class="card-kicker">Skill game</span><h4><span class="arcade-world-label">Neon Grid</span><span aria-hidden="true">💯</span> Percent Power</h4><p>Use percent models to distribute power across a city of lights.</p><span class="card-cta">Play →</span></a>
           <a class="card" href="/math/unit-4/games/unit4-discount-dash.html" data-search="discount dash find sale prices using percent of a number. percent discount sale price adventure game"><span class="card-kicker">Adventure game</span><h4><span aria-hidden="true">🏷️</span> Discount Dash</h4><p>You will find sale prices using percent of a number.</p><p class="card-es" lang="es">Hallarás precios de oferta usando el porcentaje de un número.</p><span class="card-cta">Play →</span></a>
@@ -989,6 +1118,7 @@
         Games save your progress in this browser. No account needed. English and Spanish help are in the Practice Arcade.
       </footer>
     </main>
+    <script src="/assets/manifest-title.js"></script>
     <script>
       // Progressive enhancement: every card is a plain link without this.
       (function () {
@@ -1023,7 +1153,7 @@
             .forEach(function (l) {
               var opt = document.createElement("option");
               opt.value = l.id;
-              opt.textContent = (l.code || l.id.toUpperCase()) + " — " + (l.title || l.id);
+              opt.textContent = (l.code || l.id.toUpperCase()) + " — " + (manifestTitle(l.title) || l.id);
               lessonSel.appendChild(opt);
             });
           syncLauncherLinks();

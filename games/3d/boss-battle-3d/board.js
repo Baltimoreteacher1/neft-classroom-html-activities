@@ -99,7 +99,7 @@ export function createBoard(THREE, scene) {
   // The given point (the boss's shadow) on grid rounds.
   const shadow = new THREE.Mesh(
     new THREE.SphereGeometry(0.11, 16, 16),
-    new THREE.MeshStandardMaterial({ color: 0xc77dff, emissive: 0xc77dff, emissiveIntensity: 1.4 }),
+    new THREE.MeshStandardMaterial({ color: 0x4ea0ff, emissive: 0x4ea0ff, emissiveIntensity: 1.4 }),
   );
   shadow.visible = false;
   group.add(shadow);

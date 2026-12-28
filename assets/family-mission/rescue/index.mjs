@@ -831,6 +831,11 @@ export function mountAdaptiveControls(panel, { lessonId = "", getEvidence, onPra
     bar.className = "fma-agency-bar";
     bar.setAttribute("data-adaptive-agency", "true");
     bar.setAttribute("aria-label", "Practice options");
+    if (!/^(1|10)-/.test(lessonId)) {
+      bar.dataset.ariaEn = "Practice options";
+      bar.dataset.ariaEs = "Opciones de práctica";
+      if (document.body.classList.contains("lang-mode-es")) bar.setAttribute("aria-label", bar.dataset.ariaEs);
+    }
     const levelStrip = panel.querySelector("#hw_levelstrip") || panel.querySelector(".fp-head");
     if (levelStrip && levelStrip.parentNode) {
       levelStrip.parentNode.insertBefore(bar, levelStrip.nextSibling);
@@ -841,6 +846,10 @@ export function mountAdaptiveControls(panel, { lessonId = "", getEvidence, onPra
 
   const domain = inferLessonDomain(lessonId);
   let genSeed = 1;
+  const actionsEs = "Acciones de práctica adaptativa";
+  const actionsName = /^(1|10)-/.test(lessonId)
+    ? 'aria-label="Adaptive practice actions"'
+    : `aria-label="${document.body.classList.contains("lang-mode-es") ? actionsEs : "Adaptive practice actions"}" data-aria-en="Adaptive practice actions" data-aria-es="${actionsEs}"`;
 
   bar.innerHTML = `
     <div class="fma-agency-row">
@@ -848,7 +857,7 @@ export function mountAdaptiveControls(panel, { lessonId = "", getEvidence, onPra
         "Adaptive Practice adjusts to your work. Choose a tool anytime:",
         "La práctica adaptativa se ajusta a tu trabajo. Elige una herramienta cuando quieras:"
       )}</p>
-      <div class="fma-agency-btns" role="group" aria-label="Adaptive practice actions">
+      <div class="fma-agency-btns" role="group" ${actionsName}>
         <button type="button" class="fm-btn" data-fma-act="another-way">
           <span aria-hidden="true">🔄</span> ${bi("Show Me Another Way", "Muéstrame otra forma")}
         </button>

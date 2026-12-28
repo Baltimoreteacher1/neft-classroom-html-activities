@@ -45,7 +45,7 @@ test("the 5-9 scene uses the lesson's own hexagon, pentagon and octagon", () => 
   const iDo = lesson.launch.conceptIntro.iDo.lines.join(" ");
   for (const s of ["6 equal sides", "5.2", "15.6", "93.6"]) assert.ok(iDo.includes(s), s);
   const table = lesson.explore.items.map((i) => i.polygon).join(" | ");
-  assert.ok(table.includes("Pentagon — side 6 ft, triangle height 4 ft"));
+  assert.ok(table.includes("Pentagon — side 6 ft, triangle height about 4 ft"));
   assert.ok(table.includes("Octagon — side 5 ft, triangle height 6 ft"));
   assert.deepEqual(CFG.second, { n: 5, side: 6, a: 4 });
   assert.deepEqual(CFG.transfer, { n: 8, side: 5, a: 6 });

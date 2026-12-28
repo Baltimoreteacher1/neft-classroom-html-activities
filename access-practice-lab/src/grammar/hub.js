@@ -16,7 +16,8 @@ function gradesHTML(I, grade) {
 }
 
 function startHTML(I, grade, state) {
-  const open = grade.lessons.find((l) => !recordOf(state, lessonKey(grade, l)).done);
+  const recent = grade.lessons.find((l) => lessonKey(grade, l) === state.recent && !recordOf(state, state.recent).done);
+  const open = recent || grade.lessons.find((l) => !recordOf(state, lessonKey(grade, l)).done);
   if (!open)
     return html`<section class="gp-start" aria-labelledby="gpStartH">
       <span class="gp-tile" aria-hidden="true">🎉</span>
@@ -31,11 +32,11 @@ function startHTML(I, grade, state) {
   return html`<section class="gp-start" aria-labelledby="gpStartH">
     <span class="gp-tile" aria-hidden="true">${open.e}</span>
     <div>
-      <p class="gp-eyebrow">${(rec.at || rec.tab) ? I.T("Keep going", "Sigue") : I.T("Start here", "Empieza aquí")}</p>
+      <p class="gp-eyebrow">${(recent || rec.at || rec.tab || rec.studio?.at || rec.studio?.solved) ? I.T("Keep going", "Sigue") : I.T("Start here", "Empieza aquí")}</p>
       <h2 id="gpStartH">${I.T(open.t[0], open.t[1])}</h2>
       <p>${I.T(open.can[0], open.can[1])}</p>
     </div>
-    <a class="btn btn-primary" href="${lessonHref(grade, open)}">${(rec.at || rec.tab) ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} ${icon("arrow-right")}</a>
+    <a class="btn btn-primary" href="${lessonHref(grade, open)}">${(recent || rec.at || rec.tab || rec.studio?.at || rec.studio?.solved) ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} ${icon("arrow-right")}</a>
   </section>`;
 }
 
@@ -43,10 +44,12 @@ function cardHTML(I, grade, lesson, n, state) {
   const rec = recordOf(state, lessonKey(grade, lesson));
   const status = rec.done
     ? html`<span class="gp-card-done">${icon("check")} ${I.T("Finished", "Terminada")}</span>`
-    : rec.at || rec.tab
+    : rec.at || rec.tab || rec.studio?.at || rec.studio?.solved
       ? html`<span class="gp-card-now">${I.T("In progress", "En progreso")}</span>`
       : "";
-  return html`<li class="gp-card ${rec.done ? "is-done" : ""}">
+  const statusKey = rec.done ? "finished" : rec.at || rec.tab || rec.studio?.at || rec.studio?.solved ? "started" : "new";
+  return html`<li class="gp-card ${rec.done ? "is-done" : ""}" data-gp-card data-status="${statusKey}"
+    data-search="${[...lesson.t, ...lesson.can, ...lesson.rule, lesson.std].join(" ").toLowerCase()}">
     <a href="${lessonHref(grade, lesson)}">
       <span class="gp-tile" aria-hidden="true">${lesson.e}</span>
       <span class="gp-card-n">${I.T(`Lesson ${n}`, `Lección ${n}`)} ${status}</span>
@@ -95,6 +98,11 @@ export function hubHTML(I, grade, state) {
           <h1 tabindex="-1">${I.T("Grammar", "Gramática")}</h1>
           <p class="gp-lede">${I.T("Explore how English sentences work, then use what you learn in your own writing.", "Explora cómo funcionan las oraciones en inglés y usa lo que aprendas en tus propios textos.")}</p>
         </div>
+        <div class="gp-sentence-art" aria-hidden="true" lang="en">
+          <span><b>The birds</b><small>${I.T("Subject", "Sujeto")}</small></span>
+          <span><b>sing</b><small>${I.T("Verb", "Verbo")}</small></span>
+          <span><b>softly.</b><small>${I.T("Adverb", "Adverbio")}</small></span>
+        </div>
         ${gradesHTML(I, grade)}
       </header>
       ${startHTML(I, grade, state)}
@@ -103,6 +111,15 @@ export function hubHTML(I, grade, state) {
           <h2 id="gpListH">${I.T(`${grade.name[0]} lessons`, `Lecciones de ${grade.name[1]}`)}</h2>
           <p>${ringHTML(done, total, { size: 64, label: I.S(`${done} of ${total} lessons finished`, `${done} de ${total} lecciones terminadas`) })}
             <span>${I.T(`${done} of ${total} finished. More than ${answers} practice answers.`, `${done} de ${total} terminadas. Más de ${answers} respuestas de práctica.`)}</span></p>
+        </div>
+        <div class="gp-filters">
+          <label for="gpSearch">${I.T("Find a skill", "Busca una habilidad")}</label>
+          <input id="gpSearch" type="search" data-gp-search placeholder="${I.S("Try pronouns or punctuation", "Prueba pronombres o puntuación")}" />
+          <div class="gp-filter-options" role="group" aria-label="${I.S("Filter lessons", "Filtrar lecciones")}">
+            ${[["all", "All", "Todas"], ["started", "In progress", "En progreso"], ["finished", "Finished", "Terminadas"]].map(([id, en, es]) => html`<button type="button" class="btn" data-gp-filter="${id}" aria-pressed="${id === "all"}">${I.T(en, es)}</button>`)}
+          </div>
+          <p class="gp-filter-count" data-gp-count role="status" aria-live="polite"></p>
+          <p data-gp-empty hidden>${I.T("No lessons match. Try another word or choose All.", "No hay lecciones que coincidan. Prueba otra palabra o elige Todas.")}</p>
         </div>
         <ol class="gp-cards">
           ${grade.lessons.map((l, i) => cardHTML(I, grade, l, i + 1, state))}
@@ -122,4 +139,25 @@ export function hubHTML(I, grade, state) {
       </section>
       ${aboutHTML(I, grade)}
     </div>`;
+}
+
+const normalizeSearch = (value) => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+export function filterHub(root, I) {
+  const search = root.querySelector("[data-gp-search]");
+  if (!search) return;
+  const selected = root.querySelector('[data-gp-filter][aria-pressed="true"]')?.dataset.gpFilter || "all";
+  const terms = normalizeSearch(search.value).split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const card of root.querySelectorAll("[data-gp-card]")) {
+    const matches = (selected === "all" || card.dataset.status === selected) && terms.every((term) => normalizeSearch(card.dataset.search).includes(term));
+    card.hidden = !matches;
+    if (matches) count++;
+  }
+  root.querySelector("[data-gp-empty]").hidden = count > 0;
+  root.querySelector("[data-gp-count]").textContent = I.S(`${count} lessons shown`, `${count} lecciones visibles`);
+}
+export function selectHubFilter(button, I) {
+  const root = button.closest(".gp-hub");
+  for (const b of root.querySelectorAll("[data-gp-filter]")) b.setAttribute("aria-pressed", String(b === button));
+  filterHub(root, I);
 }

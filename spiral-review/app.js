@@ -19,7 +19,7 @@
     correct: 0,
     answered: false,
     studentName: "",
-    config: { count: 10, scope: "all", upto: null, from: null, to: null, uptoLesson: null },
+    config: { count: 10, scope: "all", upto: null, from: null, to: null, uptoLesson: null, linkLesson: null },
   };
 
   /* ── DOM ── */
@@ -152,14 +152,24 @@
 
   function buildSet(count) {
     const scope = new Set(unitsInScope());
-    const maxUnit = Math.max(...scope);
     const cutoff = state.config.uptoLesson;
+    // The district teaches Units 5 and 2 near the end, so "before 7-5" comes from the calendar.
+    const taught = cutoff && window.NTTaughtBefore?.(window.__NT_PACING_DAYS || [], cutoff);
+    const lessonOf = (q) => (/^\d+-\d+/.exec(String(q.lessonId || "")) || [""])[0];
+    const inPlan = taught
+      ? (q) => taught.has(lessonOf(q))
+      : (q) => !cutoff || beforeCutoff(q, cutoff);
+    // "Up to where we are now" already is the calendar cut; a chosen range still applies on top.
+    const inScope = taught && state.config.scope === "upto" ? () => true : (q) => scope.has(q.unit);
+    // Units in the order they were taught (or numbered), oldest first: older ones come back more often.
+    const order = taught
+      ? [...new Set([...taught].map((id) => Number(id.split("-")[0])))]
+      : [...scope];
     const candidates = state.bank.questions
-      .filter((q) => scope.has(q.unit))
-      .filter((q) => !cutoff || beforeCutoff(q, cutoff))
+      .filter((q) => inScope(q) && inPlan(q))
       .map((q) => {
-        const weight = 1 + (maxUnit - q.unit) * SPIRAL_STRENGTH;
-        return Object.assign({}, q, { _weight: weight });
+        const age = Math.max(0, order.length - 1 - order.indexOf(q.unit));
+        return Object.assign({}, q, { _weight: 1 + age * SPIRAL_STRENGTH });
       });
 
     if (candidates.length === 0) return [];
@@ -535,11 +545,14 @@
     els.scopeSelect.addEventListener("change", () => {
       const v = els.scopeSelect.value;
       state.config.scope = v;
+      // The link's lesson cut belongs to "up to": off in the other scopes, back on return.
+      state.config.uptoLesson = v === "upto" ? state.config.linkLesson : null;
       els.uptoGroup.classList.toggle("hidden", v !== "upto");
       els.rangeGroup.classList.toggle("hidden", v !== "range");
     });
     els.uptoSelect.addEventListener("change", () => {
       state.config.upto = Number(els.uptoSelect.value);
+      state.config.uptoLesson = state.config.linkLesson = null; // the chosen unit replaces the link
     });
     els.rangeFrom.addEventListener("change", () => {
       state.config.from = Number(els.rangeFrom.value);
@@ -614,7 +627,7 @@
       const unit = Number(upto.split("-")[0]);
       state.config.scope = "upto";
       state.config.upto = unit;
-      state.config.uptoLesson = upto;
+      state.config.uptoLesson = state.config.linkLesson = upto;
       els.scopeSelect.value = "upto";
       els.uptoGroup.classList.remove("hidden");
       fillUnitSelect(els.uptoSelect, state.units, unit);

@@ -112,4 +112,6 @@ export const ES_ITEMS = {
   "Every line is correct. Keep going until the variable is alone on one side.": "Todas las líneas son correctas. Sigue hasta que la variable quede sola en un lado.",
   "Every line is correct. Keep going until one number is left.": "Todas las líneas son correctas. Sigue hasta que quede un solo número.",
   "Every line is correct. Keep going until like terms are combined and no parentheses are left.": "Todas las líneas son correctas. Sigue hasta combinar los términos semejantes y no dejar paréntesis.",
+  "Multiply the sizes first. Then choose the sign.": "Primero multiplica los tamaños. Luego elige el signo.",
+  "Use a number line. Watch which way you move.": "Usa una recta numérica. Fíjate hacia dónde te mueves.",
 };

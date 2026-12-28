@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -352,20 +353,20 @@ body.reduced #turnSheet{display:none!important}
 const VOLUME = {
   num: 201, slug: "u2e1", title: "The Question Machine", unit: "Unit 2 · Episode 1 · Lessons 2-1 &amp; 2-2",
   accent: "#3D74A8",
-  nextTeaser: "EPISODE 2 — THE MIDDLE OF EVERYTHING"
+  nextTeaser: "EPISODE 2: THE MIDDLE OF EVERYTHING"
 };
 
 const BADGES = [
-  {id:"g1", icon:"#sig-quest", label:"Question Tagger — Statistical Questions"},
-  {id:"g2", icon:"#sig-hist",  label:"Bar Builder — Histograms"},
-  {id:"boss",icon:"#sig-boss", label:"The Question Machine — Boss Gate"}
+  {id:"g1", icon:"#sig-quest", label:"Good Questions: Statistical Questions"},
+  {id:"g2", icon:"#sig-hist",  label:"Bar Builder: Histograms"},
+  {id:"boss",icon:"#sig-boss", label:"The Question Machine: Boss Gate"}
 ];
 
 /* Comic pages: each story page is a .gn-comic grid of illustrated panels. ART(id) (injected above by
    tools/inject-gn-art.mjs) draws a panel's art from the book's atlas; every word stays live HTML on top.
    Balloon and caption TEXT is unchanged from the SVG edition (Easy read keys on it). */
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/u2-e1 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/axiom-city-u2-e1-the-question-machine.webp?v=973b2961e1","w":3100,"h":4136,"f":{"cover":[0,0,544,762,"Maya, Theo, Zara and Dev stand together at a sunny street festival strung with bunting, with VEX glowing above them and a tall blank poster on a notice board behind.",[]],"p1-crew":[870,2558,870,435,"Maya, Theo, Zara and Dev stand in a row at the sunny festival under strings of bunting while VEX glows above them.",[]],"p1-observatory":[1740,2558,870,381,"Inside an old domed observatory on a rainy day, an old leather journal lies open on a desk, glowing soft cyan.",[]],"p2-board":[1360,1415,870,490,"At the festival, Clerk Pimm hammers a tall poster onto the notice board while Rosa watches from her churro stall and Theo stands below with his arms crossed.",[]],"p2-pimm":[1524,0,490,653,"Close-up of Clerk Pimm, gray-haired in square glasses and a gray suit, raising his chin sternly with a hammer in hand.",[]],"p2-theo":[2014,0,490,653,"Close-up of Theo, in his blue hoodie, raising one eyebrow with a polite, clever smile.",[]],"p2-vex":[0,3048,870,381,"VEX hovers at the right edge of the panel, its golden eye narrowed, a red warning glow behind it.",[]],"p3-form":[2230,1415,870,490,"Under the notice board, a big ruled form hangs in the middle. Theo squints at it from the left and Maya points at it from the right.",[]],"p3-theo":[0,762,490,653,"Close-up of Theo squinting hard and rubbing his chin, not convinced by the form.",[]],"p3-maya":[2504,0,490,653,"Close-up of Maya, in her red jacket, holding up a paper napkin with a bright grin as an idea strikes.",[]],"p3-vex":[870,3048,870,381,"VEX glows at the right edge of the panel, projecting a small curl of cyan light.",[]],"p4-theo":[1740,3429,870,326,"Theo turns and points out at the reader with a grin while VEX hovers at the far right.",[]],"p5-harbor":[0,2068,870,490,"On busy Harbor Row, long lines wait at Rosa's churro stall. Dev stands at the left with a stopwatch, Zara at the right, and a sign board hangs above the stall.",[]],"p5-dev":[490,762,490,653,"Close-up of Dev, in his orange shirt, proudly holding up a stopwatch and a clipboard.",[]],"p5-zara":[980,762,490,653,"Close-up of Zara, in her green sweatshirt, stacking toy blocks into a tower with bright eyes.",[]],"p5-vex":[1740,3048,870,381,"VEX hovers at the right edge beside three glowing bars of different heights standing side by side, touching.",[]],"p6-zara":[0,3810,870,326,"Zara turns to the reader with a determined grin and a thumbs up.",[]],"p7-chart":[870,2068,870,490,"At dusk, a big poster on the notice board shows three touching bars: a short blue one, a tall yellow one and a tall coral one. Rosa stands at the left and Clerk Pimm at the right.",[]],"p7-rosa":[1960,762,490,653,"Close-up of Rosa, the churro vendor, clasping her hands and smiling in wonder.",[]],"p7-pimm":[1470,762,490,653,"Close-up of Clerk Pimm smirking and wagging a finger.",[]],"p7-theo":[870,3810,870,326,"Theo, at the left edge of the panel, answers calmly with one hand held open.",[]],"p8-demo":[1740,2068,870,490,"In the festival square, a dark glass demo board floats between Maya on the left and Dev on the right, with VEX glowing beneath it.",[]],"p8-vex":[0,3429,870,381,"VEX hovers beside three small glowing stacks of dots: two, then five, then three.",[]],"p8-dev":[1740,3810,870,326,"Dev, at the right edge of the panel, grins over a handheld game console.",[]],"p9-showdown":[0,2558,870,490,"At noon, a crowd gathers around the notice board. Clerk Pimm faces Maya across a blank poster, with VEX hovering between them.",[]],"p9-pimm":[0,1415,490,653,"Close-up of Clerk Pimm with his arms crossed and a smug, challenging smile.",[]],"p9-maya":[2450,762,490,653,"Close-up of Maya turning to the reader with a determined look, pointing back over her shoulder.",[]],"p10-vex":[870,3429,870,326,"VEX flashes a bright alarm ring around its golden eye in the dark.",[]],"p11-revised":[490,1415,870,490,"Under a long new banner at the festival, Theo and Maya grin while Clerk Pimm awkwardly holds out a churro.",[]],"p11-theo":[1034,0,490,653,"Close-up of Theo looking thoughtfully off to the side with a half smile.",[]],"p11-logbook":[544,0,490,653,"At night, a worn logbook lies open on a wooden counter, a faint golden glow humming from the middle of its spine.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/axiom-city-u2-e1-the-question-machine.webp?v=973b2961e1","w":3100,"h":4136,"f":{"cover":[0,0,544,762,"Maya, Theo, Zara and Dev stand together at a sunny street festival strung with bunting, with VEX glowing above them and a tall blank poster on a notice board behind.",[]],"p1-crew":[870,2558,870,435,"Maya, Theo, Zara and Dev stand in a row at the sunny festival under strings of bunting while VEX glows above them.",[[19,67,14,21],[37,61,11,23],[52,66,11,20],[67,58,13,26],[45,10,11,21]]],"p1-observatory":[1740,2558,870,381,"Inside an old domed observatory on a rainy day, an old leather journal lies open on a desk, glowing soft cyan.",[]],"p2-board":[1360,1415,870,490,"At the festival, Clerk Pimm hammers a tall poster onto the notice board while Rosa watches from her churro stall and Theo stands below with his arms crossed.",[]],"p2-pimm":[1524,0,490,653,"Close-up of Clerk Pimm, gray-haired in square glasses and a gray suit, raising his chin sternly with a hammer in hand.",[[30,28,40,35]]],"p2-theo":[2014,0,490,653,"Close-up of Theo, in his blue hoodie, raising one eyebrow with a polite, clever smile.",[[23,36,59,46]]],"p2-vex":[0,3048,870,381,"VEX hovers at the right edge of the panel, its golden eye narrowed, a red warning glow behind it.",[[76,34,23,46]]],"p3-form":[2230,1415,870,490,"Under the notice board, a big ruled form hangs in the middle. Theo squints at it from the left and Maya points at it from the right.",[]],"p3-theo":[0,762,490,653,"Close-up of Theo squinting hard and rubbing his chin, not convinced by the form.",[[8,10,90,63]]],"p3-maya":[2504,0,490,653,"Close-up of Maya, in her red jacket, holding up a paper napkin with a bright grin as an idea strikes.",[[16,11,70,49]]],"p3-vex":[870,3048,870,381,"VEX glows at the right edge of the panel, projecting a small curl of cyan light.",[[78,34,22,52]]],"p4-theo":[1740,3429,870,326,"Theo turns and points out at the reader with a grin while VEX hovers at the far right.",[[7,0,25,63],[66,26,20,54]]],"p5-harbor":[0,2068,870,490,"On busy Harbor Row, long lines wait at Rosa's churro stall. Dev stands at the left with a stopwatch, Zara at the right, and a sign board hangs above the stall.",[]],"p5-dev":[490,762,490,653,"Close-up of Dev, in his orange shirt, proudly holding up a stopwatch and a clipboard.",[[31,42,36,30]]],"p5-zara":[980,762,490,653,"Close-up of Zara, in her green sweatshirt, stacking toy blocks into a tower with bright eyes.",[[29,27,44,43]]],"p5-vex":[1740,3048,870,381,"VEX hovers at the right edge beside three glowing bars of different heights side by side with spaces between them.",[[74,18,26,70]]],"p6-zara":[0,3810,870,326,"Zara turns to the reader with a determined grin and a thumbs up.",[[1,2,22,66]]],"p7-chart":[870,2068,870,490,"At dusk, a big poster on the notice board shows three touching bars: a short blue one, a tall yellow one and a tall coral one. Rosa stands at the left and Clerk Pimm at the right.",[]],"p7-rosa":[1960,762,490,653,"Close-up of Rosa, the churro vendor, clasping her hands and smiling in wonder.",[[20,36,50,32]]],"p7-pimm":[1470,762,490,653,"Close-up of Clerk Pimm smirking and wagging a finger.",[[27,28,36,33]]],"p7-theo":[870,3810,870,326,"Theo, at the left edge of the panel, answers calmly with one hand held open.",[[5,0,23,60]]],"p8-demo":[1740,2068,870,490,"In the festival square, a dark glass demo board floats between Maya on the left and Dev on the right, with VEX glowing beneath it.",[]],"p8-vex":[0,3429,870,381,"VEX hovers beside three small glowing stacks of dots: two, then five, then three.",[[71,52,21,41]]],"p8-dev":[1740,3810,870,326,"Dev, at the right edge of the panel, grins over a handheld game console.",[[68,1,23,61]]],"p9-showdown":[0,2558,870,490,"At noon, a crowd gathers around the notice board. Clerk Pimm faces Maya across a blank poster, with VEX hovering between them.",[]],"p9-pimm":[0,1415,490,653,"Close-up of Clerk Pimm with his arms crossed and a smug, challenging smile.",[[27,12,45,47]]],"p9-maya":[2450,762,490,653,"Close-up of Maya turning to the reader with a determined look, pointing back over her shoulder.",[[13,37,47,39]]],"p10-vex":[870,3429,870,326,"VEX flashes a bright alarm ring around its golden eye in the dark.",[[70,31,20,51]]],"p11-revised":[490,1415,870,490,"Under a long new banner at the festival, Theo and Maya grin while Clerk Pimm awkwardly holds out a churro.",[[13,37,15,30],[29,41,15,27],[66,22,16,34]]],"p11-theo":[1034,0,490,653,"Close-up of Theo looking thoughtfully off to the side with a half smile.",[[20,29,65,51]]],"p11-logbook":[544,0,490,653,"At night, a worn logbook lies open on a wooden counter, a faint golden glow humming from the middle of its spine.",[]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -381,61 +382,63 @@ const PAGES = [
 { ch:"Axiom City · Unit 2, Episode 1", html:`
   <div style="text-align:center;margin-top:10px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">THE QUESTION <em>MACHINE</em></h2>
-  <div class="caption" style="display:inline-block">An Axiom City episode — Lessons 2-1 &amp; 2-2 in one sitting, featuring three reader gates. Solve the math to move the story.</div></div>
+  <div class="caption" style="display:inline-block">Lessons 2-1 &amp; 2-2: statistical questions and histograms. Solve three gates to save the churros!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p1-crew")}
-      <div class="balloon vex" style="top:6px;left:8px;max-width:46%;--tx:70%"><span class="who">VEX</span>Pattern distortion detected, crew. It is shaped like a clipboard.</div>
+      <div class="balloon vex" style="top:6px;left:8px;max-width:46%;--tx:70%"><span class="who">VEX</span>Crew! Bad news! The festival will close one stall tomorrow. Clerk Pimm picked Rosa's churro stall!</div>
     </div>
     <div class="panel gn-panel">${ART("p1-observatory")}
-      <div class="caption loc">Previously: on a rained-out field day, four sixth graders cracked Ada Vex's sealed journal in the old Vexhall Observatory — and woke VEX, a fragment of her Pattern Engine. Now the city's patterns are their problem.</div>
+      <div class="caption loc">VEX is a robot who loves math. Four friends found it here, next to this old book.</div>
     </div>
+    <div class="caption">The rule is simple. A stall can stay if people really want it. The kids must show that they do. If they can't, no more churros!</div>
   </div>`},
 
 /* ---- p2: episode splash — Pimm posts the form ---- */
-{ ch:"Episode 1 · The Official Form", html:`
-  <div class="kicker">Episode One</div><h2 class="splashtitle">THE OFFICIAL <em>FORM</em></h2>
+{ ch:"Episode 1 · The Bad Form", html:`
+  <div class="kicker">Episode One</div><h2 class="splashtitle">THE VERY BAD <em>FORM</em></h2>
   <div class="gn-comic">
-    <div class="caption loc">Founders Festival, day one. Morning. A fresh poster, still warm from the census office printer.</div>
+    <div class="caption loc">Day one of the festival. Clerk Pimm works for the city. He puts up a big form.</div>
     <div class="panel gn-panel panel3d">${ART("p2-board")}
-      <div class="sfx" style="top:8px;right:14px">TAK! TAK!</div>
-      <div class="gn-sign" data-gn-skip style="left:66%;top:34%;width:20%;color:#17324D;text-shadow:none;font-family:'Arial Black',Arial,sans-serif;font-size:13px">OFFICIAL CENSUS FORM<br><span style="color:#C9472B">DO NOT QUESTION</span></div>
+      <div class="sfx" style="top:8px;left:14px">TAK! TAK!</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:66%;top:34%;width:20%;color:#17324D;text-shadow:none;font-family:'Arial Black',Arial,sans-serif;font-size:13px">FESTIVAL FORM<br><span style="color:#C9472B">DO NOT ASK WHY</span></div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p2-pimm")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CLERK PIMM</span>By order of the census office: the OFFICIAL festival census form. Answer it. Do not question it.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CLERK PIMM</span>My form has four questions. It will show that nobody needs a churro stall. I do NOT like churros.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p2-theo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>It's a form made of questions, Mr. Pimm. Questioning it is the whole point.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>Really, Mr. Pimm? Then why do you smell like cinnamon? And can we read those questions?</div>
     </div>
     <div class="panel gn-panel">${ART("p2-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:72%"><span class="who">VEX</span>Distortion source confirmed: the form itself. Its questions cannot measure anything real. Crew — read the machine before it reads you.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:72%"><span class="who">VEX</span>Uh-oh. Some of these questions can't tell us what people want. Let's look closer.</div>
     </div>
   </div>`},
 
 /* ---- p3: Theo dissects the form ---- */
-{ ch:"Episode 1 · The Official Form", html:`
+{ ch:"Episode 1 · The Bad Form", html:`
   <div class="gn-comic">
-    <div class="caption loc">Under the notice board. Theo has been squinting for three whole minutes.</div>
+    <div class="caption loc">Theo reads the form. Then he reads it again. Something is wrong.</div>
     <div class="panel gn-panel panel3d">${ART("p3-form")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:16%;color:#17324D;text-shadow:none;font-family:'Arial Black',Arial,sans-serif">CENSUS FORM</div>
-      <div class="gn-sign" data-gn-skip style="left:50%;top:84%;color:#C9472B;text-shadow:none;font-family:Arial,sans-serif;font-size:13px">PROPERTY OF C. PIMM</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:16%;color:#17324D;text-shadow:none;font-family:'Arial Black',Arial,sans-serif">FESTIVAL FORM</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:84%;color:#C9472B;text-shadow:none;font-family:Arial,sans-serif;font-size:13px">MADE BY C. PIMM</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p3-theo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>Half of these questions could be answered by a plaque. "What time does the parade start?" — ask a hundred visitors, you get ONE answer. That's a fact lookup.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>"What time does the parade start?" Ask 100 people. The right answer is always the same. It tells us nothing about them!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p3-maya")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MAYA</span>But "How many napkins does each visitor grab?" — everybody's different. THAT one would actually measure something.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MAYA</span>Now try "How many napkins do you take?" I take one. Dev takes eleven! Everyone is different.</div>
     </div>
     <div class="panel gn-panel">${ART("p3-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:72%"><span class="who">VEX</span>Definition loaded: a <b>statistical question</b> expects answers that VARY — different people, different answers. A one-answer question is just a fact wearing a question mark.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:72%"><span class="who">VEX</span>Maya asked a <b>statistical question</b>. That is a question with answers that vary. <b>Vary</b> means they are not all the same.</div>
     </div>
-    <div class="caption">A <b>statistical question</b> anticipates variety: "How many napkins does each visitor grab?" has many answers. "What time does the parade start?" has exactly one.</div>
+    <div class="caption">Statistical: "How many napkins does each visitor take?" The answers vary.</div>
+    <div class="caption">Not statistical: "What time does the parade start?" There is only one right answer.</div>
   </div>`},
 
 /* ---- p4: GATE 1 ---- */
 { ch:"Episode 1 · Reader Gate", gate:"g1", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p4-theo")}
-      <div class="balloon" style="top:8px;left:24%;max-width:56%;--tx:10px"><span class="who">THEO</span>Reader — you're our fifth crew member. Sort Pimm's form: which questions can actually measure this festival?</div>
+      <div class="balloon" style="top:8px;left:24%;max-width:56%;--tx:10px"><span class="who">THEO</span>Your turn, reader! Which of Pimm's questions can tell us about the people here?</div>
     </div>
   </div>`},
 
@@ -443,27 +446,28 @@ const PAGES = [
 { ch:"Episode 1 · Counting What Varies", html:`
   <div class="kicker">Meanwhile</div><h2 class="splashtitle">COUNTING WHAT <em>VARIES</em></h2>
   <div class="gn-comic">
-    <div class="caption loc">Harbor Row, mid-morning. Lines everywhere. Dev has a stopwatch and a mission.</div>
+    <div class="caption loc">The crew picks one good question. How many minutes does each person wait in Rosa's line?</div>
     <div class="panel gn-panel panel3d">${ART("p5-harbor")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:14%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px"><b style="color:#3D74A8">DEV'S WAIT-TIME LOG</b><br>18 visitors timed, all stalls</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:14%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px"><b style="color:#3D74A8">DEV'S LIST</b><br>18 people timed</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-dev")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">DEV</span>Side quest complete: I timed how long eighteen visitors waited in line. Eighteen data points. Raw loot.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">DEV</span>I timed 18 people! A long wait means they REALLY want churros. A man in a gray suit waited 28 minutes!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-zara")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ZARA</span>Raw numbers are mush. I could <i>build</i> that — stack them into bars. A <b>histogram</b>.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ZARA</span>That's a lot of numbers! Let's put them in groups and stack them like blocks. We can build a <b>histogram</b>!</div>
     </div>
     <div class="panel gn-panel">${ART("p5-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:66%"><span class="who">VEX</span>Histogram schema: sort data into equal <b>intervals</b> (bins). Each bar's height = the <b>frequency</b> — how many values land in that bin. Bars touch. No gaps.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:66%"><span class="who">VEX</span>Oops, my bars have spaces! In a histogram, the bars touch. Each bar covers an <b>interval</b>, like 0 to 9.</div>
     </div>
-    <div class="caption">A <b>histogram</b> shows how often data falls in each interval. Height = frequency, and the bars share edges because the intervals do.</div>
+    <div class="caption">An interval is a group of numbers. The height of a bar is the <b>frequency</b>. Frequency means how many numbers are in that interval.</div>
+    <div class="caption">Zara tries a small one with 2, 5, 7, and 8. The 0–4 bar has a height of 1. The 5–9 bar has a height of 3.</div>
   </div>`},
 
 /* ---- p6: GATE 2 ---- */
 { ch:"Episode 1 · Reader Gate", gate:"g2", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p6-zara")}
-      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">ZARA</span>Bar heights, reader — stack the eighteen waits into something Pimm can't argue with!</div>
+      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">ZARA</span>Build it with me, reader! Show Pimm how long people wait for a churro!</div>
     </div>
   </div>`},
 
@@ -472,112 +476,111 @@ const PAGES = [
   <div class="kicker">The Notice Board</div><h2 class="splashtitle">WHAT THE BARS <em>SAY</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p7-chart")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:16%;color:#17324D;text-shadow:none;font-family:'Arial Black',Arial,sans-serif;font-size:13px">STALL WAITS — REAL DATA</div>
-      <div class="gn-sign" data-gn-skip style="left:38%;top:82%;color:#17324D;text-shadow:none;font-size:13px">0–9</div>
-      <div class="gn-sign" data-gn-skip style="left:50%;top:82%;color:#17324D;text-shadow:none;font-size:13px">10–19</div>
-      <div class="gn-sign" data-gn-skip style="left:62%;top:82%;color:#17324D;text-shadow:none;font-size:13px">20–29</div>
+      <!-- the drawn poster has four loose bars, so the real 3, 8, 7 histogram covers it -->
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:50.6%;top:43%;width:41%"><svg viewBox="0 0 320 306" style="display:block;width:15em;max-width:100%;margin:0 auto;background:#FFFDF4" role="img" aria-label="Histogram of minutes people waited. 0 to 9: 3 people. 10 to 19: 8 people. 20 to 29: 7 people."><text x="160" y="28" text-anchor="middle" font-size="24" font-weight="700" fill="#17324D">MINUTES IN LINE</text><rect x="62" y="189" width="80" height="75" fill="#3D74A8" stroke="#17324D" stroke-width="3"/><text x="102" y="181" text-anchor="middle" font-size="24" font-weight="700" fill="#17324D">3</text><text x="102" y="292" text-anchor="middle" font-size="24" font-weight="700" fill="#17324D">0–9</text><rect x="142" y="64" width="80" height="200" fill="#F2C15B" stroke="#17324D" stroke-width="3"/><text x="182" y="56" text-anchor="middle" font-size="24" font-weight="700" fill="#17324D">8</text><text x="182" y="292" text-anchor="middle" font-size="24" font-weight="700" fill="#17324D">10–19</text><rect x="222" y="89" width="80" height="175" fill="#E2674A" stroke="#17324D" stroke-width="3"/><text x="262" y="81" text-anchor="middle" font-size="24" font-weight="700" fill="#17324D">7</text><text x="262" y="292" text-anchor="middle" font-size="24" font-weight="700" fill="#17324D">20–29</text><path d="M50 40V264H314" fill="none" stroke="#17324D" stroke-width="4"/></svg></div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p7-rosa")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROSA</span>My churro line is in there somewhere. Look at it — the festival finally has a shape.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">ROSA</span>Look at those bars! So many people waited for my churros. Some waited 20 minutes or more!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p7-pimm")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CLERK PIMM</span>Pretty bars, children. But where is the TYPICAL wait? Your chart doesn't even list the numbers anymore!</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CLERK PIMM</span>Nice bars. But they do not show each number. Bring me the list. No list, no stall!</div>
     </div>
     <div class="panel gn-panel">${ART("p7-theo")}
-      <div class="balloon" style="top:10px;right:8px;max-width:62%;--tx:10px"><span class="who">THEO</span>It doesn't have to list them. The bars remember <b>how many</b> — and how many is enough.</div>
+      <div class="balloon" style="top:10px;right:8px;max-width:62%;--tx:10px"><span class="who">THEO</span>The bars still show <b>how many</b> people are in each interval. But fine. Dev has the list. Right, Dev?</div>
     </div>
   </div>`},
 
 /* ---- p8: the machine fights back / cumulative counting ---- */
-{ ch:"Episode 1 · The Machine Fights Back", html:`
+{ ch:"Episode 1 · The Lost List", html:`
   <div class="gn-comic">
-    <div class="caption loc">Pimm produces a rule book. The crew produces better reasoning.</div>
+    <div class="caption loc">Oh no! The list is gone. Rosa wrapped a churro in it by mistake. Then she sold the churro!</div>
     <div class="panel gn-panel panel3d">${ART("p8-demo")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:36%;width:42%;font-size:13px">VEX · DEMO BOARD<br><span style="color:#F2C15B">bins: 2 · 5 · 3</span><br>10 readings, in order<br>bin 1: #1–2 · bin 2: #3–7</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:36%;width:42%;font-size:13px"><span style="color:#F2C15B">bars: 2 · 5 · 3</span><br>bar 1: 1st to 2nd<br>bar 2: 3rd to 7th<br>bar 3: 8th to 10th</div>
     </div>
     <div class="panel gn-panel">${ART("p8-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:66%"><span class="who">VEX</span>Observation: ordered readings stack bin by bin. On this demo board — bins of 2, 5 and 3 — the 5th reading? Bin one holds #1–2; bin two holds #3–7. The 5th lives in bin two.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:66%"><span class="who">VEX</span>No list? No problem! The bars go in order. Bar 1 has 2 numbers. They are the 1st and the 2nd.</div>
     </div>
     <div class="panel gn-panel">${ART("p8-dev")}
-      <div class="balloon gn-side" style="top:8px;left:6px;max-width:66%"><span class="who">DEV</span>It's a minimap. You don't see every enemy — you see where they cluster. Count up the bars and you can point at ANY position.</div>
+      <div class="balloon gn-side" style="top:8px;left:6px;max-width:66%"><span class="who">DEV</span>Bar 2 has 5 more. They are the 3rd to the 7th. It's like people in a line! Sorry about the list.</div>
     </div>
-    <div class="caption">Bar heights add up <b>in order</b>: the first bar holds the smallest readings, the next bar continues the count. Adding frequencies left to right locates any position in the data — even when the raw list is gone.</div>
+    <div class="caption">Where is the 5th number? Bar 1 ends at the 2nd. 2 + 5 = 7, so bar 2 ends at the 7th.</div>
+    <div class="caption">The 5th comes after the 2nd and before the 7th. So it is in bar 2.</div>
   </div>`},
 
 /* ---- p9: boss setup ---- */
-{ ch:"Episode 1 · Showdown at the Board", html:`
+{ ch:"Episode 1 · The Last Test", html:`
   <div class="gn-comic">
-    <div class="caption loc">High noon at the notice board. A crowd. A clerk. A challenge.</div>
+    <div class="caption loc">Everyone comes to watch. Pimm gives the crew one last test.</div>
     <div class="panel gn-panel panel3d">${ART("p9-showdown")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:36%;width:32%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px"><b style="color:#C9472B">PIMM'S CHALLENGE</b><br>18 waits. Bins 3 · 8 · 7.<br>Find the middle pair —<br>the 9th and 10th waits.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:36%;width:32%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px"><b style="color:#C9472B">PIMM'S TEST</b><br>18 people. Bars: 3 · 8 · 7<br>Find the 9th and 10th!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p9-pimm")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CLERK PIMM</span>Eighteen waits, and your precious raw list is gone. Find me the middle of the line — the 9th and 10th waits — from BARS alone. You can't.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">CLERK PIMM</span>Put the 18 waits in order. Where are the two in the middle? You have no list. You can't do it!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p9-maya")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MAYA</span>Reader — read the histogram. Call it.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">MAYA</span>Yes, we can! Reader, count the bars in order. If we get this wrong, Rosa's stall closes.</div>
     </div>
-    <div class="caption">Boss Gate: the bins hold 3, then 8, then 7 of the 18 waits. Stack the counts in order and the histogram will point at the middle itself.</div>
+    <div class="caption">Boss Gate: The bars hold 3, 8, and 7 people. Find the middle. Then count the people who waited a long time.</div>
   </div>`},
 
 /* ---- p10: BOSS GATE ---- */
 { ch:"Boss Gate · Read the Machine", gate:"boss", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p10-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:66%"><span class="who">VEX</span>BOSS GATE. Two locks. One smug clerk. (No pressure. Some pressure.)</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:66%"><span class="who">VEX</span>BOSS GATE! It has two locks. Open both and save the churros. I mean, the stall!</div>
     </div>
   </div>`},
 
 /* ---- p11: victory + teaser ---- */
-{ ch:"Episode 1 · Form, Revised", html:`
+{ ch:"Episode 1 · The Man in the Gray Suit", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p11-revised")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:9%;width:84%;color:#F2C15B;text-shadow:none;font-family:'Arial Black',Arial,sans-serif;font-size:13px">NEW CENSUS FORM — QUESTIONS THAT VARY</div>
-      <div class="sfx" style="top:22%;left:18px">RE-PRINT!</div>
-      <div class="balloon tail-r" style="bottom:12px;right:10px;max-width:46%"><span class="who">CLERK PIMM</span>The office will… revise the form. With questions that, ahem, vary. Churro, anyone? My treat.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:9%;width:84%;color:#F2C15B;text-shadow:none;font-family:'Arial Black',Arial,sans-serif;font-size:13px">ROSA'S STALL CAN STAY!</div>
+      <div class="sfx" style="top:22%;left:18px">HOORAY!</div>
+      <div class="balloon tail-r" style="bottom:12px;right:10px;max-width:46%"><span class="who">CLERK PIMM</span>Fine. The stall can stay... for now. This churro? It is, um, for a friend.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-theo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>One poster down. But a good question only STARTS the data. Somebody still has to find its middle.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>Gray suit. Cinnamon smell. And Dev's list is in your pocket! Mr. Pimm, YOU waited 28 minutes for a churro!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-logbook")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:50%;width:60%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px"><b style="color:#C9472B">ROSA'S LOGBOOK</b><br>five days of visitors,<br>counted by hand…</div>
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VEX</span>New distortion humming. It lives in the exact middle. To be continued…</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:50%;width:60%;color:#17324D;text-shadow:none;font-family:Arial,sans-serif;font-size:13px"><b style="color:#C9472B">ROSA'S NOTEBOOK</b><br>visitors each day</div>
+      <div class="caption loc">But Pimm is not done. That night, he finds Rosa's notebook. He looks for her slowest day.</div>
     </div>
   </div>
-  <div class="caption" style="text-align:center"><b>NEXT: EPISODE 2 — THE MIDDLE OF EVERYTHING</b></div>`},
+  <div class="caption" style="text-align:center"><b>NEXT: EPISODE 2: THE MIDDLE OF EVERYTHING</b></div>`},
 
 /* ---- p12: journal mini-recap + certificate ---- */
 { ch:"End Matter · Journal &amp; Certificate", html:`
   <h2 class="splashtitle" style="font-size:1.25rem">ADA VEX'S <em>JOURNAL</em></h2>
-  <div class="journal"><h4>Episode 1 · What the festival taught us</h4>
-    <div class="jrow"><b>Statistical question.</b><span>Expects answers that vary person to person — that's what makes it measurable. A one-answer question is a fact lookup.</span></div>
-    <div class="jrow"><b>Histogram.</b><span>Equal intervals (bins); bar height = frequency, how many values land inside; bars touch because the intervals do.</span></div>
-    <div class="jrow"><b>Reading the bars.</b><span>Frequencies add up in order, so stacking bar counts left to right locates any position — even the middle pair — without the raw list.</span></div>
+  <div class="journal"><h4>Lessons 2-1 · 2-2: what we learned</h4>
+    <div class="jrow"><b>Statistical question.</b><span>A question with answers that vary. "How many napkins does each visitor take?" is statistical.</span></div>
+    <div class="jrow"><b>Histogram.</b><span>Each bar covers one interval. All the intervals are the same size. The height is the frequency. The bars touch.</span></div>
+    <div class="jrow"><b>Reading the bars.</b><span>Add the bar heights from left to right. Then you can find the 1st, the 5th, or the middle number. You do not need the list.</span></div>
   </div>
-  <div class="caption">"A machine that asks nothing real can measure nothing real. Fix the question first." — A.V.</div>
+  <div class="caption">"Ask a good question first. Then start to count." — A.V.</div>
   <div id="certificate">
     <div class="kicker">Axiom City · EduWonderLab</div>
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 2 · Episode 1: The Question Machine</b> and proved mastery over statistical questions and histograms.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 2 · Episode 1: The Question Machine</b> and can use statistical questions and histograms.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
-  <div class="caption" style="text-align:center">Thank you for reading with the crew. Episode 2 is waiting in the middle of everything.</div>`}
+  <div class="caption" style="text-align:center">Next is Episode 2: The Middle of Everything. Pimm has a new trick!</div>`}
 ];
 
 /* ================= GATES ================= */
 function mkfeed(el,msg,ok){el.textContent=msg;el.className="gatefeedback "+(ok?"good":"bad");}
 const GATES = {
 g1:{ title:"Gate 1 · Sort the Form", icon:"#sig-quest",
-  prompt:`Four questions from Pimm's official form. Tag each one: <b>STATISTICAL</b> (answers vary) or <b>ONE ANSWER</b> (a single fact).`,
-  hints:[ "Conceptual: a statistical question anticipates VARIETY — ask it to 100 visitors and you'd collect many different answers. A fact question lands on the same answer no matter who you ask.",
-          "Procedural: test each line — 'Would two different visitors give two different answers?' What each visitor buys or how long each one waits changes person to person. A founding year and a count of entrances never change with who you ask." ],
-  worked:{ steps:[ "A different poster asks: 'How many seeds are in each festival pumpkin?' Seed counts change pumpkin to pumpkin → statistical.",
-    "'How many letters are in the word FESTIVAL?' One fixed count, no matter who counts → NOT statistical.",
-    "The test is variability — not whether the answer is a number. Both answers are numbers; only one varies." ],
-    q:"A form has 5 questions; 2 of them have answers that vary. How many are statistical?", a:"2" },
+  prompt:`Here are four questions from Pimm's form. Pick <b>STATISTICAL</b> if the answers vary. Pick <b>ONE ANSWER</b> if there is only one right answer.`,
+  hints:[ "Think: Ask 100 visitors the same question. Are their true answers different, or all the same?",
+          "Try: Think of two visitors. Could both be right with two different answers? If yes, the question is statistical." ],
+  worked:{ steps:[ "A new form asks: How many seeds are in each pumpkin? Some pumpkins have more. Some have fewer. The answers vary, so it is statistical.",
+    "It also asks: How many letters are in the word FESTIVAL? The answer is 8 for everyone. So it is not statistical.",
+    "Both answers are numbers. That does not matter. Just ask: Do the answers vary?" ],
+    q:"Which question is statistical? Type 1 or 2. (1) How many pets does each student have? (2) How many days are in a week?", a:"1" },
   render(body,api){
     const QS=[["How many churros does each visitor buy?","stat"],
               ["What year did the festival start?","one"],
@@ -585,28 +588,28 @@ g1:{ title:"Gate 1 · Sort the Form", icon:"#sig-quest",
               ["How many gates does the festival have?","one"]];
     body.innerHTML=QS.map((q,i)=>`<div style="border:2px solid var(--navy);border-radius:8px;padding:8px 10px;background:#fff">
       <div style="font:700 .88rem 'Segoe UI';margin-bottom:6px">${i+1}. ${q[0]}</div>
-      <div class="choicebtns" role="group" aria-label="Tag question ${i+1}">
-        <button class="choicebtn" data-q="${i}" data-v="stat" aria-pressed="false">📊 Statistical — varies</button>
-        <button class="choicebtn" data-q="${i}" data-v="one" aria-pressed="false">📌 One answer — a fact</button>
+      <div class="choicebtns" role="group" aria-label="Question ${i+1}">
+        <button class="choicebtn" data-q="${i}" data-v="stat" aria-pressed="false">📊 Statistical: answers vary</button>
+        <button class="choicebtn" data-q="${i}" data-v="one" aria-pressed="false">📌 One answer</button>
       </div></div>`).join("");
     const picks=[null,null,null,null];
     body.querySelectorAll(".choicebtn").forEach(b=>b.addEventListener("click",()=>{
       body.querySelectorAll(`.choicebtn[data-q="${b.dataset.q}"]`).forEach(x=>x.setAttribute("aria-pressed","false"));
       b.setAttribute("aria-pressed","true");picks[+b.dataset.q]=b.dataset.v;api.sound("blip");}));
     api.onCheck(()=>{
-      if(picks.some(p=>p===null))return api.fail("Tag all four questions first — every line on the form.");
+      if(picks.some(p=>p===null))return api.fail("Pick an answer for all four questions first.");
       const wrong=QS.reduce((n,q,i)=>n+(picks[i]!==q[1]?1:0),0);
-      if(wrong===0)api.pass("Sorted! Churros bought and minutes waited vary visitor to visitor — those can measure the festival. The founding year and the gate count are single facts. Pimm's machine asked half its questions to a plaque.");
-      else api.fail(wrong+" tag"+(wrong>1?"s look":" looks")+" off. Ask each question to two imaginary visitors — do you hear two different answers?");});
+      if(wrong===0)api.pass("Yes! Questions 1 and 3 have answers that vary. Questions 2 and 4 have one answer each. Half of Pimm's form tells us nothing about people! The crew will use question 3.");
+      else api.fail(wrong+" answer"+(wrong>1?"s are":" is")+" not right. Think of two visitors. Could both be right with two different answers?");});
   }},
 g2:{ title:"Gate 2 · Stack the Waits", icon:"#sig-hist",
-  prompt:`Dev's log — minutes each of 18 visitors waited in line:<br><b>4 · 12 · 25 · 17 · 8 · 21 · 14 · 27 · 11 · 6 · 19 · 23 · 15 · 28 · 13 · 22 · 10 · 20</b><br>Count how many waits land in each bin, then set the three bar heights.`,
-  hints:[ "Conceptual: each bar's height is a FREQUENCY — how many of the 18 waits fall inside that interval. Every wait lands in exactly one bin.",
-          "Procedural: go wait by wait and tick a bin: 4→(0–9), 12→(10–19), 25→(20–29)… Your three counts must add up to 18." ],
-  worked:{ steps:[ "Different log — minutes at the face-paint booth: 3, 11, 7, 14, 2, 9, 12, 6. Bins: 0–4, 5–9, 10–14.",
-    "Tick each value: 0–4 gets 3, 2 → height 2. 5–9 gets 7, 9, 6 → height 3. 10–14 gets 11, 14, 12 → height 3.",
-    "Check the total: 2 + 3 + 3 = 8 values. All data accounted for, no gaps between bars." ],
-    q:"In that worked log, how tall is the 5–9 bar?", a:"3" },
+  prompt:`Here is how many minutes each of the 18 people waited:<br><b>4 · 12 · 25 · 17 · 8 · 21 · 14 · 27 · 11 · 6 · 19 · 23 · 15 · 28 · 13 · 22 · 10 · 20</b><br>Count the waits in each interval. Then type the three bar heights.`,
+  hints:[ "Think: The height of a bar is the frequency. How many of the 18 waits are in that interval? Each wait goes in only one bar.",
+          "Try: Take one wait at a time. 4 goes in 0–9. 12 goes in 10–19. 25 goes in 20–29. Keep going. Your three heights must add up to 18." ],
+  worked:{ steps:[ "Here are the minutes people waited for face paint: 3, 11, 7, 14, 2, 9, 12, 6. The intervals are 0–4, 5–9, and 10–14.",
+    "0–4 has 3 and 2. The height is 2. 5–9 has 7, 9, and 6. The height is 3. 10–14 has 11, 14, and 12. The height is 3.",
+    "Check: 2 + 3 + 3 = 8. There are 8 numbers in the list, so we counted them all." ],
+    q:"The numbers are 1, 6, 8, 3, 7, 9, 5. How tall is the 5–9 bar?", a:"5" },
   render(body,api){
     body.innerHTML=`<svg viewBox="0 0 320 175" style="width:100%;max-width:400px;border:3px solid var(--navy);border-radius:8px;background:#fff" aria-hidden="true">
       <line x1="42" y1="140" x2="300" y2="140" stroke="#17324D" stroke-width="3"/>
@@ -620,9 +623,9 @@ g2:{ title:"Gate 2 · Stack the Waits", icon:"#sig-hist",
       <text x="236" y="156" text-anchor="middle" font-size="11" font-family="Arial" font-weight="700" fill="#17324D">20–29</text>
       <text x="170" y="171" text-anchor="middle" font-size="10" font-family="Arial" fill="#5a4a22">minutes waited in line</text></svg>
       <div style="display:flex;gap:14px;flex-wrap:wrap">
-        <label style="font:700 .85rem 'Segoe UI'">0–9 min: <input class="numin" id="h1" style="width:72px" inputmode="numeric" aria-label="bar height for bin 0 to 9 minutes"></label>
-        <label style="font:700 .85rem 'Segoe UI'">10–19 min: <input class="numin" id="h2" style="width:72px" inputmode="numeric" aria-label="bar height for bin 10 to 19 minutes"></label>
-        <label style="font:700 .85rem 'Segoe UI'">20–29 min: <input class="numin" id="h3" style="width:72px" inputmode="numeric" aria-label="bar height for bin 20 to 29 minutes"></label></div>`;
+        <label style="font:700 .85rem 'Segoe UI'">0–9 min: <input class="numin" id="h1" style="width:72px" inputmode="numeric" aria-label="bar height for 0 to 9 minutes"></label>
+        <label style="font:700 .85rem 'Segoe UI'">10–19 min: <input class="numin" id="h2" style="width:72px" inputmode="numeric" aria-label="bar height for 10 to 19 minutes"></label>
+        <label style="font:700 .85rem 'Segoe UI'">20–29 min: <input class="numin" id="h3" style="width:72px" inputmode="numeric" aria-label="bar height for 20 to 29 minutes"></label></div>`;
     const upd=()=>{[1,2,3].forEach(i=>{const v=Math.max(0,Math.min(9,parseFloat(body.querySelector("#h"+i).value)||0));
       const r=body.querySelector("#bar"+i);r.setAttribute("height",v*14);r.setAttribute("y",140-v*14);});};
     [1,2,3].forEach(i=>body.querySelector("#h"+i).addEventListener("input",()=>{upd();api.sound("blip");}));
@@ -631,38 +634,38 @@ g2:{ title:"Gate 2 · Stack the Waits", icon:"#sig-hist",
       body.querySelector("#h1").className="numin "+(ok1?"ok":"no");
       body.querySelector("#h2").className="numin "+(ok2?"ok":"no");
       body.querySelector("#h3").className="numin "+(ok3?"ok":"no");
-      if(ok1&&ok2&&ok3)api.pass("All 18 waits stacked — and the festival's wait times finally have a shape Pimm can't argue with.");
-      else api.fail((v("#h1")||0)+(v("#h2")||0)+(v("#h3")||0)===18?"Right total, wrong bins — re-check the borderline waits like 8, 10 and 20.":"Tick off each of the 18 waits into a bin — the three heights must total 18.");});
+      if(ok1&&ok2&&ok3)api.pass("Yes! 3 + 8 + 7 = 18. Only 3 people waited less than 10 minutes. Rosa puts your histogram up for everyone to see!");
+      else api.fail((v("#h1")||0)+(v("#h2")||0)+(v("#h3")||0)===18?"Your heights add up to 18. Good! But some waits are in the wrong bar. Check 8, 10, and 20.":"Your heights do not add up to 18. Cross out each wait after you count it. Then add again.");});
   }},
 boss:{ title:"BOSS GATE · Read the Machine", icon:"#sig-boss",
-  prompt:`Pimm's challenge. Your histogram of 18 waits: <b>0–9 min: 3</b> waits · <b>10–19 min: 8</b> · <b>20–29 min: 7</b>. The raw list is gone. Two locks:`,
-  hints:[ "Conceptual: a histogram remembers HOW MANY waits sit in each interval, in order — shortest bin first. Adding the bar counts left to right tells you which interval holds any position: 1st, 9th, 18th.",
-          "Procedural: Lock 1: the first bar holds waits #1–3. Add the next bar's height to see which positions IT covers, then check where the 9th and 10th land. Lock 2: add the heights of every bar at 10 minutes or above." ],
-  worked:{ steps:[ "Different board: 10 readings in bins of 2, 5 and 3. Where is the middle pair — the 5th and 6th readings?",
-    "Count up in order: bin one holds readings #1–2. Bin two holds readings #3–7 — so the 5th AND 6th both land in bin two.",
-    "Count for 'bin two or higher': 5 + 3 = 8 readings. The bars never forget how many." ],
-    q:"On that board (bins 2, 5, 3), how many readings sit in the LAST bin alone?", a:"3" },
+  prompt:`Your histogram shows 18 waits. <b>0–9 min: 3</b> · <b>10–19 min: 8</b> · <b>20–29 min: 7</b>. The list is gone. Open two locks to save the stall.`,
+  hints:[ "Think: The bars go in order from short waits to long waits. Where does the first bar end? Where does the second bar end?",
+          "Try: For Lock 1, the first bar holds the 1st to the 3rd wait. Add the next height to see where the second bar ends. For Lock 2, add the heights of all the bars that start at 10 or more." ],
+  worked:{ steps:[ "A small histogram has 10 numbers. The bars are 2, 5, and 3. Where are the 5th and 6th numbers?",
+    "Bar 1 holds the 1st and 2nd. 2 + 5 = 7, so bar 2 holds the 3rd to the 7th. The 5th and 6th are both in bar 2.",
+    "How many numbers are in bar 2 and bar 3 together? 5 + 3 = 8 numbers." ],
+    q:"The bars are 4, 6, and 2. How many numbers are in bar 1 and bar 2 together?", a:"10" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Line the 18 waits up shortest to longest. Which bin holds the <b>9th and 10th</b> waits — the middle of the data?</div>
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Put the 18 waits in order, from shortest to longest. The <b>9th and 10th</b> waits are in the middle. Which interval are they in?</div>
         <div class="choicebtns">
         <button class="choicebtn" data-v="a" aria-pressed="false">0–9 min</button>
         <button class="choicebtn" data-v="b" aria-pressed="false">10–19 min</button>
         <button class="choicebtn" data-v="c" aria-pressed="false">20–29 min</button>
-        <button class="choicebtn" data-v="d" aria-pressed="false">Can't tell from a histogram</button></div></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">How many waits are 10 minutes or more?</span><input class="numin" id="b2" inputmode="numeric" aria-label="number of waits ten minutes or more"> <span style="font:600 .88rem 'Segoe UI'">waits</span></div></div>`;
+        <button class="choicebtn" data-v="d" aria-pressed="false">A histogram can't show this</button></div></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">How many people waited 10 minutes or more?</span><input class="numin" id="b2" inputmode="numeric" aria-label="number of people who waited ten minutes or more"> <span style="font:600 .88rem 'Segoe UI'">people</span></div></div>`;
     let pick=null;
     body.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{body.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");pick=b.dataset.v;api.sound("blip");}));
     api.onCheck(()=>{
-      if(pick===null)return api.fail("Pick a bin for Lock 1 first — Pimm is tapping his pen.");
-      if(pick==="a")return api.fail("Lock 1 holds. The first bar holds only 3 waits — positions #1, #2 and #3. Can the 9th wait fit in there?");
-      if(pick==="c")return api.fail("Lock 1 holds. Count up in order: how many waits come BEFORE the 20–29 bar even starts?");
-      if(pick==="d")return api.fail("Lock 1 holds. A histogram hides the exact values, but it still COUNTS in order. The first bar covers positions #1–3 — where does the count go next?");
+      if(pick===null)return api.fail("Pick an answer for Lock 1 first. Pimm is waiting!");
+      if(pick==="a")return api.fail("Lock 1 is still shut. The first bar has only 3 waits: the 1st, 2nd, and 3rd. Can the 9th be in there?");
+      if(pick==="c")return api.fail("Lock 1 is still shut. You picked the last bar. How many waits come before it? Add the first two bars.");
+      if(pick==="d")return api.fail("Lock 1 is still shut. The bars don't show each number, but they are in order. The first bar ends at the 3rd wait. Where does the next bar end?");
       const v=parseFloat(body.querySelector("#b2").value);
       const ok2=v===15;
       body.querySelector("#b2").className="numin "+(ok2?"ok":"no");
-      if(!ok2)return api.fail("Lock 2 holds. Two bars cover 'ten minutes or more' — add their heights.");
-      api.pass("ALL LOCKS OPEN. Positions #4–11 fill the 10–19 bin, so the middle pair — 9th and 10th — both live there. And 8 + 7 = 15 waits run ten minutes or more. The Question Machine is out of order!");});
+      if(!ok2)return api.fail("Lock 2 is still shut. Which bars show 10 minutes or more? Add the heights of those bars.");
+      api.pass("ALL LOCKS OPEN! 3 + 8 = 11, so bar 2 holds the 4th to the 11th. The 9th and 10th waited 10–19 minutes. And 8 + 7 = 15 people waited 10 minutes or more. People really want churros!");});
   }}
 };
 
@@ -670,13 +673,13 @@ boss:{ title:"BOSS GATE · Read the Machine", icon:"#sig-boss",
 const TEACHER = {
   suggested:"A single-class-period episode: use after lessons 2-1 (statistical questions) and 2-2 (histograms). Gate 1 reinforces 2-1; Gate 2 builds a histogram from raw data; the Boss Gate reads the finished histogram (cumulative frequency reasoning that previews median work in lesson 2-3 / Episode 2). Whole-class on projector, pairs on devices, or independent practice. Progress saves on the device.",
   standards:[
-    ["6.DS.A.1","Recognize a statistical question as one that anticipates variability","Episode story + Gate 1 (sort the census form's questions)"],
+    ["6.DS.A.1","Recognize a statistical question as one that anticipates variability","Episode story + Gate 1 (sort the questions on Pimm's form)"],
     ["6.DS.B.5","Display numerical data in plots, including histograms","Gate 2 (build the wait-time histogram) + Boss Gate (read it)"]
   ],
   answers:[
     ["Gate 1","Statistical: 'How many churros does each visitor buy?' and 'How long do visitors wait in line at each stall?' — answers vary visitor to visitor. One-answer facts: the year the festival started; the number of festival gates. Misconception trapped: 'it has numbers, so it's statistical.'"],
-    ["Gate 2","Bar heights 3, 8, 7 — the 18 wait times binned 0–9 / 10–19 / 20–29 minutes (3 + 8 + 7 = 18). Feedback distinguishes wrong-bin errors (right total) from wrong-total errors."],
-    ["Boss","Lock 1: cumulative counts 3, then 3 + 8 = 11 — positions 4–11 fall in the 10–19 min bin, so the 9th and 10th waits (the middle pair of 18) are both in 10–19 min. Lock 2: 8 + 7 = 15 waits are 10 minutes or more. Distractors trap edge-bin guesses and the 'histograms can't tell' misconception."]
+    ["Gate 2","Bar heights 3, 8, 7 — the 18 wait times sorted into 0–9 / 10–19 / 20–29 minutes (3 + 8 + 7 = 18). Feedback distinguishes wrong-interval errors (right total) from wrong-total errors."],
+    ["Boss","Lock 1: cumulative counts 3, then 3 + 8 = 11 — positions 4–11 fall in the 10–19 min interval, so the 9th and 10th waits (the middle pair of 18) are both in 10–19 min. Lock 2: 8 + 7 = 15 people waited 10 minutes or more. Distractors trap guesses in the first or last bar and the 'histograms can't tell' misconception."]
   ]
 };
 /* ================================================================
@@ -759,19 +762,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 
@@ -1153,7 +1193,7 @@ buildBadges();syncToggles();buildProgress();
 <!-- nt-gn-teacher-gate:end -->
 <!-- gn-layer:begin (shared layer: vocabulary pop-ups, Easy read switch, formatting; vocabulary from named 2-1,2-2 — tools/inject-gn-layer.mjs) -->
 <script type="application/json" id="gn-vocab">[{"term":"Statistical Questions and Data","termEs":"Preguntas estadísticas y datos","definition":"A statistical question expects varied answers that can be collected as data.","definitionEs":"Una pregunta estadística espera respuestas variadas que se pueden recopilar como datos.","visual":"How many minutes do students in our class read each night?","role":"concept","img":"/assets/vocab-images/concept-statistical-questions-and-data.svg","lesson":"2-1"},{"term":"Statistical Question","termEs":"Pregunta estadística","definition":"A question answered with data that are expected to vary.","definitionEs":"Una pregunta que se responde con datos que se espera que varíen.","visual":"“How tall are the players on the team?” → answers vary: 60 in, 63 in, 58 in, 65 in","img":"/assets/vocab-images/data.svg","lesson":"2-1"},{"term":"Non-statistical Question","termEs":"Pregunta no estadística","definition":"A question that does not anticipate variability in the data used to answer it. It may ask for one fact or measurement.","definitionEs":"Una pregunta que no anticipa variabilidad en los datos usados para responderla. Puede pedir un solo dato o una medición.","visual":"“How tall am I?” → one answer: 60 in. Everyone who measures gets the same number.","img":"/assets/vocab-images/concept-non-statistical-question.svg","lesson":"2-1"},{"term":"Data","termEs":"Datos","definition":"Facts and numbers you collect, like answers to a survey.","definitionEs":"Datos y números que recoges, como respuestas a una encuesta.","visual":"Player heights: 60 in, 63 in, 58 in, 65 in — four different measurements","img":"/assets/vocab-images/data.svg","lesson":"2-1"},{"term":"Variability","termEs":"Variabilidad","definition":"How spread out the numbers are.","definitionEs":"Qué tan separados están los números.","visual":"Scores 10, 12, 11 are close together (low variability); scores 2, 15, 30 are far apart (high variability)","img":"/assets/vocab-images/spread.svg","lesson":"2-1"},{"term":"Survey","termEs":"Encuesta","definition":"Collecting facts by asking people questions.","definitionEs":"Recoger datos haciendo preguntas a las personas.","visual":"Asking 50 students 'What is your favorite sport?' and recording the answers","img":"/assets/vocab-images/data.svg","lesson":"2-1"},{"term":"Data distribution","termEs":"Distribución de datos","definition":"How the data looks: where it sits and how spread out it is.","definitionEs":"Cómo se ven los datos: dónde están y qué tan separados están.","visual":"A distribution is symmetric when its left and right sides have approximately matching shapes around the center.","img":"/assets/vocab-images/distribution.svg","lesson":"2-1"},{"term":"Dot plot","termEs":"Diagrama de puntos","definition":"A number line with one dot for each data value.","definitionEs":"Una recta numérica con un punto por cada valor de los datos.","visual":"One dot for each answer, stacked above its value on the line.","img":"/assets/vocab-images/data.svg","lesson":"2-1"},{"term":"Display Data with Histograms","termEs":"Representar datos con histogramas","definition":"Group numerical data into intervals and show each interval's frequency with a bar.","definitionEs":"Agrupar datos numéricos en intervalos y mostrar la frecuencia de cada intervalo con una barra.","visual":"Each touching bar shows how many values fall in one interval.","role":"concept","img":"/assets/vocab-images/concept-display-data-with-histograms.svg","lesson":"2-2"},{"term":"Histogram","termEs":"Histograma","definition":"A bar graph that groups data into equal ranges. The bars touch.","definitionEs":"Una gráfica de barras que agrupa datos en rangos iguales. Las barras se tocan.","visual":"Bars side by side: 0-9 pts (3 players), 10-19 pts (8 players), 20-29 pts (4 players)","img":"/assets/vocab-images/histogram.svg","lesson":"2-2"},{"term":"Frequency","termEs":"Frecuencia","definition":"How many times a value shows up.","definitionEs":"Cuántas veces aparece un valor.","visual":"If 5 players scored 10-19 points, the frequency for that interval is 5","img":"/assets/vocab-images/frequency.svg","lesson":"2-2"},{"term":"Interval","termEs":"Intervalo","definition":"A range of numbers used to group data.","definitionEs":"Un rango de números para agrupar datos.","visual":"0-9, 10-19, 20-29 are intervals of width 10 — each covers 10 values","img":"/assets/vocab-images/histogram.svg","lesson":"2-2"},{"term":"Distribution","termEs":"Distribución","definition":"How the data is spread out.","definitionEs":"Cómo están repartidos los datos.","visual":"Most data in the middle with fewer at the ends = bell-shaped; most on one side with a tail = skewed","img":"/assets/vocab-images/distribution.svg","lesson":"2-2"},{"term":"Frequency table","termEs":"Tabla de frecuencias","definition":"A table that lists each interval and how many values fall in it.","definitionEs":"Una tabla que muestra cada intervalo y cuántos valores caen en él.","visual":"10–19 . . . 3 means three values are between 10 and 19.","img":"/assets/vocab-images/frequency.svg","lesson":"2-2"},{"term":"Shape of the data","termEs":"Forma de los datos","definition":"The pattern the bars or dots make across the intervals.","definitionEs":"El patrón que forman las barras o los puntos a lo largo de los intervalos.","visual":"Tall in the middle and short on both sides is one shape.","img":"/assets/vocab-images/distribution.svg","lesson":"2-2"},{"term":"Peak","termEs":"Pico","definition":"The tallest bar or stack in a data display.","definitionEs":"La barra o pila más alta en una representación de datos.","visual":"The tallest bar of the histogram is the peak.","img":"/assets/vocab-images/mode.svg","lesson":"2-2"}]</script>
-<script type="application/json" id="gn-easy">{"v":1,"map":{"An Axiom City episode — Lessons 2-1 & 2-2 in one sitting, featuring three reader gates. Solve the math to move the story.":"An Axiom City episode. Lessons 2-1 &amp; 2-2 in one go. It has three reader gates. Solve the math to move the story.","Pattern distortion detected, crew. It is shaped like a clipboard.":"I see a glitch in the patterns, crew. It is shaped like a clipboard.","Previously: on a rained-out field day, four sixth graders cracked Ada Vex's sealed journal in the old Vexhall Observatory — and woke VEX, a fragment of her Pattern Engine. Now the city's patterns are their problem.":"Before: it was a rainy field day. Four sixth graders opened Ada Vex's shut book. It was in old Vexhall. They woke VEX, a part of her Pattern Engine. Now the city's patterns are their problem.","Founders Festival, day one. Morning. A fresh poster, still warm from the census office printer.":"It's day one of Founders Festival. It's morning. A new poster. It is still warm from the census printer.","By order of the census office: the OFFICIAL festival census form. Answer it. Do not question it.":"This form is OFFICIAL. It is from the census office. It is for the fair. Answer it. Do not question it.","It's a form made of questions, Mr. Pimm. Questioning it is the whole point.":"It's a form made of questions, Mr. Pimm. We are meant to question it.","Distortion source confirmed: the form itself. Its questions cannot measure anything real. Crew — read the machine before it reads you.":"I found where the glitch comes from: the form. Its questions can not measure real things. Crew, read the machine. Do it before it reads you.","Under the notice board. Theo has been squinting for three whole minutes.":"Under the board. Theo squints. It has been three whole minutes.","Half of these questions could be answered by a plaque. \"What time does the parade start?\" — ask a hundred visitors, you get ONE answer. That's a fact lookup.":"A sign could answer half of these questions. \"What time does the parade start?\" — Ask a hundred visitors. You get ONE answer. That is just a fact.","But \"How many napkins does each visitor grab?\" — everybody's different. THAT one would actually measure something.":"But \"How many napkins does each visitor grab?\" — Not all people grab the same. THAT one would measure a real thing.","Definition loaded: a statistical question expects answers that VARY — different people, different answers. A one-answer question is just a fact wearing a question mark.":"New word: a \u003cb>statistical question\u003c/b> expects answers that VARY. Each person may give a new answer. A one-answer question? It is just a fact with a question mark.","A statistical question anticipates variety: \"How many napkins does each visitor grab?\" has many answers. \"What time does the parade start?\" has exactly one.":"A \u003cb>statistical question\u003c/b> gets lots of answers. \"How many napkins does each visitor grab?\" — It has many answers. \"What time does the parade start?\" — It has just one.","Reader — you're our fifth crew member. Sort Pimm's form: which questions can actually measure this festival?":"Reader, you are crew member five. Sort Pimm's form. Which questions can measure this fair?","Four questions from Pimm's official form. Tag each one: STATISTICAL (answers vary) or ONE ANSWER (a single fact).":"Four questions from Pimm's form. Tag each one: \u003cb>STATISTICAL\u003c/b> (answers vary) or \u003cb>ONE ANSWER\u003c/b> (a single fact).","Conceptual: a statistical question anticipates VARIETY — ask it to 100 visitors and you'd collect many different answers. A fact question lands on the same answer no matter who you ask.":" Conceptual: a statistical question expects answers that VARY. Ask it to 100 visitors. You would get lots of answers. A fact question gets the same answer. It does not matter who you ask.","Procedural: test each line — 'Would two different visitors give two different answers?' What each visitor buys or how long each one waits changes person to person. A founding year and a count of entrances never change with who you ask.":" Procedural: test each line — 'Would two visitors give two different answers?' — What each visitor buys changes from person to person. So does how long each one waits. The year it began never changes. The count of gates never changes.","Harbor Row, mid-morning. Lines everywhere. Dev has a stopwatch and a mission.":"Harbor Row, mid-morning. Lines all over. Dev has a stopwatch and a job.","Side quest complete: I timed how long eighteen visitors waited in line. Eighteen data points. Raw loot.":"Side quest done: I timed eighteen visitors in line. Eighteen data points. Raw loot.","Raw numbers are mush. I could build that — stack them into bars. A histogram.":"Raw numbers are a mess. I could \u003ci>build\u003c/i> them into bars. A \u003cb>histogram\u003c/b>.","Histogram schema: sort data into equal intervals (bins). Each bar's height = the frequency — how many values land in that bin. Bars touch. No gaps.":"Histogram plan: sort data into equal \u003cb>intervals\u003c/b> (bins). Each bar's height = the \u003cb>frequency\u003c/b>. That is how many values land in that bin. Bars touch. No gaps.","A histogram shows how often data falls in each interval. Height = frequency, and the bars share edges because the intervals do.":"A \u003cb>histogram\u003c/b>: how often data falls in each interval. Height = frequency. The bars touch, since the intervals do.","Bar heights, reader — stack the eighteen waits into something Pimm can't argue with!":"Bar heights, reader. Stack the eighteen waits. Make bars Pimm can't argue with!","Dev's log — minutes each of 18 visitors waited in line: 4 · 12 · 25 · 17 · 8 · 21 · 14 · 27 · 11 · 6 · 19 · 23 · 15 · 28 · 13 · 22 · 10 · 20 Count how many waits land in each bin, then set the three bar heights.":"Dev's log: how many minutes each of 18 visitors waited in line:\u003cbr>\u003cb>4 · 12 · 25 · 17 · 8 · 21 · 14 · 27 · 11 · 6 · 19 · 23 · 15 · 28 · 13 · 22 · 10 · 20\u003c/b>\u003cbr>Count how many waits land in each bin. Then set the three bar heights.","Conceptual: each bar's height is a FREQUENCY — how many of the 18 waits fall inside that interval. Every wait lands in exactly one bin.":" Conceptual: each bar's height is a FREQUENCY. It counts the waits in that interval. There are 18 waits. Each wait lands in exactly one bin.","Procedural: go wait by wait and tick a bin: 4→(0–9), 12→(10–19), 25→(20–29)… Your three counts must add up to 18.":" Procedural: go wait by wait. Tick a bin: 4→(0–9), 12→(10–19), 25→(20–29)… Your three counts must add up to 18.","My churro line is in there somewhere. Look at it — the festival finally has a shape.":"My churro line is in there. Look at it. The fair has a shape at last.","Pretty bars, children. But where is the TYPICAL wait? Your chart doesn't even list the numbers anymore!":"Pretty bars, kids. But where is the TYPICAL wait? Your chart does not even list the numbers now!","It doesn't have to list them. The bars remember how many — and how many is enough.":"It does not need to list them. The bars keep \u003cb>how many\u003c/b>. And how many is enough.","Pimm produces a rule book. The crew produces better reasoning.":"Pimm brings out a rule book. The crew brings out better thinking.","Observation: ordered readings stack bin by bin. On this demo board — bins of 2, 5 and 3 — the 5th reading? Bin one holds #1–2; bin two holds #3–7. The 5th lives in bin two.":"Look: readings in order stack bin by bin. This test board has bins of 2, 5 and 3. Where is the 5th reading? Bin one holds #1–2. Bin two holds #3–7. The 5th is in bin two.","It's a minimap. You don't see every enemy — you see where they cluster. Count up the bars and you can point at ANY position.":"It's like a small game map. You don't see each enemy. You see where they group up. Count up the bars. Then you can point at ANY spot.","Bar heights add up in order: the first bar holds the smallest readings, the next bar continues the count. Adding frequencies left to right locates any position in the data — even when the raw list is gone.":"Bar heights add up \u003cb>in order\u003c/b>. The first bar holds the smallest readings. The next bar goes on with the count. Add frequencies left to right. Then you can find any spot in the data. You do not need the list.","High noon at the notice board. A crowd. A clerk. A challenge.":"Noon at the board. A crowd. A clerk. A challenge.","Eighteen waits, and your precious raw list is gone. Find me the middle of the line — the 9th and 10th waits — from BARS alone. You can't.":"Eighteen waits, and your raw list is gone. Find me the middle of the line: the 9th and 10th waits. Use the BARS alone. You can't.","Reader — read the histogram. Call it.":"Reader, read the histogram. Call it.","Boss Gate: the bins hold 3, then 8, then 7 of the 18 waits. Stack the counts in order and the histogram will point at the middle itself.":"Boss Gate: the bins hold 3, then 8, then 7 of the 18 waits. Stack the counts in order. The histogram will show you the middle.","BOSS GATE. Two locks. One smug clerk. (No pressure. Some pressure.)":"BOSS GATE. Two locks. One smug clerk. (No stress. Some stress.)","Pimm's challenge. Your histogram of 18 waits: 0–9 min: 3 waits · 10–19 min: 8 · 20–29 min: 7. The raw list is gone. Two locks:":"Pimm's challenge. Your histogram of 18 waits: \u003cb>0–9 min: 3\u003c/b> waits · \u003cb>10–19 min: 8\u003c/b> · \u003cb>20–29 min: 7\u003c/b>. The raw list is gone. Two locks:","Line the 18 waits up shortest to longest. Which bin holds the 9th and 10th waits — the middle of the data?":"Line up the 18 waits, short to long. Which bin holds the \u003cb>9th and 10th\u003c/b> waits? That is the middle of the data.","Conceptual: a histogram remembers HOW MANY waits sit in each interval, in order — shortest bin first. Adding the bar counts left to right tells you which interval holds any position: 1st, 9th, 18th.":" Conceptual: a histogram keeps HOW MANY waits each interval has. They are in order. The short bin is first. Add the bar counts left to right. That shows which interval holds any spot: 1st, 9th, 18th.","Procedural: Lock 1: the first bar holds waits #1–3. Add the next bar's height to see which positions IT covers, then check where the 9th and 10th land. Lock 2: add the heights of every bar at 10 minutes or above.":" Procedural: Lock 1: the first bar holds waits #1–3. Add the next bar's height. See which spots IT covers. Then check where the 9th and 10th land. Lock 2: add up each bar's height. Use bars at 10 minutes or more.","The office will… revise the form. With questions that, ahem, vary. Churro, anyone? My treat.":"The office will… fix the form. With questions that, ahem, vary. Churro, anyone? I'll pay.","One poster down. But a good question only STARTS the data. Somebody still has to find its middle.":"One poster down. But a good question only STARTS the data. Someone still has to find its middle.","New distortion humming. It lives in the exact middle. To be continued…":"A new glitch hums. It lives in the exact middle. To be continued…","Statistical question.Expects answers that vary person to person — that's what makes it measurable. A one-answer question is a fact lookup.":"\u003cb>Statistical question.\u003c/b>\u003cspan>Its answers vary from one person to the next. So it can measure things. A one-answer question is just a fact.\u003c/span>","Histogram.Equal intervals (bins); bar height = frequency, how many values land inside; bars touch because the intervals do.":"\u003cb>Histogram.\u003c/b>\u003cspan>Equal intervals (bins). Bar height = frequency. That is how many values land in it. Bars touch, since the intervals do.\u003c/span>","Reading the bars.Frequencies add up in order, so stacking bar counts left to right locates any position — even the middle pair — without the raw list.":"\u003cb>Reading the bars.\u003c/b>\u003cspan>Frequencies add up in order. Stack bar counts left to right. You can find any spot. Even the middle pair. You do not need the raw list.\u003c/span>","\"A machine that asks nothing real can measure nothing real. Fix the question first.\" — A.V.":"\"Ask no real thing? Then a machine can't measure a real thing. Fix the question first.\" — A.V.","completed Unit 2 · Episode 1: The Question Machine and proved mastery over statistical questions and histograms.":"completed \u003cb>Unit 2 · Episode 1: The Question Machine\u003c/b>. They know statistical questions and histograms.","Thank you for reading with the crew. Episode 2 is waiting in the middle of everything.":"Thank you for reading with the crew. Episode 2 is next. It waits in the middle.","A different poster asks: 'How many seeds are in each festival pumpkin?' Seed counts change pumpkin to pumpkin → statistical.":"\u003cspan>A new poster asks: 'How many seeds are in each fair pumpkin?' — Seed counts change from pumpkin to pumpkin → statistical.\u003c/span>","'How many letters are in the word FESTIVAL?' One fixed count, no matter who counts → NOT statistical.":"\u003cspan>'How many letters are in the word FESTIVAL?' — One set count. Who counts does not matter → NOT statistical.\u003c/span>","The test is variability — not whether the answer is a number. Both answers are numbers; only one varies.":"\u003cspan>The test is variability. It is not if the answer is a number. Both answers are numbers. Only one varies.\u003c/span>","Your turn — same idea, different numbers:":"Your turn. Same idea, new numbers:","A form has 5 questions; 2 of them have answers that vary. How many are statistical?":"A form has 5 questions. 2 of them have answers that vary. How many are statistical?","Different log — minutes at the face-paint booth: 3, 11, 7, 14, 2, 9, 12, 6. Bins: 0–4, 5–9, 10–14.":"\u003cspan>A new log: minutes at the face-paint booth: 3, 11, 7, 14, 2, 9, 12, 6. Bins: 0–4, 5–9, 10–14.\u003c/span>","Check the total: 2 + 3 + 3 = 8 values. All data accounted for, no gaps between bars.":"\u003cspan>Check the total: 2 + 3 + 3 = 8 values. All the data is counted. No gaps between bars.\u003c/span>","In that worked log, how tall is the 5–9 bar?":"In that log, how tall is the 5–9 bar?","Different board: 10 readings in bins of 2, 5 and 3. Where is the middle pair — the 5th and 6th readings?":"\u003cspan>A new board: 10 readings in bins of 2, 5 and 3. Where is the middle pair? That is the 5th and 6th readings.\u003c/span>","Count up in order: bin one holds readings #1–2. Bin two holds readings #3–7 — so the 5th AND 6th both land in bin two.":"\u003cspan>Count up in order: bin one holds readings #1–2. Bin two holds readings #3–7. So bin two has the 5th AND 6th.\u003c/span>","Count for 'bin two or higher': 5 + 3 = 8 readings. The bars never forget how many.":"\u003cspan>Count for 'bin two or higher': 5 + 3 = 8 readings. The bars always keep how many.\u003c/span>","On that board (bins 2, 5, 3), how many readings sit in the LAST bin alone?":"Look at that board (bins 2, 5, 3). How many readings are in the LAST bin alone?","Tag all four questions first — every line on the form.":"Tag all four questions first. Each line on the form.","Sorted! Churros bought and minutes waited vary visitor to visitor — those can measure the festival. The founding year and the gate count are single facts. Pimm's machine asked half its questions to a plaque.":" Sorted! Churros bought vary from visitor to visitor. So do minutes waited. Those can measure the fair. The year it began is a single fact. So is the gate count. Pimm's machine asked half its questions to a sign.","All 18 waits stacked — and the festival's wait times finally have a shape Pimm can't argue with.":" All 18 waits are stacked. The wait times have a shape at last. Pimm can't argue with it.","Pick a bin for Lock 1 first — Pimm is tapping his pen.":"Pick a bin for Lock 1 first. Pimm is tapping his pen.","Lock 1 holds. The first bar holds only 3 waits — positions #1, #2 and #3. Can the 9th wait fit in there?":"Lock 1 holds. The first bar holds only 3 waits: spots #1, #2 and #3. Can the 9th wait fit in there?","Lock 1 holds. Count up in order: how many waits come BEFORE the 20–29 bar even starts?":"Lock 1 holds. Count up in order. How many waits come BEFORE the 20–29 bar starts?","Lock 1 holds. A histogram hides the exact values, but it still COUNTS in order. The first bar covers positions #1–3 — where does the count go next?":"Lock 1 holds. A histogram hides the exact values. But it still COUNTS in order. The first bar covers spots #1–3. Where does the count go next?","Lock 2 holds. Two bars cover 'ten minutes or more' — add their heights.":"Lock 2 holds. Two bars cover 'ten minutes or more'. Add their heights.","ALL LOCKS OPEN. Positions #4–11 fill the 10–19 bin, so the middle pair — 9th and 10th — both live there. And 8 + 7 = 15 waits run ten minutes or more. The Question Machine is out of order!":" ALL LOCKS OPEN. Spots #4–11 fill the 10–19 bin. The middle pair is there too: 9th and 10th. And 8 + 7 = 15 waits are ten minutes or more. The Question Machine is out of order!","Yes! Now head back and open that gate.":" Yes! Now go back and open that gate.","Walk the steps above again — you've got this.":"Go over the steps above again. You can do this."}}</script>
+<script type="application/json" id="gn-easy">{"v":1,"map":{"Crew! Bad news! The festival will close one stall tomorrow. Clerk Pimm picked Rosa's churro stall!":"Bad news, crew! The festival will close one stall tomorrow. Clerk Pimm picked Rosa's churro stall!","VEX is a robot who loves math. Four friends found it here, next to this old book.":"VEX is a robot. VEX loves math. Four friends found it here, by this old book.","The rule is simple. A stall can stay if people really want it. The kids must show that they do. If they can't, no more churros!":"A stall can stay if people really want it. The kids must show that they do. If they can't, no more churros!","Day one of the festival. Clerk Pimm works for the city. He puts up a big form.":"Day one of the festival. Clerk Pimm works for the city. He puts up a form.","My form has four questions. It will show that nobody needs a churro stall. I do NOT like churros.":"My form has four questions. It will show that nobody needs churros. I do NOT like churros.","Really, Mr. Pimm? Then why do you smell like cinnamon? And can we read those questions?":"Really, Mr. Pimm? Why do you smell like cinnamon? Can we read the questions?","Uh-oh. Some of these questions can't tell us what people want. Let's look closer.":"Uh-oh. Some of these questions do not help. They can't tell us what people want.","\"What time does the parade start?\" Ask 100 people. The right answer is always the same. It tells us nothing about them!":"\"What time does the parade start?\" Ask 100 people. The right answer is the same. It tells us nothing about them!","Now try \"How many napkins do you take?\" I take one. Dev takes eleven! Everyone is different.":"Try \"How many napkins do you take?\" I take one. Dev takes eleven! We are all different.","Maya asked a statistical question. That is a question with answers that vary. Vary means they are not all the same.":"Maya asked a \u003cb>statistical question\u003c/b>. The answers to it vary. \u003cb>Vary\u003c/b> means they are not all the same.","Not statistical: \"What time does the parade start?\" There is only one right answer.":"Not statistical: \"What time does the parade start?\" There is one right answer.","Your turn, reader! Which of Pimm's questions can tell us about the people here?":"Your turn, reader! Which questions can tell us about the people here?","Here are four questions from Pimm's form. Pick STATISTICAL if the answers vary. Pick ONE ANSWER if there is only one right answer.":"Here are four questions from Pimm's form. Do the answers vary? Pick \u003cb>STATISTICAL\u003c/b>. Is there one right answer? Pick \u003cb>ONE ANSWER\u003c/b>.","Think: Ask 100 visitors the same question. Are their true answers different, or all the same?":"Think: Ask 100 visitors the same question. Are the true answers different, or all the same?","Try: Think of two visitors. Could both be right with two different answers? If yes, the question is statistical.":"Try: Think of two visitors. Can both be right with two different answers? If yes, it is statistical.","The crew picks one good question. How many minutes does each person wait in Rosa's line?":"The crew picks a good question. How many minutes does each person wait for Rosa's churros?","I timed 18 people! A long wait means they REALLY want churros. A man in a gray suit waited 28 minutes!":"I timed 18 people! People who wait a long time REALLY want churros. A man in a gray suit waited 28 minutes!","That's a lot of numbers! Let's put them in groups and stack them like blocks. We can build a histogram!":"So many numbers! Let's make groups and stack them like blocks. We can build a \u003cb>histogram\u003c/b>!","Oops, my bars have spaces! In a histogram, the bars touch. Each bar covers an interval, like 0 to 9.":"Oops! My bars have spaces. In a histogram, the bars touch. Each bar has an \u003cb>interval\u003c/b>, like 0 to 9.","An interval is a group of numbers. The height of a bar is the frequency. Frequency means how many numbers are in that interval.":"An interval is a group of numbers. The height of a bar is the \u003cb>frequency\u003c/b>. Frequency is how many numbers are in that interval.","Zara tries a small one with 2, 5, 7, and 8. The 0–4 bar has a height of 1. The 5–9 bar has a height of 3.":"Zara tries 2, 5, 7, and 8. The 0–4 bar has a height of 1. The 5–9 bar has a height of 3.","Build it with me, reader! Show Pimm how long people wait for a churro!":"Build it, reader! Show Pimm how long people wait for a churro!","Here is how many minutes each of the 18 people waited: 4 · 12 · 25 · 17 · 8 · 21 · 14 · 27 · 11 · 6 · 19 · 23 · 15 · 28 · 13 · 22 · 10 · 20 Count the waits in each interval. Then type the three bar heights.":"Here is how many minutes 18 people waited:\u003cbr>\u003cb>4 · 12 · 25 · 17 · 8 · 21 · 14 · 27 · 11 · 6 · 19 · 23 · 15 · 28 · 13 · 22 · 10 · 20\u003c/b>\u003cbr>Count the waits in each interval. Type the three bar heights.","Think: The height of a bar is the frequency. How many of the 18 waits are in that interval? Each wait goes in only one bar.":"Think: The height is the frequency. How many of the 18 waits are in that interval? Each wait goes in one bar.","Try: Take one wait at a time. 4 goes in 0–9. 12 goes in 10–19. 25 goes in 20–29. Keep going. Your three heights must add up to 18.":"Try: Go one by one. 4 goes in 0–9. 12 goes in 10–19. 25 goes in 20–29. Keep going. The three heights must add up to 18.","Look at those bars! So many people waited for my churros. Some waited 20 minutes or more!":"Look at those bars! So many people waited for churros. Some waited 20 minutes or more!","Nice bars. But they do not show each number. Bring me the list. No list, no stall!":"Nice bars. But I can't see each number. Bring me the list. No list, no stall!","The bars still show how many people are in each interval. But fine. Dev has the list. Right, Dev?":"The bars show \u003cb>how many\u003c/b> people are in each interval. But fine. Dev has the list. Right, Dev?","Oh no! The list is gone. Rosa wrapped a churro in it by mistake. Then she sold the churro!":"Oh no! The list is gone. Rosa put a churro in it by mistake. Then she sold the churro!","No list? No problem! The bars go in order. Bar 1 has 2 numbers. They are the 1st and the 2nd.":"No list? No problem! The bars go in order. Bar 1 has 2 numbers: the 1st and the 2nd.","Bar 2 has 5 more. They are the 3rd to the 7th. It's like people in a line! Sorry about the list.":"Bar 2 has 5 more: the 3rd to the 7th. It's like people in a line! Sorry about the list.","Put the 18 waits in order. Where are the two in the middle? You have no list. You can't do it!":"Put the 18 waits in order. Which two are in the middle? You have no list. You can't do it!","Yes, we can! Reader, count the bars in order. If we get this wrong, Rosa's stall closes.":"Yes, we can! Reader, count the bars in order. If we are wrong, Rosa's stall closes.","Boss Gate: The bars hold 3, 8, and 7 people. Find the middle. Then count the people who waited a long time.":"Boss Gate: The bars have 3, 8, and 7 people. Find the middle. Then count the people who waited a long time.","BOSS GATE! It has two locks. Open both and save the churros. I mean, the stall!":"BOSS GATE! It has two locks. Open both. Save the churros! I mean, the stall!","Your histogram shows 18 waits. 0–9 min: 3 · 10–19 min: 8 · 20–29 min: 7. The list is gone. Open two locks to save the stall.":"Your histogram shows 18 waits. \u003cb>0–9 min: 3\u003c/b> · \u003cb>10–19 min: 8\u003c/b> · \u003cb>20–29 min: 7\u003c/b>. The list is gone. Open two locks.","Put the 18 waits in order, from shortest to longest. The 9th and 10th waits are in the middle. Which interval are they in?":"Put the 18 waits in order, short to long. The \u003cb>9th and 10th\u003c/b> waits are in the middle. Which interval has them?","Think: The bars go in order from short waits to long waits. Where does the first bar end? Where does the second bar end?":"Think: The bars go from short waits to long waits. Where does the first bar end? Where does the second bar end?","Try: For Lock 1, the first bar holds the 1st to the 3rd wait. Add the next height to see where the second bar ends. For Lock 2, add the heights of all the bars that start at 10 or more.":"Try: Lock 1: The first bar has the 1st to the 3rd wait. Add the next height. Where does the second bar end? Lock 2: Add the heights of the bars that start at 10 or more.","Fine. The stall can stay... for now. This churro? It is, um, for a friend.":"Fine. The stall can stay... for now. This churro? Um, it is for a friend.","Gray suit. Cinnamon smell. And Dev's list is in your pocket! Mr. Pimm, YOU waited 28 minutes for a churro!":"Gray suit. Cinnamon smell. You have Dev's list! Mr. Pimm, YOU waited 28 minutes for a churro!","But Pimm is not done. That night, he finds Rosa's notebook. He looks for her slowest day.":"But Pimm is not done. That night, he finds Rosa's notebook. He looks for a slow day.","A new form asks: How many seeds are in each pumpkin? Some pumpkins have more. Some have fewer. The answers vary, so it is statistical.":"How many seeds are in each pumpkin? Some have more. Some have fewer. The answers vary, so it is statistical.","It also asks: How many letters are in the word FESTIVAL? The answer is 8 for everyone. So it is not statistical.":"How many letters are in the word FESTIVAL? The answer is 8 for everyone. It is not statistical.","Here are the minutes people waited for face paint: 3, 11, 7, 14, 2, 9, 12, 6. The intervals are 0–4, 5–9, and 10–14.":"People waited for face paint. The minutes are 3, 11, 7, 14, 2, 9, 12, 6. The intervals are 0–4, 5–9, and 10–14.","Check: 2 + 3 + 3 = 8. There are 8 numbers in the list, so we counted them all.":"Check: 2 + 3 + 3 = 8. The list has 8 numbers. We counted them all.","A small histogram has 10 numbers. The bars are 2, 5, and 3. Where are the 5th and 6th numbers?":"A histogram has 10 numbers. The bars are 2, 5, and 3. Where are the 5th and 6th numbers?","How many numbers are in bar 2 and bar 3 together? 5 + 3 = 8 numbers.":"How many numbers are in bars 2 and 3 together? 5 + 3 = 8 numbers.","Yes! Questions 1 and 3 have answers that vary. Questions 2 and 4 have one answer each. Half of Pimm's form tells us nothing about people! The crew will use question 3.":"Yes! Questions 1 and 3 have answers that vary. Questions 2 and 4 have one answer. Half of the form tells us nothing about people! The crew will use question 3.","Yes! 3 + 8 + 7 = 18. Only 3 people waited less than 10 minutes. Rosa puts your histogram up for everyone to see!":"Yes! 3 + 8 + 7 = 18. Only 3 people waited less than 10 minutes. Rosa shows your histogram to everyone!","Lock 1 is still shut. The first bar has only 3 waits: the 1st, 2nd, and 3rd. Can the 9th be in there?":"Lock 1 is shut. The first bar has 3 waits: the 1st, 2nd, and 3rd. Is the 9th in there?","Lock 1 is still shut. You picked the last bar. How many waits come before it? Add the first two bars.":"Lock 1 is shut. You picked the last bar. How many waits come before it? Add the first two bars.","Lock 1 is still shut. The bars don't show each number, but they are in order. The first bar ends at the 3rd wait. Where does the next bar end?":"Lock 1 is shut. You can't see each number, but the bars are in order. The first bar ends at the 3rd wait. Where does the next bar end?","Lock 2 is still shut. Which bars show 10 minutes or more? Add the heights of those bars.":"Lock 2 is shut. Which bars show 10 minutes or more? Add their heights.","ALL LOCKS OPEN! 3 + 8 = 11, so bar 2 holds the 4th to the 11th. The 9th and 10th waited 10–19 minutes. And 8 + 7 = 15 people waited 10 minutes or more. People really want churros!":"ALL LOCKS OPEN! 3 + 8 = 11, so bar 2 has the 4th to the 11th. The 9th and 10th waited 10–19 minutes. And 8 + 7 = 15 people waited 10 minutes or more. People want churros!"}}</script>
 <script src="/graphic-novels/_shared/gn-layer.js" defer></script>
 <!-- gn-layer:end -->
 </body>

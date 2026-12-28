@@ -572,7 +572,7 @@ export function originalPractice(model) {
                 "5-1",
               ),
               q(
-                "A triangle has the same base 8 cm and height 5 cm. Find its area in square centimeters.",
+                "A triangle has base 8 cm and height 5 cm. Find its area in square centimeters.",
                 20,
                 "The triangle has half the matching parallelogram’s area: 8 × 5 ÷ 2 = 20.",
                 [

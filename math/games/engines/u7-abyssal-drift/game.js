@@ -14,6 +14,8 @@
 import { EduWonderEngine, define } from "../core/engine.js";
 import { ParticlePool } from "../core/particles.js";
 import { SpringBank } from "../core/spring.js";
+import { playStage } from "../core/stage3d.js";
+import { createArena } from "./arena.js";
 import {
   judgeHull,
   judgeMirror,
@@ -76,6 +78,7 @@ class AbyssalDrift extends EduWonderEngine {
   };
 
   static strings = STRINGS;
+  static play3d = playStage(createArena);
 
   initWorld() {
     this.springs = new SpringBank(6);

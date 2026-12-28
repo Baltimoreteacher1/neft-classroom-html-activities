@@ -271,3 +271,40 @@ test("grade addresses and the default grade for each band", () => {
   assert.equal(m.gradeForBand("6-8", "8").id, "8");
   assert.equal(m.gradeForBand("K", "8").id, "k");
 });
+
+test("revision studio decks, retries, explanations and replay work across every lesson", async () => {
+  const { studioDeck, studioAction, freshStudioUI, revisionParts } = await import(
+    "../access-practice-lab/src/grammar/studio.js"
+  );
+  const { normalizeStudio, normalizeProgram } = await import(
+    "../access-practice-lab/src/grammar/store.js"
+  );
+  assert.deepEqual(normalizeStudio(null), { at: 0, solved: false, turn: 0 });
+  assert.equal(normalizeProgram({ grade: "6" }).recent, "");
+  assert.deepEqual(revisionParts("The birds sing.", "The birds sings."), {
+    before: "The birds",
+    change: "sing.",
+    after: "",
+  });
+  for (const { lesson, at } of all) {
+    const deck = studioDeck(lesson, 0);
+    assert.equal(deck.length, 3, at);
+    assert.deepEqual(deck, studioDeck(lesson, 0), at);
+    let state = normalizeStudio(null),
+      ui = freshStudioUI();
+    for (const { pick, order } of deck) {
+      pair(pick.why, `${at}: revision explanation`);
+      assert.ok(order.includes(0) && order.some((i) => i !== 0), at);
+      const wrong = order.find((i) => i !== 0);
+      ({ state, ui } = studioAction(lesson, state, ui, String(wrong)));
+      assert.equal(state.solved, false, at);
+      assert.equal(ui.wrong, wrong, at);
+      ({ state, ui } = studioAction(lesson, state, ui, "0"));
+      assert.equal(state.solved, true, at);
+      ({ state, ui } = studioAction(lesson, state, ui, "next"));
+    }
+    assert.equal(state.at, 3, at);
+    ({ state, ui } = studioAction(lesson, state, ui, "replay"));
+    assert.deepEqual(state, { at: 0, solved: false, turn: 1 }, at);
+  }
+});

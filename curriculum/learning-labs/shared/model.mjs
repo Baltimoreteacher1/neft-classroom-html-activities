@@ -5,9 +5,14 @@ import { play } from './sound.mjs';
 import { esLabel } from './labels-es.mjs';
 import { esc, line, text, rect, dot, svg } from './models/draw.mjs';
 import { registered } from './models/index.mjs';
+import { rel } from './models/util.mjs';
+import { drawsQuantity, quantityPicture } from './rate-pictures.mjs';
 import { describe, exponentModel } from '../../../shared/motion/exponent-copies.mjs';
 import { renderExponent } from '../../../shared/motion/exponent-copies-render.mjs';
 import { enterLatest } from '../../../shared/motion/exponent-copies-motion.mjs';
+
+/** A number as the picture prints it: rounding is marked, so a rounded value is never shown as exact. */
+const approx = (n) => (rel(n) === '≈' ? '≈ ' : '') + fmt(n);
 export { esc };
 
 /** A power as what it means (shared/motion): `base` copies of the block before, step by step, then the expanded form, the notation
@@ -15,7 +20,7 @@ export { esc };
 function powerPicture(a, b, c, result, lang, width) {
   const m = exponentModel(a, b), r = renderExponent(m, { lang, compact: true, width });
   let body = `<desc>${esc(describe(m, lang))}</desc>${r.body}`, height = r.height;
-  if (c) { body += text(width / 2, height + 18, `${lang === 'es' ? 'Luego suma' : 'Then add'} ${c}: ${fmt(a ** b)} + ${c} = ${fmt(result.value)}`); height += 30; }
+  if (c) { body += text(width / 2, height + 18, `${lang === 'es' ? 'Luego suma' : 'Then add'} ${c}: ${fmt(a ** b)} + ${c} = ${approx(result.value)}`); height += 30; }
   return svg(body, `${result.equation}. ${result.note}`, `0 0 ${width} ${height}`);
 }
 
@@ -45,6 +50,10 @@ export function visual(model, values, result, lang = 'en', width = 400) {
   let body = '';
   const k = model.kind;
   if (k === 'power') return powerPicture(a, b, c, result, lang, width);
+  if (drawsQuantity(model)) {
+    const picture = quantityPicture(model, values, result, lang, width);
+    return svg(picture.body, `${picture.label} ${result.equation}. ${result.note}`, `0 0 ${picture.width} ${picture.height}`);
+  }
   if (k === 'array') {
     const size = Math.min(34, 450 / b, 235 / a), left = (600 - b * size) / 2;
     for (let row = 0; row < a; row++) for (let col = 0; col < b; col++) body += rect(left + col * size, 22 + row * size, size - 3, size - 3, row % 2 ? 'shape-alt' : 'shape');
@@ -58,12 +67,12 @@ export function visual(model, values, result, lang = 'en', width = 400) {
       const unit = Math.min(25, 200 / Math.max(1, ...bins));
       body += line(50, 240, 550, 240);
       bins.forEach((n, i) => {
-        const x = 50 + i * width, cx = x + width / 2, stagger = count > 7 && i % 2 ? 18 : 0;
+        const x = 50 + i * width, cx = x + width / 2, stagger = count > 7 && i % 2 ? 24 : 0;
         body += rect(x + 2, 240 - n * unit, width - 4, n * unit);
-        body += `<text x="${cx}" y="${260 + stagger}" text-anchor="middle" font-size="${count > 7 ? 13 : 15}">${i * 5}–${i * 5 + 4}</text>`;
+        body += `<text class="bin-label" x="${cx}" y="${260 + stagger}" text-anchor="middle" font-size="${count > 7 ? 13 : 15}">${i * 5}–${i * 5 + 4}</text>`;
         if (n) body += text(cx, 230 - n * unit, n);
       });
-      body += text(300, 296, `${values.length} observations · intervals of width 5 · frequency above each bar`);
+      body += text(300, 306, `${values.length} observations · intervals of width 5`) + text(300, 332, 'frequency above each bar');
     } else {
       body += line(55, 135, 545, 135);
       for (let n = 0; n <= axisMax; n += axisMax / 10) body += line(sx(n), 129, sx(n), 141) + text(sx(n), 161, n);
@@ -73,13 +82,11 @@ export function visual(model, values, result, lang = 'en', width = 400) {
       [s.min, s.max, s.median].forEach(n => { body += line(sx(n), 172, sx(n), 238, 'heavy') + text(sx(n), 264, fmt(n)); });
       body += text(300, 292, `Middle half: ${fmt(s.q1)} to ${fmt(s.q3)} · each dot is one observation`);
     }
-  } else if (['decimal', 'division', 'rate', 'conversion'].includes(k)) {
-    const first = k === 'decimal' ? `$${a.toFixed(2)} each` : k === 'rate' ? `$${a} for ${b} items` : k === 'division' ? `${fmt(a)} total` : `${a} ${model.mode === 'scale' ? 'feet' : 'inches'}`;
-    body += rect(45, 55, 210, 115, 'shape-light') + text(150, 118, first);
-    body += text(300, 120, k === 'division' || k === 'rate' ? '÷' : '×');
-    body += rect(345, 55, 210, 115, 'shape-light') + text(450, 118, k === 'rate' ? `${b} items` : k === 'division' ? `${fmt(b)} per group` : `${b}`);
-    body += text(300, 230, `${result.label}: ${fmt(result.value)} ${result.unit}`);
-    body += line(150, 180, 300, 202) + line(450, 180, 300, 202);
+  } else if (k === 'decimal') {
+    // The Unit 1 budget lab (see drawsQuantity).
+    body += rect(45, 55, 210, 115, 'shape-light') + text(150, 118, `$${a.toFixed(2)} each`) + text(300, 120, '×');
+    body += rect(345, 55, 210, 115, 'shape-light') + text(450, 118, `${b}`);
+    body += text(300, 230, `${result.label}: ${approx(result.value)} ${result.unit}`) + line(150, 180, 300, 202) + line(450, 180, 300, 202);
   } else if (k === 'ratio') {
     body += text(40, 55, model.mode === 'compare' ? 'Color' : 'Juice', 'start');
     body += text(40, 170, model.mode === 'compare' ? 'White' : 'Water', 'start');
@@ -99,21 +106,23 @@ export function visual(model, values, result, lang = 'en', width = 400) {
       for (let i = 0; i < 100; i++)
         body += rect(left + i % 10 * size, 25 + Math.floor(i / 10) * size, size - 2, size - 2,
           i + g * 100 < a ? 'shape' : 'shape-light');
-      body += text(left + 5 * size, grids === 2 ? 215 : 255, `Whole ${g + 1}: ${Math.max(0, Math.min(100, a - g * 100))} of 100`);
+      const shaded = `${Math.max(0, Math.min(100, a - g * 100))} of 100`, x = left + 5 * size;
+      // Two grids sit too close for one-line captions, so each caption takes two lines.
+      body += grids === 2 ? text(x, 215, `Whole ${g + 1}`) + text(x, 241, shaded) : text(x, 255, `Whole 1: ${shaded}`);
     }
     body += text(493, 85, grids === 2 && a > 100 ? `${fmt(a)} hundredths` : `${fmt(a)} out of 100`) + text(493, 132, `${fmt(a / 100)}`) + text(493, 179, `${fmt(a)}%`);
-    body += text(300, 288, `${result.label}: ${fmt(result.value)}`);
+    body += text(300, 288, `${result.label}: ${approx(result.value)}`);
   } else if (k === 'area') {
     if (model.mode === 'polygon') {
       const points = Array.from({ length: a }, (_, i) => [300 + 105 * Math.cos(i * 2 * Math.PI / a - Math.PI / 2), 135 + 105 * Math.sin(i * 2 * Math.PI / a - Math.PI / 2)]);
       body += `<polygon points="${points.map(p => p.join(',')).join(' ')}" class="shape-light"/>`;
       points.forEach(p => { body += line(300, 135, ...p); });
-      body += text(300, 271, `${a} congruent triangles · side ${b} · apothem ≈ ${fmt(result.apothem)}`);
+      body += text(300, 271, `${a} congruent triangles · side ${b} · apothem ${rel(result.apothem)} ${fmt(result.apothem)}`);
     } else if (model.mode === 'parallelogram') {
       const baseScale = 360 / Math.max(a + c, 12), width = a * baseScale, shift = c * baseScale, height = b * 16, x = 90, bottom = 235;
       body += `<polygon points="${x},${bottom} ${x+width},${bottom} ${x+width+shift},${bottom-height} ${x+shift},${bottom-height}" class="shape-light"/>`;
       body += line(x + shift, bottom, x + shift, bottom - height, 'dashed');
-      body += text(x + shift + 38, bottom - height / 2, `h = ${b}`) + text(x + width / 2, bottom + 22, `Base ${a}`) + text(x + width + shift - 20, bottom - height / 2 - 12, `Side ${fmt(result.slantedSide)}`);
+      body += text(x + shift + 38, bottom - height / 2, `h = ${b}`) + text(x + width / 2, bottom + 22, `Base ${a}`) + text(x + width + shift - 20, bottom - height / 2 - 12, `Side ${approx(result.slantedSide)}`);
     } else {
       const baseScale = 360 / Math.max(a, b, 12), h = (model.mode === 'trapezoid' ? c : b) * 16;
       if (model.mode === 'trapezoid') body += `<polygon points="${300-a*baseScale/2},235 ${300+a*baseScale/2},235 ${300+b*baseScale/2},${235-h} ${300-b*baseScale/2},${235-h}" class="shape-light"/>`;
@@ -153,7 +162,7 @@ export function visual(model, values, result, lang = 'en', width = 400) {
       body += rect(50, 20 + i * size, supplyWidth * Math.min(1, a - i), size - 5, 'shape');
       for (let j = 1; j < c; j++) body += line(50 + j * supplyWidth / c, 20 + i * size, 50 + j * supplyWidth / c, 20 + i * size + size - 5);
     }
-    body += text(300, 273, `Each full strip = 1 unit, divided into ${c} equal parts`) + text(300, 296, `A ${portionNoun(model.mode)} uses ${b} of those parts (${fmt(portion)} units).`);
+    body += text(300, 273, `Each full strip = 1 unit, divided into ${c} equal parts`) + text(300, 296, `A ${portionNoun(model.mode)} uses ${b} of those parts (${approx(portion)} units).`);
   } else if (['expression', 'factors'].includes(k)) {
     if (k === 'factors') {
       body += text(300, 57, `Factors of ${a}: ${result.first.join(', ')}`) + text(300, 112, `Factors of ${b}: ${result.second.join(', ')}`);
@@ -183,10 +192,10 @@ export function visual(model, values, result, lang = 'en', width = 400) {
   } else if (k === 'balance') {
     const tilt = Math.max(-30, Math.min(30, result.value * 3));
     body += `<polygon points="300,145 265,255 335,255" class="shape-light"/>` + line(125, 145 + tilt, 475, 145 - tilt, 'heavy');
-    body += rect(60, 50 + tilt, 160, 80, 'shape-light') + text(140, 98 + tilt, `${model.mode === 'add' ? `${c} + ${a}` : `${a} × ${c}`} = ${fmt(result.lhs)}`);
+    body += rect(60, 50 + tilt, 160, 80, 'shape-light') + text(140, 98 + tilt, `${model.mode === 'add' ? `${c} + ${a}` : `${a} × ${c}`} = ${approx(result.lhs)}`);
     body += rect(380, 50 - tilt, 160, 80, 'shape-light') + text(460, 98 - tilt, `${b}`) + text(300, 290, result.value === 0 ? 'Balanced: this value solves the equation.' : 'Test another x to make both sides equal.');
   }
-  return svg(body, `${result.equation}. ${result.note}`, k === 'coordinates' ? '135 -8 330 305' : '0 0 600 300');
+  return svg(body, `${result.equation}. ${result.note}`, k === 'coordinates' ? '135 -8 330 305' : model.mode === 'histogram' ? '0 0 600 340' : '0 0 600 300');
 }
 
 export function mountModel(host, model, { initial = model.values, resetTo = initial, free = null, onChange = () => {}, prefix = 'model', compact = false, level = 'core', lens = false, lang = () => 'en', labels = null, think = true } = {}) {
@@ -205,7 +214,11 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
   // a lesson-specific motion figure (shared/motion/figures) rides under the picture, drawn from the same values; loaded only where one exists
   let figureView = null;
   let riveView = null;
-  // the power picture is drawn at its container's own width (300-480), so one unit is one pixel and 13px text stays 13px
+  // The motion figure and the Rive companion only draw each model's default: they never hear the Rule menu or
+  // the pyramid switch. Off the default they would state different math than the readout, so they step aside.
+  const offDefault = () => (model.kind === 'inequality' && symbol !== (model.mode === 'entry' ? '>=' : '<=')) || (model.kind === 'solid' && shape === 'pyramid');
+  const matchExtra = (box) => { const off = offDefault(); box.hidden = off; box.style.display = off ? 'none' : ''; }; // .mc-figure sets display, so hidden alone is not enough
+  // the power and quantity pictures are drawn at their container's own width (300-480), so one unit is one pixel
   const drawWidth = (picture) => {
     const css = getComputedStyle(picture), pad = (parseFloat(css.paddingLeft) || 0) + (parseFloat(css.paddingRight) || 0);
     return Math.max(300, Math.min(480, Math.floor((picture.clientWidth || 400) - pad)));
@@ -217,6 +230,7 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
     if (model.kind === 'power') { enterLatest(picture, shown, values); shown = [...values]; }
     host.querySelector('.model-readout').innerHTML = `<strong>${esc(r.equation)}</strong><p>${esc(r.note)}</p>`;
     host.querySelector('.model-table-slot').innerHTML = linkedRatioTable(model, values, lang());
+    host.querySelectorAll('.model-motion, .model-rive').forEach(matchExtra);
     figureView?.update({ values: [...values], lang: spanish() ? 'es' : 'en' });
     riveView?.sync({ values: [...values], result: r, model });
     lensView?.update([...values], r);
@@ -245,6 +259,7 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
       box.className = 'model-motion';
       box.style.gridColumn = '1 / -1';
       host.querySelector('.model-workspace').append(box);
+      matchExtra(box);
       figureView = mountFigure(box, fig, key, { values: [...values], lang: spanish() ? 'es' : 'en', think: think && (level === 'stretch' ? 'challenge' : 'standard') });
     }).catch(() => { /* the picture and controls work without the figure */ });
   }
@@ -256,6 +271,7 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
       box.className = 'model-rive';
       box.style.gridColumn = '1 / -1';
       host.querySelector('.model-workspace')?.append(box);
+      matchExtra(box);
       riveView = createRiveMathController(box, {
         assetId,
         model,
@@ -264,7 +280,7 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
       });
     }).catch(() => { /* the authoritative SVG model and controls work without Rive */ });
   }
-  if (model.kind === 'power' && typeof ResizeObserver === 'function') {
+  if ((model.kind === 'power' || drawsQuantity(model)) && typeof ResizeObserver === 'function') {
     const picture = host.querySelector('.model-picture');
     let drawn = 0;
     new ResizeObserver(() => {
@@ -322,7 +338,7 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
   });
   update();
   return {
-    get values() { return [...values]; }, get valid() { return valid; }, result: () => evaluate(model, values, { symbol, shape }),
+    get values() { return [...values]; }, get valid() { return valid; }, get offDefault() { return offDefault(); }, result: () => evaluate(model, values, { symbol, shape }),
     /** Put the model at these values (the Bridge and the Experiment Recorder restore settings this way). */
     set(next) { values = [...next]; valid = true; host.querySelectorAll('[data-control]').forEach((el) => { el.value = values[Number(el.dataset.control)]; }); host.querySelector('.model-error').textContent = ''; update(); },
     /** Forward check/misconception outcomes into the Rive visual companion without changing math truth. */
@@ -338,11 +354,12 @@ const watch = {
   'data:spread': ['The box shows the middle half. Range measures the whole spread; IQR measures only the box.', 'Try to stretch the range without widening the box.'],
   'data:mean-mad': ['The readout gives the mean (fair share) and MAD, the average distance of the observations from the mean.', 'Make all values closer together and watch the MAD shrink while the mean can stay the same.'],
   'data:outlier': ['One unusual value sits far from the rest. Compare how the mean and the median respond to it.', 'Replace the unusual value with a typical one and compare both measures again.'],
-  'decimal': ['The two boxes show price per item and number of items. Their product is the order total.', 'Predict the total before changing a value. Decide whether it should go up or down.'],
-  'division': ['The total supply is split into equal shipments. The quotient counts the shipments.', 'Keep the total fixed and make each shipment larger. What happens to the number of shipments?'],
+  'decimal': ['Each jump on the number line is the price of one item. The last jump lands on the order total.', 'Predict where the last jump will land before changing a value. Decide whether the total should go up or down.'],
+  'decimal:budget': ['The two boxes show price per item and number of items. Their product is the order total.', 'Predict the total before changing a value. Decide whether it should go up or down.'],
+  'division': ['The long bar is the total supply. Each block is a full shipment (10 shipments when the picture says so), and a dashed piece is what is left over.', 'Keep the total fixed and make each shipment larger. What happens to the number of blocks?'],
   'ratio': ['Each block is one cup. The top row is the first ingredient; the bottom row is the second.', 'Scale both rows by the same factor and check that the simplified ratio does not change.'],
-  'rate': ['Price divided by the number of items gives the unit price in dollars per item.', 'Compare two offers using the same unit, dollars per one item.'],
-  'conversion': ['The fixed factor converts one unit to another. The readout multiplies length by that factor.', 'Double the length and check that the converted length also doubles.'],
+  'rate': ['The bar is the pack price cut into one equal part for each item. One part is the unit price.', 'Compare two offers using the same unit, dollars per one item.'],
+  'conversion': ['Each equal piece is one unit of the first measure, marked with its size in the second. The whole bar is the converted length.', 'Double the length and check that the converted length also doubles.'],
   'growth': ['Points follow a rule y = (increase per step)·x + starting amount. The highlighted point shows the current input.', 'Change the starting amount and watch the whole line shift without changing its steepness.'],
   'growth:ratio-graph': ['Each point is (carriages, passengers). The line passes through (0, 0) because the relationship is proportional.', 'Change passengers per carriage and watch the steepness of the line.'],
   'percent': ['The hundred grid shades one square for each percent. The readout applies that percent to the whole amount.', 'Keep the percent fixed and change the whole. The shading stays the same while the amount changes.'],

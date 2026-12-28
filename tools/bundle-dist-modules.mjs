@@ -39,6 +39,8 @@ export const APPS = ["math/games/engines", "math/games/universe", "math/fluency-
 
 const JS_RE = /\.m?js$/;
 const TEXT_RE = /\.(html|m?js|json|webmanifest|css|txt)$|^_(headers|redirects)$/;
+/** Shipped data whose prose cites source files ("... (math/fluency-lab/trail-pictures.js)"): not a link to them. */
+const PROSE_FILES = new Set(["data/product-decisions.json"]);
 const toPosix = (p) => p.split(sep).join("/");
 
 export function walk(dir) {
@@ -53,6 +55,40 @@ export function walk(dir) {
 }
 
 const isTest = (f) => /\.(test|spec)\.(m?js|cjs|ts)$/.test(f);
+
+/** The source file a page's script tag points at, or null when it is not one of this app's files. */
+export function entryFile(src, page, app) {
+  if (/^([a-z]+:|\/\/)/i.test(src)) return null;
+  const path = src.replace(/[?#].*$/, "");
+  if (path.startsWith("/")) return path.startsWith(`/${app}/`) ? join(ROOT, path) : null;
+  return resolve(dirname(page), path);
+}
+
+/**
+ * Which of `modules` (app files outside every bundle) something live names. A mention inside another unnamed
+ * module, or inside the raw source of a bundled one (`replaced`), does not count: neither is live by itself.
+ * @param {string[]} modules
+ * @param {{file: string, text: string}[]} texts every text file of the app
+ * @param {Set<string>} replaced raw modules whose code now lives in a bundle
+ */
+export function namedModules(modules, texts, replaced = new Set()) {
+  const waiting = new Set(modules);
+  const textOf = new Map(texts.map((t) => [t.file, t.text]));
+  const live = texts
+    .filter((t) => !waiting.has(t.file) && !replaced.has(t.file))
+    .map((t) => t.text);
+  const named = [];
+  while (live.length) {
+    const text = live.pop();
+    for (const f of waiting) {
+      if (!text.includes(f.slice(f.lastIndexOf(sep) + 1))) continue;
+      waiting.delete(f);
+      named.push(f);
+      live.push(textOf.get(f) ?? "");
+    }
+  }
+  return named;
+}
 
 /** Module specifiers a JS source imports: static, re-export, and literal dynamic import(). */
 export function importSpecifiers(code, file) {
@@ -168,15 +204,16 @@ async function bundleApp(app) {
   const distDir = join(DIST, app);
   if (!existsSync(distDir)) throw new Error(`${distDir} is missing; run after the vite build.`);
 
-  // Entries: relative module scripts of the app's pages, bundled together so pages share chunks.
+  // Entries: the app's own module scripts, linked relatively ("./shell/app.js") or from the site root
+  // ("/math/fluency-lab/shell/app.js"), bundled together so pages share chunks.
   const pages = walk(srcDir).filter((f) => f.endsWith(".html"));
   const input = {};
   const inlineSpecs = [];
   for (const page of pages) {
     const { srcs, inline } = pageScripts(readFileSync(page, "utf8"));
     for (const { src, module } of srcs) {
-      if (!module || src.startsWith("/") || /^[a-z]+:/i.test(src)) continue;
-      const abs = resolve(dirname(page), src);
+      const abs = entryFile(src, page, app);
+      if (!module || !abs) continue;
       input[toPosix(relative(srcDir, abs)).replace(JS_RE, "")] = abs;
     }
     for (const code of inline) {
@@ -236,12 +273,19 @@ async function bundleApp(app) {
   const toDist = (srcFile) => join(distDir, relative(srcDir, srcFile));
   const appDistJs = walk(distDir).filter((f) => JS_RE.test(f) && !written.has(f));
   const graphDist = new Set([...graph].map(toDist));
-  const roots = new Set(appDistJs.filter((f) => !graphDist.has(f)));
+  // Paths from outside the app are collected below; inside it, a module no page bundles is a root only when a
+  // live file names it. The rest (validators, test helpers, retired code) would publish everything they import.
+  const appText = walk(distDir)
+    .filter((f) => TEXT_RE.test(f))
+    .map((f) => ({ file: f, text: readFileSync(f, "utf8") }));
+  const unbundled = appDistJs.filter((f) => !graphDist.has(f));
+  const roots = new Set(namedModules(unbundled, appText, graphDist));
   for (const f of inlineSpecs) roots.add(toDist(f));
   const appName = app.slice(app.lastIndexOf("/") + 1);
   const refRe = new RegExp(`${appName.replace(/[-/]/g, "\\$&")}/([A-Za-z0-9_./-]+\\.m?js)\\b`, "g");
   for (const f of walk(DIST)) {
     if (f.startsWith(distDir + sep) || !TEXT_RE.test(f.slice(f.lastIndexOf(sep) + 1))) continue;
+    if (PROSE_FILES.has(toPosix(relative(DIST, f)))) continue;
     for (const m of readFileSync(f, "utf8").matchAll(refRe)) roots.add(join(distDir, m[1]));
   }
   const keep = new Set();
@@ -270,7 +314,7 @@ async function bundleApp(app) {
   }
 
   let removed = 0;
-  for (const f of graphDist) {
+  for (const f of new Set([...graphDist, ...unbundled])) {
     if (!written.has(f) && !keep.has(f) && existsSync(f)) {
       rmSync(f);
       removed++;

@@ -194,6 +194,7 @@ export const ROUTES = Object.freeze({
   set: excluded(STUDENT_ONLY, { tray: false }),
   "city-path": excluded(`${STUDENT_ONLY} The Bridge City guided path.`, { tray: false }),
   "live-join": excluded(`${STUDENT_ONLY} Joining a live class room.`, { tray: false }),
+  "my-lesson": excluded(`${STUDENT_ONLY} A lesson the teacher already made.`, { tray: false }),
   "quick-set": excluded(`${STUDENT_ONLY} Playing a set a teacher built.`, { tray: false }),
   "quick-builder": workspace("The quick builder already IS a creation tool; Create is not added on top of it."),
   "class-quest": excluded("Big-screen class quest: a projected display of an assigned quest, with no content to build from.", { tray: false }),

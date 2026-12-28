@@ -135,12 +135,14 @@
         { html: `${fmt(p.b)} × ${fmt(p.h)}`, ok: true },
         { html: `${fmt(p.b)} × ${fmt(p.s)}`, why: `${fmt(p.s)} ${p.u} is the slanted side. Area uses the perpendicular height, ${fmt(p.h)} ${p.u}.` },
         { html: `½ × ${fmt(p.b)} × ${fmt(p.h)}`, why: 'The ½ belongs to the triangle formula. A parallelogram is a full base × height.' },
-        hard
+        hard && p.s !== p.b
           ? {
               html: `${fmt(p.s)} × ${fmt(p.h)}`,
               why: `The height ${fmt(p.h)} is perpendicular to the ${fmt(p.b)} ${p.u} base, not to the slanted side. A base and its height must go together.`,
             }
-          : { html: `${fmt(p.b)} + ${fmt(p.h)} + ${fmt(p.b)} + ${fmt(p.h)}`, why: 'Adding sides gives perimeter (the distance around), not area (the space inside).' },
+          : 2 * (p.b + p.h) === p.b * p.h
+            ? { html: `${fmt(p.b)} + ${fmt(p.h)}`, why: 'Adding the base and the height gives a length, not the space inside.' }
+            : { html: `${fmt(p.b)} + ${fmt(p.h)} + ${fmt(p.b)} + ${fmt(p.h)}`, why: 'Adding sides gives perimeter (the distance around), not area (the space inside).' },
       ],
       0,
     );
@@ -1190,7 +1192,9 @@
           { html: `${fmt(round(t.b * t.h, 2))} ${sq(t.u)}`, why: 'That is base × height without the ½.' },
           hard
             ? { html: `${fmt(round((t.b * t.s) / 2, 2))} ${sq(t.u)}`, why: `That uses the slanted side ${fmt(t.s)} instead of the dashed height.` }
-            : { html: `${fmt(t.b + t.h)} ${sq(t.u)}`, why: 'That adds the base and height.' },
+            : t.b + t.h === t.A
+              ? { html: `${fmt(round(t.b * t.h * 2, 2))} ${sq(t.u)}`, why: 'That doubles base × height. A triangle is half of base × height.' }
+              : { html: `${fmt(t.b + t.h)} ${sq(t.u)}`, why: 'That adds the base and height.' },
         ],
         0,
       );
@@ -2030,7 +2034,7 @@
     return {
       type: 'num',
       skill: 'regular-polygons',
-      lesson: '5-4',
+      lesson: '5-9',
       title: hard ? `Regular ${p.name}: choose the right height` : `Area of a regular ${p.name}`,
       xp: o.xp,
       prompt: `<p>${name} designs a ${obj} shaped like a regular ${p.name}. ${given}</p>${p.svg}<p>What is the area of the ${obj}?</p>`,
@@ -2063,7 +2067,7 @@
     return {
       type: 'blanks',
       skill: 'regular-polygons',
-      lesson: '5-4',
+      lesson: '5-9',
       title: hard ? 'From perimeter to area' : 'Triangles make a polygon',
       prompt: `<p>${given}</p>${p.svg}<p>Complete the steps.</p>`,
       fields: [
@@ -2139,7 +2143,7 @@
     return {
       type: 'who',
       skill: 'regular-polygons',
-      lesson: '5-4',
+      lesson: '5-9',
       title: 'Who is correct?',
       prompt: `<p>Four students find the area of a regular ${p.name} with sides of ${fmt(p.s)} ${p.u}. Each center triangle has a height of ${fmt(p.a)} ${p.u}.${extra}</p>${p.svg}<p>Who is correct?</p>`,
       options: sh.options,
@@ -2178,7 +2182,7 @@
     return {
       type: 'table',
       skill: 'regular-polygons',
-      lesson: '5-4',
+      lesson: '5-9',
       title: hard ? 'Complete the polygon table (decimals)' : 'Complete the polygon table',
       prompt: `<p>${name} splits three regular polygons into identical triangles from the center. Complete the table. One number is missing from each row.${hard ? ' Some areas are decimals.' : ''}</p>`,
       rows,
@@ -2449,12 +2453,14 @@
       w1 = r.int(3, W - 3),
       h1 = r.int(2, H - 3);
     const A = W * H - (W - w1) * (H - h1);
+    // With two equal-area corners, "− w1 × h1" is also correct, so it is not offered as wrong.
+    const wrongCorner = hard && w1 * h1 !== (W - w1) * (H - h1);
     const opts = [
       { html: `${W} × ${h1} + ${w1} × ${H - h1}`, ok: true },
       { html: `${w1} × ${H} + ${W - w1} × ${h1}`, ok: true },
       { html: `${W} × ${H} − ${W - w1} × ${H - h1}`, ok: true },
       // hard swaps the obvious "whole rectangle" distractor for a subtler wrong corner
-      hard ? { html: `${W} × ${H} − ${w1} × ${h1}` } : { html: `${W} × ${H}` },
+      wrongCorner ? { html: `${W} × ${H} − ${w1} × ${h1}` } : { html: `${W} × ${H}` },
       { html: `${W} × ${h1} + ${w1} × ${H}` },
     ];
     const keep = r.chance(0.5) ? [0, 1, 2, 3, 4] : r.shuffle([0, 1, 2]).slice(0, 2).concat([3, 4]);
@@ -2479,7 +2485,7 @@
         'Compute each option. The correct ones all give the same number.',
       ],
       hintEs: 'Hay más de una manera correcta: cortar a lo ancho, cortar a lo alto o restar la esquina que falta. Cada expresión correcta cuenta cada parte una sola vez.',
-      solution: `<p>Three expressions work: cut across, ${W} × ${h1} + ${w1} × ${H - h1}; cut down, ${w1} × ${H} + ${W - w1} × ${h1}; or subtract the corner, ${W} × ${H} − ${W - w1} × ${H - h1}. Each equals <b>${A} ${sq(u)}</b>. ${hard ? `${W} × ${H} − ${w1} × ${h1} subtracts a corner of the wrong size` : `${W} × ${H} ignores the missing corner`}, and ${W} × ${h1} + ${w1} × ${H} counts the ${w1} by ${h1} overlap twice.</p>`,
+      solution: `<p>Three expressions work: cut across, ${W} × ${h1} + ${w1} × ${H - h1}; cut down, ${w1} × ${H} + ${W - w1} × ${h1}; or subtract the corner, ${W} × ${H} − ${W - w1} × ${H - h1}. Each equals <b>${A} ${sq(u)}</b>. ${wrongCorner ? `${W} × ${H} − ${w1} × ${h1} subtracts a corner of the wrong size` : `${W} × ${H} ignores the missing corner`}, and ${W} × ${h1} + ${w1} × ${H} counts the ${w1} by ${h1} overlap twice.</p>`,
       feedback: {
         correct: `Correct. Every selected expression counts each part of the figure exactly once and equals ${A}.`,
         wrong(ans, d) {
@@ -2701,7 +2707,10 @@
         : [
             { html: `${d.l} × ${d.w} × ${d.h}`, ok: true },
             { html: `${d.l} + ${d.w} + ${d.h}`, why: 'Adding the edges gives a length. Volume multiplies all three edges.' },
-            { html: `2 × (${d.l} × ${d.w}) + 2 × (${d.l} × ${d.h}) + 2 × (${d.w} × ${d.h})`, why: 'That is surface area, the total area of the six faces. Volume is the space inside, l × w × h.' },
+            // For a few prisms (a 6-unit cube) the surface area equals the volume.
+            2 * (d.l * d.w + d.l * d.h + d.w * d.h) === d.V
+              ? { html: `(${d.l} × ${d.w}) + ${d.h}`, why: `${d.l} × ${d.w} is the base area. Adding the height does not stack layers; multiply by the height ${d.h}.` }
+              : { html: `2 × (${d.l} × ${d.w}) + 2 × (${d.l} × ${d.h}) + 2 × (${d.w} × ${d.h})`, why: 'That is surface area, the total area of the six faces. Volume is the space inside, l × w × h.' },
             { html: `${d.l} × ${d.w}`, why: `${d.l} × ${d.w} is the area of the base only. Multiply by the height ${d.h} to fill the prism.` },
           ];
       const sh = shuffleOptions(r, opts, 0);
@@ -2836,7 +2845,7 @@
     return {
       type: 'num',
       skill: 'fractional-edges',
-      lesson: '5-5',
+      lesson: '5-10',
       title: o.hard ? 'Seal of Space: fractional edges' : 'Volume with a fractional edge',
       xp: o.xp,
       prompt: `<p>${name} measures a ${obj}. It is ${hl(mixed(d.l) + ' ' + d.u)} long, ${hl(mixed(d.w) + ' ' + d.u)} wide, and ${hl(mixed(d.h) + ' ' + d.u)} tall.</p>${prismSvg(d)}<p>What is its volume? You may answer as a decimal or a fraction.</p>`,
@@ -2960,7 +2969,7 @@
     return {
       type: 'error',
       skill: 'fractional-edges',
-      lesson: '5-5',
+      lesson: '5-10',
       title: 'Find the mistake',
       prompt: `<p>${name} found the volume of a prism that is ${mixed(a)} ${u} by ${b} ${u} by ${c} ${u}.</p>${svg}<p>What is wrong with ${name}'s work?</p>`,
       work,
@@ -5877,7 +5886,7 @@
     return {
       type: 'num',
       skill: 'fractional-edges',
-      lesson: '5-5',
+      lesson: '5-10',
       title: hard ? 'Built from quarter-unit cubes' : 'Built from half-unit cubes',
       prompt: `<p>${name} builds a solid from small cubes. Each small cube has edges of ${hl(e + ' ' + u)}. The solid is ${hl(n1 + ' cubes')} long, ${hl(n2 + ' cubes')} wide, and ${hl(n3 + ' cubes')} tall.</p>${svg}<p>What is the volume of the solid in ${cu(u)}?</p>`,
       unit: cu(u),

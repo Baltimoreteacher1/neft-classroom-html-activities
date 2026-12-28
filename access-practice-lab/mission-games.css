@@ -1,0 +1,327 @@
+/* A compact route strip and optional coaching shared by both game collections. */
+.gs > .mission-map.gs-journey-track {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  block-size: auto;
+  min-block-size: 4rem;
+  padding: .4rem 1rem;
+  overflow: visible;
+  border: 1px solid var(--map-ink);
+  border-radius: 0 0 12px 12px;
+  background: #f5f8fa;
+  background-image: repeating-linear-gradient(90deg, transparent 0 31px, #16354c0a 31px 32px);
+  color: var(--map-ink);
+}
+.gs > .mission-map.gs-journey-track > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  block-size: auto;
+  width: auto;
+  background: none;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.mission-map svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 600px;
+  block-size: 3rem;
+  justify-self: center;
+}
+.mission-map-label .ico, .mission-guide-toggle .ico { inline-size: 1.2rem; block-size: 1.2rem; }
+.mission-guide {
+  border: 1px solid #9eb9cc;
+  border-inline-start: 4px solid #27678a;
+  border-radius: 10px;
+  background: #edf6fb;
+  color: #15344b;
+  padding: .3rem .65rem;
+}
+.mission-guide-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-block-size: 44px;
+  padding: .25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.mission-guide-toggle::after { content: "+"; margin-inline-start: .25rem; }
+.mission-guide-toggle[aria-expanded="true"]::after { content: "−"; }
+.mission-guide-toggle:focus-visible { outline: 3px solid #175b83; outline-offset: 2px; }
+.mission-guide-body { border-block-start: 1px solid #aac3d4; padding-block: .25rem; }
+.mission-guide-body p { margin: .45rem 0; line-height: 1.5; }
+.lg-step > .mission-guide { margin-block: .75rem; }
+@media (max-width: 600px) {
+  .gs > .mission-map.gs-journey-track {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .1rem .4rem;
+    padding: .45rem .65rem;
+  }
+  .mission-map svg { grid-column: 1 / -1; grid-row: 2; block-size: 2.5rem; }
+  .mission-map-count { justify-self: end; }
+}
+@media (forced-colors: active) {
+  .mission-guide, .gs > .mission-map.gs-journey-track { border: 2px solid CanvasText; }
+}
+@media print {
+  .mission-guide, .gs > .mission-map.gs-journey-track { display: none; }
+}
+.mission-portrait {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.5 / 1;
+  border: 1px solid #9eb4c5;
+  border-radius: 8px;
+  background: #d6ecf8;
+}
+.mission-portrait .gs-scene {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  inline-size: 100%;
+  block-size: auto;
+  transform: translateY(-50%);
+}
+@media print { .mission-portrait { display: none; } }
+.mission-moves {
+  display: grid;
+  gap: .35rem;
+  border: 0;
+  padding: .3rem 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.mission-moves legend { font-weight: 700; padding-block: .25rem; }
+.mission-moves button {
+  border: 1px solid #7797ac;
+  border-radius: 6px;
+  background: #fff;
+  color: #15344b;
+  text-align: start;
+  padding: .45rem .6rem;
+  min-block-size: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+.mission-moves button[aria-pressed="true"] { background: #d3e9f5; border: 2px solid #24668a; }
+.mission-moves button:focus-visible { outline: 3px solid #175b83; outline-offset: 2px; }
+.mission-move-feedback { font-weight: 600; }
+.vagv-card-art {
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #d6ecf8;
+}
+.vagv-card-art .gs-scene { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.vag-route { flex-basis: 100%; min-inline-size: 0; }
+.vag-route .mission-map {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem .65rem;
+  border: 1px solid var(--map-ink);
+  border-radius: 8px;
+  color: var(--map-ink);
+  background: #f5f8fa;
+}
+.vag-route .mission-map > span { font-size: 1.0625rem; font-weight: 700; }
+@media (max-width: 600px) {
+  .vag-route .mission-map { grid-template-columns: minmax(0, 1fr) auto; }
+  .mission-portrait { display: none; }
+}
+.ax-language-move {
+  border-inline-start: 4px solid #27678a;
+  padding-inline-start: .65rem;
+}
+
+/* Keep the return link and language controls available while giving the game room. */
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"]
+  :is(.top-aud, .grade-select, .lab-search-btn, .lab-read-btn, .lab-comfort-btn, .lab-utilities, #tlpControlBar, #labSectionBar) {
+  display: none !important;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-main {
+  padding-block-start: .65rem;
+}
+.game-tools-disclosure {
+  margin-block: 0 .6rem;
+  border: 1px solid #b5c9d6;
+  border-radius: 10px;
+  background: #f4f8fb;
+  color: #17344b;
+}
+.game-tools-disclosure > summary {
+  min-block-size: 44px;
+  padding: .65rem .85rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.game-tools-disclosure > summary:focus-visible {
+  outline: 3px solid #175b83;
+  outline-offset: 2px;
+}
+.game-tools-disclosure .my-level-strip { margin: 0; border: 0; }
+:is(.gs-stage, .gs-transfer h1, .gs-done-copy h1, #lgStepH, #lgDoneH, .vag-body, .vag-fin-h) {
+  scroll-margin-block-start: calc(var(--lab-top-h, 0px) + .75rem);
+}
+:is(.gs-stage, .vag-body):focus { outline: none; }
+@media (max-width: 900px) {
+  .gs, .gs > *, .gs :is(.gs-start-copy, .gs-done-copy, .gs-brief, .gs-stage, .lh-left, .lh-right, .gs-hud-metrics, .gs-hud-controls) {
+    min-inline-size: 0;
+  }
+  .gs > .gs-hud {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: .35rem;
+    padding: .45rem .6rem;
+  }
+  .gs-hud-metrics, .gs-hud-controls {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: .3rem;
+  }
+  .gs-hud-pill { min-block-size: 1.8rem; padding: .15rem .45rem; }
+  .gs-hud-btn { min-block-size: 44px; padding: .25rem .55rem; }
+  .gs > .lh { padding: .5rem .6rem; gap: .4rem; }
+  .gs > .lh .lh-right {
+    flex-wrap: wrap;
+    overflow: visible;
+    max-inline-size: 100%;
+    padding: 0;
+  }
+  .gs > .lh .lh-right > * { flex: 0 1 auto; min-inline-size: 0; }
+  .gs-brief { padding: .65rem .8rem; gap: .35rem; }
+  .gs-brief .gs-goal { font-size: 1rem; }
+  .gs-brief .gs-goal strong { display: inline; }
+  .gs-start, .gs-done { grid-template-columns: minmax(0, 1fr); }
+  .gs-start-copy { order: -1; }
+  .gs-start-art, .gs-done-art { position: static; }
+  .gs-start-art { max-block-size: 10rem; }
+  .gs-stage { padding-inline: .75rem; }
+  .gs-actions { flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+  body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-main {
+    padding-inline: .65rem;
+  }
+  .gs > .gs-hud { border-radius: 10px 10px 0 0; }
+  .gs-hud-metrics, .gs-hud-controls { inline-size: 100%; }
+  .gs-hud-controls > button { flex: 1 1 auto; justify-content: center; }
+  .gs > .lh .lh-right { inline-size: 100%; }
+  .gs > .lh .lh-tiers { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: .25rem; }
+  .gs > .lh .lh-tiers button { flex: 1 1 5rem; min-block-size: 44px; }
+  .gs > .lh .lh-left { flex-wrap: wrap; }
+  .gs .gs-actions > :is(a, button) { flex: 1 1 100%; justify-content: center; min-block-size: 48px; }
+  .gs .gs-start-copy, .gs .gs-done-copy { padding: .8rem; }
+  .gs .gs-stage { padding-inline: .65rem; overflow-wrap: anywhere; }
+  .gs :is(img, svg, canvas) { max-inline-size: 100%; }
+  .gs .gs-top { gap: .25rem; }
+  .gs .gs-top-right { width: auto; }
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .top-places {
+  display: none !important;
+}
+@media (max-width: 600px) {
+  body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top {
+    flex-wrap: nowrap;
+    min-block-size: 56px;
+    padding-block: .25rem;
+  }
+  body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-tools {
+    flex: 0 1 auto;
+  }
+  .gs-start-wrap > .crumbs ol { gap: .25rem; flex-wrap: wrap; }
+  .gs-start-wrap .gs-start { padding: .65rem; gap: .65rem; }
+  .gs-start-wrap .gs-start-opts { padding: .5rem; }
+  .gs-start-wrap .gs-start-art { display: none; }
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top .lab-brand {
+  flex: 0 0 auto;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top .lab-tools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top .lang-switch {
+  margin-inline-start: 0;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top {
+  overflow: clip;
+}
+body:is([data-lab-view="games"], [data-lab-view="language-games"])[data-lab-chrome="activity"] .lab-top::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  inline-size: 100%;
+  pointer-events: none;
+}
+
+.gs-next-progress {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: .2rem;
+  color: #28475d;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: .35rem .5rem;
+}
+.gs-route-review {
+  background: #f1f7fa;
+  color: #17344b;
+  border: 1px solid #9eb7c7;
+  border-radius: 10px;
+  padding: .5rem .8rem;
+}
+.gs-route-review > summary {
+  cursor: pointer;
+  min-block-size: 44px;
+  padding-block: .55rem;
+  font-weight: 700;
+}
+.gs-route-review > summary:focus-visible {
+  outline: 3px solid #175b83;
+  outline-offset: 2px;
+}
+.gs-route-review ol {
+  display: grid;
+  gap: .3rem;
+  padding-inline-start: 1.5rem;
+}
+.gs-route-review li > strong { margin-inline-start: .5rem; }
+@media (max-width: 600px) {
+  .gs-actions:has(.gs-next-progress) {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap; /* a wrapping column puts the button in a second column, off screen */
+    align-items: stretch;
+    gap: .35rem;
+  }
+  .gs-actions .gs-next-progress { padding-inline: 0; }
+  .gs-route-review li > strong { display: block; margin-inline-start: 0; }
+}
+
+.gs-next-progress progress {
+  inline-size: 100%;
+  block-size: .55rem;
+  accent-color: #176447;
+}
+@media (max-width: 600px) {
+  .gs-next-progress progress { max-inline-size: none; }
+}

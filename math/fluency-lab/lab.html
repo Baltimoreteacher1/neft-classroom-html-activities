@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="./fl-class-tools.css" /> <!-- fl-teacher -->
     <link rel="stylesheet" href="./ds4-screens.css" />
     <link rel="stylesheet" href="./v7/v7.css" />
+<link rel="stylesheet" href="./workspace.css" />
     <link rel="stylesheet" href="./tour/tour.css" />
     <link rel="stylesheet" href="./grade-experience.css" />
     <link rel="stylesheet" href="./grade-hub.css" />
@@ -489,38 +490,6 @@
                 <p id="feedback-copy" aria-live="polite"></p>
               </div>
             </div>
-            <div id="studio-slot" class="sd-slot"></div>
-            <div id="language-slot" class="language-slot"></div>
-            <div class="problem-actions-bar">
-              <button id="show-hint" class="outline-action" type="button">💡 Show a step</button>
-              <button id="dock-visual-studio" class="outline-action" type="button" aria-pressed="false" data-i18n>Dock Visual Studio</button>
-              <button id="toggle-problem-visual" class="outline-action" type="button" aria-expanded="false" hidden>📐 Show the model</button>
-              <button id="skip-checkup" class="outline-action" type="button" data-i18n hidden>I’m not sure yet</button>
-            </div>
-
-            <div id="interactive-solver-workspace" class="interactive-solver-workspace" hidden></div>
-            <div id="cra-visual-bridge" class="cra-visual-bridge" hidden></div>
-            <div id="problem-visual-scaffold" class="problem-visual-scaffold"></div>
-            </div>
-            <section id="guided-coach" class="guided-coach" aria-labelledby="guided-coach-title" hidden>
-              <div class="guided-coach-heading">
-                <div>
-                  <p class="section-label">Work it with me</p>
-                  <h3 id="guided-coach-title">One step at a time</h3>
-                </div>
-                <span id="guided-step-count">1 of 3 steps open</span>
-              </div>
-              <ol id="guided-steps" class="guided-steps"></ol>
-              <button id="guided-next-step" class="outline-action" type="button">
-                Show the next step
-              </button>
-            </section>
-
-
-            <div id="repair-actions" class="repair-actions" hidden>
-              <button id="open-visual-help" class="outline-action" type="button">See it &amp; build it</button>
-              <span>Your practice will be saved while you explore.</span>
-            </div>
             <details id="drill-toolbox" class="drill-toolbox-drawer">
               <summary><span>🧮</span> <span data-i18n>Math tools for this problem</span></summary>
               <div class="drill-toolbox-body">
@@ -563,7 +532,9 @@
               </div>
             </details>
             <details class="scratchpad-wrap">
-              <summary data-i18n>Open a scratchpad</summary>
+              <summary data-i18n>Show your work</summary>
+              <label for="scratchpad" data-i18n>Work area — this stays on this page only</label>
+              <textarea id="scratchpad" class="scratchpad-background-lined" data-background="lined" rows="7" placeholder="Write a step, draw with keyboard symbols, or keep track of partial work."></textarea>
               <div id="scratchpad-canvas" aria-label="Draw your mathematical thinking"></div>
               <div id="scratchpad-backgrounds" class="scratchpad-backgrounds" role="group" aria-label="Scratchpad backgrounds">
                 <button type="button" class="scratchpad-bg-btn" data-scratchpad-bg="blank" aria-pressed="false" data-i18n>Blank</button>
@@ -571,9 +542,39 @@
                 <button type="button" class="scratchpad-bg-btn" data-scratchpad-bg="numberline" aria-pressed="false" data-i18n>Number line</button>
                 <button type="button" class="scratchpad-bg-btn" data-scratchpad-bg="coordinate" aria-pressed="false" data-i18n>Coordinate plane</button>
               </div>
-              <label for="scratchpad" data-i18n>Work area — this stays on this page only</label>
-              <textarea id="scratchpad" class="scratchpad-background-lined" data-background="lined" rows="7" placeholder="Write a step, draw with keyboard symbols, or keep track of partial work."></textarea>
             </details>
+            <div id="studio-slot" class="sd-slot"></div>
+            <div id="language-slot" class="language-slot"></div>
+            <div class="problem-actions-bar">
+              <button id="show-hint" class="outline-action" type="button">💡 Show a step</button>
+              <button id="dock-visual-studio" class="outline-action" type="button" aria-pressed="false" data-i18n>Dock Visual Studio</button>
+              <button id="toggle-problem-visual" class="outline-action" type="button" aria-expanded="false" hidden>📐 Show the model</button>
+              <button id="skip-checkup" class="outline-action" type="button" data-i18n hidden>I’m not sure yet</button>
+            </div>
+
+            <div id="interactive-solver-workspace" class="interactive-solver-workspace" hidden></div>
+            <div id="cra-visual-bridge" class="cra-visual-bridge" hidden></div>
+            <div id="problem-visual-scaffold" class="problem-visual-scaffold"></div>
+            </div>
+            <section id="guided-coach" class="guided-coach" aria-labelledby="guided-coach-title" hidden>
+              <div class="guided-coach-heading">
+                <div>
+                  <p class="section-label">Work it with me</p>
+                  <h3 id="guided-coach-title">One step at a time</h3>
+                </div>
+                <span id="guided-step-count">1 of 3 steps open</span>
+              </div>
+              <ol id="guided-steps" class="guided-steps"></ol>
+              <button id="guided-next-step" class="outline-action" type="button">
+                Show the next step
+              </button>
+            </section>
+
+
+            <div id="repair-actions" class="repair-actions" hidden>
+              <button id="open-visual-help" class="outline-action" type="button">See it &amp; build it</button>
+              <span>Your practice will be saved while you explore.</span>
+            </div>
           </div>
 
           <section id="session-summary" class="session-summary" aria-live="polite" hidden>

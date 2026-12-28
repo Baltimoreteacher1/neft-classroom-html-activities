@@ -221,7 +221,7 @@ export default {
         items: [
           { sentences: ["We should recycle paper.", "It makes less trash."], connector: "because", model: "We should recycle paper because it makes less trash." },
           { sentences: ["We pick up litter.", "It keeps animals safe."], connector: "because", model: "We pick up litter because it keeps animals safe." },
-          { sentences: ["We reuse jars.", "We reduce trash."], connector: "and", model: "We reuse jars and we reduce trash." },
+          { sentences: ["We reuse jars.", "We reduce trash."], connector: "and", model: "We reuse jars, and we reduce trash." },
           { sentences: ["Trash goes in the can.", "The park stays clean."], connector: "so", model: "Trash goes in the can, so the park stays clean." },
         ],
       },

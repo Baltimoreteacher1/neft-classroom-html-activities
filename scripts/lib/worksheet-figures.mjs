@@ -19,7 +19,7 @@ const DATA_1 = "#0f8a84"; // teal - primary series
 const DATA_2 = "#c2603f"; // clay - second series
 const DATA_3 = "#b07d12"; // ochre - third series
 const DATA_4 = "#3b6ea5"; // blue - fourth series
-const DATA_PURPLE = "#6b21a8";
+const DATA_COBALT = "#1a4c84";
 
 export const esc = (s) =>
   String(s ?? "")
@@ -436,13 +436,13 @@ function renderAreaModelSvg(cfg) {
     val2 = cfg.val2 || "12";
   const svg = `
     <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Algebraic Area Model" style="background:white;border:1.5px solid #cbd5e1;border-radius:8px;padding:4px;">
-      <text x="${startX - 20}" y="${startY + h / 2 + 5}" text-anchor="middle" font-size="14" font-weight="bold" fill="${DATA_PURPLE}" font-family="'Hanken Grotesk',Arial,sans-serif">${esc(factor1)}</text>
-      <rect x="${startX}" y="${startY}" width="140" height="${h}" fill="#ede9fe" stroke="${DATA_PURPLE}" stroke-width="1.6" rx="2"/>
-      <rect x="${startX + 140}" y="${startY}" width="100" height="${h}" fill="#f5f3ff" stroke="${DATA_PURPLE}" stroke-width="1.6" rx="2"/>
-      <text x="${startX + 70}" y="${startY - 8}" text-anchor="middle" font-size="12" font-weight="bold" fill="#6d28d9" font-family="'Hanken Grotesk',Arial,sans-serif">${esc(p1)}</text>
-      <text x="${startX + 190}" y="${startY - 8}" text-anchor="middle" font-size="12" font-weight="bold" fill="#6d28d9" font-family="'Hanken Grotesk',Arial,sans-serif">${esc(p2)}</text>
-      <text x="${startX + 70}" y="${startY + h / 2 + 5}" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#5b21b6" font-family="'Hanken Grotesk',Arial,sans-serif">${esc(val1)}</text>
-      <text x="${startX + 190}" y="${startY + h / 2 + 5}" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#5b21b6" font-family="'Hanken Grotesk',Arial,sans-serif">${esc(val2)}</text>
+      <text x="${startX - 20}" y="${startY + h / 2 + 5}" text-anchor="middle" font-size="14" font-weight="bold" fill="${DATA_COBALT}" font-family="'Hanken Grotesk',Arial,sans-serif">${esc(factor1)}</text>
+      <rect x="${startX}" y="${startY}" width="140" height="${h}" fill="#dfedfe" stroke="${DATA_COBALT}" stroke-width="1.6" rx="2"/>
+      <rect x="${startX + 140}" y="${startY}" width="100" height="${h}" fill="#edf5ff" stroke="${DATA_COBALT}" stroke-width="1.6" rx="2"/>
+      <text x="${startX + 70}" y="${startY - 8}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1c599e" font-family="'Hanken Grotesk',Arial,sans-serif">${esc(p1)}</text>
+      <text x="${startX + 190}" y="${startY - 8}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1c599e" font-family="'Hanken Grotesk',Arial,sans-serif">${esc(p2)}</text>
+      <text x="${startX + 70}" y="${startY + h / 2 + 5}" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#184a82" font-family="'Hanken Grotesk',Arial,sans-serif">${esc(val1)}</text>
+      <text x="${startX + 190}" y="${startY + h / 2 + 5}" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#184a82" font-family="'Hanken Grotesk',Arial,sans-serif">${esc(val2)}</text>
     </svg>`;
   return figureWrap(svg, cfg.title || "Distributive Area Model", cfg.caption);
 }

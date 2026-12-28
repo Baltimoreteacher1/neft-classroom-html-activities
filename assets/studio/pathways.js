@@ -18,6 +18,10 @@
   const openModel = () => {
     const target = modelTarget();
     if (!target) {
+      // No question on this lesson carries a widget: open the lesson's own model, never beside the final check.
+      const tab = state.activeTab < sections.length ? state.activeTab : 1;
+      if (tab !== state.activeTab) selectTab(tab);
+      if (W.StudioWorkbench?.openLessonModel(tab)) return;
       document
         .querySelector("#studio-lab-bench")
         ?.scrollIntoView({ behavior: "smooth", block: "center" });

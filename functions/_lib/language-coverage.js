@@ -9,7 +9,7 @@ export const LANGUAGE_COVERAGE = Object.freeze([
     direction: "ltr",
     legacyHome: true,
     corpora: {
-      ui: { total: 619, translated: 619, pct: 100, stale: 0, states: { "draft-unreviewed": 619 } },
+      ui: { total: 628, translated: 628, pct: 100, stale: 0, states: { "draft-unreviewed": 628 } },
       directions: {
         total: 2120,
         translated: 2120,

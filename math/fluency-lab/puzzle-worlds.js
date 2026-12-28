@@ -136,7 +136,7 @@ function modelHtml(level) {
   if (m.kind === "bridge") return `<div class="pw-bridge" role="img" aria-label="${t("Bridge target {target}", { target: `${m.target[0]}/${m.target[1]}` })}"><span>⚓</span><div class="pw-bridge-deck" style="--parts:${m.target[1]}">${Array.from({ length: m.target[1] }, (_, i) => `<i class="${i < m.target[0] ? "filled" : ""}"></i>`).join("")}</div><span>⚓</span></div><div class="pw-built-track" data-pw-built-track role="img" aria-label="${t("Your bridge pieces")}"><div class="pw-built-bar" data-pw-built-bar></div></div>`;
   if (m.kind === "balance") return `<div class="pw-scale" role="img" aria-label="${t("Balance model: {left} equals {right}", { left: m.left, right: m.right })}"><div class="pw-pan">${esc(m.left)}</div><div class="pw-beam" aria-hidden="true"></div><div class="pw-pan">${esc(m.right)}</div><div class="pw-scale-base" aria-hidden="true"></div></div>`;
   if (m.kind === "ratio") return `<div class="pw-ratio" role="img" aria-label="${t("{a} {unitA} for {b} {unitB}; scale factor {scale}", { a: m.a, unitA: t(m.unitA), b: m.b, unitB: t(m.unitB), scale: m.scale })}"><div><b>${m.a}</b><span>${esc(t(m.unitA))}</span></div><i>↔</i><div><b>${m.b}</b><span>${esc(t(m.unitB))}</span></div><small>× ${m.scale}</small><p data-pw-ratio-output>${t("Scaled result")} · —</p></div>`;
-  return `<div class="pw-percent" role="img" aria-label="${t("A 100 percent city block")}"><span style="--percent:${m.percent}%">${m.percent}% garden</span><span>${100 - m.percent}% paved</span></div>`;
+  return `<div class="pw-percent" role="img" aria-label="${t("A 100 percent city block")}"><span style="--percent:${m.percent}%">${m.percent}% garden</span><span>?% paved</span></div>`;
 }
 
 export function skillIdForWorld(worldId, grade) {
@@ -210,7 +210,7 @@ export function evaluateWorldBuild(worldId, level, values) {
     const right = Number(level.model.right);
     return { ready: true, text: t("Left pan: {left}; right pan: {right}", { left, right }), balanced: left === right, difference: left - right, left, right };
   }
-  if (worldId === "ratiocity") { const expected = level.model.a * level.model.scale; return { ready: true, text: t("Built quantity: {value} {unit}; scale ×{scale}", { value: answer, unit: t(level.model.unitA), scale: level.model.scale }), balanced: answer === expected, output: expected }; }
+  if (worldId === "ratiocity") { const expected = level.model.a * level.model.scale; return { ready: true, text: t("Built quantity: {value} {unit}; scale ×{scale}", { value: answer, unit: t(level.model.unitA), scale: level.model.scale }), balanced: answer === expected, output: answer }; }
   return { ready: true, text: t("Your value: {value}", { value: answer }), balanced: answer === level.answer };
 }
 
@@ -276,7 +276,7 @@ export function playPuzzleWorld(container, { grade, finish, gameId, onEvidence =
     }
     if (level.mode === "coordinate") {
       const point = container.querySelector("[data-pw-graph-point]");
-      const x = Number(values().x), y = Number(values().y);
+      const x = int(values().x), y = int(values().y); // blank is not zero
       if (point) { point.hidden = !Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 10 || y < 0 || y > 25; if (!point.hidden) { point.style.setProperty("--x", String(x)); point.style.setProperty("--y", String(y)); } }
     }
     if (Number.isFinite(result.output)) {
@@ -287,7 +287,8 @@ export function playPuzzleWorld(container, { grade, finish, gameId, onEvidence =
     }
     const scale = container.querySelector(".pw-scale");
     if (scale && Number.isFinite(result.difference)) {
-      const tilt = Math.max(-10, Math.min(10, result.difference * 2));
+      // Clockwise is positive, so a heavier left pan turns the beam the other way.
+      const tilt = Math.max(-10, Math.min(10, -result.difference * 2));
       scale.style.setProperty("--tilt", `${tilt}deg`);
       const pans = scale.querySelectorAll(".pw-pan");
       if (pans[0]) pans[0].textContent = String(result.left);
@@ -299,14 +300,15 @@ export function playPuzzleWorld(container, { grade, finish, gameId, onEvidence =
     if (level.mode === "decimal") return `<label class="pw-answer-label">${t(level.label)}<input name="pw-answer" type="number" step="0.01" min="0" max="20" inputmode="decimal" autocomplete="off"></label>`;
     if (level.mode === "coordinate") return `<div class="pw-coordinate-input"><label>${t("x-coordinate")}<input name="pw-x" type="number" min="0" max="10" step="1" inputmode="numeric"></label><label>${t("y-coordinate")}<input name="pw-y" type="number" min="0" max="25" step="1" inputmode="numeric"></label></div>`;
     if (level.mode === "harbor") return `<div class="pw-harbor-controls">${Array.from({ length: level.model.docks }, (_, i) => `<label>${t("Crates for dock {n}", { n: i + 1 })}<input name="pw-dock" type="number" min="0" max="${level.model.cargo}" step="1" inputmode="numeric"></label>`).join("")}</div>`;
-    if (level.mode === "choice") return `<fieldset class="pw-choices"><legend>${t("Choose a value")}</legend>${level.choices.map((choice, i) => `<label><input type="radio" name="pw-choice" value="${esc(choice)}" ${i === 0 ? "checked" : ""}>${esc(t(choice))}${world.id === "ratiocity" && level.model.kind === "percent" ? "%" : ""}</label>`).join("")}</fieldset>`;
+    if (level.mode === "choice") return `<fieldset class="pw-choices"><legend>${t("Choose a value")}</legend>${level.choices.map((choice) => `<label><input type="radio" name="pw-choice" value="${esc(choice)}">${esc(t(choice))}${world.id === "ratiocity" && level.model.kind === "percent" ? "%" : ""}</label>`).join("")}</fieldset>`;
     if (level.mode === "fraction-single") return `<div class="pw-fraction-input"><label>${t("Numerator")}<input name="pw-num" type="number" min="0" max="100" value="1" inputmode="numeric"></label><span>/</span><label>${t("Denominator")}<input name="pw-den" type="number" min="1" max="100" value="2" inputmode="numeric"></label></div>`;
-    if (level.mode === "fraction-pair") return `<div class="pw-fraction-input"><label>${t("Piece one numerator")}<input name="pw-num1" type="number" min="0" max="100" value="1" inputmode="numeric"></label><span>/</span><label>${t("Denominator")}<input name="pw-den1" type="number" min="1" max="100" value="4" inputmode="numeric"></label><b>+</b><label>${t("Piece two numerator")}<input name="pw-num2" type="number" min="0" max="100" value="1" inputmode="numeric"></label><span>/</span><label>${t("Denominator")}<input name="pw-den2" type="number" min="1" max="100" value="2" inputmode="numeric"></label></div>`;
+    if (level.mode === "fraction-pair") return `<div class="pw-fraction-input"><label>${t("Piece one numerator")}<input name="pw-num1" type="number" min="0" max="100" value="1" inputmode="numeric"></label><span>/</span><label>${t("Denominator")}<input name="pw-den1" type="number" min="1" max="100" value="4" inputmode="numeric"></label><b>+</b><label>${t("Piece two numerator")}<input name="pw-num2" type="number" min="0" max="100" value="1" inputmode="numeric"></label><span>/</span><label>${t("Denominator")}<input name="pw-den2" type="number" min="1" max="100" value="8" inputmode="numeric"></label></div>`;
     return `<label class="pw-answer-label">${t(level.label)}<input name="pw-answer" type="number" step="1" inputmode="numeric" autocomplete="off"></label>`;
   };
   const render = () => {
     level = worldLevel(world.id, grade, state.round);
-    container.classList.add("pw-playing", `pw-${world.theme}`);
+    // "theme-" keeps this apart from the model classes (.pw-graph, .pw-bridge, .pw-harbor).
+    container.classList.add("pw-playing", `pw-theme-${world.theme}`);
     container.innerHTML = `<header class="pw-head"><button type="button" class="tr-link" data-gm-menu>← ${t("Back to games")}</button><p class="section-label">${t("Puzzle world")} · ${esc(t(getGrade(grade).label))}</p><h2>${t(world.name)}</h2><p>${t("Stage {n} of {total}", { n: state.round + 1, total })} · ${t("No timer")}</p></header><section class="pw-scene pw-scene-${world.theme}" aria-label="${t(world.name)} puzzle"><p class="pw-prompt">${esc(level.prompt)}</p>${modelHtml(level)}<p class="pw-live" data-pw-live role="status" aria-live="polite">${t("Enter a value to test the model.")}</p><div class="pw-controls">${controls()}</div></section><p data-pw-feedback class="sig-feedback" role="status" aria-live="polite"></p><div class="sig-actions"><button type="button" class="outline-action" data-pw-hint>${t("Show a hint")}</button><button type="button" class="outline-action" data-pw-reset>${t("Reset this stage")}</button><button type="button" class="outline-action" data-pw-replay>${t("Replay model")}</button><button type="button" class="outline-action" data-pw-pause aria-pressed="false">${t("Pause motion")}</button><button type="button" class="primary-action" data-pw-check>${t("Test this model")}</button></div><p class="sig-hint" data-pw-hint-copy hidden>${esc(t(level.hint))}</p><p class="pw-reflect">${t("Predict, test, and revise. What relationship did your model show?")}</p>`;
   };
   const next = () => {
@@ -314,7 +316,7 @@ export function playPuzzleWorld(container, { grade, finish, gameId, onEvidence =
     state.round += 1;
     if (state.round >= total) {
       state.ended = true;
-      container.classList.remove("pw-playing", `pw-${world.theme}`);
+      container.classList.remove("pw-playing", `pw-theme-${world.theme}`);
       finish({ game: world.id, stars: state.firstTry === total ? 3 : state.firstTry >= 3 ? 2 : 1, missed: [], line: t("{first} of {total} stages solved independently on the first try; {revisions} revisions made", { first: state.firstTry, total, revisions: state.misses }) });
       return;
     }
@@ -338,6 +340,9 @@ export function playPuzzleWorld(container, { grade, finish, gameId, onEvidence =
       state.firstTry += state.missed || state.hinted ? 0 : 1; state.locked = true; onEvidence({ worldId: world.id, grade, correct: true, independent: !state.missed && !state.hinted });
       feedback("right", t("The model checks out. Your quantities satisfy the relationship."), { expected: entryText(values()) });
     } else {
+      // Nothing to test yet (a blank box or no choice) is not a miss.
+      const attempt = evaluateWorldBuild(world.id, level, values());
+      if (!attempt.ready) return feedback("empty", t(attempt.text));
       state.misses += 1; state.missed = true;
       onEvidence({ worldId: world.id, grade, correct: false, independent: !state.hinted });
       const repair = world.id === "fractionbridge"
@@ -358,12 +363,10 @@ export function playPuzzleWorld(container, { grade, finish, gameId, onEvidence =
                       ? "Substitute x into the rule to find y, then check both coordinates."
                       : "That route does not return to the stated output. Check the inverse steps.";
       const entry = values();
-      const ready = evaluateWorldBuild(world.id, level, entry);
-      if (ready.ready) feedback("miss", t(repair), { submitted: entryText(entry) });
-      else feedback("empty", ready.text);
+      feedback("miss", t(repair), { submitted: entryText(entry) });
     }
   };
-  return () => { container.onclick = null; container.oninput = null; container.onchange = null; container.onkeydown = null; container.classList.remove("pw-playing", `pw-${world.theme}`); };
+  return () => { container.onclick = null; container.oninput = null; container.onchange = null; container.onkeydown = null; container.classList.remove("pw-playing", `pw-theme-${world.theme}`); };
 }
 
 export const PUZZLE_WORLD_ICONS = Object.fromEntries(PUZZLE_WORLDS.map((world) => [world.id, `<span class="pw-icon" aria-hidden="true">${world.icon}</span>`]));

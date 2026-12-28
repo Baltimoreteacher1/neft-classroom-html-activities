@@ -13,6 +13,8 @@ import { define, EduWonderEngine } from "../core/engine.js";
 import { staticLayer } from "../core/draw.js";
 import { ParticlePool } from "../core/particles.js";
 import { SpringBank } from "../core/spring.js";
+import { playStage } from "../core/stage3d.js";
+import { createArena } from "./arena.js";
 import {
   CLAMP_PARK,
   judgeBalance,
@@ -42,6 +44,8 @@ class PulseMatrix extends EduWonderEngine {
   };
 
   static strings = STRINGS;
+
+  static play3d = playStage(createArena, { fov: 28 });
 
   initWorld() {
     this.springs = new SpringBank(R.SPRINGS);
@@ -250,6 +254,7 @@ class PulseMatrix extends EduWonderEngine {
     // Sparks grind off the low end of a tilted shelf.
     else this.particles.emit(t > 0 ? R.AX1 : R.AX0, R.PIV_Y + 40, 6, 110, 0, -Math.PI / 2, 1.2, 0.6);
     this.sync();
+    this.play?.emit("fulcrum", t);
   }
 
   /** Tier 2 (balance): move the highest particle down one and the lowest up one. The sum, so the balance point, never changes. */
@@ -273,6 +278,7 @@ class PulseMatrix extends EduWonderEngine {
     this.restack(false);
     this.synth.impact(0.3);
     this.sync();
+    this.play?.emit("pair", [hi, lo]);
   }
 
   /** Tier 2 (tension): move the next band's length into the sum bar. */
@@ -284,6 +290,7 @@ class PulseMatrix extends EduWonderEngine {
     this.springs.setTarget(R.S_SUM, s);
     this.synth.impact(0.2);
     this.sync();
+    this.play?.emit("band", this.stacked - 1);
   }
 
   /** Tier 2 (clamp): cross off one particle from each end of the sorted strip. */
@@ -315,6 +322,7 @@ class PulseMatrix extends EduWonderEngine {
       this.t(s === hA ? "countMiddle" : s === hA + hB ? "countQuartiles" : "countStep", { k: s }),
     );
     this.sync(false);
+    this.play?.emit("count", s);
   }
 
   evaluate() {

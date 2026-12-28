@@ -15,7 +15,20 @@ const ROUTE_LABELS = {
   core: "Learn & practice",
   full: "Family Math Studio",
 };
-const TAB_LABELS = { learn: "Learn", words: "Words", check: "Check", play: "Play", done: "Done" };
+const TAB_LABELS = {
+  learn: "Learn",
+  words: "Words",
+  connect: "Connect",
+  explore: "Explore",
+  check: "Practice",
+  improve: "Improve",
+  play: "Play",
+  done: "Done",
+  "table-play": "At the table: Play",
+  "table-prove": "At the table: Prove",
+  "table-solve": "At the table: Solve",
+  "table-send": "At the table: Send",
+};
 const LANG_LABELS = { en: "English", es: "Spanish" };
 const DEVICE_LABELS = { mobile: "Phone", tablet: "Tablet", desktop: "Computer" };
 

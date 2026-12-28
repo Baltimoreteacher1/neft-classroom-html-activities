@@ -14,6 +14,7 @@
  * injected storage. No DOM, no fetch.
  * ========================================================================== */
 import { SESSION_TWO_LESSONS } from "./hub-routes.js";
+import { gameUnderWay } from "./try-first.js";
 
 export const LAST_LESSON_KEY = "hw_family_last_v1";
 const LESSON_ID = /^\d{1,2}-\d{1,2}(?:-part\d)?$/;
@@ -120,13 +121,28 @@ export function searchLessons(units, query) {
   });
 }
 
-/** How many problems this device has seen solved on a lesson page, and whether its goal was reached. */
+/** One saved record. One that cannot be read counts as empty and never hides the others. */
+const saved = (storage, key) => {
+  try {
+    return JSON.parse(storage.getItem(key) || "{}") || {};
+  } catch {
+    return {};
+  }
+};
+
+/** What this device has seen on a lesson page: problems solved, a game begun, and whether tonight's practice is done
+ *  (the problem goal was reached or Tonight's Game was finished). */
 export function lessonProgress(id, storage) {
   try {
-    const solved = Object.keys(JSON.parse(storage.getItem(`hw_exp_${id}_solved`) || "{}") || {}).length;
-    return { solved, done: storage.getItem(`hw_exp_${id}_goal_met`) === "1" };
+    const solved = Object.keys(saved(storage, `hw_exp_${id}_solved`)).length;
+    const game = saved(storage, `fs_game_${id}`);
+    return {
+      solved,
+      playing: game.done !== true && gameUnderWay(game),
+      done: storage.getItem(`hw_exp_${id}_goal_met`) === "1" || game.done === true,
+    };
   } catch {
-    return { solved: 0, done: false };
+    return { solved: 0, playing: false, done: false };
   }
 }
 
@@ -145,8 +161,8 @@ export function unfinishedLesson(storage, now = Date.now()) {
   try {
     const last = JSON.parse(storage.getItem(LAST_LESSON_KEY) || "null");
     if (!last || !LESSON_ID.test(last.id || "") || !(now - last.at < RESUME_DAYS * DAY_MS) || last.at > now + DAY_MS) return null;
-    const { solved, done } = lessonProgress(last.id, storage);
-    return solved > 0 && !done ? { id: last.id, solved } : null;
+    const { solved, playing, done } = lessonProgress(last.id, storage);
+    return (solved > 0 || playing) && !done ? { id: last.id, solved, ...(playing && { playing }) } : null;
   } catch {
     return null;
   }

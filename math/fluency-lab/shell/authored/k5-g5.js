@@ -200,19 +200,19 @@ export const G5 = {
       "Divide entre números de dos dígitos",
     ),
     concept: L(
-      "Divide by taking out as many groups of the divisor as you can, biggest first. Estimate with friendly numbers, multiply to check, and keep the 0 when a place has no groups.",
-      "Divide sacando tantos grupos del divisor como puedas, los más grandes primero. Estima con números cómodos, multiplica para comprobar y conserva el 0 cuando un lugar no tiene grupos.",
+      "Use long division: divide, multiply, subtract, bring down. Repeat until no digits are left. Write a 0 in the quotient when the divisor does not fit.",
+      "Usa la división larga: divide, multiplica, resta y baja. Repite hasta que no queden dígitos. Escribe un 0 en el cociente cuando el divisor no cabe.",
     ),
     reasons: [
       L(
-        "2,268 ÷ 21: 100 groups of 21 = 2,100, leaving 168.",
-        "2,268 ÷ 21: 100 grupos de 21 = 2,100 y quedan 168.",
+        "2,268 ÷ 21: 21 goes into 22 once. Write 1, subtract 21 from 22, and 1 is left.",
+        "2,268 ÷ 21: 21 cabe en 22 una vez. Escribe 1, resta 21 de 22 y queda 1.",
       ),
       L(
-        "168 is 8 groups of 21, so there are 0 tens: the quotient is 108.",
-        "168 son 8 grupos de 21, así que hay 0 decenas: el cociente es 108.",
+        "Bring down the 6 to make 16. 21 does not fit, so write 0. Bring down the 8 to make 168. 21 goes in 8 times.",
+        "Baja el 6 para formar 16. 21 no cabe, así que escribe 0. Baja el 8 para formar 168. 21 cabe 8 veces.",
       ),
-      L("Check: 108 × 21 = 2,268.", "Comprueba: 108 × 21 = 2,268."),
+      L("The quotient is 108. Check: 108 × 21 = 2,268.", "El cociente es 108. Comprueba: 108 × 21 = 2,268."),
     ],
     misconception: L(
       "If a place has no groups, write 0 there. Dropping it makes the quotient 10 times too small.",

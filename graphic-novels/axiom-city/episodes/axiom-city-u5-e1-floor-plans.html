@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -357,21 +358,21 @@ body.reduced #turnSheet{display:none!important}
 const VOLUME = {
   num: 501, slug: "u5e1", title: "Floor Plans", unit: "Unit 5 · Episode 1 · Lessons 5-1, 5-2, 5-3",
   accent: "#1FA6A2",
-  nextTeaser: "EPISODE 2 — SOLID GROUND"
+  nextTeaser: "EPISODE 2: SOLID GROUND"
 };
 
 const BADGES = [
-  {id:"g1", icon:"#sig-para", label:"Slice &amp; Slide — Parallelogram Area"},
-  {id:"g2", icon:"#sig-tri",  label:"Half Measure — Triangle Area"},
-  {id:"g3", icon:"#sig-trap", label:"Base Averager — Trapezoid Area"},
-  {id:"boss",icon:"#sig-boss",label:"Floor Plans — Boss Gate"}
+  {id:"g1", icon:"#sig-para", label:"Cut and Slide: Parallelogram Area"},
+  {id:"g2", icon:"#sig-tri",  label:"Take Half: Triangle Area"},
+  {id:"g3", icon:"#sig-trap", label:"Both Bases: Trapezoid Area"},
+  {id:"boss",icon:"#sig-boss",label:"Floor Plans: Boss Gate"}
 ];
 
 /* Comic pages: each story page is a .gn-comic grid of illustrated panels. ART(id) (injected below by
    tools/inject-gn-art.mjs) draws a panel's art from the book's atlas; every word stays live HTML on top.
    Balloon and caption TEXT is unchanged from the SVG edition (Easy read keys on it). */
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/u5-e1 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/axiom-city-u5-e1-floor-plans.webp?v=ee02d09e89","w":3100,"h":3373,"f":{"cover":[0,0,544,762,"Valeria, Mina, Darius and Noah gather around a drafting table and a big blueprint sheet in golden-hour light, while VEX, the teal robot with one golden eye, casts faint grid lines over the paper.",[]],"p1-lot":[490,762,870,490,"Mina, Valeria and Darius cheer in the Brightside lot at golden hour, while VEX floats at the right.",[]],"p2-table":[0,1415,870,490,"Mina leans over a big blueprint on the drafting table in the lot, while Fenwick, the surveyor in a yellow hard hat, lurks at the right with his tape measure and VEX floats above.",[]],"p2-fenwick":[2014,0,490,653,"Close-up of Fenwick grinning innocently, holding up his yellow tape measure.",[]],"p2-darius":[1524,0,490,653,"Close-up of Darius, in his green hoodie, arms crossed, giving a suspicious side-eye.",[]],"p3-floor":[870,1415,870,490,"A big slanted parallelogram is taped out on the ground of the lot for the dance floor, and Fenwick crouches at the right, patting its slanted side.",[]],"p3-vex":[870,2395,870,326,"VEX projects a straight cyan beam down onto the taped shape, standing at a right angle to its base like a flagpole.",[]],"p4-mina":[1740,2395,870,326,"Mina holds up her pencil toward the reader with a determined smile.",[]],"p5-canopy":[1740,1415,870,490,"A triangle shade canopy snaps tight over the corner of the stage while Fenwick waves a huge roll of fabric at the right.",[]],"p5-noah":[0,762,490,653,"Close-up of Noah, in his red t-shirt, frowning and pointing up at the triangle canopy.",[]],"p5-darius":[2504,0,490,653,"Close-up of Darius fitting two paper triangles together into one parallelogram.",[]],"p6-noah":[0,2721,870,326,"Noah holds up a pair of scissors and grins at the reader.",[]],"p7-terrace":[0,1905,870,490,"Valeria, in her yellow hard hat, stands beside the seating terrace, rows of benches narrowing toward the stage, a short base up front and a long base by the garden.",[]],"p7-vex":[870,2721,870,326,"VEX projects two parallel lines of light in the air, one short and one long.",[]],"p8-valeria":[1740,2721,870,326,"Valeria taps her clipboard and smiles at the reader.",[]],"p9-quote":[870,1905,870,490,"Darius glares in disbelief at Hargrove and Sons' glossy rival quote lying on the council desk.",[]],"p9-vex":[0,3047,870,326,"VEX narrows its golden eye, a red warning glow around it.",[]],"p10-ink":[1360,762,870,490,"Late at night under a desk lamp, Valeria and Mina work at the drafting table, Mina holding a long ruler, while VEX glows above.",[]],"p10-mina":[1740,1905,870,326,"Mina grips her pencil protectively with a playful glare.",[]],"p11-vex":[0,2395,870,326,"VEX hovers over the lamp-lit blueprint table at night, its golden eye bright.",[]],"p12-stamp":[2230,762,870,490,"Mina, Valeria, Darius and Noah cheer in the lot beside their blueprint, now stamped in red by the council.",[]],"p12-noah":[1034,0,490,653,"Close-up of Noah grinning with a small shovel beside a pile of soil.",[]],"p12-crate":[544,0,490,653,"A big wooden crate overflows with dark soil, a tag hanging on its side.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/axiom-city-u5-e1-floor-plans.webp?v=ee02d09e89","w":3100,"h":3373,"f":{"cover":[0,0,544,762,"Valeria, Mina, Darius and Noah gather around a drafting table and a big blueprint sheet in golden-hour light, while VEX, the teal robot with one golden eye, casts faint grid lines over the paper.",[]],"p1-lot":[490,762,870,490,"Mina, Valeria and Darius cheer in the Brightside lot at golden hour, while VEX floats at the right.",[[21,52,18,27],[42,46,13,32],[59,45,13,30],[76,29,14,23]]],"p2-table":[0,1415,870,490,"Mina leans over a big blueprint on the drafting table in the lot, while Fenwick, the surveyor in a yellow hard hat, lurks at the right with his tape measure and VEX floats above.",[[18,35,16,31],[69,14,19,36],[43,26,14,22]]],"p2-fenwick":[2014,0,490,653,"Close-up of Fenwick grinning innocently, holding up his yellow tape measure.",[[33,33,56,56]]],"p2-darius":[1524,0,490,653,"Close-up of Darius, in his green hoodie, arms crossed, giving a suspicious side-eye.",[[23,18,57,48]]],"p3-floor":[870,1415,870,490,"A big slanted parallelogram is taped out on the ground of the lot for the dance floor, and Fenwick crouches at the right, patting its slanted side.",[[70,31,17,34]]],"p3-vex":[870,2395,870,326,"VEX projects a straight cyan beam down onto the taped shape, standing at a right angle to its base like a flagpole.",[[62,9,17,41]]],"p4-mina":[1740,2395,870,326,"Mina holds up her pencil toward the reader with a determined smile.",[[14,6,22,60]]],"p5-canopy":[1740,1415,870,490,"A triangle shade canopy snaps tight over the corner of the stage while Fenwick waves a huge roll of fabric at the right.",[[70,30,16,36]]],"p5-noah":[0,762,490,653,"Close-up of Noah, in his red t-shirt, frowning and pointing up at the triangle canopy.",[[20,44,53,42]]],"p5-darius":[2504,0,490,653,"Close-up of Darius fitting two paper triangles together into one parallelogram.",[[27,23,47,43]]],"p6-noah":[0,2721,870,326,"Noah holds up a pair of scissors and grins at the reader.",[[7,4,25,66]]],"p7-terrace":[0,1905,870,490,"Valeria, in her yellow hard hat, stands beside the seating terrace, rows of benches narrowing toward the stage, a short base up front and a long base by the garden.",[[78,42,17,34]]],"p7-vex":[870,2721,870,326,"VEX projects two parallel lines of light in the air, one short and one long.",[[39,28,22,52]]],"p8-valeria":[1740,2721,870,326,"Valeria taps her clipboard and smiles at the reader.",[[10,5,20,49]]],"p9-quote":[870,1905,870,490,"Darius glares in disbelief at Hargrove and Sons' glossy rival quote lying on the council desk.",[[22,18,26,48]]],"p9-vex":[0,3047,870,326,"VEX narrows its golden eye, a red warning glow around it.",[[61,14,27,67]]],"p10-ink":[1360,762,870,490,"Late at night under a desk lamp, Valeria and Mina work at the drafting table, Mina holding a long ruler, while VEX glows above.",[[12,38,20,32],[42,9,15,22],[69,32,16,34]]],"p10-mina":[1740,1905,870,326,"Mina grips her pencil protectively with a playful glare.",[[66,13,22,62]]],"p11-vex":[0,2395,870,326,"VEX hovers over the lamp-lit blueprint table at night, its golden eye bright.",[[68,16,18,44]]],"p12-stamp":[2230,762,870,490,"Mina, Valeria, Darius and Noah cheer in the lot beside their blueprint, now stamped in red by the council.",[[12,46,15,31],[31,50,16,29],[55,52,14,27],[72,53,14,26]]],"p12-noah":[1034,0,490,653,"Close-up of Noah grinning with a small shovel beside a pile of soil.",[[36,27,52,41]]],"p12-crate":[544,0,490,653,"A big wooden crate overflows with dark soil, a tag hanging on its side.",[]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -387,147 +388,150 @@ const PAGES = [
 { ch:"Unit 5 · Episode 1", html:`
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">FLOOR <em>PLANS</em></h2>
-  <div class="caption" style="display:inline-block">Lessons 5-1, 5-2 &amp; 5-3 — areas of parallelograms, triangles, and trapezoids. Four reader gates stand between a winning sketch and a real blueprint.</div></div>
+  <div class="caption" style="display:inline-block">Lessons 5-1, 5-2 &amp; 5-3: areas of parallelograms, triangles, and trapezoids. Solve four gates to save the park!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p1-lot")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:56%"><span class="who">VEX</span>Previously: the crew woke me in the Observatory — and their Brightside design just won the rebuild bid. Status: now they have to draw it.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:56%"><span class="who">VEX</span>Good news: the city picked our park! Bad news: Hargrove &amp; Sons still want this lot. They want a PARKING lot.</div>
     </div>
-    <div class="caption loc">Previously, in Axiom City: the crew woke VEX, then out-designed every contractor in town. The Brightside community lot is theirs to rebuild — as soon as the sketch becomes a floor plan with REAL measurements.</div>
+    <div class="caption loc">The city has one rule. Every area on the park plan must be right. One wrong number, and Hargrove &amp; Sons get the lot.</div>
   </div>`},
 
 /* p2 — splash + scene: drafting week begins */
-{ ch:"Chapter 1 · Drafting Week", html:`
-  <div class="kicker">Chapter One</div><h2 class="splashtitle">DRAFTING <em>WEEK</em></h2>
+{ ch:"Chapter 1 · One Wrong Number", html:`
+  <div class="kicker">Chapter One</div><h2 class="splashtitle">ONE WRONG <em>NUMBER</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p2-table")}
-      <div class="balloon" style="top:6px;left:8px;max-width:48%;--tx:20%"><span class="who">MINA</span>Survey sketches in, floor plan out. One week. Every shape inked, every measurement true.</div>
+      <div class="balloon" style="top:6px;left:8px;max-width:48%;--tx:20%"><span class="who">MINA</span>This floor plan shows our park from above. We need the area of every shape on it.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p2-fenwick")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">FENWICK</span>Hargrove &amp; Sons, "site support." Don't mind me. Or my tape measure.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">FENWICK</span>Hi, kids! I'm Fenwick, from Hargrove &amp; Sons. I'm just here to help. I even brought my own tape measure!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p2-darius")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">DARIUS</span>That's Fenwick — the surveyor from the losing bid. He's measured our gate three times and gotten three different answers. None of them ours.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">DARIUS</span>He measured our gate three times. He got three different answers. He is NOT here to help.</div>
     </div>
-    <div class="caption">Hargrove &amp; Sons lost the bid — but they're still pricing the job, hoping the council swaps to their "cheaper" numbers.</div>
+    <div class="caption"><b>Area</b> is the amount of flat space a shape covers. We measure it in square meters (m²).</div>
   </div>`},
 
 /* p3 — scene: parallelogram dance floor lesson */
 { ch:"Chapter 1 · The Dance Floor", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p3-floor")}
-      <div class="caption loc">First shape on the plan: the dance floor. The survey sketch shows a parallelogram — a rectangle that leaned into the music.</div>
-      <div class="gn-sign" data-gn-skip style="left:42%;top:90%">base</div>
-      <div class="gn-sign" data-gn-skip style="left:30%;top:70%">height</div>
-      <div class="balloon tail-r" style="top:6px;right:8px;max-width:40%"><span class="who">FENWICK</span>Slanted floor? You bill by the SLANTY side. Longer side, bigger job. Trust me.</div>
+      <div class="caption loc">First shape: the dance floor. It is a <b>parallelogram</b>. It has two pairs of parallel sides.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:42%;top:90%">base</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:30%;top:70%">height</div>
+      <div class="balloon tail-r" style="top:6px;right:8px;max-width:40%"><span class="who">FENWICK</span>See this long, slanted side? Multiply by THAT! You'll need lots of extra floor. I sell floor!</div>
     </div>
     <div class="panel gn-panel">${ART("p3-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:60%"><span class="who">VEX</span>Incorrect protocol. A parallelogram is a pushed-over rectangle: slice the slanted end off, slide it across. Area = base × height — and the height stands PERPENDICULAR to the base. Like a flagpole. Slanted edges are imposters.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:60%"><span class="who">VEX</span>Stop! Cut off the slanted end. Slide it to the other side. Now it's a rectangle! So area = base × height.</div>
     </div>
-    <div class="caption"><b>Perpendicular</b> means meeting at a right angle. Mina's test sketch: base 5 m, height 3 m → 5 × 3 = 15 m². The slanted side never touched the math.</div>
+    <div class="caption">The height is <b>perpendicular</b> to the base. They meet at a right angle, like a flagpole and the ground.</div>
+    <div class="caption">Mina tries a small one. The base is 5 m. The height is 3 m. Area = 5 × 3 = 15 m².</div>
   </div>`},
 
 /* p4 — GATE g1 */
 { ch:"Chapter 1 · Reader Gate", gate:"g1", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p4-mina")}
-      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">MINA</span>Reader — ink the dance floor's true area. Fenwick keeps petting the slanted side. Don't let him.</div>
+      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">MINA</span>Your turn, reader! What is the real area of our dance floor? Don't let Fenwick trick you.</div>
     </div>
   </div>`},
 
 /* p5 — scene: triangle shade canopy */
-{ ch:"Chapter 2 · The Shade Canopy", html:`
-  <div class="kicker">Chapter Two</div><h2 class="splashtitle">THE SHADE <em>CANOPY</em></h2>
+{ ch:"Chapter 2 · The Sun Shade", html:`
+  <div class="kicker">Chapter Two</div><h2 class="splashtitle">THE SUN <em>SHADE</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p5-canopy")}
       <div class="sfx" style="top:8px;left:14px">SNAP!</div>
-      <div class="balloon tail-r" style="top:6px;right:8px;max-width:40%"><span class="who">FENWICK</span>Fabric comes in rectangles! Buy it all! Hargrove discount!</div>
+      <div class="balloon tail-r" style="top:6px;right:8px;max-width:40%"><span class="who">FENWICK</span>You need cloth for the stage! I sell it in giant sheets. Buy the WHOLE sheet!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-noah")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">NOAH</span>Canopy over the stage corner. Triangle. Fenwick just quoted canvas for the WHOLE parallelogram.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">NOAH</span>But our sun shade is a triangle! He wants us to pay for a whole parallelogram.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-darius")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">DARIUS</span>Two copies of that canopy snap together into one parallelogram. We're only sewing ONE of them — so it's base × height, then take half.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">DARIUS</span>Look! Two matching triangles make one parallelogram. We need only ONE triangle. So we take half.</div>
     </div>
-    <div class="caption">Noah's whiteboard check: a triangle with base 4 m and height 6 m → 4 × 6 = 24, and half of that is 12 m². A triangle is half its parallelogram. Always.</div>
+    <div class="caption">Triangle area = base × height ÷ 2.</div>
+    <div class="caption">Noah tries a small one. The base is 4 m. The height is 6 m. 4 × 6 = 24. Then 24 ÷ 2 = 12 m².</div>
   </div>`},
 
 /* p6 — GATE g2 */
 { ch:"Chapter 2 · Reader Gate", gate:"g2", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p6-noah")}
-      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">NOAH</span>Reader — cut the canopy order. Half the parallelogram, all of the shade.</div>
+      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">NOAH</span>How much cloth do I cut, reader? Please be right. I can't un-cut it!</div>
     </div>
   </div>`},
 
 /* p7 — scene: trapezoid seating terrace */
-{ ch:"Chapter 3 · The Terrace", html:`
-  <div class="kicker">Chapter Three</div><h2 class="splashtitle">THE <em>TERRACE</em></h2>
+{ ch:"Chapter 3 · The Best Seats", html:`
+  <div class="kicker">Chapter Three</div><h2 class="splashtitle">THE BEST <em>SEATS</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p7-terrace")}
-      <div class="gn-sign" data-gn-skip style="left:42%;top:40%;font-size:clamp(12px,2.6cqi,16px)">stage side (short base)</div>
-      <div class="gn-sign" data-gn-skip style="left:42%;top:90%;font-size:clamp(12px,2.6cqi,16px)">garden side (long base)</div>
-      <div class="balloon tail-r" style="top:6px;left:8px;max-width:50%"><span class="who">VALERIA</span>Seating terrace. The bench rows shrink toward the stage — short base up front, long base by the garden.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:42%;top:40%;font-size:clamp(12px,2.6cqi,16px)">stage side (short base)</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:42%;top:90%;font-size:clamp(12px,2.6cqi,16px)">garden side (long base)</div>
+      <div class="balloon tail-r" style="top:6px;left:8px;max-width:50%"><span class="who">VALERIA</span>People will sit here for our first show! The front side is short. The back side is long. What shape is that?</div>
     </div>
     <div class="panel gn-panel">${ART("p7-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:60%"><span class="who">VEX</span>A <b>trapezoid</b>: one pair of parallel sides — base one and base two. Its true width is their AVERAGE. Add the bases, divide by two, multiply by the height. Both bases vote. Always both.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:60%"><span class="who">VEX</span>A <b>trapezoid</b>! It has two parallel bases. Add both bases. Divide by 2 to get the average. Then multiply by the height.</div>
     </div>
-    <div class="caption">Mina's sketchpad check: bases 4 m and 6 m average to 5; times height 2 → 10 m². An in-between rectangle, wearing a trapezoid coat.</div>
+    <div class="caption">Mina tries a small one. The bases are 4 m and 6 m. The height is 2 m.</div>
+    <div class="caption">Average base: (4 + 6) ÷ 2 = 5 m. Area: 5 × 2 = 10 m².</div>
   </div>`},
 
 /* p8 — GATE g3 */
 { ch:"Chapter 3 · Reader Gate", gate:"g3", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p8-valeria")}
-      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">VALERIA</span>Reader — average the bases and ink the terrace. Every paver counts.</div>
+      <div class="balloon" style="top:10px;right:8px;max-width:60%;--tx:10px"><span class="who">VALERIA</span>I'm ordering stone tiles for the seating area. How many square meters? Use BOTH bases, reader!</div>
     </div>
   </div>`},
 
 /* p9 — scene: Hargrove's lowball quote */
-{ ch:"Chapter 4 · The Lowball", html:`
+{ ch:"Chapter 4 · The Fake Number", html:`
   <div class="gn-comic">
-    <div class="caption loc">Thursday. A rival quote lands on the council's desk — glossy paper, suspicious arithmetic.</div>
+    <div class="caption loc">The next day, Darius finds a fancy paper at City Hall. It is from Hargrove &amp; Sons.</div>
     <div class="panel gn-panel panel3d">${ART("p9-quote")}
-      <div class="gn-sign gn-plate gn-flow" data-gn-skip style="left:68%;top:46%;width:46%;font-size:clamp(12px,2.6cqi,16px)">HARGROVE &amp; SONS<br>"REBUILD IT CHEAPER"<br>Terrace pavers . . . . . 40 m²<small>measurements by L. FENWICK, site surveyor</small></div>
-      <div class="balloon" style="bottom:8px;left:8px;max-width:44%;--tx:20%"><span class="who">DARIUS</span>Forty?! The reader measured that terrace. Their "cheap" bid is built on a bent tape measure.</div>
+      <div class="gn-sign gn-key gn-plate gn-flow" data-gn-skip style="left:68%;top:46%;width:46%;font-size:clamp(12px,2.6cqi,16px)">HARGROVE &amp; SONS<br>THE KIDS ARE WRONG!<br>Seating area = 40 m²<small>measured by L. FENWICK</small></div>
+      <div class="balloon" style="bottom:8px;left:8px;max-width:44%;--tx:20%"><span class="who">DARIUS</span>Forty?! That's not what we got! Fenwick told the city that OUR number is wrong.</div>
     </div>
     <div class="panel gn-panel">${ART("p9-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:60%"><span class="who">VEX</span>Distortion source: located. If the council buys a fake number, the pavers run out mid-terrace. Counter-protocol: finish the REAL floor plan — and expose exactly how Fenwick bent it.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:60%"><span class="who">VEX</span>If the city believes him, we lose the park. So we must find HIS mistake and show everyone.</div>
     </div>
   </div>`},
 
 /* p10 — boss setup */
-{ ch:"Chapter 4 · Inking Night", html:`
+{ ch:"Chapter 4 · The Last Night", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p10-ink")}
-      <div class="balloon" style="top:6px;left:8px;max-width:50%;--tx:20%"><span class="who">VALERIA</span>Council review at nine tomorrow. We still owe the plan a mural wall, an entry banner — and an answer for Hargrove's forty.</div>
+      <div class="balloon" style="top:6px;left:8px;max-width:50%;--tx:20%"><span class="who">VALERIA</span>The city decides in the morning. We still need two areas: the mural wall and the banner.</div>
     </div>
     <div class="panel gn-panel">${ART("p10-mina")}
-      <div class="balloon tail-r" style="top:8px;left:8px;max-width:52%"><span class="who">MINA</span>Reader inks the numbers. I'll hold the ruler. Nobody touch my pencil.</div>
+      <div class="balloon tail-r" style="top:8px;left:8px;max-width:52%"><span class="who">MINA</span>And we need proof that 40 is wrong. Nobody sleeps. Nobody touches my pencil.</div>
     </div>
-    <div class="caption">Boss Gate: finish the floor plan — two areas to compute, one fake measurement to expose.</div>
+    <div class="caption">Boss Gate: Find two areas. Then find Fenwick's mistake.</div>
   </div>`},
 
 /* p11 — BOSS */
 { ch:"Boss Gate · The Floor Plan", gate:"boss", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p11-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:64%"><span class="who">VEX</span>BOSS GATE. Three locks. The plan must be real by morning — every square meter of it.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:64%"><span class="who">VEX</span>BOSS GATE! It has three locks. Open them all, and the park is ours.</div>
     </div>
   </div>`},
 
 /* p12 — victory + teaser */
-{ ch:"Chapter 5 · Stamped", html:`
+{ ch:"Chapter 5 · The Big Yes", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p12-stamp")}
       <div class="sfx" style="top:6px;left:14px">STAMP!</div>
-      <div class="gn-sign" data-gn-skip style="left:50%;top:34%;--rot:-8deg;color:#E2674A;text-shadow:none;font-family:'Arial Black',Arial,sans-serif">COUNCIL<br>APPROVED</div>
-      <div class="balloon" style="bottom:8px;left:8px;max-width:52%"><span class="who">MINA</span>Approved. Every shape true, every meter ours. Fenwick's tape measure has been "reassigned."</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:34%;--rot:-8deg;color:#E2674A;text-shadow:none;font-family:'Arial Black',Arial,sans-serif">CITY SAYS<br>YES!</div>
+      <div class="balloon" style="bottom:8px;left:8px;max-width:52%"><span class="who">MINA</span>We showed them Fenwick's mistake. The city said YES! We get to build our park!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p12-noah")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">NOAH</span>Next quest: the planters. Soil doesn't come in squares — it comes in CUBES. Whole truckloads of them.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">NOAH</span>Fenwick measured his own shoe on the way out. Three times. Three answers! Now, who wants to dig?</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p12-crate")}
-      <div class="gn-sign gn-plate" data-gn-skip style="left:50%;top:72%;width:80%;font-size:clamp(12px,2.8cqi,15px)">"how much dirt IS that?" — ZARA</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:50%;top:72%;width:80%;font-size:clamp(12px,2.8cqi,15px)">How much dirt fits in here?</div>
     </div>
     <div class="caption" style="text-align:center"><b>NEXT: ${VOLUME.nextTeaser}</b></div>
   </div>`},
@@ -535,13 +539,13 @@ const PAGES = [
 /* p13 — journal mini-recap */
 { ch:"End Matter · Ada Vex's Journal", html:`
   <h2 class="splashtitle" style="font-size:1.4rem">ADA VEX'S <em>JOURNAL</em></h2>
-  <div class="journal"><h4>Lessons 5-1 · 5-2 · 5-3 — what drafting week taught us</h4>
-    <div class="jrow"><b>Parallelogram.</b><span>A pushed-over rectangle. Area = base × height — and the height must be PERPENDICULAR to the base. Slanted sides are imposters.</span></div>
-    <div class="jrow"><b>Triangle.</b><span>Half a parallelogram, every time. Area = base × height ÷ 2.</span></div>
-    <div class="jrow"><b>Trapezoid.</b><span>One pair of parallel bases. Average them — (b₁ + b₂) ÷ 2 — then multiply by the height. Both bases vote.</span></div>
-    <div class="jrow"><b>Fenwick's tricks.</b><span>Billing the slant, skipping the half, using one base. Every fake area is a real formula with one step bent.</span></div>
+  <div class="journal"><h4>Lessons 5-1 · 5-2 · 5-3: what we learned</h4>
+    <div class="jrow"><b>Parallelogram.</b><span>Area = base × height. The height is perpendicular to the base. Do not use the slanted side.</span></div>
+    <div class="jrow"><b>Triangle.</b><span>It is half of a parallelogram. Area = base × height ÷ 2.</span></div>
+    <div class="jrow"><b>Trapezoid.</b><span>Find the average of the two parallel bases: (b₁ + b₂) ÷ 2. Then multiply by the height.</span></div>
+    <div class="jrow"><b>Fenwick's tricks.</b><span>He used the slanted side. He forgot to take half. He used only one base. Watch for these mistakes!</span></div>
   </div>
-  <div class="caption">"A floor plan is a promise drawn to scale. Measure like you intend to keep it." — A.V.</div>`},
+  <div class="caption">"Measure with care. People will stand on your numbers." — A.V.</div>`},
 
 /* p14 — certificate */
 { ch:"End Matter · Certificate", html:`
@@ -550,22 +554,22 @@ const PAGES = [
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 5 · Episode 1: Floor Plans</b> and proved mastery over the areas of parallelograms, triangles, and trapezoids.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 5 · Episode 1: Floor Plans</b> and can find the areas of parallelograms, triangles, and trapezoids.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
-  <div class="caption" style="text-align:center">Episode 2 — Solid Ground — is waiting at the planter beds.</div>`}
+  <div class="caption" style="text-align:center">Next is Episode 2: Solid Ground. Bring a shovel!</div>`}
 ];
 
 function mkfeed(el,msg,ok){el.textContent=msg;el.className="gatefeedback "+(ok?"good":"bad");}
 const GATES = {
 g1:{ title:"Gate 1 · The Dance Floor", icon:"#sig-para",
-  prompt:`The dance floor is a parallelogram: <b>base 9 m</b>, <b>height 6 m</b> — and a slanted side Fenwick keeps pointing at. Find the TRUE area in square meters.`,
-  hints:[ "Conceptual: a parallelogram is a pushed-over rectangle — slice the slanted end off and slide it across. Nothing gets halved, and the slanted edge is never the height.",
-          "Procedural: multiply the base by the height that meets it at a RIGHT angle — the dashed line standing straight up inside the shape. Ignore the slanted side completely." ],
-  worked:{ steps:[ "Mina's practice sketch: a parallelogram walkway, base 7 m, height 4 m, slanted side 5 m.",
-    "Area = base × height = 7 × 4 = 28 m². The 5 m slant never enters the math.",
-    "Proof by scissors: cut the slanted triangle off one end, slide it to the other — a perfect 7 × 4 rectangle. Same 28." ],
+  prompt:`The dance floor is a parallelogram. The <b>base is 9 m</b>. The <b>height is 6 m</b>. The slanted side is 7 m. What is the area in square meters?`,
+  hints:[ "Think: Cut off the slanted end and slide it across. What shape do you get? Which two sides does that shape have?",
+          "Try: Multiply the base by the height. The height is the dashed line. It meets the base at a right angle." ],
+  worked:{ steps:[ "Mina draws a path shaped like a parallelogram. The base is 7 m. The height is 4 m. The slanted side is 5 m.",
+    "Area = base × height = 7 × 4 = 28 m². We do not use the 5 m side.",
+    "Check: Cut off one slanted end. Slide it to the other side. You get a 7 by 4 rectangle. Its area is 28 m² too." ],
     q:"A parallelogram has base 8 m and height 3 m. Area in m²?", a:"24" },
   render(body,api){
     body.innerHTML=`<svg viewBox="0 0 360 200" style="width:100%;border:3px solid var(--navy);border-radius:8px;background:#2a4d8f" role="img" aria-label="Blueprint drawing of a parallelogram dance floor. The bottom base is labeled 9 meters. A dashed vertical line inside the shape is labeled 6 meters and meets the base at a right angle. The slanted right side is labeled 7 meters.">
@@ -580,46 +584,46 @@ g1:{ title:"Gate 1 · The Dance Floor", icon:"#sig-para",
       <text x="160" y="44" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="800" font-size="12">DANCE FLOOR</text></svg>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">Area =</span><input class="numin" id="a1" inputmode="decimal" aria-label="area in square meters"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">m²</span></div>`;
     api.onCheck(()=>{const el=body.querySelector("#a1"),v=parseFloat(el.value);
-      if(Math.abs(v-54)<.01){el.className="numin ok";return api.pass("9 × 6 = 54 m² — the whole floor, slant ignored, Fenwick overruled. Inked!");}
+      if(Math.abs(v-54)<.01){el.className="numin ok";return api.pass("Yes! 9 × 6 = 54 m². Fenwick wanted 63. That's 9 extra square meters of floor! Nice try, Fenwick.");}
       el.className="numin no";
-      if(v===27)return api.fail("You halved it — but this isn't a triangle! Slice-and-slide keeps a parallelogram WHOLE.");
-      if(v===63)return api.fail("That's 9 × the 7 m slant. The height must be PERPENDICULAR to the base — use the dashed line.");
-      api.fail("Base × the perpendicular height — the dashed measurement, never the slanted edge.");});
+      if(v===27)return api.fail("You took half. That works for a triangle. This is a whole parallelogram.");
+      if(v===63)return api.fail("You used the 7 m slanted side. That's Fenwick's trick! Use the height. It is the dashed line.");
+      api.fail("Not yet. Multiply the base by the height. The height is the dashed line.");});
   }},
-g2:{ title:"Gate 2 · The Shade Canopy", icon:"#sig-tri",
-  prompt:`The stage's shade canopy is a triangle: <b>base 12 m</b>, <b>height 5 m</b>. How many square meters of canvas does it take?`,
-  hints:[ "Conceptual: two copies of the canopy would snap together into a parallelogram. You are only sewing ONE of them.",
-          "Procedural: multiply base × height first, then divide the result by 2." ],
-  worked:{ steps:[ "Noah's test pennant for the gatepost: base 6 m, height 9 m.",
-    "The full parallelogram would be 6 × 9 = 54 m².",
-    "The pennant is half of that: 54 ÷ 2 = 27 m² of fabric." ],
+g2:{ title:"Gate 2 · The Sun Shade", icon:"#sig-tri",
+  prompt:`The sun shade is a triangle. The <b>base is 12 m</b>. The <b>height is 5 m</b>. How many square meters of cloth do we need?`,
+  hints:[ "Think: Two matching triangles make one parallelogram. How much of it do you need for one triangle?",
+          "Try: Multiply the base by the height. Then divide by 2." ],
+  worked:{ steps:[ "Noah makes a triangle flag. The base is 6 m. The height is 9 m.",
+    "The whole parallelogram is 6 × 9 = 54 m².",
+    "The flag is half of that. 54 ÷ 2 = 27 m²." ],
     q:"A triangle has base 10 m and height 7 m. Area in m²?", a:"35" },
   render(body,api){
-    body.innerHTML=`<svg viewBox="0 0 360 190" style="width:100%;border:3px solid var(--navy);border-radius:8px;background:#eaf4fb" role="img" aria-label="A triangular shade canopy. The bottom base is labeled 12 meters. A dashed vertical line from the top point down to the base is labeled 5 meters and meets the base at a right angle.">
+    body.innerHTML=`<svg viewBox="0 0 360 190" style="width:100%;border:3px solid var(--navy);border-radius:8px;background:#eaf4fb" role="img" aria-label="A triangular sun shade. The bottom base is labeled 12 meters. A dashed vertical line from the top point down to the base is labeled 5 meters and meets the base at a right angle.">
       <polygon points="60,150 300,150 180,50 60,150" fill="#1FA6A2" opacity=".75" stroke="#17324D" stroke-width="3"/>
       <line x1="180" y1="150" x2="180" y2="50" stroke="#17324D" stroke-width="3" stroke-dasharray="8 6"/>
       <rect x="168" y="138" width="12" height="12" fill="none" stroke="#17324D" stroke-width="2"/>
       <text x="192" y="104" fill="#17324D" font-family="Arial" font-weight="800" font-size="15">5 m</text>
       <line x1="60" y1="168" x2="300" y2="168" stroke="#17324D" stroke-width="2"/>
       <text x="180" y="186" text-anchor="middle" fill="#17324D" font-family="Arial" font-weight="800" font-size="15">12 m</text>
-      <text x="180" y="32" text-anchor="middle" fill="#17324D" font-family="Arial" font-weight="800" font-size="12">SHADE CANOPY</text></svg>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">Canvas =</span><input class="numin" id="a2" inputmode="decimal" aria-label="area in square meters"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">m²</span></div>`;
+      <text x="180" y="32" text-anchor="middle" fill="#17324D" font-family="Arial" font-weight="800" font-size="12">SUN SHADE</text></svg>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">Cloth =</span><input class="numin" id="a2" inputmode="decimal" aria-label="area in square meters"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">m²</span></div>`;
     api.onCheck(()=>{const el=body.querySelector("#a2"),v=parseFloat(el.value);
-      if(Math.abs(v-30)<.01){el.className="numin ok";return api.pass("12 × 5 ÷ 2 = 30 m². Half the parallelogram, all of the shade. Canopy: ordered.");}
+      if(Math.abs(v-30)<.01){el.className="numin ok";return api.pass("Yes! 12 × 5 = 60. Then 60 ÷ 2 = 30 m². Noah cuts the cloth. It fits!");}
       el.className="numin no";
-      if(v===60)return api.fail("That buys the WHOLE parallelogram of canvas — Fenwick's quote. The canopy is half of it. One more step.");
-      api.fail("Base × height first… then remember what a triangle is half of.");});
+      if(v===60)return api.fail("You bought Fenwick's whole sheet! 60 is the whole parallelogram. The triangle is half of it.");
+      api.fail("Not yet. Multiply the base by the height. Then take half.");});
   }},
-g3:{ title:"Gate 3 · The Seating Terrace", icon:"#sig-trap",
-  prompt:`The seating terrace is a trapezoid: parallel bases of <b>6 m</b> (stage side) and <b>10 m</b> (garden side), with a <b>height of 4 m</b>. How many square meters of pavers does it REALLY need?`,
-  hints:[ "Conceptual: a trapezoid acts like an in-between rectangle — its true width is the AVERAGE of the short base and the long base. Both bases vote.",
-          "Procedural: follow the scaffold (b₁ + b₂) ÷ 2 × h — add the two bases, divide by 2, THEN multiply by the height." ],
-  worked:{ steps:[ "Valeria's pocket sketch: a trapezoid ramp pad, bases 5 m and 9 m, height 2 m.",
-    "Average base = (5 + 9) ÷ 2 = 7.",
-    "Area = 7 × 2 = 14 m². A rectangle 7 m wide would cover exactly the same ground." ],
+g3:{ title:"Gate 3 · The Seating Area", icon:"#sig-trap",
+  prompt:`The seating area is a trapezoid. Its bases are <b>6 m</b> (stage side) and <b>10 m</b> (garden side). The <b>height is 4 m</b>. How many square meters of tiles do we need?`,
+  hints:[ "Think: 6 m is too short for the whole shape. 10 m is too long. What width is halfway between them?",
+          "Try: Use (b₁ + b₂) ÷ 2 × h. Add the two bases. Divide by 2. Then multiply by the height." ],
+  worked:{ steps:[ "Valeria draws a small trapezoid. The bases are 5 m and 9 m. The height is 2 m.",
+    "Average base = (5 + 9) ÷ 2 = 7 m.",
+    "Area = 7 × 2 = 14 m². A 7 by 2 rectangle has the same area." ],
     q:"A trapezoid has bases 3 m and 5 m and height 4 m. Area in m²?", a:"16" },
   render(body,api){
-    body.innerHTML=`<svg viewBox="0 0 360 200" style="width:100%;border:3px solid var(--navy);border-radius:8px;background:#e9f1e2" role="img" aria-label="A trapezoid seating terrace. The short top base is labeled 6 meters, the long bottom base is labeled 10 meters, and a dashed vertical line between them is labeled 4 meters and meets the base at a right angle.">
+    body.innerHTML=`<svg viewBox="0 0 360 200" style="width:100%;border:3px solid var(--navy);border-radius:8px;background:#e9f1e2" role="img" aria-label="A trapezoid seating area. The short top base is labeled 6 meters, the long bottom base is labeled 10 meters, and a dashed vertical line between them is labeled 4 meters and meets the base at a right angle.">
       <polygon points="60,150 300,150 252,54 108,54" fill="#b78a2e" opacity=".55" stroke="#17324D" stroke-width="3"/>
       <line x1="150" y1="150" x2="150" y2="54" stroke="#17324D" stroke-width="3" stroke-dasharray="8 6"/>
       <rect x="150" y="138" width="12" height="12" fill="none" stroke="#17324D" stroke-width="2"/>
@@ -628,23 +632,23 @@ g3:{ title:"Gate 3 · The Seating Terrace", icon:"#sig-trap",
       <text x="180" y="30" text-anchor="middle" fill="#17324D" font-family="Arial" font-weight="800" font-size="15">6 m</text>
       <line x1="60" y1="168" x2="300" y2="168" stroke="#17324D" stroke-width="2"/>
       <text x="180" y="188" text-anchor="middle" fill="#17324D" font-family="Arial" font-weight="800" font-size="15">10 m</text></svg>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">Pavers =</span><input class="numin" id="a3" inputmode="decimal" aria-label="area in square meters"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">m²</span></div>`;
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">Tiles =</span><input class="numin" id="a3" inputmode="decimal" aria-label="area in square meters"><span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">m²</span></div>`;
     api.onCheck(()=>{const el=body.querySelector("#a3"),v=parseFloat(el.value);
-      if(Math.abs(v-32)<.01){el.className="numin ok";return api.pass("(6 + 10) ÷ 2 × 4 = 32 m². Both bases voted. Remember this number — someone is about to get it wrong on purpose.");}
+      if(Math.abs(v-32)<.01){el.className="numin ok";return api.pass("Yes! (6 + 10) ÷ 2 = 8. Then 8 × 4 = 32 m². Remember 32. You will need it soon!");}
       el.className="numin no";
-      if(v===40)return api.fail("That's ONE base × the height — only the garden side voted. A trapezoid averages BOTH bases first.");
-      api.fail("Add the two bases, halve the sum, then multiply by the height.");});
+      if(v===40)return api.fail("You used only the 10 m base. A trapezoid has two bases. Find their average first.");
+      api.fail("Not yet. Add the two bases. Divide by 2. Then multiply by the height.");});
   }},
-boss:{ title:"BOSS GATE · Ink the Floor Plan", icon:"#sig-boss",
-  prompt:`Council review at nine. Three locks stand between the crew and a stamped floor plan:`,
-  hints:[ "Conceptual: every shape keeps its own rule — parallelograms stay whole at base × height, triangles take half, trapezoids average their two bases before anything else.",
-          "Procedural: Lock 1 is base × height. Lock 2 is base × height ÷ 2. Lock 3: redo the terrace with the trapezoid rule from Gate 3 and see which single mistake lands exactly on Hargrove's number." ],
-  worked:{ steps:[ "Practice plan, different numbers: a mural wall parallelogram 6 m long, 2 m high → 6 × 2 = 12 m². No halving, no slants.",
-    "A side-door banner triangle, base 4 m, height 3 m → 4 × 3 ÷ 2 = 6 m².",
-    "A fake quote prices a trapezoid (bases 3 m and 7 m, height 2 m) at 14 m². Real area: (3 + 7) ÷ 2 × 2 = 10. The faker multiplied just one base, 7 × 2, instead of averaging. Same trick, smaller lie." ],
-    q:"A mural wall is a parallelogram with base 7 m and height 2 m. Area in m²?", a:"14" },
+boss:{ title:"BOSS GATE · Save the Park", icon:"#sig-boss",
+  prompt:`Open three locks to finish the plan and save the park.`,
+  hints:[ "Think: Name each shape first. Is it a parallelogram, a triangle, or a trapezoid? Each shape has its own rule.",
+          "Try: Lock 1 is base × height. Lock 2 is base × height ÷ 2. For Lock 3, look at the numbers from Gate 3. Which two of them make 40?" ],
+  worked:{ steps:[ "A parallelogram has a base of 6 m and a height of 2 m. Area = 6 × 2 = 12 m².",
+    "A triangle has a base of 4 m and a height of 3 m. Area = 4 × 3 ÷ 2 = 6 m².",
+    "A trapezoid has bases of 3 m and 7 m and a height of 2 m. Area = (3 + 7) ÷ 2 × 2 = 10 m². Someone says it is 14 m². They did 7 × 2. They used only one base." ],
+    q:"A parallelogram has base 7 m and height 2 m. Area in m²?", a:"14" },
   render(body,api){
-    body.innerHTML=`<svg viewBox="0 0 360 150" style="width:100%;border:3px solid var(--navy);border-radius:8px;background:#2a4d8f" role="img" aria-label="The final blueprint. Left: the mural wall, a long parallelogram with base 14 meters and height 3 meters. Right: the entry banner, a triangle with base 8 meters and height 4.5 meters, its dashed height meeting the base at a right angle.">
+    body.innerHTML=`<svg viewBox="0 0 360 150" style="width:100%;border:3px solid var(--navy);border-radius:8px;background:#2a4d8f" role="img" aria-label="The park plan. Left: the mural wall, a long parallelogram with base 14 meters and height 3 meters. Right: the banner, a triangle with base 8 meters and height 4.5 meters, its dashed height meeting the base at a right angle.">
       <g stroke="#fff" opacity=".12">${[40,80,120,160,200,240,280,320].map(x=>`<line x1="${x}" y1="6" x2="${x}" y2="144"/>`).join("")}<line x1="10" y1="50" x2="350" y2="50"/><line x1="10" y1="100" x2="350" y2="100"/></g>
       <polygon points="22,96 162,96 184,66 44,66" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="3"/>
       <line x1="150" y1="96" x2="150" y2="66" stroke="#F2C15B" stroke-width="3" stroke-dasharray="6 5"/>
@@ -657,35 +661,35 @@ boss:{ title:"BOSS GATE · Ink the Floor Plan", icon:"#sig-boss",
       <rect x="266" y="100" width="12" height="12" fill="none" stroke="#fff" stroke-width="2"/>
       <text x="286" y="80" fill="#fff" font-family="Arial" font-weight="800" font-size="12">4.5 m</text>
       <text x="278" y="128" text-anchor="middle" fill="#F2C15B" font-family="Arial" font-weight="800" font-size="13">8 m</text>
-      <text x="278" y="30" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="800" font-size="11">ENTRY BANNER</text></svg>
+      <text x="278" y="30" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="800" font-size="11">BANNER</text></svg>
       <div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Mural wall (parallelogram, 14 m × 3 m) =</span><input class="numin" id="L1" inputmode="decimal" aria-label="mural wall area in square meters"><span style="font:600 .88rem 'Segoe UI'">m²</span></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">Entry banner (triangle, base 8 m, height 4.5 m) =</span><input class="numin" id="L2" inputmode="decimal" aria-label="entry banner area in square meters"><span style="font:600 .88rem 'Segoe UI'">m²</span></div>
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Hargrove's quote prices the terrace at <b>40 m²</b> of pavers. What did they do wrong?</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Mural wall (parallelogram, base 14 m, height 3 m) =</span><input class="numin" id="L1" inputmode="decimal" aria-label="mural wall area in square meters"><span style="font:600 .88rem 'Segoe UI'">m²</span></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'">Banner (triangle, base 8 m, height 4.5 m) =</span><input class="numin" id="L2" inputmode="decimal" aria-label="banner area in square meters"><span style="font:600 .88rem 'Segoe UI'">m²</span></div>
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">Fenwick says the seating area is <b>40 m²</b>. What did he do wrong?</div>
       <div class="choicebtns">
-        <button class="choicebtn" data-v="onebase" aria-pressed="false">They used only one base instead of averaging both</button>
-        <button class="choicebtn" data-v="halve" aria-pressed="false">They forgot to halve a triangle</button>
-        <button class="choicebtn" data-v="slant" aria-pressed="false">They used the slant instead of the height</button>
-        <button class="choicebtn" data-v="right" aria-pressed="false">Nothing — 40 m² is right</button></div></div></div>`;
+        <button class="choicebtn" data-v="onebase" aria-pressed="false">He used only one base</button>
+        <button class="choicebtn" data-v="halve" aria-pressed="false">He forgot to take half of a triangle</button>
+        <button class="choicebtn" data-v="slant" aria-pressed="false">He used a slanted side as the height</button>
+        <button class="choicebtn" data-v="right" aria-pressed="false">Nothing. 40 m² is right</button></div></div></div>`;
     let pick=null;
     body.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{body.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");pick=b.dataset.v;api.sound("blip");}));
     api.onCheck(()=>{
       const e1=body.querySelector("#L1"),v1=parseFloat(e1.value);
       const ok1=Math.abs(v1-42)<.01;e1.className="numin "+(ok1?"ok":"no");
       if(!ok1){
-        if(v1===21)return api.fail("Lock 1 holds. You halved the mural wall — a parallelogram stays WHOLE at base × height.");
-        return api.fail("Lock 1 holds. The mural wall is a parallelogram: multiply its base by its height.");}
+        if(v1===21)return api.fail("Lock 1 is still shut. You took half. The mural wall is a whole parallelogram.");
+        return api.fail("Lock 1 is still shut. The mural wall is a parallelogram. Multiply its base by its height.");}
       const e2=body.querySelector("#L2"),v2=parseFloat(e2.value);
       const ok2=Math.abs(v2-18)<.01;e2.className="numin "+(ok2?"ok":"no");
       if(!ok2){
-        if(v2===36)return api.fail("Lock 2 holds. That's the full parallelogram of banner cloth — the triangle is HALF of it.");
-        return api.fail("Lock 2 holds. Banner = base × height ÷ 2. Decimals multiply in just like whole numbers.");}
-      if(!pick)return api.fail("Lock 3 waits. Tap the mistake hiding inside Hargrove's 40.");
+        if(v2===36)return api.fail("Lock 2 is still shut. 36 is the whole parallelogram. The banner is a triangle. Take half.");
+        return api.fail("Lock 2 is still shut. The banner is a triangle. Multiply the base by the height. Then divide by 2.");}
+      if(!pick)return api.fail("Lock 3 is still shut. Tap Fenwick's mistake.");
       if(pick!=="onebase"){
-        if(pick==="right")return api.fail("Lock 3 holds. You proved the terrace yourself at Gate 3 — and it was NOT 40. Hargrove is padding the paver bill.");
-        if(pick==="halve")return api.fail("Lock 3 holds. The terrace is a trapezoid — no triangle to halve. Rebuild 40 from the terrace's own numbers.");
-        return api.fail("Lock 3 holds. No slant is even listed for the terrace. Which single measurement, times the height, makes exactly 40?");}
-      api.pass("ALL LOCKS OPEN. Mural 42 m², banner 18 m² — and Hargrove's 40 exposed: one base × height, the averaging skipped. The floor plan is REAL.");});
+        if(pick==="right")return api.fail("Lock 3 is still shut. Go back to Gate 3. Did you get 40 m² for the seating area?");
+        if(pick==="halve")return api.fail("Lock 3 is still shut. The seating area is not a triangle. It is a trapezoid. Which of its numbers make 40?");
+        return api.fail("Lock 3 is still shut. The plan does not show a slanted side here. The height is 4 m. What times 4 makes 40?");}
+      api.pass("ALL LOCKS OPEN! The mural is 42 m². The banner is 18 m². Fenwick did 10 × 4 = 40. He forgot the other base! You saved the park!");});
   }}
 };
 
@@ -697,10 +701,10 @@ const TEACHER = {
     ["6.GR.A.1","Find areas of trapezoids by decomposing/averaging the bases","Gate 3, Boss Lock 3"]
   ],
   answers:[
-    ["Gate 1","Parallelogram: 9 × 6 = 54 m². Traps: 27 (halved — it isn't a triangle) and 63 (used the 7 m slant — height must be perpendicular)."],
+    ["Gate 1","Parallelogram: 9 × 6 = 54 m². Traps: 27 (took half, as if it were a triangle) and 63 (used the 7 m slanted side as the height)."],
     ["Gate 2","Triangle: 12 × 5 ÷ 2 = 30 m². Trap: 60 (forgot to halve)."],
-    ["Gate 3","Trapezoid: (6 + 10) ÷ 2 × 4 = 32 m². Trap: 40 (one base × height — exactly the error Hargrove submits)."],
-    ["Boss","Lock 1: 14 × 3 = 42 m². Lock 2: 8 × 4.5 ÷ 2 = 18 m². Lock 3: Hargrove used only one base (10 × 4 = 40) instead of averaging both bases."]
+    ["Gate 3","Trapezoid: (6 + 10) ÷ 2 × 4 = 32 m². Trap: 40 (one base × height — the same mistake Fenwick makes in the boss gate)."],
+    ["Boss","Lock 1: 14 × 3 = 42 m². Lock 2: 8 × 4.5 ÷ 2 = 18 m². Lock 3: Fenwick used only one base (10 × 4 = 40). He did not average both bases."]
   ]
 };
 /* ================================================================
@@ -783,19 +787,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 
@@ -917,7 +958,7 @@ $("#hcBtn").addEventListener("click",()=>{prefs.hc=!prefs.hc;syncToggles()});
 /* ---------- teacher panel ---------- */
 function buildTeacher(){
   $("#teacherBody").innerHTML=`
-    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at six <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
+    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">SUGGESTED USE</h3>
     <p style="font:600 .88rem/1.45 'Segoe UI'">${TEACHER.suggested}</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">STANDARDS ALIGNMENT (CCSS)</h3>
@@ -1177,7 +1218,7 @@ buildBadges();syncToggles();buildProgress();
 <!-- nt-gn-teacher-gate:end -->
 <!-- gn-layer:begin (shared layer: vocabulary pop-ups, Easy read switch, formatting; vocabulary from named 5-1,5-2,5-3 — tools/inject-gn-layer.mjs) -->
 <script type="application/json" id="gn-vocab">[{"term":"Area of Parallelograms","termEs":"Área de paralelogramos","definition":"The space inside a parallelogram. Formula: A = b × h, using the perpendicular height.","definitionEs":"El espacio dentro de un paralelogramo. Fórmula: A = b × h, usando la altura perpendicular.","visual":"A = b × h; if b = 10 cm and h = 6 cm, A = 60 cm².","role":"concept","img":"/assets/vocab-images/area-of-parallelograms.svg","lesson":"5-1"},{"term":"Slanted side","termEs":"Lado inclinado","definition":"A side that leans instead of going straight up and down. It is not the perpendicular height.","definitionEs":"Un lado que está inclinado en vez de subir y bajar verticalmente. No es la altura perpendicular.","visual":"In a leaning parallelogram, use the dashed 90° height—not the slanted side—in A = b × h.","img":"/assets/vocab-images/slanted-side.svg","lesson":"5-1"},{"term":"Parallelogram","termEs":"Paralelogramo","definition":"A four-sided shape with two pairs of parallel sides.","definitionEs":"Una figura de cuatro lados con dos pares de lados paralelos.","visual":"Think of a leaning door — the top and bottom are parallel, and the two sides are parallel, like a slanted rectangle","img":"/assets/vocab-images/parallelogram.svg","lesson":"5-1"},{"term":"Parallel","termEs":"Paralelas","definition":"Two lines or sides that stay the same distance apart and never meet.","definitionEs":"Dos líneas o lados que se mantienen a la misma distancia y nunca se cruzan.","visual":"The top and bottom of a parallelogram never get closer together — matching arrowheads (›) mark one parallel pair, double arrowheads (››) mark the other.","img":"/assets/vocab-images/parallel.svg","lesson":"5-1"},{"term":"Base","termEs":"Base","definition":"Any side of a parallelogram can be the base. Once you pick a base, the height must be measured perpendicular (at a 90° angle) to it.","definitionEs":"Cualquier lado de un paralelogramo puede ser la base. Una vez que eliges la base, la altura debe medirse perpendicular (en un ángulo de 90°) a ella.","visual":"Any side can be the base: choose the 10 cm side and b = 10 cm, then draw the height at 90° to that side in A = b × h","img":"/assets/vocab-images/base-parallelogram.svg","lesson":"5-1"},{"term":"Height","termEs":"Altura","definition":"The straight-up distance from the base to the top.","definitionEs":"La distancia recta hacia arriba desde la base hasta la parte de arriba.","visual":"A dashed vertical line from the top side straight down to the base, forming a 90° angle — NOT the slanted side","img":"/assets/vocab-images/height-parallelogram.svg","lesson":"5-1"},{"term":"Perpendicular","termEs":"Perpendicular","definition":"Two lines that meet to make a square corner (90 degrees).","definitionEs":"Dos líneas que se cruzan formando una esquina cuadrada (90 grados).","visual":"The dashed height meets the base at a square corner — the small 90° box is what makes it perpendicular, not slanted.","img":"/assets/vocab-images/perpendicular.svg","lesson":"5-1"},{"term":"Area","termEs":"Área","definition":"How much space is inside a flat shape.","definitionEs":"Cuánto espacio hay dentro de una figura plana.","visual":"A 3 cm × 4 cm rectangle covers 12 square centimeters — imagine 12 tiny 1×1 squares inside it","img":"/assets/vocab-images/area.svg","lesson":"5-1"},{"term":"Composite figure","termEs":"Figura compuesta","definition":"A shape made by putting two or more simple shapes together.","definitionEs":"Una figura formada al juntar dos o más figuras simples.","visual":"An L-shaped room = a 10×8 rectangle joined to a 4×5 rectangle; total area = 80 + 20 = 100 sq ft","img":"/assets/vocab-images/composite-figure.svg","lesson":"5-1"},{"term":"Formula","termEs":"Fórmula","definition":"A math rule written with symbols.","definitionEs":"Una regla matemática escrita con símbolos.","visual":"A = b × h means Area equals base times height; for a parallelogram with b = 6 and h = 4, A = 24","img":"/assets/vocab-images/area-of-parallelograms.svg","lesson":"5-1"},{"term":"Rhombus","termEs":"Rombo","definition":"A parallelogram with four sides of the same length.","definitionEs":"Un paralelogramo con cuatro lados de la misma longitud.","visual":"All 4 sides equal, with two diagonals that cross at right angles.","img":"/assets/vocab-images/rhombus.svg","lesson":"5-1"},{"term":"Diagonal","termEs":"Diagonal","definition":"A segment that joins two corners that are not next to each other.","definitionEs":"Un segmento que une dos esquinas que no están una junto a la otra.","visual":"Corner to opposite corner.","img":"/assets/vocab-images/rhombus.svg","lesson":"5-1"},{"term":"Area of a Triangle","termEs":"Área de un triángulo","definition":"The space inside a triangle. A triangle is half of a rectangle with the same base and height, so A = ½ × b × h.","definitionEs":"El espacio dentro de un triángulo. Un triángulo es la mitad de un rectángulo con la misma base y altura, por eso A = ½ × b × h.","visual":"A = ½ × b × h; if b = 8 and h = 5, then A = ½ × 8 × 5 = 20 square units","role":"concept","img":"/assets/vocab-images/area-of-triangles.svg","lesson":"5-2"},{"term":"Substitute","termEs":"Sustituir","definition":"Put the numbers you know into a formula.","definitionEs":"Poner los números que conoces en una fórmula.","visual":"A = ½bh → 30 = ½ × b × 5","img":"/assets/vocab-images/substitute.svg","lesson":"5-2"},{"term":"Area of Trapezoids","termEs":"Área de trapecios","definition":"The space inside a trapezoid. Formula: A = 1/2(b₁ + b₂)h.","definitionEs":"El espacio dentro de un trapecio. Fórmula: A = 1/2(b₁ + b₂)h.","visual":"A = 1/2(b₁ + b₂)h","role":"concept","img":"/assets/vocab-images/area-of-trapezoids.svg","lesson":"5-3"},{"term":"Trapezoid","termEs":"Trapecio","definition":"A four-sided shape with just one pair of parallel sides.","definitionEs":"Una figura de cuatro lados con solo un par de lados paralelos.","visual":"A table top wider than the bottom shelf — the top and bottom edges are parallel, the two sides slant inward","img":"/assets/vocab-images/trapezoid.svg","lesson":"5-3"},{"term":"Base 1 (b1)","termEs":"Base 1 (b1)","definition":"One of the two parallel sides of a trapezoid.","definitionEs":"Uno de los dos lados paralelos de un trapecio.","visual":"If the bottom of the trapezoid is 10 ft, then b₁ = 10 ft in the formula A = ½(b₁ + b₂) × h","img":"/assets/vocab-images/base-1-trapezoid.svg","lesson":"5-3"},{"term":"Base 2 (b2)","termEs":"Base 2 (b2)","definition":"The other parallel side of a trapezoid.","definitionEs":"El otro lado paralelo de un trapecio.","visual":"If the top of the trapezoid is 6 ft, then b₂ = 6 ft; both bases are parallel to each other","img":"/assets/vocab-images/base-2-trapezoid.svg","lesson":"5-3"},{"term":"Decompose","termEs":"Descomponer","definition":"Break a figure into simpler shapes.","definitionEs":"Separar una figura en formas más simples.","visual":"A trapezoid = a rectangle + 2 triangles.","img":"/assets/vocab-images/decompose.svg","lesson":"5-3"},{"term":"Right trapezoid","termEs":"Trapecio rectángulo","definition":"A trapezoid with two square corners.","definitionEs":"Un trapecio con dos esquinas cuadradas.","visual":"One side stands straight up from the base.","img":"/assets/vocab-images/trapezoid.svg","lesson":"5-3"}]</script>
-<script type="application/json" id="gn-easy">{"v":1,"map":{"Lessons 5-1, 5-2 & 5-3 — areas of parallelograms, triangles, and trapezoids. Four reader gates stand between a winning sketch and a real blueprint.":"Lessons 5-1, 5-2 &amp; 5-3. Areas of parallelograms, triangles, and trapezoids. Four reader gates stand before a real plan.","Previously: the crew woke me in the Observatory — and their Brightside design just won the rebuild bid. Status: now they have to draw it.":"Last time: the crew woke me up. Their Brightside plan just won the job. Now they have to draw it.","Previously, in Axiom City: the crew woke VEX, then out-designed every contractor in town. The Brightside community lot is theirs to rebuild — as soon as the sketch becomes a floor plan with REAL measurements.":"Last time, in Axiom City: the crew woke VEX. Then they beat every builder in town. Now they get to fix up the Brightside lot. First the sketch must become a floor plan. It needs REAL sizes.","Survey sketches in, floor plan out. One week. Every shape inked, every measurement true.":"Sketches in. Floor plan out. One week. Draw each shape. Make each number true.","Hargrove & Sons, \"site support.\" Don't mind me. Or my tape measure.":"Hargrove &amp; Sons, \"site help.\" Do not mind me. Or my tape measure.","That's Fenwick — the surveyor from the losing bid. He's measured our gate three times and gotten three different answers. None of them ours.":"That's Fenwick. He worked for the team that lost. He has measured our gate three times. He got three answers. None of them ours.","Hargrove & Sons lost the bid — but they're still pricing the job, hoping the council swaps to their \"cheaper\" numbers.":"Hargrove &amp; Sons lost the job. But they still price it. They hope the council picks their \"cheap\" numbers.","First shape on the plan: the dance floor. The survey sketch shows a parallelogram — a rectangle that leaned into the music.":"First shape on the plan: the dance floor. The sketch shows a parallelogram. It is like a rectangle that leans.","Slanted floor? You bill by the SLANTY side. Longer side, bigger job. Trust me.":"Slanted floor? You charge by the SLANTY side. Long side, big job. Trust me.","Incorrect protocol. A parallelogram is a pushed-over rectangle: slice the slanted end off, slide it across. Area = base × height — and the height stands PERPENDICULAR to the base. Like a flagpole. Slanted edges are imposters.":"Wrong. A parallelogram is a pushed-over rectangle. Cut the slanted end off. Slide it across. Area = base × height. The height stands PERPENDICULAR to the base. Like a flagpole. Slanted edges are fakes.","Perpendicular means meeting at a right angle. Mina's test sketch: base 5 m, height 3 m → 5 × 3 = 15 m². The slanted side never touched the math.":"\u003cb>Perpendicular\u003c/b> means they meet at a right angle. Mina's test sketch: base 5 m, height 3 m → 5 × 3 = 15 m². The slanted side is not in the math.","Reader — ink the dance floor's true area. Fenwick keeps petting the slanted side. Don't let him.":"Reader, find the dance floor's true area. Fenwick keeps patting the slanted side. Don't let him.","The dance floor is a parallelogram: base 9 m, height 6 m — and a slanted side Fenwick keeps pointing at. Find the TRUE area in square meters.":"The dance floor is a parallelogram: \u003cb>base 9 m\u003c/b>, \u003cb>height 6 m\u003c/b>. Fenwick keeps pointing at a slanted side. Find the TRUE area in square meters.","Conceptual: a parallelogram is a pushed-over rectangle — slice the slanted end off and slide it across. Nothing gets halved, and the slanted edge is never the height.":"Conceptual: a parallelogram is a pushed-over rectangle. Cut the slanted end off. Slide it across. Nothing is cut in half. The slanted edge is not the height.","Procedural: multiply the base by the height that meets it at a RIGHT angle — the dashed line standing straight up inside the shape. Ignore the slanted side completely.":"Procedural: multiply the base by the height. The height meets the base at a RIGHT angle. It is the dashed line. It stands straight up. Do not use the slanted side.","Canopy over the stage corner. Triangle. Fenwick just quoted canvas for the WHOLE parallelogram.":"Shade over the stage corner. It is a triangle. Fenwick just priced cloth for the WHOLE parallelogram.","Fabric comes in rectangles! Buy it all! Hargrove discount!":"Cloth comes in rectangles! Buy it all! Hargrove deal!","Two copies of that canopy snap together into one parallelogram. We're only sewing ONE of them — so it's base × height, then take half.":"Two of that triangle fit into one parallelogram. We only sew ONE of them. So do base × height. Then take half.","Noah's whiteboard check: a triangle with base 4 m and height 6 m → 4 × 6 = 24, and half of that is 12 m². A triangle is half its parallelogram. Always.":"Noah's board check: a triangle with base 4 m and height 6 m → 4 × 6 = 24. Half of that is 12 m². A triangle is half its parallelogram. Always.","Reader — cut the canopy order. Half the parallelogram, all of the shade.":"Reader, cut the cloth order. Half the parallelogram. All of the shade.","The stage's shade canopy is a triangle: base 12 m, height 5 m. How many square meters of canvas does it take?":"The shade over the stage is a triangle: \u003cb>base 12 m\u003c/b>, \u003cb>height 5 m\u003c/b>. How many square meters of cloth does it need?","Conceptual: two copies of the canopy would snap together into a parallelogram. You are only sewing ONE of them.":"Conceptual: two of the shade cloths fit into a parallelogram. You only sew ONE of them.","Procedural: multiply base × height first, then divide the result by 2.":"Procedural: multiply base × height first. Then divide that by 2.","Seating terrace. The bench rows shrink toward the stage — short base up front, long base by the garden.":"The seats. The rows of benches get shorter near the stage. Short base in front. Long base by the garden.","A trapezoid: one pair of parallel sides — base one and base two. Its true width is their AVERAGE. Add the bases, divide by two, multiply by the height. Both bases vote. Always both.":"A \u003cb>trapezoid\u003c/b> has one pair of parallel sides: base one and base two. Its true width is their AVERAGE. Add the bases. Divide by two. Multiply by the height. Both bases count. Always both.","Mina's sketchpad check: bases 4 m and 6 m average to 5; times height 2 → 10 m². An in-between rectangle, wearing a trapezoid coat.":"Mina's check: bases 4 m and 6 m. Their average is 5. Times height 2 → 10 m². A rectangle in between, dressed as a trapezoid.","Reader — average the bases and ink the terrace. Every paver counts.":"Reader, average the bases. Find the seat area. Each stone counts.","The seating terrace is a trapezoid: parallel bases of 6 m (stage side) and 10 m (garden side), with a height of 4 m. How many square meters of pavers does it REALLY need?":"The seats sit on a trapezoid. One parallel base is \u003cb>6 m\u003c/b> (by the stage). The other is \u003cb>10 m\u003c/b> (by the garden). It has a \u003cb>height of 4 m\u003c/b>. Find the REAL square meters of stone.","Conceptual: a trapezoid acts like an in-between rectangle — its true width is the AVERAGE of the short base and the long base. Both bases vote.":"Conceptual: a trapezoid is like a rectangle in between. Take the short base and the long base. Its true width is their AVERAGE. Both bases count.","Procedural: follow the scaffold (b₁ + b₂) ÷ 2 × h — add the two bases, divide by 2, THEN multiply by the height.":"Procedural: follow the steps (b₁ + b₂) ÷ 2 × h. Add the two bases. Divide by 2. THEN multiply by the height.","Thursday. A rival quote lands on the council's desk — glossy paper, suspicious arithmetic.":"Thursday. The other team sends a price to the council. Shiny paper. Bad math.","Forty?! The reader measured that terrace. Their \"cheap\" bid is built on a bent tape measure.":"Forty?! The reader measured those seats. Their \"cheap\" price comes from a bent tape measure.","Distortion source: located. If the council buys a fake number, the pavers run out mid-terrace. Counter-protocol: finish the REAL floor plan — and expose exactly how Fenwick bent it.":"I found the glitch. Say the council buys a fake number. Then the stones run out halfway. Our plan: finish the REAL floor plan. Show just how Fenwick bent it.","Council review at nine tomorrow. We still owe the plan a mural wall, an entry banner — and an answer for Hargrove's forty.":"The council meets at nine tomorrow. The plan still needs a mural wall. It needs a banner too. And we must answer Hargrove's forty.","Reader inks the numbers. I'll hold the ruler. Nobody touch my pencil.":"Reader writes the numbers. I hold the ruler. No one touch my pencil.","Boss Gate: finish the floor plan — two areas to compute, one fake measurement to expose.":"Boss Gate: finish the floor plan. Find two areas. Show one fake number.","BOSS GATE. Three locks. The plan must be real by morning — every square meter of it.":"BOSS GATE. Three locks. The plan must be real by morning. Every square meter of it.","Council review at nine. Three locks stand between the crew and a stamped floor plan:":"The council meets at nine. Three locks stand before a stamped floor plan:","Hargrove's quote prices the terrace at 40 m² of pavers. What did they do wrong?":"Hargrove's price says the seats need \u003cb>40 m²\u003c/b> of stone. What did they do wrong?","Conceptual: every shape keeps its own rule — parallelograms stay whole at base × height, triangles take half, trapezoids average their two bases before anything else.":"Conceptual: each shape has its own rule. A parallelogram stays whole: base × height. A triangle takes half. A trapezoid averages its two bases first.","Procedural: Lock 1 is base × height. Lock 2 is base × height ÷ 2. Lock 3: redo the terrace with the trapezoid rule from Gate 3 and see which single mistake lands exactly on Hargrove's number.":"Procedural: Lock 1 is base × height. Lock 2 is base × height ÷ 2. Lock 3: redo the seats with the trapezoid rule from Gate 3. Which one mistake gives just Hargrove's number?","Approved. Every shape true, every meter ours. Fenwick's tape measure has been \"reassigned.\"":"Yes. Each shape is true. Each meter is ours. Fenwick's tape measure got a new job.","Next quest: the planters. Soil doesn't come in squares — it comes in CUBES. Whole truckloads of them.":"Next job: the plant beds. Soil does not come in squares. It comes in CUBES. Whole truckloads of them.","Parallelogram.A pushed-over rectangle. Area = base × height — and the height must be PERPENDICULAR to the base. Slanted sides are imposters.":"\u003cb>Parallelogram.\u003c/b>\u003cspan>A rectangle pushed over. Area = base × height. The height must be PERPENDICULAR to the base. Slanted sides are fakes.\u003c/span>","Trapezoid.One pair of parallel bases. Average them — (b₁ + b₂) ÷ 2 — then multiply by the height. Both bases vote.":"\u003cb>Trapezoid.\u003c/b>\u003cspan>One pair of parallel bases. Find their average: (b₁ + b₂) ÷ 2. Then multiply by the height. Both bases count.\u003c/span>","Fenwick's tricks.Billing the slant, skipping the half, using one base. Every fake area is a real formula with one step bent.":"\u003cb>Fenwick's tricks.\u003c/b>\u003cspan>He used the slant. He skipped the half. He used one base. Each fake area is a real formula. One step is bent.\u003c/span>","\"A floor plan is a promise drawn to scale. Measure like you intend to keep it.\" — A.V.":"\"A floor plan is a promise drawn to scale. Measure like you mean to keep it.\" — A.V.","completed Unit 5 · Episode 1: Floor Plans and proved mastery over the areas of parallelograms, triangles, and trapezoids.":"did \u003cb>Unit 5 · Episode 1: Floor Plans\u003c/b>. You can find areas of parallelograms, triangles, and trapezoids.","Episode 2 — Solid Ground — is waiting at the planter beds.":"Next is Episode 2, Solid Ground. It waits at the plant beds.","Mina's practice sketch: a parallelogram walkway, base 7 m, height 4 m, slanted side 5 m.":"\u003cspan>Mina's sketch: a parallelogram path. Base 7 m, height 4 m, slanted side 5 m.\u003c/span>","Area = base × height = 7 × 4 = 28 m². The 5 m slant never enters the math.":"\u003cspan>Area = base × height = 7 × 4 = 28 m². The 5 m slant is not in the math.\u003c/span>","Proof by scissors: cut the slanted triangle off one end, slide it to the other — a perfect 7 × 4 rectangle. Same 28.":"\u003cspan>Proof with scissors. Cut the slanted triangle off one end. Slide it to the other end. You get a 7 × 4 rectangle. Same 28.\u003c/span>","Your turn — same idea, different numbers:":"Your turn. Same idea, new numbers:","Noah's test pennant for the gatepost: base 6 m, height 9 m.":"\u003cspan>Noah's test flag for the gate: base 6 m, height 9 m.\u003c/span>","The pennant is half of that: 54 ÷ 2 = 27 m² of fabric.":"\u003cspan>The flag is half of that: 54 ÷ 2 = 27 m² of cloth.\u003c/span>","Valeria's pocket sketch: a trapezoid ramp pad, bases 5 m and 9 m, height 2 m.":"\u003cspan>Valeria's sketch: a trapezoid ramp pad. Bases 5 m and 9 m, height 2 m.\u003c/span>","Area = 7 × 2 = 14 m². A rectangle 7 m wide would cover exactly the same ground.":"\u003cspan>Area = 7 × 2 = 14 m². A rectangle 7 m wide would cover the same ground.\u003c/span>","A trapezoid has bases 3 m and 5 m and height 4 m. Area in m²?":"A trapezoid has bases 3 m and 5 m. Its height is 4 m. Area in m²?","Practice plan, different numbers: a mural wall parallelogram 6 m long, 2 m high → 6 × 2 = 12 m². No halving, no slants.":"\u003cspan>Test plan, new numbers: a mural wall parallelogram 6 m long, 2 m high → 6 × 2 = 12 m². No halves. No slants.\u003c/span>","A side-door banner triangle, base 4 m, height 3 m → 4 × 3 ÷ 2 = 6 m².":"\u003cspan>A banner triangle, base 4 m, height 3 m → 4 × 3 ÷ 2 = 6 m².\u003c/span>","A fake quote prices a trapezoid (bases 3 m and 7 m, height 2 m) at 14 m². Real area: (3 + 7) ÷ 2 × 2 = 10. The faker multiplied just one base, 7 × 2, instead of averaging. Same trick, smaller lie.":"\u003cspan>A fake price says a trapezoid is 14 m². Its bases are 3 m and 7 m. Its height is 2 m. Real area: (3 + 7) ÷ 2 × 2 = 10. The faker used just one base, 7 × 2. He did not average. Same trick, small lie.\u003c/span>","A mural wall is a parallelogram with base 7 m and height 2 m. Area in m²?":"A mural wall is a parallelogram. Its base is 7 m. Its height is 2 m. Area in m²?","9 × 6 = 54 m² — the whole floor, slant ignored, Fenwick overruled. Inked!":"9 × 6 = 54 m². The whole floor. No slant. Fenwick is wrong. Done!","You halved it — but this isn't a triangle! Slice-and-slide keeps a parallelogram WHOLE.":"You took half. But this is not a triangle! Cut and slide keeps a parallelogram WHOLE.","That's 9 × the 7 m slant. The height must be PERPENDICULAR to the base — use the dashed line.":"That is 9 × the 7 m slant. The height must be PERPENDICULAR to the base. Use the dashed line.","Base × the perpendicular height — the dashed measurement, never the slanted edge.":"Do base × the perpendicular height. Use the dashed line. Not the slanted edge.","12 × 5 ÷ 2 = 30 m². Half the parallelogram, all of the shade. Canopy: ordered.":"12 × 5 ÷ 2 = 30 m². Half the parallelogram. All of the shade. The cloth is ordered.","That buys the WHOLE parallelogram of canvas — Fenwick's quote. The canopy is half of it. One more step.":"That buys cloth for the WHOLE parallelogram. That is Fenwick's price. The shade is half of it. One more step.","Base × height first… then remember what a triangle is half of.":"Do base × height first. Then think: a triangle is half of what?","(6 + 10) ÷ 2 × 4 = 32 m². Both bases voted. Remember this number — someone is about to get it wrong on purpose.":"(6 + 10) ÷ 2 × 4 = 32 m². Both bases counted. Keep this number in mind. Someone is about to get it wrong on purpose.","That's ONE base × the height — only the garden side voted. A trapezoid averages BOTH bases first.":"That is ONE base × the height. Only the garden side counted. A trapezoid averages BOTH bases first.","Add the two bases, halve the sum, then multiply by the height.":"Add the two bases. Cut the sum in half. Then multiply by the height.","Lock 1 holds. You halved the mural wall — a parallelogram stays WHOLE at base × height.":"Lock 1 holds. You took half of the mural wall. A parallelogram stays WHOLE at base × height.","Lock 1 holds. The mural wall is a parallelogram: multiply its base by its height.":"Lock 1 holds. The mural wall is a parallelogram. Multiply its base by its height.","Lock 2 holds. That's the full parallelogram of banner cloth — the triangle is HALF of it.":"Lock 2 holds. That is the full parallelogram of cloth. The triangle is HALF of it.","Lock 2 holds. Banner = base × height ÷ 2. Decimals multiply in just like whole numbers.":"Lock 2 holds. Banner = base × height ÷ 2. Decimals multiply just like whole numbers.","Lock 3 waits. Tap the mistake hiding inside Hargrove's 40.":"Lock 3 waits. Tap the mistake in Hargrove's 40.","Lock 3 holds. You proved the terrace yourself at Gate 3 — and it was NOT 40. Hargrove is padding the paver bill.":"Lock 3 holds. You found the seat area at Gate 3. It was NOT 40. Hargrove made the stone bill too big.","Lock 3 holds. The terrace is a trapezoid — no triangle to halve. Rebuild 40 from the terrace's own numbers.":"Lock 3 holds. The seats are a trapezoid. There is no triangle to halve. Make 40 from the seat numbers.","Lock 3 holds. No slant is even listed for the terrace. Which single measurement, times the height, makes exactly 40?":"Lock 3 holds. No slant is given for the seats. Which one number, times the height, makes just 40?","ALL LOCKS OPEN. Mural 42 m², banner 18 m² — and Hargrove's 40 exposed: one base × height, the averaging skipped. The floor plan is REAL.":"ALL LOCKS OPEN. Mural 42 m². Banner 18 m². Hargrove's 40 is a fake: one base × height. He skipped the average. The floor plan is REAL.","Yes! Now head back and open that gate.":"Yes! Now go back and open that gate.","Walk the steps above again — you've got this.":"Go over the steps above again. You can do this."}}</script>
+<script type="application/json" id="gn-easy">{"v":1,"map":{"Good news: the city picked our park! Bad news: Hargrove & Sons still want this lot. They want a PARKING lot.":"Good news: our park won! Bad news: Hargrove &amp; Sons want this lot too. They want a PARKING lot.","The city has one rule. Every area on the park plan must be right. One wrong number, and Hargrove & Sons get the lot.":"The city has one rule. Every area must be right. One wrong number, and Hargrove &amp; Sons get the lot.","This floor plan shows our park from above. We need the area of every shape on it.":"This floor plan is our park from above. We need the area of every shape.","Hi, kids! I'm Fenwick, from Hargrove & Sons. I'm just here to help. I even brought my own tape measure!":"Hi, kids! I'm Fenwick, from Hargrove &amp; Sons. I want to help. I have my own tape measure!","He measured our gate three times. He got three different answers. He is NOT here to help.":"He measured our gate three times. He got three answers. He is NOT here to help.","Area is the amount of flat space a shape covers. We measure it in square meters (m²).":"\u003cb>Area\u003c/b> is how much flat space a shape covers. We use square meters (m²).","First shape: the dance floor. It is a parallelogram. It has two pairs of parallel sides.":"First shape: the dance floor. It is a \u003cb>parallelogram\u003c/b>. It has two pairs of parallel sides.","See this long, slanted side? Multiply by THAT! You'll need lots of extra floor. I sell floor!":"See this long, slanted side? Multiply by THAT! Buy lots of floor. I sell floor!","Stop! Cut off the slanted end. Slide it to the other side. Now it's a rectangle! So area = base × height.":"Stop! Cut off the slanted end. Slide it over. Now it's a rectangle! Area = base × height.","The height is perpendicular to the base. They meet at a right angle, like a flagpole and the ground.":"The height is \u003cb>perpendicular\u003c/b> to the base. They meet at a right angle, like a wall and the floor.","Mina tries a small one. The base is 5 m. The height is 3 m. Area = 5 × 3 = 15 m².":"Mina tries one. The base is 5 m. The height is 3 m. Area = 5 × 3 = 15 m².","Your turn, reader! What is the real area of our dance floor? Don't let Fenwick trick you.":"Your turn, reader! What is the area of our dance floor? Watch out for Fenwick.","The dance floor is a parallelogram. The base is 9 m. The height is 6 m. The slanted side is 7 m. What is the area in square meters?":"The dance floor is a parallelogram. The \u003cb>base is 9 m\u003c/b>. The \u003cb>height is 6 m\u003c/b>. The slanted side is 7 m. What is the area?","Think: Cut off the slanted end and slide it across. What shape do you get? Which two sides does that shape have?":"Think: Cut off the slanted end. Slide it over. What shape is it now? How do you find its area?","Try: Multiply the base by the height. The height is the dashed line. It meets the base at a right angle.":"Try: Multiply the base by the height. The height is the dashed line. It meets the base at a right angle.","You need cloth for the stage! I sell it in giant sheets. Buy the WHOLE sheet!":"You need cloth for the stage! I sell giant sheets. Buy the WHOLE sheet!","But our sun shade is a triangle! He wants us to pay for a whole parallelogram.":"But our sun shade is a triangle! He wants to sell us a whole parallelogram.","Look! Two matching triangles make one parallelogram. We need only ONE triangle. So we take half.":"Look! Two matching triangles make one parallelogram. We need ONE triangle. We take half.","Noah tries a small one. The base is 4 m. The height is 6 m. 4 × 6 = 24. Then 24 ÷ 2 = 12 m².":"Noah tries one. The base is 4 m. The height is 6 m. 4 × 6 = 24. Then 24 ÷ 2 = 12 m².","How much cloth do I cut, reader? Please be right. I can't un-cut it!":"How much cloth do I cut, reader? Please be right!","The sun shade is a triangle. The base is 12 m. The height is 5 m. How many square meters of cloth do we need?":"The sun shade is a triangle. The \u003cb>base is 12 m\u003c/b>. The \u003cb>height is 5 m\u003c/b>. How much cloth do we need?","Think: Two matching triangles make one parallelogram. How much of it do you need for one triangle?":"Think: Two matching triangles make one parallelogram. How much do you need for one?","People will sit here for our first show! The front side is short. The back side is long. What shape is that?":"People will sit here for our show! The front is short. The back is long. What shape is it?","A trapezoid! It has two parallel bases. Add both bases. Divide by 2 to get the average. Then multiply by the height.":"A \u003cb>trapezoid\u003c/b>! It has two parallel bases. Add both bases. Divide by 2. That is the average base. Multiply by the height.","Mina tries a small one. The bases are 4 m and 6 m. The height is 2 m.":"Mina tries one. The bases are 4 m and 6 m. The height is 2 m.","I'm ordering stone tiles for the seating area. How many square meters? Use BOTH bases, reader!":"I need stone tiles for the seating area. How many square meters? Use BOTH bases!","The seating area is a trapezoid. Its bases are 6 m (stage side) and 10 m (garden side). The height is 4 m. How many square meters of tiles do we need?":"The seating area is a trapezoid. Its bases are \u003cb>6 m\u003c/b> and \u003cb>10 m\u003c/b>. The \u003cb>height is 4 m\u003c/b>. How many square meters of tiles do we need?","Think: 6 m is too short for the whole shape. 10 m is too long. What width is halfway between them?":"Think: 6 m is too short. 10 m is too long. What width is halfway between them?","The next day, Darius finds a fancy paper at City Hall. It is from Hargrove & Sons.":"The next day, Darius finds a paper at City Hall. It is from Hargrove &amp; Sons.","Forty?! That's not what we got! Fenwick told the city that OUR number is wrong.":"Forty?! We did not get that! Fenwick told the city that OUR number is wrong.","If the city believes him, we lose the park. So we must find HIS mistake and show everyone.":"If the city believes him, we lose the park. We must find HIS mistake and show it.","The city decides in the morning. We still need two areas: the mural wall and the banner.":"The city decides in the morning. We need two more areas: the mural wall and the banner.","And we need proof that 40 is wrong. Nobody sleeps. Nobody touches my pencil.":"We must show that 40 is wrong. No sleep! And do not touch my pencil.","BOSS GATE! It has three locks. Open them all, and the park is ours.":"BOSS GATE! Open all three locks. Then the park is ours.","Think: Name each shape first. Is it a parallelogram, a triangle, or a trapezoid? Each shape has its own rule.":"Think: Name each shape first. Is it a parallelogram, a triangle, or a trapezoid? Each has its own rule.","Try: Lock 1 is base × height. Lock 2 is base × height ÷ 2. For Lock 3, look at the numbers from Gate 3. Which two of them make 40?":"Try: Lock 1 is base × height. Lock 2 is base × height ÷ 2. For Lock 3, look at Gate 3. Which two numbers make 40?","We showed them Fenwick's mistake. The city said YES! We get to build our park!":"We showed them Fenwick's mistake. The city said YES! We can build our park!","Fenwick measured his own shoe on the way out. Three times. Three answers! Now, who wants to dig?":"Fenwick measured his own shoe. He did it three times. He got three answers! Who wants to dig?","Mina draws a path shaped like a parallelogram. The base is 7 m. The height is 4 m. The slanted side is 5 m.":"Mina draws a path. It is a parallelogram. The base is 7 m. The height is 4 m. The slanted side is 5 m.","Check: Cut off one slanted end. Slide it to the other side. You get a 7 by 4 rectangle. Its area is 28 m² too.":"Check: Cut off one slanted end. Slide it over. You get a 7 by 4 rectangle. Its area is 28 m² too.","Yes! 9 × 6 = 54 m². Fenwick wanted 63. That's 9 extra square meters of floor! Nice try, Fenwick.":"Yes! 9 × 6 = 54 m². Fenwick wanted 63. That is 9 too many! Nice try, Fenwick.","You took half. That works for a triangle. This is a whole parallelogram.":"You took half. That is for a triangle. This is a whole parallelogram.","You used the 7 m slanted side. That's Fenwick's trick! Use the height. It is the dashed line.":"You used the 7 m slanted side. That's Fenwick's trick! Use the height, the dashed line.","You bought Fenwick's whole sheet! 60 is the whole parallelogram. The triangle is half of it.":"You bought the whole sheet! 60 is the whole parallelogram. The triangle is half.","You used only the 10 m base. A trapezoid has two bases. Find their average first.":"You used only the 10 m base. A trapezoid has two bases. Find the average first.","Lock 3 is still shut. Go back to Gate 3. Did you get 40 m² for the seating area?":"Lock 3 is shut. Look at Gate 3 again. Did you get 40 m² for the seating area?","Lock 3 is still shut. The seating area is not a triangle. It is a trapezoid. Which of its numbers make 40?":"Lock 3 is shut. The seating area is a trapezoid, not a triangle. Which of its numbers make 40?","Lock 3 is still shut. The plan does not show a slanted side here. The height is 4 m. What times 4 makes 40?":"Lock 3 is shut. There is no slanted side here. The height is 4 m. What times 4 makes 40?"}}</script>
 <script src="/graphic-novels/_shared/gn-layer.js" defer></script>
 <!-- gn-layer:end -->
 </body>

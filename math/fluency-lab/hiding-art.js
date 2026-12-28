@@ -67,7 +67,7 @@ export const pet = (joy = false) =>
 
 // One flower per garden stage: grown (petals) or still a seed in the soil.
 export function flower(grown, index) {
-  const petals = ["#e8576f", "#f3b61f", "#6a5acd", "#2f9fc1"][index % 4];
+  const petals = ["#e8576f", "#f3b61f", "#247772", "#2f9fc1"][index % 4];
   const bloom = grown
     ? `<path d="M30 48 V20" stroke="#2f8a4f" stroke-width="4" stroke-linecap="round"/><path d="M30 38 C18 36 16 28 22 26 C28 26 30 32 30 38Z" fill="#3f9d5c"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="30" cy="9" rx="6" ry="9" fill="${petals}" stroke="#13233a" stroke-width="1.5" transform="rotate(${a} 30 18)"/>`).join("")}<circle cx="30" cy="18" r="5" fill="#f3b61f" stroke="#13233a" stroke-width="1.5"/>`
     : '<ellipse cx="30" cy="44" rx="5" ry="3.5" fill="#8a5a2b" stroke="#13233a" stroke-width="1.5"/>';

@@ -1,4 +1,5 @@
 import { pfaResponse } from "../_lib/pfa/render.js";
+import { withR2Media } from "../_lib/r2-media.js";
 
 // R2 fallback for lesson downloads.
 //
@@ -64,7 +65,7 @@ export async function onRequest({ request, env, next }) {
   if (!env.DOWNLOADS) return response;
 
   const key = downloadKey(new URL(request.url).pathname);
-  if (!key) return response;
+  if (!key) return withR2Media({ request, env }, response);
 
   const object = await env.DOWNLOADS.get(key, {
     range: request.headers,

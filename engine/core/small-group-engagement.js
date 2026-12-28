@@ -19,6 +19,7 @@ import {
   studentVoice,
   VOCAB_LANGS,
 } from "./small-group-ui.js";
+import { termIdentity, uniqueTerms } from "./vocab-identity.js";
 import { configureVocabImage } from "./vocab-images.js";
 
 const confidenceOptions = [
@@ -484,6 +485,8 @@ function createWritingBonus(config, words, store, langRef) {
   return wrap;
 }
 
+const sameIdea = (a, b) => termIdentity(a.term) === termIdentity(b.term);
+
 export function createVocabularySection(config, variant, onDone, store = null) {
   // Catch-ups span several lessons, so they keep more of their word list.
   const words = (config.vocabulary || []).slice(0, 8);
@@ -683,7 +686,7 @@ export function createVocabularySection(config, variant, onDone, store = null) {
     prompt.innerHTML = `Which term means: <strong>"${esc(rawDef)}"</strong>?`;
     options.innerHTML = "";
     // Filter out target word to select max 3 distractors for clear, focused choices (max 4 total options)
-    const distractors = shuffle(words.filter((w) => w.term !== word.term)).slice(0, 3);
+    const distractors = shuffle(uniqueTerms(words.filter((w) => !sameIdea(w, word)))).slice(0, 3);
     const roundChoices = shuffle([word, ...distractors]);
     roundChoices.forEach((candidate) => {
       const button = el("button", "sg-match-btn", esc(candidate.term));
@@ -742,7 +745,10 @@ export function createVocabularySection(config, variant, onDone, store = null) {
       sentence.appendChild(blank);
       sentence.appendChild(document.createTextNode(rest.join("___")));
       chipRow.innerHTML = "";
-      const clozeDistractors = shuffle(words.filter((w) => w.term !== word.term)).slice(0, 3);
+      const clozeDistractors = shuffle(uniqueTerms(words.filter((w) => !sameIdea(w, word)))).slice(
+        0,
+        3,
+      );
       const clozeChoices = shuffle([word, ...clozeDistractors]);
       clozeChoices.forEach((candidate) => {
         const chip = el("button", "sg-match-btn", esc(candidate.term));

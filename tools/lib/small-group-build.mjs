@@ -58,8 +58,10 @@ export function loadBuild(lessonId) {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
-const strip = (s) =>
+/** Build text to plain text. A mixed number keeps its space: "2{1/2}" is "2 1/2", never "21/2". */
+export const strip = (s) =>
   String(s || "")
+    .replace(/(\d)\{(\d+)\/(\d+)\}/g, "$1 $2/$3")
     .replace(/\{(\d+)\/(\d+)\}/g, "$1/$2")
     .replace(/\s*⟶\s*/g, " → ");
 const mathText = (m) => (Array.isArray(m) ? m.map(strip).join("; ") : strip(m));

@@ -1,6 +1,7 @@
 // Browser driver shared by the family accessibility gate and its self-tests.
 import AxeBuilder from "@axe-core/playwright";
 import {
+  BEHIND_STAGE_BAR,
   FOCUS_RING,
   FORCED_COLORS,
   REDUCED_MOTION,
@@ -43,20 +44,41 @@ export const settle = async (page) => {
   await page.waitForTimeout(60);
 };
 
+/** A smooth scroll is not an Animation: wait until the position has held for half a second. */
+export const scrollRest = (page) =>
+  page.evaluate(async () => {
+    for (let i = 0, still = 0, last = NaN; i < 100 && still < 5; i++) {
+      still = window.scrollY === last ? still + 1 : 0;
+      last = window.scrollY;
+      await new Promise((ok) => setTimeout(ok, 100));
+    }
+  });
+
+/** Switch stops and measure where the page comes to rest, not while it is still sliding under the stage bar. */
 export const showStop = async (page, stop) => {
-  if (stop !== "start") await page.evaluate((s) => window.switchHomeworkTab(s), stop);
+  if (stop !== "start") {
+    await page.evaluate((s) => window.switchHomeworkTab(s), stop);
+    await scrollRest(page);
+  }
   await settle(page);
 };
 
 /** axe over what is on screen; serious and critical only. */
 export async function runAxe(page) {
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-  return results.violations
-    .filter((v) => v.impact === "serious" || v.impact === "critical")
-    .map(
-      (v) =>
-        `axe ${v.impact} ${v.id} x${v.nodes.length}: ${String(v.nodes[0]?.target?.[0] || "").slice(0, 70)}`,
-    );
+  const found = [];
+  for (const v of results.violations) {
+    if (v.impact !== "serious" && v.impact !== "critical") continue;
+    const nodes = [];
+    for (const n of v.nodes)
+      if (v.id !== "target-size" || !(await page.evaluate(BEHIND_STAGE_BAR, String(n.target[0]))))
+        nodes.push(n);
+    if (nodes.length)
+      found.push(
+        `axe ${v.impact} ${v.id} x${nodes.length}: ${String(nodes[0].target?.[0] || "").slice(0, 70)}`,
+      );
+  }
+  return found;
 }
 
 /** Run every in-page structure probe on the current state. */

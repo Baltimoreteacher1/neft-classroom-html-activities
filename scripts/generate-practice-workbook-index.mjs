@@ -71,7 +71,7 @@ if (authoredNames.length !== courseUnits.length)
   throw new Error(
     `units page names ${authoredNames.length} units, manifest has ${courseUnits.length}`,
   );
-const unitNames = Object.fromEntries(courseUnits.map((unit, i) => [unit, authoredNames[i]]));
+const unitNames = Object.fromEntries(courseUnits.map((unit, i) => [unit.number, authoredNames[i]]));
 const sheetHtml = ({ id, title, standard, objective }) => `
     <article class="sheet" data-search="${esc(`${id} ${title} ${standard} ${objective} ${kind(id)}`.toLowerCase())}" data-kind="${esc(kind(id).toLowerCase())}">
       <div class="sheet-info"><p class="eyebrow">${esc(kind(id))} · Lesson ${esc(id)}${standard ? ` · ${esc(standard)}` : ""}</p><h3>${esc(title)}</h3>${objective ? `<p>${esc(objective)}</p>` : ""}</div>

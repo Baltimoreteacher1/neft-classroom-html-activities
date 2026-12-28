@@ -1,3 +1,4 @@
+import { cardBoxes, drawsQuantity } from './rate-pictures.mjs';
 import { registered } from './models/index.mjs';
 // Direct manipulation for the live models: tap, drag or shade the picture itself.
 // Pure geometry: grab() picks which quantity a pointer is holding, move() turns the pointer position into new
@@ -100,7 +101,10 @@ export function grab(model, values, p, shape = 'prism', svg = null) {
     case 'ratio': return { row: p.y < 160 ? 0 : 1 };
     case 'fraction': return {};
     case 'balance': return {};
-    case 'decimal': case 'division': case 'rate': case 'conversion': return { i: p.x < 300 ? 0 : 1 };
+    case 'decimal': case 'division': case 'rate': case 'conversion': {
+      const w = svg?.viewBox?.baseVal?.width || (drawsQuantity(model) ? 400 : 600), i = p.x < w / 2 ? 0 : 1;
+      return { i, box: drawsQuantity(model) ? cardBoxes(w)[i] : { x: i ? 345 : 45, w: 210 } };
+    }
     case 'factors': return { i: p.y < 84 ? 0 : 1 };
     case 'power': {
       // the picture says where its steps end and its answer boxes begin (data-zone-*), and how wide it was drawn
@@ -168,7 +172,7 @@ export function move(model, values, p, h, fields) {
       return set(values, fields, 1, Math.ceil((p.x - 50) / (500 / c)));
     }
     case 'balance': return set(values, fields, 2, (p.x - 60) / 480 * 30);
-    case 'decimal': case 'division': case 'rate': case 'conversion': return slide(values, fields, h.i, (p.x - (h.i ? 345 : 45)) / 210);
+    case 'decimal': case 'division': case 'rate': case 'conversion': return slide(values, fields, h.i, (p.x - h.box.x) / h.box.w);
     case 'factors': return slide(values, fields, h.i, (p.x - 40) / 520);
     case 'power': return slide(values, fields, h.i, (p.x - 20) / ((h.w || 400) - 40));
     case 'expression': {

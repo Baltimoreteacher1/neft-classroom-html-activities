@@ -1,9 +1,9 @@
-// Each lesson's Axiom City graphic novel is linked from that lesson's own row in /curriculum/units/.
+// Each lesson's graphic novels are linked from that lesson's own row in /curriculum/units/.
 //
-// Source of truth is `graphicNovel` in lessons/<id>/config.json; tools/sync-lesson-novels.mjs splices the links in. The
-// risks are a stale page after a config edit, a link spliced into a NEIGHBOURING lesson's row (a lesson id that is a prefix
-// of another, or a mis-anchored regex), a link to an episode file that is not there, and a splice that is not idempotent.
-// This re-reads each source independently of the generator's own output.
+// Source of truth is `byLesson` in graphic-novels/_shared/library.json (tools/build-gn-library.mjs);
+// tools/sync-lesson-novels.mjs splices the links in. The risks are a stale page, a link spliced into a NEIGHBOURING
+// lesson's row (a lesson id that is a prefix of another, or a mis-anchored regex), a link to a book that is not there, a
+// book no lesson offers, an episode offered for a lesson it does not teach, and a splice that is not idempotent.
 
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -24,18 +24,36 @@ assert.ok(
 );
 assert.ok(spliceNovels(spliceNovels(page)) === page, "splice is not idempotent");
 
-const declared = listLessonDirs({ filter: CORE_ID_RE }).filter(
-  (id) => loadLessonConfig(id).graphicNovel,
+const ids = listLessonDirs({ filter: CORE_ID_RE });
+const novels = lessonNovels();
+assert.equal(ids.length, 84);
+assert.deepEqual(
+  novels.map((n) => n.id).sort(),
+  [...ids].sort(),
+  "every core lesson has its books",
 );
 assert.ok(
-  declared.length >= 60,
-  `expected at least 60 lessons with a graphic novel, found ${declared.length}`,
+  novels.every((n) => n.books.length >= 2),
+  "every lesson offers a story and its unit's volume",
 );
-assert.deepEqual(
-  lessonNovels().map((n) => n.id),
-  declared,
-  "the generator must cover exactly the lessons that declare a novel",
+
+const library = JSON.parse(
+  readFileSync(join(REPO_ROOT, "graphic-novels/_shared/library.json"), "utf8"),
 );
+const offered = new Set(novels.flatMap((n) => n.books.map((b) => b.href)));
+for (const b of library.units.flatMap((u) => u.books)) {
+  assert.ok(offered.has(b.path), `${b.slug} is not offered by any lesson`);
+  if (b.kind !== "episode" || !b.lessons) continue;
+  // the lessons a book is listed for are the ones its own pages name
+  const html = readFileSync(join(REPO_ROOT, b.path.slice(1)), "utf8");
+  for (const id of b.lessons.match(/\d+-\d+/g)) {
+    if (b.key === "u7e1" && id === "7-4") {
+      assert.ok(html.includes("least to greatest"), "Lights Out must keep its ordering gate");
+      continue;
+    }
+    assert.ok(new RegExp(`\\b${id}\\b`).test(html), `${b.slug} never names lesson ${id}`);
+  }
+}
 
 /** The text of one lesson row: from its data-search attribute to the next lesson row. */
 function row(id) {
@@ -46,23 +64,27 @@ function row(id) {
 }
 
 const markers = [...page.matchAll(/<!-- lesson-novel:([\w-]+) -->/g)].map((m) => m[1]);
-assert.deepEqual(
-  markers.sort(),
-  [...declared].sort(),
-  "one link per declaring lesson, none elsewhere",
-);
+assert.deepEqual(markers.sort(), [...ids].sort(), "one block per core lesson, none elsewhere");
 
-for (const id of declared) {
-  const { href, menuTitle } = loadLessonConfig(id).graphicNovel;
-  assert.ok(existsSync(join(REPO_ROOT, href.replace(/^\//, ""))), `${id}: ${href} is not on disk`);
+for (const { id, books } of novels) {
+  const named = loadLessonConfig(id).graphicNovel;
+  if (named)
+    assert.ok(
+      books.some((b) => b.href === named.href),
+      `${id}: the book its config names must be offered`,
+    );
   const text = row(id);
-  assert.equal(
-    text.split(`<!-- lesson-novel:${id} -->`).length - 1,
-    1,
-    `${id}: novel link must be in its own row once`,
+  const block = text.split(`<!-- lesson-novel:${id} -->`);
+  assert.equal(block.length, 2, `${id}: the novels must be in their own row once`);
+  const links = [...block[1].split("<!-- /lesson-novel -->")[0].matchAll(/href="([^"]+)"/g)];
+  assert.deepEqual(
+    links.map((m) => m[1]),
+    books.map((b) => b.href),
+    `${id}: row must link its books in order`,
   );
-  assert.ok(text.includes(`href="${href}"`), `${id}: row must link ${href}`);
-  assert.ok(text.includes(menuTitle.replace(/&/g, "&amp;")), `${id}: row must name "${menuTitle}"`);
+  assert.equal(new Set(books.map((b) => b.href)).size, books.length, `${id}: a book twice`);
+  for (const b of books)
+    assert.ok(existsSync(join(REPO_ROOT, b.href.slice(1))), `${id}: ${b.href} is not on disk`);
   assert.ok(
     text.includes(`href="/lessons/${id}/"`),
     `${id}: row must keep its Interactive Lesson link`,
@@ -71,8 +93,11 @@ for (const id of declared) {
 
 // Negative control: a hub row with no Interactive Lesson link must fail loudly, not be skipped.
 assert.throws(
-  () => spliceNovels("<div></div>", [{ id: "9-9", href: "/x.html", title: "X" }]),
+  () =>
+    spliceNovels("<div></div>", [
+      { id: "9-9", books: [{ href: "/x.html", title: "X", from: "Y" }] },
+    ]),
   /No "Interactive Lesson" link for lesson 9-9/,
 );
 
-console.log(`lesson novels: ${declared.length} lessons linked from their own hub rows`);
+console.log(`lesson novels: ${offered.size} books linked from ${novels.length} lesson rows`);

@@ -1,7 +1,7 @@
 // The portfolio reads the same on-device entries that power the six islands.
 import { BAND_INFO } from "../bands.js";
 import { BASE, html } from "../util.js";
-import { cardArtSVG } from "./card-art.js";
+import { cardArtHTML } from "./mission-art.js";
 import { missionById, missionsForBand } from "./catalog.js";
 import { VERBS } from "./hub-view.js";
 import { passportAtlasHTML } from "./passport-atlas.js";
@@ -27,7 +27,7 @@ function portfolioEntry(I, entry, open) {
   const frames = timelineFrames(entry, entry.transferResponse);
   return html`<li><details class="fl-portfolio-entry" ${open ? html`open` : ""}>
     <summary>
-      ${mission ? html`<span class="fl-entry-art">${cardArtSVG(mission)}</span>` : ""}
+      ${mission ? html`<span class="fl-entry-art">${cardArtHTML(mission.id)}</span>` : ""}
       <span><strong>${I.T(entry.titleEn, entry.titleEs)}</strong>
         <small>${isFinished(entry) ? I.T("Finished mission", "Misión terminada") : I.T("Work in progress", "Trabajo en curso")}</small></span>
     </summary>

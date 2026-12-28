@@ -175,6 +175,10 @@ async function openMission(browser, base, path, opts = {}) {
       errors.push(`${r.status()} ${new URL(r.url()).pathname}`),
   );
   await page.goto(`${base}/access-practice-lab/future-language/${path}`);
+  // Look shows the painted scene; the working model takes its place on the next step.
+  await page.waitForSelector(".fl-scene img", { timeout: 20000 });
+  if (!(await page.locator(".fl-ws").first().isVisible()))
+    await page.locator(".fl-nextstep .fl-primary-btn:visible").first().click();
   await page.waitForSelector(".fl-ws [data-fl-ws], .fl-ws", { timeout: 15000 });
   return { page, errors, ctx };
 }

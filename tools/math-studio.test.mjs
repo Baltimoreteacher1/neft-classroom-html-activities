@@ -2,6 +2,8 @@
 // (every lesson's model, many settings), saved-state migration, the registry, and generated-file freshness.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { areas } from "../assets/math-studio/composite.mjs";
 import {
   analyzeReasoning,
@@ -13,6 +15,7 @@ import {
   evidence,
   freshRecord,
   freshState,
+  hasLessonProgress,
   keywordEvidence,
   loadState,
   nextSupport,
@@ -36,6 +39,7 @@ import { expForm, factorize } from "../assets/math-studio/prime-tree.mjs";
 import { MOVES, text as propText, value as propValue } from "../assets/math-studio/properties.mjs";
 import { controls, evaluate } from "../curriculum/learning-labs/shared/math.mjs";
 import { kcfExamples, kcfFigure } from "../scripts/lib/math-studio-kcf.mjs";
+import { sameQuestion } from "../scripts/lib/math-studio-overlap.mjs";
 import { buildRegistry } from "../scripts/lib/math-studio-registry.mjs";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 
@@ -556,6 +560,18 @@ t(
   () => {
     const mem = new Map();
     const store = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+    for (const [lesson, stage] of [
+      ["3-1", "understand"],
+      ["6-6", "properties"],
+    ]) {
+      const visit = { ...freshState(lesson), stage, visited: [stage], updatedAt: 100 };
+      assert.equal(hasLessonProgress(visit), false);
+      visit.understand.step = 1;
+      assert.equal(hasLessonProgress(visit), true);
+      visit.understand.step = 0;
+      visit.practice.studio = { regular: { done: 1 } };
+      assert.equal(hasLessonProgress(visit), true);
+    }
     const s = freshState("3-1");
     s.stage = "practice";
     s.practice.items.q = { ...freshRecord(), result: "independent", attempts: 1 };
@@ -693,6 +709,23 @@ t("journeyValues lights visited stations and ends the trail at the furthest one"
   assert.equal(all.count, 4);
   assert.equal(all.trail, 1);
   assert.equal(journeyValues(S, ["properties"], "properties").current, 1); // 6-6's extra stage sits on station 1
+});
+
+// ---- A lab question is hidden only when a student is really shown it in a studio ----
+t("every question the lab leaves to the studio is in a studio section's own items", () => {
+  for (const L of lessons) {
+    const shown = Object.values(L.practice.urls).flatMap((url) => {
+      const html = readFileSync(join(REPO_ROOT, url, "index.html"), "utf8");
+      const data = /id="studio-data"[^>]*>([\s\S]*?)<\/script>/.exec(html);
+      return data ? JSON.parse(data[1]).sections.flatMap((sec) => sec.items || []) : [];
+    });
+    const all = [...L.practice.regular, ...L.practice.challenge];
+    for (const id of L.practice.inStudio)
+      assert.ok(
+        all.some((it) => it.id === id && shown.some((q) => sameQuestion(it, q))),
+        `${L.id} ${id} is hidden in the lab but no studio shows it`,
+      );
+  }
 });
 
 // ---- Generated files are current ----

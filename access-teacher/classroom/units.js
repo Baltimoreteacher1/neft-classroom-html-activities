@@ -5,7 +5,7 @@
 export const GRADES = Object.freeze(["K", "1", "2", "3", "4", "5", "6", "7", "8"]);
 export const SUBJECTS = Object.freeze(["ELA", "Math", "Science", "Social Studies"]);
 
-import { buildLessonPlans, LEVEL_IDS, numberedActivities } from "./unit-kit.js";
+import { buildLessonPlans, LEVEL_IDS, numberedActivities, wordCards } from "./unit-kit.js";
 import { kitPanelHTML, printHTML, TABS } from "./unit-kit-view.js";
 import { loadTwrIndex, unitTwr } from "./twr-match.js";
 import { fillVocabPictures } from "../../shared/bcpss/term-pictures-fill.js";
@@ -456,13 +456,20 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     const unit = state.detail?.unit;
     if (!unit) return;
     state.kitUnit = unit.id;
+    // Six words to start: enough to say something with, and a lesson code that still scans easily. The rest are offered.
+    const terms = wordCards(state.detail.studio)
+      .slice(0, 12)
+      .map((v) => ({ w: v.term, m: v.def, s: v.es }));
     const { CustomEvent: Ev } = document.defaultView || globalThis;
     document.dispatchEvent(
       new Ev("lc:fill-unit", {
         detail: {
           grade: String(unit.grade || state.grade),
           topic: unit.unit_title || "",
-          words: extractUnitKeyWords(state.detail).join(", "),
+          question: unit.essential_question || "",
+          words: (terms.length >= 3 ? terms.slice(0, 6).map((t) => t.w) : extractUnitKeyWords(state.detail)).join(", "),
+          terms,
+          unit: String(unit.id || ""),
         },
       }),
     );

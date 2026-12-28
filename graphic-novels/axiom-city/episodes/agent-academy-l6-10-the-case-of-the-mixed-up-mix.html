@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent Academy Lesson 6-10 — The Case of the Mixed-Up Mix | Interactive Graphic Novel | Divide Mixed Numbers</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-10 (Agent Academy): dividing with mixed numbers by converting them to improper fractions, dividing with common denominators or the reciprocal, simplifying, and checking by multiplying. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-10 (Agent Academy): How to divide mixed numbers. Convert them to improper fractions, divide, simplify and check by multiplying. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#1d3557 0%,#0f1b2d 55%,#080f1a 100%)}
 .balloon .who{color:#9A6B00}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#14213D}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,22 +381,22 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Converter — Mixed to Improper"
+    "label": "Converter: Mixed to Improper"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Scoop Counter — Divide Improper Fractions"
+    "label": "Scoop Counter: Divide Improper Fractions"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Simplifier — Simplest Form"
+    "label": "Simplifier: Simplest Form"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Case Closer — Boss Gate"
+    "label": "Case Closer: Boss Gate"
   }
 ];
 
@@ -407,13 +407,13 @@ const GATE_SPECS = [
     "icon": "#sig-pow",
     "prompt": "Write each mixed number as an \u003cb>improper fraction\u003c/b> before you divide.",
     "hints": [
-      "Conceptual: a mixed number is wholes plus a fraction. Each whole can be cut into pieces the same size as the fraction.",
-      "Procedural: multiply the whole number by the bottom number, then add the top number. Keep the same bottom number."
+      "Think: A mixed number is wholes plus a fraction. How many halves are in one whole?",
+      "Try: Multiply the whole number by the bottom number. Then add the top number. Keep the same bottom number."
     ],
     "worked": {
       "steps": [
         "Practice: convert 3 ¼.",
-        "Each whole is 4 fourths, so 3 wholes are 3 × 4 = 12 fourths.",
+        "Each whole has 4 fourths. So 3 wholes have 3 × 4 = 12 fourths.",
         "Add the extra 1 fourth: 12 + 1 = 13. So 3 ¼ = 13/4."
       ],
       "q": "Convert 5 ⅓ to an improper fraction.",
@@ -429,18 +429,18 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "5",
-            "msg": "5 is 4 + 1. Each whole is 2 halves: 4 × 2 = 8, then add the 1 extra half."
+            "msg": "5 is 4 + 1. But each whole has 2 halves. Multiply 4 × 2. Then add the extra half."
           },
           {
             "eq": "8",
-            "msg": "8 halves is just the 4 wholes. Add the extra half."
+            "msg": "8 halves is just the 4 wholes. Now add the extra half."
           },
           {
             "eq": "6",
-            "msg": "6 is 4 + 2. Multiply 4 × 2 first, then add 1."
+            "msg": "6 is 4 + 2. Multiply 4 × 2 first. Then add 1."
           }
         ],
-        "fbDefault": "Multiply the whole number by 2, then add the 1 extra half."
+        "fbDefault": "Multiply the whole number by 2. Then add the 1 extra half."
       },
       {
         "type": "number",
@@ -451,26 +451,26 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "2",
-            "msg": "2 halves is just the 1 whole. Add the extra half."
+            "msg": "2 halves is just the 1 whole. Now add the extra half."
           },
           {
             "eq": "1",
-            "msg": "That's only the extra half. Count the whole too: it is 2 halves."
+            "msg": "That's only the extra half. Count the whole too. It has 2 halves."
           }
         ],
         "fbDefault": "1 whole is 2 halves. Add the extra half."
       },
       {
         "type": "choice",
-        "q": "A second clue card says \u003cb>2 ⅔\u003c/b>. Which improper fraction is it?",
+        "q": "Another card says \u003cb>2 ⅔\u003c/b>. Which improper fraction is it?",
         "options": [
           {
             "t": "5/3",
-            "fb": "5 is 2 + 3. Multiply instead: 2 × 3 = 6 thirds, then add 2."
+            "fb": "5 is 2 + 3. Multiply instead: 2 × 3 = 6 thirds. Then add the 2 extra thirds."
           },
           {
             "t": "7/3",
-            "fb": "2 × 3 = 6 is right, but then add the top number, 2, not 1."
+            "fb": "2 × 3 = 6 is right. But then add the top number, 2, not 1."
           },
           {
             "t": "8/3",
@@ -478,27 +478,27 @@ const GATE_SPECS = [
           },
           {
             "t": "6/3",
-            "fb": "6/3 is only the 2 wholes. Add the ⅔."
+            "fb": "6/3 is only the 2 wholes. Now add the ⅔."
           }
         ]
       }
     ],
-    "pass": "4 ½ = 9/2 and 1 ½ = 3/2. Clue one goes on the board. Teo writes \"VALE?\" under it. Ivy erases it."
+    "pass": "4 ½ = 9/2 and 1 ½ = 3/2. Clue one goes on the board! Teo writes \"VALE DID IT\" under it. Ivy erases it."
   },
   {
     "id": "g2",
     "title": "Gate 2 · Clue Two: Divide",
     "icon": "#sig-tile",
-    "prompt": "Now divide: \u003cb>9/2 ÷ 3/2\u003c/b>. How many batches does 4 ½ cups really make?",
+    "prompt": "Now divide: \u003cb>9/2 ÷ 3/2\u003c/b>. How many jars can 4 ½ cups really fill?",
     "hints": [
-      "Conceptual: with the same denominator, 9 halves ÷ 3 halves asks how many groups of 3 halves fit in 9 halves.",
-      "Procedural: divide the tops when the bottoms match, or multiply by the reciprocal: 9/2 × 2/3."
+      "Think: You have 9 halves. Each jar takes 3 halves. How many groups of 3 can you make?",
+      "Try: The bottom numbers match. So divide the top numbers. Or multiply by the reciprocal: 9/2 × 2/3."
     ],
     "worked": {
       "steps": [
         "Practice: 1 ⅗ ÷ ⅖. Convert: 1 ⅗ = 8/5.",
-        "Same denominator: 8 fifths ÷ 2 fifths = 4.",
-        "Reciprocal gives the same: 8/5 × 5/2 = 40/10 = 4."
+        "The bottom numbers match. 8 fifths ÷ 2 fifths = 4.",
+        "The reciprocal gives the same answer: 8/5 × 5/2 = 40/10 = 4."
       ],
       "q": "What is 4 ⅓ ÷ ⅓?",
       "a": "13"
@@ -514,56 +514,56 @@ const GATE_SPECS = [
           },
           {
             "t": "what half of 9 is",
-            "fb": "Half of 9 is 9 × ½. Here we count how many 3-half scoops fit."
+            "fb": "Half of 9 is 9 × ½. Here, we count how many groups of 3 halves fit."
           },
           {
-            "t": "how many 9-halves fit in 3 halves",
-            "fb": "That flips the order. The gel, 9 halves, is what gets split into batches."
+            "t": "how many groups of 9 halves fit in 3 halves",
+            "fb": "That flips the order. We are splitting the gel, and the gel is 9 halves."
           },
           {
             "t": "what 9 × 3 is",
-            "fb": "Multiplying 9 × 3 is not dividing. Count groups of 3 inside 9."
+            "fb": "That multiplies. We want to divide. Look for groups of 3 inside 9."
           }
         ]
       },
       {
         "type": "number",
         "label": "4 ½ ÷ 1 ½ = 9/2 ÷ 3/2 =",
-        "aria": "number of batches from four and one half cups",
+        "aria": "number of jars from four and one half cups",
         "answer": "3",
         "calc": "(9/2) / (3/2)",
         "fb": [
           {
             "eq": "5",
-            "msg": "That's the broken plan: 4 ÷ 1 = 4 and ½ ÷ ½ = 1, then 4 + 1. You cannot divide the parts separately."
+            "msg": "That's MixBot's 5! It did 4 ÷ 1 = 4 and ½ ÷ ½ = 1. You cannot divide the parts one by one."
           },
           {
             "eq": "27/4",
-            "msg": "That's 9/2 × 3/2. Flip the divisor first: 9/2 × 2/3."
+            "msg": "That's 9/2 × 3/2. Flip the divisor first. The divisor is 3/2."
           },
           {
             "eq": "4",
-            "msg": "4 is 4 ÷ 1. It ignores the halves in both numbers."
+            "msg": "4 is 4 ÷ 1. You did not use the halves in both numbers."
           }
         ],
         "fbDefault": "Count: how many groups of 3 halves are in 9 halves?"
       }
     ],
-    "pass": "3 batches. That matches the 3 full jars. So who planned 5? The suspect list just got shorter."
+    "pass": "9 ÷ 3 = 3 jars. We HAVE 3 jars! So nobody took any. Teo looks at his shoes. But why did MixBot say 5?"
   },
   {
     "id": "g3",
     "title": "Gate 3 · Clue Three: Simplify",
     "icon": "#sig-graph",
-    "prompt": "Redo the sparkle mix, \u003cb>2 ½ ÷ ¾\u003c/b>, and write each answer in simplest form.",
+    "prompt": "Do the sparkle mix: \u003cb>2 ½ ÷ ¾\u003c/b>. Write each answer in \u003cb>simplest form\u003c/b>. That means using the smallest numbers you can.",
     "hints": [
-      "Conceptual: a simplified answer names the same amount with smaller numbers. An improper answer can become a mixed number.",
-      "Procedural: convert 2 ½ = 5/2, multiply by the reciprocal 4/3, then divide the top and bottom by a common factor."
+      "Think: 6/4 and 1 ½ are the same amount. Which one is easier to read?",
+      "Try: Convert 2 ½. Multiply by the reciprocal of ¾. Then divide the top and bottom by the same number."
     ],
     "worked": {
       "steps": [
         "Practice: 1 ½ ÷ ¾. Convert: 1 ½ = 3/2.",
-        "Multiply by the reciprocal: 3/2 × 4/3 = 12/6.",
+        "Multiply by the reciprocal of ¾: 3/2 × 4/3 = 12/6.",
         "Simplify: 12/6 = 2. Check: 2 × ¾ = 6/4 = 1 ½."
       ],
       "q": "Simplify 18/4.",
@@ -579,26 +579,26 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "15/8",
-            "msg": "That's 5/2 × 3/4. Multiply by the reciprocal of ¾, which is 4/3."
+            "msg": "That's 5/2 × 3/4. Flip ¾ first to get its reciprocal, 4/3."
           },
           {
             "eq": "3/10",
-            "msg": "That's ¾ ÷ 2 ½, the order flipped. The mix, 2 ½, gets divided."
+            "msg": "That's ¾ ÷ 2 ½. The order is flipped. 2 ½ goes first."
           },
           {
             "eq": "8/3",
-            "msg": "That is 2 ÷ ¾. It drops the ½. Convert first: 2 ½ = 5/2."
+            "msg": "That is 2 ÷ ¾. You left out the ½. Convert first: 2 ½ = 5/2."
           }
         ],
-        "fbDefault": "5/2 × 4/3 = 20/6. Then simplify."
+        "fbDefault": "Multiply 5/2 by 4/3. Then simplify. Write it as a mixed number."
       },
       {
         "type": "choice",
-        "q": "MixBot's log shows \u003cb>3 ¾ ÷ 1 ¼ = 15/4 × 4/5 = 60/20\u003c/b>. What is 60/20 in simplest form?",
+        "q": "MixBot's screen shows \u003cb>3 ¾ ÷ 1 ¼ = 15/4 × 4/5 = 60/20\u003c/b>. What is 60/20 in simplest form?",
         "options": [
           {
             "t": "12/4",
-            "fb": "12/4 is equal, but it still simplifies: 12 ÷ 4 = 3."
+            "fb": "12/4 is equal to 60/20. But you can make it simpler. Divide 12 by 4."
           },
           {
             "t": "4",
@@ -606,7 +606,7 @@ const GATE_SPECS = [
           },
           {
             "t": "1/3",
-            "fb": "That's 20/60, upside down. 60 ÷ 20 = 3."
+            "fb": "That's 20/60. It is upside down. How many 20s make 60?"
           },
           {
             "t": "3",
@@ -615,22 +615,22 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "3 ⅓ for the sparkle mix, and 60/20 is just 3. The math is clean. Something else is not."
+    "pass": "Sparkle mix: 20/6 = 3 ⅓. This time, MixBot's math is right too. So what went wrong with the glow paste? Then Vale walks in. She is NOT happy."
   },
   {
     "id": "boss",
-    "title": "Boss Gate · The Accusation",
+    "title": "Boss Gate · Clear Vale's Name",
     "icon": "#sig-table",
-    "prompt": "The MixBot log for the glow paste says: \u003cb>4 ½ ÷ 1 ½ → 4 ÷ 1 = 4, ½ ÷ ½ = 1, so 5 batches\u003c/b>. Find the error, then test one more case.",
+    "prompt": "MixBot's work for \u003cb>4 ½ ÷ 1 ½\u003c/b>:\u003cbr> 4 ÷ 1 = 4\u003cbr> ½ ÷ ½ = 1\u003cbr> 4 + 1 = 5 jars.\u003cbr> Find the mistake. Then test one more problem.",
     "hints": [
-      "Conceptual: a mixed number is ONE amount. Splitting it into wholes and fractions and dividing each part separately breaks it.",
-      "Procedural: convert both mixed numbers first. Divide. Then check: the answer times the divisor must give back the start."
+      "Think: 4 ½ is ONE amount. Did MixBot treat it as one amount?",
+      "Try: Convert both mixed numbers first. Divide. Then multiply your answer by the divisor to check."
     ],
     "worked": {
       "steps": [
-        "Practice case: 6 ½ ÷ 1 ½. The split way says 6 ÷ 1 = 6 and ½ ÷ ½ = 1, so 7. Suspicious.",
-        "Convert: 13/2 ÷ 3/2 = 13 halves ÷ 3 halves = 13/3 = 4 ⅓.",
-        "Check: 4 ⅓ × 1 ½ = 13/3 × 3/2 = 13/2 = 6 ½. The split answer fails: 7 × 1 ½ = 10 ½."
+        "Practice: 6 ½ ÷ 1 ½. MixBot's way gives 6 + 1 = 7. Is that right?",
+        "Convert: 13/2 ÷ 3/2. Then 13 halves ÷ 3 halves = 13/3 = 4 ⅓.",
+        "Check: 13/3 × 3/2 = 13/2 = 6 ½. It works! But 7 × 1 ½ = 10 ½. So 7 is wrong."
       ],
       "q": "Does 2 × 2 ½ = 5 prove that 5 ÷ 2 ½ = 2?",
       "a": "Yes"
@@ -638,68 +638,68 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "What is the error in the MixBot log?",
+        "q": "What mistake did MixBot make?",
         "options": [
           {
-            "t": "4 ÷ 1 = 4 is wrong math",
-            "fb": "4 ÷ 1 really is 4. The mistake is splitting the mixed numbers at all."
+            "t": "4 ÷ 1 is not 4",
+            "fb": "4 ÷ 1 really is 4. Look at what MixBot did with the mixed numbers."
           },
           {
-            "t": "It divided the wholes and the fractions separately",
+            "t": "It divided the whole numbers and the fractions separately",
             "ok": true
           },
           {
-            "t": "½ ÷ ½ = 1 is wrong math",
-            "fb": "½ ÷ ½ really is 1. Splitting the parts is the error."
+            "t": "½ ÷ ½ is not 1",
+            "fb": "½ ÷ ½ really is 1. Look at what MixBot did with the mixed numbers."
           },
           {
             "t": "It should have added 4 + ½ first",
-            "fb": "4 + ½ is just 4 ½ again. The fix is to convert both numbers to improper fractions."
+            "fb": "4 + ½ is just 4 ½ again. That would not change anything."
           }
         ]
       },
       {
         "type": "number",
-        "label": "Test case · 5 ¼ ÷ 1 ¾ =",
+        "label": "Test problem · 5 ¼ ÷ 1 ¾ =",
         "aria": "five and one fourth divided by one and three fourths",
         "answer": "3",
         "calc": "(5 + 1/4) / (1 + 3/4)",
         "fb": [
           {
             "eq": "5 1/3",
-            "msg": "That's the MixBot split: 5 ÷ 1 = 5 and ¼ ÷ ¾ = ⅓. Convert first: 21/4 ÷ 7/4."
+            "msg": "That's MixBot's way: 5 ÷ 1 = 5 and ¼ ÷ ¾ = ⅓. Convert both numbers first."
           },
           {
             "eq": "147/16",
-            "msg": "That's 21/4 × 7/4. Flip the divisor: 21/4 × 4/7."
+            "msg": "That's 21/4 × 7/4. Flip the divisor, 7/4, before you multiply."
           },
           {
             "eq": "5",
-            "msg": "5 is 5 ÷ 1. It ignores the fourths."
+            "msg": "5 is 5 ÷ 1. You did not use the fourths."
           }
         ],
-        "fbDefault": "Convert: 5 ¼ = 21/4 and 1 ¾ = 7/4. How many 7-fourths fit in 21 fourths?"
+        "fbDefault": "Convert: 5 ¼ = 21/4 and 1 ¾ = 7/4. How many groups of 7 fourths fit in 21 fourths?"
       },
       {
         "type": "number",
-        "label": "Check · 3 × 1 ¾ =",
-        "aria": "three times one and three fourths",
-        "answer": "5 1/4",
-        "calc": "3 * (1 + 3/4)",
+        "label": "Practice a check · 5 × 1 ¼ =",
+        "aria": "five times one and one fourth",
+        "answer": "6 1/4",
+        "calc": "5 * (1 + 1/4)",
         "fb": [
           {
-            "eq": "3 3/4",
-            "msg": "3 × 1 = 3 is right, but you must multiply the ¾ by 3 too: 3 × ¾ = 9/4."
+            "eq": "5 1/4",
+            "msg": "5 × 1 = 5 is right. But you must multiply the ¼ by 5 too."
           },
           {
-            "eq": "9/4",
-            "msg": "9/4 is only 3 × ¾. Add 3 × 1 = 3 as well."
+            "eq": "5/4",
+            "msg": "5/4 is only 5 × ¼. You also need 5 × 1."
           }
         ],
-        "fbDefault": "3 × 7/4 = 21/4. Write it as a mixed number."
+        "fbDefault": "Convert 1 ¼ to 5/4. Multiply by 5. Then write a mixed number."
       }
     ],
-    "pass": "21/4 = 5 ¼. The check lands. The log proves it: MixBot split the numbers. Vale is cleared, and she wants that in writing."
+    "pass": "3 × 1 ¾ = 5 ¼. It checks! MixBot split the mixed numbers. It planned 2 jars that were never real. Vale did nothing wrong!"
   }
 ];
 
@@ -815,7 +815,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/agent-academy-l6-10 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/agent-academy-l6-10-the-case-of-the-mixed-up-mix.webp?v=778499f648","w":3047,"h":1252,"f":{"cover":[0,0,544,762,"A small robot mixer overflows with glowing cyan goo in a workshop while Ivy studies the spill with a magnifying glass, Teo points at the robot and Chip the gecko sits in a puddle of goo.",[]],"p1-spill":[2177,0,870,490,"Ozzie holds his head in dismay beside a small robot mixer, three jars of glowing cyan paste and two empty jars, while Ivy and Farah look on and Chip the gecko sits on an empty jar.",[]],"p1-teo":[544,0,490,653,"Teo holds a big magnifying glass up to one eye like a detective and looks very sure of himself in front of a cyan-lit steel wall.",[]],"p2-board":[0,762,870,490,"Ivy explains at a clean blank whiteboard with a marker while Ozzie holds a measuring cup and Chip the gecko clings to the top of the board.",[]],"p3-scoops":[1034,0,653,653,"Farah pours glowing cyan gel from a big pitcher into a row of small identical scoops on a workbench while Chip the gecko peeks into one.",[]],"p4-mixbot":[1687,0,490,653,"Ozzie kneels and opens a hatch on the back of the small robot mixer with a screwdriver while Chip the gecko sits on the robot's head.",[]],"p5-vale":[870,762,870,490,"Vale crosses her arms looking smug and offended while Teo points at her accusingly and Ivy stands between them holding up a hand to stop the argument.",[]],"p6-win":[1740,762,870,490,"Ozzie, Ivy, Farah and Teo cheer around three glowing jars of cyan paste while the robot mixer looks sheepish and Chip the gecko glows faintly on top of a jar.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/agent-academy-l6-10-the-case-of-the-mixed-up-mix.webp?v=778499f648","w":3047,"h":1252,"f":{"cover":[0,0,544,762,"A small robot mixer overflows with glowing cyan goo in a workshop while Ivy studies the spill with a magnifying glass, Teo points at the robot and Chip the gecko sits in a puddle of goo.",[]],"p1-spill":[2177,0,870,490,"Ozzie holds his head in dismay beside a small robot mixer, three jars of glowing cyan paste and two empty jars, while Ivy and Farah look on and Chip the gecko sits on an empty jar.",[[49,33,15,31],[69,36,11,24],[80,40,15,28],[35,48,6,8]]],"p1-teo":[544,0,490,653,"Teo holds a big magnifying glass up to one eye like a detective and looks very sure of himself in front of a cyan-lit steel wall.",[[18,22,63,53]]],"p2-board":[0,762,870,490,"Ivy explains at a clean blank whiteboard with a marker while Ozzie holds a measuring cup and Chip the gecko clings to the top of the board.",[[9,32,17,35],[76,28,19,36],[32,5,17,12]]],"p3-scoops":[1034,0,653,653,"Farah pours glowing cyan gel from a big pitcher into a row of small identical scoops on a workbench while Chip the gecko peeks into one.",[[45,28,33,30],[57,76,10,7]]],"p4-mixbot":[1687,0,490,653,"Ozzie kneels and opens a hatch on the back of the small robot mixer with a screwdriver while Chip the gecko sits on the robot's head.",[[26,21,34,27],[62,38,11,8]]],"p5-vale":[870,762,870,490,"Vale crosses her arms looking smug and offended while Teo points at her accusingly and Ivy stands between them holding up a hand to stop the argument.",[[11,35,17,29],[40,34,12,28],[61,35,14,27]]],"p6-win":[1740,762,870,490,"Ozzie, Ivy, Farah and Teo cheer around three glowing jars of cyan paste while the robot mixer looks sheepish and Chip the gecko glows faintly on top of a jar.",[[16,18,17,32],[34,20,15,30],[51,19,17,30],[69,15,15,34],[40,60,9,11]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -832,11 +832,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">THE MIXED-UP <em>MIX</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-10 — dividing mixed numbers. Someone wrecked Ozzie's glow-paste plan, and the cadets must find out who. Three clue gates and a boss accusation stand between them and the truth.</div></div>
+  <div class="caption" style="display:inline-block">Tonight is the Glow Parade! Ozzie's robot said it would fill 5 jars of glow paste. There are only 3. Did somebody steal two jars? A thief can't be in the parade.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-spill")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>MixBot planned <b>5 batches</b> from 4 ½ cups of glow gel. It ran dry after <b>3</b>.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>A mystery. Also a mess. Mostly a mess.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>I had 4 ½ cups of glow gel. MixBot said that makes <b>5 jars</b>. But there are only <b>3</b>!</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>A mystery! I love a mystery. I also love sitting in jars.</div>
       </div>
   </div>`
   },
@@ -845,12 +845,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>I know who did it. Vale. That's classified.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>I know who took them. It was Vale! How do I know? That's classified. It means top secret.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-board")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>No guessing. Agents check the math. Each batch takes 1 ½ cups.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>You're just guessing! Let's check the math first. Each jar takes 1 ½ cups of gel.</div>
       </div>
-    <div class="caption">The case: <b>4 ½ ÷ 1 ½</b>. How many batches does 4 ½ cups really make? First, find what the math says. Then find who did the math.</div>
+    <div class="caption">Teo tells everyone that Vale is a thief. Now she can't go to the parade! But is it true? We need to solve <b>4 ½ ÷ 1 ½</b>.</div>
   </div>`
   },
   {
@@ -859,10 +859,11 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-board")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>Step one. Write each mixed number as an improper fraction. Count the halves.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>Wholes and halves in one number. Very confusing. For robots.</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:74%;top:40%">4 ½ ÷ 1 ½</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>4 ½ is a <b>mixed number</b>. It has a whole number and a fraction. Let's write it as an <b>improper fraction</b>.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>An improper fraction has a top as big as the bottom, or bigger. Like 7/2.</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:50%;top:45%">4 ½ ÷ 1 ½</div>
       </div>
+    <div class="caption">Changing how we write a number is called <b>converting</b>. The amount stays the same.</div>
   </div>`
   },
   {
@@ -871,9 +872,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-scoops")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">FARAH</span>Nine half-cups of gel. Each batch takes three half-cups.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Count the scoops. Not hard. I have tiny hands and I can do it.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">FARAH</span>Here is all the gel, in half-cups. There are 9. Each jar takes 3 half-cups.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Count the groups. I would help, but I'm sitting in the gel.</div>
       </div>
+    <div class="caption">If the gel fills 5 jars, then two jars are really missing. If not, Teo is in big trouble.</div>
   </div>`
   },
   {
@@ -882,22 +884,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-mixbot")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>MixBot also did the sparkle mix: 2 ½ ÷ ¾. Let's redo it and simplify.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>Maybe MixBot is broken. It planned the sparkle mix too: 2 ½ ÷ ¾. Let's do that one ourselves.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Simplify? I simplify everything. That's classified.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>So maybe Vale is NOT a thief? Uh-oh. I told the whole school.</div>
       </div>
+    <div class="caption">4 ½ cups fill only 3 jars. Nobody took anything! So why did MixBot say 5? Let's look inside.</div>
   </div>`
   },
   {
-    "ch": "Boss Gate · The Accusation",
+    "ch": "Boss Gate · Clear Vale's Name",
     "gate": "boss",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-vale")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">VALE</span>You say I wrecked your mix? Prove it. Or say sorry.</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">IVY</span>We'll open the MixBot log. The math will name the culprit.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">VALE</span>You told everyone I'm a thief! Prove it. Or say sorry in front of the whole school.</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">IVY</span>Stop! MixBot saved its work. Let's read it and find the real problem.</div>
       </div>
+    <div class="caption">MixBot wrote: 4 ÷ 1 = 4. ½ ÷ ½ = 1. 4 + 1 = 5. Find its mistake, and Vale can go to the parade!</div>
   </div>`
   },
   {
@@ -905,24 +909,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>The culprit was a robot. Teo owes Vale an apology. Enjoy that, Teo.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Nobody took any jars. There were never 5! Teo said sorry to Vale. Twice. She made him sing it.</div>
       <div class="sfx" style="top:6px;left:6px">GLOOOW!</div>
       </div>
-    <div class="caption">To divide mixed numbers, convert each one to an improper fraction first. Never divide the wholes and the fractions separately. Then divide, simplify, and check by multiplying.</div>
+    <div class="caption">Vale is in the parade! A mixed number is <b>one</b> amount. Convert it to an improper fraction first. Then divide.</div>
   </div>`
   },
   {
     "ch": "End Matter · Chip's Field Notes",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">CHIP'S <em>FIELD NOTES</em></h2>
-  <div class="journal"><h4>Lesson 6-10 — what the mixed-up mix taught us</h4>
-    <div class="jrow"><b>Convert first.</b><span>Change each mixed number to an improper fraction: 4 ½ = 9/2 and 1 ½ = 3/2.</span></div>
-    <div class="jrow"><b>Divide.</b><span>9/2 ÷ 3/2 asks how many groups of 3 halves fit in 9 halves. The answer is 3 batches.</span></div>
-    <div class="jrow"><b>Simplify.</b><span>2 ½ ÷ ¾ = 5/2 × 4/3 = 20/6 = 3 ⅓. Write answers with the smallest numbers.</span></div>
-    <div class="jrow"><b>Check by multiplying.</b><span>3 × 1 ¾ = 21/4 = 5 ¼. The answer times the divisor gives back the start.</span></div>
-    <div class="jrow"><b>MixBot's trap.</b><span>Never divide the wholes and the fractions separately. 4 ÷ 1 and ½ ÷ ½ gave 5, but the real answer is 3.</span></div>
+  <div class="journal"><h4>Lesson 6-10: what the mixed-up mix taught us</h4>
+    <div class="jrow"><b>Convert first.</b><span>Change each mixed number to an improper fraction. 4 ½ = 9/2 and 1 ½ = 3/2.</span></div>
+    <div class="jrow"><b>Divide.</b><span>9/2 ÷ 3/2 asks how many groups of 3 halves fit in 9 halves. The answer is 3 jars.</span></div>
+    <div class="jrow"><b>Simplify.</b><span>2 ½ ÷ ¾ = 5/2 × 4/3 = 20/6 = 3 ⅓. Use the smallest numbers you can.</span></div>
+    <div class="jrow"><b>Check by multiplying.</b><span>3 × 1 ¾ = 21/4 = 5 ¼. Multiply the answer by the divisor. You get the starting number.</span></div>
+    <div class="jrow"><b>MixBot's mistake.</b><span>Do not divide the whole numbers and the fractions separately. MixBot got 5. The real answer is 3.</span></div>
   </div>
-  <div class="caption">"A mixed number is one amount. Treat it like two and you get glow paste on the ceiling." — Chip</div>`
+  <div class="caption">"Check the math before you blame a friend. Or practice your singing." — Chip</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -952,19 +956,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "4 ½ = ___ halves 9 (traps: 5 — 5 is 4 + 1. Each whole is 2 halves: 4 × 2 = 8, then add the 1 extra half.; 8 — 8 halves is just the 4 wholes. Add the extra half.; 6 — 6 is 4 + 2. Multiply 4 × 2 first, then add 1.) | 1 ½ = ___ halves 3 (traps: 2 — 2 halves is just the 1 whole. Add the extra half.; 1 — That's only the extra half. Count the whole too: it is 2 halves.) | A second clue card says 2 ⅔. Which improper fraction is it? → 8/3 (traps: 5/3 — 5 is 2 + 3. Multiply instead: 2 × 3 = 6 thirds, then add 2.; 7/3 — 2 × 3 = 6 is right, but then add the top number, 2, not 1.; 6/3 — 6/3 is only the 2 wholes. Add the ⅔.)"
+      "4 ½ = ___ halves 9 (traps: 5 — 5 is 4 + 1. But each whole has 2 halves. Multiply 4 × 2. Then add the extra half.; 8 — 8 halves is just the 4 wholes. Now add the extra half.; 6 — 6 is 4 + 2. Multiply 4 × 2 first. Then add 1.) | 1 ½ = ___ halves 3 (traps: 2 — 2 halves is just the 1 whole. Now add the extra half.; 1 — That's only the extra half. Count the whole too. It has 2 halves.) | Another card says 2 ⅔. Which improper fraction is it? → 8/3 (traps: 5/3 — 5 is 2 + 3. Multiply instead: 2 × 3 = 6 thirds. Then add the 2 extra thirds.; 7/3 — 2 × 3 = 6 is right. But then add the top number, 2, not 1.; 6/3 — 6/3 is only the 2 wholes. Now add the ⅔.)"
     ],
     [
       "Gate 2",
-      "9 halves ÷ 3 halves asks… → how many groups of 3 halves fit in 9 halves (traps: what half of 9 is — Half of 9 is 9 × ½. Here we count how many 3-half scoops fit.; how many 9-halves fit in 3 halves — That flips the order. The gel, 9 halves, is what gets split into batches.; what 9 × 3 is — Multiplying 9 × 3 is not dividing. Count groups of 3 inside 9.) | 4 ½ ÷ 1 ½ = 9/2 ÷ 3/2 = 3 (traps: 5 — That's the broken plan: 4 ÷ 1 = 4 and ½ ÷ ½ = 1, then 4 + 1. You cannot divide the parts separately.; 27/4 — That's 9/2 × 3/2. Flip the divisor first: 9/2 × 2/3.; 4 — 4 is 4 ÷ 1. It ignores the halves in both numbers.)"
+      "9 halves ÷ 3 halves asks… → how many groups of 3 halves fit in 9 halves (traps: what half of 9 is — Half of 9 is 9 × ½. Here, we count how many groups of 3 halves fit.; how many groups of 9 halves fit in 3 halves — That flips the order. We are splitting the gel, and the gel is 9 halves.; what 9 × 3 is — That multiplies. We want to divide. Look for groups of 3 inside 9.) | 4 ½ ÷ 1 ½ = 9/2 ÷ 3/2 = 3 (traps: 5 — That's MixBot's 5! It did 4 ÷ 1 = 4 and ½ ÷ ½ = 1. You cannot divide the parts one by one.; 27/4 — That's 9/2 × 3/2. Flip the divisor first. The divisor is 3/2.; 4 — 4 is 4 ÷ 1. You did not use the halves in both numbers.)"
     ],
     [
       "Gate 3",
-      "2 ½ ÷ ¾ = 3 1/3 (traps: 15/8 — That's 5/2 × 3/4. Multiply by the reciprocal of ¾, which is 4/3.; 3/10 — That's ¾ ÷ 2 ½, the order flipped. The mix, 2 ½, gets divided.; 8/3 — That is 2 ÷ ¾. It drops the ½. Convert first: 2 ½ = 5/2.) | MixBot's log shows 3 ¾ ÷ 1 ¼ = 15/4 × 4/5 = 60/20. What is 60/20 in simplest form? → 3 (traps: 12/4 — 12/4 is equal, but it still simplifies: 12 ÷ 4 = 3.; 4 — 20 × 4 = 80, not 60. How many 20s make 60?; 1/3 — That's 20/60, upside down. 60 ÷ 20 = 3.)"
+      "2 ½ ÷ ¾ = 3 1/3 (traps: 15/8 — That's 5/2 × 3/4. Flip ¾ first to get its reciprocal, 4/3.; 3/10 — That's ¾ ÷ 2 ½. The order is flipped. 2 ½ goes first.; 8/3 — That is 2 ÷ ¾. You left out the ½. Convert first: 2 ½ = 5/2.) | MixBot's screen shows 3 ¾ ÷ 1 ¼ = 15/4 × 4/5 = 60/20. What is 60/20 in simplest form? → 3 (traps: 12/4 — 12/4 is equal to 60/20. But you can make it simpler. Divide 12 by 4.; 4 — 20 × 4 = 80, not 60. How many 20s make 60?; 1/3 — That's 20/60. It is upside down. How many 20s make 60?)"
     ],
     [
       "Boss",
-      "What is the error in the MixBot log? → It divided the wholes and the fractions separately (traps: 4 ÷ 1 = 4 is wrong math — 4 ÷ 1 really is 4. The mistake is splitting the mixed numbers at all.; ½ ÷ ½ = 1 is wrong math — ½ ÷ ½ really is 1. Splitting the parts is the error.; It should have added 4 + ½ first — 4 + ½ is just 4 ½ again. The fix is to convert both numbers to improper fractions.) | Test case · 5 ¼ ÷ 1 ¾ = 3 (traps: 5 1/3 — That's the MixBot split: 5 ÷ 1 = 5 and ¼ ÷ ¾ = ⅓. Convert first: 21/4 ÷ 7/4.; 147/16 — That's 21/4 × 7/4. Flip the divisor: 21/4 × 4/7.; 5 — 5 is 5 ÷ 1. It ignores the fourths.) | Check · 3 × 1 ¾ = 5 1/4 (traps: 3 3/4 — 3 × 1 = 3 is right, but you must multiply the ¾ by 3 too: 3 × ¾ = 9/4.; 9/4 — 9/4 is only 3 × ¾. Add 3 × 1 = 3 as well.)"
+      "What mistake did MixBot make? → It divided the whole numbers and the fractions separately (traps: 4 ÷ 1 is not 4 — 4 ÷ 1 really is 4. Look at what MixBot did with the mixed numbers.; ½ ÷ ½ is not 1 — ½ ÷ ½ really is 1. Look at what MixBot did with the mixed numbers.; It should have added 4 + ½ first — 4 + ½ is just 4 ½ again. That would not change anything.) | Test problem · 5 ¼ ÷ 1 ¾ = 3 (traps: 5 1/3 — That's MixBot's way: 5 ÷ 1 = 5 and ¼ ÷ ¾ = ⅓. Convert both numbers first.; 147/16 — That's 21/4 × 7/4. Flip the divisor, 7/4, before you multiply.; 5 — 5 is 5 ÷ 1. You did not use the fourths.) | Practice a check · 5 × 1 ¼ = 6 1/4 (traps: 5 1/4 — 5 × 1 = 5 is right. But you must multiply the ¼ by 5 too.; 5/4 — 5/4 is only 5 × ¼. You also need 5 × 1.)"
     ]
   ]
 };
@@ -1048,19 +1052,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

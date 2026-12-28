@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent Academy Lesson 6-9 — Bigger Than You Think | Interactive Graphic Novel | Divide Whole Numbers by Fractions</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-9 (Agent Academy): estimating, then finding, a whole number divided by a fraction, by counting how many pieces fit or multiplying by the reciprocal, and checking by multiplying. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-9 (Agent Academy): How to estimate and then divide a whole number by a fraction. How to use the reciprocal. How to check by multiplying. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#1d3557 0%,#0f1b2d 55%,#080f1a 100%)}
 .balloon .who{color:#9A6B00}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#14213D}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,22 +381,22 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Estimator — How Many Fit"
+    "label": "Estimator: How Many Fit"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Range Finder — Dividing by a Non-Unit Fraction"
+    "label": "Range Finder: Dividing by a Non-Unit Fraction"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Checker — Estimate and Multiply Back"
+    "label": "Checker: Estimate and Multiply Back"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Relay Finisher — Boss Gate"
+    "label": "Tank Filler: Boss Gate"
   }
 ];
 
@@ -405,15 +405,15 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · Checkpoint Cable",
     "icon": "#sig-pow",
-    "prompt": "Cut \u003cb>8 meters\u003c/b> of cable into \u003cb>¼-meter\u003c/b> clips. Estimate first, then find \u003cb>8 ÷ ¼\u003c/b>.",
+    "prompt": "Cut \u003cb>8 meters\u003c/b> of cable into \u003cb>¼-meter\u003c/b> clips. Estimate first. Then find \u003cb>8 ÷ ¼\u003c/b>.",
     "hints": [
-      "Conceptual: dividing by ¼ asks how many quarters fit in 8. Each piece is small, so many pieces fit.",
-      "Procedural: each meter holds 4 quarter-meters. Multiply the meters by 4. That is the same as multiplying by the reciprocal of ¼."
+      "Think: Dividing by ¼ asks how many quarters fit in 8. How many clips can you cut from just 1 meter?",
+      "Try: Find how many ¼-meter clips are in 1 meter. Then multiply by the number of meters."
     ],
     "worked": {
       "steps": [
-        "Practice: 3 ÷ ⅕. Estimate: ⅕ is less than 1, so more than 3 pieces fit.",
-        "Each whole holds 5 fifths, so 3 wholes hold 3 × 5 = 15 fifths.",
+        "Practice: 3 ÷ ⅕. Estimate first. ⅕ is less than 1, so more than 3 pieces fit.",
+        "Each whole has 5 fifths. So 3 wholes have 3 × 5 = 15 fifths.",
         "Check: 15 × ⅕ = 3. The estimate was right: 15 is more than 3."
       ],
       "q": "Estimate first: is 7 ÷ ½ more or less than 7? Then find it.",
@@ -422,15 +422,15 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "Estimate first. \u003cb>8 ÷ ¼\u003c/b> is…",
+        "q": "Estimate first. The answer to \u003cb>8 ÷ ¼\u003c/b> is…",
         "options": [
           {
             "t": "less than 8",
-            "fb": "That's the small-answer trap. Each clip is less than 1 meter, so MORE than 8 clips fit."
+            "fb": "That's Teo's mistake. Each clip is shorter than 1 meter. How many fit in just 1 meter?"
           },
           {
             "t": "exactly 8",
-            "fb": "You get 8 only when you divide by 1. Each clip is just ¼ meter, so more fit."
+            "fb": "You get 8 only when you divide by 1. Each clip is shorter than 1 meter."
           },
           {
             "t": "more than 8",
@@ -447,34 +447,34 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "2",
-            "msg": "2 is 8 × ¼, or 8 ÷ 4. Your estimate said MORE than 8. Count how many quarters fit."
+            "msg": "2 is 8 × ¼. That's Teo's 2 clips. Count how many quarters fit in 8 meters."
           },
           {
             "eq": "12",
-            "msg": "12 is 8 + 4. Each of the 8 meters holds 4 clips, so multiply: 8 × 4."
+            "msg": "12 is 8 + 4. Each meter makes 4 clips. So multiply. Don't add."
           },
           {
             "eq": "1/32",
-            "msg": "That's ¼ ÷ 8, the order flipped. The cable is what gets cut up."
+            "msg": "That's ¼ ÷ 8. The order is flipped. We are cutting the 8 meters."
           }
         ],
-        "fbDefault": "Each meter makes 4 clips. How many clips from 8 meters?"
+        "fbDefault": "One meter makes 4 clips. How many clips do 8 meters make?"
       }
     ],
-    "pass": "32 clips, and the estimate said more than 8. Farah hands Teo the cutters. He cuts slowly."
+    "pass": "Yes! 8 × 4 = 32 clips. That is more than 8. Teo puts his 2 clips down. Now every tent can stay up."
   },
   {
     "id": "g2",
     "title": "Gate 2 · Heavy Packs",
     "icon": "#sig-tile",
-    "prompt": "Pack \u003cb>9 kg\u003c/b> of gear into packs of \u003cb>¾ kg\u003c/b>. Estimate a range, then find \u003cb>9 ÷ ¾\u003c/b>.",
+    "prompt": "Put \u003cb>9 kg\u003c/b> into packs that hold \u003cb>¾ kg\u003c/b> each. Estimate first. Then find \u003cb>9 ÷ ¾\u003c/b>.",
     "hints": [
-      "Conceptual: ¾ is between ½ and 1. Dividing by 1 gives 9. Dividing by ½ gives twice as many. The answer is between them.",
-      "Procedural: multiply by the reciprocal. Flip ¾ to 4/3, then multiply 9 × 4/3."
+      "Think: ¾ is between ½ and 1. What is 9 ÷ 1? What is 9 ÷ ½? What does that tell you?",
+      "Try: Flip ¾ to get its \u003cb>reciprocal\u003c/b>, 4/3. Then multiply 9 by it."
     ],
     "worked": {
       "steps": [
-        "Practice: 6 ÷ ⅔. ⅔ is between ½ and 1, so the answer is between 6 and 12.",
+        "Practice: 6 ÷ ⅔. ⅔ is between ½ and 1. So the answer is between 6 and 12.",
         "Multiply by the reciprocal: 6 × 3/2 = 18/2 = 9.",
         "Check: 9 × ⅔ = 18/3 = 6. And 9 is between 6 and 12."
       ],
@@ -484,15 +484,15 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "Estimate first. \u003cb>9 ÷ ¾\u003c/b> is…",
+        "q": "Estimate first. The answer to \u003cb>9 ÷ ¾\u003c/b> is…",
         "options": [
           {
             "t": "less than 9",
-            "fb": "Each pack holds less than 1 kg, so MORE than 9 packs are needed."
+            "fb": "Each pack holds less than 1 kg. So 9 packs are not enough."
           },
           {
             "t": "more than 18",
-            "fb": "½-kg packs would make 18. These packs are bigger than ½ kg, so FEWER than 18 fit."
+            "fb": "Packs of ½ kg would make 18. These packs hold more than that. So we need fewer than 18."
           },
           {
             "t": "between 9 and 18",
@@ -509,36 +509,36 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "27/4",
-            "msg": "That's 9 × ¾, which is less than 9. Multiply by the reciprocal, 4/3, instead."
+            "msg": "That's 9 × ¾. It is less than 9. Multiply by the reciprocal, 4/3."
           },
           {
             "eq": "36",
-            "msg": "36 is 9 ÷ ¼. Each pack holds THREE quarters, so put the 36 quarters in groups of 3."
+            "msg": "36 is 9 ÷ ¼. Each pack holds THREE quarters. So put the 36 quarters in groups of 3."
           },
           {
             "eq": "27",
-            "msg": "27 is 9 × 3. Flip ¾ to 4/3: multiply by 4, then divide by 3."
+            "msg": "27 is 9 × 3. Flip ¾ to get 4/3. Multiply by 4. Then divide by 3."
           }
         ],
-        "fbDefault": "Flip ¾ to 4/3, then multiply: 9 × 4 ÷ 3."
+        "fbDefault": "Flip ¾ to get 4/3. Multiply 9 by 4. Then divide by 3."
       }
     ],
-    "pass": "12 packs, right inside the range. Ozzie zips the last one and calls it a perfect landing."
+    "pass": "Yes! 9 × 4 = 36, and 36 ÷ 3 = 12 packs. That fits our estimate. All the food goes on the drone!"
   },
   {
     "id": "g3",
-    "title": "Gate 3 · Teo's Shortcut",
+    "title": "Gate 3 · Teo's Soup Cups",
     "icon": "#sig-graph",
-    "prompt": "Teo says \u003cb>10 ÷ ⅖ = 4\u003c/b>. Use an estimate to judge it, fix it, then prove the fix.",
+    "prompt": "Teo says \u003cb>10 ÷ ⅖ = 4\u003c/b>. Does that make sense? Find the right answer. Then choose the right way to check a division.",
     "hints": [
-      "Conceptual: ⅖ is less than 1, so the answer must be more than 10. Any answer under 10 fails the estimate.",
-      "Procedural: multiply by the reciprocal, 5/2. Then check: the answer times ⅖ must give back 10."
+      "Think: If each cup held 1 whole liter, how many cups would we need? These cups are smaller.",
+      "Try: Flip ⅖ to get its reciprocal. Multiply 10 by it. To check, undo the division. Use your answer and the divisor."
     ],
     "worked": {
       "steps": [
-        "Practice: Vale says 6 ÷ ¾ = 4.5. Estimate: ¾ is less than 1, so the answer is more than 6. 4.5 fails.",
-        "Fix it: 6 × 4/3 = 24/3 = 8.",
-        "Check: 8 × ¾ = 24/4 = 6. It lands back on 6."
+        "Practice: Vale says 6 ÷ ¾ = 4.5. ¾ is less than 1. So the answer is more than 6. Vale is wrong.",
+        "Find the right answer: 6 × 4/3 = 24/3 = 8.",
+        "Check: 8 × ¾ = 24/4 = 6. We are back at 6."
       ],
       "q": "Does 12 × ⅓ = 4 prove that 4 ÷ ⅓ = 12?",
       "a": "Yes. The answer times the divisor gives back 4."
@@ -546,11 +546,11 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "Is Teo's answer of \u003cb>4\u003c/b> reasonable?",
+        "q": "Does Teo's answer of \u003cb>4\u003c/b> make sense?",
         "options": [
           {
             "t": "Yes. Dividing makes the answer smaller.",
-            "fb": "That's the trap. ⅖ is less than 1, so more than 10 pieces fit."
+            "fb": "That's Teo's mistake. Each cup holds less than 1 liter. So more than 10 cups fit."
           },
           {
             "t": "No. Dividing 10 by a fraction less than 1 gives more than 10.",
@@ -558,7 +558,7 @@ const GATE_SPECS = [
           },
           {
             "t": "Yes. 4 × ⅖ = 10.",
-            "fb": "4 × ⅖ = 8/5, which is less than 2. It does not give back 10."
+            "fb": "4 × ⅖ = 8/5. That is less than 2, not 10."
           }
         ]
       },
@@ -571,58 +571,58 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "4",
-            "msg": "4 is 10 × ⅖. That is Teo's answer. Multiply by the reciprocal, 5/2."
+            "msg": "4 is 10 × ⅖. That is Teo's answer. Flip ⅖ before you multiply."
           },
           {
             "eq": "5",
-            "msg": "5 is 10 ÷ 2. You used only the top of ⅖."
+            "msg": "5 is 10 ÷ 2. You used only the top of ⅖. Use the 5 too."
           },
           {
             "eq": "50",
-            "msg": "50 is 10 ÷ ⅕. Each piece is TWO fifths, so only half as many fit."
+            "msg": "50 is 10 ÷ ⅕. Each cup holds TWO fifths. So put the 50 fifths in groups of 2."
           }
         ],
-        "fbDefault": "Flip ⅖ to 5/2, then multiply: 10 × 5 ÷ 2."
+        "fbDefault": "Flip ⅖ to get 5/2. Multiply 10 by 5. Then divide by 2."
       },
       {
         "type": "choice",
-        "q": "Which multiplication \u003cb>proves\u003c/b> your answer?",
+        "q": "Which multiplication \u003cb>checks\u003c/b> 12 ÷ ⅘ = 15?",
         "options": [
           {
-            "t": "10 × ⅖ = 4",
-            "fb": "That is Teo's shortcut again. It does not use your answer, 25."
+            "t": "12 × ⅘ = 9 ⅗",
+            "fb": "That does not use the answer, 15."
           },
           {
-            "t": "25 × 10 = 250",
-            "fb": "Multiply the answer by the divisor, ⅖, not by the starting number."
+            "t": "15 × 12 = 180",
+            "fb": "Multiply the answer by ⅘. Do not multiply it by the starting number."
           },
           {
-            "t": "25 ÷ ⅖ = 10",
-            "fb": "A check multiplies back. 25 ÷ ⅖ is 62½, not 10."
+            "t": "15 ÷ ⅘ = 12",
+            "fb": "To check, multiply. Do not divide again. 15 ÷ ⅘ is 18 ¾, not 12."
           },
           {
-            "t": "25 × ⅖ = 10",
+            "t": "15 × ⅘ = 12",
             "ok": true
           }
         ]
       }
     ],
-    "pass": "The scanner beeps: 25 × ⅖ = 10. Teo stares at it. \"The shortcut,\" he says, \"is now classified.\""
+    "pass": "Beep! 25 × ⅖ = 10. We need 25 cups, not 4! Teo almost left 21 people without soup. Now we just need fuel."
   },
   {
     "id": "boss",
-    "title": "Boss Gate · The Drone Tank",
+    "title": "Boss Gate · The Not-Full Tank",
     "icon": "#sig-table",
-    "prompt": "\u003cb>4 liters\u003c/b> of fuel fill \u003cb>⅔\u003c/b> of the drone's tank. How much fills the \u003cb>whole\u003c/b> tank? Estimate first.",
+    "prompt": "\u003cb>4 liters\u003c/b> of fuel fill \u003cb>⅔\u003c/b> of the tank. How much fills the \u003cb>whole\u003c/b> tank? Estimate first.",
     "hints": [
-      "Conceptual: 4 liters is only part of the tank. The whole tank holds more. 4 ÷ ⅔ asks how much is in ONE whole.",
-      "Procedural: 4 liters is 2 thirds, so one third holds 4 ÷ 2. The whole tank is 3 thirds. Or multiply 4 × 3/2."
+      "Think: The 4 liters fill 2 of the 3 equal parts of the tank. How much fuel is in one part?",
+      "Try: Find how much is in one third. Then find three thirds. Or multiply 4 by the reciprocal of ⅔."
     ],
     "worked": {
       "steps": [
         "Practice: 3 cups fill ¾ of a jar. How much fills the whole jar? That is 3 ÷ ¾.",
-        "3 cups is 3 quarters, so one quarter holds 1 cup. The whole jar is 4 quarters: 4 cups.",
-        "Reciprocal: 3 × 4/3 = 4. Check: 4 × ¾ = 3."
+        "3 cups fill 3 quarters. So 1 cup fills one quarter. The whole jar has 4 quarters. It holds 4 cups.",
+        "Use the reciprocal: 3 × 4/3 = 4. Check: 4 × ¾ = 3."
       ],
       "q": "6 meters of tape is ⅓ of a roll. How long is the whole roll?",
       "a": "18 meters"
@@ -638,11 +638,11 @@ const GATE_SPECS = [
           },
           {
             "t": "less than 4 liters",
-            "fb": "The 4 liters fill only ⅔ of the tank. The whole tank needs more."
+            "fb": "The 4 liters fill only ⅔ of the tank. There is still empty space."
           },
           {
             "t": "exactly 4 liters",
-            "fb": "4 liters would fill the WHOLE tank. Here they fill only ⅔ of it."
+            "fb": "That's what Vale said. But 4 liters fill only ⅔ of the tank."
           }
         ]
       },
@@ -655,22 +655,22 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "8/3",
-            "msg": "That's 4 × ⅔, less than 4. Your estimate said more than 4."
+            "msg": "That's 4 × ⅔. It is less than 4. Does that fit your estimate?"
           },
           {
             "eq": "2",
-            "msg": "2 liters fill just ONE third. The whole tank is three thirds."
+            "msg": "2 liters fill just ONE third. The whole tank has three thirds."
           },
           {
             "eq": "12",
-            "msg": "12 treats 4 liters as one third. 4 liters is TWO thirds, so one third is 2 liters."
+            "msg": "12 is 4 × 3. But 4 liters is TWO thirds, not one third. First, find how much is in one third."
           }
         ],
-        "fbDefault": "4 liters is 2 thirds. Find one third, then three thirds."
+        "fbDefault": "4 liters fill 2 thirds. Find one third. Then find three thirds."
       },
       {
         "type": "multi",
-        "q": "Last check. Which divisions give an answer \u003cb>bigger\u003c/b> than the number you start with? Select all that apply.",
+        "q": "Last check. Which divisions give an answer \u003cb>bigger\u003c/b> than the starting number? Pick all that apply.",
         "options": [
           {
             "t": "7 ÷ ⅞",
@@ -691,11 +691,11 @@ const GATE_SPECS = [
             "fb": "Dividing by 1 gives 6, the same number. Not bigger."
           }
         ],
-        "fbMiss": "Look again. Every divisor less than 1 makes a bigger answer.",
-        "fbExtra": "One of those divides by 1 or more. That answer is not bigger."
+        "fbMiss": "Look again. You need every division with a divisor less than 1.",
+        "fbExtra": "One of your picks divides by 1 or more. That answer is not bigger."
       }
     ],
-    "pass": "6 liters exactly. The drone lifts off and the relay is done. Vale says she was about to estimate."
+    "pass": "WHOOSH! 4 × 3/2 = 6 liters. Teo guessed \"more than 4,\" and he was right! Vale adds 2 more liters. The drone flies off!"
   }
 ];
 
@@ -811,7 +811,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/agent-academy-l6-9 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/agent-academy-l6-9-bigger-than-you-think.webp?v=5903db3b2b","w":3047,"h":1252,"f":{"cover":[0,0,544,762,"Farah sprints along an indoor training track with a huge coil of cable on her shoulder while Ivy and Teo run behind her and Chip the gecko rides on the coil.",[]],"p1-start":[2177,0,870,490,"Ivy, Teo, Farah and Ozzie crouch at the start of an indoor training course with supply crates and a coil of cable ahead while Chip the gecko sits on a crate.",[]],"p1-teo":[544,0,490,653,"Teo grins confidently and pinches his thumb and finger close together to show something tiny in front of a cyan-lit steel wall.",[]],"p2-cable":[0,762,870,490,"Farah and Ivy kneel on a steel floor stretching a long cable between them, Farah holding cutters, while Chip the gecko walks along the cable like a tightrope.",[]],"p3-packs":[1034,0,653,653,"Ozzie stacks small identical supply backpacks next to a big open sack of gear while Chip the gecko peeks out of one backpack.",[]],"p4-scanner":[1687,0,490,653,"Ivy raises an unconvinced eyebrow and holds up a handheld scanner with a blank glowing screen while Chip the gecko studies it from her shoulder.",[]],"p5-drone":[870,762,870,490,"Rival cadet Vale leans smugly on a hovering cargo drone next to a fuel can while Farah and Ozzie face her with determined looks.",[]],"p6-win":[1740,762,870,490,"Teo, Ivy, Ozzie and Farah cheer and high-five beside a big pile of cable clips and filled backpacks while Chip the gecko stands on top with his arms raised.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/agent-academy-l6-9-bigger-than-you-think.webp?v=5903db3b2b","w":3047,"h":1252,"f":{"cover":[0,0,544,762,"Farah sprints along an indoor training track with a huge coil of cable on her shoulder while Ivy and Teo run behind her and Chip the gecko rides on the coil.",[]],"p1-start":[2177,0,870,490,"Ivy, Teo, Farah and Ozzie crouch at the start of an indoor training course with supply crates and a coil of cable ahead while Chip the gecko sits on a crate.",[[9,40,14,28],[25,37,13,26],[39,42,13,25],[78,37,15,31],[67,47,5,6]]],"p1-teo":[544,0,490,653,"Teo grins confidently and pinches his thumb and finger close together to show something tiny in front of a cyan-lit steel wall.",[[40,28,51,43]]],"p2-cable":[0,762,870,490,"Farah and Ivy kneel on a steel floor stretching a long cable between them, Farah holding cutters, while Chip the gecko walks along the cable like a tightrope.",[[18,19,21,36],[69,24,15,30],[47,54,6,7]]],"p3-packs":[1034,0,653,653,"Ozzie stacks small identical supply backpacks next to a big open sack of gear while Chip the gecko peeks out of one backpack.",[[18,20,28,31],[58,49,8,6]]],"p4-scanner":[1687,0,490,653,"Ivy raises an unconvinced eyebrow and holds up a handheld scanner with a blank glowing screen while Chip the gecko studies it from her shoulder.",[[35,23,40,33],[63,44,14,9]]],"p5-drone":[870,762,870,490,"Rival cadet Vale leans smugly on a hovering cargo drone next to a fuel can while Farah and Ozzie face her with determined looks.",[[30,28,11,20],[64,37,10,19],[77,36,11,20]]],"p6-win":[1740,762,870,490,"Teo, Ivy, Ozzie and Farah cheer and high-five beside a big pile of cable clips and filled backpacks while Chip the gecko stands on top with his arms raised.",[[7,20,13,27],[33,24,14,27],[61,29,11,26],[77,31,13,27],[49,54,5,8]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -828,25 +828,25 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">BIGGER THAN <em>YOU THINK</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-9 — dividing whole numbers by fractions. The academy's Supply Relay is not about speed. At each checkpoint, a team must ESTIMATE first and then compute. A good estimate earns the points. Three reader gates and a boss checkpoint stand between the cadets and the finish.</div></div>
+  <div class="caption" style="display:inline-block">Snow has trapped our friends at the mountain camp! A drone can take them supplies. The cadets must pack the right amounts, or their friends get no food tonight.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-start")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>Relay rules: at every checkpoint, we <b>estimate first</b>. Then we compute. Then we check.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Points for thinking. Terrible news for Teo.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>One wrong number and the drone can't help them. So we <b>estimate first</b>. Then we divide. Then we check.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>To estimate is to make a smart guess. Teo makes the other kind.</div>
       </div>
   </div>`
   },
   {
-    "ch": "Chapter 1 · The Small-Answer Trap",
+    "ch": "Chapter 1 · Teo Packs Two Clips",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Dividing always makes things smaller. So the answer is tiny. That's classified.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Dividing always makes a number smaller! So we need only a few clips. That's classified. It means top secret!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-cable")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>Is it? We cut 8 meters into ¼-meter clips. Each meter makes 4 clips.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>Teo packed 2 clips! The camp needs clips for every tent. We have 8 meters of cable to cut.</div>
       </div>
-    <div class="caption">Dividing by a fraction less than 1 asks: <b>how many small pieces fit?</b> The answer can be bigger than the number you started with.</div>
+    <div class="caption">Is Teo right? When we divide by a fraction, we ask: <b>how many small pieces fit?</b></div>
   </div>`
   },
   {
@@ -855,9 +855,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-cable")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">FARAH</span>8 meters of cable. Clips are <b>¼ meter</b> each. Estimate first.</div>
-      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">CHIP</span>More or less than 8? No take-backs.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">FARAH</span>Each clip is <b>¼ meter</b> long. We cut 8 meters of cable. How many clips can we make?</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">CHIP</span>Will it be more than 8 or less than 8? Guess before you cut!</div>
       </div>
+    <div class="caption">We can't glue cable back together. Estimate first!</div>
   </div>`
   },
   {
@@ -866,58 +867,61 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-packs")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>9 kilograms of gear. Each pack holds <b>¾ kilogram</b>.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>¾ is between ½ and 1. That gives you a range.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>We have 9 kilograms of food and gear. Each pack holds <b>¾ kilogram</b>. How many packs do I need?</div>
+      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>¾ is between ½ and 1. Use that to make a good guess.</div>
       </div>
+    <div class="caption">The clips are ready. Now the food must go in packs. If Ozzie brings too few packs, some food stays behind.</div>
   </div>`
   },
   {
-    "ch": "Chapter 3 · Teo's Shortcut",
+    "ch": "Chapter 3 · Teo's Soup Cups",
     "gate": "g3",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>10 ÷ ⅖ = 4. Small answer, like I said. Classified.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>We also have 10 liters of soup. Each cup holds ⅖ liter. 10 ÷ ⅖ = 4. So bring 4 cups!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-scanner")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>⅖ is less than 1. My estimate says MORE than 10. Let's check.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">IVY</span>Only 4 cups? A cup holds less than 1 liter. My guess is way more than that. Let's check.</div>
       </div>
+    <div class="caption">The drone is almost ready to fly. Are 4 cups enough for the whole camp?</div>
   </div>`
   },
   {
-    "ch": "Boss Gate · The Drone Tank",
+    "ch": "Boss Gate · The Not-Full Tank",
     "gate": "boss",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-drone")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">VALE</span>Your team estimates. My team just knows. That's why we're ahead.</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">FARAH</span>Then you know 4 liters is only ⅔ of that tank?</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">VALE</span>I put 4 liters of fuel in the drone. The tank is full. You're welcome!</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">FARAH</span>Full? The light says it's only ⅔ full! The drone would fall in the snow!</div>
       </div>
+    <div class="caption">The drone needs a FULL tank to reach the camp. How many liters is that? Estimate first!</div>
   </div>`
   },
   {
-    "ch": "Chapter 4 · Relay Complete",
+    "ch": "Chapter 4 · The Drone Gets There",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>32 clips. 12 packs. A full tank. Bigger than Teo thought.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>The camp says thank you! They have clips, packs and 25 cups of soup. Teo's smart guess was right!</div>
       <div class="sfx" style="top:6px;left:6px">WHOOSH!</div>
       </div>
-    <div class="caption">Dividing a whole number by a fraction less than 1 gives an answer BIGGER than the whole number, because you count how many small pieces fit. Estimate first, multiply by the reciprocal, then check by multiplying.</div>
+    <div class="caption">The drone made it! Is the divisor less than 1? Then the answer is <b>bigger</b> than the starting number.</div>
   </div>`
   },
   {
     "ch": "End Matter · Chip's Field Notes",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">CHIP'S <em>FIELD NOTES</em></h2>
-  <div class="journal"><h4>Lesson 6-9 — what the supply relay taught us</h4>
-    <div class="jrow"><b>Estimate first.</b><span>If the divisor is less than 1, the quotient is bigger than the whole number. 8 ÷ ¼ must be more than 8.</span></div>
-    <div class="jrow"><b>How many fit.</b><span>8 ÷ ¼ asks how many ¼-meter clips fit in 8 meters. Each meter holds 4, so 8 × 4 = 32.</span></div>
-    <div class="jrow"><b>Reciprocal.</b><span>To divide by a fraction, multiply by its reciprocal: 9 ÷ ¾ = 9 × 4/3 = 12.</span></div>
-    <div class="jrow"><b>Check by multiplying.</b><span>Multiply the quotient by the divisor: 25 × ⅖ = 10 and 6 × ⅔ = 4. You land back where you started.</span></div>
-    <div class="jrow"><b>Teo's trap.</b><span>Dividing does NOT always make things smaller. 10 ÷ ⅖ is 25, not 4.</span></div>
+  <div class="journal"><h4>Lesson 6-9: what the snow rescue taught us</h4>
+    <div class="jrow"><b>Estimate first.</b><span>Look at the number you divide by. If it is less than 1, the answer is bigger than the starting number. 8 ÷ ¼ is more than 8.</span></div>
+    <div class="jrow"><b>How many fit?</b><span>8 ÷ ¼ asks how many ¼-meter clips fit in 8 meters. Each meter makes 4 clips. 8 × 4 = 32.</span></div>
+    <div class="jrow"><b>Reciprocal.</b><span>To divide by a fraction, multiply by its reciprocal. 9 ÷ ¾ = 9 × 4/3 = 12.</span></div>
+    <div class="jrow"><b>Check by multiplying.</b><span>Multiply the answer (the quotient) by the divisor. 25 × ⅖ = 10 and 6 × ⅔ = 4. You get the starting number.</span></div>
+    <div class="jrow"><b>Teo's mistake.</b><span>Dividing does NOT always make a number smaller. 10 ÷ ⅖ is 25, not 4.</span></div>
   </div>
-  <div class="caption">"Dividing by a small piece makes a big answer. Dividing by Teo's confidence makes no answer at all." — Chip</div>`
+  <div class="caption">"Small cups, big number. Guess first, or 21 people get no soup." — Chip</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -947,19 +951,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Estimate first. 8 ÷ ¼ is… → more than 8 (traps: less than 8 — That's the small-answer trap. Each clip is less than 1 meter, so MORE than 8 clips fit.; exactly 8 — You get 8 only when you divide by 1. Each clip is just ¼ meter, so more fit.) | 8 ÷ ¼ = 32 (traps: 2 — 2 is 8 × ¼, or 8 ÷ 4. Your estimate said MORE than 8. Count how many quarters fit.; 12 — 12 is 8 + 4. Each of the 8 meters holds 4 clips, so multiply: 8 × 4.; 1/32 — That's ¼ ÷ 8, the order flipped. The cable is what gets cut up.)"
+      "Estimate first. The answer to 8 ÷ ¼ is… → more than 8 (traps: less than 8 — That's Teo's mistake. Each clip is shorter than 1 meter. How many fit in just 1 meter?; exactly 8 — You get 8 only when you divide by 1. Each clip is shorter than 1 meter.) | 8 ÷ ¼ = 32 (traps: 2 — 2 is 8 × ¼. That's Teo's 2 clips. Count how many quarters fit in 8 meters.; 12 — 12 is 8 + 4. Each meter makes 4 clips. So multiply. Don't add.; 1/32 — That's ¼ ÷ 8. The order is flipped. We are cutting the 8 meters.)"
     ],
     [
       "Gate 2",
-      "Estimate first. 9 ÷ ¾ is… → between 9 and 18 (traps: less than 9 — Each pack holds less than 1 kg, so MORE than 9 packs are needed.; more than 18 — ½-kg packs would make 18. These packs are bigger than ½ kg, so FEWER than 18 fit.) | 9 ÷ ¾ = 12 (traps: 27/4 — That's 9 × ¾, which is less than 9. Multiply by the reciprocal, 4/3, instead.; 36 — 36 is 9 ÷ ¼. Each pack holds THREE quarters, so put the 36 quarters in groups of 3.; 27 — 27 is 9 × 3. Flip ¾ to 4/3: multiply by 4, then divide by 3.)"
+      "Estimate first. The answer to 9 ÷ ¾ is… → between 9 and 18 (traps: less than 9 — Each pack holds less than 1 kg. So 9 packs are not enough.; more than 18 — Packs of ½ kg would make 18. These packs hold more than that. So we need fewer than 18.) | 9 ÷ ¾ = 12 (traps: 27/4 — That's 9 × ¾. It is less than 9. Multiply by the reciprocal, 4/3.; 36 — 36 is 9 ÷ ¼. Each pack holds THREE quarters. So put the 36 quarters in groups of 3.; 27 — 27 is 9 × 3. Flip ¾ to get 4/3. Multiply by 4. Then divide by 3.)"
     ],
     [
       "Gate 3",
-      "Is Teo's answer of 4 reasonable? → No. Dividing 10 by a fraction less than 1 gives more than 10. (traps: Yes. Dividing makes the answer smaller. — That's the trap. ⅖ is less than 1, so more than 10 pieces fit.; Yes. 4 × ⅖ = 10. — 4 × ⅖ = 8/5, which is less than 2. It does not give back 10.) | 10 ÷ ⅖ = 25 (traps: 4 — 4 is 10 × ⅖. That is Teo's answer. Multiply by the reciprocal, 5/2.; 5 — 5 is 10 ÷ 2. You used only the top of ⅖.; 50 — 50 is 10 ÷ ⅕. Each piece is TWO fifths, so only half as many fit.) | Which multiplication proves your answer? → 25 × ⅖ = 10 (traps: 10 × ⅖ = 4 — That is Teo's shortcut again. It does not use your answer, 25.; 25 × 10 = 250 — Multiply the answer by the divisor, ⅖, not by the starting number.; 25 ÷ ⅖ = 10 — A check multiplies back. 25 ÷ ⅖ is 62½, not 10.)"
+      "Does Teo's answer of 4 make sense? → No. Dividing 10 by a fraction less than 1 gives more than 10. (traps: Yes. Dividing makes the answer smaller. — That's Teo's mistake. Each cup holds less than 1 liter. So more than 10 cups fit.; Yes. 4 × ⅖ = 10. — 4 × ⅖ = 8/5. That is less than 2, not 10.) | 10 ÷ ⅖ = 25 (traps: 4 — 4 is 10 × ⅖. That is Teo's answer. Flip ⅖ before you multiply.; 5 — 5 is 10 ÷ 2. You used only the top of ⅖. Use the 5 too.; 50 — 50 is 10 ÷ ⅕. Each cup holds TWO fifths. So put the 50 fifths in groups of 2.) | Which multiplication checks 12 ÷ ⅘ = 15? → 15 × ⅘ = 12 (traps: 12 × ⅘ = 9 ⅗ — That does not use the answer, 15.; 15 × 12 = 180 — Multiply the answer by ⅘. Do not multiply it by the starting number.; 15 ÷ ⅘ = 12 — To check, multiply. Do not divide again. 15 ÷ ⅘ is 18 ¾, not 12.)"
     ],
     [
       "Boss",
-      "Estimate first. The whole tank holds… → more than 4 liters (traps: less than 4 liters — The 4 liters fill only ⅔ of the tank. The whole tank needs more.; exactly 4 liters — 4 liters would fill the WHOLE tank. Here they fill only ⅔ of it.) | 4 ÷ ⅔ = liters in a full tank: 6 (traps: 8/3 — That's 4 × ⅔, less than 4. Your estimate said more than 4.; 2 — 2 liters fill just ONE third. The whole tank is three thirds.; 12 — 12 treats 4 liters as one third. 4 liters is TWO thirds, so one third is 2 liters.) | Last check. Which divisions give an answer bigger than the number you start with? Select all that apply. → 7 ÷ ⅞, 5 ÷ ⅓"
+      "Estimate first. The whole tank holds… → more than 4 liters (traps: less than 4 liters — The 4 liters fill only ⅔ of the tank. There is still empty space.; exactly 4 liters — That's what Vale said. But 4 liters fill only ⅔ of the tank.) | 4 ÷ ⅔ = liters in a full tank: 6 (traps: 8/3 — That's 4 × ⅔. It is less than 4. Does that fit your estimate?; 2 — 2 liters fill just ONE third. The whole tank has three thirds.; 12 — 12 is 4 × 3. But 4 liters is TWO thirds, not one third. First, find how much is in one third.) | Last check. Which divisions give an answer bigger than the starting number? Pick all that apply. → 7 ÷ ⅞, 5 ÷ ⅓"
     ]
   ]
 };
@@ -1043,19 +1047,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

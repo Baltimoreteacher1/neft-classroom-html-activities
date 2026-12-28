@@ -1,6 +1,7 @@
 // Class Code Challenge (inspired by shared-code live games): one short code deals the same set of problems to everyone
 // who enters it at the same grade, so a class can play side by side and compare results without accounts or a server.
 // Untimed: two tries per problem, steps (never the answer) after a first miss, no ranking by speed.
+import { answerInputMode } from "./arcade-shared.js";
 import { feedbackAction, feedbackNoteHtml, phaseFor } from "./feedback-host.js";
 import { ALL_STOPS, answerText, gameProblem } from "./game-pool.js";
 import { t } from "./i18n.js";
@@ -98,7 +99,7 @@ export function playChallenge(host, { grade, calm, finish, onFact }) {
     host.innerHTML = `<div class="gm-play gm-challenge">
       <div class="gm-bar"><button type="button" class="tr-back" data-gm-menu>${t("← Games")}</button><b>${t("Class Code Challenge")}</b><span>${t("Code {code}", { code })} · ${t("Problem {a} of {b}", { a: at + 1, b: deck.length })}</span></div>
       <form class="gm-ask-form" autocomplete="off"><p class="gm-q" id="gm-q">${mathText(card.question)}</p>${canSpeak() ? `<button type="button" class="tr-tool" data-gm-read>${t("Read to me")}</button>` : ""}
-        <div class="tr-answer"><label class="tr-sr" for="gm-input">${t("Your answer")}</label><input id="gm-input" class="tr-input" inputmode="${card.kind === "number" ? "decimal" : "text"}" spellcheck="false" aria-describedby="gm-q" value="${esc(shown)}"${solved ? " disabled" : ""} /><button type="submit" class="tr-check"${solved ? " disabled" : ""}>${t("Check")}</button></div>
+        <div class="tr-answer"><label class="tr-sr" for="gm-input">${t("Your answer")}</label><input id="gm-input" class="tr-input" inputmode="${answerInputMode(card, grade)}" spellcheck="false" aria-describedby="gm-q" value="${esc(shown)}"${solved ? " disabled" : ""} /><button type="submit" class="tr-check"${solved ? " disabled" : ""}>${t("Check")}</button></div>
         ${steps.length && tries && !solved ? stepsBlock(steps, Math.max(1, peek), { id: "gm-steps", cap: peekCap(card) }) : ""}</form>
       ${feedbackNoteHtml(esc(note), fb)}</div>`;
     if (solved) host.querySelector("[data-gm-next]")?.focus();

@@ -190,6 +190,8 @@ const VIEW_LOADERS = {
   // A teacher's own word list as four games, kept on the device (docs/language-page/quick-builder.md).
   "quick-builder": () => import("./quick-builder/builder.js"),
   "quick-set": () => import("./quick-builder/play.js"),
+  // A lesson a teacher made in the Classroom kit or Topic Studio, carried by its link (docs/language-page/my-lesson.md).
+  "my-lesson": () => import("./my-lesson/view.js"),
   "class-quest": () => import("./class-quests/big-screen.js"),
   "activity-studio": () => import("./views/activity-studio.js"),
   do: () => import("./views/do-activity.js"),
@@ -344,6 +346,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "language-games") return { ...r, view: a, id: b || "", chapter: c || "" };
   // /simulations/<mission>[/<part>], /experience-builder[/<id>], /time-machine[/<tab>], /pathways/<id>[/<stage>]
   // /activity-studio[/new|/mine|/sample|/<id>] (the teacher studio) and /do/<id> (a published student activity).
+  if (a === "my-lesson") return { ...r, view: a, id: b === "board" ? b : "" };
   if (a === "quick-builder" || a === "quick-set")
     return { ...r, view: a, id: b || "", sub: c || "" };
   // Bridge City: /path/<k-1|2-3|4-5|6-8>[/<episode or room>[/<id>]] (src/views/city-path.js). Bare /path is My Language Path.
@@ -1058,21 +1061,38 @@ async function render({
         if (token !== app.rendering) return;
         const entry = lumaEntry(location.pathname, { lang: app.prefs.lang, grades: route.grades });
         if (!entry) return;
+        // The Future Language Lab keeps one quiet row of links on its front page. Its other pages stay on the task.
+        const foot = route.view === "future-language" ? root.querySelector(".fl-foot") : null;
+        if (route.view === "future-language") {
+          if (foot) {
+            const quiet = document.createElement("a");
+            quiet.dataset.lumaHandoff = "";
+            quiet.href = entry.href;
+            quiet.textContent = app.prefs.lang === "es" ? entry.es : entry.en;
+            foot.append(quiet);
+          }
+          return;
+        }
         const container = document.createElement("p");
-        container.className = "panel";
         const link = document.createElement("a");
         link.className = "btn";
         link.dataset.lumaHandoff = "";
         link.href = entry.href;
         link.textContent = app.prefs.lang === "es" ? entry.es : entry.en;
         container.append(link);
+        // On the grade-choice home the link belongs under the grades, not in a grid column of its own beside the title.
+        const gradeColumn = route.view === "home" && root.querySelector(".lph-choose #lphFront");
         const near =
           route.view === "family-start"
             ? root.querySelector(".fs-more-list")
             : route.view === "home"
-              ? root.querySelector("#lphFront, .ll-hero")
+              ? gradeColumn || root.querySelector("#lphFront, .ll-hero")
               : null;
+        const page = gradeColumn || root.querySelector(":scope > .stu-page");
+        // On the student pages it is a plain line; elsewhere it keeps its card.
+        if (!page) container.className = "panel";
         if (near && route.view === "family-start") near.append(container);
+        else if (page) page.append(container);
         else if (near) near.after(container);
         else root.append(container);
       })
@@ -1491,7 +1511,9 @@ function interceptLink(e) {
     url.pathname === location.pathname &&
     url.search !== location.search &&
     !url.hash &&
-    !a.hasAttribute("data-scroll-top");
+    !a.hasAttribute("data-scroll-top") &&
+    // A hub door (?door=) is its own page, so it opens at its heading.
+    url.searchParams.get("door") === new URLSearchParams(location.search).get("door");
   navigate(url.pathname + url.search + url.hash, sameView ? { keepScroll: true } : {});
   return true;
 }

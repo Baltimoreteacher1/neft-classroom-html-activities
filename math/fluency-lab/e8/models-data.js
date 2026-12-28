@@ -32,7 +32,7 @@ const dataReduce = (s, a, p) => {
       throw new ModelError(
         bi("That is the most data values that fit.", "Es el máximo de datos que caben."),
       );
-    return { data: [...s.data, v].sort((x, y) => x - y) };
+    return { data: [...s.data, v].sort((x, y) => x - y), last: v };
   }
   if (a.type === "remove") {
     const i = s.data.indexOf(a.value);
@@ -51,7 +51,7 @@ const dataReduce = (s, a, p) => {
     const to = intIn(a.to, lo, hi, bi("That value", "Ese valor"));
     const next = [...s.data];
     next[i] = to;
-    return { data: next.sort((x, y) => x - y) };
+    return { data: next.sort((x, y) => x - y), last: to };
   }
   throw new ModelError("Unknown move");
 };
@@ -155,6 +155,16 @@ registerModel({
         ),
         action: { type: "add", value: hi - Math.round((hi - lo) / 4) },
       },
+      // The three "Add" buttons only reach three values; these two let a keyboard reach any value.
+      ...[
+        ["new-left", -1, bi("Move the new dot left", "Mover el punto nuevo a la izquierda")],
+        ["new-right", 1, bi("Move the new dot right", "Mover el punto nuevo a la derecha")],
+      ].map(([id, step, label]) => ({
+        id,
+        label,
+        action: { type: "move", from: s.last, to: s.last + step },
+        disabled: s.last === undefined || s.last + step < lo || s.last + step > hi,
+      })),
       {
         id: "rm-last",
         label: bi("Remove the largest dot", "Quitar el punto más grande"),

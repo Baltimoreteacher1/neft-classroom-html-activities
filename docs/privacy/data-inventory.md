@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 51. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 60. Log fields: 1.
 
 ## D1 (server)
 
@@ -620,10 +620,16 @@ Source: `migrations/0005_web_vitals.sql`
 | `edupulse_student_name` | Student name copy kept by the EduPulse bridge. | until site data is cleared | clear site data |
 | `ewl_anon_token` | Random per-browser token (16 random bytes as hex, made with crypto.getRandomValues). Sent as the X-Anon-Token header on BCPSS write requests (telemetry, plans, deconstruct, export) so the server can rate limit per browser instead of per school IP. Never derived from a name, alias, class code or any student data; identifies no person. | until site data is cleared | clear site data; a new token is made on the next visit |
 | `ewl_arcade_*` | Best score and star count for one arcade game (also posted to the parent frame as a message on the same device). | until site data is cleared | clear site data |
+| `ewl_axiom_*_gates` | Which math gates are solved in one graphic novel; the library's Keep reading shelf reads it. | until site data is cleared | clear site data |
+| `ewl_axiom_*_page` | Page last read in one graphic novel; the library's Keep reading shelf reads it. | until site data is cleared | clear site data |
 | `ewl_axiom_*_prefs` | Easy-read preference for one graphic novel volume. | until site data is cleared | clear site data |
 | `ewl_boost_v1` | Studio daily boost state (today's date and which boosts were used). | until site data is cleared | clear site data |
 | `ewl_comfort_v1` | Reading comfort settings: text size, font, spacing, contrast, motion. | until site data is cleared | clear site data |
+| `ewl_family_mural_v1` | The Singing Mural: up to four sentences picked from fixed word lists and the lines a family drew on the picture. No name and no typed text. The picture leaves the device only if the family saves or shares it. | until the family starts a new mural or the browser clears site data | Start a new mural, or clear site data |
+| `ewl_family_table_*` | Math at the table on one family homework page: which of the four parts are done and the numbers a family measured for the Send step. No name and no typed text. The numbers leave the device only if the family enters a class code and sends them. | until the browser clears site data | clear site data |
 | `ewl_fs4_v1` | Family Math Studio 4.0 on homework pages: the chosen buddy picture and an optional buddy nickname the family types (free text, 14 characters at most, so it could hold a name), trophies for finished lessons (lesson id, unit, title, up to three vocabulary words, date), a count of problems answered per day, per-lesson progress (problems done, goal, completion date), which matching games were opened, and the reminder days and time. Never sent anywhere. | until the family presses Forget everything on this device (Family tab) or the browser clears site data | Forget everything on this device on the Family tab, then confirm; or clear site data |
+| `ewl_gn_read_rate` | Remember the read-aloud speed a reader chose for the graphic novels | Until the reader changes it or the browser data is removed | Clear this site's browser data |
+| `ewl_gn_read_rate` | Read-aloud speed chosen for the graphic novels on this device. | until site data is cleared | clear site data |
 | `ewl_lab_drafts_v1` | Drafts of the student's own written claims in the Investigate lab (free text the student types). | until browser site data is cleared | clear site data |
 | `ewl_lab_steps_*` | Learning Lab layout on family homework pages: which step each stage (Discover, Build, Celebrate) is on for one lesson, as numbers only. No name, no answers, no typed text. Never sent anywhere. | until the browser clears site data | clear site data |
 | `ewl_lang` | English or Spanish choice for the EWL labs. | until site data is cleared | clear site data |
@@ -654,14 +660,17 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_word_problems_lang` | Language choice for word problems. | until site data is cleared | clear site data |
 | `ewl_word_problems_steps_v1` | Word-problem step-by-step progress. | until site data is cleared | clear site data |
 | `ewl_word_problems_v2` | Word-problem studio progress. | until site data is cleared | clear site data |
+| `ewl_workbench_v1` | Whether the student left the practice workspace open or closed. No work and no name. | until site data is cleared | clear site data |
 | `ewl.ci.teacherKey` | Teacher key typed into Class Investigation, kept in sessionStorage only. | until the browser tab session ends | close the tab, or clear site data |
 | `ewl.classInvestigation.home.v1` | Class Investigation home mission state. | until site data is cleared | clear site data |
+| `ewl.classInvestigation.table.v1` | Contributions from the Send step for a class code: a random browser id, the class code, and the measurements waiting to send or already sent. | until the browser clears site data | clear site data; see docs/privacy/class-investigation.md |
 | `ewl.classInvestigation.v1` | Class Investigation device memory: joined class code, random browser id (never a name), queued contributions, solo dataset, last class data copy. | until site data is cleared | clear site data; see docs/privacy/class-investigation.md |
 | `ewl.flagship.expedition.v1.*` | Progress in one flagship expedition world. | until site data is cleared | clear site data |
 | `ewl.raid-campaign.v1.*` | Class Boss raid campaign progress for one week. | until site data is cleared | clear site data |
 | `ewl.review.reviewer` | The reviewer's own name and role, typed into the reviewer queue, kept in sessionStorage so each decision does not ask again. A staff member, never a student. | until the tab closes | close the tab, or clear site data |
 | `ewl.review.teacherKey` | The site teacher key a reviewer typed into the reviewer queue, kept in sessionStorage so a reload does not ask again. Sent only as the x-teacher-key header. | until the tab closes | close the tab, or clear site data |
 | `ewl.signals.off` | The viewer's choice to turn anonymous activity counts off ('1'). A single on/off setting; it identifies no one and is never sent. | until site data is cleared | clear site data, or turn counts back on |
+| `ewl.skillReview.u*` | Keep a student's unit review choices, quick check results, practice counts and reflection | Until the student clears it or the browser data is removed | Clear my review button on the unit review page |
 | `ewl.studio.best.*` | Best score for one flagship studio game. | until site data is cleared | clear site data |
 | `hw_family_last_v1` | Family hub: the last lesson page this device worked on, as a lesson id and a time, so the hub can offer to continue it. No name, no answers. Never sent anywhere. | ignored after 14 days, replaced by the next lesson, or until the browser clears site data | clear site data |
 | `nsr:identity` | Save/Resume identity (name and section the student typed). | until site data is cleared | clear site data |

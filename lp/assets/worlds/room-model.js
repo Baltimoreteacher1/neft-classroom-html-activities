@@ -7,14 +7,15 @@
 
 /** One centerpiece per kind of conversation, chosen from the set's setting and title (first match wins). */
 export const PROPS = [
-  { id: "plant", re: /\bplant|seed|bean|grow/i },
+  { id: "plant", re: /\bplant|seed|bean|grow|garden|food web|willow/i },
   { id: "chart", re: /\bchart|graph|survey|vote/i },
-  { id: "book", re: /\bstory|book|reads? .*aloud|poem/i },
-  { id: "town", re: /\btown council|council|decision|neighborhood/i },
-  { id: "magnet", re: /\bmagnet/i },
+  { id: "book", re: /\bstory|book|reads? .*aloud|poem|folktale|tale\b/i },
+  { id: "town", re: /\btown council|council|decision|neighborhood|debate/i },
+  { id: "magnet", re: /\bmagnet|circuit|bulb|battery/i },
   { id: "recycle", re: /\brecycl|trash|school job|clean/i },
   { id: "prices", re: /\bprice|unit rate|cost|supply|store/i },
-  { id: "maps", re: /\bmaps?\b|history/i },
+  { id: "maps", re: /\bmaps?\b|history|trade route|oasis|mail carrier|letter/i },
+  { id: "stations", re: /\bstations?\b|playground|field day/i },
   { id: "cups", re: /\bheat|cup|temperature|insulat|ice/i },
 ];
 

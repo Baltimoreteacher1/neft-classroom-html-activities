@@ -36,14 +36,14 @@ export default {
   connectors: ["but", "because", "and", "so", "both"],
   vocab: [
     { term: "compare", tier: 2, pos: "verb", icon: "⚖️", def: "to look at two things to see how they are alike and different", example: "We compare the red cubes and the blue cubes.", nonexample: "Looking at only one cube is not comparing.", es: "comparar", es_note: "Cognate: compare = comparar.", family: ["compares", "compared", "comparing"], cue: "Two groups of cubes side by side, a child pointing at both." },
-    { term: "more", tier: 2, pos: "adjective", icon: "➕", def: "a bigger number of things", example: "I have more grapes than you.", nonexample: "3 grapes is not more than 5 grapes.", es: "más", es_note: "More = más. Say 'más que' for 'more than'.", family: [], cue: "A big pile of grapes next to a small pile of grapes." },
+    { term: "more", tier: 1, pos: "adjective", icon: "➕", def: "a bigger number of things", example: "I have more grapes than you.", nonexample: "3 grapes is not more than 5 grapes.", es: "más", es_note: "More = más. Say 'más que' for 'more than'.", family: [], cue: "A big pile of grapes next to a small pile of grapes." },
     { term: "fewer", tier: 2, pos: "adjective", icon: "🔽", def: "a smaller number of things you can count", example: "There are fewer stars than moons on the wall.", nonexample: "Ten stars is not fewer than two stars.", es: "menos", es_note: "Fewer = menos. We say 'fewer' for things we count, like stars.", family: [], cue: "Two stars next to a row of six moons." },
-    { term: "same", tier: 2, pos: "adjective", icon: "👯", def: "just alike, not different", example: "We have the same number of crackers.", nonexample: "A big cracker and a tiny cracker are not the same size.", es: "mismo / misma", es_note: "Same = mismo or misma. It matches the noun: la misma cantidad.", family: [], cue: "Two children each holding five crackers." },
+    { term: "same", tier: 1, pos: "adjective", icon: "👯", def: "just alike, not different", example: "We have the same number of crackers.", nonexample: "A big cracker and a tiny cracker are not the same size.", es: "mismo / misma", es_note: "Same = mismo or misma. It matches the noun: la misma cantidad.", family: [], cue: "Two children each holding five crackers." },
     { term: "equal", tier: 3, pos: "adjective", icon: "🟰", def: "having the exact same amount", example: "The two groups are equal: 5 and 5.", nonexample: "6 and 4 are not equal.", es: "igual", es_note: "Cognate-like: equal = igual.", family: ["equals"], cue: "Two scales with five blocks on each side, level." },
     { term: "greater than", tier: 3, pos: "phrase", icon: "🔼", def: "a bigger number than another number", example: "The number 8 is greater than 5.", nonexample: "The number 3 is not greater than 7.", es: "mayor que", es_note: "Greater than = mayor que. Use it for numbers.", family: [], cue: "A big 8 card next to a small 5 card, with an arrow to the big one." },
     { term: "less than", tier: 3, pos: "phrase", icon: "🔽", def: "a smaller number than another number", example: "The number 2 is less than 6.", nonexample: "The number 9 is not less than 4.", es: "menor que", es_note: "Less than = menor que. Not the same as 'menos que' in daily talk, but close.", family: [], cue: "A small 2 card next to a big 6 card, with an arrow to the small one." },
     { term: "match", tier: 2, pos: "verb", icon: "🔗", def: "to pair one thing with one other thing", example: "I match each cup to one cookie.", nonexample: "Two cups for one cookie is not a match.", es: "emparejar", es_note: "Match = emparejar (to pair up). A game 'match' is also 'un partido' in sports, a different word.", family: ["matches", "matched", "matching"], cue: "Lines drawn from each cup to one cookie." },
-    { term: "most", tier: 2, pos: "adjective", icon: "🏆", def: "the biggest number out of three or more groups", example: "The red bag has the most blocks.", nonexample: "The smallest group does not have the most.", es: "la mayor cantidad", es_note: "Most = la mayor cantidad, or 'el que más'.", family: [], cue: "Three piles of blocks with a crown on the biggest pile." },
+    { term: "most", tier: 1, pos: "adjective", icon: "🏆", def: "the biggest number out of three or more groups", example: "The red bag has the most blocks.", nonexample: "The smallest group does not have the most.", es: "la mayor cantidad", es_note: "Most = la mayor cantidad, or 'el que más'.", family: [], cue: "Three piles of blocks with a crown on the biggest pile." },
   ],
   activities: [
     {
@@ -224,10 +224,10 @@ export default {
       support: { l1_2: "Copy the model and change one number.", l3_4: "Join the sentences and read them aloud.", l5_6: "Join them, then write a new sentence with the same joining word." },
       payload: {
         items: [
-          { sentences: ["Pip has 7 shells.", "Kai has 4 shells."], connector: "but", model: "Pip has 7 shells but Kai has 4 shells." },
+          { sentences: ["Pip has 7 shells.", "Kai has 4 shells."], connector: "but", model: "Pip has 7 shells, but Kai has 4 shells." },
           { sentences: ["Pip has more shells.", "7 is greater than 4."], connector: "because", model: "Pip has more shells because 7 is greater than 4." },
           { sentences: ["Both bowls have 5 grapes.", "The bowls are equal."], connector: "so", model: "Both bowls have 5 grapes, so the bowls are equal." },
-          { sentences: ["The red bag has 8 blocks.", "The blue bag has fewer blocks."], connector: "and", model: "The red bag has 8 blocks and the blue bag has fewer blocks." },
+          { sentences: ["The red bag has 8 blocks.", "The blue bag has fewer blocks."], connector: "and", model: "The red bag has 8 blocks, and the blue bag has fewer blocks." },
         ],
       },
     },

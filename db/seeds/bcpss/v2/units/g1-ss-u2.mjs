@@ -217,10 +217,10 @@ export default {
       support: { l1_2: "Copy the model and change one word.", l3_4: "Join the sentences and read them aloud.", l5_6: "Join them, then write a new sentence with the same joining word." },
       payload: {
         items: [
-          { sentences: ["North is up on the map.", "South is down."], connector: "and", model: "North is up on the map and south is down." },
-          { sentences: ["The Bay is blue.", "The land is green."], connector: "but", model: "The Bay is blue but the land is green." },
+          { sentences: ["North is up on the map.", "South is down."], connector: "and", model: "North is up on the map, and south is down." },
+          { sentences: ["The Bay is blue.", "The land is green."], connector: "but", model: "The Bay is blue, but the land is green." },
           { sentences: ["We use the compass rose.", "It shows directions."], connector: "because", model: "We use the compass rose because it shows directions." },
-          { sentences: ["I look at the map key.", "I find the star."], connector: "so", model: "I look at the map key so I find the star." },
+          { sentences: ["I look at the map key.", "I find the star."], connector: "so", model: "I look at the map key, so I find the star." },
         ],
       },
     },

@@ -235,6 +235,26 @@ test("vocab-tier: candidates only, never mutates content", async () => {
   );
 });
 
+test("vocab-tier: the technical-sense list exempts only listed words authored at Tier 3", () => {
+  const run = (term, tier) =>
+    vocab
+      .verify({
+        id: "x",
+        grade: "3",
+        subject: "Math",
+        studio: { vocab: [{ term, tier }], activities: [] },
+        lessons: [],
+      })
+      .filter((f) => f.code === "VOCAB_TIER_DISAGREE");
+  assert.equal(run("ones", 3).length, 0, "listed + Tier 3: not scored");
+  assert.equal(run("round", 2).length, 1, "listed but authored below Tier 3: still scored");
+  assert.equal(run("water", 3).length, 1, "an everyday word that is not listed still fires");
+  assert.equal(run("right", 3).length, 1, "right stays the everyday word");
+  assert.equal(profile("rights").stems[0], "rights", "rights is not folded into right");
+  assert.equal(profile("goods").stems[0], "goods");
+  assert.equal(profile("ratios").stems[0], "ratio", "ordinary plurals still fold");
+});
+
 test("vocab-tier: word frequency table is repo-local and well formed", () => {
   const f = vocab.FREQUENCY;
   assert.equal(f.units, 162);
@@ -306,16 +326,17 @@ function scratchBaselines() {
 test("CLI ratchet: a new finding versus the baseline is exit 1, a missing baseline is exit 3", () => {
   const dir = scratchBaselines();
   try {
-    const file = path.join(dir, "vocab-tier.json");
+    // duplicates keeps findings in the baseline, so dropping a unit makes them new (vocab-tier has none left).
+    const file = path.join(dir, "duplicates.json");
     const base = JSON.parse(fs.readFileSync(file, "utf8"));
     const unit = Object.keys(base.units)[0];
     delete base.units[unit];
     fs.writeFileSync(file, JSON.stringify(base));
-    const r = cli(["--verifier=vocab-tier"], { CONTENT_VERIFY_BASELINE_DIR: dir });
+    const r = cli(["--verifier=duplicates"], { CONTENT_VERIFY_BASELINE_DIR: dir });
     assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stdout, new RegExp(`NEW ${unit} VOCAB_TIER_DISAGREE`));
+    assert.match(r.stdout, new RegExp(`NEW ${unit} DUP_`));
     fs.rmSync(file);
-    assert.equal(cli(["--verifier=vocab-tier"], { CONTENT_VERIFY_BASELINE_DIR: dir }).status, 3);
+    assert.equal(cli(["--verifier=duplicates"], { CONTENT_VERIFY_BASELINE_DIR: dir }).status, 3);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

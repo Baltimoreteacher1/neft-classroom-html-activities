@@ -98,7 +98,17 @@ function ensureChrome(panel) {
   if (!panel.querySelector(":scope > .hw-lab-nav")) {
     var nav = document.createElement("nav");
     nav.className = "hw-lab-nav";
-    nav.setAttribute("aria-label", "Steps");
+    /* Units 1 and 10 are held. */
+    if (/^(1|10)$/.test(document.documentElement.getAttribute("data-unit") || ""))
+      nav.setAttribute("aria-label", "Steps");
+    else {
+      nav.setAttribute("data-aria-en", "Steps");
+      nav.setAttribute("data-aria-es", "Pasos");
+      nav.setAttribute(
+        "aria-label",
+        document.body.classList.contains("lang-mode-es") ? "Pasos" : "Steps",
+      );
+    }
     nav.innerHTML =
       '<button type="button" class="hw-lab-btn" data-lab="back">' +
       bi("Back", "Atrás") +
@@ -288,6 +298,8 @@ function arrange() {
   if (copy && !copy.querySelector(".hw-lab-start")) {
     var go = document.createElement("div");
     go.className = "hw-lab-start";
+    /* Units 1 and 10 keep the longer note until Joel asks for a change there. */
+    var full = /^(1|10)$/.test(document.documentElement.getAttribute("data-unit") || "");
     go.innerHTML =
       '<button type="button" class="hw-lab-btn hw-lab-btn--start" data-lab="start">' +
       bi("Start the lesson", "Empezar la lección") +
@@ -297,8 +309,10 @@ function arrange() {
       "</button>" +
       '<p class="hw-lab-done">' +
       bi(
-        "Done when your child has tried the practice problems. Your job: listen, and ask “How do you know?” Don’t give the answer.",
-        "Listo cuando su hijo(a) haya intentado los problemas de práctica. Su papel: escuchar y preguntar «¿Cómo lo sabes?». No dé la respuesta.",
+        (full ? "Done when your child has tried the practice problems. " : "") +
+          "Your job: listen and ask “How do you know?” Don’t give the answer.",
+        (full ? "Listo cuando su hijo(a) haya intentado los problemas de práctica. " : "") +
+          "Su papel: escuchar y preguntar «¿Cómo lo sabes?». No dé la respuesta.",
       ) +
       "</p>";
     copy.appendChild(go);

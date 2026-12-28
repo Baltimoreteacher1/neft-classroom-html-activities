@@ -176,7 +176,7 @@ function drawDivide(e, ctx) {
   const from = cp < 3 ? cp : 3;
   const to = cp > 3 ? cp : 3;
   for (let p = from; p <= to; p++)
-    tile(ctx, colX(p), ROW_B, p === cp ? DIGITS[e.cDigit] : DIGITS[0], "#3a3150", "#ffd166");
+    tile(ctx, colX(p), ROW_B, p === cp ? DIGITS[e.cDigit] : DIGITS[0], "#2b3745", "#ffd166");
   if (cp > 3) {
     ctx.fillStyle = "#ffd166";
     dot(ctx, BAR_X, ROW_B + 18, 6);

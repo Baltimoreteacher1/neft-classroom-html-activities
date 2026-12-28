@@ -15,6 +15,8 @@
 import { EduWonderEngine, define } from "../core/engine.js";
 import { ParticlePool } from "../core/particles.js";
 import { SpringBank } from "../core/spring.js";
+import { playStage } from "../core/stage3d.js";
+import { createArena } from "./arena.js";
 import {
   apply,
   judgeDecode,
@@ -74,6 +76,8 @@ class FluxFoundry extends EduWonderEngine {
     lessons: ["9-1", "9-2", "9-3", "9-4"],
     checkId: "run",
   };
+
+  static play3d = playStage(createArena);
 
   static strings = STRINGS;
 
@@ -269,6 +273,7 @@ class FluxFoundry extends EduWonderEngine {
     this.synth.lock();
     this.resetRun();
     this.sync();
+    this.play?.emit("gear");
   }
 
   setWire(button) {
@@ -281,6 +286,7 @@ class FluxFoundry extends EduWonderEngine {
     this.synth.lock();
     this.resetRun();
     this.sync();
+    this.play?.emit("gear");
   }
 
   /** The rule the machine will actually run: the student's in DECODE/WIRE, the known one in PREDICT. */
@@ -311,6 +317,7 @@ class FluxFoundry extends EduWonderEngine {
     this.f[F_END] = end;
     this.s[I_RUN] = 1;
     this.synth.impact(0.4);
+    this.play?.emit("start");
   }
 
   /** Tier 2: one turn of the crank at a time, showing how much y changes. */
@@ -440,6 +447,7 @@ class FluxFoundry extends EduWonderEngine {
         );
       }
     }
+    this.play?.emit("plot", i);
   }
 
   updatePhysics(_dt) {

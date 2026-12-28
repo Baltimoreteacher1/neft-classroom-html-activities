@@ -42,7 +42,7 @@ try {
 // Three real multiple-choice reading activities, with the answers read from the lab's own content.
 const reading = JSON.parse(
   readFileSync(
-    new URL("../access-practice-lab/content/g3-5/reading.json", import.meta.url),
+    new URL("../access-practice-lab/content/g3-5/Reading.json", import.meta.url),
     "utf8",
   ),
 );

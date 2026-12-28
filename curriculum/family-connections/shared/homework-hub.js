@@ -18,6 +18,7 @@ import {
   welcomeCard,
 } from "./hub-panels.js";
 import { DEFAULT_ROUTE, homeworkHref, sessionsForWeek, sessionTwoPath } from "./hub-routes.js";
+import { lessonProgress } from "./tonight-plan.js";
 
 export function schoolDate(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {
@@ -97,7 +98,7 @@ const mondayOf = (iso) => addDays(iso, -(new Date(`${iso}T12:00:00Z`).getUTCDay(
 
 /**
  * Checks whether a lesson night has been completed on this local device
- * (goal met, reflection saved, or at least 2 problems solved).
+ * (goal met, reflection saved, Tonight's Game finished, or at least 2 problems solved).
  */
 export function isCompanionLessonDone(lessonId) {
   if (!lessonId) return false;
@@ -106,6 +107,7 @@ export function isCompanionLessonDone(lessonId) {
     if (!store) return false;
     if (store.getItem(`hw_exp_${lessonId}_goal_met`) === "1") return true;
     if (store.getItem(`hw_parent_signoff_${lessonId}`)) return true;
+    if (lessonProgress(lessonId, store).done) return true;
     const solved = JSON.parse(store.getItem(`hw_exp_${lessonId}_solved`) || "{}");
     return Object.keys(solved).length >= 2;
   } catch {
@@ -327,7 +329,8 @@ export function renderHomeworkHub(
        optional places to go; the last plan stays one tap away. */
     const catchUp = new URLSearchParams({ section: section.id, week: section.week.startDate });
     if (es) catchUp.set("lang", "es");
-    week.append(tonightAnywayPanel(lang, `?${catchUp}`));
+    const wasLastWeek = weekPhase(addDays(section.week.startDate, 7), now) === "current";
+    week.append(tonightAnywayPanel(lang, `?${catchUp}`, wasLastWeek));
     week.append(
       el(
         "p",

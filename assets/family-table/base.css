@@ -1,0 +1,456 @@
+/* Math at the table: every screen after Start. One column, one job per screen, cool paper and night-blue. */
+.ft-app {
+  --ink: #17324d;
+  --soft: #3d5468;
+  --line: #c9d5df;
+  --night: #14263e;
+  --gold: #f4b942;
+  --teal: #0f6f6c;
+  --mix: #7a4526;
+  --milk: #f7efe0;
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.ft-app :is(h2, h3, p, ol, ul, dl, dd, figure) {
+  margin: 0;
+}
+.ft-app [hidden] {
+  display: none !important;
+}
+.ft-app h2 {
+  font: 700 1.75rem/1.18 "Baloo 2", Nunito, sans-serif;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.ft-app h2:focus {
+  outline: none;
+}
+.ft-app h3 {
+  font: 800 1.125rem/1.3 Nunito, sans-serif;
+  color: var(--ink);
+}
+html[data-ft-live="solve"] #family_table {
+  margin-bottom: 0;
+}
+
+/* The page marks math words a family can tap for a picture and a meaning. Here they stay quiet and readable. */
+.ft-app .hw-term {
+  padding: 0;
+  background: none;
+  color: inherit;
+  border-bottom: 2px dotted currentcolor;
+  line-height: inherit;
+}
+
+/* top bar */
+.ft-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 8px 0 14px;
+}
+.ft-top__x {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ft-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ft-prog {
+  order: 3;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+.ft-prog button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  white-space: nowrap;
+  width: 100%;
+  border-radius: 0;
+  min-height: 44px;
+  padding: 8px 0 4px;
+  border: 0;
+  border-top: 5px solid var(--line);
+  background: none;
+  color: var(--soft);
+  font: 700 1rem/1.2 Nunito, sans-serif;
+  cursor: pointer;
+}
+.ft-prog i {
+  display: inline-block;
+  vertical-align: -3px;
+}
+.ft-prog .ft-icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 3.4;
+}
+.ft-prog [data-done] button {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.ft-prog [data-on] button {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+.ft-lang {
+  display: flex;
+  gap: 2px;
+}
+.ft-lang button {
+  white-space: nowrap;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--soft);
+  font: 800 0.9375rem/1 Nunito, sans-serif;
+  cursor: pointer;
+}
+.ft-lang [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* stage and shared parts */
+.ft-stage,
+.ft-stack,
+.ft-after,
+.ft-pass,
+.ft-won,
+.ft-end,
+.ft-reply {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.ft-stage:focus {
+  outline: none;
+}
+.ft-stage > *,
+.ft-stack > * {
+  min-width: 0;
+}
+.ft-app .ft-btn,
+.ft-foot .ft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font: 800 1.125rem/1.2 Nunito, sans-serif;
+  cursor: pointer;
+}
+.ft-app .ft-btn--gold,
+.ft-foot .ft-btn--gold {
+  background: var(--gold);
+  color: var(--night);
+}
+.ft-app .ft-btn--quiet,
+.ft-foot .ft-btn--quiet {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.ft-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ft-btn:not(:disabled):active {
+  transform: translateY(1px);
+}
+.ft-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: #12507a;
+  font: 700 1.0625rem/1.3 Nunito, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ft-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ft-row > .ft-btn {
+  flex: 1 1 140px;
+}
+.ft-listen {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 12px 4px 8px;
+  border: 0;
+  border-radius: 22px;
+  background: #e2ebf2;
+  color: var(--ink);
+  font: 700 1rem/1 Nunito, sans-serif;
+  cursor: pointer;
+}
+.ft-listen[data-playing] {
+  background: var(--teal);
+  color: #fff;
+}
+.ft-small {
+  color: var(--soft);
+  font-size: 1.0625rem;
+}
+.ft-note:empty {
+  display: none;
+}
+.ft-note {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff3d6;
+  color: #4d3200;
+  font-weight: 700;
+}
+.ft-note[data-tone="good"] {
+  background: #d9f0ec;
+  color: #07403e;
+}
+.ft-num {
+  box-sizing: border-box;
+  width: 5.2ch;
+  min-height: 52px;
+  padding: 4px;
+  border: 2px solid #6d8496;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 1.5rem/1 "Baloo 2", Nunito, sans-serif;
+  text-align: center;
+}
+.ft-num[aria-invalid="true"] {
+  border-color: #b3470c;
+  background: #fff6ee;
+}
+.ft-num:read-only {
+  border-color: transparent;
+  background: transparent;
+}
+.ft-numwrap {
+  display: inline-grid;
+  gap: 6px;
+  font-weight: 700;
+}
+
+/* play: choosing and passing */
+.ft-seats {
+  display: grid;
+  gap: 10px;
+}
+.ft-seat {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+}
+.ft-seat strong {
+  font: 700 1.25rem/1.2 "Baloo 2", Nunito, sans-serif;
+}
+.ft-seat .ft-listen {
+  margin-top: 4px;
+}
+.ft-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ft-mode {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 16px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+  font: 400 1rem/1.35 Nunito, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+.ft-mode strong {
+  font-size: 1.1875rem;
+}
+.ft-mode__i {
+  display: flex;
+  color: var(--gold);
+}
+.ft-mode__i .ft-icon {
+  width: 34px;
+  height: 34px;
+}
+.ft-pass {
+  justify-items: center;
+  align-content: center;
+  min-height: 62vh;
+  padding: 24px 20px;
+  border-radius: 20px;
+  background: var(--night);
+  color: #e8eff6;
+  text-align: center;
+}
+.ft-pass h2 {
+  color: #fff;
+}
+.ft-pass__i {
+  color: var(--gold);
+  animation: ft-hand 1.8s ease-in-out 2;
+}
+.ft-pass__i .ft-icon {
+  width: 64px;
+  height: 64px;
+  stroke-width: 1.4;
+}
+@keyframes ft-hand {
+  50% {
+    transform: translateX(26px) rotate(12deg);
+  }
+}
+.ft-pass .ft-listen {
+  justify-self: center;
+  background: #2a4160;
+  color: #fff;
+}
+.ft-qr {
+  justify-self: center;
+  width: 224px;
+  min-height: 224px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #fff;
+  box-sizing: border-box;
+}
+.ft-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ft-tableno {
+  display: grid;
+  justify-items: center;
+}
+.ft-tableno strong {
+  font: 700 3.5rem/1 "Baloo 2", Nunito, sans-serif;
+}
+.ft-round {
+  color: var(--soft);
+  font-weight: 800;
+}
+.ft-secret {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--night);
+  color: #fff;
+}
+.ft-secret__tag {
+  color: var(--gold);
+  font-weight: 800;
+}
+.ft-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 14px;
+  padding: 8px 0;
+  border-top: 1px solid #3a5170;
+}
+.ft-facts dt {
+  flex: 1 1 8em;
+}
+.ft-facts dd {
+  font: 700 2rem/1.1 "Baloo 2", Nunito, sans-serif;
+}
+.ft-facts small {
+  font: 700 1rem/1 Nunito, sans-serif;
+}
+.ft-facts .ft-cups {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.ft-ask,
+.ft-asks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 14px;
+  background: #fff;
+  font-weight: 700;
+}
+.ft-asks {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.ft-ask .ft-listen,
+.ft-asks .ft-listen {
+  flex: none;
+}
+
+/* English + Spanish: step names stack, so four of them still fit across a phone. */
+body[data-homework-language="bilingual"] .ft-prog button {
+  flex-wrap: wrap;
+  align-content: center;
+}
+body[data-homework-language="bilingual"] .ft-prog span span {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+body[data-homework-language="bilingual"] .ft-prog span span::before,
+body[data-homework-language="bilingual"] .ft-prog span span::after {
+  content: none;
+}

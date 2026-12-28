@@ -311,12 +311,12 @@
       const cost = (a, b) => 15 * a + 24 * b;
       return {
         text: L(
-          `Deliver exactly ${cells} solar cells with a $${budget} budget. Amber packs hold 2 cells: $20 with 25% off. Violet packs hold 3 cells: $30 with 20% off. Build a cargo that fits the budget.`,
-          `Entrega exactamente ${cells} celdas solares con un presupuesto de $${budget}. Los paquetes ámbar traen 2 celdas: $20 con 25% de descuento. Los paquetes violeta traen 3 celdas: $30 con 20% de descuento. Arma una carga que quepa en el presupuesto.`,
+          `Deliver exactly ${cells} solar cells with a $${budget} budget. Amber packs hold 2 cells: $20 with 25% off. Blue packs hold 3 cells: $30 with 20% off. Build a cargo that fits the budget.`,
+          `Entrega exactamente ${cells} celdas solares con un presupuesto de $${budget}. Los paquetes ámbar traen 2 celdas: $20 con 25% de descuento. Los paquetes azules traen 3 celdas: $30 con 20% de descuento. Arma una carga que quepa en el presupuesto.`,
         ),
         fields: [
           field(L("Amber packs · 2 cells each", "Paquetes ámbar · 2 celdas cada uno"), 12),
-          field(L("Violet packs · 3 cells each", "Paquetes violeta · 3 celdas cada uno"), 12),
+          field(L("Blue packs · 3 cells each", "Paquetes azules · 3 celdas cada uno"), 12),
         ],
         action: L("Send the supply cargo", "Enviar la carga"),
         check: ([a, b]) => 2 * a + 3 * b === cells && cost(a, b) <= budget,
@@ -326,12 +326,12 @@
             "Primero halla el precio CON descuento de cada paquete: 25% de descuento significa que pagas el 75% del precio. Luego compara el precio por celda y revisa tus celdas y tu total.",
           ),
           L(
-            "Amber: 25% of $20 is $5, so an amber pack costs $15. Now find 20% of $30 for violet and the price of ONE cell in each pack.",
-            "Ámbar: el 25% de $20 es $5, así que un paquete ámbar cuesta $15. Ahora halla el 20% de $30 para el violeta y el precio de UNA celda en cada paquete.",
+            "Amber: 25% of $20 is $5, so an amber pack costs $15. Now find 20% of $30 for blue and the price of ONE cell in each pack.",
+            "Ámbar: el 25% de $20 es $5, así que un paquete ámbar cuesta $15. Ahora halla el 20% de $30 para el azul y el precio de UNA celda en cada paquete.",
           ),
           L(
-            `Amber: $15 ÷ 2 = $7.50 per cell. Violet: $24 ÷ 3 = $8 per cell. Amber is cheaper: ${cells / 2} amber packs × $15 = $${budget}.`,
-            `Ámbar: $15 ÷ 2 = $7.50 por celda. Violeta: $24 ÷ 3 = $8 por celda. Ámbar es más barato: ${cells / 2} paquetes ámbar × $15 = $${budget}.`,
+            `Amber: $15 ÷ 2 = $7.50 per cell. Blue: $24 ÷ 3 = $8 per cell. Amber is cheaper: ${cells / 2} amber packs × $15 = $${budget}.`,
+            `Ámbar: $15 ÷ 2 = $7.50 por celda. Azul: $24 ÷ 3 = $8 por celda. Ámbar es más barato: ${cells / 2} paquetes ámbar × $15 = $${budget}.`,
           ),
         ],
         diagnose: ([a, b]) => {
@@ -347,24 +347,24 @@
         },
         explain: ([a, b]) =>
           L(
-            `Amber costs $15 per pack; violet costs $24. Your ${cells} cells cost $${cost(a, b)}.`,
-            `El ámbar cuesta $15 por paquete; el violeta, $24. Tus ${cells} celdas cuestan $${cost(a, b)}.`,
+            `Amber costs $15 per pack; blue costs $24. Your ${cells} cells cost $${cost(a, b)}.`,
+            `El ámbar cuesta $15 por paquete; el azul, $24. Tus ${cells} celdas cuestan $${cost(a, b)}.`,
           ),
         describe: (values) => {
           const [a, b] = values.map(clean);
           return L(
-            `${a} amber packs and ${b} violet packs: ${2 * a + 3 * b} of ${cells} solar cells packed. Budget $${budget}.`,
-            `${a} paquetes ámbar y ${b} paquetes violeta: ${2 * a + 3 * b} de ${cells} celdas empacadas. Presupuesto $${budget}.`,
+            `${a} amber packs and ${b} blue packs: ${2 * a + 3 * b} of ${cells} solar cells packed. Budget $${budget}.`,
+            `${a} paquetes ámbar y ${b} paquetes azules: ${2 * a + 3 * b} de ${cells} celdas empacadas. Presupuesto $${budget}.`,
           );
         },
         draw(values) {
           const [a, b] = values.map(clean);
           let boxes = "";
           for (let i = 0; i < Math.min(16, a + b); i++)
-            boxes += `<rect x="${40 + (i % 8) * 71}" y="${95 + Math.floor(i / 8) * 52}" width="58" height="40" rx="5" fill="${i < a ? "#e6b86f" : "#b49bd8"}"/>${label(69 + (i % 8) * 71, 121 + Math.floor(i / 8) * 52, i < a ? "2" : "3", "#1c2433", 17)}`;
+            boxes += `<rect x="${40 + (i % 8) * 71}" y="${95 + Math.floor(i / 8) * 52}" width="58" height="40" rx="5" fill="${i < a ? "#e6b86f" : "#87a9d0"}"/>${label(69 + (i % 8) * 71, 121 + Math.floor(i / 8) * 52, i < a ? "2" : "3", "#1c2433", 17)}`;
           const tags =
             `<rect x="40" y="40" width="270" height="36" rx="8" fill="#3b3222" stroke="#e6b86f"/>${label(175, 64, L("Amber · 2 cells · $20 · 25% off", "Ámbar · 2 celdas · $20 · 25% menos"), "#f6dcaa", 16)}` +
-            `<rect x="330" y="40" width="270" height="36" rx="8" fill="#2f2840" stroke="#b49bd8"/>${label(465, 64, L("Violet · 3 cells · $30 · 20% off", "Violeta · 3 celdas · $30 · 20% menos"), "#e2d6f6", 16)}`;
+            `<rect x="330" y="40" width="270" height="36" rx="8" fill="#232d38" stroke="#87a9d0"/>${label(465, 64, L("Blue · 3 cells · $30 · 20% off", "Azul · 3 celdas · $30 · 20% menos"), "#caddf3", 16)}`;
           return svg(
             tags +
               boxes +
@@ -702,7 +702,7 @@
           return svg(
             grid +
               zone +
-              `<path d="M60 20v180h500" fill="none" stroke="#b4c5e2" stroke-width="2"/><circle cx="${px(x)}" cy="${py(y)}" r="11" fill="#c8b3f2"/>` +
+              `<path d="M60 20v180h500" fill="none" stroke="#b4c5e2" stroke-width="2"/><circle cx="${px(x)}" cy="${py(y)}" r="11" fill="#99c1ee"/>` +
               label(
                 330,
                 236,

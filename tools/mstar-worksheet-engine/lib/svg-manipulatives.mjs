@@ -30,8 +30,7 @@ const BRAND = {
   amberLight: "#fef3c7",
   blue: "#1d4ed8",
   blueLight: "#eff6ff",
-  purple: "#6b21a8",
-  purpleLight: "#f5f3ff",
+  cobalt: "#1a4c84",
   clay: "#c2603f",
   gray: "#64748b",
   grayLight: "#e2e8f0",
@@ -394,7 +393,7 @@ export function renderTriangleDecompSvg(cfg = {}) {
   const x3 = padX + bx * 0.4,
     y3 = H - padY - hx;
 
-  const triangle = `<polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="rgba(107,33,168,0.12)" stroke="${BRAND.purple}" stroke-width="2.5"/>`;
+  const triangle = `<polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="rgba(26,76,132,0.12)" stroke="${BRAND.cobalt}" stroke-width="2.5"/>`;
   const heightLine = `<line x1="${x3}" y1="${y3}" x2="${x3}" y2="${y1}" stroke="${BRAND.amber}" stroke-width="2" stroke-dasharray="4 3"/>`;
   const rightAngle = `<rect x="${x3}" y="${y1 - 10}" width="10" height="10" fill="none" stroke="${BRAND.amber}" stroke-width="1.5"/>`;
 

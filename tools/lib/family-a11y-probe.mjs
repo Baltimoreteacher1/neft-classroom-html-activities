@@ -425,3 +425,19 @@ export const REFLOW = () => {
   for (const c of [...new Set(clipped)].slice(0, 6)) out.push(`clipped text in ${c}`);
   return out;
 };
+
+/**
+ * A control scrolled wholly behind the stuck stage bar can be neither seen nor tapped at that moment, yet axe scores
+ * it "partially obscured" when it also runs off the top of the window. What WCAG 2.5.8 asks about is its own box.
+ * A control that peeks out below the bar is still a finding.
+ */
+export const BEHIND_STAGE_BAR = (selector) => {
+  const el = document.querySelector(selector);
+  const bar = document.querySelector(".homework-tab-chrome");
+  if (!el || !bar || bar.contains(el)) return false;
+  const cover = bar.getBoundingClientRect();
+  const box = el.getBoundingClientRect();
+  const inside =
+    box.bottom <= cover.bottom && box.left >= cover.left - 1 && box.right <= cover.right + 1;
+  return cover.top < 1 && inside && box.width >= 24 && box.height >= 24;
+};

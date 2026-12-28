@@ -915,7 +915,7 @@
           if (x == null) return 'Type one number: a decimal like -2.75 or a fraction like -11/4.';
           if (near(x, v, 0.001)) return 'That is the number itself. The opposite has the other sign.';
           if (recip != null && (near(x, recip, 0.001) || near(x, -recip, 0.001))) return `You flipped the fraction. That is the reciprocal, not the opposite. The opposite keeps the same digits and changes only the sign.`;
-          if (typo != null && near(x, typo, 0.001)) return 'It looks like you typed a mixed number with a space, which the panel reads as a different number. Type a decimal or an improper fraction instead.';
+          if (typo != null && near(x, typo, 0.001)) return 'A mixed number needs a space between the whole number and the fraction, like 2 3/4. You can also type a decimal or an improper fraction.';
           if (near(x, 0, 0.001)) return 'Only 0 is its own opposite. This number is not 0, so its opposite is on the other side of 0.';
           if (near(Math.abs(x), Math.abs(v), 0.001)) return 'Right distance from 0, wrong sign. The opposite must be on the other side of 0 from the original number.';
           return `Keep the distance from 0 the same (${mixedText(Math.abs(v))}) and switch the sign.`;
@@ -1009,7 +1009,7 @@
           const got = parseNum(ans[id]);
           const given = i === back ? -vals[i] : vals[i];
           if (got != null && near(got, given, 0.001)) return `Sample ${labels[i]}: you copied the number that is already in the row. Switch its sign.`;
-          if (got != null && typedMixed(answers[i]) != null && near(got, typedMixed(answers[i]), 0.001)) return `Sample ${labels[i]}: a mixed number typed with a space is read as a different number. Type a decimal or an improper fraction instead.`;
+          if (got != null && typedMixed(answers[i]) != null && near(got, typedMixed(answers[i]), 0.001)) return `Sample ${labels[i]}: a mixed number needs a space between the whole number and the fraction, like 2 3/4. You can also type a decimal or an improper fraction.`;
           if (got != null && fracParts(answers[i]) && improperParts(answers[i]) && near(Math.abs(got), improperParts(answers[i]).d / improperParts(answers[i]).n, 0.001)) return `Sample ${labels[i]}: you flipped the fraction. The opposite keeps the fraction and changes only the sign.`;
           return `Check Sample ${labels[i]}: the missing number has the same distance from 0 (${mixedText(Math.abs(vals[i]))}) with the other sign.`;
         },
@@ -1083,7 +1083,7 @@
           const got = parseNum(ans.fix);
           if (got != null && near(got, v, 0.001)) return 'You found the mistake. For the fix, remember the opposite has the other sign.';
           if (got != null && near(Math.abs(got), d / n, 0.001)) return 'You found the mistake, but the fix is still flipped. Keep the fraction as it is and change the sign.';
-          if (got != null && typedMixed(-v) != null && near(got, typedMixed(-v), 0.001)) return 'You found the mistake. Type the fix as an improper fraction or a decimal; a mixed number with a space is read as a different number.';
+          if (got != null && typedMixed(-v) != null && near(got, typedMixed(-v), 0.001)) return 'You found the mistake. In the fix, put a space between the whole number and the fraction, like 2 3/4, or type a decimal.';
           return `You found the mistake. The fix is the same distance from 0 as ${shownTxt}, with a ${negative ? 'positive' : 'negative'} sign.`;
         },
       },
@@ -1190,7 +1190,7 @@
         wrong(ans, d) {
           const x = d.value;
           if (x == null) return 'Type one number. Use a minus sign for a negative number.';
-          if (typedMixed(answer) != null && near(x, typedMixed(answer), 0.001)) return 'A mixed number typed with a space is read as a different number. Type a decimal or an improper fraction instead.';
+          if (typedMixed(answer) != null && near(x, typedMixed(answer), 0.001)) return 'A mixed number needs a space between the whole number and the fraction, like 2 3/4. You can also type a decimal or an improper fraction.';
           if (near(x, -answer, 0.001)) {
             if (form === 'negAbs') return 'You found the absolute value, but the minus sign outside the bars still applies. Take the opposite of the distance.';
             if (form === 'picture') return 'P is on the negative side, but |P| is a distance. A distance is never negative.';
@@ -2384,7 +2384,7 @@
     return {
       type: 'sort',
       skill: 'quadrants',
-      lesson: '7-5',
+      lesson: '7-8',
       title: hard ? 'Sort the markers (rational coordinates)' : 'Sort the markers by quadrant',
       prompt: hard
         ? `<p>The survey grid is split into four quadrants, numbered I, II, III, and IV counterclockwise from the upper right. These markers have fraction and decimal coordinates. Sort each marker by where it sits.</p>`
@@ -2526,7 +2526,7 @@
     return {
       type: 'mc',
       skill: 'quadrants',
-      lesson: '7-5',
+      lesson: '7-8',
       title: hard ? 'Quadrant after a reflection' : 'Name the quadrant',
       prompt: hard
         ? `<p>The ${marker} is at ${hl(show(p[0], p[1]))} on the survey grid. Its mirror twin is the reflection across the <b>${axis}-axis</b>.</p><p>Which quadrant holds the mirror twin?</p>`
@@ -2559,7 +2559,7 @@
     return {
       type: 'plot',
       skill: 'reflect',
-      lesson: '7-5',
+      lesson: '7-9',
       title: hard ? 'Reflect across each axis' : `Reflect across the ${axis}-axis`,
       prompt: hard
         ? `<p>The ${marker} at ${hl(pair(p[0], p[1]))} has two mirror twins: one across the <b>x-axis</b> and one across the <b>y-axis</b>. The original point is drawn in gray.</p><p>Plot both mirror twins.</p>`
@@ -2617,7 +2617,7 @@
     return {
       type: 'blanks',
       skill: 'reflect',
-      lesson: '7-5',
+      lesson: '7-9',
       title: hard ? 'Reflect across both axes' : `Reflect across the ${axis}-axis`,
       prompt: hard
         ? `<p>${name} reflects the ${marker} at ${hl(show(p[0], p[1]))} across the <b>${axis}-axis</b>, then reflects the new point across the <b>${second}-axis</b>.</p><p>Write the coordinates of the final point.</p><p class="muted">Type decimals or fractions like -9/4.</p>`
@@ -2654,7 +2654,7 @@
           if (hard && is(first)) return `${show(first[0], first[1])} is the point after the first reflection. Now reflect it across the ${second}-axis too.`;
           if (hard && is(reflect(p, second))) return `That is only the second reflection. Do the ${axis}-axis reflection first, then the ${second}-axis reflection.`;
           if (is([q[1], q[0]])) return 'You have the right numbers but swapped x and y. A reflection never swaps the coordinates.';
-          if (hard && (gx != null && RX.N7.typedMixed(q[0]) != null && near(gx, RX.N7.typedMixed(q[0]), 0.001))) return 'A mixed number typed with a space is read as a different number. Type a decimal or an improper fraction.';
+          if (hard && (gx != null && RX.N7.typedMixed(q[0]) != null && near(gx, RX.N7.typedMixed(q[0]), 0.001))) return 'A mixed number needs a space between the whole number and the fraction, like 2 3/4. You can also type a decimal or an improper fraction.';
           return hard ? 'Do one reflection at a time. Each one changes the sign of exactly one coordinate.' : `Keep ${axis} the same and change the sign of the other coordinate.`;
         },
       },
@@ -2683,7 +2683,7 @@
       return {
         type: 'error',
         skill: 'reflect',
-        lesson: '7-5',
+        lesson: '7-9',
         title: 'Find the two-step reflection mistake',
         prompt: `<p>${name} reflects ${hl(pair(p[0], p[1]))} across the <b>${axis}-axis</b>, then reflects the result across the <b>${second}-axis</b>. Here is the work.</p><p>What is the mistake?</p>`,
         work: `Step 1 (${axis}-axis): ${pair(p[0], p[1])} → ${pair(step1[0], step1[1])}<br>Step 2 (${second}-axis): ${pair(step1[0], step1[1])} → ${pair(wrongPt[0], wrongPt[1])}`,
@@ -2719,7 +2719,7 @@
     return {
       type: 'error',
       skill: 'reflect',
-      lesson: '7-5',
+      lesson: '7-9',
       title: 'Find the reflection mistake',
       prompt: `<p>${name} reflects the point ${hl(pair(p[0], p[1]))} across the <b>${axis}-axis</b> and writes this result.</p><p>What is the mistake?</p>`,
       work: `${pair(p[0], p[1])} → ${pair(wrongPt[0], wrongPt[1])}`,
@@ -2768,7 +2768,7 @@
     return {
       type: 'table',
       skill: 'reflect',
-      lesson: '7-5',
+      lesson: '7-9',
       title: hard ? `Mirror twins across the ${axis}-axis` : `Reflect three markers across the ${axis}-axis`,
       prompt: hard
         ? `<p>Markers A, B, and C each have a mirror twin across the <b>${axis}-axis</b>. For two markers the table gives the original, so write the twin. For marker ${labels[back]} the table gives the <b>twin</b>, so write the original.</p><p class="muted">Type decimals. Use a minus sign for negatives.</p>`

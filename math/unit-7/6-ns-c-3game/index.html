@@ -35,7 +35,7 @@
         height: 100%;
         margin: 0;
         padding: 0;
-        background: #0a0a2e;
+        background: #06101b;
         overflow: hidden;
         font-family: "Segoe UI", system-ui, sans-serif;
         touch-action: none;
@@ -68,7 +68,7 @@
 <link rel="stylesheet" href="/math/games/shared/legacy-adventure.css?v=20261007">
 <script src="/math/games/shared/cabinet-worlds.js?v=20261007"></script>
 <script src="/math/games/shared/cabinet-adventure.js?v=20261007"></script>
-<script>window.LegacyAdventureConfig = {"id":"u1-decimal-dash","title":"The Windward Trail","chapters":["Cloud Camp","Storm Crossing","Aurora Summit"],"brief":"Solve number-line challenges to navigate exact skyship distances.","scene":"sky","accent":"#b7a6ff","icons":["⛺","⛈️","🌌"],"story":["Your skyship waits at cloud camp. Earn supplies to fly the trail.","Cloud camp is behind you. Next, cross the storm.","The storm is behind you. Now climb to the aurora summit.","You reached the aurora summit. Every distance was exact."]};</script>
+<script>window.LegacyAdventureConfig = {"id":"u1-decimal-dash","title":"The Windward Trail","chapters":["Cloud Camp","Storm Crossing","Aurora Summit"],"brief":"Solve number-line challenges to navigate exact skyship distances.","scene":"sky","accent":"#76b6ff","icons":["⛺","⛈️","🌌"],"story":["Your skyship waits at cloud camp. Earn supplies to fly the trail.","Cloud camp is behind you. Next, cross the storm.","The storm is behind you. Now climb to the aurora summit.","You reached the aurora summit. Every distance was exact."]};</script>
 <script src="/math/games/shared/legacy-adventure.js?v=20261007"></script>
 </head>
   <body>
@@ -280,7 +280,7 @@
           g.clear();
 
           // Star (bonus)
-          g.fillStyle(0xc084fc);
+          g.fillStyle(0x55a2fb);
           g.fillRect(6, 0, 4, 4);
           g.fillRect(0, 4, 16, 4);
           g.fillRect(4, 8, 8, 4);
@@ -355,7 +355,7 @@
         }
 
         create() {
-          this.cameras.main.setBackgroundColor("#0a0a2e");
+          this.cameras.main.setBackgroundColor("#06101b");
 
           // Stars background
           for (let i = 0; i < 80; i++) {
@@ -382,7 +382,7 @@
               fontFamily: "Segoe UI, system-ui",
               fontStyle: "bold",
               color: "#38bdf8",
-              stroke: "#0a0a2e",
+              stroke: "#06101b",
               strokeThickness: 6,
             })
             .setOrigin(0.5);
@@ -393,7 +393,7 @@
               fontFamily: "Segoe UI, system-ui",
               fontStyle: "bold",
               color: "#fbbf24",
-              stroke: "#0a0a2e",
+              stroke: "#06101b",
               strokeThickness: 6,
             })
             .setOrigin(0.5);
@@ -440,7 +440,7 @@
           const colors = [
             { name: "Sky Runner", color: 0x38bdf8 },
             { name: "Gold Dash", color: 0xfbbf24 },
-            { name: "Violet Leap", color: 0xc084fc },
+            { name: "Teal Leap", color: 0x04b2a7 },
           ];
 
           this.selectedChar = 0;
@@ -551,7 +551,7 @@
 
         create() {
           if (audioCtx.state === "suspended") audioCtx.resume();
-          this.cameras.main.setBackgroundColor("#0a0a2e");
+          this.cameras.main.setBackgroundColor("#06101b");
 
           // Parallax stars
           this.bgStars = [];
@@ -799,7 +799,7 @@
           this.comboText = this.add
             .text(16, 30, "", {
               fontSize: "12px",
-              color: "#c084fc",
+              color: "#55a2fb",
             })
             .setScrollFactor(0)
             .setDepth(101);
@@ -1018,7 +1018,7 @@
           const ft = this.add
             .text(star.x, star.y - 20, "BONUS +500!", {
               fontSize: "16px",
-              color: "#c084fc",
+              color: "#55a2fb",
               fontStyle: "bold",
               stroke: "#000",
               strokeThickness: 3,
@@ -1525,7 +1525,7 @@
                 -20,
                 Phaser.Math.Between(3, 6),
                 Phaser.Math.RND.pick([
-                  0x38bdf8, 0xfbbf24, 0x4ade80, 0xc084fc, 0xf87171,
+                  0x38bdf8, 0xfbbf24, 0x4ade80, 0x04b2a7, 0xf87171,
                 ]),
               )
               .setScrollFactor(0)
@@ -1726,7 +1726,7 @@
         }
 
         create() {
-          this.cameras.main.setBackgroundColor("#0a0a2e");
+          this.cameras.main.setBackgroundColor("#06101b");
 
           try {
             window.EduPulse &&

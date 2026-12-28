@@ -356,7 +356,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "kind",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "caring and nice to other people",
     "kid_def": "caring and nice to other people",
     "cognate_es": "amable",
@@ -380,7 +380,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "different",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "not the same",
     "kid_def": "not the same",
     "cognate_es": "diferente",
@@ -576,7 +576,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "hundred",
-    "tier": 3,
+    "tier": 1,
     "student_friendly_def": "ten groups of ten, written as 100",
     "kid_def": "ten groups of ten, written as 100",
     "cognate_es": "centena",
@@ -924,7 +924,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "most",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "the greatest amount; more than all the others",
     "kid_def": "the greatest amount; more than all the others",
     "cognate_es": "más",
@@ -1104,7 +1104,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "sound",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "what your ears take in when something shakes",
     "kid_def": "what your ears take in when something shakes",
     "cognate_es": "sonido",
@@ -1112,7 +1112,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "light",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "what helps your eyes see things",
     "kid_def": "what helps your eyes see things",
     "cognate_es": "luz",
@@ -1904,7 +1904,7 @@ export const STUDIO_SUMMARIES = {
   "tier2_tier3_vocab": [
    {
     "term": "good",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "a thing you can touch and buy",
     "kid_def": "a thing you can touch and buy",
     "cognate_es": "bien / producto",
@@ -1960,7 +1960,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "need",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "something people must have to stay alive and healthy",
     "kid_def": "something people must have to stay alive and healthy",
     "cognate_es": "necesidad",
@@ -1968,7 +1968,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "want",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "something you would like but can live without",
     "kid_def": "something you would like but can live without",
     "cognate_es": "deseo",
@@ -2040,7 +2040,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "change",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "to become different",
     "kid_def": "to become different",
     "cognate_es": "cambiar",
@@ -2298,7 +2298,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "rights",
-    "tier": 3,
+    "tier": 2,
     "student_friendly_def": "things every person is free to do and have",
     "kid_def": "things every person is free to do and have",
     "cognate_es": "derechos",
@@ -2506,7 +2506,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "hundred",
-    "tier": 3,
+    "tier": 1,
     "student_friendly_def": "a group of 10 tens",
     "kid_def": "a group of 10 tens",
     "cognate_es": "centena",
@@ -2514,7 +2514,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "ten",
-    "tier": 3,
+    "tier": 1,
     "student_friendly_def": "a group of 10 ones",
     "kid_def": "a group of 10 ones",
     "cognate_es": "decena",
@@ -2924,7 +2924,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "AM",
-    "tier": 3,
+    "tier": 1,
     "student_friendly_def": "the hours from midnight until noon",
     "kid_def": "the hours from midnight until noon",
     "cognate_es": "a. m.",
@@ -3048,7 +3048,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "side",
-    "tier": 2,
+    "tier": 3,
     "student_friendly_def": "one straight edge of a flat shape",
     "kid_def": "one straight edge of a flat shape",
     "cognate_es": "lado",
@@ -3638,7 +3638,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "rights",
-    "tier": 3,
+    "tier": 2,
     "student_friendly_def": "freedoms that every person has and that others must respect",
     "kid_def": "freedoms that every person has and that others must respect",
     "cognate_es": "derechos",
@@ -3982,7 +3982,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "need",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "something you must have to live",
     "kid_def": "something you must have to live",
     "cognate_es": "necesidad",
@@ -3990,7 +3990,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "want",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "something you would like to have but can live without",
     "kid_def": "something you would like to have but can live without",
     "cognate_es": "deseo",
@@ -4796,7 +4796,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "side",
-    "tier": 2,
+    "tier": 3,
     "student_friendly_def": "one straight edge of a shape",
     "kid_def": "one straight edge of a shape",
     "cognate_es": "lado",
@@ -4902,7 +4902,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "whole",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "the full amount, with nothing left out",
     "kid_def": "the full amount, with nothing left out",
     "cognate_es": "entero",
@@ -6536,7 +6536,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "round",
-    "tier": 2,
+    "tier": 3,
     "student_friendly_def": "to change a number to a nearby number that is easier to use",
     "kid_def": "to change a number to a nearby number that is easier to use",
     "cognate_es": "redondear",
@@ -6772,7 +6772,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "whole",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "one complete thing, like a full pizza, with no parts missing",
     "kid_def": "one complete thing, like a full pizza, with no parts missing",
     "cognate_es": "entero",
@@ -8650,7 +8650,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "round",
-    "tier": 2,
+    "tier": 3,
     "student_friendly_def": "to change a number to a nearby number that is easier to use",
     "kid_def": "to change a number to a nearby number that is easier to use",
     "cognate_es": "redondear",
@@ -10434,7 +10434,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "cite",
-    "tier": 3,
+    "tier": 2,
     "student_friendly_def": "to name the exact place in a text where you found a fact or quote",
     "kid_def": "to name the exact place in a text where you found a fact or quote",
     "cognate_es": "citar",
@@ -10492,7 +10492,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "face",
-    "tier": 2,
+    "tier": 3,
     "student_friendly_def": "one flat side of a 3D shape",
     "kid_def": "one flat side of a 3D shape",
     "cognate_es": "cara",
@@ -16112,7 +16112,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "see",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "to know what is there with your eyes",
     "kid_def": "to know what is there with your eyes",
     "cognate_es": "ver",
@@ -16120,7 +16120,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "hear",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "to take in sounds with your ears",
     "kid_def": "to take in sounds with your ears",
     "cognate_es": "oír",
@@ -16370,7 +16370,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "different",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "not the same",
     "kid_def": "not the same",
     "cognate_es": "diferente",
@@ -16378,7 +16378,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "change",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "to become different over time",
     "kid_def": "to become different over time",
     "cognate_es": "cambiar",
@@ -16574,7 +16574,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "number",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "a word or sign that tells how many",
     "kid_def": "a word or sign that tells how many",
     "cognate_es": "número",
@@ -16630,7 +16630,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "last",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "the one at the very end",
     "kid_def": "the one at the very end",
     "cognate_es": "último",
@@ -16680,7 +16680,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "more",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "a bigger number of things",
     "kid_def": "a bigger number of things",
     "cognate_es": "más",
@@ -16696,7 +16696,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "same",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "just alike, not different",
     "kid_def": "just alike, not different",
     "cognate_es": "mismo / misma",
@@ -16736,7 +16736,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "most",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "the biggest number out of three or more groups",
     "kid_def": "the biggest number out of three or more groups",
     "cognate_es": "la mayor cantidad",
@@ -16826,7 +16826,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "part",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "one piece of a number or a group",
     "kid_def": "one piece of a number or a group",
     "cognate_es": "parte",
@@ -16834,7 +16834,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "whole",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "all of the parts put together",
     "kid_def": "all of the parts put together",
     "cognate_es": "el todo",
@@ -16908,7 +16908,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "left",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "still there after some go away",
     "kid_def": "still there after some go away",
     "cognate_es": "quedan",
@@ -16948,7 +16948,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "whole",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "all of the parts put together",
     "kid_def": "all of the parts put together",
     "cognate_es": "el todo",
@@ -16956,7 +16956,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "part",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "one piece of a number or a group",
     "kid_def": "one piece of a number or a group",
     "cognate_es": "parte",
@@ -16998,7 +16998,7 @@ export const STUDIO_SUMMARIES = {
   "tier2_tier3_vocab": [
    {
     "term": "ten",
-    "tier": 3,
+    "tier": 1,
     "student_friendly_def": "a full group of 10 single things",
     "kid_def": "a full group of 10 single things",
     "cognate_es": "diez",
@@ -17030,7 +17030,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "full",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "with no empty spaces left",
     "kid_def": "with no empty spaces left",
     "cognate_es": "lleno",
@@ -17128,7 +17128,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "side",
-    "tier": 2,
+    "tier": 3,
     "student_friendly_def": "a straight edge of a flat shape",
     "kid_def": "a straight edge of a flat shape",
     "cognate_es": "lado",
@@ -17388,7 +17388,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "stop",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "to quit moving",
     "kid_def": "to quit moving",
     "cognate_es": "parar",
@@ -17446,7 +17446,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "plant",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "a living thing that grows in the ground and does not move around",
     "kid_def": "a living thing that grows in the ground and does not move around",
     "cognate_es": "planta",
@@ -17462,7 +17462,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "need",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "something you must have to stay alive",
     "kid_def": "something you must have to stay alive",
     "cognate_es": "necesidad",
@@ -17470,7 +17470,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "water",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "the clear liquid in rain, rivers, and the Bay",
     "kid_def": "the clear liquid in rain, rivers, and the Bay",
     "cognate_es": "agua",
@@ -17494,7 +17494,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "grow",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "to get bigger over time",
     "kid_def": "to get bigger over time",
     "cognate_es": "crecer",
@@ -17690,7 +17690,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "community",
-    "tier": 3,
+    "tier": 2,
     "student_friendly_def": "a group of people who live or work in the same place",
     "kid_def": "a group of people who live or work in the same place",
     "cognate_es": "comunidad",
@@ -17766,7 +17766,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "land",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "the dry ground of Earth, not water",
     "kid_def": "the dry ground of Earth, not water",
     "cognate_es": "tierra",
@@ -17774,7 +17774,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "water",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "the wet stuff that fills oceans, rivers, and the Bay",
     "kid_def": "the wet stuff that fills oceans, rivers, and the Bay",
     "cognate_es": "agua",
@@ -17790,7 +17790,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "near",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "close to something, not far away",
     "kid_def": "close to something, not far away",
     "cognate_es": "cerca",
@@ -17798,7 +17798,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "far",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "a long way from something",
     "kid_def": "a long way from something",
     "cognate_es": "lejos",
@@ -17888,7 +17888,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "community",
-    "tier": 3,
+    "tier": 2,
     "student_friendly_def": "a group of people who live and work in the same place",
     "kid_def": "a group of people who live and work in the same place",
     "cognate_es": "comunidad",
@@ -17896,7 +17896,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "change",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "to become not the same as before",
     "kid_def": "to become not the same as before",
     "cognate_es": "cambiar",
@@ -17904,7 +17904,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "same",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "just like another one in every way",
     "kid_def": "just like another one in every way",
     "cognate_es": "igual",
@@ -17912,7 +17912,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "different",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "not like another one",
     "kid_def": "not like another one",
     "cognate_es": "diferente",
@@ -17954,7 +17954,7 @@ export const STUDIO_SUMMARIES = {
   "tier2_tier3_vocab": [
    {
     "term": "need",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "something people must have to live",
     "kid_def": "something people must have to live",
     "cognate_es": "necesidad",
@@ -17962,7 +17962,7 @@ export const STUDIO_SUMMARIES = {
    },
    {
     "term": "want",
-    "tier": 2,
+    "tier": 1,
     "student_friendly_def": "something nice to have that you can live without",
     "kid_def": "something nice to have that you can live without",
     "cognate_es": "deseo",

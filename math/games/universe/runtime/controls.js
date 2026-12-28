@@ -25,32 +25,30 @@ export function stepper(g, label, get, set, min, max, inc = 1) {
   );
 }
 
-/** A row of toggle chips; `isOn(option, index)` marks the pressed one. */
+/**
+ * A row of toggle chips; `isOn(option, index)` marks the pressed one. The buttons stay in
+ * place when one is picked, so the keyboard does not lose its spot.
+ */
 export function chips(options, isOn, pick) {
-  const row = el("div.chips");
-  const paint = () => {
-    row.textContent = "";
-    options.forEach((o, i) =>
-      row.append(
-        el(
-          "button",
-          {
-            type: "button",
-            "aria-pressed": String(isOn(o, i)),
-            on: {
-              click: () => {
-                pick(o, i);
-                paint();
-              },
-            },
+  const paint = () =>
+    buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(isOn(options[i], i))));
+  const buttons = options.map((o, i) =>
+    el(
+      "button",
+      {
+        type: "button",
+        on: {
+          click: () => {
+            pick(o, i);
+            paint();
           },
-          o.label,
-        ),
-      ),
-    );
-  };
+        },
+      },
+      o.label,
+    ),
+  );
   paint();
-  return row;
+  return el("div.chips", null, ...buttons);
 }
 
 /** A plain action button. */

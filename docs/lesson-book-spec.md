@@ -64,7 +64,7 @@ Three gates and a boss: `g1`, `g2`, `g3`, `boss`. Each gate:
 
 ```json
 { "id": "g1", "title": "Gate 1 · …", "badge": "Name — Skill", "prompt": "html",
-  "hints": ["Conceptual: …", "Procedural: …"],
+  "hints": ["Think: …", "Try: …"],
   "worked": { "steps": ["…", "…", "…"], "q": "parallel question", "a": "its answer" },
   "items": [ … ], "pass": "story line shown when solved" }
 ```

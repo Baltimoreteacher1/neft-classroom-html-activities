@@ -55,7 +55,9 @@ export function explainBlock(cfg, { supported = false } = {}) {
   const talk = cfg.launch?.practice?.talk;
   const d = talk
     ? {
-        prompt: talk.prompt.replace(/\{(\d+)\/(\d+)\}/g, "$1/$2"),
+        prompt: talk.prompt
+          .replace(/(\d)\{(\d+)\/(\d+)\}/g, "$1 $2/$3")
+          .replace(/\{(\d+)\/(\d+)\}/g, "$1/$2"),
         sentenceFrame: talk.frames.join("  ·  "),
       }
     : cfg.explore?.discourse;

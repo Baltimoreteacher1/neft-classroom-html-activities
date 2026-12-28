@@ -276,3 +276,10 @@
   background: #f2c15b;
   font-size: 1.0625rem;
 }
+
+/* lp-quality.css turns a lone link in a list into an inline-flex tap target on phones and touch screens. These links are
+   already large cards: keep their own layout, or the door names slide out of the card. */
+.fl-doors > li > a.fl-door:not(#lpq),
+.fl-place-grid > li > a.fl-place:not(#lpq) {
+  display: grid;
+}

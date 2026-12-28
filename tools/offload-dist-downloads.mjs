@@ -15,7 +15,14 @@ import { existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LESSONS_DIR } from "./lib/curriculum-source.mjs";
-import { isOffloadable, MANIFEST, planOffload, sha256 } from "./lib/r2-offload.mjs";
+import {
+  dropsMedia,
+  isLessonDownload,
+  isOffloadable,
+  MANIFEST,
+  planOffload,
+  sha256,
+} from "./lib/r2-offload.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
@@ -44,13 +51,18 @@ function main() {
   const lessons = join(DIST, basename(LESSONS_DIR));
   if (!existsSync(lessons))
     throw new Error("offload-dist-downloads: dist/lessons missing — run vite build first");
-  const files = walk(lessons)
+  // Lesson downloads always; the rest of the media only in the build that deploys (dropsMedia).
+  const wanted = dropsMedia() ? isOffloadable : isLessonDownload;
+  const files = walk(dropsMedia() ? DIST : lessons)
     .filter((p) => statSync(p).size > 0)
     .map((p) => {
       const rel = relative(DIST, p).split(sep).join("/");
-      return { rel, abs: p, hash: isOffloadable(rel) ? sha256(p) : "" };
+      return { rel, abs: p, hash: wanted(rel) ? sha256(p) : "" };
     });
-  const { drop, stale } = planOffload(files, uploaded);
+  const { drop, stale } = planOffload(
+    files.filter((f) => f.hash),
+    uploaded,
+  );
   if (stale.length) {
     console.warn(
       `offload-dist-downloads: ${stale.length} file(s) changed since upload — kept in dist (re-run upload): ${stale.slice(0, 3).join(", ")}${stale.length > 3 ? ", …" : ""}`,
@@ -61,7 +73,7 @@ function main() {
     return;
   }
   for (const rel of drop) rmSync(join(DIST, rel));
-  console.log(`offload-dist-downloads: ${drop.length} lesson download(s) now served from R2`);
+  console.log(`offload-dist-downloads: ${drop.length} file(s) now served from R2`);
 }
 
 main();

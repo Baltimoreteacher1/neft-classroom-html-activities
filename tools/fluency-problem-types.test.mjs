@@ -18,7 +18,9 @@ Object.defineProperty(globalThis, "localStorage", {
 Object.defineProperty(globalThis, "window", { configurable: true, value: globalThis });
 const lab = "../math/fluency-lab/";
 const { ALL_SKILLS, seededRandom, validateAnswer } = await import(`${lab}problem-bank.js`);
-const { generateVariant, variantsFor, TYPES, lastError } = await import(`${lab}problem-types-4.js`);
+const { generateVariant, itemKey, variantsFor, TYPES, lastError } = await import(
+  `${lab}problem-types-4.js`
+);
 const { stepLeaks } = await import(`${lab}step-leak.js`);
 const { checkEquivalent } = await import(`${lab}problem-types/equivalence.js`);
 
@@ -401,7 +403,7 @@ for (const skill of skills) {
           item = generateVariant(skill, mk(), { level, type });
           assert.ok(item, `no item (${lastError.message})`);
           items += 1;
-          seen.add(item.question);
+          seen.add(itemKey(item));
           audit(item, tag, mk);
         } catch (error) {
           fail(tag, error);
@@ -418,8 +420,8 @@ for (const skill of skills) {
         for (let i = 0; i < 6; i += 1) {
           const next = generateVariant(skill, rng, { level, type, avoid: run });
           if (!next) break;
-          assert.ok(!run.includes(next.question), "a repeated question inside a run");
-          run.push(next.question);
+          assert.ok(!run.includes(itemKey(next)), "a repeated question inside a run");
+          run.push(itemKey(next));
         }
         assert.ok(
           run.length >= Math.min(4, seen.size - 1),

@@ -53,6 +53,7 @@ import { STUDIO_SKIN_JS } from "./homework-studio-skin.mjs";
 import { renderVisualMathLab, SAME_VALUE_LAB_JS, VISUAL_LABS_JS } from "./homework-visual-labs.mjs";
 import { renderIconSprite } from "./lib/family-icons.mjs";
 import { vocabKey, withPlainDefinitions } from "./lib/family-plain-definitions.mjs";
+import { familyTable, familyTableHead, familyTableTag } from "./lib/family-table.mjs";
 import { WEB_PRINT_CSS } from "./lib/family-takehome-css.mjs";
 import { stampForUnit, WORKSPACE_JS, workspaceHtml } from "./lib/family-workspace.mjs";
 import { A11Y_CSS, a11yMarkup } from "./lib/homework-a11y.mjs";
@@ -115,6 +116,7 @@ import {
 import { sparkFiles, sparkTag } from "./lib/homework-spark.mjs";
 import { renderStudioButtons, STUDIO_JS } from "./lib/homework-studio.mjs";
 import { STUDIO_PLUS_JS } from "./lib/homework-studio-plus-js.mjs";
+import { tryFirstFiles, tryFirstHead, tryFirstTag } from "./lib/homework-try-first.mjs";
 import { renderPrintFooter, renderProblemAsk } from "./lib/homework-v3-learn.mjs";
 import { V3_LEARN_JS } from "./lib/homework-v3-learn-assets.mjs";
 import { v4Files, v4Tags } from "./lib/homework-v4.mjs";
@@ -142,6 +144,12 @@ const startersSpanish = existsSync(startersSpanishPath)
   ? JSON.parse(readFileSync(startersSpanishPath, "utf8"))
   : {};
 const tableEs = (en, authored) => authored || tableSpanish[String(en)] || "";
+/** What a table row already prints, in both languages: copying it into a blank is not an answer. */
+const rowGivens = (row) =>
+  row
+    .filter((cell) => !cell.isEditable)
+    .flatMap((cell) => [cell.val, tableEs(cell.val, cell.valEs)])
+    .filter(Boolean);
 function langOption(value, en, es = "") {
   return `<option value="${esc(value)}" data-text-en="${esc(en)}" data-text-es="${esc(es || en)}">${esc(en)}</option>`;
 }
@@ -823,6 +831,13 @@ function renderAnswerKey(it, pIdx, solvedVisualSvg = "") {
       </details>`;
 }
 
+/* The spoken name of a control, in both languages; setLanguageMode picks one.
+   Units 1 and 10 are held and keep the English-only label they had. */
+function spokenLabel(unit, en, es) {
+  const held = unit === 1 || unit === 10;
+  return `aria-label="${en}"` + (held ? "" : ` data-aria-en="${en}" data-aria-es="${es}"`);
+}
+
 function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
   const type = it.type;
   let problemSubtype = "";
@@ -1044,6 +1059,7 @@ function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
                                    class="custom-input table-input"
                                    name="q_${pIdx}_table_${rIdx}_${cIdx}"
                                    data-correct="${esc(cell.correctValue)}" data-self-review="${cell.selfReview ? "true" : "false"}" data-correct-es="${esc(tableEs(cell.correctValue, cell.valEs))}"
+                                   data-row-context="${esc(JSON.stringify({ accept: cell.accept?.length ? cell.accept : undefined, givens: rowGivens(row) }))}"
                                    aria-label="${esc(headers[cIdx])}, row ${rIdx + 1}: ${esc(row[0]?.val || "")} / ${esc(tableEs(headers[cIdx], headersEs[cIdx]))}, fila ${rIdx + 1}"
                                    placeholder="${cell.selfReview ? "Explain / Explica" : "Answer / Respuesta"}"
                                    ${actOn("input", "saveState updateProgress", [])}>
@@ -1193,14 +1209,14 @@ function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
     <section class="problem-section card" id="problem_${pIdx}"${opts.role ? ` data-role="${opts.role}"` : ""} data-problem-index="${pIdx}" data-set-id="${escAttr(opts.setId || "confidence")}" data-problem-type="${type}" data-topic="${esc(it.topic || it.skill || it.standard || topic)}"${problemSubtype ? ` data-problem-subtype="${problemSubtype}"` : ""}>
       <div class="problem-header-row">
         <div class="problem-number-badge"${opts.role ? ` data-role="${opts.role}"` : ""}><span class="lang-en">${esc(opts.badgeEn || "Quick Check")}</span><span class="lang-es" lang="es">${esc(opts.badgeEs || opts.badgeEn || "Quick Check")}</span>${opts.num === "" ? "" : ` ${opts.num || pIdx + 1}`}</div>
-        <button type="button" class="btn-listen-prob" ${act("hwSpeakProblem", pIdx)} title="Listen to question / Escuchar pregunta" aria-label="Listen to question">🔊 <span class="lang-en">Listen</span><span class="lang-es" lang="es">Escuchar</span></button>
+        <button type="button" class="btn-listen-prob" ${act("hwSpeakProblem", pIdx)} title="Listen to question / Escuchar pregunta" ${spokenLabel(opts.unit, "Listen to question", "Escuchar la pregunta")}>🔊 <span class="lang-en">Listen</span><span class="lang-es" lang="es">Escuchar</span></button>
         ${opts.role ? "" : typeChip}
       </div>
       <div class="problem-hint-row">${renderProblemHintButton(it, SVG_GRID, coachLadder)}</div>
       ${content}
       ${scaffold}
       <div class="problem-check-row">
-        <button type="button" class="btn btn-primary btn-check-one" ${act("checkProblem", pIdx)} aria-label="Check answer for problem ${pIdx + 1}">
+        <button type="button" class="btn btn-primary btn-check-one" ${act("checkProblem", pIdx)} ${spokenLabel(opts.unit, `Check answer for problem ${pIdx + 1}`, `Revisar la respuesta del problema ${pIdx + 1}`)}>
           ✓ Check This Problem / Revisar
         </button>
         <div class="problem-check-result" id="problem_result_${pIdx}" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -1465,6 +1481,7 @@ function generateHtml(lessonId, config, vocabDataUrl = "", vocabPanelUrl = "") {
       coreSelected.length,
       basicHtml,
       Boolean(mystery),
+      unitNum !== 1 && unitNum !== 10,
     ),
     renderImprove(lessonId),
     renderDoneTab(config, lessonId),
@@ -1540,7 +1557,7 @@ ${WEB_PRINT_CSS}
   <meta property="og:url" content="https://eduwonderlab.com/lessons/${esc(lessonId)}/homework.html">
   <meta property="og:image" content="https://eduwonderlab.com/assets/og-curriculum.png">
   <!-- enthead-injected:end -->
-${labHold()}
+${labHold()}${tryFirstHead(lessonId)}${familyTableHead(lessonId)}
 </head>
 <body${familyStyle === "standard" ? "" : ` data-family-style="${familyStyle}"`}>
 ${renderIconSprite()}
@@ -1618,7 +1635,7 @@ ${renderIconSprite()}
 <div class="container" role="main">
 
   ${welcomeHtml}
-
+${familyTable(lessonId)}
   ${tabsHtml}
   ${refrigeratorSheetHtml}
   ${printSocraticFooterHtml}
@@ -2733,7 +2750,7 @@ function loadState() {
       const streakBanner = document.getElementById("hw_streak_banner");
       const streakCount = document.getElementById("hw_streak_count");
       const streakCountEs = document.getElementById("hw_streak_count_es");
-      if (streakBanner && streakCount && currentStreak >= 2) {
+      if (streakBanner && streakCount && currentStreak >= 2 && typeof hwUnitHeld === "function" && hwUnitHeld()) {
         streakCount.textContent = currentStreak;
         if (streakCountEs) streakCountEs.textContent = currentStreak;
         streakBanner.hidden = false;
@@ -3666,6 +3683,7 @@ function checkProblem(idx, options) {
 
     } else if (type === "fill-table") {
       const inputs = section.querySelectorAll(".table-input");
+      let unconfirmed = 0;
 
       inputs.forEach(input => {
         input.parentElement.querySelector(".table-sample")?.remove();
@@ -3681,20 +3699,34 @@ function checkProblem(idx, options) {
 
         const correctVal = input.dataset.correct;
         const studentVal = input.value;
+        const row = JSON.parse(input.dataset.rowContext || "{}");
+        const review = input.dataset.selfReview === "true";
+        // A self-review cell with listed forms gets no mark for other wording: the example is there
+        // to compare, and the problem is then neither right nor wrong.
 
         if (studentVal.trim() === "") {
           isProblemCorrect = false;
           input.classList.add("is-incorrect");
           feedbackBadge.classList.add("error-cross");
-        } else if (input.dataset.selfReview === "true" || NTAnswerMatch.isRight(studentVal, correctVal) || (input.dataset.correctEs && NTAnswerMatch.isRight(studentVal, input.dataset.correctEs))) {
+        } else if ((review && !row.accept) || NTAnswerMatch.isRight(studentVal, [correctVal, input.dataset.correctEs], row)) {
           input.classList.add("is-correct");
           feedbackBadge.classList.add("success-check");
-        } else {
+        } else if (!review) {
           isProblemCorrect = false;
           input.classList.add("is-incorrect");
           feedbackBadge.classList.add("error-cross");
+        } else {
+          unconfirmed++;
         }
       });
+
+      if (isProblemCorrect && unconfirmed) {
+        reviewOnly = true;
+        feedbackMessage = pickLangText(
+          "Saved. What you wrote is not marked right or wrong here. Compare it with the example beside the box.",
+          "Guardado. Lo que escribiste no se marca como correcto ni incorrecto. Compáralo con el ejemplo junto a la casilla."
+        );
+      }
 
     } else if (type === "error-analysis") {
       const select = section.querySelector(".error-step-select");
@@ -3855,6 +3887,7 @@ function checkProblem(idx, options) {
   if (reviewOnly) {
     section.classList.add("reviewed");
     setProblemCheckResult(idx, true, feedbackMessage, "is-reviewed");
+    if (typeof hwNoteSolved === "function") hwNoteSolved(section);
     if (!silent) updateScoreSummary();
     return { correct: false, done: true, message: feedbackMessage };
   }
@@ -3866,13 +3899,14 @@ function checkProblem(idx, options) {
     section.classList.add("incorrect");
     currentStreak = 0;
   }
+  if (typeof hwNoteSolved === "function") hwNoteSolved(section);
 
   // Update live streak banner
   const streakBanner = document.getElementById("hw_streak_banner");
   const streakCount = document.getElementById("hw_streak_count");
   const streakCountEs = document.getElementById("hw_streak_count_es");
   if (streakBanner && streakCount) {
-    if (currentStreak >= 2) {
+    if (currentStreak >= 2 && typeof hwUnitHeld === "function" && hwUnitHeld()) {
       streakCount.textContent = currentStreak;
       if (streakCountEs) streakCountEs.textContent = currentStreak;
       streakBanner.hidden = false;
@@ -4569,8 +4603,8 @@ if (document.readyState === "loading") {
 <script type="module" src="/assets/homework-lesson-models.js"></script>
 <script type="module" src="/curriculum/family-connections/shared/family-shell.js"></script>
 ${v4Tags({ id: lessonId, unit: unitNum, title, titleEs: V4_TITLES_ES[lessonId] || title, vocabUrl: vocabDataUrl })}${popTag(unitNum)}${sparkTag(unitNum)}
-${labTag()}
-<!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+${labTag()}${tryFirstTag(lessonId)}
+${familyTableTag(lessonId)}<!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
   <!-- nsr-injected:end -->
     <!-- canvas-bridge-injected:begin (Canvas grade bridge — tools/inject-canvas-bridge.js) -->
@@ -4670,6 +4704,15 @@ function stripAuthorComments(html) {
   );
 }
 
+/**
+ * The language switch keeps the served aria-label as the English name, so a second copy in data-aria-en is only bytes
+ * in that same first view. Units 1 and 10 are held and keep their markup.
+ */
+function stripRepeatedNames(html, lessonId) {
+  if (/^(1|10)-/.test(lessonId)) return html;
+  return html.replace(/(\saria-label="([^"]*)") data-aria-en="\2"/g, "$1");
+}
+
 function main() {
   const lessons = lessonConfigs().filter(({ id }) => !ONLY || ONLY.includes(id));
   if (ONLY && lessons.length !== ONLY.length) {
@@ -4703,8 +4746,11 @@ function main() {
       sharedFiles[asset] = panelMarkup;
       vocabPanelUrl = `/assets/homework/${asset}`;
     }
-    const homeworkHtml = stripAuthorComments(
-      a11yMarkup(localizeBilingualLabels(generateHtml(id, config, vocabDataUrl, vocabPanelUrl))),
+    const homeworkHtml = stripRepeatedNames(
+      stripAuthorComments(
+        a11yMarkup(localizeBilingualLabels(generateHtml(id, config, vocabDataUrl, vocabPanelUrl))),
+      ),
+      id,
     );
     const lessonPath = join(lessonsDir, id, "homework.html");
     const split = externalizeSharedCode(
@@ -4719,6 +4765,7 @@ function main() {
       popFiles(),
       sparkFiles(),
       labFiles(),
+      tryFirstFiles(id),
     );
     const normalizedHtml = split.html;
     // --check: report drift, write nothing. This page does NOT run in

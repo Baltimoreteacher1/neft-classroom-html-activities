@@ -222,9 +222,9 @@ export default {
       payload: {
         items: [
           { sentences: ["The firefighter is a helper.", "She saves people."], connector: "because", model: "The firefighter is a helper because she saves people." },
-          { sentences: ["The class votes.", "Every child gets a say."], connector: "so", model: "The class votes so every child gets a say." },
-          { sentences: ["Neighbors work together.", "They clean the park."], connector: "and", model: "Neighbors work together and they clean the park." },
-          { sentences: ["The mayor is a leader.", "The principal is a leader."], connector: "and", model: "The mayor is a leader and the principal is a leader." },
+          { sentences: ["The class votes.", "Every child gets a say."], connector: "so", model: "The class votes, so every child gets a say." },
+          { sentences: ["Neighbors work together.", "They clean the park."], connector: "and", model: "Neighbors work together, and they clean the park." },
+          { sentences: ["The mayor is a leader.", "The principal is a leader."], connector: "and", model: "The mayor is a leader, and the principal is a leader." },
         ],
       },
     },

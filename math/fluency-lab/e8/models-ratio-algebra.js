@@ -581,6 +581,10 @@ const pack = (o) => ({
   D: o.D.toString(),
 });
 const solutionOf = (p) => R(p.d - p.b, p.a - (p.c ?? 0));
+// Unit tiles are drawn one per unit, so only a whole number this small can be tiles. Any other constant is one
+// labelled block: a capped pile of tiles would show a different number.
+const UNIT_TILE_MAX = 10;
+const drawsAsTiles = (v) => v.isInteger() && v.abs().lte(UNIT_TILE_MAX);
 registerModel({
   id: "balanceScale",
   title: bi("Balance scale for equations", "Balanza para ecuaciones"),
@@ -688,7 +692,8 @@ registerModel({
     const pan = (a, b, cx) => {
       let inner = "";
       const xs = Math.min(8, Math.round(Math.abs(a.toNumber())));
-      const us = Math.min(10, Math.round(Math.abs(b.toNumber())));
+      const us = drawsAsTiles(b) ? Math.abs(b.toNumber()) : 0;
+      const unitFill = b.sign() < 0 ? "#f6c9bd" : AMBER;
       for (let i = 0; i < xs; i += 1)
         inner +=
           rect(
@@ -710,8 +715,23 @@ registerModel({
           126 + Math.floor(i / 5) * 18,
           16,
           16,
-          `class="tile u" fill="${b.sign() < 0 ? "#f6c9bd" : AMBER}" stroke="${INK}" stroke-width="1.5" rx="3"`,
+          `class="tile u" fill="${unitFill}" stroke="${INK}" stroke-width="1.5" rx="3"`,
         );
+      if (!drawsAsTiles(b))
+        inner +=
+          rect(
+            cx - 60,
+            126,
+            96,
+            22,
+            `class="block u" data-value="${b}" fill="${unitFill}" stroke="${INK}" stroke-width="1.5" rx="4"`,
+          ) +
+          text(
+            cx - 12,
+            142,
+            konst(b),
+            `text-anchor="middle" font-size="14" font-weight="800" fill="${INK}"`,
+          );
       return inner;
     };
     let inner = `<path d="M30 70H390" stroke="${INK}" stroke-width="5"/><path d="M210 70V176M180 176H240" stroke="${INK}" stroke-width="5"/>${rect(30, 150, 150, 8, `fill="${INK}"`)}${rect(240, 150, 150, 8, `fill="${INK}"`)}`;
@@ -794,6 +814,15 @@ registerModel({
       Math.min(8, Math.round(Math.abs(q.A.toNumber()))) +
       Math.min(8, Math.round(Math.abs(q.C.toNumber())));
     if (xTiles !== expected) problems.push("x tiles drawn do not match the coefficients");
+    const constants = [q.B, q.D];
+    const unitTiles = (html.match(/class="tile u"/g) || []).length;
+    const blocks = [...html.matchAll(/class="block u" data-value="([^"]+)"/g)].map((m) => m[1]);
+    const tilesDue = constants
+      .filter(drawsAsTiles)
+      .reduce((sum, v) => sum + Math.abs(v.toNumber()), 0);
+    const blocksDue = constants.filter((v) => !drawsAsTiles(v)).map(String);
+    if (unitTiles !== tilesDue || blocks.join() !== blocksDue.join())
+      problems.push("unit tiles drawn do not match the constants");
     return problems;
   },
   generate(rng, g) {

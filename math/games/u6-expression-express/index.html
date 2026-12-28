@@ -303,9 +303,9 @@
         },
         theme: () => ({
           accent: "#1FA6A2",
-          accentN: 0xb06fd4,
-          tileN: 0x3a2a58,
-          botN: 0x221636,
+          accentN: 0x558dcc,
+          tileN: 0x223448,
+          botN: 0x121d2b,
         }),
         bgGradient() {},
         popIn() {},
@@ -593,7 +593,7 @@
         g.fillCircle(4, 4, 4);
         g.generateTexture("dot", 8, 8);
         g.clear();
-        g.fillStyle(0xb06fd4);
+        g.fillStyle(0x558dcc);
         g.fillCircle(5, 5, 5);
         g.generateTexture("spark", 10, 10);
         g.destroy();
@@ -608,7 +608,7 @@
       TitleScene.prototype.constructor = TitleScene;
       TitleScene.prototype.create = function () {
         const cx = W / 2;
-        this.add.rectangle(cx, H / 2, W, H, 0x221636);
+        this.add.rectangle(cx, H / 2, W, H, 0x121d2b);
         this.add
           .text(cx, 110, "EXPRESSION", {
             fontFamily: "Impact, sans-serif",
@@ -667,7 +667,7 @@
             .setOrigin(0.5);
 
         const btn = this.add
-          .rectangle(cx, 420, 240, 58, 0x7a3fb0)
+          .rectangle(cx, 420, 240, 58, 0x335f90)
           .setInteractive({ useHandCursor: true });
         const btnT = this.add
           .text(cx, 420, "ALL ABOARD ▶", {
@@ -692,8 +692,8 @@
           SFX.place();
           this.scene.start("Level");
         };
-        btn.on("pointerover", () => btn.setFillStyle(0x9050c8));
-        btn.on("pointerout", () => btn.setFillStyle(0x7a3fb0));
+        btn.on("pointerover", () => btn.setFillStyle(0x3871b1));
+        btn.on("pointerout", () => btn.setFillStyle(0x335f90));
         btn.on("pointerdown", start);
         this.input.keyboard.on("keydown-SPACE", start);
         this.input.keyboard.on("keydown-ENTER", start);
@@ -713,7 +713,7 @@
       };
       LevelScene.prototype.create = function () {
         const cx = W / 2;
-        this.add.rectangle(cx, H / 2, W, H, 0x221636);
+        this.add.rectangle(cx, H / 2, W, H, 0x121d2b);
         this.add
           .text(cx, 70, "CHOOSE YOUR LEVEL", {
             fontFamily: "Impact, sans-serif",
@@ -748,8 +748,8 @@
         ];
         defs.forEach((d, i) => {
           const card = this.add
-            .rectangle(cx, d.y, 520, 128, 0x2e1f46)
-            .setStrokeStyle(3, 0x7a3fb0)
+            .rectangle(cx, d.y, 520, 128, 0x192838)
+            .setStrokeStyle(3, 0x335f90)
             .setInteractive({ useHandCursor: true });
           const tt = this.add
             .text(cx - 230, d.y - 38, d.title, {
@@ -810,7 +810,7 @@
           this.scene.start(eeVocabSeen ? "Game" : "Vocab");
         };
         const autoBtn = this.add
-          .rectangle(cx, 502, 300, 44, 0x2e1f46)
+          .rectangle(cx, 502, 300, 44, 0x192838)
           .setStrokeStyle(2, 0xffd24a)
           .setInteractive({ useHandCursor: true });
         this.add
@@ -821,8 +821,8 @@
             color: "#ffd24a",
           })
           .setOrigin(0.5);
-        autoBtn.on("pointerover", () => autoBtn.setFillStyle(0x3c2a5e));
-        autoBtn.on("pointerout", () => autoBtn.setFillStyle(0x2e1f46));
+        autoBtn.on("pointerover", () => autoBtn.setFillStyle(0x22354c));
+        autoBtn.on("pointerout", () => autoBtn.setFillStyle(0x192838));
         autoBtn.on("pointerdown", pickAuto);
         this.input.keyboard.on("keydown-A", pickAuto);
 
@@ -847,8 +847,8 @@
       LevelScene.prototype.refresh = function () {
         this.cards.forEach((c, i) => {
           const on = i === this.sel;
-          c.setStrokeStyle(on ? 4 : 3, on ? 0xffd24a : 0x7a3fb0);
-          c.setFillStyle(on ? 0x3c2a5e : 0x2e1f46);
+          c.setStrokeStyle(on ? 4 : 3, on ? 0xffd24a : 0x335f90);
+          c.setFillStyle(on ? 0x22354c : 0x192838);
         });
       };
       LevelScene.prototype.choose = function (i) {
@@ -872,7 +872,7 @@
       };
       VocabScene.prototype.create = function () {
         const cx = W / 2;
-        this.add.rectangle(cx, H / 2, W, H, 0x221636);
+        this.add.rectangle(cx, H / 2, W, H, 0x121d2b);
         this.add
           .text(cx, 60, "WORDS TO KNOW FIRST", {
             fontFamily: "Impact, sans-serif",
@@ -883,7 +883,7 @@
           })
           .setOrigin(0.5);
 
-        this.add.rectangle(cx, 318, 560, 340, 0x2e1f46).setStrokeStyle(3, 0x7a3fb0);
+        this.add.rectangle(cx, 318, 560, 340, 0x192838).setStrokeStyle(3, 0x335f90);
 
         this.stepText = this.add
           .text(cx, 168, "", {
@@ -913,7 +913,7 @@
           .setOrigin(0.5);
 
         const nextBtn = this.add
-          .rectangle(cx + 90, 500, 220, 52, 0x7a3fb0)
+          .rectangle(cx + 90, 500, 220, 52, 0x335f90)
           .setInteractive({ useHandCursor: true });
         this.nextT = this.add
           .text(cx + 90, 500, "", {
@@ -923,12 +923,12 @@
             color: "#ffffff",
           })
           .setOrigin(0.5);
-        nextBtn.on("pointerover", () => nextBtn.setFillStyle(0x9050c8));
-        nextBtn.on("pointerout", () => nextBtn.setFillStyle(0x7a3fb0));
+        nextBtn.on("pointerover", () => nextBtn.setFillStyle(0x3871b1));
+        nextBtn.on("pointerout", () => nextBtn.setFillStyle(0x335f90));
         nextBtn.on("pointerdown", () => this.advance());
 
         const backBtn = this.add
-          .rectangle(cx - 120, 500, 130, 52, 0x42305f)
+          .rectangle(cx - 120, 500, 130, 52, 0x283b4f)
           .setInteractive({ useHandCursor: true });
         this.backBtn = backBtn;
         this.backT = this.add
@@ -939,8 +939,8 @@
             color: "#F7F4EC",
           })
           .setOrigin(0.5);
-        backBtn.on("pointerover", () => backBtn.setFillStyle(0x54407a));
-        backBtn.on("pointerout", () => backBtn.setFillStyle(0x42305f));
+        backBtn.on("pointerover", () => backBtn.setFillStyle(0x364c66));
+        backBtn.on("pointerout", () => backBtn.setFillStyle(0x283b4f));
         backBtn.on("pointerdown", () => this.goBack());
 
         this.input.keyboard.on("keydown-SPACE", () => this.advance());
@@ -1017,7 +1017,7 @@
       };
 
       GameScene.prototype.create = function () {
-        this.add.rectangle(W / 2, H / 2, W, H, 0x221636);
+        this.add.rectangle(W / 2, H / 2, W, H, 0x121d2b);
 
         const hudStyle = {
           fontFamily: "Segoe UI, sans-serif",
@@ -1293,8 +1293,8 @@
         p.slots.forEach((sdef, i) => {
           const w = sWidths[i];
           const rect = this.add
-            .rectangle(sXs[i], SLOT_Y, w, TILE_H, 0x1c1330)
-            .setStrokeStyle(2, 0x6a4f8c);
+            .rectangle(sXs[i], SLOT_Y, w, TILE_H, 0x0e1925)
+            .setStrokeStyle(2, 0x455d7a);
           rect.isFilled = true;
           const focus = this.add
             .rectangle(sXs[i], SLOT_Y, w + 10, TILE_H + 10)
@@ -1322,8 +1322,8 @@
 
       GameScene.prototype.makeTile = function (def, id, x, y) {
         const w = def.kind === "op" ? OP_W : NUM_W;
-        const fill = def.kind === "op" ? 0x4a2c6e : def.kind === "var" ? 0x6b3fa0 : 0x3a2a58;
-        const stroke = def.kind === "op" ? 0xe0c8ff : 0xb06fd4;
+        const fill = def.kind === "op" ? 0x243d59 : def.kind === "var" ? 0x335881 : 0x223448;
+        const stroke = def.kind === "op" ? 0xb1d5ff : 0x558dcc;
         const rect = this.add.rectangle(0, 0, w, TILE_H, fill).setStrokeStyle(3, stroke);
         const txt = this.add
           .text(0, 0, def.label, {
@@ -1603,7 +1603,7 @@
           }
           this.score += gained;
           this.slots.forEach((s) => s.rect.setStrokeStyle(3, 0x36a35b));
-          JUICE.burst(this, W / 2, SLOT_Y, [0x34d399, 0xb06fd4, 0xffffff], 18);
+          JUICE.burst(this, W / 2, SLOT_Y, [0x34d399, 0x558dcc, 0xffffff], 18);
           JUICE.floatText(this, W / 2, SLOT_Y - 40, "+" + gained, "#34d399", 38);
           JUICE.award(gained, "u6-expression-express");
           if (this.streak >= 2) JUICE.confetti(this, 1);
@@ -1661,7 +1661,7 @@
           .setAlpha(1);
         srSay(head + dir + tip);
         this.time.delayedCall(this.reduceMotion ? 300 : 600, () => {
-          this.slots.forEach((s) => s.rect.setStrokeStyle(2, 0x6a4f8c));
+          this.slots.forEach((s) => s.rect.setStrokeStyle(2, 0x455d7a));
           this.locked = false;
           this.refreshReadout();
         });
@@ -1760,7 +1760,7 @@
         const d = this.data2;
         const cx = W / 2;
         const T = (size, color, extra) => ({ fontFamily: "Segoe UI, sans-serif", fontSize: size + "px", color, ...(extra || {}) });
-        this.add.rectangle(cx, H / 2, W, H, 0x221636);
+        this.add.rectangle(cx, H / 2, W, H, 0x121d2b);
         // Endless runs have no finite target; grade against the standard goal
         // of 10 so stars and the adaptive win-signal stay meaningful.
         const endless = !!d.endless;
@@ -1856,7 +1856,7 @@
         } catch (e) {}
         srSay("Round complete. Score " + d.score + ", " + stars + " stars. " + lines.join(" "));
 
-        const btn = this.add.rectangle(cx, 430, 240, 54, 0x7a3fb0).setInteractive({ useHandCursor: true });
+        const btn = this.add.rectangle(cx, 430, 240, 54, 0x335f90).setInteractive({ useHandCursor: true });
         this.add.text(cx, 430, "PLAY AGAIN 🔁", T(20, "#ffffff", { fontStyle: "bold" })).setOrigin(0.5);
         // PLAY AGAIN always starts a fresh finite run at the same level, so
         // clear endless (module flags persist across scene restarts).
@@ -1864,8 +1864,8 @@
           eeEndless = false;
           this.scene.start("Game");
         };
-        btn.on("pointerover", () => btn.setFillStyle(0x9050c8));
-        btn.on("pointerout", () => btn.setFillStyle(0x7a3fb0));
+        btn.on("pointerover", () => btn.setFillStyle(0x3871b1));
+        btn.on("pointerout", () => btn.setFillStyle(0x335f90));
         btn.on("pointerdown", again);
         this.input.keyboard.on("keydown-SPACE", again);
         this.input.keyboard.on("keydown-ENTER", again);
@@ -1886,12 +1886,12 @@
         keepBtn.on("pointerout", () => keepBtn.setFillStyle(0x2563a8));
         keepBtn.on("pointerdown", keepPlaying);
         const change = this.add
-          .rectangle(cx + 130, 496, 240, 50, 0x42305f)
-          .setStrokeStyle(2, 0xb06fd4)
+          .rectangle(cx + 130, 496, 240, 50, 0x283b4f)
+          .setStrokeStyle(2, 0x558dcc)
           .setInteractive({ useHandCursor: true });
         this.add.text(cx + 130, 496, "Change level", T(18, "#ffffff", { fontStyle: "bold" })).setOrigin(0.5);
-        change.on("pointerover", () => change.setFillStyle(0x54407a));
-        change.on("pointerout", () => change.setFillStyle(0x42305f));
+        change.on("pointerover", () => change.setFillStyle(0x364c66));
+        change.on("pointerout", () => change.setFillStyle(0x283b4f));
         change.on("pointerdown", () => this.scene.start("Level"));
         this.add.text(cx, 556, "Enter = Play again · Every round has new numbers.", T(15, "#F7F4EC")).setOrigin(0.5);
       };

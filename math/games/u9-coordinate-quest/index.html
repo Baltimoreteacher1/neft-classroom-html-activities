@@ -1596,8 +1596,7 @@
           const sameX = p.givens.find((c) => c.x === p.tx);
           const sameY = p.givens.find((c) => c.y === p.ty);
           if (sameX) dashV(sameX.x, R.ymin, R.ymax);
-          if (sameY) dashH(sameY.y, R.xmin, R.xmax);
-          return "Follow the two gold lines: one goes straight up and down through a corner, one goes straight across through another. The missing corner is where they cross.";
+          return "The missing corner is on the gold line. Now find the corner that should be straight across from it.";
         }
         if (p.kind === "distance") {
           const A = p.given;
@@ -1612,10 +1611,10 @@
           const P = p.given;
           if (p.tx === P.x) {
             dashV(P.x, R.ymin, R.ymax);
-            return "Stay on the gold line (x = " + fmt(P.x) + "). P is " + Math.abs(P.y) + " units " + (P.y > 0 ? "above" : "below") + " the x-axis, so its image is " + Math.abs(P.y) + " units " + (P.y > 0 ? "below" : "above") + " it.";
+            return "Stay on the gold line (x = " + fmt(P.x) + "). Count how far P is from the x-axis, then count the same distance on the other side.";
           }
           dashH(P.y, R.xmin, R.xmax);
-          return "Stay on the gold line (y = " + fmt(P.y) + "). P is " + Math.abs(P.x) + " units " + (P.x > 0 ? "right of" : "left of") + " the y-axis, so its image is " + Math.abs(P.x) + " units " + (P.x > 0 ? "left of" : "right of") + " it.";
+          return "Stay on the gold line (y = " + fmt(P.y) + "). Count how far P is from the y-axis, then count the same distance on the other side.";
         }
         // Plain plot: mark x on the x-axis and draw the path up/down from it.
         g.fillStyle(C.gold, 1).fillCircle(this.sx(p.tx), this.sy(0), 7);
@@ -1627,29 +1626,13 @@
       GameScene.prototype.updateCoach = function () {
         if (this.chosenLevel !== 1 || !this.problem || this.phase !== "plot" || this.nextMode) return;
         const p = this.problem;
-        let t;
-        if (this.mx !== p.tx)
-          t =
-            "Step 1: move " +
-            (this.mx < p.tx ? "RIGHT" : "LEFT") +
-            " along the x-axis to x = " +
-            p.tx +
-            "  (now x = " +
-            this.mx +
-            ")";
-        else if (this.my !== p.ty)
-          t =
-            "Step 2: x = " +
-            p.tx +
-            " ✓  Now move " +
-            (this.my < p.ty ? "UP" : "DOWN") +
-            " to y = " +
-            p.ty +
-            "  (now y = " +
-            this.my +
-            ")";
-        else t = "Step 3: you are at (" + p.tx + ", " + p.ty + ") ✓  Press LOCK IN.";
-        this.hintText.setText(t).setColor(this.mx === p.tx && this.my === p.ty ? C.goodS : "#ffe08a");
+        // The coach names the method and where the marker is. It never says
+        // whether the point is right: that is what LOCK IN is for.
+        const t =
+          this.mx === 0 && this.my === 0
+            ? "Step 1: move left or right for x, the FIRST number. Then up or down for y."
+            : "Your marker is at (" + this.mx + ", " + this.my + "). Check x, then y, and press LOCK IN.";
+        this.hintText.setText(t).setColor("#ffe08a");
       };
 
       // NEXT ROUND mode: the Lock In button becomes Next so the way forward is

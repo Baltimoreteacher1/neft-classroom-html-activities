@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent Academy Lesson 6-11 — Mission Planner | Interactive Graphic Novel | Fraction Division Problem Solving</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-11 (Agent Academy): deciding whether a problem asks how many groups fit or how much is in one group, writing a fraction division equation, solving it, and checking that the answer is reasonable. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-11 (Agent Academy): How to tell what a problem asks: how many groups, or how much in one group. How to write a division equation, solve it and check it. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#1d3557 0%,#0f1b2d 55%,#080f1a 100%)}
 .balloon .who{color:#9A6B00}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#14213D}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,22 +381,22 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Pathfinder — Groups or One Group"
+    "label": "Pathfinder: Groups or One Group"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Equation Writer — Total ÷ Divisor"
+    "label": "Equation Writer: Total ÷ Divisor"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Checker — Inverse Operations"
+    "label": "Checker: Inverse Operations"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Mission Planner — Boss Gate"
+    "label": "Mission Planner: Boss Gate"
   }
 ];
 
@@ -405,16 +405,16 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · Choose the Tunnel",
     "icon": "#sig-pow",
-    "prompt": "For each problem, choose the tunnel: is it asking \u003cb>how many groups\u003c/b> or \u003cb>how much in one group\u003c/b>?",
+    "prompt": "Read each problem. Choose a tunnel. Does it ask \u003cb>how many groups\u003c/b> or \u003cb>how much in one group\u003c/b>?",
     "hints": [
-      "Conceptual: look at what the problem tells you. A known size for each group means you count groups. A known number of groups, or a part of one group, means you find one group's amount.",
-      "Procedural: underline the total. Then circle the other number. Is it the size of one group, or how many groups (or what part of a group)?"
+      "Think: What does the problem tell you? Is it the size of each group, or the number of groups?",
+      "Try: Underline the total. Circle the other number. Does it tell you the size of a group or how many groups?"
     ],
     "worked": {
       "steps": [
-        "Practice A: ⅝ liter of juice poured into ⅛-liter cups. We know each cup's size, so we find HOW MANY GROUPS: ⅝ ÷ ⅛ = 5 cups.",
-        "Practice B: 2 agents share ⅖ liter. We know there are 2 groups, so we find HOW MUCH IN ONE GROUP: ⅖ ÷ 2 = ⅕ liter.",
-        "Same operation, different question. Read first, then pick."
+        "Practice A: We pour ⅝ liter of juice into ⅛-liter cups. We know each cup's size. We find HOW MANY GROUPS. ⅝ ÷ ⅛ = 5 cups.",
+        "Practice B: 2 agents share ⅖ liter. We know there are 2 groups. We find HOW MUCH IN ONE GROUP. ⅖ ÷ 2 = ⅕ liter.",
+        "Both use division, but they ask different questions. Read first. Then pick."
       ],
       "q": "Two agents share ⅔ meter of tape. Which question is it?",
       "a": "How much in one group"
@@ -425,30 +425,30 @@ const GATE_SPECS = [
         "q": "Farah has \u003cb>¾ liter\u003c/b> of water. Each cup holds \u003cb>⅛ liter\u003c/b>. How many cups can she fill?",
         "options": [
           {
-            "t": "How many groups (cyan tunnel)",
+            "t": "How many groups (blue tunnel)",
             "ok": true
           },
           {
             "t": "How much in one group (yellow tunnel)",
-            "fb": "Wrong tunnel. You already know one cup's size, ⅛ liter. You are counting how many cups fit."
+            "fb": "Bats! You already know the size of one cup. You want to count the cups."
           },
           {
             "t": "How much in all: multiply",
-            "fb": "Dead end. The total, ¾ liter, is already given. Multiplying would make a new total."
+            "fb": "Dead end! You already know the total. It is ¾ liter. We need to split it."
           }
         ]
       },
       {
         "type": "choice",
-        "q": "\u003cb>⅔ kg\u003c/b> of rations fills \u003cb>½\u003c/b> of a pack. How much fills a \u003cb>whole\u003c/b> pack?",
+        "q": "\u003cb>⅔ kg\u003c/b> of food fills \u003cb>½\u003c/b> of a pack. How much food fills a \u003cb>whole\u003c/b> pack?",
         "options": [
           {
-            "t": "How many groups (cyan tunnel)",
-            "fb": "Wrong tunnel. You are not counting packs. You know what PART of one pack the ⅔ kg fills."
+            "t": "How many groups (blue tunnel)",
+            "fb": "Bats! You are not counting packs. You want to know how much is in one whole pack."
           },
           {
             "t": "How much in all: multiply",
-            "fb": "Dead end. Multiplying ⅔ × ½ gives a smaller amount, but a whole pack holds more than half a pack."
+            "fb": "Dead end! ⅔ × ½ gives a smaller amount. But a whole pack holds more than half a pack."
           },
           {
             "t": "How much in one group (yellow tunnel)",
@@ -462,34 +462,34 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "How much in all: multiply",
-            "fb": "Dead end. ¾ × 3 would be more rope than the team has. Sharing makes each part smaller."
+            "fb": "Dead end! ¾ × 3 is more rope than we have. Sharing makes each part smaller."
           },
           {
             "t": "How much in one group (yellow tunnel)",
             "ok": true
           },
           {
-            "t": "How many groups (cyan tunnel)",
-            "fb": "Wrong tunnel. You already know there are 3 groups: the agents. You want one agent's share."
+            "t": "How many groups (blue tunnel)",
+            "fb": "Bats! You already know there are 3 agents. You want one agent's share."
           }
         ]
       }
     ],
-    "pass": "Cyan, yellow, yellow. Three right tunnels. Teo took the left one anyway and came back with a bat on his head."
+    "pass": "Blue, yellow, yellow. Three right tunnels and zero bats! Chip opens his eyes. The squad finds a door in the rock."
   },
   {
     "id": "g2",
     "title": "Gate 2 · Write the Equation",
     "icon": "#sig-tile",
-    "prompt": "Write the division equation for each problem. The \u003cb>total\u003c/b> is the dividend and goes first.",
+    "prompt": "Write a division equation for each problem. The \u003cb>total\u003c/b> is the \u003cb>dividend\u003c/b>. It goes first. The number we divide by is the \u003cb>divisor\u003c/b>.",
     "hints": [
-      "Conceptual: the total is what gets split. It comes first. The number you divide by is the size of a group, the number of groups, or the part of a group.",
-      "Procedural: write total ÷ divisor = unknown. Then solve by multiplying by the reciprocal of the divisor."
+      "Think: Which number is the total? That is the amount we split. It goes first.",
+      "Try: Write total ÷ divisor = answer. To solve, multiply by the reciprocal of the divisor."
     ],
     "worked": {
       "steps": [
-        "Practice: ⅘ meter of wire is cut into ⅕-meter pieces. How many pieces, p?",
-        "The total ⅘ is the dividend. The piece size ⅕ is the divisor: ⅘ ÷ ⅕ = p.",
+        "Practice: We cut ⅘ meter of wire into ⅕-meter pieces. How many pieces, p?",
+        "The total is ⅘, so it goes first. Each piece is ⅕. We write ⅘ ÷ ⅕ = p.",
         "4 fifths ÷ 1 fifth = 4, so p = 4."
       ],
       "q": "⅔ liter fills ½ of a bottle. Write the equation for a whole bottle, b.",
@@ -498,11 +498,11 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "A \u003cb>¾ km\u003c/b> trail is split into sections that are each \u003cb>⅜ km\u003c/b> long. Which equation finds the number of sections, s?",
+        "q": "A trail is \u003cb>¾ km\u003c/b> long. We split it into parts that are each \u003cb>⅜ km\u003c/b>. Which equation finds the number of parts, s?",
         "options": [
           {
             "t": "⅜ ÷ ¾ = s",
-            "fb": "The order is flipped. The trail, ¾ km, is the total, so it goes first."
+            "fb": "The order is flipped. The trail is the total. So ¾ goes first."
           },
           {
             "t": "¾ ÷ ⅜ = s",
@@ -510,31 +510,31 @@ const GATE_SPECS = [
           },
           {
             "t": "¾ × ⅜ = s",
-            "fb": "Multiplying finds a part OF the trail. You want how many ⅜-km sections fit."
+            "fb": "Multiplying finds a part OF the trail. We want to know how many ⅜-km parts fit."
           },
           {
-            "t": "¾ − ⅜ = b",
-            "fb": "Subtracting finds one leftover distance, not a count of sections."
+            "t": "¾ − ⅜ = s",
+            "fb": "Subtracting finds what is left after one part. It does not count the parts."
           }
         ]
       },
       {
         "type": "number",
-        "label": "¾ ÷ ⅜ = s. b =",
-        "aria": "number of sections on the trail",
-        "answer": "2",
-        "calc": "(3/4) / (3/8)",
+        "label": "A second trail: ⅔ ÷ ⅙ = w. w =",
+        "aria": "number of parts of the second trail",
+        "answer": "4",
+        "calc": "(2/3) / (1/6)",
         "fb": [
           {
-            "eq": "9/32",
-            "msg": "That's ¾ × ⅜. Multiply by the reciprocal instead: ¾ × 8/3."
+            "eq": "1/9",
+            "msg": "That's ⅔ × ⅙. Multiply by the reciprocal of ⅙ instead."
           },
           {
-            "eq": "1/2",
-            "msg": "That's ⅜ ÷ ¾, the order flipped. How many ⅜s fit in ¾?"
+            "eq": "1/4",
+            "msg": "That's ⅙ ÷ ⅔. The order is flipped. How many ⅙s fit in ⅔?"
           }
         ],
-        "fbDefault": "Write ¾ as eighths: 6/8. How many 3/8s fit in 6/8?"
+        "fbDefault": "Write ⅔ in sixths: 4/6. How many 1/6s fit in 4/6?"
       },
       {
         "type": "choice",
@@ -542,15 +542,15 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "⅗ × ⅓ = t",
-            "fb": "That's a third OF the fuel. A full tank holds MORE than ⅗ liter, not less."
+            "fb": "That finds a third OF the fuel. A full tank holds MORE than ⅗ liter, not less."
           },
           {
             "t": "⅓ ÷ ⅗ = t",
-            "fb": "The order is flipped. The fuel, ⅗ liter, is the total you have, so it goes first."
+            "fb": "The order is flipped. The fuel is the amount we have. So ⅗ goes first."
           },
           {
             "t": "⅗ + ⅓ = t",
-            "fb": "Adding mixes liters with a part of the tank. Divide the fuel by the part it fills."
+            "fb": "You can't add liters to a part of a tank. Divide the fuel by the part it fills."
           },
           {
             "t": "⅗ ÷ ⅓ = t",
@@ -559,22 +559,22 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "Two sections, and the tank equation is ⅗ ÷ ⅓ = t. The map lights the next tunnel."
+    "pass": "Four parts! And the tank equation is ⅗ ÷ ⅓ = t. The cave door opens. Now Ozzie needs to solve it."
   },
   {
     "id": "g3",
     "title": "Gate 3 · Does It Make Sense?",
     "icon": "#sig-graph",
-    "prompt": "Solve Ozzie's tank problem, \u003cb>⅗ ÷ ⅓ = t\u003c/b>. Then check the answer and judge Teo's.",
+    "prompt": "Solve \u003cb>⅗ ÷ ⅓ = t\u003c/b>. Check your answer. Then decide if Teo's answer makes sense.",
     "hints": [
-      "Conceptual: multiplication and division are inverse operations. If ⅗ ÷ ⅓ = t, then t × ⅓ must equal ⅗.",
-      "Procedural: multiply ⅗ by the reciprocal of ⅓, which is 3. Then multiply your answer by ⅓ and see if you get ⅗."
+      "Think: Multiplying undoes dividing. They are \u003cb>inverse operations\u003c/b>. How can you use that to check your answer?",
+      "Try: Multiply ⅗ by the reciprocal of ⅓. To check, undo the division. Use your answer and the divisor."
     ],
     "worked": {
       "steps": [
         "Practice: ⅔ liter fills ½ of a bottle. ⅔ ÷ ½ = ⅔ × 2 = 4/3 = 1 ⅓ liters.",
         "Check: 1 ⅓ × ½ = 4/3 × 1/2 = 4/6 = ⅔. It matches.",
-        "Reasonable? ⅔ fills only half, so the whole bottle must hold more than ⅔. 1 ⅓ is more. Yes."
+        "Is it reasonable? ⅔ liter fills only half. So a whole bottle holds more. 1 ⅓ is more than ⅔. Yes!"
       ],
       "q": "Does 6 × ⅙ = 1 prove that 1 ÷ ⅙ = 6?",
       "a": "Yes"
@@ -589,38 +589,38 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "1/5",
-            "msg": "That's ⅗ × ⅓. A full tank must hold MORE than the ⅗ liter that fills just a third."
+            "msg": "That's ⅗ × ⅓. But ⅗ liter fills only a third of the tank. A full tank holds MORE."
           },
           {
             "eq": "5/9",
-            "msg": "That's ⅓ ÷ ⅗, the order flipped. The fuel, ⅗, is divided."
+            "msg": "That's ⅓ ÷ ⅗. The order is flipped. ⅗ goes first."
           },
           {
             "eq": "3/5",
-            "msg": "⅗ fills only one third. The whole tank is three thirds."
+            "msg": "⅗ liter fills only one third. The whole tank has three thirds."
           }
         ],
-        "fbDefault": "Multiply ⅗ by 3, the reciprocal of ⅓. Write the answer as a mixed number."
+        "fbDefault": "The reciprocal of ⅓ is 3. Multiply ⅗ by 3. Write a mixed number."
       },
       {
         "type": "choice",
-        "q": "Which multiplication \u003cb>checks\u003c/b> t = 1 ⅘?",
+        "q": "Which multiplication \u003cb>checks\u003c/b> ⅖ ÷ ¼ = 1 ⅗?",
         "options": [
           {
-            "t": "1 ⅘ × ⅓ = ⅗",
+            "t": "1 ⅗ × ¼ = ⅖",
             "ok": true
           },
           {
-            "t": "⅗ × ⅓ = ⅕",
-            "fb": "That does not use your answer at all. Multiply the answer by the divisor."
+            "t": "⅖ × ¼ = 1/10",
+            "fb": "That does not use the answer. Multiply the answer by the divisor."
           },
           {
-            "t": "1 ⅘ × ⅗ = ⅓",
-            "fb": "Multiply by the divisor, ⅓, not by the total. And 1 ⅘ × ⅗ is 27/25, not ⅓."
+            "t": "1 ⅗ × ⅖ = ¼",
+            "fb": "Multiply by the divisor, ¼. Do not multiply by the total. 1 ⅗ × ⅖ is 16/25, not ¼."
           },
           {
-            "t": "1 ⅘ + ⅓ = ⅗",
-            "fb": "Adding never undoes division. The inverse of dividing is multiplying."
+            "t": "1 ⅗ + ¼ = ⅖",
+            "fb": "Adding does not undo dividing. Which operation does?"
           }
         ]
       },
@@ -630,11 +630,11 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Yes. Small numbers make a small answer.",
-            "fb": "Size is not the test. Ask how many ¼s fit in ½. Two of them do."
+            "fb": "Small numbers can make a big answer. How many ¼s fit in ½? Try it with coins."
           },
           {
             "t": "Yes. ⅛ × ¼ = ½.",
-            "fb": "⅛ × ¼ = 1/32, not ½. His answer fails the check."
+            "fb": "⅛ × ¼ = 1/32, not ½. His answer does not check."
           },
           {
             "t": "No. Two ¼s fit in ½, so the answer is 2.",
@@ -643,20 +643,20 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "1 ⅘ liters, and 1 ⅘ × ⅓ = ⅗. Teo's ⅛ was really ½ × ¼. He calls that one \"a decoy.\""
+    "pass": "1 ⅘ liters, and 1 ⅘ × ⅓ = ⅗. It checks! The scooter starts. Around the corner, somebody is yelling for help. It's Vale!"
   },
   {
     "id": "boss",
-    "title": "Boss Gate · The Rope Bridge",
+    "title": "Boss Gate · The Broken Bridge",
     "icon": "#sig-table",
-    "prompt": "Last fork. Choose the tunnel, solve, and earn the bridge code.",
+    "prompt": "Choose the right tunnel question for the chalk. Solve it. Then find how many rope ties we can cut.",
     "hints": [
-      "Conceptual: for each problem, decide first: do you know the size of a group, or the number of groups?",
-      "Procedural: write total ÷ divisor. Multiply by the reciprocal. Check by multiplying the answer by the divisor."
+      "Think: Read each problem. Do you know the size of a group? Or do you know the number of groups?",
+      "Try: Write total ÷ divisor. Multiply by the reciprocal of the divisor. Then multiply back to check."
     ],
     "worked": {
       "steps": [
-        "Practice: 4 agents share ⅔ kg of chalk. We know the number of groups, so we find how much in one group.",
+        "Practice: 4 agents share ⅔ kg of nuts. We know the number of groups. So we find how much in one group.",
         "⅔ ÷ 4 = ⅔ × ¼ = 2/12 = ⅙ kg each.",
         "Check: 4 × ⅙ = 4/6 = ⅔. It matches."
       ],
@@ -666,11 +666,11 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "\u003cb>3 agents\u003c/b> share \u003cb>⅞ kg\u003c/b> of climbing chalk equally. Which tunnel?",
+        "q": "\u003cb>3 agents\u003c/b> share \u003cb>⅞ kg\u003c/b> of climbing chalk equally. Which question is it?",
         "options": [
           {
-            "t": "How many groups (cyan tunnel)",
-            "fb": "Wrong tunnel. You already know there are 3 groups. You want one agent's share."
+            "t": "How many groups (blue tunnel)",
+            "fb": "You already know there are 3 agents. You want one agent's share."
           },
           {
             "t": "How much in one group (yellow tunnel)",
@@ -678,56 +678,56 @@ const GATE_SPECS = [
           },
           {
             "t": "How much in all: multiply",
-            "fb": "Dead end. ⅞ × 3 is more chalk than the bag holds. Sharing makes each part smaller."
+            "fb": "Dead end! ⅞ × 3 is more chalk than we have. Sharing makes each part smaller."
           }
         ]
       },
       {
         "type": "number",
-        "label": "⅞ ÷ 3 = kg for each agent:",
-        "aria": "kilograms of chalk for each agent",
+        "label": "⅞ ÷ 3 = ___ kg",
+        "aria": "seven eighths divided by three",
         "answer": "7/24",
         "calc": "(7/8) / 3",
         "fb": [
           {
             "eq": "21/8",
-            "msg": "That's ⅞ × 3, more than the whole bag. Sharing makes each part smaller than ⅞."
+            "msg": "That's ⅞ × 3. It is more than the whole bag! Sharing makes each part smaller."
           },
           {
             "eq": "24/7",
-            "msg": "That's 3 ÷ ⅞, the order flipped. The chalk is what gets shared."
+            "msg": "That's 3 ÷ ⅞. The order is flipped. We are sharing the chalk, so ⅞ goes first."
           },
           {
             "eq": "7/8",
             "msg": "⅞ kg is the whole bag. One agent gets only a third of it."
           }
         ],
-        "fbDefault": "Multiply ⅞ by ⅓, the reciprocal of 3."
+        "fbDefault": "The reciprocal of 3 is ⅓. Multiply ⅞ by ⅓."
       },
       {
         "type": "number",
-        "label": "Bridge code · 2 m of rope cut into ⅖-m ties. Ties:",
+        "label": "Fix the bridge · Cut 2 m of rope into ⅖-m ties. Ties:",
         "aria": "number of two fifths meter rope ties",
         "answer": "5",
         "calc": "2 / (2/5)",
         "fb": [
           {
             "eq": "4/5",
-            "msg": "That's 2 × ⅖. You know each tie's size, so count how many ties fit."
+            "msg": "That's 2 × ⅖. You know the size of each tie. Count how many ties fit."
           },
           {
             "eq": "1",
-            "msg": "1 is 2 ÷ 2. It ignores the fifths. Multiply 2 by 5/2."
+            "msg": "1 is 2 ÷ 2. You used only the top of ⅖. Use the 5 too."
           },
           {
             "eq": "10",
-            "msg": "10 is 2 ÷ ⅕. Each tie is TWO fifths, so half as many fit."
+            "msg": "10 is 2 ÷ ⅕. Each tie is TWO fifths. So put the 10 fifths in groups of 2."
           }
         ],
-        "fbDefault": "Multiply 2 by the reciprocal of ⅖, which is 5/2."
+        "fbDefault": "The reciprocal of ⅖ is 5/2. Multiply 2 by 5/2."
       }
     ],
-    "pass": "7/24 kg each, and the bridge code is 5. The bridge locks into place. Vale's squad is still in the bat tunnel."
+    "pass": "7/24 kg of chalk each, and 5 rope ties. The bridge holds! Everyone walks across, even Vale. There is daylight ahead!"
   }
 ];
 
@@ -843,7 +843,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/agent-academy-l6-11 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/agent-academy-l6-11-mission-planner.webp?v=7598f54ca8","w":3047,"h":1252,"f":{"cover":[0,0,544,762,"Farah stands with a flashlight where a cavern path splits into a cyan tunnel and a yellow tunnel, with Ivy and Teo behind her and Chip the gecko on her shoulder.",[]],"p1-map":[2177,0,870,490,"Ivy, Ozzie, Farah and Teo lean over a glowing map table where lines of light split into branching paths while Chip the gecko stands on the table.",[]],"p1-teo":[544,0,490,653,"Teo grins and points confidently off to one side in a dim rocky tunnel lit cyan, with a small flashlight clipped to his jacket.",[]],"p2-fork":[0,762,870,490,"Farah and Ivy stand at a fork in a cavern path, looking at a cyan-lit tunnel on the left and a yellow-lit tunnel on the right, while Chip the gecko sits on a rock between them.",[]],"p3-canteen":[1034,0,653,653,"Farah kneels on a rocky cave floor pouring water from a canteen into a row of small identical metal cups while Chip the gecko drinks from one.",[]],"p4-tank":[1687,0,490,653,"Ozzie kneels beside a small hover-scooter in a cave and pours fuel from a can into its open tank while Chip the gecko sits on the handlebar.",[]],"p5-vale":[870,762,870,490,"Rival cadet Vale stands smugly at the end of a rope bridge over a cave chasm with a coil of rope and a chalk bag at her feet while Ivy and Farah face her.",[]],"p6-win":[1740,762,870,490,"Teo, Ivy, Ozzie and Farah cheer with raised arms as they step out of a cave into bright daylight while Chip the gecko rides on Ozzie's head.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/agent-academy-l6-11-mission-planner.webp?v=7598f54ca8","w":3047,"h":1252,"f":{"cover":[0,0,544,762,"Farah stands with a flashlight where a cavern path splits into a cyan tunnel and a yellow tunnel, with Ivy and Teo behind her and Chip the gecko on her shoulder.",[]],"p1-map":[2177,0,870,490,"Ivy, Ozzie, Farah and Teo lean over a glowing map table where lines of light split into branching paths while Chip the gecko stands on the table.",[[27,33,11,22],[40,28,12,24],[56,30,11,23],[70,31,11,24],[57,73,6,7]]],"p1-teo":[544,0,490,653,"Teo grins and points confidently off to one side in a dim rocky tunnel lit cyan, with a small flashlight clipped to his jacket.",[[50,42,28,26]]],"p2-fork":[0,762,870,490,"Farah and Ivy stand at a fork in a cavern path, looking at a cyan-lit tunnel on the left and a yellow-lit tunnel on the right, while Chip the gecko sits on a rock between them.",[[40,42,6,11],[53,42,6,12],[48,79,4,7]]],"p3-canteen":[1034,0,653,653,"Farah kneels on a rocky cave floor pouring water from a canteen into a row of small identical metal cups while Chip the gecko drinks from one.",[[31,16,28,29],[69,75,10,6]]],"p4-tank":[1687,0,490,653,"Ozzie kneels beside a small hover-scooter in a cave and pours fuel from a can into its open tank while Chip the gecko sits on the handlebar.",[[25,20,34,27],[61,38,12,8]]],"p5-vale":[870,762,870,490,"Rival cadet Vale stands smugly at the end of a rope bridge over a cave chasm with a coil of rope and a chalk bag at her feet while Ivy and Farah face her.",[[13,21,13,26],[63,33,11,25],[78,32,12,26]]],"p6-win":[1740,762,870,490,"Teo, Ivy, Ozzie and Farah cheer with raised arms as they step out of a cave into bright daylight while Chip the gecko rides on Ozzie's head.",[[11,36,14,29],[30,44,14,27],[51,40,16,31],[73,45,14,26],[56,23,7,10]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -860,11 +860,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">MISSION <em>PLANNER</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-11 — solving fraction division word problems. The mission map splits at every turn. One tunnel is for problems that ask HOW MANY GROUPS fit. The other is for problems that ask HOW MUCH is in ONE group. Pick the right tunnel at three gates and a boss to reach the exit.</div></div>
+  <div class="caption" style="display:inline-block">It's Cave Day! Get through the cave, and you become a real agent. Take a wrong tunnel, and you walk back past the bats and start over.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-map")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>Every fork asks one thing: <b>how many groups</b>, or <b>how much in one group</b>?</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Pick wrong and you take the scenic route. The scenic route has bats.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>At each stop, we read a problem. It asks <b>how many groups</b>, or <b>how much in one group</b>.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Each question has its own tunnel. The wrong tunnel has bats. I look like bat food.</div>
       </div>
   </div>`
   },
@@ -873,12 +873,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Left, right, who cares? Division is division. That's classified.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Just pick one! Division is division. How do I know? That's classified. It means top secret!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-fork")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>It matters. First find what you KNOW: the size of each group, or the number of groups.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>Teo ran in and met forty bats! We have to start over. This time, we READ first.</div>
       </div>
-    <div class="caption">If you know the size of each group, you are finding <b>how many groups</b>. If you know how many groups (or what part of one group you have), you are finding <b>how much in one group</b>.</div>
+    <div class="caption">Do you know the size of each group? Find <b>how many groups</b>.<br> Do you know the number of groups? Find <b>how much in one group</b>.</div>
   </div>`
   },
   {
@@ -887,9 +887,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-fork")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>Cyan tunnel: how many groups. Yellow tunnel: how much in one group.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Read the problem. Then pick. In that order, Teo.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">IVY</span>Blue tunnel: how many groups. Yellow tunnel: how much in one group.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Read. Then pick. In that order, please. The bats know my name now.</div>
       </div>
+    <div class="caption">Sometimes you know only a PART of one group, like half a pack. Then you find how much is in one whole group.</div>
   </div>`
   },
   {
@@ -898,11 +899,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-canteen")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>The total is the dividend. It goes first. The other number is the divisor.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>I start with the <b>total</b>. That's all the water. It goes first. Then I divide.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-tank")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>⅗ liter only fills ⅓ of my tank. The whole tank is the mystery.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>⅗ liter of fuel fills only ⅓ of my tank. How much does a full tank hold?</div>
       </div>
+    <div class="caption">No bats! Next, the cave door wants an <b>equation</b>. That's a math sentence with an equal sign.</div>
   </div>`
   },
   {
@@ -911,22 +913,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-tank")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>Solve it. Then multiply back to check. Then ask: is it reasonable?</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>I need to know how much fuel to pour. If I get it wrong, I push this scooter home.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>½ ÷ ¼ = ⅛. Small numbers, small answer. Classified.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>I'll help! ½ ÷ ¼ = ⅛. Small numbers make a small answer. Easy!</div>
       </div>
+    <div class="caption">Is Teo right? Check his answer, and ask if it is <b>reasonable</b>. That means it makes sense.</div>
   </div>`
   },
   {
-    "ch": "Boss Gate · The Rope Bridge",
+    "ch": "Boss Gate · The Broken Bridge",
     "gate": "boss",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-vale")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">VALE</span>Last fork. My squad picked a tunnel in one second. Without reading.</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">FARAH</span>That explains the bats in your hair.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">VALE</span>I ran ahead of my squad. Now I'm stuck! The bridge is broken. I have rope, but how do I cut it?</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">FARAH</span>You didn't read the problem, did you? Give us the rope. We'll all cross together.</div>
       </div>
+    <div class="caption">Vale was winning, but she can't cross alone. Share the climbing chalk. Then cut rope ties to fix the bridge.</div>
   </div>`
   },
   {
@@ -934,24 +938,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>Right tunnel every time. Zero bats. I am almost disappointed.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">CHIP</span>We made it! We're real agents! Vale went back for her squad. They were with the bats.</div>
       <div class="sfx" style="top:6px;left:6px">WHOOO!</div>
       </div>
-    <div class="caption">Ask what you know. Know the size of each group? Find how many groups. Know the number of groups, or what part of a group you have? Find how much is in one group. Write total ÷ divisor, solve, and check by multiplying.</div>
+    <div class="caption">Know the size of a group? Find <b>how many groups</b>. Know how many groups, or a part of one? Find <b>how much in one group</b>.</div>
   </div>`
   },
   {
     "ch": "End Matter · Chip's Field Notes",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">CHIP'S <em>FIELD NOTES</em></h2>
-  <div class="journal"><h4>Lesson 6-11 — what the mission map taught us</h4>
-    <div class="jrow"><b>How many groups.</b><span>You know the size of each group. ¾ liter ÷ ⅛ liter per cup counts the cups.</span></div>
-    <div class="jrow"><b>How much in one group.</b><span>You know the number of groups, or the part of a group. ⅞ kg ÷ 3 agents = 7/24 kg each. ⅗ L ÷ ⅓ of a tank = 1 ⅘ L in a full tank.</span></div>
-    <div class="jrow"><b>Write the equation.</b><span>Total ÷ divisor = unknown. The total goes first: ¾ ÷ ⅜ = s, so s = 2.</span></div>
+  <div class="journal"><h4>Lesson 6-11: what the mission map taught us</h4>
+    <div class="jrow"><b>How many groups.</b><span>You know the size of each group. ¾ liter ÷ ⅛ liter for each cup tells how many cups.</span></div>
+    <div class="jrow"><b>How much in one group.</b><span>You know the number of groups, or a part of one. ⅞ kg ÷ 3 agents = 7/24 kg each. ⅗ L ÷ ⅓ of a tank = 1 ⅘ L.</span></div>
+    <div class="jrow"><b>Write the equation.</b><span>Total ÷ divisor = answer. The total goes first. ¾ ÷ ⅜ = s, so s = 2.</span></div>
     <div class="jrow"><b>Check it.</b><span>Multiplying undoes dividing: 1 ⅘ × ⅓ = ⅗. Then ask if the answer is reasonable.</span></div>
-    <div class="jrow"><b>Teo's trap.</b><span>Picking a tunnel without reading. ½ ÷ ¼ asks how many ¼s fit in ½. The answer is 2, not ⅛.</span></div>
+    <div class="jrow"><b>Teo's mistake.</b><span>He picked before he read. ½ ÷ ¼ asks how many ¼s fit in ½. The answer is 2, not ⅛.</span></div>
   </div>
-  <div class="caption">"Read the problem, then pick the tunnel. Or pick first and meet the bats." — Chip</div>`
+  <div class="caption">"Read first. Then pick. The bats are very nice, but there are so many." — Chip</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -981,19 +985,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Farah has ¾ liter of water. Each cup holds ⅛ liter. How many cups can she fill? → How many groups (cyan tunnel) (traps: How much in one group (yellow tunnel) — Wrong tunnel. You already know one cup's size, ⅛ liter. You are counting how many cups fit.; How much in all: multiply — Dead end. The total, ¾ liter, is already given. Multiplying would make a new total.) | ⅔ kg of rations fills ½ of a pack. How much fills a whole pack? → How much in one group (yellow tunnel) (traps: How many groups (cyan tunnel) — Wrong tunnel. You are not counting packs. You know what PART of one pack the ⅔ kg fills.; How much in all: multiply — Dead end. Multiplying ⅔ × ½ gives a smaller amount, but a whole pack holds more than half a pack.) | 3 agents share ¾ meter of rope equally. How much does each agent get? → How much in one group (yellow tunnel) (traps: How much in all: multiply — Dead end. ¾ × 3 would be more rope than the team has. Sharing makes each part smaller.; How many groups (cyan tunnel) — Wrong tunnel. You already know there are 3 groups: the agents. You want one agent's share.)"
+      "Farah has ¾ liter of water. Each cup holds ⅛ liter. How many cups can she fill? → How many groups (blue tunnel) (traps: How much in one group (yellow tunnel) — Bats! You already know the size of one cup. You want to count the cups.; How much in all: multiply — Dead end! You already know the total. It is ¾ liter. We need to split it.) | ⅔ kg of food fills ½ of a pack. How much food fills a whole pack? → How much in one group (yellow tunnel) (traps: How many groups (blue tunnel) — Bats! You are not counting packs. You want to know how much is in one whole pack.; How much in all: multiply — Dead end! ⅔ × ½ gives a smaller amount. But a whole pack holds more than half a pack.) | 3 agents share ¾ meter of rope equally. How much does each agent get? → How much in one group (yellow tunnel) (traps: How much in all: multiply — Dead end! ¾ × 3 is more rope than we have. Sharing makes each part smaller.; How many groups (blue tunnel) — Bats! You already know there are 3 agents. You want one agent's share.)"
     ],
     [
       "Gate 2",
-      "A ¾ km trail is split into sections that are each ⅜ km long. Which equation finds the number of sections, s? → ¾ ÷ ⅜ = s (traps: ⅜ ÷ ¾ = s — The order is flipped. The trail, ¾ km, is the total, so it goes first.; ¾ × ⅜ = s — Multiplying finds a part OF the trail. You want how many ⅜-km sections fit.; ¾ − ⅜ = b — Subtracting finds one leftover distance, not a count of sections.) | ¾ ÷ ⅜ = s. b = 2 (traps: 9/32 — That's ¾ × ⅜. Multiply by the reciprocal instead: ¾ × 8/3.; 1/2 — That's ⅜ ÷ ¾, the order flipped. How many ⅜s fit in ¾?) | ⅗ liter of fuel fills ⅓ of Ozzie's tank. Which equation finds a full tank, t? → ⅗ ÷ ⅓ = t (traps: ⅗ × ⅓ = t — That's a third OF the fuel. A full tank holds MORE than ⅗ liter, not less.; ⅓ ÷ ⅗ = t — The order is flipped. The fuel, ⅗ liter, is the total you have, so it goes first.; ⅗ + ⅓ = t — Adding mixes liters with a part of the tank. Divide the fuel by the part it fills.)"
+      "A trail is ¾ km long. We split it into parts that are each ⅜ km. Which equation finds the number of parts, s? → ¾ ÷ ⅜ = s (traps: ⅜ ÷ ¾ = s — The order is flipped. The trail is the total. So ¾ goes first.; ¾ × ⅜ = s — Multiplying finds a part OF the trail. We want to know how many ⅜-km parts fit.; ¾ − ⅜ = s — Subtracting finds what is left after one part. It does not count the parts.) | A second trail: ⅔ ÷ ⅙ = w. w = 4 (traps: 1/9 — That's ⅔ × ⅙. Multiply by the reciprocal of ⅙ instead.; 1/4 — That's ⅙ ÷ ⅔. The order is flipped. How many ⅙s fit in ⅔?) | ⅗ liter of fuel fills ⅓ of Ozzie's tank. Which equation finds a full tank, t? → ⅗ ÷ ⅓ = t (traps: ⅗ × ⅓ = t — That finds a third OF the fuel. A full tank holds MORE than ⅗ liter, not less.; ⅓ ÷ ⅗ = t — The order is flipped. The fuel is the amount we have. So ⅗ goes first.; ⅗ + ⅓ = t — You can't add liters to a part of a tank. Divide the fuel by the part it fills.)"
     ],
     [
       "Gate 3",
-      "⅗ ÷ ⅓ = t. t = 1 4/5 (traps: 1/5 — That's ⅗ × ⅓. A full tank must hold MORE than the ⅗ liter that fills just a third.; 5/9 — That's ⅓ ÷ ⅗, the order flipped. The fuel, ⅗, is divided.; 3/5 — ⅗ fills only one third. The whole tank is three thirds.) | Which multiplication checks t = 1 ⅘? → 1 ⅘ × ⅓ = ⅗ (traps: ⅗ × ⅓ = ⅕ — That does not use your answer at all. Multiply the answer by the divisor.; 1 ⅘ × ⅗ = ⅓ — Multiply by the divisor, ⅓, not by the total. And 1 ⅘ × ⅗ is 27/25, not ⅓.; 1 ⅘ + ⅓ = ⅗ — Adding never undoes division. The inverse of dividing is multiplying.) | Teo says ½ ÷ ¼ = ⅛. Is his answer reasonable? → No. Two ¼s fit in ½, so the answer is 2. (traps: Yes. Small numbers make a small answer. — Size is not the test. Ask how many ¼s fit in ½. Two of them do.; Yes. ⅛ × ¼ = ½. — ⅛ × ¼ = 1/32, not ½. His answer fails the check.)"
+      "⅗ ÷ ⅓ = t. t = 1 4/5 (traps: 1/5 — That's ⅗ × ⅓. But ⅗ liter fills only a third of the tank. A full tank holds MORE.; 5/9 — That's ⅓ ÷ ⅗. The order is flipped. ⅗ goes first.; 3/5 — ⅗ liter fills only one third. The whole tank has three thirds.) | Which multiplication checks ⅖ ÷ ¼ = 1 ⅗? → 1 ⅗ × ¼ = ⅖ (traps: ⅖ × ¼ = 1/10 — That does not use the answer. Multiply the answer by the divisor.; 1 ⅗ × ⅖ = ¼ — Multiply by the divisor, ¼. Do not multiply by the total. 1 ⅗ × ⅖ is 16/25, not ¼.; 1 ⅗ + ¼ = ⅖ — Adding does not undo dividing. Which operation does?) | Teo says ½ ÷ ¼ = ⅛. Is his answer reasonable? → No. Two ¼s fit in ½, so the answer is 2. (traps: Yes. Small numbers make a small answer. — Small numbers can make a big answer. How many ¼s fit in ½? Try it with coins.; Yes. ⅛ × ¼ = ½. — ⅛ × ¼ = 1/32, not ½. His answer does not check.)"
     ],
     [
       "Boss",
-      "3 agents share ⅞ kg of climbing chalk equally. Which tunnel? → How much in one group (yellow tunnel) (traps: How many groups (cyan tunnel) — Wrong tunnel. You already know there are 3 groups. You want one agent's share.; How much in all: multiply — Dead end. ⅞ × 3 is more chalk than the bag holds. Sharing makes each part smaller.) | ⅞ ÷ 3 = kg for each agent: 7/24 (traps: 21/8 — That's ⅞ × 3, more than the whole bag. Sharing makes each part smaller than ⅞.; 24/7 — That's 3 ÷ ⅞, the order flipped. The chalk is what gets shared.; 7/8 — ⅞ kg is the whole bag. One agent gets only a third of it.) | Bridge code · 2 m of rope cut into ⅖-m ties. Ties: 5 (traps: 4/5 — That's 2 × ⅖. You know each tie's size, so count how many ties fit.; 1 — 1 is 2 ÷ 2. It ignores the fifths. Multiply 2 by 5/2.; 10 — 10 is 2 ÷ ⅕. Each tie is TWO fifths, so half as many fit.)"
+      "3 agents share ⅞ kg of climbing chalk equally. Which question is it? → How much in one group (yellow tunnel) (traps: How many groups (blue tunnel) — You already know there are 3 agents. You want one agent's share.; How much in all: multiply — Dead end! ⅞ × 3 is more chalk than we have. Sharing makes each part smaller.) | ⅞ ÷ 3 = ___ kg 7/24 (traps: 21/8 — That's ⅞ × 3. It is more than the whole bag! Sharing makes each part smaller.; 24/7 — That's 3 ÷ ⅞. The order is flipped. We are sharing the chalk, so ⅞ goes first.; 7/8 — ⅞ kg is the whole bag. One agent gets only a third of it.) | Fix the bridge · Cut 2 m of rope into ⅖-m ties. Ties: 5 (traps: 4/5 — That's 2 × ⅖. You know the size of each tie. Count how many ties fit.; 1 — 1 is 2 ÷ 2. You used only the top of ⅖. Use the 5 too.; 10 — 10 is 2 ÷ ⅕. Each tie is TWO fifths. So put the 10 fifths in groups of 2.)"
     ]
   ]
 };
@@ -1077,19 +1081,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

@@ -1,0 +1,68 @@
+{
+  "lesson": "3-3",
+  "game": "pitcher",
+  "launch": {
+    "title": { "en": "The Same-Taste Challenge", "es": "El reto del mismo sabor" },
+    "play": { "en": "One of you has the recipe. The other has the pitcher.", "es": "Una persona tiene la receta. La otra tiene la jarra." },
+    "prove": { "en": "The grown-up added the same to both. Is it still the same drink?", "es": "La persona adulta sumó lo mismo a los dos. ¿Sigue siendo la misma bebida?" },
+    "solve": { "en": "Three problems, or five if you like.", "es": "Tres problemas, o cinco si quieren." },
+    "send": { "en": "How many small steps fit in your big steps?", "es": "¿Cuántos pasos pequeños caben en sus pasos grandes?" }
+  },
+  "play": {
+    "guideJob": { "say": 1, "en": "The Guide has the secret recipe for one batch. Only answer the question you are asked.", "es": "La persona guía tiene la receta secreta de una tanda. Responda solo lo que le pregunten." },
+    "builderJob": { "say": 1, "en": "The Builder fills the pitcher. Ask about one batch. Then make enough for the order, with the same taste.", "es": "Quien construye llena la jarra. Pregunte por una tanda. Luego prepare la cantidad del pedido, con el mismo sabor." },
+    "intro": [
+      { "en": "The order: {n} batches.", "es": "El pedido: {n} tandas." },
+      { "en": "The order: {n} cups in all.", "es": "El pedido: {n} tazas en total." },
+      { "en": "The order: use exactly {n} cups of mix.", "es": "El pedido: usen exactamente {n} tazas de mezcla." }
+    ],
+    "mix": { "en": "Chocolate mix", "es": "Mezcla de chocolate" },
+    "milk": { "en": "Milk", "es": "Leche" },
+    "cup": { "en": "cup", "es": "taza" },
+    "cups": { "en": "cups", "es": "tazas" },
+    "recipe": { "en": "One batch", "es": "Una tanda" },
+    "asks": [
+      { "say": 1, "en": "How many cups of mix are in one batch?", "es": "¿Cuántas tazas de mezcla lleva una tanda?" },
+      { "say": 1, "en": "How many cups of milk are in one batch?", "es": "¿Cuántas tazas de leche lleva una tanda?" }
+    ],
+    "taste": { "en": "Taste test", "es": "Probar" },
+    "yours": { "en": "Yours", "es": "La de ustedes" },
+    "theirs": { "en": "Recipe", "es": "La receta" },
+    "batches": { "en": "Batches", "es": "Tandas" },
+    "same": { "en": "Same taste. Both amounts were multiplied by {n}.", "es": "Mismo sabor. Las dos cantidades se multiplicaron por {n}." },
+    "wrong": {
+      "empty": { "en": "The pitcher needs both mix and milk.", "es": "La jarra necesita mezcla y leche." },
+      "amount": { "en": "The taste is right! The amount does not match the order yet.", "es": "¡El sabor está bien! La cantidad todavía no coincide con el pedido." },
+      "swapped": { "en": "Check which number is mix and which is milk. Ask the Guide again.", "es": "Revisen qué número es mezcla y cuál es leche. Pregunten otra vez." },
+      "added": { "en": "You added the same number to both. How many full batches is that?", "es": "Sumaron el mismo número a los dos. ¿Cuántas tandas completas son?" },
+      "strong": { "en": "Too chocolatey. Think about full batches: what does each batch add?", "es": "Demasiado chocolate. Piensen en tandas completas: ¿qué agrega cada tanda?" },
+      "weak": { "en": "Too milky. Think about full batches: what does each batch add?", "es": "Demasiada leche. Piensen en tandas completas: ¿qué agrega cada tanda?" }
+    }
+  },
+  "prove": {
+    "model": "pack",
+    "claim": { "say": 1, "en": "The recipe is 3 cups of mix and 4 cups of milk. For two batches I added 3 to each. Now I have 6 and 7. Same taste!", "es": "La receta lleva 3 tazas de mezcla y 4 tazas de leche. Para dos tandas sumé 3 a cada cantidad. Ahora tengo 6 y 7. ¡Mismo sabor!" },
+    "task": { "en": "Pack the cups into full batches: 3 mix and 4 milk in each. What happens to the second one?", "es": "Agrupa las tazas en tandas completas: 3 de mezcla y 4 de leche en cada una. ¿Qué pasa con la segunda?" },
+    "push": { "say": 1, "en": "But I added the same number to both. Isn't that fair?", "es": "Pero sumé el mismo número a los dos. ¿No es justo?" },
+    "replies": [
+      { "text": { "en": "You should add 4 to both.", "es": "Debes sumar 4 a los dos." }, "back": { "say": 1, "en": "So 7 and 8? How many full batches is that?", "es": "¿Entonces 7 y 8? ¿Cuántas tandas completas son?" } },
+      { "text": { "en": "It just tastes wrong.", "es": "Simplemente sabe mal." }, "back": { "say": 1, "en": "How do you know? Show me with the numbers.", "es": "¿Cómo lo sabes? Muéstramelo con los números." } },
+      { "good": true, "text": { "en": "Two batches means 2 times each amount: 6 mix and 8 milk.", "es": "Dos tandas significan 2 veces cada cantidad: 6 de mezcla y 8 de leche." } }
+    ],
+    "won": { "say": 1, "en": "Oh! Every batch needs its own 4 cups of milk. So I multiply both by 2. You changed my mind.", "es": "¡Ah! Cada tanda necesita sus 4 tazas de leche. Entonces multiplico los dos por 2. Me hiciste cambiar de opinión." },
+    "frame": { "en": "6 to 7 is not the same taste as 3 to 4 because ___.", "es": "6 a 7 no tiene el mismo sabor que 3 a 4 porque ___." }
+  },
+  "send": {
+    "template": "big-small-steps",
+    "steps": [
+      { "en": "Put something on the floor to mark the start.", "es": "Pongan algo en el piso para marcar el inicio." },
+      { "en": "One person takes 4 or more big steps. Count them and mark the end.", "es": "Una persona da 4 o más pasos grandes. Cuéntenlos y marquen el final." },
+      { "en": "Walk the same distance heel to toe. Count the small steps.", "es": "Caminen la misma distancia de talón a punta. Cuenten los pasos pequeños." }
+    ],
+    "result": { "en": "{a} big steps to {b} small steps. Double the distance would be {c} to {d}.", "es": "{a} pasos grandes a {b} pasos pequeños. El doble de distancia sería {c} a {d}." },
+    "wonder": { "en": "Guess: will a taller person have a bigger ratio or a smaller one?", "es": "Adivinen: ¿una persona más alta tendrá una razón mayor o menor?" }
+  },
+  "end": {
+    "praise": { "say": 1, "en": "I liked how you proved it with full batches.", "es": "Me gustó cómo lo demostraste con tandas completas." }
+  }
+}

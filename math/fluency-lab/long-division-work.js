@@ -108,3 +108,37 @@ export function longDivisionSteps(dividend, divisor, ask = "quotient", { compact
   }
   return steps;
 }
+
+// Decimal division with the same cycle: make the divisor whole, keep the quotient's point above the dividend's,
+// then divide, multiply, subtract, bring down (adding zeros after the point until nothing is left).
+const placesOf = (text) => (String(text).split(".")[1] || "").length;
+
+export function decimalLongDivisionSteps(dividend, divisor) {
+  const shift = placesOf(divisor);
+  const scale = (value, by) => String(Number((Number(value) * 10 ** by).toFixed(6)));
+  const n = shift ? scale(dividend, shift) : String(dividend);
+  const d = shift ? Number(scale(divisor, shift)) : Number(divisor);
+  const steps = shift
+    ? [`Move both decimal points ${shift} place${shift === 1 ? "" : "s"} right so the divisor is whole: ${dividend} ÷ ${divisor} becomes ${n} ÷ ${d}.`]
+    : [];
+  let places = placesOf(n);
+  let digits = Number(n.replace(".", ""));
+  let annexed = 0;
+  while (digits % d !== 0 && annexed < 4) {
+    digits *= 10;
+    places += 1;
+    annexed += 1;
+  }
+  steps.push(
+    places
+      ? `Set up ${d} ) ${n}. Put the quotient's decimal point straight above the point in the dividend.${annexed ? ` Write ${annexed} zero${annexed === 1 ? "" : "s"} after the last digit so you can keep dividing.` : ""}`
+      : `Set up ${d} ) ${n}.`,
+  );
+  for (const cycle of longDivisionWork(digits, d).cycles) {
+    const down = cycle.next === null ? "" : ` Bring down the ${cycle.next}.`;
+    steps.push(
+      `Divide: ${d} goes into ${cycle.current} ${cycle.qDigit} time${cycle.qDigit === 1 ? "" : "s"}. Multiply: ${cycle.qDigit} × ${d} = ${cycle.product}. Subtract: ${cycle.current} − ${cycle.product} = ${cycle.remainder}.${down}`,
+    );
+  }
+  return steps;
+}

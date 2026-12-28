@@ -249,7 +249,10 @@ test("help semantics and ledger privacy hold in the added chapters", () => {
         let e = E.ledgerEntry(g, band, c, step, ss, res);
         assert.equal(e.src, "flagship", at);
         assert.equal(e.stage, "independent", `${at}: no help, no model`);
-        assert.deepEqual(e.supports, { spanish: false, model: false }, at);
+        assert.deepEqual(e.supports, { spanish: false, model: false, strategy: false }, at);
+        const coached = E.ledgerEntry(g, band, c, step, { ...ss, strategyUsed: true }, res);
+        assert.equal(coached.stage, "supported", `${at}: a strategy marks the step supported`);
+        assert.equal(coached.supports.strategy, true, at);
         ss.help = true;
         e = E.ledgerEntry(g, band, c, step, ss, res);
         assert.equal(e.stage, "supported", `${at}: Spanish help marks the step supported`);

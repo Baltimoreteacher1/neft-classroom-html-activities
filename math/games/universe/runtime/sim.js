@@ -29,6 +29,26 @@ export const IN = {
   ACT: 64,
 };
 
+/**
+ * Does pressing `bit` (while `held` is down) do anything in this world? Tried on
+ * a copy, so touch controls can offer a button only where the game answers to it.
+ * @param {{step: Function}} rules @param {any} world @param {number} bit @param {number} [held]
+ */
+export function usesInput(rules, world, bit, held = 0) {
+  const run = (extra) => {
+    const w = JSON.parse(JSON.stringify(world));
+    const events = [];
+    let prev = 0;
+    for (let i = 0; i < 24; i++) {
+      const mask = i < 12 ? held : held | extra;
+      rules.step(w, mask, prev, events);
+      prev = mask;
+    }
+    return JSON.stringify([w, events]);
+  };
+  return run(bit) !== run(0);
+}
+
 /** Advance the world's own PRNG (mulberry32 state kept IN the world). */
 export function rand(world) {
   world.rng = (world.rng + 0x6d2b79f5) >>> 0;

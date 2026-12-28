@@ -15,6 +15,9 @@
       href="/assets/fonts/outfit-plus-jakarta-sans-b2ab5e.css"
       rel="stylesheet"
     />
+    <script type="importmap">
+      { "imports": { "three": "/assets/vendor/three-0.160.0/build/three.module.js" } }
+    </script>
     <style>
       :root {
         --navy-dark: #090f1d;
@@ -287,60 +290,6 @@
         transition: width 0.3s ease;
       }
 
-      .canvas-area {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-      }
-
-      @media (max-width: 768px) {
-        .canvas-area {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      .canvas-card {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(17, 26, 46, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        border-radius: var(--radius-lg);
-        padding: 20px;
-        position: relative;
-        min-height: 420px;
-        transition: border-color 0.3s ease, box-shadow 0.3s ease;
-      }
-      .canvas-card:hover {
-        border-color: rgba(13, 148, 136, 0.25);
-        box-shadow: var(--shadow-md), 0 0 20px rgba(13, 148, 136, 0.15);
-      }
-
-      .canvas-title {
-        position: absolute;
-        top: 20px;
-        left: 20px;
-        font-family: var(--font-display);
-        font-size: 1rem;
-        font-weight: 800;
-        color: var(--gray-300);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .canvas-title svg {
-        color: var(--primary);
-      }
-
-      .svg-canvas {
-        border-radius: var(--radius-md);
-        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
-        max-width: 100%;
-        touch-action: none;
-      }
-
       .vocab-key-container {
         display: flex;
         flex-wrap: wrap;
@@ -538,33 +487,6 @@
         background: rgba(9, 15, 29, 0.8);
       }
 
-      /* SVG styles */
-      .svg-net-face {
-        stroke-width: 1.5;
-        transition:
-          fill 0.25s,
-          stroke-width 0.2s;
-        cursor: pointer;
-      }
-      .svg-net-face:hover {
-        stroke-width: 2.5;
-        filter: brightness(1.1);
-      }
-      .net-fold-line {
-        stroke: #475569;
-        stroke-width: 1.5;
-        stroke-dasharray: 4, 3;
-      }
-      .svg-text {
-        font-family: var(--font-display);
-        font-weight: 700;
-        font-size: 11px;
-        fill: var(--white);
-        pointer-events: none;
-        text-anchor: middle;
-        dominant-baseline: middle;
-      }
-
       /* Quest Board list */
       .quest-board {
         display: flex;
@@ -610,40 +532,6 @@
         font-size: 1.1rem;
       }
 
-      /* Bespoke: 3D viewport wrapper for parallax + particle overlay */
-      .viewport-3d-wrap {
-        position: relative;
-        display: inline-flex;
-        border-radius: var(--radius-md);
-        overflow: hidden;
-      }
-      /* Particle burst canvas sits on top of the 3D SVG, never blocks input */
-      #nf-burst-canvas {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        z-index: 5;
-      }
-      /* Ambient parallax glow over the viewport; pointer drift via FX kit,
-         tinted onto white via multiply so it never hides the shape. */
-      #nf-depth-glow {
-        position: absolute;
-        inset: -12%;
-        pointer-events: none;
-        z-index: 2;
-        opacity: 0.55;
-        will-change: transform;
-        mix-blend-mode: multiply;
-        background: radial-gradient(
-          circle at 50% 64%,
-          rgba(37, 99, 235, 0.16),
-          rgba(13, 148, 136, 0.08) 40%,
-          transparent 66%
-        );
-      }
-
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
@@ -655,15 +543,9 @@
           animation-iteration-count: 1 !important;
           transition-duration: 0.001ms !important;
         }
-        /* Reduced motion: kill parallax glow drift + burst overlay */
-        #nf-depth-glow {
-          transform: none !important;
-        }
-        #nf-burst-canvas {
-          display: none !important;
-        }
       }
     </style>
+    <link rel="stylesheet" href="./netfold-lab.css" />
     <!-- gfx-injected:begin (shared game polish — tools/inject-game-fx.js) -->
     <link rel="stylesheet" href="/assets/game-fx.css" />
     <!-- gfx-injected:end -->
@@ -730,45 +612,6 @@
           </div>
         </div>
 
-        <!-- Folding Control Card -->
-        <div class="card">
-          <h2 id="lbl-fold-control">🎛️ Fold Control</h2>
-          <div class="slider-group">
-            <label>
-              <span id="lbl-fold-progress">Folding Progress</span>
-              <span id="val-fold">0%</span>
-            </label>
-            <input
-              type="range"
-              class="slider-control"
-              id="slider-fold"
-              min="0"
-              max="100"
-              value="0"
-              oninput="updateFold(this.value)"
-            />
-            <div class="progress-bar-container">
-              <div class="progress-bar-fill" id="fold-progress-fill"></div>
-            </div>
-          </div>
-
-          <div class="slider-group" style="margin-top: 10px">
-            <label>
-              <span id="lbl-yaw">Rotate 3D (Horizontal)</span>
-              <span id="val-yaw">35°</span>
-            </label>
-            <input
-              type="range"
-              class="slider-control"
-              id="slider-yaw"
-              min="0"
-              max="360"
-              value="35"
-              oninput="updateYaw(this.value)"
-            />
-          </div>
-        </div>
-
         <!-- Formulas Card -->
         <div class="card formula-card">
           <h2 id="lbl-formulas">📐 Formulas & Calculator</h2>
@@ -787,95 +630,78 @@
         </div>
       </div>
 
-      <!-- Canvas Workspaces -->
+      <!-- Workspaces: 3D folding lab, flat net, sentence hub -->
       <div class="canvas-area">
-        <!-- 2D Net Canvas -->
-        <div class="canvas-card">
-          <div class="canvas-title">
-            <svg
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2.5"
-                d="M4 6h16M4 12h16M4 18h7"
-              ></path>
-            </svg>
-            <span id="lbl-canvas-2d">2D Flat Net Workspace</span>
+        <section class="canvas-card lab-card" aria-labelledby="lbl-canvas-3d">
+          <h2 class="canvas-title" id="lbl-canvas-3d">3D Folding Visualization</h2>
+          <div class="lab-stage" id="lab-stage">
+            <canvas id="lab-canvas" aria-hidden="true"></canvas>
+            <div class="lab-labels" id="lab-labels" aria-hidden="true"></div>
+            <p class="lab-hint" id="lab-hint" aria-hidden="true">Drag to turn. Tap a face.</p>
+            <p class="lab-fallback" id="lab-fallback" role="status" hidden></p>
           </div>
-          <svg
-            id="svg-canvas-2d"
-            class="svg-canvas"
-            width="400"
-            height="400"
-            style="background: white"
-          >
-            <!-- SVG contents drawn programmatically -->
-          </svg>
+          <div class="lab-views" id="lab-views" role="group" aria-label="3D view">
+            <button type="button" data-view="front" aria-pressed="false">Front</button>
+            <button type="button" data-view="top" aria-pressed="false">Top</button>
+            <button type="button" data-view="angle">Angle</button>
+            <button type="button" data-view="reset">Reset</button>
+            <button type="button" id="btn-motion" class="lab-motion" aria-pressed="true">Motion: on</button>
+          </div>
+
+          <div class="lab-controls">
+            <h3 id="lbl-fold-control">🎛️ Fold Control</h3>
+            <button type="button" class="btn btn-primary" id="btn-fold-play">Fold it</button>
+            <div class="slider-group lab-fold">
+              <label for="slider-fold">
+                <span id="lbl-fold-progress">Folding Progress</span>
+                <span id="val-fold">0%</span>
+              </label>
+              <input
+                type="range"
+                class="slider-control"
+                id="slider-fold"
+                min="0"
+                max="100"
+                value="0"
+                oninput="updateFold(this.value)"
+              />
+              <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="fold-progress-fill"></div>
+              </div>
+            </div>
+            <div class="slider-group lab-yaw">
+              <label for="slider-yaw">
+                <span id="lbl-yaw">Rotate 3D (Horizontal)</span>
+                <span id="val-yaw">35°</span>
+              </label>
+              <input
+                type="range"
+                class="slider-control"
+                id="slider-yaw"
+                min="0"
+                max="360"
+                value="35"
+                oninput="updateYaw(this.value)"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section class="canvas-card net-card" aria-labelledby="lbl-canvas-2d">
+          <h2 class="canvas-title" id="lbl-canvas-2d">2D Flat Net Workspace</h2>
+          <svg id="svg-canvas-2d" class="net-canvas" viewBox="0 0 400 400" role="group"></svg>
           <div class="vocab-key-container" id="vocab-key-2d">
             <!-- Interactive vocabulary keys -->
           </div>
-        </div>
+        </section>
 
-        <!-- 3D Isometric View -->
-        <div class="canvas-card">
-          <div class="canvas-title">
-            <svg
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2.5"
-                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-              ></path>
-            </svg>
-            <span id="lbl-canvas-3d">3D Folding Visualization</span>
-          </div>
-          <div class="viewport-3d-wrap" data-parallax>
-            <div id="nf-depth-glow" data-parallax-layer></div>
-            <svg
-              id="svg-canvas-3d"
-              class="svg-canvas"
-              width="400"
-              height="400"
-              style="background: white; position: relative; z-index: 1"
-            >
-              <!-- 3D contents drawn programmatically -->
-            </svg>
-            <canvas id="nf-burst-canvas" width="400" height="400"></canvas>
-          </div>
-
-          <!-- ESOL Language Hub -->
-          <div
-            class="card esol-card"
-            style=" width: 100%; border-radius: var(--radius-md); padding: 14px; margin-top: 14px; box-shadow: none; "
-          >
-            <strong
-              style="
-                font-size: 0.85rem;
-                color: var(--secondary);
-                text-transform: uppercase;
-              "
-              id="lbl-esol-title"
-              >Level 1 · Sentence Starter</strong
-            >
-            <div class="esol-bubble">
-              <span id="esol-starter"
-                >Select a face on the 2D Net to start learning.</span
-              >
-              <div class="esol-translation" id="esol-starter-trans">
-                Seleccione una cara en el plano 2D para comenzar.
-              </div>
+        <!-- ESOL Language Hub -->
+        <div class="card esol-card">
+          <strong class="esol-title" id="lbl-esol-title">Level 1 · Sentence Starter</strong>
+          <div class="esol-bubble" aria-live="polite">
+            <span id="esol-starter">Select a face on the 2D Net to start learning.</span>
+            <div class="esol-translation" id="esol-starter-trans">
+              Seleccione una cara en el plano 2D para comenzar.
             </div>
           </div>
         </div>
@@ -1027,38 +853,17 @@
         foldPercentage: 0,
         pitch: CONFIG.defaultRotation.pitch,
         yaw: CONFIG.defaultRotation.yaw,
+        // The face being read about: the hovered or focused one, else the pinned one.
         activeFaceId: null,
+        activeFaces: null,
+        hoverFaceId: null,
+        hoverFaces: null,
+        pinnedFaceId: null,
+        pinnedFaces: null,
         language: "en",
         activeQuestId: 1,
         completedQuests: [],
       };
-
-      // ------------------------------------------------------------------
-      // DISPLAY: render-only smoothed values. The canonical math/quest state
-      // lives in STATE and is NEVER read from here. DISPLAY.yaw / DISPLAY.fold
-      // ease toward STATE.yaw / STATE.foldPercentage purely for visuals and
-      // always settle exactly on the target, so the rendered scene matches the
-      // real state. Used only by the 3D projection + folding geometry.
-      // ------------------------------------------------------------------
-      const DISPLAY = {
-        yaw: CONFIG.defaultRotation.yaw,
-        fold: 0, // 0..100, eased toward STATE.foldPercentage
-        rafId: null,
-      };
-
-      // Honor prefers-reduced-motion live (matchMedia, re-checked each animate).
-      const REDUCED_MOTION =
-        window.matchMedia &&
-        window.matchMedia("(prefers-reduced-motion: reduce)");
-      function prefersReducedMotion() {
-        return !!(REDUCED_MOTION && REDUCED_MOTION.matches);
-      }
-
-      // Cubic ease-out for the fold morph (non-linear feel, not the math).
-      function easeOutCubic(t) {
-        const c = Math.min(1, Math.max(0, t));
-        return 1 - Math.pow(1 - c, 3);
-      }
 
       // Translations Map
       const TRANSLATIONS = {
@@ -1134,8 +939,6 @@
         Object.assign(STATE, updatedFields);
         checkQuests();
         renderUI();
-        // Ease the 3D viewport (yaw + fold) toward the new canonical state.
-        scheduleDisplayAnimation();
       }
 
       function selectQuest(id) {
@@ -1154,8 +957,6 @@
               ) {
                 AudioSynth.playSuccessChime();
               }
-              // Bespoke: particle burst from the folded shape center.
-              if (typeof BurstFX !== "undefined") BurstFX.fire();
               const title =
                 STATE.language === "en"
                   ? "Quest Completed! 🏆"
@@ -1164,7 +965,10 @@
                 STATE.language === "en"
                   ? `Successfully solved: "${q.title}". Amazing folding!`
                   : `Resuelto con éxito: "${q.titleEs}". ¡Pliegue increíble!`;
-              showCustomModal(title, desc, "📦");
+              // The lab lets the fold finish before the message covers it; scoring is not delayed.
+              const reveal = () => showCustomModal(title, desc, "📦");
+              if (window.NetFoldViews) window.NetFoldViews.celebrate(reveal);
+              else reveal();
               // Quests offered vs quests actually solved. Recorded only once
               // something has been solved, so an abandoned net writes no row.
               NeftScore.tally(
@@ -1205,468 +1009,15 @@
       }
 
       // ==========================================
-      // 4. COORDINATE & GEOMETRIC CALCULATIONS
-      // ==========================================
-
-      // 3D Isometric Projection
-      // Rotates point (x,y,z) on Pitch (around X axis) and Yaw (around Z axis) and scales it
-      function project3D(x, y, z) {
-        // Uses DISPLAY.yaw (eased) so rotation animates smoothly; it settles
-        // exactly on STATE.yaw, so the final frame matches canonical state.
-        const radYaw = (DISPLAY.yaw * Math.PI) / 180;
-        const radPitch = (STATE.pitch * Math.PI) / 180;
-
-        // Rotate around Z axis (Yaw)
-        let x1 = x * Math.cos(radYaw) - y * Math.sin(radYaw);
-        let y1 = x * Math.sin(radYaw) + y * Math.cos(radYaw);
-        let z1 = z;
-
-        // Rotate around X axis (Pitch)
-        let x2 = x1;
-        let y2 = y1 * Math.cos(radPitch) - z1 * Math.sin(radPitch);
-        let z2 = y1 * Math.sin(radPitch) + z1 * Math.cos(radPitch);
-
-        // Screen Mapping: Center on the canvas (200, 200) and scale
-        const scale = 14;
-        const screenX = 200 + x2 * scale;
-        const screenY = 200 - y2 * scale; // Invert Y axis for screen space
-
-        return { x: screenX, y: screenY };
-      }
-
-      // Helper to rotate a point in 3D about a line hinge
-      // point: {x, y, z}, origin: {x, y, z}, axisVector: {x, y, z} (must be normalized), angle in radians
-      function rotateAboutHinge(point, origin, axis, angle) {
-        const dx = point.x - origin.x;
-        const dy = point.y - origin.y;
-        const dz = point.z - origin.z;
-
-        // Rodrigues' rotation formula
-        const cosA = Math.cos(angle);
-        const sinA = Math.sin(angle);
-        const dot = dx * axis.x + dy * axis.y + dz * axis.z;
-
-        const rx =
-          dx * cosA +
-          (axis.y * dz - axis.z * dy) * sinA +
-          axis.x * dot * (1 - cosA);
-        const ry =
-          dy * cosA +
-          (axis.z * dx - axis.x * dz) * sinA +
-          axis.y * dot * (1 - cosA);
-        const rz =
-          dz * cosA +
-          (axis.x * dy - axis.y * dx) * sinA +
-          axis.z * dot * (1 - cosA);
-
-        return {
-          x: origin.x + rx,
-          y: origin.y + ry,
-          z: origin.z + rz,
-        };
-      }
-
-      // Compute 3D coordinates of all faces based on folding state
-      function getFoldedVertices() {
-        const { w, h, l } = STATE.dimensions;
-        // Visual fold uses the eased DISPLAY value (non-linear ease-out morph).
-        // It always settles on STATE.foldPercentage, so the resting geometry is
-        // identical to the canonical state used for scoring/quests/formulas.
-        const fold = easeOutCubic(DISPLAY.fold / 100);
-        const faces = [];
-
-        if (STATE.currentShape === "rectangular_prism") {
-          // Base face (center on origin, width w along X, length l along Y)
-          const baseOrigin = { x: 0, y: 0, z: 0 };
-          const basePts = [
-            { x: -w / 2, y: -l / 2, z: 0 },
-            { x: w / 2, y: -l / 2, z: 0 },
-            { x: w / 2, y: l / 2, z: 0 },
-            { x: -w / 2, y: l / 2, z: 0 },
-          ];
-          faces.push({
-            id: "base",
-            name: "Base",
-            color: CONFIG.colors.baseFace,
-            points: basePts,
-          });
-
-          // Hinge angles: 90 degrees fully folded
-          const angle = (Math.PI / 2) * fold;
-
-          // Front face: Hinges on y = -l/2
-          const frontHinge = { x: 0, y: -l / 2, z: 0 };
-          const frontAxis = { x: -1, y: 0, z: 0 }; // Right-hand rule along X axis
-          const frontPts = [
-            rotateAboutHinge(
-              { x: -w / 2, y: -l / 2 - h, z: 0 },
-              frontHinge,
-              frontAxis,
-              angle,
-            ),
-            rotateAboutHinge(
-              { x: w / 2, y: -l / 2 - h, z: 0 },
-              frontHinge,
-              frontAxis,
-              angle,
-            ),
-            { x: w / 2, y: -l / 2, z: 0 },
-            { x: -w / 2, y: -l / 2, z: 0 },
-          ];
-          faces.push({
-            id: "front",
-            name: "Front",
-            color: CONFIG.colors.sideFace,
-            points: frontPts,
-          });
-
-          // Back face: Hinges on y = l/2
-          const backHinge = { x: 0, y: l / 2, z: 0 };
-          const backAxis = { x: 1, y: 0, z: 0 };
-          const backPts = [
-            { x: -w / 2, y: l / 2, z: 0 },
-            { x: w / 2, y: l / 2, z: 0 },
-            rotateAboutHinge(
-              { x: w / 2, y: l / 2 + h, z: 0 },
-              backHinge,
-              backAxis,
-              angle,
-            ),
-            rotateAboutHinge(
-              { x: -w / 2, y: l / 2 + h, z: 0 },
-              backHinge,
-              backAxis,
-              angle,
-            ),
-          ];
-          faces.push({
-            id: "back",
-            name: "Back",
-            color: CONFIG.colors.sideFace,
-            points: backPts,
-          });
-
-          // Left face: Hinges on x = -w/2
-          const leftHinge = { x: -w / 2, y: 0, z: 0 };
-          const leftAxis = { x: 0, y: 1, z: 0 };
-          const leftPts = [
-            rotateAboutHinge(
-              { x: -w / 2 - h, y: -l / 2, z: 0 },
-              leftHinge,
-              leftAxis,
-              angle,
-            ),
-            { x: -w / 2, y: -l / 2, z: 0 },
-            { x: -w / 2, y: l / 2, z: 0 },
-            rotateAboutHinge(
-              { x: -w / 2 - h, y: l / 2, z: 0 },
-              leftHinge,
-              leftAxis,
-              angle,
-            ),
-          ];
-          faces.push({
-            id: "left",
-            name: "Left",
-            color: CONFIG.colors.sideFace,
-            points: leftPts,
-          });
-
-          // Right face: Hinges on x = w/2
-          const rightHinge = { x: w / 2, y: 0, z: 0 };
-          const rightAxis = { x: 0, y: -1, z: 0 };
-          const rightPts = [
-            { x: w / 2, y: -l / 2, z: 0 },
-            rotateAboutHinge(
-              { x: w / 2 + h, y: -l / 2, z: 0 },
-              rightHinge,
-              rightAxis,
-              angle,
-            ),
-            rotateAboutHinge(
-              { x: w / 2 + h, y: l / 2, z: 0 },
-              rightHinge,
-              rightAxis,
-              angle,
-            ),
-            { x: w / 2, y: l / 2, z: 0 },
-          ];
-          faces.push({
-            id: "right",
-            name: "Right",
-            color: CONFIG.colors.sideFace,
-            points: rightPts,
-          });
-
-          // Top face: hinges on back face's outer edge (y = l/2 + h in flat state)
-          const topHingeFlat = { x: 0, y: l / 2 + h, z: 0 };
-          const topAxis = { x: 1, y: 0, z: 0 };
-
-          // First rotate flat top points relative to topHinge by top angle
-          const topP1 = rotateAboutHinge(
-            { x: -w / 2, y: l / 2 + h + l, z: 0 },
-            topHingeFlat,
-            topAxis,
-            angle,
-          );
-          const topP2 = rotateAboutHinge(
-            { x: w / 2, y: l / 2 + h + l, z: 0 },
-            topHingeFlat,
-            topAxis,
-            angle,
-          );
-          const topP3 = rotateAboutHinge(
-            { x: w / 2, y: l / 2 + h, z: 0 },
-            topHingeFlat,
-            topAxis,
-            angle,
-          );
-          const topP4 = rotateAboutHinge(
-            { x: -w / 2, y: l / 2 + h, z: 0 },
-            topHingeFlat,
-            topAxis,
-            angle,
-          );
-
-          // Then rotate all top points together with the back face folding around backHinge
-          const topPts = [
-            rotateAboutHinge(topP1, backHinge, backAxis, angle),
-            rotateAboutHinge(topP2, backHinge, backAxis, angle),
-            rotateAboutHinge(topP3, backHinge, backAxis, angle),
-            rotateAboutHinge(topP4, backHinge, backAxis, angle),
-          ];
-          faces.push({
-            id: "top",
-            name: "Top",
-            color: CONFIG.colors.topFace,
-            points: topPts,
-          });
-        } else if (STATE.currentShape === "triangular_prism") {
-          // Base face is a rectangle (w x l) center on origin
-          const basePts = [
-            { x: -w / 2, y: -l / 2, z: 0 },
-            { x: w / 2, y: -l / 2, z: 0 },
-            { x: w / 2, y: l / 2, z: 0 },
-            { x: -w / 2, y: l / 2, z: 0 },
-          ];
-          faces.push({
-            id: "base",
-            name: "Base",
-            color: CONFIG.colors.baseFace,
-            points: basePts,
-          });
-
-          // Side faces fold up. Dihedral angle for equilateral triangle sides is 60 deg,
-          // but let's assume a right triangular prism where two sides hinge up by 90 degrees.
-          const angle = (Math.PI / 2) * fold;
-
-          // Left rectangular face: Hinges on x = -w/2
-          const leftHinge = { x: -w / 2, y: 0, z: 0 };
-          const leftAxis = { x: 0, y: 1, z: 0 };
-          // Calculate side height 's' using hypotenuse for triangles. Let's make it equal to height h
-          const sideWidth = h;
-          const leftPts = [
-            rotateAboutHinge(
-              { x: -w / 2 - sideWidth, y: -l / 2, z: 0 },
-              leftHinge,
-              leftAxis,
-              angle,
-            ),
-            { x: -w / 2, y: -l / 2, z: 0 },
-            { x: -w / 2, y: l / 2, z: 0 },
-            rotateAboutHinge(
-              { x: -w / 2 - sideWidth, y: l / 2, z: 0 },
-              leftHinge,
-              leftAxis,
-              angle,
-            ),
-          ];
-          faces.push({
-            id: "left",
-            name: "Left Side",
-            color: CONFIG.colors.sideFace,
-            points: leftPts,
-          });
-
-          // Right rectangular face: Hinges on x = w/2
-          const rightHinge = { x: w / 2, y: 0, z: 0 };
-          const rightAxis = { x: 0, y: -1, z: 0 };
-          const rightPts = [
-            { x: w / 2, y: -l / 2, z: 0 },
-            rotateAboutHinge(
-              { x: w / 2 + sideWidth, y: -l / 2, z: 0 },
-              rightHinge,
-              rightAxis,
-              angle,
-            ),
-            rotateAboutHinge(
-              { x: w / 2 + sideWidth, y: l / 2, z: 0 },
-              rightHinge,
-              rightAxis,
-              angle,
-            ),
-            { x: w / 2, y: l / 2, z: 0 },
-          ];
-          faces.push({
-            id: "right",
-            name: "Right Side",
-            color: CONFIG.colors.sideFace,
-            points: rightPts,
-          });
-
-          // Front triangular face: Hinges on y = -l/2, folds up by 90 deg (Math.PI/2)
-          const frontHinge = { x: 0, y: -l / 2, z: 0 };
-          const frontAxis = { x: -1, y: 0, z: 0 };
-          // The peak of the triangle in 2D net lies at (0, -l/2 - h, 0)
-          const frontPts = [
-            { x: -w / 2, y: -l / 2, z: 0 },
-            { x: w / 2, y: -l / 2, z: 0 },
-            rotateAboutHinge(
-              { x: 0, y: -l / 2 - h, z: 0 },
-              frontHinge,
-              frontAxis,
-              angle,
-            ),
-          ];
-          faces.push({
-            id: "front",
-            name: "Front Triangle",
-            color: CONFIG.colors.topFace,
-            points: frontPts,
-          });
-
-          // Back triangular face: Hinges on y = l/2
-          const backHinge = { x: 0, y: l / 2, z: 0 };
-          const backAxis = { x: 1, y: 0, z: 0 };
-          const backPts = [
-            { x: -w / 2, y: l / 2, z: 0 },
-            rotateAboutHinge(
-              { x: 0, y: l / 2 + h, z: 0 },
-              backHinge,
-              backAxis,
-              angle,
-            ),
-            { x: w / 2, y: l / 2, z: 0 },
-          ];
-          faces.push({
-            id: "back",
-            name: "Back Triangle",
-            color: CONFIG.colors.topFace,
-            points: backPts,
-          });
-        } else if (STATE.currentShape === "square_pyramid") {
-          // Base is a square (w x w)
-          const basePts = [
-            { x: -w / 2, y: -w / 2, z: 0 },
-            { x: w / 2, y: -w / 2, z: 0 },
-            { x: w / 2, y: w / 2, z: 0 },
-            { x: -w / 2, y: w / 2, z: 0 },
-          ];
-          faces.push({
-            id: "base",
-            name: "Base Square",
-            color: CONFIG.colors.baseFace,
-            points: basePts,
-          });
-
-          // Dihedral angle of square pyramid is ~54.74 degrees. Let's fold it by this target angle.
-          const pyrHeight = h;
-          const triSideLen = Math.sqrt(
-            (w / 2) * (w / 2) + pyrHeight * pyrHeight,
-          );
-          const foldAngle = Math.atan2(pyrHeight, w / 2) * fold;
-
-          // Front triangle: hinges on y = -w/2
-          const frontHinge = { x: 0, y: -w / 2, z: 0 };
-          const frontAxis = { x: -1, y: 0, z: 0 };
-          const frontPts = [
-            { x: -w / 2, y: -w / 2, z: 0 },
-            { x: w / 2, y: -w / 2, z: 0 },
-            rotateAboutHinge(
-              { x: 0, y: -w / 2 - triSideLen, z: 0 },
-              frontHinge,
-              frontAxis,
-              foldAngle,
-            ),
-          ];
-          faces.push({
-            id: "front",
-            name: "Front Triangle",
-            color: CONFIG.colors.sideFace,
-            points: frontPts,
-          });
-
-          // Back triangle: hinges on y = w/2
-          const backHinge = { x: 0, y: w / 2, z: 0 };
-          const backAxis = { x: 1, y: 0, z: 0 };
-          const backPts = [
-            { x: -w / 2, y: w / 2, z: 0 },
-            rotateAboutHinge(
-              { x: 0, y: w / 2 + triSideLen, z: 0 },
-              backHinge,
-              backAxis,
-              foldAngle,
-            ),
-            { x: w / 2, y: w / 2, z: 0 },
-          ];
-          faces.push({
-            id: "back",
-            name: "Back Triangle",
-            color: CONFIG.colors.sideFace,
-            points: backPts,
-          });
-
-          // Left triangle: hinges on x = -w/2
-          const leftHinge = { x: -w / 2, y: 0, z: 0 };
-          const leftAxis = { x: 0, y: 1, z: 0 };
-          const leftPts = [
-            rotateAboutHinge(
-              { x: -w / 2 - triSideLen, y: 0, z: 0 },
-              leftHinge,
-              leftAxis,
-              foldAngle,
-            ),
-            { x: -w / 2, y: -w / 2, z: 0 },
-            { x: -w / 2, y: w / 2, z: 0 },
-          ];
-          faces.push({
-            id: "left",
-            name: "Left Triangle",
-            color: CONFIG.colors.sideFace,
-            points: leftPts,
-          });
-
-          // Right triangle: hinges on x = w/2
-          const rightHinge = { x: w / 2, y: 0, z: 0 };
-          const rightAxis = { x: 0, y: -1, z: 0 };
-          const rightPts = [
-            { x: w / 2, y: -w / 2, z: 0 },
-            rotateAboutHinge(
-              { x: w / 2 + triSideLen, y: 0, z: 0 },
-              rightHinge,
-              rightAxis,
-              foldAngle,
-            ),
-            { x: w / 2, y: w / 2, z: 0 },
-          ];
-          faces.push({
-            id: "right",
-            name: "Right Triangle",
-            color: CONFIG.colors.sideFace,
-            points: rightPts,
-          });
-        }
-
-        return faces;
-      }
-
-      // ==========================================
       // 5. INTERACTION & ACTION HANDLERS
       // ==========================================
       function selectShape(shapeName) {
         document
           .querySelectorAll(".shape-btn")
-          .forEach((btn) => btn.classList.remove("active"));
+          .forEach((btn) => {
+            btn.classList.remove("active");
+            btn.setAttribute("aria-pressed", "false");
+          });
         if (shapeName === "rectangular_prism")
           document.getElementById("btn-rect").classList.add("active");
         if (shapeName === "triangular_prism")
@@ -1674,8 +1025,11 @@
         if (shapeName === "square_pyramid")
           document.getElementById("btn-pyramid").classList.add("active");
 
+        document.querySelector(".shape-btn.active").setAttribute("aria-pressed", "true");
+
         // Reset active state
-        STATE.activeFaceId = null;
+        STATE.activeFaceId = STATE.hoverFaceId = STATE.pinnedFaceId = null;
+        STATE.activeFaces = STATE.hoverFaces = STATE.pinnedFaces = null;
 
         // Load default dimensions & sliders
         const dimensions = {};
@@ -1689,7 +1043,6 @@
           dimensions: dimensions,
           foldPercentage: 0,
         });
-        document.getElementById("slider-fold").value = 0;
       }
 
       function updateDimension(dim, val) {
@@ -1698,15 +1051,25 @@
         transitionState({ dimensions: dims });
       }
 
+      function syncFoldControls() {
+        document.getElementById("slider-fold").value = STATE.foldPercentage;
+        document.getElementById("val-fold").innerText = `${STATE.foldPercentage}%`;
+        document.getElementById("fold-progress-fill").style.width = `${STATE.foldPercentage}%`;
+        document.getElementById("slider-yaw").value = STATE.yaw;
+        document.getElementById("val-yaw").innerText = `${STATE.yaw}°`;
+      }
+
+      // Folding and turning change nothing in the net or the formulas, so only the views and quests update.
       function updateFold(val) {
         const parsedVal = parseInt(val, 10);
         if (parsedVal !== STATE.foldPercentage) {
           if (typeof AudioSynth !== "undefined") AudioSynth.playCrease();
         }
-        document.getElementById("val-fold").innerText = `${parsedVal}%`;
-        document.getElementById("fold-progress-fill").style.width =
-          `${parsedVal}%`;
-        transitionState({ foldPercentage: parsedVal });
+        STATE.foldPercentage = parsedVal;
+        syncFoldControls();
+        window.NetFoldViews?.fold(STATE);
+        checkQuests();
+        renderQuestList();
       }
 
       function updateYaw(val) {
@@ -1714,8 +1077,11 @@
         if (parsedVal !== STATE.yaw) {
           if (typeof AudioSynth !== "undefined") AudioSynth.playRotateTick();
         }
-        document.getElementById("val-yaw").innerText = `${parsedVal}°`;
-        transitionState({ yaw: parsedVal });
+        STATE.yaw = parsedVal;
+        syncFoldControls();
+        window.NetFoldViews?.yaw(STATE);
+        checkQuests();
+        renderQuestList();
       }
 
       function toggleLanguage() {
@@ -1723,33 +1089,75 @@
         transitionState({ language: nextLang });
       }
 
-      // Mouse hover interactions for faces
-      function handleFaceHover(faceId) {
-        transitionState({ activeFaceId: faceId });
+      // Face selection is shared by the net, the 3D lab, the formula rows and the legend chips.
+      // `faces` names every face of a row or chip; a single picked face lets the lab find its twins.
+      function handleFaceHover(faceId, faces = null) {
+        STATE.hoverFaceId = faceId;
+        STATE.hoverFaces = faces;
+        syncSelection();
       }
 
       function handleFaceLeave() {
-        transitionState({ activeFaceId: null });
+        STATE.hoverFaceId = STATE.hoverFaces = null;
+        syncSelection();
+      }
+
+      function togglePinnedFace(faceId, faces = null) {
+        const unpin = STATE.pinnedFaceId === faceId;
+        STATE.pinnedFaceId = unpin ? null : faceId;
+        STATE.pinnedFaces = unpin ? null : faces;
+        STATE.hoverFaceId = STATE.hoverFaces = null;
+        syncSelection();
+      }
+
+      function clearFace() {
+        STATE.pinnedFaceId = STATE.pinnedFaces = null;
+        handleFaceLeave();
+      }
+
+      function syncSelection() {
+        STATE.activeFaceId = STATE.hoverFaceId || STATE.pinnedFaceId;
+        STATE.activeFaces = STATE.hoverFaceId ? STATE.hoverFaces : STATE.pinnedFaces;
+        markFormulaSelection();
+        updateESOLHub();
+        window.NetFoldViews?.select(STATE);
+      }
+
+      function bindFaceButtons(root) {
+        const facesOf = (event) => event.target.closest("[data-faces]")?.dataset.faces.split(" ");
+        const act = (handler) => (event) => {
+          const faces = facesOf(event);
+          if (faces) handler(faces[0], faces);
+        };
+        root.addEventListener("click", act(togglePinnedFace));
+        root.addEventListener("pointerover", act(handleFaceHover));
+        root.addEventListener("focusin", act(handleFaceHover));
+        root.addEventListener("focusout", act(handleFaceLeave));
+        root.addEventListener("pointerout", (event) => {
+          if (facesOf(event) && !event.relatedTarget?.closest?.("[data-faces]")) handleFaceLeave();
+        });
       }
 
       // ==========================================
-      // 6. RENDER ENGINE (Programmatic SVG Elements)
+      // 6. RENDER
+      // The flat net and the 3D lab are drawn by netfold-lab.mjs from netfold-geometry.mjs.
       // ==========================================
 
       function renderUI() {
         validateConfig();
         renderSliders();
+        syncFoldControls();
         renderFormulas();
-        render2DCanvas();
-        render3DCanvas();
+        window.NetFoldViews?.render(STATE);
+        renderVocab();
         updateESOLHub();
         renderQuestList();
       }
 
+      let sliderKey = "";
       function renderSliders() {
         const container = document.getElementById("dimension-sliders");
         const limits = CONFIG.limits[STATE.currentShape];
-        let html = "";
 
         const dimLabels = {
           w: STATE.language === "en" ? "Width (w)" : "Ancho (w)",
@@ -1757,20 +1165,28 @@
           l: STATE.language === "en" ? "Length (l)" : "Largo (l)",
         };
 
-        for (let dim in limits) {
-          const range = limits[dim];
-          const currentVal = STATE.dimensions[dim];
-          html += `
+        // Rebuilt only for a new solid or language, so a slider being dragged is never replaced.
+        const key = `${STATE.currentShape}:${STATE.language}`;
+        if (key !== sliderKey) {
+          sliderKey = key;
+          container.innerHTML = Object.entries(limits)
+            .map(
+              ([dim, [min, max]]) => `
                     <div class="slider-group">
-                        <label>
+                        <label for="dim-${dim}">
                             <span>${dimLabels[dim]}</span>
-                            <span>${currentVal} units</span>
+                            <span data-dim-value="${dim}"></span>
                         </label>
-                        <input type="range" class="slider-control" min="${range[0]}" max="${range[1]}" value="${currentVal}" oninput="updateDimension('${dim}', this.value)">
+                        <input type="range" class="slider-control" id="dim-${dim}" min="${min}" max="${max}" value="${STATE.dimensions[dim]}" oninput="updateDimension('${dim}', this.value)">
                     </div>
-                `;
+                `,
+            )
+            .join("");
         }
-        container.innerHTML = html;
+        for (const dim in limits) {
+          container.querySelector(`#dim-${dim}`).value = STATE.dimensions[dim];
+          container.querySelector(`[data-dim-value="${dim}"]`).textContent = `${STATE.dimensions[dim]} units`;
+        }
 
         // Translate static labels
         const t = TRANSLATIONS[STATE.language];
@@ -1788,559 +1204,153 @@
         document.getElementById("lbl-quest-log").innerText = t["quest-log"];
       }
 
+      const roundTenth = (value) => Math.round(value * 10) / 10;
+      const term = (faces, text) =>
+        `<span class="formula-term" data-faces="${faces}">${text}</span>`;
+      const faceRow = (faces, label, value) =>
+        `<button type="button" class="step-row face-row" data-faces="${faces}" aria-pressed="false"><span>${label}:</span> <span>${value}</span></button>`;
+
+      let formulaKey = "";
       function renderFormulas() {
+        const { w, h, l } = STATE.dimensions;
+        const key = [STATE.currentShape, w, h, l, STATE.language].join();
+        if (key !== formulaKey) {
+          formulaKey = key;
+          buildFormulas();
+        }
+        markFormulaSelection();
+      }
+
+      function markFormulaSelection() {
+        const active = STATE.activeFaces || [STATE.activeFaceId];
+        document
+          .querySelectorAll("#formula-text [data-faces], #formula-steps [data-faces], #vocab-key-2d [data-faces]")
+          .forEach((node) => {
+            const faces = node.dataset.faces.split(" ");
+            node.classList.toggle("active", faces.some((id) => active.includes(id)));
+            if (node.tagName === "BUTTON") {
+              node.setAttribute("aria-pressed", String(faces.includes(STATE.pinnedFaceId)));
+            }
+          });
+      }
+
+      function buildFormulas() {
         const { w, h, l } = STATE.dimensions;
         const formulaTextEl = document.getElementById("formula-text");
         const stepsEl = document.getElementById("formula-steps");
         const lang = STATE.language;
 
-        const labelArea = lang === "en" ? "Area" : "Área";
         const labelSum =
           lang === "en" ? "Total Surface Area" : "Área Superficial Total";
         const labelVolume = lang === "en" ? "Volume" : "Volumen";
+        const total = (value) =>
+          `<div class="step-row"><span>${labelSum}:</span> <span style="color:var(--accent); font-weight:800;">${value} units²</span></div>`;
+        const volumeRow = (formula, work, value) =>
+          `<div class="step-row" style="margin-top:8px; border-top:1px solid rgba(255,255,255,0.1); padding-top:6px;"><span>${labelVolume} (${formula}):</span> <span>${work} = <strong>${value} units³</strong></span></div>`;
 
         if (STATE.currentShape === "rectangular_prism") {
-          formulaTextEl.innerHTML = `SA = 2(<span class="formula-term ${STATE.activeFaceId === "base" || STATE.activeFaceId === "top" ? "active" : ""}">lw</span> + <span class="formula-term ${STATE.activeFaceId === "front" || STATE.activeFaceId === "back" ? "active" : ""}">lh</span> + <span class="formula-term ${STATE.activeFaceId === "left" || STATE.activeFaceId === "right" ? "active" : ""}">wh</span>)`;
+          formulaTextEl.innerHTML = `SA = 2(${term("base top", "lw")} + ${term("left right", "lh")} + ${term("front back", "wh")})`;
 
           const baseTop = l * w;
-          const frontBack = l * h;
-          const leftRight = w * h;
+          const frontBack = w * h;
+          const leftRight = l * h;
           const totalSA = 2 * (baseTop + frontBack + leftRight);
           const volume = w * h * l;
 
-          stepsEl.innerHTML = `
-                    <div class="step-row"><span>Base & Top (2 x l x w):</span> <span>2 x (${l} x ${w}) = ${2 * baseTop}</span></div>
-                    <div class="step-row"><span>Front & Back (2 x l x h):</span> <span>2 x (${l} x ${h}) = ${2 * frontBack}</span></div>
-                    <div class="step-row"><span>Left & Right (2 x w x h):</span> <span>2 x (${w} x ${h}) = ${2 * leftRight}</span></div>
-                    <div class="step-row"><span>${labelSum}:</span> <span style="color:var(--accent); font-weight:800;">${totalSA} units²</span></div>
-                    <div class="step-row" style="margin-top:8px; border-top:1px solid rgba(255,255,255,0.1); padding-top:6px;"><span>${labelVolume} (l x w x h):</span> <span>${l} x ${w} x ${h} = <strong>${volume} units³</strong></span></div>
-                `;
+          stepsEl.innerHTML =
+            faceRow("base top", "Base & Top (2 x l x w)", `2 x (${l} x ${w}) = ${2 * baseTop}`) +
+            faceRow("front back", "Front & Back (2 x w x h)", `2 x (${w} x ${h}) = ${2 * frontBack}`) +
+            faceRow("left right", "Left & Right (2 x l x h)", `2 x (${l} x ${h}) = ${2 * leftRight}`) +
+            total(totalSA) +
+            volumeRow("l x w x h", `${l} x ${w} x ${h}`, volume);
         } else if (STATE.currentShape === "triangular_prism") {
-          formulaTextEl.innerHTML = `SA = bh + L(s₁ + s₂ + s₃)`;
+          formulaTextEl.innerHTML = `SA = ${term("front back", "bh")} + L(${term("base", "s₁")} + ${term("left", "s₂")} + ${term("right", "s₃")})`;
 
           const baseArea = w * h; // b*h for two triangles cancels the 1/2 factor
-          // Let's assume right triangle base with legs w and h, hypotenuse s = sqrt(w^2 + h^2)
-          const hypot = Math.round(Math.sqrt(w * w + h * h) * 10) / 10;
+          // Right triangle cross section with legs w and h, hypotenuse s = sqrt(w^2 + h^2)
+          const hypot = roundTenth(Math.sqrt(w * w + h * h));
 
           const bottomRect = w * l;
           const verticalRect = h * l;
           const slantedRect = hypot * l;
 
-          const totalSA =
-            Math.round(
-              (baseArea + bottomRect + verticalRect + slantedRect) * 10,
-            ) / 10;
-          const volume = Math.round(0.5 * w * h * l * 10) / 10;
+          const totalSA = roundTenth(
+            baseArea + bottomRect + verticalRect + slantedRect,
+          );
+          const volume = roundTenth(0.5 * w * h * l);
 
-          stepsEl.innerHTML = `
-                    <div class="step-row"><span>2 Triangles (b x h):</span> <span>${w} x ${h} = ${baseArea}</span></div>
-                    <div class="step-row"><span>Bottom Face (w x l):</span> <span>${w} x ${l} = ${bottomRect}</span></div>
-                    <div class="step-row"><span>Vertical Face (h x l):</span> <span>${h} x ${l} = ${verticalRect}</span></div>
-                    <div class="step-row"><span>Slanted Face (s x l):</span> <span>${hypot} x ${l} = ${slantedRect}</span></div>
-                    <div class="step-row"><span>${labelSum}:</span> <span style="color:var(--accent); font-weight:800;">${totalSA} units²</span></div>
-                    <div class="step-row" style="margin-top:8px; border-top:1px solid rgba(255,255,255,0.1); padding-top:6px;"><span>${labelVolume} (0.5 x b x h x L):</span> <span>0.5 x ${w} x ${h} x ${l} = <strong>${volume} units³</strong></span></div>
-                `;
+          stepsEl.innerHTML =
+            faceRow("front back", "2 Triangles (b x h)", `${w} x ${h} = ${baseArea}`) +
+            faceRow("base", "Bottom Face (w x l)", `${w} x ${l} = ${bottomRect}`) +
+            faceRow("left", "Vertical Face (h x l)", `${h} x ${l} = ${verticalRect}`) +
+            faceRow("right", "Slanted Face (s x l)", `${hypot} x ${l} = ${roundTenth(slantedRect)}`) +
+            total(totalSA) +
+            volumeRow("0.5 x b x h x L", `0.5 x ${w} x ${h} x ${l}`, volume);
         } else if (STATE.currentShape === "square_pyramid") {
-          formulaTextEl.innerHTML = `SA = w² + 2w × s`;
+          const laterals = "front back left right";
+          formulaTextEl.innerHTML = `SA = ${term("base", "w²")} + ${term(laterals, "2w × s")}`;
 
           const baseArea = w * w;
-          const triSideLen =
-            Math.round(Math.sqrt((w / 2) * (w / 2) + h * h) * 10) / 10; // slant height
+          const triSideLen = roundTenth(
+            Math.sqrt((w / 2) * (w / 2) + h * h),
+          ); // slant height
           const lateralArea = 2 * w * triSideLen;
-          const totalSA = Math.round((baseArea + lateralArea) * 10) / 10;
-          const volume = Math.round((1 / 3) * baseArea * h * 10) / 10;
+          const totalSA = roundTenth(baseArea + lateralArea);
+          const volume = roundTenth((1 / 3) * baseArea * h);
 
-          stepsEl.innerHTML = `
-                    <div class="step-row"><span>Base Square (w²):</span> <span>${w} x ${w} = ${baseArea}</span></div>
-                    <div class="step-row"><span>4 Triangles (2 x w x s):</span> <span>2 x ${w} x ${triSideLen} = ${lateralArea}</span></div>
-                    <div class="step-row"><span>${labelSum}:</span> <span style="color:var(--accent); font-weight:800;">${totalSA} units²</span></div>
-                    <div class="step-row" style="margin-top:8px; border-top:1px solid rgba(255,255,255,0.1); padding-top:6px;"><span>${labelVolume} (1/3 x w² x h):</span> <span>1/3 x ${baseArea} x ${h} = <strong>${volume} units³</strong></span></div>
-                `;
+          stepsEl.innerHTML =
+            faceRow("base", "Base Square (w²)", `${w} x ${w} = ${baseArea}`) +
+            faceRow(laterals, "4 Triangles (2 x w x s)", `2 x ${w} x ${triSideLen} = ${roundTenth(lateralArea)}`) +
+            total(totalSA) +
+            volumeRow("1/3 x w² x h", `1/3 x ${baseArea} x ${h}`, volume);
         }
       }
 
-      function render2DCanvas() {
-        const svg = document.getElementById("svg-canvas-2d");
-        const vocabContainer = document.getElementById("vocab-key-2d");
-        svg.innerHTML = ""; // Clear SVG
-
-        const { w, h, l } = STATE.dimensions;
-        const scale = 14;
-        const cx = 200;
-        const cy = 200;
-
-        // Draw a subtle grid background
-        for (let i = 20; i < 400; i += 20) {
-          svg.innerHTML += `
-                    <line x1="${i}" y1="0" x2="${i}" y2="400" stroke="${CONFIG.colors.gridLine}" stroke-width="0.5" />
-                    <line x1="0" y1="${i}" x2="400" y2="${i}" stroke="${CONFIG.colors.gridLine}" stroke-width="0.5" />
-                `;
-        }
-
-        let faces = [];
-        let foldLines = [];
-
-        if (STATE.currentShape === "rectangular_prism") {
-          // We define the flat 2D layout:
-          // Base: (w x l) at center
-          const wb = w * scale;
-          const lb = l * scale;
-          const hb = h * scale;
-
-          // Base
-          faces.push({
-            id: "base",
-            name: "Base",
-            x: cx - wb / 2,
-            y: cy - lb / 2,
-            w: wb,
-            h: lb,
-            color: CONFIG.colors.baseFace,
-          });
-          // Front (attached bottom)
-          faces.push({
-            id: "front",
-            name: "Front",
-            x: cx - wb / 2,
-            y: cy + lb / 2,
-            w: wb,
-            h: hb,
-            color: CONFIG.colors.sideFace,
-          });
-          // Back (attached top)
-          faces.push({
-            id: "back",
-            name: "Back",
-            x: cx - wb / 2,
-            y: cy - lb / 2 - hb,
-            w: wb,
-            h: hb,
-            color: CONFIG.colors.sideFace,
-          });
-          // Left (attached left)
-          faces.push({
-            id: "left",
-            name: "Left",
-            x: cx - wb / 2 - hb,
-            y: cy - lb / 2,
-            w: hb,
-            h: lb,
-            color: CONFIG.colors.sideFace,
-          });
-          // Right (attached right)
-          faces.push({
-            id: "right",
-            name: "Right",
-            x: cx + wb / 2,
-            y: cy - lb / 2,
-            w: hb,
-            h: lb,
-            color: CONFIG.colors.sideFace,
-          });
-          // Top (attached above back)
-          faces.push({
-            id: "top",
-            name: "Top",
-            x: cx - wb / 2,
-            y: cy - lb / 2 - hb - lb,
-            w: wb,
-            h: lb,
-            color: CONFIG.colors.topFace,
-          });
-
-          // Fold lines are the shared boundaries
-          foldLines.push({
-            x1: cx - wb / 2,
-            y1: cy - lb / 2,
-            x2: cx + wb / 2,
-            y2: cy - lb / 2,
-          }); // Base-Back
-          foldLines.push({
-            x1: cx - wb / 2,
-            y1: cy + lb / 2,
-            x2: cx + wb / 2,
-            y2: cy + lb / 2,
-          }); // Base-Front
-          foldLines.push({
-            x1: cx - wb / 2,
-            y1: cy - lb / 2,
-            x2: cx - wb / 2,
-            y2: cy + lb / 2,
-          }); // Base-Left
-          foldLines.push({
-            x1: cx + wb / 2,
-            y1: cy - lb / 2,
-            x2: cx + wb / 2,
-            y2: cy + lb / 2,
-          }); // Base-Right
-          foldLines.push({
-            x1: cx - wb / 2,
-            y1: cy - lb / 2 - hb,
-            x2: cx + wb / 2,
-            y2: cy - lb / 2 - hb,
-          }); // Back-Top
-        } else if (STATE.currentShape === "triangular_prism") {
-          const wb = w * scale;
-          const lb = l * scale;
-          const hb = h * scale;
-
-          // Base rectangle
-          faces.push({
-            id: "base",
-            name: "Base Rect",
-            x: cx - wb / 2,
-            y: cy - lb / 2,
-            w: wb,
-            h: lb,
-            color: CONFIG.colors.baseFace,
-          });
-          // Left rect
-          faces.push({
-            id: "left",
-            name: "Left Side",
-            x: cx - wb / 2 - hb,
-            y: cy - lb / 2,
-            w: hb,
-            h: lb,
-            color: CONFIG.colors.sideFace,
-          });
-          // Right rect
-          faces.push({
-            id: "right",
-            name: "Right Side",
-            x: cx + wb / 2,
-            y: cy - lb / 2,
-            w: hb,
-            h: lb,
-            color: CONFIG.colors.sideFace,
-          });
-
-          // Draw standard 2D Rectangles
-          faces.forEach((f) => {
-            svg.innerHTML += `
-                        <rect class="svg-net-face" data-id="${f.id}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${STATE.activeFaceId === f.id ? "rgba(255,255,255,0.4)" : f.color}" stroke="${CONFIG.colors.stroke}" stroke-width="1.5" onmouseover="handleFaceHover('${f.id}')" onmouseout="handleFaceLeave()" />
-                        <text class="svg-text" x="${f.x + f.w / 2}" y="${f.y + f.h / 2}">${f.name}</text>
-                    `;
-          });
-
-          // Front triangle (pointing down from bottom y = cy + lb/2)
-          const tx1 = cx - wb / 2;
-          const ty1 = cy + lb / 2;
-          const tx2 = cx + wb / 2;
-          const ty2 = cy + lb / 2;
-          const tx3 = cx;
-          const ty3 = cy + lb / 2 + hb;
-
-          svg.innerHTML += `
-                    <polygon class="svg-net-face" data-id="front" points="${tx1},${ty1} ${tx2},${ty2} ${tx3},${ty3}" fill="${STATE.activeFaceId === "front" ? "rgba(255,255,255,0.4)" : CONFIG.colors.topFace}" stroke="${CONFIG.colors.stroke}" stroke-width="1.5" onmouseover="handleFaceHover('front')" onmouseout="handleFaceLeave()" />
-                    <text class="svg-text" x="${cx}" y="${cy + lb / 2 + hb / 2.5}">Front</text>
-                `;
-
-          // Back triangle (pointing up from top y = cy - lb/2)
-          const bx1 = cx - wb / 2;
-          const by1 = cy - lb / 2;
-          const bx2 = cx + wb / 2;
-          const by2 = cy - lb / 2;
-          const bx3 = cx;
-          const by3 = cy - lb / 2 - hb;
-
-          svg.innerHTML += `
-                    <polygon class="svg-net-face" data-id="back" points="${bx1},${by1} ${bx2},${by2} ${bx3},${by3}" fill="${STATE.activeFaceId === "back" ? "rgba(255,255,255,0.4)" : CONFIG.colors.topFace}" stroke="${CONFIG.colors.stroke}" stroke-width="1.5" onmouseover="handleFaceHover('back')" onmouseout="handleFaceLeave()" />
-                    <text class="svg-text" x="${cx}" y="${cy - lb / 2 - hb / 2.5}">Back</text>
-                `;
-
-          // Fold lines
-          foldLines.push({
-            x1: cx - wb / 2,
-            y1: cy - lb / 2,
-            x2: cx + wb / 2,
-            y2: cy - lb / 2,
-          });
-          foldLines.push({
-            x1: cx - wb / 2,
-            y1: cy + lb / 2,
-            x2: cx + wb / 2,
-            y2: cy + lb / 2,
-          });
-          foldLines.push({
-            x1: cx - wb / 2,
-            y1: cy - lb / 2,
-            x2: cx - wb / 2,
-            y2: cy + lb / 2,
-          });
-          foldLines.push({
-            x1: cx + wb / 2,
-            y1: cy - lb / 2,
-            x2: cx + wb / 2,
-            y2: cy + lb / 2,
-          });
-
-          // Skip standard rect render since we custom rendered
-          faces = [];
-        } else if (STATE.currentShape === "square_pyramid") {
-          const wb = w * scale;
-          const hb = h * scale;
-          const triLen = Math.sqrt((wb / 2) * (wb / 2) + hb * hb);
-
-          // Base Square
-          faces.push({
-            id: "base",
-            name: "Base Sq",
-            x: cx - wb / 2,
-            y: cy - wb / 2,
-            w: wb,
-            h: wb,
-            color: CONFIG.colors.baseFace,
-          });
-          faces.forEach((f) => {
-            svg.innerHTML += `
-                        <rect class="svg-net-face" data-id="${f.id}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${STATE.activeFaceId === f.id ? "rgba(255,255,255,0.4)" : f.color}" stroke="${CONFIG.colors.stroke}" stroke-width="1.5" onmouseover="handleFaceHover('${f.id}')" onmouseout="handleFaceLeave()" />
-                        <text class="svg-text" x="${f.x + f.w / 2}" y="${f.y + f.h / 2}">${f.name}</text>
-                    `;
-          });
-
-          // Top (Back) triangle
-          svg.innerHTML += `
-                    <polygon class="svg-net-face" data-id="back" points="${cx - wb / 2},${cy - wb / 2} ${cx + wb / 2},${cy - wb / 2} ${cx},${cy - wb / 2 - triLen}" fill="${STATE.activeFaceId === "back" ? "rgba(255,255,255,0.4)" : CONFIG.colors.sideFace}" stroke="${CONFIG.colors.stroke}" stroke-width="1.5" onmouseover="handleFaceHover('back')" onmouseout="handleFaceLeave()" />
-                    <text class="svg-text" x="${cx}" y="${cy - wb / 2 - triLen / 2.5}">Back</text>
-                `;
-          // Bottom (Front) triangle
-          svg.innerHTML += `
-                    <polygon class="svg-net-face" data-id="front" points="${cx - wb / 2},${cy + wb / 2} ${cx + wb / 2},${cy + wb / 2} ${cx},${cy + wb / 2 + triLen}" fill="${STATE.activeFaceId === "front" ? "rgba(255,255,255,0.4)" : CONFIG.colors.sideFace}" stroke="${CONFIG.colors.stroke}" stroke-width="1.5" onmouseover="handleFaceHover('front')" onmouseout="handleFaceLeave()" />
-                    <text class="svg-text" x="${cx}" y="${cy + wb / 2 + triLen / 2.5}">Front</text>
-                `;
-          // Left triangle
-          svg.innerHTML += `
-                    <polygon class="svg-net-face" data-id="left" points="${cx - wb / 2},${cy - wb / 2} ${cx - wb / 2},${cy + wb / 2} ${cx - wb / 2 - triLen},${cy}" fill="${STATE.activeFaceId === "left" ? "rgba(255,255,255,0.4)" : CONFIG.colors.sideFace}" stroke="${CONFIG.colors.stroke}" stroke-width="1.5" onmouseover="handleFaceHover('left')" onmouseout="handleFaceLeave()" />
-                    <text class="svg-text" x="${cx - wb / 2 - triLen / 2.5}" y="${cy}">Left</text>
-                `;
-          // Right triangle
-          svg.innerHTML += `
-                    <polygon class="svg-net-face" data-id="right" points="${cx + wb / 2},${cy - wb / 2} ${cx + wb / 2},${cy + wb / 2} ${cx + wb / 2 + triLen},${cy}" fill="${STATE.activeFaceId === "right" ? "rgba(255,255,255,0.4)" : CONFIG.colors.sideFace}" stroke="${CONFIG.colors.stroke}" stroke-width="1.5" onmouseover="handleFaceHover('right')" onmouseout="handleFaceLeave()" />
-                    <text class="svg-text" x="${cx + wb / 2 + triLen / 2.5}" y="${cy}">Right</text>
-                `;
-
-          // Fold lines
-          foldLines.push({
-            x1: cx - wb / 2,
-            y1: cy - wb / 2,
-            x2: cx + wb / 2,
-            y2: cy - wb / 2,
-          });
-          foldLines.push({
-            x1: cx - wb / 2,
-            y1: cy + wb / 2,
-            x2: cx + wb / 2,
-            y2: cy + wb / 2,
-          });
-          foldLines.push({
-            x1: cx - wb / 2,
-            y1: cy - wb / 2,
-            x2: cx - wb / 2,
-            y2: cy + wb / 2,
-          });
-          foldLines.push({
-            x1: cx + wb / 2,
-            y1: cy - wb / 2,
-            x2: cx + wb / 2,
-            y2: cy + wb / 2,
-          });
-
-          faces = [];
-        }
-
-        // Draw standard Rectangles if any
-        faces.forEach((f) => {
-          svg.innerHTML += `
-                    <rect class="svg-net-face" data-id="${f.id}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${STATE.activeFaceId === f.id ? "rgba(255,255,255,0.4)" : f.color}" stroke="${CONFIG.colors.stroke}" stroke-width="1.5" onmouseover="handleFaceHover('${f.id}')" onmouseout="handleFaceLeave()" />
-                    <text class="svg-text" x="${f.x + f.w / 2}" y="${f.y + f.h / 2}">${f.name}</text>
-                `;
-        });
-
-        // Draw dotted fold lines
-        foldLines.forEach((l) => {
-          svg.innerHTML += `<line class="net-fold-line" x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" />`;
-        });
-
-        // Render interactive vocabulary labels below the canvas
+      let vocabKey = "";
+      function renderVocab() {
         const lang = STATE.language;
-        const vocabMap = {
-          rectangular_prism: [
-            {
-              id: "base",
-              name: lang === "en" ? "Base/Top" : "Base/Superior",
-              cls: "face-base",
-            },
-            {
-              id: "front",
-              name: lang === "en" ? "Front/Back" : "Frontal/Trasera",
-              cls: "face-side",
-            },
-            {
-              id: "left",
-              name: lang === "en" ? "Sides" : "Caras Laterales",
-              cls: "face-top",
-            },
-          ],
-          triangular_prism: [
-            {
-              id: "base",
-              name: lang === "en" ? "Base Rect" : "Base Rectangular",
-              cls: "face-base",
-            },
-            {
-              id: "left",
-              name: lang === "en" ? "Side Rects" : "Caras Rectangulares",
-              cls: "face-side",
-            },
-            {
-              id: "front",
-              name: lang === "en" ? "Triangles" : "Triángulos",
-              cls: "face-top",
-            },
-          ],
-          square_pyramid: [
-            {
-              id: "base",
-              name: lang === "en" ? "Square Base" : "Base Cuadrada",
-              cls: "face-base",
-            },
-            {
-              id: "front",
-              name: lang === "en" ? "Triangular Faces" : "Caras Triangulares",
-              cls: "face-side",
-            },
-          ],
-        };
-
-        vocabContainer.innerHTML = "";
-        vocabMap[STATE.currentShape].forEach((v) => {
-          vocabContainer.innerHTML += `
-                    <span class="vocab-chip ${v.cls}" onmouseover="handleFaceHover('${v.id}')" onmouseout="handleFaceLeave()">
-                        ${v.name}
-                    </span>
-                `;
-        });
+        const key = `${STATE.currentShape}:${lang}`;
+        if (key !== vocabKey) {
+          vocabKey = key;
+          const vocabMap = {
+            rectangular_prism: [
+              { faces: "base top", name: lang === "en" ? "Base/Top" : "Base/Superior", cls: "face-base" },
+              { faces: "front back", name: lang === "en" ? "Front/Back" : "Frontal/Trasera", cls: "face-side" },
+              { faces: "left right", name: lang === "en" ? "Sides" : "Caras Laterales", cls: "face-top" },
+            ],
+            triangular_prism: [
+              { faces: "base", name: lang === "en" ? "Base Rect" : "Base Rectangular", cls: "face-base" },
+              { faces: "left right", name: lang === "en" ? "Side Rects" : "Caras Rectangulares", cls: "face-side" },
+              { faces: "front back", name: lang === "en" ? "Triangles" : "Triángulos", cls: "face-top" },
+            ],
+            square_pyramid: [
+              { faces: "base", name: lang === "en" ? "Square Base" : "Base Cuadrada", cls: "face-base" },
+              { faces: "front back left right", name: lang === "en" ? "Triangular Faces" : "Caras Triangulares", cls: "face-side" },
+            ],
+          };
+          document.getElementById("vocab-key-2d").innerHTML = vocabMap[STATE.currentShape]
+            .map((v) => `<button type="button" class="vocab-chip ${v.cls}" data-faces="${v.faces}" aria-pressed="false">${v.name}</button>`)
+            .join("");
+        }
+        markFormulaSelection();
       }
 
-      function render3DCanvas() {
-        const svg = document.getElementById("svg-canvas-3d");
-        svg.innerHTML = ""; // Clear SVG
-
-        const foldedFaces = getFoldedVertices();
-
-        // Draw a subtle 3D coordinate platform grid (at z = -6)
-        const gridScale = 14;
-        const cx = 200;
-        const cy = 200;
-        const floorZ = -6;
-
-        // --- Bespoke: parallax floor shadow that shifts as yaw rotates ---
-        // The cast shadow slides on the floor plane opposite the view yaw and
-        // stretches with fold height, reinforcing the sense of 3D depth.
-        {
-          const yawRad = (DISPLAY.yaw * Math.PI) / 180;
-          const foldN = easeOutCubic(DISPLAY.fold / 100);
-          const shadowOffset = 2.4 * foldN; // world units the shadow drifts
-          const sx = -Math.sin(yawRad) * shadowOffset;
-          const sy = Math.cos(yawRad) * shadowOffset;
-          const sCenter = project3D(sx, sy, floorZ);
-          // Radii follow the dimension footprint, faintly squashed by pitch.
-          const { w, h, l } = STATE.dimensions;
-          const rx = (Math.max(w, 4) * 0.62 + 1) * gridScale * 0.5;
-          const ry = (Math.max(l, w, 4) * 0.42 + 1) * gridScale * 0.5;
-          const alpha = 0.1 + 0.12 * foldN;
-          svg.innerHTML += `<ellipse cx="${sCenter.x}" cy="${sCenter.y}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="rgba(30,41,59,${alpha.toFixed(3)})" />`;
+      // Names the selected face takes in the sentence frame, by solid.
+      function faceNames(shape, faceId) {
+        if (shape === "rectangular_prism") {
+          if (faceId === "base" || faceId === "top") return ["Base/Top", "base superior/inferior"];
+          if (faceId === "front" || faceId === "back") return ["Front/Back Face", "cara frontal/trasera"];
+          return ["Side Face", "cara lateral"];
         }
-
-        for (let x = -8; x <= 8; x += 4) {
-          let p1 = project3D(x, -8, floorZ);
-          let p2 = project3D(x, 8, floorZ);
-          svg.innerHTML += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#cbd5e1" stroke-width="0.5" stroke-dasharray="2, 2" />`;
+        if (faceId === "base") {
+          return shape === "square_pyramid"
+            ? ["Square Base", "base cuadrada"]
+            : ["Rectangle Base", "base rectangular"];
         }
-        for (let y = -8; y <= 8; y += 4) {
-          let p1 = project3D(-8, y, floorZ);
-          let p2 = project3D(8, y, floorZ);
-          svg.innerHTML += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#cbd5e1" stroke-width="0.5" stroke-dasharray="2, 2" />`;
+        if (shape === "triangular_prism" && (faceId === "left" || faceId === "right")) {
+          return ["Side Rectangle", "cara rectangular"];
         }
-
-        // Depth sorting (painter's algorithm)
-        // Compute average Z of projected vertices to draw faces from back to front
-        const sortedFaces = foldedFaces
-          .map((face) => {
-            // Compute average depth value. We will use the screen space Y value after rotation
-            // Rotated y (or projected coordinate) represents depth
-            let avgRotY = 0;
-            face.points.forEach((p) => {
-              const radYaw = (DISPLAY.yaw * Math.PI) / 180;
-              const radPitch = (STATE.pitch * Math.PI) / 180;
-              let x1 = p.x * Math.cos(radYaw) - p.y * Math.sin(radYaw);
-              let y1 = p.x * Math.sin(radYaw) + p.y * Math.cos(radYaw);
-              let z1 = p.z;
-              let y2 = y1 * Math.cos(radPitch) - z1 * Math.sin(radPitch);
-              avgRotY += y2;
-            });
-            avgRotY /= face.points.length;
-            return { ...face, depth: avgRotY };
-          })
-          .sort((a, b) => a.depth - b.depth); // lower depth drawn first (further away)
-
-        // Render 3D Polygons
-        sortedFaces.forEach((face) => {
-          const projectedPts = face.points.map((p) => project3D(p.x, p.y, p.z));
-          const pointsStr = projectedPts.map((p) => `${p.x},${p.y}`).join(" ");
-
-          // Color configuration
-          let fill = face.color;
-          if (STATE.activeFaceId === face.id) {
-            fill = "rgba(255, 255, 255, 0.55)"; // highlight
-          } else {
-            // Apply basic shading based on depth/angle
-            const sh = Math.max(0.7, Math.min(1.1, 1 + face.depth / 20));
-            fill = adjustBrightness(face.color, sh);
-          }
-
-          svg.innerHTML += `
-                    <polygon points="${pointsStr}" fill="${fill}" stroke="${CONFIG.colors.stroke}" stroke-width="1.5" />
-                `;
-
-          // Add label to 3D face if highlighted
-          if (STATE.activeFaceId === face.id) {
-            // Find centroid of face
-            let sumX = 0,
-              sumY = 0;
-            projectedPts.forEach((p) => {
-              sumX += p.x;
-              sumY += p.y;
-            });
-            const cx = sumX / projectedPts.length;
-            const cy = sumY / projectedPts.length;
-
-            svg.innerHTML += `
-                        <rect x="${cx - 30}" y="${cy - 10}" width="60" height="20" rx="4" fill="var(--navy-dark)" stroke="var(--accent)" stroke-width="1" />
-                        <text class="svg-text" x="${cx}" y="${cy + 1}" font-size="9" fill="var(--white)">${face.name}</text>
-                    `;
-          }
-        });
-      }
-
-      function adjustBrightness(hex, percent) {
-        let num = parseInt(hex.replace("#", ""), 16),
-          amt = Math.round(2.55 * (percent - 1) * 100),
-          R = (num >> 16) + amt,
-          G = ((num >> 8) & 0x00ff) + amt,
-          B = (num & 0x0000ff) + amt;
-        return (
-          "#" +
-          (
-            0x1000000 +
-            (R < 255 ? (R < 0 ? 0 : R) : 255) * 0x10000 +
-            (G < 255 ? (G < 0 ? 0 : G) : 255) * 0x100 +
-            (B < 255 ? (B < 0 ? 0 : B) : 255)
-          )
-            .toString(16)
-            .slice(1)
-        );
+        return ["Triangular Face", "cara triangular"];
       }
 
       function updateESOLHub() {
@@ -2348,92 +1358,29 @@
         const trans = document.getElementById("esol-starter-trans");
         const lang = STATE.language;
         const t = TRANSLATIONS[lang];
+        const faceId = STATE.activeFaceId;
+        // Measurements and area come from the same geometry that folds the solid.
+        const face = faceId && window.NetFoldViews?.face(faceId);
 
-        if (!STATE.activeFaceId) {
+        if (!face) {
           starter.innerText = t["starter-default"];
           trans.innerText = t["starter-default-trans"];
           return;
         }
 
-        const { w, h, l } = STATE.dimensions;
-        const faceId = STATE.activeFaceId;
-        let d1 = 0,
-          d2 = 0;
-        let name = faceId;
-        let transName = faceId;
+        const { d1, d2 } = face;
+        const [name, transName] = faceNames(STATE.currentShape, faceId);
+        const area = face.half ? `½ × ${d1} × ${d2} = ${face.area}` : face.area;
+        const fill = (frame) =>
+          frame
+            .replace("{name}", name)
+            .replace("{transName}", transName)
+            .replace("{d1}", d1)
+            .replace("{d2}", d2)
+            .replace("{area}", area);
 
-        if (STATE.currentShape === "rectangular_prism") {
-          if (faceId === "base" || faceId === "top") {
-            d1 = w;
-            d2 = l;
-            name = "Base/Top";
-            transName = "base superior/inferior";
-          } else if (faceId === "front" || faceId === "back") {
-            d1 = w;
-            d2 = h;
-            name = "Front/Back Face";
-            transName = "cara frontal/trasera";
-          } else {
-            d1 = l;
-            d2 = h;
-            name = "Side Face";
-            transName = "cara lateral";
-          }
-        } else if (STATE.currentShape === "triangular_prism") {
-          if (faceId === "base") {
-            d1 = w;
-            d2 = l;
-            name = "Rectangle Base";
-            transName = "base rectangular";
-          } else if (faceId === "left" || faceId === "right") {
-            d1 = h;
-            d2 = l;
-            name = "Side Rectangle";
-            transName = "cara rectangular";
-          } else {
-            d1 = w;
-            d2 = h;
-            name = "Triangular Face";
-            transName = "cara triangular";
-          }
-        } else if (STATE.currentShape === "square_pyramid") {
-          if (faceId === "base") {
-            d1 = w;
-            d2 = w;
-            name = "Square Base";
-            transName = "base cuadrada";
-          } else {
-            d1 = w;
-            d2 = Math.round(Math.sqrt((w / 2) * (w / 2) + h * h) * 10) / 10;
-            name = "Triangular Face";
-            transName = "cara triangular";
-          }
-        }
-
-        const area =
-          Math.round(
-            (faceId === "front" || faceId === "back") &&
-              STATE.currentShape === "triangular_prism"
-              ? 0.5 * d1 * d2
-              : d1 * d2 * 10,
-          ) / 10;
-
-        let frame = t["starter-face"]
-          .replace("{name}", name)
-          .replace("{transName}", transName)
-          .replace("{d1}", d1)
-          .replace("{d2}", d2)
-          .replace("{area}", area);
-
-        let transFrame = t["starter-face-trans"]
-          .replace("{name}", name)
-          .replace("{transName}", transName)
-          .replace("{d1}", d1)
-          .replace("{d2}", d2)
-          .replace("{area}", area);
-
-        starter.innerText = frame;
-        trans.innerText = transFrame;
+        starter.innerText = fill(t["starter-face"]);
+        trans.innerText = fill(t["starter-face-trans"]);
       }
 
       // ==========================================
@@ -2488,21 +1435,19 @@
             `✓ Checking volume calculations. Expected: ${expectedVol} units³`,
           );
 
-          // Assert 6: Projection engine check
-          const p = project3D(0, 0, 0);
-          logDiag(`✓ Isometric projection of origin point: (${p.x}, ${p.y})`);
-          if (Math.round(p.x) !== 200 || Math.round(p.y) !== 200) {
-            throw new Error(
-              "Assertion failed: Projection viewport mapping shifted.",
-            );
+          // Assert 6: every solid closes edge to edge at 100% folded
+          const openEdges = window.NetFoldViews?.openEdges();
+          if (openEdges !== 0) {
+            throw new Error("Assertion failed: a folded solid does not close.");
           }
+          logDiag("✓ All three folded solids close edge to edge.");
 
           // Reset state to original
           transitionState({
             dimensions: { w: 5, h: 4, l: 6 },
             foldPercentage: 0,
           });
-          document.getElementById("slider-fold").value = 0;
+          syncFoldControls();
           logDiag("✓ Reset state back to defaults.");
 
           logDiag("🎉 ALL TESTS PASSED SUCCESSFULLY!");
@@ -2651,151 +1596,26 @@
         }, 300);
       }
 
-      // ==========================================
-      // 8. BESPOKE VISUAL ENGINE (additive, motion-gated)
-      //    - Smooth eased yaw + fold morph driving the 3D re-render
-      //    - Quest-completion particle burst from the shape center
-      //    All visual-only: never mutates STATE or any math value.
-      // ==========================================
-
-      // --- Smooth display animation: ease DISPLAY toward STATE, re-render 3D ---
-      function snapDisplayToState() {
-        DISPLAY.yaw = STATE.yaw;
-        DISPLAY.fold = STATE.foldPercentage;
-      }
-
-      function scheduleDisplayAnimation() {
-        // Reduced motion: snap instantly, render once, no loop.
-        if (prefersReducedMotion()) {
-          snapDisplayToState();
-          if (DISPLAY.rafId) {
-            cancelAnimationFrame(DISPLAY.rafId);
-            DISPLAY.rafId = null;
-          }
-          render3DCanvas();
-          return;
-        }
-        if (DISPLAY.rafId) return; // a loop is already running
-        const step = () => {
-          // Re-check reduced motion live in case the user toggled it.
-          if (prefersReducedMotion()) {
-            snapDisplayToState();
-            render3DCanvas();
-            DISPLAY.rafId = null;
-            return;
-          }
-          const dYaw = STATE.yaw - DISPLAY.yaw;
-          const dFold = STATE.foldPercentage - DISPLAY.fold;
-          // Exponential smoothing toward the target.
-          DISPLAY.yaw += dYaw * 0.18;
-          DISPLAY.fold += dFold * 0.18;
-          const settled =
-            Math.abs(STATE.yaw - DISPLAY.yaw) < 0.25 &&
-            Math.abs(STATE.foldPercentage - DISPLAY.fold) < 0.25;
-          if (settled) {
-            snapDisplayToState(); // land exactly on canonical state
-            render3DCanvas();
-            DISPLAY.rafId = null;
-            return;
-          }
-          render3DCanvas();
-          DISPLAY.rafId = requestAnimationFrame(step);
-        };
-        DISPLAY.rafId = requestAnimationFrame(step);
-      }
-
-      // --- Quest-completion particle burst from the folded shape center ---
-      const BurstFX = {
-        canvas: null,
-        ctx: null,
-        particles: [],
-        rafId: null,
-        MAX: 70,
-
-        ensure() {
-          if (!this.canvas) {
-            this.canvas = document.getElementById("nf-burst-canvas");
-            if (this.canvas) this.ctx = this.canvas.getContext("2d");
-          }
-          return !!this.ctx;
-        },
-
-        // Center of the folded shape in canvas coordinates (matches 3D viewport).
-        shapeCenter() {
-          const c = project3D(0, 0, 0);
-          return { x: c.x, y: c.y };
-        },
-
-        fire() {
-          if (prefersReducedMotion()) return; // motion gate
-          if (!this.ensure()) return;
-          const origin = this.shapeCenter();
-          const palette = [
-            CONFIG.colors.baseFace,
-            CONFIG.colors.sideFace,
-            CONFIG.colors.topFace,
-            "#ffffff",
-          ];
-          const count = 46;
-          for (let i = 0; i < count; i++) {
-            if (this.particles.length >= this.MAX) break;
-            const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-            const speed = 2 + Math.random() * 3.6;
-            this.particles.push({
-              x: origin.x,
-              y: origin.y,
-              vx: Math.cos(ang) * speed,
-              vy: Math.sin(ang) * speed - 1.2,
-              life: 1,
-              decay: 0.012 + Math.random() * 0.02,
-              size: 2 + Math.random() * 3,
-              color: palette[(Math.random() * palette.length) | 0],
-            });
-          }
-          if (!this.rafId)
-            this.rafId = requestAnimationFrame(() => this.tick());
-        },
-
-        tick() {
-          if (!this.ctx) {
-            this.rafId = null;
-            return;
-          }
-          const ctx = this.ctx;
-          ctx.clearRect(0, 0, 400, 400);
-          let alive = 0;
-          for (const p of this.particles) {
-            if (p.life <= 0) continue;
-            p.vy += 0.08; // gravity
-            p.vx *= 0.985;
-            p.x += p.vx;
-            p.y += p.vy;
-            p.life -= p.decay;
-            if (p.life <= 0) continue;
-            alive++;
-            ctx.globalAlpha = Math.max(0, p.life);
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-          if (alive > 0) {
-            this.rafId = requestAnimationFrame(() => this.tick());
-          } else {
-            this.particles.length = 0;
-            ctx.clearRect(0, 0, 400, 400);
-            this.rafId = null;
-          }
-        },
+      // The page's state and actions, for netfold-lab.mjs (net + 3D lab).
+      window.NetFoldPage = {
+        state: STATE,
+        hover: handleFaceHover,
+        leave: handleFaceLeave,
+        toggle: togglePinnedFace,
+        clear: clearFace,
+        setFold: updateFold,
+        setYaw: updateYaw,
       };
 
       // Initialize App
       window.addEventListener("DOMContentLoaded", () => {
-        snapDisplayToState();
+        bindFaceButtons(document.getElementById("formula-steps"));
+        bindFaceButtons(document.getElementById("vocab-key-2d"));
         renderUI();
       });
     </script>
+
+    <script type="module" src="./netfold-lab.mjs"></script>
 
     <!-- Beautiful In-App Notification Modal Overlay -->
     <div

@@ -542,10 +542,19 @@ a.btn { text-decoration: none; }
   function plural(n, one, many) { return n === 1 ? one : (many || one + 's'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  /** Parse a student-typed number. Accepts "1,200", "$5.65", "3/4", " 7 ". Returns null if invalid. */
+  /** Parse a student-typed number. Accepts "1,200", "$5.65", "3/4", "9 1/2", " 7 ". Returns null if invalid. */
   function parseNum(s) {
     if (s == null) return null;
-    let t = String(s).trim().replace(/[$,\s]/g, '');
+    let t = String(s).trim().replace(/[\u2212\u2013]/g, '-').replace(/[$,]/g, '');
+    // A mixed number keeps its space: "2 1/2" is two and a half, not 21/2.
+    const mixed = t.match(/^(-?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+    if (mixed) {
+      const d = Number(mixed[4]);
+      if (!d) return null;
+      const v = Number(mixed[2]) + Number(mixed[3]) / d;
+      return mixed[1] ? -v : v;
+    }
+    t = t.replace(/\s/g, '');
     if (!t) return null;
     const frac = t.match(/^(-?\d+)\/(\d+)$/);
     if (frac) { const d = Number(frac[2]); if (!d) return null; return Number(frac[1]) / d; }
@@ -2134,7 +2143,7 @@ a.btn { text-decoration: none; }
     const got = e.lhs(test);
     // distractors: the same-operation slip (e.g. subtracting when the equation adds), an off-by-one, and the other side of the equation
     const slip = e.kind === 'add' ? n2(test - e.a) : e.kind === 'sub' ? n2(test + e.a) : n2(test + e.a);
-    const alts = [got, slip, hard ? n2(got + 1) : got + (e.kind === 'mul' ? e.a : 1), n2(got - 1), e.b].filter((x, i, arr) => arr.indexOf(x) === i && x > 0).slice(0, hard ? 4 : 3);
+    const alts = [got, slip, hard ? n2(got + 1) : got + (e.kind === 'mul' ? e.a : 1), n2(got - 1), e.b].filter((x, i, arr) => arr.indexOf(x) === i && (x > 0 || x === got)).slice(0, hard ? 4 : 3);
     const c0 = r.shuffle(alts.map(String));
     return {
       type: 'cloze',
@@ -2258,7 +2267,8 @@ a.btn { text-decoration: none; }
       },
       () => {
         const a = d(3, 25),
-          b = d(20, 60);
+          t = d(20, 60),
+          b = t > a ? t : round(a + t, 2); // the total has to be more than the part
         return {
           text: hard
             ? `${name} now has ${m$(b)} saved, after adding ${m$(a)} this month to what was saved last month.`
@@ -2306,7 +2316,8 @@ a.btn { text-decoration: none; }
       },
       () => {
         const a = d(2, 12),
-          b = d(10, 30);
+          t = d(10, 30),
+          b = t > a ? t : round(a + t, 2); // the total has to be more than the part
         return {
           text: hard
             ? `${name} biked ${b} miles in all today. ${a} of those miles came after lunch. The rest came before lunch.`
@@ -7665,5 +7676,12 @@ a.btn { text-decoration: none; }
 })();
 
 </script>
+<!-- Skill review by lesson: added after the adventure boot script on purpose. -->
+<link rel="stylesheet" href="/curriculum/review-expeditions/skill-review/review.css">
+<script src="/curriculum/review-expeditions/skill-review/items-u8.js"></script>
+<script src="/curriculum/review-expeditions/skill-review/lessons.js"></script>
+<script src="/curriculum/review-expeditions/skill-review/logic.js"></script>
+<script src="/curriculum/review-expeditions/skill-review/runner.js"></script>
+<script src="/curriculum/review-expeditions/skill-review/ui.js"></script>
 </body>
 </html>

@@ -110,8 +110,8 @@ function visualModel({ rng, level, spec }) {
     return parityDraft(
       n,
       answer,
-      `Can the ${n} dots be paired with none left over?`,
-      `¿Se pueden agrupar los ${n} puntos en pares sin que sobre ninguno?`,
+      `Is ${n} even or odd? Think about putting ${n} dots in pairs.`,
+      `¿${n} es par o impar? Piensa en agrupar ${n} puntos en pares.`,
       [`Group the dots two at a time.`, `Check whether every dot belongs to a pair.`, `${n} is ${answer}, so ${answer === "even" ? "no dot is left over" : "one dot is left over"}.`],
       statsDisplay("dot-plot", dots, "Dots to group in pairs"),
     );
@@ -135,8 +135,8 @@ function realWorld({ rng, level, spec }) {
     return parityDraft(
       n,
       answer,
-      `A team has ${n} badges. Can every badge be matched into a pair?`,
-      `Un equipo tiene ${n} insignias. ¿Se puede formar un par con cada insignia?`,
+      `Is ${n} even or odd? A team matches ${n} badges in pairs.`,
+      `¿${n} es par o impar? Un equipo agrupa ${n} insignias en pares.`,
       [`Make pairs of badges.`, `Check whether any badge is left without a partner.`, `${n} is ${answer}.`],
     );
   }

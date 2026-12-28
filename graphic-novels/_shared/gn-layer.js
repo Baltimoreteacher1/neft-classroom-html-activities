@@ -6,6 +6,7 @@
  *   3. Formatting fixes     cover, HUD, phone layout, speech bubbles, text and tap-target floors.
  *   4. Gate machine         gn-machine.js: a machine above each gate that jams on a wrong answer and unlocks on a
  *                           solved gate, driven only by the engine's own feedback (Rive, with an HTML fallback).
+ *   5. Panel View           gn-cinema.js: the illustrated books, full screen, one panel at a time.
  *
  * The engine is never edited. A MutationObserver re-applies 1 and 2 after every render.
  * Per-book data is embedded in the page (#gn-vocab, #gn-easy) by tools/inject-gn-layer.mjs, so a
@@ -197,11 +198,12 @@
 
   function boot() {
     const doc = document;
-    // 4. Gate machine: the mechanism each gate guards, animated with Rive when allowed (gn-machine.js). Loaded
-    //    lazily and optional: offline or on failure the book is exactly as before.
-    import("/graphic-novels/_shared/gn-machine.js")
-      .then((m) => m.start())
-      .catch(() => {});
+    // 4-6. Gate machine (gn-machine.js, a mechanism above each gate), Panel View (gn-cinema.js) and Listen & read
+    //    (gn-read.js). Each is lazy and optional: offline or on failure the book is exactly as before.
+    for (const part of ["gn-machine", "gn-cinema", "gn-read"])
+      import(`/graphic-novels/_shared/${part}.js`)
+        .then((m) => m.start())
+        .catch(() => {});
     const readJson = (id, dflt) => {
       try {
         return JSON.parse(doc.getElementById(id).textContent);
@@ -513,6 +515,13 @@
       Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
       Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
     const area = (r) => Math.max(1, r.width * r.height);
+    // A sign marked .gn-key holds words or numbers the reader needs: measure its lettering, not its wide box.
+    const keySigns = (panel) =>
+      [...panel.querySelectorAll(".gn-sign.gn-key")].map((sign) => {
+        const range = doc.createRange();
+        range.selectNodeContents(sign);
+        return range.getBoundingClientRect();
+      });
     function fitPanel(panel) {
       panel.classList.remove("gn-stack");
       const balloons = [...panel.querySelectorAll(":scope > .balloon")];
@@ -545,9 +554,22 @@
         rects.some((r, i) => rects.slice(i + 1).some((o) => overlap(r, o) > 16)) ||
         rects.some((r) =>
           art.some((a) => a.r.width && overlap(r, a.r) / area(a.r) > (a.t === "text" ? 0.3 : 0.14)),
-        );
+        ) ||
+        rects.some((r) => keySigns(panel).some((k) => overlap(r, k) / area(k) > 0.05));
       if (bad) panel.classList.add("gn-stack");
     }
+    // A page taller than the book scrolls inside it; say so, or its lower panels are never found.
+    function moreBelow(inner) {
+      const left = inner.scrollHeight - inner.clientHeight - inner.scrollTop;
+      inner.parentElement.classList.toggle("gn-more", left > 24);
+    }
+    doc.addEventListener(
+      "scroll",
+      (e) => {
+        if (e.target.nodeType === 1 && e.target.matches("#pageL .page-inner,#pageR .page-inner")) moreBelow(e.target);
+      },
+      { capture: true, passive: true },
+    );
     let fitQueued = false;
     function scheduleFit() {
       if (fitQueued) return;
@@ -555,6 +577,7 @@
       requestAnimationFrame(() => {
         fitQueued = false;
         for (const p of doc.querySelectorAll("#pageL .panel,#pageR .panel")) fitPanel(p);
+        for (const p of doc.querySelectorAll("#pageL .page-inner,#pageR .page-inner")) moreBelow(p);
         mo.takeRecords();
       });
     }
@@ -613,6 +636,11 @@
       scheduleFit();
     });
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(scheduleFit);
+    // A+ changes balloon sizes without touching the page content, so watch the setting itself.
+    // The larger text takes a frame or two to lay out (books give it a near-zero transition).
+    new MutationObserver(() => setTimeout(scheduleFit, 120)).observe(doc.documentElement, {
+      attributeFilter: ["data-textsize"],
+    });
 
     // The Ask-VEX worked example could only be left by answering it; give it a close button and Esc.
     const wm = doc.getElementById("workedModal");
@@ -692,6 +720,7 @@ body.gn-on .pagefoot{flex-wrap:wrap;gap:4px 12px;letter-spacing:.1em}
 body.gn-on .pagefoot span:last-child{white-space:nowrap}
 body.gn-on .page-inner{overscroll-behavior:contain}
 body.gn-on .page-inner>*{flex-shrink:0}
+body.gn-on .page.gn-more::after{content:"More below \\2193";position:absolute;left:0;right:0;bottom:31px;height:58px;z-index:6;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;background:linear-gradient(0deg,var(--paper,#F7F4EC) 34%,rgba(247,244,236,0));color:#17324D;font:800 13px/1 'Segoe UI',system-ui,sans-serif;pointer-events:none}
 body.gn-on #coverCard{container-type:inline-size}
 @container (max-width:420px){body.gn-on #coverBottom{flex-direction:column;align-items:flex-start;gap:6px;letter-spacing:.06em}body.gn-on #coverBottom span:last-child{text-align:left}}
 body.gn-on .panel{container-type:inline-size}

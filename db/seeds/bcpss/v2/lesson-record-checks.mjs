@@ -64,7 +64,7 @@ export function checkRecord(r, { row, map, studio, unit }, add) {
   const words = [];
   for (const w of r.words) {
     try {
-      words.push(resolveWord(studio, w));
+      words.push(resolveWord(unit.id, studio, w));
     } catch (e) {
       bad(e.message);
       continue;

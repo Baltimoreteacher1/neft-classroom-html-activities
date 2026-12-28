@@ -27,11 +27,14 @@
 //   refreshLabels()        rebuild the strings render uses (state/lang change)
 //   describe()             one sentence for the canvas label + polite region
 //   testPlan()             [{ control, key, times? }] that solves this round
+// Optional: static play3d = playStage(createView) turns the play field 3D (see stage3d.js).
+// renderScene() is then the fallback drawn only when WebGL is not available.
 
 import { haptic, Synth } from "./audio.js";
 import { attachEngineScene } from "./scene3d.js";
 import { roundRect, staticLayer } from "./draw.js";
 import { rng } from "./math.js";
+import { CHROME, shellStyle } from "./shell.js";
 import { addReceipt, loadProgress, saveProgress, storeStatus } from "./store.js";
 
 export const W = 960;
@@ -44,120 +47,6 @@ const CLOCK_LAST = 0;
 const CLOCK_ACC = 1;
 const CLOCK_ALPHA = 2;
 const CLOCK_NOW = 3;
-
-const CHROME = {
-  en: {
-    tier0: "Independent",
-    tier1: "Guided",
-    tier2: "Hands-on",
-    tierGroup: "Support level",
-    tierLocked: "Opens after a try",
-    lang: "Español",
-    langName: "Cambiar a español",
-    soundOn: "Sound on",
-    soundOff: "Sound off",
-    next: "Next machine",
-    round: "Machine {n}",
-    level: "Level {n} of 4",
-    levelProgress: "Level {level} · {done} of 3 machines",
-    checkpoint: "Sector restored · Level {level} unlocked!",
-    masteryCheckpoint: "Elite circuit cleared · A fresh wave is ready!",
-    cores: "Energy cores: {n}",
-    streak: "Streak: {n}",
-    fever: "🔥 Fever {n}×",
-    shieldSaved: " 🛡️ Shield saved your streak!",
-    saved: "Progress saves on this device.",
-    notSaved: "Progress stays for this visit only.",
-    solvedAt: "Solved. {stars} of 3 cores.",
-    tierOpened: "Guided support is ready if you want it.",
-    tier2Opened: "Hands-on support is ready if you want it.",
-    tierNow: "Support level: {name}.",
-    controls: "Machine controls",
-    status: "Status",
-  },
-  es: {
-    tier0: "Independiente",
-    tier1: "Guiado",
-    tier2: "Manos a la obra",
-    tierGroup: "Nivel de apoyo",
-    tierLocked: "Se abre después de un intento",
-    lang: "English",
-    langName: "Switch to English",
-    soundOn: "Sonido activado",
-    soundOff: "Sonido apagado",
-    next: "Siguiente máquina",
-    round: "Máquina {n}",
-    level: "Nivel {n} de 4",
-    levelProgress: "Nivel {level} · {done} de 3 máquinas",
-    checkpoint: "¡Sector restaurado · Nivel {level} desbloqueado!",
-    masteryCheckpoint: "¡Circuito de élite completado · comienza otra ronda!",
-    cores: "Núcleos de energía: {n}",
-    streak: "Racha: {n}",
-    fever: "🔥 ¡Fiebre {n}×!",
-    shieldSaved: " 🛡️ ¡Tu escudo salvó tu racha!",
-    saved: "El progreso se guarda en este dispositivo.",
-    notSaved: "El progreso queda solo durante esta visita.",
-    solvedAt: "Resuelto. {stars} de 3 núcleos.",
-    tierOpened: "El apoyo guiado está listo si lo quieres.",
-    tier2Opened: "El apoyo manos a la obra está listo si lo quieres.",
-    tierNow: "Nivel de apoyo: {name}.",
-    controls: "Controles de la máquina",
-    status: "Estado",
-  },
-};
-
-const STYLE = `
-:host{--bg:#0b1220;--panel:#111a2e;--rail:#1c2a45;--edge:#2c3e63;--ink:#e8eefc;--muted:#a9b6d3;--accent:#46c2b8;--warn:#f2b45a;--ok:#7bdc8f;--focus:#ffd166;
-  display:block;max-width:${W}px;margin:0 auto;color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-.shell{background:var(--bg);border:2px solid var(--edge);border-radius:18px;overflow:hidden;transition:border-color .25s ease,box-shadow .25s ease}
-.shell.fever{border-color:#facc15;box-shadow:0 0 22px rgba(250,204,21,.22)}
-.streak-pill{color:#fde68a;font-weight:800}
-.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--edge)}
-h1{font-size:1.15rem;margin:0;letter-spacing:.02em}
-.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
-.bar-end{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.game-3d{width:92px;height:82px;flex:0 0 92px;overflow:hidden;border:1px solid rgba(112,218,221,.42);border-radius:14px;background:radial-gradient(ellipse at 50% 45%,rgba(46,77,123,.62),rgba(12,20,39,.94) 74%);box-shadow:inset 0 0 22px rgba(86,181,220,.16),0 8px 22px rgba(0,0,0,.22)}
-.game-3d canvas{display:block;width:100%;height:100%;pointer-events:none}
-.campaign{display:flex;align-items:center;gap:8px;flex:1 1 100%;color:var(--muted);font-size:.85rem}
-.campaign-label{margin:0;min-width:170px}
-.campaign-track{display:flex;gap:4px;width:min(220px,100%)}
-.campaign-track i{height:8px;flex:1;border-radius:99px;background:var(--rail);border:1px solid var(--edge);transition:background .18s ease,box-shadow .18s ease}
-.campaign-track i[aria-current="step"]{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(70,194,184,.45)}
-.campaign-track i[data-complete="true"]{background:var(--ok);border-color:var(--ok)}
-.checkpoint{margin:0;color:var(--warn);font-weight:800}
-.checkpoint.pop{animation:checkpoint-pop .42s ease-out}
-@keyframes checkpoint-pop{0%{transform:scale(.94);opacity:.35}55%{transform:scale(1.04);opacity:1}100%{transform:scale(1)}}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.stage{position:relative;aspect-ratio:16/9;background:#050a14}
-canvas{display:block;width:100%;height:100%}
-.mission{padding:12px 16px 4px;font-size:1.05rem}
-.mission p{margin:0 0 6px}
-.feedback{min-height:1.6em;padding:0 16px 8px;color:var(--warn)}
-.feedback.ok{color:var(--ok)}
-.deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:12px 16px 16px;background:linear-gradient(#0f1830,#0c1427);border-top:1px solid var(--edge)}
-.ctl{display:flex;flex-direction:column;gap:6px;background:var(--rail);border:1px solid var(--edge);border-radius:12px;padding:10px 12px}
-.ctl label{font-weight:700;font-size:.95rem;display:flex;justify-content:space-between;gap:8px}
-.ctl output{font-variant-numeric:tabular-nums;color:var(--accent)}
-input[type=range]{width:100%;min-height:44px;accent-color:var(--accent);background:transparent}
-button{min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--edge);background:#22345a;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
-button.primary{background:var(--accent);border-color:var(--accent);color:#04201d}
-button[aria-pressed=true]{border-color:var(--accent)}
-button:disabled{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;grid-column:1/-1}
-fieldset{border:1px solid var(--edge);border-radius:10px;padding:4px 8px;margin:0;display:flex;gap:4px;flex-wrap:wrap}
-legend{font-size:.8rem;color:var(--muted);padding:0 4px}
-.tier{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;border-radius:8px}
-.tier input{width:20px;height:20px;accent-color:var(--accent)}
-.tier input:disabled+span{opacity:.5}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.note{color:var(--muted);font-size:.85rem;padding:0 16px 12px}
-@media (forced-colors:active){button,.ctl,fieldset{border:1px solid CanvasText}}
-@media(max-width:560px){.bar{align-items:flex-start}.bar-end{width:100%}.campaign-label{min-width:0}.campaign-track{flex:1}}
-@media(prefers-reduced-motion:reduce){.campaign-track i,.checkpoint.pop{animation:none;transition:none}}
-`;
 
 /**
  * Advance the fixed-step clock to clock[CLOCK_NOW] (ms). Returns how many 1/60 s
@@ -242,10 +131,10 @@ export class EduWonderEngine extends HTMLElement {
 
     const root = this.attachShadow({ mode: "open" });
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync(STYLE);
+    sheet.replaceSync(shellStyle(W));
     root.adoptedStyleSheets = [sheet];
     root.innerHTML = `
-      <div class="shell">
+      <div class="shell" data-game="${this.meta.gameId}">
         <div class="bar">
           <h1 id="title"></h1>
           <div class="meta"><span id="round"></span><span id="level"></span><span id="cores"></span><span id="streak" class="streak-pill" hidden></span></div>
@@ -255,7 +144,7 @@ export class EduWonderEngine extends HTMLElement {
               <button id="sound" type="button" aria-pressed="true"></button>
               <button id="lang" type="button" lang=""></button>
             </div>
-            <div class="game-3d" id="game3d" aria-hidden="true"></div>
+            <div class="game-3d" id="game3d"></div>
           </div>
           <div class="campaign">
             <p id="campaign-label" class="campaign-label"></p>
@@ -276,8 +165,9 @@ export class EduWonderEngine extends HTMLElement {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(W * dpr);
     this.canvas.height = Math.round(H * dpr);
+    // Under a 3D play field this canvas is the transparent focus and keyboard surface.
     this.ctx = /** @type {CanvasRenderingContext2D} */ (
-      this.canvas.getContext("2d", { alpha: false })
+      this.canvas.getContext("2d", { alpha: Boolean(ctor.play3d) })
     );
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
@@ -416,9 +306,9 @@ export class EduWonderEngine extends HTMLElement {
     if (this.started) return;
     this.started = true;
     this.buildChrome();
-    this.scene3d = attachEngineScene(this.$("game3d"), this.meta.gameId, this.reducedMotion);
     this.initWorld();
     this.buildControls(this.$("deck"));
+    this.attachScene();
     this.nextButton = this.button({ id: "next", label: "next", onPress: () => this.startRound() });
     this.nextButton.hidden = true;
     const saved = await loadProgress(this.meta.gameId);
@@ -452,6 +342,16 @@ export class EduWonderEngine extends HTMLElement {
   disconnectedCallback() {
     this.running = false;
     this.scene3d?.dispose();
+    this.play?.dispose();
+  }
+
+  /** A 3D play field when the game has one; otherwise the small themed model in the header. */
+  attachScene() {
+    this.play = /** @type {any} */ (this.constructor).play3d?.(this) ?? null;
+    this.$("game3d").hidden = Boolean(this.play);
+    if (this.play) return;
+    this.scene3d = attachEngineScene(this.$("game3d"), this.meta.gameId, this.reducedMotion);
+    this.scene3d.setLabel?.(`${this.t("title")}. ${this.t("inspectScene")}`);
   }
 
   buildChrome() {
@@ -527,11 +427,13 @@ export class EduWonderEngine extends HTMLElement {
     this.lang = lang;
     document.documentElement.lang = lang;
     this.onLanguage?.();
+    this.scene3d?.setLabel?.(`${this.t("title")}. ${this.t("inspectScene")}`);
     for (const b of this.binders) b();
     this.$("note").textContent = this.t(storeStatus.persistent ? "saved" : "notSaved");
     this.renderMission();
     this.updateCampaign();
     this.sync(false);
+    this.play?.emit("lang", lang);
   }
 
   setTier(n) {
@@ -541,6 +443,7 @@ export class EduWonderEngine extends HTMLElement {
     this.tierInputs[n].checked = true;
     this.onTier(n);
     this.sync(false);
+    this.play?.emit("tier", n);
     this.say(this.t("tierNow", { name: this.t(`tier${n}`) }));
   }
 
@@ -572,6 +475,7 @@ export class EduWonderEngine extends HTMLElement {
     this.updateCampaign();
     this.$("checkpoint").hidden = true;
     this.sync(false);
+    this.play?.emit("round");
     if (announce) this.shout(this.missionText());
   }
 
@@ -631,6 +535,7 @@ export class EduWonderEngine extends HTMLElement {
       this.updateCampaign();
       this.nextButton.hidden = false;
       this.onSolved();
+      this.play?.emit("solved", r);
       this.persist(true);
     } else {
       this.misses++;
@@ -650,6 +555,7 @@ export class EduWonderEngine extends HTMLElement {
       this.setFeedback(text);
       this.shout(text);
       this.onMiss(r);
+      this.play?.emit("miss", r);
       if (this.misses >= 1) this.unlockTier(1);
       if (this.misses >= 2) this.unlockTier(2);
     }
@@ -736,7 +642,7 @@ export class EduWonderEngine extends HTMLElement {
     this.clock[CLOCK_NOW] = now;
     const steps = advance(this.clock);
     for (let i = 0; i < steps; i++) this.updatePhysics(STEP);
-    this.renderScene(this.ctx);
+    this.paint();
     this.frameCount++;
     requestAnimationFrame(this.frame);
   }
@@ -745,8 +651,14 @@ export class EduWonderEngine extends HTMLElement {
   stepFrames(n) {
     for (let i = 0; i < n; i++) {
       this.updatePhysics(STEP);
-      this.renderScene(this.ctx);
+      this.paint();
     }
+  }
+
+  /** The 3D field draws on its own clock and only needs to hear that state moved. */
+  paint() {
+    if (this.play) this.play.sync();
+    else this.renderScene(this.ctx);
   }
 
   // ---------- drawing helpers shared by every apparatus (no allocation) ----------

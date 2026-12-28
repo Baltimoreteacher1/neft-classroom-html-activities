@@ -565,7 +565,7 @@
         ],
         "answer": 12,
         "tolerance": 0.000051,
-        "explanation": "144 ÷ 12 = 12. Check: 12 × 12 = 144. The displayed quotient may be rounded.",
+        "explanation": "144 ÷ 12 = 12. Check: 12 × 12 = 144.",
         "hints": [
           "Divide the total supply by the amount in each shipment.",
           "Multiply both numbers by 10 so you divide by a whole number."
@@ -738,7 +738,7 @@
         ],
         "answer": 12.1,
         "tolerance": 0.000051,
-        "explanation": "145.2 ÷ 12 = 12.1. Check: 12.1 × 12 = 145.2. The displayed quotient may be rounded.",
+        "explanation": "145.2 ÷ 12 = 12.1. Check: 12.1 × 12 = 145.2.",
         "hints": [
           "Divide the total supply by the amount in each shipment.",
           "Multiply both numbers by 10 so you divide by a whole number."
@@ -836,15 +836,15 @@
         "prompt": "Find Derek's Mistake",
         "steps": [
           "Problem: 7.2 ÷ 0.45",
-          "Multiply divisor by 10: 0.45 × 10 = 4.5",
+          "Multiply divisor by 100: 0.45 × 100 = 45",
           "Multiply dividend by 10: 7.2 × 10 = 72",
-          "Divide: 72 ÷ 4.5 = 16"
+          "Divide: 72 ÷ 45 = 1.6"
         ],
-        "answer": 1,
-        "explanation": "Derek only multiplied by 10, but the divisor 0.45 has two decimal places. He should multiply both numbers by 100: 720 ÷ 45 = 16. He got the right answer by luck this time, but his method is unreliable because the divisor is still a decimal (4.5).",
+        "answer": 2,
+        "explanation": "Derek multiplied the divisor by 100 but the dividend by only 10. Both numbers must be multiplied by the same power of 10: 7.2 × 100 = 720, and 720 ÷ 45 = 16.",
         "hints": [
-          "How many decimal places does 0.45 have? Did Derek multiply by enough to make it a whole number?",
-          "0.45 has two decimal places, so multiply both by 100, not 10. 0.45 × 100 = 45 and 7.2 × 100 = 720."
+          "What was the divisor multiplied by? What was the dividend multiplied by?",
+          "Multiply both numbers by 100: 0.45 × 100 = 45 and 7.2 × 100 = 720."
         ]
       },
       {
@@ -889,7 +889,7 @@
         ],
         "answer": 12.2,
         "tolerance": 0.000051,
-        "explanation": "146.4 ÷ 12 = 12.2. Check: 12.2 × 12 = 146.4. The displayed quotient may be rounded.",
+        "explanation": "146.4 ÷ 12 = 12.2. Check: 12.2 × 12 = 146.4.",
         "hints": [
           "Divide the total supply by the amount in each shipment.",
           "Multiply both numbers by 10 so you divide by a whole number."
@@ -947,5 +947,23 @@
       }
     ]
   },
+  "universe": [
+    {
+      "id": "long-legs-low-tide",
+      "title": {
+        "en": "Long Legs, Low Tide",
+        "es": "Patas largas, marea baja"
+      },
+      "genre": {
+        "en": "Building adventure",
+        "es": "Aventura de construcción"
+      },
+      "tagline": {
+        "en": "Build huge creatures out of cane, climb on, and let the ebbing tide walk them home.",
+        "es": "Construye criaturas enormes de caña, súbete y deja que la marea las lleve a casa."
+      },
+      "href": "/math/games/universe/games/long-legs-low-tide/?lesson=2-6"
+    }
+  ],
   "source": "Instruction and selected practice adapted from the connected EduWonderLab lesson content. Investigations, creation tasks, and model puzzles are original supplementary activities."
 }

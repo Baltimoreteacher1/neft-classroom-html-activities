@@ -48,6 +48,7 @@ const root = join(__dirname, "..");
 const dataDir = join(__dirname, "readiness", "data");
 
 const STYLE = readFileSync(join(__dirname, "readiness", "style.css"), "utf8");
+const PHONE_STYLE = readFileSync(join(__dirname, "readiness", "style-phone.css"), "utf8");
 
 function esc(s) {
   return String(s ?? "")
@@ -152,7 +153,7 @@ function buildHtml(d) {
     <title>Get Ready · Lesson ${esc(id)}: ${esc(who.title)} — Neft Teacher</title>
     <meta name="description" content="Readiness pre-lesson for ${esc(who.title)} (${esc(who.standard)}): a quick check that routes you to the right level, then targeted practice so you walk into the lesson ready." />
     <style>
-${STYLE}
+${STYLE}${/^(1|10)-/.test(id) ? "" : PHONE_STYLE}
     </style>
   </head>
   <body>

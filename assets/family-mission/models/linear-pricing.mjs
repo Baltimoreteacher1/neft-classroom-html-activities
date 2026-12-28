@@ -672,11 +672,11 @@ export function mount(root, model, opts = {}) {
 
       // Side-by-side Table & Coordinate Graph
       const grid = el("div", { class: "lp-rep-grid" });
-      const tableWrap = el("div", { class: "lp-rep-card" }, [el("h4", { class: "lp-card-h", text: c.tableTitle })]);
+      const tableWrap = el("section", { class: "lp-rep-card", "data-fm-swap": "", "aria-label": c.tableTitle }, [el("h4", { class: "lp-card-h", text: c.tableTitle })]);
       const tableHost = el("div");
       tableWrap.appendChild(tableHost);
 
-      const graphWrap = el("div", { class: "lp-rep-card" }, [el("h4", { class: "lp-card-h", text: c.graphTitle })]);
+      const graphWrap = el("section", { class: "lp-rep-card", "data-fm-swap": "", "aria-label": c.graphTitle }, [el("h4", { class: "lp-card-h", text: c.graphTitle })]);
       const graphHost = el("div");
       graphWrap.appendChild(graphHost);
 

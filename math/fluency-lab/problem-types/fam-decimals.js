@@ -90,6 +90,29 @@ function missingNumber({ rng, level, skill, spec }) {
   };
 }
 
+const money = (q) => (q.n / q.d).toFixed(2);
+const wholeCents = (q) => (q.n * 100) % q.d === 0;
+
+// One story for each operation, so the words ask for the value that is graded. Returns [English, Spanish].
+function storyFor(op, realWorld, a, b) {
+  const [x, y] = [fmt(a), fmt(b)];
+  if (op === "−") {
+    return realWorld
+      ? [`A class has $${money(a)}. It spends $${money(b)} on supplies. How much money is left?`, `Una clase tiene $${money(a)}. Gasta $${money(b)} en materiales. ¿Cuánto dinero queda?`]
+      : [`A rope is ${x} m long. ${y} m are cut off. How many meters are left?`, `Una cuerda mide ${x} m. Se cortan ${y} m. ¿Cuántos metros quedan?`];
+  }
+  if (op === "×") {
+    return realWorld
+      ? [`A garden is ${x} m long and ${y} m wide. What is its area in square meters?`, `Un jardín mide ${x} m de largo y ${y} m de ancho. ¿Cuál es su área en metros cuadrados?`]
+      : [`A ribbon is ${x} m long. A banner is ${y} times as long. How many meters long is the banner?`, `Una cinta mide ${x} m. Un cartel mide ${y} veces esa longitud. ¿Cuántos metros mide el cartel?`];
+  }
+  if (!realWorld) return [`A tank contains ${x} liters. ${y} liters are added. How many liters are there now?`, `Un tanque contiene ${x} litros. Se agregan ${y} litros. ¿Cuántos litros hay ahora?`];
+  // Money cannot show thousandths, so those numbers are masses instead.
+  return wholeCents(a) && wholeCents(b)
+    ? [`A book costs $${money(a)}. A game costs $${money(b)}. What is the total cost?`, `Un libro cuesta $${money(a)}. Un juego cuesta $${money(b)}. ¿Cuál es el costo total?`]
+    : [`One box has a mass of ${x} kg. Another has a mass of ${y} kg. What is their total mass in kilograms?`, `Una caja tiene una masa de ${x} kg. Otra tiene una masa de ${y} kg. ¿Cuál es su masa total en kilogramos?`];
+}
+
 function contextItem({ rng, level, skill, spec }, type) {
   const mode = spec.mode;
   const op = mode === "sub" ? "−" : mode === "mul" ? "×" : "+";
@@ -98,16 +121,14 @@ function contextItem({ rng, level, skill, spec }, type) {
   if (op === "−" && a.n * b.d < b.n * a.d) [a, b] = [b, a];
   const answer = compute(a, op, b);
   const expression = `${fmt(a)}${opAscii[op]}${fmt(b)}`;
-  const story = type === "real-world"
-    ? [`A notebook costs $${fmt(a)}. What is the cost of ${fmt(b)} notebooks?`, `Un cuaderno cuesta $${fmt(a)}. ¿Cuánto cuestan ${fmt(b)} cuadernos?`]
-    : [`A tank contains ${fmt(a)} liters. ${fmt(b)} liters are added. How many liters are there now?`, `Un tanque contiene ${fmt(a)} litros. Se agregan ${fmt(b)} litros. ¿Cuántos litros hay ahora?`];
+  const story = storyFor(op, type === "real-world", a, b);
   return {
     q: bi(story[0], story[1]),
     form: "decimal",
     answer,
     check: [{ kind: "expr", expr: expression, role: "answer" }],
     wrong: wrongs(answer, a, b),
-    steps: ["Choose the operation that matches the situation.", "Align the decimal places before calculating.", `The result is ${fmt(answer)}.`],
+    steps: ["Choose the operation that matches the situation.", op === "×" ? "Multiply, then place the decimal point in the product." : "Align the decimal places before calculating.", `The result is ${fmt(answer)}.`],
   };
 }
 

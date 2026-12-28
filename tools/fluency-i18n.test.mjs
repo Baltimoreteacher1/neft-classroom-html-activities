@@ -71,6 +71,10 @@ for (const key of PROGRESS_I18N_KEYS) keys.add(key);
 // Built answers pass their nudges and part names to t() by variable.
 const { RESPONSE_I18N_KEYS } = await import("../math/fluency-lab/response-check.js");
 for (const key of RESPONSE_I18N_KEYS) keys.add(key);
+const { WORK_CHECK_I18N_KEYS } = await import("../math/fluency-lab/work-check-ui.js");
+for (const key of WORK_CHECK_I18N_KEYS) keys.add(key);
+const { LD_MISTAKE_KEYS } = await import("../math/fluency-lab/long-division-model.js");
+for (const key of LD_MISTAKE_KEYS) keys.add(key);
 // The studio home passes its headlines and landscape state words to t() by variable.
 const { ATELIER_I18N_KEYS } = await import("../math/fluency-lab/atelier/copy.js");
 for (const key of ATELIER_I18N_KEYS) keys.add(key);
@@ -210,6 +214,10 @@ for (const key of [
   "Number Quest",
   "Array Architect",
   "Number Garden",
+  "That is the same fraction. Show the same amount with a different number of equal parts.",
+  // Problem-bank hints the Game Room shows with t(item.hint).
+  "Multiply the sizes first. Then choose the sign.",
+  "Use a number line. Watch which way you move.",
   "Grade {n} · {name}",
   "Find the two tens around {target}. Compare how far the target is from each one.",
   "Your marker is at {point}. Move it closer to {target}, then compare the distances.",
@@ -247,7 +255,7 @@ for (const item of ITEMS) {
   keys.add(item.name);
   keys.add(item.hint);
 }
-for (const word of ["Blue", "Green", "Pink", "Orange", "Purple", "Teal", "Hat", "Face", "Back"])
+for (const word of ["Blue", "Green", "Pink", "Orange", "Turquoise", "Teal", "Hat", "Face", "Back"])
   keys.add(word);
 keys.add("Everything on my trail");
 for (const level of LEVELS) {

@@ -16,7 +16,7 @@
         box-sizing: border-box;
       }
       body {
-        background: #2a1326;
+        background: #121c27;
         overflow: hidden;
         font-family: "Segoe UI", system-ui, sans-serif;
       }
@@ -40,7 +40,7 @@
         z-index: 0;
         overflow: hidden;
         pointer-events: none;
-        background: radial-gradient(130% 90% at 50% 0%, #4a2244 0%, #2a1326 55%, #1c0c19 100%);
+        background: radial-gradient(130% 90% at 50% 0%, #203246 0%, #121c27 55%, #0b121a 100%);
       }
       #fr-bg-layer {
         position: absolute;
@@ -531,7 +531,7 @@
         width: W,
         height: H,
         parent: document.body,
-        backgroundColor: "#2a1326",
+        backgroundColor: "#121c27",
         scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
         scene: [BootScene, TitleScene, VocabScene, LevelScene, GameScene, ResultScene],
       };
@@ -611,13 +611,13 @@
       TitleScene.prototype.constructor = TitleScene;
       TitleScene.prototype.create = function () {
         const cx = W / 2;
-        this.add.rectangle(cx, H / 2, W, H, 0x2a1326);
+        this.add.rectangle(cx, H / 2, W, H, 0x121c27);
         this.add
           .text(cx, 118, "FRACTION FRENZY", {
             fontFamily: "Impact, sans-serif",
             fontSize: "62px",
             color: "#ff7ba8",
-            stroke: "#1c0c19",
+            stroke: "#0b121a",
             strokeThickness: 6,
           })
           .setOrigin(0.5);
@@ -711,19 +711,19 @@
       };
       VocabScene.prototype.create = function () {
         const cx = W / 2;
-        this.add.rectangle(cx, H / 2, W, H, 0x2a1326);
+        this.add.rectangle(cx, H / 2, W, H, 0x121c27);
         this.add
           .text(cx, 70, "WORDS TO KNOW FIRST", {
             fontFamily: "Impact, sans-serif",
             fontSize: "34px",
             color: "#ff7ba8",
-            stroke: "#1c0c19",
+            stroke: "#0b121a",
             strokeThickness: 5,
           })
           .setOrigin(0.5);
 
         // Card surface.
-        this.add.rectangle(cx, 320, 560, 320, 0x3a1834).setStrokeStyle(2, 0x6b3050);
+        this.add.rectangle(cx, 320, 560, 320, 0x172537).setStrokeStyle(2, 0x2c4663);
 
         this.stepText = this.add
           .text(cx, 185, "", {
@@ -772,7 +772,7 @@
 
         // Back button (hidden on the first card).
         const backBtn = this.add
-          .rectangle(cx - 120, 510, 130, 52, 0x4a2244)
+          .rectangle(cx - 120, 510, 130, 52, 0x203246)
           .setInteractive({ useHandCursor: true });
         const backT = this.add
           .text(cx - 120, 510, "← Back", {
@@ -782,8 +782,8 @@
             color: "#e0a8c4",
           })
           .setOrigin(0.5);
-        backBtn.on("pointerover", () => backBtn.setFillStyle(0x5e2c56));
-        backBtn.on("pointerout", () => backBtn.setFillStyle(0x4a2244));
+        backBtn.on("pointerover", () => backBtn.setFillStyle(0x294059));
+        backBtn.on("pointerout", () => backBtn.setFillStyle(0x203246));
         backBtn.on("pointerdown", () => this.goBack());
         this.backBtn = backBtn;
         this.backT = backT;
@@ -834,13 +834,13 @@
       LevelScene.prototype.constructor = LevelScene;
       LevelScene.prototype.create = function () {
         const cx = W / 2;
-        this.add.rectangle(cx, H / 2, W, H, 0x2a1326);
+        this.add.rectangle(cx, H / 2, W, H, 0x121c27);
         this.add
           .text(cx, 80, "CHOOSE YOUR LEVEL", {
             fontFamily: "Impact, sans-serif",
             fontSize: "40px",
             color: "#ff7ba8",
-            stroke: "#1c0c19",
+            stroke: "#0b121a",
             strokeThickness: 5,
           })
           .setOrigin(0.5);
@@ -864,7 +864,7 @@
               fontFamily: "Impact, sans-serif",
               fontSize: "30px",
               color: "#ffffff",
-              stroke: "#1c0c19",
+              stroke: "#0b121a",
               strokeThickness: 3,
             })
             .setOrigin(0.5);
@@ -1000,7 +1000,7 @@
       };
 
       GameScene.prototype.create = function () {
-        this.add.rectangle(W / 2, H / 2, W, H, 0x2a1326);
+        this.add.rectangle(W / 2, H / 2, W, H, 0x121c27);
 
         // HUD (same layout as the shell's other games)
         const hudStyle = {
@@ -1081,7 +1081,7 @@
             fontSize: "17px",
             fontStyle: "bold",
             color: "#ffd24a",
-            stroke: "#1c0c19",
+            stroke: "#0b121a",
             strokeThickness: 3,
             align: "center",
             wordWrap: { width: W - 80 },
@@ -1108,7 +1108,7 @@
             fontFamily: "Impact, sans-serif",
             fontSize: "46px",
             color: "#ffd24a",
-            stroke: "#1c0c19",
+            stroke: "#0b121a",
             strokeThickness: 5,
           })
           .setOrigin(0.5);
@@ -1123,7 +1123,7 @@
 
         // Cut steppers (− parts +)
         this.minusBtn = this.add
-          .rectangle(W / 2 - 165, 295, 50, 50, 0x6b3050)
+          .rectangle(W / 2 - 165, 295, 50, 50, 0x2c4663)
           .setInteractive({ useHandCursor: true });
         this.add
           .text(W / 2 - 165, 293, "−", {
@@ -1134,7 +1134,7 @@
           })
           .setOrigin(0.5);
         this.plusBtn = this.add
-          .rectangle(W / 2 + 165, 295, 50, 50, 0x6b3050)
+          .rectangle(W / 2 + 165, 295, 50, 50, 0x2c4663)
           .setInteractive({ useHandCursor: true });
         this.add
           .text(W / 2 + 165, 293, "+", {
@@ -1153,10 +1153,10 @@
           })
           .setOrigin(0.5);
         this.minusBtn.on("pointerover", () => this.minusBtn.setFillStyle(0x844066));
-        this.minusBtn.on("pointerout", () => this.minusBtn.setFillStyle(0x6b3050));
+        this.minusBtn.on("pointerout", () => this.minusBtn.setFillStyle(0x2c4663));
         this.minusBtn.on("pointerdown", () => this.setParts(this.parts - 1));
         this.plusBtn.on("pointerover", () => this.plusBtn.setFillStyle(0x844066));
-        this.plusBtn.on("pointerout", () => this.plusBtn.setFillStyle(0x6b3050));
+        this.plusBtn.on("pointerout", () => this.plusBtn.setFillStyle(0x2c4663));
         this.plusBtn.on("pointerdown", () => this.setParts(this.parts + 1));
 
         // Below-bar shade hint
@@ -1296,9 +1296,9 @@
           const x = BAR_X0 + i * cw;
           const on = i < this.shaded;
           const rect = this.add
-            .rectangle(x, BAR_Y, cw, BAR_H, on ? 0x2d874b : 0x3a1834)
+            .rectangle(x, BAR_Y, cw, BAR_H, on ? 0x2d874b : 0x172537)
             .setOrigin(0, 0.5)
-            .setStrokeStyle(1, 0x6b3050)
+            .setStrokeStyle(1, 0x2c4663)
             .setInteractive({ useHandCursor: true })
             .setDepth(2);
           rect._idx = i;
@@ -1368,7 +1368,7 @@
 
       // Cheap path: only the shade state changed, so recolor cells in place.
       GameScene.prototype.refreshFills = function () {
-        this.cellRects.forEach((r, i) => r.setFillStyle(i < this.shaded ? 0x2d874b : 0x3a1834));
+        this.cellRects.forEach((r, i) => r.setFillStyle(i < this.shaded ? 0x2d874b : 0x172537));
         this.updateReadout();
       };
 
@@ -1688,7 +1688,7 @@
             fontSize: "26px",
             fontStyle: "bold",
             color: color,
-            stroke: "#1c0c19",
+            stroke: "#0b121a",
             strokeThickness: 4,
           })
           .setOrigin(0.5)
@@ -1751,7 +1751,7 @@
       ResultScene.prototype.create = function () {
         const d = this.data2;
         const cx = W / 2;
-        this.add.rectangle(cx, H / 2, W, H, 0x2a1326);
+        this.add.rectangle(cx, H / 2, W, H, 0x121c27);
         // Stars from first-try accuracy (attempted counts each problem once).
         const attempted = d.attempted > 0 ? d.attempted : d.target;
         const firstTry = typeof d.firstTry === "number" ? d.firstTry : d.solved;
@@ -1796,7 +1796,7 @@
             fontFamily: "Impact, sans-serif",
             fontSize: "46px",
             color: "#8fd6a0",
-            stroke: "#1c0c19",
+            stroke: "#0b121a",
             strokeThickness: 5,
           })
           .setOrigin(0.5);

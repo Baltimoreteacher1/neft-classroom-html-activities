@@ -42,7 +42,7 @@
       for (const [name, entry] of Object.entries(ILLUSTRATION_INDEX)) (groups[entry.group] ??= []).push([name, entry]);
       const only = params.get("group");
       const nav = document.getElementById("nav");
-      for (const g of Object.keys(groups)) nav.insertAdjacentHTML("beforeend", `<a href="?group=${g}${params.get("lang") ? "&lang=" + params.get("lang") : ""}">${g} (${groups[g].length})</a>`);
+      for (const g of Object.keys(groups)) nav.insertAdjacentHTML("beforeend", `<a href="?group=${g}${params.get("lang") === "es" ? "&lang=es" : ""}">${g} (${groups[g].length})</a>`);
       nav.insertAdjacentHTML("beforeend", `<a href="?">all</a>`);
       const sheet = document.getElementById("sheet");
       for (const [g, list] of Object.entries(groups)) {

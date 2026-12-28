@@ -2,7 +2,9 @@
 // The shelf lists the ten games with a one-line purpose, a grade-fit badge and a "your words" picker (a grade and
 // a unit, or "my review words"). A game gets its words from the picker, reports every judged action through
 // model.recordResult, and is saved with va.save(). Games never touch progress themselves.
-import { html } from "../../util.js";
+import { ensureStylesheet, html } from "../../util.js";
+import { scene } from "../../games/art.js";
+import { vocabScene } from "../games/mission-scenes.js";
 import { SHIPPED_GRADES } from "../contract.js";
 import { getIndex, getUnit, getUnitsOfGrade, getWords, groupId, groupLessons, parseGroupId, vaHref } from "../data.js";
 import { GAMES, fitsGrade, getGame } from "../games/index.js";
@@ -97,6 +99,7 @@ function shelf(va, sel, notice) {
             ? ""
             : I.S(`Starts at Grade ${g.minGrade}`, `Desde ${g.minGrade}.º grado`);
         return html`<li class="vagv-card" data-game="${g.id}">
+          <div class="vagv-card-art" aria-hidden="true">${scene(vocabScene(g.id), sel.grade === "6" || sel.grade === "7" || sel.grade === "8" ? "6-8" : "3-5")}</div>
           <h2 class="vagv-card-h">${I.T(g.title, g.titleEs)}</h2>
           <p class="vagv-purpose">${g.purpose}</p>
           <p class="vagv-blurb">${I.T(g.blurb, g.blurbEs)}</p>
@@ -166,6 +169,7 @@ function playPage(va, game, sel, data) {
 }
 
 export async function render(ctx, va) {
+  await ensureStylesheet("mission-games.css");
   const I = va.I;
   const sel = await selection(va);
   const gameId = va.params?.gameId || "";

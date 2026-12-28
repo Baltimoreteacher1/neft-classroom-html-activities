@@ -63,7 +63,7 @@
           id: l.id,
           unit: l.unit,
           lesson: l.lesson,
-          title: l.title || l.id,
+          title: globalThis.manifestTitle(l.title) || l.id,
           standard: l.standard || "",
           path: l.lessonPath || "/lessons/" + l.id + "/",
           ready: !!(l.status && l.status.ready),

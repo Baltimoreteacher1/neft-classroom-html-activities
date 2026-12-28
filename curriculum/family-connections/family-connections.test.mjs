@@ -39,6 +39,7 @@ test("family entry has only homework and messaging; legacy meetings keep their p
   );
   const meetings = await readFile(new URL("./meetings/index.html", import.meta.url), "utf8");
   assert.match(meetings, /id="meeting-request-form"/);
+  assert.equal(new JSDOM(meetings).window.document.querySelectorAll("h1").length, 1);
   const app = await readFile(new URL("./family-app.js", import.meta.url), "utf8");
   const publicApp = await readFile(new URL("./shared/family-public-app.js", import.meta.url), "utf8");
   assert.match(app, /family-public-app\.js/);
@@ -359,7 +360,8 @@ test("the empty state is a short optional panel that keeps the ClassDojo block",
       "/math/practice-studio/boost/",
       "?section=all-families&week=2026-09-21",
     ]);
-    assert.match(panel.textContent, /Last posted|Catch up on last week/);
+    // 9/21 seen on 10/07 is two weeks back, so it is not offered as "last week".
+    assert.match(panel.textContent, /Look back at an earlier plan/);
     assert.match(root.textContent, /Last posted: Sep 21, 2026 – Sep 25, 2026/);
     assert.equal(root.querySelector(".message-panel a").getAttribute("href"), "https://home.classdojo.com/");
     // No plan has ever been posted: no catch-up tile, nothing invented.

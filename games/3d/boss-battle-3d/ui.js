@@ -239,8 +239,8 @@ export function injectStyles() {
   .bb-show-es .bb-q-es{display:block;margin:0 0 6px;font-size:14px;line-height:1.3;}
   .bb-show-es .bb-es-line{display:block;margin-top:3px;font-size:13px;}
   .bb-show-es .bb-es-inline{display:inline;font-size:12px;}
-  .bb-gauge{height:14px;margin:6px 0;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(124,92,255,.6);overflow:hidden;}
-  .bb-gauge-fill{height:100%;width:100%;background:linear-gradient(90deg,#7c5cff,#c77dff);transition:width .18s linear;}
+  .bb-gauge{height:14px;margin:6px 0;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(0,116,248,.6);overflow:hidden;}
+  .bb-gauge-fill{height:100%;width:100%;background:linear-gradient(90deg,#0074f8,#4ea0ff);transition:width .18s linear;}
   .bb-build{display:flex;flex-wrap:wrap;gap:10px 18px;margin:6px 0 8px;}
   .bb-field{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;}
   .bb-stepper{display:flex;align-items:center;gap:4px;}

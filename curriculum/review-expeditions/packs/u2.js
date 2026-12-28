@@ -2896,7 +2896,7 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* js/units/u2/gen-outliers.js */
-/* Zone 6 — The Wreck. Lesson 2-6 Describe Data Using the Median: Outliers and Comparisons (Median and Outliers · Comparing Distributions).
+/* Zone 6 — The Wreck. Lesson 2-10 Choose Appropriate Measures: Outliers and Comparisons (Median and Outliers · Comparing Distributions).
    An outlier is judged informally here (Grade 6): a value that sits far away from the rest of the data. */
 (function (root) {
   'use strict';
@@ -2980,7 +2980,7 @@
     return {
       type: 'mc',
       skill: 'outliers',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'Spot the outlier (no plot)' : 'Spot the outlier',
       prompt: hard
         ? `<p>The salvaged log lists ${c.what}: ${hl(S.list(d.all))}.</p><p>There is no plot this time. Which value is an <b>outlier</b>, a value far from the rest of the data?</p>`
@@ -3023,7 +3023,7 @@
     return {
       type: 'blanks',
       skill: 'outliers',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'How much does the median move?' : 'Median with and without the outlier',
       prompt: `<p>Data (${c.what}): ${hl(S.list(d.all))}. The value ${hl(d.out)} is an outlier.</p><p>Find the median with the outlier, then the median after removing it.${hard ? ' Then find how much the median changed.' : ''}${Number.isInteger(withoutM) && Number.isInteger(withM) ? '' : ' A median may be a decimal.'}</p>`,
       fields,
@@ -3085,7 +3085,7 @@
     return {
       type: 'tf',
       skill: 'outliers',
-      lesson: '2-6',
+      lesson: '2-10',
       title: 'What does the outlier change?',
       prompt: `<p>Data (${c.what}): ${hl(S.list(S.sorted(d.all)))}. The value ${hl(d.out)} is an outlier.</p><p>True or false: <b>${claim.text}</b></p>`,
       answer: claim.answer,
@@ -3144,7 +3144,7 @@
     return {
       type: 'table',
       skill: 'outliers',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'Three measures, with and without' : 'With and without the outlier',
       prompt: `<p>Data (${c.what}): ${hl(S.list(d.all))}. The outlier is ${hl(d.out)}.</p><p>Complete the table. Find each measure with all the data, then after removing the outlier.${Number.isInteger(m2) && (!hard || (Number.isInteger(i1) && Number.isInteger(i2))) ? '' : ' Some answers may be decimals.'}</p>`,
       rows,
@@ -3197,7 +3197,7 @@
     return {
       type: 'num',
       skill: 'compare-dist',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'Compare two dot plots (even counts)' : 'Compare two dot plots',
       prompt: `<p>Two crews recorded ${c.what} on ${n} dives each.</p><p><b>${l1}</b></p>${dots(d1, c, l1, 420)}<p><b>${l2}</b></p>${dots(d2, c, l2, 420)}<p>${hi} has the greater median. <b>How much greater</b> is it than ${lo}'s median?${hard ? ' Your answer may be a decimal.' : ''}</p>`,
       unit: c.unit,
@@ -3254,7 +3254,7 @@
     return {
       type: 'who',
       skill: 'compare-dist',
-      lesson: '2-6',
+      lesson: '2-10',
       title: 'Who compared correctly?',
       prompt: `<p>Two crews recorded ${c.what}.${hard ? ` One crew's log includes an outlier.` : ''}</p><p><b>${l1}</b>: ${hl(S.list(d1))}<br><b>${l2}</b>: ${hl(S.list(d2))}</p><p>Who correctly compares the <b>medians</b>?</p>`,
       options: sh.options,
@@ -3320,7 +3320,7 @@
     return {
       type: 'sort',
       skill: 'compare-dist',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'True or false: center and middle spread' : 'True or false claims',
       prompt: `<p>Two crews recorded ${c.what} on ${n} dives.</p><p><b>${l1}</b>: ${hl(S.list(d1))}<br><b>${l2}</b>: ${hl(S.list(d2))}</p><p>Sort each claim as true or false.</p>`,
       bins: ['True', 'False'],
@@ -3385,7 +3385,7 @@
     return {
       type: 'cr',
       skill: 'compare-dist',
-      lesson: '2-6',
+      lesson: '2-10',
       title: hard ? 'Compare the crews (with an outlier)' : 'Compare the two crews',
       prompt: `<p>Two crews recorded ${c.what} on ${n} dives each.${hard ? ` ${l1}'s log has one outlier.` : ''}</p><p><b>${l1}</b></p>${dots(d1, c, l1, 420)}<p><b>${l2}</b></p>${dots(d2, c, l2, 420)}<p>Compare the two distributions. Use the <b>median</b> (center) and the <b>${hard ? 'IQR' : 'range'}</b> (spread) in your answer.${hard ? ' Explain why the range would be misleading here.' : ''}</p>`,
       starters: [`The median of ${l1} is… and the median of ${l2} is…`, hard ? 'The IQR of … is…, so its middle half…' : 'The data for … is more spread out because…', hard ? 'The range is misleading because…' : 'A typical dive for … had…'],

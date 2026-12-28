@@ -211,40 +211,23 @@ function makeObj(o) {
   const g = new THREE.Group();
   const x = LANES[o.lane ?? 1];
   if (o.kind === "gate") {
-    const glow = new THREE.Mesh(
-      new RoundedBoxGeometry(2.2, 1.5, 0.12, 3, 0.1),
-      new THREE.MeshStandardMaterial({
-        color: 0x1fa6a2,
-        emissive: 0x0d6e6b,
-        emissiveIntensity: 0.9,
-        transparent: true,
-        opacity: 0.82,
-      }),
+    // One shutter across all three lanes. What it asks is on the sign above the stage.
+    const panel = new THREE.Mesh(
+      new RoundedBoxGeometry(7.6, 2.4, 0.16, 3, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x1fa6a2, emissive: 0x0d6e6b, emissiveIntensity: 0.8, transparent: true, opacity: 0.86 }),
     );
-    glow.position.set(x, 2.2, 0);
-    const label = textPlane(o.choice, 0.85, { size: 110 });
-    label.position.set(x, 2.2, 0.08);
-    if (label.geometry.parameters.width > 2.05)
-      label.scale.setScalar(2.05 / label.geometry.parameters.width);
+    panel.position.set(0, 1.5, 0);
+    const mark = textPlane("?", 1.3, { size: 120 });
+    mark.position.set(0, 1.6, 0.1);
     for (const side of [-1, 1]) {
-      const post = new THREE.Mesh(
-        new THREE.BoxGeometry(0.16, 3, 0.16),
-        std(0xf2b84b, { metalness: 0.7 }),
-      );
-      post.position.set(x + side * 1.12, 1.5, 0);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.4, 0.22), std(0xf2b84b, { metalness: 0.7 }));
+      post.position.set(side * 3.95, 1.7, 0);
       post.castShadow = true;
       g.add(post);
     }
-    const arrow = textPlane("▼", 0.5, { size: 90, color: "#ffd166" });
-    arrow.position.set(x, 3.3, 0);
-    g.add(glow, label, arrow);
-    g.userData.panel = glow;
-  } else if (o.kind === "wall") {
-    const wall = new THREE.Mesh(new RoundedBoxGeometry(2.3, 3, 0.4, 3, 0.1), std(0x5a2e26));
-    wall.position.set(x, 1.5, 0);
-    const x1 = textPlane("✕", 1.2, { size: 120, color: "#ff8a7a" });
-    x1.position.set(x, 1.6, 0.22);
-    g.add(wall, x1);
+    g.add(panel, mark);
+    g.userData.panel = panel;
+    g.userData.mark = mark;
   } else if (o.kind === "barrier") {
     const bar = new THREE.Mesh(new RoundedBoxGeometry(2.1, 0.55, 0.4, 3, 0.08), std(0xf2b84b));
     bar.position.set(x, 0.42, 0);
@@ -414,8 +397,7 @@ export function createWorld(mount, { skin = "teal", hat = "none", reduced = fals
     });
     // Objects within sight get a mesh; passed and collected ones lose it.
     for (const o of run.objs) {
-      // The question lives in the HUD banner; the sign marker is not drawn.
-      const near = o.kind !== "sign" && o.z - run.dist < SEEN && o.z - run.dist > -12 && !o.gone;
+      const near = o.z - run.dist < SEEN && o.z - run.dist > -12 && !o.gone;
       let m = meshes.get(o);
       if (near && !m) {
         m = makeObj(o);
@@ -433,11 +415,18 @@ export function createWorld(mount, { skin = "teal", hat = "none", reduced = fals
           (LANES[o.lane] - m.children[0].position.x) * Math.min(1, dt * 8);
       if (m.userData.bob) m.userData.bob.position.y = 0.55 + Math.abs(Math.sin(t * 4 + o.z)) * 0.5;
       if (m.userData.steam) m.userData.steam.scale.setScalar(1 + Math.sin(t * 6 + o.z) * 0.3);
-      if (m.userData.panel && o.passed) m.userData.panel.material.opacity = 0.2;
-      if (m.userData.panel && o.broken && !m.userData.red) {
-        m.userData.red = 1;
-        m.userData.panel.material.color.setHex(0xe0604a);
-        m.userData.panel.material.emissive.setHex(0x6b1a10);
+      // Red while the last stamp at this gate was wrong.
+      if (m.userData.panel && !o.passed) {
+        m.userData.panel.material.color.setHex(run.hint ? 0xe0604a : 0x1fa6a2);
+        m.userData.panel.material.emissive.setHex(run.hint ? 0x6b1a10 : 0x0d6e6b);
+      }
+      // A passed gate has rolled up out of the way, thin enough to see past.
+      if (m.userData.panel && o.passed) {
+        m.userData.mark.visible = false;
+        m.userData.panel.material.color.setHex(0x1fa6a2);
+        m.userData.panel.material.emissive.setHex(0x0d6e6b);
+        m.userData.panel.material.opacity = 0.2;
+        m.userData.panel.position.y = Math.min(4.6, m.userData.panel.position.y + (reduced ? 9 : dt * 9));
       }
     }
     for (const [o, m] of meshes)
@@ -481,7 +470,8 @@ export function createWorld(mount, { skin = "teal", hat = "none", reduced = fals
     const sx = reduced ? 0 : (Math.random() - 0.5) * shake;
     const sy = reduced ? 0 : (Math.random() - 0.5) * shake;
     camera.position.set(camX + sx, 3.6 + run.y * 0.35 + sy, pz + 7.2);
-    camera.lookAt(camX * 0.6, 1.4, pz - 9);
+    // On a squarer, shorter stage look lower, so Wren clears the console.
+    camera.lookAt(camX * 0.6, camera.aspect < 1.15 ? 0.4 : 1.4, pz - 9);
     if (key) {
       key.position.set(6, 11, pz + 6);
       key.target.position.set(0, 0, pz - 6);

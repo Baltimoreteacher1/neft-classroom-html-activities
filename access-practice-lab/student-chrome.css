@@ -51,8 +51,11 @@ body[data-lab-student] .lab-top .lab-tools > .lang-switch {
   margin-inline-start: auto;
 }
 @media (max-width: 900px) {
+  /* Four to a row, and fewer when large text no longer fits a quarter of the screen. */
   .top-places {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(auto-fit, minmax(max(4rem, calc(25% - 0.25rem)), 1fr));
   }
 }
 @media (max-width: 640px) {

@@ -1,7 +1,8 @@
 // The museum view. Pages talk to this object whether or not 3D is running: it remembers the latest state, so the
 // building can be switched on, switched off or lost (no WebGL, lost context, failed download) without losing work.
-import { announce, isCalm } from "../dom.mjs";
-import { text } from "../i18n/i18n.mjs";
+import { offerMotion } from "../../../../shared/arena3d/motion.mjs";
+import { announce, isCalm, onMotion, syncMotion } from "../dom.mjs";
+import { getLang, text } from "../i18n/i18n.mjs";
 import { formatQ } from "../math/rational.mjs";
 
 export function createStage(host, { onFail }) {
@@ -9,6 +10,12 @@ export function createStage(host, { onFail }) {
   let wanted = false;
   let token = 0;
   let last = { place: { kind: "lobby" }, lights: null, view: null, vertical: false, cursor: null, pick: null };
+
+  const chip = () => host.querySelector(":scope > .motion-offer");
+  onMotion(() => {
+    if (!isCalm()) chip()?.remove();
+    real?.motion();
+  });
 
   async function start() {
     wanted = true;
@@ -28,6 +35,7 @@ export function createStage(host, { onFail }) {
       real.show(last.view, last.vertical);
       real.cursor(last.cursor);
       real.pick(last.pick);
+      offerMotion(host, { lang: getLang(), onEnable: syncMotion });
     } catch {
       if (mine === token) fail();
     } finally {
@@ -39,6 +47,7 @@ export function createStage(host, { onFail }) {
     token++;
     real?.dispose();
     real = null;
+    chip()?.remove();
     host.classList.remove("loading");
   }
   function fail() {

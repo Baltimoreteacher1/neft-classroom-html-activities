@@ -14,6 +14,12 @@ const SPECS = {
   "8:pythagorean": { kind: "pythagorean" },
 };
 
+const ANGLE_HINTS = {
+  complement: "Picture the corner of a square split into two angles. Think about the size of the whole corner.",
+  vertical: "Picture two lines that cross. Compare the angles that face each other.",
+  line: "Picture the angles side by side on a straight line. Think about how much of a full turn they fill.",
+};
+
 const wrongValues = (answer) =>
   [answer + 1, Math.max(0, answer - 1), answer + 2, answer * 2 + 1]
     .filter((n, i, all) => n !== answer && all.indexOf(n) === i)
@@ -39,7 +45,8 @@ function numeric(ctx, { en, es, expr, answer, unit = "", model = null, rule, sto
   };
 }
 
-function explainChoice(ctx, { en, es, expr, answer, choices, correct, rule }) {
+// The hint points at the idea; it must never repeat the correct choice.
+function explainChoice(ctx, { en, es, expr, answer, choices, correct, hint }) {
   const options = choices.filter((choice) => choice.en !== correct.en).map((choice) => ({ text: choice.en, es: choice.es, why: choice.why }));
   const qEn = ctx.spec.kind === "circle"
     ? en.replace("What is the coefficient of π in its area?", "Which relationship gives its area?")
@@ -55,7 +62,7 @@ function explainChoice(ctx, { en, es, expr, answer, choices, correct, rule }) {
     answerEs: correct.es,
     options,
     check: { kind: "expr", expr, role: "answer", map: { [String(answer)]: correct.en } },
-    hint: rule,
+    hint,
     explanation: correct.en,
     steps: ["Identify the shape and the quantity the question asks for.", "Match each given measurement to the correct relationship.", correct.en],
   };
@@ -97,8 +104,10 @@ function build(ctx) {
             { en: "Multiply the side lengths.", es: "Multiplicar las longitudes de los lados.", why: "finds square units inside, not the distance around" },
             { en: "Add only the length and width once.", es: "Sumar el largo y el ancho una sola vez.", why: "counts only two of the four sides" },
           ];
-      const correct = isArea ? choices[0] : choices[0];
-      return explainChoice(ctx, { en, es, expr, answer, choices, correct, rule });
+      const hint = isArea
+        ? "Think about covering the inside of the rectangle with unit squares."
+        : "Think about walking all the way around the edge of the rectangle.";
+      return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], hint });
     }
     return item;
   }
@@ -118,7 +127,7 @@ function build(ctx) {
         { en: "Add the three dimensions.", es: "Sumar las tres dimensiones.", why: "does not count the unit cubes" },
         { en: "Multiply only length and width.", es: "Multiplicar solo el largo y el ancho.", why: "finds the area of one face, not volume" },
       ];
-      return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], rule });
+      return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], hint: "Think about filling the box with unit cubes, one layer at a time." });
     }
     return numeric(ctx, { en, es, expr, answer, unit: "cubic units", model: solid(l, w, h, "volume", "Volume of a rectangular prism"), rule, storyEn: `A storage box is ${l} units by ${w} units by ${h} units. How many unit cubes fill it?`, storyEs: `Una caja de almacenamiento mide ${l} por ${w} por ${h} unidades. ¿Cuántos cubos unitarios la llenan?` });
   }
@@ -137,7 +146,7 @@ function build(ctx) {
         { en: "Multiply base by height without dividing by 2.", es: "Multiplicar la base por la altura sin dividir entre 2.", why: "this gives the area of a matching rectangle" },
         { en: "Add base and height.", es: "Sumar la base y la altura.", why: "adds lengths instead of finding area" },
       ];
-      return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], rule });
+      return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], hint: "Compare the triangle with a rectangle that has the same base and height." });
     }
     return numeric(ctx, { en, es, expr, answer, unit: "square units", model: geometryModel("triangle", { b: Q(base), h: Q(height) }, "area", "Area of a triangle"), rule, storyEn: `A triangular sign has a ${base}-unit base and ${height}-unit height. What is its area?`, storyEs: `Un letrero triangular tiene una base de ${base} unidades y una altura de ${height} unidades. ¿Cuál es su área?` });
   }
@@ -155,7 +164,7 @@ function build(ctx) {
         { en: "Multiply π by twice the radius.", es: "Multiplicar π por el doble del radio.", why: "uses diameter as the exponent" },
         { en: "Add π to the radius.", es: "Sumar π al radio.", why: "adds unlike quantities" },
       ];
-      return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], rule });
+      return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], hint: "Area is measured in square units. Check which method makes square units." });
     }
     return numeric(ctx, { en, es, expr, answer, unit: "π square units", model: geometryModel("circle", { r: Q(radius) }, "r-squared", "Coefficient in circle area"), rule, storyEn: `A circular garden has a radius of ${radius} units. What number multiplies π in its area?`, storyEs: `Un jardín circular tiene un radio de ${radius} unidades. ¿Qué número multiplica a π en su área?` });
   }
@@ -199,7 +208,7 @@ function build(ctx) {
         { en: "The two angles always have the same measure.", es: "Los dos ángulos siempre tienen la misma medida.", why: "confuses adjacent angles with vertical angles" },
         { en: "The two angle measures add to 360°.", es: "Las medidas de los dos ángulos suman 360°. ", why: "uses a full turn instead of the stated relationship" },
       ];
-      return explainChoice(ctx, { en: relationEn, es: relationEs, expr, answer, choices, correct: choices[0], rule });
+      return explainChoice(ctx, { en: relationEn, es: relationEs, expr, answer, choices, correct: choices[0], hint: ANGLE_HINTS[mode] || ANGLE_HINTS.line });
     }
     return numeric(ctx, { en: relationEn, es: relationEs, expr, answer, unit: "degrees", rule, storyEn: relationEn, storyEs: relationEs });
   }
@@ -232,7 +241,7 @@ function build(ctx) {
             { en: "Divide the drawing length by the scale factor.", es: "Dividir la longitud del dibujo entre el factor de escala.", why: "moves in the opposite direction" },
             { en: "Add the drawing length and the scale factor.", es: "Sumar la longitud del dibujo y el factor de escala.", why: "does not scale corresponding lengths" },
           ];
-      return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], rule });
+      return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], hint: "Should your answer be longer or shorter than the length you know?" });
     }
     const storyEn = solveDrawing
       ? `A building wall is ${realLength} m long. On a plan with a scale of 1 cm to ${factor} m, how many centimeters long is the wall?`
@@ -309,7 +318,7 @@ function build(ctx) {
       { en: "Add the two leg lengths.", es: "Sumar las longitudes de los dos catetos.", why: "adds lengths without using the squares" },
       { en: "Square the hypotenuse and subtract both legs.", es: "Elevar la hipotenusa al cuadrado y restar ambos catetos.", why: "uses the wrong side as the starting quantity" },
     ];
-    return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], rule });
+    return explainChoice(ctx, { en, es, expr, answer, choices, correct: choices[0], hint: "Think about the squares built on the three sides of a right triangle." });
   }
   const storyEn = findLeg
     ? `A right-triangle support has a ${c}-unit hypotenuse and a ${b}-unit leg. How long is the other leg?`

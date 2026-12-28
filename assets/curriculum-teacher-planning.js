@@ -1279,7 +1279,7 @@
       '<div class="tws-open" id="tws-open" role="status" aria-live="polite"></div>' +
       '<p class="tws-actions">' +
       '<a class="tws-btn ghost" href="/curriculum/units/">Browse units &amp; lessons</a>' +
-      '<a class="tws-btn ghost" href="#hub-content" data-tws="search">Search lessons</a>' +
+      '<a class="tws-btn ghost" href="/curriculum/units/#hub-content" data-tws="search">Search lessons</a>' +
       (resumeHref && resumeText
         ? '<a class="tws-btn ghost" href="' + resumeHref + '">' + resumeText + "</a>"
         : "") +

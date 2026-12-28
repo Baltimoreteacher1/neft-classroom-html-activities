@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Screamline Park Lesson 8-1 — The Is-It-True Booth | Interactive Graphic Novel | Understand Equations and Their Solutions</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 8-1 (Screamline Park): what an equation and a solution are, how to substitute a value to check it, and how to write an equation for a real situation. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 8-1 (Screamline Park): what equations and solutions are, how to check a number, and how to write an equation. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#273b63 0%,#152036 55%,#0b1220 100%)}
 .balloon .who{color:#A3480F}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#ffffff}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -407,8 +407,8 @@ const GATE_SPECS = [
     "icon": "#sig-pow",
     "prompt": "The board says \u003cb>n + 9 = 23\u003c/b>. Hana drops in the token \u003cb>14\u003c/b>. Substitute it and check.",
     "hints": [
-      "Conceptual: a solution makes both sides of the equation equal. Put the number in place of n, then compare the two sides.",
-      "Procedural: write the left side with 14 instead of n. Add. Is the result the same as the right side?"
+      "Think: a solution makes both sides equal. Put the number in place of n. Then compare the two sides.",
+      "Try: write the left side with 14 in place of n. Add. Is it the same as the right side?"
     ],
     "worked": {
       "steps": [
@@ -429,11 +429,11 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "5",
-            "msg": "That's 14 − 9. Substituting keeps the + sign. Put 14 where n is: 14 + 9."
+            "msg": "You did 14 − 9. Keep the + sign. Put 14 where n is: 14 + 9."
           },
           {
             "eq": "14",
-            "msg": "That's only n. The left side is n + 9, so add the 9 too."
+            "msg": "You wrote only n. The left side is n + 9, so add the 9 too."
           }
         ],
         "fbDefault": "Replace n with 14, then add: 14 + 9."
@@ -443,34 +443,34 @@ const GATE_SPECS = [
         "q": "So is \u003cb>n = 14\u003c/b> a solution of \u003cb>n + 9 = 23\u003c/b>?",
         "options": [
           {
-            "t": "No — 23 comes after the =, so 23 is the answer",
-            "fb": "The = sign does not mean \"the answer comes next.\" It means both sides are the same. Test 14: does the left side equal 23?"
+            "t": "No, because 23 comes after the = sign",
+            "fb": "The = sign does not mean \"the answer comes next.\" It means both sides are equal. Test 14. Does the left side equal 23?"
           },
           {
-            "t": "Yes — both sides are 23",
+            "t": "Yes, because both sides are 23",
             "ok": true
           },
           {
-            "t": "Yes — 14 is smaller than 23",
+            "t": "Yes, because 14 is smaller than 23",
             "fb": "Being smaller is not the test. A solution has to make both sides equal."
           },
           {
-            "t": "No — the solution is 32",
+            "t": "No, the solution is 32",
             "fb": "32 is 23 + 9. Check it: 32 + 9 = 41, not 23. You added the 9 instead of testing 14."
           }
         ]
       }
     ],
-    "pass": "14 + 9 = 23. Both sides match and the booth flickers on. Gus stares at the light like it insulted him."
+    "pass": "14 + 9 = 23. Both sides match. One row of bulbs turns on! The booth can work! But look up. Bandit has some of the tokens."
   },
   {
     "id": "g2",
     "title": "Gate 2 · Test the Tokens",
     "icon": "#sig-tile",
-    "prompt": "Bandit mixed up the tokens. Test values until the board is true.",
+    "prompt": "Bandit took some tokens to the roof and mixed up the rest. Test numbers until the board is true.",
     "hints": [
-      "Conceptual: only a solution makes both sides equal. Every other number makes a false statement.",
-      "Procedural: put each choice in for the letter, do the math on that side, and compare it with the other side."
+      "Think: a solution makes both sides equal. A number that is not a solution makes the board false.",
+      "Try: put each choice in place of the letter. Do the math. Then compare both sides."
     ],
     "worked": {
       "steps": [
@@ -509,39 +509,39 @@ const GATE_SPECS = [
         "q": "The next board is written the other way: \u003cb>18 = 30 − w\u003c/b>. Hana tests \u003cb>w = 12\u003c/b>. What does she find?",
         "options": [
           {
-            "t": "False — the answer has to come after the =",
+            "t": "False, because the answer has to come after the =",
             "fb": "An equation can be written either way. 18 = 30 − w is fine. Test 12: what is 30 − 12?"
           },
           {
-            "t": "False — 30 − 12 is 42",
+            "t": "False, because 30 − 12 is 42",
             "fb": "30 − 12 is 18. Adding gives 42, but the board subtracts."
           },
           {
-            "t": "True — 18 is less than 30",
+            "t": "True, because 18 is less than 30",
             "fb": "Comparing 18 and 30 does not test 12. Substitute 12 for w and compare the two sides."
           },
           {
-            "t": "True — 30 − 12 = 18, so both sides are 18",
+            "t": "True, because 30 − 12 = 18, so both sides are 18",
             "ok": true
           }
         ]
       }
     ],
-    "pass": "4 × 9 = 36, and 30 − 12 = 18. Two boards light up. Bandit drops his funnel cake in shock."
+    "pass": "4 × 9 = 36, and 30 − 12 = 18. Two more rows light up! Bandit drops his funnel cake. But the next boards are blank."
   },
   {
     "id": "g3",
     "title": "Gate 3 · Write It Down",
     "icon": "#sig-graph",
-    "prompt": "Odalys turns park stories into equations for the park news. Pick the equation that matches each story.",
+    "prompt": "Odalys turns park stories into equations. Each correct equation lights a blank board. Pick the equation that matches each story.",
     "hints": [
-      "Conceptual: the letter stands for the unknown. The = sign joins two things that are the same amount.",
-      "Procedural: name the unknown. Then turn each phrase into math: \"more\" or \"won\" is +, \"each\" or \"every\" is ×, \"used\" or \"gave away\" is −, and \"has … left\" or \"now has\" is =."
+      "Think: the letter stands for the number you don't know. The = sign joins two things that are equal.",
+      "Try: name the number you don't know. Does the story add, take away, or repeat the same amount? What is the total?"
     ],
     "worked": {
       "steps": [
         "Practice story: \"Some stamps s, plus 4 more, make 10 stamps.\"",
-        "The unknown is the number of stamps, so use s. \"Plus 4 more\" is + 4.",
+        "We don't know the number of stamps, so use s. \"Plus 4 more\" is + 4.",
         "\"Make 10\" is = 10. The equation is s + 4 = 10."
       ],
       "q": "Write an equation: \"3 equal stacks of c cups make 21 cups.\"",
@@ -562,7 +562,7 @@ const GATE_SPECS = [
           },
           {
             "t": "7t = 19",
-            "fb": "7t means 7 times t. Rafi won 7 more tokens once, he did not get 7 groups of t."
+            "fb": "7t means 7 times t. Rafi won 7 more tokens one time. He did not get 7 groups of t."
           },
           {
             "t": "19 + 7 = t",
@@ -593,16 +593,16 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "t + 7 = 19 and 5f = 30. Odalys prints both in the park news. Bandit denies everything."
+    "pass": "t + 7 = 19 and 5f = 30. Both blank boards light up! Bandit says he never ate 30 pieces. Only the big board is still dark."
   },
   {
     "id": "boss",
     "title": "Boss Gate · Krank's Last Board",
     "icon": "#sig-table",
-    "prompt": "Three locks. Each one asks what the = sign really means.",
+    "prompt": "Open three locks, or the booth becomes a broom closet. Remember what the = sign means.",
     "hints": [
-      "Conceptual: the = sign means both sides have the same value. It never means \"write the answer next.\"",
-      "Procedural: work out the side with no letter first. Then find the value that makes the other side equal to it, and check by substituting."
+      "Think: the = sign means both sides are equal. It never means \"write the answer next.\"",
+      "Try: first work out the side with no letter. Then find the number that makes the other side equal. Substitute to check."
     ],
     "worked": {
       "steps": [
@@ -677,7 +677,7 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "n = 7, x + 5 = 11 and t − 12 = 25. Every bulb on the booth flashes. Mr. Krank almost smiles."
+    "pass": "n = 7, x + 5 = 11 and t − 12 = 25. Every bulb flashes! Mr. Krank coughs. \"I put in 10 to test you,\" he says."
   }
 ];
 
@@ -793,7 +793,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/screamline-park-l8-1 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/screamline-park-l8-1-the-is-it-true-booth.webp?v=861b99fc23","w":2610,"h":1742,"f":{"cover":[0,0,544,762,"Odalys squints like a detective and Gus scratches his giant mascot head in front of a carnival booth with a glowing blank board, while Bandit the raccoon grins on the booth roof.",[]],"p1-booth":[0,762,870,490,"Mr. Krank points angrily at a dark carnival booth with a blank board while Odalys takes notes and Rafi studies it with his wrench, and Bandit the raccoon peeks out from behind the booth.",[]],"p1-gus":[544,0,490,653,"Gus in his fuzzy orange mascot costume proudly holds up a big round blank game token in front of a dark carnival booth.",[]],"p2-tokens":[1034,0,653,653,"Hana holds a round token up to a coin slot on a booth counter with one eyebrow raised, next to a pile of tokens, while Bandit the raccoon nibbles funnel cake at the end of the counter.",[]],"p3-board":[870,762,870,490,"Odalys points her pencil at a big blank chalkboard on an easel beside the carnival booth while Rafi nods with his wrench in hand.",[]],"p4-bandit":[1687,0,653,653,"Bandit the raccoon sits on the booth roof beside a little pile of round tokens, one paw on the pile, smirking.",[]],"p5-krank":[1740,762,870,490,"Mr. Krank frowns with crossed arms and his clipboard in front of the dark booth, while Gus and Odalys face him looking determined.",[]],"p6-win":[0,1252,870,490,"The booth blazes with lights as Gus jumps for joy and Hana and Odalys high-five, while Bandit the raccoon runs off with a huge piece of funnel cake.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/screamline-park-l8-1-the-is-it-true-booth.webp?v=861b99fc23","w":2610,"h":1742,"f":{"cover":[0,0,544,762,"Odalys squints like a detective and Gus scratches his giant mascot head in front of a carnival booth with a glowing blank board, while Bandit the raccoon grins on the booth roof.",[]],"p1-booth":[0,762,870,490,"Mr. Krank points angrily at a dark carnival booth with a blank board while Odalys takes notes and Rafi studies it with his wrench, and Bandit the raccoon peeks out from behind the booth.",[[10,43,17,28],[38,23,10,23],[53,46,13,25],[81,50,11,18]]],"p1-gus":[544,0,490,653,"Gus in his fuzzy orange mascot costume proudly holds up a big round blank game token in front of a dark carnival booth.",[[14,0,66,62]]],"p2-tokens":[1034,0,653,653,"Hana holds a round token up to a coin slot on a booth counter with one eyebrow raised, next to a pile of tokens, while Bandit the raccoon nibbles funnel cake at the end of the counter.",[[36,21,26,27],[66,45,20,19]]],"p3-board":[870,762,870,490,"Odalys points her pencil at a big blank chalkboard on an easel beside the carnival booth while Rafi nods with his wrench in hand.",[[7,9,21,37],[75,14,17,34]]],"p4-bandit":[1687,0,653,653,"Bandit the raccoon sits on the booth roof beside a little pile of round tokens, one paw on the pile, smirking.",[[50,34,21,22]]],"p5-krank":[1740,762,870,490,"Mr. Krank frowns with crossed arms and his clipboard in front of the dark booth, while Gus and Odalys face him looking determined.",[[6,16,24,50],[40,35,17,38],[69,3,17,38]]],"p6-win":[0,1252,870,490,"The booth blazes with lights as Gus jumps for joy and Hana and Odalys high-five, while Bandit the raccoon runs off with a huge piece of funnel cake.",[[18,5,23,53],[49,56,12,24],[69,50,15,29],[87,60,10,10]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -810,11 +810,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">IS-IT-TRUE <em>BOOTH</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 8-1 — equations and their solutions. Screamline Park has a new game: the Is-It-True Booth. Drop a number into the slot. If it makes the statement on the board true, the lights flash. Bandit the raccoon can't talk, but the interns always know what he is thinking.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 8-1: equations and solutions. The interns are kids who help run the park. They built the Is-It-True Booth. Drop in the right number, and the lights flash. (Bandit can't talk. You read his thoughts.)</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-booth")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>This booth stays dark all day. Somebody broke it. Fix it, or no free funnel cake for interns.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>I didn't touch it. I only moved some tokens. And ate some cake.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">MR. KRANK</span>This booth is dark. It's broken! Light it up today, or I turn it into a broom closet.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>I didn't break it. I only moved some tokens. And ate some cake.</div>
       </div>
   </div>`
   },
@@ -823,12 +823,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-gus")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>The board says <b>4 + 6 = n + 3</b>. Four plus six is 10. The answer comes next, so n is 10!</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>The board says <b>4 + 6 = n + 3</b>. 4 + 6 is 10. So n is 10. Easy!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-tokens")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">HANA</span>You put in 10. Nothing lit up. Maybe the booth isn't broken, Gus.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">HANA</span>You put in 10. No lights. If we can't fix this, we lose our booth, Gus.</div>
       </div>
-    <div class="caption">Gus thinks the equal sign means "the answer comes next." It doesn't. The = sign means <b>both sides are the same</b>. A <b>solution</b> is a value that makes the equation true.</div>
+    <div class="caption">An <b>equation</b> has an = sign. The sign does not mean "the answer comes next." It means <b>both sides are the same</b>. A <b>solution</b> is a number that makes the equation true.</div>
   </div>`
   },
   {
@@ -837,8 +837,8 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-board")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">ODALYS</span>To test a number, we <b>substitute</b> it. We put it in place of n.</div>
-      <div class="gn-sign gn-chalk" data-gn-skip style="left:50%;top:38%">n + 9 = 23</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">ODALYS</span>Let's start with an easier board. To test a number, we <b>substitute</b> it. We put it in place of n.</div>
+      <div class="gn-sign gn-key gn-chalk" data-gn-skip style="left:50%;top:38%">n + 9 = 23</div>
       </div>
     <div class="caption">Rafi's rule: work out each side. If both sides match, the number is a solution.</div>
   </div>`
@@ -849,10 +849,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-bandit")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BANDIT</span>Lots of tokens. Only one makes the board true. Good luck, humans.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BANDIT</span>Looking for these? Only one number makes the board true. Good luck, humans.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-tokens")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">HANA</span>Board two: <b>4k = 36</b>. We test tokens until 4 times k makes 36.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">HANA</span>Board two says <b>4k = 36</b>. 4k means 4 times k. Which token works?</div>
       </div>
   </div>`
   },
@@ -862,12 +862,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-board")}
-      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">ODALYS</span>Every story has an unknown. A letter stands for it. That letter is a <b>variable</b>.</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">ODALYS</span>A blank board needs a story. A letter stands for the number we don't know. That letter is a <b>variable</b>.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-gus")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>Like the name of the kid stuck in this mascot head? Asking for a friend.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">GUS</span>How many kids are stuck in this head? We don't need a letter. It's 1. It's me.</div>
       </div>
-    <div class="caption">To write an equation, find the unknown, give it a letter, and turn each part of the story into math. "More" can mean +, "each" can mean ×, and "equals" or "leaves" is the = sign.</div>
+    <div class="caption">Find the number you don't know. Give it a letter. Then turn the story into math. "More" can mean +. "Each" can mean ×. "Now has" can mean =.</div>
   </div>`
   },
   {
@@ -876,9 +876,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-krank")}
-      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">MR. KRANK</span>Three locks. Miss one, and Gus wears the head all week.</div>
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">GUS</span>I already do, sir.</div>
+      <div class="balloon" style="bottom:6px;right:6px;max-width:70%"><span class="who">MR. KRANK</span>The big board is still dark. I put in 10 myself. Nothing! It's broken.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">GUS</span>Wait. YOU put in 10, sir? So did I!</div>
       </div>
+    <div class="caption">The booth was never broken! Mr. Krank made the same mistake as Gus. Now the crew must open the last three locks.</div>
   </div>`
   },
   {
@@ -886,22 +887,22 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>The booth works. The funnel cake is gone. Coincidence.</div>
+      <div class="balloon vex gn-side" style="top:6px;right:6px;max-width:70%"><span class="who">BANDIT</span>The booth works. The funnel cake is gone. No questions, please.</div>
       <div class="sfx" style="bottom:6px;left:6px">DING-DING!</div>
       </div>
-    <div class="caption">An equation says two sides are equal. A solution is a value that makes both sides the same. To check a value, substitute it and see if both sides match.</div>
+    <div class="caption">The booth stays! In an equation, both sides are equal. A solution makes the equation true. To check a number, substitute it. Then see if both sides match.</div>
   </div>`
   },
   {
     "ch": "End Matter · The Intern Handbook",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">THE <em>INTERN HANDBOOK</em></h2>
-  <div class="journal"><h4>Lesson 8-1 — what the booth taught us</h4>
+  <div class="journal"><h4>Lesson 8-1: what the booth taught us</h4>
     <div class="jrow"><b>Equation.</b><span>A math sentence with an = sign. The = sign means both sides are the same, like n + 9 = 23.</span></div>
-    <div class="jrow"><b>Solution.</b><span>A value that makes the equation true. n = 14 is a solution of n + 9 = 23 because 14 + 9 = 23.</span></div>
-    <div class="jrow"><b>Substitute to check.</b><span>Put the value in place of the variable and work out each side. If both sides match, it is a solution.</span></div>
-    <div class="jrow"><b>Write the equation.</b><span>Find the unknown and give it a letter. "Won 7 more, now has 19" becomes t + 7 = 19.</span></div>
-    <div class="jrow"><b>Gus's trap.</b><span>The = sign is not "the answer comes next." In 4 + 6 = n + 3, n is 7, because 7 + 3 = 10.</span></div>
+    <div class="jrow"><b>Solution.</b><span>A number that makes the equation true. Test 14 in n + 9 = 23. 14 + 9 = 23, so 14 is a solution.</span></div>
+    <div class="jrow"><b>Substitute to check.</b><span>Put the number in place of the variable. Work out each side. If both sides match, it is a solution.</span></div>
+    <div class="jrow"><b>Write the equation.</b><span>Give a letter to the number you don't know. "Won 7 more, now has 19" becomes t + 7 = 19.</span></div>
+    <div class="jrow"><b>Gus's mistake. (And Mr. Krank's.)</b><span>The = sign never means the answer comes next. Look at 4 + 6 = n + 3. 4 + 6 = 10, and 7 + 3 = 10. So n is 7.</span></div>
   </div>
   <div class="caption">"An equal sign is like a funnel cake cut in half. Both sides are the same. Both sides are mine." — Bandit</div>`
   },
@@ -933,15 +934,15 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Put 14 in for n. The left side 14 + 9 = 23 (traps: 5 — That's 14 − 9. Substituting keeps the + sign. Put 14 where n is: 14 + 9.; 14 — That's only n. The left side is n + 9, so add the 9 too.) | So is n = 14 a solution of n + 9 = 23? → Yes — both sides are 23 (traps: No — 23 comes after the =, so 23 is the answer — The = sign does not mean \"the answer comes next.\" It means both sides are the same. Test 14: does the left side equal 23?; Yes — 14 is smaller than 23 — Being smaller is not the test. A solution has to make both sides equal.; No — the solution is 32 — 32 is 23 + 9. Check it: 32 + 9 = 41, not 23. You added the 9 instead of testing 14.)"
+      "Put 14 in for n. The left side 14 + 9 = 23 (traps: 5 — You did 14 − 9. Keep the + sign. Put 14 where n is: 14 + 9.; 14 — You wrote only n. The left side is n + 9, so add the 9 too.) | So is n = 14 a solution of n + 9 = 23? → Yes, because both sides are 23 (traps: No, because 23 comes after the = sign — The = sign does not mean \"the answer comes next.\" It means both sides are equal. Test 14. Does the left side equal 23?; Yes, because 14 is smaller than 23 — Being smaller is not the test. A solution has to make both sides equal.; No, the solution is 32 — 32 is 23 + 9. Check it: 32 + 9 = 41, not 23. You added the 9 instead of testing 14.)"
     ],
     [
       "Gate 2",
-      "Which token is the solution of 4k = 36? → k = 9 (traps: k = 32 — 32 is 36 − 4. Test it: 4 × 32 = 128, not 36.; k = 40 — 40 is 36 + 4. Test it: 4 × 40 = 160, not 36.; k = 144 — 144 is 36 × 4. Test it: 4 × 144 = 576, not 36. 4k means 4 TIMES k.) | The next board is written the other way: 18 = 30 − w. Hana tests w = 12. What does she find? → True — 30 − 12 = 18, so both sides are 18 (traps: False — the answer has to come after the = — An equation can be written either way. 18 = 30 − w is fine. Test 12: what is 30 − 12?; False — 30 − 12 is 42 — 30 − 12 is 18. Adding gives 42, but the board subtracts.; True — 18 is less than 30 — Comparing 18 and 30 does not test 12. Substitute 12 for w and compare the two sides.)"
+      "Which token is the solution of 4k = 36? → k = 9 (traps: k = 32 — 32 is 36 − 4. Test it: 4 × 32 = 128, not 36.; k = 40 — 40 is 36 + 4. Test it: 4 × 40 = 160, not 36.; k = 144 — 144 is 36 × 4. Test it: 4 × 144 = 576, not 36. 4k means 4 TIMES k.) | The next board is written the other way: 18 = 30 − w. Hana tests w = 12. What does she find? → True, because 30 − 12 = 18, so both sides are 18 (traps: False, because the answer has to come after the = — An equation can be written either way. 18 = 30 − w is fine. Test 12: what is 30 − 12?; False, because 30 − 12 is 42 — 30 − 12 is 18. Adding gives 42, but the board subtracts.; True, because 18 is less than 30 — Comparing 18 and 30 does not test 12. Substitute 12 for w and compare the two sides.)"
     ],
     [
       "Gate 3",
-      "Rafi had some ride tokens, t. He won 7 more. Now he has 19. Which equation fits? → t + 7 = 19 (traps: t − 7 = 19 — He WON 7 more, so his tokens went up. Winning is + 7, not − 7.; 7t = 19 — 7t means 7 times t. Rafi won 7 more tokens once, he did not get 7 groups of t.; 19 + 7 = t — That says t is 26. But t + 7 would be 33, not 19. The 7 joins t, and the total is 19.) | Bandit eats the same number of funnel cake pieces, f, every day. In 5 days he eats 30 pieces. Which equation fits? → 5f = 30 (traps: f + 5 = 30 — Adding 5 means 5 more pieces once. He eats f pieces each day for 5 days, so that is 5 times f.; f ÷ 5 = 30 — That splits f into 5 parts. Here f pieces happen 5 times, so multiply.; f − 5 = 30 — Nothing is taken away. Same amount every day for 5 days is 5 times f.)"
+      "Rafi had some ride tokens, t. He won 7 more. Now he has 19. Which equation fits? → t + 7 = 19 (traps: t − 7 = 19 — He WON 7 more, so his tokens went up. Winning is + 7, not − 7.; 7t = 19 — 7t means 7 times t. Rafi won 7 more tokens one time. He did not get 7 groups of t.; 19 + 7 = t — That says t is 26. But t + 7 would be 33, not 19. The 7 joins t, and the total is 19.) | Bandit eats the same number of funnel cake pieces, f, every day. In 5 days he eats 30 pieces. Which equation fits? → 5f = 30 (traps: f + 5 = 30 — Adding 5 means 5 more pieces once. He eats f pieces each day for 5 days, so that is 5 times f.; f ÷ 5 = 30 — That splits f into 5 parts. Here f pieces happen 5 times, so multiply.; f − 5 = 30 — Nothing is taken away. Same amount every day for 5 days is 5 times f.)"
     ],
     [
       "Boss",
@@ -1029,19 +1030,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

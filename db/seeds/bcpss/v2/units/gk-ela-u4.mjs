@@ -254,7 +254,7 @@ export default {
       payload: {
         items: [
           { sentences: ["I want to visit Africa.", "Lions live there."], connector: "because", model: "I want to visit Africa because lions live there." },
-          { sentences: ["Penguins live in Antarctica.", "Antarctica is icy."], connector: "and", model: "Penguins live in Antarctica and it is icy." },
+          { sentences: ["Penguins live in Antarctica.", "Antarctica is icy."], connector: "and", model: "Penguins live in Antarctica, and it is icy." },
           { sentences: ["Africa is hot.", "Antarctica is cold."], connector: "but", model: "Africa is hot, but Antarctica is cold." },
           { sentences: ["I like Asia.", "The Great Wall is there."], connector: "because", model: "I like Asia because the Great Wall is there." },
         ],

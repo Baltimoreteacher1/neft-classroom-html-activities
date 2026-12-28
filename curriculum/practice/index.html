@@ -114,7 +114,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        overflow-x: auto;
+        flex-wrap: wrap;
         padding-bottom: 12px;
         margin-bottom: 24px;
       }
@@ -129,21 +129,21 @@
         color: var(--prac-muted);
         cursor: pointer;
         white-space: nowrap;
-        min-height: 38px;
+        min-height: 44px;
         transition: all 0.15s ease;
       }
       .prac-unit-tab:hover {
         background-color: var(--prac-teal-light);
         color: var(--prac-navy);
       }
-      .prac-unit-tab[aria-selected="true"] {
+      .prac-unit-tab[aria-pressed="true"] {
         background-color: var(--prac-navy);
         color: #ffffff;
         border-color: var(--prac-navy);
       }
       .prac-lesson-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
         gap: 16px;
       }
       .prac-lesson-card {
@@ -204,6 +204,15 @@
         outline: 3px solid var(--prac-teal) !important;
         outline-offset: 2px !important;
       }
+      .prac-start { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+      .prac-start a {
+        padding: 12px 18px; border-radius: 12px; font-weight: 800;
+        color: var(--prac-navy); border: 1px solid var(--prac-teal); text-decoration: none;
+      }
+      .prac-start a:first-child { color: white; background: var(--prac-teal); }
+      .prac-start a:hover { text-decoration: underline; }
+      .prac-container :focus-visible { outline: 3px solid var(--prac-navy); outline-offset: 3px; }
+      #by-unit { scroll-margin-top: 100px; }
     </style>
   </head>
   <body class="has-curriculum-shell">
@@ -215,8 +224,13 @@
       <section class="prac-hero">
         <h1>Practice &amp; Fluency Hub</h1>
         <p>
-          Master Grade 6 math through adaptive self-paced practice, step-by-step Extra Help worked examples, interactive Fluency coaching, and downloadable practice workbooks.
+          Find your lesson by number or topic. Try a question, or walk through an example first.
         </p>
+        <div class="prac-start">
+          <a href="/math/studio/">Find my lesson <span aria-hidden="true">→</span></a>
+          <a href="#by-unit">Browse by unit</a>
+          <a href="/curriculum/projects/">Unit Projects</a>
+        </div>
       </section>
 
       <!-- Key Practice Centers -->
@@ -267,8 +281,8 @@
         </a>
       </section>
 
-      <h2 class="prac-section-title">Browse Practice by Unit</h2>
-      <div class="prac-unit-selector" role="tablist" aria-label="Select Unit">
+      <h2 id="by-unit" tabindex="-1" class="prac-section-title">Browse Practice by Unit</h2>
+      <div class="prac-unit-selector" role="group" aria-label="Select Unit">
         <!-- Rendered dynamically (Unit 1 to Unit 10) -->
       </div>
 
@@ -286,11 +300,13 @@
         async function initPractice() {
           try {
             var res = await fetch("/data/curriculum-manifest.json");
-            if (res.ok) manifest = await res.json();
+            if (!res.ok) throw new Error("Lesson list unavailable");
+            manifest = await res.json();
             renderUnitTabs();
             renderLessons();
           } catch(e) {
-            console.error("Error loading practice manifest:", e);
+            document.getElementById("prac-lesson-grid").innerHTML =
+              '<p>We couldn’t load the unit list. <a href="/math/studio/">Find your lesson in the Learning Lab</a>.</p>';
           }
         }
 
@@ -300,7 +316,7 @@
 
           var html = manifest.units.map(function(u) {
             var isSel = u.number === activeUnit;
-            return '<button type="button" role="tab" class="prac-unit-tab" data-unit="' + u.number + '" aria-selected="' + (isSel ? 'true' : 'false') + '">Unit ' + u.number + '</button>';
+            return '<button type="button" class="prac-unit-tab" data-unit="' + u.number + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">Unit ' + u.number + '</button>';
           }).join("");
 
           container.innerHTML = html;
@@ -308,7 +324,9 @@
           container.querySelectorAll("[data-unit]").forEach(function(btn) {
             btn.addEventListener("click", function() {
               activeUnit = parseInt(btn.getAttribute("data-unit"), 10);
-              renderUnitTabs();
+              container.querySelectorAll("[data-unit]").forEach(function(tab) {
+                tab.setAttribute("aria-pressed", String(tab === btn));
+              });
               renderLessons();
             });
           });

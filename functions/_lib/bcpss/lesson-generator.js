@@ -7,6 +7,7 @@
 // Record shape and writing rules: db/seeds/bcpss/v2/LESSON_CONTENT_BRIEF.md.
 
 import { termSlug } from "../../../bcpss-teachers/bcpss-term-match.js";
+import { LESSON_WORD_TIERS } from "../../../db/seeds/bcpss/v2/lesson-word-tiers.mjs";
 import { TERMS } from "../../../db/seeds/bcpss/v2/terms.mjs";
 import { WORD_PICTURES } from "../../../db/seeds/bcpss/v2/word-pictures.mjs";
 import { clueWithout, hasPicture, namesWord } from "../../../shared/bcpss/word-clues.js";
@@ -107,13 +108,23 @@ const mapTitle = (map, row) => {
 };
 export const needsTitle = (map, row) => mapTitle(map, row) === null;
 
-// The shared term bank already carries an authored tier for every word the units teach. A word a lesson introduces on its own
-// takes that tier when the bank has the term; a word the bank does not have starts at tier 3 (the lesson's own new word).
+// A word a lesson introduces on its own takes its tier from, in order: the authored per-unit map (lesson-word-tiers.mjs), the
+// shared term bank's tier, then tier 3 (the lesson's own new word).
 const BANK_TIER = new Map(TERMS.map((t) => [t.id, t.tier]));
 export const bankTierOf = (term) => BANK_TIER.get(termSlug(term));
 
+const AUTHORED_TIER = new Map(
+  Object.entries(LESSON_WORD_TIERS).flatMap(([unitId, byTier]) =>
+    Object.entries(byTier).flatMap(([tier, words]) =>
+      words.map((w) => [`${unitId}:${termSlug(w)}`, Number(tier)]),
+    ),
+  ),
+);
+export const ownTierOf = (unitId, term) =>
+  AUTHORED_TIER.get(`${unitId}:${termSlug(term)}`) ?? bankTierOf(term) ?? 3;
+
 /** A record word is either a term from the unit's own cards or [term, pos, def, example, es, cognate, icon, cue]. */
-export function resolveWord(studio, w) {
+export function resolveWord(unitId, studio, w) {
   if (typeof w === "string") {
     const v = studio.vocab.find((x) => x.term.toLowerCase() === w.toLowerCase());
     if (!v) throw new Error(`word "${w}" is not one of the unit's word cards`);
@@ -134,7 +145,7 @@ export function resolveWord(studio, w) {
     cognate,
     icon,
     cue,
-    tier: bankTierOf(term) ?? 3,
+    tier: ownTierOf(unitId, term),
     own: true,
   };
 }
@@ -291,7 +302,7 @@ function interactFor(rec, id, words, lessonTitle) {
 function buildLesson({ unit, studio, map, row, rec, seq, before, last }) {
   const id = `${unit.id}-l${String(seq).padStart(2, "0")}`;
   const fn = FUNCTIONS[rec.fn];
-  const words = rec.words.map((w) => resolveWord(studio, w));
+  const words = rec.words.map((w) => resolveWord(unit.id, studio, w));
   const fresh = new Set(words.map((w) => w.term.toLowerCase()));
   const review = before.filter((w) => !fresh.has(w.term.toLowerCase())).slice(0, 2);
   const pool = [...words, ...review];
@@ -667,7 +678,7 @@ export function generateLessons({ unit, studio, map, records }) {
       throw new Error(`${unit.id} row ${i + 1}: record is for ${rec.ref}, map has ${row.ref}`);
     const last = i === map.lessons.length - 1;
     const lesson = buildLesson({ unit, studio, map, row, rec, seq: i + 1, before, last });
-    before = rec.words.map((w) => resolveWord(studio, w));
+    before = rec.words.map((w) => resolveWord(unit.id, studio, w));
     return lesson;
   });
 }

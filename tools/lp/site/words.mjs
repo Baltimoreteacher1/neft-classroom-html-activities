@@ -52,3 +52,16 @@ export const vocabCards = (entries) =>
   ${w.es ? html`<p class="lp-vocab-es" lang="es">${w.es}${w.esDef ? html` · ${w.esDef}` : ""}</p>` : ""}
   </div></li>`,
   )}</ul>`;
+
+/** Glossary words that appear in a piece of text (a question, a task), whole word with a plain ending, in the order
+ *  the glossary lists them. Only entries with a Spanish word qualify, because the point is the Spanish. */
+export function keyWordsIn(text, glossary, max = 4) {
+  const found = [];
+  for (const w of glossary || []) {
+    if (!w.es || !w.term) continue;
+    const t = w.term.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`(^|[^a-z])${t}(s|es|d|ed|ing)?(?![a-z])`, "i").test(text || "")) found.push(w);
+    if (found.length >= max) break;
+  }
+  return found;
+}

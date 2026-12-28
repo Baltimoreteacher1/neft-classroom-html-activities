@@ -536,7 +536,7 @@ export class ForensicDebuggingArena {
           <div class="bot-speech-card">
             <span class="bot-avatar" aria-hidden="true">🤖</span>
             <div>
-              <strong style="color:#818cf8; font-size:12px; display:block;">Overconfident Bug-Bot v6.2:</strong>
+              <strong style="color:#4698f5; font-size:12px; display:block;">Overconfident Bug-Bot v6.2:</strong>
               <span class="bot-quote">"${misc.botClaim}"</span>
             </div>
           </div>

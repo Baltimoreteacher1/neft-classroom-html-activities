@@ -27,11 +27,10 @@
   var URL_PATH = "/api/family-engagement";
   var TEACHER_MODE_KEY = "nt-teacher-mode";
   /** Tab order of each route, from the homework page's own route table. */
-  var ROUTE_TABS = {
-    quick: ["learn", "check", "done"],
-    core: ["learn", "words", "check", "done"],
-    full: ["learn", "words", "check", "play", "done"],
-  };
+  var MISSION = ["connect", "explore", "check", "improve", "done"];
+  var ROUTE_TABS = { quick: MISSION, core: MISSION, full: MISSION };
+  /** Finished parts of "Math at the table" (assets/family-table), reported as tabs. */
+  var TABLE_BEATS = ["play", "prove", "solve", "send"];
 
   var sentTabs = {};
   var lastTab = "";
@@ -43,6 +42,8 @@
         return true;
       }
       var nav = /** @type {any} */ (root.navigator || {});
+      // Our own browser tests open these pages all day; they are not families.
+      if (nav.webdriver === true) return true;
       if (nav.doNotTrack === "1" || nav.globalPrivacyControl === true) return true;
       var params = new URLSearchParams(root.location.search || "");
       if (params.get("student") === "1" || params.get("teacher") === "0") return false;
@@ -128,6 +129,10 @@
         },
         { passive: true },
       );
+      doc.addEventListener("family-table:beat", function (event) {
+        var beat = /** @type {CustomEvent} */ (event).detail;
+        if (TABLE_BEATS.indexOf(beat) >= 0) tabDone(route(), "table-" + beat);
+      });
       if (typeof root.MutationObserver === "function") {
         new root.MutationObserver(onTabChange).observe(doc.body, {
           attributes: true,

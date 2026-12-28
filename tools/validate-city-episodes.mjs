@@ -12,6 +12,7 @@ import { isEnabled } from "../shared/flags/index.js";
 import { checkBand, checkEpisode } from "./city/check.mjs";
 import { BREAKS, goodEpisode } from "./city/fixture.mjs";
 import { assertNonEmpty } from "./lib/non-empty.mjs";
+import { deployedFileCount } from "./validate-dist-file-budget.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const city = join(root, "access-practice-lab/content/city");
@@ -86,9 +87,7 @@ assertNonEmpty(
 // 3. the file budget, when there is a build to count
 const dist = join(root, "dist");
 if (existsSync(dist) && !partial) {
-  const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((d) =>
-    d.isFile(),
-  ).length;
+  const files = deployedFileCount(dist);
   if (files > MAX_DIST)
     errors.push(`dist has ${files} files, over the Bridge City limit of ${MAX_DIST}`);
   else console.log(`  dist: ${files} of ${MAX_DIST} files`);

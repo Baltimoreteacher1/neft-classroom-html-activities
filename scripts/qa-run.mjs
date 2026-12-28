@@ -152,6 +152,7 @@ const needsOf = (c) => (c === "build" ? [] : ["build"]);
 const NEEDS_DIST = new Set([
   "validate:engine-games-dist",
   "validate:universe-games-dist",
+  "validate:lesson-game-buttons-dist",
   "validate:game-transformation-browser",
   "validate:fluency-family-browser",
   "validate:html-experiences-browser",
@@ -190,6 +191,8 @@ const EXCLUSIVE = new Set([
   "validate:engine-games-dist",
   "validate:universe-games-browser",
   "validate:universe-games-dist",
+  "validate:lesson-game-buttons",
+  "validate:lesson-game-buttons-dist",
   "validate:game-transformation-browser",
   "validate:language-page-mystery-studio-browser",
   "validate:html-experiences-browser",
@@ -305,6 +308,14 @@ const LP_SEPARATION =
 const LP_CORE_DESIGN =
   /^(access-practice-lab\/(index\.html|sw\.js|(ds|home|home-start|wayfinding|acc|comfort|classroom-studio|launch-studio|lesson-builder|students|section-bar|nav)\.css|src\/(main|shell|nav|sitemap|sitemap-ui|wayfinding|i18n|comfort|home-registry|home-resume)\.js|src\/views\/(home[^/]*|students[^/]*|classroom[^/]*|launch-studio|lesson-builder|explore)\.js)|access-teacher\/(index\.html|[^/]+\.(css|js)|classroom\/[^/]+)|bcpss-teachers\/(index\.html|bcpss-teachers\.(css|js))|lp\/connect\/(index\.html|classroom\/[^/]+)|lp\/assets\/a11y-[^/]+|functions\/_lib\/(account-bar|language-page[^/]*|lp-front|lp-routes)\.js|tools\/(validate-lp-core-design|lp-core-design\.test)\.mjs|tools\/lib\/lp-core-(design|serve)\.mjs|data\/lp-core-design-baseline\.json)$/;
 const COVERAGE = [
+  // Lesson Resource Studio and its canonical public catalog.
+  [
+    /^(?:assets\/curriculum-studio\/|curriculum\/lesson-materials\/|scripts\/lib\/canonical-resource-registry\.mjs$|scripts\/generate-lesson-resource-catalog\.mjs$|data\/lesson-resource-catalog\.json$|tools\/lesson-studio-navigation\.browser\.mjs$|docs\/lesson-resource-studio-presenter\.md$)/,
+    ["test", "validate:static", "validate:js-syntax", "validate:data-contracts", "check"],
+  ],
+  // Opt-in browser audit tooling. Its tests use synthetic responses and never crawl.
+  [/^scripts\/browser-audit\//, ["test:browser-audit", "validate:js-syntax"]],
+  [/^(?:\.agents\/skills\/lightpanda\/|\.claude\/skills\/lightpanda$)/, ["test:browser-audit"]],
   // validate:lp-core-design's own files and its baseline (the gate, judge, server, baseline JSON, doc and screenshots).
   [
     /^(tools\/(validate-lp-core-design|lp-core-design\.test)\.mjs|tools\/lib\/lp-core-(design|serve)\.mjs|data\/lp-core-design-baseline\.json|docs\/language-page\/core-design-baseline(\.md|\/[^/]+\.jpg)|reports\/lp-core-design-review(\.md|\/[^/]+\.jpg))$/,
@@ -672,7 +683,7 @@ const COVERAGE = [
   ],
   [
     /^((language-adventures|language-studio)\/.*|data\/static-app-mounts\.json|curriculum\/index\.html|functions\/_lib\/language-page\.js|functions\/language-page-host\.test\.mjs)$/,
-    ["validate:static", "validate:catalog", "test", "check"],
+    ["validate:rendered-text", "validate:static", "validate:catalog", "test", "check"],
   ],
   // The workspace-role default and the share card: both live in the lab, and the role test drives the lab in a browser.
   [
@@ -731,6 +742,19 @@ const COVERAGE = [
     /^(shared\/access-lab2\/|tools\/access-lab2-[\w-]+\.(test\.)?mjs$|docs\/access-lab2\/)/,
     [
       "test:access-lab2",
+      "validate:js-syntax",
+      "check",
+      "validate:data-contracts",
+      "validate:static",
+      "validate:plan-notes",
+      "validate:gate-coverage",
+    ],
+  ],
+  // The Math Fluency Lab page: its unit test and its browser journeys, on top of the shared page checks.
+  [
+    /^(math-fluency-lab\/(index\.html$|lab\.browser\.test\.mjs$|src\/lab\/)|tools\/math-fluency-lab\.test\.mjs$)/,
+    [
+      "validate:math-fluency-lab",
       "validate:js-syntax",
       "check",
       "validate:data-contracts",
@@ -858,10 +882,12 @@ const COVERAGE = [
   // The hub link generator and the lab generator read the registry. Must precede
   // the generic /^math\/games\// rule below.
   [
-    /^(math\/games\/universe\/|tools\/(validate-universe-games-browser\.mjs$|universe\/)|scripts\/generate-universe-links\.mjs$|docs\/math-universe\/)/,
+    /^(math\/games\/universe\/|tools\/(validate-(universe-games-browser|lesson-game-buttons)\.mjs$|universe\/)|assets\/universe-shots\/|scripts\/generate-universe-links\.mjs$|docs\/math-universe\/)/,
     [
       "validate:universe-games-browser",
       "validate:universe-games-dist",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
       "validate:dist-file-budget",
       "validate:game-rules",
       "validate:js-syntax",
@@ -887,7 +913,12 @@ const COVERAGE = [
   ],
   [
     /^(math\/games\/|games\/3d\/|tools\/(percent-construction\.test|verify-game-transformation-browser)\.mjs$)/,
-    ["validate:game-transformation-browser", "validate:game-rules", "test"],
+    [
+      "validate:game-transformation-browser",
+      "validate:game-rules",
+      "test",
+      "validate:rendered-text",
+    ],
   ],
   [
     /^(tools\/verify-html-experiences-browser\.mjs|assets\/(worksheet|practice)-(screen\.css|work\.js)|engine\/homework-lesson-models\.js)$/,
@@ -1504,7 +1535,13 @@ const COVERAGE = [
   // resolved before a redesign must still resolve. Reads dist/, so NEEDS_DIST.
   [
     /^(curriculum\/(index|units\/index)\.html|data\/(curriculum-download-manifest|curriculum-resource-baseline)\.json|tools\/curriculum-resource-baseline\.mjs)$/,
-    ["validate:resource-baseline", "validate:downloads", "check"],
+    [
+      "validate:resource-baseline",
+      "validate:downloads",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
+      "check",
+    ],
   ],
   // Shared interactive components + anything that ships CSS. `validate:css-integrity`
   // is the only check that can see the three ways malformed style reaches a
@@ -1595,7 +1632,15 @@ const COVERAGE = [
   // The arcade registry, its hub, the shared renderers and the model gate must agree on topic.
   [
     /^(data\/arcade-games\.json|curriculum\/arcade\/index\.html|assets\/game-studio\.js|tools\/(validate-arcade-models|audit-arcade-games|arcade-models\.test)\.mjs|tools\/lib\/arcade-(registry|models-check)\.mjs)$/,
-    ["test", "validate:arcade-models", "validate:js-syntax", "check"],
+    [
+      "test",
+      "validate:arcade-models",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
+      "validate:rendered-text",
+      "validate:js-syntax",
+      "check",
+    ],
   ],
   // Unit identity metadata is keyed by the CURRENT unit number; an edit here or
   // to the units page must re-run the identity + placement pins.
@@ -1879,7 +1924,7 @@ const COVERAGE = [
   ],
   [/^algebra-balance-scale\//, ["validate:game-rules", "test"]],
   [
-    /^(assets\/(my-progress|learning-supports|class-investigation|family-share|family-engagement)\/|functions\/api\/(class-data|family-engagement))/,
+    /^(assets\/(my-progress|learning-supports|class-investigation|family-share|family-engagement|family-table)\/|functions\/api\/(class-data|family-engagement))/,
     ["test"],
   ],
   // The class platform (docs/class-platform.md): its endpoint tests run the real
@@ -2103,13 +2148,13 @@ const COVERAGE = [
   // Math Studio (72 lessons): its runtime, generator, pages, registry and tests. Must precede the lab, /^data\// and
   // /^math\// rules. The studio imports the lab model, so a lab change also reaches it through the lab rule below.
   [
-    /^(assets\/math-studio\/|math\/studio\/|data\/math-studio\/|docs\/math-studio\/|scripts\/(generate-math-studio\.mjs|lib\/math-studio-[^/]+\.mjs)$|tools\/(math-studio\.test\.mjs|verify-math-studio-browser\.mjs)$)/,
+    /^(assets\/math-studio\/|math\/studio\/|data\/math-studio\/|docs\/math-studio\/|scripts\/(generate-math-studio\.mjs|lib\/math-studio-[^/]+\.mjs)$|tools\/(math-studio(-visuals)?\.test\.mjs|verify-math-studio-browser\.mjs)$)/,
     ["validate:math-studio", "validate:math-studio-browser", "validate:static", "test"],
   ],
   // Learning Labs (77 labs in Chromium, ~35s) — runs when learning lab pages,
   // data, generator, or verifier change. Must precede /^curriculum\// and /^data\//.
   [
-    /^(curriculum\/learning-labs\/|data\/learning-labs\.json$|tools\/(learning-labs\/|generate-learning-labs\.mjs$|learning-labs(-lens|-bridge)?\.test\.mjs$|verify-learning-labs(-bridge)?-browser\.mjs$))/,
+    /^(curriculum\/learning-labs\/|data\/learning-labs\.json$|tools\/(learning-labs\/|generate-learning-labs\.mjs$|learning-labs(-lens|-bridge|-pictures)?\.test\.mjs$|verify-learning-labs(-bridge)?-browser\.mjs$))/,
     [
       "validate:math-museum",
       "validate:math-museum-browser",
@@ -2212,6 +2257,20 @@ const COVERAGE = [
     /^(assets\/family-studio\/picture-kit\.mjs|tools\/family-studio-picture\.test\.mjs)$/,
     ["test", "validate:family-body-tokens", "validate:family-visual", "check"],
   ],
+  // Tonight's Game on the family practice pages.
+  [
+    /^(assets\/family-studio\/game[\w-]*\.(mjs|css)|tools\/family-game(\.browser)?\.test\.mjs)$/,
+    [
+      "test",
+      "validate:js-syntax",
+      "validate:family-body-tokens",
+      "validate:family-performance",
+      "validate:family-a11y",
+      "validate:family-experience-browser",
+      "validate:no-purple",
+      "check",
+    ],
+  ],
   // Family Studio loader + Language Bridge (Read it 3 ways, Word Bridge) on the family practice pages.
   [
     /^(assets\/family-studio\/(index|language-bridge|language-logic)\.mjs|assets\/family-studio\/studio\.css|tools\/family-language-bridge\.test\.mjs|docs\/family-homework-v3\/language-bridge\.md)$/,
@@ -2236,8 +2295,11 @@ const COVERAGE = [
   [
     /^assets\/(curriculum-[^/]+\.(js|css)|pacing-[^/]+\.css)$/,
     [
+      "validate:rendered-text",
       "validate:no-purple",
       "validate:html-experiences-browser",
+      "validate:lesson-game-buttons",
+      "validate:lesson-game-buttons-dist",
       "validate:hub",
       "validate:curriculum-top1",
       "validate:teacher-workflow",
@@ -2255,12 +2317,27 @@ const COVERAGE = [
   ],
   // Standalone student & teacher surfaces not matched by a narrower rule above
   [
+    /^(teacher-tools\/(sub-plans|standards-shift-studio)|math\/student-board)\//,
+    [
+      "validate:rendered-text",
+      "validate:static",
+      "validate:save-resume",
+      "validate:game-rules",
+      "audit:links",
+      "test",
+    ],
+  ],
+  [
     /^(math|games|activities|webquests|hyperdocs|mstar-practice|teacher-tools|esol|wida-access)\//,
     ["validate:static", "validate:save-resume", "validate:game-rules", "audit:links", "test"],
   ],
   [/^\.github\/workflows\//, ["validate:workflow-yaml", "test"]],
   [/^data\/ccss-standards\.json$/, ["validate:ccss", "validate:scope", "validate:rive-alignment"]],
   [/^data\/routes\.json$/, ["test", "validate:static", "audit:links"]],
+  [
+    /^data\/curriculum-manifest\.json$/,
+    ["validate:data-contracts", "validate:nervous-system", "validate:rendered-text"],
+  ],
   [/^data\//, ["validate:data-contracts", "validate:nervous-system"]],
   [/^tools\/inject-/, ["validate:injection", "validate:supports"]],
   [/^(tools|scripts)\/lib\/small-group/, ["validate:small-groups", "eval:small-groups"]],
@@ -2290,8 +2367,15 @@ const COVERAGE = [
   // tools/gn-layer.test.mjs (jsdom, all 39 books, in `npm test`); the browser sweep is
   // `node tools/verify-gn-layer-browser.mjs` and needs a real Chromium, so it is run by hand.
   [
-    /^tools\/(?:lib\/)?(?:gn-|inject-gn-layer|verify-gn-layer)/,
+    /^tools\/(?:lib\/)?(?:gn-|build-gn-library|inject-gn-layer|verify-gn-layer)/,
     ["test", "validate:js-syntax", "check"],
+  ],
+  // Shared mobile layout rules and standalone classroom hubs. Static links,
+  // hub structure, syntax, and tests reading these files cover their changes.
+  // The browser audit is run against a local server with tools/site-mobile-audit.mjs.
+  [
+    /^(assets\/(?:grade6-editorial|mobile-access|language-home-mobile)\.css|card-builder\/styles\.css|(?:family-jeopardy|misconception-museum|sports-analytics)\/index\.html|tools\/site-mobile-audit\.mjs)$/,
+    ["test", "validate:static", "validate:hub", "validate:js-syntax", "check"],
   ],
   // Family app (family-app/**): a static PWA shell. Its behaviour is pinned by
   // tools/family-app-pwa.test.mjs and tools/family-today.test.mjs (both traced by
@@ -2299,8 +2383,31 @@ const COVERAGE = [
   // rule here every commit touching it escalated to the FULL gate, which takes the
   // machine-wide gate lock and queues every other session's commit behind it.
   [/^family-app\//, ["test", "validate:static", "validate:js-syntax", "check"]],
+  // Unit tests outside tools/ (engine components, scripts, the legacy test/ folder). Each is a plain
+  // node script that `test` discovers by name and scopes by what it reads, so editing one needs the
+  // test check, not the whole gate. Fixtures sit beside their tests and are covered the same way.
+  [
+    /^(engine\/(?:[^/]+\/)*[^/]+\.test\.mjs|engine\/components\/living\/(?:_fixtures\.mjs|authored-fixtures\.json)|scripts\/[^/]+\.test\.mjs|test\/(?:[^/]+\/)*[^/]+\.test\.mjs)$/,
+    ["test", "validate:gate-coverage", "validate:js-syntax"],
+  ],
   [/^docs\/|\.md$/, []],
 ];
+
+/* Read-only verifier scripts (browser e2e, audits, sweeps) are covered by exactly the npm scripts
+ * that name them on their command line. A gate member that runs the file is the check that proves
+ * it still works; a file only a hand-run script names has no gate check, so `test` (which traces
+ * reads) and the syntax check are all that can see it. Generators and anything else stay
+ * default-deny: their outputs are read by other checks. Returns null when no npm script names the
+ * file, so an orphan still takes the full gate. */
+const VERIFIER_FILE =
+  /^(?:tools|scripts)\/(?:[^/]+\/)*(?:[^/]*-(?:e2e|browser)|(?:audit|verify|sweep|diagnose)-[^/]*)\.(?:mjs|js|cjs)$/;
+function checksRunningFile(path) {
+  if (!VERIFIER_FILE.test(path)) return null;
+  const named = Object.keys(SCRIPTS).filter((k) => SCRIPTS[k].split(/\s+/).includes(path));
+  if (named.length === 0) return null;
+  const gate = new Set(resolveSet(GATE));
+  return [...named.filter((k) => gate.has(k)), "test", "validate:js-syntax"];
+}
 
 /* -------------------------------------------------------------------------- */
 
@@ -2464,6 +2571,11 @@ function scopeFor(paths, ctx = {}) {
   if (paths.some((p) => LP_CORE_DESIGN.test(p))) picked.add("validate:lp-core-design");
   for (const p of paths) {
     const rule = COVERAGE.find(([re]) => re.test(p));
+    const verifier = rule ? null : checksRunningFile(p);
+    if (verifier) {
+      for (const c of verifier) picked.add(c);
+      continue;
+    }
     if (!rule) {
       if (p === "package.json" && ctx.packageDelta?.safe) {
         // `test` covers ci-scripts-exist / documented-gates-wired; gate-coverage
@@ -2771,11 +2883,15 @@ async function main() {
   console.log("===============================================================");
 
   if (LIST_ONLY) {
-    for (const c of checks) {
+    const lines = checks.map((c) => {
       const after = needsOf(c).filter((d) => checks.includes(d));
       const extra = checkArgs[c] ? `  [lessons: ${checkArgs[c].join(" ")}]` : "";
-      console.log(`  ${c}${extra}${after.length ? `  (after ${after.join(", ")})` : ""}`);
-    }
+      return `  ${c}${extra}${after.length ? `  (after ${after.join(", ")})` : ""}\n`;
+    });
+    // Exit only once the reader has it all: a pipe is written asynchronously, so a bare
+    // process.exit() could cut the list short on a busy machine, and gate-coverage would
+    // then report checks as unreached that are not.
+    await new Promise((done) => process.stdout.write(lines.join(""), done));
     process.exit(0);
   }
 

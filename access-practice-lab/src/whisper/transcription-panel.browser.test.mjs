@@ -1,4 +1,6 @@
 // Real ACCESS route + local-only Whisper smoke/performance test. Run: node access-practice-lab/src/whisper/transcription-panel.browser.test.mjs
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -104,7 +106,7 @@ try {
   assert.match(await page.locator(".acc-local-transcription p").first().textContent(), /60 MB.*Hugging Face/);
   assert.equal(observed.some((request) => request.url?.includes("huggingface.co/onnx-community/whisper-tiny")), false, "model requests must wait for explicit learner action");
   await page.addStyleTag({ content: ".lab-top, #labToast { display: none !important; }" });
-  await page.locator(".acc-local-transcription").screenshot({ path: `${ROOT}/docs/language-page/screenshots/2026-12-01/access-whisper-opt-in.png` });
+  await page.locator(".acc-local-transcription").screenshot({ path: join(tmpdir(), "access-whisper-opt-in.png") });
 
   const initStart = Date.now();
   await startButton.click();
@@ -127,7 +129,7 @@ try {
   await draft.fill("The seed grew into a strong plant.");
   await page.getByRole("button", { name: /I reviewed this draft/ }).click();
   assert.match(await page.locator(".acc-local-transcription [role=status]").textContent(), /still unscored/i);
-  await page.locator(".acc-local-transcription").screenshot({ path: `${ROOT}/docs/language-page/screenshots/2026-12-01/access-whisper-reviewed.png` });
+  await page.locator(".acc-local-transcription").screenshot({ path: join(tmpdir(), "access-whisper-reviewed.png") });
 
   await enterRoute(page, "es");
   await page.locator("#acc-local-transcription-language").selectOption("es");

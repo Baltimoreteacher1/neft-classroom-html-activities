@@ -36,6 +36,14 @@ in a small class, where one extreme value could point at a person.)
 The public read (`GET /entries`) returns only `{ id, values, source }`. It returns no contributor hash and no
 timestamp.
 
+### From family homework pages
+
+"Math at the table" (lessons 3-3, 5-2 and 6-review) can send one number through the same endpoint and the same
+rules: a join code, a random browser id and the measurement, no name. It uses the templates `big-small-steps`,
+`paper-triangle` and `paper-folds`. A number is accepted only while the teacher has that template open for the class;
+otherwise it stays on the family's device (`ewl_family_table_<lesson>`). Contributions made with a class code are
+queued in `ewl.classInvestigation.table.v1`.
+
 ## What stays on the device
 
 Class code, the random browser id, queued contributions waiting to send, the last copy of the class data (so the

@@ -43,7 +43,7 @@
     // Low houses with lantern strings between their roofs.
     [-60, -10, 40].forEach((dx, i) => {
       const x = cx + dx;
-      g.fillStyle(0x161a30, 1).fillRect(x - 22, 500, 44, 60);
+      g.fillStyle(0x121c28, 1).fillRect(x - 22, 500, 44, 60);
       g.fillTriangle(x - 28, 502, x + 28, 502, x, 476);
       g.fillStyle(lush ? (i % 2 ? GOLD : 0xff9f5a) : 0x2a2f48, 1).fillRect(x - 8, 520, 16, 16);
     });
@@ -63,7 +63,7 @@
   }
   function skylineTransit(g, kit, cx, lush) {
     // Elevated rail on pylons, with a train whose windows glow once restored.
-    g.fillStyle(0x1a1f3a, 1).fillRect(cx - 120, 488, 240, 8);
+    g.fillStyle(0x15222f, 1).fillRect(cx - 120, 488, 240, 8);
     [-100, -30, 40, 110].forEach((dx) => g.fillRect(cx + dx - 4, 496, 8, 70));
     g.fillStyle(lush ? 0x2e3a6e : 0x1e2238, 1).fillRoundedRect(cx - 80, 462, 150, 26, 8);
     for (let i = 0; i < 7; i++)
@@ -93,11 +93,11 @@
         6,
       );
     }
-    g.lineStyle(4, 0x1a1f3a, 1)
+    g.lineStyle(4, 0x15222f, 1)
       .lineBetween(cx, wy, cx - 30, 566)
       .lineBetween(cx, wy, cx + 30, 566);
     [-110, 90].forEach((dx, i) => {
-      g.fillStyle(0x161a30, 1).fillRect(cx + dx - 26, 520, 52, 46);
+      g.fillStyle(0x121c28, 1).fillRect(cx + dx - 26, 520, 52, 46);
       g.fillStyle(lush ? (i ? PINK : GOLD) : 0x2a2f48, 1).fillTriangle(
         cx + dx - 32,
         522,
@@ -113,13 +113,13 @@
     const r = ctx.restored;
     const play = ctx.mode === "play";
     kit.sky(
-      kit.mix(0x04050c, 0x0a0c24, r),
-      kit.mix(0x15122a, 0x3b1e58, r),
+      kit.mix(0x04050c, 0x070f18, r),
+      kit.mix(0x0d161f, 0x182e46, r),
       "pp-sky-" + Math.round(r * 10),
     );
     kit.illustration(play ? 0.82 : 0.95);
     kit.stars(50, 13, 0xdfe6ff);
-    kit.glow(W / 2, 600, 900, kit.mix(0x22184a, 0xff7fb0, r), 0.18 + 0.3 * r, -98);
+    kit.glow(W / 2, 600, 900, kit.mix(0x112234, 0xff7fb0, r), 0.18 + 0.3 * r, -98);
     kit.glow(640, 110, 160, 0xf3f0d0, play ? 0.18 : 0.35, -97);
     skyline(
       scene,
@@ -128,7 +128,7 @@
       430,
       90,
       210,
-      0x0e1128,
+      0x0a141e,
       0.08 + 0.6 * r,
       -93,
       kit.mix(0x8a7a50, 0xa8b8ff, r),
@@ -164,7 +164,7 @@
     // Ground and landmarks — one per chapter, lit once that chapter is restored.
     const ground = scene.add.graphics().setDepth(-86);
     ground.fillStyle(0x07081a, 1).fillRect(0, 560, W, 40);
-    ground.fillStyle(kit.mix(0x15182c, 0x2a1e48, r), 1).fillRect(0, 556, W, 6);
+    ground.fillStyle(kit.mix(0x15182c, 0x172738, r), 1).fillRect(0, 556, W, 6);
     const g = scene.add.graphics().setDepth(-84);
     const done = (i) => !!ctx.state && chapterDone(def.chapters[i], ctx.state);
     const cols = [W / 6, W / 2, (5 * W) / 6];

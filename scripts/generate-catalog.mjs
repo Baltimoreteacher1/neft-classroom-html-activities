@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "../assets/manifest-title.js";
 import { isTeacherSurface } from "../functions/_lib/teacher-surface.js";
 /**
  * generate-catalog.mjs
@@ -268,7 +269,30 @@ const seen = new Set();
  */
 const NEVER_INDEX = /(^|\/|-)(answer-keys?|answers|solutions|_incoming-decks|_template)(\/|$)/i;
 
-function add(e) {
+/**
+ * Project pages keep their old folder number (/math/unit-1/projects/ is Unit 6),
+ * so their unit comes from data/project-registry.json, never from the path. A
+ * wrong unit here files the page under that unit's standards in the teacher
+ * Resource Finder as well.
+ */
+const PROJECT_HUBS = JSON.parse(
+  readFileSync(resolve(ROOT, "data", "project-registry.json"), "utf8"),
+).hubs;
+
+function withCurrentProjectUnit(e) {
+  const hub = PROJECT_HUBS.find((h) => e.path.startsWith(h.route));
+  if (!hub || hub.currentUnit < 1) return e;
+  const keywords = (e.keywords || "").replace(/^unit \d+/, `unit ${hub.currentUnit}`);
+  if (e.path !== hub.route) return { ...e, unit: hub.currentUnit, keywords };
+  // Two folders can hold one unit's projects; the page's own heading tells them apart.
+  const file = resolve(ROOT, e.path.slice(1), "index.html");
+  const heading = (readFileSync(file, "utf8").match(/<h1[^>]*>([^<]+)<\/h1>/) || [])[1];
+  const title = heading ? `${e.title} · ${decodeEntities(heading).trim()}` : e.title;
+  return { ...e, title, unit: hub.currentUnit, keywords };
+}
+
+function add(entry) {
+  const e = withCurrentProjectUnit(entry);
   if (NEVER_INDEX.test(e.path)) return;
   if (seen.has(e.path)) return;
   if (e.path.endsWith("/")) {
@@ -516,12 +540,17 @@ try {
   for (const lesson of manifest.lessons || []) {
     if (lesson.unit == null) continue;
     const bucket = lessonWordsByUnit.get(lesson.unit) || new Set();
-    if (lesson.title) bucket.add(lesson.title);
     if (lesson.topic) bucket.add(String(lesson.topic).replace(/-/g, " "));
     const domain = (String(lesson.standard || "").match(/^6\.([A-Z]+)/) || [])[1];
     if (domain && DOMAIN_WORDS[domain]) bucket.add(DOMAIN_WORDS[domain]);
     lessonWordsByUnit.set(lesson.unit, bucket);
   }
+  // Titles go after every topic and domain word: keywords are cut at a fixed length, and titles are long.
+  for (const lang of ["en", "es"])
+    for (const lesson of manifest.lessons || []) {
+      const title = globalThis.manifestTitle(lesson.title, lang);
+      if (title) lessonWordsByUnit.get(lesson.unit)?.add(title);
+    }
 } catch {
   // No manifest (or malformed): hubs simply keep their title-derived keywords.
 }
@@ -709,6 +738,7 @@ const CURRICULUM_STUDENT = new Set([
   "study-pack",
   "projects",
   "ratio-studio",
+  "math-world",
 ]);
 const CURRICULUM_FAMILY = new Set(["family-connections", "family-letter"]);
 
@@ -818,6 +848,7 @@ const TOP_SKIP = new Set([
   "directory",
   "dist",
   "docs",
+  "dovy", // a private family comic: unlisted by design (noindex, not in the directory or sitemap)
   "engine",
   "families",
   "functions",

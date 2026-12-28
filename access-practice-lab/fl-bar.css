@@ -92,6 +92,25 @@ body:has(.fl-page) .fl-bar-panel .my-level-strip {
   color: #17324d;
   font-weight: 700;
 }
+/* In a mission the breadcrumb repeats the back link, so it stays for screen readers only. On a tablet it also stacked. */
+@media screen and (min-width: 760px) {
+  body:has(.fl-mission-shell, .lp-mission) .fl-bar .crumbs {
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media screen and (min-width: 760px) and (max-width: 999px) {
+  body:has(.fl-mission-shell, .lp-mission) .fl-bar {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+}
+
 /* Phone: the back link and the tools button share one row; the back link already says where you are. */
 @media (max-width: 759px) {
   .fl-bar {

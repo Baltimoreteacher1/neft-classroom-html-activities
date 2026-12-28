@@ -25,7 +25,7 @@ const pick = (lang, en, es) => (lang === "es" ? es : en);
  * Nothing is posted: a warm, optional place to go instead of a dead end.
  * `catchUpHref` is null when there is no earlier plan to open.
  */
-export function tonightAnywayPanel(lang, catchUpHref) {
+export function tonightAnywayPanel(lang, catchUpHref, wasLastWeek = false) {
   const t = (en, es) => pick(lang, en, es);
   const panel = el("section", undefined, "tonight-anyway");
   panel.setAttribute("aria-labelledby", "tonight-anyway-title");
@@ -59,7 +59,9 @@ export function tonightAnywayPanel(lang, catchUpHref) {
     tiles.append(
       tile(
         catchUpHref,
-        t("Catch up on last week", "Ponte al día con la semana pasada"),
+        wasLastWeek
+          ? t("Catch up on last week", "Ponte al día con la semana pasada")
+          : t("Look back at an earlier plan", "Repasa un plan anterior"),
         t("Open the last plan Mr. Neft posted.", "Abre el último plan que publicó el Sr. Neft."),
         "catch-up-link",
       ),

@@ -1,0 +1,82 @@
+{
+  "lesson": "5-2",
+  "game": "blueprint",
+  "launch": {
+    "title": { "en": "The Secret Blueprint", "es": "El plano secreto" },
+    "play": { "en": "One of you has the plan. The other draws it without looking.", "es": "Una persona tiene el plano. La otra lo dibuja sin mirar." },
+    "prove": { "en": "The grown-up says a triangle is base times height. Show them what is left over.", "es": "La persona adulta dice que un triángulo es base por altura. Muéstrenle lo que sobra." },
+    "solve": { "en": "Three problems, or five if you like.", "es": "Tres problemas, o cinco si quieren." },
+    "send": { "en": "How big a triangle can you cut from one sheet?", "es": "¿Qué tan grande es el triángulo que pueden sacar de una hoja?" }
+  },
+  "play": {
+    "guideJob": { "say": 1, "en": "The Guide has the secret plan. Only answer the question you are asked. Do not say where the top point is.", "es": "La persona guía tiene el plano secreto. Responda solo lo que le pregunten. No diga dónde está la punta de arriba." },
+    "builderJob": { "say": 1, "en": "The Builder draws the triangle. Ask for its measurements. Then compare the two drawings.", "es": "Quien construye dibuja el triángulo. Pregunte por sus medidas. Luego comparen los dos dibujos." },
+    "intro": [
+      { "en": "Draw it, then find the area.", "es": "Dibújenlo y luego hallen el área." },
+      { "en": "The Guide knows the area. Find the missing height.", "es": "La persona guía sabe el área. Hallen la altura que falta." },
+      { "en": "Careful: the Guide has three lengths. You need only two.", "es": "Cuidado: la persona guía tiene tres medidas. Solo necesitan dos." }
+    ],
+    "asks": [
+      [
+        { "say": 1, "en": "How long is the base?", "es": "¿Cuánto mide la base?" },
+        { "say": 1, "en": "How tall is it, straight up?", "es": "¿Cuánto mide de alto, en línea recta hacia arriba?" }
+      ],
+      [
+        { "say": 1, "en": "How long is the base?", "es": "¿Cuánto mide la base?" },
+        { "say": 1, "en": "What is the area?", "es": "¿Cuál es el área?" }
+      ],
+      [
+        { "say": 1, "en": "How long is the base?", "es": "¿Cuánto mide la base?" },
+        { "say": 1, "en": "What are the other two lengths, and which one goes straight up?", "es": "¿Cuáles son las otras dos medidas y cuál va en línea recta hacia arriba?" }
+      ]
+    ],
+    "base": { "en": "Base", "es": "Base" },
+    "height": { "en": "Height", "es": "Altura" },
+    "top": { "en": "Slide the top point", "es": "Mover la punta de arriba" },
+    "area": { "en": "Area", "es": "Área" },
+    "slant": { "en": "Slanted side", "es": "Lado inclinado" },
+    "unit": { "en": "units", "es": "unidades" },
+    "sketch": { "en": "Sketch only. It is not drawn to scale.", "es": "Es solo un dibujo. No está a escala." },
+    "units2": { "en": "square units", "es": "unidades cuadradas" },
+    "plan": { "en": "The secret plan", "es": "El plano secreto" },
+    "checkShape": { "en": "Check my triangle", "es": "Revisar mi triángulo" },
+    "areaAsk": { "en": "What is the area?", "es": "¿Cuál es el área?" },
+    "reveal": { "en": "Slide the top point. The triangle leans, but its area stays {n}.", "es": "Muevan la punta de arriba. El triángulo se inclina, pero su área sigue siendo {n}." },
+    "why": { "en": "The gold corners always match the triangle, so it is half of the rectangle: ½ × {b} × {h} = {n}.", "es": "Las esquinas doradas siempre cubren lo mismo que el triángulo, así que el triángulo es la mitad del rectángulo: ½ × {b} × {h} = {n}." },
+    "wrong": {
+      "base": { "en": "The base does not match the plan. Ask: how long is the base?", "es": "La base no coincide con el plano. Pregunten: ¿cuánto mide la base?" },
+      "height": { "en": "The height does not match the plan yet. Check it with the numbers you have.", "es": "La altura todavía no coincide con el plano. Revísenla con los números que tienen." },
+      "swapped": { "en": "The base and height are switched.", "es": "La base y la altura están al revés." },
+      "slant": { "en": "That length is the slanted side. Height goes straight up from the base.", "es": "Esa medida es la del lado inclinado. La altura sube derecho hacia arriba desde la base." },
+      "noHalf": { "en": "Base times height is the whole rectangle. How much of it does the triangle cover?", "es": "Base por altura es todo el rectángulo. ¿Qué parte cubre el triángulo?" },
+      "added": { "en": "You added the lengths. Area counts the squares inside.", "es": "Sumaron las medidas. El área cuenta los cuadrados de adentro." },
+      "again": { "en": "Not yet. Find the rectangle first. Then think about the triangle's part of it.", "es": "Todavía no. Primero hallen el rectángulo. Luego piensen qué parte es el triángulo." }
+    }
+  },
+  "prove": {
+    "model": "corners",
+    "claim": { "say": 1, "en": "This triangle is 12 long and 8 tall. 12 times 8 is 96, so the area is 96. Done!", "es": "Este triángulo mide 12 de largo y 8 de alto. 12 por 8 es 96, así que el área es 96. ¡Listo!" },
+    "task": { "en": "96 is the whole rectangle. Tap each gold corner to turn it onto the triangle. Do they fit?", "es": "96 es todo el rectángulo. Toca cada esquina dorada para girarla sobre el triángulo. ¿Caben?" },
+    "push": { "say": 1, "en": "But 12 and 8 are the right numbers. Why would you cut the answer in half?", "es": "Pero 12 y 8 son los números correctos. ¿Por qué partes la respuesta a la mitad?" },
+    "replies": [
+      { "good": true, "text": { "en": "The corners cover the triangle exactly. So the triangle is half the rectangle: 48.", "es": "Las esquinas cubren el triángulo exactamente. Entonces el triángulo es la mitad del rectángulo: 48." } },
+      { "text": { "en": "Because the formula says one half.", "es": "Porque la fórmula dice un medio." }, "back": { "say": 1, "en": "Where does the half come from? What did you see?", "es": "¿De dónde sale ese medio? ¿Qué viste?" } },
+      { "text": { "en": "Because a triangle has three sides.", "es": "Porque un triángulo tiene tres lados." }, "back": { "say": 1, "en": "What do three sides have to do with one half?", "es": "¿Qué tienen que ver tres lados con un medio?" } }
+    ],
+    "won": { "say": 1, "en": "Oh! The corners match the triangle. So I only want half the rectangle, and that is 48. You changed my mind.", "es": "¡Ah! Las esquinas cubren exactamente el triángulo. Entonces solo quiero la mitad del rectángulo, y eso es 48. Me hiciste cambiar de opinión." },
+    "frame": { "en": "The triangle is half of the rectangle because ___.", "es": "El triángulo es la mitad del rectángulo porque ___." }
+  },
+  "send": {
+    "template": "paper-triangle",
+    "steps": [
+      { "en": "Take one sheet of paper. Draw or fold the biggest triangle you can.", "es": "Tomen una hoja de papel. Dibujen o doblen el triángulo más grande que puedan." },
+      { "en": "Pick a side to be the base. Measure it in centimeters.", "es": "Elijan un lado como base. Mídanlo en centímetros." },
+      { "en": "Measure straight up from the base to the top point. That is the height.", "es": "Midan derecho hacia arriba, en ángulo recto con la base, hasta la punta de arriba. Esa es la altura." }
+    ],
+    "result": { "en": "½ × {b} × {h} = {v} square centimeters.", "es": "½ × {b} × {h} = {v} centímetros cuadrados." },
+    "wonder": { "en": "Guess: can any triangle cover more than half of the sheet?", "es": "Adivinen: ¿algún triángulo puede cubrir más de la mitad de la hoja?" }
+  },
+  "end": {
+    "praise": { "say": 1, "en": "I liked how you showed me where the half comes from.", "es": "Me gustó cómo me mostraste de dónde sale la mitad." }
+  }
+}

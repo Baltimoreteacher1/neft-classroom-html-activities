@@ -102,7 +102,7 @@ if (before.length) {
   // repair path below would discard those edits. Refuse rather than risk it.
   console.log(
     `   ⚠ skipped: ${before.length} tracked file(s) already modified. ` +
-      `Commit or stash, then re-run to check idempotency.`,
+      `Commit or stash, then re-run to check idempotency.\n     ${before.join("\n     ")}`,
   );
   // SKIP, not PASS: nothing about idempotency was verified on this run.
   process.exit(skipExit("the tree already has modified tracked files"));

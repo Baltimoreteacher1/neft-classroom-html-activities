@@ -105,6 +105,17 @@ single word used in 3+ subjects and in fewer than 12 strings of its own unit. `V
 
 Measured: 1,607 terms scored, 82 strong disagreements (baselined), 4 low-use terms.
 
+Two narrow corrections to the rubric, both in `vocab-tier.mjs`:
+
+- `rights` and `goods` keep their own form instead of folding to `right` and `good`; the plural names a civics or
+  economics idea, not the everyday word.
+- `TECHNICAL_SENSE` lists words taught for their technical meaning. A listed word that a unit authors at Tier 3 is
+  reported as a candidate with no candidate tier and is not scored. Math group (everyday word, fixed math meaning):
+  ones, tens, hundreds, thousands, round, side, face, even, mean, point, period, place, property, net, run,
+  kilometer. Science and social studies group (other subjects only mention them): elevation, thermometer, slope,
+  front, runoff, watershed, goods, rowhouse, harbor, mayor. A listed word authored below Tier 3 and any unlisted
+  word are still scored. Add a word only after a person has judged its technical sense.
+
 Limits and false-positive classes: the corpus is small and curriculum-shaped. A general academic word used
 by one subject here ("admirable", "summarize") looks domain-specific. Everyday words with a technical
 meaning ("ones", "tens", "round", "side", "ten", "hundred") look like Tier 1, and some of the 82 are

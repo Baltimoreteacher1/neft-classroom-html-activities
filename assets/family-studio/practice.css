@@ -1,0 +1,174 @@
+/* Family homework. Screen only, using the Learning Lab theme (including high contrast). */
+@media screen {
+  html[data-hw-lab] .hw-hero.fm-page .fm-hero {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(16px, 3vw, 32px);
+    border-radius: var(--fm-radius-md);
+    background: linear-gradient(110deg, var(--lab-sheet) 30%, var(--lab-tint));
+    border: 1px solid var(--lab-rule);
+    box-shadow: var(--fm-shadow-raised);
+    margin-bottom: 18px;
+  }
+  html[data-hw-lab] .hw-hero.fm-page .fm-hero__copy { position: relative; z-index: 1; }
+  html[data-hw-lab] .hw-hero.fm-page .hw-lab-start button,
+  html[data-hw-lab] #hw_panel_check .btn-check-one {
+    border-radius: var(--fm-radius-sm);
+    box-shadow: var(--fm-shadow-raised);
+    font-weight: 700;
+  }
+  /* Tonight's Game (game-entry.mjs) is the one big button; the lesson and quick practice sit under it. */
+  html[data-hw-lab] .hw-hero.fm-page .hw-lab-start button.fg-open-btn {
+    flex: 1 1 100%;
+    min-height: 60px;
+    text-align: center;
+    font-size: var(--fm-fs-xl);
+  }
+  html[data-hw-lab] .hw-hero.fm-page .fg-note:empty { display: none; }
+  html[data-hw-lab] .hw-hero.fm-page .hw-lab-start button:active,
+  html[data-hw-lab] #hw_panel_check .btn-check-one:active {
+    box-shadow: var(--fm-shadow-press);
+    transform: translateY(2px);
+  }
+  @media (min-width: 50rem) {
+    html[data-hw-lab] .hw-hero.fm-page .fm-hero__copy { max-width: 68%; }
+    html[data-hw-lab] .hw-hero.fm-page .fm-hero__art {
+      display: block;
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 36%;
+      height: 100%;
+      max-block-size: none;
+      pointer-events: none;
+      box-shadow: none;
+      background: radial-gradient(var(--lab-rule) 1px, transparent 1.4px) center / 18px 18px;
+      mask-image: linear-gradient(90deg, transparent, black 17%);
+    }
+    html[data-hw-lab] .hw-hero.fm-page .fm-hero__art > svg:not(.fm-iso) { display: none; }
+    html[data-hw-lab] .hw-hero.fm-page .fm-hero__art > .fm-hero__home {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      margin: auto;
+      width: 95%;
+      height: auto;
+    }
+  }
+  html[data-hw-lab] #hw_panel_check .problem-section.card {
+    background: var(--lab-sheet);
+    border: 1px solid var(--lab-rule);
+    border-radius: var(--fm-radius-md);
+    box-shadow: var(--fm-shadow-raised);
+  }
+  html[data-hw-lab] #hw_panel_check .problem-number-badge {
+    background: var(--lab-tint);
+    border-radius: var(--fm-radius-pill);
+    padding: 6px 12px;
+  }
+  html[data-hw-lab] #hw_panel_check .problem-number-badge * { color: var(--lab-teal); }
+  html[data-hw-lab] #hw_panel_check .problem-stem {
+    margin-block-end: 10px;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  html[data-hw-lab] #hw_panel_check .mc-options { margin: 12px 0 18px; }
+  html[data-hw-lab] #hw_panel_check .mc-option-label {
+    border-radius: var(--fm-radius-md);
+    border-color: var(--lab-edge);
+    box-shadow: 0 3px 0 var(--lab-rule);
+    overflow-wrap: anywhere;
+  }
+  html[data-hw-lab] #hw_panel_check .mc-option-label:has(input:checked) {
+    border-color: var(--lab-teal);
+    box-shadow: inset 0 0 0 2px var(--lab-teal), 0 3px 0 var(--lab-teal);
+  }
+  html[data-hw-lab] #hw_panel_check .mc-option-label:has(input:focus-visible),
+  html[data-hw-lab] :is(.fs-recall, .fs-eliminate, .fs-factors) :focus-visible {
+    outline: 3px solid var(--lab-ink);
+    outline-offset: 3px;
+  }
+  html[data-hw-lab] #fp_sets_nav .hw-trail__dot[aria-current] i {
+    background: var(--lab-ink);
+    color: var(--lab-sheet);
+    border-color: var(--lab-ink);
+    box-shadow: 0 0 0 2px var(--lab-sheet), 0 0 0 4px var(--lab-teal);
+  }
+  html[data-hw-lab] #fp_sets_nav .hw-trail__dots {
+    background: linear-gradient(var(--lab-rule), var(--lab-rule)) center / calc(100% - 40px) 3px no-repeat;
+  }
+  .fs-eliminate, .fs-factors {
+    display: inline-block;
+    vertical-align: top;
+    margin: 0 8px 0 0;
+    max-width: 100%;
+  }
+  .fs-eliminate[open], .fs-factors[open] { display: block; margin: 0; }
+  html[data-hw-lab] #hw_panel_check .correct .fs-eliminate { display: none; }
+  html[data-hw-lab] :is(.fs-eliminate, .fs-factors, .fs-recall) > summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    min-height: 44px;
+    color: var(--lab-teal);
+    font: 700 1rem/1.4 var(--lab-body);
+    cursor: pointer;
+    list-style: none;
+  }
+  :is(.fs-eliminate, .fs-factors, .fs-recall) > summary::before { content: "+"; font-size: 1.3rem; }
+  :is(.fs-eliminate, .fs-factors, .fs-recall)[open] > summary::before { content: "−"; }
+  .fs-rule-tip { margin: 4px 0; color: var(--lab-muted); }
+  .fs-recall-options { margin-block: 8px; }
+  .fs-recall-options summary { min-height: 44px; cursor: pointer; line-height: 44px; }
+  .fs-recall-options ol { padding-inline-start: 2rem; list-style: upper-alpha; }
+  .fs-marks { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
+  html[data-hw-lab] :is(.fs-marks, .fs-recall) button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--lab-edge);
+    border-radius: var(--fm-radius-sm);
+    padding: 6px 12px;
+    background: var(--lab-sheet);
+    color: var(--lab-ink);
+    font: 700 1rem/1.4 var(--lab-body);
+    cursor: pointer;
+  }
+  html[data-hw-lab] .fs-marks button:disabled { opacity: .5; cursor: default; }
+  html[data-hw-lab] .fs-marks button[aria-pressed=true],
+  html[data-hw-lab] #hw_panel_check .problem-section:not(.correct) [data-crossed]:not(:has(input:checked)) .choice-text {
+    text-decoration: line-through 2px;
+    color: var(--lab-muted);
+  }
+  html[data-hw-lab] .fs-marks button[aria-pressed=true] { background: var(--lab-tint); border-style: dashed; }
+  html[data-hw-lab] .fs-factors .fpf-box button { min-height: 44px; min-width: 44px; }
+  html[data-hw-lab] .fs-recall {
+    grid-column: 1/-1;
+    width: 100%;
+    padding: 6px 16px;
+    border-radius: var(--fm-radius-md);
+    background: var(--lab-tint);
+    color: var(--lab-ink);
+    margin-block: 12px;
+    overflow-wrap: anywhere;
+  }
+  html[data-hw-lab] .fs-recall-card { padding-bottom: 12px; }
+  html[data-hw-lab] .fs-recall-prompt { font: 700 var(--fm-fs-lg)/1.4 var(--lab-body); margin: 12px 0; }
+  .fs-reason:not(:empty) { padding: 12px; background: var(--lab-sheet); margin-bottom: 12px; border-radius: var(--fm-radius-sm); }
+  @media (max-width: 38rem) {
+    html[data-hw-lab] .hw-hero.fm-page .hw-lab-start button { flex: 1 1 8rem; padding-inline: 8px; }
+    html[data-hw-lab] #hw_panel_check .mc-options[data-fs-eliminate]:not(.fs-long) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    html[data-hw-lab] #hw_panel_check .mc-option-label { padding: 10px; }
+    html[data-hw-lab] #hw_panel_check .problem-check-row { margin-block: 14px; }
+    html[data-hw-lab] #hw_panel_check .btn-check-one { width: 100%; }
+    html[data-hw-lab] #hw_panel_check .hw-sure { justify-content: center; }
+    html[data-hw-lab] body:not(.lang-mode-en) #hw_panel_check .hw-sure__q { flex-basis: 100%; text-align: center; }
+    html[data-hw-lab] #hw_panel_check .hw-sure { width: 100%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-hw-lab] #hw_panel_check .mc-option-label { transition: box-shadow .16s, background-color .16s; }
+    .fs-reason:not(:empty), .fs-marks, .fs-factors[open] .fpf-box { animation: fs-enter .2s ease-out; }
+    @keyframes fs-enter { from { opacity: 0; transform: translateY(4px); } }
+  }
+}

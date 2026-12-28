@@ -29,18 +29,23 @@ export function tableModel(item) {
   const headers = item.headers || item.columns || [];
   if (Array.isArray(item.rows?.[0])) {
     const edits = new Map(
-      (item.editableCells || []).map((cell) => [`${cell.row}-${cell.col}`, cell.answer]),
+      (item.editableCells || []).map((cell) => [`${cell.row}-${cell.col}`, cell]),
     );
     return {
       headers,
       headersEs: item.headersEs || [],
       rows: item.rows.map((row, r) =>
-        row.map((val, c) => ({
-          val: String(val ?? ""),
-          valEs: item.rowsEs?.[r]?.[c],
-          isEditable: edits.has(`${r}-${c}`),
-          correctValue: String(edits.get(`${r}-${c}`) ?? ""),
-        })),
+        row.map((val, c) => {
+          const edit = edits.get(`${r}-${c}`);
+          return {
+            val: String(val ?? ""),
+            valEs: item.rowsEs?.[r]?.[c],
+            isEditable: Boolean(edit),
+            correctValue: String(edit?.answer ?? ""),
+            selfReview: edit?.selfReview === true,
+            accept: [...(edit?.accept || []), ...(edit?.acceptEs || [])],
+          };
+        }),
       ),
     };
   }
@@ -194,13 +199,16 @@ export function familyCoachLevels(item, topic = "") {
   const guide = questionGuide(item, topic);
   const hints = item.hints || (item.hint ? [item.hint] : []);
   const hintsEs = item.hintsEs || (item.hintEs ? [item.hintEs] : []);
+  // familyReason is written for families only; it wins over the lesson's own explanation.
   return {
     ask: { en: hints[1] || guide.coach, es: hintsEs[1] || guide.coachEs },
     show: { en: hints[0] || guide.en, es: hintsEs[0] || guide.es },
-    explain: {
-      en: item.explanation || hints[2] || guide.coach,
-      es: item.explanationEs || hintsEs[2] || guide.coachEs,
-    },
+    explain: item.familyReason
+      ? { en: item.familyReason, es: item.familyReasonEs || guide.coachEs }
+      : {
+          en: item.explanation || hints[2] || guide.coach,
+          es: item.explanationEs || hintsEs[2] || guide.coachEs,
+        },
   };
 }
 
@@ -348,8 +356,10 @@ export function answerKeyLines(item, { translate } = {}) {
   const es = (en, authored) => (translate ? translate(en, authored) : authored || "");
   const lines = [];
   let note = null;
-  const explanationNote = () =>
-    item.explanation ? { en: String(item.explanation), es: item.explanationEs || "" } : null;
+  const explanationNote = () => {
+    if (item.familyReason) return { en: String(item.familyReason), es: item.familyReasonEs || "" };
+    return item.explanation ? { en: String(item.explanation), es: item.explanationEs || "" } : null;
+  };
 
   switch (item.type) {
     case "multiple-choice": {

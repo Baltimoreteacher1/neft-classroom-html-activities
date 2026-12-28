@@ -5,6 +5,7 @@ import { COLORS, ITEMS, SHOP, SHOP_IDS, SLOTS } from "./buddy-items.js";
 import { CREATURES, cleanDuel } from "./duel-core.js";
 import { GAMES_BY_ID_NAME } from "./game-names.js";
 import { E8_GAME_IDS } from "./e8/game-ids.js";
+import { ARCADE_GAME_IDS } from "./arcade/game-ids.js";
 import { t } from "./i18n.js";
 import { chime } from "./sounds.js";
 import { SCENE_IDS } from "./scenes.js";
@@ -241,7 +242,7 @@ export function cleanRewards(saved = {}) {
       ? saved.days.filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)).slice(-60)
       : [],
     plays: num(saved.plays),
-    best: { mathworldbuilder: num(best.mathworldbuilder), numberpuzzlestudio: num(best.numberpuzzlestudio), fluencyrally: num(best.fluencyrally), numberquest: num(best.numberquest), arrayarchitect: num(best.arrayarchitect), fractionforge: num(best.fractionforge), equationfactory: num(best.equationfactory), fractionbridge: num(best.fractionbridge), balancestation: num(best.balancestation), ratiocity: num(best.ratiocity), tenframefactory: num(best.tenframefactory), divisionharbor: num(best.divisionharbor), decimaldashboards: num(best.decimaldashboards), integerexpedition: num(best.integerexpedition), graphcity: num(best.graphcity), match: num(best.match), hunt: num(best.hunt), sort: num(best.sort), mistake: num(best.mistake), make: num(best.make), family: num(best.family), balance: num(best.balance), picture: num(best.picture), flip: num(best.flip), make24: num(best.make24), challenge: num(best.challenge), duel: num(best.duel), teamrelay: num(best.teamrelay), baseball: num(best.baseball), guess: num(best.guess), hiding: num(best.hiding), race: num(best.race), ...Object.fromEntries(E8_GAME_IDS.map((id) => [id, num(best[id])])) },
+    best: { mathworldbuilder: num(best.mathworldbuilder), numberpuzzlestudio: num(best.numberpuzzlestudio), fluencyrally: num(best.fluencyrally), numberquest: num(best.numberquest), arrayarchitect: num(best.arrayarchitect), fractionforge: num(best.fractionforge), equationfactory: num(best.equationfactory), fractionbridge: num(best.fractionbridge), balancestation: num(best.balancestation), ratiocity: num(best.ratiocity), tenframefactory: num(best.tenframefactory), divisionharbor: num(best.divisionharbor), decimaldashboards: num(best.decimaldashboards), integerexpedition: num(best.integerexpedition), graphcity: num(best.graphcity), match: num(best.match), hunt: num(best.hunt), sort: num(best.sort), mistake: num(best.mistake), make: num(best.make), family: num(best.family), balance: num(best.balance), picture: num(best.picture), flip: num(best.flip), make24: num(best.make24), challenge: num(best.challenge), duel: num(best.duel), teamrelay: num(best.teamrelay), baseball: num(best.baseball), guess: num(best.guess), hiding: num(best.hiding), race: num(best.race), ...Object.fromEntries([...E8_GAME_IDS, ...ARCADE_GAME_IDS].map((id) => [id, num(best[id])])) },
     scenes: Array.isArray(saved.scenes) ? saved.scenes.filter((id) => SCENE_IDS.includes(id)) : [],
     seen: Array.isArray(saved.seen) ? saved.seen.filter((id) => STICKERS.some((sticker) => sticker.id === id)) : [],
     strategies,
@@ -250,6 +251,8 @@ export function cleanRewards(saved = {}) {
     buddy,
     goal: [2, 3, 4, 5].includes(saved.goal) ? saved.goal : 3,
     retired: num(saved.retired),
+    journey: num(saved.journey), // right answers in games: steps on the adventure map
+    recent: Array.isArray(saved.recent) ? saved.recent.filter((id) => typeof id === "string" && /^[a-z0-9]{1,40}$/i.test(id)).slice(0, 3) : [],
     bestStreak: num(saved.bestStreak),
     duel: cleanDuel(saved.duel),
     greenDays: cleanGreenDays(saved.greenDays), // fl-teacher: Daily Green Light days
@@ -310,6 +313,7 @@ export function buyItem(data, id) {
 export function recordGame(data, game, stars, scene = null) {
   noteToday(data);
   data.plays += 1;
+  data.recent = [game, ...(data.recent || []).filter((id) => id !== game)].slice(0, 3);
   data.coins = { ...data.coins, earned: Math.min(100000, data.coins.earned + Math.max(0, Math.floor(stars))) };
   data.best[game] = Math.max(data.best[game] || 0, stars);
   if (scene && stars >= 1 && !data.scenes.includes(scene)) data.scenes = [...data.scenes, scene];

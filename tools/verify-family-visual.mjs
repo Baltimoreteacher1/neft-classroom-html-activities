@@ -100,15 +100,14 @@ const MEASURE = () => {
   };
   const samples = [];
   const sel =
-    "#hw_start_button, .hw-hero .fm-chip, .hw-hero .fm-xp-badge, .hw-explore-more-btn, .hw-hero .fm-eyebrow__text > span, .hw-hero .fm-hero__title > span, .hw-hero .fm-hook__kicker span, .hw-hero .fm-hook__text > span, .hw-hero-lesson-meta > span, .hw-hero .fm-seg > button, .hw-hero .fm-hero__q > span";
+    "#hw_start_button, .hw-hero .fm-chip, .hw-hero .fm-xp-badge, .hw-explore-more-btn, .hw-hero .fm-eyebrow__text > span, .hw-hero .fm-hero__title > span, .hw-hero .fm-hook__kicker span, .hw-hero .fm-hook__text > span, .hw-hero-lesson-meta > span, .hw-hero .fm-seg > button, .hw-hero .fm-hero__q > span, .hw-hero .hw-lab-btn, .hw-hero .hw-lab-done";
   for (const el of document.querySelectorAll(sel)) {
     if (!vis(el) || !shown(el)) continue;
     const c = getComputedStyle(el);
     const bgs = [];
-    let image = false;
     for (let n = el; n; n = n.parentElement) {
       const nc = getComputedStyle(n);
-      if (nc.backgroundImage !== "none") image = true;
+      if (nc.backgroundImage !== "none") bgs.push(nc.backgroundImage);
       bgs.push(nc.backgroundColor);
       if (/^rgb\(/.test(nc.backgroundColor) || nc.backgroundColor === "rgb(0, 0, 0)") break;
       if (/, 1\)$/.test(nc.backgroundColor)) break;
@@ -117,7 +116,6 @@ const MEASURE = () => {
       label: `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0] || el.id}`,
       fg: c.color,
       bgs,
-      image,
       size: parseFloat(c.fontSize),
       weight: Number(c.fontWeight),
     });
@@ -230,6 +228,8 @@ async function runContext({ width, height, lang, theme, label, forced = false })
     const where = `${id} ${label}`;
     await page.goto(`${server.origin}/lessons/${id}/homework.html`, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
+    // The page holds its first paint until the layout is on; before that there is nothing to judge.
+    await page.waitForFunction(() => getComputedStyle(document.body).visibility === "visible");
     await page.waitForTimeout(250);
     const m = await page.evaluate(MEASURE);
     runs++;

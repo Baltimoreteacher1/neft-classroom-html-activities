@@ -1,5 +1,7 @@
 # The Language Page (thelanguagepage.com): migration record
 
+> **Historical. Superseded by the repo split.** thelanguagepage.com is built and shipped only from `~/thelanguagepage` (`npm run ship` there), since the repo split of 2026-12-17. Never deploy the `thelanguagepage` Pages project from this repo or its worktrees: an upload from here replaces the live Language Page with this repo's stale copy (happened 2026-12-23). Language Page changes belong in that repo.
+
 The ACCESS Practice Lab is served at `https://thelanguagepage.com/` from the **same Cloudflare Pages project and
 the same codebase** as eduwonderlab.com. There is one engine and one deploy; nothing is copied, so nothing can drift.
 

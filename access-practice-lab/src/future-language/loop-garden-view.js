@@ -2,6 +2,7 @@
 // picks a picture clue, then the words for the spot and the way in, and the garden does what the words say. A second
 // character with a different need lets the child try a more precise message. Nothing needs typing or a microphone.
 
+import { openingArtHTML } from "./mission-art.js";
 import { BASE, html, icon, raw } from "../util.js";
 import {
   claimsFor,
@@ -241,6 +242,7 @@ export function gardenMissionHTML(I, play, view) {
         ${I.T("Garden mission, about 4 minutes", "Misión del jardín, unos 4 minutos")}
       </p>
       <h1 class="lp-title" id="lpTitle" tabindex="-1">${pair(I, view.mission.title)}</h1>
+      ${stage === "build" ? openingArtHTML(I, view.mission.id) : ""}
     </header>
     <div class="lp-grid">
       <aside class="lp-side" id="lpEvidence" aria-label="${I.S("The garden", "El jardín")}">

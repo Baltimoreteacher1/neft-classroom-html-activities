@@ -227,6 +227,10 @@ async function openMission(page, base, m, extra = "") {
   await page.goto(
     `${base}/access-practice-lab/future-language/${m.sys}/${m.id}?band=${encodeURIComponent(m.band)}${extra}`,
   );
+  // Look shows the painted scene; the working model takes its place on the next step.
+  await page.waitForSelector(".fl-mission-shell .fl-scene-img", { timeout: 20000 });
+  if (!(await page.locator(".fl-mission-shell .fl-stage-card").first().isVisible()))
+    await page.locator(".fl-nextstep .fl-primary-btn:visible").first().click();
   await page.waitForSelector(".fl-mission-shell .fl-stage-card, .fl-mission-shell .fl-ws", {
     timeout: 20000,
   });
@@ -257,7 +261,8 @@ async function main() {
     `${labs.length} labs, ${engines.length} engines`,
   );
   try {
-    for (const width of [390, 1366, 1440]) {
+    // FL_WIDTHS=390 runs one width, so the three can run side by side.
+    for (const width of (process.env.FL_WIDTHS || "390,1366,1440").split(",").map(Number)) {
       const axe = width !== 1440;
       // Hub and Passport atlas.
       {
@@ -423,9 +428,11 @@ async function main() {
       for (const m of labs.slice(0, 6)) {
         await openMission(page, base, m, "&rive=off");
         check(
-          `rive=off ${m.id}: stage SVG drawn`,
+          `rive=off ${m.id}: stage picture drawn`,
           (await page
-            .locator(".fl-mission-shell .fl-stage-card svg, .fl-mission-shell .fl-ws svg")
+            .locator(
+              ".fl-mission-shell .fl-stage-card :is(svg, .fl-scene-img), .fl-mission-shell .fl-ws svg",
+            )
             .count()) > 0,
         );
         check(

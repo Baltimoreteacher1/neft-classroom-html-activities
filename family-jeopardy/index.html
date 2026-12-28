@@ -1179,6 +1179,17 @@
         overflow: hidden;
         clip: rect(0 0 0 0);
       }
+      @media (max-width: 900px) {
+        .timer-select-wrap {
+          flex-wrap: wrap;
+          gap: 8px;
+          min-width: 0;
+        }
+        .timer-select-wrap select {
+          max-width: 100%;
+          min-width: 0;
+        }
+      }
       @media (max-width: 640px) {
         .card { padding: 16px; }
         .board-wrap { padding: 8px; }
@@ -1870,6 +1881,14 @@
       }
 
       @media (max-width: 640px) {
+        .hero h2,
+        .stamp {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        .passport {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
         .board-wrap {
           overflow-x: visible;
         }

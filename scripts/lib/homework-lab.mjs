@@ -2,7 +2,7 @@
  * Family homework, Learning Lab shell, build side.
  *
  * Every generated /lessons/<id>/homework.html carries one tag for ONE content-hashed script,
- * assets/homework/homework-lab-<hash>.bundle.js: the stylesheet (homework-lab{,-steps,-stages,-practice}.css) and the page runtime
+ * assets/homework/homework-lab-<hash>.bundle.js: the stylesheet (homework-lab{,-steps,-stages,-practice,-momentum}.css) and the page runtime
  * (homework-lab.runtime.js) in one function scope. It gives the page the Learning Lab look (navy header, a sticky
  * stage bar across the top, one step card at a time with Back / Continue, the celebration as the final card).
  * It keeps nothing but the step each stage is on (localStorage `ewl_lab_steps_<lesson>`) and sends nothing anywhere.
@@ -18,6 +18,7 @@ const css = [
   "homework-lab-steps.css",
   "homework-lab-stages.css",
   "homework-lab-practice.css",
+  "homework-lab-momentum.css",
 ]
   .map((f) => read(`./${f}`))
   .join("\n")
@@ -33,6 +34,7 @@ ${read("../../shared/distribute-arrows/distribute-arrows.js")}
 ${read("./homework-lab.runtime.js")}
 ${read("./homework-lab.assist.js")}
 ${read("./homework-lab.practice.js")}
+${read("./homework-lab.momentum.js")}
 })();
 `;
 const minified = minifySync("homework-lab.bundle.js", SOURCE, { compress: false, mangle: false });

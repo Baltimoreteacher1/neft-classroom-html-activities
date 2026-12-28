@@ -1,26 +1,32 @@
 // Future Language Lab — Language Director Studio stage (system "director").
 //
 // The student's three story beats become a small film: a 16:9 theater with a backdrop chosen from the setting name,
-// mood lighting, and props staged from the nouns in each beat (director-art.js), a caption strip, a clapperboard,
-// and a filmstrip of the three acts. The whole picture is static SVG/HTML first; "Play my film" adds one focal
+// mood lighting, stickers for the things each beat names (director-art.js), a caption strip, a clapperboard,
+// and a filmstrip of the three acts. The place is a painting (stage-paint.js) over the drawn backdrop, and each scene
+// has its own camera shot. The whole picture is static SVG/HTML first; "Play my film" adds one focal
 // motion at a time (clapper snap, a slow Ken Burns push, the spoken beat as a subtitle). Under calm motion the film
 // just switches acts with subtitles. The original controls and data attributes are kept exactly.
 
 import { html, icon, raw } from "../util.js";
 import { BACKDROPS, backdropFor, moodLayer, propDefs, propsFor } from "./director-art.js";
+import { MOOD_DEFS, paintedMood, setArt, shotStyle } from "./stage-paint.js";
 import { reducedMotion } from "./stage-motion.js";
 
 const INK = "#15324a";
-const SLOT_X = [80, 160, 240];
-const SLOT = 56;
+// The things the student names land in the corner of the shot as small round stickers, so the painting stays clear.
+const SLOT_X = [294, 252, 210];
+const SLOT_Y = 154;
 
 function slotsSVG(beat, act) {
   const ids = propsFor(beat);
   return SLOT_X.map((cx, k) => {
     const id = ids[k];
-    return `<use data-fl-slot="${k}" href="${id ? `#flp-${id}` : ""}" x="${cx - SLOT / 2}" y="${150 - SLOT}" width="${SLOT}" height="${SLOT}"${id ? "" : ' visibility="hidden"'}${act != null ? ` data-fl-slot-act="${act}"` : ""}/>`;
+    return `<g class="fl-sticker" data-fl-sticker="${k}"${id ? "" : ' visibility="hidden"'}><circle cx="${cx}" cy="${SLOT_Y}" r="18" fill="#fffdf7" stroke="#f0b443" stroke-width="2"/><use data-fl-slot="${k}" href="${id ? `#flp-${id}` : ""}" x="${cx - 13}" y="${SLOT_Y - 13}" width="26" height="26"${act != null ? ` data-fl-slot-act="${act}"` : ""}/></g>`;
   }).join("");
 }
+
+const paint = (href, style) =>
+  `<image class="fl-th-paint" href="${href}" width="320" height="180" preserveAspectRatio="xMidYMid slice" style="${style}"/>`;
 
 function clapperSVG(act) {
   return `<g class="fl-clap" transform="translate(12 12)">
@@ -34,7 +40,8 @@ function clapperSVG(act) {
 const label = (I, setting, mood, beats) =>
   `${setting}, ${mood}. ${beats.map((b, i) => `${I.S(`Scene ${i + 1}`, `Escena ${i + 1}`)}: ${String(b || "").trim() || "…"}`).join(" ")}`;
 
-function theaterHTML(I, setting, mood, beats, act) {
+function theaterHTML(I, mission, setting, mood, beats, act) {
+  const art = setArt(mission, setting);
   const bd = backdropFor(setting);
   const acts = beats
     .map(
@@ -43,15 +50,16 @@ function theaterHTML(I, setting, mood, beats, act) {
     )
     .join("");
   return html`<div
-    class="fl-theater fl-th--${bd} fl-th-mood--${mood}"
+    class="fl-theater fl-th--${bd} fl-th-mood--${mood}${art ? " is-painted" : ""}"
     role="img"
     aria-label="${label(I, setting, mood, beats)}"
-    data-fl-th-prefix="${I.S("Act", "Acto")}"
+    data-fl-th-prefix="${I.S("Scene", "Escena")}"
   >
     ${raw(`<svg class="fl-theater-svg" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
-      <defs>${propDefs()}<clipPath id="fl-th-clip"><rect width="320" height="180" rx="10"/></clipPath></defs>
+      <defs>${propDefs()}${MOOD_DEFS}<clipPath id="fl-th-clip"><rect width="320" height="180" rx="10"/></clipPath></defs>
       <g clip-path="url(#fl-th-clip)">
-        <g class="fl-th-backdrop">${BACKDROPS[bd]}${moodLayer(mood)}</g>
+        <g class="fl-th-backdrop">${BACKDROPS[bd]}${art ? paint(art.src, shotStyle(mission, art, act)) : ""}</g>
+        ${art ? paintedMood(mood) : moodLayer(mood)}
         ${acts}
       </g>
       ${clapperSVG(act)}
@@ -60,7 +68,8 @@ function theaterHTML(I, setting, mood, beats, act) {
   </div>`;
 }
 
-function filmstripHTML(I, setting, beats, act) {
+function filmstripHTML(I, mission, setting, mood, beats, act) {
+  const art = setArt(mission, setting);
   const bd = backdropFor(setting);
   return html`<div
     class="fl-filmstrip"
@@ -73,9 +82,10 @@ function filmstripHTML(I, setting, beats, act) {
           type="button"
           class="fl-film-thumb${i === act ? " is-current" : ""}"
           data-fl-film-act="${i}"
+          data-shot="${art ? shotStyle(mission, art, i) : ""}"
           aria-pressed="${i === act ? "true" : "false"}"
         >
-          ${raw(`<svg viewBox="0 0 320 180" aria-hidden="true" focusable="false">${BACKDROPS[bd]}${slotsSVG(b, i)}</svg>`)}
+          ${raw(`<svg viewBox="0 0 320 180" aria-hidden="true" focusable="false">${BACKDROPS[bd]}${art ? `${paint(art.thumb, shotStyle(mission, art, i))}${paintedMood(mood)}` : ""}<g class="fl-stickers">${slotsSVG(b, i)}</g></svg>`)}
           <span>${I.T(`Scene ${i + 1}`, `Escena ${i + 1}`)}</span>
         </button>`,
     )}
@@ -84,7 +94,7 @@ function filmstripHTML(I, setting, beats, act) {
 
 /**
  * Stage HTML for a director mission. `setting` and `mood` are the chosen select values; `beats` the three beats.
- * Keeps data-fl-dir-setting, data-fl-dir-mood, data-fl-narrate-story, data-fl-beat and data-fl-beat-move.
+ * Keeps data-fl-dir-setting, data-fl-dir-mood and data-fl-narrate-story. The scene boxes are sceneBoxesHTML().
  */
 export function directorStageHTML(
   mission,
@@ -96,15 +106,15 @@ export function directorStageHTML(
   const cur = Math.max(0, Math.min(2, Number(act) || 0));
   return html`<div class="fl-stage-card fl-director-stage" data-fl-act-current="${cur}">
     <figure class="fl-theater-frame">
-    ${theaterHTML(I, set, md, list, cur)}
+    ${theaterHTML(I, mission, set, md, list, cur)}
     <figcaption class="fl-th-caption" data-fl-th-caption>
       <strong class="fl-th-act-label" data-fl-th-label
-        >${I.S(`Act ${cur + 1}`, `Acto ${cur + 1}`)}</strong
+        >${I.S(`Scene ${cur + 1}`, `Escena ${cur + 1}`)}</strong
       >
       <span data-fl-th-text lang="en">${String(list[cur] || "").trim() || "…"}</span>
     </figcaption>
     </figure>
-    ${filmstripHTML(I, set, list, cur)}
+    ${filmstripHTML(I, mission, set, md, list, cur)}
     <div class="fl-director-bar">
       <label
         >${I.T("Setting:", "Escenario:")}
@@ -125,10 +135,16 @@ export function directorStageHTML(
     <p class="fl-twr-banner">
       <strong>${I.T(mission.twrFocus?.en || "", mission.twrFocus?.es || "")}</strong>
     </p>
-    <div class="fl-beats-list">
+  </div>`;
+}
+
+/** The three scene boxes. They sit in the answer panel, beside the film they play in. */
+export function sceneBoxesHTML({ I, beats = ["", "", ""], act = 0 }) {
+  const list = [0, 1, 2].map((i) => beats[i] ?? "");
+  return html`<div class="fl-beats-list">
       ${list.map(
         (b, idx) =>
-          html`<div class="fl-beat-row">
+          html`<div class="fl-beat-row${idx === act ? " is-on" : ""}" data-fl-scene-row="${idx}">
             <div class="fl-beat-head">
               <strong>${I.T(`Scene ${idx + 1}`, `Escena ${idx + 1}`)}</strong>
               <div class="fl-beat-move">
@@ -161,8 +177,7 @@ export function directorStageHTML(
 ${b}</textarea>
           </div>`,
       )}
-    </div>
-  </div>`;
+    </div>`;
 }
 
 // ── In-place updates (browser only) ────────────────────────────────────────────────────────────
@@ -170,7 +185,8 @@ const stageOf = (rootEl) =>
   rootEl?.closest?.(".fl-director-stage") ||
   rootEl?.querySelector?.(".fl-director-stage") ||
   rootEl;
-const beatText = (stage, i) => stage?.querySelector?.(`[data-fl-beat="${i}"]`)?.value ?? "";
+const beatText = (stage, i) =>
+  stage?.ownerDocument?.querySelector(`[data-fl-beat="${i}"]`)?.value ?? "";
 
 function patchSlots(uses, beat) {
   const ids = propsFor(beat);
@@ -178,14 +194,15 @@ function patchSlots(uses, beat) {
     const id = ids[Number(u.dataset.flSlot)];
     const href = id ? `#flp-${id}` : "";
     if (u.getAttribute("href") !== href) u.setAttribute("href", href);
-    if (id) u.removeAttribute("visibility");
-    else u.setAttribute("visibility", "hidden");
+    const sticker = u.closest("[data-fl-sticker]");
+    if (id) sticker?.removeAttribute("visibility");
+    else sticker?.setAttribute("visibility", "hidden");
   }
 }
 
 function setCaption(stage, i, text) {
   const lab = stage.querySelector("[data-fl-th-label]");
-  const prefix = stage.querySelector("[data-fl-th-prefix]")?.dataset.flThPrefix || "Act";
+  const prefix = stage.querySelector("[data-fl-th-prefix]")?.dataset.flThPrefix || "Scene";
   if (lab) lab.textContent = `${prefix} ${i + 1}`;
   const t = stage.querySelector("[data-fl-th-text]");
   if (t) t.textContent = String(text || "").trim() || "…";
@@ -205,7 +222,11 @@ export function showAct(rootEl, idx) {
     const on = Number(b.dataset.flFilmAct) === i;
     b.setAttribute("aria-pressed", on ? "true" : "false");
     b.classList.toggle("is-current", on);
+    const cam = on && b.dataset.shot && stage.querySelector(".fl-theater .fl-th-paint");
+    if (cam) cam.style.cssText = b.dataset.shot;
   }
+  for (const row of stage.ownerDocument.querySelectorAll("[data-fl-scene-row]"))
+    row.classList.toggle("is-on", Number(row.dataset.flSceneRow) === i);
   const num = stage.querySelector("[data-fl-clap-num]");
   if (num) num.textContent = String(i + 1);
   setCaption(stage, i, beatText(stage, i));
@@ -225,7 +246,7 @@ export function updateDirectorLive(rootEl, beats = []) {
   if (!stage.classList.contains("is-playing")) setCaption(stage, cur, beats[cur]);
   const th = stage.querySelector(".fl-theater");
   if (th) {
-    const prefix = th.dataset.flThPrefix || "Act";
+    const prefix = th.dataset.flThPrefix || "Scene";
     const head = (th.getAttribute("aria-label") || "").split(". ")[0];
     th.setAttribute(
       "aria-label",

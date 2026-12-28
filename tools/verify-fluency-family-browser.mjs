@@ -865,8 +865,13 @@ try {
   );
   assert.equal(
     await studentPage.getByRole("button", { name: /Certain/ }).getAttribute("aria-pressed"),
-    "true",
-    "the default confidence choice is announced as pressed",
+    "false",
+    "no feeling is preselected: the family chooses it, and nothing is announced as pressed until then",
+  );
+  assert.equal(
+    await studentPage.locator('.conf-chip[aria-pressed="true"]').count(),
+    0,
+    "none of the three feelings is preselected",
   );
   const thinkingChoice = studentPage.getByRole("button", { name: /Thinking/ });
   await thinkingChoice.focus();

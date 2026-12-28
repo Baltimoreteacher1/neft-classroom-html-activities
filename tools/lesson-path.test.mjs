@@ -1,5 +1,5 @@
-// Lesson Path pages (/math/lesson-path/<id>/): one page per Unit 2-9 core lesson that organizes four activities,
-// merges the practice choices into three levels, and only links to files that exist.
+// Lesson Path pages (/math/lesson-path/<id>/): one page per Unit 2-9 core lesson that organizes four activities, shows one
+// next step, merges the practice choices into three levels, and only links to files that exist.
 //   node tools/lesson-path.test.mjs
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -16,14 +16,13 @@ assert.equal(
   72,
   "all 72 Units 2-9 core lessons have a Practice Studio (67 generated + 5 hand-built in Unit 4)",
 );
-assert.equal(files.size, 72, "one path page per studio lesson");
+assert.equal(files.size, 72, "one path page per studio lesson; Units 1 and 10 are held");
 let links = 0;
 for (const [rel, html] of files) {
   const id = rel.split("/")[2];
-  assert.ok(
-    Number(id.split("-")[0]) >= 2 && Number(id.split("-")[0]) <= 9,
-    `${id}: Units 2-9 only`,
-  );
+  const unit = Number(id.split("-")[0]);
+  assert.ok(unit >= 2 && unit <= 9, `${id}: Units 2-9 only`);
+  assert.ok(ids.includes(id), `${id}: has a Practice Studio`);
   const disk = existsSync(join(REPO_ROOT, rel)) ? readFileSync(join(REPO_ROOT, rel), "utf8") : null;
   assert.ok(disk === html, `${rel} is stale; run: node scripts/generate-lesson-paths.mjs`);
   assert.ok(
@@ -38,6 +37,17 @@ for (const [rel, html] of files) {
     const panel = doc.getElementById(`lp-level-${lvl}`);
     assert.ok(panel?.querySelector("a.lp-primary"), `${id}: ${lvl} has a primary action`);
   }
+  assert.equal(doc.querySelectorAll(".lp-next a.lp-next-go").length, 1, `${id}: one next step`);
+  for (const [what, selector] of [
+    ["unit review", `a[href^="/curriculum/unit-${unit}-adventure-review/"]`],
+    ["Math Studio", `a[href="/math/studio/${id}/"]`],
+    ["game", 'a[href^="/math/games/universe/"]'],
+  ])
+    assert.ok(doc.querySelector(selector), `${id}: ${what}`);
+  assert.ok(
+    JSON.parse(doc.getElementById("lp-saved-map").textContent).lessons[id],
+    `${id}: resume data`,
+  );
   assert.ok(
     doc.querySelector('a[href="/lessons/' + id + '/?student=1"]'),
     `${id}: the interactive lesson is linked`,

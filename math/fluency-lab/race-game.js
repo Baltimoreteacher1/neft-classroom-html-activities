@@ -95,7 +95,7 @@ export function playRace(host, { grade, stop, calm, finish, onFact }) {
   function panel() {
     host.querySelector("[data-rc-panel]").innerHTML =
       `${canSpeak() ? `<button type="button" class="tr-tool" data-gm-read>${t("Read to me")}</button>` : ""}
-      ${askFormHtml(card, { solved: settled, shown, tries, peek })}
+      ${askFormHtml(card, { grade, solved: settled, shown, tries, peek })}
       ${feedbackNoteHtml(esc(note), fb)}`;
     focusNext(host, settled);
     syncLive(host);

@@ -69,6 +69,25 @@ export function checkNumber(item, text) {
   return { correct, parsed: true, value, feedback: slip?.feedback || '' };
 }
 
+/**
+ * One Apply blank. A key is one value or a list of accepted forms; any of them is right. Numbers compare by value
+ * ("$9" and "Tuesday" compare as text), and a key that is a number plus a unit ("4 GB") accepts the number alone.
+ * A percent is not a unit ("60 percent" is not 60), and a fraction already printed in the sentence frame is the
+ * given, not the answer ("3/5 = ___").
+ */
+export function checkBlank(key, text, frame = '') {
+  const norm = (v) => String(v ?? '').trim().toLowerCase().replace(/[−–]/g, '-').replace(/[‘’]/g, "'")
+    .replace(/\s+/g, ' ').replace(/ ?([(),/]) ?/g, '$1');
+  const typed = norm(text);
+  const forms = [key].flat().map(norm);
+  if (forms.includes(typed)) return true;
+  if (typed.includes('/') && norm(frame).includes(typed)) return false;
+  return forms.some((form) => {
+    const number = numericAnswer(form.replace(/^(-?[\d.,]+) (?!percent\b|por ciento\b)[a-z]+$/, '$1'));
+    return Number.isFinite(number) && checkNumber({ answer: number }, text).correct;
+  });
+}
+
 /** Error analysis: the student names the step where the mistake happens. */
 export const checkStep = (item, step) => ({ correct: step === item.errorStep });
 
@@ -139,7 +158,13 @@ export function predictItem(model, values, lessonId) {
     tolerance,
     unit: r.unit || '',
     explanation: `${r.equation}. ${r.note}`,
-    hints: [`Use the same relationship the readout used: ${r.label.toLowerCase()}.`, `Work it out: ${r.equation.split('=')[0].trim()}.`],
+    hints: [
+      `Use the same relationship the readout used: ${r.label.toLowerCase()}.`,
+      // A data readout lists the statistics themselves, so its second hint orders the values instead.
+      model.kind === 'data'
+        ? `Put the values in order: ${[...values].sort((a, b) => a - b).map(fmt).join(', ')}.`
+        : `Work it out: ${r.equation.split(/[=≈]/)[0].trim()}.`,
+    ],
     mistakes: [],
   });
 }
@@ -199,6 +224,18 @@ export function loadState(storage, lessonId) {
   merged.practice.current = { ...base.practice.current, ...(saved.practice?.current || {}) };
   if (!STAGES.includes(merged.stage)) merged.stage = 'explore';
   return merged;
+}
+// A first visit also writes a timestamp. Keep it from replacing a lesson in progress.
+export function hasLessonProgress(state) {
+  const first = state.lessonId === '6-6' ? 'properties' : 'understand';
+  const beyondStart = (stage) => STAGES.includes(stage) && stage !== first && stage !== 'explore';
+  return Number.isFinite(state.updatedAt) && state.updatedAt > 0 && Boolean(
+    beyondStart(state.stage) || (Array.isArray(state.visited) && state.visited.some(beyondStart)) ||
+    state.understand.step > 0 || state.understand.answer ||
+    [state.understand.checks, state.practice.items, state.reflect.items].some((items) =>
+      Object.values(items || {}).some((item) => item?.attempts || item?.result || item?.hints)) ||
+    Object.values(state.practice.studio || {}).some((level) => level?.done > 0)
+  );
 }
 export function saveState(storage, state) {
   state.updatedAt = Date.now();

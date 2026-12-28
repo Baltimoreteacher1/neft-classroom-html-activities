@@ -515,6 +515,11 @@ body.light-theme .lesson-real-world {
   transform: translateY(0);
   pointer-events: auto;
 }
+/* Pocket Reference owns the bottom-right corner; on pages that load it, sit bottom-left. */
+body:has(.ewlr-fab) .hub-back-to-top {
+  right: auto;
+  left: max(16px, env(safe-area-inset-left));
+}
 .hub-back-to-top:hover {
   background: #205fa6;
 }

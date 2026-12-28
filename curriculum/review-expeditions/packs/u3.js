@@ -610,7 +610,7 @@
     return {
       type: 'ms',
       skill: 'equivalent',
-      lesson: '3-1',
+      lesson: '3-9',
       title: 'Find every equivalent ratio',
       prompt: `<p>Select <b>all</b> ratios that are equivalent to ${hl(start)}.</p>`,
       options: sh.options,
@@ -663,7 +663,7 @@
     return {
       type: 'error',
       skill: 'equivalent',
-      lesson: '3-1',
+      lesson: '3-9',
       title: 'Find the mistake',
       prompt: `<p>${name} says: "${hl(A + ' : ' + B)} is equivalent to ${hl(A + c + ' : ' + (B + c))} because I added ${c} to both numbers."</p><p>Why is this reasoning incorrect?${hard ? ` Then fix it: find an equivalent ratio whose first number is ${a * k}.` : ''}</p>`,
       work: `${A} + ${c} = ${A + c}, &nbsp; ${B} + ${c} = ${B + c} &nbsp; so &nbsp; ${A} : ${B} = ${A + c} : ${B + c}`,
@@ -2652,7 +2652,7 @@
     return {
       type: 'blanks',
       skill: 'rate-problems',
-      lesson: '3-5',
+      lesson: '3-8',
       title: 'Find the rate, then use it',
       prompt: `<p>${name} runs ${hl(m + ' miles')} in ${hl(t + ' minutes')}. Complete the sentences.</p>`,
       template: ['The unit rate is {0} minutes per mile.', `At this rate, ${name} would run {1} miles in ${T} minutes.`],
@@ -2926,7 +2926,7 @@
     return {
       type: 'num',
       skill: 'rate-problems',
-      lesson: '3-5',
+      lesson: '3-8',
       title: 'Solve with a unit rate',
       prompt: v.prompt,
       unit: v.unit,

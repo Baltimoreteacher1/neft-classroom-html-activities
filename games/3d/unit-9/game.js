@@ -18,7 +18,7 @@ const COLORS = {
   beacon: 0x35e0d6, // hero cursor (cyan)
   target: 0xffd166, // goal ring (amber)
   plotted: 0x5aa9ff, // confirmed point (blue)
-  reflection: 0xb98bff, // reflection image (violet)
+  reflection: 0xff7499, // reflection image (rose)
   distance: 0xff9f5a, // distance endpoint (orange)
   axis: 0xdce8ff,
   card: "rgba(10,20,40,0.92)",
@@ -888,7 +888,7 @@ export default {
         const want = reflectTarget(task);
         if (cursor.x === want.x && cursor.y === want.y) {
           placeMarker(want.x, want.y, COLORS.reflection);
-          addPointLabel(want.x, want.y, "#c8b6ff");
+          addPointLabel(want.x, want.y, "#ffa8bf");
           const rule =
             task.axis === "x"
               ? "Reflecting across the x-axis keeps x and flips the sign of y"

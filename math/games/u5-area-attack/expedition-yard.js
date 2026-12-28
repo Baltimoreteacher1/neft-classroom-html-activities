@@ -12,7 +12,7 @@
   const { L, geom, fmt } = M;
   const { makeBoard, entryBox, cardPanel, centroid } = M.ui;
   const { STONE, LIME, SPILL, GAP, GOLD } = M.colors;
-  const PIECE = [0x4fb3a0, 0x9d7be0];
+  const PIECE = [0x4fb3a0, 0x5390d7];
   const FLOWER = 0xf28bb8;
   const NAMES = ["A", "B"];
 
@@ -113,7 +113,7 @@
     }
     if (p.apexDash) B.dash(marks, sh(p.apexDash[0]), sh(p.apexDash[1]), 0xffffff, 1.5, 0.5);
     function drawFlowers(g, tri) {
-      B.fill(g, tri, 0x3c2a3a, 1);
+      B.fill(g, tri, 0x28313a, 1);
       const c = centroid(tri);
       [
         [0, 0],

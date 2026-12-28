@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dungeon Delvers Lesson 7-8 — Portal Jump | Interactive Graphic Novel | Ordered Pairs in All Four Quadrants</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 7-8 (Dungeon Delvers): how the signs of an ordered pair tell which of the four quadrants a point is in, and how to plot and move between points in all four quadrants. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 7-8 (Dungeon Delvers): using signs to name quadrants, and plotting points in all four quadrants. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#2a3a4f 0%,#141c27 55%,#0a0f16 100%)}
 .balloon .who{color:#A0601A}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#ffffff}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -391,12 +391,12 @@ const BADGES = [
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Floor Navigator — Moving Between Quadrants"
+    "label": "Floor Hopper — Moving Between Quadrants"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Portal Master — Boss Gate"
+    "label": "Portal Hero — Boss Gate"
   }
 ];
 
@@ -405,16 +405,16 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · Name the Quadrant",
     "icon": "#sig-pow",
-    "prompt": "Each portal stone sits at an ordered pair. Use the \u003cb>signs\u003c/b> to name its quadrant.",
+    "prompt": "Each portal is at an ordered pair. Use the \u003cb>signs\u003c/b> to name its quadrant. Find out where the portals are before Grimble does.",
     "hints": [
-      "Conceptual: the sign of x tells left (−) or right (+). The sign of y tells down (−) or up (+). Together they pick one quadrant.",
-      "Procedural: write the signs as (±, ±). Then match: I (+, +), II (−, +), III (−, −), IV (+, −)."
+      "Think: The sign of x tells left (−) or right (+). The sign of y tells down (−) or up (+).",
+      "Try: Write only the signs. Then match them: I (+, +), II (−, +), III (−, −), IV (+, −)."
     ],
     "worked": {
       "steps": [
-        "Practice stone: (−2, −6).",
-        "x = −2 is negative, so it is left of the y-axis. y = −6 is negative, so it is below the x-axis.",
-        "Signs (−, −): left and down. That is Quadrant III."
+        "Practice portal: (−2, −6).",
+        "x is negative, so go left. y is negative, so go down.",
+        "The signs are (−, −). That is Quadrant III."
       ],
       "q": "Which quadrant holds (6, 1)?",
       "a": "Quadrant I"
@@ -422,11 +422,11 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "choice",
-        "q": "A portal stone glows at \u003cb>(−4, 3)\u003c/b>. Which quadrant is it in?",
+        "q": "A portal is at \u003cb>(−4, 3)\u003c/b>. Which quadrant is it in?",
         "options": [
           {
             "t": "Quadrant I",
-            "fb": "Quadrant I needs both signs positive. x = −4 is negative, so the stone is on the left."
+            "fb": "Quadrant I is (+, +). But x is −4. Is that left or right?"
           },
           {
             "t": "Quadrant II",
@@ -434,29 +434,29 @@ const GATE_SPECS = [
           },
           {
             "t": "Quadrant III",
-            "fb": "Quadrant III needs both signs negative. y = 3 is positive, so the stone is above the x-axis."
+            "fb": "Quadrant III is (−, −). But y is 3. Is that up or down?"
           },
           {
             "t": "Quadrant IV",
-            "fb": "Quadrant IV is (+, −): right and down. This stone is left and up."
+            "fb": "Quadrant IV is (+, −), right and down. Check both signs again."
           }
         ]
       },
       {
         "type": "choice",
-        "q": "Another stone is at \u003cb>(2, −5)\u003c/b>. Which quadrant?",
+        "q": "Another portal is at \u003cb>(2, −5)\u003c/b>. Which quadrant is it in?",
         "options": [
           {
             "t": "Quadrant III",
-            "fb": "Quadrant III is (−, −). x = 2 is positive, so the stone is on the right."
+            "fb": "Quadrant III is (−, −). But x is 2. Is that left or right?"
           },
           {
             "t": "Quadrant II",
-            "fb": "Quadrant II is (−, +): left and up. This stone is right and down."
+            "fb": "Quadrant II is (−, +), left and up. Check both signs again."
           },
           {
             "t": "Quadrant I",
-            "fb": "Quadrant I is (+, +). y = −5 is negative, so the stone is below the x-axis."
+            "fb": "Quadrant I is (+, +). But y is −5. Is that up or down?"
           },
           {
             "t": "Quadrant IV",
@@ -466,15 +466,15 @@ const GATE_SPECS = [
       },
       {
         "type": "choice",
-        "q": "Which stone is in \u003cb>Quadrant III\u003c/b>?",
+        "q": "Which portal is in \u003cb>Quadrant III\u003c/b>?",
         "options": [
           {
             "t": "(1, −6)",
-            "fb": "(1, −6) is right and down, (+, −). That is Quadrant IV."
+            "fb": "(1, −6) has the signs (+, −). That is right and down, in Quadrant IV."
           },
           {
             "t": "(−1, 6)",
-            "fb": "(−1, 6) is left and up, (−, +). That is Quadrant II."
+            "fb": "(−1, 6) has the signs (−, +). That is left and up, in Quadrant II."
           },
           {
             "t": "(−1, −6)",
@@ -482,27 +482,27 @@ const GATE_SPECS = [
           },
           {
             "t": "(6, 1)",
-            "fb": "(6, 1) is right and up, (+, +). That is Quadrant I."
+            "fb": "(6, 1) has the signs (+, +). That is right and up, in Quadrant I."
           }
         ]
       }
     ],
-    "pass": "Three stones, three quadrants, zero slime. Sol adds a sign chart to the map."
+    "pass": "Three portals, zero slime! Now the crew can read any portal. Anya runs ahead and sees the next one."
   },
   {
     "id": "g2",
     "title": "Gate 2 · Plot the Portal",
     "icon": "#sig-tile",
-    "prompt": "Path A's portal is at \u003cb>(−3, −5)\u003c/b>. Plot it, then mark the two safe stones.",
+    "prompt": "The next portal is at \u003cb>(−3, −5)\u003c/b>. Plot it. Then mark the two safe stones.",
     "hints": [
-      "Conceptual: x always comes first. A negative x means go LEFT from the origin; a negative y means go DOWN.",
-      "Procedural: start at (0, 0). Move across by x. Then move up or down by y. Place the dot."
+      "Think: x is always first. Negative x means go LEFT. Negative y means go DOWN.",
+      "Try: Start at (0, 0). Move across by x. Then move up or down by y. Place the point."
     ],
     "worked": {
       "steps": [
         "Practice point: (−1, 4). Start at the origin, (0, 0).",
-        "x = −1 is negative, so move 1 unit LEFT.",
-        "y = 4 is positive, so move 4 units UP. The point is in Quadrant II."
+        "x is −1. Move 1 unit LEFT.",
+        "y is 4. Move 4 units UP. The point is in Quadrant II."
       ],
       "q": "How do you move from the origin to plot (5, −2)?",
       "a": "Right 5, then down 2"
@@ -510,7 +510,7 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "grid",
-        "q": "Tap the Path A portal at \u003cb>(−3, −5)\u003c/b>.",
+        "q": "Tap the portal at \u003cb>(−3, −5)\u003c/b>.",
         "range": 6,
         "answer": [
           [
@@ -524,31 +524,31 @@ const GATE_SPECS = [
               3,
               -5
             ],
-            "msg": "That's (3, −5). The x is −3, so go LEFT 3, not right."
+            "msg": "You went right 3. The x is −3. Go LEFT."
           },
           {
             "at": [
               -3,
               5
             ],
-            "msg": "That's (−3, 5). The y is −5, so go DOWN 5, not up."
+            "msg": "You went up 5. The y is −5. Go DOWN."
           },
           {
             "at": [
               -5,
               -3
             ],
-            "msg": "That's (−5, −3): x and y are swapped. Move across by x = −3 first, then down by 5."
+            "msg": "The numbers are switched. Go across by x first. The x is −3."
           },
           {
             "at": [
               3,
               5
             ],
-            "msg": "That's (3, 5). Both signs flipped, just like Kwame. Both numbers are negative: left 3, down 5."
+            "msg": "You went right and up, but both numbers are negative. Kwame did this too! Check each direction."
           }
         ],
-        "fbDefault": "Start at (0, 0). Go left 3, then down 5."
+        "fbDefault": "Start at (0, 0). Go left 3. Then go down 5."
       },
       {
         "type": "grid",
@@ -570,49 +570,49 @@ const GATE_SPECS = [
               -4,
               0
             ],
-            "msg": "That's (−4, 0): x and y are swapped. For (0, −4), x = 0 means do not move across. Just go down 4."
+            "msg": "You tapped (−4, 0). For (0, −4), x is 0. Do not go across. Go only down."
           },
           {
             "at": [
               2,
               -6
             ],
-            "msg": "That's (2, −6): x and y are swapped. For (−6, 2), go left 6 first, then up 2."
+            "msg": "You tapped (2, −6). The numbers are switched. For (−6, 2), go left 6 first. Then go up 2."
           },
           {
             "at": [
               6,
               2
             ],
-            "msg": "That's (6, 2). The x is −6, so go LEFT 6."
+            "msg": "You tapped (6, 2). The x is −6. Go LEFT 6."
           },
           {
             "at": [
               0,
               4
             ],
-            "msg": "That's (0, 4). The y is −4, so go DOWN 4."
+            "msg": "You tapped (0, 4). The y is −4. Go DOWN 4."
           }
         ],
-        "fbDefault": "You need two points. (0, −4) sits on the y-axis. (−6, 2) is left 6, up 2."
+        "fbDefault": "You need two points. For (0, −4), go only down 4. For (−6, 2), go left 6 and up 2."
       }
     ],
-    "pass": "Path A's portal is plotted in Quadrant III, and (0, −4) sits right on the y-axis, in no quadrant at all. The party hops through, dry."
+    "pass": "The portal is in Quadrant III. The stone at (0, −4) is on the y-axis. It is in no quadrant! Everyone jumps in, and Kwame lands in slime. Again."
   },
   {
     "id": "g3",
-    "title": "Gate 3 · Navigate the Floor",
+    "title": "Gate 3 · Hop by Hop",
     "icon": "#sig-graph",
-    "prompt": "The floor stones only move you straight across or straight up and down. Follow the hops.",
+    "prompt": "The stones go only across, or up and down. Follow the hops to cross the floor.",
     "hints": [
-      "Conceptual: moving right or left changes only x. Moving up or down changes only y.",
-      "Procedural: right adds to x, left subtracts from x. Up adds to y, down subtracts from y."
+      "Think: A hop right or left changes only x. A hop up or down changes only y.",
+      "Try: Right: add to x. Left: subtract from x. Up: add to y. Down: subtract from y."
     ],
     "worked": {
       "steps": [
         "Practice: start at (1, −2). Move 3 left and 4 up.",
-        "x: 1 − 3 = −2. y: −2 + 4 = 2.",
-        "You land at (−2, 2), which is (−, +), Quadrant II."
+        "Find x: 1 − 3 = −2. Find y: −2 + 4 = 2.",
+        "You land at (−2, 2). The signs are (−, +). That is Quadrant II."
       ],
       "q": "Start at (0, 0). Move 4 left and 1 down. Where do you land?",
       "a": "(−4, −1), in Quadrant III"
@@ -634,35 +634,35 @@ const GATE_SPECS = [
               3,
               -6
             ],
-            "msg": "You moved to y = −6. Moving 6 DOWN from y = 3 gives 3 − 6 = −3."
+            "msg": "You went down to y = −6. Start at y = 3. Then count 6 down."
           },
           {
             "at": [
               3,
               3
             ],
-            "msg": "You moved right but not down. Now hop 6 down: 3 − 6 = −3."
+            "msg": "You went right. Now go down 6 from y = 3."
           },
           {
             "at": [
               -3,
               3
             ],
-            "msg": "That's (−3, 3). Moving right from x = −2 means adding: −2 + 5 = 3."
+            "msg": "Check your x. Start at −2. Going 5 right means −2 + 5. You also need to go down."
           },
           {
             "at": [
               -3,
               -3
             ],
-            "msg": "Right y, wrong sign on x. Moving 5 right from −2 crosses the y-axis: −2 + 5 = 3."
+            "msg": "The y is right. Check your x. Start at −2 and count 5 to the right."
           }
         ],
-        "fbDefault": "x: −2 + 5. y: 3 − 6. Then tap that point."
+        "fbDefault": "Find x: −2 + 5. Find y: 3 − 6. Then tap that point."
       },
       {
         "type": "choice",
-        "q": "Anya walks straight up from \u003cb>(−4, −2)\u003c/b> to \u003cb>(−4, 5)\u003c/b>. Which quadrants does she walk through?",
+        "q": "Anya walks straight up from \u003cb>(−4, −2)\u003c/b> to \u003cb>(−4, 5)\u003c/b>. Which quadrants does she walk in?",
         "options": [
           {
             "t": "III, then II",
@@ -670,35 +670,35 @@ const GATE_SPECS = [
           },
           {
             "t": "III, then I",
-            "fb": "x stays −4 the whole walk, so she never leaves the left side. Quadrant I is on the right."
+            "fb": "Her x is always −4. So she stays on the left side. Is Quadrant I on the left?"
           },
           {
             "t": "II, then III",
-            "fb": "Right quadrants, wrong order. She walks UP: she starts below the x-axis in III and ends above it in II."
+            "fb": "Those are the correct quadrants. But she walks UP. Which one is lower?"
           },
           {
             "t": "IV, then I",
-            "fb": "IV and I are on the right side, where x is positive. Her x is −4, so she is on the left."
+            "fb": "IV and I are on the right side. Her x is −4. Which side is she on?"
           }
         ]
       }
     ],
-    "pass": "Hop, hop, land at (3, −3). Anya crosses from III into II without a single slip."
+    "pass": "Hop, hop! Anya crosses the floor and drops a rope for Kwame. The crew sees a big green light. But someone is sitting there."
   },
   {
     "id": "boss",
     "title": "Boss Gate · Grimble's Portal Map",
     "icon": "#sig-table",
-    "prompt": "Grimble says the exit portal is \u003cb>6 units left\u003c/b> and \u003cb>1 unit down\u003c/b> from the origin, and that it's in Quadrant II. Check everything.",
+    "prompt": "The treasure portal is \u003cb>6 units left\u003c/b> and \u003cb>1 unit down\u003c/b> from the origin. Grimble says it is in Quadrant II. Check it before you jump.",
     "hints": [
-      "Conceptual: left means a negative x and down means a negative y. The signs together decide the quadrant.",
-      "Procedural: write the ordered pair first, (x, y). Then write its signs and match them to a quadrant."
+      "Think: What sign does left give x? What sign does down give y?",
+      "Try: Write the ordered pair (x, y). Look at its signs. Then match them to a quadrant."
     ],
     "worked": {
       "steps": [
-        "Practice: a point 2 units right and 6 units up.",
+        "Practice: a point is 2 units right and 6 units up.",
         "Right 2 means x = 2. Up 6 means y = 6. The point is (2, 6).",
-        "Signs (+, +), so it is in Quadrant I."
+        "The signs are (+, +). That is Quadrant I."
       ],
       "q": "A point is 5 left and 3 down from the origin. What are its coordinates and quadrant?",
       "a": "(−5, −3), Quadrant III"
@@ -706,7 +706,7 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "grid",
-        "q": "Tap the exit portal: 6 units left and 1 unit down from the origin.",
+        "q": "Lock 1 · Tap the treasure portal. It is 6 units left and 1 unit down from the origin.",
         "range": 6,
         "answer": [
           [
@@ -720,57 +720,57 @@ const GATE_SPECS = [
               6,
               -1
             ],
-            "msg": "That's (6, −1), 6 units RIGHT. Left means a negative x."
+            "msg": "You went 6 units RIGHT. Left means x is negative."
           },
           {
             "at": [
               -6,
               1
             ],
-            "msg": "That's (−6, 1), 1 unit UP. Down means a negative y."
+            "msg": "You went 1 unit UP. Down means y is negative."
           },
           {
             "at": [
               -1,
               -6
             ],
-            "msg": "That's (−1, −6): x and y are swapped. The 6 units left is the x."
+            "msg": "The numbers are switched. The 6 units left are the x."
           },
           {
             "at": [
               6,
               1
             ],
-            "msg": "That's (6, 1). Both signs flipped. Left and down are both negative."
+            "msg": "You went right and up. Go left and down."
           }
         ],
-        "fbDefault": "Start at (0, 0). Go 6 left, then 1 down."
+        "fbDefault": "Start at (0, 0). Go left 6. Then go down 1."
       },
       {
         "type": "choice",
-        "q": "Grimble's map says the portal at \u003cb>(−6, −1)\u003c/b> is in Quadrant II. What's the truth?",
+        "q": "Lock 2 · Grimble says the treasure portal is in Quadrant II. Is he right?",
         "options": [
           {
-            "t": "Grimble is right: it's on the left, so Quadrant II.",
-            "fb": "Left only tells you about x. y = −1 is below the x-axis, and Quadrant II is above it."
+            "t": "Yes. It is on the left, so it is in Quadrant II.",
+            "fb": "Left tells you only about x. Look at y too. Is −1 up or down?"
           },
           {
-            "t": "Quadrant IV, because y is negative.",
-            "fb": "Quadrant IV needs a positive x. Here x = −6 is negative."
+            "t": "No. It is in Quadrant IV, because y is negative.",
+            "fb": "Down tells you only about y. Look at x too. Is −6 left or right?"
           },
           {
-            "t": "Quadrant III, because x and y are both negative.",
+            "t": "No. It is in Quadrant III, because x and y are both negative.",
             "ok": true
           },
           {
-            "t": "No quadrant, because it is close to an axis.",
-            "fb": "Only a point with a 0 coordinate sits on an axis. (−6, −1) has no zero, so it is in a quadrant."
+            "t": "No. It is in no quadrant, because it is close to an axis.",
+            "fb": "Close is not on. A point on an axis has a 0. Does (−6, −1) have a 0?"
           }
         ]
       },
       {
         "type": "choice",
-        "q": "Last lock: what signs does every point in \u003cb>Quadrant IV\u003c/b> have?",
+        "q": "Lock 3 · What signs does every point in \u003cb>Quadrant IV\u003c/b> have?",
         "options": [
           {
             "t": "(−, +)",
@@ -791,7 +791,7 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "The portal is at (−6, −1), Quadrant III, not II. Grimble pockets his map and mumbles something about \"a printing error.\""
+    "pass": "The treasure is in Quadrant III! But Grimble trusts his map. He jumps into Quadrant II. SPLORCH! Now the GOBLIN is in the slime."
   }
 ];
 
@@ -907,7 +907,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/dungeon-delvers-l7-8 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/dungeon-delvers-l7-8-portal-jump.webp?v=54af777eac","w":2830,"h":1252,"f":{"cover":[0,0,544,762,"Anya, Kwame and Sol leap toward a huge swirling teal portal on the dungeon floor, Kwame diving in headfirst, while Pip zooms along beside them.",[]],"p1-hall":[0,762,870,490,"The four delvers stand at the edge of a huge stone hall where two glowing lines cross in the middle of the floor and small swirling portals glow in the four sections.",[]],"p1-dive":[544,0,490,653,"Kwame dives headfirst into a swirling teal portal with his shield out in front, grinning with total confidence.",[]],"p2-slime":[1034,0,653,653,"Kwame lies face-first in a puddle of green slime while Bao covers his face with one hand and Pip giggles above them.",[]],"p3-chalk":[1687,0,653,653,"Sol kneels beside a glowing line carved into the stone floor and traces along it with chalk while Pip hovers close and lights the floor.",[]],"p4-anya":[2340,0,490,653,"Anya walks carefully along a glowing line on the stone floor with her arms out, pointing ahead at a small swirling portal in the distance.",[]],"p5-grimble":[870,762,870,490,"Grimble perches on a rock beside a swirling portal and holds out a crumpled map while Sol frowns with crossed arms and Anya squints at it.",[]],"p6-win":[1740,762,870,490,"Anya, Kwame, Sol and Bao step out of a swirling portal into a glittering treasure chamber and cheer while Pip spins above them.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/dungeon-delvers-l7-8-portal-jump.webp?v=54af777eac","w":2830,"h":1252,"f":{"cover":[0,0,544,762,"Anya, Kwame and Sol leap toward a huge swirling teal portal on the dungeon floor, Kwame diving in headfirst, while Pip zooms along beside them.",[]],"p1-hall":[0,762,870,490,"The four delvers stand at the edge of a huge stone hall where two glowing lines cross in the middle of the floor and small swirling portals glow in the four sections.",[[26,55,8,16],[40,53,7,15],[56,57,7,15],[67,58,8,15],[50,48,4,11]]],"p1-dive":[544,0,490,653,"Kwame dives headfirst into a swirling teal portal with his shield out in front, grinning with total confidence.",[[30,43,12,13]]],"p2-slime":[1034,0,653,653,"Kwame lies face-first in a puddle of green slime while Bao covers his face with one hand and Pip giggles above them.",[[20,46,21,21],[68,27,20,20],[51,28,13,17]]],"p3-chalk":[1687,0,653,653,"Sol kneels beside a glowing line carved into the stone floor and traces along it with chalk while Pip hovers close and lights the floor.",[[43,31,19,19],[25,60,12,13]]],"p4-anya":[2340,0,490,653,"Anya walks carefully along a glowing line on the stone floor with her arms out, pointing ahead at a small swirling portal in the distance.",[[38,35,19,17]]],"p5-grimble":[870,762,870,490,"Grimble perches on a rock beside a swirling portal and holds out a crumpled map while Sol frowns with crossed arms and Anya squints at it.",[[15,24,19,29],[50,33,11,24],[63,37,15,30]]],"p6-win":[1740,762,870,490,"Anya, Kwame, Sol and Bao step out of a swirling portal into a glittering treasure chamber and cheer while Pip spins above them.",[[14,33,11,23],[32,29,11,22],[55,35,10,18],[76,39,10,20],[61,7,7,22]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -924,11 +924,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">PORTAL <em>JUMP</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 7-8 — ordered pairs in all four quadrants. Floor −8 is the Portal Hall. Two glowing lines cross in the middle of the floor, and every portal sits at an ordered pair. Pick the right portal and you jump ahead. Pick the wrong one and... well.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 7-8: ordered pairs in all four quadrants. A treasure room is hidden behind the portals. Grimble wants it too. If he gets there first, he takes everything!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-hall")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">SOL</span>Those lines are the <b>x-axis</b> and the <b>y-axis</b>. They split the floor into four <b>quadrants</b>.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>The exit portal is at <b>(3, −4)</b>! Everybody wait for the plan. EVERYBODY. Kwame?</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">SOL</span>The two lines are the <b>x-axis</b> and the <b>y-axis</b>. They make four parts. Each part is a <b>quadrant</b>.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>The first portal is at <b>(3, −4)</b>. Everybody wait for the plan. Kwame? KWAME!</div>
       </div>
   </div>`
   },
@@ -937,13 +937,13 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-dive")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>(3, −4)! Three steps left, four steps up. GO!</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>(3, −4)! That is 3 left and 4 up. I am faster than any goblin! GO!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p2-slime")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BAO</span>You went to (−3, 4). Both signs flipped. Wrong quadrant, right into the slime.</div>
-      <div class="sfx" style="bottom:6px;left:6px">SPLORCH!</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">BAO</span>You went to (−3, 4). You switched both directions. That portal goes to the slime.</div>
+      <div class="sfx" style="top:6px;right:6px">SPLORCH!</div>
       </div>
-    <div class="caption">The <b>signs</b> tell the direction. Positive x goes right, negative x goes left. Positive y goes up, negative y goes down. (3, −4) is right 3, down 4.</div>
+    <div class="caption">The signs tell the direction. Positive x is right. Negative x is left. Positive y is up. Negative y is down. So (3, −4) is 3 right and 4 down.</div>
   </div>`
   },
   {
@@ -952,21 +952,21 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-chalk")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">SOL</span>Quadrants go counterclockwise: I top right, II top left, III bottom left, IV bottom right.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">SOL</span>Grimble is ahead of us! I will mark each quadrant. Then we can read the portals fast.</div>
       </div>
-    <div class="caption">Sign chart: <b>I (+, +)</b> · <b>II (−, +)</b> · <b>III (−, −)</b> · <b>IV (+, −)</b>.</div>
+    <div class="caption">Quadrant <b>I (+, +)</b> is top right. <b>II (−, +)</b> is top left. <b>III (−, −)</b> is bottom left. <b>IV (+, −)</b> is bottom right.</div>
   </div>`
   },
   {
-    "ch": "Chapter 2 · Path A or Path B?",
+    "ch": "Chapter 2 · The Next Portal",
     "gate": "g2",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-anya")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ANYA</span>Two paths. Path A has a portal at (−3, −5). Path B has the slime. I pick A!</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ANYA</span>I see the next portal! It is at (−3, −5). But the floor is full of slime. Only two stones are safe.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-chalk")}
-      <div class="balloon vex gn-side tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">PIP</span>Plot it first! Start at the origin, (0, 0). x moves you across, y moves you up or down.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">PIP</span>Start at the <b>origin</b>. That is (0, 0). Move across by x first. Then move up or down by y.</div>
       </div>
   </div>`
   },
@@ -975,9 +975,11 @@ const PAGES = [
     "gate": "g3",
     "html": `
   <div class="gn-comic">
-    <div class="panel gn-panel panel3d">${globalThis.ART("p4-anya")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">ANYA</span>The floor stones only let you walk straight: across or up and down. Each hop changes x or y.</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">KWAME</span>I'm walking behind you this time. Way behind.</div>
+    <div class="panel gn-panel gn-half">${globalThis.ART("p4-anya")}
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ANYA</span>These stones go only across, or up and down. I must not step off the path.</div>
+      </div>
+    <div class="panel gn-panel gn-half">${globalThis.ART("p2-slime")}
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>I will watch from here. The slime is warm. Bao says I may not move.</div>
       </div>
   </div>`
   },
@@ -987,9 +989,10 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-grimble")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">GRIMBLE</span>The REAL exit portal! Six left, one down. My map says it's in Quadrant II. Only ten gold!</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">SOL</span>Six left and one down? Let's check the signs before we pay anything.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">GRIMBLE</span>I found the treasure portal first! It is 6 left and 1 down. That is Quadrant II. Now go away!</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">SOL</span>Six left and one DOWN? Anya, check his map.</div>
       </div>
+    <div class="caption">There are two portals. One goes to the treasure. One goes to the slime. Which one is Grimble going to pick?</div>
   </div>`
   },
   {
@@ -997,24 +1000,24 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">KWAME</span>I kept my eyes closed the WHOLE time.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Right quadrant, right portal, right into the treasure! Kwame, you can open your eyes.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">KWAME</span>I kept my eyes closed the whole time. Did we win?</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>We won! And for once, YOU are not the slimy one!</div>
       <div class="sfx" style="top:6px;left:6px">WHOOOSH!</div>
       </div>
-    <div class="caption">Quadrant I is (+, +), II is (−, +), III is (−, −) and IV is (+, −). A point with a 0 coordinate sits on an axis, not in a quadrant. Read the signs before you jump.</div>
+    <div class="caption">Quadrant I is (+, +). II is (−, +). III is (−, −). IV is (+, −). A point with a 0 is on an axis. It is not in a quadrant.</div>
   </div>`
   },
   {
     "ch": "End Matter · Pip's Dungeon Log",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">PIP'S <em>DUNGEON LOG</em></h2>
-  <div class="journal"><h4>Lesson 7-8 — what the portal jump taught us</h4>
-    <div class="jrow"><b>Ordered pair.</b><span>(x, y): x moves across, y moves up or down. Negative x goes left. Negative y goes down.</span></div>
-    <div class="jrow"><b>Four quadrants.</b><span>I (+, +) top right. II (−, +) top left. III (−, −) bottom left. IV (+, −) bottom right.</span></div>
-    <div class="jrow"><b>On an axis.</b><span>(0, −4) has a 0, so it sits on the y-axis, in no quadrant.</span></div>
-    <div class="jrow"><b>Kwame's trap.</b><span>He read (3, −4) as left 3, up 4 and landed at (−3, 4). Flip one sign and you are in a different quadrant.</span></div>
+  <div class="journal"><h4>Lesson 7-8: what the portals taught us</h4>
+    <div class="jrow"><b>Ordered pair.</b><span>(x, y). First x: go left or right. Then y: go up or down. Negative x is left. Negative y is down.</span></div>
+    <div class="jrow"><b>Four quadrants.</b><span>I (+, +) is top right. II (−, +) is top left. III (−, −) is bottom left. IV (+, −) is bottom right.</span></div>
+    <div class="jrow"><b>On an axis.</b><span>(0, −4) has a 0. It is on the y-axis. It is in no quadrant.</span></div>
+    <div class="jrow"><b>Kwame's mistake.</b><span>He read (3, −4) as 3 left and 4 up. He landed at (−3, 4), in the wrong quadrant.</span></div>
   </div>
-  <div class="caption">"Signs first, then jump. Or enjoy the slime." — Pip</div>`
+  <div class="caption">Pip says: "Signs first. Then jump. Or enjoy the slime."</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -1044,19 +1047,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "A portal stone glows at (−4, 3). Which quadrant is it in? → Quadrant II (traps: Quadrant I — Quadrant I needs both signs positive. x = −4 is negative, so the stone is on the left.; Quadrant III — Quadrant III needs both signs negative. y = 3 is positive, so the stone is above the x-axis.; Quadrant IV — Quadrant IV is (+, −): right and down. This stone is left and up.) | Another stone is at (2, −5). Which quadrant? → Quadrant IV (traps: Quadrant III — Quadrant III is (−, −). x = 2 is positive, so the stone is on the right.; Quadrant II — Quadrant II is (−, +): left and up. This stone is right and down.; Quadrant I — Quadrant I is (+, +). y = −5 is negative, so the stone is below the x-axis.) | Which stone is in Quadrant III? → (−1, −6) (traps: (1, −6) — (1, −6) is right and down, (+, −). That is Quadrant IV.; (−1, 6) — (−1, 6) is left and up, (−, +). That is Quadrant II.; (6, 1) — (6, 1) is right and up, (+, +). That is Quadrant I.)"
+      "A portal is at (−4, 3). Which quadrant is it in? → Quadrant II (traps: Quadrant I — Quadrant I is (+, +). But x is −4. Is that left or right?; Quadrant III — Quadrant III is (−, −). But y is 3. Is that up or down?; Quadrant IV — Quadrant IV is (+, −), right and down. Check both signs again.) | Another portal is at (2, −5). Which quadrant is it in? → Quadrant IV (traps: Quadrant III — Quadrant III is (−, −). But x is 2. Is that left or right?; Quadrant II — Quadrant II is (−, +), left and up. Check both signs again.; Quadrant I — Quadrant I is (+, +). But y is −5. Is that up or down?) | Which portal is in Quadrant III? → (−1, −6) (traps: (1, −6) — (1, −6) has the signs (+, −). That is right and down, in Quadrant IV.; (−1, 6) — (−1, 6) has the signs (−, +). That is left and up, in Quadrant II.; (6, 1) — (6, 1) has the signs (+, +). That is right and up, in Quadrant I.)"
     ],
     [
       "Gate 2",
-      "Tap the Path A portal at (−3, −5). → (-3, -5) | Mark both safe stones: (0, −4) and (−6, 2). → (0, -4) (-6, 2)"
+      "Tap the portal at (−3, −5). → (-3, -5) | Mark both safe stones: (0, −4) and (−6, 2). → (0, -4) (-6, 2)"
     ],
     [
       "Gate 3",
-      "Start at (−2, 3). Hop 5 right, then 6 down. Tap where you land. → (3, -3) | Anya walks straight up from (−4, −2) to (−4, 5). Which quadrants does she walk through? → III, then II (traps: III, then I — x stays −4 the whole walk, so she never leaves the left side. Quadrant I is on the right.; II, then III — Right quadrants, wrong order. She walks UP: she starts below the x-axis in III and ends above it in II.; IV, then I — IV and I are on the right side, where x is positive. Her x is −4, so she is on the left.)"
+      "Start at (−2, 3). Hop 5 right, then 6 down. Tap where you land. → (3, -3) | Anya walks straight up from (−4, −2) to (−4, 5). Which quadrants does she walk in? → III, then II (traps: III, then I — Her x is always −4. So she stays on the left side. Is Quadrant I on the left?; II, then III — Those are the correct quadrants. But she walks UP. Which one is lower?; IV, then I — IV and I are on the right side. Her x is −4. Which side is she on?)"
     ],
     [
       "Boss",
-      "Tap the exit portal: 6 units left and 1 unit down from the origin. → (-6, -1) | Grimble's map says the portal at (−6, −1) is in Quadrant II. What's the truth? → Quadrant III, because x and y are both negative. (traps: Grimble is right: it's on the left, so Quadrant II. — Left only tells you about x. y = −1 is below the x-axis, and Quadrant II is above it.; Quadrant IV, because y is negative. — Quadrant IV needs a positive x. Here x = −6 is negative.; No quadrant, because it is close to an axis. — Only a point with a 0 coordinate sits on an axis. (−6, −1) has no zero, so it is in a quadrant.) | Last lock: what signs does every point in Quadrant IV have? → (+, −) (traps: (−, +) — (−, +) is left and up. That is Quadrant II.; (−, −) — (−, −) is left and down. That is Quadrant III.; (+, +) — (+, +) is right and up. That is Quadrant I.)"
+      "Lock 1 · Tap the treasure portal. It is 6 units left and 1 unit down from the origin. → (-6, -1) | Lock 2 · Grimble says the treasure portal is in Quadrant II. Is he right? → No. It is in Quadrant III, because x and y are both negative. (traps: Yes. It is on the left, so it is in Quadrant II. — Left tells you only about x. Look at y too. Is −1 up or down?; No. It is in Quadrant IV, because y is negative. — Down tells you only about y. Look at x too. Is −6 left or right?; No. It is in no quadrant, because it is close to an axis. — Close is not on. A point on an axis has a 0. Does (−6, −1) have a 0?) | Lock 3 · What signs does every point in Quadrant IV have? → (+, −) (traps: (−, +) — (−, +) is left and up. That is Quadrant II.; (−, −) — (−, −) is left and down. That is Quadrant III.; (+, +) — (+, +) is right and up. That is Quadrant I.)"
     ]
   ]
 };
@@ -1140,19 +1143,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

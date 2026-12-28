@@ -11,9 +11,13 @@ const node = (tag, className, value) => {
 };
 const fmt = (number) => Number(number.toFixed(4)).toString();
 const action = (label, className, handler) => { const b = node("button", className, label); b.type = "button"; b.addEventListener("click", handler); return b; };
-const header = (title, detail, onExit) => {
+const header = (title, detail) => {
   const bar = node("div", "gm-bar");
-  bar.append(action(t("← Games"), "tr-back", onExit), node("b", "", title), node("span", "", detail));
+  // games.js handles data-gm-menu: it stops the game and returns to the Game Room, with no result screen.
+  const back = node("button", "tr-back", t("← Games"));
+  back.type = "button";
+  back.dataset.gmMenu = "";
+  bar.append(back, node("b", "", title), node("span", "", detail));
   return bar;
 };
 
@@ -44,7 +48,10 @@ export function evaluateHiveExpression(expression, tiles, target) {
     if (token === "+" || token === "-") { at += 1; return atom(sign * (token === "-" ? -1 : 1)); }
     if (token === "(") { at += 1; const value = sum(); if (tokens[at] !== ")") throw Error("paren"); at += 1; return sign * value; }
     if (!/^\d/.test(token || "")) throw Error("number");
-    at += 1; const value = Number(token) * sign; used.push(value); return value;
+    at += 1;
+    // Tiles are shown rounded to four places; a typed tile stands for its exact value.
+    const exact = tiles.find((tile) => Math.abs(Math.abs(tile) - Number(token)) < 5e-5);
+    const value = (exact === undefined ? Number(token) : Math.abs(exact)) * sign; used.push(value); return value;
   };
   const product = () => { let value = atom(); while (["*", "/"].includes(tokens[at])) { const op = tokens[at++]; const next = atom(); value = op === "*" ? value * next : next === 0 ? NaN : value / next; } return value; };
   const sum = () => { let value = product(); while (["+", "-"].includes(tokens[at])) { const op = tokens[at++]; const next = product(); value = op === "+" ? value + next : value - next; } return value; };
@@ -63,10 +70,23 @@ export function hiveTilesFor(target) {
   return value > 0 ? [value - 2, 2, value + 1, 1] : [value + 2, -2, value - 1, -1];
 }
 
+// [shaded, parts] for a value from 0 to 1 that a bar of at most 12 parts shows exactly.
+function barParts(answer) {
+  const [top, bottom = "1"] = String(answer ?? "").split("/");
+  const value = Number(top) / Number(bottom);
+  if (!(value >= 0 && value <= 1)) return null;
+  for (let parts = 2; parts <= 12; parts += 1) {
+    if (Math.abs(value * parts - Math.round(value * parts)) < 1e-9) return [Math.round(value * parts), parts];
+  }
+  return null;
+}
+
 function matchModelKind(item) {
   const question = String(item.question || "").replaceAll("−", "-").replaceAll("×", "*").replaceAll("÷", "/");
-  if (/^\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?/.test(question)) return "fraction";
-  if (/^\d+(?:\.\d+)?\s*\*\s*\d+(?:\.\d+)?/.test(question)) return "array";
+  // A bar or array is only used when it can show the exact quantities.
+  if (/^\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?/.test(question)) return barParts(item.answers?.[0]) ? "fraction" : "quantity";
+  const factors = question.match(/^(\d+)\s*\*\s*(\d+)\s*(?:=|$)/);
+  if (factors) return factors.slice(1).every((n) => Number(n) >= 1 && Number(n) <= 12) ? "array" : "quantity";
   if (/^\d+(?:\.\d+)?\s*[+-]\s*\d+(?:\.\d+)?/.test(question)) return "numberline";
   return "quantity";
 }
@@ -104,9 +124,9 @@ function matchModelSvg(pair) {
   const answer = Number.isFinite(Number(pair.answer)) ? Number(pair.answer)
     : fractionAnswer && Number(fractionAnswer[2]) ? Number(fractionAnswer[1]) / Number(fractionAnswer[2]) : NaN;
   if (pair.modelKind === "array" && operands.length >= 2) {
-    const rows = Math.max(1, Math.min(6, Math.round(operands[0])));
-    const cols = Math.max(1, Math.min(10, Math.round(operands[1])));
-    const cellW = Math.min(20, 140 / cols), cellH = Math.min(16, 72 / rows), x0 = (240 - cols * cellW) / 2, y0 = 12;
+    const rows = operands[0];
+    const cols = operands[1];
+    const cellW = Math.min(20, 140 / cols), cellH = Math.min(16, 84 / rows), x0 = (240 - cols * cellW) / 2, y0 = 12;
     for (let row = 0; row < rows; row += 1) for (let col = 0; col < cols; col += 1) {
       const cell = document.createElementNS(svg.namespaceURI, "rect");
       for (const [key, value] of Object.entries({ x: x0 + col * cellW, y: y0 + row * cellH, width: cellW - 2, height: cellH - 2, rx: 2, class: "gm-match-cell" })) cell.setAttribute(key, String(value));
@@ -123,8 +143,7 @@ function matchModelSvg(pair) {
     arc.setAttribute("class", "gm-match-jump"); svg.append(arc);
     svg.append(textNode(120, 112, `${pair.expression.replace("= ?", "").trim()} = ${pair.answer}`));
   } else if (pair.modelKind === "fraction" && Number.isFinite(answer)) {
-    const denominator = Math.max(2, Math.min(12, Math.round(Math.abs(answer) <= 1 ? 12 : 10)));
-    const shaded = Math.max(0, Math.min(denominator, Math.round(Math.abs(answer) * denominator)));
+    const [shaded, denominator] = barParts(pair.answer);
     const width = 192 / denominator;
     for (let index = 0; index < denominator; index += 1) {
       const part = document.createElementNS(svg.namespaceURI, "rect");
@@ -160,7 +179,7 @@ export function playStrategyMatch(container, { grade, stop, finish, onEvidence =
   const summary = () => ({ game: "strategymatch", stars: state.misses === 0 ? 3 : state.misses < 3 ? 2 : 1, missed: [], line: t("You matched {n} strategies with visual models.", { n: pairs.length }) });
   const render = (message = "", fb = null) => {
     const screen = node("section", "gm-play gm-strategy-match");
-    screen.append(header(t("Strategy Match"), t("{n} of {total} matches", { n: state.matched.size, total: pairs.length }), () => finish({ game: "strategymatch", stars: 0, missed: [], line: t("You can return to strategy match anytime.") })));
+    screen.append(header(t("Strategy Match"), t("{n} of {total} matches", { n: state.matched.size, total: pairs.length })));
     screen.append(node("p", "gm-ask", t("Match each expression with a visual model that shows the same quantities. There is no timer.")));
     const grid = node("div", "gm-match-grid"); grid.setAttribute("role", "group"); grid.setAttribute("aria-label", t("Expression and model match cards"));
     for (const [index, card] of deck.entries()) {
@@ -224,7 +243,7 @@ export function playTargetHive(container, { grade, stop, finish, onEvidence = ()
   };
   const render = (message, fb = null) => {
     const screen = node("section", "gm-play gm-target-hive");
-    screen.append(header(t("Target Number Hive"), t("Target {n} of {total}", { n: state.round + 1, total }), () => finish({ game: "targethive", stars: 0, missed: [], line: t("You can return to the hive anytime.") })));
+    screen.append(header(t("Target Number Hive"), t("Target {n} of {total}", { n: state.round + 1, total })));
     screen.append(node("p", "gm-ask", t("Use the number tiles and operations to build an expression for the target. Find two different ways. Take your time.")));
     const targetCard = node("div", "gm-hive-target"); targetCard.append(node("span", "", t("Target")), node("strong", "", fmt(target))); screen.append(targetCard);
     const row = node("div", "gm-hive-tiles"); row.setAttribute("role", "group"); row.setAttribute("aria-label", t("Available number tiles"));
@@ -272,7 +291,7 @@ export function playPersonalGhost(container, { grade, stop, finish, onEvidence =
   const complete = () => { if (closed) return; closed = true; const elapsed = Math.max(1, Math.round((Date.now() - started) / 1000)); const score = personalGhostScore(correct, attempted, elapsed); if (score > previous) { records[key] = { score, accuracy: attempted ? Math.round(correct / attempted * 100) : 0 }; writeLocal(storageKey, records); } finish({ game: "ghostsprint", stars: correct >= Math.ceil(Math.max(1, attempted) * .8) ? 3 : correct ? 2 : 1, missed: [], line: t("{correct} correct of {attempted} tries · accuracy-adjusted pace {score} · your previous best {best}", { correct, attempted, score, best: Math.max(score, previous) }) }); };
   const start = () => { items = Array.from({ length: 10 }, () => gameProblem(grade, stop)); at = 0; correct = 0; attempted = 0; hinted = false; hadMiss = false; settled = false; started = Date.now(); render(""); };
   const init = () => {
-    const screen = node("section", "gm-play gm-ghost-sprint"); screen.append(header(t("Personal Ghost Sprint"), t("Choose a calm run"), () => finish({ game: "ghostsprint", stars: 0, missed: [], line: t("You can return to this game anytime.") })), node("p", "gm-ask", t("Your ghost uses only your earlier accuracy-adjusted pace. There is no class leaderboard.")));
+    const screen = node("section", "gm-play gm-ghost-sprint"); screen.append(header(t("Personal Ghost Sprint"), t("Choose a calm run")), node("p", "gm-ask", t("Your ghost uses only your earlier accuracy-adjusted pace. There is no class leaderboard.")));
     const status = node("p", "gm-note", t("Your pace stays on this device only.")); status.setAttribute("role", "status");
     screen.append(node("p", "gm-note", t("10 cards · untimed")), action(t("Start my run"), "tr-go", start), status); container.replaceChildren(screen);
   };
@@ -280,10 +299,11 @@ export function playPersonalGhost(container, { grade, stop, finish, onEvidence =
   const render = (message, fb = null) => {
     if (closed) return; if (at >= items.length) { complete(); return; }
     const item = items[at]; const screen = node("section", "gm-play gm-ghost-sprint"); screen.append(header(t("Personal Ghost Sprint"), t("Card {a} of {b}", { a: at + 1, b: items.length }), complete), node("p", "gm-ask", t("Move at your own pace. Your ghost is your earlier accuracy-adjusted result, never another learner.")), node("p", "gm-q", item.question));
-    const form = node("form", "gm-ghost-form"); const input = node("input", "tr-input"); input.id = "ghost-answer"; input.type = "text"; input.inputMode = "decimal"; input.autocomplete = "off"; const label = node("label", "", t("Your answer")); label.htmlFor = input.id; const row = node("div", "tr-answer"); const submit = node("button", "tr-check", t("Check")); submit.type = "submit"; row.append(input, submit); form.append(label, row);
+    const form = node("form", "gm-ghost-form"); const input = node("input", "tr-input"); input.id = "ghost-answer"; input.type = "text"; input.inputMode = grade >= 5 ? "text" : "decimal"; input.autocomplete = "off"; const label = node("label", "", t("Your answer")); label.htmlFor = input.id; const row = node("div", "tr-answer"); const submit = node("button", "tr-check", t("Check")); submit.type = "submit"; row.append(input, submit); form.append(label, row);
     const status = node("p", "gm-note", fb ? "" : message || t("Your previous best: {n}", { n: previous })); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
     form.addEventListener("submit", (event) => {
       event.preventDefault(); if (settled) return;
+      if (!input.value.trim()) { surface.show("empty", {}, t("Type an answer first.")); return; }
       const raw = input.value.trim().replaceAll("−", "-").replaceAll(",", ""); const answer = item.answers?.some((n) => String(n).replaceAll("−", "-").replaceAll(",", "") === raw) || Number(raw) === Number(item.answers?.[0]);
       if (answer) { attempted += 1; correct += 1; onFact(item, !hinted && !hadMiss); onEvidence({ worldId: "ghostsprint", grade, correct: true, independent: !hinted && !hadMiss }); settled = true; render(t("Correct. Keep going if you like."), { phase: phaseFor("ghostsprint", hinted || hadMiss ? "right-after-miss" : "right"), ctx: { expected: answerText(item), next: nextLabel(at + 1 >= items.length) } }); }
       else { attempted += 1; hadMiss = true; onEvidence({ worldId: "ghostsprint", grade, correct: false, independent: !hinted }); surface.show(phaseFor("ghostsprint", "miss"), { submitted: input.value.trim(), hintAvailable: !hinted }, t("Not yet. Try another strategy or use a hint.")); }
@@ -307,14 +327,15 @@ export function playFactorFractionPath(container, { grade, stop, finish, onEvide
   const advance = () => { if (!settled) return; at += 1; hinted = false; missed = false; settled = false; render(""); };
   const render = (message, fb = null) => {
     if (at >= total) { finish({ game: "factorfractionpath", stars: first === total ? 3 : first >= 3 ? 2 : 1, missed: [], line: t("You built {n} bridges at your own pace.", { n: total }) }); return; }
-    const item = items[at]; const built = at + (settled ? 1 : 0); const screen = node("section", "gm-play gm-path-builder"); screen.append(header(t("Factor & Fraction Path Builder"), t("Bridge {a} of {b}", { a: at + 1, b: total }), () => finish({ game: "factorfractionpath", stars: 0, missed: [], line: t("You can return to this path anytime.") })));
+    const item = items[at]; const built = at + (settled ? 1 : 0); const screen = node("section", "gm-play gm-path-builder"); screen.append(header(t("Factor & Fraction Path Builder"), t("Bridge {a} of {b}", { a: at + 1, b: total })));
     const map = node("div", "gm-path-map"); map.setAttribute("role", "img"); map.setAttribute("aria-label", t("A calm path with {n} bridges; {done} are built", { n: total, done: built }));
     for (let i = 0; i < total; i += 1) { if (i) map.append(node("span", "gm-path-arrow", "→")); map.append(node("span", "gm-path-step " + (i < built ? "built" : i === built ? "current" : ""), i < built ? "✓" : i + 1)); }
     screen.append(map, node("p", "gm-ask", t("Solve to place the next bridge. There is no timer and you can ask for a hint at any time.")), node("p", "gm-q", item.question));
-    const form = node("form", "gm-path-form"); const input = node("input", "tr-input"); input.id = "path-answer"; input.type = "text"; input.inputMode = "decimal"; const label = node("label", "", t("Your answer")); label.htmlFor = input.id; const row = node("div", "tr-answer"); const submit = node("button", "tr-check", t("Build bridge")); submit.type = "submit"; row.append(input, submit); form.append(label, row);
+    const form = node("form", "gm-path-form"); const input = node("input", "tr-input"); input.id = "path-answer"; input.type = "text"; input.inputMode = grade >= 5 ? "text" : "decimal"; const label = node("label", "", t("Your answer")); label.htmlFor = input.id; const row = node("div", "tr-answer"); const submit = node("button", "tr-check", t("Build bridge")); submit.type = "submit"; row.append(input, submit); form.append(label, row);
     const status = node("p", "gm-note", fb ? "" : message || t("Each correct answer moves you forward. Take your time.")); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
     form.addEventListener("submit", (event) => {
       event.preventDefault(); if (settled) return;
+      if (!input.value.trim()) { surface.show("empty", {}, t("Type an answer first.")); return; }
       const raw = input.value.trim().replaceAll("−", "-").replaceAll(",", ""); const right = item.answers?.some((n) => String(n).replaceAll("−", "-").replaceAll(",", "") === raw) || Number(raw) === Number(item.answers?.[0]);
       onEvidence({ worldId: "factorfractionpath", grade, correct: right, independent: !hinted });
       if (!right) { missed = true; surface.show(phaseFor("factorfractionpath", "miss"), { submitted: input.value.trim(), hintAvailable: !hinted }, t("Not yet. The bridge stays here while you revise your thinking.")); return; }

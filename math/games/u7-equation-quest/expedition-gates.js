@@ -44,21 +44,21 @@
     const tickLabels = [];
     for (let v = pz.lo; v <= pz.hi; v++)
       tickLabels.push(
-        kit.text(xOf(v), LY + 24, String(v), 12, v % 5 === 0 ? "#ffffff" : "#a9a2cf", {
+        kit.text(xOf(v), LY + 24, String(v), 12, v % 5 === 0 ? "#ffffff" : "#91aac6", {
           weight: v % 5 === 0 ? "900" : "700",
           depth: 23,
         }),
       );
-    const cartLabels = M.textPool(kit, 12, "#1b1830", 26);
-    const readout = kit.text(410, 236, "", 18, "#f1ecff", { weight: "900", depth: 23 });
+    const cartLabels = M.textPool(kit, 12, "#131c26", 26);
+    const readout = kit.text(410, 236, "", 18, "#e3f0ff", { weight: "900", depth: 23 });
 
     // Gate towers and the span the carts cross.
     deck
-      .fillStyle(0x2b2443, 1)
+      .fillStyle(0x1e2a37, 1)
       .fillRect(X0 - 60, 268, 40, 80)
       .fillRect(X1 + 22, 268, 40, 80);
     deck
-      .fillStyle(0x4b4470, 1)
+      .fillStyle(0x3a4b60, 1)
       .fillRect(X0 - 64, 260, 48, 12)
       .fillRect(X1 + 18, 260, 48, 12);
     deck.fillStyle(0x6b4f33, 1).fillRect(X0 - 20, 326, X1 - X0 + 44, 10);
@@ -68,10 +68,10 @@
     const by = 444;
     kit.button(120, by, 64, 40, "◀", () => move(-1), {
       size: 18,
-      fill: 0x3a3160,
-      color: "#f1ecff",
+      fill: 0x28394e,
+      color: "#e3f0ff",
     });
-    kit.button(196, by, 64, 40, "▶", () => move(1), { size: 18, fill: 0x3a3160, color: "#f1ecff" });
+    kit.button(196, by, 64, 40, "▶", () => move(1), { size: 18, fill: 0x28394e, color: "#e3f0ff" });
     const endBtn = kit.button(350, by, 200, 40, "", () => toggleEnd(), { size: 15 });
     const dirBtn = kit.button(570, by, 200, 40, "", () => flip(), { size: 15 });
     const z = scene.add
@@ -92,12 +92,12 @@
     }
     function draw() {
       line.clear();
-      line.lineStyle(4, 0xc8b9ff, 1).lineBetween(X0 - 18, LY, X1 + 18, LY);
-      line.fillStyle(0xc8b9ff, 1);
+      line.lineStyle(4, 0x95c6ff, 1).lineBetween(X0 - 18, LY, X1 + 18, LY);
+      line.fillStyle(0x95c6ff, 1);
       line.fillTriangle(X0 - 26, LY, X0 - 14, LY - 7, X0 - 14, LY + 7);
       line.fillTriangle(X1 + 26, LY, X1 + 14, LY - 7, X1 + 14, LY + 7);
       for (let v = pz.lo; v <= pz.hi; v++)
-        line.lineStyle(2, 0xc8b9ff, 0.8).lineBetween(xOf(v), LY - 7, xOf(v), LY + 7);
+        line.lineStyle(2, 0x95c6ff, 0.8).lineBetween(xOf(v), LY - 7, xOf(v), LY + 7);
       // Shaded ray.
       const x = xOf(gs.v);
       const end = gs.right ? X1 + 18 : X0 - 18;
@@ -105,7 +105,7 @@
       line.fillStyle(0xffd76a, 1);
       if (gs.right) line.fillTriangle(X1 + 30, LY, X1 + 14, LY - 11, X1 + 14, LY + 11);
       else line.fillTriangle(X0 - 30, LY, X0 - 14, LY - 11, X0 - 14, LY + 11);
-      line.fillStyle(gs.closed ? 0xffd76a : 0x120e26, 1).fillCircle(x, LY, 11);
+      line.fillStyle(gs.closed ? 0xffd76a : 0x0a121c, 1).fillCircle(x, LY, 11);
       line.lineStyle(4, 0xffd76a, 1).strokeCircle(x, LY, 11);
       endBtn.setLabel(
         gs.closed
@@ -157,9 +157,9 @@
         const inside = M.inGraph(gs, v);
         const y = inside ? 306 : 290;
         carts.fillStyle(0x000000, 0.35).fillRoundedRect(x - 15, y - 9, 30, 22, 5);
-        carts.fillStyle(inside ? 0xb9a7ff : 0x5d567f, 1).fillRoundedRect(x - 15, y - 12, 30, 22, 5);
+        carts.fillStyle(inside ? 0x79b7ff : 0x4c5d70, 1).fillRoundedRect(x - 15, y - 12, 30, 22, 5);
         carts
-          .fillStyle(0x2b2443, 1)
+          .fillStyle(0x1e2a37, 1)
           .fillCircle(x - 8, y + 11, 4)
           .fillCircle(x + 8, y + 11, 4);
         cartLabels.put(x, y - 1, String(v));
@@ -361,16 +361,16 @@
       kit.text(x, SY, "", 30, "#ffffff", { weight: "900", depth: 23 }),
     );
     const ansText = kit.text(470, 350, "", 26, "#ffffff", { weight: "900", depth: 23 });
-    if (pz.solve) kit.text(374, 350, "x =", 26, "#cfc6ff", { weight: "900", depth: 23 });
-    plate.fillStyle(0x2b2443, 1).fillRoundedRect(104, 238, 544, 92, 16);
-    plate.lineStyle(3, 0x8e86c0, 1).strokeRoundedRect(104, 238, 544, 92, 16);
+    if (pz.solve) kit.text(374, 350, "x =", 26, "#a8d0ff", { weight: "900", depth: 23 });
+    plate.fillStyle(0x1e2a37, 1).fillRoundedRect(104, 238, 544, 92, 16);
+    plate.lineStyle(3, 0x6f90b4, 1).strokeRoundedRect(104, 238, 544, 92, 16);
     kit.button(712, 258, 64, 40, "▲", () => cycle(1), { size: 18 });
     kit.button(712, 306, 64, 40, "▼", () => cycle(-1), {
       size: 18,
-      fill: 0x3a3160,
-      color: "#f1ecff",
+      fill: 0x28394e,
+      color: "#e3f0ff",
     });
-    kit.button(712, 356, 64, 40, "x", () => setX(), { size: 20, fill: 0x9d7dff });
+    kit.button(712, 356, 64, 40, "x", () => setX(), { size: 20, fill: 0x3594ff });
     kit.keypad(150, 430, (k) => type(k), { size: 40 });
     SX.forEach((x, i) => {
       const zz = scene.add.zone(x, SY, 92, 70).setInteractive({ useHandCursor: true }).setDepth(25);
@@ -399,8 +399,8 @@
       lanterns.clear();
       for (let i = 0; i < 6; i++) {
         const x = 140 + i * 94;
-        lanterns.lineStyle(2, 0x5d567f, 1).lineBetween(x, 226, x, 236);
-        lanterns.fillStyle(i < lit ? 0xffd76a : 0x3a3456, 1).fillCircle(x, 232, 6);
+        lanterns.lineStyle(2, 0x4c5d70, 1).lineBetween(x, 226, x, 236);
+        lanterns.fillStyle(i < lit ? 0xffd76a : 0x2c3a49, 1).fillCircle(x, 232, 6);
         if (i < lit) lanterns.fillStyle(0xffd76a, 0.25).fillCircle(x, 232, 13);
       }
       if (cracked) {
@@ -417,24 +417,24 @@
         const dim = i === 2 && sn.op === "";
         const active = sel === i;
         slotsG
-          .fillStyle(dim ? 0x1d1833 : 0x120e26, 1)
+          .fillStyle(dim ? 0x131d28 : 0x0a121c, 1)
           .fillRoundedRect(SX[i] - 44, SY - 32, 88, 64, 10);
-        slotsG.lineStyle(active ? 4 : 2, active ? 0xffd76a : 0x5d567f, 1);
+        slotsG.lineStyle(active ? 4 : 2, active ? 0xffd76a : 0x4c5d70, 1);
         slotsG.strokeRoundedRect(SX[i] - 44, SY - 32, 88, 64, 10);
         const v = sn[k];
         slotText[i]
           .setText(dim ? "" : k === "op" && v === "" ? "·" : show(v))
-          .setColor(v == null ? "#6f6894" : v === "x" ? "#c8b9ff" : "#ffffff");
+          .setColor(v == null ? "#5d6f85" : v === "x" ? "#95c6ff" : "#ffffff");
       });
       if (pz.solve) {
         const active = sel === 5;
-        slotsG.fillStyle(0x120e26, 1).fillRoundedRect(422, 324, 96, 52, 10);
+        slotsG.fillStyle(0x0a121c, 1).fillRoundedRect(422, 324, 96, 52, 10);
         slotsG
-          .lineStyle(active ? 4 : 2, active ? 0xffd76a : 0x5d567f, 1)
+          .lineStyle(active ? 4 : 2, active ? 0xffd76a : 0x4c5d70, 1)
           .strokeRoundedRect(422, 324, 96, 52, 10);
         ansText
           .setText(answer === "" ? "?" : answer)
-          .setColor(answer === "" ? "#6f6894" : "#ffffff");
+          .setColor(answer === "" ? "#5d6f85" : "#ffffff");
       }
       drawLanterns();
     }

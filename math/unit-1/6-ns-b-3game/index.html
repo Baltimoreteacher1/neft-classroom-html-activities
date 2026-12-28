@@ -808,6 +808,15 @@
         }
         return r;
       }
+      // Integer hundredths in words, so a hint never rounds them into a wrong pour.
+      function cuAmount(cu) {
+        const part = (n, unit) =>
+          n ? `${n} ${unit}${n === 1 ? "" : "s"}` : "";
+        return [part(Math.floor(cu / 10), "tenth"), part(cu % 10, "hundredth")]
+          .filter(Boolean)
+          .join(" and ");
+      }
+
       // Format integer hundredths as a decimal-cup string.
       function cuToStr(cu) {
         const neg = cu < 0;
@@ -1124,9 +1133,9 @@
         const r = S.cur;
         let h;
         if (r.type === "add")
-          h = `Start at ${cuToStr(r.a)}, then pour ${Math.round(r.b / 10)} more tenths. Stop on the dashed line.`;
+          h = `Start at ${cuToStr(r.a)}, then pour ${cuAmount(r.b)} more. Stop on the dashed line.`;
         else if (r.type === "sub")
-          h = `Start at ${cuToStr(r.a)} and pour OUT ${Math.round(r.b / 10)} tenths. The level left is your answer.`;
+          h = `Start at ${cuToStr(r.a)} and pour OUT ${cuAmount(r.b)}. The level left is your answer.`;
         else if (r.type === "mul")
           h = `Add ${cuToStr(r.a)} to itself ${r.n} times — that is ${cuToStr(r.a)} × ${r.n}.`;
         else

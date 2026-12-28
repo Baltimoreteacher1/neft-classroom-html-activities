@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dungeon Delvers Lesson 7-9 — Mirror World Escape | Interactive Graphic Novel | Reflect Points Across Axes</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 7-9 (Dungeon Delvers): how to reflect a point across the x-axis (the y-coordinate changes sign), across the y-axis (the x-coordinate changes sign), and across both axes. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 7-9 (Dungeon Delvers): reflecting points across the x-axis, the y-axis and both axes. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#2a3a4f 0%,#141c27 55%,#0a0f16 100%)}
 .balloon .who{color:#A0601A}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#ffffff}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,40 +381,40 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Mirror Reader — Reflect Over the x-Axis"
+    "label": "Mirror Reader — Reflect Across the x-Axis"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Side Flipper — Reflect Over the y-Axis"
+    "label": "Side Flipper — Reflect Across the y-Axis"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Double Flipper — Reflect Over Both Axes"
+    "label": "Double Flipper — Reflect Across Both Axes"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Gate Breaker — Boss Gate"
+    "label": "Gate Opener — Boss Gate"
   }
 ];
 
 const GATE_SPECS = [
   {
     "id": "g1",
-    "title": "Gate 1 · Over the x-Axis",
+    "title": "Gate 1 · Across the x-Axis",
     "icon": "#sig-pow",
-    "prompt": "The first crystal sits at \u003cb>(4, 3)\u003c/b>. Its twin is its reflection across the \u003cb>x-axis\u003c/b>.",
+    "prompt": "The first crystal is at \u003cb>(4, 3)\u003c/b>. Its twin is its reflection across the \u003cb>x-axis\u003c/b>. Find the twin to light the crystal.",
     "hints": [
-      "Conceptual: the x-axis is the line going across. A flip over it sends a point straight up or down, so it stays at the same x.",
-      "Procedural: keep x the same. Change the sign of y."
+      "Think: The x-axis goes across. A flip across it goes straight up or down. Does x change, or does y change?",
+      "Try: Keep x the same. Change the sign of y."
     ],
     "worked": {
       "steps": [
         "Practice crystal: (1, 6). The mirror is the x-axis.",
-        "The point flips straight down, so x stays 1.",
-        "y changes sign: 6 becomes −6. The twin is (1, −6)."
+        "The point goes straight down. So x stays 1.",
+        "y changes sign. 6 becomes −6. The twin is (1, −6)."
       ],
       "q": "Reflect (−3, −2) across the x-axis.",
       "a": "(−3, 2)"
@@ -436,31 +436,31 @@ const GATE_SPECS = [
               -4,
               3
             ],
-            "msg": "That's Kwame's twin, (−4, 3). You changed x, which is a flip over the y-axis. Over the x-axis, only y changes."
+            "msg": "That is Kwame's mistake. You changed x. A flip across the x-axis goes up or down."
           },
           {
             "at": [
               -4,
               -3
             ],
-            "msg": "You changed both signs. That flips over both axes. Over the x-axis, x stays 4."
+            "msg": "You changed both signs. This is only one mirror. Keep x = 4."
           },
           {
             "at": [
               3,
               4
             ],
-            "msg": "That's (3, 4): x and y swapped. A reflection never swaps them. Keep x = 4 and change the sign of y."
+            "msg": "You switched x and y. A reflection does not switch them. Keep x = 4."
           },
           {
             "at": [
               4,
               3
             ],
-            "msg": "That's the crystal itself. Its twin is on the other side of the x-axis."
+            "msg": "That is the crystal. Its twin is on the other side of the x-axis."
           }
         ],
-        "fbDefault": "Keep x = 4. The twin is 3 units BELOW the x-axis."
+        "fbDefault": "Keep x = 4. The twin is just as far below the x-axis."
       },
       {
         "type": "choice",
@@ -468,7 +468,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "Only x changes: (2, 5)",
-            "fb": "Changing x flips the point left to right, across the y-axis. The x-axis flips up and down."
+            "fb": "Changing x moves the point left or right. The x-axis mirror moves it up or down."
           },
           {
             "t": "Only y changes: (−2, −5)",
@@ -476,31 +476,31 @@ const GATE_SPECS = [
           },
           {
             "t": "Both change: (2, −5)",
-            "fb": "Both signs change only when you reflect across both axes. One mirror, one sign."
+            "fb": "Both signs change only with two mirrors. This is one mirror."
           },
           {
             "t": "Nothing changes: (−2, 5)",
-            "fb": "That's the same point. A reflection moves it to the other side of the mirror."
+            "fb": "That is the same point. A reflection is on the other side of the mirror."
           }
         ]
       }
     ],
-    "pass": "The crystal at (4, −3) lights up under the glass. Kwame holds an ice pack to his nose."
+    "pass": "The twin at (4, −3) lights up. One crystal is matched! Kwame's twin stops laughing."
   },
   {
     "id": "g2",
-    "title": "Gate 2 · Over the y-Axis",
+    "title": "Gate 2 · Across the y-Axis",
     "icon": "#sig-tile",
     "prompt": "The next crystal is at \u003cb>(−5, −1)\u003c/b>. Its twin is across the \u003cb>y-axis\u003c/b>.",
     "hints": [
-      "Conceptual: the y-axis is the line going up and down. A flip over it sends a point straight left or right, so it stays at the same y.",
-      "Procedural: keep y the same. Change the sign of x."
+      "Think: The y-axis goes up and down. A flip across it goes straight left or right. Does x change, or does y change?",
+      "Try: Keep y the same. Change the sign of x."
     ],
     "worked": {
       "steps": [
         "Practice crystal: (2, 4). The mirror is the y-axis.",
-        "The point flips straight left, so y stays 4.",
-        "x changes sign: 2 becomes −2. The twin is (−2, 4)."
+        "The point goes straight left. So y stays 4.",
+        "x changes sign. 2 becomes −2. The twin is (−2, 4)."
       ],
       "q": "Reflect (6, −3) across the y-axis.",
       "a": "(−6, −3)"
@@ -522,24 +522,24 @@ const GATE_SPECS = [
               -5,
               1
             ],
-            "msg": "That's (−5, 1). You changed y, which is a flip over the x-axis. Over the y-axis, only x changes."
+            "msg": "You changed y. That is a flip across the x-axis. This mirror is the y-axis."
           },
           {
             "at": [
               5,
               1
             ],
-            "msg": "You changed both signs. That flips over both axes. Over the y-axis, y stays −1."
+            "msg": "You changed both signs. This is only one mirror. Keep y = −1."
           },
           {
             "at": [
               -1,
               -5
             ],
-            "msg": "That's (−1, −5): x and y swapped. Keep y = −1 and change the sign of x."
+            "msg": "You switched x and y. A reflection does not switch them. Keep y = −1."
           }
         ],
-        "fbDefault": "Keep y = −1. The twin is 5 units to the RIGHT of the y-axis."
+        "fbDefault": "Keep y = −1. The twin is just as far to the right of the y-axis."
       },
       {
         "type": "number",
@@ -550,36 +550,36 @@ const GATE_SPECS = [
         "fb": [
           {
             "eq": "5",
-            "msg": "5 is the distance from the crystal to the mirror. The twin is 5 more on the other side."
+            "msg": "That is the distance from the crystal to the mirror. The twin is on the other side. Count that part too."
           },
           {
             "eq": "0",
-            "msg": "The twin is on the other side of the y-axis, not in the same spot. From x = −5 to x = 5 is how far?"
+            "msg": "The twin is not in the same spot. Count from x = −5 to the twin's x."
           },
           {
             "eq": "-10",
-            "msg": "Right size, wrong sign. Distance is never negative."
+            "msg": "The size is right. But a distance is never negative."
           }
         ],
-        "fbDefault": "The crystal is 5 units left of the mirror and the twin is 5 units right of it."
+        "fbDefault": "Count from the crystal to the mirror. Then count from the mirror to the twin. Add."
       }
     ],
-    "pass": "The twin at (5, −1) glows, 10 units away: 5 to the mirror and 5 more. The mirror sits exactly halfway."
+    "pass": "The twin at (5, −1) lights up. It is 5 units to the mirror and 5 more to the twin. 5 + 5 = 10. One crystal is left!"
   },
   {
     "id": "g3",
-    "title": "Gate 3 · Both Mirrors",
+    "title": "Gate 3 · Two Mirrors",
     "icon": "#sig-graph",
-    "prompt": "Bao's crystal at \u003cb>(2, 5)\u003c/b> flips across the \u003cb>x-axis\u003c/b>, then across the \u003cb>y-axis\u003c/b>.",
+    "prompt": "Bao's crystal is at \u003cb>(2, 5)\u003c/b>. Flip it across the \u003cb>x-axis\u003c/b>. Then flip it across the \u003cb>y-axis\u003c/b>.",
     "hints": [
-      "Conceptual: each mirror changes one sign. Two mirrors change both signs.",
-      "Procedural: first flip: change the sign of y. Second flip: change the sign of x. Write the point after each flip."
+      "Think: Each mirror changes one sign. How many signs change with two mirrors?",
+      "Try: First flip: change the sign of y. Second flip: change the sign of x. Write the point after each flip."
     ],
     "worked": {
       "steps": [
         "Practice crystal: (−1, 3).",
-        "Across the x-axis: (−1, −3). Then across the y-axis: (1, −3).",
-        "Both signs changed, so (−1, 3) lands at (1, −3)."
+        "Flip across the x-axis: (−1, −3). Then flip across the y-axis: (1, −3).",
+        "Both signs changed. So (−1, 3) lands at (1, −3)."
       ],
       "q": "Reflect (4, −6) across both axes.",
       "a": "(−4, 6)"
@@ -601,31 +601,31 @@ const GATE_SPECS = [
               2,
               -5
             ],
-            "msg": "That's after the x-axis flip only. Now flip across the y-axis too: change the sign of x."
+            "msg": "You did the x-axis flip. Now flip across the y-axis too. Which sign changes?"
           },
           {
             "at": [
               -2,
               5
             ],
-            "msg": "That's after the y-axis flip only. Now flip across the x-axis too: change the sign of y."
+            "msg": "You did the y-axis flip. You need the x-axis flip too. Which sign changes?"
           },
           {
             "at": [
               -5,
               -2
             ],
-            "msg": "That's (−5, −2): x and y swapped. Change both signs but keep the order: (−2, −5)."
+            "msg": "You switched x and y. Change both signs, but keep x first."
           },
           {
             "at": [
               5,
               2
             ],
-            "msg": "That's (5, 2): x and y swapped, and no flip at all. Change the signs, not the order."
+            "msg": "You switched x and y. Do not switch them. Change the signs."
           }
         ],
-        "fbDefault": "Change the sign of y, then the sign of x."
+        "fbDefault": "Change the sign of y. Then change the sign of x."
       },
       {
         "type": "choice",
@@ -633,15 +633,15 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "The y-axis",
-            "fb": "x stayed −4 and y changed sign. That is an up-and-down flip, across the x-axis."
+            "fb": "x is the same, −4. y changed sign. Which mirror flips up and down?"
           },
           {
             "t": "Both axes",
-            "fb": "Both axes would change both signs. Only y changed here."
+            "fb": "Two mirrors change both signs. Here, only y changed."
           },
           {
-            "t": "Neither. They are not reflections.",
-            "fb": "They are the same distance, 1 unit, from the x-axis on opposite sides. That is a reflection."
+            "t": "No mirror. They are not reflections.",
+            "fb": "Each one is 1 unit from the x-axis, on opposite sides. What does that tell you?"
           },
           {
             "t": "The x-axis",
@@ -650,21 +650,21 @@ const GATE_SPECS = [
         ]
       }
     ],
-    "pass": "(2, 5) lands at (−2, −5) after two flips, and Bao spots the x-axis twins. Kwame watches from a safe distance."
+    "pass": "Bao's crystal lands at (−2, −5). All the lights come on, and a stone gate appears! But a goblin is already there."
   },
   {
     "id": "boss",
     "title": "Boss Gate · The Mirror Gate",
     "icon": "#sig-table",
-    "prompt": "The gate shows a triangle of crystals: \u003cb>A (1, 2)\u003c/b>, \u003cb>B (5, 2)\u003c/b> and \u003cb>C (1, 6)\u003c/b>. Reflect the whole triangle across the \u003cb>x-axis\u003c/b> to fill the three sockets.",
+    "prompt": "The gate shows a triangle: \u003cb>A (1, 2)\u003c/b>, \u003cb>B (5, 2)\u003c/b> and \u003cb>C (1, 6)\u003c/b>. Reflect it across the \u003cb>x-axis\u003c/b> to fill the three holes.",
     "hints": [
-      "Conceptual: to reflect a shape, reflect each vertex. Across the x-axis, every vertex keeps its x.",
-      "Procedural: for each point, keep x and change the sign of y. Grimble's map changes x, so don't trust it."
+      "Think: To reflect a shape, reflect each vertex. Which number stays the same across the x-axis?",
+      "Try: For each point, keep x. Change the sign of y. Do not do what the fake Grimble says!"
     ],
     "worked": {
       "steps": [
         "Practice triangle: (−2, 1), (−5, 1), (−2, 4). Reflect it across the y-axis.",
-        "Keep each y and change the sign of each x.",
+        "Keep each y. Change the sign of each x.",
         "The new triangle is (2, 1), (5, 1), (2, 4)."
       ],
       "q": "Reflect (−1, −5) across the x-axis.",
@@ -673,7 +673,7 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "grid",
-        "q": "Tap all three reflected vertices: the twins of A (1, 2), B (5, 2) and C (1, 6) across the \u003cb>x-axis\u003c/b>.",
+        "q": "Lock 1 · The mirror is the \u003cb>x-axis\u003c/b>. Tap all three twins. A is (1, 2). B is (5, 2). C is (1, 6).",
         "range": 6,
         "answer": [
           [
@@ -695,64 +695,64 @@ const GATE_SPECS = [
               -1,
               2
             ],
-            "msg": "That's (−1, 2), Grimble's trap. Changing x reflects across the y-axis. Across the x-axis, keep x and change y."
+            "msg": "You tapped (−1, 2). That is the fake Grimble's trick! He changes x. Keep x and change y."
           },
           {
             "at": [
               -5,
               2
             ],
-            "msg": "That's (−5, 2). You changed x. Across the x-axis, B keeps x = 5 and y becomes −2."
+            "msg": "You tapped (−5, 2). You changed x. For B, keep x = 5 and change the sign of y."
           },
           {
             "at": [
               -1,
               6
             ],
-            "msg": "That's (−1, 6). You changed x. Across the x-axis, C keeps x = 1 and y becomes −6."
+            "msg": "You tapped (−1, 6). You changed x. For C, keep x = 1 and change the sign of y."
           },
           {
             "at": [
               -1,
               -2
             ],
-            "msg": "That's (−1, −2). You changed both signs. Across the x-axis, only y changes."
+            "msg": "You tapped (−1, −2). You changed both signs. This is one mirror. Change only y."
           },
           {
             "at": [
               2,
               -1
             ],
-            "msg": "That's (2, −1): you swapped A's numbers to (2, 1) and then reflected. Keep x = 1: A's twin is (1, −2)."
+            "msg": "You tapped (2, −1). You switched the numbers in A. Keep x = 1. Then change the sign of y."
           }
         ],
-        "fbDefault": "You need three points. Keep each x and change the sign of each y."
+        "fbDefault": "You need three points. Keep each x. Change the sign of each y."
       },
       {
         "type": "choice",
-        "q": "Grimble's map says \u003cb>(−3, 4)\u003c/b> across the x-axis is \u003cb>(3, 4)\u003c/b>. Who is right?",
+        "q": "Lock 2 · The mirror is the x-axis. The fake Grimble says the twin of \u003cb>(−3, 4)\u003c/b> is \u003cb>(3, 4)\u003c/b>. Is he right?",
         "options": [
           {
-            "t": "Grimble. Across the x-axis, x changes sign.",
-            "fb": "That's Grimble's mistake. (3, 4) is the reflection across the y-axis."
+            "t": "Yes. Across the x-axis, x changes sign.",
+            "fb": "That is his trick! Changing x moves the point left or right. That is the y-axis mirror."
           },
           {
-            "t": "Nobody. It should be (3, −4).",
-            "fb": "(3, −4) changes both signs. That reflects across both axes."
+            "t": "No. It should be (3, −4).",
+            "fb": "(3, −4) changes both signs. That needs two mirrors."
           },
           {
-            "t": "Nobody. It should be (4, −3).",
-            "fb": "That swaps x and y. A reflection never swaps the coordinates."
+            "t": "No. It should be (4, −3).",
+            "fb": "That switches x and y. A reflection does not switch them."
           },
           {
-            "t": "Grimble is wrong. It should be (−3, −4).",
+            "t": "No. It should be (−3, −4).",
             "ok": true
           }
         ]
       },
       {
         "type": "choice",
-        "q": "Last lock: which pair are reflections across the \u003cb>y-axis\u003c/b>?",
+        "q": "Lock 3 · Which two points are reflections across the \u003cb>y-axis\u003c/b>?",
         "options": [
           {
             "t": "(−6, 2) and (6, 2)",
@@ -760,20 +760,20 @@ const GATE_SPECS = [
           },
           {
             "t": "(6, 2) and (6, −2)",
-            "fb": "Here y changed sign and x stayed the same. That's a reflection across the x-axis."
+            "fb": "Here x is the same and y changed sign. That is the x-axis mirror."
           },
           {
             "t": "(2, 6) and (6, 2)",
-            "fb": "Those just swap x and y. That's not a reflection across an axis."
+            "fb": "Those points switch x and y. A reflection does not do that."
           },
           {
             "t": "(−6, 2) and (6, −2)",
-            "fb": "Both signs changed. That's a reflection across both axes."
+            "fb": "Both signs changed. That needs two mirrors."
           }
         ]
       }
     ],
-    "pass": "KRRRNK. Three crystals click into (1, −2), (5, −2) and (1, −6). Grimble's mirror map cracks right down the middle."
+    "pass": "KRRRNK! The twins are (1, −2), (5, −2) and (1, −6). The gate opens! The fake Grimble goes POP, back into the mirror."
   }
 ];
 
@@ -889,7 +889,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/dungeon-delvers-l7-9 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/dungeon-delvers-l7-9-mirror-world-escape.webp?v=1d837c4374","w":2610,"h":1252,"f":{"cover":[0,0,544,762,"Bao, Kwame and Anya stand in front of a huge mirror wall in a crystal room, Kwame pressing his nose to the glass, while their reflections copy them and Pip glows above.",[]],"p1-hall":[1524,0,870,490,"The four delvers stand at the edge of a crystal room where two low glass walls cross like a plus sign in the middle of the floor and glowing crystals sit on pedestals.",[]],"p1-bonk":[544,0,490,653,"Kwame walks face-first into a tall mirror wall with cartoon stars around his head, while his reflection squashes into the glass from the other side.",[]],"p3-chalk":[0,762,870,490,"Sol kneels beside a big blank chalk grid drawn on the stone floor and points at it with her chalk while Pip lights the grid from above.",[]],"p4-bao":[1034,0,490,653,"Bao stands where two glass walls meet at a right angle, holding a glowing crystal in each hand and raising one eyebrow in thought.",[]],"p5-gate":[870,762,870,490,"Grimble peeks from behind a huge stone exit gate with three empty sockets, holding a hand mirror, while Sol studies the gate and Kwame rubs his sore nose.",[]],"p6-win":[1740,762,870,490,"The stone gate swings open with its crystals glowing, and Anya, Kwame, Sol and Bao run through it cheering while Pip spins above them.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/dungeon-delvers-l7-9-mirror-world-escape.webp?v=1d837c4374","w":2610,"h":1252,"f":{"cover":[0,0,544,762,"Bao, Kwame and Anya stand in front of a huge mirror wall in a crystal room, Kwame pressing his nose to the glass, while their reflections copy them and Pip glows above.",[]],"p1-hall":[1524,0,870,490,"The four delvers stand at the edge of a crystal room where two low glass walls cross like a plus sign in the middle of the floor and glowing crystals sit on pedestals.",[[59,53,7,14],[69,54,6,13],[80,56,6,14],[88,54,8,16],[81,39,4,12]]],"p1-bonk":[544,0,490,653,"Kwame walks face-first into a tall mirror wall with cartoon stars around his head, while his reflection squashes into the glass from the other side.",[[38,43,12,12],[53,44,12,11]]],"p3-chalk":[0,762,870,490,"Sol kneels beside a big blank chalk grid drawn on the stone floor and points at it with her chalk while Pip lights the grid from above.",[[23,10,16,28],[48,19,6,18]]],"p4-bao":[1034,0,490,653,"Bao stands where two glass walls meet at a right angle, holding a glowing crystal in each hand and raising one eyebrow in thought.",[[41,35,17,13]]],"p5-gate":[870,762,870,490,"Grimble peeks from behind a huge stone exit gate with three empty sockets, holding a hand mirror, while Sol studies the gate and Kwame rubs his sore nose.",[[21,58,15,22],[61,53,8,18],[77,46,10,19]]],"p6-win":[1740,762,870,490,"The stone gate swings open with its crystals glowing, and Anya, Kwame, Sol and Bao run through it cheering while Pip spins above them.",[[13,35,12,22],[34,30,10,20],[59,34,9,19],[79,37,12,21],[49,13,8,18]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -906,11 +906,11 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">MIRROR <em>WORLD</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 7-9 — reflecting points across the axes. Floor −9 is the Mirror World. Two glass walls cross in the middle of the room. To open the exit, every crystal must be matched with its mirror twin.</div></div>
+  <div class="caption" style="display:inline-block">Lesson 7-9: reflecting points across the axes. In Mirror World, your twin wants to go home in your place! To get out first, match every crystal with its mirror twin.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-hall")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">SOL</span>The glass walls sit right on the <b>x-axis</b> and the <b>y-axis</b>. Every crystal needs its <b>reflection</b> on the other side.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Mirrors everywhere! Kwame, walk slowly. Kwame? KWAME!</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">SOL</span>The glass walls are on the <b>x-axis</b> and the <b>y-axis</b>. A <b>reflection</b> is a flip across a line, like in a mirror.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>My twin just winked at me. I did not wink! Hurry, please!</div>
       </div>
   </div>`
   },
@@ -919,22 +919,23 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-bonk")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>The crystal is at (4, 3). The x-axis is a mirror, so I changed the x: (−4, 3). Ow.</div>
-      <div class="sfx" style="bottom:6px;left:6px">BONK!</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>The crystal is at (4, 3). The mirror is the x-axis. So I changed the x: (−4, 3). Ow!</div>
+      <div class="sfx" style="top:6px;right:6px">BONK!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-chalk")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">ANYA</span>The x-axis goes across. My twin is under it, not beside it. Up and down flips the <b>y</b>!</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">SOL</span>The x-axis goes across. So the twin is straight BELOW, not to the side. Which number tells up and down?</div>
       </div>
-    <div class="caption">Across the <b>x-axis</b>, a point flips up or down, so the <b>y</b> changes sign: (x, y) → (x, −y). Across the <b>y-axis</b>, a point flips left or right, so the <b>x</b> changes sign: (x, y) → (−x, y).</div>
+    <div class="caption">Kwame changed the wrong number. His twin in the glass laughs. If the crew makes more mistakes, the twins will go home first!</div>
   </div>`
   },
   {
-    "ch": "Gate 1 · Over the x-Axis",
+    "ch": "Gate 1 · Across the x-Axis",
     "gate": "g1",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-hall")}
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">PIP</span>Same distance from the mirror, other side. Up 3 becomes down 3!</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">ANYA</span>Look at the glass wall that goes across. A twin is on the other side of it.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>And it is the same distance from the glass! Up and down is the <b>y</b>.</div>
       </div>
   </div>`
   },
@@ -944,22 +945,22 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p3-chalk")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">SOL</span>This one uses the y-axis mirror. It flips left to right.</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">KWAME</span>Left to right. Not into the glass. Got it.</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:74%;top:78%">(−5, −1) → ?</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">SOL</span>Now the mirror is the y-axis. It goes up and down. So the flip goes left or right.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Left or right is the <b>x</b>. Kwame, please do not test it with your nose.</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:74%;top:78%">(−5, −1) → ?</div>
       </div>
   </div>`
   },
   {
-    "ch": "Chapter 3 · Double Flip",
+    "ch": "Chapter 3 · Two Mirrors",
     "gate": "g3",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-bao")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">BAO</span>This crystal goes through BOTH mirrors. One flip, then the other.</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">BAO</span>This crystal has to flip across BOTH mirrors. We do one flip. Then we do the other.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-bonk")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>Two mirrors means two bonks. I'm just going to watch.</div>
+      <div class="balloon" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">KWAME</span>Two mirrors means two bonks. My twin and I both say no thank you.</div>
       </div>
   </div>`
   },
@@ -969,35 +970,36 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p5-gate")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">GRIMBLE</span>Mirror map for sale! It says over the x-axis, change the x. Very shiny. Mostly right.</div>
-      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">SOL</span>No thanks. We check our own mirrors.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">GRIMBLE</span>Hello, friends! The x-axis changes the x. Trust me! And please hurry OUT of the way.</div>
+      <div class="balloon tail-r" style="bottom:6px;right:6px;max-width:70%"><span class="who">SOL</span>Grimble never says please. That is not Grimble. That is his mirror TWIN!</div>
       </div>
+    <div class="caption">The fake Grimble wants to use the gate first. If the crew listens to him, the wrong Grimble goes home!</div>
   </div>`
   },
   {
-    "ch": "Chapter 4 · Out of the Mirror World",
+    "ch": "Chapter 4 · Out of Mirror World",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">KWAME</span>My nose and I are leaving now.</div>
-      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Every crystal found its twin. And Kwame's nose survived!</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">KWAME</span>We are home! And I checked. My twin's nose hurts too.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;right:6px;max-width:70%"><span class="who">PIP</span>Every crystal found its twin. Now, nobody look in a mirror for a week.</div>
       <div class="sfx" style="top:6px;left:6px">KRRRRNK!</div>
       </div>
-    <div class="caption">A reflection stays the same distance from the mirror line. Over the x-axis, only y changes sign. Over the y-axis, only x changes sign. Over both, both signs change.</div>
+    <div class="caption">A point and its reflection are the same distance from the mirror line. Across the x-axis, only y changes sign. Across the y-axis, only x changes sign.</div>
   </div>`
   },
   {
     "ch": "End Matter · Pip's Dungeon Log",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">PIP'S <em>DUNGEON LOG</em></h2>
-  <div class="journal"><h4>Lesson 7-9 — what the Mirror World taught us</h4>
-    <div class="jrow"><b>Over the x-axis.</b><span>The point flips up or down. x stays, y changes sign: (4, 3) → (4, −3).</span></div>
-    <div class="jrow"><b>Over the y-axis.</b><span>The point flips left or right. y stays, x changes sign: (−5, −1) → (5, −1).</span></div>
-    <div class="jrow"><b>Over both axes.</b><span>Both signs change: (2, 5) → (−2, −5).</span></div>
-    <div class="jrow"><b>Same distance.</b><span>A twin is as far from the mirror as the point is. (−5, −1) and (5, −1) are each 5 units from the y-axis, 10 units apart.</span></div>
-    <div class="jrow"><b>Kwame's trap.</b><span>He changed x to reflect across the x-axis and got (−4, 3). Across the x-axis, the y changes.</span></div>
+  <div class="journal"><h4>Lesson 7-9: what Mirror World taught us</h4>
+    <div class="jrow"><b>Across the x-axis.</b><span>The point flips up or down. x stays. y changes sign. (4, 3) → (4, −3).</span></div>
+    <div class="jrow"><b>Across the y-axis.</b><span>The point flips left or right. y stays. x changes sign. (−5, −1) → (5, −1).</span></div>
+    <div class="jrow"><b>Across both axes.</b><span>Both signs change. (2, 5) → (−2, −5).</span></div>
+    <div class="jrow"><b>Same distance.</b><span>(−5, −1) and (5, −1) are each 5 units from the y-axis. They are 5 + 5 = 10 units apart.</span></div>
+    <div class="jrow"><b>Kwame's mistake.</b><span>He changed x for the x-axis mirror. He got (−4, 3). For the x-axis, change the y.</span></div>
   </div>
-  <div class="caption">"The mirror on the x-axis flips the y. Weird, but true. Trust me, I glow." — Pip</div>`
+  <div class="caption">Pip says: "The x-axis mirror flips the y. Strange, but true. Trust me, I glow."</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -1026,19 +1028,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Tap the twin of (4, 3) across the x-axis. → (4, -3) | Reflect (−2, 5) across the x-axis. What happens? → Only y changes: (−2, −5) (traps: Only x changes: (2, 5) — Changing x flips the point left to right, across the y-axis. The x-axis flips up and down.; Both change: (2, −5) — Both signs change only when you reflect across both axes. One mirror, one sign.; Nothing changes: (−2, 5) — That's the same point. A reflection moves it to the other side of the mirror.)"
+      "Tap the twin of (4, 3) across the x-axis. → (4, -3) | Reflect (−2, 5) across the x-axis. What happens? → Only y changes: (−2, −5) (traps: Only x changes: (2, 5) — Changing x moves the point left or right. The x-axis mirror moves it up or down.; Both change: (2, −5) — Both signs change only with two mirrors. This is one mirror.; Nothing changes: (−2, 5) — That is the same point. A reflection is on the other side of the mirror.)"
     ],
     [
       "Gate 2",
-      "Tap the twin of (−5, −1) across the y-axis. → (5, -1) | How many units apart are (−5, −1) and its twin? 10 (traps: 5 — 5 is the distance from the crystal to the mirror. The twin is 5 more on the other side.; 0 — The twin is on the other side of the y-axis, not in the same spot. From x = −5 to x = 5 is how far?; -10 — Right size, wrong sign. Distance is never negative.)"
+      "Tap the twin of (−5, −1) across the y-axis. → (5, -1) | How many units apart are (−5, −1) and its twin? 10 (traps: 5 — That is the distance from the crystal to the mirror. The twin is on the other side. Count that part too.; 0 — The twin is not in the same spot. Count from x = −5 to the twin's x.; -10 — The size is right. But a distance is never negative.)"
     ],
     [
       "Gate 3",
-      "Tap where Bao's crystal at (2, 5) lands after both flips. → (-2, -5) | Two crystals are at (−4, 1) and (−4, −1). Which mirror makes them twins? → The x-axis (traps: The y-axis — x stayed −4 and y changed sign. That is an up-and-down flip, across the x-axis.; Both axes — Both axes would change both signs. Only y changed here.; Neither. They are not reflections. — They are the same distance, 1 unit, from the x-axis on opposite sides. That is a reflection.)"
+      "Tap where Bao's crystal at (2, 5) lands after both flips. → (-2, -5) | Two crystals are at (−4, 1) and (−4, −1). Which mirror makes them twins? → The x-axis (traps: The y-axis — x is the same, −4. y changed sign. Which mirror flips up and down?; Both axes — Two mirrors change both signs. Here, only y changed.; No mirror. They are not reflections. — Each one is 1 unit from the x-axis, on opposite sides. What does that tell you?)"
     ],
     [
       "Boss",
-      "Tap all three reflected vertices: the twins of A (1, 2), B (5, 2) and C (1, 6) across the x-axis. → (1, -2) (5, -2) (1, -6) | Grimble's map says (−3, 4) across the x-axis is (3, 4). Who is right? → Grimble is wrong. It should be (−3, −4). (traps: Grimble. Across the x-axis, x changes sign. — That's Grimble's mistake. (3, 4) is the reflection across the y-axis.; Nobody. It should be (3, −4). — (3, −4) changes both signs. That reflects across both axes.; Nobody. It should be (4, −3). — That swaps x and y. A reflection never swaps the coordinates.) | Last lock: which pair are reflections across the y-axis? → (−6, 2) and (6, 2) (traps: (6, 2) and (6, −2) — Here y changed sign and x stayed the same. That's a reflection across the x-axis.; (2, 6) and (6, 2) — Those just swap x and y. That's not a reflection across an axis.; (−6, 2) and (6, −2) — Both signs changed. That's a reflection across both axes.)"
+      "Lock 1 · The mirror is the x-axis. Tap all three twins. A is (1, 2). B is (5, 2). C is (1, 6). → (1, -2) (5, -2) (1, -6) | Lock 2 · The mirror is the x-axis. The fake Grimble says the twin of (−3, 4) is (3, 4). Is he right? → No. It should be (−3, −4). (traps: Yes. Across the x-axis, x changes sign. — That is his trick! Changing x moves the point left or right. That is the y-axis mirror.; No. It should be (3, −4). — (3, −4) changes both signs. That needs two mirrors.; No. It should be (4, −3). — That switches x and y. A reflection does not switch them.) | Lock 3 · Which two points are reflections across the y-axis? → (−6, 2) and (6, 2) (traps: (6, 2) and (6, −2) — Here x is the same and y changed sign. That is the x-axis mirror.; (2, 6) and (6, 2) — Those points switch x and y. A reflection does not do that.; (−6, 2) and (6, −2) — Both signs changed. That needs two mirrors.)"
     ]
   ]
 };
@@ -1122,19 +1124,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

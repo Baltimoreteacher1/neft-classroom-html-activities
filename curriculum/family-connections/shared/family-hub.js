@@ -11,6 +11,7 @@ import {
   planTonight,
   unfinishedLesson,
 } from "./tonight-plan.js";
+import { opensOnProblem, playsGame, withGameStart, withProblemStart } from "./try-first.js";
 
 const root = document.getElementById("tonight-hub");
 const replay = document.getElementById("hub-replay-days");
@@ -84,13 +85,22 @@ let week;
 const today = iso(new Date());
 
 function paintProgress() {
-  const state = readWeek(monday);
+  const state = readWeek(week.start);
   const progress = root.querySelector(".tonight-progress");
   if (!progress) return;
+  // Only nights with school: a holiday is not a night a family can miss. A break week is not in
+  // the schedule file at all, so the week on hand then belongs to other dates.
+  const nights = (week.start === monday ? week.days : [])
+    .map((day, index) => ({ date: day.date, status: day.status, index }))
+    .filter((day) => day.status !== "no-class");
+  if (!nights.length) {
+    root.querySelector(".tonight-rhythm-head")?.remove();
+    progress.remove();
+    return;
+  }
   progress.replaceChildren();
   let checkedCount = 0;
-  for (let i = 0; i < 5; i++) {
-    const date = addDays(monday, i);
+  for (const { date, index } of nights) {
     const label = document.createElement("label");
     const input = document.createElement("input");
     const isChecked = Boolean(state.done?.[date]);
@@ -105,22 +115,26 @@ function paintProgress() {
       paintProgress();
       paintReplay();
     });
-    label.append(input, document.createTextNode(DAY_LABELS[es ? "es" : "en"][i]));
+    label.append(input, document.createTextNode(DAY_LABELS[es ? "es" : "en"][index]));
     progress.append(label);
   }
   const badge = root.querySelector(".tonight-rhythm-badge");
   if (badge) {
-    badge.textContent =
-      checkedCount >= 3
-        ? t(`${checkedCount} of 5 nights · Strong week!`, `${checkedCount} de 5 noches · ¡Gran semana!`)
-        : t(`${checkedCount} of 5 nights`, `${checkedCount} de 5 noches`);
-    badge.classList.toggle("is-strong", checkedCount >= 3);
+    const strong = checkedCount >= Math.min(3, nights.length);
+    const [noun, nombre] = nights.length === 1 ? ["night", "noche"] : ["nights", "noches"];
+    const count = t(`${checkedCount} of ${nights.length} ${noun}`, `${checkedCount} de ${nights.length} ${nombre}`);
+    badge.textContent = strong ? `${count} · ${t("Strong week!", "¡Gran semana!")}` : count;
+    badge.classList.toggle("is-strong", strong);
   }
 }
 
 function paintReplay() {
-  const state = readWeek(monday);
   replay.replaceChildren();
+  if (week.start !== monday) {
+    replay.append(safeText("li", t("No class this week.", "Esta semana no hay clases.")));
+    return;
+  }
+  const state = readWeek(week.start);
   const done = week.days.filter((day) => state.done?.[day.date]);
   (done.length ? done : week.days.filter((day) => day.date <= iso(new Date()))).forEach((day) =>
     replay.append(
@@ -278,7 +292,7 @@ if (!week) {
         (record) =>
           record.sectionId === section && record.week?.startDate === monday && record.publishedAt,
       );
-      if (current) {
+      if (current && week.start === monday) {
         const map = { Monday: 0, Tuesday: 1, Wednesday: 2, Thursday: 3, Friday: 4 };
         for (const entry of current.week.days || []) {
           const index = map[entry.day];
@@ -337,6 +351,13 @@ if (!week) {
         : `${choice.kind === "lesson" ? t("Tonight’s Practice", "Práctica de hoy") : choice.kind === "ahead" ? t("Coming up", "Próximamente") : t("Look back", "Para repasar")} · ${displayDay(choice.date)}`;
       const heading = safeText("h2", titleOf(choice));
       heading.tabIndex = -1;
+      const session = choice.session || 1;
+      const page = session === 2 ? `${baseLesson(choice.lessonId)}-part2` : choice.lessonId;
+      const { solved, playing, done } = lessonProgress(page, storage);
+      // Most lesson pages can open straight on the first unsolved problem (try-first.js).
+      const tryFirst = opensOnProblem(page) && !done;
+      // Tonight's Game is the way in, unless the family has already started on the problems.
+      const playFirst = playsGame(page) && !done && (playing || !solved);
       card.append(
         safeText("p", kicker, "tonight-kicker"),
         heading,
@@ -344,29 +365,59 @@ if (!week) {
           "p",
           !picked && choice.kind !== "lesson"
             ? words(WHY[choice.kind === "ahead" ? "ahead" : choice.reason] || WHY["no-class"])
-            : t("Optional and ungraded. A few minutes together is enough.", "Opcional y sin calificación. Unos minutos juntos son suficientes."),
+            : playFirst
+              ? t("About 7 minutes, for one or two players. No grade.", "Unos 7 minutos, para una o dos personas. Sin calificación.")
+              : tryFirst
+              ? t("Optional. No grade. Mistakes are OK.", "Opcional. Sin calificación. Está bien equivocarse.")
+              : t("Optional and ungraded. A few minutes together is enough.", "Opcional y sin calificación. Unos minutos juntos son suficientes."),
           "tonight-sub",
         ),
       );
 
-      const session = choice.session || 1;
-      const page = session === 2 ? `${baseLesson(choice.lessonId)}-part2` : choice.lessonId;
-      const { solved, done } = lessonProgress(page, storage);
       const actions = document.createElement("div");
       actions.className = "tonight-actions";
       const start = document.createElement("a");
-      start.href = lessonPage(choice.lessonId, { session, lang });
+      const pageHref = lessonPage(choice.lessonId, { session, lang });
+      start.href = playFirst ? withGameStart(pageHref) : tryFirst ? withProblemStart(pageHref) : pageHref;
       start.textContent = done
         ? t("Open it again", "Abrirla otra vez")
+        : playFirst
+          ? playing
+            ? t("Keep playing", "Seguir jugando")
+            : t("Play tonight’s game", "Jugar el juego de hoy")
         : solved
           ? t(`Continue · ${solved} solved`, `Continuar · ${solved} ${solved === 1 ? "resuelto" : "resueltos"}`)
-          : t("Start here", "Empezar aquí");
+          : tryFirst
+            ? t("Try problem 1", "Prueba el problema 1")
+            : t("Start here", "Empezar aquí");
       actions.append(start);
+      if (playFirst) actions.append(textLink(tryFirst ? withProblemStart(pageHref) : pageHref, t("Go to the problems", "Ir a los problemas")));
       card.append(actions);
+      if (playFirst || tryFirst)
+        card.append(
+          safeText(
+            "p",
+            playFirst
+              ? t(
+                  "Grown-up, you don’t need to know the math. The game tells you what to say, in English or Spanish.",
+                  "Adultos: no necesitan saber la matemática. El juego les dice qué decir, en español o en inglés.",
+                )
+              : t(
+                  "Grown-up, you have one job: ask “How do you know?” You don’t need to know the math.",
+                  "Adulto, solo tiene una tarea: preguntar «¿Cómo lo sabes?». No necesita saber la matemática.",
+                ),
+            "tonight-job",
+          ),
+        );
 
       const help = document.createElement("div");
       help.className = "tonight-help";
-      mountRefresher(help, { lessonId: choice.lessonId, lang, startHref: start.href, startLabel: t("Start the lesson", "Empezar la lección") });
+      mountRefresher(help, {
+        lessonId: choice.lessonId,
+        lang,
+        startHref: start.href,
+        startLabel: tryFirst ? start.textContent : t("Start the lesson", "Empezar la lección"),
+      });
       card.append(help);
 
       // One button and one way to get help; every other route waits behind one line.
@@ -388,7 +439,13 @@ if (!week) {
         ),
       );
       if (!picked) {
-        const print = textLink(`./weekly-sheet/downloads/week-${week.start}${es ? "-es" : ""}.pdf`, t("Print this week’s sheet", "Imprimir la hoja de la semana"));
+        const label =
+          week.start === monday
+            ? t("Print this week’s sheet", "Imprimir la hoja de la semana")
+            : week.start > monday
+              ? t("Print the next weekly sheet", "Imprimir la próxima hoja semanal")
+              : t("Print the last weekly sheet", "Imprimir la última hoja semanal");
+        const print = textLink(`./weekly-sheet/downloads/week-${week.start}${es ? "-es" : ""}.pdf`, label);
         print.download = "";
         links.append(print, textLink(`./weekly-sheet/${es ? "?lang=es" : ""}`, t("Full weekly sheet", "Hoja semanal completa")));
       }
@@ -436,12 +493,13 @@ if (!week) {
     const lesson = [...catalog.values()].flat().find((item) => item.id === baseLesson(open.id));
     const link = document.createElement("a");
     link.className = "tonight-resume";
-    link.href = lessonPage(open.id, { session: open.id.endsWith("-part2") ? 2 : 1, lang: es ? "es" : "en" });
+    const openHref = lessonPage(open.id, { session: open.id.endsWith("-part2") ? 2 : 1, lang: es ? "es" : "en" });
+    link.href = open.playing ? withGameStart(openHref) : opensOnProblem(open.id) ? withProblemStart(openHref) : openHref;
     link.append(
       safeText("strong", t("Pick up where you left off", "Sigan donde se quedaron")),
       safeText(
         "span",
-        `${baseLesson(open.id)}${lesson ? ` · ${t(lesson.title.en, lesson.title.es || lesson.title.en)}` : ""} · ${t(`${open.solved} solved`, `${open.solved} ${open.solved === 1 ? "resuelto" : "resueltos"}`)}`,
+        `${baseLesson(open.id)}${lesson ? ` · ${t(lesson.title.en, lesson.title.es || lesson.title.en)}` : ""} · ${open.playing ? t("game started", "juego empezado") : t(`${open.solved} solved`, `${open.solved} ${open.solved === 1 ? "resuelto" : "resueltos"}`)}`,
       ),
     );
     return link;

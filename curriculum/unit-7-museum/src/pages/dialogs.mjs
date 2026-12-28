@@ -1,5 +1,5 @@
 // Dialogs: words, settings and the story. Native <dialog> gives focus trapping, Escape and a backdrop.
-import { btn, h, iconBtn, s } from "../dom.mjs";
+import { btn, chooseMotion, h, iconBtn, motionChoice, s } from "../dom.mjs";
 import { text } from "../i18n/i18n.mjs";
 import { WORDS } from "../data/museum.mjs";
 import { canSpeak, speak } from "../speech.mjs";
@@ -56,7 +56,7 @@ export function settingsDialog(app) {
     app.applySettings();
   };
   const toggle = (k, label, on = st[k], write = (v) => v) => h("label", { class: "switch" }, h("input", { type: "checkbox", checked: on, onchange: (e) => set(k, write(e.target.checked)) }), h("span", { msg: label }));
-  const motion = h("select", { id: "set-motion", onchange: (e) => set("motion", e.target.value) }, ["auto", "calm", "full"].map((v) => h("option", { value: v, selected: st.motion === v, msg: `set.motion.${v}` })));
+  const motion = h("select", { id: "set-motion", onchange: (e) => chooseMotion(e.target.value) }, ["auto", "calm", "full"].map((v) => h("option", { value: v, selected: motionChoice() === v, msg: `set.motion.${v}` })));
   const ask = h("div", { class: "reset" }, btn("set.reset", () => {
     const yes = btn("set.reset.yes", () => {
       d.close();

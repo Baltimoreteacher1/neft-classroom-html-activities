@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { JSDOM } from "jsdom";
 import { LAB_URL, labFiles } from "../scripts/lib/homework-lab.mjs";
 
 const src = readFileSync(
@@ -46,4 +47,32 @@ test("the next step and the grown-up's turn ship in the bundle, bilingual, with 
 test("cards made for one state are swept when the problem changes state", () => {
   assert.match(src, /function sweepCards/);
   assert.match(src, /querySelectorAll\("\.problem-section"\), sweepCards/);
+});
+
+test("an idle practice page stops drawing: unchanged counters are not rewritten", async () => {
+  const source = readFileSync(
+    new URL("../scripts/lib/homework-lab.practice.js", import.meta.url),
+    "utf8",
+  );
+  const section = (n, cls) =>
+    `<section class="problem-section ${cls}" id="problem_${n}"></section>`;
+  const { window: w } = new JSDOM(
+    `<!doctype html><html data-unit="6"><body><div id="hw_panel_check">
+    <div id="fp_sets_nav"><p id="fp_step_indicator"><span id="fp_curr_prob_num_es">1</span> <span id="fp_total_prob_num_es">2</span></p></div>
+    <div id="problems">${section(1, "is-active-problem")}${section(2, "")}</div></div></body></html>`,
+    { runScripts: "outside-only", pretendToBeVisual: true },
+  );
+  const frames = async (n) => {
+    for (let i = 0; i < n; i++) await new Promise((done) => w.requestAnimationFrame(() => done()));
+  };
+  w.eval(source);
+  await frames(4);
+  assert.ok(w.document.querySelector("[data-trail]"), "the trail was drawn");
+  let changes = 0;
+  new w.MutationObserver((list) => {
+    changes += list.length;
+  }).observe(w.document.body, { childList: true, subtree: true, attributes: true });
+  await frames(4);
+  w.close(); /* a redraw loop would otherwise keep the test run alive */
+  assert.equal(changes, 0);
 });

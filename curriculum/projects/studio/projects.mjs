@@ -1,6 +1,5 @@
 /** Authored mission catalogue. Unit means the CURRENT course, never the legacy folder number. */
-import { fieldsFor, model } from "./math.mjs";
-import { briefFor } from "./mission-voice.mjs";
+import { MISSION_SETTINGS, settingDesign } from "./settings.mjs";
 const mission = (
   id,
   unit,
@@ -579,70 +578,47 @@ const discourseByFamily = {
   solids: ["Capacity is ___ × ___ × ___ = ___ cubic units. The surface area is ___ square units because the net has ___ faces.", "La capacidad es ___ × ___ × ___ = ___ unidades cúbicas. El área de superficie es ___ unidades cuadradas porque el desarrollo plano tiene ___ caras."],
   relationships: ["The rule starts at ___ and grows by ___ each time. At x = ___, y is ___. The graph shows ___.", "La regla empieza en ___ y crece ___ cada vez. En x = ___, y es ___. La gráfica muestra ___."],
 };
-const numericContextDesigns = {
-  discovery: [{ a: 4, b: 3, c: 4 }, { a: 2, b: 6, c: 5 }, { a: 5, b: 2, c: 6 }],
-  "unit-3-b": [{ a: 18, b: 2, c: 5, d: 84, e: 6, f: 110, g: 10 }, { a: 5, b: 4, c: 3, d: 84, e: 6, f: 110, g: 10 }, { a: 14, b: 1, c: 10, d: 84, e: 6, f: 110, g: 10 }],
-  "unit-4-a": [{ a: 60, b: 25, c: 4, d: 65 }, { a: 48, b: 20, c: 4, d: 55 }, { a: 72, b: 15, c: 4, d: 80 }],
-  "unit-5-a": [{ a: 6, b: 4, c: 3, d: 2, e: 8, f: 2, g: 1, h: 1.5 }, { a: 7, b: 5, c: 4, d: 3, e: 8, f: 2, g: 1, h: 1.5 }, { a: 8, b: 4, c: 5, d: 2, e: 8, f: 2, g: 1, h: 1.5 }],
-  "unit-9-b": [{ a: 12, b: 4, c: 8 }, { a: 8, b: 12, c: 8 }, { a: 6, b: 8, c: 10 }],
-  "unit-10-b": [{ a: 4, b: 3, c: 2, d: 1.5, e: 24 }, { a: 6, b: 2, c: 2, d: 1.5, e: 24 }, { a: 3, b: 4, c: 2, d: 1.5, e: 24 }],
-  "statistics-a": [{ data: "3, 5, 5, 7, 9, 13" }, { data: "4, 6, 6, 8, 10, 14" }, { data: "8, 8, 9, 10, 12, 16" }],
+/**
+ * National (CCSS-M) codes for the math each family's six checks assess. The course codes live in
+ * math.mjs FAMILY.standards; tools/project-studio-settings.test.mjs holds the two lists together
+ * through data/ccss-standards.json.
+ */
+const CCSS_FOR_FAMILY = {
+  division: ["6.NS.A.1", "6.NS.B.2", "6.NS.B.3"],
+  statistics: ["6.SP.A.1", "6.SP.A.2", "6.SP.A.3", "6.SP.B.4", "6.SP.B.5"],
+  ratio: ["6.RP.A.1", "6.RP.A.2", "6.RP.A.3"],
+  percent: ["6.RP.A.2", "6.RP.A.3c"],
+  area: ["6.G.A.1", "6.G.A.2", "6.G.A.4"],
+  expressions: ["6.EE.A.1", "6.EE.A.2", "6.EE.A.3"],
+  coordinates: ["6.NS.C.6", "6.NS.C.7", "6.NS.C.8"],
+  equations: ["6.EE.B.5", "6.EE.B.7", "6.EE.B.8"],
+  relationships: ["6.EE.C.9"],
+  solids: ["6.G.A.2", "6.G.A.4"],
+  discovery: ["6.EE.A.2"],
+  synthesis: ["6.G.A.1", "6.RP.A.3c", "6.EE.C.9"],
 };
-const nationalForFamily = { ratio: ["6.RP.A.1", "6.RP.A.3"], statistics: ["6.SP.B.4", "6.SP.B.5"], area: ["6.G.A.1", "6.G.A.2"], solids: ["6.G.A.2", "6.G.A.4"], percent: ["6.RP.A.3c"], relationships: ["6.EE.C.9"], discovery: ["6.EE.A.2", "6.NS.B.3"] };
-for (const p of PROJECTS) {
-  const fields = fieldsFor(p).filter((field) => !field.text);
-  p.contextDesigns = numericContextDesigns[p.id] || p.choices.map((_, index) => {
-    const design = { ...p.defaults };
-    if (typeof design.data === "string" && index > 0) {
-      design.data = design.data.split(",").map((value) => Number(value.trim()) + index * 2).join(", ");
-      return design;
-    }
-    if (index > 0 && fields[index - 1]) {
-      const field = fields[index - 1], initial = Number(design[field.key]);
-      design[field.key] = initial < field.max ? initial + 1 : initial - 1;
-    }
-    return model(p, design).errors.length ? { ...p.defaults } : design;
-  });
-  p.contextDetails = p.choices.map((choice, i) => {
-    const design = p.contextDesigns[i];
-    const data = typeof design.data === "string" ? `Simulated observations ${design.data}.` : "";
-    const goal = p.family === "solids" ? "Meet the capacity constraint and compare material area." : p.family === "percent" ? "Calculate discount, subtotal, then tax on the subtotal." : p.family === "area" ? "Decompose the floor without overlap and account for the storage prism." : p.family === "relationships" ? "Compare both equations at four inputs including zero." : p.family === "statistics" ? "Use the data display to compare center, spread and a limitation." : p.family === "ratio" ? "Scale both quantities by the same factor and compare unit rates." : p.family === "discovery" ? "Show four stages and explain the growth rule." : `Use the selected quantities to answer: ${p.question}`;
-    return [choice, `${data} ${p.question}`.trim(), goal];
-  });
-  if (numericContextDesigns[p.id]) p.contextDesigns = numericContextDesigns[p.id];
-  const familyFrames = discourseByFamily[p.family] || [`For ${p.title}, ___ represents ___. The calculation ___ shows ___, so I conclude ___.`, `En ${p.title}, ___ representa ___. El cálculo ___ muestra ___, así que concluyo ___.`];
-  p.discourse = [...familyFrames];
-  p.crosswalk = { ccss: nationalForFamily[p.family] || ["6.NS.B.3", "6.EE.A.2"], smp: ["SMP 1", "SMP 2", "SMP 3", "SMP 4", "SMP 6"] };
-  p.misconceptions = p.family === "solids" ? ["Subtract the open top once; do not subtract the bottom.", "Use cubic units for volume and square units for surface area."] : p.family === "percent" ? ["Apply tax to the discounted subtotal.", "Convert a percent to a decimal before multiplying."] : p.family === "area" ? ["Use one-half in the triangle area formula.", "Keep component regions from overlapping."] : p.family === "relationships" ? ["At zero usage, the ordered pair is (0, base fee).", "Compare both rules at the same input."] : ["Keep units attached to quantities.", "Match the representation to the calculation."];
-}
-const specialContexts = {
-  discovery: [["Tile mural", "Stage 1 has 4 tiles; add 3 per stage", "24-tile wall budget"], ["Team badge", "Stage 1 has 2 marks; add 6 per stage", "18-mark badge limit"], ["Pocket puzzle", "Stage 1 has 5 pieces; add 2 per stage", "25-piece challenge cap"]],
-  "statistics-a": [["Paper tower", "Simulated heights: 8, 9, 9, 10, 11, 15 cm", "Compare center and spread with a target"], ["Bridge span", "Times: 4, 6, 6, 8, 10, 14 min", "Compare mean and median"], ["Prototype test", "Scores: 8, 8, 9, 10, 12, 16", "Describe a typical result and an outlier"]],
-  "unit-3-b": [["Basketball scorer", "18 points in 2 games", "Scale the rate to 6 games"], ["Soccer passer", "5 assists in 4 matches", "Scale the rate to 12 matches"], ["Track team", "84 laps in 6 practices", "Compare laps per practice"]],
-  "unit-4-a": [["Sticker studio", "$60 · 25% off · 4% tax", "Tax applies to the $45 subtotal"], ["Book swap supplies", "$48 · 20% off · 4% tax", "Stay below the $55 budget"], ["Craft stall", "$72 · 15% off · 4% tax", "Compare subtotal and total"]],
-  "unit-5-a": [["Reading corner", "6 × 4 m rectangle; 3 × 2 m triangle", "Avoid overlap and keep a clear path"], ["Music nook", "7 × 5 m rectangle; 4 × 3 m triangle", "Fit seating within the floor area"], ["Maker station", "8 × 4 m rectangle; 5 × 2 m triangle", "Reserve space for storage"]],
-  "unit-10-b": [["Reef model", "Open tank: 4 × 3 × 2 units", "24 cubic units; 5 faces"], ["River model", "Open tank: 6 × 2 × 2 units", "Keep 24 cubic units"], ["Research tank", "Open tank: 3 × 4 × 2 units", "Compare panel area and capacity"]],
-  "unit-9-b": [["Starter Maker Pass", "Base $4 plus $12 per lab hour", "Compare at 0, 2, 4 and 6 hours"], ["Robotics Team Pass", "Base $12 plus $8 per lab hour", "Find the crossover"], ["Open Studio Pass", "Base $8 plus $10 per lab hour", "Test below and above crossover"]],
-};
-for (const p of PROJECTS) {
-  if (specialContexts[p.id]) p.contextDetails = specialContexts[p.id];
-  if (numericContextDesigns[p.id]) p.contextDesigns = numericContextDesigns[p.id];
-}
 {
   const p = PROJECTS.find((item) => item.id === "unit-9-b");
   p.title = "Maker Pass Showdown";
   p.role = "Compare fictional school maker-lab passes.";
   p.question = "Which pass fits different hours of 3D printing and open-lab use?";
   p.product = "A maker-lab recommendation with equations, tables and a graph.";
-  p.choices = specialContexts["unit-9-b"].map((c) => c[0]);
-  p.contextDetails = specialContexts["unit-9-b"];
+  p.choices = ["Starter Maker Pass", "Robotics Team Pass", "Open Studio Pass"];
 }
-// Authored setting briefs. They read the same numbers the setting loads, so words and model always agree.
-for (const p of PROJECTS)
-  p.contextDetails = p.contextDetails.map((detail, i) => {
-    const values = model(p, { ...p.defaults, ...p.contextDesigns[i] }).values;
-    return briefFor(p, i, values) || detail;
-  });
+for (const p of PROJECTS) {
+  const { settings, changes } = MISSION_SETTINGS[p.id];
+  p.contextDesigns = p.choices.map((_, i) => settingDesign(p, i));
+  // [name, story, goal] in English and in Spanish; the English name is the value saved in student work.
+  p.contextDetails = p.choices.map((name, i) => [name, settings[i][1][0], settings[i][2][0]]);
+  p.contextDetailsEs = settings.map(([name, story, goal]) => [name, story[1], goal[1]]);
+  p.changes = changes;
+  const familyFrames = discourseByFamily[p.family] || [`For ${p.title}, ___ represents ___. The calculation ___ shows ___, so I conclude ___.`, `En ${p.title}, ___ representa ___. El cálculo ___ muestra ___, así que concluyo ___.`];
+  p.discourse = [`${familyFrames[0]} My evidence for the mission question is ___.`, `${familyFrames[1]} Mi evidencia para la pregunta de la misión es ___.`];
+  p.crosswalk = { ccss: CCSS_FOR_FAMILY[p.family], smp: ["SMP 1", "SMP 2", "SMP 3", "SMP 4", "SMP 6"] };
+  p.misconceptions = p.family === "solids" ? ["Subtract the open top once; do not subtract the bottom.", "Use cubic units for volume and square units for surface area."] : p.family === "percent" ? ["Apply tax to the discounted subtotal.", "Convert a percent to a decimal before multiplying."] : p.family === "area" ? ["Use one-half in the triangle area formula.", "Keep component regions from overlapping."] : p.family === "relationships" ? ["At zero usage, the ordered pair is (0, base fee).", "Compare both rules at the same input."] : ["Keep units attached to quantities.", "Match the representation to the calculation."];
+}
+// The app-pricing checks use a price rule, a bundle and shared gift packs, and no exponent.
+PROJECTS.find((item) => item.id === "unit-6-b").crosswalk.ccss = ["6.EE.A.2", "6.EE.A.3", "6.NS.B.4"];
 export const UNIT_NAMES = [
   "Pre-Unit · Division",
   "Math Is Discovery",

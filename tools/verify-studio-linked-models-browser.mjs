@@ -101,7 +101,9 @@ try {
         await page.locator(".focus-more-btn").click();
         await page.locator("[data-path-model]").first().click();
         const host = page
-          .locator(".tab-panel.active .act-host[data-act], .tab-panel.active .lab-item")
+          .locator(
+            ".tab-panel.active .act-host[data-act], .tab-panel.active .lab-item, .tab-panel.active .wb-model[open]",
+          )
           .first();
         await host.waitFor({ state: "attached", timeout: 5000 }).catch(async () => {
           const diagnostic = await page.evaluate(() => ({
@@ -112,6 +114,19 @@ try {
             `${lesson} direct model action did not render a widget: ${JSON.stringify(diagnostic)}`,
           );
         });
+        // A lesson with no widget question opens its own lesson model under the question.
+        if (await host.evaluate((el) => el.classList.contains("wb-model"))) {
+          await page.waitForFunction(() => {
+            const inside = document.querySelector(
+              ".tab-panel.active .wb-model[open] .wb-model-host",
+            );
+            const root = [inside, ...(inside?.querySelectorAll("*") || [])].find(
+              (el) => el?.shadowRoot,
+            );
+            return Boolean(root?.shadowRoot?.querySelector("svg, canvas, table, button"));
+          });
+          continue;
+        }
         if (kind === "lab") {
           assert.ok(await host.locator(".lab-model").count(), `${lesson} opens its lab model`);
         } else {
@@ -330,16 +345,19 @@ try {
       );
       checks++;
 
-      await openActivity(page, "6-6", mode, "tiles");
-      const algebraLink = page.locator(".act-host[data-act=tiles] .u6-alg-linked");
-      const algebraBefore = await algebraLink.innerText();
-      await page.locator(".act-host[data-act=tiles] button:not([disabled])").first().click();
-      assert.notEqual(
-        await algebraLink.innerText(),
-        algebraBefore,
-        "tile action updates linked substitution view",
-      );
-      checks++;
+      // Lesson 6-6 has a linked algebra activity in the challenge only.
+      if (mode === "challenge") {
+        await openActivity(page, "6-6", mode, "cexhunt");
+        const algebraLink = page.locator(".act-host[data-act=cexhunt] .u6-alg-linked");
+        const algebraBefore = await algebraLink.innerText();
+        await page.locator(".act-host[data-act=cexhunt] button:not([disabled])").first().click();
+        assert.notEqual(
+          await algebraLink.innerText(),
+          algebraBefore,
+          "counterexample action updates linked substitution view",
+        );
+        checks++;
+      }
 
       await openActivity(page, "7-3", mode, "absbench");
       const rationalLink = page.locator(".act-host[data-act=absbench] .u7-rat-linked");

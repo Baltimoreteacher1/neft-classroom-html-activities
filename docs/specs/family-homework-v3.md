@@ -99,3 +99,23 @@ Socratic prompts), `bridge` (`class` = "in class today", `before` = "how you may
 - Spanish: `el total` for the whole (Reveal glossary), `tú` for the student, `ustedes` for adults, `60%` with no space.
 - Unit 10 ("Math is ...") uses `kind: "mindset"`: hook, classModel, kitchenTable, vocab (mindset words), confused (self-talk
   misconceptions such as "if I am stuck I am bad at math"); `transfer`, `spiral`, `model.kind: "none"`.
+
+## Tonight's Game
+
+The main way in to a lesson's family practice, about seven minutes, for two people or one. Code: `assets/family-studio/game*.mjs`
+(`game-entry.mjs` adds the button to the hero, `game-deck.mjs` deals, `game-rounds.mjs` plays, `game-end.mjs` closes). It downloads on
+the first tap and writes no math of its own: every question, answer, mix-up and explanation is the lesson's own.
+
+- **Shape:** mystery and a guess (`v3.hook`) → two rounds → one team question (`v3.transfer`) → the mystery solved → a small celebration
+  and the kitchen-table challenge.
+- **Rounds:** Truth or Trick, Straight Face, Pop the Tricks, Change My Mind, Secret Word (`v3.vocab`) and Broken Step
+  (`v3.glitch`). The first four use the lesson's own questions (`basicPractice` and power-up), always shown whole, with every choice listed. `v3.confused` is not
+  used: its lines lean on the worked example and cannot be judged alone. Pairs rotate by lesson, so a session and the one after it do not play the same pair. A replay deals a new game.
+- **Feel** (`game-fx.mjs`): short synthesized sounds, a phone buzz, confetti, and a sealed answer the family opens at the end. Every one
+  repeats something already in words. A speaker button turns sound off (`fs_game_sound_v1`); reduced motion turns movement off. No file downloads.
+- **Where:** `playsGame(id)` in `shared/try-first.js`. Every unit has it; the Math at the table lessons keep their own front door.
+  Unit 10 notes hold no questions, so its games read the multiple-choice problems already on the page (`game-page.mjs`).
+  `?play=1` opens the game straight away; the hub's Tonight card uses it.
+- **Rules:** optional and ungraded. No clock, score, streak or locked lesson. A wrong call shows why and moves on. The adult is never
+  asked to know the math. Everything stays on the device (`fs_game_<id>`, `fs_game_tiles_v1`).
+- **Done:** finishing the game marks tonight done on the hub and counts one family math night. It does not mark any problem solved.

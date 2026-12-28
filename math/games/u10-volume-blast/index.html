@@ -1373,23 +1373,8 @@
         const t = this.problem;
         if (vbLevel !== 1 || !t || this.nextMode) return;
         if (this.phase === "answer") {
-          const layer = (t.l * t.w) / 2;
           this.hintText
-            .setText(
-              "Count by layers: one layer = " +
-                fmtHalf(t.l) +
-                " × " +
-                fmtHalf(t.w) +
-                " = " +
-                fmtHalf(layer) +
-                " cubes. There are " +
-                fmtHalf(t.h) +
-                " layers. Multiply " +
-                fmtHalf(layer) +
-                " × " +
-                fmtHalf(t.h) +
-                ".",
-            )
+            .setText("Count by layers: find the cubes in one layer (length × width). Then count the layers.")
             .setColor("#ffe08a");
           return;
         }
@@ -1769,23 +1754,14 @@
         this.hintsUsed++;
         this.choiceRects[i].setFillStyle(0x4a2a2a);
         // Keep the amount open for mathematical revision after every miss.
-        const layer = (t.l * t.w) / 2;
         const tip =
           this.answerMisses === 1
             ? CHOICE_WHY[c.why] || CHOICE_WHY.count
-            : "One layer = " +
+            : "Start with one layer: multiply " +
               fmtHalf(t.l) +
               " × " +
               fmtHalf(t.w) +
-              " = " +
-              fmtHalf(layer) +
-              " cubes. There are " +
-              fmtHalf(t.h) +
-              " layers. Multiply " +
-              fmtHalf(layer) +
-              " × " +
-              fmtHalf(t.h) +
-              ".";
+              ". Then repeat that layer once for each unit of height.";
         const label = this.answerMisses === 1 ? "Hint 1 of 2: " : "Hint 2 of 2: ";
         this.feedback
           .setColor("#ffcd4d")

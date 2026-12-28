@@ -26,6 +26,8 @@ export class Input {
     this.keys = structuredClone(keys || DEFAULT_KEYS);
     this.down = new Set();
     this.touch = 0;
+    /** Bits pressed since the last tick: a tap shorter than one frame still counts once. */
+    this.tapped = 0;
     this.enabled = true;
     /** One-shot system presses the shell reads: "pause" | "rewind" | "shift" | "switch". */
     this.system = [];
@@ -40,6 +42,7 @@ export class Input {
   release() {
     this.down.clear();
     this.touch = 0;
+    this.tapped = 0;
   }
 
   onKeyDown(e) {
@@ -51,6 +54,8 @@ export class Input {
       if (e.code === "Tab" && this.capturesTab) this.system.push("switch");
     }
     if (this.bound(e.code)) {
+      if (!e.repeat)
+        for (const a of ACTIONS) if (this.keys[a].includes(e.code)) this.tapped |= IN[a];
       this.down.add(e.code);
       e.preventDefault();
     }
@@ -74,6 +79,7 @@ export class Input {
   /** Touch controls call these with an IN bit. */
   press(bit) {
     this.touch |= bit;
+    this.tapped |= bit;
   }
 
   lift(bit) {
@@ -82,8 +88,12 @@ export class Input {
 
   /** The bitmask for this tick. */
   mask() {
-    if (!this.enabled) return 0;
-    let m = this.touch;
+    if (!this.enabled) {
+      this.tapped = 0;
+      return 0;
+    }
+    let m = this.touch | this.tapped;
+    this.tapped = 0;
     for (const a of ACTIONS) {
       const codes = this.keys[a];
       for (let i = 0; i < codes.length; i++)

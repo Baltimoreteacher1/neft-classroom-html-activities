@@ -1,5 +1,5 @@
 import { crumbsHTML, setComponentsI18n } from "../components.js";
-import { BASE, esc, html, icon, raw, safeJson, storage } from "../util.js";
+import { BASE, ensureStylesheet, esc, html, icon, raw, safeJson, storage } from "../util.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import { VOCABULARY_ITEMS } from "../content/vocabulary-items.js";
 import { clearWeeklyGoal, GOAL_CHOICES, recordWeeklyCorrect, setWeeklyGoal, weeklyProgress } from "../word-goal.js";
@@ -54,6 +54,7 @@ function reviewTrack(record, today) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("vocabulary.css");
   I = i18nFor(ctx);
   setComponentsI18n(I);
   const band = bandKey(ctx.band);

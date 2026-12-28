@@ -144,11 +144,14 @@ const DISTRACTORS = {
     const minus = m[3] === "−";
     const [x, k] = minus ? [a - c, b - d] : [a + c, b + d];
     const same = (u, v) => u.replace("−", "-") === v.replace("−", "-");
-    const show = (cx, kk) => `${cx === 1 ? "" : String(cx).replace("-", "−")}x ${kk < 0 ? "−" : "+"} ${Math.abs(kk)}`;
+    // A coefficient of 1 or −1 is written x or −x, so a distractor cannot pose as a second spelling of the key.
+    const xTerm = (cx) => `${cx === 1 ? "" : cx === -1 ? "−" : String(cx).replace("-", "−")}x`;
+    const show = (cx, kk) => `${xTerm(cx)} ${kk < 0 ? "−" : "+"} ${Math.abs(kk)}`;
     return [
       { text: show(a + c + (minus ? 0 : 1), k), why: "one coefficient is off by one" },
       { text: show(x, minus ? b + d : Math.abs(k) + 1), why: "combined the plain numbers with the wrong sign" },
-      { text: `${String(x + k).replace("-", "−")}x`, why: "added the plain number into the x-terms" },
+      // When the plain numbers cancel (k = 0), folding them into x gives the key itself, so it is not offered.
+      ...(k === 0 ? [] : [{ text: xTerm(x + k), why: "added the plain number into the x-terms" }]),
       { text: show(minus ? a + c : a - c, k), why: "used the wrong sign when combining the x-terms" },
     ].filter((o) => o.text !== show(x, k) && !same(o.text, item.displayAnswer));
   },

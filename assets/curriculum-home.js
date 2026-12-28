@@ -247,7 +247,7 @@
     node.lang = "es";
     return node;
   }
-  function nowCard(kind, kindEs, day, lessons) {
+  function nowCard(kind, kindEs, day, lessons, lead) {
     const card = el("article", `hub-now__card hub-now__card--${kind.toLowerCase()}`);
     const when = el("p", "hub-now__when");
     when.append(
@@ -265,7 +265,10 @@
       const title = unitTitle(info.unit);
       card.appendChild(el("p", "hub-now__unit", `Unit ${info.unit}${title ? ` · ${title}` : ""}`));
     }
-    if (info.base) card.appendChild(lessonActions(info.base));
+    if (info.base) {
+      const path = lead ? lessonPath(info.base, lessons[info.base]?.[2], day[4]) : [];
+      card.appendChild(lessonActions(info.base, path));
+    }
     if (info.base) {
       const guide = el("a", "hub-now__guide hub-for-family", "Family guide ");
       guide.href = `/lessons/${info.base}/homework.html?view=understand`;
@@ -277,12 +280,13 @@
   // Three one-tap steps for a lesson day, in the order a student needs them:
   // warm up on the prerequisite skills, do the practice sheet, get help.
   // Every lesson in the pacing plan has all three pages (checked in the tests).
-  function lessonActions(base) {
+  function lessonActions(base, path) {
     const row = el("p", "hub-now__actions");
     [
       ["Get ready", "Prepárate", `/lessons/${base}/readiness/`],
       ["Practice", "Practica", `/lessons/${base}/worksheet.html`],
       ["Get help", "Ayuda", `/lessons/${base}/student-help/`],
+      ...path,
     ].forEach(([label, labelEs, href]) => {
       const link = el("a", "hub-now__action", label);
       link.href = href;
@@ -290,6 +294,18 @@
       row.appendChild(link);
     });
     return row;
+  }
+
+  // Homework, game and lab for the first lesson card. `links` is written by the
+  // sync tool: a lesson with no game gets no Play button. Day 2 opens the Part 2
+  // homework page when the lesson has one.
+  function lessonPath(base, links, part) {
+    if (!links) return [];
+    const page = part === 2 && links.homework2 ? `${base}-part2` : base;
+    const path = [["Homework", "Tarea", `/lessons/${page}/homework.html`]];
+    if (links.game) path.push([`Play: ${links.game[1]}`, "Jugar", links.game[0]]);
+    if (links.lab) path.push(["Lab", "Laboratorio", links.lab]);
+    return path;
   }
 
   // Practice days in a row, read from the Fluency Lab's own saved days so the
@@ -342,7 +358,7 @@
   function latestUnfinished() {
     let best = null;
     try {
-      const plan = /** @type {any} */ (window).__NT_PACING_DAYS;
+      const plan = /** @type {any} */ (window).__NT_PACING_CALENDAR;
       const lessonTitles = plan?.lessons || {};
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
@@ -466,7 +482,7 @@
   function renderNowNext() {
     const host = document.querySelector("[data-hub-now]");
     // assets/pacing-days.generated.js (tools/sync-curriculum-shell.mjs)
-    const plan = /** @type {any} */ (window).__NT_PACING_DAYS;
+    const plan = /** @type {any} */ (window).__NT_PACING_CALENDAR;
     if (!host || !plan) return;
     const days = Array.isArray(plan?.days) ? plan.days : [];
     const lessons = plan?.lessons || {};
@@ -474,9 +490,11 @@
     const now = days.find((day) => day[0] === today);
     const next = days.find((day) => day[0] > today);
     host.replaceChildren();
-    if (now) host.appendChild(nowCard("Today", "Hoy", now, lessons));
+    // Only the first card with a lesson carries the whole path.
+    const lead = [now, next].find((day) => day?.[3]);
+    if (now) host.appendChild(nowCard("Today", "Hoy", now, lessons, now === lead));
     else host.appendChild(restCard());
-    if (next) host.appendChild(nowCard("Next", "Siguiente", next, lessons));
+    if (next) host.appendChild(nowCard("Next", "Siguiente", next, lessons, next === lead));
     // The family "Lesson guide" card points at this week's lesson.
     const lessonDay = days.find((day) => day[0] >= today && day[3]);
     const guide = document.querySelector("[data-hub-family-guide]");
@@ -513,7 +531,7 @@
   }
   function renderWeekStrip() {
     const section = document.getElementById("hub-now");
-    const plan = /** @type {any} */ (window).__NT_PACING_DAYS;
+    const plan = /** @type {any} */ (window).__NT_PACING_CALENDAR;
     if (!section || !Array.isArray(plan?.days)) return;
     const lessons = plan.lessons || {};
     const today = isoDate(new Date());
@@ -574,7 +592,7 @@
   }
   function renderTeachToday() {
     const host = document.querySelector("[data-hub-teach]");
-    const plan = /** @type {any} */ (window).__NT_PACING_DAYS;
+    const plan = /** @type {any} */ (window).__NT_PACING_CALENDAR;
     if (!host || !Array.isArray(plan?.days)) return;
     const lessons = plan.lessons || {};
     const today = isoDate(new Date());
@@ -636,7 +654,7 @@
   }
   function setupLessonFinder() {
     const box = document.querySelector("[data-hub-find]");
-    const plan = /** @type {any} */ (window).__NT_PACING_DAYS;
+    const plan = /** @type {any} */ (window).__NT_PACING_CALENDAR;
     const lessons = plan?.lessons;
     if (!box || !lessons) return;
     const input = box.querySelector("input");

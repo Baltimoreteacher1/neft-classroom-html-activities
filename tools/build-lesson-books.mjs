@@ -62,7 +62,6 @@ function themeCss(w) {
 body{background:${t.background}}
 .balloon .who{color:${t.who}}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:${t.accentText}}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 `;
 }

@@ -3,6 +3,7 @@
 import { bandLabel, bandLabelEs, isEarlyBand } from "../bands.js";
 import { BASE, html, icon } from "../util.js";
 import { SUP } from "./engine.js";
+import { guideHTML, missionMapHTML } from "./mission-guide.js";
 import { mascot, scene } from "./art.js";
 import { ACHIEVEMENTS, GAME, SKILLS } from "./registry.js";
 import { summarizeRounds } from "./state.js";
@@ -74,7 +75,7 @@ export function enterpriseHudHTML({ g, I, band, session, progress, fsmState, pau
       ${fsmState === FSM_STATES.REPLAY_WEAK_SPOTS ? html`<span class="gs-hud-pill is-replay">${icon("replay")}<strong>${I.T("Weak-Spot Focus", "Enfoque en puntos débiles")} (${weakCount})</strong></span>` : ""}
     </div>
     <div class="gs-hud-controls" role="group" aria-label="${I.S("Game controls", "Controles del juego")}">
-      <button type="button" class="gs-hud-btn" data-g-mute aria-pressed="${String(muted)}" aria-label="${muted ? I.S("Unmute game audio", "Activar sonidos del juego") : I.S("Mute game audio", "Silenciar sonidos del juego")}">
+      <button type="button" class="gs-hud-btn" data-g-mute aria-pressed="${String(muted)}" aria-label="${muted ? I.S("Muted: unmute game audio", "Silenciado: activar sonidos del juego") : I.S("Sound: mute game audio", "Sonido: silenciar sonidos del juego")}">
         ${icon(muted ? "mute" : "volume")}<span>${muted ? I.T("Muted", "Silenciado") : I.T("Sound", "Sonido")}</span>
       </button>
       <button type="button" class="gs-hud-btn" data-g-zen aria-pressed="${String(prog.zenMode)}" title="${I.S("Zen Mode: calm, untimed focus", "Modo Zen: enfoque tranquilo sin presión")}">
@@ -104,12 +105,12 @@ export function frameHTML({ g, I, band, session, content, stage, progress, fsmSt
     </header>
     ${enterpriseHudHTML({ g, I, band, session, progress, fsmState: canonicalState, paused })}
     ${hudHTML({ I, g, band, session, canSpeak: canSpeak(), canRecord: canRecord() })}
-    <div class="gs-journey-track" role="progressbar" aria-label="${I.S("Game challenges complete", "Retos del juego completados")}" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${progress.done}">
-      <span style="width:${progress.total ? (progress.done / progress.total) * 100 : 0}%"></span>
-    </div>
+    ${missionMapHTML(I, progress, g)}
     <section class="gs-brief" aria-label="${I.S("Language goal", "Meta de lenguaje")}">
+      <div class="mission-portrait" aria-hidden="true">${scene(g.art, band)}</div>
       <p class="gs-goal"><strong>${I.T("Language goal:", "Meta de lenguaje:")}</strong> ${pair(I, ob)}</p>
       ${rulesHTML(content, band, I)}
+      ${!paused ? guideHTML(I, { skill: g.skill, game: g.id, open: session.strategyAt === progress.done, choice: session.strategyChoice?.at === progress.done ? session.strategyChoice.index : null }) : ""}
     </section>
     ${
       paused
@@ -193,11 +194,11 @@ export function doneHTML({ g, I, band, session, awards, next, suggestion, pathNe
   const row = (a, b) => html`<div class="gs-stat"><dt>${a}</dt><dd>${b}</dd></div>`;
   const nextBtn = pathNext
     ? html`<a class="btn btn-primary btn-big" href="${BASE}/games/${pathNext}?grades=${band}${next.pathQuery}">${icon("arrow-right")}${I.T("Next game in this path: ", "Siguiente juego del recorrido: ")}${pair(I, GAME[pathNext].title)}</a>`
-    : suggestion?.kind === "up"
-      ? html`<button type="button" class="btn btn-primary btn-big" data-g-again="${suggestion.to}">${icon("sparkle")}${I.T("Play again in ", "Jugar otra vez en modo ")}${pair(I, supName(g, suggestion.to))}</button>`
+    : next.pathQuery
+      ? html`<a class="btn btn-primary btn-big" href="${BASE}/games?grades=${band}">${icon("check")}${I.T("Finish path and return to games", "Terminar recorrido y volver a los juegos")}</a>`
       : recommended
         ? html`<a class="btn btn-primary btn-big" href="${BASE}/games/${recommended}?grades=${band}">${icon("arrow-right")}${I.T("Try next: ", "Prueba después: ")}${pair(I, GAME[recommended].title)}</a>`
-        : html`<button type="button" class="btn btn-primary btn-big" data-g-again="${session.support}">${icon("replay")}${I.T("Play again", "Jugar otra vez")}</button>`;
+        : html`<a class="btn btn-primary btn-big" href="${BASE}/games?grades=${band}">${I.T("Choose another game", "Elegir otro juego")}</a>`;
   return html`<div class="gs gs-${g.id} gs-band-${band}" data-game="${g.id}" data-phase="done" data-fsm-state="${FSM_STATES.ROUND_SUMMARY}">
     <section class="gs-done">
       <div class="gs-done-art">${scene(g.art, band)}<div class="gs-start-guide">${mascot(band === "6-8" ? "juno" : "pip", band, "cheer", 104)}</div></div>
@@ -213,11 +214,21 @@ export function doneHTML({ g, I, band, session, awards, next, suggestion, pathNe
           ${row(I.T("Total Practice XP", "XP de práctica total"), `${prog.totalXp} XP`)}
         </dl>
         <p class="gs-goal"><strong>${I.T("You practiced:", "Practicaste:")}</strong> ${pair(I, g.obj[band])}</p>
+        ${session.rounds.some((r) => r.final !== false) ? html`<details class="gs-route-review">
+          <summary>${I.T("Review your practice steps", "Revisar tus pasos de práctica")}</summary>
+          <p>${I.T("Use this recap to choose what to practice next.", "Usa este resumen para elegir qué practicar después.")}</p>
+          <ol>${session.rounds.filter((r) => r.final !== false).map((r, i) => html`<li>
+            <span>${I.T(`Step ${i + 1}`, `Paso ${i + 1}`)}</span>
+            <strong>${r.ok === false ? I.T("Reviewed the model", "Revisaste el modelo") : r.revised ? I.T("Revised your answer", "Revisaste tu respuesta") : r.hints ? I.T("Used a hint", "Usaste una pista") : I.T("Completed", "Completado")}</strong>
+          </li>`)}</ol>
+          <p>${session.rounds.some((r) => r.ok === false || r.revised) ? I.T("For another try, read the prompt again and name the clue that supports your choice.", "Para otro intento, lee la pregunta otra vez y nombra la pista que apoya tu elección.") : I.T("Try explaining one of your choices aloud using “because.”", "Prueba explicar una de tus elecciones en voz alta usando «porque».")}</p>
+        </details>` : ""}
         ${awards.length ? html`<div class="gs-awards"><h2>${I.T("New achievements", "Nuevos logros")}</h2><ul>${awards.map((id) => { const a = ACHIEVEMENTS.find((x) => x.id === id); return html`<li>${icon(a.icon)}<span><strong>${pair(I, a.name)}</strong> ${pair(I, a.means)}</span></li>`; })}</ul></div>` : ""}
         ${session.transfer.saved ? html`<p class="fine">${icon("check")}${I.T("Your own writing was saved with this game.", "Tu escritura se guardó con este juego.")}</p>` : session.phase === "done" ? html`<p class="fine">${I.T("You can do the on-your-own task later from the Passport.", "Puedes hacer la tarea por tu cuenta después desde el Pasaporte.")}</p>` : ""}
         ${suggestion?.kind === "up" ? html`<p class="gs-suggest">${I.T("You did this with little help. When you are ready for more independence, try ", "Lo hiciste con poca ayuda. Cuando quieras más independencia, prueba el modo ")}<strong>${pair(I, supName(g, suggestion.to))}</strong>.</p>` : suggestion?.kind === "down" ? html`<p class="gs-suggest">${I.T("This was a stretch. More support is fine: try ", "Este fue un reto. Más apoyo está bien: prueba el modo ")}<strong>${pair(I, supName(g, suggestion.to))}</strong>.</p>` : ""}
         ${weakSpots.length ? html`<div class="gs-weak-callout panel"><p><strong>${icon("sparkle")}${I.T(`You have ${weakSpots.length} item${weakSpots.length === 1 ? "" : "s"} in your Weak-Spot queue.`, `Tienes ${weakSpots.length} elemento${weakSpots.length === 1 ? "" : "s"} en tu cola de puntos débiles.`)}</strong> ${I.T("Replay just the tricky ones to lock in your revision.", "Repite solo los más difíciles para afianzar tu revisión.")}</p><button type="button" class="btn btn-primary" data-g-weak-replay>${icon("replay")}${I.T("Launch Weak-Spot Replay", "Iniciar repaso de puntos débiles")}</button></div>` : ""}
         <div class="gs-actions">${nextBtn}
+          ${suggestion?.kind === "up" ? html`<button type="button" class="btn" data-g-again="${suggestion.to}">${icon("sparkle")}${I.T("Try more independence", "Probar con más independencia")}</button>` : ""}
           <button type="button" class="btn" data-g-again="${session.support}">${icon("replay")}${I.T("Replay with new rounds", "Repetir con rondas nuevas")}</button>
           <a class="btn" href="${BASE}/games?grades=${band}">${I.T("All games", "Todos los juegos")}</a>
           <a class="btn" href="${BASE}/passport?grades=${band}">${icon("passport")}${I.T("My Passport", "Mi Pasaporte")}</a>

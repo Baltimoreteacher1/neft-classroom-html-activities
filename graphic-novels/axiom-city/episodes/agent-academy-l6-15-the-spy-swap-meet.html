@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent Academy Lesson 6-15 — The Spy Swap Meet | Interactive Graphic Novel | Simplify Algebraic Expressions</title>
-<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-15 (Agent Academy): how to simplify algebraic expressions by spotting like terms and combining their coefficients. Free-read, gates coach but never block. EduWonderLab.">
+<meta name="description" content="Interactive Grade 6 math graphic novel for lesson 6-15 (Agent Academy): How to spot like terms in an algebraic expression. How to combine them to make the expression simpler. Free-read, gates coach but never block. EduWonderLab.">
 <style>
 /* ================= AXIOM CITY ENGINE CSS v1.0 — DO NOT FORK ================= */
 :root{
@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -252,7 +253,6 @@ body.reduced #turnSheet{display:none!important}
 body{background:radial-gradient(120% 120% at 50% 0%,#1d3557 0%,#0f1b2d 55%,#080f1a 100%)}
 .balloon .who{color:#9A6B00}
 .gatebox header,.gatebox header .gicon,#coverTitle .vol{color:#14213D}
-.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 </style>
 <!-- gn-art:begin (comic panel art — tools/inject-gn-art.mjs) -->
 <link rel="stylesheet" href="/graphic-novels/_shared/gn-comic.css">
@@ -381,22 +381,22 @@ const BADGES = [
   {
     "id": "g1",
     "icon": "#sig-pow",
-    "label": "Sorter — Spot Like Terms"
+    "label": "Sorter: Spot Like Terms"
   },
   {
     "id": "g2",
     "icon": "#sig-tile",
-    "label": "Combiner — Add the Coefficients"
+    "label": "Combiner: Add the Coefficients"
   },
   {
     "id": "g3",
     "icon": "#sig-graph",
-    "label": "Claim Fixer — Unlike Terms Stay Apart"
+    "label": "Price Tester: Unlike Terms Stay Apart"
   },
   {
     "id": "boss",
     "icon": "#sig-table",
-    "label": "Master Trader — Boss Gate"
+    "label": "Boss Gate: The Last Three Bills"
   }
 ];
 
@@ -405,16 +405,16 @@ const GATE_SPECS = [
     "id": "g1",
     "title": "Gate 1 · Sort the Parts",
     "icon": "#sig-pow",
-    "prompt": "Ivy is sorting the parts. \u003cb>g\u003c/b> stands for gears and \u003cb>s\u003c/b> stands for springs.",
+    "prompt": "\u003cb>g\u003c/b> is the price of one gear. \u003cb>s\u003c/b> is the price of one spring. Sort the terms.",
     "hints": [
-      "Conceptual: like terms have exactly the same variable. The number in front, the coefficient, can be different.",
-      "Procedural: cover the coefficient with your finger. If the letters left over match, the terms are like terms. A lone g means 1g."
+      "Think: Like terms have exactly the same letter. Do the numbers in front have to match?",
+      "Try: Cover the number in front with your finger. Look at the letter. Does it match? A letter alone, like g, means 1g."
     ],
     "worked": {
       "steps": [
         "Practice: 4b + 2c + b.",
-        "4b and b both have the variable b, so they are like terms. b means 1b.",
-        "2c has a different variable. It has no like term here."
+        "4b and b both have the letter b. So they are like terms. b means 1b.",
+        "2c has a different letter. It has no like term here."
       ],
       "q": "Which term is like 6m: 6n, 2m, or 6?",
       "a": "2m"
@@ -422,34 +422,34 @@ const GATE_SPECS = [
     "items": [
       {
         "type": "multi",
-        "q": "Which of these are the same kind of part as \u003cb>5g\u003c/b>? Pick all that apply.",
+        "q": "Which of these are like terms with \u003cb>5g\u003c/b>? Pick all that apply.",
         "options": [
           {
             "t": "2g",
             "ok": true,
-            "fb": "Yes: same variable, g."
+            "fb": "Yes: it has the same letter, g."
           },
           {
             "t": "5s",
-            "fb": "Same coefficient, but a different variable. Springs are not gears."
+            "fb": "The number is the same, but the letter is not. s is for springs."
           },
           {
             "t": "g",
             "ok": true,
-            "fb": "Yes: g is 1g. Same variable."
+            "fb": "Yes: g means 1g. It has the same letter."
           },
           {
             "t": "5",
-            "fb": "5 has no variable. It is a constant, not a gear term."
+            "fb": "5 has no letter. It is a constant."
           },
           {
             "t": "9g",
             "ok": true,
-            "fb": "Yes: same variable, g."
+            "fb": "Yes: it has the same letter, g."
           }
         ],
-        "fbMiss": "You missed a gear term. Any term with just g is a like term, even g by itself.",
-        "fbExtra": "One pick is not a gear term. Check the variable: it must be g."
+        "fbMiss": "You missed a term. Look for every term with the letter g. A letter can be alone.",
+        "fbExtra": "One of your picks is not a like term. Its letter must be g."
       },
       {
         "type": "choice",
@@ -457,11 +457,11 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "3g + 4g",
-            "fb": "3g and 4g are both gears. They combine to 7g."
+            "fb": "3g and 4g have the same letter. So you can combine them."
           },
           {
             "t": "2s + 7 + s",
-            "fb": "2s and s are like terms. They combine to 3s."
+            "fb": "2s and s have the same letter. So you can combine them."
           },
           {
             "t": "3g + 4s",
@@ -469,26 +469,26 @@ const GATE_SPECS = [
           },
           {
             "t": "6 + g + 1",
-            "fb": "6 and 1 are both constants, so they are like terms. They combine to 7."
+            "fb": "6 and 1 are both constants. So you can combine them."
           }
         ]
       }
     ],
-    "pass": "Gears in one bin, springs in the other. 3g + 4s has nothing to combine — that's the problem with Vale's deal."
+    "pass": "Gears here, springs there. 3g + 4s has no like terms, so it can't be 7gs. Teo says no to the gear-springs. Phew!"
   },
   {
     "id": "g2",
-    "title": "Gate 2 · Count the Gears",
+    "title": "Gate 2 · Ozzie's Bill",
     "icon": "#sig-tile",
-    "prompt": "Ozzie's trade list says \u003cb>4g + 3 + 2g\u003c/b>. Simplify it.",
+    "prompt": "Ozzie's bill says \u003cb>4g + 3 + 2g\u003c/b>. \u003cb>Simplify\u003c/b> it. That means combine the like terms to make it shorter.",
     "hints": [
-      "Conceptual: combining like terms is counting the same kind of thing. 4 gears and 2 more gears is 6 gears.",
-      "Procedural: add or subtract the coefficients of like terms and keep the variable the same. Constants combine only with constants."
+      "Think: Combining like terms is like counting the same kind of thing. Which terms are for gears?",
+      "Try: Add or subtract the numbers in front of the same letter. Keep the letter. Leave the constant by itself."
     ],
     "worked": {
       "steps": [
         "Practice: 5b + 2 + 3b.",
-        "5b and 3b are like terms: 5 + 3 = 8, so 8b. The 2 has no variable.",
+        "5b and 3b are like terms. 5 + 3 = 8, so we get 8b. The 2 has no letter.",
         "So 5b + 2 + 3b = 8b + 2."
       ],
       "q": "Simplify 6c − 2c.",
@@ -501,7 +501,7 @@ const GATE_SPECS = [
         "options": [
           {
             "t": "9g",
-            "fb": "The 3 has no g, so it cannot join the gears. Only 4g and 2g combine."
+            "fb": "You added the 3 to the gears. But the 3 has no letter. Combine only 4g and 2g."
           },
           {
             "t": "6g + 3",
@@ -509,131 +509,131 @@ const GATE_SPECS = [
           },
           {
             "t": "8g + 3",
-            "fb": "You multiplied 4 × 2. Combining like terms ADDS the coefficients: 4 + 2 = 6."
+            "fb": "You multiplied 4 × 2. To combine like terms, add the coefficients."
           },
           {
             "t": "6g",
-            "fb": "The 3 does not disappear. It stays as its own term."
+            "fb": "Where did the 3 go? It is not a gear term, but it is still on the bill."
           }
         ]
       },
       {
         "type": "number",
-        "label": "7s − 3s + s = ? s. The coefficient is",
+        "label": "Here is the spring bill: 7s − 3s + s = ? s. The coefficient is",
         "aria": "coefficient of s after simplifying 7s minus 3s plus s",
         "answer": "5",
         "calc": "7 - 3 + 1",
         "fb": [
           {
             "eq": "4",
-            "msg": "That's 7 − 3. The last s counts too: s means 1s."
+            "msg": "That's 7 − 3. You did not count the last s. A letter alone means 1s."
           },
           {
             "eq": "11",
-            "msg": "That's 7 + 3 + 1. The 3s is subtracted, not added."
+            "msg": "You added the 3. Look at the sign in front of 3s. It is a minus sign."
           },
           {
             "eq": "3",
-            "msg": "That's 7 − 3 − 1. The last s is added: + s."
+            "msg": "You took away the last s. Look at the sign in front of it. It is a plus sign."
           }
         ],
-        "fbDefault": "Work left to right with the coefficients: 7 − 3 + 1."
+        "fbDefault": "Go from left to right with the coefficients. s means 1s. So find 7 − 3 + 1."
       }
     ],
-    "pass": "6g + 3 and 5s. Ozzie counts his gears twice. Same answer both times."
+    "pass": "6g + 3 and 5s. Ozzie pays the right price! But Vale is still telling everyone about her gear-springs."
   },
   {
     "id": "g3",
-    "title": "Gate 3 · Fix the Claim",
+    "title": "Gate 3 · Test Vale's Price",
     "icon": "#sig-graph",
-    "prompt": "Vale claims \u003cb>3g + 4s = 7gs\u003c/b>. Fix the claim, then test it with numbers.",
+    "prompt": "Vale says \u003cb>3g + 4s = 7gs\u003c/b>. Is that true? Look at the terms. Then test it with numbers.",
     "hints": [
-      "Conceptual: 3g and 4s have different variables, so they are unlike terms. They cannot be combined into one term.",
-      "Procedural: put numbers in for g and s. Find the value of each expression. If the values differ, the expressions are not equal."
+      "Think: Look at the letters in 3g and 4s. What do you know about terms with different letters?",
+      "Try: Put a number in for g and a number in for s. Find each part. Then add the parts."
     ],
     "worked": {
       "steps": [
-        "Practice: someone says 2a + 3b = 5ab. Test a = 1 and b = 4.",
-        "2a + 3b = 2 × 1 + 3 × 4 = 2 + 12 = 14. And 5ab = 5 × 1 × 4 = 20.",
-        "14 is not 20, so the claim is false. 2a + 3b is already simplified."
+        "Practice: Is 2a + 3b = 5ab? Test a = 1 and b = 4.",
+        "First, 2 × 1 + 3 × 4 = 2 + 12 = 14. But 5ab means 5 × 1 × 4 = 20.",
+        "14 is not 20. So it is false. 2a + 3b is as simple as it can be."
       ],
-      "q": "Test 5m + 2n and 7mn with m = 2 and n = 3.",
-      "a": "16 and 42, so they are not equal"
+      "q": "Is 5m + 2n = 7mn? Test m = 2 and n = 3.",
+      "a": "No. 16 is not 42."
     },
     "items": [
       {
         "type": "choice",
-        "q": "What is \u003cb>3g + 4s\u003c/b> simplified?",
+        "q": "What is the simplest way to write \u003cb>3g + 4s\u003c/b>?",
         "options": [
           {
             "t": "7gs",
-            "fb": "That's Vale's claim. g and s are different variables, so 3g and 4s are unlike terms."
+            "fb": "That's what Vale says. But g and s are different letters. You can't combine them."
           },
           {
             "t": "7g",
-            "fb": "That turns the 4 springs into gears. A spring is not a gear."
+            "fb": "That charges the gear price for the springs. Springs have their own price."
           },
           {
             "t": "12gs",
-            "fb": "That multiplies the terms. Plus means add, and unlike terms cannot be added into one."
+            "fb": "You multiplied 3 × 4. The plus sign means add. And the letters are different."
           },
           {
-            "t": "3g + 4s. It is already simplified.",
+            "t": "3g + 4s. It is already as simple as it can be.",
             "ok": true
           }
         ]
       },
       {
         "type": "number",
-        "label": "Let g = 2 and s = 5. The value of 3g + 4s is",
+        "label": "Use test prices: g = 2 and s = 5. The value of 3g + 4s is",
         "aria": "value of 3g plus 4s when g is 2 and s is 5",
         "answer": "26",
         "calc": "3 * 2 + 4 * 5",
         "fb": [
           {
             "eq": "70",
-            "msg": "70 is 7gs = 7 × 2 × 5. That's Vale's expression. 3g + 4s = 6 + 20."
+            "msg": "That's Vale's 7gs: 7 × 2 × 5. Find 3 × 2 and 4 × 5. Then add."
           },
           {
             "eq": "35",
-            "msg": "35 is 7 × 5. You combined unlike terms first. Find 3 × 2 and 4 × 5 separately."
+            "msg": "That's 7 × 5. You used the spring price for the gears too. Find 3 × 2 and 4 × 5."
           },
           {
             "eq": "14",
-            "msg": "14 is 7 × 2. Find 3 × 2 and 4 × 5, then add."
+            "msg": "That's 7 × 2. You used the gear price for the springs too. Find 3 × 2 and 4 × 5."
           }
         ],
-        "fbDefault": "Find 3 × 2 and 4 × 5, then add them."
+        "fbDefault": "3 gears cost 3 × 2. 4 springs cost 4 × 5. Now add them."
       }
     ],
-    "pass": "3g + 4s = 26 but 7gs = 70. Vale's claim is busted. Teo un-buys his seven gear-springs."
+    "pass": "26 tickets, not 70! Everyone in line heard that. Vale puts her gear-spring sign away. Then she smiles. Uh-oh."
   },
   {
     "id": "boss",
-    "title": "Boss Gate · The Final Trade",
+    "title": "Boss Gate · The Last Three Bills",
     "icon": "#sig-table",
-    "prompt": "Vale's last three deals. Simplify each one before anyone signs.",
+    "prompt": "Make each bill as simple as you can. Bills 1 and 2 are for other kids. Bill 3 is for Chip's parts.",
     "hints": [
-      "Conceptual: combine only like terms. A lone variable has coefficient 1, and parentheses get distributed first.",
-      "Procedural: distribute if there are parentheses. Then group like terms and add or subtract their coefficients."
+      "Think: Which terms have the same letter? What number is in front of a letter that is alone?",
+      "Try: If you see parentheses, multiply every term inside first. Then add or subtract the coefficients of like terms."
     ],
     "worked": {
       "steps": [
-        "Practice deal: 9w + 4 − 2w + 6.",
-        "Like terms with w: 9w − 2w = 7w. Constants: 4 + 6 = 10.",
+        "Practice bill: 9w + 4 − 2w + 6.",
+        "The terms with w: 9w − 2w = 7w. The constants: 4 + 6 = 10.",
         "So 9w + 4 − 2w + 6 = 7w + 10."
       ],
-      "q": "Simplify 8p + 3q − 2p.",
+      "q": "Make this simpler: 8p + 3q − 2p.",
       "a": "6p + 3q"
     },
     "items": [
       {
         "type": "choice",
-        "q": "Deal 1 · Simplify \u003cb>2g + 5s + 4g + s\u003c/b>.",
+        "q": "Bill 1 · What is the simplest form of \u003cb>2g + 5s + 4g + s\u003c/b>?",
         "options": [
           {
             "t": "6g + 5s",
-            "fb": "The lone s counts: s means 1s, so 5s + s = 6s."
+            "fb": "The gears are right. But you did not count the last s. A letter alone means 1s."
           },
           {
             "t": "6g + 6s",
@@ -641,29 +641,29 @@ const GATE_SPECS = [
           },
           {
             "t": "12gs",
-            "fb": "That mashes gears and springs into one term. Combine gears with gears and springs with springs."
+            "fb": "You put gears and springs together. Combine only terms with the same letter."
           },
           {
             "t": "8g + 5s",
-            "fb": "You multiplied 2 × 4. Add the coefficients: 2 + 4 = 6. And 5s + s = 6s."
+            "fb": "You multiplied 2 × 4. Add the coefficients instead. And count the last s."
           }
         ]
       },
       {
         "type": "choice",
-        "q": "Deal 2 · Simplify \u003cb>3(g + 2) + g\u003c/b>.",
+        "q": "Bill 2 · What is the simplest form of \u003cb>3(g + 2) + g\u003c/b>?",
         "options": [
           {
             "t": "4g + 2",
-            "fb": "You distributed to the first term only. 3 × 2 = 6."
+            "fb": "You multiplied only the g. The 3 must multiply the 2 as well."
           },
           {
             "t": "10g",
-            "fb": "The 6 has no g, so it cannot join the gears."
+            "fb": "You added the constant to the gears. But a constant has no letter."
           },
           {
             "t": "3g + 6 + g",
-            "fb": "That is equal, but not simplified. 3g and g are like terms: 3g + g = 4g."
+            "fb": "That is equal, but you can make it simpler. 3g and g are like terms."
           },
           {
             "t": "4g + 6",
@@ -673,28 +673,28 @@ const GATE_SPECS = [
       },
       {
         "type": "number",
-        "label": "Deal 3 · Simplify 6g + 2s − g, then find its value when g = 5 and s = 2:",
+        "label": "Bill 3 · Chip's parts cost 6g + 2s − g. We give one gear back, so we subtract g. The real prices are g = 5 and s = 2. How many tickets?",
         "aria": "value of 6g plus 2s minus g when g is 5 and s is 2",
         "answer": "29",
         "calc": "6 * 5 + 2 * 2 - 5",
         "fb": [
           {
             "eq": "34",
-            "msg": "You left out the − g. 6g − g = 5g, so it is 5 × 5 + 2 × 2."
+            "msg": "That's Vale's price! You did not subtract the gear we gave back."
           },
           {
             "eq": "33",
-            "msg": "− g takes away one whole g, which is 5 here, not 1."
+            "msg": "You subtracted 1. But − g means subtract the price of one gear. One gear costs 5 tickets."
           },
           {
             "eq": "80",
-            "msg": "That treats it as 8gs. Simplify to 5g + 2s first, then put in the numbers."
+            "msg": "You put gears and springs together as 8gs. Combine only the g terms first."
           }
         ],
-        "fbDefault": "Simplify first: 6g − g = 5g. Then find 5 × 5 + 2 × 2."
+        "fbDefault": "Combine 6g − g first. Next, put in g = 5 and s = 2. Then add."
       }
     ],
-    "pass": "6g + 6s, 4g + 6, and a value of 29. Every deal is fair. Vale packs up her gear-springs and leaves."
+    "pass": "6g + 6s, 4g + 6 and 29 tickets. We have 30! Vale forgot to subtract the gear we gave back. Ozzie fixes the machine."
   }
 ];
 
@@ -810,7 +810,7 @@ const GATES = {};
 for (const s of GATE_SPECS) GATES[s.id] = { title: s.title, icon: s.icon, prompt: s.prompt, hints: s.hints, worked: s.worked, render(body, api) { gnRun(s, body, api); } };
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/agent-academy-l6-15 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/agent-academy-l6-15-the-spy-swap-meet.webp?v=96a4f9c34b","w":2610,"h":1252,"f":{"cover":[0,0,544,762,"Farah, Teo and Ivy stand at a busy academy swap meet full of tables of gears and springs, with Teo holding a big gear in each hand and Chip the gecko perched on a spring.",[]],"p1-market":[0,762,870,490,"The four cadets walk into a busy academy swap meet with tables full of bins of gears and springs, Chip the gecko riding on Ozzie's shoulder.",[]],"p1-vale":[1034,0,490,653,"Rival cadet Vale spreads her arms like a salesperson behind a trading table with a bin of gears and a bin of springs, smirking.",[]],"p1-teo":[544,0,490,653,"Teo grins with excitement, holding a big metal gear in one hand and a coiled spring in the other.",[]],"p2-bins":[870,762,870,490,"Ivy sorts metal gears into one bin and coiled springs into another while Chip the gecko sits between the bins, next to a blank sign on an easel.",[]],"p3-ozzie":[1524,0,490,653,"Ozzie stands alone against a steel wall holding a small bin of metal gears and looking puzzled.",[]],"p4-farah":[2014,0,490,653,"Farah crosses her arms beside a trading table and raises one eyebrow, looking skeptical.",[]],"p6-win":[1740,762,870,490,"The four cadets cheer at the swap meet holding bags of gadget parts while Chip the gecko sits on a stack of neatly sorted bins.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/agent-academy-l6-15-the-spy-swap-meet.webp?v=96a4f9c34b","w":2610,"h":1252,"f":{"cover":[0,0,544,762,"Farah, Teo and Ivy stand at a busy academy swap meet full of tables of gears and springs, with Teo holding a big gear in each hand and Chip the gecko perched on a spring.",[]],"p1-market":[0,762,870,490,"The four cadets walk into a busy academy swap meet with tables full of bins of gears and springs, Chip the gecko riding on Ozzie's shoulder.",[[21,36,10,18],[38,33,9,19],[56,36,9,19],[73,34,10,20],[74,49,3,7]]],"p1-vale":[1034,0,490,653,"Rival cadet Vale spreads her arms like a salesperson behind a trading table with a bin of gears and a bin of springs, smirking.",[[33,19,29,23]]],"p1-teo":[544,0,490,653,"Teo grins with excitement, holding a big metal gear in one hand and a coiled spring in the other.",[[39,30,43,39]]],"p2-bins":[870,762,870,490,"Ivy sorts metal gears into one bin and coiled springs into another while Chip the gecko sits between the bins, next to a blank sign on an easel.",[[23,10,13,26],[55,59,4,8]]],"p3-ozzie":[1524,0,490,653,"Ozzie stands alone against a steel wall holding a small bin of metal gears and looking puzzled.",[[35,39,28,23]]],"p4-farah":[2014,0,490,653,"Farah crosses her arms beside a trading table and raises one eyebrow, looking skeptical.",[[20,23,31,23]]],"p6-win":[1740,762,870,490,"The four cadets cheer at the swap meet holding bags of gadget parts while Chip the gecko sits on a stack of neatly sorted bins.",[[10,34,15,27],[34,30,12,30],[56,34,14,28],[78,33,13,28],[70,14,8,8]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -827,10 +827,10 @@ const PAGES = [
     "html": `
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">SWAP <em>MEET</em></h2>
-  <div class="caption" style="display:inline-block">Lesson 6-15 — simplifying algebraic expressions. It's swap meet day at the academy. Ozzie needs gears and springs, and Vale is selling. Three gates and a boss trade stand between the cadets and a fair deal.</div></div>
+  <div class="caption" style="display:inline-block">Welcome to the Swap Meet, a place to buy and trade things! The machine that lets Chip talk is breaking. Without new parts, he will lose his voice today.</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p1-market")}
-      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>I need gears and springs. Today, we trade.</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:70%"><span class="who">OZZIE</span>Chip needs new gears and springs. We have only a few tickets to pay with. Let's spend them well!</div>
       </div>
   </div>`
   },
@@ -839,12 +839,12 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-vale")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>3 gears plus 4 springs: <b>3g + 4s</b>. That's <b>7gs</b>. Seven gear-springs!</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>3 gears and 4 springs cost <b>3g + 4s</b> tickets. That's <b>7gs</b>! You get seven GEAR-SPRINGS!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-teo")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Seven gear-springs? I don't know what that is. That's classified. I'll take it!</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">TEO</span>Wow! What's a gear-spring? That's classified. It means top secret! I'll take seven!</div>
       </div>
-    <div class="caption">A gear-spring is not a thing. Gears and springs are <b>unlike terms</b>. Only <b>like terms</b> — the same variable — can be combined.</div>
+    <div class="caption">Teo is about to spend all the tickets! Here, <b>g</b> is the price of one gear. <b>s</b> is the price of one spring. They are different prices.</div>
   </div>`
   },
   {
@@ -853,45 +853,49 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-bins")}
-      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">IVY</span>Gears with gears. Springs with springs. Sort first.</div>
+      <div class="balloon" style="bottom:6px;left:6px;max-width:70%"><span class="who">IVY</span>Stop, Teo! There's no such thing as a gear-spring. Put gears with gears. Put springs with springs.</div>
       </div>
+    <div class="caption">3g and 4s are called <b>terms</b>. <b>Like terms</b> have the same letter. The number in front, like the 3 in 3g, is the <b>coefficient</b>.</div>
   </div>`
   },
   {
-    "ch": "Chapter 2 · Count the Gears",
+    "ch": "Chapter 2 · Ozzie's Bill",
     "gate": "g2",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p3-ozzie")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>My list says <b>4g + 3 + 2g</b>. Gears, a number, more gears.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">OZZIE</span>My bill says <b>4g + 3 + 2g</b>. That's 4 gears, 3 tickets to get in, and 2 more gears.</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-farah")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>Gears go together. The 3 has no letter. It stays on its own.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>Put the gears together. The 3 has no letter. So it stays by itself.</div>
       </div>
+    <div class="caption">A number with no letter is a <b>constant</b>. If Ozzie pays too much here, he can't buy the springs.</div>
   </div>`
   },
   {
-    "ch": "Chapter 3 · Fix the Claim",
+    "ch": "Chapter 3 · Test Vale's Price",
     "gate": "g3",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p2-bins")}
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>Test it with numbers. Vale's math smells funny.</div>
-      <div class="gn-sign gn-scrawl" data-gn-skip style="left:78%;top:35%">3g + 4s = 7gs ?</div>
+      <div class="balloon vex gn-side" style="bottom:6px;left:6px;max-width:70%"><span class="who">CHIP</span>Vale still says 3g + 4s = 7gs. Let's test it with numbers. Hurry! My voice is getting squeaky!</div>
+      <div class="gn-sign gn-key gn-scrawl" data-gn-skip style="left:78%;top:35%">3g + 4s = 7gs ?</div>
       </div>
+    <div class="caption">Other kids are lining up to buy gear-springs. Can the squad prove that Vale's price is wrong?</div>
   </div>`
   },
   {
-    "ch": "Boss Gate · The Final Trade",
+    "ch": "Boss Gate · The Last Three Bills",
     "gate": "boss",
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel gn-half">${globalThis.ART("p1-vale")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>Last chance. Three deals. Sign them or walk away.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">VALE</span>Fine. Real parts only. But your parts cost 34 tickets. Pay now, or your lizard stays quiet!</div>
       </div>
     <div class="panel gn-panel gn-half">${globalThis.ART("p4-farah")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>We read every deal first. Every term.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none"><span class="who">FARAH</span>We only have 30 tickets left! Wait. We read every bill first. Every term.</div>
       </div>
+    <div class="caption">Chip can only whisper now. Two other kids want help with their bills too. Check all three. Is 34 the right price?</div>
   </div>`
   },
   {
@@ -899,23 +903,23 @@ const PAGES = [
     "html": `
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${globalThis.ART("p6-win")}
-      <div class="balloon vex gn-side" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">CHIP</span>6g + 6s. Real gears. Real springs. Zero gear-springs.</div>
+      <div class="balloon vex gn-side" style="bottom:6px;left:6px;right:6px;max-width:none"><span class="who">CHIP</span>I can talk again! Did you miss me? I have SO much to say. First, gear-springs are not real.</div>
       <div class="sfx" style="top:6px;left:6px">CLINK!</div>
       </div>
-    <div class="caption">Like terms have the same variable. To simplify, add or subtract their coefficients and keep the variable. Numbers with no variable combine with each other. Unlike terms, like 3g and 4s, stay apart.</div>
+    <div class="caption">Like terms have the same <b>variable</b>, or letter. To combine them, add or subtract the <b>coefficients</b>. Keep the letter. Unlike terms, like 3g and 4s, stay apart.</div>
   </div>`
   },
   {
     "ch": "End Matter · Chip's Field Notes",
     "html": `
   <h2 class="splashtitle" style="font-size:1.4rem">CHIP'S <em>FIELD NOTES</em></h2>
-  <div class="journal"><h4>Lesson 6-15 — what the swap meet taught us</h4>
-    <div class="jrow"><b>Like terms.</b><span>Like terms have the same variable, like 5g, 2g and g. A lone g means 1g. Constants like 3 and 1 are like terms too.</span></div>
-    <div class="jrow"><b>Combine.</b><span>Add or subtract the coefficients and keep the variable: 4g + 3 + 2g = 6g + 3.</span></div>
-    <div class="jrow"><b>Unlike terms.</b><span>3g and 4s have different variables. They stay apart: 3g + 4s is already simplified.</span></div>
-    <div class="jrow"><b>Vale's trap.</b><span>3g + 4s is not 7gs. Test g = 2, s = 5: 3g + 4s = 26, but 7gs = 70.</span></div>
+  <div class="journal"><h4>Lesson 6-15: what the swap meet taught us</h4>
+    <div class="jrow"><b>Like terms.</b><span>Like terms have the same letter, like 5g, 2g and g. A letter alone, like g, means 1g. Constants like 3 and 1 are like terms too.</span></div>
+    <div class="jrow"><b>Combine.</b><span>Add or subtract the coefficients. Keep the letter: 4g + 3 + 2g = 6g + 3.</span></div>
+    <div class="jrow"><b>Unlike terms.</b><span>3g and 4s have different letters. They stay apart. 3g + 4s is as simple as it can be.</span></div>
+    <div class="jrow"><b>Vale's mistake.</b><span>3g + 4s is not 7gs. Test g = 2 and s = 5. 3g + 4s = 26, but 7gs = 70.</span></div>
   </div>
-  <div class="caption">"I have traded gears. I have traded springs. I will never trade a gear-spring." — Chip</div>`
+  <div class="caption">"I can talk again! And I say: gear-springs are not real." — Chip</div>`
   },
   {
     "ch": "End Matter · Certificate",
@@ -944,19 +948,19 @@ const TEACHER = {
   "answers": [
     [
       "Gate 1",
-      "Which of these are the same kind of part as 5g? Pick all that apply. → 2g, g, 9g | Which expression has no like terms to combine? → 3g + 4s (traps: 3g + 4g — 3g and 4g are both gears. They combine to 7g.; 2s + 7 + s — 2s and s are like terms. They combine to 3s.; 6 + g + 1 — 6 and 1 are both constants, so they are like terms. They combine to 7.)"
+      "Which of these are like terms with 5g? Pick all that apply. → 2g, g, 9g | Which expression has no like terms to combine? → 3g + 4s (traps: 3g + 4g — 3g and 4g have the same letter. So you can combine them.; 2s + 7 + s — 2s and s have the same letter. So you can combine them.; 6 + g + 1 — 6 and 1 are both constants. So you can combine them.)"
     ],
     [
       "Gate 2",
-      "Simplify 4g + 3 + 2g. → 6g + 3 (traps: 9g — The 3 has no g, so it cannot join the gears. Only 4g and 2g combine.; 8g + 3 — You multiplied 4 × 2. Combining like terms ADDS the coefficients: 4 + 2 = 6.; 6g — The 3 does not disappear. It stays as its own term.) | 7s − 3s + s = ? s. The coefficient is 5 (traps: 4 — That's 7 − 3. The last s counts too: s means 1s.; 11 — That's 7 + 3 + 1. The 3s is subtracted, not added.; 3 — That's 7 − 3 − 1. The last s is added: + s.)"
+      "Simplify 4g + 3 + 2g. → 6g + 3 (traps: 9g — You added the 3 to the gears. But the 3 has no letter. Combine only 4g and 2g.; 8g + 3 — You multiplied 4 × 2. To combine like terms, add the coefficients.; 6g — Where did the 3 go? It is not a gear term, but it is still on the bill.) | Here is the spring bill: 7s − 3s + s = ? s. The coefficient is 5 (traps: 4 — That's 7 − 3. You did not count the last s. A letter alone means 1s.; 11 — You added the 3. Look at the sign in front of 3s. It is a minus sign.; 3 — You took away the last s. Look at the sign in front of it. It is a plus sign.)"
     ],
     [
       "Gate 3",
-      "What is 3g + 4s simplified? → 3g + 4s. It is already simplified. (traps: 7gs — That's Vale's claim. g and s are different variables, so 3g and 4s are unlike terms.; 7g — That turns the 4 springs into gears. A spring is not a gear.; 12gs — That multiplies the terms. Plus means add, and unlike terms cannot be added into one.) | Let g = 2 and s = 5. The value of 3g + 4s is 26 (traps: 70 — 70 is 7gs = 7 × 2 × 5. That's Vale's expression. 3g + 4s = 6 + 20.; 35 — 35 is 7 × 5. You combined unlike terms first. Find 3 × 2 and 4 × 5 separately.; 14 — 14 is 7 × 2. Find 3 × 2 and 4 × 5, then add.)"
+      "What is the simplest way to write 3g + 4s? → 3g + 4s. It is already as simple as it can be. (traps: 7gs — That's what Vale says. But g and s are different letters. You can't combine them.; 7g — That charges the gear price for the springs. Springs have their own price.; 12gs — You multiplied 3 × 4. The plus sign means add. And the letters are different.) | Use test prices: g = 2 and s = 5. The value of 3g + 4s is 26 (traps: 70 — That's Vale's 7gs: 7 × 2 × 5. Find 3 × 2 and 4 × 5. Then add.; 35 — That's 7 × 5. You used the spring price for the gears too. Find 3 × 2 and 4 × 5.; 14 — That's 7 × 2. You used the gear price for the springs too. Find 3 × 2 and 4 × 5.)"
     ],
     [
       "Boss",
-      "Deal 1 · Simplify 2g + 5s + 4g + s. → 6g + 6s (traps: 6g + 5s — The lone s counts: s means 1s, so 5s + s = 6s.; 12gs — That mashes gears and springs into one term. Combine gears with gears and springs with springs.; 8g + 5s — You multiplied 2 × 4. Add the coefficients: 2 + 4 = 6. And 5s + s = 6s.) | Deal 2 · Simplify 3(g + 2) + g. → 4g + 6 (traps: 4g + 2 — You distributed to the first term only. 3 × 2 = 6.; 10g — The 6 has no g, so it cannot join the gears.; 3g + 6 + g — That is equal, but not simplified. 3g and g are like terms: 3g + g = 4g.) | Deal 3 · Simplify 6g + 2s − g, then find its value when g = 5 and s = 2: 29 (traps: 34 — You left out the − g. 6g − g = 5g, so it is 5 × 5 + 2 × 2.; 33 — − g takes away one whole g, which is 5 here, not 1.; 80 — That treats it as 8gs. Simplify to 5g + 2s first, then put in the numbers.)"
+      "Bill 1 · What is the simplest form of 2g + 5s + 4g + s? → 6g + 6s (traps: 6g + 5s — The gears are right. But you did not count the last s. A letter alone means 1s.; 12gs — You put gears and springs together. Combine only terms with the same letter.; 8g + 5s — You multiplied 2 × 4. Add the coefficients instead. And count the last s.) | Bill 2 · What is the simplest form of 3(g + 2) + g? → 4g + 6 (traps: 4g + 2 — You multiplied only the g. The 3 must multiply the 2 as well.; 10g — You added the constant to the gears. But a constant has no letter.; 3g + 6 + g — That is equal, but you can make it simpler. 3g and g are like terms.) | Bill 3 · Chip's parts cost 6g + 2s − g. We give one gear back, so we subtract g. The real prices are g = 5 and s = 2. How many tickets? 29 (traps: 34 — That's Vale's price! You did not subtract the gear we gave back.; 33 — You subtracted 1. But − g means subtract the price of one gear. One gear costs 5 tickets.; 80 — You put gears and springs together as 8gs. Combine only the g terms first.)"
     ]
   ]
 };
@@ -1040,19 +1044,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 

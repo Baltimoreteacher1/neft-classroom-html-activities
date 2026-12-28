@@ -13,16 +13,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { termIdentity, vocabKey } from "@eduwonderlab/engine/core/vocab-identity.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const PLAIN_DEFINITIONS_PATH = join(ROOT, "data", "family-glossary.json");
 
-/** The one normalised vocabulary key. Singularises by dropping a final "s". */
-export const vocabKey = (term) =>
-  String(term || "")
-    .toLowerCase()
-    .replace(/s$/, "")
-    .trim();
+export { termIdentity, vocabKey };
 
 /** "4-3-group1" / "2-5-catchup" / "1-3-part2" -> "4-3" / "2-5" / "1-3". */
 export function baseLessonId(id) {

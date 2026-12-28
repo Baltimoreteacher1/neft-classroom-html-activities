@@ -349,6 +349,11 @@
         try { var result = JSON.parse(localStorage.getItem("pa-summary-" + id) || "null"); if (result && result.stars >= 1 && result.stars <= 3) return "⭐".repeat(result.stars); } catch (_) {}
         return best(id) ? "✓" : "";
       }
+      // Manifest titles are {en, es}; older entries are plain strings.
+      function titleOf(title, code) {
+        if (title && typeof title === "object") return title[code] || title.en || "";
+        return String(title || "");
+      }
       function esc(s) {
         return String(s).replace(/[&<>"]/g, function (c) {
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -395,7 +400,7 @@
                 '"><span class="name">' +
                 l.lesson +
                 ". " +
-                esc(l.title) +
+                esc(titleOf(l.title, lang)) +
                 '</span><span class="star">' +
                 (s || "▶") +
                 "</span></a>"

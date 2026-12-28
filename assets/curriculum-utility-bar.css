@@ -190,6 +190,26 @@ body.has-in-tool-bar {
   }
 }
 
+/* Phones: the page heading already names the tool, so the bar keeps its controls on screen. */
+@media (max-width: 480px) {
+  .in-tool-center {
+    display: none;
+  }
+
+  .in-tool-bar-inner {
+    gap: 6px;
+    padding: 0 6px;
+  }
+
+  .in-tool-right {
+    gap: 4px;
+  }
+
+  .mini-segment-btn {
+    padding: 2px 5px;
+  }
+}
+
 .curriculum-in-tool-bar a:focus-visible,
 .curriculum-in-tool-bar button:focus-visible {
   outline: 2px solid var(--in-tool-teal) !important;

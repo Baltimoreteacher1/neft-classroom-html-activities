@@ -161,3 +161,9 @@ Three small memory features on `/future-language`, all on this device, all addit
 Both stored shapes are cleaned on read: an unknown version, a tampered entry or a word the mission no longer defines becomes a safe default, never a broken page. Nothing is uploaded and no new third party is involved.
 
 Checks: `node --test tools/future-language-comeback.test.mjs` (14 tests: cleaning, seeding, due order, the gap ladder, the sentence check, blocked storage, every mission in EN/ES/bilingual, kept-line cap and dedupe) plus the existing Future Language suites. Browser-checked in Chromium at 1280 and 390: the card, the gentle retry, a word coming back, the next word, the welcome-back line, keeping a line and the Passport list. `npm run qa:fast` and the Playwright gates could not run in this session (no `node_modules`), so `verify:fl-award-browser` and Biome were not run here.
+
+## My lesson: the teacher's lesson on the student's screen (2026-12-22)
+
+What and why: `my-lesson.md`. The classroom kit and Topic Studio now produce a student lesson link, QR code and board
+slides. Evidence: `tools/my-lesson.test.mjs`, `tools/qr-large.test.mjs`, `tools/my-lesson-e2e.mjs` (includes axe at 1280
+and 390). Pending a person: Spanish review (H-05) and a classroom trial; no learning claim is made.

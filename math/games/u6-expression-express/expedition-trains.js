@@ -150,7 +150,7 @@
       const txt = (x, s) =>
         tplObjs.push(kit.text(x, 274, s, 26, "#ffffff", { weight: "900", depth: 23 }));
       const signBox = (x) => {
-        tplG.fillStyle(0x2a1d33, 1).fillRoundedRect(x - 18, 256, 36, 36, 8);
+        tplG.fillStyle(0x1a232d, 1).fillRoundedRect(x - 18, 256, 36, 36, 8);
         tplG.lineStyle(2, COPPER, 1).strokeRoundedRect(x - 18, 256, 36, 36, 8);
         txt(x, sign);
         const z = scene.add
@@ -449,7 +449,7 @@
     const termPos = pb.terms.map((t, i) => {
       const w = widths[i];
       const x = cx + w / 2;
-      const col = t.k === "group" ? 0x8a5a7a : KIND[t.k];
+      const col = t.k === "group" ? 0x8b5c69 : KIND[t.k];
       drawCar(longG, x, 178, w, 36, kit.mix(col, 0x000000, 0.35));
       longG.lineStyle(2, col, 1).strokeRoundedRect(x - w / 2, 178, w, 36, 8);
       kit.text(x, 196, EM.termText(t, i === 0), 19, "#ffffff", { weight: "900", depth: 23 });

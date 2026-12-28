@@ -326,7 +326,7 @@ export function makeTab(unit, { builders = true } = {}) {
           .join("")}</ul>`
       : ""
   }<h3 class="uk-make-h">Quick lesson kit for ${esc(unit.unit_title)}</h3>
-    <p class="uk-intro">Sentence frames, word cards and a student link, already filled in with this unit's topic and words. Change anything you like.</p>`;
+    <p class="uk-intro">A student lesson, board slides, sentence frames and word cards, already filled in with this unit’s question and words. Change anything you like.</p>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the panel

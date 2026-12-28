@@ -56,7 +56,7 @@ export function reactionFor(stars) {
 
 export const moodFor = (stars) => (stars >= 3 ? "cheer" : stars === 2 ? "happy" : "think");
 
-const SWATCH_LABELS = { blue: "Blue", green: "Green", pink: "Pink", orange: "Orange", purple: "Purple", teal: "Teal" };
+const SWATCH_LABELS = { blue: "Blue", green: "Green", pink: "Pink", orange: "Orange", purple: "Turquoise", teal: "Teal" };
 const SLOT_LABELS = { hat: "Hat", face: "Face", back: "Back" };
 
 export function buddyPanel(rewards, summary) {

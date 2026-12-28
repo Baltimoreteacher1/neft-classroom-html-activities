@@ -3,6 +3,7 @@
 // this same panel, so a prompt means the same thing in Tower Defense, Syntax Odyssey and Arena Blitz.
 import { esc, html, toHtml } from "../../util.js";
 import { dnd } from "../../games/engine.js";
+import { coachMoves } from "../../games/mission-guide.js";
 import { levelProfile } from "../../game-core/WidaLevels.js";
 import { scaffoldView } from "../../game-core/Prompts.js";
 import { Speech } from "../../game-core/Speech.js";
@@ -148,7 +149,12 @@ export class QuestionPanel {
 
   layerHTML(v, lp) {
     if (!v) return "";
-    if (v.kind === "hint") return html`<div class="ax-scaf"><strong>${this.T("hint")}</strong><p>${v.text}</p></div>`;
+    if (v.kind === "hint") {
+      const moves = coachMoves(this.t.prompt.domain, this.t.prompt.id);
+      const move = moves.choices[moves.correct];
+      return html`<div class="ax-scaf"><strong>${this.T("hint")}</strong><p>${v.text}</p>
+        <p class="ax-language-move"><strong>${this.I.T("Language move:", "Paso de lenguaje:")}</strong> ${this.I.T(...move)}</p></div>`;
+    }
     if (v.kind === "language") {
       const gloss = (v.gloss || []).map((g) => html`<li><strong lang="en">${g.term}</strong>: ${g.def}${g.es && lp.glossShown !== "off" ? html` <span class="ax-es" lang="es">${g.es}</span>` : ""}</li>`);
       return html`<div class="ax-scaf"><strong>${this.T("languageHelp")}</strong>${v.frame ? html`<p class="ax-frame"><em>${this.T("frame")}:</em> ${v.frame}</p>` : ""}${gloss.length ? html`<ul>${gloss}</ul>` : ""}</div>`;

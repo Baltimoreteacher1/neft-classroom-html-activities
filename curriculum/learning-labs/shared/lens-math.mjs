@@ -142,3 +142,80 @@ export function assumedEstimate(total, fillPercent, spread = 10) {
 }
 
 export { median };
+
+/** Does x make the inequality true? */
+export const holds = (x, symbol, boundary) => ({ '<=': x <= boundary, '<': x < boundary, '>=': x >= boundary, '>': x > boundary }[symbol]);
+/** Numbers to try on both sides of a boundary (halves included), plus the student's own test value. */
+export const testValues = (boundary, test) => [...new Set([-2, -1, -0.5, 0, 0.5, 1, 2].map((d) => boundary + d).concat(test))].filter((x) => x >= 0).sort((x, y) => x - y);
+
+/** num/den in lowest terms as a mixed number: "7 1/3", "3/4", "5". Whole, non-negative inputs. */
+export function mixed(num, den) {
+  const g = gcd(num, den) || 1, n = num / g, d = den / g;
+  const whole = Math.floor(n / d), left = n % d;
+  if (!left) return String(whole);
+  return whole ? `${whole} ${left}/${d}` : `${left}/${d}`;
+}
+/** Jumps of size num/den along 0..supply (supply in halves), in exact fractions. */
+export function jumps(supply, num, den) {
+  const halves = Math.round(supply * 2), full = Math.floor((halves * den) / (2 * num));
+  const left = halves * den - 2 * full * num;
+  return {
+    full, exact: left === 0,
+    supply: mixed(halves, 2), jump: mixed(num, den), reached: mixed(full * num, den),
+    leftUnits: mixed(left, 2 * den), leftOver: left / (2 * den), leftOfJump: mixed(left, 2 * num), quotient: mixed(halves * den, 2 * num),
+  };
+}
+
+/** The faces of a box or a square pyramid (slant height c), grouped, with their areas. */
+export function surfaceParts(a, b, c, pyramid) {
+  return pyramid
+    ? [{ name: ['Square base', 'Base cuadrada'], faces: 1, sides: [a, a], area: a * a }, { name: ['4 triangles', '4 triángulos'], faces: 4, sides: [a, c], triangle: true, area: 2 * a * c }]
+    : [{ name: ['Top and bottom', 'Arriba y abajo'], faces: 2, sides: [a, b], area: 2 * a * b }, { name: ['Front and back', 'Frente y atrás'], faces: 2, sides: [a, c], area: 2 * a * c }, { name: ['Left and right', 'Izquierda y derecha'], faces: 2, sides: [b, c], area: 2 * b * c }];
+}
+
+/** Prime factors in order, smallest first: 24 → [2, 2, 2, 3]. */
+export function primeFactors(n) {
+  const out = [];
+  for (let p = 2; p * p <= n; p++) while (n % p === 0) { out.push(p); n /= p; }
+  if (n > 1) out.push(n);
+  return out;
+}
+/** The LCM's prime factors: each prime as often as the number that uses it most. */
+export function lcmFactors(a, b) {
+  const pa = primeFactors(a), pb = primeFactors(b), count = (list, p) => list.filter((x) => x === p).length;
+  return [...new Set([...pa, ...pb])].sort((x, y) => x - y).flatMap((p) => Array(Math.max(count(pa, p), count(pb, p))).fill(p));
+}
+/** Multiples of n up to and including `last`. */
+export const multiplesTo = (n, last) => Array.from({ length: Math.floor(last / n) }, (_, i) => n * (i + 1));
+
+/** Make the divisor whole, then take groups by place value. Inputs have at most one decimal place. */
+export function partialQuotients(total, size) {
+  const A = Math.round(total * 10), B = Math.round(size * 10), scale = B % 10 === 0 ? 1 : 10;
+  const dividend = (A * scale) / 10, divisor = (B * scale) / 10, quotient = Math.floor(A / B);
+  let left = A * scale;
+  const steps = [];
+  for (const place of [100, 10, 1]) {
+    const groups = Math.floor(left / (B * scale * place)) * place;
+    if (!groups) continue;
+    left -= groups * B * scale;
+    steps.push({ groups, taken: (groups * B * scale) / 10, left: left / 10 });
+  }
+  return { scale, dividend, divisor, quotient, steps, remainder: left / 10, originalRemainder: left / 10 / scale };
+}
+
+/** Each value's distance from the mean; the distances below and above always total the same. */
+export function deviations(values) {
+  const sum = values.reduce((s, v) => s + v, 0), mean = sum / values.length;
+  const list = [...values].sort((x, y) => x - y).map((v) => ({ v, distance: round(Math.abs(v - mean), 6), side: v < mean ? 'below' : v > mean ? 'above' : 'equal' }));
+  const total = (side) => round(list.filter((d) => d.side === side).reduce((s, d) => s + d.distance, 0), 6);
+  const below = total('below'), above = total('above');
+  return { sum, mean, list, below, above, mad: (below + above) / values.length };
+}
+
+/** The ordered list cut into four position groups, with the five-number boundaries of each. */
+export function quarters(values) {
+  const s = statistics(values), half = Math.floor(s.sorted.length / 2), q = Math.floor(half / 2);
+  const cuts = [s.min, s.q1, s.median, s.q3, s.max];
+  const groups = [s.sorted.slice(0, q), s.sorted.slice(q, half), s.sorted.slice(half, half + q), s.sorted.slice(half + q)];
+  return groups.map((list, i) => ({ list, from: cuts[i], to: cuts[i + 1], width: round(cuts[i + 1] - cuts[i], 4) }));
+}

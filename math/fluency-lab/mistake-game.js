@@ -1,5 +1,6 @@
 // Spot the Mistake: a worked solution has one wrong step, or a classmate's answer may be wrong. The learner finds
 // the error by checking the math, then types the correct result. Nothing is revealed until they have found it.
+import { answerInputMode } from "./arcade-shared.js";
 import { feedbackAction, feedbackNoteHtml, phaseFor } from "./feedback-host.js";
 import { ALL_STOPS, gameProblem, shuffle } from "./game-pool.js";
 import { validateAnswer } from "./problem-bank.js";
@@ -89,12 +90,12 @@ export function playMistake(host, { grade, stop, calm, finish, onFact }) {
     const head = `<p class="gm-q" id="gm-q">${mathText(round.item.question)}</p>${canSpeak() ? `<button type="button" class="tr-tool" data-gm-read>${t("Read to me")}</button>` : ""}`;
     if (round.format === "steps") {
       const list = round.steps.map((text, i) => `<li><button type="button" class="gm-step${nope === i ? " nope" : ""}${phase !== "find" && i === round.bad ? " pick" : ""}" data-pick="${i}" ${phase !== "find" ? "disabled" : ""}><b>${i + 1}</b> ${mathText(text)}</button></li>`).join("");
-      const fix = phase === "fix" ? `<form class="gm-fix"><label for="gm-fix-in">${t("You found it! What should step {n} say? Type its result.", { n: round.bad + 1 })}</label><div class="tr-answer"><input id="gm-fix-in" class="tr-input" inputmode="decimal" autocomplete="off" spellcheck="false" /><button type="submit" class="tr-check">${t("Check")}</button></div></form>` : "";
+      const fix = phase === "fix" ? `<form class="gm-fix"><label for="gm-fix-in">${t("You found it! What should step {n} say? Type its result.", { n: round.bad + 1 })}</label><div class="tr-answer"><input id="gm-fix-in" class="tr-input" inputmode="${grade >= 6 ? "text" : "decimal"}" autocomplete="off" spellcheck="false" /><button type="submit" class="tr-check">${t("Check")}</button></div></form>` : "";
       return `${head}<p class="gm-ask">${t("One step has a mistake. Check each step, then tap the one that is wrong.")}</p><ol class="gm-steps">${list}</ol>${fix}`;
     }
     const claim = `<p class="gm-claim">${t("Sam says the answer is {n}.", { n: `<b>${pretty(round.shown)}</b>` })}</p>`;
     const choose = phase === "find" ? `<div class="gm-choice"><button type="button" class="tr-go" data-claim="right">${t("Sam is right")}</button><button type="button" class="tr-go alt" data-claim="wrong">${t("Sam is wrong")}</button></div>` : "";
-    const fix = phase === "fix" ? `<form class="gm-fix"><label for="gm-fix-in">${t("You spotted it! What is the correct answer?")}</label><div class="tr-answer"><input id="gm-fix-in" class="tr-input" inputmode="decimal" autocomplete="off" spellcheck="false" /><button type="submit" class="tr-check">${t("Check")}</button></div></form>` : "";
+    const fix = phase === "fix" ? `<form class="gm-fix"><label for="gm-fix-in">${t("You spotted it! What is the correct answer?")}</label><div class="tr-answer"><input id="gm-fix-in" class="tr-input" inputmode="${grade >= 6 ? "text" : "decimal"}" autocomplete="off" spellcheck="false" /><button type="submit" class="tr-check">${t("Check")}</button></div></form>` : "";
     return `${head}${claim}${choose}${fix}`;
   }
 
@@ -220,7 +221,7 @@ export function playMistake(host, { grade, stop, calm, finish, onFact }) {
       if (saysWrong === !round.right) {
         if (round.right) {
           note = t("Yes, Sam is right. Nice checking.");
-          onFact?.(round.item, wrong === 0);
+          onFact?.(round.item, roundWrong === 0);
           settle(pretty(round.shown));
           render();
           return;
@@ -243,7 +244,7 @@ export function playMistake(host, { grade, stop, calm, finish, onFact }) {
     const right = round.format === "steps" ? Number.isFinite(num(typed)) && typed.trim() !== "" && same(num(typed), round.truth) : validateAnswer(typed, round.item);
     if (right) {
       note = t("Yes! Mistake fixed.");
-      onFact?.(round.item, wrong === 0);
+      onFact?.(round.item, roundWrong === 0);
       settle(pretty(round.truth));
       render();
     } else {

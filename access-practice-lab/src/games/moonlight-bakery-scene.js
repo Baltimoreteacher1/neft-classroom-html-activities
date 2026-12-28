@@ -518,12 +518,12 @@ export async function mountBakery(container, { reduced = false, onFallback } = {
   }
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => resize()) : null;
   ro?.observe(container);
-  resize();
 
   // ── frame loop: runs while visible; with reduced motion it draws only when something changed ─────────────────
   let raf = 0, last = performance.now(), visible = true, disposed = false, idle = !reduced;
   let slowFrames = 0, sampled = 0, stepped = false;
   function requestRender() { if (!raf && visible && !disposed) raf = requestAnimationFrame(frame); }
+  resize(); // after raf and requestRender exist: the first resize asks for a frame
   const io = typeof IntersectionObserver === "function" ? new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting) && !document.hidden; if (visible) requestRender(); }) : null;
   io?.observe(canvas);
   const onVis = () => { visible = !document.hidden; if (visible) { last = performance.now(); requestRender(); } };

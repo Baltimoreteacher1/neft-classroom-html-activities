@@ -23,6 +23,7 @@
  * instrumentation. Nothing here deletes anything.
  */
 
+import "../assets/manifest-title.js";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -107,7 +108,7 @@ function inventory() {
       .filter((d) => existsSync(join(ROOT, "lessons", d, "config.json")))
       .map((d) => ({ id: d, title: d, lessonPath: `/lessons/${d}/` }));
   }
-  return lessons;
+  return lessons.map((l) => ({ ...l, title: globalThis.manifestTitle(l.title) }));
 }
 
 /** Standards the pacing guide expects us to teach. */

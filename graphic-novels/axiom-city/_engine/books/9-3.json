@@ -7,7 +7,7 @@
   "coverTitle": "HACK THE<br><em>HABITAT DOOR</em>",
   "topic": "WRITING TWO-VARIABLE EQUATIONS",
   "pageTitle": "Write Equations to Represent Relationships Between Two Variables",
-  "covers": "how to find the rule in a table, define the variables, write an equation like y = 3x or y = x + 5, and check it against every row",
+  "covers": "finding the rule in a table, writing an equation for it, and checking every row",
   "cert": "writing and checking equations that relate a dependent variable to an independent variable",
   "cover": {
     "prompt": "{{style}}. {{notext}}. Comic book cover, dramatic low angle in a dim habitat corridor lit by warm red emergency light. A huge round sealed metal habitat door fills the background, with a blank dark keypad panel beside it. In front: {{esme}} kneels with an open tool pouch; {{idris}} holds up a tablet with a blank glowing screen; {{takoda}} leans in between them. {{pebble}} peeks in at the side holding a red rock. Plain dark metal ceiling across the top quarter.",
@@ -16,43 +16,49 @@
   "panels": [
     {
       "id": "p1-door",
+      "faces": [[0.59, 0.36, 0.09, 0.16], [0.8, 0.35, 0.09, 0.17], [0.73, 0.68, 0.05, 0.09]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. Wide panel of a huge round sealed metal airlock door of a Mars habitat, with drifts of red dust piled against its base and a blank dark keypad panel beside it. {{esme}} stands with her hands on her hips, looking at the door. {{idris}} stands beside her. {{pebble}} sits nearby with a red rock in its scoop. Plain curved metal wall across the top of the picture.",
       "alt": "Esme stands with her hands on her hips in front of a huge sealed airlock door piled with red dust while Idris and Pebble wait beside her."
     },
     {
       "id": "p1-takoda",
+      "faces": [[0.56, 0.46, 0.16, 0.17]],
       "size": "square",
       "prompt": "{{style}}. {{notext}}. Panel of {{takoda}} leaning one shoulder against a big metal habitat door, smug grin, giving a thumbs up, very sure of himself. the same scene continues up to the top edge with plain open wall space above the heads.",
       "alt": "Takoda leans on a big metal habitat door with a smug grin and a thumbs up, very sure of himself."
     },
     {
       "id": "p2-panel",
+      "faces": [[0.48, 0.4, 0.28, 0.21]],
       "size": "tall",
       "prompt": "{{style}}. {{notext}}. Panel of {{esme}} shining a small flashlight on a blank glowing rectangular door control screen set in a metal wall, eyes narrowed, thinking hard, a screwdriver in her tool pouch. the same scene continues up to the top edge with plain open wall space above the heads.",
       "alt": "Esme shines a flashlight on a glowing door control screen in a metal wall, eyes narrowed as she thinks hard."
     },
     {
       "id": "p3-sensors",
+      "faces": [[0.5, 0.42, 0.1, 0.18], [0.62, 0.34, 0.09, 0.17]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. Wide panel inside a glass greenhouse dome on Mars. {{leilani}} kneels beside a row of five plant trays, each with a small water pipe running into it, and holds up a small sensor box with a blank screen. {{idris}} leans over her shoulder, curious. Red dusty sky through the glass across the top of the picture.",
       "alt": "Leilani kneels beside a row of plant trays with water pipes and holds up a small sensor box while Idris leans over her shoulder, curious."
     },
     {
       "id": "p4-bin",
+      "faces": [[0.71, 0.34, 0.15, 0.17], [0.21, 0.54, 0.11, 0.09]],
       "size": "square",
       "prompt": "{{style}}. {{notext}}. Panel of {{pebble}} proudly dropping one more red rock into a large metal bin that is already overflowing with red rocks. {{idris}} stands beside the bin laughing, one hand on his forehead. the same scene continues up to the top edge with plain open wall space above the heads.",
       "alt": "Pebble proudly drops one more rock into a metal bin that is already overflowing with rocks while Idris laughs with a hand on his forehead."
     },
     {
       "id": "p6-win",
+      "faces": [[0.54, 0.24, 0.09, 0.17], [0.7, 0.25, 0.09, 0.18], [0.84, 0.3, 0.08, 0.16], [0.39, 0.5, 0.07, 0.11]],
       "size": "wide",
       "prompt": "{{style}}. {{notext}}. Celebration panel: a huge round habitat door stands wide open with warm light pouring out. {{esme}} and {{idris}} cheer in the doorway and {{takoda}} pumps his fist. {{pebble}} rolls through the door first, pushing a red rock. the same scene continues up to the top edge with plain open wall space above the heads.",
       "alt": "A huge round habitat door stands open with warm light pouring out as Esme and Idris cheer, Takoda pumps his fist and Pebble rolls through first pushing a rock."
     }
   ],
   "intro": {
-    "caption": "Lesson 9-3 — writing equations for two variables. The dust storm jammed the door to Habitat B, and the crew's beds are on the other side. The door's code is hidden in tables of numbers. To hack it, the crew must find each rule and write it as an equation. Three gates and a boss lock.",
+    "caption": "Lesson 9-3: writing equations for two variables. A storm jammed the door to Habitat B. Dinner, beds and heat are all on the other side! It gets colder every minute.",
     "cells": [
       {
         "art": "p1-door",
@@ -60,7 +66,7 @@
         "balloons": [
           {
             "who": "Esme",
-            "t": "The storm scrambled the lock. Only the right equations open it.",
+            "t": "To <b>hack</b> this door, we find its secret code. Each lock hides a rule. We write the rule as an <b>equation</b>.",
             "pos": "bl",
             "tail": "r"
           }
@@ -78,7 +84,7 @@
           "balloons": [
             {
               "who": "Esme",
-              "t": "First table: 3, 6, 9, 12. The y column goes up by 3 every row.",
+              "t": "The first table says y is 3, 6, 9, 12. It goes up by 3 every time.",
               "pos": "top"
             }
           ]
@@ -86,17 +92,21 @@
         {
           "art": "p1-takoda",
           "size": "half",
+          "sfx": {
+            "t": "BZZZT!",
+            "pos": "bl"
+          },
           "balloons": [
             {
               "who": "Takoda",
-              "t": "Up by 3? Easy. y = x + 3. Type it in!",
+              "t": "Up by 3? Easy! y = x + 3. I already typed it in! Um. Why did the heater turn off?",
               "pos": "top",
               "tail": "r"
             }
           ]
         }
       ],
-      "caption": "Careful. Going up by 3 each row does not mean \"add 3 to x.\" Test it on the first row: 1 + 3 = 4, but the table says 3. <b>An equation has to work for every row.</b>"
+      "caption": "A wrong code turns off the hall heater! Test Takoda's rule on row 1. 1 + 3 = 4. But the table says 3. <b>A rule must work for every row.</b>"
     },
     {
       "ch": "Gate 1 · Find the Rule",
@@ -107,8 +117,8 @@
           "size": "full",
           "balloons": [
             {
-              "who": "Idris",
-              "t": "Pattern time! Divide y by x in every row. If you get the same number, that's the rate.",
+              "who": "Esme",
+              "t": "No more guessing! I will divide y by x in every row. Is it always the same number? That is the <b>rate</b>.",
               "pos": "bottom"
             }
           ]
@@ -125,7 +135,7 @@
           "balloons": [
             {
               "who": "Leilani",
-              "t": "My water sensor runs lock two!",
+              "t": "Lock two uses my water sensor. It counts the water for my plant trays. More trays need more water!",
               "pos": "top"
             }
           ]
@@ -142,8 +152,14 @@
           "balloons": [
             {
               "who": "Pebble",
-              "t": "<i>Bip-bip!</i> (Screen: The bin had 5 rocks this morning. Now it has more.)",
+              "t": "<i>Bip-bip!</i> (Screen: Lock three counts my rocks. I had 5 this morning. Then I found more.)",
               "pos": "tl"
+            },
+            {
+              "who": "Idris",
+              "t": "Why does a door need to count rocks? Pebble, did YOU set this lock?",
+              "pos": "br",
+              "tail": "r"
             }
           ]
         }
@@ -159,9 +175,14 @@
           "balloons": [
             {
               "who": "Esme",
-              "t": "Last lock. Test every row. No shortcuts, Takoda.",
+              "t": "This is the last lock. It skips some rows. Test every row before we type!",
               "pos": "bl",
               "tail": "r"
+            },
+            {
+              "who": "Pebble",
+              "t": "<i>Boop.</i> (Screen: I must tell you something. It was not the storm. My rock is stuck in the door.)",
+              "pos": "br"
             }
           ]
         }
@@ -181,13 +202,18 @@
         "balloons": [
           {
             "who": "Takoda",
-            "t": "Okay. y = 5x. Not y = x + 3. I tested every row this time!",
+            "t": "I tested EVERY row this time! Now move. I smell dinner!",
             "pos": "tl"
+          },
+          {
+            "who": "Pebble",
+            "t": "<i>BEEP!</i> (Screen: Best day ever. I got my rock back.)",
+            "pos": "br"
           }
         ]
       }
     ],
-    "caption": "To write an equation, define the variables, find the rule (often the rate k = y ÷ x, so y = kx; sometimes a starting amount, so y = x + c), and check it on every row of the table."
+    "caption": "Say what each letter means. Find the rule. It may be y = kx, where k = y ÷ x. Or it may be y = x + c. Then check every row."
   },
   "gates": [
     {
@@ -196,16 +222,16 @@
       "badge": "Rule Finder — Constant Rate",
       "prompt": "Lock one shows this table. Find the rule that turns every x into its y.<table style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\"><tr><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">x</th><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">y</th></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">9</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">12</td></tr></table>",
       "hints": [
-        "Conceptual: going up by the same amount each row can mean multiplying. Test any rule on EVERY row, starting with the first.",
-        "Procedural: divide y by x in each row. If the answer is the same every time, that number is the rate k, and y = kx."
+        "Think: Going up by the same amount can mean multiplying. Test your rule on EVERY row.",
+        "Try: Divide y by x in each row. Is the answer always the same? That number is the rate, <b>k</b>. Then y = kx."
       ],
       "worked": {
         "steps": [
           "Practice table: 1 → 5, 2 → 10, 3 → 15.",
-          "Divide y by x: 5 ÷ 1 = 5, 10 ÷ 2 = 5, 15 ÷ 3 = 5. Same every row, so k = 5.",
-          "Rule: y is 5 times x. Check row 1 with \"x + 5\": 1 + 5 = 6, not 5, so adding is wrong."
+          "Divide y by x. 5 ÷ 1 = 5. 10 ÷ 2 = 5. 15 ÷ 3 = 5. It is always 5, so k = 5.",
+          "The rule is y = 5x. Is it x + 5? Test row 1: 1 + 5 = 6, not 5. So adding is wrong."
         ],
-        "q": "Table 1 → 7, 2 → 14. What is the rule?",
+        "q": "Here is a table: 1 → 7, 2 → 14. What is the rule?",
         "a": "y = 7x"
       },
       "items": [
@@ -215,15 +241,15 @@
           "options": [
             {
               "t": "y is x plus 3",
-              "fb": "That's Takoda's shortcut. Row 1: 1 + 3 = 4, but y is 3. Going up by 3 each row means 3 times x."
+              "fb": "That is Takoda's shortcut. Test row 1: 1 + 3 = 4. What does the table say?"
             },
             {
               "t": "y is x plus 2",
-              "fb": "It works for row 1 (1 + 2 = 3) but not row 2: 2 + 2 = 4, and the table says 6."
+              "fb": "It works for row 1: 1 + 2 = 3. Now test row 2: 2 + 2 = 4. What does the table say?"
             },
             {
               "t": "x is 3 times y",
-              "fb": "That's swapped. 3 × 3 = 9, not 1. The dependent variable y is what you get from x."
+              "fb": "You switched x and y. In row 1, is 1 equal to 3 × 3?"
             },
             {
               "t": "y is 3 times x",
@@ -233,55 +259,55 @@
         },
         {
           "type": "number",
-          "label": "Constant rate, k = y ÷ x =",
+          "label": "The rate, k = y ÷ x =",
           "aria": "the constant rate k for lock one",
           "answer": "3",
           "calc": "12 / 4",
           "fb": [
             {
               "eq": "1/3",
-              "msg": "That's x ÷ y, flipped. Divide y by x: 12 ÷ 4."
+              "msg": "You divided x by y. Divide y by x. In the last row, y is 12 and x is 4."
             },
             {
               "eq": "8",
-              "msg": "8 is 12 − 4. The rate comes from dividing y by x, not subtracting."
+              "msg": "You subtracted 12 − 4. To find the rate, divide."
             },
             {
               "eq": "12",
-              "msg": "12 is one y-value. Divide it by its x-value, 4."
+              "msg": "12 is only y in the last row. Now divide it by its x, which is 4."
             }
           ],
-          "fbDefault": "Pick any row and divide y by x. Check that another row gives the same number."
+          "fbDefault": "Pick a row. Divide y by x. Then check another row. Do you get the same number?"
         }
       ],
-      "pass": "y = 3x. CLICK. Lock one opens. Takoda quietly deletes his y = x + 3."
+      "pass": "y = 3x. CLICK! Lock one opens, and the heater turns on again. Takoda warms his hands. Two more locks, then the last one."
     },
     {
       "id": "g2",
       "title": "Gate 2 · Write the Equation",
       "badge": "Equation Writer — Define the Variables",
-      "prompt": "Lock two reads Leilani's water sensor. Let <b>t</b> = number of trays and <b>w</b> = liters of water. The water depends on the trays.<table style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\"><tr><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Trays, t</th><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Liters of water, w</th></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">12</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">5</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">20</td></tr></table>",
+      "prompt": "Let <b>t</b> = the number of trays. Let <b>w</b> = liters of water. The water depends on the trays.<table style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\"><tr><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Trays, t</th><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Liters of water, w</th></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">12</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">5</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">20</td></tr></table>",
       "hints": [
-        "Conceptual: the dependent variable (w) goes alone on one side. The other side shows what you do to the independent variable (t).",
-        "Procedural: find w ÷ t in every row. Then write w = (that number) × t, and test it on the row with 5 trays."
+        "Think: w is the dependent variable. It goes alone on one side. What do you do to t to get w?",
+        "Try: Find w ÷ t in every row. Write w = (that number) × t. Then test it on the row with 5 trays."
       ],
       "worked": {
         "steps": [
-          "Practice: each drone carries 6 sample tubes. 1 drone → 6 tubes, 2 → 12, 4 → 24.",
-          "Define the variables: d = number of drones, s = number of tubes. Tubes depend on drones.",
-          "s ÷ d = 6 in every row, so s = 6d. Check: 6 × 4 = 24. ✓"
+          "Practice: each drone carries 6 tubes. 1 → 6, 2 → 12, 4 → 24.",
+          "d = number of drones. s = number of tubes. The tubes depend on the drones.",
+          "s ÷ d = 6 in every row. So s = 6d. Check: 6 × 4 = 24. ✓"
         ],
-        "q": "Rovers r and wheels h: 1 → 6, 3 → 18. Equation?",
+        "q": "Rovers (r) and wheels (h): 1 → 6, 3 → 18. What is the equation?",
         "a": "h = 6r"
       },
       "items": [
         {
           "type": "choice",
-          "q": "Which equation represents the table?",
+          "q": "Which equation matches the table?",
           "options": [
             {
               "t": "w = t + 4",
-              "fb": "For 1 tray, 1 + 4 = 5, but the table says 4. The water goes up 4 for each tray, so you multiply by 4."
+              "fb": "Test 1 tray: 1 + 4 = 5. What does the table say? Try multiplying."
             },
             {
               "t": "w = 4t",
@@ -289,25 +315,25 @@
             },
             {
               "t": "t = 4w",
-              "fb": "That's swapped. Check row 1: t = 4 × 4 = 16, but there is only 1 tray. The water depends on the trays, so w goes alone: w = 4t."
+              "fb": "You switched the letters. Test row 1: 4 × 4 = 16 trays. Is that right?"
             },
             {
               "t": "w = 20t",
-              "fb": "20 liters is for 5 trays. The rate is the water for ONE tray."
+              "fb": "20 liters is for 5 trays. How much water does ONE tray need?"
             }
           ]
         },
         {
           "type": "choice",
-          "q": "In <b>w = 4t</b>, what does <b>t</b> stand for?",
+          "q": "In your equation, what does <b>t</b> stand for?",
           "options": [
             {
               "t": "Liters of water",
-              "fb": "That's w, the dependent variable."
+              "fb": "That is the other letter, w. The water depends on t."
             },
             {
               "t": "4 liters per tray",
-              "fb": "4 is the constant rate. It stays the same. t is a variable that changes."
+              "fb": "4 is the rate. It stays the same. The letter t can change."
             },
             {
               "t": "The number of trays",
@@ -316,24 +342,24 @@
           ]
         }
       ],
-      "pass": "w = 4t. CLICK. Lock two opens. Leilani's sensor blinks green."
+      "pass": "w = 4t. CLICK! Lock two opens. Leilani's sensor turns green. Everyone can smell soup behind the door."
     },
     {
       "id": "g3",
       "title": "Gate 3 · Check It",
       "badge": "Checker — Test Every Row",
-      "prompt": "Lock three tracks Pebble's rock bin. This morning the bin already had 5 rocks. Let <b>x</b> = rocks found today and <b>y</b> = rocks in the bin.<table style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\"><tr><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Rocks found today, x</th><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Rocks in Pebble's bin, y</th></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">7</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">9</td></tr></table>",
+      "prompt": "This lock counts the rocks in Pebble's bin. It had 5 rocks this morning. Let <b>x</b> = rocks found today. Let <b>y</b> = rocks in the bin.<table style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\"><tr><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Rocks found today, x</th><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">Rocks in Pebble's bin, y</th></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">1</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">7</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">3</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">8</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">9</td></tr></table>",
       "hints": [
-        "Conceptual: not every rule is \"times k.\" If y is always the same amount MORE than x, the equation is y = x + c.",
-        "Procedural: test each choice on row 1 AND row 2. Throw out any equation that misses a row."
+        "Think: Not every rule is \"times a number.\" Is y always the same amount MORE than x?",
+        "Try: Test each equation on row 1. Then test it on row 2. Cross out any equation that misses a row."
       ],
       "worked": {
         "steps": [
-          "Practice: a tank had 10 liters, then you add x liters. 1 → 11, 2 → 12, 3 → 13.",
-          "y ÷ x is not the same in every row (11, 6, ...), so it is not y = kx.",
-          "y − x = 10 in every row, so y = x + 10. Check: 3 + 10 = 13. ✓"
+          "Practice: a tank has 10 liters. You add x liters. 1 → 11, 2 → 12, 3 → 13.",
+          "11 ÷ 1 = 11, but 12 ÷ 2 = 6. These are not the same. So it is not y = kx.",
+          "y − x = 10 in every row. So y = x + 10. Check: 3 + 10 = 13. ✓"
         ],
-        "q": "Table 1 → 9, 2 → 10, 3 → 11. Equation?",
+        "q": "Here is a table: 1 → 9, 2 → 10, 3 → 11. What is the equation?",
         "a": "y = x + 8"
       },
       "items": [
@@ -343,15 +369,15 @@
           "options": [
             {
               "t": "y = 6x",
-              "fb": "It works for row 1 only: 6 × 2 = 12, but the table says 7."
+              "fb": "It works for row 1. Now test row 2: 6 × 2 = 12. What does the table say?"
             },
             {
               "t": "y = 5x",
-              "fb": "5 × 1 = 5, but the table says 6. The bin STARTED with 5, so add 5."
+              "fb": "Test row 1: 5 × 1 = 5. The table says 6. Pebble STARTED with 5. Should you multiply?"
             },
             {
               "t": "y = x + 6",
-              "fb": "1 + 6 = 7, but the table says 6. Check: how many more is y than x?"
+              "fb": "Test row 1: 1 + 6 = 7. The table says 6. How much more is y than x?"
             },
             {
               "t": "y = x + 5",
@@ -361,45 +387,45 @@
         },
         {
           "type": "number",
-          "label": "Using y = x + 5, rocks in the bin if Pebble finds 10 today:",
+          "label": "Pebble finds 10 rocks today. Use your equation. How many rocks are in the bin?",
           "aria": "rocks in the bin when Pebble finds 10 rocks",
           "answer": "15",
           "calc": "10 + 5",
           "fb": [
             {
               "eq": "50",
-              "msg": "50 is 10 × 5. The equation ADDS 5: the 5 rocks already in the bin."
+              "msg": "You multiplied 10 × 5. Look at the equation. Does it multiply or add?"
             },
             {
               "eq": "60",
-              "msg": "60 uses y = 6x, which only fit row 1."
+              "msg": "You multiplied 10 × 6. That rule worked only for row 1. Use y = x + 5."
             },
             {
               "eq": "16",
-              "msg": "16 uses y = x + 6. Row 1 shows y is 5 more than x."
+              "msg": "You added 6. Look at the equation again. What number do you add?"
             }
           ],
-          "fbDefault": "Put 10 in for x in y = x + 5."
+          "fbDefault": "Put 10 in place of x in y = x + 5."
         }
       ],
-      "pass": "y = x + 5. CLICK. Fifteen rocks. Pebble is thrilled. The crew is less thrilled."
+      "pass": "y = x + 5. CLICK! Lock three opens. \"I only wanted to keep my rocks safe,\" says Pebble's screen. Only one lock is left!"
     },
     {
       "id": "boss",
       "title": "Boss Gate · Crack the Door",
       "badge": "Door Hacker — Boss Gate",
-      "prompt": "The last lock skips rows. Its code is the y-value when x = 9.<table style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\"><tr><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">x</th><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">y</th></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">10</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">20</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">30</td></tr></table>",
+      "prompt": "The last lock shows only some rows. The door code is the y when x = 9.<table style=\"border-collapse:collapse;margin:8px 0;font-weight:700;background:#fff\"><tr><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">x</th><th style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center;background:#F4A261\">y</th></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">2</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">10</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">4</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">20</td></tr><tr><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">6</td><td style=\"border:2px solid #2A1E1B;padding:4px 12px;text-align:center\">30</td></tr></table>",
       "hints": [
-        "Conceptual: when x jumps by 2, y jumps by 10. That does not mean \"add 10.\" Find what y is for each 1 of x.",
-        "Procedural: k = y ÷ x for each row. Write y = kx, test it on all three rows, then put in x = 9."
+        "Think: Here x goes up by 2 each time, not by 1. How much is y for each 1 of x?",
+        "Try: Find k = y ÷ x for each row. Write y = kx. Test all three rows. Then put 9 in place of x."
       ],
       "worked": {
         "steps": [
           "Practice table: 3 → 12, 6 → 24, 9 → 36.",
-          "k = 12 ÷ 3 = 4, 24 ÷ 6 = 4, 36 ÷ 9 = 4. So y = 4x.",
+          "12 ÷ 3 = 4. 24 ÷ 6 = 4. 36 ÷ 9 = 4. So k = 4, and y = 4x.",
           "For x = 10: y = 4 × 10 = 40."
         ],
-        "q": "Table 2 → 14, 4 → 28. Equation?",
+        "q": "Here is a table: 2 → 14, 4 → 28. What is the equation?",
         "a": "y = 7x"
       },
       "items": [
@@ -413,15 +439,15 @@
             },
             {
               "t": "y = x + 8",
-              "fb": "It works for row 1 (2 + 8 = 10), but 4 + 8 = 12, not 20. Check EVERY row."
+              "fb": "It works for row 1: 2 + 8 = 10. Now test row 2: 4 + 8 = 12. What does the table say?"
             },
             {
               "t": "y = x + 10",
-              "fb": "y goes up 10 each row, but x goes up 2. And 2 + 10 = 12, not 10."
+              "fb": "Test row 1: 2 + 10 = 12. The table says 10. Try dividing y by x."
             },
             {
               "t": "y = 10x",
-              "fb": "10 × 2 = 20, not 10. Find k = y ÷ x: 10 ÷ 2."
+              "fb": "Test row 1: 10 × 2 = 20. The table says 10. Remember, x goes up by 2 each time."
             }
           ]
         },
@@ -434,22 +460,22 @@
           "fb": [
             {
               "eq": "14",
-              "msg": "14 is 9 + 5. The rule is 5 TIMES x."
+              "msg": "You added 9 + 5. Look at your equation. Does it add or multiply?"
             },
             {
               "eq": "17",
-              "msg": "17 uses y = x + 8, which only fit the first row."
+              "msg": "You added 9 + 8. That rule worked only for row 1."
             },
             {
               "eq": "90",
-              "msg": "90 uses y = 10x. Each 1 of x gives 5, not 10."
+              "msg": "You multiplied 9 × 10. How much is y for each 1 of x?"
             }
           ],
-          "fbDefault": "Use y = 5x and put in 9 for x."
+          "fbDefault": "Put 9 in place of x in the equation you found. Then multiply."
         },
         {
           "type": "choice",
-          "q": "Takoda tests his old <b>y = x + 3</b> on lock one at x = 4. What does he find?",
+          "q": "Takoda tests his old rule, <b>y = x + 3</b>, on lock one. He uses x = 4. What does he find?",
           "options": [
             {
               "t": "7, but the table says 12. So y = x + 3 is wrong.",
@@ -457,43 +483,43 @@
             },
             {
               "t": "12. It matches, so it is right.",
-              "fb": "4 + 3 is 7, not 12. Put 4 into Takoda's equation."
+              "fb": "Put 4 in place of x in Takoda's rule. What is 4 + 3?"
             },
             {
               "t": "7. That is close enough, so it is right.",
-              "fb": "An equation must match every row exactly. 7 is not 12."
+              "fb": "A rule must match every row exactly. Is 7 the same as 12?"
             },
             {
               "t": "12, because 4 × 3 = 12.",
-              "fb": "That is y = 3x, the correct rule, not Takoda's y = x + 3."
+              "fb": "4 × 3 multiplies. Takoda's rule ADDS 3."
             }
           ]
         }
       ],
-      "pass": "4-5. KSSSHHH. The door rolls open, and everyone gets to sleep in a real bed."
+      "pass": "The code is 45. The door moves, and moves. POP! Out comes Pebble's rock. Warm air fills the hall. It smells like soup!"
     }
   ],
   "journal": {
-    "heading": "Lesson 9-3 — what the door hack taught us",
+    "heading": "Lesson 9-3: what the door taught us",
     "rows": [
       [
-        "Define the variables.",
-        "Say what each letter means: t = trays, w = liters of water. The dependent variable goes alone: w = 4t."
+        "Say what each letter means.",
+        "t = trays and w = liters of water. The dependent variable goes alone: w = 4t."
       ],
       [
         "Find the rate.",
-        "Divide y by x in every row. If it is always the same, that is k, and y = kx. For 3, 6, 9, 12: k = 3, so y = 3x."
+        "Divide y by x in every row. If it is always the same, that is k. For 3, 6, 9, 12, k = 3. So y = 3x."
       ],
       [
         "Starting amount.",
-        "If y is always the same amount more than x, add it: Pebble's bin started with 5 rocks, so y = x + 5."
+        "Sometimes y is always the same amount more than x. Pebble started with 5 rocks. So y = x + 5."
       ],
       [
-        "Takoda's trap.",
-        "\"Goes up by 3\" is not y = x + 3. Test row 1: 1 + 3 = 4, not 3. Check every row."
+        "Takoda's mistake.",
+        "\"Goes up by 3\" does not mean y = x + 3. Test row 1: 1 + 3 = 4, not 3. Check every row."
       ]
     ],
-    "quote": "\"An equation is like a door code. Close is not open.\" — Esme"
+    "quote": "Esme says: \"A rule that works for one row is not a rule yet.\""
   },
   "teacher": {
     "suggested": "Use during or after lesson 9-3 (Write Equations to Represent Relationships Between Two Variables) as one focused read. Whole-class on a projector, pairs on devices, or independent practice. It covers only this lesson: finding the rule in a table, the constant rate k = y ÷ x, defining variables, writing y = kx or y = x + c, and checking an equation on every row.",

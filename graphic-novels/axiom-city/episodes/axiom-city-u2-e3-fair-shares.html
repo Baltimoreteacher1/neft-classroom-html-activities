@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -350,19 +351,19 @@ body.reduced #turnSheet{display:none!important}
 const VOLUME = {
   num: 203, slug: "u2e3", title: "Fair Shares", unit: "Unit 2 · Episode 3 · Lessons 2-6, 2-7, 2-8",
   accent: "#3D74A8",
-  nextTeaser: "EPISODE 4 — THE HONEST NUMBER"
+  nextTeaser: "EPISODE 4: THE HONEST NUMBER"
 };
 
 const BADGES = [
-  {id:"g1", icon:"#sig-div",  label:"Ledger Splitter — Division"},
-  {id:"g2", icon:"#sig-share",label:"Decimal Divider — Money Math"},
-  {id:"g3", icon:"#sig-med",  label:"Fair Sharer — The Mean"},
-  {id:"boss",icon:"#sig-boss",label:"Fair Shares — Boss Gate"}
+  {id:"g1", icon:"#sig-div",  label:"Ticket Sharer: Division"},
+  {id:"g2", icon:"#sig-share",label:"Tip Jar: Dividing Decimals"},
+  {id:"g3", icon:"#sig-med",  label:"Equal Stacks: The Mean"},
+  {id:"boss",icon:"#sig-boss",label:"Fair Shares: Boss Gate"}
 ];
 
 
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/u2-e3 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/axiom-city-u2-e3-fair-shares.webp?v=c65b006ee7","w":2610,"h":3100,"f":{"cover":[0,0,544,762,"At the night festival, Pimm clutches a stack of sealed envelopes and looks shifty under the festival lights, while Theo and Maya stand below, determined, with VEX floating beside them.",[]],"p1-booth":[1740,762,870,435,"At night on the festival street, Dev and Maya look toward a glowing ticket booth under strings of lights, while VEX floats high to the right.",[]],"p1-stall":[870,1687,870,381,"Rosa's churro stall sits closed for the night on the quiet festival street under warm string lights.",[]],"p2-booth":[870,762,870,490,"At the ticket booth, Pimm leans out of the window, smugly holding up a stack of sealed envelopes. Rosa stands with her hands on her hips, suspicious, beside Theo, who crosses his arms.",[]],"p2-dev":[0,2122,870,326,"Dev holds out his hand for the ledger with a confident grin.",[]],"p3-ledger":[0,1252,870,435,"A big open ledger lies on the booth counter under a warm lamp. Theo stands at the lower left, pointing at its pages.",[]],"p3-vex":[870,2122,870,326,"VEX scans the ledger with a thin cyan beam.",[]],"p4-dev":[1740,2122,870,326,"Dev grins and points straight out of the panel at the reader.",[]],"p5-tipjar":[870,1252,870,435,"Zara stands with her hands on her hips beside a big glass tip jar stuffed with coins and bills, a card propped next to it.",[]],"p5-vex":[0,2448,870,326,"VEX hovers over a neat row of coins, a single glowing point of light floating above them like a decimal point.",[]],"p6-zara":[870,2448,870,326,"Zara holds up a shiny coin and winks at the reader.",[]],"p7-towers":[1740,1252,870,435,"Five uneven stacks of churro boxes stand side by side on a long table, a glowing line floating across them at a middle height. Maya stands at the left, gesturing at the stacks.",[]],"p7-vex":[1740,2448,870,326,"VEX pours a glowing stream of light into one round pool below it.",[]],"p8-maya":[0,2774,870,326,"Maya holds her hand flat and level in the air and smiles at the reader.",[]],"p9-poster":[0,1687,870,435,"At midnight under a street lamp, Theo holds the open ledger and raises an eyebrow at a big poster pasted on a brick wall.",[]],"p10-crew":[1524,0,870,490,"At the ticket booth, Dev, Theo and Maya huddle together, determined, one sealed envelope on the counter, while VEX hovers above them.",[]],"p11-vex":[1740,1687,870,326,"VEX glows bright above the open ledger, ready for the boss gate.",[]],"p12-rosa":[0,762,870,490,"At her churro stall, Rosa laughs and fans out a row of opened envelopes while Dev pumps his fist and coins sparkle in the air.",[]],"p12-theo":[1034,0,490,653,"Close-up of Theo adjusting his glasses with a knowing look.",[]],"p12-hall":[544,0,490,653,"The grand old council hall at night, its arched windows lit and a banner hanging over its doors.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/axiom-city-u2-e3-fair-shares.webp?v=c65b006ee7","w":2610,"h":3100,"f":{"cover":[0,0,544,762,"At the night festival, Pimm clutches a stack of sealed envelopes and looks shifty under the festival lights, while Theo and Maya stand below, determined, with VEX floating beside them.",[]],"p1-booth":[1740,762,870,435,"At night on the festival street, Dev and Maya look toward a glowing ticket booth under strings of lights, while VEX floats high to the right.",[[31,53,16,33],[64,50,19,36],[79,8,10,22]]],"p1-stall":[870,1687,870,381,"Rosa's churro stall sits closed for the night on the quiet festival street under warm string lights.",[]],"p2-booth":[870,762,870,490,"At the ticket booth, Pimm leans out of the window, smugly holding up a stack of sealed envelopes. Rosa stands with her hands on her hips, suspicious, beside Theo, who crosses his arms.",[[19,22,14,29],[51,39,12,24],[71,52,13,25]]],"p2-dev":[0,2122,870,326,"Dev holds out his hand for the ledger with a confident grin.",[[7,2,17,54]]],"p3-ledger":[0,1252,870,435,"A big open ledger lies on the booth counter under a warm lamp. Theo stands at the lower left, pointing at its pages.",[[14,5,24,51]]],"p3-vex":[870,2122,870,326,"VEX scans the ledger with a thin cyan beam.",[[56,9,20,51]]],"p4-dev":[1740,2122,870,326,"Dev grins and points straight out of the panel at the reader.",[[8,7,16,56]]],"p5-tipjar":[870,1252,870,435,"Zara stands with her hands on her hips beside a big glass tip jar stuffed with coins and bills, a card propped next to it.",[[9,3,27,45]]],"p5-vex":[0,2448,870,326,"VEX hovers over a neat row of coins, a single glowing point of light floating above them like a decimal point.",[[64,26,15,40]]],"p6-zara":[870,2448,870,326,"Zara holds up a shiny coin and winks at the reader.",[[8,1,28,60]]],"p7-towers":[1740,1252,870,435,"Four uneven stacks of churro boxes stand side by side on a long table, a glowing line floating across them at a middle height. Maya stands at the left, gesturing at the stacks.",[[11,44,13,24]]],"p7-vex":[1740,2448,870,326,"VEX pours a glowing stream of light into one round pool below it.",[[57,8,19,49]]],"p8-maya":[0,2774,870,326,"Maya holds her hand flat and level in the air and smiles at the reader.",[[3,7,22,58]]],"p9-poster":[0,1687,870,435,"At midnight under a street lamp, Theo holds the open ledger and raises an eyebrow at a big poster pasted on a brick wall.",[[23,37,15,33]]],"p10-crew":[1524,0,870,490,"At the ticket booth, Dev, Theo and Maya huddle together, determined, one sealed envelope on the counter, while VEX hovers above them.",[[37,50,15,29],[52,49,15,29],[67,47,15,32],[52,20,12,23]]],"p11-vex":[1740,1687,870,326,"VEX glows bright above the open ledger, ready for the boss gate.",[[63,9,20,53]]],"p12-rosa":[0,762,870,490,"At her churro stall, Rosa laughs and fans out a row of opened envelopes while Dev pumps his fist and coins sparkle in the air.",[[60,20,13,26],[23,56,13,27]]],"p12-theo":[1034,0,490,653,"Close-up of Theo adjusting his glasses with a knowing look.",[[26,27,51,45]]],"p12-hall":[544,0,490,653,"The grand old council hall at night, its arched windows lit and a banner hanging over its doors.",[]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -378,136 +379,141 @@ const PAGES = [
 { ch:"Unit 2 · Episode 3", html:`
   <div style="text-align:center;margin-top:8px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">FAIR <em>SHARES</em></h2>
-  <div class="caption" style="display:inline-block">Lessons 2-6, 2-7 &amp; 2-8 — long division, decimal division, and the mean. Four reader gates between the vendors and an honest payout.</div></div>
+  <div class="caption" style="display:inline-block">Lessons 2-6, 2-7 &amp; 2-8: long division, dividing decimals, and the mean. Solve four gates to find the missing money!</div></div>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p1-booth")}
-      <div class="balloon vex" style="top:6px;left:8px;max-width:50%;--tx:30%"><span class="who">VEX</span>Previously: the banner went up. Median 22, IQR 9 — steady as a drum. Tonight: the money.</div>
+      <div class="balloon vex" style="top:6px;left:8px;max-width:50%;--tx:30%"><span class="who">VEX</span>It's payday! Tonight, every stall gets paid. Clerk Pimm fills the envelopes. What could go wrong?</div>
     </div>
     <div class="panel gn-panel">${ART("p1-stall")}
-      <div class="caption loc">Previously, in Episode 2: the box plot proved Rosa's crowds are steady. Tomorrow is the hearing… but tonight is payout night.</div>
+      <div class="caption loc">Rosa needs the money tonight. She has no flour left. No money means no flour, and no flour means no churros!</div>
     </div>
   </div>`},
 
 /* p2 */
-{ ch:"Chapter 1 · Payout Night", html:`
-  <div class="kicker">Chapter One</div><h2 class="splashtitle">PAYOUT <em>NIGHT</em></h2>
+{ ch:"Chapter 1 · Payday", html:`
+  <div class="kicker">Chapter One</div><h2 class="splashtitle">PAYDAY <em>NIGHT</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p2-booth")}
-      <div class="balloon" style="top:8px;left:8px;max-width:44%"><span class="who">PIMM</span>Tickets are counted, shares are "rounded," envelopes are SEALED. Co-op rules. Good night!</div>
-      <div class="balloon tail-r" style="bottom:12px;right:6px;max-width:42%"><span class="who">ROSA</span>Rounded WHICH way, Pimm? Mine feels lighter every week.</div>
+      <div class="balloon" style="top:8px;left:8px;max-width:44%"><span class="who">PIMM</span>I counted the tickets. I shared them. I closed the envelopes. Do not check my math. Good night!</div>
+      <div class="balloon tail-r" style="bottom:12px;right:6px;max-width:42%"><span class="who">ROSA</span>My envelope feels too light. And why are there crumbs on it?</div>
     </div>
     <div class="panel gn-panel">${ART("p2-dev")}
-      <div class="balloon" style="top:6px;right:6px;max-width:62%;--tx:14px"><span class="who">DEV</span>In every game I know, loot gets split by DIVISION, not by vibes. Hand me the ledger.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:62%;--tx:14px"><span class="who">DEV</span>Crumbs? That's strange. Let's check his math anyway. Can we see the ticket book, please?</div>
     </div>
-    <div class="caption">Fair share = total ÷ number of shares. Division is just sharing, written down.</div>
+    <div class="caption">Tickets are worth money. Each stall should get the same number of tickets. That is a <b>fair share</b>.</div>
+    <div class="caption">Fair share = total ÷ number of shares.</div>
   </div>`},
 
 /* p3 */
-{ ch:"Chapter 1 · The Ledger", html:`
+{ ch:"Chapter 1 · The Ticket Book", html:`
   <div class="gn-comic">
-    <div class="caption loc">The co-op ledger. One total, twelve stalls, zero work shown.</div>
+    <div class="caption loc">The ticket book shows the total. It shows twelve stalls. But one page is stuck shut!</div>
     <div class="panel gn-panel panel3d">${ART("p3-ledger")}
-      <div class="balloon" style="bottom:6px;left:24%;max-width:52%;--tx:12px"><span class="who">THEO</span>"Trust me" is not an algorithm. The standard one has four moves: divide, multiply, subtract, bring down. Repeat.</div>
-      <div class="gn-sign gn-plate" data-gn-skip style="left:58%;top:30%;width:60%;font-size:14px">FESTIVAL TICKET POOL<br>1512 tickets · 12 stalls<br>share per stall: "≈120, trust me" — C. PIMM</div>
+      <div class="balloon" style="bottom:6px;left:24%;max-width:52%;--tx:12px"><span class="who">THEO</span>"About 120"? That's a guess! Let's use long division. Divide, multiply, subtract, bring down. Then do it again.</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:58%;top:30%;width:60%;font-size:14px">FESTIVAL TICKETS<br>1512 tickets · 12 stalls<br>"About 120 each. Trust me!" PIMM</div>
     </div>
     <div class="panel gn-panel">${ART("p3-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>Verification protocol: when you finish dividing, multiply back. quotient × 12 must rebuild 1512 exactly. Anything else is leakage.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>Then check it. Multiply your answer by 12. You should get 1512 again. Also, I see more crumbs in this book.</div>
     </div>
+    <div class="caption">Theo tries 156 ÷ 12. 12 goes into 15 one time. 15 − 12 = 3. Bring down the 6 to make 36. 36 ÷ 12 = 3. The answer is 13.</div>
   </div>`},
 
 /* p4 GATE1 */
 { ch:"Chapter 1 · Reader Gate", gate:"g1", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p4-dev")}
-      <div class="balloon" style="top:6px;right:6px;max-width:62%;--tx:14px"><span class="who">DEV</span>Run the algorithm, reader. Every stall's true ticket share!</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:62%;--tx:14px"><span class="who">DEV</span>Do the long division, reader! How many tickets should each stall get?</div>
     </div>
   </div>`},
 
 /* p5 */
-{ ch:"Chapter 2 · Small Change", html:`
-  <div class="kicker">Chapter Two</div><h2 class="splashtitle">SMALL <em>CHANGE</em></h2>
+{ ch:"Chapter 2 · The Full Jar", html:`
+  <div class="kicker">Chapter Two</div><h2 class="splashtitle">THE FULL <em>JAR</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p5-tipjar")}
-      <div class="balloon" style="top:8px;left:8px;max-width:46%"><span class="who">ZARA</span>The shift crew pooled tips all week: $86.40 across 8 shifts. Pimm paid each shift $1.08 and called it "generous."</div>
-      <div class="gn-sign gn-plate" data-gn-skip style="left:72%;top:58%;font-size:13px">TIP JAR FUND<br>$86.40 · 8 shifts</div>
+      <div class="balloon" style="top:8px;left:8px;max-width:46%"><span class="who">ZARA</span>Eight helpers share this tip jar. Pimm gave each helper $1.08. So why is the jar STILL FULL?</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:72%;top:58%;font-size:13px">TIP JAR<br>$86.40 · 8 helpers</div>
     </div>
     <div class="panel gn-panel">${ART("p5-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>Decimal division is place-value work. The decimal point in the answer stands directly above its post. Guard it.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>Watch the decimal point! If it moves one place, $20.00 turns into $2.00. That is a big mistake.</div>
     </div>
-    <div class="caption">Dividing money: keep the decimal point lined up, divide as usual, and sanity-check — 8 shares of about $10 should rebuild about $80.</div>
+    <div class="caption">Tips are extra money that people leave to say thank you. First, find an easy answer that is close. 80 ÷ 8 = 10. So each helper should get about $10.</div>
+    <div class="caption">Then divide. Put the decimal point in the answer right above the decimal point in $86.40.</div>
   </div>`},
 
 /* p6 GATE2 */
 { ch:"Chapter 2 · Reader Gate", gate:"g2", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p6-zara")}
-      <div class="balloon" style="top:6px;right:6px;max-width:62%;--tx:14px"><span class="who">ZARA</span>Split the tip jar for real, reader — and watch that decimal point.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:62%;--tx:14px"><span class="who">ZARA</span>Share the tip jar the right way, reader. Watch that decimal point!</div>
     </div>
   </div>`},
 
 /* p7 */
-{ ch:"Chapter 3 · The Fair Share Machine", html:`
-  <div class="kicker">Chapter Three</div><h2 class="splashtitle">THE FAIR SHARE <em>MACHINE</em></h2>
+{ ch:"Chapter 3 · Make It Equal", html:`
+  <div class="kicker">Chapter Three</div><h2 class="splashtitle">MAKE IT <em>EQUAL</em></h2>
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p7-towers")}
-      <div class="balloon" style="bottom:8px;left:8px;max-width:48%"><span class="who">MAYA</span>Five uneven batches. The <b>mean</b> is the level line — pour every tower into one pool, then share it equally across all five.</div>
-      <div class="gn-sign" data-gn-skip style="left:62%;top:12%;font-size:13px">ROSA'S BATCHES: 12 · 15 · 9 · 16 · 8<br>level line = ?</div>
+      <div class="balloon" style="bottom:8px;left:8px;max-width:48%"><span class="who">MAYA</span>Rosa cooks more on some days and less on others. Pimm wrote "8 a day." That is only her SMALLEST day!</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:68%;top:46%;width:50%"><svg viewBox="0 0 320 240" style="display:block;width:100%;background:#FFFDF4" role="img" aria-label="Rosa's batches on five days: 13, 14, 9, 16, 8."><text x="160" y="24" text-anchor="middle" font-size="22" font-weight="700" fill="#17324D">ROSA'S BATCHES</text><rect x="22" y="80" width="44" height="130" fill="#F2C15B" stroke="#17324D" stroke-width="3"/><text x="44" y="74" text-anchor="middle" font-size="20" font-weight="700" fill="#17324D">13</text><text x="44" y="232" text-anchor="middle" font-size="17" fill="#17324D">Day 1</text><rect x="80" y="70" width="44" height="140" fill="#F2C15B" stroke="#17324D" stroke-width="3"/><text x="102" y="64" text-anchor="middle" font-size="20" font-weight="700" fill="#17324D">14</text><text x="102" y="232" text-anchor="middle" font-size="17" fill="#17324D">Day 2</text><rect x="138" y="120" width="44" height="90" fill="#F2C15B" stroke="#17324D" stroke-width="3"/><text x="160" y="114" text-anchor="middle" font-size="20" font-weight="700" fill="#17324D">9</text><text x="160" y="232" text-anchor="middle" font-size="17" fill="#17324D">Day 3</text><rect x="196" y="50" width="44" height="160" fill="#F2C15B" stroke="#17324D" stroke-width="3"/><text x="218" y="44" text-anchor="middle" font-size="20" font-weight="700" fill="#17324D">16</text><text x="218" y="232" text-anchor="middle" font-size="17" fill="#17324D">Day 4</text><rect x="254" y="130" width="44" height="80" fill="#F2C15B" stroke="#17324D" stroke-width="3"/><text x="276" y="124" text-anchor="middle" font-size="20" font-weight="700" fill="#17324D">8</text><text x="276" y="232" text-anchor="middle" font-size="17" fill="#17324D">Day 5</text></svg></div>
     </div>
     <div class="panel gn-panel">${ART("p7-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>Mean protocol: TOTAL first, then divide by the count. The total is not the answer. The total is the pool.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>Let's find the <b>mean</b>. Put all the batches together. Then share them so every day has the same number.</div>
     </div>
-    <div class="caption">The <b>mean</b> = sum of all values ÷ how many values. It's the "fair share" version of the data.</div>
+    <div class="caption">A <b>batch</b> is all the churros Rosa cooks at one time. The <b>mean</b> = total ÷ how many numbers there are.</div>
+    <div class="caption">Maya tries two days, with 4 batches and 10 batches. 4 + 10 = 14. Then 14 ÷ 2 = 7. The mean is 7 batches.</div>
   </div>`},
 
 /* p8 GATE3 */
 { ch:"Chapter 3 · Reader Gate", gate:"g3", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p8-maya")}
-      <div class="balloon" style="top:6px;right:6px;max-width:62%;--tx:14px"><span class="who">MAYA</span>Level Rosa's towers, reader. What's her fair-share batch count?</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:62%;--tx:14px"><span class="who">MAYA</span>Make Rosa's five days equal, reader. How many batches is that for each day?</div>
     </div>
   </div>`},
 
 /* p9 */
-{ ch:"Chapter 4 · Pimm's 'Typical Day'", html:`
+{ ch:"Chapter 4 · Follow the Crumbs", html:`
   <div class="gn-comic">
-    <div class="caption loc">Midnight. Pimm's final pre-hearing poster — one stall, one day, one VERY convenient number.</div>
+    <div class="caption loc">The crew follows the crumbs down the street. The crumbs stop at Pimm's new poster.</div>
     <div class="panel gn-panel panel3d">${ART("p9-poster")}
-      <div class="balloon" style="bottom:8px;left:24%;max-width:50%;--tx:12px"><span class="who">THEO</span>"Omitted for clarity." The week's REAL earnings are right here in the ledger: $226.80 over 7 days. Boss time.</div>
-      <div class="gn-sign gn-plate" data-gn-skip style="left:64%;top:36%;width:52%;font-size:13px">"A TYPICAL CO-OP DAY"<br>Pretzel Palace — best day — $212<br>(all other stalls and days omitted for clarity)<br>SIGNED: C. PIMM</div>
+      <div class="balloon" style="top:8px;left:8px;max-width:42%;--tx:70%"><span class="who">THEO</span>$212 was their BEST day, not a normal day!</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:64%;top:36%;width:52%;font-size:13px">PRETZEL PALACE<br>NORMAL DAY:<br>$212!</div>
     </div>
-    <div class="caption">A "typical" value should use ALL the data — not the one day that flatters your argument.</div>
+    <div class="caption">These are PRETZEL crumbs! Theo opens the stuck page. The Pretzel Palace got 192 tickets! The other 11 stalls got only 120 each.</div>
+    <div class="caption">A fair share is 126 tickets. So 11 stalls each lost 6 tickets. 11 × 6 = 66. The Pretzel Palace got all 66!</div>
   </div>`},
 
 /* p10 boss setup */
-{ ch:"Chapter 4 · One Honest Envelope", html:`
+{ ch:"Chapter 4 · The Last Envelope", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p10-crew")}
-      <div class="balloon" style="top:8px;left:8px;max-width:44%"><span class="who">DEV</span>Final boss: rebuild the week the honest way, pick the honest measure, and reseal one envelope with the right amount.</div>
-      <div class="balloon tail-r" style="bottom:12px;right:8px;max-width:40%"><span class="who">MAYA</span>Get this right and we walk into that hearing with receipts. Literally.</div>
+      <div class="balloon" style="top:8px;left:8px;max-width:44%"><span class="who">DEV</span>One more envelope to check. It's Rosa's pay for the week. The book says she earned $226.80 in 7 days.</div>
+      <div class="balloon tail-r" style="bottom:12px;right:8px;max-width:40%"><span class="who">MAYA</span>But Pimm paid her for only 2 days! He still has to pay her for 5 days.</div>
     </div>
-    <div class="caption">Boss Gate: a decimal division, a judgment call, and one multiplication to seal it.</div>
+    <div class="caption">Boss Gate: Find Rosa's mean pay for one day. Then find her pay for 5 days.</div>
   </div>`},
 
 /* p11 BOSS */
 { ch:"Boss Gate · Fair Shares", gate:"boss", html:`
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p11-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>BOSS GATE. Three locks. The ledger remembers everything.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:62%"><span class="who">VEX</span>BOSS GATE! It has three locks. Open them all, and Rosa gets her money. Please do not eat the crumbs.</div>
     </div>
   </div>`},
 
 /* p12 victory */
-{ ch:"Chapter 5 · Envelopes, Corrected", html:`
+{ ch:"Chapter 5 · Fair Shares for All", html:`
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p12-rosa")}
       <div class="sfx" style="top:8px;left:14px">CHA-CHING!</div>
-      <div class="balloon" style="top:30px;right:8px;max-width:44%"><span class="who">ROSA</span>126 tickets, $10.80 a shift, $32.40 a day — every vendor squared up. You little auditors.</div>
+      <div class="balloon" style="top:6px;right:6px;max-width:56%"><span class="who">ROSA</span>126 tickets for every stall! And $162 more for me! Now I can buy flour. Free churros for everyone!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p12-theo")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>Tomorrow: the hearing. Pimm has one move left — and I know exactly which number he'll shout.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">THEO</span>I asked Pimm why he did it. He said, "They give me free pretzels." Tomorrow is the big meeting. We are ready.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p12-hall")}
-      <div class="gn-sign gn-plate" data-gn-skip style="left:50%;top:52%;width:70%;font-size:13px">PERMIT HEARING<br>FRIDAY · COUNCIL HALL<br>one number will decide it</div>
+      <div class="gn-sign gn-key gn-plate" data-gn-skip style="left:50%;top:52%;width:70%;font-size:13px">BIG MEETING<br>FRIDAY, CITY HALL<br>Will Rosa keep her stall?</div>
     </div>
     <div class="caption" style="text-align:center"><b>NEXT: ${VOLUME.nextTeaser}</b></div>
   </div>`},
@@ -515,13 +521,13 @@ const PAGES = [
 /* p13 journal */
 { ch:"End Matter · Ada Vex's Journal", html:`
   <h2 class="splashtitle" style="font-size:1.4rem">ADA VEX'S <em>JOURNAL</em></h2>
-  <div class="journal"><h4>Lessons 2-6 · 2-7 · 2-8 — what payout night taught us</h4>
-    <div class="jrow"><b>Division algorithm.</b><span>Divide, multiply, subtract, bring down — then verify: quotient × divisor rebuilds the total. 126 × 12 = 1512.</span></div>
-    <div class="jrow"><b>Decimal division.</b><span>The decimal point in the answer stands directly above its place in the dividend. $86.40 ÷ 8 = $10.80, not $1.08.</span></div>
-    <div class="jrow"><b>The mean.</b><span>Total ÷ count = fair share. 12+15+9+16+8 = 60, and 60 ÷ 5 = 12 batches.</span></div>
-    <div class="jrow"><b>Typical.</b><span>A typical value uses every day's data — never just the flattering one.</span></div>
+  <div class="journal"><h4>Lessons 2-6 · 2-7 · 2-8: what we learned</h4>
+    <div class="jrow"><b>Long division.</b><span>Divide, multiply, subtract, bring down. Then multiply to check. 1512 ÷ 12 = 126, and 126 × 12 = 1512.</span></div>
+    <div class="jrow"><b>Dividing decimals.</b><span>Look at the number you divide. Put the decimal point in the answer right above its decimal point. $86.40 ÷ 8 = $10.80, not $1.08.</span></div>
+    <div class="jrow"><b>The mean.</b><span>Mean = total ÷ how many numbers. 13 + 14 + 9 + 16 + 8 = 60. Then 60 ÷ 5 = 12 batches.</span></div>
+    <div class="jrow"><b>A normal day.</b><span>Use the numbers from every day. Do not use only the best day.</span></div>
   </div>
-  <div class="caption">"Share the total, not the story you'd prefer." — A.V.</div>`},
+  <div class="caption">"Share it all. Share it equally. Then check your math." — A.V.</div>`},
 
 /* p14 certificate */
 { ch:"End Matter · Certificate", html:`
@@ -530,94 +536,95 @@ const PAGES = [
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 2 · Episode 3: Fair Shares</b> and proved mastery over multi-digit division, decimal division, and the mean.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 2 · Episode 3: Fair Shares</b> and can use long division, divide decimals, and find the mean.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
-  <div class="caption" style="text-align:center">The finale — Episode 4: The Honest Number — decides Rosa's permit.</div>`}
+  <div class="caption" style="text-align:center">Next is Episode 4: The Honest Number. Will Rosa keep her stall?</div>`}
 ];
 
 function mkfeed(el,msg,ok){el.textContent=msg;el.className="gatefeedback "+(ok?"good":"bad");}
 const GATES = {
-g1:{ title:"Gate 1 · Split the Ticket Pool", icon:"#sig-div",
-  prompt:`The pool holds <b>1512 tickets</b> for <b>12 stalls</b>. Use the standard algorithm: how many tickets does each stall truly get?`,
-  hints:[ "Conceptual: division shares a total into equal groups. Whatever you get, multiplying it back by 12 must rebuild 1512 exactly.",
-          "Procedural: 12 into 15 goes 1 (write it, subtract 12, bring down the 1) … keep going: divide, multiply, subtract, bring down." ],
-  worked:{ steps:[ "Different pool: 1344 tickets, 12 stalls.",
-    "12 into 13 → 1, remainder 1. Bring down 4 → 14. 12 into 14 → 1, remainder 2. Bring down 4 → 24. 12 into 24 → 2.",
-    "Answer 112. Check: 112 × 12 = 1344. Rebuilt exactly — no leakage." ],
-    q:"Compute 1248 ÷ 12.", a:"104" },
+g1:{ title:"Gate 1 · Share the Tickets", icon:"#sig-div",
+  prompt:`There are <b>1512 tickets</b> for <b>12 stalls</b>. Use long division. How many tickets should each stall get?`,
+  hints:[ "Think: You share the tickets into 12 equal groups. Pimm said 120. Does 120 × 12 make 1512?",
+          "Try: 12 goes into 15 one time. 15 − 12 = 3. Bring down the 1 to make 31. How many times does 12 go into 31? Keep going." ],
+  worked:{ steps:[ "Another festival has 1344 tickets for 12 stalls.",
+    "12 goes into 13 one time. 13 − 12 = 1. Bring down 4 to make 14. 12 goes into 14 one time. 14 − 12 = 2. Bring down 4 to make 24. 12 goes into 24 two times.",
+    "The answer is 112 tickets. Check: 112 × 12 = 1344." ],
+    q:"What is 1248 ÷ 12?", a:"104" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <span style="font:900 1.15rem 'Arial Black',Arial;color:var(--navy)">1512 ÷ 12 =</span>
       <input class="numin" id="a1" inputmode="numeric" aria-label="tickets per stall"> <span style="font:600 .85rem 'Segoe UI'">tickets per stall</span></div>`;
     api.onCheck(()=>{const v=parseFloat(body.querySelector("#a1").value);
-      if(v===126){body.querySelector("#a1").className="numin ok";api.pass("126 each — and 126 × 12 = 1512, rebuilt to the ticket. Pimm's '≈120' shorted every stall.");}
-      else if(v===121){body.querySelector("#a1").className="numin no";api.fail("Close — but check your subtraction steps. Multiply your answer by 12: does it rebuild 1512?");}
-      else{body.querySelector("#a1").className="numin no";api.fail("Run the cycle — divide, multiply, subtract, bring down — and verify by multiplying back by 12.");}});
+      if(v===126){body.querySelector("#a1").className="numin ok";api.pass("Yes! 1512 ÷ 12 = 126. Check: 126 × 12 = 1512. Pimm gave Rosa only 120 tickets. That is 6 too few! Where did they go?");}
+      else if(v===121){body.querySelector("#a1").className="numin no";api.fail("Close! But 121 × 12 = 1452, not 1512. Look at each subtraction again.");}
+      else{body.querySelector("#a1").className="numin no";api.fail("Not yet. Divide, multiply, subtract, bring down. Then multiply your answer by 12. Do you get 1512?");}});
   }},
 g2:{ title:"Gate 2 · The Tip Jar", icon:"#sig-share",
-  prompt:`The tip jar holds <b>$86.40</b>, pooled across <b>8 shifts</b>. Pimm paid each shift $1.08. What is the TRUE share per shift?`,
-  hints:[ "Conceptual: about $86 split 8 ways should be about $10 each — estimate FIRST, then any decimal slip will jump out at you.",
-          "Procedural: divide 86.40 by 8 and keep the decimal point in the answer directly above the one in 86.40." ],
-  worked:{ steps:[ "Different jar: $52.50 across 5 shifts.",
-    "Estimate: about $50 ÷ 5 ≈ $10. Divide: 52.50 ÷ 5 = 10.50.",
-    "The estimate confirms it — $10.50, not $1.05. The decimal point never moved." ],
-    q:"Compute 73.60 ÷ 8 (dollars per shift).", a:"9.2" },
+  prompt:`The tip jar has <b>$86.40</b>. <b>8 helpers</b> share it equally. Pimm gave each helper only $1.08. How much should each helper get?`,
+  hints:[ "Think: $86.40 is a little more than $80. What is 80 ÷ 8? Your answer should be a little more than that.",
+          "Try: Divide 86.40 by 8. Put the decimal point in your answer right above the decimal point in 86.40." ],
+  worked:{ steps:[ "Another jar has $52.50. 5 helpers share it.",
+    "Find an easy answer that is close: 50 ÷ 5 = 10. So the answer is about $10.",
+    "Divide: 52.50 ÷ 5 = 10.50. Each helper gets $10.50. That is close to $10. An answer of $1.05 is too small." ],
+    q:"What is 73.60 ÷ 8? (dollars for each helper)", a:"9.2" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <span style="font:900 1.15rem 'Arial Black',Arial;color:var(--navy)">$86.40 ÷ 8 = $</span>
-      <input class="numin" id="a2" inputmode="decimal" aria-label="dollars per shift"> <span style="font:600 .85rem 'Segoe UI'">per shift</span></div>`;
+      <input class="numin" id="a2" inputmode="decimal" aria-label="dollars for each helper"> <span style="font:600 .85rem 'Segoe UI'">for each helper</span></div>`;
     api.onCheck(()=>{const v=parseFloat(body.querySelector("#a2").value);
-      if(Math.abs(v-10.8)<.005){body.querySelector("#a2").className="numin ok";api.pass("$10.80 per shift — ten times what Pimm paid. The decimal point is not a suggestion.");}
-      else if(Math.abs(v-1.08)<.005){body.querySelector("#a2").className="numin no";api.fail("That's Pimm's number! Estimate first: $86 split 8 ways is about $10 each — your decimal slid a whole place.");}
-      else{body.querySelector("#a2").className="numin no";api.fail("Estimate first ($86 ÷ 8 ≈ $10), then divide with the decimal point locked in place.");}});
+      if(Math.abs(v-10.8)<.005){body.querySelector("#a2").className="numin ok";api.pass("Yes! $10.80 for each helper. Pimm paid $1.08. His decimal point was one place off! Zara opens the jar and pays everyone.");}
+      else if(Math.abs(v-1.08)<.005){body.querySelector("#a2").className="numin no";api.fail("That is what Pimm paid! 80 ÷ 8 = 10, so the answer should be about $10. Your decimal point is one place off.");}
+      else{body.querySelector("#a2").className="numin no";api.fail("Not yet. 80 ÷ 8 = 10, so the answer should be a little more than $10. Divide again. Line up the decimal point.");}});
   }},
-g3:{ title:"Gate 3 · Level the Towers", icon:"#sig-med",
-  prompt:`Rosa's five batch counts: <b>12, 15, 9, 16, 8</b>. Pour them into one pool and share equally — what is her <b>mean</b> batches per day?`,
-  hints:[ "Conceptual: the mean levels every tower to the same height. First find how much there is IN TOTAL, then share it across all 5 days.",
-          "Procedural: 12 + 15 + 9 + 16 + 8 = ? Then divide that total by 5." ],
-  worked:{ steps:[ "Different stall: 7, 11, 6, 12 batches over 4 days.",
-    "Total: 7 + 11 + 6 + 12 = 36.",
-    "Share: 36 ÷ 4 = 9 batches per day. The level line sits at 9." ],
-    q:"Find the mean of 5, 9, 13 (three days).", a:"9" },
+g3:{ title:"Gate 3 · Make the Days Equal", icon:"#sig-med",
+  prompt:`Rosa cooked these batches on five days: <b>13, 14, 9, 16, 8</b>. What is the <b>mean</b> number of batches for one day?`,
+  hints:[ "Think: What if Rosa cooked the same number every day? The total stays the same. How can you share it across 5 days?",
+          "Try: Add all five numbers: 13 + 14 + 9 + 16 + 8. Then divide the total by 5." ],
+  worked:{ steps:[ "Another stall cooked 7, 14, 6, and 9 batches on 4 days.",
+    "Total: 7 + 14 + 6 + 9 = 36 batches.",
+    "Mean: 36 ÷ 4 = 9 batches for one day." ],
+    q:"Find the mean of 3, 5, 10.", a:"6" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <span style="font:900 1.05rem 'Arial Black',Arial;color:var(--navy)">Mean =</span>
-      <input class="numin" id="a3" inputmode="numeric" aria-label="mean batches per day"> <span style="font:600 .85rem 'Segoe UI'">batches per day</span></div>`;
+      <input class="numin" id="a3" inputmode="numeric" aria-label="mean batches for one day"> <span style="font:600 .85rem 'Segoe UI'">batches per day</span></div>`;
     api.onCheck(()=>{const v=parseFloat(body.querySelector("#a3").value);
-      if(v===12){body.querySelector("#a3").className="numin ok";api.pass("60 total ÷ 5 days = 12. Every tower levels at twelve — fair share, certified.");}
-      else if(v===60){body.querySelector("#a3").className="numin no";api.fail("That's the TOTAL — the pool, not the share. Now split it equally across the 5 days.");}
-      else{body.querySelector("#a3").className="numin no";api.fail("Two steps: total everything first, then divide by how many days there are.");}});
+      if(v===12){body.querySelector("#a3").className="numin ok";api.pass("Yes! The total is 60. 60 ÷ 5 = 12 batches. Pimm wrote only 8! And look! More crumbs. They go down the street...");}
+      else if(v===60){body.querySelector("#a3").className="numin no";api.fail("60 is the total. Good start! Now share it equally. Divide by the 5 days.");}
+      else if(v===13){body.querySelector("#a3").className="numin no";api.fail("13 is the median, the middle number. For the mean, add all five numbers. Then divide by 5.");}
+      else{body.querySelector("#a3").className="numin no";api.fail("Not yet. First, add all five numbers. Then divide by the number of days.");}});
   }},
-boss:{ title:"BOSS GATE · The Honest Envelope", icon:"#sig-boss",
-  prompt:`The ledger says the co-op's true week was <b>$226.80 over 7 days</b>. Pimm's poster says a "typical day" is one stall's best day. Three locks:`,
-  hints:[ "Conceptual: a typical day must come from the WHOLE week — total ÷ days. And a weekly envelope is just the daily share rebuilt: share × days.",
-          "Procedural: Lock 1: 226.80 ÷ 7 (≈ 230 ÷ 7 ≈ 33 — estimate to check). Lock 3: take your Lock 1 answer × 5." ],
-  worked:{ steps:[ "Different week: $189.00 over 7 days.",
-    "Typical day = 189 ÷ 7 = $27.00 — using every day, not the best one.",
-    "A 5-day envelope = 27 × 5 = $135. Divide to find the share, multiply to rebuild it." ],
-    q:"A week earns $151.20 over 7 days. What is the daily share in dollars?", a:"21.6" },
+boss:{ title:"BOSS GATE · The Last Envelope", icon:"#sig-boss",
+  prompt:`The ticket book says Rosa's stall earned <b>$226.80 in 7 days</b>. She should get the same pay for each day. Pimm paid her for only 2 days. Open three locks to get the rest of her money.`,
+  hints:[ "Think: Share the money equally across all 7 days. That is the mean for one day. How can you use it to find the pay for 5 days?",
+          "Try: For Lock 1, 210 ÷ 7 = 30. So 226.80 ÷ 7 is a little more than 30. For Lock 3, multiply your Lock 1 answer by 5." ],
+  worked:{ steps:[ "Another stall earned $189.00 in 7 days.",
+    "Mean for one day: 189 ÷ 7 = $27.00. It uses all 7 days.",
+    "Pay for 5 days: 27 × 5 = $135.00." ],
+    q:"A stall earns $151.20 in 7 days. What is the mean for one day, in dollars?", a:"21.6" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">True daily earnings: $226.80 ÷ 7 = $</span><input class="numin" id="b1" inputmode="decimal" aria-label="dollars per day"></div>
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">For the hearing, the co-op's "typical day" should be:</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Rosa's mean pay for one day: $226.80 ÷ 7 = $</span><input class="numin" id="b1" inputmode="decimal" aria-label="dollars for one day"></div>
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><div style="font:600 .88rem 'Segoe UI';margin:4px 0">What is the best way to show a normal day at Rosa's stall?</div>
       <div class="choicebtns">
-        <button class="choicebtn" data-v="mean" aria-pressed="false">The mean of ALL the days</button>
-        <button class="choicebtn" data-v="max" aria-pressed="false">The single best day</button>
-        <button class="choicebtn" data-v="fav" aria-pressed="false">Pimm's favorite stall's day</button>
-        <button class="choicebtn" data-v="first" aria-pressed="false">Whichever day came first</button></div></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><span style="font:600 .88rem 'Segoe UI'">Reseal the envelope — a fair 5-day week pays: $32.40 × 5 = $</span><input class="numin" id="b3" inputmode="decimal" aria-label="five day total"></div></div>`;
+        <button class="choicebtn" data-v="mean" aria-pressed="false">The mean of ALL 7 days</button>
+        <button class="choicebtn" data-v="max" aria-pressed="false">Only her best day</button>
+        <button class="choicebtn" data-v="fav" aria-pressed="false">A day at the Pretzel Palace</button>
+        <button class="choicebtn" data-v="first" aria-pressed="false">Only the first day</button></div></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><span style="font:600 .88rem 'Segoe UI'">Pimm still has to pay Rosa for 5 days: your Lock 1 answer × 5 = $</span><input class="numin" id="b3" inputmode="decimal" aria-label="dollars for five days"></div></div>`;
     let pick=null;
     body.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{body.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");pick=b.dataset.v;api.sound("blip");}));
     api.onCheck(()=>{const v1=parseFloat(body.querySelector("#b1").value),v3=parseFloat(body.querySelector("#b3").value);
       const ok1=Math.abs(v1-32.4)<.005,ok3=Math.abs(v3-162)<.005;
       body.querySelector("#b1").className="numin "+(ok1?"ok":"no");
       body.querySelector("#b3").className="numin "+(ok3?"ok":"no");
-      if(!ok1)return api.fail("Lock 1 holds. Estimate first: $226.80 is close to $230, and 230 ÷ 7 is about 33. Keep the decimal honest.");
-      if(pick!=="mean")return api.fail("Lock 2 holds. 'Typical' has to answer for EVERY day in the ledger — which option does that?");
-      if(!ok3)return api.fail("Lock 3 holds. Rebuild it: the daily share, five times over.");
-      api.pass("ALL LOCKS OPEN. $32.40 a day, $162 a week, every envelope honest. The ledger walks into that hearing with you.");});
+      if(!ok1)return api.fail("Lock 1 is still shut. 210 ÷ 7 = 30, so the answer is a little more than $30. Check your decimal point.");
+      if(pick!=="mean")return api.fail("Lock 2 is still shut. One day can be very good or very slow. Which answer uses every day?");
+      if(!ok3)return api.fail("Lock 3 is still shut. Multiply the pay for one day by 5.");
+      api.pass("ALL LOCKS OPEN! $226.80 ÷ 7 = $32.40 for one day. Then $32.40 × 5 = $162.00 for 5 days. Pimm has to pay Rosa $162!");});
   }}
 };
 
@@ -630,10 +637,10 @@ const TEACHER = {
     ["6.DS.A.3","Center describes a typical value using all the data","Boss Lock 2 (interpretation)"]
   ],
   answers:[
-    ["Gate 1","1512 ÷ 12 = 126; verification 126 × 12 = 1512. Misconception trapped: subtraction slips (121)."],
-    ["Gate 2","86.40 ÷ 8 = 10.80. Misconception trapped: decimal-place slide (1.08 — Pimm's own 'rounding')."],
-    ["Gate 3","(12+15+9+16+8) = 60; 60 ÷ 5 = 12. Misconception trapped: reporting the total (60) as the mean."],
-    ["Boss","Lock 1: 226.80 ÷ 7 = 32.40. Lock 2: mean of all days. Lock 3: 32.40 × 5 = 162.00."]
+    ["Gate 1","1512 ÷ 12 = 126. Check: 126 × 12 = 1512. Pimm's 'about 120' gives 11 stalls 6 tickets too few; the extra 66 went to the Pretzel Palace (11 × 120 + 192 = 1512). Misconception trapped: subtraction slips (121)."],
+    ["Gate 2","86.40 ÷ 8 = 10.80. Misconception trapped: decimal point one place off (1.08, the amount Pimm paid)."],
+    ["Gate 3","(13+14+9+16+8) = 60; 60 ÷ 5 = 12. Mistakes trapped: giving the total (60) or the median (13) as the mean."],
+    ["Boss","Lock 1: 226.80 ÷ 7 = 32.40. Lock 2: the mean of all 7 days. Lock 3: 32.40 × 5 = 162.00 (Rosa was paid for 2 of the 7 days)."]
   ]
 };
 
@@ -717,19 +724,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 
@@ -1111,7 +1155,7 @@ buildBadges();syncToggles();buildProgress();
 <!-- nt-gn-teacher-gate:end -->
 <!-- gn-layer:begin (shared layer: vocabulary pop-ups, Easy read switch, formatting; vocabulary from named 2-6,2-7,2-8 — tools/inject-gn-layer.mjs) -->
 <script type="application/json" id="gn-vocab">[{"term":"Algorithm","termEs":"Algoritmo","definition":"A step-by-step set of rules or instructions to solve a math problem.","definitionEs":"Un conjunto de pasos o instrucciones para resolver un problema de matemáticas.","img":"/assets/vocab-images/concept-long-division.svg","lesson":"2-6"},{"term":"Dividend","termEs":"Dividendo","definition":"The total number being divided into equal groups (the number inside the division bracket).","definitionEs":"El número total que se divide en grupos iguales (el número dentro de la galera de división).","visual":"In 1,344 ÷ 12 = 112, the dividend is 1,344 — the total amount being divided","img":"/assets/vocab-images/dividend.svg","lesson":"2-6"},{"term":"Divisor","termEs":"Divisor","definition":"The number of equal groups you are dividing into (the number outside the division bracket).","definitionEs":"El número de grupos iguales en que divides (el número fuera de la galera de división).","visual":"In 1,344 ÷ 12 = 112, the divisor is 12 — the number of equal groups","img":"/assets/vocab-images/divisor.svg","lesson":"2-6"},{"term":"Quotient","termEs":"Cociente","definition":"The answer when you divide.","definitionEs":"La respuesta cuando divides.","visual":"In 156 ÷ 12 = 13, the quotient is 13 — there are 13 groups","img":"/assets/vocab-images/quotient.svg","lesson":"2-6"},{"term":"Remainder","termEs":"Residuo","definition":"What is left over when a number does not divide evenly.","definitionEs":"Lo que sobra cuando un número no se divide de forma exacta.","visual":"17 ÷ 5 = 3 R 2 means 3 groups of 5 with 2 left over","img":"/assets/vocab-images/remainder.svg","lesson":"2-6"},{"term":"Divide Multi-Digit Numbers","termEs":"Dividir números de varias cifras","definition":"Separate a multi-digit number into equal groups to find a quotient.","definitionEs":"Separar un número de varias cifras en grupos iguales para hallar un cociente.","visual":"1,344 ÷ 12 = 112","img":"/assets/vocab-images/concept-divide-multi-digit-numbers.svg","lesson":"2-6"},{"term":"Long division","termEs":"División larga","definition":"A method that repeats four steps — divide, multiply, subtract, bring down — until there are no digits left to bring down.","definitionEs":"Un método que repite cuatro pasos — divide, multiplica, resta, baja — hasta que no quedan dígitos por bajar.","visual":"1,344 ÷ 12 → divide, multiply, subtract, bring down, repeat","img":"/assets/vocab-images/concept-long-division.svg","lesson":"2-6"},{"term":"Bring down","termEs":"Bajar el dígito","definition":"The fourth step of long division: move the next digit of the dividend down next to what is left, then start the cycle again.","definitionEs":"El cuarto paso de la división larga: baja el siguiente dígito del dividendo junto a lo que sobró y vuelve a empezar el ciclo.","visual":"13 − 12 = 1, then bring down the 4 to make 14","img":"/assets/vocab-images/concept-bring-down.svg","lesson":"2-6"},{"term":"Divide Decimals","termEs":"Dividir decimales","definition":"Find a quotient with decimals by sliding both decimal points right until the divisor is a whole number.","definitionEs":"Hallar un cociente con decimales deslizando ambos puntos decimales a la derecha hasta que el divisor sea un número entero.","visual":"8.4 ÷ 2.1 = 84 ÷ 21 = 4","role":"concept","img":"/assets/vocab-images/concept-divide-decimals.svg","lesson":"2-7"},{"term":"Decimal Division Algorithm","termEs":"Algoritmo de división decimal","definition":"The steps for dividing decimals: slide the divisor's decimal point right until the divisor is a whole number, slide the dividend's point right the same number of places, then divide.","definitionEs":"Los pasos para dividir decimales: desliza el punto decimal del divisor a la derecha hasta que sea un número entero, desliza el punto del dividendo a la derecha el mismo número de lugares y luego divide.","visual":"8.4 ÷ 2.1 → move the point in both → 84 ÷ 21 → divide, multiply, subtract, bring down → 4","img":"/assets/vocab-images/decimal-division-algorithm.svg","lesson":"2-7"},{"term":"Equivalent division","termEs":"División equivalente","definition":"Multiplying both numbers by 10 or 100 gives the same answer.","definitionEs":"Multiplicar ambos números por 10 o 100 da la misma respuesta.","visual":"7.56 ÷ 0.12 = 756 ÷ 12 = 63 (both multiplied by 100)","img":"/assets/vocab-images/divide.svg","lesson":"2-7"},{"term":"Annex a zero","termEs":"Agregar un cero","definition":"Write a zero after the last decimal digit without changing the value.","definitionEs":"Escribir un cero después del último dígito decimal sin cambiar el valor.","visual":"7.2 → 7.20","img":"/assets/vocab-images/decimal-division-algorithm.svg","lesson":"2-7"},{"term":"Power of ten","termEs":"Potencia de diez","definition":"Ten, one hundred, one thousand, and so on.","definitionEs":"Diez, cien, mil, y así sucesivamente.","visual":"Multiplying by 10 slides every digit one place.","img":"/assets/vocab-images/place-value.svg","lesson":"2-7"},{"term":"Mean","termEs":"Media","definition":"The average of a data set. Add all the values, then divide by how many values there are.","definitionEs":"El promedio de un conjunto de datos. Suma todos los valores y divide entre cuántos valores hay.","visual":"Miguel earned $60 in 4 days: 60 ÷ 4 = 15, so the mean is $15 per day.","img":"/assets/vocab-images/mean.svg","lesson":"2-8"},{"term":"Average","termEs":"Promedio","definition":"Another word for the mean — the amount each value would be if the total were shared equally.","definitionEs":"Otra palabra para la media: la cantidad que tendría cada valor si el total se repartiera en partes iguales.","visual":"A player averages 15 points per game, so over 10 games she scores 15 × 10 = 150 points in all.","img":"/assets/vocab-images/mean.svg","lesson":"2-8"},{"term":"Measure of center","termEs":"Medida de centro","definition":"A single number used to describe the middle, or typical value, of a whole data set.","definitionEs":"Un solo número que se usa para describir el centro, o valor típico, de todo un conjunto de datos.","visual":"The mean, $15, is one measure of center that describes all four of Miguel's days at once.","img":"/assets/vocab-images/mean.svg","lesson":"2-8"},{"term":"Balance point","termEs":"Punto de equilibrio","definition":"The value where the total distance of the data above it equals the total distance below it. The mean is the balance point.","definitionEs":"El valor donde la distancia total de los datos por encima es igual a la distancia total por debajo. La media es el punto de equilibrio.","visual":"With a target mean of 15, points totaling 13 below must be matched by points totaling 13 above.","img":"/assets/vocab-images/mean.svg","lesson":"2-8"},{"term":"Data set","termEs":"Conjunto de datos","definition":"The whole collection of values that were gathered or measured.","definitionEs":"Toda la colección de valores que se recopilaron o midieron.","visual":"Sofia's points in games 1–9 — 12, 20, 16, 11, 17, 14, 15, 10, 18 — form one data set.","img":"/assets/vocab-images/data.svg","lesson":"2-8"},{"term":"Target mean","termEs":"Media objetivo","definition":"The mean a person is trying to reach.","definitionEs":"La media que una persona intenta alcanzar.","visual":"A goal average of 29 points.","img":"/assets/vocab-images/mean.svg","lesson":"2-8"},{"term":"Target total","termEs":"Total objetivo","definition":"The target mean times the number of values.","definitionEs":"La media objetivo multiplicada por la cantidad de valores.","visual":"mean × count = total","img":"/assets/vocab-images/sum.svg","lesson":"2-8"}]</script>
-<script type="application/json" id="gn-easy">{"v":1,"map":{"Lessons 2-6, 2-7 & 2-8 — long division, decimal division, and the mean. Four reader gates between the vendors and an honest payout.":"Lessons 2-6, 2-7 &amp; 2-8 — long division, decimal division, and the mean. The vendors need a fair payout. Four gates stand in the way.","Previously: the banner went up. Median 22, IQR 9 — steady as a drum. Tonight: the money.":"Last time: the banner went up. Median 22, IQR 9. Very steady. Tonight: the money.","Previously, in Episode 2: the box plot proved Rosa's crowds are steady. Tomorrow is the hearing… but tonight is payout night.":"Last time, in Episode 2: the box plot showed Rosa's crowds are steady. The hearing is next. But tonight is pay night.","Tickets are counted, shares are \"rounded,\" envelopes are SEALED. Co-op rules. Good night!":"Tickets are counted. Shares are \"rounded.\" Envelopes are SEALED. Co-op rules. Good night!","Rounded WHICH way, Pimm? Mine feels lighter every week.":"Rounded WHICH way, Pimm? My share gets smaller each week.","In every game I know, loot gets split by DIVISION, not by vibes. Hand me the ledger.":"In each game, loot is split by DIVISION. Not by guessing. Give me the ledger.","Fair share = total ÷ number of shares. Division is just sharing, written down.":"Fair share = total ÷ number of shares. Division is just sharing.","The co-op ledger. One total, twelve stalls, zero work shown.":"The co-op ledger. One total. Twelve stalls. No work shown.","\"Trust me\" is not an algorithm. The standard one has four moves: divide, multiply, subtract, bring down. Repeat.":"\"Trust me\" is not an algorithm. The standard one has four moves: divide, multiply, subtract, bring down. Do it again.","Verification protocol: when you finish dividing, multiply back. quotient × 12 must rebuild 1512 exactly. Anything else is leakage.":"Check it: when you finish dividing, multiply back. quotient × 12 must make 1512 exactly. If not, tickets are lost.","Run the algorithm, reader. Every stall's true ticket share!":"Find each stall's true share, reader. Use the algorithm!","The pool holds 1512 tickets for 12 stalls. Use the standard algorithm: how many tickets does each stall truly get?":"The pool has \u003cb>1512 tickets\u003c/b> for \u003cb>12 stalls\u003c/b>. Use the standard algorithm. How many does each stall get?","Conceptual: division shares a total into equal groups. Whatever you get, multiplying it back by 12 must rebuild 1512 exactly.":"Conceptual: division shares a total into equal groups. Take your answer. Multiply it back by 12. It must make 1512 exactly.","Procedural: 12 into 15 goes 1 (write it, subtract 12, bring down the 1) … keep going: divide, multiply, subtract, bring down.":"Procedural: 12 into 15 goes 1. Write it, subtract 12, bring down the 1. Keep going: divide, multiply, subtract, bring down.","The shift crew pooled tips all week: $86.40 across 8 shifts. Pimm paid each shift $1.08 and called it \"generous.\"":"The shift crew put all tips in one jar: $86.40 for 8 shifts. Pimm paid each shift $1.08. He called it \"generous.\"","Decimal division is place-value work. The decimal point in the answer stands directly above its post. Guard it.":"Decimal division is place-value work. The answer's decimal point goes right above its spot. Guard it.","Dividing money: keep the decimal point lined up, divide as usual, and sanity-check — 8 shares of about $10 should rebuild about $80.":"Dividing money: keep the decimal point lined up. Divide as usual. Then check. 8 shares of about $10 make about $80.","Split the tip jar for real, reader — and watch that decimal point.":"Split the tip jar for real, reader. Watch that decimal point.","The tip jar holds $86.40, pooled across 8 shifts. Pimm paid each shift $1.08. What is the TRUE share per shift?":"The tip jar has \u003cb>$86.40\u003c/b> from \u003cb>8 shifts\u003c/b>. Pimm paid each shift $1.08. What is the TRUE share per shift?","Conceptual: about $86 split 8 ways should be about $10 each — estimate FIRST, then any decimal slip will jump out at you.":"Conceptual: about $86 split 8 ways is about $10 each. Estimate FIRST. Then a decimal slip will stand out.","Procedural: divide 86.40 by 8 and keep the decimal point in the answer directly above the one in 86.40.":"Procedural: divide 86.40 by 8. Look at the decimal point in 86.40. Put the answer's point right above it.","Five uneven batches. The mean is the level line — pour every tower into one pool, then share it equally across all five.":"Five batches, not the same. The \u003cb>mean\u003c/b> is the level line. Pour all towers in one pool. Share it the same across all five.","Mean protocol: TOTAL first, then divide by the count. The total is not the answer. The total is the pool.":"Mean steps: TOTAL first. Then divide by the count. The total is not the answer. The total is the pool.","The mean = sum of all values ÷ how many values. It's the \"fair share\" version of the data.":"The \u003cb>mean\u003c/b> = sum of all values ÷ how many values. It is the \"fair share\" of the data.","Level Rosa's towers, reader. What's her fair-share batch count?":"Make Rosa's towers level, reader. What is her fair-share batch count?","Rosa's five batch counts: 12, 15, 9, 16, 8. Pour them into one pool and share equally — what is her mean batches per day?":"Rosa's five batch counts: \u003cb>12, 15, 9, 16, 8\u003c/b>. Put them in one pool. Share it the same way. What is her \u003cb>mean\u003c/b> batches per day?","Conceptual: the mean levels every tower to the same height. First find how much there is IN TOTAL, then share it across all 5 days.":"Conceptual: the mean makes all towers the same height. First find how much there is IN TOTAL. Then share it across all 5 days.","Procedural: 12 + 15 + 9 + 16 + 8 = ? Then divide that total by 5.":"Procedural: 12 + 15 + 9 + 16 + 8 = ? Then divide that total by 5.","Midnight. Pimm's final pre-hearing poster — one stall, one day, one VERY convenient number.":"Midnight. Pimm's last poster. One stall. One day. One VERY handy number.","\"Omitted for clarity.\" The week's REAL earnings are right here in the ledger: $226.80 over 7 days. Boss time.":"\"Left out to keep it clear\". The week's REAL pay is in the ledger: $226.80 over 7 days. Boss time.","A \"typical\" value should use ALL the data — not the one day that flatters your argument.":"A \"typical\" value must use ALL the data. Not just the one day that helps your side.","Final boss: rebuild the week the honest way, pick the honest measure, and reseal one envelope with the right amount.":"Last boss: build the week back the honest way. Pick the honest measure. Seal one envelope with the right amount.","Get this right and we walk into that hearing with receipts. Literally.":"Get this right. Then we go to the hearing with proof. Real proof.","Boss Gate: a decimal division, a judgment call, and one multiplication to seal it.":"Boss Gate: a decimal division. A choice. One multiplication to seal it.","BOSS GATE. Three locks. The ledger remembers everything.":"BOSS GATE. Three locks. The ledger keeps track of it all.","The ledger says the co-op's true week was $226.80 over 7 days. Pimm's poster says a \"typical day\" is one stall's best day. Three locks:":"The ledger shows the co-op's true week: \u003cb>$226.80 over 7 days\u003c/b>. Pimm's poster has a \"typical day\". It is one stall's best day. Three locks:","True daily earnings: $226.80 ÷ 7 = $":"True pay per day: $226.80 ÷ 7 = $","For the hearing, the co-op's \"typical day\" should be:":"This is for the hearing. The \"typical day\" should be:","Reseal the envelope — a fair 5-day week pays: $32.40 × 5 = $":"Seal the envelope. A fair 5-day week pays: $32.40 × 5 = $","Conceptual: a typical day must come from the WHOLE week — total ÷ days. And a weekly envelope is just the daily share rebuilt: share × days.":"Conceptual: a typical day must come from the WHOLE week: total ÷ days. A week's envelope is the day's share built back: share × days.","Procedural: Lock 1: 226.80 ÷ 7 (≈ 230 ÷ 7 ≈ 33 — estimate to check). Lock 3: take your Lock 1 answer × 5.":"Procedural: Lock 1: 226.80 ÷ 7 (≈ 230 ÷ 7 ≈ 33, estimate to check). Lock 3: take your Lock 1 answer × 5.","126 tickets, $10.80 a shift, $32.40 a day — every vendor squared up. You little auditors.":"126 tickets, $10.80 a shift, $32.40 a day. All paid right.","Tomorrow: the hearing. Pimm has one move left — and I know exactly which number he'll shout.":"Next: the hearing. Pimm has one move left. I know what number he will shout.","Division algorithm.Divide, multiply, subtract, bring down — then verify: quotient × divisor rebuilds the total. 126 × 12 = 1512.":"\u003cb>Division algorithm.\u003c/b>\u003cspan>Divide, multiply, subtract, bring down. Then check: quotient × divisor makes the total. 126 × 12 = 1512.\u003c/span>","Decimal division.The decimal point in the answer stands directly above its place in the dividend. $86.40 ÷ 8 = $10.80, not $1.08.":"\u003cb>Decimal division.\u003c/b>\u003cspan>The answer's decimal point goes above the dividend's point. $86.40 ÷ 8 = $10.80, not $1.08.\u003c/span>","The mean.Total ÷ count = fair share. 12+15+9+16+8 = 60, and 60 ÷ 5 = 12 batches.":"\u003cb>The mean.\u003c/b>\u003cspan>Total ÷ count = fair share. 12+15+9+16+8 = 60. And 60 ÷ 5 = 12 batches.\u003c/span>","Typical.A typical value uses every day's data — never just the flattering one.":"\u003cb>Typical.\u003c/b>\u003cspan>A typical value uses all the days. Not just the best one.\u003c/span>","\"Share the total, not the story you'd prefer.\" — A.V.":"\"Share the total, not the story you like best.\" — A.V.","completed Unit 2 · Episode 3: Fair Shares and proved mastery over multi-digit division, decimal division, and the mean.":"beat \u003cb>Unit 2 · Episode 3: Fair Shares\u003c/b>. They know multi-digit division. And decimal division. And the mean.","The finale — Episode 4: The Honest Number — decides Rosa's permit.":"Last is Episode 4. It is The Honest Number. It is the big day for Rosa.","Different pool: 1344 tickets, 12 stalls.":"\u003cspan>New pool: 1344 tickets, 12 stalls.\u003c/span>","Answer 112. Check: 112 × 12 = 1344. Rebuilt exactly — no leakage.":"\u003cspan>Answer 112. Check: 112 × 12 = 1344. It matches. None lost.\u003c/span>","Your turn — same idea, different numbers:":"Your turn. Same idea, new numbers:","Different jar: $52.50 across 5 shifts.":"\u003cspan>New jar: $52.50 for 5 shifts.\u003c/span>","Estimate: about $50 ÷ 5 ≈ $10. Divide: 52.50 ÷ 5 = 10.50.":"\u003cspan>Estimate: about $50 ÷ 5 ≈ $10. Divide: 52.50 ÷ 5 = 10.50.\u003c/span>","The estimate confirms it — $10.50, not $1.05. The decimal point never moved.":"\u003cspan>The estimate checks it: $10.50, not $1.05. The decimal point did not move.\u003c/span>","Compute 73.60 ÷ 8 (dollars per shift).":"Find 73.60 ÷ 8 (dollars per shift).","Different stall: 7, 11, 6, 12 batches over 4 days.":"\u003cspan>New stall: 7, 11, 6, 12 batches in 4 days.\u003c/span>","Share: 36 ÷ 4 = 9 batches per day. The level line sits at 9.":"\u003cspan>Share: 36 ÷ 4 = 9 batches per day. The level line is at 9.\u003c/span>","Different week: $189.00 over 7 days.":"\u003cspan>New week: $189.00 over 7 days.\u003c/span>","Typical day = 189 ÷ 7 = $27.00 — using every day, not the best one.":"\u003cspan>Typical day = 189 ÷ 7 = $27.00. It uses all days, not just the best.\u003c/span>","A 5-day envelope = 27 × 5 = $135. Divide to find the share, multiply to rebuild it.":"\u003cspan>A 5-day envelope = 27 × 5 = $135. Divide to find the share. Multiply to build it back.\u003c/span>","A week earns $151.20 over 7 days. What is the daily share in dollars?":"A week earns $151.20 over 7 days. What is the share per day in dollars?","126 each — and 126 × 12 = 1512, rebuilt to the ticket. Pimm's '≈120' shorted every stall.":"126 each. And 126 × 12 = 1512, every ticket back. Pimm's '≈120' cheated each stall.","Close — but check your subtraction steps. Multiply your answer by 12: does it rebuild 1512?":"Close. But check your subtraction steps. Multiply your answer by 12. Does it make 1512?","Run the cycle — divide, multiply, subtract, bring down — and verify by multiplying back by 12.":"Do the steps: divide, multiply, subtract, bring down. Then check. Multiply back by 12.","$10.80 per shift — ten times what Pimm paid. The decimal point is not a suggestion.":"$10.80 per shift. That is ten times what Pimm paid. The decimal point counts.","That's Pimm's number! Estimate first: $86 split 8 ways is about $10 each — your decimal slid a whole place.":"That is Pimm's number! Estimate first. $86 split 8 ways is about $10 each. Your decimal moved a whole place.","Estimate first ($86 ÷ 8 ≈ $10), then divide with the decimal point locked in place.":"Estimate first ($86 ÷ 8 ≈ $10). Then divide. Keep the decimal point in place.","60 total ÷ 5 days = 12. Every tower levels at twelve — fair share, certified.":"60 total ÷ 5 days = 12. Each tower levels at twelve. That is the fair share.","That's the TOTAL — the pool, not the share. Now split it equally across the 5 days.":"That's the TOTAL: the pool, not the share. Now split it the same way over the 5 days.","Two steps: total everything first, then divide by how many days there are.":"Two steps. First, add it all up. Then divide by how many days there are.","Lock 1 holds. Estimate first: $226.80 is close to $230, and 230 ÷ 7 is about 33. Keep the decimal honest.":"Lock 1 is shut. Estimate first: $226.80 is close to $230. And 230 ÷ 7 is about 33. Keep the decimal right.","Lock 2 holds. 'Typical' has to answer for EVERY day in the ledger — which option does that?":"Lock 2 is shut. 'Typical' must fit EVERY day in the ledger. Which choice does that?","Lock 3 holds. Rebuild it: the daily share, five times over.":"Lock 3 is shut. Build it back: the day's share, five times.","ALL LOCKS OPEN. $32.40 a day, $162 a week, every envelope honest. The ledger walks into that hearing with you.":"ALL LOCKS OPEN. $32.40 a day, $162 a week. Each envelope is fair. The ledger goes to the hearing with you.","Yes! Now head back and open that gate.":"Yes! Now go back and open that gate.","Walk the steps above again — you've got this.":"Read the steps above again. You can do this."}}</script>
+<script type="application/json" id="gn-easy">{"v":1,"map":{"It's payday! Tonight, every stall gets paid. Clerk Pimm fills the envelopes. What could go wrong?":"It's payday! Tonight, every stall gets money. Clerk Pimm fills the envelopes. What could go wrong?","Rosa needs the money tonight. She has no flour left. No money means no flour, and no flour means no churros!":"Rosa needs the money tonight. She has no flour. No money means no flour. No flour means no churros!","I counted the tickets. I shared them. I closed the envelopes. Do not check my math. Good night!":"I counted the tickets. I shared them. I closed the envelopes. Do not check my math. Bye!","My envelope feels too light. And why are there crumbs on it?":"My envelope is too light. Why are there crumbs on it?","Crumbs? That's strange. Let's check his math anyway. Can we see the ticket book, please?":"Crumbs? That's strange. Let's check his math. Can we see the ticket book, please?","Tickets are worth money. Each stall should get the same number of tickets. That is a fair share.":"Tickets are worth money. Each stall should get the same number. That is a \u003cb>fair share\u003c/b>.","The ticket book shows the total. It shows twelve stalls. But one page is stuck shut!":"The ticket book shows the total. It shows twelve stalls. One page is stuck shut!","\"About 120\"? That's a guess! Let's use long division. Divide, multiply, subtract, bring down. Then do it again.":"\"About 120\"? He guessed! Let's use long division. Divide, multiply, subtract, bring down. Then do it again.","Then check it. Multiply your answer by 12. You should get 1512 again. Also, I see more crumbs in this book.":"Then check it. Multiply your answer by 12. You should get 1512. Also, I see more crumbs here.","Do the long division, reader! How many tickets should each stall get?":"Do the long division, reader! How many tickets does each stall get?","There are 1512 tickets for 12 stalls. Use long division. How many tickets should each stall get?":"There are \u003cb>1512 tickets\u003c/b>. \u003cb>12 stalls\u003c/b> share them. Use long division. How many tickets does each stall get?","Think: You share the tickets into 12 equal groups. Pimm said 120. Does 120 × 12 make 1512?":"Think: Share the tickets into 12 equal groups. Pimm said 120. Does 120 × 12 make 1512?","Eight helpers share this tip jar. Pimm gave each helper $1.08. So why is the jar STILL FULL?":"Eight helpers share this tip jar. Pimm gave each one $1.08. Why is the jar STILL FULL?","Watch the decimal point! If it moves one place, $20.00 turns into $2.00. That is a big mistake.":"Watch the decimal point! Move it one place, and $20.00 turns into $2.00. That is a big mistake.","Tips are extra money that people leave to say thank you. First, find an easy answer that is close. 80 ÷ 8 = 10. So each helper should get about $10.":"Tips are extra money to say thank you. First, find an easy answer that is close. 80 ÷ 8 = 10. So each helper gets about $10.","Then divide. Put the decimal point in the answer right above the decimal point in $86.40.":"Then divide. Look at $86.40. The decimal point in the answer goes right above its decimal point.","Share the tip jar the right way, reader. Watch that decimal point!":"Share the tip jar the right way. Watch that decimal point!","The tip jar has $86.40. 8 helpers share it equally. Pimm gave each helper only $1.08. How much should each helper get?":"The tip jar has \u003cb>$86.40\u003c/b>. \u003cb>8 helpers\u003c/b> share it equally. Pimm gave each one only $1.08. How much should each helper get?","Think: $86.40 is a little more than $80. What is 80 ÷ 8? Your answer should be a little more than that.":"Think: $86.40 is a little more than $80. What is 80 ÷ 8? Your answer should be a little more.","Try: Divide 86.40 by 8. Put the decimal point in your answer right above the decimal point in 86.40.":"Try: Divide 86.40 by 8. Find the decimal point in 86.40. Put the decimal point in your answer right above it.","Rosa cooks more on some days and less on others. Pimm wrote \"8 a day.\" That is only her SMALLEST day!":"Rosa cooks more on some days and less on others. Pimm wrote \"8 a day.\" That is her SMALLEST day!","Let's find the mean. Put all the batches together. Then share them so every day has the same number.":"Let's find the \u003cb>mean\u003c/b>. Put all the batches together. Then share them. Every day gets the same number.","A batch is all the churros Rosa cooks at one time. The mean = total ÷ how many numbers there are.":"A \u003cb>batch\u003c/b> is all the churros Rosa cooks at one time. The \u003cb>mean\u003c/b> = total ÷ how many numbers.","Maya tries two days, with 4 batches and 10 batches. 4 + 10 = 14. Then 14 ÷ 2 = 7. The mean is 7 batches.":"Maya tries two days: 4 batches and 10 batches. 4 + 10 = 14. 14 ÷ 2 = 7. The mean is 7 batches.","Make Rosa's five days equal, reader. How many batches is that for each day?":"Make Rosa's five days equal. How many batches is that for each day?","Rosa cooked these batches on five days: 13, 14, 9, 16, 8. What is the mean number of batches for one day?":"Rosa cooked these batches on five days: \u003cb>13, 14, 9, 16, 8\u003c/b>. What is the \u003cb>mean\u003c/b> for one day?","Think: What if Rosa cooked the same number every day? The total stays the same. How can you share it across 5 days?":"Think: What if every day had the same number? The total stays the same. How can you share it across 5 days?","The crew follows the crumbs down the street. The crumbs stop at Pimm's new poster.":"The crew follows the crumbs down the street. They stop at Pimm's new poster.","These are PRETZEL crumbs! Theo opens the stuck page. The Pretzel Palace got 192 tickets! The other 11 stalls got only 120 each.":"These are PRETZEL crumbs! Theo opens the stuck page. The Pretzel Palace got 192 tickets! The other 11 stalls got only 120 each.","A fair share is 126 tickets. So 11 stalls each lost 6 tickets. 11 × 6 = 66. The Pretzel Palace got all 66!":"A fair share is 126 tickets. 11 stalls each lost 6 tickets. 11 × 6 = 66. The Pretzel Palace got all 66!","One more envelope to check. It's Rosa's pay for the week. The book says she earned $226.80 in 7 days.":"One more envelope! It's Rosa's pay for the week. The book says she earned $226.80 in 7 days.","But Pimm paid her for only 2 days! He still has to pay her for 5 days.":"But Pimm paid her for only 2 days! He must still pay her for 5 days.","Boss Gate: Find Rosa's mean pay for one day. Then find her pay for 5 days.":"Boss Gate: Find Rosa's mean pay for one day. Then find it for 5 days.","BOSS GATE! It has three locks. Open them all, and Rosa gets her money. Please do not eat the crumbs.":"BOSS GATE! It has three locks. Open them all. Then Rosa gets her money. Please do not eat the crumbs.","The ticket book says Rosa's stall earned $226.80 in 7 days. She should get the same pay for each day. Pimm paid her for only 2 days. Open three locks to get the rest of her money.":"The ticket book says Rosa's stall earned \u003cb>$226.80 in 7 days\u003c/b>. Each day has the same pay. Pimm paid her for only 2 days. Open three locks. Get the rest of her money.","What is the best way to show a normal day at Rosa's stall?":"What best shows a normal day at Rosa's stall?","Pimm still has to pay Rosa for 5 days: your Lock 1 answer × 5 = $":"Pimm must still pay Rosa for 5 days: your Lock 1 answer × 5 = $","Think: Share the money equally across all 7 days. That is the mean for one day. How can you use it to find the pay for 5 days?":"Think: Share the money equally across 7 days. That is the mean for one day. How can it help you find 5 days?","Try: For Lock 1, 210 ÷ 7 = 30. So 226.80 ÷ 7 is a little more than 30. For Lock 3, multiply your Lock 1 answer by 5.":"Try: For Lock 1, 210 ÷ 7 = 30. So 226.80 ÷ 7 is a little more than 30. For Lock 3, take your Lock 1 answer. Multiply by 5.","126 tickets for every stall! And $162 more for me! Now I can buy flour. Free churros for everyone!":"126 tickets for every stall! And $162 more for me! Now I can buy flour. Free churros for all!","I asked Pimm why he did it. He said, \"They give me free pretzels.\" Tomorrow is the big meeting. We are ready.":"I asked Pimm why. He said, \"They give me free pretzels.\" Tomorrow is the big meeting. We are ready.","Divide: 52.50 ÷ 5 = 10.50. Each helper gets $10.50. That is close to $10. An answer of $1.05 is too small.":"Divide: 52.50 ÷ 5 = 10.50. Each helper gets $10.50. That is close to $10. $1.05 is too small.","Yes! 1512 ÷ 12 = 126. Check: 126 × 12 = 1512. Pimm gave Rosa only 120 tickets. That is 6 too few! Where did they go?":"Yes! 1512 ÷ 12 = 126. Check: 126 × 12 = 1512. Pimm gave Rosa only 120 tickets. She lost 6! Where did they go?","Close! But 121 × 12 = 1452, not 1512. Look at each subtraction again.":"Close! But 121 × 12 = 1452, not 1512. Check each subtraction.","Not yet. Divide, multiply, subtract, bring down. Then multiply your answer by 12. Do you get 1512?":"Not yet. Divide, multiply, subtract, bring down. Then multiply your answer by 12. Is it 1512?","Yes! $10.80 for each helper. Pimm paid $1.08. His decimal point was one place off! Zara opens the jar and pays everyone.":"Yes! $10.80 for each helper. Pimm paid $1.08. His decimal point was one place off! Zara pays everyone from the jar.","That is what Pimm paid! 80 ÷ 8 = 10, so the answer should be about $10. Your decimal point is one place off.":"Pimm paid that too! 80 ÷ 8 = 10, so the answer is about $10. Your decimal point is one place off.","Not yet. 80 ÷ 8 = 10, so the answer should be a little more than $10. Divide again. Line up the decimal point.":"Not yet. 80 ÷ 8 = 10, so the answer is a little more than $10. Divide again. Line up the decimal point.","Yes! The total is 60. 60 ÷ 5 = 12 batches. Pimm wrote only 8! And look! More crumbs. They go down the street...":"Yes! The total is 60. 60 ÷ 5 = 12 batches. Pimm wrote only 8! Look! More crumbs. They go down the street...","60 is the total. Good start! Now share it equally. Divide by the 5 days.":"60 is the total. Good start! Now share it. Divide by the 5 days.","Lock 1 is still shut. 210 ÷ 7 = 30, so the answer is a little more than $30. Check your decimal point.":"Lock 1 is shut. 210 ÷ 7 = 30, so the answer is a little more than $30. Check your decimal point.","Lock 2 is still shut. One day can be very good or very slow. Which answer uses every day?":"Lock 2 is shut. One day can be very good or very slow. Which answer uses every day?","Lock 3 is still shut. Multiply the pay for one day by 5.":"Lock 3 is shut. Multiply the pay for one day by 5.","ALL LOCKS OPEN! $226.80 ÷ 7 = $32.40 for one day. Then $32.40 × 5 = $162.00 for 5 days. Pimm has to pay Rosa $162!":"ALL LOCKS OPEN! $226.80 ÷ 7 = $32.40 for one day. $32.40 × 5 = $162.00 for 5 days. Pimm must pay Rosa $162!"}}</script>
 <script src="/graphic-novels/_shared/gn-layer.js" defer></script>
 <!-- gn-layer:end -->
 </body>

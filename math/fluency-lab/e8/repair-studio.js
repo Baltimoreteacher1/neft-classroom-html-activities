@@ -5,7 +5,7 @@
 import { ALL_SKILLS, generateProblem, seededRandom, validateAnswer } from "../problem-bank.js";
 import { skillKey } from "../tutor-engine.js";
 import { MISCONCEPTIONS, misconceptionById } from "./misconception-library.js";
-import { itemSignature } from "../mastery-model.js";
+import { signatureOf } from "../mastery-model.js";
 
 const STEPS = ["review", "identify", "counterexample", "strategy", "explain", "fresh", "done"];
 const pickStable = (list, seed) => list[Math.abs(seed) % list.length];
@@ -75,12 +75,12 @@ export class RepairStudio {
   // Step 6: a new problem on the same skill. The numbers must differ from the original (different signature).
   startFresh() {
     const skill = this.original.skill;
-    const originalSig = itemSignature(this.original.question);
+    const originalSig = signatureOf(this.original);
     for (let i = 0; i < 60; i += 1) {
       const p = generateProblem(skill, seededRandom(this.seed * 977 + this.log.attempts * 131 + i * 17 + 5), 1);
-      if (itemSignature(p.question) !== originalSig && !this.log.fresh.includes(itemSignature(p.question))) {
+      if (signatureOf(p) !== originalSig && !this.log.fresh.includes(signatureOf(p))) {
         this.fresh = p;
-        this.log.fresh.push(itemSignature(p.question));
+        this.log.fresh.push(signatureOf(p));
         return p;
       }
     }
@@ -115,8 +115,8 @@ export class RepairStudio {
       misconception: this.info?.id || null,
       // The corrected original is supported work. The fresh problem is independent only with no hints and no earlier miss.
       records: [
-        { sig: itemSignature(this.original.question), correct: true, independent: false, level: 0, kind: "corrected-original" },
-        ...(this.fresh ? [{ sig: itemSignature(this.fresh.question), correct: r.freshCorrect, independent: r.independent, level: 1, kind: "fresh" }] : []),
+        { sig: signatureOf(this.original), correct: true, independent: false, level: 0, kind: "corrected-original" },
+        ...(this.fresh ? [{ sig: signatureOf(this.fresh), correct: r.freshCorrect, independent: r.independent, level: 1, kind: "fresh" }] : []),
       ],
       resolved: r.resolved, independent: r.independent, attempts: r.attempts, revisit: Boolean(r.revisit),
       markRepaired: r.resolved && r.independent && Boolean(this.info),

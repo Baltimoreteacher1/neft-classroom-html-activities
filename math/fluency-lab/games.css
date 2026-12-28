@@ -1527,3 +1527,282 @@
   .dl-quests li { grid-template-columns: 1fr auto; }
   .dl-quests progress { grid-column: 1 / -1; width: 100%; }
 }
+
+/* Play first: big start buttons, settings folded away. */
+.gm-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 0.6rem 0;
+}
+
+.gm-quick button {
+  min-height: 56px;
+  padding: 0.5rem 1.2rem;
+  border: 2px solid var(--t-rule);
+  border-radius: 18px;
+  background: var(--t-paper);
+  color: var(--t-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gm-quick .gm-play {
+  flex: 1 1 100%;
+  border-color: #17324d;
+  background: #17324d;
+  color: #fff;
+  font-size: 1.35rem;
+}
+
+.gm-play small {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.gm-quick .gm-surprise,
+.gm-quick .gm-sound {
+  flex: 1 1 8rem;
+}
+
+.gm-settings summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .gm-quick .gm-play {
+    flex: 0 0 18rem;
+  }
+
+  .gm-quick .gm-surprise,
+  .gm-quick .gm-sound {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 520px) {
+  body .gm-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .gm-game {
+    align-content: start;
+    padding: 0.8rem 0.4rem;
+  }
+
+  .gm-game b {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .gm-game small {
+    display: none;
+  }
+
+  .gm-game .gm-icon svg {
+    max-width: 72px;
+    height: auto;
+  }
+}
+
+/* While a game is open, only the game is on screen. */
+body.trail-playing .intro,
+body.trail-playing .hub-subnav,
+body.trail-playing .grade-rail {
+  display: none !important;
+}
+
+.gj-dock {
+  position: sticky;
+  top: 0.4rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0.7rem;
+  padding: 0.35rem 0.7rem;
+  border: 2px solid #f2c15b;
+  border-radius: 18px;
+  background: #17324d;
+  color: #fff;
+}
+
+.gj-buddy {
+  flex: 0 0 48px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #f7f4ec;
+}
+
+.gj-buddy svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gj-mid {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.gj-say {
+  font-weight: 700;
+}
+
+.gj-stars {
+  color: #f2c15b;
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+}
+
+.gj-help {
+  flex: 0 0 44px;
+  height: 44px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gj-how {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.gmap {
+  margin: 0.6rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--t-rule);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--t-ink);
+  text-align: left;
+}
+
+.gmap h3,
+.gmap p {
+  margin: 0 0 0.35rem;
+}
+
+.gmap ol {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gmap li {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.gmap li.is-past,
+.gmap li.is-here {
+  filter: none;
+  opacity: 1;
+}
+
+.gmap li.is-here {
+  border-color: #17324d;
+  background: #fdf0d2;
+}
+
+.gmap-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.gm-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  font-weight: 700;
+}
+
+.gm-recent button {
+  min-height: 44px;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--t-rule);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--t-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gj-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.gj-range input {
+  flex: 1;
+  min-width: 0;
+}
+
+.gj-step {
+  flex: 0 0 48px;
+  height: 48px;
+  border: 2px solid #17324d;
+  border-radius: 50%;
+  background: #fff;
+  color: #17324d;
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Phones: the Game Room starts near the top, not below a second banner and a tall grade picker. */
+@media (max-width: 640px) {
+  body:has(.gm-quick) .intro {
+    display: none !important;
+  }
+
+  body:has(.gm-quick) .grade-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+
+  .gm-quick .gm-play {
+    min-height: 72px;
+  }
+
+  body:has(.gm-quick) .grade-rail-heading,
+  .gm-head .section-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .gm-quick .gm-play span {
+    margin-right: 0.3rem;
+  }
+}

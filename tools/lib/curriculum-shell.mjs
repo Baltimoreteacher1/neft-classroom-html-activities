@@ -2,7 +2,7 @@
 const destinations = [
   ["home", "/curriculum/", "Dashboard"],
   ["units", "/curriculum/units/", "Lessons"],
-  ["practice", "/curriculum/practice-workbooks/", "Practice"],
+  ["practice", "/curriculum/practice-workbooks/", "Practice sheets"],
   ["games", "/curriculum/arcade/", "Games"],
   ["labs", "/curriculum/learning-labs/", "Learning labs"],
   ["families", "/curriculum/family-connections/", "Homework"],

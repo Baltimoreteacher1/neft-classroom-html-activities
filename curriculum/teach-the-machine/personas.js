@@ -431,17 +431,17 @@ export const PERSONAS = {
     standards: ["6.NOS.1"],
     persona: {
       name: "Delta",
-      blurb: "Loves a shortcut and wants to know exactly when it breaks.",
-      blurbEs: "Le encantan los atajos y quiere saber exactamente cuándo fallan.",
+      blurb: "Loves a shortcut and wants to know when it gets messy.",
+      blurbEs: "Le encantan los atajos y quiere saber cuándo se complican.",
     },
     wrongIdea:
-      "you divide fractions top by top and bottom by bottom, the same way multiplying works",
+      "you divide fractions top by top and bottom by bottom, always the bigger number by the smaller one",
     wrongIdeaEs:
-      "divides fracciones arriba con arriba y abajo con abajo, igual que la multiplicación",
+      "divides fracciones arriba con arriba y abajo con abajo, siempre el número mayor entre el menor",
     openingLine:
-      "Dividing straight across worked for me once: 6/8 divided by 2/4 gave me 3/2. Multiplying goes straight across, so why would dividing not?",
+      "I divide the bigger number by the smaller one, top and bottom. 6/8 divided by 2/4 gave me 3/2. Multiplying works in either order, so why not dividing?",
     openingLineEs:
-      "Dividir directo me funcionó una vez: 6/8 entre 2/4 me dio 3/2. La multiplicación va directa, ¿por qué la división no?",
+      "Yo divido el número mayor entre el menor, arriba y abajo. 6/8 entre 2/4 me dio 3/2. La multiplicación funciona en cualquier orden, ¿por qué la división no?",
     probes: [
       "What happens when the top numbers do not divide evenly, like 5/6 divided by 2/3? I get stuck immediately.",
       "What is division actually asking me to find out?",
@@ -465,17 +465,23 @@ export const PERSONAS = {
         ],
       ),
       A(
-        "shortcut-breaks",
-        "The straight-across shortcut breaks as soon as the numbers do not divide evenly",
-        "El atajo directo falla en cuanto los números no se dividen exacto",
+        "order-matters",
+        "The first fraction is divided by the second, in that order, even when its number is smaller",
+        "La primera fracción se divide entre la segunda, en ese orden, aunque su número sea menor",
         [
-          ["not divide evenly"],
-          ["doesn't divide evenly"],
-          ["does not divide evenly"],
-          ["remainder"],
-          ["breaks"],
-          ["no funciona"],
-          ["no se divide exacto"],
+          ["order matters"],
+          ["same order"],
+          ["keep the order"],
+          ["first", "by the second"],
+          ["smaller number by the bigger"],
+          ["smaller by the bigger"],
+          ["not always", "bigger"],
+          ["orden importa"],
+          ["mismo orden"],
+          ["primera", "entre la segunda"],
+          ["primero", "entre el segundo"],
+          ["menor entre el mayor"],
+          ["no siempre", "mayor"],
         ],
       ),
       A(
@@ -500,9 +506,9 @@ export const PERSONAS = {
       "divide arriba y abajo",
     ],
     worked:
-      "Division asks how many 2/3 fit into 5/6. Rewrite both in sixths: 5/6 and 4/6. Four sixths fit into five sixths once with one sixth left over, and that leftover is a quarter of another 4/6, so the answer is 1 and 1/4. Dividing straight across gives 5/2 over 6/3, which is not a fraction anyone can read.",
+      "Division asks how many 2/3 fit into 5/6. Rewrite both in sixths: 5/6 and 4/6. Four sixths fit into five sixths once with one sixth left over, and that leftover is a quarter of another 4/6, so the answer is 1 and 1/4. The order matters: the first fraction is divided by the second, even when its number is smaller. Dividing straight across in that order gives 5/2 over 6/3. That still equals 5/4, but a fraction inside a fraction is hard to read.",
     workedEs:
-      "La división pregunta cuántos 2/3 caben en 5/6. Escribe ambos en sextos: 5/6 y 4/6. Cuatro sextos caben en cinco sextos una vez y sobra un sexto, que es un cuarto de otro 4/6, así que la respuesta es 1 y 1/4. Dividir directo da 5/2 sobre 6/3, que nadie puede leer.",
+      "La división pregunta cuántos 2/3 caben en 5/6. Escribe ambos en sextos: 5/6 y 4/6. Cuatro sextos caben en cinco sextos una vez y sobra un sexto, que es un cuarto de otro 4/6, así que la respuesta es 1 y 1/4. El orden importa: la primera fracción se divide entre la segunda, aunque su número sea menor. Dividir directo en ese orden da 5/2 sobre 6/3. Eso también es 5/4, pero una fracción dentro de una fracción es difícil de leer.",
     wordBank: [
       "quotient",
       "divisor",

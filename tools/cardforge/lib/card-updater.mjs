@@ -6,6 +6,7 @@
 // Safety: by default this does NOT mutate live curriculum cards (demo/staged
 // bundles must not appear on live cards). The report documents exactly what
 // would change; promoting to live is the deliberate publish step.
+import "../../../assets/manifest-title.js";
 import { resolve } from "node:path";
 import { existsSync, REPO_ROOT, readJSON, writeFile, writeJSON } from "./util.mjs";
 
@@ -60,7 +61,7 @@ export function updateCard(pkgDir) {
   const report = `# Card Update Report — ${card.title}
 
 - **Card:** ${card.id}${card.demo ? " (demo — not applied to live cards)" : ""}
-- **Matched live lesson:** ${liveMatch ? `\`${liveMatch.id}\` (${liveMatch.title})` : "none / staged-only"}
+- **Matched live lesson:** ${liveMatch ? `\`${liveMatch.id}\` (${globalThis.manifestTitle(liveMatch.title)})` : "none / staged-only"}
 - **Live path (when published):** \`${livePath}\`
 
 ## Buttons (before → after)

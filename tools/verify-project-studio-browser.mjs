@@ -678,7 +678,7 @@ try {
     await page.reload();
     await page.locator(".checkpoint-meter").waitFor();
     assert.match(await page.locator(".checkpoint-meter").innerText(), /6 of 6/);
-    // Mission moments: present on every mission with a story, absent (and Studio unchanged) on Units 1 and 10.
+    // Mission moments: present on every mission with a story, absent (and Studio unchanged) on course Units 1 and 10.
     const story = MISSION_STORY[project.id];
     assert.equal(
       await page.locator("#mission-reel li.on").count(),

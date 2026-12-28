@@ -271,6 +271,16 @@ export function pageFor({
     ...(sections.some((s) => s.items.some((it) => it.k === "lab" || it.k === "mission"))
       ? { labV: assets.labV }
       : {}),
+    // the lesson's own model, offered beside a question after a try (assets/studio/workbench.js)
+    ...(ld.bench?.model && !isPart2
+      ? {
+          labV: assets.labV,
+          workbench: {
+            model: ld.bench.model,
+            ...(ld.bench.labels ? { labels: ld.bench.labels } : {}),
+          },
+        }
+      : {}),
     sections,
     ...(ld.autoNext ? { autoNext: true } : {}),
     ...(concept
@@ -544,6 +554,12 @@ export function boostPage(
         ' · <a href="/math/practice-studio/">All practice studios</a>',
       )
       .replaceAll("/math/practice-studio/0-0/challenge/", "/math/practice-studio/")
+      // The district calendar, so the Boost only asks about lessons the class has reached.
+      .replace(
+        /[ \t]*<script src="\/assets\/studio\/boost\.js[^"]*" defer><\/script>/,
+        (tag) =>
+          `  <script src="/assets/pacing-unit-dates.generated.js" defer></script>\n  <script type="module">import { taughtBy } from "/shared/curriculum/instructional-sequence.js"; window.NTTaughtBy = taughtBy;</script>\n${tag}`,
+      )
       .replace(
         "</body>",
         `  <script type="application/json" id="boost-catalog">${json(catalog)}</script>\n</body>`,

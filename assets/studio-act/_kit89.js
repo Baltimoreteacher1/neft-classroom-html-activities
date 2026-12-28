@@ -47,7 +47,7 @@
 
   /** @param {any} host @param {any} spec @param {any} api @param {string} kind */
   K.start = (host, spec, api, kind) => {
-    A.css("kit", K.CSS);
+    A.css("kit89", K.CSS);
     const es = () => !!(api.es && api.es());
     const L = (/** @type {string} */ en, /** @type {string} */ esT) => (es() && esT ? esT : en);
     const T = (/** @type {string} */ en, /** @type {string} */ esT) => A.t(en, esT);

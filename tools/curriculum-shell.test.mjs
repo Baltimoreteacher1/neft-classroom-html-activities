@@ -27,6 +27,11 @@ for (const [file, active] of shellPages) {
   );
   assert.ok(more.length >= 4, `${file}: More menu carries the overflow destinations`);
   const labels = links.map((a) => a.textContent.trim());
+  assert.ok(
+    labels.includes("Practice sheets"),
+    `${file}: the worksheet library is named for what it is`,
+  );
+  assert.ok(!labels.includes("Practice"), `${file}: a bare "Practice" link is one door among many`);
   const helpIndex = labels.indexOf("Extra Help");
   const fluencyIndex = labels.indexOf("Fluency");
   assert.ok(helpIndex !== -1, `${file}: Extra Help navigation link exists`);

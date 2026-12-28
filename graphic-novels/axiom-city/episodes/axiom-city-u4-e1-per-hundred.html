@@ -194,6 +194,7 @@ body.reduced #turnSheet{display:none!important}
 .journal h4{font:900 .8rem/1.2 'Arial Black',Arial,sans-serif;color:#8a6a1c;letter-spacing:.14em;text-transform:uppercase}
 .journal .jrow{display:flex;gap:10px;align-items:flex-start;font:600 .88rem/1.4 Georgia,serif;color:#4a3d18}
 .journal .jrow b{color:var(--navy)}
+.journal .jrow{flex-wrap:wrap}.journal .jrow b{flex:0 0 auto;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}.journal .jrow span{flex:1 1 12rem;min-width:0}
 #certificate{border:6px double var(--navy);border-radius:8px;background:#fff;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 #certificate h3{font:900 1.2rem/1.1 'Arial Black',Arial,sans-serif;color:var(--navy);letter-spacing:.1em}
 #certName{border:none;border-bottom:3px solid var(--navy);font:900 1.3rem/1.2 Georgia,serif;text-align:center;background:transparent;min-height:48px;width:80%;align-self:center;color:var(--ink)}
@@ -358,20 +359,20 @@ body.reduced #turnSheet{display:none!important}
 const VOLUME = {
   num: 401, slug: "u4e1", title: "Per Hundred", unit: "Unit 4 · Episode 1 · Lessons 4-1 &amp; 4-2",
   accent: "#E2674A",
-  nextTeaser: "EPISODE 2 — FIND THE WHOLE"
+  nextTeaser: "EPISODE 2: FIND THE WHOLE"
 };
 
 const BADGES = [
-  {id:"g1", icon:"#sig-grid", label:"Lantern Lighter — Percent as Per-Hundred"},
-  {id:"g2", icon:"#sig-tag",  label:"Tag Translator — Fractions · Decimals · Percents"},
-  {id:"boss",icon:"#sig-boss", label:"Per Hundred — Boss Gate"}
+  {id:"g1", icon:"#sig-grid", label:"Light the Lanterns: Percent Means Per Hundred"},
+  {id:"g2", icon:"#sig-tag",  label:"Fix the Tags: Fractions, Decimals, Percents"},
+  {id:"boss",icon:"#sig-boss", label:"Per Hundred: Boss Gate"}
 ];
 
 /* Comic pages: each story page is a .gn-comic grid of illustrated panels. ART(id) (injected above by
    tools/inject-gn-art.mjs) draws a panel's art from the book's atlas; every word stays live HTML on top.
    Balloon and caption TEXT is unchanged from the SVG edition (Easy read keys on it). */
 /* gn-art:begin (comic panel art: one atlas, coordinates and alt text from _engine/art/u4-e1 — tools/inject-gn-art.mjs) */
-const GN_ART = {"src":"/graphic-novels/axiom-city/art/axiom-city-u4-e1-per-hundred.webp?v=792cfa5d63","w":2610,"h":2939,"f":{"cover":[0,0,544,762,"Hana, Eliot, Amara and Lucas stand together at the lantern-lit night market, with VEX, the teal robot with one golden eye, glowing above.",[]],"p1-crew":[870,1742,870,435,"Amara, Lucas, Hana and Eliot carefully carry armfuls of paper lanterns into the night market while VEX floats above.",[]],"p1-pier":[1740,2232,870,326,"The old pier at dusk, its planks cracked and broken in three places by the autumn storm.",[]],"p2-ladder":[870,762,870,490,"Hana and Eliot wrestle the big hundred-lantern donation board up two ladders at the night market, Hana anxious and Eliot grinning.",[]],"p2-gate":[1740,1742,870,381,"VEX narrows its eye at a loud, cluttered stall glowing by the market gate.",[]],"p3-board":[1740,762,870,490,"Amara and Lucas look up at the donation board over the square, where the first twenty-five lanterns glow.",[]],"p3-vex":[0,2232,870,381,"VEX hovers beside a corner of the glowing lantern grid.",[]],"p4-hana":[870,2613,870,326,"Hana points out at the reader with an encouraging smile as VEX floats beside her and the crowd rushes behind.",[]],"p5-tags":[0,1252,870,490,"Lucas stands between his tea stall and the juice cart, each hanging a big pledge tag.",[]],"p5-amara":[1524,0,490,653,"Amara smiles and points toward the juice cart.",[]],"p5-vex":[2014,0,490,653,"VEX hovers beside three hanging paper tags.",[]],"p6-eliot":[1740,2613,870,326,"Eliot holds up two stubborn tags to the reader, grinning.",[]],"p7-stall":[870,1252,870,490,"Bram spreads his arms behind his stall under a sign still dripping wet paint while Lucas frowns and holds up the shelf tag.",[]],"p7-amara":[870,2232,870,381,"Amara turns away from the gate stall with a determined wave, VEX at her side.",[]],"p8-pier":[1740,1252,870,490,"Amara and Eliot look out over the dark, broken pier where the first new planks glow among the old ones.",[]],"p9-bell":[0,1742,870,490,"At closing time, Bram argues beside the mayor's big announcement board and its brass bell while Amara turns to the reader and VEX floats above.",[]],"p10-vex":[0,2613,870,326,"VEX glows bright beside the big brass bell, ready for the boss gate.",[]],"p11-win":[0,762,870,490,"Hana and Eliot cheer under the mostly lit donation board and a big banner while VEX glows and Bram sulks in the corner.",[]],"p11-lucas":[544,0,490,653,"Lucas looks back over his shoulder toward the gate stall, suspicious.",[]],"p11-sign":[1034,0,490,653,"The gate stall's big sign glows over the closed stall as VEX narrows its eye at it.",[]]}};
+const GN_ART = {"src":"/graphic-novels/axiom-city/art/axiom-city-u4-e1-per-hundred.webp?v=792cfa5d63","w":2610,"h":2939,"f":{"cover":[0,0,544,762,"Hana, Eliot, Amara and Lucas stand together at the lantern-lit night market, with VEX, the teal robot with one golden eye, glowing above.",[]],"p1-crew":[870,1742,870,435,"Amara, Lucas, Hana and Eliot carefully carry armfuls of paper lanterns into the night market while VEX floats above.",[[11,60,9,18],[25,59,7,19],[39,61,7,18],[51,64,7,14],[64,61,6,17],[87,7,7,17]]],"p1-pier":[1740,2232,870,326,"The old pier at dusk, its planks cracked and broken in three places by the autumn storm.",[]],"p2-ladder":[870,762,870,490,"Hana and Eliot wrestle the big hundred-lantern donation board up two ladders at the night market, Hana anxious and Eliot grinning.",[[30,55,9,22],[62,56,10,21]]],"p2-gate":[1740,1742,870,381,"VEX narrows its eye at a loud, cluttered stall glowing by the market gate.",[[73,17,19,39],[80,76,11,20]]],"p3-board":[1740,762,870,490,"Amara and Lucas look up at the donation board over the square, where the first twenty-five lanterns glow.",[[35,56,12,23],[51,58,10,21]]],"p3-vex":[0,2232,870,381,"VEX hovers beside a corner of the glowing lantern grid.",[[76,22,20,47]]],"p4-hana":[870,2613,870,326,"Hana points out at the reader with an encouraging smile as VEX floats beside her and the crowd rushes behind.",[[15,1,25,63],[61,24,24,59]]],"p5-tags":[0,1252,870,490,"Lucas stands between his tea stall and the juice cart, each hanging a big pledge tag.",[[45,41,12,21]]],"p5-amara":[1524,0,490,653,"Amara smiles and points toward the juice cart.",[[54,52,26,30]]],"p5-vex":[2014,0,490,653,"VEX hovers beside three hanging paper tags.",[[18,60,41,32]]],"p6-eliot":[1740,2613,870,326,"Eliot holds up two stubborn tags to the reader, grinning.",[[6,5,16,51]]],"p7-stall":[870,1252,870,490,"Bram spreads his arms behind his stall under a sign still dripping wet paint while Lucas frowns and holds up the shelf tag.",[[16,49,13,22],[57,42,11,23]]],"p7-amara":[870,2232,870,381,"Amara turns away from the gate stall with a determined wave, VEX at her side.",[[73,27,11,31],[86,56,7,20]]],"p8-pier":[1740,1252,870,490,"Amara and Eliot look out over the dark, broken pier where the first new planks glow among the old ones.",[[3,58,14,26],[20,53,12,27]]],"p9-bell":[0,1742,870,490,"At closing time, Bram argues beside the mayor's big announcement board and its brass bell while Amara turns to the reader and VEX floats above.",[[13,32,19,31],[64,31,25,31],[45,6,10,20]]],"p10-vex":[0,2613,870,326,"VEX glows bright beside the big brass bell, ready for the boss gate.",[[61,27,16,42]]],"p11-win":[0,762,870,490,"Hana and Eliot cheer under the mostly lit donation board and a big banner while VEX glows and Bram sulks in the corner.",[[37,60,8,19],[49,59,9,20],[45,49,10,11],[73,60,10,22]]],"p11-lucas":[544,0,490,653,"Lucas looks back over his shoulder toward the gate stall, suspicious.",[[15,19,53,43]]],"p11-sign":[1034,0,490,653,"The gate stall's big sign glows over the closed stall as VEX narrows its eye at it.",[[73,78,19,16]]]}};
 function ART(id) {
   const a = GN_ART.f[id];
   if (!a) throw new Error("gn-art: no frame " + id);
@@ -387,48 +388,48 @@ const PAGES = [
 { ch:"Axiom City · Unit 4, Episode 1", html:`
   <div style="text-align:center;margin-top:10px"><div class="kicker">EduWonderLab Presents</div>
   <h2 class="splashtitle" style="margin:8px 0">PER <em>HUNDRED</em></h2>
-  <div class="caption" style="display:inline-block">An Axiom City episode — Lessons 4-1 &amp; 4-2 in one sitting, featuring three reader gates. Solve the math to move the story.</div></div>
+  <div class="caption" style="display:inline-block">Lessons 4-1 &amp; 4-2: percents, fractions, and decimals. Solve three gates to save the pier!</div></div>
   
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p1-crew")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:60%;--ty:14px"><span class="who">VEX</span>Market status: opens in ten minutes. Pier status: cracked in three places. Crew status: holding one hundred lanterns. Carefully.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:60%;--ty:14px"><span class="who">VEX</span>A big storm broke our pier! Tonight we have a night market to pay for it. Please do not drop the lanterns.</div>
     </div>
     <div class="panel gn-panel">${ART("p1-pier")}
-      <div class="caption loc">Previously: on a rained-out field day, four sixth graders woke VEX — a fragment of Ada Vex's Pattern Engine — in the old observatory. Then the autumn storm chewed up the old pier. Tonight the Night Market opens to save it: every stall, every lantern, every coin feeds the repair fund.</div>
+      <div class="caption loc">Our board has 100 lanterns. When people give money, more lanterns light up. We need at least 75 lit tonight. If not, the city will close the pier forever.</div>
     </div>
   </div>`},
 
 /* ---- p2: episode splash — opening night ---- */
 { ch:"Episode 1 · Opening Night", html:`
   <div class="kicker">Episode One</div><h2 class="splashtitle">OPENING <em>NIGHT</em></h2>
-  <div class="caption loc">The waterfront, dusk. Stalls glowing, crowd arriving — and Hana and Eliot wrestling one very important board up a ladder.</div>
+  <div class="caption loc">All 100 lanterns lit means we can fix the whole pier. But first, the board has to go up.</div>
   
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p2-ladder")}
-      <div class="gn-sign gn-flow" data-gn-skip style="left:50%;top:10%;width:62%;color:#F2C15B">NIGHT MARKET — SAVE OUR PIER!</div>
-      <div class="balloon" style="top:20%;left:6px;max-width:44%;--tx:24%"><span class="who">HANA</span>Easy — EASY! One hundred lanterns, ten rows of ten. This board IS the fundraiser, Eliot. Drop it and we drop the pier.</div>
-      <div class="balloon tail-r" style="top:20%;right:6px;max-width:44%;--tx:24%"><span class="who">ELIOT</span>Relax, I've hauled rarer loot through worse maps. It's a giant progress bar — every donation block lights one lantern.</div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:50%;top:10%;width:62%;color:#F2C15B">SAVE OUR PIER!</div>
+      <div class="balloon" style="top:20%;left:6px;max-width:44%;--tx:24%"><span class="who">HANA</span>Careful! CAREFUL! That board holds all our lanterns. If you drop it, Eliot, we lose the pier!</div>
+      <div class="balloon tail-r" style="top:20%;right:6px;max-width:44%;--tx:24%"><span class="who">ELIOT</span>Relax! I never drop things. Okay, I dropped one pizza. And one cake. But never a board!</div>
     </div>
     <div class="panel gn-panel">${ART("p2-gate")}
-      <div class="balloon" style="top:6px;left:6px;max-width:50%;--tx:30%"><span class="who">BRAM</span>Bram's Bargain Bay, by the gate! Deals so big they barely make sense!</div>
-      <div class="balloon vex gn-side" style="top:52%;left:30%;max-width:46%;--ty:14px"><span class="who">VEX</span>"Barely make sense" — noted. Filed. Watched.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:6px;max-width:36%;--ty:14px"><span class="who">VEX</span>That loud stall is Bram's. He says his prices are the best in the city. I do not believe him.</div>
     </div>
   </div>`},
 
 /* ---- p3: the lantern board — percent defined ---- */
 { ch:"Episode 1 · The Lantern Board", html:`
-  <div class="caption loc">The board goes up over the square. An hour into the market, the first donation blocks land.</div>
+  <div class="caption loc">The market opens. The first people give money, and lanterns start to glow!</div>
   
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p3-board")}
-      <div class="gn-sign" data-gn-skip style="left:50%;top:8%;color:#F2C15B">PIER FUND BOARD</div>
-      <div class="balloon" style="top:18%;left:6px;max-width:34%;--tx:30%"><span class="who">AMARA</span>Ms. Ortiz pledged the first blocks — twenty-five lanterns lit already. Twenty-five out of one hundred.</div>
-      <div class="balloon tail-r" style="top:18%;right:6px;max-width:36%;--tx:30%"><span class="who">LUCAS</span>So the board does the math by existing. 25 out of 100 is also the decimal 0.25 — same amount, different costume. But the PERCENT number is 25. No decimal point invited.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:8%;color:#F2C15B">PIER FUND BOARD</div>
+      <div class="balloon" style="top:18%;left:6px;max-width:34%;--tx:30%"><span class="who">AMARA</span>Ms. Ortiz gave the first money! Now 25 of the 100 lanterns are lit.</div>
+      <div class="balloon tail-r" style="top:18%;right:6px;max-width:36%;--tx:30%"><span class="who">LUCAS</span>25 out of 100 is 25 percent. We write it as 25%. As a decimal, it is 0.25.</div>
     </div>
     <div class="panel gn-panel">${ART("p3-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:60%;--ty:14px"><span class="who">VEX</span>Definition loaded: a <b>percent</b> is a rate <b>per hundred</b>. 25 out of 100 = 25%. The symbol % carries the "out of 100" for you — write the count, hang the sign, done.</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:60%;--ty:14px"><span class="who">VEX</span><b>Percent</b> means <b>per hundred</b>, or out of 100. So 25 out of 100 is 25%. I love counting lanterns.</div>
     </div>
-    <div class="caption">A <b>percent</b> is a rate per hundred. On a hundred-grid, the shaded count out of 100 IS the percent. The decimal form (0.25) and the percent form (25%) are the same amount in different costumes.</div>
+    <div class="caption">A <b>percent</b> is a rate per hundred. On a board of 100, the number of lit lanterns is the percent.</div>
+    <div class="caption">25 out of 100 = 0.25 = 25%. All three show the same amount.</div>
   </div>`},
 
 /* ---- p4: GATE 1 ---- */
@@ -436,28 +437,29 @@ const PAGES = [
   
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p4-hana")}
-      <div class="balloon" style="top:6px;left:30%;max-width:62%;--tx:12px"><span class="who">HANA</span>Reader — you're our fifth crew member. The donation rush just hit and the crowd wants numbers. Read the boards, post the percents.</div>
+      <div class="balloon" style="top:6px;left:30%;max-width:62%;--tx:12px"><span class="who">HANA</span>Reader, help! The crowd wants to know how we are doing. Tell them the percents. Good news makes people give more!</div>
     </div>
   </div>`},
 
 /* ---- p5: the tag tangle — FDP translation ---- */
-{ ch:"Episode 1 · The Tag Tangle", html:`
-  <div class="kicker">Mid-Evening</div><h2 class="splashtitle">THE TAG <em>TANGLE</em></h2>
-  <div class="caption loc">Every stall pledged a share of its sales to the pier — and every stall wrote that share differently. Fractions. Decimals. Chaos.</div>
+{ ch:"Episode 1 · The Mixed-Up Tags", html:`
+  <div class="kicker">Later That Night</div><h2 class="splashtitle">THE MIXED-UP <em>TAGS</em></h2>
+  <div class="caption loc">Each stall will give part of every sale to the pier. But the tags all look different! People are confused, so they stop buying.</div>
   
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p5-tags")}
-      <div class="balloon" style="top:6px;left:24%;max-width:52%;--tx:46%"><span class="who">LUCAS</span>The pier board only speaks percent. My tea stall's tag says 9/20. Divide top by bottom: 9 ÷ 20 = 0.45. Slide the decimal two places — 45%.</div>
-      <div class="gn-sign" data-gn-skip style="left:20%;top:56%;font-size:13px;color:#17324D;text-shadow:none">9/20<br>OF EVERY SALE → PIER</div>
-      <div class="gn-sign" data-gn-skip style="left:80%;top:56%;font-size:13px;color:#17324D;text-shadow:none">0.3<br>OF EVERY SALE → PIER</div>
+      <div class="balloon" style="top:6px;left:24%;max-width:52%;--tx:46%"><span class="who">LUCAS</span>My tea stall gives 9/20. To find the percent, I divide first. 9 ÷ 20 = 0.45. That is 45%!</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:20%;top:56%;font-size:13px;color:#17324D;text-shadow:none">9/20<br>GOES TO THE PIER</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:80%;top:56%;font-size:13px;color:#17324D;text-shadow:none">0.3<br>GOES TO THE PIER</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-amara")}
-      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">AMARA</span>And the juice cart's 0.3? Slide twice: 30%. Three forms, one truth.</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">AMARA</span>The juice cart gives 0.3. That is the same as 0.30. So it's 30%!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p5-vex")}
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>Definition loaded: fraction → decimal → percent are three outfits for one amount. Divide top by bottom for the decimal; per-hundred it — two decimal slides — for the percent. The amount never changes. Only the costume.</div>
+      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">VEX</span>9/20, 0.45, and 45% are the same amount. It has three names! I have only one name. I want two more.</div>
     </div>
-    <div class="caption">To rewrite a fraction as a percent: divide the numerator by the denominator, then move the decimal point two places right and add the % sign. 9/20 = 0.45 = 45%.</div>
+    <div class="caption"><b>Fraction to decimal:</b> Divide the numerator (top) by the denominator (bottom). 9 ÷ 20 = 0.45.</div>
+    <div class="caption"><b>Decimal to percent:</b> Multiply by 100. The decimal point moves two places right. 0.45 = 45%.</div>
   </div>`},
 
 /* ---- p6: GATE 2 ---- */
@@ -465,50 +467,51 @@ const PAGES = [
   
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p6-eliot")}
-      <div class="balloon" style="top:6px;left:30%;max-width:62%;--tx:12px"><span class="who">ELIOT</span>Reader — the translator post is yours. Two stubborn tags left. Turn them into percent so the whole market reads one language.</div>
+      <div class="balloon" style="top:6px;left:30%;max-width:62%;--tx:12px"><span class="who">ELIOT</span>Two tags left, reader! Change them to percents so everyone can read them. Careful! One has a sneaky zero.</div>
     </div>
   </div>`},
 
 /* ---- p7: the gate stall — foreshadow ---- */
-{ ch:"Episode 1 · The Gate Stall", html:`
-  <div class="kicker">By The Gate</div><h2 class="splashtitle">SOMETHING'S <em>OFF</em></h2>
-  <div class="caption loc">Tags translated, the crowd flows again — straight past a stall whose sign is still dripping wet paint.</div>
+{ ch:"Episode 1 · Bram's Big Sign", html:`
+  <div class="kicker">By the Gate</div><h2 class="splashtitle">HALF <em>OFF?</em></h2>
+  <div class="caption loc">Then the crowd runs to Bram's stall. Nobody gives money to the pier. The paint on his new sign is still wet!</div>
   
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p7-stall")}
-      <div class="gn-sign" data-gn-skip style="left:60%;top:14%;color:#fff;text-shadow:1px 1px 0 #0b0f14">50% OFF<br>EVERYTHING*</div>
-      <div class="balloon" style="top:30%;right:6px;max-width:36%;--tx:30%"><span class="who">BRAM</span>Half off! HALF! You can't argue with half, junior leaguers.</div>
-      <div class="balloon tail-r" style="top:6px;left:6px;max-width:36%;--tx:24%"><span class="who">LUCAS</span>Half of WHAT, Bram? Your shelf tag still says 0.2 of the "regular" price. Your sign and your tag aren't even on speaking terms.</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:60%;top:14%;color:#fff;text-shadow:1px 1px 0 #0b0f14">50% OFF<br>EVERYTHING*</div>
+      <div class="balloon tail-r" style="top:6px;left:6px;max-width:36%;--tx:24%"><span class="who">LUCAS</span>Your sign says 50% off, Bram. But this price tag says 0.2 off. That's only 20%!</div>
+      <div class="balloon" style="top:30%;right:6px;max-width:36%;--tx:30%"><span class="who">BRAM</span>Fifty, twenty, who cares? It's just a little dot!</div>
     </div>
     <div class="panel gn-panel">${ART("p7-amara")}
-      <div class="balloon gn-side" style="top:6px;left:8px;max-width:60%;--ty:14px"><span class="who">AMARA</span>Tonight's mission is lanterns, not lawsuits. VEX, log the gate stall — we'll come back with receipts.</div>
+      <div class="balloon gn-side" style="top:6px;left:8px;max-width:60%;--ty:14px"><span class="who">AMARA</span>The crowd heard you, Lucas! They're coming back to us. Come on! Let's see how much of the pier we can fix.</div>
     </div>
   </div>`},
 
 /* ---- p8: twenty-five planks — scaling to hundredths ---- */
 { ch:"Episode 1 · Twenty-Five Planks", html:`
-  <div class="caption loc">The pier itself, dark beyond the lanterns. The repair plan splits it into 25 planks — donations fund them one by one.</div>
+  <div class="caption loc">The pier needs 25 new planks. A plank is a long, flat piece of wood. The money pays for one plank at a time.</div>
   
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p8-pier")}
-      <div class="balloon" style="top:6px;left:6px;max-width:52%;--tx:16%"><span class="who">AMARA</span>Twenty-fifths don't speak percent yet — but 25 × 4 = 100. When the snack stand had funded 6 planks, that was 6/25. Multiply top AND bottom by 4: 24/100. Twenty-four percent.</div>
-      <div class="balloon tail-r" style="top:6px;right:6px;max-width:38%;--tx:70%"><span class="who">ELIOT</span>Scale the fraction to a hundred, then read the percent straight off. It's a free upgrade.</div>
-      <div class="gn-sign gn-flow" data-gn-skip style="left:84%;top:62%;width:26%;font-size:12px;color:#17324D;text-shadow:none">PIER REPAIR — 25 PLANKS<br>funded planks ÷ 25 = our progress</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:52%;--tx:16%"><span class="who">AMARA</span>The snack stand paid for 6 planks. That is 6 out of 25, or 6/25. What percent is that?</div>
+      <div class="balloon tail-r" style="top:6px;right:6px;max-width:38%;--tx:70%"><span class="who">ELIOT</span>Make it out of 100! 25 × 4 = 100. So 6 × 4 = 24. That's 24/100, or 24%!</div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:84%;top:62%;width:26%;font-size:12px;color:#17324D;text-shadow:none">25 NEW PLANKS<br>= 100% OF THE PIER</div>
     </div>
-    <div class="caption">When the denominator divides 100 evenly (like 20, 25 or 50), scale the fraction to hundredths — multiply top and bottom by the same number — and the numerator becomes the percent. 6/25 = 24/100 = 24%.</div>
+    <div class="caption">To make 6/25 a percent, make it out of 100. Multiply the top and the bottom by the same number. 6/25 = 24/100 = 24%.</div>
+    <div class="caption">This works well when the bottom number is 20, 25, or 50.</div>
   </div>`},
 
 /* ---- p9: boss setup — the closing bell ---- */
 { ch:"Episode 1 · The Closing Bell", html:`
-  <div class="caption loc">Closing time. The mayor's big board waits for the night's final announcement — and Bram waits to argue with it.</div>
+  <div class="caption loc">The market is closing. When the bell rings, the count is over. We need at least 75%.</div>
   
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p9-bell")}
-      <div class="balloon" style="top:6px;left:6px;max-width:32%;--tx:30%"><span class="who">BRAM</span>My stall pledged point-four of sales. Or 4%. Same thing, obviously — small dot, small difference.</div>
-      <div class="balloon tail-r" style="top:6px;right:6px;max-width:30%;--tx:30%"><span class="who">AMARA</span>Reader — three locks. Ring the bell with TRUE numbers.</div>
-      <div class="gn-sign gn-flow" data-gn-skip style="left:50%;top:58%;width:38%;font-size:12px;color:#17324D;text-shadow:none">CLOSING ANNOUNCEMENT — DUE AT THE BELL<br>Planks funded: 19/25 → ?%<br>Bram's brag: "0.4 = 4%. Same thing."<br>Poster pick: which grid shows 30%?</div>
+      <div class="balloon" style="top:6px;left:6px;max-width:32%;--tx:30%"><span class="who">BRAM</span>I promised 0.4 of my sales. So I will pay 4%. Same thing! It's just a little dot!</div>
+      <div class="balloon tail-r" style="top:6px;right:6px;max-width:30%;--tx:30%"><span class="who">AMARA</span>Without ALL his money, we lose the pier! Reader, show him the real numbers!</div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:50%;top:58%;width:38%;font-size:12px;color:#17324D;text-shadow:none">TONIGHT'S COUNT<br>If Bram pays it all: 19/25 of the planks = ?%<br>Bram says: 0.4 is the same as 4%<br>Juice cart poster: 30%</div>
     </div>
-    <div class="caption">Boss Gate: turn the plank fraction into a percent, judge Bram's brag, and pick the honest poster grid.</div>
+    <div class="caption">Boss Gate: Change 19/25 to a percent. Check what Bram said. Then find the grid that shows 30%.</div>
   </div>`},
 
 /* ---- p10: BOSS GATE ---- */
@@ -516,7 +519,7 @@ const PAGES = [
   
   <div class="gn-comic">
     <div class="panel gn-panel">${ART("p10-vex")}
-      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:56%;--ty:14px"><span class="who">VEX</span>BOSS GATE. Three locks. One bell. The pier is listening. (No pressure. Some pressure.)</div>
+      <div class="balloon vex gn-side" style="top:6px;left:8px;max-width:56%;--ty:14px"><span class="who">VEX</span>BOSS GATE! Open three locks, and I can ring the bell. I have waited ALL NIGHT to ring this bell.</div>
     </div>
   </div>`},
 
@@ -525,53 +528,53 @@ const PAGES = [
   
   <div class="gn-comic">
     <div class="panel gn-panel panel3d">${ART("p11-win")}
-      <div class="sfx" style="top:84px;left:18px">DING!</div>
-      <div class="gn-sign gn-flow" data-gn-skip style="left:50%;top:9%;width:70%;color:#F2C15B">PIER FUND — 76% FUNDED!<br>19 of 25 planks · one night · per hundred</div>
-      <div class="balloon" style="top:32%;right:6px;max-width:30%;--tx:30%"><span class="who">BRAM</span>…my stall still had the best lighting.</div>
-      <div class="balloon tail-r" style="top:32%;left:6px;max-width:36%;--tx:30%"><span class="who">HANA</span>And the dimmest math. See you next market night, Bram.</div>
+      <div class="sfx" style="top:8px;left:12px">DING!</div>
+      <div class="gn-sign gn-key gn-flow" data-gn-skip style="left:50%;top:9%;width:70%;color:#F2C15B">WE DID IT! 76%!<br>19 of 25 planks. The pier is saved!</div>
+      <div class="balloon tail-r" style="top:32%;left:6px;max-width:36%;--tx:30%"><span class="who">HANA</span>Here's your juice, Bram. That's $5.00. Or $500. It's just a little dot!</div>
+      <div class="balloon" style="top:32%;right:6px;max-width:30%;--tx:30%"><span class="who">BRAM</span>Okay, okay! Dots matter!</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-lucas")}
-      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">LUCAS</span>Six planks to go. And that gate stall's "50% off" still doesn't say 50% off of WHAT.</div>
+      <div class="balloon" style="top:6px;left:6px;right:6px;max-width:none;--tx:46%"><span class="who">LUCAS</span>The pier is safe! We still need 6 more planks. That's 24%. And I still don't trust that stall.</div>
     </div>
     <div class="panel gn-panel gn-half">${ART("p11-sign")}
-      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:80%"><span class="who">VEX</span>New distortion at the gate stall: a percent hiding its whole. To be continued…</div>
-      <div class="gn-sign" data-gn-skip style="left:50%;top:44%;width:70%;color:#fff;text-shadow:1px 1px 0 #0b0f14">50% OFF…<br>…of a price nobody<br>has ever seen.</div>
+      <div class="balloon vex" style="top:6px;left:6px;right:6px;max-width:none;--tx:80%"><span class="who">VEX</span>50% off of WHAT price? A percent always needs a whole. Next time, we will find it!</div>
+      <div class="gn-sign gn-key" data-gn-skip style="left:50%;top:44%;width:70%;color:#fff;text-shadow:1px 1px 0 #0b0f14">50% OFF…<br>…of a price nobody<br>has ever seen.</div>
     </div>
-    <div class="caption" style="text-align:center"><b>NEXT: EPISODE 2 — FIND THE WHOLE</b></div>
+    <div class="caption" style="text-align:center"><b>NEXT: EPISODE 2: FIND THE WHOLE</b></div>
   </div>`},
 
 /* ---- p12: journal mini-recap + certificate ---- */
 { ch:"End Matter · Journal &amp; Certificate", html:`
   <h2 class="splashtitle" style="font-size:1.25rem">ADA VEX'S <em>JOURNAL</em></h2>
-  <div class="journal"><h4>Episode 1 · What opening night taught us</h4>
-    <div class="jrow"><b>Percent.</b><span>"Per hundred." A rate out of 100 — on a hundred-grid, the shaded count IS the percent. 60 lit lanterns out of 100 means 60%, and 7 out of 100 means 7% — no decimal point required.</span></div>
-    <div class="jrow"><b>Fraction → decimal → percent.</b><span>Three costumes, one amount. Divide top by bottom for the decimal; slide the decimal two places for the percent. 13/20 = 0.65 = 65% — and the zero matters: 0.08 is 8%, not 80%.</span></div>
-    <div class="jrow"><b>Compare in one form.</b><span>Never judge a decimal against a percent in different costumes. 0.4 is 40% — ten times 4%. And a grid only shows a percent when its whole is exactly 100 parts.</span></div>
+  <div class="journal"><h4>Lessons 4-1 · 4-2: what we learned</h4>
+    <div class="jrow"><b>Percent.</b><span>It means 'per hundred,' or out of 100. 60 lit lanterns out of 100 is 60%. 7 out of 100 is 7%.</span></div>
+    <div class="jrow"><b>Fraction → decimal → percent.</b><span>Divide the top by the bottom. Then move the point two places right. 13/20 = 0.65 = 65%. Watch the zero: 0.08 is 8%, not 80%.</span></div>
+    <div class="jrow"><b>Compare in one form.</b><span>Write both numbers the same way first. 0.4 is 40%. That is ten times as much as 4%. With a grid, count all the squares, not only the shaded ones.</span></div>
   </div>
-  <div class="caption">"A hundred lanterns can hold any promise. Light them one per hundred." — A.V.</div>
+  <div class="caption">"Light one lantern at a time. Soon you will have a hundred." — A.V.</div>
   <div id="certificate">
     <div class="kicker">Axiom City · EduWonderLab</div>
     <h3>READER CERTIFICATE</h3>
     <p style="font:600 .9rem Georgia,serif">This certifies that</p>
     <input id="certName" maxlength="40" placeholder="write your name" aria-label="Your name for the certificate">
-    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 4 · Episode 1: Per Hundred</b> and proved mastery over percents as rates per hundred and fraction–decimal–percent connections.</p>
+    <p style="font:600 .9rem Georgia,serif">completed <b>Unit 4 · Episode 1: Per Hundred</b> and can use percents, fractions, and decimals to show the same amount.</p>
     <div class="certbadges" id="certBadges"></div>
     <button class="gatecheck" id="printCert" style="align-self:center">PRINT CERTIFICATE</button>
   </div>
-  <div class="caption" style="text-align:center">Thank you for lighting the board with the crew. Episode 2 is already being built — half off, whole missing.</div>`}
+  <div class="caption" style="text-align:center">The pier is saved! Next is Episode 2: Find the Whole. Uh-oh. Someone gave Bram a megaphone.</div>`}
 ];
 
 /* ================= GATES ================= */
 function mkfeed(el,msg,ok){el.textContent=msg;el.className="gatefeedback "+(ok?"good":"bad");}
 const GATES = {
-g1:{ title:"Gate 1 · Light the Announcement", icon:"#sig-grid",
-  prompt:`Hana's board holds <b>100 lanterns</b> in a 10×10 grid — right now <b>60 are lit</b>. Beside it, the raffle wall holds <b>100 hooks</b>, and <b>7</b> of them hold a winning tag. The crowd announcement needs both as <b>percents</b>.`,
-  hints:[ "Conceptual: percent means 'per hundred.' Hana's board IS a hundred — so asking 'what percent is lit' is just asking 'how many out of the hundred are lit.' Same for the raffle wall.",
-          "Procedural: when the whole is exactly 100, the count out of 100 is the percent number itself — write the count and hang the % sign on it. Don't slide any decimal: a 0-point-something answer is the DECIMAL costume, and the announcement wants the percent." ],
-  worked:{ steps:[ "Different board — the test string Hana wired at home: 45 of its 100 bulbs glow. Percent means per hundred, so 45 out of 100 is 45%. The count and the percent match because the whole is 100.",
-    "Costume check: 45 out of 100 is also the decimal 0.45 — the same amount dressed differently. The % sign already carries the 'out of 100,' so the percent number stays 45, never 0.45.",
-    "Tiny counts work the same: 9 winning tickets out of 100 is 9%. Count, then %. That's the whole trick." ],
-    q:"A practice strip has 23 of its 100 bulbs lit. What percent of the strip is lit?", a:"23" },
+g1:{ title:"Gate 1 · Tell the Crowd", icon:"#sig-grid",
+  prompt:`Hana's board has <b>100 lanterns</b>, and <b>60 are lit</b>. The prize wall has <b>100 hooks</b>, and <b>7</b> of them hold a winning tag. What <b>percent</b> is each one?`,
+  hints:[ "Think: Percent means out of 100. How many lanterns are on the board? How many of them are lit?",
+          "Try: Count how many out of 100. Write that number before the % sign. Do not write a decimal here." ],
+  worked:{ steps:[ "Hana made a small test board with 100 lights. 45 of them are lit. Percent means per hundred, so 45 out of 100 is 45%.",
+    "As a decimal, 45 out of 100 is 0.45. The % sign already means 'out of 100.' So we write 45%, not 0.45%.",
+    "Small numbers work the same way. 9 winning tickets out of 100 tickets is 9%." ],
+    q:"A string has 100 lights. 23 of them are lit. What percent of the lights are lit?", a:"23" },
   render(body,api){
     const grid=(lit,label)=>{let s="";for(let i=0;i<100;i++){const x=(i%10)*13+8,y=Math.floor(i/10)*13+8,on=i<lit;
       s+=on?`<circle cx="${x}" cy="${y}" r="4.6" fill="#F2C15B" stroke="#17324D" stroke-width="1"/>`
@@ -580,34 +583,34 @@ g1:{ title:"Gate 1 · Light the Announcement", icon:"#sig-grid",
     body.innerHTML=`<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
       <div style="display:flex;flex-direction:column;gap:6px;align-items:center">${grid(60,"lantern board: a ten by ten grid of 100 lanterns with 60 lit")}
         <label style="font:700 .85rem 'Segoe UI'">Lit: <input class="numin" id="q1" style="width:70px" inputmode="decimal" aria-label="percent of lanterns lit"> %</label></div>
-      <div style="display:flex;flex-direction:column;gap:6px;align-items:center">${grid(7,"raffle wall: a ten by ten grid of 100 hooks with 7 winning tags")}
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:center">${grid(7,"prize wall: a ten by ten grid of 100 hooks with 7 winning tags")}
         <label style="font:700 .85rem 'Segoe UI'">Winners: <input class="numin" id="q2" style="width:70px" inputmode="decimal" aria-label="percent of hooks holding a winning tag"> %</label></div></div>`;
     api.onCheck(()=>{
       const v1=parseFloat(body.querySelector("#q1").value), v2=parseFloat(body.querySelector("#q2").value);
       const ok1=v1===60, ok2=v2===7;
       body.querySelector("#q1").className="numin "+(ok1?"ok":"no");
       body.querySelector("#q2").className="numin "+(ok2?"ok":"no");
-      if(isNaN(v1)||isNaN(v2))return api.fail("Post something first — both boards need a number.");
+      if(isNaN(v1)||isNaN(v2))return api.fail("Fill in both boxes first. Each board needs a percent.");
       if(!ok1){
-        if(Math.abs(v1-0.6)<1e-9)return api.fail("That's the DECIMAL costume — six tenths. The % sign already says 'per hundred,' so the percent number is the lit count out of 100. No decimal slide needed.");
-        if(v1===40)return api.fail("Those are the DARK lanterns. The announcement asks what percent is LIT.");
-        return api.fail("Look again — the board is exactly 100 lanterns, and percent means per hundred. The lit count out of 100 IS the percent number.");
+        if(Math.abs(v1-0.6)<1e-9)return api.fail("0.6 is the decimal. The % sign already means 'out of 100.' How many of the 100 lanterns are lit?");
+        if(v1===40)return api.fail("You counted the dark lanterns. We want the lanterns that are LIT.");
+        return api.fail("Not yet. The board has 100 lanterns. How many of them are lit?");
       }
       if(!ok2){
-        if(Math.abs(v2-0.07)<1e-9)return api.fail("That's the decimal — seven hundredths. The raffle wall wants the PERCENT: winners per hundred hooks.");
-        if(v2===93)return api.fail("Those are the empty hooks. The crowd wants the WINNING tags.");
-        return api.fail("The raffle wall holds exactly 100 hooks — the winning count out of 100 is the percent.");
+        if(Math.abs(v2-0.07)<1e-9)return api.fail("0.07 is the decimal. We want the percent. How many of the 100 hooks hold a winning tag?");
+        if(v2===93)return api.fail("You counted the empty hooks. We want the hooks with WINNING tags.");
+        return api.fail("Not yet. The wall has 100 hooks. How many of them hold a winning tag?");
       }
-      api.pass("Announcement posted! 60 of 100 lit is 60%, and 7 winners out of 100 hooks is 7%. Percent means per hundred — the board was speaking it all along.");});
+      api.pass("Yes! 60 out of 100 is 60%. 7 out of 100 is 7%. The crowd cheers and gives more. We need only 15 more lanterns to reach 75!");});
   }},
-g2:{ title:"Gate 2 · The Price-Tag Translator", icon:"#sig-tag",
-  prompt:`Two stubborn tags. <b>Tag A</b> pledges <b>13/20</b> of each sale to the pier. <b>Tag B</b> pledges <b>0.08</b> of each sale. The market board only speaks percent — translate.`,
-  hints:[ "Conceptual: a fraction, a decimal and a percent are three costumes for ONE amount. The decimal is the bridge — get it first, and the percent is just that amount re-counted per hundred.",
-          "Procedural: Tag A — divide the top by the bottom to get the decimal, then slide the decimal point two places right for the percent. Tag B is already a decimal: read its HUNDREDTHS place — two slides right — and don't let the zero after the point vanish." ],
-  worked:{ steps:[ "Different tag — the tea stall's 9/20. Divide top by bottom: 9 ÷ 20 = 0.45. That's the decimal costume.",
-    "Decimal to percent: slide the point two places right — 0.45 becomes 45, so 9/20 = 45%. Same pledge, three outfits.",
-    "Zero-watch: the cocoa cart pledged 0.06. Two slides right gives 6 — six HUNDREDTHS is 6%, never sixty. The zero between the point and the digit matters." ],
-    q:"Translate the popcorn cart's 0.03 pledge into a percent.", a:"3" },
+g2:{ title:"Gate 2 · Fix the Tags", icon:"#sig-tag",
+  prompt:`Two more stalls will give part of every sale to the pier. <b>Tag A</b> says <b>13/20</b>. <b>Tag B</b> says <b>0.08</b>. Write each one as a percent.`,
+  hints:[ "Think: A fraction, a decimal, and a percent can show the same amount. Is 13/20 more than one half or less than one half?",
+          "Try: For Tag A, divide the top by the bottom to get the decimal. Then move the decimal point two places right to get the percent. For Tag B, just move the point. Watch the zero!" ],
+  worked:{ steps:[ "The tag on the tea stall says 9/20. Divide the top by the bottom. 9 ÷ 20 = 0.45. That is the decimal.",
+    "Now change the decimal to a percent. Move the point two places right. 0.45 = 45%.",
+    "The cocoa cart's tag says 0.06. Move the point two places right. You get 6, so it is 6%. It is not 60%." ],
+    q:"The popcorn cart's tag says 0.03. What percent is that?", a:"3" },
   render(body,api){
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -623,41 +626,41 @@ g2:{ title:"Gate 2 · The Price-Tag Translator", icon:"#sig-tag",
       body.querySelector("#d1").className="numin "+(okd?"ok":"no");
       body.querySelector("#p1").className="numin "+(okp?"ok":"no");
       body.querySelector("#p2").className="numin "+(ok2?"ok":"no");
-      if(isNaN(vd)&&isNaN(vp)&&isNaN(v2))return api.fail("Translate something first — three boxes wait for numbers.");
+      if(isNaN(vd)&&isNaN(vp)&&isNaN(v2))return api.fail("Fill in a box first. Start with Tag A.");
       if(!okd){
-        if(vd===65)return api.fail("That's the PERCENT costume in the decimal box. This tag's decimal lives between 0 and 1 — divide the top by the bottom.");
-        return api.fail("Tag A's decimal: divide 13 by 20 — top by bottom — and keep what the division gives you.");
+        if(vd===65)return api.fail("65 is the percent. This box needs the decimal. It is less than 1. Divide the top by the bottom.");
+        return api.fail("Not yet. Look at Tag A. Divide 13 by 20 to get the decimal.");
       }
       if(!okp){
-        if(Math.abs(vp-0.65)<=0.001)return api.fail("That's the decimal again — it already lives in the first box. Slide it two places right to speak percent.");
-        return api.fail("Decimal locked. Now slide its point two places right and hang the % sign.");
+        if(Math.abs(vp-0.65)<=0.001)return api.fail("0.65 is the decimal again. Now we want the percent. Move the point two places right.");
+        return api.fail("Your decimal is right! Now move the point two places right to get the percent.");
       }
       if(!ok2){
-        if(v2===80)return api.fail("The zero matters — 0.08 is eight HUNDREDTHS, not eight tenths. Eighty per hundred would be 0.80, a much louder pledge.");
-        if(Math.abs(v2-0.08)<1e-9)return api.fail("That's the decimal it already wears. Per-hundred it: slide the point two places right.");
-        return api.fail("Tag B: read the hundredths. Two slides right — and watch the zero between the point and the 8.");
+        if(v2===80)return api.fail("Look at the zero in 0.08. It means eight hundredths, not eight tenths. 80% would be 0.80.");
+        if(Math.abs(v2-0.08)<1e-9)return api.fail("0.08 is still the decimal. Move the point two places right to get the percent.");
+        return api.fail("Tag A is right! For Tag B, move the point two places right. Watch the zero!");
       }
-      api.pass("Translated! 13/20 = 0.65 = 65%, and 0.08 = 8/100 = 8%. Three costumes, one amount — and the market finally speaks one language.");});
+      api.pass("Yes! 13/20 = 0.65 = 65%, and 0.08 = 8/100 = 8%. Now everyone can read the tags. The crowd starts to buy again!");});
   }},
 boss:{ title:"BOSS GATE · The Closing Bell", icon:"#sig-boss",
-  prompt:`The mayor's board waits. <b>Lock 1:</b> the pier banner reads <b>19/25</b> planks funded — post it as a percent. <b>Lock 2:</b> Bram swears a <b>0.4</b> pledge and a <b>4%</b> pledge are the same. Which is larger? <b>Lock 3:</b> next week's poster must show <b>30%</b> — pick Hana's honest grid.`,
-  hints:[ "Conceptual: Lock 1 — a percent needs a per-hundred view, and twenty-fifths scale to hundredths because 25 × 4 = 100. Lock 2 — never compare a decimal with a percent in different costumes; change one of them first. Lock 3 — a grid only shows a percent when its WHOLE is exactly 100 parts; shaded count alone proves nothing.",
-          "Procedural: Lock 1 — multiply the banner fraction's top AND bottom by 4, then read the numerator of the hundredths. Lock 2 — slide the decimal's point two places right to see its percent, then compare. Lock 3 — for each grid, count the shaded squares AND the total squares before you trust it." ],
-  worked:{ steps:[ "Different banner — the snack count read 7/25 sold. Scale to hundredths: 7 × 4 = 28 and 25 × 4 = 100, so 7/25 = 28/100 = 28%.",
-    "Costume duel with different numbers: compare 0.6 with 6%. Slide 0.6 two places — 60% — and the duel is over: sixty per hundred crushes six per hundred. The decimal was the bigger amount in disguise.",
-    "Grid check: 20 shaded squares mean 20% ONLY if the grid holds 100 squares. In a 40-square grid, 20 shaded is 20/40 — one half — which is 50%. Count the whole before you believe the shading." ],
-    q:"Scale the craft stall's 11/25 to a percent.", a:"44" },
+  prompt:`We need at least 75% to save the pier. <b>Lock 1:</b> If Bram pays it all, we can buy <b>19/25</b> of the planks. What percent is that? <b>Lock 2:</b> Bram promised <b>0.4</b> of his sales. He says <b>4%</b> is the same. Which is larger? <b>Lock 3:</b> The juice cart wants a poster that shows <b>30%</b>. Which grid is right?`,
+  hints:[ "Think: Percent means out of 100. For Lock 1, what number times 25 makes 100? For Lock 2, write both numbers the same way. For Lock 3, does every grid have 100 squares?",
+          "Try: Lock 1: multiply the top and the bottom by the same number to get a fraction out of 100. Lock 2: move the point in 0.4 two places right. Lock 3: count the shaded squares AND all the squares." ],
+  worked:{ steps:[ "The snack stand sold 7/25 of its snacks. 25 × 4 = 100, and 7 × 4 = 28. So 7/25 = 28/100 = 28%.",
+    "Compare 0.6 and 6%. Change 0.6 to a percent first. 0.6 = 0.60 = 60%. So 0.6 is larger than 6%.",
+    "A grid has 40 squares. 20 are shaded. Is that 20%? No! 20/40 is one half, and one half is 50%. Always count all the squares." ],
+    q:"Write 11/25 as a percent.", a:"44" },
   render(body,api){
     const mini=(shaded,total,label)=>{const cols=10,rows=total/10,cell=9;let s="";
       for(let i=0;i<total;i++){const x=(i%cols)*cell+2,y=Math.floor(i/cols)*cell+2,on=i<shaded;
         s+=`<rect x="${x}" y="${y}" width="${cell-1.4}" height="${cell-1.4}" fill="${on?"#E2674A":"#fff"}" stroke="#17324D" stroke-width=".8"/>`}
       return `<svg viewBox="0 0 ${cols*cell+4} ${rows*cell+4}" width="86" height="${rows*8.6+4}" role="img" aria-label="${label}">${s}</svg>`};
     body.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Planks funded: <b>19/25</b> =</span><input class="numin" id="L1" style="width:74px" inputmode="decimal" aria-label="nineteen twenty-fifths as a percent"> <span style="font:600 .88rem 'Segoe UI'">%</span></div>
-      <div><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'"> Which pledge is LARGER?</span>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:900 .75rem 'Arial Black'">LOCK 1</b><span style="font:600 .88rem 'Segoe UI'">Planks we can buy: <b>19/25</b> =</span><input class="numin" id="L1" style="width:74px" inputmode="decimal" aria-label="nineteen twenty-fifths as a percent"> <span style="font:600 .88rem 'Segoe UI'">%</span></div>
+      <div><b style="font:900 .75rem 'Arial Black'">LOCK 2</b><span style="font:600 .88rem 'Segoe UI'"> Which is LARGER?</span>
         <div class="choicebtns" role="group" aria-label="compare zero point four with four percent">
-          <button class="choicebtn" data-v="dec" aria-pressed="false">0.4 of a sale</button>
-          <button class="choicebtn" data-v="pct" aria-pressed="false">4% of a sale</button>
+          <button class="choicebtn" data-v="dec" aria-pressed="false">0.4 of his sales</button>
+          <button class="choicebtn" data-v="pct" aria-pressed="false">4% of his sales</button>
           <button class="choicebtn" data-v="eq" aria-pressed="false">They're equal</button></div></div>
       <div><b style="font:900 .75rem 'Arial Black'">LOCK 3</b><span style="font:600 .88rem 'Segoe UI'"> Which grid shows <b>30%</b> shaded?</span>
         <div class="choicebtns" role="group" aria-label="choose the grid that shows thirty percent">
@@ -676,20 +679,20 @@ boss:{ title:"BOSS GATE · The Closing Bell", icon:"#sig-boss",
       const v1=parseFloat(body.querySelector("#L1").value);
       const ok1=v1===76;
       body.querySelector("#L1").className="numin "+(ok1?"ok":"no");
-      if(isNaN(v1))return api.fail("Lock 1 first — the banner number leads the announcement.");
+      if(isNaN(v1))return api.fail("Start with Lock 1. Write 19/25 as a percent.");
       if(!ok1){
-        if(v1===19)return api.fail("Lock 1 holds. 19 is only the TOP of the fraction — that's out of 25, not out of 100. Scale the whole fraction to hundredths.");
-        if(Math.abs(v1-0.76)<1e-9)return api.fail("Lock 1 holds. That's the decimal costume. The big board speaks percent — per hundred.");
-        return api.fail("Lock 1 holds. 25 × 4 = 100 — multiply BOTH parts of 19/25 by 4 and read the hundredths.");
+        if(v1===19)return api.fail("Lock 1 is still shut. 19 is out of 25, not out of 100. Change the fraction so the bottom is 100.");
+        if(Math.abs(v1-0.76)<1e-9)return api.fail("Lock 1 is still shut. That is the decimal. We want the percent. Move the point two places right.");
+        return api.fail("Lock 1 is still shut. 25 × 4 = 100. So multiply 19 by 4 too.");
       }
-      if(pick2===null)return api.fail("Lock 1 open! Lock 2: put both pledges in the SAME costume before you judge them.");
-      if(pick2==="pct")return api.fail("Lock 2 holds. 4 looks bigger than 0.4 — but slide 0.4 two places: it's 40 per hundred. Forty percent against four.");
-      if(pick2==="eq")return api.fail("Lock 2 holds. That's Bram's exact claim — and the bell refuses it. Slide 0.4 two places right; it is not 4 per hundred.");
-      if(pick3===null)return api.fail("Locks 1 and 2 open! Lock 3: count shaded AND total squares in each grid — a percent grid must show its amount per HUNDRED.");
-      if(pick3==="b")return api.fail("Lock 3 holds. That grid lights 3 of 100 — that's 3%. Ten times too shy for the poster.");
-      if(pick3==="c")return api.fail("Lock 3 holds. Thirty squares glow, but that grid only HAS fifty — 30 out of 50 is 60%. Percent needs a hundred parts in the whole.");
-      if(pick3==="d")return api.fail("Lock 3 holds. 13 of 100 is 13% — not even half way to the goal poster.");
-      api.pass("ALL LOCKS OPEN. 19/25 = 76/100 — the bell rings on 76% funded; 0.4 is 40%, ten times Bram's 4%; and only the 30-of-100 grid honestly says 30%. The market closes loud, and the pier fund glows.");});
+      if(pick2===null)return api.fail("Lock 1 is open! For Lock 2, change 0.4 to a percent. Then compare.");
+      if(pick2==="pct")return api.fail("Lock 2 is still shut. 4 looks bigger than 0.4, but look at the % sign. Change 0.4 to a percent first.");
+      if(pick2==="eq")return api.fail("Lock 2 is still shut. That is Bram's mistake! Move the point in 0.4 two places right. Do you get 4?");
+      if(pick3===null)return api.fail("Locks 1 and 2 are open! For Lock 3, count the shaded squares and all the squares.");
+      if(pick3==="b")return api.fail("Lock 3 is still shut. That grid has 3 shaded squares out of 100. That is only 3%.");
+      if(pick3==="c")return api.fail("Lock 3 is still shut. 30 squares are shaded, but the grid has only 50. 30 out of 50 is 60%.");
+      if(pick3==="d")return api.fail("Lock 3 is still shut. That grid has 13 shaded squares out of 100. That is 13%.");
+      api.pass("ALL LOCKS OPEN! 19/25 = 76/100 = 76%. We needed 75%! And 0.4 is 40%, ten times as much as 4%. Bram has to pay all of it. VEX rings the bell!");});
   }}
 };
 
@@ -697,12 +700,12 @@ boss:{ title:"BOSS GATE · The Closing Bell", icon:"#sig-boss",
 const TEACHER = {
   suggested:"A single-class-period episode: use after lessons 4-1 (understand percent) and 4-2 (relate fractions, decimals and percents). Gate 1 reinforces 4-1 (percent as a rate per 100, read from hundred-grids); Gate 2 is 4-2 (translating fraction → decimal → percent, including the 0.08 place-value pitfall); the Boss Gate applies both — scaling a twenty-fifths fraction to per-hundred, comparing a decimal with a percent, and validating hundred-grids — previewing the estimation and percent-of-a-number work of Episode 2. Whole-class on projector, pairs on devices, or independent practice. Progress saves on the device.",
   standards:[
-    ["6.AT.A.3c","Percent as a rate per 100 — find and interpret percents of a quantity","Episode story + Gate 1 (lantern board, raffle wall) and Boss Gate Locks 1 & 3"],
-    ["6.AT.A.3c","Fraction–decimal–percent equivalence: write fractions and decimals as percents and compare across forms","Gate 2 (price-tag translator) and Boss Gate Locks 1 & 2"]
+    ["6.AT.A.3c","Percent as a rate per 100 — find and interpret percents of a quantity","Episode story + Gate 1 (lantern board, prize wall) and Boss Gate Locks 1 & 3"],
+    ["6.AT.A.3c","Fraction–decimal–percent equivalence: write fractions and decimals as percents and compare across forms","Gate 2 (fix the tags) and Boss Gate Locks 1 & 2"]
   ],
   answers:[
-    ["Gate 1","Lantern board: 60 of 100 lit → 60% (when the whole is exactly 100, the count IS the percent). Raffle wall: 7 of 100 → 7%. Decimal-form traps (0.6 and 0.07) and complement traps (40 dark lanterns, 93 empty hooks) get targeted feedback."],
-    ["Gate 2","Tag A: 13/20 = 13 ÷ 20 = 0.65 (accepted ±0.001) = 65%. Tag B: 0.08 = 8%. Traps: 65 entered as the decimal, 0.65 entered as the percent, and 80 for Tag B — 'the zero matters: eight HUNDREDTHS, not eight tenths.'"],
+    ["Gate 1","Lantern board: 60 of 100 lit → 60% (when the whole is exactly 100, the count IS the percent). Prize wall: 7 of 100 → 7%. Decimal-form traps (0.6 and 0.07) and complement traps (40 dark lanterns, 93 empty hooks) get targeted feedback."],
+    ["Gate 2","Tag A: 13/20 = 13 ÷ 20 = 0.65 (accepted ±0.001) = 65%. Tag B: 0.08 = 8%. Traps: 65 entered as the decimal, 0.65 entered as the percent, and 80 for Tag B (0.08 is eight hundredths, not eight tenths)."],
     ["Boss","Lock 1: 19/25 = (19×4)/(25×4) = 76/100 = 76% (traps: 19 numerator-only, 0.76 decimal form). Lock 2: 0.4 = 40% > 4%, so 0.4 is larger ('they're equal' is Bram's claim and a trapped distractor). Lock 3: the 30-of-100 grid; distractors are 3/100 (3%), 30/50 (60% — the whole isn't 100) and 13/100 (13%)."]
   ]
 };
@@ -786,19 +789,56 @@ function mountGates(scope){
     btn.addEventListener("click",()=>{ac();checker&&checker()});
   });
 }
+/* Practice answers. Numbers match by value (4 ½ = 4.5 = 9/2) with or without a unit, short expressions match without spaces or special symbols, and answers in words are shown for the reader to compare. */
+const PRACTICE_UNIT=/^(?!.*\b(?:and|or)\b)(?:%|[a-z]+(?:[²³]|\^?[23](?!\d))?(?:(?:\s*\/\s*|\s+)[a-z]+(?:[²³]|\^?[23](?!\d))?)*)?\.?$/i;
+/* In a key, a number with one letter is a term (7x), not a unit; a reader may type "5 m". */
+function practiceNumber(s,key){
+  const t=String(s).trim().replace(/[−–]/g,"-").replace(/,(?=\d{3})/g,"").replace(/^\+\s*/,"").replace(/^(-?)\$/,"$1").replace(/^[a-z]\s*=\s*/i,"").replace(/\s*=\s*[a-z]$/i,"")
+    .replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/(\d)\s*\/\s*(?=\d)/g,"$1/").replace(/^(-?)\s+/,"$1");
+  const m=t.match(/^(-?)(?:(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)|(\d*\.?\d+))\s*(.*)$/);
+  if(!m||!PRACTICE_UNIT.test(m[8])||key&&/^[a-z]$/i.test(m[8]))return null;
+  const n=m[4]?+m[2]+m[3]/m[4]:m[6]?m[5]/m[6]:+m[7];
+  return{value:m[1]?-n:n,form:m[1]+(m[4]?`${m[2]} ${m[3]}/${m[4]}`:m[6]?`${m[5]}/${m[6]}`:m[7])};
+}
+function practiceText(s){
+  return String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[\s.]+$/,"").replace(/\s+/g,"")
+    .replace(/([\d)])x(?=[\d(])/g,"$1*").replace(/(\d)\*(?=[a-z(])/g,"$1");
+}
+/* 12 + 2n is as right as 2n + 12, 7x = y as y = 7x, 7 > n as n < 7, and 5² × 2 as 2 × 5². */
+function practiceOrder(t){
+  const turn=t.match(/^([^<>]+)>(=?)([^<>=]+)$/);
+  if(turn)t=turn[3]+"<"+turn[2]+turn[1];
+  const times=x=>x.split("*").sort().join("*");
+  const sum=e=>/[,|=<>]/.test(e)?e:(e.match(/[+-]?[^+-]+/g)||[e]).map(x=>/^[+-]/.test(x)?x[0]+times(x.slice(1)):"+"+times(x)).sort().join("");
+  const side=e=>{const i=e.replace(/\(([^()]*)\)/g,(_,x)=>`(${sum(x)})`);return /[()]/.test(i)?i:sum(i)};
+  return t.split("=").length===2&&!/[<>]/.test(t)?t.split("=").map(side).sort().join("="):side(t);
+}
+const practiceTyped=a=>!!practiceNumber(a,true)||/^(yes|no|open|closed|left|right)$/i.test(a)||(!/[a-z]{2}/i.test(a)&&!/[×÷].*=/.test(a));
+/* A number copied from the question in its old form ("Simplify 18/4": 18/4) is not an answer yet. */
+function practiceCopied(form,q){
+  const t=String(q).replace(/<[^>]*>/g," ").replace(/[−–]/g,"-").replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,c=>" "+c.normalize("NFKD").replace("⁄","/")).replace(/\s+/g," ");
+  return new RegExp(`(^|[^\\d./-])${form.replace(/[.]/g,"\\.")}(?![\\d/]|\\.\\d)`).test(t);
+}
+function practiceRight(v,a,q=""){
+  const x=practiceNumber(a,true),n=practiceNumber(v);
+  if(x)return!!n&&Math.abs(n.value-x.value)<1e-9&&(n.form===x.form||!practiceCopied(n.form,q));
+  const list=/^[-\d.]+(?:, ?[-\d.]+)+$/.test(a.replace(/[−–]/g,"-"));
+  return practiceOrder(practiceText(list?String(v).trim().replace(/\s*,\s*|\s+/g,","):v))===practiceOrder(practiceText(a));
+}
 function openWorked(G){
+  const typed=practiceTyped(G.worked.a);
   $("#workedBody").innerHTML=`<div class="workedsteps">${G.worked.steps.map((s,i)=>`<div class="st"><b class="n">${i+1}</b><span>${s}</span></div>`).join("")}</div>
     <div class="caption">Your turn — same idea, different numbers:</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:600 .92rem 'Segoe UI'">${G.worked.q}</span>
-    <input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button></div>
+    ${typed?`<input class="numin" id="wkin" aria-label="worked example answer"><button class="gatecheck" id="wkgo">CHECK</button>`:`<button class="gatecheck" id="wkgo">SHOW THE ANSWER</button>`}</div>
     <div class="gatefeedback" id="wkfb" aria-live="polite"></div>`;
   $("#workedModal").classList.add("open");
   $("#wkgo").addEventListener("click",()=>{
-    const v=($("#wkin").value||"").trim().replace(/\s+/g,"");
-    if(v===G.worked.a||parseFloat(v)===parseFloat(G.worked.a)){
-      mkfeed($("#wkfb"),"Yes! Now head back and open that gate.",true);SND.win();
+    if(!typed){mkfeed($("#wkfb"),`The answer: ${G.worked.a.replace(/\.$/,"")}. Does yours match?`,true);return}
+    if(practiceRight($("#wkin").value||"",G.worked.a,G.worked.q)){
+      mkfeed($("#wkfb"),"Yes! Now go back and open that gate.",true);SND.win();
       setTimeout(()=>$("#workedModal").classList.remove("open"),1100);
-    }else{mkfeed($("#wkfb"),"Walk the steps above again — you've got this.",false);SND.thud()}
+    }else{mkfeed($("#wkfb"),"Read the steps above again. You can do this.",false);SND.thud()}
   });
 }
 
@@ -920,7 +960,7 @@ $("#hcBtn").addEventListener("click",()=>{prefs.hc=!prefs.hc;syncToggles()});
 /* ---------- teacher panel ---------- */
 function buildTeacher(){
   $("#teacherBody").innerHTML=`
-    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at six <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
+    <p style="font:600 .9rem/1.45 'Segoe UI'">${VOLUME.unit} — interactive graphic novel. Story pauses at <b>reader gates</b>; students must solve grade-level math problems to continue. Progress, badges, and settings persist per device.</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">SUGGESTED USE</h3>
     <p style="font:600 .88rem/1.45 'Segoe UI'">${TEACHER.suggested}</p>
     <h3 style="font:900 .8rem 'Arial Black';letter-spacing:.1em">STANDARDS ALIGNMENT (CCSS)</h3>
@@ -1180,7 +1220,7 @@ buildBadges();syncToggles();buildProgress();
 <!-- nt-gn-teacher-gate:end -->
 <!-- gn-layer:begin (shared layer: vocabulary pop-ups, Easy read switch, formatting; vocabulary from named 4-1,4-2 — tools/inject-gn-layer.mjs) -->
 <script type="application/json" id="gn-vocab">[{"term":"Understand Percent","termEs":"Comprender el porcentaje","definition":"A percent is a ratio that compares a number to 100, so every percent answers the question “how many out of 100?”","definitionEs":"Un porcentaje es una razón que compara un número con 100, así que todo porcentaje responde “¿cuántos de cada 100?”","visual":"4 out of 10 = 40 out of 100 = 40%","role":"concept","img":"/assets/vocab-images/percent.svg","lesson":"4-1"},{"term":"Percent","termEs":"Porcentaje","definition":"A ratio that compares a number to 100. The word means “per hundred,” and the symbol is %.","definitionEs":"Una razón que compara un número con 100. La palabra significa “por cada cien” y su símbolo es %.","visual":"40% = 40 out of 100 = 40/100","img":"/assets/vocab-images/percent.svg","lesson":"4-1"},{"term":"Per hundred","termEs":"Por cada cien","definition":"The meaning hidden inside the word percent: for every group of 100. It is why every percent can be written as a fraction over 100.","definitionEs":"El significado dentro de la palabra porcentaje: por cada grupo de 100. Por eso todo porcentaje se puede escribir como fracción sobre 100.","visual":"23% = 23/100","img":"/assets/vocab-images/percent.svg","lesson":"4-1"},{"term":"Decimal grid","termEs":"Cuadrícula decimal","definition":"A 10-by-10 grid of 100 squares. Shading squares shows a percent directly, one square per percent.","definitionEs":"Una cuadrícula de 10 por 10 con 100 cuadros. Sombrear cuadros muestra un porcentaje directamente, un cuadro por cada uno por ciento.","visual":"40 shaded squares out of 100 = 40%","img":"/assets/vocab-images/percent-part.svg","lesson":"4-1"},{"term":"Part-to-whole","termEs":"Parte a todo","definition":"A comparison of one part against the whole amount. In a percent, the whole is always 100%.","definitionEs":"Una comparación de una parte con el total. En un porcentaje, el total siempre es 100 %.","visual":"The whole = 100%; the part = the percent","img":"/assets/vocab-images/part-to-whole.svg","lesson":"4-1"},{"term":"Greater than 100%","termEs":"Mayor que 100 %","definition":"More than one whole. A percent above 100 means the amount is larger than the thing it is being compared to.","definitionEs":"Más de un entero. Un porcentaje mayor que 100 significa que la cantidad es mayor que aquello con lo que se compara.","visual":"150% of the gray kitten = 1.5 times its weight","img":"/assets/vocab-images/percent.svg","lesson":"4-1"},{"term":"Equivalent ratio","termEs":"Razón equivalente","definition":"A ratio with the same value, made by multiplying or dividing both terms by the same number.","definitionEs":"Una razón con el mismo valor, formada al multiplicar o dividir ambos términos por el mismo número.","visual":"2 : 5 → 40 : 100","img":"/assets/vocab-images/equivalent-ratio.svg","lesson":"4-1"},{"term":"Tape diagram","termEs":"Diagrama de cinta","definition":"A bar split into equal parts to show a percent.","definitionEs":"Una barra dividida en partes iguales para mostrar un porcentaje.","visual":"4 equal parts: 3 shaded = 75%, whole = 100%","img":"/assets/vocab-images/percent-bar.svg","lesson":"4-1"},{"term":"Fractions, Decimals, and Percents","termEs":"Fracciones, decimales y porcentajes","definition":"Three equivalent ways to name the same part of a whole.","definitionEs":"Tres maneras equivalentes de nombrar la misma parte de un todo.","visual":"1/2 = 0.5 = 50%","role":"concept","img":"/assets/vocab-images/concept-fractions-decimals-and-percents.svg","lesson":"4-2"},{"term":"Decimal","termEs":"Decimal","definition":"A number with a dot, like 0.5, that shows a part less than one.","definitionEs":"Un número con un punto, como 0.5, que muestra una parte menor que uno.","visual":"0.75 means seventy-five hundredths","img":"/assets/vocab-images/decimal.svg","lesson":"4-2"},{"term":"Equivalent","termEs":"Equivalente","definition":"Having the same value, just written a different way.","definitionEs":"Tener el mismo valor, escrito de otra forma.","visual":"1/2 = 0.5 = 50%","img":"/assets/vocab-images/fraction.svg","lesson":"4-2"},{"term":"Benchmark","termEs":"Referencia","definition":"A familiar number you use to guess, like 50% or 1/2.","definitionEs":"Un número conocido que usas para estimar, como 50% o 1/2.","visual":"Common benchmarks: 25%, 50%, 75%","img":"/assets/vocab-images/number.svg","lesson":"4-2"},{"term":"Discount","termEs":"Descuento","definition":"Money taken off the first price to make it cheaper.","definitionEs":"Dinero que se quita del precio original para que sea más barato.","visual":"$40 shirt at 25% off: discount = $10","img":"/assets/vocab-images/discount.svg","lesson":"4-2"},{"term":"Hundredths","termEs":"Centésimos","definition":"The second place after the decimal point; parts out of 100.","definitionEs":"La segunda posición después del punto decimal; partes de 100.","visual":"0.09 = 9 hundredths","img":"/assets/vocab-images/hundredths.svg","lesson":"4-2"},{"term":"Common form","termEs":"Forma común","definition":"One form, such as percents, that every value in a list is rewritten in.","definitionEs":"Una forma, como porcentajes, en la que se reescriben todos los valores de una lista.","visual":"All written as percents before ordering.","img":"/assets/vocab-images/percent.svg","lesson":"4-2"}]</script>
-<script type="application/json" id="gn-easy">{"v":1,"map":{"An Axiom City episode — Lessons 4-1 & 4-2 in one sitting, featuring three reader gates. Solve the math to move the story.":"An Axiom City episode — Lessons 4-1 &amp; 4-2 at one time. It has three gates. Solve the math to move the story.","Market status: opens in ten minutes. Pier status: cracked in three places. Crew status: holding one hundred lanterns. Carefully.":"The market opens in ten minutes. The pier has three cracks. The crew holds one hundred lanterns. With care.","Previously: on a rained-out field day, four sixth graders woke VEX — a fragment of Ada Vex's Pattern Engine — in the old observatory. Then the autumn storm chewed up the old pier. Tonight the Night Market opens to save it: every stall, every lantern, every coin feeds the repair fund.":"Last time: it rained on field day. Four sixth graders woke VEX in the old lab. VEX is a piece of Ada Vex's Pattern Engine. Then a fall storm broke the old pier. Tonight the Night Market opens to save it. Each stall, lantern and coin goes to fix it.","The waterfront, dusk. Stalls glowing, crowd arriving — and Hana and Eliot wrestling one very important board up a ladder.":"The docks at dusk. The stalls glow. The crowd comes in. Hana and Eliot lug a big board up.","Easy — EASY! One hundred lanterns, ten rows of ten. This board IS the fundraiser, Eliot. Drop it and we drop the pier.":"Easy, EASY! One hundred lanterns, ten rows of ten. This board IS the fund drive, Eliot. Drop it and we lose the pier.","Relax, I've hauled rarer loot through worse maps. It's a giant progress bar — every donation block lights one lantern.":"Relax. I have hauled loot through worse maps. It is a big progress bar. Each gift block lights one lantern.","Bram's Bargain Bay, by the gate! Deals so big they barely make sense!":"Bram's Bargain Bay, by the gate! Deals so big they make no sense!","\"Barely make sense\" — noted. Filed. Watched.":"\"Make no sense.\" Noted. Filed. Watched.","The board goes up over the square. An hour into the market, the first donation blocks land.":"The board goes up over the square. One hour in, the first gift blocks come.","Ms. Ortiz pledged the first blocks — twenty-five lanterns lit already. Twenty-five out of one hundred.":"Ms. Ortiz gave the first blocks. Twenty-five lanterns are lit. Twenty-five out of one hundred.","So the board does the math by existing. 25 out of 100 is also the decimal 0.25 — same amount, different costume. But the PERCENT number is 25. No decimal point invited.":"The board does the math just by being there. 25 out of 100 is also the decimal 0.25. Same amount, new costume. But the PERCENT number is 25. No decimal point at all.","Definition loaded: a percent is a rate per hundred. 25 out of 100 = 25%. The symbol % carries the \"out of 100\" for you — write the count, hang the sign, done.":"Here is the rule: a \u003cb>percent\u003c/b> is a rate \u003cb>per hundred\u003c/b>. 25 out of 100 = 25%. The sign % holds the \"out of 100\" for you. Write the count. Add the sign. Done.","A percent is a rate per hundred. On a hundred-grid, the shaded count out of 100 IS the percent. The decimal form (0.25) and the percent form (25%) are the same amount in different costumes.":"A \u003cb>percent\u003c/b> is a rate per hundred. Use a hundred-grid. The shaded count out of 100 IS the percent. The decimal form (0.25) and the percent form (25%) match. They are the same amount. Just a new costume.","Reader — you're our fifth crew member. The donation rush just hit and the crowd wants numbers. Read the boards, post the percents.":"Reader, you are our fifth crew member. The gifts are pouring in. The crowd wants numbers. Read the boards. Post the percents.","Hana's board holds 100 lanterns in a 10×10 grid — right now 60 are lit. Beside it, the raffle wall holds 100 hooks, and 7 of them hold a winning tag. The crowd announcement needs both as percents.":"Hana's board has \u003cb>100 lanterns\u003c/b> in a 10×10 grid. Right now \u003cb>60 are lit\u003c/b>. Next to it, the raffle wall has \u003cb>100 hooks\u003c/b>. Just \u003cb>7\u003c/b> of them hold a winning tag. The crowd needs both as \u003cb>percents\u003c/b>.","Conceptual: percent means 'per hundred.' Hana's board IS a hundred — so asking 'what percent is lit' is just asking 'how many out of the hundred are lit.' Same for the raffle wall.":"Conceptual: percent means 'per hundred.' Hana's board IS a hundred. So 'what percent is lit' has a simple meaning. It is how many of the hundred are lit. Same for the raffle wall.","Procedural: when the whole is exactly 100, the count out of 100 is the percent number itself — write the count and hang the % sign on it. Don't slide any decimal: a 0-point-something answer is the DECIMAL costume, and the announcement wants the percent.":"Procedural: say the whole is just 100. Then the count out of 100 is the percent. Write the count. Put the % sign on it. Do not slide any decimal. A 0-point-something answer is the DECIMAL costume. The crowd wants the percent.","Every stall pledged a share of its sales to the pier — and every stall wrote that share differently. Fractions. Decimals. Chaos.":"Each stall gave the pier a share of sales. But each stall wrote that share its own way. Fractions. Decimals. A mess.","The pier board only speaks percent. My tea stall's tag says 9/20. Divide top by bottom: 9 ÷ 20 = 0.45. Slide the decimal two places — 45%.":"The pier board only speaks percent. My tea stall's tag says 9/20. Divide top by bottom: 9 ÷ 20 = 0.45. Slide the decimal two places: 45%.","And the juice cart's 0.3? Slide twice: 30%. Three forms, one truth.":"And the juice cart's 0.3? Slide twice: 30%. Three forms, one truth.","Definition loaded: fraction → decimal → percent are three outfits for one amount. Divide top by bottom for the decimal; per-hundred it — two decimal slides — for the percent. The amount never changes. Only the costume.":"Here is the rule: fraction → decimal → percent are three outfits for one amount. Divide top by bottom for the decimal. For the percent, make it per hundred: two decimal slides. The amount never changes. Only the costume.","To rewrite a fraction as a percent: divide the numerator by the denominator, then move the decimal point two places right and add the % sign. 9/20 = 0.45 = 45%.":"To write a fraction as a percent: divide the numerator by the denominator. Then move the decimal point two places right. Add the % sign. 9/20 = 0.45 = 45%.","Reader — the translator post is yours. Two stubborn tags left. Turn them into percent so the whole market reads one language.":"Reader, you are the translator now. Two hard tags are left. Turn them into percent. Then the whole market reads one language.","Two stubborn tags. Tag A pledges 13/20 of each sale to the pier. Tag B pledges 0.08 of each sale. The market board only speaks percent — translate.":"Two hard tags. \u003cb>Tag A\u003c/b> gives \u003cb>13/20\u003c/b> of each sale to the pier. \u003cb>Tag B\u003c/b> gives \u003cb>0.08\u003c/b> of each sale. The market board only speaks percent. Change them.","Conceptual: a fraction, a decimal and a percent are three costumes for ONE amount. The decimal is the bridge — get it first, and the percent is just that amount re-counted per hundred.":"Conceptual: a fraction, a decimal and a percent: three costumes, ONE amount. The decimal is the bridge. Get it first. Then the percent is that amount, per hundred.","Procedural: Tag A — divide the top by the bottom to get the decimal, then slide the decimal point two places right for the percent. Tag B is already a decimal: read its HUNDREDTHS place — two slides right — and don't let the zero after the point vanish.":"Procedural: Tag A: divide top by bottom to get the decimal. Then slide the decimal point two places right. That gives the percent. Tag B is a decimal now. Read its HUNDREDTHS place, two slides right. Do not lose the zero after the point.","Tags translated, the crowd flows again — straight past a stall whose sign is still dripping wet paint.":"The tags are done. The crowd moves again. It goes right past a stall. Its sign is still wet with paint.","Half off! HALF! You can't argue with half, junior leaguers.":"Half off! HALF! You can't argue with half, kids.","Half of WHAT, Bram? Your shelf tag still says 0.2 of the \"regular\" price. Your sign and your tag aren't even on speaking terms.":"Half of WHAT, Bram? Your shelf tag still says 0.2 of the \"regular\" price. Your sign and your tag do not agree.","Tonight's mission is lanterns, not lawsuits. VEX, log the gate stall — we'll come back with receipts.":"Tonight is for lanterns, not court fights. VEX, log the gate stall. We will come back with proof.","The pier itself, dark beyond the lanterns. The repair plan splits it into 25 planks — donations fund them one by one.":"The pier, dark past the lanterns. The fix-up plan splits it into 25 planks. Gifts pay for them one by one.","Twenty-fifths don't speak percent yet — but 25 × 4 = 100. When the snack stand had funded 6 planks, that was 6/25. Multiply top AND bottom by 4: 24/100. Twenty-four percent.":"Twenty-fifths do not speak percent yet. But 25 × 4 = 100. The snack stand paid for 6 planks. That was 6/25. Multiply top AND bottom by 4: 24/100. Twenty-four percent.","Scale the fraction to a hundred, then read the percent straight off. It's a free upgrade.":"Scale the fraction to a hundred. Then read the percent right off. It is a free power-up.","When the denominator divides 100 evenly (like 20, 25 or 50), scale the fraction to hundredths — multiply top and bottom by the same number — and the numerator becomes the percent. 6/25 = 24/100 = 24%.":"Say the denominator divides 100 evenly (like 20, 25 or 50). Then scale the fraction to hundredths. Multiply top and bottom by the same number. The numerator is now the percent. 6/25 = 24/100 = 24%.","Closing time. The mayor's big board waits for the night's final announcement — and Bram waits to argue with it.":"Closing time. The mayor's board waits for the night's last news. Bram waits to argue with it.","My stall pledged point-four of sales. Or 4%. Same thing, obviously — small dot, small difference.":"My stall gave point-four of sales. Or 4%. Same thing, of course. Small dot, small change.","Reader — three locks. Ring the bell with TRUE numbers.":"Reader, three locks. Ring the bell with TRUE numbers.","Boss Gate: turn the plank fraction into a percent, judge Bram's brag, and pick the honest poster grid.":"Boss Gate: turn the plank fraction into a percent. Judge Bram's brag. Pick the honest poster grid.","BOSS GATE. Three locks. One bell. The pier is listening. (No pressure. Some pressure.)":"BOSS GATE. Three locks. One bell. The pier is listening. (No stress. Some stress.)","The mayor's board waits. Lock 1: the pier banner reads 19/25 planks funded — post it as a percent. Lock 2: Bram swears a 0.4 pledge and a 4% pledge are the same. Which is larger? Lock 3: next week's poster must show 30% — pick Hana's honest grid.":"The mayor's board waits. \u003cb>Lock 1:\u003c/b> the pier banner says \u003cb>19/25\u003c/b> planks are paid. Post it as a percent. \u003cb>Lock 2:\u003c/b> Bram says a \u003cb>0.4\u003c/b> pledge and a \u003cb>4%\u003c/b> pledge match. Which is larger? \u003cb>Lock 3:\u003c/b> next week's poster must show \u003cb>30%\u003c/b>. Pick Hana's honest grid.","Conceptual: Lock 1 — a percent needs a per-hundred view, and twenty-fifths scale to hundredths because 25 × 4 = 100. Lock 2 — never compare a decimal with a percent in different costumes; change one of them first. Lock 3 — a grid only shows a percent when its WHOLE is exactly 100 parts; shaded count alone proves nothing.":"Conceptual: Lock 1: a percent needs a per-hundred view. Twenty-fifths scale to hundredths because 25 × 4 = 100. Lock 2: a decimal and a percent are in two costumes. Never compare them as is. Change one first. Lock 3: is the grid's WHOLE just 100 parts? Only then does it show a percent. The shaded count alone proves nothing.","Procedural: Lock 1 — multiply the banner fraction's top AND bottom by 4, then read the numerator of the hundredths. Lock 2 — slide the decimal's point two places right to see its percent, then compare. Lock 3 — for each grid, count the shaded squares AND the total squares before you trust it.":"Procedural: Lock 1: multiply the banner fraction's top AND bottom by 4. Then read the numerator of the hundredths. Lock 2: slide the decimal's point two places right. See its percent. Then compare. Lock 3: in each grid, count shaded AND all squares. Then trust it.","…my stall still had the best lighting.":"…my stall still had the best lights.","And the dimmest math. See you next market night, Bram.":"And the worst math. See you next market night, Bram.","Six planks to go. And that gate stall's \"50% off\" still doesn't say 50% off of WHAT.":"Six planks to go. And the gate stall's \"50% off\"? It still does not say 50% off of WHAT.","New distortion at the gate stall: a percent hiding its whole. To be continued…":"New glitch at the gate stall: a percent that hides its whole. To be continued…","Percent.\"Per hundred.\" A rate out of 100 — on a hundred-grid, the shaded count IS the percent. 60 lit lanterns out of 100 means 60%, and 7 out of 100 means 7% — no decimal point required.":"\u003cb>Percent.\u003c/b>\u003cspan>\"Per hundred.\" A rate out of 100. In a hundred-grid, shaded count IS the percent. 60 lit lanterns out of 100 means 60%. And 7 out of 100 means 7%. No decimal point needed.\u003c/span>","Fraction → decimal → percent.Three costumes, one amount. Divide top by bottom for the decimal; slide the decimal two places for the percent. 13/20 = 0.65 = 65% — and the zero matters: 0.08 is 8%, not 80%.":"\u003cb>Fraction → decimal → percent.\u003c/b>\u003cspan>Three costumes, one amount. Divide top by bottom for the decimal. Slide the decimal two places for the percent. 13/20 = 0.65 = 65%. The zero matters: 0.08 is 8%, not 80%.\u003c/span>","Compare in one form.Never judge a decimal against a percent in different costumes. 0.4 is 40% — ten times 4%. And a grid only shows a percent when its whole is exactly 100 parts.":"\u003cb>Compare in one form.\u003c/b>\u003cspan>A decimal and a percent in two costumes? Never judge them that way. 0.4 is 40%. That is ten times 4%. Does a grid's whole have just 100 parts? Only then is it a percent.\u003c/span>","\"A hundred lanterns can hold any promise. Light them one per hundred.\" — A.V.":"\"A hundred lanterns can hold any promise. Light them one per hundred.\" — A.V.","completed Unit 4 · Episode 1: Per Hundred and proved mastery over percents as rates per hundred and fraction–decimal–percent connections.":"beat \u003cb>Unit 4 · Episode 1: Per Hundred\u003c/b>. They know percents as rates per hundred. They link fraction–decimal–percent.","Thank you for lighting the board with the crew. Episode 2 is already being built — half off, whole missing.":"Thank you for lighting the board with the crew. Episode 2 is being built now. Half off, whole missing.","Different board — the test string Hana wired at home: 45 of its 100 bulbs glow. Percent means per hundred, so 45 out of 100 is 45%. The count and the percent match because the whole is 100.":"\u003cspan>A new board: Hana's test string at home. 45 of its 100 bulbs glow. Percent means per hundred. So 45 out of 100 is 45%. The count and the percent match. The whole is 100.\u003c/span>","Costume check: 45 out of 100 is also the decimal 0.45 — the same amount dressed differently. The % sign already carries the 'out of 100,' so the percent number stays 45, never 0.45.":"\u003cspan>Costume check: 45 out of 100 is also the decimal 0.45. Same amount, new clothes. The % sign holds the 'out of 100'. So the percent number stays 45, never 0.45.\u003c/span>","Tiny counts work the same: 9 winning tickets out of 100 is 9%. Count, then %. That's the whole trick.":"\u003cspan>Small counts work the same: 9 winning tickets out of 100 is 9%. Count, then %. That is the whole trick.\u003c/span>","Your turn — same idea, different numbers:":"Your turn. Same idea, new numbers:","A practice strip has 23 of its 100 bulbs lit. What percent of the strip is lit?":"A test strip has 23 of its 100 bulbs lit. What percent of the strip is lit?","Different tag — the tea stall's 9/20. Divide top by bottom: 9 ÷ 20 = 0.45. That's the decimal costume.":"\u003cspan>A new tag: the tea stall's 9/20. Divide top by bottom: 9 ÷ 20 = 0.45. That is the decimal costume.\u003c/span>","Decimal to percent: slide the point two places right — 0.45 becomes 45, so 9/20 = 45%. Same pledge, three outfits.":"\u003cspan>Decimal to percent: slide the point two places right. 0.45 turns into 45, so 9/20 = 45%. Same pledge, three outfits.\u003c/span>","Zero-watch: the cocoa cart pledged 0.06. Two slides right gives 6 — six HUNDREDTHS is 6%, never sixty. The zero between the point and the digit matters.":"\u003cspan>Watch the zero: the cocoa cart gave 0.06. Two slides right gives 6. Six HUNDREDTHS is 6%, never sixty. The zero between the point and the digit matters.\u003c/span>","Translate the popcorn cart's 0.03 pledge into a percent.":"Turn the popcorn cart's 0.03 pledge into a percent.","Different banner — the snack count read 7/25 sold. Scale to hundredths: 7 × 4 = 28 and 25 × 4 = 100, so 7/25 = 28/100 = 28%.":"\u003cspan>A new banner: the snack count was 7/25 sold. Scale to hundredths: 7 × 4 = 28 and 25 × 4 = 100, so 7/25 = 28/100 = 28%.\u003c/span>","Costume duel with different numbers: compare 0.6 with 6%. Slide 0.6 two places — 60% — and the duel is over: sixty per hundred crushes six per hundred. The decimal was the bigger amount in disguise.":"\u003cspan>Costume fight, new numbers: compare 0.6 with 6%. Slide 0.6 two places: 60%. The fight is over. Sixty per hundred beats six per hundred. The decimal was the bigger amount all along.\u003c/span>","Grid check: 20 shaded squares mean 20% ONLY if the grid holds 100 squares. In a 40-square grid, 20 shaded is 20/40 — one half — which is 50%. Count the whole before you believe the shading.":"\u003cspan>Grid check: 20 shaded squares mean 20% ONLY if the grid has 100 squares. In a 40-square grid, 20 shaded is 20/40. That is one half, or 50%. Count the whole first. Then trust the shading.\u003c/span>","Scale the craft stall's 11/25 to a percent.":"Scale the craft stall's 11/25 to a percent.","Post something first — both boards need a number.":"Post something first. Both boards need a number.","That's the DECIMAL costume — six tenths. The % sign already says 'per hundred,' so the percent number is the lit count out of 100. No decimal slide needed.":"That is the DECIMAL costume: six tenths. The % sign says 'per hundred' for you. So the percent is the lit count out of 100. No decimal slide needed.","Those are the DARK lanterns. The announcement asks what percent is LIT.":"Those are the DARK lanterns. The crowd wants to know what percent is LIT.","Look again — the board is exactly 100 lanterns, and percent means per hundred. The lit count out of 100 IS the percent number.":"Look again. The board is just 100 lanterns. Percent means per hundred. The lit count out of 100 IS the percent number.","That's the decimal — seven hundredths. The raffle wall wants the PERCENT: winners per hundred hooks.":"That is the decimal: seven hundredths. The raffle wall wants the PERCENT: winners per hundred hooks.","Those are the empty hooks. The crowd wants the WINNING tags.":"Those are the empty hooks. The crowd wants the WINNING tags.","The raffle wall holds exactly 100 hooks — the winning count out of 100 is the percent.":"The raffle wall has just 100 hooks. The winning count out of 100 is the percent.","Announcement posted! 60 of 100 lit is 60%, and 7 winners out of 100 hooks is 7%. Percent means per hundred — the board was speaking it all along.":"Posted! 60 of 100 lit is 60%. And 7 winners out of 100 hooks is 7%. Percent means per hundred. The board said it all along.","Translate something first — three boxes wait for numbers.":"Fill in something first. Three boxes wait for numbers.","That's the PERCENT costume in the decimal box. This tag's decimal lives between 0 and 1 — divide the top by the bottom.":"That is the PERCENT costume in the decimal box. This tag's decimal is between 0 and 1. Divide the top by the bottom.","Tag A's decimal: divide 13 by 20 — top by bottom — and keep what the division gives you.":"Tag A's decimal: divide 13 by 20, top by bottom. Keep what the division gives you.","That's the decimal again — it already lives in the first box. Slide it two places right to speak percent.":"That is the decimal again. It is in the first box now. Slide it two places right to get percent.","Decimal locked. Now slide its point two places right and hang the % sign.":"Decimal done. Now slide its point two places right. Add the % sign.","The zero matters — 0.08 is eight HUNDREDTHS, not eight tenths. Eighty per hundred would be 0.80, a much louder pledge.":"The zero matters. 0.08 is eight HUNDREDTHS, not eight tenths. Eighty per hundred would be 0.80. That is a much bigger pledge.","That's the decimal it already wears. Per-hundred it: slide the point two places right.":"That is the decimal it has now. Make it per hundred: slide the point two places right.","Tag B: read the hundredths. Two slides right — and watch the zero between the point and the 8.":"Tag B: read the hundredths. Two slides right. Watch the zero between the point and the 8.","Translated! 13/20 = 0.65 = 65%, and 0.08 = 8/100 = 8%. Three costumes, one amount — and the market finally speaks one language.":"Done! 13/20 = 0.65 = 65%, and 0.08 = 8/100 = 8%. Three costumes, one amount. Now the market speaks one language.","Lock 1 first — the banner number leads the announcement.":"Lock 1 first. The banner number comes first on the board.","Lock 1 holds. 19 is only the TOP of the fraction — that's out of 25, not out of 100. Scale the whole fraction to hundredths.":"Lock 1 is shut. 19 is just the TOP of the fraction. It is out of 25, not out of 100. Scale the whole fraction to hundredths.","Lock 1 holds. That's the decimal costume. The big board speaks percent — per hundred.":"Lock 1 is shut. That is the decimal costume. The big board speaks percent: per hundred.","Lock 1 holds. 25 × 4 = 100 — multiply BOTH parts of 19/25 by 4 and read the hundredths.":"Lock 1 is shut. 25 × 4 = 100. Multiply BOTH parts of 19/25 by 4. Then read the hundredths.","Lock 1 open! Lock 2: put both pledges in the SAME costume before you judge them.":"Lock 1 open! Lock 2: put both pledges in the SAME costume. Then judge them.","Lock 2 holds. 4 looks bigger than 0.4 — but slide 0.4 two places: it's 40 per hundred. Forty percent against four.":"Lock 2 is shut. 4 looks bigger than 0.4. But slide 0.4 two places: it is 40 per hundred. Forty percent against four.","Lock 2 holds. That's Bram's exact claim — and the bell refuses it. Slide 0.4 two places right; it is not 4 per hundred.":"Lock 2 is shut. That is just what Bram said. The bell says no. Slide 0.4 two places right. It is not 4 per hundred.","Locks 1 and 2 open! Lock 3: count shaded AND total squares in each grid — a percent grid must show its amount per HUNDRED.":"Locks 1 and 2 open! Lock 3: count shaded AND all squares in each grid. A percent grid must show its amount per HUNDRED.","Lock 3 holds. That grid lights 3 of 100 — that's 3%. Ten times too shy for the poster.":"Lock 3 is shut. That grid lights 3 of 100. That is 3%. Ten times too small for the poster.","Lock 3 holds. Thirty squares glow, but that grid only HAS fifty — 30 out of 50 is 60%. Percent needs a hundred parts in the whole.":"Lock 3 is shut. Thirty squares glow. But that grid only HAS fifty. 30 out of 50 is 60%. Percent needs a hundred parts in the whole.","Lock 3 holds. 13 of 100 is 13% — not even half way to the goal poster.":"Lock 3 is shut. 13 of 100 is 13%. Not even half of the goal poster.","ALL LOCKS OPEN. 19/25 = 76/100 — the bell rings on 76% funded; 0.4 is 40%, ten times Bram's 4%; and only the 30-of-100 grid honestly says 30%. The market closes loud, and the pier fund glows.":"ALL LOCKS OPEN. 19/25 = 76/100. The bell rings: 76% paid. 0.4 is 40%, ten times Bram's 4%. Only the 30-of-100 grid truly says 30%. The market ends loud. The pier fund glows.","Yes! Now head back and open that gate.":"Yes! Now go back and open that gate.","Walk the steps above again — you've got this.":"Read the steps above again. You can do this."}}</script>
+<script type="application/json" id="gn-easy">{"v":1,"map":{"A big storm broke our pier! Tonight we have a night market to pay for it. Please do not drop the lanterns.":"A storm broke our pier! Tonight we have a night market. It will pay for the pier. Do not drop the lanterns.","Our board has 100 lanterns. When people give money, more lanterns light up. We need at least 75 lit tonight. If not, the city will close the pier forever.":"Our board has 100 lanterns. People give money. Then more lanterns light up. We need 75 or more tonight. If not, the city closes the pier forever.","All 100 lanterns lit means we can fix the whole pier. But first, the board has to go up.":"If all 100 lanterns are lit, we can fix the whole pier. First, we put up the board.","Careful! CAREFUL! That board holds all our lanterns. If you drop it, Eliot, we lose the pier!":"Careful! CAREFUL! All our lanterns are on that board. Eliot, if you drop it, we lose the pier!","Relax! I never drop things. Okay, I dropped one pizza. And one cake. But never a board!":"Relax! I never drop things. Okay, I dropped a pizza. And a cake. But never a board!","That loud stall is Bram's. He says his prices are the best in the city. I do not believe him.":"That loud stall is Bram's. He says his prices are very, very good. I do not believe him.","The market opens. The first people give money, and lanterns start to glow!":"The market opens. People give money. The lanterns start to glow!","Ms. Ortiz gave the first money! Now 25 of the 100 lanterns are lit.":"Ms. Ortiz gave money first! Now 25 of the 100 lanterns are lit.","25 out of 100 is 25 percent. We write it as 25%. As a decimal, it is 0.25.":"25 out of 100 is 25 percent. We write 25%. The decimal is 0.25.","Percent means per hundred, or out of 100. So 25 out of 100 is 25%. I love counting lanterns.":"\u003cb>Percent\u003c/b> means \u003cb>per hundred\u003c/b>. That is \"out of 100.\" So 25 out of 100 is 25%. I love lanterns.","A percent is a rate per hundred. On a board of 100, the number of lit lanterns is the percent.":"A \u003cb>percent\u003c/b> is a rate per hundred. Our board has 100 lanterns. Count the lit ones. That is the percent.","Reader, help! The crowd wants to know how we are doing. Tell them the percents. Good news makes people give more!":"Reader, help! People want to know how we are doing. Tell them the percents. Then they will give more!","Hana's board has 100 lanterns, and 60 are lit. The prize wall has 100 hooks, and 7 of them hold a winning tag. What percent is each one?":"Hana's board has \u003cb>100 lanterns\u003c/b>. \u003cb>60 are lit\u003c/b>. The prize wall has \u003cb>100 hooks\u003c/b>. \u003cb>7\u003c/b> hooks have a winning tag. What \u003cb>percent\u003c/b> is each one?","Think: Percent means out of 100. How many lanterns are on the board? How many of them are lit?":"Think: Percent means out of 100. How many lanterns are there? How many are lit?","Try: Count how many out of 100. Write that number before the % sign. Do not write a decimal here.":"Try: Count how many out of 100. Write that number before the % sign. Do not write a decimal.","Hana made a small test board with 100 lights. 45 of them are lit. Percent means per hundred, so 45 out of 100 is 45%.":"Hana has a small board. It has 100 lights. 45 are lit. Percent means per hundred. So 45 out of 100 is 45%.","As a decimal, 45 out of 100 is 0.45. The % sign already means 'out of 100.' So we write 45%, not 0.45%.":"45 out of 100 is the decimal 0.45. The % sign means \"out of 100.\" So we write 45%, not 0.45%.","Small numbers work the same way. 9 winning tickets out of 100 tickets is 9%.":"Small numbers work too. 9 winning tickets out of 100 is 9%.","0.6 is the decimal. The % sign already means 'out of 100.' How many of the 100 lanterns are lit?":"0.6 is the decimal. The % sign means \"out of 100.\" How many of the 100 lanterns are lit?","0.07 is the decimal. We want the percent. How many of the 100 hooks hold a winning tag?":"0.07 is the decimal. We want the percent. How many of the 100 hooks have a winning tag?","Yes! 60 out of 100 is 60%. 7 out of 100 is 7%. The crowd cheers and gives more. We need only 15 more lanterns to reach 75!":"Yes! 60 out of 100 is 60%. 7 out of 100 is 7%. People cheer and give more. We need 15 more lanterns to get to 75!","Each stall will give part of every sale to the pier. But the tags all look different! People are confused, so they stop buying.":"Each stall gives part of every sale to the pier. But the tags look different! People do not understand. They stop buying.","My tea stall gives 9/20. To find the percent, I divide first. 9 ÷ 20 = 0.45. That is 45%!":"My tea stall gives 9/20. To get the percent, I divide first. 9 ÷ 20 = 0.45. It's 45%!","The juice cart gives 0.3. That is the same as 0.30. So it's 30%!":"The juice cart gives 0.3. That is also 0.30. So it's 30%!","9/20, 0.45, and 45% are the same amount. It has three names! I have only one name. I want two more.":"9/20, 0.45, and 45% are the same amount. It has three names! I have one name. I want more.","Two tags left, reader! Change them to percents so everyone can read them. Careful! One has a sneaky zero.":"Two more tags, reader! Change them to percents. Then everyone can read them. Careful! One has a tricky zero.","Two more stalls will give part of every sale to the pier. Tag A says 13/20. Tag B says 0.08. Write each one as a percent.":"Two more stalls give part of every sale to the pier. \u003cb>Tag A\u003c/b> says \u003cb>13/20\u003c/b>. \u003cb>Tag B\u003c/b> says \u003cb>0.08\u003c/b>. Change each one to a percent.","Think: A fraction, a decimal, and a percent can show the same amount. Is 13/20 more than one half or less than one half?":"Think: A fraction, a decimal, and a percent can be the same amount. Is 13/20 more than half? Or less?","Try: For Tag A, divide the top by the bottom to get the decimal. Then move the decimal point two places right to get the percent. For Tag B, just move the point. Watch the zero!":"Try: Tag A: divide the top by the bottom. You get a decimal. Move its decimal point two places right. Now it is a percent. Tag B: just move the point. Watch the zero!","The tag on the tea stall says 9/20. Divide the top by the bottom. 9 ÷ 20 = 0.45. That is the decimal.":"The tea stall tag says 9/20. Divide the top by the bottom. 9 ÷ 20 = 0.45. This is the decimal.","Now change the decimal to a percent. Move the point two places right. 0.45 = 45%.":"Now change the decimal. Move the point two places right. 0.45 = 45%. That is the percent.","The cocoa cart's tag says 0.06. Move the point two places right. You get 6, so it is 6%. It is not 60%.":"The cocoa tag says 0.06. Move the point two places right. You get 6. So it is 6%, not 60%.","65 is the percent. This box needs the decimal. It is less than 1. Divide the top by the bottom.":"65 is the percent. Here we need the decimal. It is less than 1. Divide the top by the bottom.","0.65 is the decimal again. Now we want the percent. Move the point two places right.":"0.65 is the decimal again. We want the percent. Move the point two places right.","Your decimal is right! Now move the point two places right to get the percent.":"Your decimal is right! Now get the percent. Move the point two places right.","Look at the zero in 0.08. It means eight hundredths, not eight tenths. 80% would be 0.80.":"Look at the zero in 0.08. It means eight hundredths. It is not eight tenths. 80% is 0.80.","Yes! 13/20 = 0.65 = 65%, and 0.08 = 8/100 = 8%. Now everyone can read the tags. The crowd starts to buy again!":"Yes! 13/20 = 0.65 = 65%, and 0.08 = 8/100 = 8%. Now everyone can read the tags. People start to buy again!","Then the crowd runs to Bram's stall. Nobody gives money to the pier. The paint on his new sign is still wet!":"Then people run to Bram's stall. Nobody gives money to the pier. Bram's new sign is still wet!","Your sign says 50% off, Bram. But this price tag says 0.2 off. That's only 20%!":"Bram, your sign says 50% off. But this tag says 0.2 off. That's only 20%!","The crowd heard you, Lucas! They're coming back to us. Come on! Let's see how much of the pier we can fix.":"People heard you, Lucas! They're coming back. Come on! Let's see how much of the pier we can fix.","The pier needs 25 new planks. A plank is a long, flat piece of wood. The money pays for one plank at a time.":"The pier needs 25 new planks. A plank is a long, flat piece of wood. We pay for one plank at a time.","The snack stand paid for 6 planks. That is 6 out of 25, or 6/25. What percent is that?":"The snack stand paid for 6 planks. That is 6 out of 25, or 6/25. What is the percent?","To make 6/25 a percent, make it out of 100. Multiply the top and the bottom by the same number. 6/25 = 24/100 = 24%.":"We want 6/25 out of 100. Multiply the top and the bottom by the same number. 6/25 = 24/100 = 24%. Now you see the percent.","The market is closing. When the bell rings, the count is over. We need at least 75%.":"The market is closing. The bell will ring. Then we stop counting. We need 75% or more.","I promised 0.4 of my sales. So I will pay 4%. Same thing! It's just a little dot!":"I said I will give 0.4 of my sales. So I will pay 4%. Same thing! It's a little dot!","Without ALL his money, we lose the pier! Reader, show him the real numbers!":"We need ALL his money, or we lose the pier! Reader, show him the real numbers!","Boss Gate: Change 19/25 to a percent. Check what Bram said. Then find the grid that shows 30%.":"Boss Gate: Change 19/25 to a percent. Check what Bram said. Find the grid that shows 30%.","BOSS GATE! Open three locks, and I can ring the bell. I have waited ALL NIGHT to ring this bell.":"BOSS GATE! Open three locks. Then I can ring the bell. I waited ALL NIGHT to ring it!","We need at least 75% to save the pier. Lock 1: If Bram pays it all, we can buy 19/25 of the planks. What percent is that? Lock 2: Bram promised 0.4 of his sales. He says 4% is the same. Which is larger? Lock 3: The juice cart wants a poster that shows 30%. Which grid is right?":"We need 75% or more to save the pier. \u003cb>Lock 1:\u003c/b> If Bram pays it all, we can buy \u003cb>19/25\u003c/b> of the planks. What percent is that? \u003cb>Lock 2:\u003c/b> Bram said \u003cb>0.4\u003c/b> of his sales. He says \u003cb>4%\u003c/b> is the same. Which is larger? \u003cb>Lock 3:\u003c/b> The juice cart needs a poster for \u003cb>30%\u003c/b>. Which grid is right?","Think: Percent means out of 100. For Lock 1, what number times 25 makes 100? For Lock 2, write both numbers the same way. For Lock 3, does every grid have 100 squares?":"Think: Percent means out of 100. Lock 1: what number times 25 makes 100? Lock 2: write both numbers the same way. Lock 3: does every grid have 100 squares?","Try: Lock 1: multiply the top and the bottom by the same number to get a fraction out of 100. Lock 2: move the point in 0.4 two places right. Lock 3: count the shaded squares AND all the squares.":"Try: Lock 1: multiply the top and the bottom by the same number. Make the bottom 100. Lock 2: move the point in 0.4 two places right. Lock 3: count the shaded squares. Then count ALL the squares.","The snack stand sold 7/25 of its snacks. 25 × 4 = 100, and 7 × 4 = 28. So 7/25 = 28/100 = 28%.":"The snack stand sold 7/25 of its snacks. 25 × 4 = 100. 7 × 4 = 28. So 7/25 = 28/100 = 28%.","Compare 0.6 and 6%. Change 0.6 to a percent first. 0.6 = 0.60 = 60%. So 0.6 is larger than 6%.":"Which is larger, 0.6 or 6%? Change 0.6 to a percent. 0.6 = 0.60 = 60%. 0.6 is larger than 6%.","A grid has 40 squares. 20 are shaded. Is that 20%? No! 20/40 is one half, and one half is 50%. Always count all the squares.":"A grid has 40 squares. 20 are shaded. Is it 20%? No! 20/40 is half. Half is 50%. Always count all the squares.","Lock 1 is still shut. 19 is out of 25, not out of 100. Change the fraction so the bottom is 100.":"Lock 1 is shut. 19 is out of 25, not out of 100. Change the bottom to 100.","Lock 1 is still shut. That is the decimal. We want the percent. Move the point two places right.":"Lock 1 is shut. That is the decimal. We want the percent. Move the point two places right.","Lock 2 is still shut. 4 looks bigger than 0.4, but look at the % sign. Change 0.4 to a percent first.":"Lock 2 is shut. 4 looks bigger than 0.4. But look at the % sign. Change 0.4 to a percent first.","Lock 2 is still shut. That is Bram's mistake! Move the point in 0.4 two places right. Do you get 4?":"Lock 2 is shut. That is Bram's mistake! Move the point in 0.4 two places right. Is it 4?","Locks 1 and 2 are open! For Lock 3, count the shaded squares and all the squares.":"Locks 1 and 2 are open! Lock 3: count the shaded squares. Then count all the squares.","Lock 3 is still shut. That grid has 3 shaded squares out of 100. That is only 3%.":"Lock 3 is shut. That grid has 3 shaded squares out of 100. It is only 3%.","Lock 3 is still shut. 30 squares are shaded, but the grid has only 50. 30 out of 50 is 60%.":"Lock 3 is shut. 30 squares are shaded. But the grid has only 50. 30 out of 50 is 60%.","ALL LOCKS OPEN! 19/25 = 76/100 = 76%. We needed 75%! And 0.4 is 40%, ten times as much as 4%. Bram has to pay all of it. VEX rings the bell!":"ALL LOCKS OPEN! 19/25 = 76/100 = 76%. We needed 75%! 0.4 is 40%. That is ten times as much as 4%. Bram must pay all of it. VEX rings the bell!","Here's your juice, Bram. That's $5.00. Or $500. It's just a little dot!":"Here's your juice, Bram. It's $5.00. Or $500. It's just a little dot!","The pier is safe! We still need 6 more planks. That's 24%. And I still don't trust that stall.":"The pier is safe! We need 6 more planks. That's 24%. And I still don't like that stall.","50% off of WHAT price? A percent always needs a whole. Next time, we will find it!":"50% off of WHAT price? A percent needs a whole. Next time, we will find it!","Percent.It means 'per hundred,' or out of 100. 60 lit lanterns out of 100 is 60%. 7 out of 100 is 7%.":"\u003cb>Percent.\u003c/b>\u003cspan>It means \"per hundred,\" or out of 100. 60 lit lanterns out of 100 is 60%. 7 out of 100 is 7%.\u003c/span>","Compare in one form.Write both numbers the same way first. 0.4 is 40%. That is ten times as much as 4%. With a grid, count all the squares, not only the shaded ones.":"\u003cb>Compare in one form.\u003c/b>\u003cspan>First write both numbers the same way. 0.4 is 40%. It is ten times as much as 4%. On a grid, count all the squares, not just the shaded ones.\u003c/span>","The pier is saved! Next is Episode 2: Find the Whole. Uh-oh. Someone gave Bram a megaphone.":"We saved the pier! Next is Episode 2: Find the Whole. Oh no. Bram has a megaphone."}}</script>
 <script src="/graphic-novels/_shared/gn-layer.js" defer></script>
 <!-- gn-layer:end -->
 </body>

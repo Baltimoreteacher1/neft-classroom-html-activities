@@ -30,8 +30,9 @@ export const EXEMPLAR_REVISION =
 export function isExemplarWork(project, state) {
   return (
     state.revision === EXEMPLAR_REVISION &&
-    String(state.claim).startsWith(
-      `I recommend ${project.contextDetails[0][0]} because the checked results meet the goal.`,
+    // unit-5-a wrote "Reading corner" before its setting names matched its choices.
+    [project.contextDetails[0][0], ...(project.id === "unit-5-a" ? ["Reading corner"] : [])].some((name) =>
+      String(state.claim).startsWith(`I recommend ${name} because the checked results meet the goal.`),
     )
   );
 }

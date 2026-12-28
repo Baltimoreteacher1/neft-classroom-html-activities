@@ -266,9 +266,10 @@ const content = walk(join(dir, "content"), (n) => n.endsWith(".json"))
   .filter((f) => !/teacher/i.test(f))
   .map((f) => `${BASE}/content/${f}`);
 // Raster scene variants belong in the optional offline pack, never the critical install path.
-const pictures = walk(join(dir, "pictures"), (n) => /\.(svg|png|jpe?g|webp|avif)$/i.test(n)).map(
-  (f) => `${BASE}/pictures/${f}`,
-);
+const pictures = walk(join(dir, "pictures"), (n) => /\.(svg|png|jpe?g|webp|avif)$/i.test(n))
+  .map((f) => `${BASE}/pictures/${f}`)
+  .filter((u) => !u.includes("/pictures/future-language/missions/"));
+// The Future Language mission paintings (8 MB) are saved by use, one mission at a time, never in the background warm.
 // Route stylesheets: views load these with ensureStylesheet("<file>.css") (src/util.js) instead of the shell linking
 // them, so they are found from those calls and kept offline at the exact URL the view requests.
 const routeSheets = [

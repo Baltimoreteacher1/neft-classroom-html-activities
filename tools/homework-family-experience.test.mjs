@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { renderStatsDataLab } from "@eduwonderlab/engine/components/stats-data-lab.js";
+import { uniqueTerms } from "@eduwonderlab/engine/core/vocab-identity.js";
 import { JSDOM } from "jsdom";
 import { selectTieredQuickCheckProblems } from "../scripts/homework-alignment.mjs";
 import { familyGuidance } from "../scripts/homework-family-guidance.mjs";
@@ -603,7 +604,16 @@ test("Words stop is cards, then a picture quiz, then matching — no filter bar 
       ),
     );
   const items = JSON.parse(panel.querySelector("#vocab_quiz_data").textContent);
-  assert.equal(items.length, panel.querySelectorAll(".vocab-card").length);
+  // Every card stays (saved "known" marks are keyed by card position), but two
+  // cards for one idea share a quiz item, so neither is offered as a wrong choice.
+  const cards = [...panel.querySelectorAll(".vocab-card .vocab-speak-btn")].map((button) => ({
+    term: JSON.parse(button.dataset.args)[0],
+  }));
+  assert.equal(cards.length, panel.querySelectorAll(".vocab-card").length);
+  assert.deepEqual(
+    items.map((i) => i.term),
+    uniqueTerms(cards).map((c) => c.term),
+  );
   assert.ok(items.every((i) => i.term && i.def && i.defEs));
 });
 

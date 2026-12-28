@@ -1,4 +1,5 @@
 // Small DOM helpers, the live region and motion preferences. No framework.
+import { prefersCalm, rememberMotion, storedMotion } from "../../../shared/arena3d/motion.mjs";
 import { html, text } from "./i18n/i18n.mjs";
 
 export function h(tag, attrs = {}, ...kids) {
@@ -36,15 +37,29 @@ export function announce(msg) {
   }, 60);
 }
 
-const query = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
-let calm = null;
-/** null follows the device; true and false are the visitor's own choice. */
-export const setCalm = (v) => {
-  calm = v;
-  document.documentElement.classList.toggle("calm", isCalm());
-};
-export const isCalm = () => calm ?? !!query?.matches;
-query?.addEventListener?.("change", () => setCalm(calm));
+// The site-wide motion choice (ewl-motion) is the only motion setting: a student's choice beats the device.
+const watchers = new Set();
+export const isCalm = prefersCalm;
+export const motionChoice = () => storedMotion() ?? "auto";
+export function onMotion(fn) {
+  watchers.add(fn);
+}
+export function syncMotion() {
+  for (const fn of watchers) fn();
+}
+export function chooseMotion(choice) {
+  if (choice !== "auto") rememberMotion(choice === "calm");
+  else {
+    try {
+      localStorage.removeItem("ewl-motion");
+    } catch {
+      /* storage blocked: nothing was saved */
+    }
+  }
+  syncMotion();
+}
+globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change", syncMotion);
+globalThis.addEventListener?.("storage", (e) => e.key === "ewl-motion" && syncMotion());
 
 const PATHS = {
   sound: "M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6", soundOn: "M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 010 7",

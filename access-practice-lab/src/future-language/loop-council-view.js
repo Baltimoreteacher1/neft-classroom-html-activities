@@ -1,6 +1,7 @@
 // The council mission on the page: six short stages over the listen-loop engine. One workspace with the active move,
 // one place for the map and the evidence. Everything here is drawn from the saved play; nothing is decided here.
 
+import { openingArtHTML } from "./mission-art.js";
 import { BASE, html, icon, raw } from "../util.js";
 import { claimsFor, compare, factsFor, listen, missingParts, reactionTo, STAGES, whysFor } from "./loop-engine.js";
 import { HEAT_COUNCIL } from "./loop-heat-council.js";
@@ -286,6 +287,7 @@ export function councilMissionHTML(I, play, view) {
     <header class="lp-top">
       <p class="lp-kicker">${I.T("Council mission, grades 6–8, about 25 minutes", "Misión del consejo, grados 6 a 8, unos 25 minutos")}</p>
       <h1 class="lp-title" id="lpTitle" tabindex="-1">${pair(I, view.mission.title)}</h1>
+      ${stage === "hear" ? openingArtHTML(I, view.mission.id) : ""}
     </header>
     ${railHTML(I, play)}
     ${stage === "brief" ? "" : html`<button type="button" class="lp-peek no-print" data-lp-jump="lpEvidence">${icon("worlds")} ${I.T("See the map and evidence", "Ver el mapa y los datos")}</button>`}

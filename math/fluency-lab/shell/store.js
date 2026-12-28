@@ -95,10 +95,10 @@ export const skillEvidence = (skill) => evidence(loadTutor(), skill);
 
 // One answered practice problem. `independent` is false whenever any help was opened before the answer, so
 // supported work never counts toward "Remembered independently" (tutor-engine evidence()).
-export function recordPractice(skill, item, { correct, independent, firstTry, raw, level = 1, masteryEvent = null }) {
+export function recordPractice(skill, item, { correct, independent, firstTry, raw, level = 1, masteryEvent = null, viewedExample = !independent }) {
   const tutor = loadTutor();
   if (firstTry)
-    recordAnswer(tutor, skill, { correct, independent, level, viewedExample: !independent });
+    recordAnswer(tutor, skill, { correct, independent, level, viewedExample });
   if (!correct) rememberMistake(tutor, skill, item, raw);
   if (firstTry && masteryEvent) {
     const record = tutor.records[`${skill.grade}:${skill.id}`];

@@ -15,7 +15,7 @@ import { prerequisiteGaps } from "../diagnostic-engine.js";
 import { tierToLevel } from "../difficulty-levels.js";
 import { profileKey } from "../family/fm2/profile-key.js";
 import { t } from "../i18n.js";
-import { REVIEW_LADDER, itemSignature, masteryScore, masteryState } from "../mastery-model.js";
+import { REVIEW_LADDER, itemSignature, masteryScore, masteryState, signatureOf } from "../mastery-model.js";
 import { seededRandom } from "../problem-bank.js";
 import { MASTERY_RULE } from "../recommendation-engine.js";
 import { reteachTip } from "../reteach-table.js";
@@ -728,7 +728,7 @@ export function freshSeed(state) {
   return seed;
 }
 
-const sigOf = (item) => itemSignature(item.question);
+const sigOf = (item) => signatureOf(item);
 const decorate = (item, extra) => ({
   ...item,
   sig: sigOf(item),
@@ -1257,7 +1257,7 @@ function onAnswer(state, r, now) {
     typeof r.sig === "string" && SIG_PATTERN.test(r.sig)
       ? r.sig
       : item?.question
-        ? itemSignature(item.question)
+        ? signatureOf(item)
         : null;
   const ms = Number(r.ms);
   const basic = item ? isBasicFact(item) : Boolean(r.basicFact);

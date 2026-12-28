@@ -39,7 +39,7 @@
       .sec h2 { margin: 0; font-size: 20px; }
       .sec .kicker { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
       .example { background: var(--blue-light); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
-      .algo { font-family: "Courier New", monospace; font-size: 16px; line-height: 1.9; background: var(--teal-light); border-radius: 10px; padding: 12px 18px; display: inline-block; margin: 8px 0; white-space: pre; }
+      .algo { font-family: "Courier New", monospace; font-size: 16px; line-height: 1.9; background: var(--teal-light); border-radius: 10px; padding: 12px 18px; display: inline-block; margin: 8px 0; white-space: pre; max-width: 100%; overflow-x: auto; box-sizing: border-box; }
       .steps { list-style: none; padding: 0; margin: 8px 0; counter-reset: step; }
       .steps li { counter-increment: step; padding: 4px 0 4px 28px; position: relative; font-size: 14px; }
       .steps li::before { content: counter(step) "."; position: absolute; left: 0; font-weight: 800; color: var(--blue); }
@@ -108,7 +108,7 @@
 
         <div class="example">
           <strong>Example 1:</strong> 936 ÷ 4<br>
-          <div class="algo">      234
+          <div class="algo" tabindex="0">      234
     ┌────────
  4  │  9 3 6
       8         ← 4×2=8
@@ -126,7 +126,7 @@
 
         <div class="example">
           <strong>Example 2:</strong> 847 ÷ 7<br>
-          <div class="algo">      121
+          <div class="algo" tabindex="0">      121
     ┌────────
  7  │  8 4 7
       7         ← 7×1=7
@@ -145,7 +145,7 @@
         <p><strong>Remainders:</strong> When the dividend doesn't divide evenly, there is a <em>remainder</em> — a leftover amount less than the divisor.</p>
         <div class="example">
           <strong>Example 3:</strong> 100 ÷ 6<br>
-          <div class="algo">       16
+          <div class="algo" tabindex="0">       16
     ┌────────
  6  │  1 0 0
       0         ← 6×1=6... wait: 10÷6=1

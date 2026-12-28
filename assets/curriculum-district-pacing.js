@@ -501,7 +501,7 @@
    * here instead. tools/validate-download-manifest.mjs pins this ?v= to the
    * file's content hash, exactly as it pins the shim's copy.
    */
-  const DOWNLOADER_URL = "/assets/curriculum-download.js?v=d1655d9c";
+  const DOWNLOADER_URL = "/assets/curriculum-download.js?v=fc4dac6c";
   let downloaderPromise = null;
   const loadDownloader = () => {
     if (window.NTCurriculumDownload) return Promise.resolve();

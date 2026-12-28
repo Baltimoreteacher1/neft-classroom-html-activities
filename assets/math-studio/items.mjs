@@ -1,6 +1,9 @@
 // One question card for every Math Studio item kind (mc, num, ea), with the support ladder from core.mjs: an attention
 // cue, the model or a visual hint, structured guidance, then a complete worked example and a different question.
 import { checkChoice, checkNumber, checkStep, freshRecord, nextSupport, recordAttempt, revealWorked } from './core.mjs';
+import { burst, mathKeys, wireKeys } from './delight.mjs';
+import { addHit, isRepeat, mountRepair, repairFor } from './repair.mjs';
+import { checkTyped, typedInput } from './typed.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const bi = (en, es) => `<span class="t-en">${esc(en)}</span>${es && es !== en ? `<span class="t-es" lang="es">${esc(es)}</span>` : ''}`;
@@ -28,14 +31,16 @@ export function renderItem(host, item, opts = {}) {
       : '';
   const body =
     item.kind === 'mc'
-      ? `<fieldset class="ms-choices"><legend class="sr-only">Choose one answer</legend>${item.choices
+      ? `<fieldset class="ms-choices${item.choices.every((c, i) => Math.max(String(c).length, String(item.choicesEs?.[i] ?? '').length) <= 16) ? ' ms-choices--short' : ''}"><legend class="sr-only">Choose one answer</legend>${item.choices
           .map((c, i) => `<label class="ms-choice"><input type="radio" name="ms-q${n}" value="${i}"><span>${bi(c, item.choicesEs?.[i])}</span></label>`)
           .join('')}</fieldset>`
       : item.kind === 'ea'
         ? `<fieldset class="ms-choices ms-steps"><legend>${bi('Which step has the mistake?', '¿Qué paso tiene el error?')}</legend>${item.steps
             .map((s, i) => `<label class="ms-choice"><input type="radio" name="ms-q${n}" value="${i}"><span><strong>${bi(`Step ${i + 1}: ${s.label}`, s.labelEs ? `Paso ${i + 1}: ${s.labelEs}` : '')}</strong> ${bi(s.work, s.workEs)}</span></label>`)
             .join('')}</fieldset>`
-        : `<label class="ms-label" for="ms-in${n}">${bi('Your answer', 'Tu respuesta')}${item.unit ? ` <span class="ms-muted">(${esc(item.unit)})</span>` : ''}</label><input id="ms-in${n}" class="ms-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">`;
+        : item.kind === 'expr'
+          ? typedInput(item, `ms-in${n}`, { bi })
+          : `<label class="ms-label" for="ms-in${n}">${bi('Your answer', 'Tu respuesta')}${item.unit ? ` <span class="ms-muted">(${esc(item.unit)})</span>` : ''}</label><input id="ms-in${n}" class="ms-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">${mathKeys()}`;
   host.innerHTML = `<article class="ms-item" data-item="${esc(item.id)}">
     ${opts.label ? `<p class="ms-eyebrow">${Array.isArray(opts.label) ? bi(...opts.label) : esc(opts.label)}</p>` : ''}
     <p class="ms-prompt" tabindex="-1">${bi(item.prompt, item.promptEs)}</p>
@@ -48,6 +53,7 @@ export function renderItem(host, item, opts = {}) {
       <button type="button" class="ms-btn ms-btn--link" data-act="worked" hidden>${bi('Show me a worked example', 'Muéstrame un ejemplo resuelto')}</button>
     </div>
     <div class="ms-feedback" role="status" aria-live="polite"></div>
+    <div class="ms-repair" hidden></div>
     <div class="ms-hints" role="log" aria-label="Hints / Pistas" aria-relevant="additions"></div>
     <div class="ms-workedout" hidden></div>
     ${opts.tool ? `<details class="ms-question-tool"><summary>${bi(...opts.tool.label)}</summary><div class="ms-question-tool__body"></div></details>` : ''}
@@ -67,8 +73,10 @@ export function renderItem(host, item, opts = {}) {
       change();
     }
   });
+  const written = item.kind === 'num' || item.kind === 'expr';
+  if (written) wireKeys($('.ms-keys'), $('.ms-item > .ms-input'));
   const response = () => {
-    if (item.kind === 'num') return $('input').value.trim();
+    if (written) return $('.ms-item > .ms-input').value.trim();
     const picked = host.querySelector('input[type=radio]:checked');
     return picked ? Number(picked.value) : null;
   };
@@ -79,6 +87,8 @@ export function renderItem(host, item, opts = {}) {
     $('[data-act="check"]').disabled = true;
     hintBtn.disabled = true;
     $('.ms-item').dataset.result = rec.result;
+    host.querySelectorAll('.ms-keys button').forEach((el) => { el.disabled = true; });
+    if (rec.result !== 'revealed') host.querySelector('input[type=radio]:checked')?.closest('.ms-choice').classList.add('is-right');
     if (opts.onNext && !$('[data-act="next"]')) {
       const next = document.createElement('button');
       next.type = 'button'; next.className = 'ms-btn'; next.dataset.act = 'next';
@@ -110,16 +120,24 @@ export function renderItem(host, item, opts = {}) {
     box.innerHTML = `<h4>${bi('Worked example', 'Ejemplo resuelto')}</h4>${key}<p>${bi(item.explanation || '', item.explanationEs)}</p>${fix}<p class="ms-muted">${bi('Read it through, then try a new question so you can use the idea yourself.', 'Léelo y luego prueba una pregunta nueva para usar la idea tú mismo.')}</p>`;
     box.hidden = false;
   };
+  const showRepair = () => {
+    if (!rec.repair) return;
+    mountRepair($('.ms-repair'), rec.repair.tag, {
+      bi, esc, id: `ms-repair${n}`, solved: rec.repair.done,
+      done: (tag) => { rec = { ...rec, repair: { tag, done: true } }; change(); },
+    });
+  };
   const restore = () => {
     const saved = rec.result ? rec.response : rec.draft ?? rec.response;
     if (saved !== null && saved !== undefined) {
-      if (item.kind === 'num') $('input').value = saved;
+      if (written) $('.ms-item > .ms-input').value = saved;
       else {
         const picked = [...host.querySelectorAll('input[type=radio]')].find((el) => el.value === String(saved));
         if (picked) picked.checked = true;
       }
     }
     showHints();
+    showRepair();
     if (rec.result === 'independent' || rec.result === 'supported') say('ms-ok', `<strong>${bi(rec.result === 'independent' ? 'Correct on your own.' : 'Correct with support.', rec.result === 'independent' ? 'Correcto por tu cuenta.' : 'Correcto con apoyo.')}</strong> ${bi(item.explanation || '', item.explanationEs)}`);
     if (rec.worked) showWorked();
     (rec.ruledOut || []).forEach((v) => host.querySelector(`input[value="${v}"]`)?.closest('.ms-choice')?.classList.add('is-wrong'));
@@ -132,7 +150,7 @@ export function renderItem(host, item, opts = {}) {
       rec = { ...rec, draft: response() };
       opts.onChange?.(rec);
     });
-    if (item.kind === 'num') $('input').addEventListener('keydown', (event) => {
+    if (written) $('.ms-item > .ms-input').addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.isComposing) $('[data-act="check"]').click();
     });
   }
@@ -143,25 +161,36 @@ export function renderItem(host, item, opts = {}) {
     let res;
     if (item.kind === 'mc') res = checkChoice(item, r, opts.misconceptions || {});
     else if (item.kind === 'ea') res = checkStep(item, r);
+    else if (item.kind === 'expr') {
+      res = checkTyped(item, r);
+      if (!res.parsed) { say('ms-warn', bi(res.feedback, res.feedbackEs)); return; }
+    }
     else {
       res = opts.check ? opts.check(item, r) : checkNumber(item, r);
       if (!res.parsed) { say('ms-warn', bi('Type a number, such as 12, 2.5 or 3/4.', 'Escribe un número, como 12, 2.5 o 3/4.')); return; }
     }
+    const before = rec;
+    let again = false;
     rec = recordAttempt(rec, res.correct, r);
     if (res.correct) {
       say('ms-ok', `<strong>${bi(rec.result === 'independent' ? 'Correct on your own.' : 'Correct with support.', rec.result === 'independent' ? 'Correcto por tu cuenta.' : 'Correcto con apoyo.')}</strong> ${bi(item.explanation || '', item.explanationEs)}`);
       lockIfDone();
+      burst($('.ms-choice.is-right') || fb);
     } else {
-      if (item.kind !== 'num') {
+      if (!written) {
         rec.ruledOut = [...new Set([...(rec.ruledOut || []), r])];
         host.querySelector(`input[value="${r}"]`)?.closest('.ms-choice')?.classList.add('is-wrong');
       }
-      if (res.misconception?.id) rec.tags = [...new Set([...(rec.tags || []), res.misconception.id])];
+      const tag = res.misconception?.id;
+      // Checking the same wrong choice again is not a second mix-up.
+      if (tag && !(item.kind === 'mc' && before.ruledOut?.includes(r))) rec = addHit(rec, tag);
+      if (tag) again = isRepeat(item.id, before, rec, tag);
+      if (again && !rec.repair && repairFor(item, tag)) { rec.repair = { tag, done: false }; showRepair(); }
       const s = nextSupport(rec, item, hasModel);
       const parts = [];
       // Specific feedback only from what was authored for this answer; otherwise an honest prompt to look again.
       if (res.feedback) parts.push(`<p>${bi(res.feedback, res.feedbackEs)}</p>`);
-      if (res.misconception) parts.push(`<p class="ms-trap"><strong>${bi(`Possible mix-up: ${res.misconception.name}.`, res.misconception.nameEs ? `Posible confusión: ${res.misconception.nameEs}.` : '')}</strong> ${bi(res.misconception.fix || '', res.misconception.fixEs)}</p>`);
+      if (res.misconception) parts.push(`<p class="ms-trap"><strong>${bi(`${again ? 'Mix-up again' : 'Possible mix-up'}: ${res.misconception.name}.`, res.misconception.nameEs ? `${again ? 'La misma confusión' : 'Posible confusión'}: ${res.misconception.nameEs}.` : '')}</strong> ${bi(res.misconception.fix || '', res.misconception.fixEs)}</p>`);
       if (!parts.length) parts.push(`<p>${bi('Not yet. Look at the question again and check each quantity.', 'Todavía no. Vuelve a leer la pregunta y revisa cada cantidad.')}</p>`);
       if (s.level === 'visual') parts.push(`<p>${opts.tool
         ? bi('Use the tool below to check your thinking.', 'Usa la herramienta de abajo para comprobar tu razonamiento.')

@@ -236,9 +236,9 @@ export function ledgerEntry(game, band, chapter, step, ss, res) {
     band: bandOf(band),
     domain,
     use: step.use || game.use,
-    stage: ss.help || ss.shown ? "supported" : "independent",
+    stage: ss.help || ss.shown || ss.strategyUsed ? "supported" : "independent",
     kind: ss.tries > (res.ok ? 0 : 1) ? "revision" : "first",
-    supports: { spanish: !!ss.help, model: !!ss.shown },
+    supports: { spanish: !!ss.help, model: !!ss.shown, strategy: !!ss.strategyUsed },
     m: {
       ok: res.ok ? 1 : 0,
       game: game.id,

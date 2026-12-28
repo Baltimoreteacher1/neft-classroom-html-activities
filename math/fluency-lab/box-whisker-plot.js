@@ -111,7 +111,7 @@ export function renderBoxWhiskerPlot(state = {}) {
           <span class="coord-badge" style="background:#ecfdf5; color:#065f46; font-weight:800">Median: ${stats.median}</span>
           <span class="coord-badge" style="background:#fef3c7; color:#92400e">Q3: ${stats.q3}</span>
           <span class="coord-badge" style="background:#eff6ff; color:#1e40af">Max: ${stats.max}</span>
-          <span class="coord-badge" style="background:#f3e8ff; color:#6b21a8; font-weight:800">IQR = ${stats.iqr}</span>
+          <span class="coord-badge" style="background:#d9f1f0; color:#115450; font-weight:800">IQR = ${stats.iqr}</span>
         </div>
       </div>
 

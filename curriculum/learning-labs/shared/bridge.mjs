@@ -13,7 +13,7 @@ const key = (eq, noteEs, spanish) => {
   return '';
 };
 
-export function mountBridge(host, { bridge, getValues, apply, record, lang = () => 'en' }) {
+export function mountBridge(host, { bridge, getValues, apply, record, lang = () => 'en', hidden = () => false }) {
   const card = document.createElement('section');
   card.className = 'bridge-card';
   card.setAttribute('aria-labelledby', 'bridge-title');
@@ -23,6 +23,11 @@ export function mountBridge(host, { bridge, getValues, apply, record, lang = () 
   const line = (en, esText) => bilingual(en, esText, es());
 
   const paint = () => {
+    // The card only knows each model's default rule, so off the default it steps aside like the motion figure.
+    const off = hidden();
+    card.hidden = off;
+    card.style.display = off ? 'none' : '';
+    if (off) return;
     const values = getValues();
     let d;
     try { d = bridge.describe(values); } catch (error) {

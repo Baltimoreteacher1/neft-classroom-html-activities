@@ -861,7 +861,7 @@ const l09 = {
   standards: ["RI.3.3", "RI.3.8", "W.3.2"],
   wida: { framework: "2020", language_expectation: "ELA.3-5.Explain.Expressive", pld_targets: ["discourse", "sentence", "word"] },
   vocab: [
-    { term: "pollution", tier: 3, new_or_review: "review" },
+    { term: "pollution", tier: 2, new_or_review: "review" },
     { term: "litter", tier: 2, new_or_review: "new" },
     { term: "process", tier: 2, new_or_review: "new" },
     { term: "harbor", tier: 2, new_or_review: "new" },

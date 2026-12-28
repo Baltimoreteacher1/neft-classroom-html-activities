@@ -30,6 +30,11 @@ const HEAD = [
   '    <link rel="stylesheet" href="/shared/projects/projects-3d.css" />',
   "    <!-- projects-3d-injected:end -->",
 ].join("\n");
+/* The 3D builders import the bare specifier "three". The map has to precede every
+   module script, so it goes right after <head> rather than before </head>. */
+const IMPORT_MAP =
+  '\n    <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.0/build/three.module.js"}}</script>';
+
 const BODY = [
   "  <!-- projects-3d-injected:begin (build-in-3D + WebXR AR — tools/inject-projects-3d.mjs) -->",
   '  <script src="/shared/projects/projects-3d.js" defer></script>',
@@ -52,8 +57,17 @@ function inject(rel) {
   // so the 3D loader is never added to project pages that don't use it.
   if (!fs.existsSync(path.join(path.dirname(file), "build3d.json"))) return false;
   const before = fs.readFileSync(file, "utf8");
-  if (before.includes("projects-3d.css")) return false; // already injected
-  let after = spliceBefore(before, "</head>", HEAD);
+  const mapped = before.includes('<script type="importmap">')
+    ? before
+    : before.replace(/<head[^>]*>/i, (head) => head + IMPORT_MAP);
+  if (mapped.includes("projects-3d.css")) {
+    // Already injected; only the import map can still be missing.
+    if (mapped === before) return false;
+    if (!DRY) fs.writeFileSync(file, mapped);
+    console.log(`  + ${rel} (import map)`);
+    return true;
+  }
+  let after = spliceBefore(mapped, "</head>", HEAD);
   if (after === null) {
     console.error(`  ✗ no </head> in ${rel} — skipped`);
     return false;

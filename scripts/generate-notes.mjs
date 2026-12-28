@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeFillTable } from "@eduwonderlab/engine/components/fill-table.js";
 import { deriveTWR } from "@eduwonderlab/engine/core/twr.js";
+import { uniqueTerms } from "@eduwonderlab/engine/core/vocab-identity.js";
 import { resolveVocabImage, vocabImageAlt } from "@eduwonderlab/engine/core/vocab-images.js";
 import { deriveWorkedSteps } from "@eduwonderlab/engine/core/worked-steps.js";
 import { EDITORIAL_FONT_IMPORT, EDITORIAL_OVERRIDES } from "./lib/editorial-print.mjs";
@@ -3006,7 +3007,9 @@ function vocabExplorer(cfg = {}) {
     .join("");
 
   // ② Match — word ↔ meaning (tap a word, then tap its meaning).
-  const matchItems = items.filter((v) => v.definition).slice(0, 6);
+  const matchItems = uniqueTerms(items)
+    .filter((v) => v.definition)
+    .slice(0, 6);
   const match =
     matchItems.length >= 2
       ? `<div class="vx-match" data-vx-match>
