@@ -1,5 +1,5 @@
 /** Starts the Math Fluency Lab page: tabs, language, the word sliders, and saved work. */
-import { $, app, changed, hush, KEY, save, snapshot, speak, speech, spoken, useLanguage } from "./core.js";
+import { $, KEY, app, changed, hush, save, snapshot, speak, speech, spoken, startOver, useLanguage } from "./core.js";
 import { closeExplore, drawExplore } from "./explore.js";
 import { checkRatioCell, GOALS, limitReason, OPS, validTable, WALL } from "./lab-math.js";
 import { clearAnswer, refreshPractice } from "./practice.js";
@@ -93,6 +93,10 @@ function restore(s) {
   if (OPS.includes(s.op)) next.op = s.op;
   if (s.view === "line") next.view = "line";
   if (isInt(s.goal, 0, GOALS.length)) Object.assign(next, { goal: s.goal, goalMet: s.goalMet === true });
+  // Always replaced: stars left on screen may belong to another student.
+  next.stars = Object.fromEntries(
+    Object.entries(s.stars || {}).filter(([k, v]) => /^([+−×÷]|mix)[123]$/.test(k) && isInt(v, 0, 8)),
+  );
   // The picture inside `practice.work` is checked again when it is drawn.
   if (okPractice(s.practice)) next.practice = s.practice;
   if (validTable(s.table) && Array.isArray(s.cells)) {
@@ -118,6 +122,14 @@ try {
 } catch {
   // Unreadable save: keep the fresh start already on screen.
 }
+document.addEventListener("nsr:session-reset", () => {
+  hush();
+  closeExplore();
+  clearAnswer();
+  startOver();
+  setLanguage(app.state.lang);
+  localStorage.removeItem(KEY);
+});
 addEventListener("pagehide", () => {
   hush();
   save();

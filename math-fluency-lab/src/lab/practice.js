@@ -60,6 +60,22 @@ const place = () => app.state.practice.log.length - (app.state.practice.done ? 1
 const current = () => app.state.practice.queue[place()];
 const closeLesson = () => lesson?.close(false);
 
+/** A star is a full set, all correct on the first try with no help. */
+const starred = (kind, level) => app.state.stars[kind + level] === 8;
+function drawStars(kind) {
+  for (const r of named("level")) {
+    const on = starred(kind, Number(r.value));
+    r.parentElement.toggleAttribute("data-star", on);
+    if (on) r.setAttribute("aria-label", `${app.t.levels[r.value - 1]}, ${app.t.starred}`);
+    else r.removeAttribute("aria-label");
+  }
+}
+/** Keeps the best score. A set made only of missed problems does not count. */
+function keepScore({ kind, level, queue, log, again }) {
+  if (again || queue.length !== 8 || log.length !== 8) return;
+  const first = log.filter(Boolean).length;
+  app.state.stars = { ...app.state.stars, [kind + level]: Math.max(first, app.state.stars[kind + level] || 0) };
+}
 /** `picture` is false when only the words around the picture change. */
 export function drawPractice(picture = true) {
   const { t } = app;
@@ -70,6 +86,8 @@ export function drawPractice(picture = true) {
   for (const r of named("kind")) r.checked = r.value === p.kind;
   for (const r of named("level")) r.checked = Number(r.value) === p.level;
   $("dots").innerHTML = p.queue.map((_, i) => `<li class="${i < p.log.length ? (p.log[i] ? "yes" : "later") : i === at ? "now" : ""}"></li>`).join("");
+  if (over) keepScore(p); // Also covers a finished set saved before stars existed.
+  drawStars(p.kind);
   $("problem").hidden = over;
   $("results").hidden = !over;
   $("count").textContent = over ? "" : t.problemOf(at + 1, size);
@@ -81,6 +99,10 @@ export function drawPractice(picture = true) {
     $("results-list").innerHTML = p.missed.map((q) => `<li>${problemHtml(q)}</li>`).join("");
     $("retry").hidden = !p.missed.length;
     $("retry").textContent = t.retry(p.missed.length);
+    const clean = !p.again && size === 8 && first === size;
+    $("results-star").hidden = !clean;
+    $("level-up").hidden = !clean || p.level === 3;
+    if (!$("level-up").hidden) $("level-up").textContent = t.levelUp(t.levels[p.level]);
     return;
   }
   const q = p.queue[at];
@@ -152,6 +174,7 @@ $("practice-form").addEventListener("submit", (e) => {
     p.log.push(p.misses ? 0 : 1);
     p.done = true;
     p.work = null;
+    keepScore(p); // Now, so leaving before Finish does not lose it.
     drawPractice(false);
     stage.set(solved(q));
     stage.guess(null, conclude(q.a, q.op, q.b, t)[1], true);
@@ -208,9 +231,10 @@ $("skip-one").addEventListener("click", () => {
 });
 $("retry").addEventListener("click", () => {
   const { kind, level, missed } = app.state.practice;
-  startSet({ ...freshSet(kind, level), queue: missed.map(({ a, op, b }) => ({ a, op, b })) }, true);
+  startSet({ ...freshSet(kind, level), again: true, queue: missed.map(({ a, op, b }) => ({ a, op, b })) }, true);
 });
 $("new-set").addEventListener("click", () => startSet(freshSet(app.state.practice.kind, app.state.practice.level), true));
+$("level-up").addEventListener("click", () => startSet(freshSet(app.state.practice.kind, app.state.practice.level + 1), true));
 for (const r of named("kind")) r.addEventListener("change", () => startSet(freshSet(r.value, app.state.practice.level)));
 for (const r of named("level")) r.addEventListener("change", () => startSet(freshSet(app.state.practice.kind, Number(r.value))));
 for (const id of ["ans-n", "ans-d"]) $(id).addEventListener("input", changed);

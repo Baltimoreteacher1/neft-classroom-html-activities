@@ -1763,7 +1763,9 @@
       });
     });
     $("#nsr-switch").addEventListener("click", function () {
+      self.save("switch"); // Writes the last moment's work before letting go of the record.
       self.reset();
+      dispatch(document, "nsr:session-reset");
       showIntro(self);
     });
     // Shared-device path: forget the remembered name/class so the next student
@@ -1782,6 +1784,8 @@
       if (!ok) return;
       clearIdentity();
       self.reset();
+      // Pages that hold work in memory start fresh for whoever comes next.
+      dispatch(document, "nsr:session-reset");
       $("#nsr-name").value = "";
       $("#nsr-section").value = "";
       showIntro(self);

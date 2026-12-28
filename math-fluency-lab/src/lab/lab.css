@@ -176,6 +176,9 @@ main { min-height: 80vh; }
 .tabs input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .tabs span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--field); background: #fff; color: var(--navy); font-weight: 500; }
 .tabs input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+.tabs label[data-star] span::after { content: "★"; content: "★" / ""; margin-left: 6px; color: #f2c15b; -webkit-text-stroke: 1px #8a5300; }
+.star-note { font-weight: 700; color: var(--navy); }
+.star-note span:first-child { color: #8a5300; }
 .tabs input:focus-visible + span { outline: 3px solid var(--navy); outline-offset: 3px; }
 .solved .type input { background: var(--teal-tint); border-color: var(--right); color: var(--right); }
 .solved .type { animation: pop 0.35s ease; }
@@ -507,14 +510,12 @@ footer { padding: 32px 0 140px; }
   .step { grid-template-columns: 44px 30px 44px; }
   .bench .ops { grid-template-columns: repeat(4, 48px); }
 }
-/* Phones, upright or sideways: the shared Math Workbench and Save / Resume buttons sit under the page, not over it. */
-@media (max-width: 620px), (max-height: 480px) {
-  footer { padding: 24px 0; }
-  body > #nsr-root { position: relative; inset: auto; flex-flow: row wrap; justify-content: center; padding: 0 16px 24px; }
-  body > #nsr-root #nsr-launcher { min-height: 44px; }
-  body > #nsr-root #nsr-panel { right: 16px; bottom: calc(100% - 8px); }
-  body > #nsr-root #nsr-toast { position: fixed; right: 16px; bottom: 16px; }
-}
+/* The shared Math Workbench and Save / Resume buttons sit under the page, never over the work. */
+footer { padding: 24px 0; }
+body > #nsr-root { position: relative; inset: auto; flex-flow: row wrap; justify-content: center; padding: 0 16px 24px; }
+body > #nsr-root #nsr-launcher { min-height: 44px; }
+body > #nsr-root #nsr-panel { right: 16px; bottom: calc(100% - 8px); }
+body > #nsr-root #nsr-toast { position: fixed; right: 16px; bottom: 16px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

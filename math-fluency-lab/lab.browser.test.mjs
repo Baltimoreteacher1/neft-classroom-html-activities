@@ -354,6 +354,51 @@ const journeys = {
     await page.waitForSelector("#ratio-walk .walk-picture .group");
     await a11y(page, "ratio help");
   },
+  async "a clean set earns a star and offers the next level"() {
+    const queue = Array.from({ length: 8 }, () => ({ a: f(1, 4), op: "+", b: f(1, 4) }));
+    const practice = { kind: "+", level: 1, queue, log: [1, 1, 1, 1, 1, 1, 1], missed: [], misses: 0, done: false };
+    const page = await open("practice", saved(f(1, 4), "+", f(1, 4), { practice }));
+    await answer(page, 1, 2);
+    await page.click("#next");
+    assert.equal(await page.locator("#results-star").isVisible(), true);
+    assert.equal(await page.locator("[name=level][value='1']").getAttribute("aria-label"), "Easy, star earned");
+    await a11y(page, "star results");
+    await page.click("#level-up");
+    assert.equal(await page.locator("[name=level][value='2']").isChecked(), true);
+    await page.waitForTimeout(600);
+    await page.reload();
+    await page.waitForSelector("#practice-stage .board", { state: "attached" });
+    assert.equal(await page.locator("label[data-star]").count(), 1, "the star is still there after a reload");
+    assert.match(await page.locator("footer a").innerText(), /More math practice/);
+  },
+  async "a star is kept without Finish and leaves with the student"() {
+    const queue = Array.from({ length: 8 }, () => ({ a: f(1, 4), op: "+", b: f(1, 4) }));
+    const practice = { kind: "+", level: 1, queue, log: [1, 1, 1, 1, 1, 1, 1], missed: [], misses: 0, done: false };
+    // Both ways of leaving a session in the Save / Resume panel.
+    for (const button of ["#nsr-switch-student", "#nsr-switch"]) {
+      const page = await open("practice", saved(f(1, 4), "+", f(1, 4), { practice }));
+      page.on("dialog", (d) => d.accept());
+      await page.click("#nsr-launcher");
+      await page.fill("#nsr-name", "Test A");
+      await page.locator("#nsr-start").evaluate((el) => el.click());
+      await answer(page, 1, 2);
+      assert.equal(await page.locator("label[data-star]").count(), 1, "earned on the eighth answer");
+      await page.locator(button).evaluate((el) => el.click());
+      assert.equal(await page.locator("label[data-star]").count(), 0, button);
+      assert.equal(await page.locator("#ans-n").inputValue(), "", button);
+      await page.reload();
+      await page.waitForSelector("#practice-stage .board", { state: "attached" });
+      assert.equal(await page.locator("label[data-star]").count(), 0, `${button}: still gone after a reload`);
+    }
+  },
+  async "floating buttons never cover the work on a laptop"() {
+    const page = await open("explore", null, { width: 1366, height: 768 });
+    await page.waitForSelector("#nsr-launcher");
+    const covered = await page.evaluate(
+      () => document.querySelector("#nsr-root").getBoundingClientRect().top < document.querySelector("main").getBoundingClientRect().bottom - 1,
+    );
+    assert.equal(covered, false);
+  },
   async "Spanish on a phone"() {
     const page = await open("practice", saved(f(3, 4), "÷", f(1, 3), { lang: "es" }), { width: 390, height: 844, calm: true });
     assert.equal(await page.evaluate(() => document.documentElement.lang), "es");
