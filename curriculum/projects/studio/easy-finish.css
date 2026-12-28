@@ -36,3 +36,20 @@
 .same-values{margin-top:12px}
 @media(max-width:650px){.next-step{padding:12px 14px}.next-step button{width:100%;justify-content:center}.next-meter{width:100%}.next-meter progress{flex:1}}
 @media print{.next-step,.stage-left,.sentence-tools{display:none!important}}
+
+/* Simpler: after Plan the banner is just the project name, so the work starts near the top. */
+html[data-project] .hero.is-compact{min-height:0;padding:12px 18px;grid-template-columns:1fr}
+html[data-project] .hero.is-compact h1{font-size:1.35rem;margin:0}
+.hero.is-compact .eyebrow,.hero.is-compact .lede,.hero.is-compact .meta,.hero.is-compact .hero-stamp{display:none}
+.remaining-tasks button{display:block;width:100%;text-align:left}
+.remaining-tasks button span{font-weight:800}
+/* More engaging: a right answer pops, and the story line it unlocks shows right there. */
+.unlock-pop{margin:10px 0;padding:12px 14px;border-radius:12px;background:#F2C15B;color:#17324D;font-weight:800}
+@media(prefers-reduced-motion:no-preference){
+.check-card .feedback.correct,.unlock-pop{animation:ease-pop .45s ease-out}
+@keyframes ease-pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+}
+@media(max-width:650px){.mission-cover .meta{display:none}
+.next-step .next-meter progress{display:none}
+.next-step{gap:8px}}
+@media print{.unlock-pop{display:none}}
