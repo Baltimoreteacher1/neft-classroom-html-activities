@@ -5,7 +5,7 @@
 import { FAMILY } from "./math.mjs";
 import { countBlanks, firstBlank } from "./blanks.mjs";
 import { readCompletion } from "./completion.mjs";
-import { changedRows, finishedStages, insertPiece, isEased, numberChips, remainingTasks, startersFor, taskTotal, wantsReason } from "./easy-finish.mjs";
+import { changeSentences, finishedStages, insertPiece, isEased, numberChips, remainingTasks, startersFor, taskTotal, wantsReason } from "./easy-finish.mjs";
 
 const esc = (s) =>
   String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -86,19 +86,22 @@ export function sentenceTools(project, state, key) {
   if (!starters.length) return "";
   const es = state.lang === "es";
   const lang = es ? "es" : "en";
-  return `<div class="sentence-tools" data-tools="${key}" lang="${lang}"><p class="tool-label">${es ? "Toca para empezar" : "Tap to start"}</p>${starters.map((line) => `<button type="button" class="secondary starter" data-piece-starter="${esc(line)}">${esc(line.replaceAll("___", "____"))}</button>`).join("")}<div class="chip-row" data-chips hidden></div><p class="blank-line" data-blanks role="status"></p></div>`;
+  const facts = key === "critique" ? changeSentences(project, state) : [];
+  const buttons = facts.length
+    ? facts.map((line) => `<button type="button" class="secondary starter" data-piece-fact="${esc(line)}">${esc(line)}</button>`)
+    : starters.map((line) => `<button type="button" class="secondary starter" data-piece-starter="${esc(line)}">${esc(line.replaceAll("___", "____"))}</button>`);
+  const label = facts.length ? (es ? "Toca lo que cambió. Luego di por qué." : "Tap what changed. Then say why.") : es ? "Toca para empezar" : "Tap to start";
+  return `<div class="sentence-tools" data-tools="${key}" lang="${lang}"><p class="tool-label">${label}</p>${buttons.join("")}<div class="chip-row" data-chips hidden></div><p class="blank-line" data-blanks role="status"></p></div>`;
 }
 
 function chipsHTML(project, state, key) {
   const es = state.lang === "es";
   const chip = (text, label = "") => `<button type="button" class="secondary piece" data-piece="${esc(text)}">${label ? `<span>${esc(label)}</span> ` : ""}<strong>${esc(text)}</strong></button>`;
-  // In the table the row name says what the number is, so only the number shows; the unit still goes in the sentence.
-  const short = (name, text) => `<button type="button" class="secondary piece" data-piece="${esc(text)}" aria-label="${esc(`${name}: ${text}`)}"><strong>${esc(text.split(" ")[0])}</strong></button>`;
   const numbers = numberChips(project, state, key);
   const words = FAMILY[project.family].vocab.map((pair) => String(pair[es ? 1 : 0]).toLowerCase());
-  const changed = key === "critique" ? changedRows(project, state).filter((row) => !row.input) : [];
-  const [what, first, now] = es ? ["Lo que cambió", "Antes", "Ahora"] : ["What changed", "First", "Now"];
-  return `${changed.length ? `<div class="change-grid"><p class="tool-label">${what}</p><p class="tool-label">${first}</p><p class="tool-label">${now}</p>${changed.map((row) => chip(row.name) + short(row.name, row.first) + short(row.name, row.now)).join("")}</div>` : ""}${numbers.length ? `<p class="tool-label">${es ? "Mis números" : "My numbers"}</p><div class="pieces">${numbers.map(({ text, label }) => chip(text, label)).join("")}</div>` : ""}<p class="tool-label">${es ? "Palabras de matemáticas" : "Math words"}</p><div class="pieces">${words.map((word) => chip(word)).join("")}</div>`;
+  // Revise asks for the student's own reason and limitation; loose math words there only build nonsense.
+  if (key === "revision" || (key === "critique" && changeSentences(project, state).length)) return "";
+  return `${numbers.length ? `<p class="tool-label">${es ? "Mis números" : "My numbers"}</p><div class="pieces">${numbers.map(({ text, label }) => chip(text, label)).join("")}</div>` : ""}<p class="tool-label">${es ? "Palabras de matemáticas" : "Math words"}</p><div class="pieces">${words.map((word) => chip(word)).join("")}</div>`;
 }
 
 /** Wire every writing box in `root`. Changes go through the box's own input event, so saving has one path. */
@@ -145,6 +148,17 @@ export function bindSentenceTools(root, { project, getState }) {
         box.dispatchEvent(new Event("input", { bubbles: true }));
         box.focus();
         box.setSelectionRange(...firstBlank(value, text.length));
+        update();
+      } else if (button.dataset.pieceFact) {
+        // Replaces an unfinished "When I changed ___" line; tapping the same fact twice adds nothing.
+        const fact = button.dataset.pieceFact;
+        const kept = box.value.replace(/(When I changed|Cuando cambié)[^.\n]*___[^.\n]*\./g, "").trim();
+        const value = kept.includes(fact) ? kept : `${kept} ${fact}`.trim();
+        if (value.length > box.maxLength) return;
+        box.value = value;
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+        box.focus();
+        box.setSelectionRange(value.length, value.length);
         update();
       } else if (button.dataset.piece) put(button.dataset.piece);
       else if (button.hasAttribute("data-next-blank")) {
