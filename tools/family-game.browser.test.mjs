@@ -195,8 +195,9 @@ try {
     });
     const start = page.locator("[data-fg-open]");
     await start.waitFor();
-    await start.click();
-    await start.click();
+    // One double-click: a second click() waits for the button to be uncovered, which never happens
+    // if a slow machine lets the game open in between.
+    await start.dblclick();
     await ready(page);
     assert.equal(await page.locator("dialog.fg-game").count(), 1, "two games opened");
     await context.close();
