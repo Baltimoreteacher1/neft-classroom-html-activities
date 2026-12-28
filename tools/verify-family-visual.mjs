@@ -100,7 +100,7 @@ const MEASURE = () => {
   };
   const samples = [];
   const sel =
-    "#hw_start_button, .hw-hero .fm-chip, .hw-hero .fm-xp-badge, .hw-explore-more-btn, .hw-hero .fm-eyebrow__text > span, .hw-hero .fm-hero__title > span, .hw-hero .fm-hook__kicker span, .hw-hero .fm-hook__text > span, .hw-hero-lesson-meta > span, .hw-hero .fm-seg > button, .hw-hero .fm-hero__q > span, .hw-hero .hw-lab-btn, .hw-hero .hw-lab-done";
+    "#hw_start_button, .hw-lab-start .hw-lab-btn--go > span, .hw-hero .fm-chip, .hw-hero .fm-xp-badge, .hw-explore-more-btn, .hw-hero .fm-eyebrow__text > span, .hw-hero .fm-hero__title > span, .hw-hero .fm-hook__kicker span, .hw-hero .fm-hook__text > span, .hw-hero-lesson-meta > span, .hw-hero .fm-seg > button, .hw-hero .fm-hero__q > span, .hw-hero .hw-lab-btn, .hw-hero .hw-lab-done";
   for (const el of document.querySelectorAll(sel)) {
     if (!vis(el) || !shown(el)) continue;
     const c = getComputedStyle(el);
