@@ -1763,7 +1763,11 @@
       });
     });
     $("#nsr-switch").addEventListener("click", function () {
-      self.save("switch"); // Writes the last moment's work before letting go of the record.
+      // Writes the last moment's work before letting go of the record. The save
+      // reports back later, so clear its status again for whoever comes next.
+      self.save("switch").then(function () {
+        if (!self.record) setStatus(self, "idle");
+      });
       self.reset();
       dispatch(document, "nsr:session-reset");
       showIntro(self);
