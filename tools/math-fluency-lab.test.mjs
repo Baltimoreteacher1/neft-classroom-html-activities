@@ -168,15 +168,51 @@ for (const kind of [...OPS, "mix"])
 
 // Interactive explanations: every question has a whole-number answer that agrees with the engine, and clean words.
 const plain = (s) => clean(s.replace(/<[^>]+>/g, " "));
+/** Does a step on the picture the way a student would: one allowed action at a time. */
+const perform = (p, from, to) => {
+  let now = from;
+  const run = (what, v) => {
+    const r = stage.act(p, now, what, v);
+    assert.equal(r.no, "", `${what} is allowed`);
+    now = r.s;
+  };
+  for (const k of ["cols", "rows", "ka", "kb"]) if (k in to && to[k] !== now[k]) run(k, to[k]);
+  for (const [k, what] of [
+    ["inA", "a"],
+    ["inB", "b"],
+  ])
+    if (to[k] && !now[k]) run(what);
+  while ((to.groups ?? 0) > (now.groups ?? 0)) run("group");
+  if (to.over && !now.over) run("group");
+  return now;
+};
 const sound = (scenes, p) => {
-  assert.ok(clean(scenes.at(-1).end) && !scenes.at(-1).ask);
+  const end = scenes.at(-1);
+  assert.ok(end.end.length && end.end.every(clean) && !end.ask && !end.task);
+  let now = p && stage.fresh(p);
   for (const s of scenes) {
-    assert.ok(clean(s.title) && (!s.work || plain(s.work)) && (!s.doIt || clean(s.doIt)));
-    // A fraction step starts from a picture the workspace can really show. A ratio step brings its own.
-    if (p) assert.deepEqual(stage.clean(p, s.from), s.from);
-    else assert.ok(plain(s.picture));
+    assert.ok(
+      clean(s.title) &&
+        (!s.work || plain(s.work)) &&
+        (!s.intro || clean(s.intro)) &&
+        (!s.after || clean(s.after)),
+    );
+    // A fraction step starts from a picture the workspace can really show.
+    if (p && s.from) assert.deepEqual(stage.clean(p, s.from), s.from);
+    if (s.from) now = s.from;
+    if (!s.task) continue;
+    assert.ok(
+      clean(s.task.say(now)) &&
+        s.task.target(now) !== undefined &&
+        (!s.task.tip || clean(s.task.tip)),
+    );
+    const to = s.task.apply(now);
+    now = p ? perform(p, now, to) : to;
+    assert.ok(s.task.done(now), `${s.title} can be finished`);
   }
   for (const s of scenes.slice(0, -1)) {
+    assert.ok(s.ask || s.task, "every step asks for something");
+    if (!s.ask) continue;
     assert.ok(Number.isInteger(s.answer) && s.answer >= 0 && clean(s.ask) && clean(s.fact), s.ask);
     for (const v of [null, 0, s.answer * 2, 999]) assert.ok(clean(s.hint(v)));
   }
@@ -194,8 +230,13 @@ for (const a of all.filter((x) => x.n % 3 === 1))
         assert.ok(
           scenes.at(-2).answer === raw.d && scenes.at(-2).fact.includes(`{${over}/${raw.d}}`),
         );
-      const final = scenes.at(over ? -3 : -2).answer;
-      assert.equal(final, op === "÷" ? Math.floor(raw.n / raw.d) : Math.abs(raw.n));
+      // Multiplying asks for the dark pieces, then the pieces in one whole.
+      if (op === "×") assert.deepEqual([scenes[1].answer, scenes[2].answer], [raw.n, raw.d]);
+      else
+        assert.equal(
+          scenes.at(over ? -3 : -2).answer,
+          op === "÷" ? Math.floor(raw.n / raw.d) : Math.abs(raw.n),
+        );
     }
 
 // The workspace: every reachable picture has a sentence, saves and reopens unchanged, and agrees with the engine.
@@ -245,11 +286,18 @@ for (const a of all.filter((x) => x.n % 3 === 1))
       }
       // A right answer is never called the wrong size.
       if (raw && raw.n >= 0) assert.equal(stage.sense(p, raw), null);
-      // Only a true match on the picture answers the first question.
-      const read = walkFraction(a, op, b, en)[0].read;
-      if (read) {
-        assert.equal(read(stage.fresh(p)), null);
-        assert.equal(read(done), a.d * done.ka);
+      // Later steps name one piece size, so larger cuts that also match do not finish them.
+      const larger = stage.matched(p);
+      if (larger.ka * 2 <= stage.MAX_CUT && larger.kb * 2 <= stage.MAX_CUT && op !== "×") {
+        const extra = { ...stage.solved(p), ka: larger.ka * 2, kb: larger.kb * 2 };
+        for (const s of walkFraction(a, op, b, en))
+          if (s.task) assert.equal(s.task.done(extra), false, s.title);
+      }
+      // The cutting step is finished only by the fewest cuts that match.
+      const first = walkFraction(a, op, b, en)[0];
+      if (first.task && (op === "+" || op === "−") && a.d !== b.d) {
+        assert.equal(first.task.done(stage.fresh(p)), false);
+        assert.ok(first.task.done({ ...stage.fresh(p), ...stage.matched(p) }));
       }
     }
 assert.ok(pictures > 50000);

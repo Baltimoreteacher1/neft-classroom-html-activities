@@ -1,7 +1,7 @@
 /** Practice: a problem on the left, a picture to work it out on, and a pen. */
 import { $, app, calm, changed, freshSet, hush, named, readWhole } from "./core.js";
 import { createInk } from "./ink.js";
-import { checkAnswer, conclude } from "./lab-math.js";
+import { checkAnswer, conclude, explain } from "./lab-math.js";
 import { openLesson } from "./lesson.js";
 import { model } from "./pictures.js";
 import { createStage } from "./stage.js";
@@ -80,8 +80,8 @@ function keepScore({ kind, level, queue, log, again }) {
 /** A missed problem again, with the reason and the finished picture. */
 function review(q, i) {
   const { t, rich } = app;
-  const why = rich(conclude(q.a, q.op, q.b, t)[1]);
-  return `<li><details${i ? "" : " open"}><summary>${problemHtml(q)}<span class="more-why">${t.showWhy}</span></summary><p class="why">${why}</p><div class="model">${model(q.a, q.op, q.b, t)}</div></details></li>`;
+  const why = explain(q.a, q.op, q.b, t).map((x) => `<li>${rich(x)}</li>`).join("");
+  return `<li><details${i ? "" : " open"}><summary>${problemHtml(q)}<span class="more-why">${t.showWhy}</span></summary><ol class="why">${why}</ol><div class="model">${model(q.a, q.op, q.b, t)}</div></details></li>`;
 }
 /** `picture` is false when only the words around the picture change. */
 export function drawPractice(picture = true) {
@@ -207,7 +207,7 @@ $("practice-open").addEventListener("click", () => {
     scenes: walkFraction(a, op, b, app.t),
     stage,
     opener: $("practice-open"),
-    ending: app.t.nowType,
+    finish: { label: app.t.coach.typeMine, run: () => $("ans-n").focus() },
     onClose: () => {
       lesson = null;
       p.work = stage.get();

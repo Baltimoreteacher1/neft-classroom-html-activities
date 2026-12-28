@@ -48,15 +48,24 @@ function rewrite(raw, t) {
   return (s.d > 1 && s.d !== raw.d ? t.simplest(raw.d / s.d, raw, s) : "") + same;
 }
 
-/** The last step of an explanation, as [title, words]. `t` is one language from text.js. */
-export function conclude(a, op, b, t) {
+/** The whole method for one problem, one sentence for each step. `t` is one language from text.js. */
+export function explain(a, op, b, t) {
+  const c = t.coach;
   const raw = rawResult(a, op, b);
-  if (op === "×") return [t.nameTitle, t.endMul(raw) + rewrite(raw, t)];
+  if (op === "×") return [c.eOf(a, b), c.eTop(a, b, raw), c.eBottom(a, b, raw) + rewrite(raw, t)];
+  if (op === "÷" && !raw) return [t.divZero];
   const d = lcm(a.d, b.d);
   const [an, bn] = [(a.n * d) / a.d, (b.n * d) / b.d];
-  if (op === "÷") return raw ? [t.nameTitle, t.endDiv(a, b, an, bn, mixed(raw))] : [t.divTitle, t.divZero];
-  if (raw.n < 0) return [t.nameTitle, t.endBelow(a, b, -raw.n, mixed(raw))];
-  return [t.nameTitle, t.endCount(`${an} ${op} ${bn}`, raw) + rewrite(raw, t)];
+  const size = a.d === d && b.d === d ? c.eSame(d) : c.eRename(a, an, b, bn, d);
+  if (op === "÷") return [size, c.eFit(an, bn, d, mixed(raw)), c.eMeans(a, b, mixed(raw))];
+  if (raw.n < 0) return [size, c.eBelow(a, b, -raw.n, mixed(raw))];
+  return [size, (op === "+" ? c.eAdd : c.eSub)(an, bn, raw.n), c.ePiece(raw) + rewrite(raw, t)];
+}
+
+/** The last step of an explanation, as [title, words]. */
+export function conclude(a, op, b, t) {
+  const title = op === "÷" && !rawResult(a, op, b) ? t.divTitle : t.nameTitle;
+  return [title, explain(a, op, b, t).join(" ")];
 }
 
 /** Why this fraction cannot be drawn, as a key of text.js, or "". */

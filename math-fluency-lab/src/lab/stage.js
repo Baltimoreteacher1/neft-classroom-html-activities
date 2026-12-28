@@ -16,6 +16,7 @@ export function createStage(host, onChange = () => {}) {
   let p = null;
   let s = null;
   let given = null;
+  let coached = "";
   const $$ = (q) => host.querySelector(q);
 
   function say(no = "") {
@@ -161,6 +162,11 @@ export function createStage(host, onChange = () => {}) {
   };
 
   /* ---------- Both ---------- */
+  /** Rings the control the current step is about. */
+  function ring() {
+    for (const el of host.querySelectorAll(".coach")) el.classList.remove("coach");
+    if (coached) for (const el of host.querySelectorAll(coached)) el.classList.add("coach");
+  }
   function draw(was) {
     if (isArea(p)) return drawArea();
     drawRow("a", was);
@@ -168,6 +174,7 @@ export function createStage(host, onChange = () => {}) {
     if (p.op === "÷") drawGroups(was);
     else drawTray(was);
     drawGiven();
+    ring();
   }
   function drawGiven() {
     const { t, rich } = app;
@@ -294,6 +301,12 @@ export function createStage(host, onChange = () => {}) {
       say();
     },
     get: () => s,
+    /** A hand is still on the picture. */
+    busy: () => Boolean(drag),
+    coach(selector) {
+      coached = selector;
+      ring();
+    },
     /** Points at the part of the picture this step is about. */
     point(part) {
       const board = $$(".board");

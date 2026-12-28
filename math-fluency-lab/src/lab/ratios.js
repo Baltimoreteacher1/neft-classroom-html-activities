@@ -42,8 +42,23 @@ function addBatch(by) {
   drawBatches(was);
   // A disabled button drops the focus, so hand it to the other one.
   if (document.activeElement === document.body) $(by > 0 ? "batch-less" : "batch-more").focus();
+  lesson?.changed();
   changed();
 }
+/** The batch builder, as the picture the guided steps work with. */
+const builder = {
+  get: () => ({ batches: app.state.batches }),
+  set({ batches }) {
+    const was = app.state.batches;
+    app.state.batches = Math.min(most(), batches);
+    drawBatches(was);
+  },
+  point() {},
+  frame: () => $("builder"),
+  coach(selector) {
+    for (const id of ["batch-less", "batch-more"]) $(id).classList.toggle("coach", selector === `#${id}`);
+  },
+};
 $("batch-more").addEventListener("click", () => addBatch(1));
 $("batch-less").addEventListener("click", () => addBatch(-1));
 
@@ -111,15 +126,14 @@ $("ratio-open").addEventListener("click", () => {
   closeRatio();
   const cell = $(`cell-${c}`).parentElement;
   cell.classList.add("look");
-  $("builder").hidden = true;
   lesson = openLesson({
     id: "ratio-walk",
     scenes: walkRatio(table, c, app.t),
+    stage: builder,
     opener: $("ratio-open"),
     onClose: () => {
       lesson = null;
       cell.classList.remove("look");
-      $("builder").hidden = false;
     },
   });
 });
