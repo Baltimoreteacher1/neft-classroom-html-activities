@@ -229,6 +229,22 @@ const journeys = {
     await walk.locator(".walk-do").waitFor();
     assert.equal(await walk.locator("input").count(), 0);
     // Playing keeps the keyboard on Pause.
+    const times = await open("practice", saved(f(2, 3), "×", f(3, 4)), { calm: true });
+    const talk = times.locator("#practice-walk");
+    await times.click("#practice-open");
+    await talk.locator("[data-do=show]").click();
+    await talk.locator("[data-do=onward]").click();
+    await talk.locator("[data-do=show]").click();
+    await talk.locator("input").waitFor();
+    // Changing the picture from the keyboard brings the instruction back and leaves the keyboard where it was.
+    const onColumns = () => times.evaluate(() => Boolean(document.activeElement.closest(".handle.cols")));
+    await times.focus(`${S} .handle.cols`);
+    await times.keyboard.press("ArrowLeft");
+    await talk.locator(".walk-do").waitFor();
+    assert.ok(await onColumns(), "focus stays on the handle");
+    await times.keyboard.press("ArrowRight");
+    await talk.locator("input").waitFor();
+    await times.context().close();
     await walk.locator("[data-do=play]").focus();
     await page.keyboard.press("Enter");
     assert.equal(await page.evaluate(() => document.activeElement.dataset.do), "play");

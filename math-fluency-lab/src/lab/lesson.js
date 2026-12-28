@@ -61,7 +61,8 @@ export function openLesson({ id, scenes, stage, opener, finish = null, onClose =
     }
     return `${done}<div class="row"><button type="button" class="btn main" data-do="onward">${c.onward}</button></div>`;
   };
-  const draw = () => {
+  /** `stay`: the student's hand or keyboard is on the picture, so change the words only. */
+  const draw = (stay = false) => {
     hush();
     const s = scenes[at];
     const lines = scenes
@@ -85,6 +86,7 @@ export function openLesson({ id, scenes, stage, opener, finish = null, onClose =
       <div class="row walk-foot">${at ? `<button type="button" class="btn small" data-do="back">${t.back}</button>` : ""}${s.end ? `<button type="button" class="btn small" data-do="again">${t.startOver}</button>` : `<button type="button" class="btn small" data-do="play">${timer ? t.pause : t.play}</button>`}<button type="button" class="btn small" data-do="listen"${speech ? "" : " hidden"}>${t.listen}</button><button type="button" class="btn small" data-do="close">${t.close}</button></div></div>`;
     stage.point(s.point);
     coach();
+    if (stay) return;
     const focus = timer ? "[data-do=play]" : !pending && s.ask ? "input" : "h2";
     box.querySelector(focus)?.focus({ preventScroll: true });
     // On a small screen the picture stays above the steps, so they start below it.
@@ -217,7 +219,7 @@ export function openLesson({ id, scenes, stage, opener, finish = null, onClose =
         if (task && !task.done(stage.get())) {
           pending = task;
           did = false;
-          draw();
+          draw(true);
         }
         return;
       }
