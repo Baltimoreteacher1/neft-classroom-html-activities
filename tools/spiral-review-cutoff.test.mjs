@@ -86,7 +86,8 @@ for (const [from, to] of [
   ["5", "5"],
   ["2", "5"],
 ]) {
-  const ranged = await asked("7-5", 2, { scope: "range", from, to });
+  // Questions are drawn at random: two rounds of 2-5 held no Unit 5 question about 1 time in 66.
+  const ranged = await asked("7-5", 8, { scope: "range", from, to });
   assert.ok(ranged.length >= 20, `range ${from}-${to}: only ${ranged.length} questions`);
   assert.ok(
     ranged.some((lessons) => lessons.some((id) => id.startsWith("5-"))),

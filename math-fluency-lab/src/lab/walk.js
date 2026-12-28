@@ -1,96 +1,169 @@
 /**
- * Interactive explanations: short questions that build the answer one step at a time.
- * A scene is { title, why, ask, answer, hint(given), fact, work }: the reason, one question, what it shows, and the line of math it adds.
- * Fractions also have { from, point, doIt, read(state) }: how the picture starts, where to look, what to do on it, and an answer read off it.
- * The last scene has `end` in place of a question.
+ * Guided explanations. A scene is one step: something to do on the picture, why it worked, then a question about it.
+ * { title, from, point, intro, task, after, ask, answer, hint(given), fact, work }
+ * `task` is { say(state), done(state), apply(state), target(state), tip }: the instruction fits what is on the screen now,
+ * `apply` does it for the student, and `target` is the control to use. The last scene has `end` (a list of sentences).
  */
-import { conclude, lcm, mixed, RATIOS, rawResult, simplify } from "./lab-math.js";
+import { conclude, explain, lcm, mixed, RATIOS, rawResult, simplify } from "./lab-math.js";
 import { bar, chipGroups, chips, makeFrac } from "./pictures.js";
-import { batches } from "./ratio-art.js";
-import { cutsMatch, fresh, matched } from "./stage-model.js";
+import { cutsMatch, fresh, fullGroups, hasLeft, matched } from "./stage-model.js";
+
+/** Cut both bars until the pieces match, with as few cuts as possible. */
+function cutTask(p, c) {
+  const need = matched(p);
+  const rows = ["a", "b"];
+  const x = (who) => p[who];
+  const other = (who) => p[who === "a" ? "b" : "a"];
+  const off = (s) => rows.filter((who) => s[`k${who}`] !== need[`k${who}`]);
+  const over = (s) => rows.find((who) => s[`k${who}`] > need[`k${who}`]);
+  const larger = (s) => cutsMatch(p, s) && off(s).length > 0;
+  return {
+    tip: c.listTip(p.a.d, p.b.d),
+    done: (s) => cutsMatch(p, s) && !off(s).length,
+    apply: () => need,
+    say(s) {
+      if (larger(s)) return c.cutSmaller;
+      if (over(s)) return c.cutBack(x(over(s)));
+      const [first, second] = off(s);
+      return second ? c.cutBoth(p.a, p.b) : c.cutOne(x(first), other(first));
+    },
+    target(s) {
+      const tooFar = rows.filter((who) => s[`k${who}`] > need[`k${who}`]);
+      const by = tooFar.length ? -1 : 1;
+      return (tooFar.length ? tooFar : off(s)).map((who) => `[data-cut="${who}"][data-by="${by}"]`).join(", ");
+    },
+  };
+}
+
+/** Send both amounts to the answer bar (for −, the second one takes away). */
+function moveTask(p, c, ready) {
+  const cut = cutTask(p, c);
+  const nextOne = (s) => (!s.inA ? "a" : "b");
+  return {
+    done: (s) => cut.done(s) && s.inA && s.inB,
+    apply: () => ({ ...ready, inA: true, inB: true }),
+    say(s) {
+      if (!cut.done(s)) return cut.say(s);
+      if (p.op === "−") return s.inA ? c.takeNext(p.b) : c.takeFirst(p.a);
+      // A zero amount is already in place: it was not something the student did.
+      if ((s.inA && p.a.n) || (s.inB && p.b.n)) return c.moveNext(s.inA ? p.b : p.a);
+      return c.moveFirst(s.inA ? p.b : p.a);
+    },
+    target: (s) => (cut.done(s) ? `.track > [data-do="${nextOne(s)}"]` : cut.target(s)),
+  };
+}
+
+/** Mark every full group, then one more tap to compare what is left. */
+function groupTask(p, c, ready) {
+  const cut = cutTask(p, c);
+  const full = fullGroups(p);
+  const left = hasLeft(p);
+  return {
+    done: (s) => cut.done(s) && s.groups === full && s.over === left,
+    apply: () => ({ ...ready, groups: full, over: left }),
+    say(s) {
+      if (!cut.done(s)) return cut.say(s);
+      if (s.groups === full && left) return full ? c.markPart : c.markNone(p.b, p.a);
+      return s.groups ? c.markMore(s.groups) : c.mark(p.b);
+    },
+    target: (s) => (cut.done(s) ? '[data-do="group"]' : cut.target(s)),
+  };
+}
 
 export function walkFraction(a, op, b, t) {
   const p = { a, op, b };
+  const c = t.coach;
   const { frac, rich } = makeFrac(t);
-  const [endTitle, end] = conclude(a, op, b, t);
+  const [endTitle] = conclude(a, op, b, t);
   const raw = rawResult(a, op, b);
   // The finished line: the counted answer, then how else it can be written.
   const low = raw && simplify(raw);
   const forms = raw && [rich(mixed({ n: raw.n, d: raw.d })), low.n > low.d && low.d > 1 && frac(low.n, low.d), low.d !== raw.d && frac(raw.n, raw.d)].filter(Boolean).reverse();
   const line = (x) => `<span class="ink-${x === a ? "a" : "b"}">${frac(x.n, x.d)}</span>`;
   const whole = raw ? `${line(a)} ${op} ${line(b)} = ${[...new Set(op === "÷" ? forms.slice(-1) : forms)].join(" = ")}` : "";
-  const last = { title: endTitle, end, work: whole };
+  const last = { title: endTitle, end: explain(a, op, b, t), work: whole };
+
   if (op === "×") {
     const total = a.d * b.d;
     const over = a.n * b.n;
-    const none = { cols: 0, rows: 0 };
-    return [
-      { title: t.cutTitle, why: t.whyMul(a, b), from: none, ask: t.askGrid(a.d, b.d), answer: total, hint: () => t.hintTimes(a.d, b.d), fact: t.factGrid(total), work: `${a.d} × ${b.d} = ${total} ${rich(`→ {?/${total}}`)}` },
-      { title: t.overlapTitle, from: none, point: "area", doIt: t.doShade, ask: t.askOverlap(a.n, b.n), answer: over, hint: () => t.hintTimes(a.n, b.n), fact: t.factOverlap(over), work: `${frac(`${a.n} × ${b.n}`, `${a.d} × ${b.d}`)} = ${frac(over, total)}` },
-      { ...last, from: { cols: a.n, rows: b.n } },
-    ];
+    const rows = {
+      title: c.rowsTitle(b), intro: c.ofIntro(a, b), from: { cols: 0, rows: 0 }, point: "area", after: c.rowsDone(b),
+      task: {
+        done: (s) => s.rows === b.n,
+        apply: () => ({ cols: 0, rows: b.n }),
+        say: (s) => (s.rows ? c.rowsNow(s.rows, b.n) : c.rowsDo(b.n)),
+        target: () => '[data-slide="rows"]',
+      },
+    };
+    const cols = {
+      title: c.colsTitle(a), from: { cols: 0, rows: b.n }, point: "area", after: c.colsDone(a, b),
+      ask: c.askDark, answer: over, hint: () => c.hintDark(a.n, b.n), fact: c.factDark(over), work: `${a.n} × ${b.n} = ${over}`,
+      task: {
+        done: (s) => s.cols === a.n && s.rows === b.n,
+        apply: () => ({ cols: a.n, rows: b.n }),
+        say: (s) => (s.rows !== b.n ? c.rowsNow(s.rows, b.n) : s.cols ? c.colsNow(s.cols, a.n) : c.colsDo(a.n)),
+        target: (s) => `[data-slide="${s.rows !== b.n ? "rows" : "cols"}"]`,
+      },
+    };
+    const one = { title: c.wholeTitle, intro: c.wholeIntro, from: { cols: a.n, rows: b.n }, ask: c.askTotal, answer: total, hint: () => c.hintTotal(a.d, b.d), fact: c.factTotal(over, total), work: `${a.d} × ${b.d} = ${total} → ${frac(over, total)}` };
+    return [rows, cols, one, { ...last, from: { cols: a.n, rows: b.n } }];
   }
+
+  if (!raw) return [{ ...last, from: fresh(p) }];
   const d = lcm(a.d, b.d);
-  const cut = matched(p);
-  const whole1 = fresh(p);
-  const ready = { ...whole1, ...cut };
-  const [an, bn] = [a.n * cut.ka, b.n * cut.kb];
-  // A fraction that already has the right pieces needs no question.
-  const rename = (x, who, n) => {
+  const ready = { ...fresh(p), ...matched(p) };
+  const [an, bn] = [a.n * ready.ka, b.n * ready.kb];
+  const scenes = [];
+  // Only a fraction whose pieces change gets renamed.
+  const renames = [[a, "a", an], [b, "b", bn]].filter(([x]) => x.d !== d);
+  renames.forEach(([x, who, n], i) => {
     const k = d / x.d;
-    if (k === 1) return [];
-    return [{
-      title: t.renameTitle, from: ready, point: who, ask: t.askRename(x, d), answer: n, hint: () => t.hintRename(x, k), fact: t.factRename(x, n, d),
+    scenes.push({
+      title: i ? c.nextName : c.cutTitle, point: who,
+      ...(i ? { from: ready } : { from: fresh(p), intro: c.cutIntro(a, b), task: cutTask(p, c), after: c.cutDone(d) }),
+      ask: c.askRename(x, d), answer: n, hint: () => c.hintRename(x, k), fact: c.factRename(x, n, d),
       work: `<span class="ink-${who}">${frac(x.n, x.d)} = ${frac(`${x.n} × ${k}`, `${x.d} × ${k}`)} = ${frac(n, d)}</span>`,
-    }];
-  };
-  const scenes =
-    a.d === b.d
-      ? [{ title: t.sizeTitle, why: t.whySizeOk, from: whole1, ask: t.askWhole, answer: d, hint: () => t.hintWhole, fact: t.factWhole(d) }]
-      : [
-          {
-            title: t.sameTitle, why: t.whySize(a.d, b.d), from: whole1, point: "cut", doIt: t.doCut, ask: t.askLcm(a.d, b.d), answer: d, fact: t.factLcm(d),
-            hint: (v) => (v > d && v % d === 0 ? t.hintLcmBig(v) : t.hintLcm(a.d, b.d)),
-            // Matching the two bars on the picture answers the question too.
-            read: (s) => (cutsMatch(p, s) ? a.d * s.ka : null),
-          },
-          ...rename(a, "a", an),
-          ...rename(b, "b", bn),
-        ];
-  const count = { title: { "+": t.addTitle, "−": t.subTitle, "÷": t.divTitle }[op], why: a.d === b.d ? "" : t.whyCount, from: ready, point: op === "÷" ? "groups" : "out" };
-  const sum = (n) => `${an} ${op} ${bn} = ${n}`;
+    });
+  });
   const done = { ...ready, inA: true, inB: true };
-  if (op === "+") return [...scenes, { ...count, doIt: a.n && b.n ? t.doMove : "", ask: t.askAdd(an, bn), answer: raw.n, hint: () => t.hintAdd, fact: sum(raw.n), work: `${frac(an, d)} + ${frac(bn, d)} = ${frac(raw.n, d)}` }, { ...last, from: done }];
+  if (op === "+") {
+    scenes.push({ title: c.joinTitle, intro: renames.length ? "" : c.same(d), from: ready, point: "out", task: moveTask(p, c, ready), after: c.joined(d), ask: c.askAdd(d), answer: raw.n, hint: () => c.hintAdd(an, bn), fact: `${an} + ${bn} = ${raw.n}`, work: `${frac(an, d)} + ${frac(bn, d)} = ${frac(raw.n, d)}` });
+    return [...scenes, { ...last, from: done }];
+  }
   if (op === "−") {
     const short = raw.n < 0;
-    return [
-      ...scenes,
+    const take = { title: c.takeTitle, intro: renames.length ? "" : c.same(d), from: ready, point: "out", task: moveTask(p, c, ready) };
+    scenes.push(
       short
-        ? { ...count, ask: t.askShort(an, bn), answer: -raw.n, hint: () => t.hintShort(an, bn), fact: t.factShort(-raw.n) }
-        : { ...count, doIt: a.n && b.n ? t.doTake : "", ask: t.askSub(an, bn), answer: raw.n, hint: () => t.hintSub(bn), fact: sum(raw.n), work: `${frac(an, d)} − ${frac(bn, d)} = ${frac(raw.n, d)}` },
-      { ...last, from: done },
-    ];
+        ? { ...take, after: c.short, ask: c.askShort(d), answer: -raw.n, hint: () => c.hintShort(an, bn), fact: c.factShort(-raw.n) }
+        : { ...take, after: c.taken(bn, d), ask: c.askSub(d), answer: raw.n, hint: () => c.hintSub(an, bn), fact: `${an} − ${bn} = ${raw.n}`, work: `${frac(an, d)} − ${frac(bn, d)} = ${frac(raw.n, d)}` },
+    );
+    return [...scenes, { ...last, from: done }];
   }
-  if (!raw) return [...scenes, { ...last, from: ready }];
-  const full = Math.floor(an / bn);
+  const full = fullGroups(p);
   const extra = an % bn;
-  scenes.push({ ...count, why: t.whyDiv(a, b), doIt: an ? t.doGroup : "", ask: t.askGroups(bn, an), answer: full, hint: () => t.hintGroups(bn, an), fact: t.factGroups(full) });
-  const out = { ...ready, groups: full, over: extra > 0 };
-  if (extra) scenes.push({ title: t.leftTitle, why: t.whyLeft, from: out, point: "groups", ask: t.askLeft(extra), answer: bn, hint: () => t.hintLeft(b, d), fact: t.factLeft(extra, bn) });
-  return [...scenes, { ...last, from: out }];
+  const marked = { ...ready, groups: full, over: extra > 0 };
+  scenes.push({ title: c.groupTitle(b), intro: c.groupIntro(a, b), from: ready, point: "groups", task: groupTask(p, c, ready), after: full ? c.marked : c.noneFull, ask: c.askGroups(b), answer: full, hint: () => c.hintGroups, fact: c.factGroups(full) });
+  if (extra) scenes.push({ title: c.leftTitle, intro: c.leftIntro(extra), from: marked, point: "groups", ask: c.askLeft, answer: bn, hint: () => c.hintLeft(b, d), fact: c.factLeft(extra, bn) });
+  return [...scenes, { ...last, from: marked }];
 }
 
-/** How to find the blank in column c of a ratio table. */
-export function walkRatio({ story, times, blank }, c, t) {
-  const [known, missing] = [1 - blank[c], blank[c]];
+export function walkRatio({ story, times, blank }, col, t) {
+  const c = t.coach;
+  const [known, missing] = [1 - blank[col], blank[col]];
   const [x, y] = [RATIOS[story][known], RATIOS[story][missing]];
   const name = (r) => t.stories[story][r + 1].replace(/ \(.*/, "");
-  const k = times[c];
-  const picture = batches(story, RATIOS[story], k);
+  const k = times[col];
+  const build = {
+    done: (s) => s.batches === k,
+    apply: () => ({ batches: k }),
+    say: (s) => (s.batches > k ? c.batchBack(name(known), x * k) : c.batchDo(name(known), x * s.batches, x * k)),
+    target: (s) => (s.batches > k ? "#batch-less" : "#batch-more"),
+  };
   return [
-    { title: t.ratioWalkTitle, why: t.whyGroups(...RATIOS[story]), picture, ask: t.askTimes(name(known), x, x * k), answer: k, hint: () => t.hintFactor(x, x * k), fact: t.factTimes(k) },
-    { title: t.ratioApplyTitle, why: t.whyRatio, picture, ask: t.askApply(name(missing), y, k), answer: y * k, hint: () => t.hintApply(y, k), fact: `${y} × ${k} = ${y * k}` },
-    { title: t.ratioEndTitle, picture, end: t.ratioEnd(y * k) },
+    { title: c.batchTitle, intro: t.whyGroups(...RATIOS[story]), from: { batches: 1 }, task: build, after: c.batchDone(name(known), x * k), ask: c.askBatches, answer: k, hint: () => t.hintFactor(x, x * k), fact: t.factTimes(k) },
+    { title: t.ratioApplyTitle, intro: t.whyRatio, from: { batches: k }, ask: t.askApply(name(missing), y, k), answer: y * k, hint: () => t.hintApply(y, k), fact: `${y} × ${k} = ${y * k}` },
+    { title: t.ratioEndTitle, from: { batches: k }, end: [t.ratioEnd(y * k)] },
   ];
 }
 

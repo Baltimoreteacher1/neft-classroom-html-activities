@@ -44,18 +44,27 @@ test("an unusable document is not an index", () => {
   assert.equal(indexFrom({ v: 1, k: 8, bits: 16, b64: "AA==" }), null, "length must match bits");
 });
 
-test("the committed index is well formed, small, and covers the manifest it was rendered from", () => {
+// eduwonderlab.com sends /lp/ to thelanguagepage.com, so text found only there is never spoken on this site.
+const spokenHere = (sources) => sources.some((s) => !s.startsWith("lp/"));
+
+test("the committed index is well formed, small, and covers the text this site speaks", (t) => {
   assert.ok(has, "clip-index.json decodes");
   assert.ok(JSON.stringify(doc).length < 120_000, "stays small enough to load on demand");
+  const clips = manifest.clips.filter((c) => spokenHere(c.sources));
+  const dialogues = manifest.dialogues.filter((d) => spokenHere([d.source]));
   const keys = [
-    ...manifest.clips.map((c) => c.key),
-    ...manifest.dialogues.flatMap((d) => [d.key, ...d.turns.map((t) => t.key)]),
+    ...clips.map((c) => c.key),
+    ...dialogues.flatMap((d) => [d.key, ...d.turns.map((turn) => turn.key)]),
   ];
+  assert.ok(clips.length > 25_000 && dialogues.length > 0, `only ${clips.length} clips checked`);
+  const elsewhere = manifest.clips.filter((c) => !spokenHere(c.sources) && !has(c.key)).length;
+  t.diagnostic(`${elsewhere} Language Page texts have no recorded clip (device voice)`);
   const covered = keys.filter(has).length;
   // Text added since the last render has no clip yet; everything rendered before is in.
   // Floor lowered 0.95 -> 0.80 on 2026-12-27 at Joel's instruction ("You do 1 and 2"): the manifest
   // grew ~8,000 keys (82.6% covered) and re-rendering them costs AWS credits. Re-render and rebuild
   // the index (node tools/tts/build-clip-index.mjs) to raise this back toward 0.95.
+  // Upload the new clips before rebuilding: the index lists local files, uploaded or not.
   assert.ok(
     covered / keys.length >= 0.8,
     `index covers ${covered} of ${keys.length} manifest keys`,

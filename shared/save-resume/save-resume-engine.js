@@ -861,6 +861,7 @@
         if (data.activityId && data.activityId !== self.cfg.activityId)
           throw new Error("That backup belongs to a different project.");
         if (!self.record) self.startNew(data.studentName || "", data.section || "");
+        self._restoring = null;
         self.record.state = data.state;
         self.record.progressPercent = Number(data.progressPercent) || 0;
         self.record.updatedAt = now();
@@ -1113,6 +1114,7 @@
       var code = makeCode(this.cfg);
       // Remember name + class on this device so future activities auto-fill.
       var id = setIdentity(name, section);
+      this._restoring = null;
       this.record = {
         schema: 1,
         saveCode: code,
@@ -1167,6 +1169,7 @@
             return false;
           }
           self.record = rec;
+          self._restoring = rec;
           self._rememberLast(code);
           // Mirror a remote-only record back to local for offline safety.
           safe(function () {
@@ -1174,6 +1177,9 @@
           }, "mirror-local");
           // Restore after the page's own scripts have settled.
           setTimeout(function () {
+            // A new session, another code or an import replaced this load.
+            if (self._restoring !== rec) return;
+            self._restoring = null;
             self._restoreState(rec.state || {});
             if (!silent) showToast(self, "Restored your work for code " + code + ".");
             setStatus(self, "saved");
@@ -1234,6 +1240,16 @@
     // registerRestorer, which round-trips properly. Don't re-add a capture
     // without a matching restore.
     _captureState: function () {
+      // A record that is loaded but not drawn yet: the page still shows earlier
+      // work (maybe another student's), and an autosave here would replace the
+      // record with it. Keep what was loaded until it is on the screen.
+      if (this._restoring) {
+        var held = this._restoring.state || {};
+        // Older records keep progress only at the top level; carry it along.
+        if (held.progressPercent == null)
+          held.progressPercent = this._restoring.progressPercent || 0;
+        return held;
+      }
       var state = {
         fields: captureFields(),
         navigation: captureNavigation(),
@@ -1413,6 +1429,7 @@
         "reset",
       );
       this.record = null;
+      this._restoring = null;
       setStatus(this, "idle");
     },
 
@@ -1746,7 +1763,13 @@
       });
     });
     $("#nsr-switch").addEventListener("click", function () {
+      // Writes the last moment's work before letting go of the record. The save
+      // reports back later, so clear its status again for whoever comes next.
+      self.save("switch").then(function () {
+        if (!self.record) setStatus(self, "idle");
+      });
       self.reset();
+      dispatch(document, "nsr:session-reset");
       showIntro(self);
     });
     // Shared-device path: forget the remembered name/class so the next student
@@ -1765,6 +1788,8 @@
       if (!ok) return;
       clearIdentity();
       self.reset();
+      // Pages that hold work in memory start fresh for whoever comes next.
+      dispatch(document, "nsr:session-reset");
       $("#nsr-name").value = "";
       $("#nsr-section").value = "";
       showIntro(self);

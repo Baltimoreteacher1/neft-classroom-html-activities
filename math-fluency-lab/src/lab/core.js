@@ -11,9 +11,8 @@ export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 export const freshSet = (kind, level) => ({ kind, level, queue: makeSet(kind, level), log: [], missed: [], misses: 0, done: false, work: null });
 
 /** `app.state` is what gets saved. `app.t` and the fraction helpers follow the language. */
-export const app = {
-  state: {
-    lang: "en",
+const freshState = (lang) => ({
+    lang,
     wall: { n: 1, d: 2 },
     a: { n: 3, d: 4 },
     b: { n: 1, d: 6 },
@@ -26,8 +25,13 @@ export const app = {
     cells: ["", "", "", ""],
     right: [true, false, false, false],
     batches: 1,
-  },
-};
+    stars: {}, // best first-try count for a full set, by kind and level
+});
+export const app = { state: freshState("en") };
+/** For the next student on a shared device. Only the language stays. */
+export function startOver() {
+  app.state = freshState(app.state.lang);
+}
 export function useLanguage(lang) {
   app.state.lang = lang;
   app.t = TEXT[lang];
@@ -63,6 +67,19 @@ export function hush() {
   speaking.textContent = speaking.dataset.idle;
   speaking = null;
   speech.cancel();
+}
+/** The words a student can see in these places, with fractions said as fractions. */
+export function readable(selectors) {
+  return [...document.querySelectorAll(selectors)]
+    .filter((el) => !el.closest("[hidden]"))
+    .map((el) => {
+      const copy = el.cloneNode(true);
+      for (const x of copy.querySelectorAll("[aria-hidden], [hidden]")) x.remove();
+      for (const x of copy.querySelectorAll(".frac")) x.replaceWith(` ${x.getAttribute("aria-label")} `);
+      return copy.textContent.replace(/\s+/g, " ").trim();
+    })
+    .filter(Boolean)
+    .join(". ");
 }
 export function speak(button, text, lang) {
   const again = speaking === button;

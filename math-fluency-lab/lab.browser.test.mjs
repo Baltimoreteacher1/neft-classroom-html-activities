@@ -132,33 +132,138 @@ const journeys = {
     await a11y(page, "multiply");
   },
   async "every step of help, for every operation"() {
-    for (const [a, op, b, steps] of [[f(3, 4), "+", f(5, 6), 5], [f(3, 4), "−", f(1, 6), 5], [f(2, 3), "×", f(3, 4), 3], [f(3, 4), "÷", f(1, 3), 6]]) {
+    const tap = async (page, selector, times = 1) => {
+      for (let i = 0; i < times; i += 1) await page.click(`${S} ${selector}`);
+    };
+    const press = async (page, handle, key, times) => {
+      await page.focus(`${S} ${handle}`);
+      for (let i = 0; i < times; i += 1) await page.keyboard.press(key);
+    };
+    const cutA = (n) => (page) => tap(page, '[data-cut=a][data-by="1"]', n);
+    const cutB = (n) => (page) => tap(page, '[data-cut=b][data-by="1"]', n);
+    const move = async (page) => {
+      await tap(page, ".track > [data-do=a]");
+      await tap(page, ".track > [data-do=b]");
+    };
+    const rows = (page) => press(page, ".handle.rows", "ArrowDown", 3);
+    const cols = (page) => press(page, ".handle.cols", "ArrowRight", 2);
+    const group = (page) => tap(page, "[data-do=group]", 3);
+    // Each step: what the student does on the picture (or null), then the number it asks for (or null).
+    const cases = [
+      [f(3, 4), "+", f(5, 6), [[cutA(2), null], [cutB(1), 10], [move, 19]]],
+      [f(3, 4), "−", f(1, 6), [[cutA(2), null], [cutB(1), 2], [move, 7]]],
+      [f(2, 3), "×", f(3, 4), [[rows, null], [cols, 6], [null, 12]]],
+      [f(3, 4), "÷", f(1, 3), [[cutA(2), null], [cutB(3), 4], [group, 2], [null, 4]]],
+    ];
+    // The first cutting step also renames the first fraction.
+    cases[0][3][0] = [(page) => cutA(2)(page).then(() => cutB(1)(page)), 9];
+    cases[0][3][1] = [null, 10];
+    cases[1][3][0] = [(page) => cutA(2)(page).then(() => cutB(1)(page)), 9];
+    cases[1][3][1] = [null, 2];
+    cases[3][3][0] = [(page) => cutA(2)(page).then(() => cutB(3)(page)), 9];
+    cases[3][3][1] = [null, 4];
+    for (const [a, op, b, steps] of cases) {
       const page = await open("practice", saved(a, op, b), { calm: true });
       await page.click("#practice-open");
       const walk = page.locator("#practice-walk");
-      assert.equal(await walk.locator(".rail li").count(), steps, op);
-      const input = await walk.locator(".row input").boundingBox();
+      const current = () => walk.locator(".rail [aria-current]").getAttribute("data-step");
+      assert.equal(await walk.locator(".rail li").count(), steps.length + 1, op);
       const tray = await page.locator(`${S} .board`).boundingBox();
-      assert.ok(input.y > 64 && input.y + input.height < 768 && tray.y > 0 && tray.y + tray.height < 768, `${op}: question and picture are both on screen`);
-      await walk.locator("input").fill("999");
-      await page.keyboard.press("Enter");
-      assert.match(await walk.locator(".walk-hint").innerText(), /Not yet\. .{8,}/);
-      if (op === "+") {
-        // Matching the bars answers the first question.
-        await cut(page, "a", 2);
-        await cut(page, "b", 1);
-        await walk.locator('.rail [data-step="1"][aria-current]').waitFor();
-        await a11y(page, "help");
+      const first = await walk.locator(".walk-do").boundingBox();
+      assert.ok(first.y > 64 && first.y + first.height < 768 && tray.y > 0 && tray.y + tray.height < 768, `${op}: instruction and picture are both on screen`);
+      for (const [i, [act, answer]] of steps.entries()) {
+        await walk.locator(`.rail [data-step="${i}"][aria-current]`).waitFor();
+        if (act) {
+          assert.equal(await walk.locator("input").count(), 0, `${op} step ${i + 1}: the picture comes before the question`);
+          assert.ok((await page.locator(`${S} .coach`).count()) > 0, `${op} step ${i + 1}: the control to use is ringed`);
+          await act(page);
+          await walk.locator(".walk-did").waitFor();
+          assert.equal(await page.locator(`${S} .coach`).count(), 0);
+          if (op === "+" && i === 0) await a11y(page, "help");
+        }
+        if (answer === null) await walk.locator("[data-do=onward]").click();
+        else {
+          await walk.locator("input").fill("999");
+          await page.keyboard.press("Enter");
+          assert.match(await walk.locator(".walk-hint").innerText(), /Not yet\. .{8,}/);
+          await walk.locator("input").fill(String(answer));
+          await page.keyboard.press("Enter");
+        }
       }
-      while (await walk.locator("[data-do=show]").count()) await walk.locator("[data-do=show]").click();
-      assert.equal(await walk.locator('.rail [aria-current]').getAttribute("data-step"), String(steps - 1));
-      assert.ok((await walk.locator(".work li").count()) >= (op === "×" ? 3 : 2));
+      assert.equal(await current(), String(steps.length), op);
+      assert.ok((await walk.locator(".walk-end li").count()) >= 3, `${op}: the whole method is listed`);
+      assert.ok((await walk.locator(".work li").count()) >= 2);
       await walk.locator("[data-do=back]").click();
-      assert.equal(await walk.locator('.rail [aria-current]').getAttribute("data-step"), String(steps - 2));
+      assert.equal(await current(), String(steps.length - 1));
+      // "Show me" and "Tell me" get through the same steps with no other help.
+      await walk.locator('.rail [data-step="0"]').click();
+      const skip = walk.locator("[data-do=show], [data-do=onward]");
+      for (let i = 0; i < 20 && (await skip.count()); i += 1) await skip.first().click();
+      assert.equal(await current(), String(steps.length), `${op}: shown to the end`);
+      await walk.locator("[data-do=finish]").click();
+      assert.equal(await page.evaluate(() => document.activeElement.id), "ans-n");
+      await page.click("#practice-open");
       await walk.locator("[data-do=close]").click();
       assert.equal(await page.evaluate(() => document.activeElement.id), "practice-open");
       await page.context().close();
     }
+  },
+  async "the steps never disagree with the picture"() {
+    const page = await open("practice", saved(f(1, 4), "+", f(2, 4)), { calm: true });
+    const walk = page.locator("#practice-walk");
+    const plus = (who) => page.click(`${S} [data-cut=${who}][data-by="1"]`);
+    await page.click("#practice-open");
+    // Extra cuts match too, but the step names fourths: it asks for them back.
+    await plus("a");
+    await plus("b");
+    await page.click(`${S} .track > [data-do=a]`);
+    await page.click(`${S} .track > [data-do=b]`);
+    await page.waitForTimeout(700);
+    assert.equal(await walk.locator("input").count(), 0);
+    assert.match(await walk.locator(".walk-do").innerText(), /−/);
+    await page.click(`${S} [data-cut=a][data-by="-1"]`);
+    await page.click(`${S} [data-cut=b][data-by="-1"]`);
+    await walk.locator("input").fill("3");
+    // Undoing the work while a question is open brings the instruction back.
+    await page.click(`${S} [data-do=reset]`);
+    await walk.locator(".walk-do").waitFor();
+    assert.equal(await walk.locator("input").count(), 0);
+    // Playing keeps the keyboard on Pause.
+    const times = await open("practice", saved(f(2, 3), "×", f(3, 4)), { calm: true });
+    const talk = times.locator("#practice-walk");
+    await times.click("#practice-open");
+    await talk.locator("[data-do=show]").click();
+    await talk.locator("[data-do=onward]").click();
+    await talk.locator("[data-do=show]").click();
+    await talk.locator("input").waitFor();
+    // Changing the picture from the keyboard brings the instruction back and leaves the keyboard where it was.
+    const onColumns = () => times.evaluate(() => Boolean(document.activeElement.closest(".handle.cols")));
+    await times.focus(`${S} .handle.cols`);
+    await times.keyboard.press("ArrowLeft");
+    await talk.locator(".walk-do").waitFor();
+    assert.ok(await onColumns(), "focus stays on the handle");
+    await times.keyboard.press("ArrowRight");
+    await talk.locator("input").waitFor();
+    await times.context().close();
+    await walk.locator("[data-do=play]").focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.do), "play");
+    await page.context().close();
+  },
+  async "ratio steps on a phone keep the builder in sight"() {
+    const page = await open("ratios", null, { width: 390, height: 844, calm: true });
+    await page.click("#ratio-open");
+    const more = await page.locator("#batch-more").boundingBox();
+    const todo = await page.locator("#ratio-walk .walk-do").boundingBox();
+    assert.ok(more.y >= 0 && todo.y + todo.height < 844, `button ${more.y}, instruction ends ${todo.y + todo.height}`);
+    for (let i = 0; i < 12 && (await page.locator("#batch-more.coach").count()); i += 1) {
+      await page.click("#batch-more");
+      await page.waitForTimeout(700);
+    }
+    await page.locator("#ratio-walk input").waitFor();
+    await page.click("#batch-more");
+    await page.locator("#ratio-walk .walk-do").waitFor();
+    assert.equal(await page.locator("#batch-less.coach").count(), 1);
   },
   async "pen, eraser, undo, full screen"() {
     const page = await open("practice", saved(f(1, 2), "+", f(1, 3)));
@@ -288,7 +393,7 @@ const journeys = {
     await page.click("#practice-walk [data-do=play]");
     await page.click("#ans-n");
     await page.keyboard.type("1");
-    await page.waitForTimeout(5600);
+    await page.waitForTimeout(7000);
     await page.keyboard.type("9");
     assert.equal(await page.inputValue("#ans-n"), "19");
     const step = () => page.locator("#practice-walk .rail [aria-current]").getAttribute("data-step");
@@ -296,7 +401,7 @@ const journeys = {
     await page.click("#practice-walk [data-do=play]");
     assert.equal(await step(), String(Number(at) + 1));
     await page.click('.top nav a[href="#words"]');
-    await page.waitForTimeout(5600);
+    await page.waitForTimeout(7000);
     assert.equal(await step(), String(Number(at) + 1), "stops on another tab");
   },
   async "work saved by the old page still opens"() {
@@ -351,8 +456,88 @@ const journeys = {
     assert.equal(await page.locator(".graph .ghost").count(), 1);
     await a11y(page, "ratios");
     await page.click("#ratio-open");
-    await page.waitForSelector("#ratio-walk .walk-picture .group");
+    const ratio = page.locator("#ratio-walk");
+    // The batch builder is the first step's picture: build until it says so, then count.
+    assert.equal(await page.locator("#batches .group").count(), 1);
     await a11y(page, "ratio help");
+    for (let i = 0; i < 12 && (await page.locator("#batch-more.coach").count()); i += 1) {
+      await page.click("#batch-more");
+      await page.waitForTimeout(700);
+    }
+    await ratio.locator(".walk-did").waitFor();
+    await ratio.locator("input").fill(String(await page.locator("#batches .group").count()));
+    await page.keyboard.press("Enter");
+    await ratio.locator('.rail [data-step="1"][aria-current]').waitFor();
+  },
+  async "a clean set earns a star and offers the next level"() {
+    const queue = Array.from({ length: 8 }, () => ({ a: f(1, 4), op: "+", b: f(1, 4) }));
+    const practice = { kind: "+", level: 1, queue, log: [1, 1, 1, 1, 1, 1, 1], missed: [], misses: 0, done: false };
+    const page = await open("practice", saved(f(1, 4), "+", f(1, 4), { practice }));
+    await answer(page, 1, 2);
+    await page.click("#next");
+    assert.equal(await page.locator("#results-star").isVisible(), true);
+    assert.equal(await page.locator("[name=level][value='1']").getAttribute("aria-label"), "Easy, star earned");
+    await a11y(page, "star results");
+    await page.click("#level-up");
+    assert.equal(await page.locator("[name=level][value='2']").isChecked(), true);
+    await page.waitForTimeout(600);
+    await page.reload();
+    await page.waitForSelector("#practice-stage .board", { state: "attached" });
+    assert.equal(await page.locator("label[data-star]").count(), 1, "the star is still there after a reload");
+    assert.match(await page.locator("footer a").innerText(), /More math practice/);
+  },
+  async "a star is kept without Finish and leaves with the student"() {
+    const queue = Array.from({ length: 8 }, () => ({ a: f(1, 4), op: "+", b: f(1, 4) }));
+    const practice = { kind: "+", level: 1, queue, log: [1, 1, 1, 1, 1, 1, 1], missed: [], misses: 0, done: false };
+    // Both ways of leaving a session in the Save / Resume panel.
+    for (const button of ["#nsr-switch-student", "#nsr-switch"]) {
+      const page = await open("practice", saved(f(1, 4), "+", f(1, 4), { practice }));
+      page.on("dialog", (d) => d.accept());
+      await page.click("#nsr-launcher");
+      await page.fill("#nsr-name", "Test A");
+      await page.locator("#nsr-start").evaluate((el) => el.click());
+      await answer(page, 1, 2);
+      assert.equal(await page.locator("label[data-star]").count(), 1, "earned on the eighth answer");
+      await page.locator(button).evaluate((el) => el.click());
+      assert.equal(await page.locator("label[data-star]").count(), 0, button);
+      assert.equal(await page.locator("#ans-n").inputValue(), "", button);
+      await page.reload();
+      await page.waitForSelector("#practice-stage .board", { state: "attached" });
+      assert.equal(await page.locator("label[data-star]").count(), 0, `${button}: still gone after a reload`);
+    }
+  },
+  async "missed problems come back with a picture, and each place can be read aloud"() {
+    const queue = Array.from({ length: 8 }, () => ({ a: f(1, 4), op: "+", b: f(1, 2) }));
+    const practice = { kind: "+", level: 1, queue, log: [1, 1, 1, 1, 1, 1, 1], missed: [queue[0]], misses: 0, done: false };
+    for (const [lang, over, why] of [["en", " over ", "See why"], ["es", " sobre ", "Ver por qué"]]) {
+      const page = await open("practice", saved(f(1, 4), "+", f(1, 2), { lang, practice }));
+      await page.evaluate(() => {
+        window.said = [];
+        speechSynthesis.speak = (u) => window.said.push(u.text);
+      });
+      await page.click("[data-read*='#question']");
+      assert.ok((await page.evaluate(() => window.said.at(-1))).includes(`1${over}4`), "the problem is read as fractions");
+      await answer(page, 3, 4);
+      await page.click("#next");
+      assert.equal(await page.locator("#results-list summary .more-why").innerText(), why);
+      assert.ok(await page.locator("#results-list details[open] .model .bar").count(), "the finished picture is there");
+      await a11y(page, `${lang} review`);
+      await page.click("[data-read*='#results-title']");
+      assert.ok((await page.evaluate(() => window.said.at(-1))).includes(`3${over}4`), "the reason is read too");
+      for (const [hash, read] of [["ratios", "#story"], ["explore", "#goal-text"]]) {
+        await page.goto(`${base}#${hash}`);
+        await page.click(`[data-read*='${read}']`);
+        assert.ok((await page.evaluate(() => window.said.at(-1))).length > 30, `${hash} is read`);
+      }
+    }
+  },
+  async "floating buttons never cover the work on a laptop"() {
+    const page = await open("explore", null, { width: 1366, height: 768 });
+    await page.waitForSelector("#nsr-launcher");
+    const covered = await page.evaluate(
+      () => document.querySelector("#nsr-root").getBoundingClientRect().top < document.querySelector("main").getBoundingClientRect().bottom - 1,
+    );
+    assert.equal(covered, false);
   },
   async "Spanish on a phone"() {
     const page = await open("practice", saved(f(3, 4), "÷", f(1, 3), { lang: "es" }), { width: 390, height: 844, calm: true });
@@ -362,6 +547,16 @@ const journeys = {
     assert.ok((await status(page)).length > 10, "the picture's message is still there for a screen reader");
     const [stage, title] = [await page.locator(`${S} .track`).first().boundingBox(), await page.locator("#practice-walk h2").boundingBox()];
     assert.ok(stage.y >= 0 && title.y > stage.y + stage.height && title.y < 600, "picture and step are both in sight");
+    const todo = await page.locator("#practice-walk .walk-do").boundingBox();
+    assert.ok(todo.y + todo.height < 844, `the instruction is on the screen: ${todo.y} + ${todo.height}`);
+    // Dividing: the group step, with its two buttons under the bars.
+    await page.click("#practice-walk [data-do=show]");
+    await page.locator("#practice-walk input").fill("9");
+    await page.keyboard.press("Enter");
+    await page.locator("#practice-walk input").fill("4");
+    await page.keyboard.press("Enter");
+    const group = await page.locator("#practice-walk .walk-do").boundingBox();
+    assert.ok(group.y + group.height <= 845, `the group instruction is on the screen: ${group.y} + ${group.height}`);
     for (const tab of ["ratios", "explore", "equal", "words"]) {
       await page.goto(`${base}#${tab}`);
       await a11y(page, `phone ${tab}`);
