@@ -145,6 +145,23 @@ export function changedRows(project, state) {
   return [...inputs, ...results];
 }
 
+/**
+ * Whole "what changed" sentences, one per result that moved. Every word and number comes from the student's two
+ * designs, so one tap cannot write something false or jumbled. The reason stays theirs to write.
+ */
+export function changeSentences(project, state) {
+  const rows = changedRows(project, state);
+  const inputs = rows.filter((row) => row.input);
+  const one = inputs.length === 1 ? inputs[0] : null;
+  return rows
+    .filter((row) => !row.input)
+    .map((row) =>
+      state.lang === "es"
+        ? `Cuando cambié ${one ? `un número de ${one.first} a ${one.now}` : "mi diseño"}, mi resultado de ${row.name} pasó de ${row.first} a ${row.now}.`
+        : `When I changed ${one ? `the ${one.name} from ${one.first} to ${one.now}` : "my design"}, my result for ${row.name} went from ${row.first} to ${row.now}.`,
+    );
+}
+
 /** Drop the part of a number the sentence already says: "$" before the blank, or the unit after it. */
 function fitPiece(piece, left, right) {
   const text = left.endsWith("$") ? piece.replace(/^\$/, "") : piece;
