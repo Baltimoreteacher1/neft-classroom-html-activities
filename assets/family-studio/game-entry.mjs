@@ -15,14 +15,20 @@ function label(b) {
 }
 
 function open(note) {
+  // The first tap downloads the game: say something is happening.
+  const play = document.querySelector("[data-fg-open]");
+  play?.setAttribute("aria-busy", "true");
+  note.innerHTML = bi("Opening the game…", "Abriendo el juego…");
   return load()
     .then((m) => m.openGame())
     .then(
       () => {
         note.textContent = "";
+        play?.removeAttribute("aria-busy");
       },
       (error) => {
         console.warn(error);
+        play?.removeAttribute("aria-busy");
         note.innerHTML = bi("The game did not load. Reload the page to try again. The lesson below still works.", "El juego no se cargó. Vuelvan a cargar la página para intentarlo otra vez. La lección de abajo sí funciona.");
       },
     );

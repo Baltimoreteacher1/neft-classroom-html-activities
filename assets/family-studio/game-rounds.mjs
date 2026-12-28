@@ -2,6 +2,7 @@
  * Tonight's Game: the rounds. Each takes (ctx, round) and calls ctx.next() when it is over.
  * Two people play with one screen; alone, Cubo is the other player. Nothing is timed or scored.
  */
+import { popBits, sfx } from "./game-fx.mjs";
 import { BECAUSE, DISAGREE, answers, because, bi, bubble, button, claimQuestion, cubo, el, has, line, listen, onTap, pair, picture, plain, question, row, screenShown, secret, stamp, starter, status, t } from "./game-kit.mjs";
 
 const NEXT = ["Next", "Siguiente"];
@@ -102,6 +103,7 @@ function face(ctx, { items, bluffs }) {
       if (!found) {
         if (k !== item.correct) {
           b.disabled = true;
+          sfx("nope");
           return say.say(`${bi("Not that one.", "Esa no es.")} ${has(item.feedback[k]) ? pair(item.feedback[k]) : bi("Try another answer.", "Prueba otra respuesta.")}`);
         }
         found = true;
@@ -178,6 +180,8 @@ function pop(ctx, { items }) {
         if (k === item.correct) return over(false);
         b.disabled = true;
         b.classList.add("is-popped");
+        sfx("pop");
+        popBits(b);
         left -= 1;
         turn += 1;
         const why = has(item.feedback[k]) ? pair(item.feedback[k]) : "";
@@ -268,6 +272,7 @@ function word(ctx, { cards, targets }) {
       onTap(b, () => {
         if (x !== c) {
           b.disabled = true;
+          sfx("nope");
           say.say(ctx.solo ? bi("Not that one. Read the clue again.", "Esa no es. Lee la pista otra vez.") : bi("Not that one. Ask for one more clue!", "Esa no es. ¡Pidan otra pista!"));
           return;
         }
@@ -324,6 +329,7 @@ function step(ctx, { scenario, steps, fix, frame }) {
       if (!s.isGlitch) {
         b.disabled = true;
         b.classList.add("is-fine");
+        sfx("nope");
         return say.say(bi(`Step ${i + 1} works. Keep looking.`, `El paso ${i + 1} está bien. ${ctx.solo ? "Sigue" : "Sigan"} buscando.`));
       }
       ctx.screen({

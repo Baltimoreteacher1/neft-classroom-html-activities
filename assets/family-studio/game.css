@@ -272,31 +272,57 @@ body.fg-open { overflow: hidden; }
 .fg-game .fg-cubo--happy svg { animation: fg-hop 0.5s ease-out 2; }
 .fg-game .fg-cubo--wow svg { animation: fg-hop 0.4s ease-out; }
 
-.fg-game .fg-screen--cheer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle, var(--fm-highlight) 4px, transparent 5px), radial-gradient(circle, var(--fm-accent) 4px, transparent 5px), radial-gradient(circle, var(--unit-3-accent) 4px, transparent 5px);
-  background-size: 90px 110px, 130px 90px, 110px 150px;
-  background-position: 10px 0, 60px 30px, 30px 70px;
-  animation: fg-rain 2.2s ease-in forwards;
-}
+/* Screens arrive, stamps land, cards turn. All of it off for anyone who asks for less motion. */
+.fg-game .fg-body > * { animation: fg-rise 0.32s ease-out backwards; }
+.fg-game .fg-body > :nth-child(2) { animation-delay: 0.05s; }
+.fg-game .fg-body > :nth-child(3) { animation-delay: 0.1s; }
+.fg-game .fg-body > :nth-child(n + 4) { animation-delay: 0.15s; }
+.fg-game .fg-body > .fg-stamp { animation: fg-slam 0.4s 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
+.fg-game .fg-body > .fg-unsealed { animation: fg-unseal 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+.fg-game .fg-seal { align-self: center; font-size: 5rem; line-height: 1; }
+.fg-game .fg-moment-card.is-turned { animation: fg-turn-over 0.45s ease-out; }
+
+.fg-game .fg-burst { position: absolute; inset-block-start: 34%; inset-inline-start: 50%; z-index: 0; pointer-events: none; }
+.fg-game .fg-burst--pop { inset-block-start: 50%; z-index: 3; }
+.fg-game .fg-burst i { position: absolute; inline-size: 9px; block-size: 14px; border-radius: 2px; opacity: 0; animation: fg-bit 1.8s var(--d) cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
+.fg-game .fg-burst--pop i { inline-size: 8px; block-size: 8px; border-radius: 50%; animation-duration: 0.6s; }
+.fg-game .fg-screen:has(.fg-burst--big) { overflow: clip; }
 
 @keyframes fg-float { to { translate: 0 -7px; } }
 @keyframes fg-pop { 40% { scale: 1.18; } 100% { scale: 1; } }
 @keyframes fg-hop { 50% { translate: 0 -14px; rotate: -4deg; } }
 @keyframes fg-open { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.25; } }
-@keyframes fg-rain { from { translate: 0 -40%; opacity: 1; } to { translate: 0 60%; opacity: 0; } }
+@keyframes fg-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes fg-slam { from { opacity: 0; scale: 2.4; } }
+@keyframes fg-unseal { from { opacity: 0; transform: perspective(600px) rotateX(-80deg); } }
+@keyframes fg-turn-over { from { transform: perspective(500px) rotateY(180deg); } }
+@keyframes fg-bit {
+  0% { opacity: 1; translate: 0 0; rotate: 0deg; }
+  55% { opacity: 1; translate: var(--x) var(--y); }
+  100% { opacity: 0; translate: var(--x) calc(var(--y) + var(--fall)); rotate: var(--turn); }
+}
 @media (prefers-reduced-motion: reduce) {
   .fg-game *, .fg-game *::before { animation: none !important; }
-  .fg-game .fg-screen--cheer::before { opacity: 0; }
+  .fg-game .fg-burst { display: none; }
 }
 @media (min-width: 48rem) {
   .fg-game .fg-balloons { grid-template-columns: repeat(4, 1fr); }
   .fg-game .fg-words { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 }
 @media print { .fg-game { display: none; } }
+
+/* A tall phone has room for more of the picture. */
+@media (min-height: 741px) {
+  .fg-game .fg-scene { aspect-ratio: 1200 / 500; }
+}
+
+/* A narrow phone: the progress bar keeps some width beside five header buttons. */
+.fg-game .fg-top-bar { gap: var(--fm-space-2); }
+.fg-game .fg-btn.fg-sound { min-inline-size: 44px; min-block-size: 44px; padding: 0; border-color: transparent; font-size: var(--fm-fs-lg); }
+@media (max-width: 22.5rem) {
+  .fg-game .fg-bar { gap: 3px; }
+  .fg-game .fg-top-bar { gap: 2px; padding-inline: 4px; }
+}
 
 /* A short screen (a small phone or a Chromebook) keeps the question and its answers together. */
 @media (max-height: 740px) {

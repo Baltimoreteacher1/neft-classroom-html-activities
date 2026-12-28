@@ -9,6 +9,7 @@
  * Spec: docs/specs/family-homework-v3.md, "Tonight's Game".
  */
 import { dealGame } from "./game-deck.mjs";
+import { screenFx, setSound, sfx, soundOn } from "./game-fx.mjs";
 import { addTile, party, reveal, story, team } from "./game-end.mjs";
 import { button, el, line, screenShown, t } from "./game-kit.mjs";
 import { pageQuestions } from "./game-page.mjs";
@@ -88,6 +89,21 @@ function languages() {
   return box;
 }
 
+/** Sound effects on or off. On a phone with the ringer off they are quiet anyway; this is for everywhere else. */
+function speaker() {
+  const b = button("", () => {
+    setSound(!soundOn());
+    mark();
+    sfx("flip");
+  }, "fg-sound");
+  const mark = () => {
+    b.innerHTML = `<span aria-hidden="true">${soundOn() ? "🔊" : "🔇"}</span><span class="fg-sr">${bi("Sound effects", "Efectos de sonido")}</span>`;
+    b.setAttribute("aria-pressed", String(soundOn()));
+  };
+  mark();
+  return b;
+}
+
 /** What was kept on this device, or a fresh start for any part of it that makes no sense. */
 function savedState(kept) {
   const { at, solo, plays, done } = kept || {};
@@ -116,7 +132,7 @@ function build(notes, words, pictureFor) {
   const x = button(`<span aria-hidden="true">✕</span><span class="fg-sr">${bi("Close the game. Your place is saved.", "Cerrar el juego. El avance queda guardado.")}</span>`, () => ctx.close(), "fg-x");
   const bar = el("div", "fg-bar");
   const stage = el("div", "fg-stage");
-  top.append(name, x, bar, languages());
+  top.append(name, x, bar, speaker(), languages());
   dialog.append(top, stage);
 
   const paintBar = () => {
@@ -153,6 +169,7 @@ function build(notes, words, pictureFor) {
       stage.replaceChildren(page);
       stage.scrollTop = 0;
       screenShown();
+      screenFx(page, cheer);
       head.focus({ preventScroll: true });
     },
     begin(solo) {
