@@ -124,9 +124,9 @@ ${data ? `<script type="application/json" id="pfa-data">${JSON.stringify(data).r
 </html>`;
 }
 
-function topBar(homeHref = "/curriculum/units/") {
-  return `<header class="bar"><div class="bar-in"><a class="brand" href="${homeHref}" aria-label="EduWonderLab">${icon("home")} <span>EduWonderLab</span></a>
-<div class="seg" role="group" aria-label="${UI.language.en} / ${UI.language.es}"><button class="tool" type="button" data-set-lang="en" lang="en" aria-pressed="true">English</button><button class="tool" type="button" data-set-lang="es" lang="es" aria-pressed="false">Español</button><button class="tool" type="button" data-set-lang="both" aria-pressed="false" aria-label="${UI.langBoth.en} / ${UI.langBoth.es}">EN + ES</button></div>
+function topBar(homeHref = "/curriculum/units/", family = false) {
+  return `<header class="bar${family ? " family-bar" : ""}"><div class="bar-in"><a class="brand" href="${homeHref}" aria-label="EduWonderLab">${icon("home")} <span>EduWonderLab</span></a>
+<div class="seg" role="group" aria-label="${UI.language.en} / ${UI.language.es}"><button class="tool" type="button" data-set-lang="en" lang="en" aria-pressed="true">English</button><button class="tool" type="button" data-set-lang="es" lang="es" aria-pressed="false">Español</button><button class="tool" type="button" data-set-lang="both" aria-pressed="false" aria-label="${family ? "EN + ES · " : ""}${UI.langBoth.en} / ${UI.langBoth.es}">EN + ES</button></div>
 <button class="tool" type="button" data-act="text-size" aria-pressed="false">${icon("text")}<span class="sr">${bi("textSize")}</span></button>
 <button class="tool" type="button" data-act="motion" aria-pressed="false">${icon("motion")}<span class="lbl-wide">${bi("reduceMotion")}</span></button>
 <button class="tool" type="button" data-act="print">${icon("print")}<span class="sr">${bi("print")}</span></button>
@@ -463,7 +463,7 @@ export function renderFamily(id) {
   const tryControls = guided
     ? `<div class="try-controls no-print" hidden><button class="btn quiet" type="button" data-try-prev>${bi("previousProblem")}</button><button class="btn primary" type="button" data-try-next>${bi("nextProblem")}</button><a class="btn primary" href="#talk-h" data-try-talk hidden>${bi("talkAboutIt")}</a></div>`
     : "";
-  const body = `${topBar()}<main id="main">
+  const body = `${topBar(undefined, guided)}<main id="main">
 <section class="hero family-hero${guided ? " family-hero-guided" : ""}" aria-labelledby="title"><div><p class="eyebrow">${bi({ en: `Unit ${f.unit} · Lesson ${id}`, es: `Unidad ${f.unit} · Lección ${id}` })} · ${bi("forFamilies")}</p><h1 id="title">${bi({ en: f.title.en, es: f.title.es || f.title.en })}</h1><p class="goal">${bi("famOptional")}</p>${guided ? `<div class="row no-print"><a class="btn primary" href="#try">${icon("family")}${bi("famTry")}</a><a class="btn quiet" href="/practice-hub/family/">${bi("findLesson")}</a></div>` : ""}</div><div>${scene("home", null)}</div></section>
 ${jumpNav}
 ${familyPlan()}
@@ -751,7 +751,7 @@ export function renderFamilyHub(n, letter = false) {
       return `<article class="section lesson-card"><div class="lesson-card-top"><p class="eyebrow">${bi({ en: `Lesson ${lid}`, es: `Lección ${lid}` })}</p><span class="lesson-done-pill no-print" data-lesson-done="${h(lid)}" hidden>${icon("check")}<span>${bi("lessonDonePill")}</span></span></div><h2>${bi({ en: f.title.en, es: f.title.es || f.title.en })}</h2><p>${biMath(f.learning)}</p>${wordStrip}<div class="row"><a class="btn primary" href="/lessons/${lid}/family-guide">${icon("family")}<span>${bi("familyGuide")}</span></a><a class="btn quiet" href="/lessons/${lid}/practice">${icon("pencil")}<span>${bi("homework")}</span></a></div></article>`;
     })
     .join("");
-  const body = `${topBar("/curriculum/units/")}<main id="main"><section class="hero" aria-labelledby="title"><div><p class="eyebrow">${bi("forFamilies")}</p><h1 id="title">${bi("famHubTitle", "span", { n })}</h1><p class="goal">${bi(ut)}</p>${hasGuideShortcuts ? `<div class="row no-print"><a class="btn primary" href="#unit-lessons">${bi("seeLessons")}</a><a class="btn quiet" href="/practice-hub/family/">${bi("familyHome")}</a></div>` : ""}</div><div>${unitArt(n)}</div></section>
+  const body = `${topBar("/curriculum/units/", hasGuideShortcuts)}<main id="main"><section class="hero" aria-labelledby="title"><div><p class="eyebrow">${bi("forFamilies")}</p><h1 id="title">${bi("famHubTitle", "span", { n })}</h1><p class="goal">${bi(ut)}</p>${hasGuideShortcuts ? `<div class="row no-print"><a class="btn primary" href="#unit-lessons">${bi("seeLessons")}</a><a class="btn quiet" href="/practice-hub/family/">${bi("familyHome")}</a></div>` : ""}</div><div>${unitArt(n)}</div></section>
 <section class="section" aria-labelledby="howto"><h2 id="howto">${icon("hint")}${bi("famHubHow")}</h2><p>${bi("famHubHowBody")}</p><p><a class="btn amber" href="/practice-hub/family/unit-${n}/letter">${icon("print")}<span>${bi("famLetter")}</span></a></p></section>${unitPath(items.map(({ lid, f }) => ({ lid, title: { en: f.title.en, es: f.title.es || f.title.en } })))}${renderModelGallery(n)}<div class="lesson-grid"${hasGuideShortcuts ? ' id="unit-lessons" tabindex="-1"' : ""}>${cards}</div></main>`;
   return shell({
     title: `Unit ${n} family practice · EduWonderLab`,
@@ -770,7 +770,7 @@ export function renderFamilyIndex() {
       return `<article class="section unit-card"><div class="unit-card-art">${unitArt(u.number)}</div><div><div class="unit-card-head"><p class="eyebrow">${bi("unit")} ${u.number}</p><span class="unit-count-pill">${bi("lessonsCount", "span", { n: famLids.length })}</span></div><h2>${bi(unitTitle(u))}</h2>${unitMeter(famLids)}<div class="row"><a class="btn primary" href="${u.familyHub}">${icon("family")}<span>${bi("famHubTitle", "span", { n: u.number })}</span></a><a class="btn quiet" href="${u.familyHub}/letter">${icon("print")}<span>${bi("famLetter")}</span></a></div></div></article>`;
     })
     .join("");
-  const body = `${topBar("/curriculum/")}<main id="main">
+  const body = `${topBar("/curriculum/", true)}<main id="main">
 <section class="hero family-index-hero" aria-labelledby="title"><div><h1 id="title">${bi({ en: "Family practice at home", es: "Práctica en familia en casa" })}</h1><p class="goal">${bi("famOptional")}</p><p>${bi("familyStart")}</p><p class="row no-print"><a class="btn primary" href="#family-finder" id="find-jump" hidden>${bi("findLesson")}</a><a class="btn quiet" href="#family-units">${bi("browseUnits")}</a><a class="btn quiet" href="#studio-gallery-heading">${bi(STUDIO_COPY.explore)}</a></p></div><div>${scene("home")}</div></section>
 <section class="section family-finder no-print" id="family-finder" aria-labelledby="find-h" role="search" tabindex="-1" hidden>
 <h2 id="find-h">${icon("book")}${bi("findLesson")}</h2>
