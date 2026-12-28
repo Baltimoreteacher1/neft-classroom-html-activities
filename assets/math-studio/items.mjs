@@ -144,14 +144,14 @@ export function renderItem(host, item, opts = {}) {
     lockIfDone(); syncSupport();
   };
   const change = () => { syncSupport(); opts.onChange?.(rec); };
+  if (written) $('.ms-item > .ms-input').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.isComposing && !$('[data-act="check"]').disabled) $('[data-act="check"]').click();
+  });
   if (opts.saveDraft) {
     host.addEventListener('input', (event) => {
       if (rec.result || !event.target.matches('.ms-choices input, .ms-item > .ms-input')) return;
       rec = { ...rec, draft: response() };
       opts.onChange?.(rec);
-    });
-    if (written) $('.ms-item > .ms-input').addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' && !event.isComposing) $('[data-act="check"]').click();
     });
   }
 

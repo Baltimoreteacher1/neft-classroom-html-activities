@@ -208,7 +208,15 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
   const nameEs = (field, i) => labels?.controls?.[i]?.es || field.labelEs || esLabel(field.label);
   const labelHtml = (field, i) => `${esc(nameEn(field, i))}${spanish() && nameEs(field, i) ? `<span class="es-line" lang="es">${esc(nameEs(field, i))}</span>` : ''}`;
   const lockedNote = free !== null ? `<p class="model-locked" id="${prefix}-locked">${esc(`Only “${nameEn(fields[free], free)}” can change in this task.`)}${spanish() ? `<span class="es-line" lang="es">${esc(`En esta tarea solo puede cambiar “${nameEs(fields[free], free) || nameEn(fields[free], free)}”.`)}</span>` : ''}</p>` : '';
-  host.innerHTML = `<div class="model-workspace"><div class="model-picture"></div><div class="model-controls">${lockedNote}${fields.map((field, i) => field.label === 'Unused' ? '' : `<label for="${prefix}-${i}">${labelHtml(field, i)}<input id="${prefix}-${i}" data-control="${i}" type="number" min="${field.min}" max="${field.max}" step="${field.step}" value="${values[i]}" ${field.min === field.max || free !== null && free !== i ? `readonly aria-describedby="${prefix}-locked"` : ''}></label>`).join('')}${model.kind === 'inequality' ? `<label for="${prefix}-symbol">Rule<select id="${prefix}-symbol" data-symbol><option value=">=">At least (≥)</option><option value=">">More than (&gt;)</option><option value="<=">At most (≤)</option><option value="<">Less than (&lt;)</option></select></label>` : ''}<button type="button" class="quiet" data-reset>${spanish() ? 'Reset model<span class="es-line" lang="es">Reiniciar el modelo</span>' : 'Reset model'}</button></div></div><p class="model-error" id="${prefix}-err" role="status"></p><div class="model-readout" aria-live="polite" aria-atomic="true"></div><div class="model-table-slot"></div>`;
+  host.innerHTML = `<div class="model-workspace"><div class="model-picture"></div><div class="model-controls">${lockedNote}${fields.map((field, i) => {
+    if (field.label === 'Unused') return '';
+    const isLocked = field.min === field.max || (free !== null && free !== i);
+    const lockAttrs = isLocked ? `readonly aria-describedby="${prefix}-locked"` : '';
+    const stepAriaDown = spanish() ? `Disminuir ${nameEs(field, i) || nameEn(field, i)}` : `Decrease ${nameEn(field, i)}`;
+    const stepAriaUp = spanish() ? `Aumentar ${nameEs(field, i) || nameEn(field, i)}` : `Increase ${nameEn(field, i)}`;
+    const rangeAria = spanish() ? `${nameEs(field, i) || nameEn(field, i)} deslizador` : `${nameEn(field, i)} slider`;
+    return `<div class="model-field${isLocked ? ' is-locked' : ''}" data-field="${i}"><label for="${prefix}-${i}">${labelHtml(field, i)}</label><div class="model-input-row">${isLocked ? '' : `<button type="button" class="model-step" data-step="${i}" data-dir="-1" aria-label="${esc(stepAriaDown)}">−</button>`}<input id="${prefix}-${i}" data-control="${i}" type="number" min="${field.min}" max="${field.max}" step="${field.step}" value="${values[i]}" ${lockAttrs}>${isLocked ? '' : `<button type="button" class="model-step" data-step="${i}" data-dir="1" aria-label="${esc(stepAriaUp)}">+</button>`}</div>${isLocked ? '' : `<input class="model-range" data-range="${i}" type="range" min="${field.min}" max="${field.max}" step="${field.step}" value="${values[i]}" aria-label="${esc(rangeAria)}">`}</div>`;
+  }).join('')}${model.kind === 'inequality' ? `<div class="model-field"><label for="${prefix}-symbol">Rule</label><select id="${prefix}-symbol" data-symbol><option value=">=">At least (≥)</option><option value=">">More than (&gt;)</option><option value="<=">At most (≤)</option><option value="<">Less than (&lt;)</option></select></div>` : ''}<button type="button" class="quiet" data-reset>${spanish() ? 'Reset model<span class="es-line" lang="es">Reiniciar el modelo</span>' : 'Reset model'}</button></div></div><p class="model-error" id="${prefix}-err" role="status"></p><div class="model-readout"><div class="model-readout-main" aria-live="polite" aria-atomic="true"></div><div class="model-readout-actions"><button type="button" class="quiet small model-pin" data-pin aria-pressed="false">${spanish() ? 'Pin to compare · Fijar' : 'Pin to compare'}</button></div><div class="model-compare" hidden></div></div><div class="model-table-slot"></div>`;
   const lensView = lens ? mountLens(host, model, { lang, prefix: `${prefix}-lens` }) : null;
   let shown = null;
   // a lesson-specific motion figure (shared/motion/figures) rides under the picture, drawn from the same values; loaded only where one exists
@@ -223,12 +231,45 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
     const css = getComputedStyle(picture), pad = (parseFloat(css.paddingLeft) || 0) + (parseFloat(css.paddingRight) || 0);
     return Math.max(300, Math.min(480, Math.floor((picture.clientWidth || 400) - pad)));
   };
+  let pinned = null;
+  const syncInputs = () => {
+    host.querySelectorAll('[data-control]').forEach((el) => { el.value = values[Number(el.dataset.control)]; });
+    host.querySelectorAll('[data-range]').forEach((el) => { el.value = values[Number(el.dataset.range)]; });
+  };
+  const renderCompare = (r) => {
+    const box = host.querySelector('.model-compare');
+    const pinBtn = host.querySelector('[data-pin]');
+    if (!box || !pinBtn) return;
+    if (!pinned) {
+      box.hidden = true;
+      pinBtn.setAttribute('aria-pressed', 'false');
+      pinBtn.textContent = spanish() ? 'Pin to compare · Fijar' : 'Pin to compare';
+      return;
+    }
+    pinBtn.setAttribute('aria-pressed', 'true');
+    pinBtn.textContent = spanish() ? 'Unpin · Soltar' : 'Unpin';
+    box.hidden = false;
+    let deltaHtml = '';
+    if (typeof r.value === 'number' && Number.isFinite(r.value) && typeof pinned.value === 'number' && Number.isFinite(pinned.value)) {
+      const diff = r.value - pinned.value;
+      const diffText = Math.abs(diff) < 1e-9 ? (spanish() ? 'Sin cambio' : 'No change') : `${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))}`;
+      let ratioText = '';
+      if (pinned.value > 0 && r.value > 0 && Math.abs(diff) >= 1e-9) {
+        const k = r.value / pinned.value;
+        if (Number.isFinite(k) && Math.abs(k - 1) >= 0.01) ratioText = ` · ×${fmt(k)}`;
+      }
+      deltaHtml = `<span class="model-compare-delta">${esc(diffText + ratioText)}</span>`;
+    }
+    box.innerHTML = `<span class="model-compare-item"><strong>${spanish() ? 'Fijado:' : 'Pinned:'}</strong> ${esc(pinned.equation)}</span><span class="model-compare-arrow" aria-hidden="true">→</span><span class="model-compare-item"><strong>${spanish() ? 'Ahora:' : 'Now:'}</strong> ${esc(r.equation)}</span>${deltaHtml}`;
+  };
   const update = () => {
     const r = evaluate(model, values, { symbol, shape });
     const picture = host.querySelector('.model-picture');
     picture.innerHTML = visual(model, values, r, spanish() ? 'es' : 'en', drawWidth(picture));
     if (model.kind === 'power') { enterLatest(picture, shown, values); shown = [...values]; }
-    host.querySelector('.model-readout').innerHTML = `<strong>${esc(r.equation)}</strong><p>${esc(r.note)}</p>`;
+    const readoutMain = host.querySelector('.model-readout-main');
+    if (readoutMain) readoutMain.innerHTML = `<strong>${esc(r.equation)}</strong><p>${esc(r.note)}</p>`;
+    renderCompare(r);
     host.querySelector('.model-table-slot').innerHTML = linkedRatioTable(model, values, lang());
     host.querySelectorAll('.model-motion, .model-rive').forEach(matchExtra);
     figureView?.update({ values: [...values], lang: spanish() ? 'es' : 'en' });
@@ -236,6 +277,35 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
     lensView?.update([...values], r);
     onChange([...values], r); return r;
   };
+  host.querySelector('[data-pin]')?.addEventListener('click', () => {
+    if (pinned) { pinned = null; }
+    else {
+      const r = evaluate(model, values, { symbol, shape });
+      pinned = { values: [...values], equation: r.equation, value: r.value };
+    }
+    renderCompare(evaluate(model, values, { symbol, shape }));
+  });
+  const applyValue = (i, n, withSound = false) => {
+    const f = fields[i];
+    const snapped = Math.round((n - f.min) / f.step) * f.step + f.min;
+    const clamped = Math.min(f.max, Math.max(f.min, Number(snapped.toFixed(6))));
+    values[i] = clamped;
+    valid = true;
+    const numInput = host.querySelector(`[data-control="${i}"]`);
+    numInput?.removeAttribute('aria-invalid');
+    numInput?.removeAttribute('aria-describedby');
+    host.querySelector('.model-error').textContent = '';
+    syncInputs();
+    if (withSound) play('tick', (values[i] - f.min) / Math.max(1, f.max - f.min) * 12);
+    update();
+  };
+  host.querySelectorAll('[data-range]').forEach((range) => range.addEventListener('input', () => {
+    applyValue(Number(range.dataset.range), Number(range.value), true);
+  }));
+  host.querySelectorAll('[data-step]').forEach((btn) => btn.addEventListener('click', () => {
+    const i = Number(btn.dataset.step), dir = Number(btn.dataset.dir), f = fields[i];
+    applyValue(i, values[i] + dir * f.step, true);
+  }));
   host.querySelectorAll('[data-control]').forEach(input => input.addEventListener('input', () => {
     const i = Number(input.dataset.control), f = fields[i], n = Number(input.value);
     if (input.value.trim() === '' || !Number.isFinite(n) || n < f.min || n > f.max || Math.abs((n - f.min) / f.step - Math.round((n - f.min) / f.step)) > 1e-7) {
@@ -244,7 +314,10 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
     input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');
     valid = [...host.querySelectorAll('[data-control]')].every(el => el.value.trim() !== '' && el.validity.valid);
     if (valid) host.querySelector('.model-error').textContent = '';
-    values[i] = n; update();
+    values[i] = n;
+    const range = host.querySelector(`[data-range="${i}"]`);
+    if (range) range.value = n;
+    update();
   }));
   const select = host.querySelector('[data-symbol]');
   if (select) { select.value = symbol; select.disabled = free !== null; select.addEventListener('change', () => { symbol = select.value; update(); }); }
@@ -302,7 +375,7 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
       getShape: () => shape,
       apply: (next) => {
         values = next; valid = true;
-        host.querySelectorAll('[data-control]').forEach(el => { el.value = values[Number(el.dataset.control)]; });
+        syncInputs();
         host.querySelector('.model-error').textContent = '';
         play('tick', (values[0] - fields[0].min) / Math.max(1, fields[0].max - fields[0].min) * 12);
         update();
@@ -324,9 +397,11 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
       switcher.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
       fields.forEach((field, i) => {
         const input = host.querySelector(`[data-control="${i}"]`);
-        input.parentElement.hidden = shape === 'pyramid' && i === 1;
+        const box = input.closest('.model-field') || input.parentElement;
+        box.hidden = shape === 'pyramid' && i === 1;
         // The lesson's own names apply to the shape the lesson is about (a bench that opens on the pyramid names its pyramid controls).
-        input.parentElement.firstChild.textContent = shape === 'pyramid' ? (model.shape === 'pyramid' && labels?.controls?.[i]?.en) || ['Base side', 'Width', 'Slant height'][i] : nameEn(field, i);
+        const lbl = box.querySelector('label');
+        if (lbl) lbl.firstChild.textContent = shape === 'pyramid' ? (model.shape === 'pyramid' && labels?.controls?.[i]?.en) || ['Base side', 'Width', 'Slant height'][i] : nameEn(field, i);
       });
       update();
     });
@@ -334,13 +409,13 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
     if (model.shape === 'pyramid') switcher.querySelector('[data-shape="pyramid"]').click();
   }
   host.querySelector('[data-reset]').addEventListener('click', () => {
-    values = [...resetTo]; valid = true; lensView?.reset(); riveView?.reset(resetTo); host.querySelectorAll('[data-control]').forEach(el => { el.value = values[Number(el.dataset.control)]; }); host.querySelector('.model-error').textContent = ''; update();
+    values = [...resetTo]; valid = true; pinned = null; lensView?.reset(); riveView?.reset(resetTo); syncInputs(); host.querySelector('.model-error').textContent = ''; update();
   });
   update();
   return {
     get values() { return [...values]; }, get valid() { return valid; }, get offDefault() { return offDefault(); }, result: () => evaluate(model, values, { symbol, shape }),
     /** Put the model at these values (the Bridge and the Experiment Recorder restore settings this way). */
-    set(next) { values = [...next]; valid = true; host.querySelectorAll('[data-control]').forEach((el) => { el.value = values[Number(el.dataset.control)]; }); host.querySelector('.model-error').textContent = ''; update(); },
+    set(next) { values = [...next]; valid = true; syncInputs(); host.querySelector('.model-error').textContent = ''; update(); },
     /** Forward check/misconception outcomes into the Rive visual companion without changing math truth. */
     setFeedback(outcome, opts) { riveView?.setFeedback(outcome, opts); },
   };

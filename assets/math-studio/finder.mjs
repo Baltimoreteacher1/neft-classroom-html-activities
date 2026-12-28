@@ -42,6 +42,15 @@ styles.textContent = `
   .ms--finder .ms-card__id, .ms--finder .ms-card__status { font-size: 1rem; }
   .ms--finder .ms-card__id::after { content: '→'; float: right; }
   .ms--finder .ms-card:is(:hover,:focus-visible) strong { text-decoration: underline; }
+  .ms-finder-progress { margin-bottom: 16px; padding: 12px 16px; border-radius: 10px; background: var(--ms-cream); border: 1px solid var(--ms-line); }
+  .ms-finder-progress__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.92rem; font-weight: 700; margin-bottom: 8px; }
+  .ms-finder-progress__bar { height: 10px; border-radius: 999px; background: #e3ded2; overflow: hidden; }
+  .ms-finder-progress__bar > span { display: block; height: 100%; background: var(--ms-teal); border-radius: 999px; transition: width 240ms ease; }
+  .ms-finder-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .ms-chip { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--ms-line); background: var(--ms-paper); color: var(--ms-navy); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease; }
+  .ms-chip:hover { background: var(--ms-teal-soft); border-color: var(--ms-teal); }
+  .ms-chip[aria-pressed="true"] { background: var(--ms-navy); color: #fff; border-color: var(--ms-navy); }
+  @media (prefers-reduced-motion: reduce) { .ms-finder-progress__bar > span, .ms-chip { transition: none; } }
 `;
 document.head.append(styles);
 
@@ -49,11 +58,21 @@ const finder = document.createElement('search');
 finder.className = 'ms-find';
 finder.setAttribute('aria-label', 'Learning Lab lessons');
 finder.innerHTML = `
+  <div class="ms-finder-progress" data-progress-strip hidden>
+    <div class="ms-finder-progress__head"><span data-progress-label></span><span data-progress-pct></span></div>
+    <div class="ms-finder-progress__bar"><span style="width:0%"></span></div>
+  </div>
   <a hidden><strong></strong><span></span></a>
   <div class="ms-fields">
     <label>Find a lesson<input type="search" placeholder="Try 3-3 or ratios"></label>
     <label>Unit<select><option value="">All units</option></select></label>
-    <button class="ms-btn ms-btn--quiet" type="button">Show all</button>
+    <button class="ms-btn ms-btn--quiet" type="button" data-clear>Show all</button>
+  </div>
+  <div class="ms-finder-chips" role="group" aria-label="Filter by progress">
+    <button type="button" class="ms-chip" data-status-filter="" aria-pressed="true">All</button>
+    <button type="button" class="ms-chip" data-status-filter="started" aria-pressed="false">In progress</button>
+    <button type="button" class="ms-chip" data-status-filter="done" aria-pressed="false">Completed</button>
+    <button type="button" class="ms-chip" data-status-filter="new" aria-pressed="false">Not started</button>
   </div>
   <p role="status"></p>`;
 main.prepend(finder);
@@ -77,6 +96,9 @@ const groups = Array.from(main.querySelectorAll('.ms-unit'), (section) => {
   return { section, unit, lessons };
 });
 
+let statusFilter = '';
+const statusChips = Array.from(finder.querySelectorAll('[data-status-filter]'));
+
 function filter() {
   const query = normalize(input.value).replace(/\bunit\s*(\d+)\b/g, 'unit$1').split(/\s+/);
   let shown = 0;
@@ -84,7 +106,9 @@ function filter() {
     const inUnit = !select.value || select.value === unit;
     const before = shown;
     for (const { card, id, text } of lessons) {
-      const match = inUnit && query.every((word) => {
+      const cardStatus = card.dataset.status || 'new';
+      const statusOk = !statusFilter || cardStatus === statusFilter;
+      const match = inUnit && statusOk && query.every((word) => {
         if (/^unit\d+$/.test(word)) return word === 'unit' + unit;
         if (/^\d+-\d+$/.test(word)) return word === id;
         return text.includes(word);
@@ -98,10 +122,11 @@ function filter() {
 }
 
 function refreshProgress() {
-  let latest = 0;
+  let latest = 0, startedCount = 0, doneCount = 0, totalCount = 0;
   resume.hidden = true;
   for (const { lessons } of groups) {
     for (const { card, id, title } of lessons) {
+      totalCount++;
       const label = card.querySelector('[data-ms-status]');
       label.textContent = '';
       delete card.dataset.status;
@@ -115,6 +140,8 @@ function refreshProgress() {
       const step = STAGE_NAMES[stage][0];
       card.hash = stage;
       card.dataset.status = reflected ? 'done' : 'started';
+      if (reflected) doneCount++;
+      startedCount++;
       label.textContent = reflected ? 'Reflected ✓' : `Continue · ${step}`;
       if (state.updatedAt > latest) {
         latest = state.updatedAt;
@@ -125,17 +152,32 @@ function refreshProgress() {
       }
     }
   }
+  const strip = finder.querySelector('[data-progress-strip]');
+  if (strip && totalCount > 0) {
+    strip.hidden = false;
+    const pct = Math.round((doneCount / totalCount) * 100);
+    strip.querySelector('[data-progress-label]').textContent = `${startedCount} of ${totalCount} lessons started · ${doneCount} completed`;
+    strip.querySelector('[data-progress-pct]').textContent = `${pct}%`;
+    strip.querySelector('.ms-finder-progress__bar > span').style.width = `${pct}%`;
+  }
 }
 
 input.addEventListener('input', filter);
 select.addEventListener('change', filter);
-finder.querySelector('button').addEventListener('click', () => {
+statusChips.forEach((chip) => chip.addEventListener('click', () => {
+  statusFilter = chip.dataset.statusFilter;
+  statusChips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+  filter();
+}));
+finder.querySelector('[data-clear]').addEventListener('click', () => {
   input.value = select.value = '';
+  statusFilter = '';
+  statusChips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.statusFilter === '')));
   filter();
   input.focus();
 });
-filter();
 refreshProgress();
+filter();
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
     refreshProgress();

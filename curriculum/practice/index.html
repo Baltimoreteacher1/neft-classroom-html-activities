@@ -213,6 +213,31 @@
       .prac-start a:hover { text-decoration: underline; }
       .prac-container :focus-visible { outline: 3px solid var(--prac-navy); outline-offset: 3px; }
       #by-unit { scroll-margin-top: 100px; }
+      .prac-resume {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+        margin: 0 0 20px; padding: 14px 18px; border-radius: 12px;
+        background: var(--prac-teal-light); border: 1px solid #a7dcd6; color: var(--prac-navy);
+        text-decoration: none; font-weight: 800;
+      }
+      .prac-resume:hover { border-color: var(--prac-teal); }
+      .prac-resume[hidden] { display: none; }
+      .prac-resume-cta { color: var(--prac-teal); text-decoration: underline; text-underline-offset: 3px; }
+      .prac-search-bar {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;
+      }
+      .prac-search-bar input[type="search"] {
+        flex: 1 1 260px; min-height: 44px; padding: 10px 14px; border-radius: 10px;
+        border: 1.5px solid var(--prac-border); background: #fff; font: inherit; color: var(--prac-ink);
+      }
+      .prac-search-clear {
+        min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1.5px solid var(--prac-border);
+        background: #fff; font: inherit; font-weight: 800; color: var(--prac-navy); cursor: pointer;
+      }
+      .prac-search-clear:hover { background: var(--prac-teal-light); border-color: var(--prac-teal); }
+      .prac-search-status { font-size: 0.9rem; font-weight: 700; color: var(--prac-muted); margin: 0 0 14px; }
+      @media (prefers-reduced-motion: reduce) {
+        .prac-portal-card, .prac-unit-tab, .prac-link-pill { transition: none !important; transform: none !important; }
+      }
     </style>
   </head>
   <body class="has-curriculum-shell">
@@ -282,6 +307,16 @@
       </section>
 
       <h2 id="by-unit" tabindex="-1" class="prac-section-title">Browse Practice by Unit</h2>
+      <a id="prac-resume" class="prac-resume" hidden href="/math/studio/">
+        <span id="prac-resume-title">Continue your lesson</span>
+        <span class="prac-resume-cta">Continue in Learning Lab →</span>
+      </a>
+      <div class="prac-search-bar" role="search" aria-label="Search lessons">
+        <label class="sr-only" for="prac-search">Search by lesson number or topic</label>
+        <input id="prac-search" type="search" placeholder="Search by lesson number or topic (e.g. 3.4, percent, ratio)..." autocomplete="off" />
+        <button type="button" id="prac-search-clear" class="prac-search-clear" hidden>Show unit</button>
+      </div>
+      <p id="prac-search-status" class="prac-search-status" role="status" aria-live="polite"></p>
       <div class="prac-unit-selector" role="group" aria-label="Select Unit">
         <!-- Rendered dynamically (Unit 1 to Unit 10) -->
       </div>
@@ -295,9 +330,33 @@
     <script>
       (function() {
         var activeUnit = 1;
+        var searchQuery = "";
         var manifest = null;
 
+        function updateResumeBanner() {
+          var banner = document.getElementById("prac-resume");
+          var titleEl = document.getElementById("prac-resume-title");
+          if (!banner || !titleEl) return;
+          try {
+            var best = null;
+            for (var i = 0; i < localStorage.length; i++) {
+              var k = localStorage.key(i);
+              if (!k || k.indexOf("ewl:math-studio:") !== 0 || k === "ewl:math-studio:lang") continue;
+              var st = JSON.parse(localStorage.getItem(k) || "null");
+              if (st && st.updatedAt && (!best || st.updatedAt > best.updatedAt)) {
+                best = { id: k.replace("ewl:math-studio:", ""), updatedAt: st.updatedAt, stage: st.stage || "understand" };
+              }
+            }
+            if (best && /^\d+-\d+$/.test(best.id)) {
+              banner.href = "/math/studio/" + best.id + "/#" + best.stage;
+              titleEl.textContent = "Pick up where you left off: Lesson " + best.id.replace("-", ".");
+              banner.hidden = false;
+            }
+          } catch (e) { /* storage unavailable */ }
+        }
+
         async function initPractice() {
+          updateResumeBanner();
           try {
             var res = await fetch("/data/curriculum-manifest.json");
             if (!res.ok) throw new Error("Lesson list unavailable");
@@ -324,6 +383,11 @@
           container.querySelectorAll("[data-unit]").forEach(function(btn) {
             btn.addEventListener("click", function() {
               activeUnit = parseInt(btn.getAttribute("data-unit"), 10);
+              if (searchQuery) {
+                searchQuery = "";
+                var inp = document.getElementById("prac-search");
+                if (inp) inp.value = "";
+              }
               container.querySelectorAll("[data-unit]").forEach(function(tab) {
                 tab.setAttribute("aria-pressed", String(tab === btn));
               });
@@ -334,14 +398,32 @@
 
         function renderLessons() {
           var grid = document.getElementById("prac-lesson-grid");
+          var statusEl = document.getElementById("prac-search-status");
+          var clearBtn = document.getElementById("prac-search-clear");
           if (!grid || !manifest) return;
 
           var lang = window.CurriculumShell ? window.CurriculumShell.getLanguage() : "en";
-          var lessons = manifest.lessons.filter(function(l) { return l.unit === activeUnit; });
+          var q = searchQuery.trim().toLowerCase().replace(/(\d)\.(\d)/g, "$1-$2");
+          if (clearBtn) clearBtn.hidden = !q;
+
+          var lessons = q
+            ? manifest.lessons.filter(function(l) {
+                var tEn = (l.title && l.title.en ? l.title.en : String(l.title || "")).toLowerCase();
+                var tEs = (l.title && l.title.es ? l.title.es : "").toLowerCase();
+                return l.id.indexOf(q) !== -1 || tEn.indexOf(q) !== -1 || tEs.indexOf(q) !== -1 || ("unit " + l.unit).indexOf(q) !== -1;
+              })
+            : manifest.lessons.filter(function(l) { return l.unit === activeUnit; });
+
+          if (statusEl) {
+            statusEl.textContent = q
+              ? (lessons.length ? lessons.length + " matching lesson" + (lessons.length === 1 ? "" : "s") + " across all units" : "No lessons match \"" + searchQuery.trim() + "\". Try another word or lesson number.")
+              : "Showing Unit " + activeUnit + " (" + lessons.length + " lessons)";
+          }
 
           var html = lessons.map(function(l) {
             var title = lang === "es" && l.title.es ? l.title.es : l.title.en || l.title;
             var pw = l.pathways || {};
+            var hasStudio = l.unit >= 2 && l.unit <= 9;
             return (
               '<article class="prac-lesson-card">' +
               '  <div>' +
@@ -351,6 +433,7 @@
               '    </div>' +
               '  </div>' +
               '  <div class="prac-lesson-links">' +
+              (hasStudio ? '<a href="/math/studio/' + l.id + '/" class="prac-link-pill"><span>Learning Lab (Practice HTML)</span> <span aria-hidden="true">→</span></a>' : '') +
               '    <a ' + 'href="/lessons/' + l.id + '/" class="prac-link-pill"><span>Core Practice</span> <span aria-hidden="true">→</span></a>' +
               (pw.group1 ? '<a href="' + pw.group1 + '" class="prac-link-pill"><span>Group 1 Guided Support</span> <span aria-hidden="true">→</span></a>' : '') +
               (pw.group2 ? '<a href="' + pw.group2 + '" class="prac-link-pill"><span>Group 2 Challenge</span> <span aria-hidden="true">→</span></a>' : '') +
@@ -360,7 +443,23 @@
             );
           }).join("");
 
-          grid.innerHTML = html;
+          grid.innerHTML = html || '<p>No lessons found. Try clearing your search.</p>';
+        }
+
+        var searchInput = document.getElementById("prac-search");
+        if (searchInput) {
+          searchInput.addEventListener("input", function() {
+            searchQuery = searchInput.value;
+            renderLessons();
+          });
+        }
+        var clearBtn = document.getElementById("prac-search-clear");
+        if (clearBtn) {
+          clearBtn.addEventListener("click", function() {
+            searchQuery = "";
+            if (searchInput) { searchInput.value = ""; searchInput.focus(); }
+            renderLessons();
+          });
         }
 
         window.addEventListener("curriculum:state-change", function() {
