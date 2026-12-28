@@ -72,14 +72,17 @@ const aiEnv = (reply, seen = [], extra = {}) => {
     ...extra,
   };
 };
+// Node drops the abort link of a Request that has been garbage-collected, so hold them all.
+const liveRequests = [];
+const keep = (req) => (liveRequests.push(req), req);
 const request = (env, { method = "POST", body, headers = {}, signal } = {}) =>
   onRequest({
-    request: new Request("https://x.test/api/studio/ai", {
+    request: keep(new Request("https://x.test/api/studio/ai", {
       method,
       headers: { "content-type": "application/json", "CF-Connecting-IP": `198.51.100.${++ipN % 250}`, ...headers },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       ...(signal ? { signal } : {}),
-    }),
+    })),
     env,
   });
 const body = async (res) => ({ status: res.status, json: await res.json() });

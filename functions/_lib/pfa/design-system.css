@@ -716,12 +716,10 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .no-js .studio-intro { display: none; }
 #studio-gallery-heading { scroll-margin-top: 112px; }
 
-/* family hub: first-visit language choice, "This week" spotlight, lesson picker */
-.lang-choice, .this-week { background: linear-gradient(155deg, #ffffff 0%, #f5fbfa 62%, #fef8ea 100%); border: 1.5px solid var(--line-strong); border-radius: var(--r); padding: clamp(20px, 3.2vw, 32px); margin-top: var(--s3); box-shadow: var(--shadow-md); }
-.lang-choice { border-color: var(--navy); border-top: 5px solid var(--amber); }
+/* Family index: weekly lesson and search */
+.this-week { background: linear-gradient(155deg, #ffffff 0%, #f5fbfa 62%, #fef8ea 100%); border: 1.5px solid var(--line-strong); border-radius: var(--r); padding: clamp(20px, 3.2vw, 32px); margin-top: var(--s3); box-shadow: var(--shadow-md); }
 .this-week { border-top: 5px solid var(--navy); }
-.lc-buttons { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) 0; }
-.lc-buttons .btn { min-height: 64px; font-size: 1.2rem; flex: 1 1 200px; }
+.week-lesson-id { margin: 6px 0 0; color: var(--muted); font-weight: 700; }
 .this-week h2 { margin: .15em 0 var(--s2); font-size: clamp(1.35rem, 2.5vw, 1.7rem); }
 .week-actions { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .week-act { display: flex; align-items: center; gap: 14px; min-height: 82px; padding: 16px 18px; border-radius: 16px; border: 1.5px solid var(--line-strong); background: var(--card); color: var(--navy); text-decoration: none; box-shadow: var(--shadow-sm); transition: transform .16s ease; }
@@ -732,7 +730,44 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .week-act-text { display: grid; gap: 3px; }
 .week-act-text strong { font-family: var(--display); font-size: 1.1rem; line-height: 1.2; }
 .week-act-text span span { font-size: .86rem; opacity: .88; }
-.picker-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--paper); padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); }
-.picker-row select { min-height: 48px; font: inherit; font-weight: 700; padding: 8px 14px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: #fff; color: var(--navy); max-width: 100%; }
-.picker-row label { font-weight: 700; color: var(--navy); }
 @media (prefers-reduced-motion: reduce) { .week-act:hover, .unit-grid .unit-card:hover, .lesson-grid .lesson-card:hover, .word:hover { transform: none; } }
+
+
+.family-index-hero { margin-block-end: var(--s2); }
+.family-index-hero .row { margin-block-end: 0; }
+#family-units { margin-block: var(--s4) 0; }
+#family-finder, #family-units, #unit-lessons, #try[data-guided], html:has([data-guided]) #talk-h, .try-number { scroll-margin-top: 8rem; }
+.family-finder { border-top: 4px solid var(--teal); }
+.family-finder label { display: block; font-weight: 700; color: var(--navy); }
+.family-finder #find-example { margin: 4px 0 10px; }
+.find-controls { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--s1); }
+.find-controls input { flex: 1 1 250px; min-width: 0; min-height: 48px; border: 2px solid var(--teal-ink); border-radius: 12px; padding: 8px 12px; font: inherit; color: var(--navy); background: var(--card); }
+.find-status { margin: 0; }
+.find-status:not(:empty) { margin-top: var(--s1); }
+.find-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--s1); margin: 12px 0 0; padding: 0; list-style: none; }
+.find-results li { display: flex; flex-direction: column; gap: 4px; }
+.find-results .find-guide { flex: 1; min-height: 48px; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 10px; border: 1px solid var(--line-strong); border-radius: 12px; padding: 8px 12px; background: var(--paper); text-decoration: none; }
+.find-results .find-guide:hover { border-color: var(--teal-ink); background: var(--teal-soft); }
+.find-results .find-guide:hover strong { text-decoration: underline; }
+.find-id { font-variant-numeric: tabular-nums; color: var(--teal-ink); font-weight: 700; }
+.find-unit { grid-column: 2; color: var(--muted); font-size: .85rem; }
+.find-results .find-practice { display: flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 700; color: var(--teal-ink); }
+.try-toolbar, .try-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.try-toolbar { justify-content: space-between; margin-block-end: var(--s2); }
+.try-toolbar .tried-meter { margin: 0; }
+.try-number { margin: 0; font-size: 1rem; }
+.try-frame { margin-block-end: 0; border-inline-start: 3px solid var(--teal); padding: 8px 12px; background: var(--teal-soft); }
+@media screen {
+  .try-section [data-try-inactive] { display: none; }
+}
+@media print {
+  .try-section[data-guided] .aitem strong.print-only { display: inline !important; }
+}
+@media screen and (max-width: 360px) {
+  html[data-both] main:has([data-guided]) h2 { flex-wrap: wrap; }
+}
+@media (max-width: 759px) {
+  .family-index-hero > div:last-child, .family-hero-guided > div:last-child { display: none; }
+}
+.try-section[data-guided] details[open] .try-show-answer,
+.try-section[data-guided] details:not([open]) .try-hide-answer { display: none; }

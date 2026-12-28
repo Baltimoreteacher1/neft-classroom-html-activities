@@ -245,9 +245,9 @@ const FKEY = `ewl_pfa_${RT.LESSON}_fam`;
 const planSec = pdoc.querySelector(".fam-plan");
 const fam = (() => {
   const s = RT.storage.get(FKEY, null);
-  return s && s.v === 1 && Array.isArray(s.s)
-    ? s
-    : { v: 1, s: [false, false, false, false], t: [] };
+  if (!s || s.v !== 1 || !Array.isArray(s.s))
+    return { v: 1, s: [false, false, false, false], t: [] };
+  return Array.isArray(s.t) ? s : { ...s, t: [] };
 })();
 
 function paintPlan(celebrate = false) {
@@ -288,6 +288,49 @@ tryDetails.forEach((d, i) =>
     if (fam.t.length === tryDetails.length && !fam.s[2]) setStep(2, true);
   }),
 );
+
+const guidedTry = pdoc.querySelector(".try-section[data-guided]");
+if (guidedTry) {
+  const cards = [...guidedTry.querySelectorAll(".aitem")];
+  const controls = guidedTry.querySelector(".try-controls");
+  const mode = guidedTry.querySelector("[data-try-mode]");
+  const prev = guidedTry.querySelector("[data-try-prev]");
+  const next = guidedTry.querySelector("[data-try-next]");
+  const talk = guidedTry.querySelector("[data-try-talk]");
+  const unchecked = cards.findIndex((_, i) => !fam.t.includes(i));
+  let index = Number.isInteger(fam.index) && cards[fam.index] ? fam.index : Math.max(0, unchecked);
+  let showAll = false;
+
+  function paintGuidedTry() {
+    cards.forEach((card, i) => {
+      card.toggleAttribute("data-try-inactive", !showAll && i !== index);
+    });
+    mode.innerHTML = bi(showAll ? "oneProblem" : "showAllProblems");
+    prev.hidden = index === 0;
+    next.hidden = index === cards.length - 1;
+    talk.hidden = !next.hidden;
+    controls.hidden = showAll;
+  }
+
+  function moveProblem(direction) {
+    const target = index + direction;
+    if (!cards[target]) return;
+    index = target;
+    fam.index = index;
+    RT.storage.set(FKEY, fam);
+    paintGuidedTry();
+    cards[index].querySelector(".try-number").focus();
+  }
+
+  prev.addEventListener("click", () => moveProblem(-1));
+  next.addEventListener("click", () => moveProblem(1));
+  mode.addEventListener("click", () => {
+    showAll = !showAll;
+    paintGuidedTry();
+  });
+  mode.hidden = false;
+  paintGuidedTry();
+}
 
 // ---- family guide: conversation deck -------------------------------------------------------------
 function initDeck(ul) {

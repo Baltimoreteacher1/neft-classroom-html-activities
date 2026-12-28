@@ -156,6 +156,7 @@ const TEMPLATES = [
   "/lessons/6-6/assignment",
   ...(LIVE ? [] : ["/lessons/6-6/assignment-answer-key"]),
   "/practice-hub/",
+  "/practice-hub/family/",
   "/practice-hub/family/unit-6",
   "/practice-hub/family/unit-6/letter",
   "/practice-hub/insights",
@@ -199,6 +200,145 @@ ok(`axe: ${axed} page views, 0 serious/critical expected`);
 // Answers, read from the page's own check data (the harness knows the key; the student does not see it).
 async function answers(page) {
   return page.evaluate(() => JSON.parse(document.getElementById("pfa-data").textContent).problems);
+}
+
+// ---------------- Family index and guided practice ----------------
+{
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const assert = (condition, message) => {
+      if (!condition) throw new Error(message);
+    };
+    await page.goto(`${BASE}/practice-hub/family/?lang=es`);
+    const field = page.getByRole("searchbox");
+    await field.fill("plano cartesiano");
+    assert(
+      (await page.locator("#find-results a.find-guide").count()) > 0,
+      "Spanish topic search returned no lessons",
+    );
+    await field.fill("angulos");
+    assert(
+      (await page.locator("#find-results a.find-guide").count()) > 0,
+      "unaccented Spanish topic did not match",
+    );
+    await field.fill("unidad 6");
+    const unitMatches = await page
+      .locator("#find-results a.find-guide")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    assert(
+      unitMatches.length && unitMatches.every((href) => href.startsWith("/lessons/6-")),
+      "exact unit search included lessons from other units",
+    );
+    await field.fill("6–6");
+    const result = page.locator("#find-results a.find-guide");
+    assert((await result.count()) === 1, "lesson number did not return exactly one guide");
+    assert(
+      (await result.getAttribute("href")) === "/lessons/6-6/family-guide",
+      "incorrect guide link",
+    );
+    assert(
+      (await page.locator("#find-results a.find-practice").getAttribute("href")) ===
+        "/lessons/6-6/practice",
+      "search result lost the practice link",
+    );
+    await page.locator('[data-set-lang="both"]').tap();
+    assert(
+      await result.locator("strong .lang-en").isVisible(),
+      "English title missing in both mode",
+    );
+    assert(
+      await result.locator("strong .lang-es").isVisible(),
+      "Spanish title missing in both mode",
+    );
+    await field.fill("zzqxx");
+    assert(
+      (await page.locator("#find-status").innerText()).includes("No lessons found"),
+      "empty results lack feedback",
+    );
+    await page.locator("#find-clear").tap();
+    assert((await field.inputValue()) === "", "clear did not reset the search");
+    assert(
+      await field.evaluate((el) => el === document.activeElement),
+      "clear did not restore input focus",
+    );
+    await field.fill("6-6");
+    await result.tap();
+    await page.locator('a[href="#try"].btn.primary').tap();
+    const cards = page.locator("#try .aitem");
+    const visible = page.locator("#try .aitem:visible");
+    assert((await cards.count()) > 1 && (await visible.count()) === 1, "one problem should show");
+    assert(!(await visible.locator(".reveal-body").isVisible()), "answer appears before reveal");
+    await visible.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    assert(await visible.locator(".reveal-body").isVisible(), "Enter did not reveal the answer");
+    assert(await visible.locator(".try-frame").isVisible(), "reasoning prompt is missing");
+    await page.locator("[data-try-next]").tap();
+    assert(await cards.nth(1).isVisible(), "next did not advance");
+    assert(
+      await cards
+        .nth(1)
+        .locator(".try-number")
+        .evaluate((el) => el === document.activeElement),
+      "focus did not advance to the new problem",
+    );
+    await page.reload();
+    assert(await cards.nth(1).isVisible(), "problem position did not resume after reload");
+    assert(
+      (await page.locator(".tried-meter").innerText()).includes("1 of"),
+      "checked progress did not resume",
+    );
+    await page.locator("[data-try-mode]").tap();
+    assert(
+      (await visible.count()) === (await cards.count()),
+      "show all did not show every problem",
+    );
+    await page.locator("[data-try-mode]").tap();
+    assert(
+      (await visible.count()) === 1 && (await cards.nth(1).isVisible()),
+      "single mode lost position",
+    );
+    await page.emulateMedia({ media: "print" });
+    assert((await visible.count()) === (await cards.count()), "print hid inactive problems");
+    assert(!errors.length, errors.join(" | "));
+    ok(
+      "Family search and practice: bilingual matching, touch, keyboard reveal, focus, resume and print",
+    );
+  } catch (error) {
+    fail("family", error.message);
+  } finally {
+    await context.close();
+  }
+}
+{
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${BASE}/practice-hub/family/`);
+    const unit = page.locator('a[href="/practice-hub/family/unit-6"]');
+    if (!(await unit.isVisible())) fail("family", "no-script unit link missing");
+    await unit.click();
+    await page.locator('a.btn[href="/lessons/6-6/family-guide"]').click();
+    const cards = page.locator("#try .aitem");
+    if (
+      (await cards.count()) < 2 ||
+      (await page.locator("#try .aitem:visible").count()) !== (await cards.count())
+    )
+      fail("family", "no-script guide does not show all problems");
+    await cards.first().locator("summary").click();
+    if (!(await cards.first().locator(".reveal-body").isVisible()))
+      fail("family", "no-script answer disclosure failed");
+    ok("Family practice: unit links and answer disclosures work without JavaScript");
+  } finally {
+    await context.close();
+  }
 }
 
 // ---------------- 6: keyboard-only completion of 6-6 ----------------

@@ -430,6 +430,7 @@ export function renderFamily(id) {
   const d = PRACTICE[id];
   if (!f || !d) return null;
   const model = MODEL_BY_LESSON[id];
+  const guided = f.unit >= 2 && f.unit <= 9 && f.tryIt.length > 1;
   const doDont =
     f.doThis && f.notThat
       ? `<div class="do-dont"><div class="do"><h3>${icon("check")} ${bi("famDo")}</h3><p>${biMath(f.doThis)}</p>${f.doWhy ? `<p>${biMath(f.doWhy)}</p>` : ""}</div><div class="dont"><h3>${bi("famDont")}</h3><p>${biMath(f.notThat)}</p></div></div>`
@@ -448,21 +449,30 @@ export function renderFamily(id) {
     .join("");
   const jumpNav = `<nav class="jump-nav no-print" aria-label="${UI.jumpLabel.en}">${jumpLinks}</nav>`;
   const tryIt = f.tryIt
-    .map(
-      (q, i) =>
-        `<div class="aitem"><p><strong>${i + 1}.</strong> ${biMath(q.prompt)}</p><details class="reveal"><summary>${icon("hint")} ${bi("famShow")}</summary><div class="reveal-body"><p><strong>${biMath(q.answer)}</strong></p><p>${biMath(q.why)}</p></div></details></div>`,
-    )
+    .map((q, i) => {
+      const prompt = guided
+        ? `<h3 class="try-number no-print" tabindex="-1">${bi("problemOf", "span", { n: i + 1, total: f.tryIt.length })}</h3><p><strong class="print-only">${i + 1}.</strong> ${biMath(q.prompt)}</p>`
+        : `<p><strong>${i + 1}.</strong> ${biMath(q.prompt)}</p>`;
+      const frame = guided ? `<p class="try-frame no-print">${bi("explainStart")}</p>` : "";
+      const revealLabel = guided
+        ? `<span class="try-show-answer">${bi("famShow")}</span><span class="try-hide-answer">${bi("hideAnswer")}</span>`
+        : bi("famShow");
+      return `<div class="aitem">${prompt}<details class="reveal"><summary>${icon("hint")} ${revealLabel}</summary><div class="reveal-body"><p><strong>${biMath(q.answer)}</strong></p><p>${biMath(q.why)}</p>${frame}</div></details></div>`;
+    })
     .join("");
+  const tryControls = guided
+    ? `<div class="try-controls no-print" hidden><button class="btn quiet" type="button" data-try-prev>${bi("previousProblem")}</button><button class="btn primary" type="button" data-try-next>${bi("nextProblem")}</button><a class="btn primary" href="#talk-h" data-try-talk hidden>${bi("talkAboutIt")}</a></div>`
+    : "";
   const body = `${topBar()}<main id="main">
-<section class="hero family-hero" aria-labelledby="title"><div><p class="eyebrow">${bi({ en: `Unit ${f.unit} · Lesson ${id}`, es: `Unidad ${f.unit} · Lección ${id}` })} · ${bi("forFamilies")}</p><h1 id="title">${bi({ en: f.title.en, es: f.title.es || f.title.en })}</h1><p class="goal">${bi("famOptional")}</p></div><div>${scene("home", null)}</div></section>
+<section class="hero family-hero${guided ? " family-hero-guided" : ""}" aria-labelledby="title"><div><p class="eyebrow">${bi({ en: `Unit ${f.unit} · Lesson ${id}`, es: `Unidad ${f.unit} · Lección ${id}` })} · ${bi("forFamilies")}</p><h1 id="title">${bi({ en: f.title.en, es: f.title.es || f.title.en })}</h1><p class="goal">${bi("famOptional")}</p>${guided ? `<div class="row no-print"><a class="btn primary" href="#try">${icon("family")}${bi("famTry")}</a><a class="btn quiet" href="/practice-hub/family/">${bi("findLesson")}</a></div>` : ""}</div><div>${scene("home", null)}</div></section>
 ${jumpNav}
 ${familyPlan()}
 <section class="section" aria-labelledby="learn-h"><h2 id="learn-h">${icon("book")}${bi("famLearning")}</h2><p>${biMath(f.learning)}</p><h3>${bi("famWhy")}</h3><p>${biMath(f.whyItMatters)}</p></section>
 <section class="section" aria-labelledby="how-h"><h2 id="how-h">${icon("play")}${bi("famHow")}</h2>${player(d.refresher, "family-example")}${doDont}</section>
 ${model ? renderModelStudio(model, true) : ""}
 <section class="section" aria-labelledby="words-h"><h2 id="words-h">${icon("lang")}${bi("famWords")}</h2>${words}</section>
-<section class="section try-section" id="try" aria-labelledby="try-h"><h2 id="try-h">${icon("family")}${bi("famTry")}</h2><p class="tried-meter no-print" aria-live="polite" hidden></p>${tryIt}<p class="print-only fam-answers"><strong>${bi({ en: "Answers for the grown-up:", es: "Respuestas para el adulto:" })}</strong> ${f.tryIt.map((q, i) => `${i + 1}) ${biMath(q.answer)}`).join(" · ")}</p></section>
-<section class="section" aria-labelledby="talk-h"><h2 id="talk-h">${icon("explain")}${bi("famTalk")}</h2><p class="tier-note">${bi("famTalkNote")}</p><ul class="talk" data-deck>${f.conversation.map((c) => `<li>${icon("explain")}<span>${biMath(c)}</span></li>`).join("")}</ul></section>
+<section class="section try-section" id="try" aria-labelledby="try-h"${guided ? ' data-guided tabindex="-1"' : ""}><h2 id="try-h">${icon("family")}${bi("famTry")}</h2>${guided ? `<p class="no-print">${bi("tryTogetherNote")}</p>` : ""}${guided ? '<div class="try-toolbar no-print">' : ""}<p class="tried-meter no-print" aria-live="polite" hidden></p>${guided ? `<button class="btn quiet" type="button" data-try-mode hidden>${bi("showAllProblems")}</button></div>` : ""}${tryIt}${tryControls}<p class="print-only fam-answers"><strong>${bi({ en: "Answers for the grown-up:", es: "Respuestas para el adulto:" })}</strong> ${f.tryIt.map((q, i) => `${i + 1}) ${biMath(q.answer)}`).join(" · ")}</p></section>
+<section class="section" aria-labelledby="talk-h"><h2 id="talk-h"${guided ? ' tabindex="-1"' : ""}>${icon("explain")}${bi("famTalk")}</h2><p class="tier-note">${bi("famTalkNote")}</p><ul class="talk" data-deck>${f.conversation.map((c) => `<li>${icon("explain")}<span>${biMath(c)}</span></li>`).join("")}</ul></section>
 <section class="section" aria-labelledby="stuck-h"><h2 id="stuck-h">${icon("hint")}${bi("famStuck")}</h2><ol>${f.stuck.map((s) => `<li>${biMath(s)}</li>`).join("")}</ol>
 <div class="row no-print"><a class="btn primary" href="/lessons/${id}/practice">${icon("pencil")}<span>${bi("famPractice")}</span></a><button class="btn quiet" type="button" data-act="print">${icon("print")}<span>${bi("famPrint")}</span></button><a class="btn quiet" href="/practice-hub/family/unit-${f.unit}">${icon("family")}<span>${bi("familyHub")}</span></a></div></section>
 </main><footer class="foot"><p>${bi("famOptional")} · ${h(f.standard)}</p></footer>`;
@@ -731,6 +741,7 @@ export function renderFamilyHub(n, letter = false) {
       data: { lessonId: `u${n}`, problems: {} },
     });
   }
+  const hasGuideShortcuts = n >= 2 && n <= 9;
   const cards = items
     .map(({ lid, f }) => {
       const tags = (f.words || []).slice(0, 4);
@@ -740,8 +751,8 @@ export function renderFamilyHub(n, letter = false) {
       return `<article class="section lesson-card"><div class="lesson-card-top"><p class="eyebrow">${bi({ en: `Lesson ${lid}`, es: `Lección ${lid}` })}</p><span class="lesson-done-pill no-print" data-lesson-done="${h(lid)}" hidden>${icon("check")}<span>${bi("lessonDonePill")}</span></span></div><h2>${bi({ en: f.title.en, es: f.title.es || f.title.en })}</h2><p>${biMath(f.learning)}</p>${wordStrip}<div class="row"><a class="btn primary" href="/lessons/${lid}/family-guide">${icon("family")}<span>${bi("familyGuide")}</span></a><a class="btn quiet" href="/lessons/${lid}/practice">${icon("pencil")}<span>${bi("homework")}</span></a></div></article>`;
     })
     .join("");
-  const body = `${topBar("/curriculum/units/")}<main id="main"><section class="hero" aria-labelledby="title"><div><p class="eyebrow">${bi("forFamilies")}</p><h1 id="title">${bi("famHubTitle", "span", { n })}</h1><p class="goal">${bi(ut)}</p></div><div>${unitArt(n)}</div></section>
-<section class="section" aria-labelledby="howto"><h2 id="howto">${icon("hint")}${bi("famHubHow")}</h2><p>${bi("famHubHowBody")}</p><p><a class="btn amber" href="/practice-hub/family/unit-${n}/letter">${icon("print")}<span>${bi("famLetter")}</span></a></p></section>${unitPath(items.map(({ lid, f }) => ({ lid, title: { en: f.title.en, es: f.title.es || f.title.en } })))}${renderModelGallery(n)}<div class="lesson-grid">${cards}</div></main>`;
+  const body = `${topBar("/curriculum/units/")}<main id="main"><section class="hero" aria-labelledby="title"><div><p class="eyebrow">${bi("forFamilies")}</p><h1 id="title">${bi("famHubTitle", "span", { n })}</h1><p class="goal">${bi(ut)}</p>${hasGuideShortcuts ? `<div class="row no-print"><a class="btn primary" href="#unit-lessons">${bi("seeLessons")}</a><a class="btn quiet" href="/practice-hub/family/">${bi("familyHome")}</a></div>` : ""}</div><div>${unitArt(n)}</div></section>
+<section class="section" aria-labelledby="howto"><h2 id="howto">${icon("hint")}${bi("famHubHow")}</h2><p>${bi("famHubHowBody")}</p><p><a class="btn amber" href="/practice-hub/family/unit-${n}/letter">${icon("print")}<span>${bi("famLetter")}</span></a></p></section>${unitPath(items.map(({ lid, f }) => ({ lid, title: { en: f.title.en, es: f.title.es || f.title.en } })))}${renderModelGallery(n)}<div class="lesson-grid"${hasGuideShortcuts ? ' id="unit-lessons" tabindex="-1"' : ""}>${cards}</div></main>`;
   return shell({
     title: `Unit ${n} family practice · EduWonderLab`,
     description: `Family pages for every lesson in Unit ${n}, English and Spanish, plus a printable unit letter.`,
@@ -759,14 +770,30 @@ export function renderFamilyIndex() {
       return `<article class="section unit-card"><div class="unit-card-art">${unitArt(u.number)}</div><div><div class="unit-card-head"><p class="eyebrow">${bi("unit")} ${u.number}</p><span class="unit-count-pill">${bi("lessonsCount", "span", { n: famLids.length })}</span></div><h2>${bi(unitTitle(u))}</h2>${unitMeter(famLids)}<div class="row"><a class="btn primary" href="${u.familyHub}">${icon("family")}<span>${bi("famHubTitle", "span", { n: u.number })}</span></a><a class="btn quiet" href="${u.familyHub}/letter">${icon("print")}<span>${bi("famLetter")}</span></a></div></div></article>`;
     })
     .join("");
-  const body = `${topBar("/curriculum/")}<main id="main"><section id="lang-choice" class="lang-choice no-print" hidden aria-labelledby="lc-h"><h2 id="lc-h">${bi("langChoiceTitle")}</h2><div class="lc-buttons"><button type="button" class="btn primary" data-set-lang="en" lang="en">English</button><button type="button" class="btn primary" data-set-lang="es" lang="es">Español</button><button type="button" class="btn" data-set-lang="both">${bi("langChoiceBoth")}</button></div><p class="tier-note">${bi("langChoiceNote")}</p></section>
-<section id="this-week" class="this-week no-print" hidden tabindex="-1"></section><section class="hero" aria-labelledby="title"><div><p class="eyebrow">${bi("forFamilies")}</p><h1 id="title">${bi({ en: "Family practice at home", es: "Práctica en familia en casa" })}</h1><p class="goal">${bi("famOptional")}</p><p>${bi("famHubHowBody")}</p><p class="no-print"><a class="btn quiet" href="#studio-gallery-heading">${bi(STUDIO_COPY.explore)}</a></p></div><div>${scene("home")}</div></section>
-<section class="section no-print" aria-labelledby="another-h"><h2 id="another-h">${bi("anotherLesson")}</h2><div id="another-lesson"></div></section>
-<div class="unit-grid">${cards}</div>${renderModelGallery()}</main>`;
+  const body = `${topBar("/curriculum/")}<main id="main">
+<section class="hero family-index-hero" aria-labelledby="title"><div><h1 id="title">${bi({ en: "Family practice at home", es: "Práctica en familia en casa" })}</h1><p class="goal">${bi("famOptional")}</p><p>${bi("familyStart")}</p><p class="row no-print"><a class="btn primary" href="#family-finder" id="find-jump" hidden>${bi("findLesson")}</a><a class="btn quiet" href="#family-units">${bi("browseUnits")}</a><a class="btn quiet" href="#studio-gallery-heading">${bi(STUDIO_COPY.explore)}</a></p></div><div>${scene("home")}</div></section>
+<section class="section family-finder no-print" id="family-finder" aria-labelledby="find-h" role="search" tabindex="-1" hidden>
+<h2 id="find-h">${icon("book")}${bi("findLesson")}</h2>
+<label for="find-lesson">${bi("findLabel")}</label>
+<p class="tier-note" id="find-example">${bi("findExample")}</p>
+<div class="find-controls"><input type="search" id="find-lesson" aria-describedby="find-example" autocomplete="off"><button class="btn quiet" type="button" id="find-clear" hidden>${bi("clearSearch")}</button></div>
+<p class="find-status" id="find-status" role="status"></p><ul class="find-results" id="find-results" hidden></ul>
+</section>
+<section id="this-week" class="this-week no-print" hidden></section>
+<section aria-labelledby="family-units"><h2 id="family-units" tabindex="-1">${bi("browseUnits")}</h2><div class="unit-grid">${cards}</div></section>${renderModelGallery()}</main>`;
+  const unitTitles = Object.fromEntries(MAP.units.map((u) => [u.number, unitTitle(u)]));
   const titles = Object.fromEntries(
     MAP.lessons
       .filter((l) => FAMILY[l.id])
-      .map((l) => [l.id, { ...FAMILY[l.id].title, u: l.unit }]),
+      .map((l) => {
+        const f = FAMILY[l.id];
+        const unit = unitTitles[l.unit];
+        const terms = [f.title, unit, ...f.words.map((w) => w.term)];
+        return [
+          l.id,
+          { ...f.title, u: l.unit, terms: terms.flatMap((term) => [term.en, term.es]).join(" ") },
+        ];
+      }),
   );
   return shell({
     title: "Family practice at home · EduWonderLab",
