@@ -1,5 +1,5 @@
-/* Picture Maker: type or pick an idea, get a starter scene, then stamp and draw on top.
-   Everything is local. The idea box is a word-to-picture lookup, not AI, and says so. */
+/* Picture Maker: tap an idea, get a starter scene, then stamp and draw on top.
+   Everything is local. No typing. */
 (() => {
   const W = 640,
     H = 400;
@@ -126,12 +126,13 @@
     ["teal", "#1fa6a2"],
     ["white", "#ffffff"],
   ];
+  /* [button picture, button name, words that build the scene] */
   const IDEAS = [
-    "a dragon at the beach",
-    "a robot city at night",
-    "a cat in space",
-    "a unicorn in a rainbow garden",
-    "dinosaurs and a volcano party",
+    ["🐉🏖️", "Dragon beach", "dragon sun beach"],
+    ["🤖🌃", "Robot night", "robot robot moon star night"],
+    ["🐱🚀", "Space cat", "cat rocket star space"],
+    ["🦄🌈", "Unicorn garden", "unicorn rainbow flower garden"],
+    ["🦖🎂", "Dino party", "dino cake dino forest"],
   ];
 
   /* A picture is an ordered list of operations. Undo removes the last one. */
@@ -234,7 +235,7 @@
   function makeIdea(text) {
     const r = fromIdea(text);
     if (!r.any) {
-      say("I don't know those words yet. Pick a stamp, or draw it yourself!");
+      say("Pick a stamp, or draw it yourself!");
       return;
     }
     apply(r.ops);
@@ -244,19 +245,12 @@
         : "Made it! Now add to it or draw on top.",
     );
   }
-  $("idea-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    makeIdea($("idea").value);
-  });
-  IDEAS.forEach((t) => {
+  IDEAS.forEach(([icons, label, words]) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip";
-    b.textContent = t;
-    b.addEventListener("click", () => {
-      $("idea").value = t;
-      makeIdea(t);
-    });
+    b.textContent = `${icons} ${label}`;
+    b.addEventListener("click", () => makeIdea(words));
     $("chips").append(b);
   });
 
@@ -312,7 +306,6 @@
   });
   $("clear").addEventListener("click", () => {
     apply([{ t: "bg", place: "sky" }]);
-    $("idea").value = "";
     say("");
   });
   $("save").addEventListener("click", () => {

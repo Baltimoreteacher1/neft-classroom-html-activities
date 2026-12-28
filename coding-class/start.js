@@ -16,9 +16,9 @@
       ["🍎", "apple"],
     ],
     speed: [
-      ["🐢", "slow", 4],
-      ["🚶", "normal", 7],
-      ["🚀", "turbo", 11],
+      ["🐢", "slow", 3],
+      ["🚶", "normal", 5],
+      ["🚀", "fast", 8],
     ],
     sky: [
       ["🌤️", "day", ["#4cc9ff", "#d9f4ff"]],
@@ -28,13 +28,13 @@
     ],
   };
   const GOAL_MIN = 3,
-    GOAL_MAX = 30;
+    GOAL_MAX = 10;
   const W = 480,
     H = 300,
     HERO = 44,
     ITEM = 36;
 
-  const state = { hero: 0, snack: 0, speed: 1, sky: 0, goal: 10 };
+  const state = { hero: 0, snack: 0, speed: 1, sky: 0, goal: 5 };
   const $ = (id) => document.getElementById(id);
   const canvas = $("game"),
     ctx = canvas.getContext("2d");
@@ -58,7 +58,7 @@
     if (!(state[k] >= 0 && state[k] < CHOICES[k].length)) state[k] = 0;
   };
   ["hero", "snack", "speed", "sky"].forEach(clampIdx);
-  state.goal = Math.min(GOAL_MAX, Math.max(GOAL_MIN, Math.round(state.goal) || 10));
+  state.goal = Math.min(GOAL_MAX, Math.max(GOAL_MIN, Math.round(state.goal) || 5));
 
   /* ---- sound ---- */
   let audio = null,
@@ -184,13 +184,13 @@
     );
     g.spawn -= dt;
     if (g.spawn <= 0) {
-      g.drops.push({ x: ITEM / 2 + rand() * (W - ITEM), y: -ITEM, v: 90 + rand() * 60 });
-      g.spawn = 0.7 + rand() * 0.5;
+      g.drops.push({ x: ITEM / 2 + rand() * (W - ITEM), y: -ITEM, v: 55 + rand() * 30 });
+      g.spawn = 1 + rand() * 0.5;
     }
     const heroTop = H - HERO - 6;
     g.drops = g.drops.filter((d) => {
       d.y += d.v * dt;
-      if (d.y + ITEM / 2 >= heroTop && Math.abs(d.x - g.x) < (HERO + ITEM) / 2.2 && d.y < H) {
+      if (d.y + ITEM / 2 >= heroTop && Math.abs(d.x - g.x) < (HERO + ITEM) / 1.4 && d.y < H) {
         g.score += 1;
         g.caught = (g.caught || 0) + 1;
         g.lastCatch = { x: d.x, y: d.y };
@@ -345,7 +345,7 @@
   });
   $("surprise").addEventListener("click", () => {
     const r = (n) => Math.floor(Math.random() * n);
-    Object.assign(state, { hero: r(5), snack: r(5), speed: r(3), sky: r(4), goal: 6 + r(10) });
+    Object.assign(state, { hero: r(5), snack: r(5), speed: r(3), sky: r(4), goal: 3 + r(6) });
     save();
     syncPickers();
     renderCode();
