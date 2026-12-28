@@ -109,6 +109,15 @@ export function mountMoments({ project, state, p, modelOf, host }) {
       if (now > announced) {
         const line = pick(story.unlocks[now - 1], lang);
         reel.querySelector("[data-reel-status]").textContent = t("unlocked", lang, { line });
+        const card = document.activeElement?.closest?.(".check-card");
+        if (card && host.contains(card)) {
+          host.querySelectorAll(".unlock-pop").forEach((old) => old.remove());
+          const pop = document.createElement("p");
+          pop.className = "unlock-pop";
+          pop.setAttribute("aria-hidden", "true"); // The log's status line already says it aloud.
+          pop.textContent = `★ ${line}`;
+          card.querySelector(".feedback")?.after(pop);
+        }
       }
       announced = now;
     }
