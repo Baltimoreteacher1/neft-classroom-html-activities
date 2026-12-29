@@ -289,6 +289,43 @@ tryDetails.forEach((d, i) =>
   }),
 );
 
+// Family cards switch views on screen. The original anchors also work in print and without JS.
+const familyViews = pdoc.querySelector("[data-family-views]");
+if (familyViews) {
+  const main = familyViews.closest("main");
+  const views = [...main.querySelectorAll("[data-family-view]")];
+  const cards = [...familyViews.querySelectorAll("[data-family-card]")];
+
+  function setFamilyView(hash) {
+    const target = pdoc.getElementById(hash.slice(1));
+    const panel = target?.closest("[data-family-view]");
+    const active = panel?.dataset.familyView ?? "learn";
+    const needsScroll = panel?.hasAttribute("data-family-inactive");
+
+    for (const view of views) {
+      view.toggleAttribute("data-family-inactive", view.dataset.familyView !== active);
+    }
+    for (const card of cards) {
+      if (card.dataset.familyCard === active) card.setAttribute("aria-current", "location");
+      else card.removeAttribute("aria-current");
+    }
+
+    if (panel && !target.hasAttribute("tabindex")) target.tabIndex = -1;
+    return needsScroll ? target : null;
+  }
+
+  addEventListener("hashchange", () => setFamilyView(location.hash)?.scrollIntoView());
+  main.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    const link = event.target.closest('a[href^="#"]');
+    if (link?.hash && pdoc.getElementById(link.hash.slice(1))?.closest("[data-family-view]")) {
+      setFamilyView(link.hash);
+    }
+  });
+  setFamilyView(location.hash);
+}
+
 const guidedTry = pdoc.querySelector(".try-section[data-guided]");
 if (guidedTry) {
   const cards = [...guidedTry.querySelectorAll(".aitem")];

@@ -448,6 +448,22 @@ export function renderFamily(id) {
     .map(([href, ic, key]) => `<a href="#${href}">${icon(ic)}<span>${bi(key)}</span></a>`)
     .join("");
   const jumpNav = `<nav class="jump-nav no-print" aria-label="${UI.jumpLabel.en}">${jumpLinks}</nav>`;
+  const views = [
+    ["learn", "learn-h", "book", "familyViewLearn"],
+    ["practice", "try", "pencil", "familyViewPractice"],
+    ["help", "talk-h", "explain", "familyViewHelp"],
+  ];
+  const viewCards = views
+    .map(
+      ([view, target, ic, label]) =>
+        `<a href="#${target}" data-family-card="${view}">${icon(ic)}<span>${bi(label)}</span></a>`,
+    )
+    .join("");
+  const familyNav = guided
+    ? `<nav class="family-views no-print" aria-label="${UI.familyViewNav.en} / ${UI.familyViewNav.es}" data-family-views>${viewCards}</nav>`
+    : jumpNav;
+  const openView = (view) => (guided ? `<div data-family-view="${view}">` : "");
+  const closeView = guided ? "</div>" : "";
   const tryIt = f.tryIt
     .map((q, i) => {
       const prompt = guided
@@ -464,17 +480,25 @@ export function renderFamily(id) {
     ? `<div class="try-controls no-print" hidden><button class="btn quiet" type="button" data-try-prev>${bi("previousProblem")}</button><button class="btn primary" type="button" data-try-next>${bi("nextProblem")}</button><a class="btn primary" href="#talk-h" data-try-talk hidden>${bi("talkAboutIt")}</a></div>`
     : "";
   const body = `${topBar(undefined, guided)}<main id="main">
-<section class="hero family-hero${guided ? " family-hero-guided" : ""}" aria-labelledby="title"><div><p class="eyebrow">${bi({ en: `Unit ${f.unit} · Lesson ${id}`, es: `Unidad ${f.unit} · Lección ${id}` })} · ${bi("forFamilies")}</p><h1 id="title">${bi({ en: f.title.en, es: f.title.es || f.title.en })}</h1><p class="goal">${bi("famOptional")}</p>${guided ? `<div class="row no-print"><a class="btn primary" href="#try">${icon("family")}${bi("famTry")}</a><a class="btn quiet" href="/practice-hub/family/">${bi("findLesson")}</a></div>` : ""}</div><div>${scene("home", null)}</div></section>
-${jumpNav}
-${familyPlan()}
+<section class="hero family-hero${guided ? " family-hero-guided" : ""}" aria-labelledby="title"><div><p class="eyebrow">${bi({ en: `Unit ${f.unit} · Lesson ${id}`, es: `Unidad ${f.unit} · Lección ${id}` })} · ${bi("forFamilies")}</p><h1 id="title">${bi({ en: f.title.en, es: f.title.es || f.title.en })}</h1><p class="goal">${bi("famOptional")}</p></div><div>${scene("home", null)}</div></section>
+${familyNav}
+${guided ? "" : familyPlan()}
+${openView("learn")}
 <section class="section" aria-labelledby="learn-h"><h2 id="learn-h">${icon("book")}${bi("famLearning")}</h2><p>${biMath(f.learning)}</p><h3>${bi("famWhy")}</h3><p>${biMath(f.whyItMatters)}</p></section>
 <section class="section" aria-labelledby="how-h"><h2 id="how-h">${icon("play")}${bi("famHow")}</h2>${player(d.refresher, "family-example")}${doDont}</section>
 ${model ? renderModelStudio(model, true) : ""}
 <section class="section" aria-labelledby="words-h"><h2 id="words-h">${icon("lang")}${bi("famWords")}</h2>${words}</section>
+${closeView}
+${openView("practice")}
 <section class="section try-section" id="try" aria-labelledby="try-h"${guided ? ' data-guided tabindex="-1"' : ""}><h2 id="try-h">${icon("family")}${bi("famTry")}</h2>${guided ? `<p class="no-print">${bi("tryTogetherNote")}</p>` : ""}${guided ? '<div class="try-toolbar no-print">' : ""}<p class="tried-meter no-print" aria-live="polite" hidden></p>${guided ? `<button class="btn quiet" type="button" data-try-mode hidden>${bi("showAllProblems")}</button></div>` : ""}${tryIt}${tryControls}<p class="print-only fam-answers"><strong>${bi({ en: "Answers for the grown-up:", es: "Respuestas para el adulto:" })}</strong> ${f.tryIt.map((q, i) => `${i + 1}) ${biMath(q.answer)}`).join(" · ")}</p></section>
+${closeView}
+${openView("help")}
 <section class="section" aria-labelledby="talk-h"><h2 id="talk-h"${guided ? ' tabindex="-1"' : ""}>${icon("explain")}${bi("famTalk")}</h2><p class="tier-note">${bi("famTalkNote")}</p><ul class="talk" data-deck>${f.conversation.map((c) => `<li>${icon("explain")}<span>${biMath(c)}</span></li>`).join("")}</ul></section>
 <section class="section" aria-labelledby="stuck-h"><h2 id="stuck-h">${icon("hint")}${bi("famStuck")}</h2><ol>${f.stuck.map((s) => `<li>${biMath(s)}</li>`).join("")}</ol>
 <div class="row no-print"><a class="btn primary" href="/lessons/${id}/practice">${icon("pencil")}<span>${bi("famPractice")}</span></a><button class="btn quiet" type="button" data-act="print">${icon("print")}<span>${bi("famPrint")}</span></button><a class="btn quiet" href="/practice-hub/family/unit-${f.unit}">${icon("family")}<span>${bi("familyHub")}</span></a></div></section>
+${guided ? familyPlan() : ""}
+${closeView}
+${guided ? `<p class="family-guide-back no-print"><a href="/practice-hub/family/">${bi("findLesson")}</a></p>` : ""}
 </main><footer class="foot"><p>${bi("famOptional")} · ${h(f.standard)}</p></footer>`;
   return shell({
     title: `${id} ${f.title.en} · Family guide · EduWonderLab`,

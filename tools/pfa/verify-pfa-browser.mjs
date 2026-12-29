@@ -271,7 +271,26 @@ async function answers(page) {
     );
     await field.fill("6-6");
     await result.tap();
-    await page.locator('a[href="#try"].btn.primary').tap();
+    const sectionCards = page.locator("[data-family-views]");
+    const selectedCard = sectionCards.locator('[aria-current="location"]');
+    assert((await sectionCards.getByRole("link").count()) === 3, "expected three lesson cards");
+    assert((await selectedCard.getAttribute("href")) === "#learn-h", "Learn should start selected");
+    assert(!(await page.locator("#try").isVisible()), "Practice should start hidden");
+    assert(!(await page.locator("#talk-h").isVisible()), "Talk and help should start hidden");
+
+    await sectionCards.locator('a[href="#talk-h"]').focus();
+    await page.keyboard.press("Enter");
+    assert(await page.locator("#talk-h").isVisible(), "Enter did not open Talk and help");
+    assert(await page.locator("#tonight").isVisible(), "family plan is missing from Talk and help");
+    assert(
+      !(await page.locator("#learn-h").isVisible()),
+      "Learn remained visible in Talk and help",
+    );
+    await page.goBack();
+    assert(await page.locator("#learn-h").isVisible(), "Back did not restore Learn");
+
+    await sectionCards.locator('a[href="#try"]').tap();
+    assert((await selectedCard.getAttribute("href")) === "#try", "Practice should be selected");
     const cards = page.locator("#try .aitem");
     const visible = page.locator("#try .aitem:visible");
     assert((await cards.count()) > 1 && (await visible.count()) === 1, "one problem should show");
@@ -307,9 +326,11 @@ async function answers(page) {
     );
     await page.emulateMedia({ media: "print" });
     assert((await visible.count()) === (await cards.count()), "print hid inactive problems");
+    assert(await page.locator("#learn-h").isVisible(), "print hid the Learn section");
+    assert(await page.locator("#talk-h").isVisible(), "print hid the Talk and help section");
     assert(!errors.length, errors.join(" | "));
     ok(
-      "Family search and practice: bilingual matching, touch, keyboard reveal, focus, resume and print",
+      "Family search and practice: bilingual search, focused lesson cards, keyboard and touch, resume and print",
     );
   } catch (error) {
     fail("family", error.message);
@@ -326,6 +347,11 @@ async function answers(page) {
     if (!(await unit.isVisible())) fail("family", "no-script unit link missing");
     await unit.click();
     await page.locator('a.btn[href="/lessons/6-6/family-guide"]').click();
+    if (
+      !(await page.locator("#learn-h").isVisible()) ||
+      !(await page.locator("#talk-h").isVisible())
+    )
+      fail("family", "no-script guide hid lesson sections");
     const cards = page.locator("#try .aitem");
     if (
       (await cards.count()) < 2 ||
