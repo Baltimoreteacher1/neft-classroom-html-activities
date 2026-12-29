@@ -10,7 +10,7 @@ const count = (v) => (Number.isInteger(v) && v > 0 ? Math.min(v, 100000) : 0);
 const id = (v) => typeof v === "string" && /^[a-z0-9-]{1,30}$/.test(v);
 const seed = (v) => Number.isInteger(v) && v >= 0 && v <= 0xffffffff;
 
-export const emptyOps = () => ({ version: 1, skills: {}, missed: [], modes: {}, lessons: {}, reviewed: 0, contrast: false, resume: null });
+export const emptyOps = () => ({ version: 1, skills: {}, missed: [], modes: {}, lessons: {}, facts: {}, reviewed: 0, contrast: false, resume: null });
 
 export function cleanOps(value) {
   const clean = emptyOps();
@@ -21,6 +21,10 @@ export function cleanOps(value) {
   clean.missed = (Array.isArray(value.missed) ? value.missed : []).filter((m) => m && id(m.skillId) && seed(m.seed)).map((m) => ({ skillId: m.skillId, seed: m.seed })).slice(0, MAX_MISSED);
   for (const mode of MODES) if (count(value.modes?.[mode])) clean.modes[mode] = count(value.modes[mode]);
   for (const key of Object.keys(value.lessons || {})) if (id(key) && value.lessons[key]) clean.lessons[key] = true;
+  for (const op of ["addition", "subtraction", "multiplication", "division"])
+    for (const [key, state] of Object.entries(value.facts?.[op] || {}).slice(0, 200))
+      if (/^\d{1,2},\d{1,2}$/.test(key) && Array.isArray(state) && count(state[0]))
+        (clean.facts[op] ||= {})[key] = [count(state[0]), Math.min(count(state[1]), count(state[0])), Math.min(count(state[2]), 9)];
   clean.reviewed = count(value.reviewed);
   clean.contrast = value.contrast === true;
   const s = value.resume;

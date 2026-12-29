@@ -5,8 +5,10 @@ import { applyPrefs, bindListen, listenButton, prefs, readAloudOn, setPref, setR
 import { PROFILE_NAMES, activeProfile, recordPractice, saveGrade, savedGrade, selectLearner } from "../shell/store.js";
 import { skillPath } from "../shell/routes.js";
 import { lang, toggleLang } from "../shell/words.js";
-import { LEVELS, OPS, OP_NAME, SIGN, T, diagnose, errorTask, levelOfGrade, make, pick, rng, sameAnswer, skillById, skillsFor, startSkill, strategyTask, SLIPS } from "./core.js";
+import { LEVELS, OPS, OP_NAME, SIGN, T, diagnose, errorTask, levelOfGrade, make, pick, makeSet, rng, sameAnswer, skillById, skillsFor, startSkill, strategyTask, SLIPS } from "./core.js";
 import { CONTENT } from "./content.js";
+import { factCounts, factTop, suggest } from "./facts.js";
+import { factsView } from "./facts-view.js";
 import { DEFAULTS, mountModel } from "./models.js";
 import { loadOps, noteAnswer, noteReviewed, opTotals, saveOps } from "./store.js";
 
@@ -37,7 +39,7 @@ if (params.get("lang") === "es" || params.get("lang") === "en") {
   const { setLanguage } = await import("../shell/words.js");
   setLanguage(params.get("lang"), { persist: false });
 }
-let tab = ["learn", "practice", "downloads"].includes(params.get("tab")) ? params.get("tab") : "learn";
+let tab = ["learn", "facts", "practice", "downloads"].includes(params.get("tab")) ? params.get("tab") : "learn";
 let skillId = op && skillById(params.get("skill"))?.op === op ? params.get("skill") : null;
 if (params.get("skill") && skillId) tab = params.get("tab") || "practice";
 
@@ -141,6 +143,11 @@ const progressLine = (name) => {
     : t(`${size} skills ready to practice`, `${size} destrezas listas para practicar`);
 };
 
+const factLine = (name) => {
+  const counts = factCounts(name, record.facts[name], factTop(name, grade));
+  return counts.solid + counts.growing + counts.shaky ? `<p class="op-progress">${esc(t(`${counts.solid} of ${counts.total} basic facts known`, `${counts.solid} de ${counts.total} operaciones básicas dominadas`))}</p>` : "";
+};
+
 /* ---------- hub ---------- */
 function hub() {
   document.title = `${t("4 Operations", "4 operaciones")} · ${t("Math Fluency Lab", "Laboratorio de Fluidez Matemática")}`;
@@ -159,8 +166,10 @@ function hub() {
         <h2>${esc(tx(OP_NAME[name]))}</h2>
         <p>${esc(tx(CONTENT[name].card))}</p>
         <p class="op-progress">${esc(progressLine(name))}</p>
+        ${factLine(name)}
         <div class="op-actions">
           <a class="btn btn-primary" href="${HERE}${name}/${query()}">${esc(t("Explore", "Explorar"))}<span class="sr-only"> ${esc(tx(OP_NAME[name]))}</span></a>
+          <a class="btn btn-secondary" href="${HERE}${name}/${query({ tab: "facts" })}">${esc(t("Facts", "Operaciones básicas"))}<span class="sr-only"> ${esc(tx(OP_NAME[name]))}</span></a>
           ${start ? `<a class="btn btn-secondary" href="${HERE}${name}/${query({ tab: "practice", skill: start.id })}">${esc(t("Start", "Empezar"))}: ${esc(tx(start.title))}</a>` : ""}
         </div></li>`;
     }).join("")}</ul>
@@ -180,7 +189,7 @@ function hub() {
 /* ---------- operation page ---------- */
 function operationPage() {
   document.title = `${tx(OP_NAME[op])} · ${t("4 Operations", "4 operaciones")}`;
-  const tabs = [["learn", t("Learn", "Aprender")], ["practice", t("Practice", "Practicar")], ["downloads", t("Downloads", "Descargas")]];
+  const tabs = [["learn", t("Learn", "Aprender")], ["facts", t("Facts", "Operaciones básicas")], ["practice", t("Practice", "Practicar")], ["downloads", t("Downloads", "Descargas")]];
   app.innerHTML = `
     <p class="crumbs"><a href="${HERE}${query()}">← ${esc(t("4 Operations", "4 operaciones"))}</a></p>
     <header class="op-head" data-op="${op}"><span class="op-sign" aria-hidden="true">${SIGN[op]}</span>
@@ -188,7 +197,11 @@ function operationPage() {
     <nav class="tabs" aria-label="${esc(t("Sections", "Secciones"))}">${tabs.map(([id, label]) => `<button type="button" data-tab="${id}" aria-current="${id === tab ? "page" : "false"}">${esc(label)}</button>`).join("")}</nav>
     <div id="panel"></div>`;
   app.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
-  ({ learn, practice, downloads })[tab](app.querySelector("#panel"));
+  ({ learn, facts, practice, downloads })[tab](app.querySelector("#panel"));
+}
+let leaveFacts = null;
+function facts(panel) {
+  leaveFacts = factsView(panel, { op, grade, record, persist, live, t, lang: lang(), esc, showTime: timed, render });
 }
 function openTab(next) {
   tab = next;
@@ -360,7 +373,9 @@ function practice(panel) {
       <label class="field"><span>${esc(t("Skill", "Destreza"))}</span><select data-skill-select>${LEVELS.map(
         (level) => `<optgroup label="${esc(tx(level.name))}">${skillsFor(op).filter((s) => s.level === level.id).map((s) => `<option value="${s.id}" ${s.id === skill.id ? "selected" : ""}>${esc(tx(s.title))} (${esc(gradeLong(s.grade))})</option>`).join("")}</optgroup>`,
       ).join("")}</select></label>
-      ${skillStatus(skill)}</section>
+      ${skillStatus(skill)}
+      <p class="actions"><button type="button" class="btn btn-quiet btn-sm" data-share>${esc(t("Copy a link to this skill", "Copiar un enlace a esta destreza"))}</button></p></section>
+    ${nextStep(skill, missed)}
     ${resume ? `<section class="panel resume"><p>${esc(t(`You have a set in progress: problem ${resume.index + 1} of ${resume.queue.length}.`, `Tienes una serie sin terminar: problema ${resume.index + 1} de ${resume.queue.length}.`))}</p><button type="button" class="btn btn-primary" data-resume>${esc(t("Continue", "Continuar"))}</button></section>` : ""}
     <section aria-labelledby="modes-h"><h2 id="modes-h">${esc(t("Choose how to practice", "Elige cómo practicar"))}</h2><ul class="mode-grid">${MODES.map(([id, name, about]) => {
       const empty = id === "review" && !missed;
@@ -368,6 +383,15 @@ function practice(panel) {
     }).join("")}</ul>
     <label class="toggle"><input type="checkbox" data-timed ${timed ? "checked" : ""}> <span>${esc(t("Show my time after a fluency round (optional)", "Mostrar mi tiempo al final de la ronda (opcional)"))}</span></label></section>`;
   bindGrades();
+  panel.querySelector("[data-share]").onclick = (e) => share(e.target, query({ tab: "practice", skill: skill.id }));
+  panel.querySelector("[data-suggest]").onclick = (e) => {
+    const { suggest: what } = e.currentTarget.dataset;
+    if (what !== "next") return startSession(what);
+    skillId = nextSkill(skill.id).id;
+    syncUrl();
+    render();
+    app.querySelector("[data-skill-select]").focus();
+  };
   panel.querySelector("[data-skill-select]").onchange = (e) => {
     skillId = e.target.value;
     syncUrl();
@@ -381,6 +405,44 @@ function practice(panel) {
     render();
     app.querySelector("[data-problem-heading]")?.focus();
   });
+}
+
+const nextSkill = (id) => {
+  const list = skillsFor(op);
+  return list[list.findIndex((s) => s.id === id) + 1];
+};
+
+function nextStep(skill, missed) {
+  const r = record.skills[skill.id];
+  const what = suggest({ tries: r?.tries, right: r?.right, missed, hasNext: Boolean(nextSkill(skill.id)) });
+  const why = {
+    review: t("You have a few missed problems waiting. Fixing them is the fastest way to grow.", "Tienes algunos problemas fallados. Corregirlos es la forma más rápida de avanzar."),
+    guided: t("Practice with models and hints until it feels steady.", "Practica con modelos y pistas hasta que te sientas seguro."),
+    independent: t("You are accurate with help nearby. Try it on your own.", "Aciertas con ayuda cerca. Ahora intenta por tu cuenta."),
+    next: t("This skill looks solid. The next one is ready.", "Esta destreza ya está firme. La siguiente está lista."),
+    mixed: t("Mix several skills to keep them fresh.", "Mezcla varias destrezas para no olvidarlas."),
+  }[what];
+  const label = what === "next" ? `${t("Try", "Probar")}: ${tx(nextSkill(skill.id).title)}` : tx(MODES.find((m) => m[0] === what)[1]);
+  return `<section class="panel suggest"><h2>${esc(t("A good next step", "Un buen siguiente paso"))}</h2><p>${esc(why)}</p><button type="button" class="btn btn-primary" data-suggest="${what}">${esc(label)}</button></section>`;
+}
+
+// A link carries only the grade, skill or sheet, never anything about the learner.
+async function share(button, search) {
+  const url = `${location.origin}${location.pathname}${search}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    button.textContent = t("Link copied", "Enlace copiado");
+    live(button.textContent);
+  } catch {
+    const field = document.createElement("input");
+    field.className = "share-url";
+    field.readOnly = true;
+    field.value = url;
+    field.setAttribute("aria-label", t("Link to copy", "Enlace para copiar"));
+    button.replaceWith(field);
+    field.focus();
+    field.select();
+  }
 }
 
 function skillStatus(skill) {
@@ -599,11 +661,51 @@ function downloads(panel) {
   panel.innerHTML = `<section class="panel"><h2>${esc(t("Practice and review packets", "Cuadernos de práctica y repaso"))}</h2>
     <p>${esc(t("Each packet has directions, a strategy to review, problems that get harder step by step, and room to show your work.", "Cada cuaderno tiene instrucciones, una estrategia para repasar, problemas que avanzan paso a paso y espacio para mostrar tu trabajo."))}</p>
     ${LEVELS.map((level) => `<article class="packet${level.id === own ? " is-mine" : ""}"><h3>${esc(tx(level.name))}${level.id === own ? ` <span class="tag">${esc(t("your grade", "tu grado"))}</span>` : ""}</h3><p class="note">${esc(skillsFor(op).filter((s) => s.level === level.id).map((s) => tx(s.title)).join(" · "))}</p><div class="actions">${files(level, lang())}</div><details><summary>${esc(other[1])}</summary><div class="actions" lang="${other[0]}">${files(level, other[0])}</div></details></article>`).join("")}
-    <p class="note">${esc(t("Teachers: answer keys are on the For Adults page.", "Docentes: las respuestas están en la página Para adultos."))} <a href="${ROOT}adults.html#keys">${esc(t("For Adults", "Para adultos"))}</a></p></section>`;
+    <p class="note">${esc(t("Teachers: answer keys are on the For Adults page.", "Docentes: las respuestas están en la página Para adultos."))} <a href="${ROOT}adults.html#keys">${esc(t("For Adults", "Para adultos"))}</a></p></section>
+    <section class="panel sheet-panel" data-sheet-maker></section>`;
+  sheetMaker(panel.querySelector("[data-sheet-maker]"));
+}
+
+/* ---------- make your own sheet ---------- */
+const SHEET_SIZES = [8, 12, 16, 20];
+// "skill.count.seed": the same link always prints the same problems.
+function readSheet(raw) {
+  const [id, size, seed] = String(raw || "").split(".");
+  if (skillById(id)?.op !== op || !SHEET_SIZES.includes(Number(size)) || !/^\d{1,9}$/.test(seed)) return null;
+  return { id, size: Number(size), seed: Number(seed) };
+}
+let sheet = op ? readSheet(params.get("sheet")) : null;
+
+function sheetMaker(host) {
+  const picked = sheet?.id || currentSkill().id;
+  host.innerHTML = `<h2 class="no-print">${esc(t("Make your own sheet", "Crea tu propia hoja"))}</h2>
+    <p class="no-print">${esc(t("Fresh problems for any skill. Print it, or copy a link that prints the same sheet.", "Problemas nuevos para cualquier destreza. Imprímela o copia un enlace que imprime la misma hoja."))}</p>
+    <div class="sheet-setup no-print"><label class="field"><span>${esc(t("Skill", "Destreza"))}</span><select data-sheet-skill>${skillsFor(op).map((s) => `<option value="${s.id}" ${s.id === picked ? "selected" : ""}>${esc(tx(s.title))} (${esc(gradeLong(s.grade))})</option>`).join("")}</select></label>
+    <label class="field"><span>${esc(t("Problems", "Problemas"))}</span><select data-sheet-size>${SHEET_SIZES.map((n) => `<option ${n === (sheet?.size || 12) ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+    <div class="actions no-print"><button type="button" class="btn btn-primary" data-make>${esc(sheet ? t("New numbers", "Números nuevos") : t("Make the sheet", "Crear la hoja"))}</button>${sheet ? `<button type="button" class="btn btn-secondary" data-print>${esc(t("Print", "Imprimir"))}</button><button type="button" class="btn btn-quiet" data-share>${esc(t("Copy a link to this sheet", "Copiar un enlace a esta hoja"))}</button>` : ""}</div>
+    <div data-sheet></div>`;
+  const make = () => {
+    sheet = { id: host.querySelector("[data-sheet-skill]").value, size: Number(host.querySelector("[data-sheet-size]").value), seed: newSeed() % 1e9 };
+    sheetMaker(host);
+    host.querySelector("[data-make]").focus();
+    live(t("Sheet ready.", "Hoja lista."));
+  };
+  host.querySelector("[data-make]").onclick = make;
+  if (!sheet) return;
+  const skill = skillById(sheet.id);
+  const items = makeSet([skill], sheet.size, sheet.seed);
+  host.querySelector("[data-sheet]").innerHTML = `<div class="sheet"><p class="sheet-name">${esc(t("Name", "Nombre"))}: ________________ &nbsp; ${esc(t("Date", "Fecha"))}: __________</p>
+    <h3>${esc(tx(OP_NAME[op]))}: ${esc(tx(skill.title))}</h3><p>${esc(t("Solve each problem. Show how you know.", "Resuelve cada problema. Muestra cómo lo sabes."))}</p>
+    <ol>${items.map((item) => `<li><span>${esc(item.question)}</span></li>`).join("")}</ol>
+    <p class="sheet-reflect">${esc(t("One strategy I used was ____ because ____.", "Una estrategia que usé fue ____ porque ____."))}</p></div>`;
+  host.querySelector("[data-print]").onclick = () => window.print();
+  host.querySelector("[data-share]").onclick = (e) => share(e.target, query({ tab: "downloads", sheet: `${sheet.id}.${sheet.size}.${sheet.seed}` }));
 }
 
 /* ---------- start ---------- */
 function render() {
+  leaveFacts?.();
+  leaveFacts = null;
   chrome();
   if (op) operationPage();
   else hub();

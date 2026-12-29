@@ -12,6 +12,17 @@ import {
   sameAnswer,
 } from "../math/fluency-lab/four-operations/core.js";
 import {
+  allFacts,
+  asked,
+  bringBack,
+  factTop,
+  nextRound,
+  noteFact,
+  status,
+  suggest,
+  tip,
+} from "../math/fluency-lab/four-operations/facts.js";
+import {
   cleanOps,
   emptyOps,
   noteAnswer,
@@ -118,6 +129,76 @@ assert.deepEqual(
   emptyOps(),
 );
 
+// Basic facts: every answer recomputed from the printed prompt, rounds stay inside their limits.
+let facts = 0;
+for (const op of ops)
+  for (const f of allFacts(op, 12)) {
+    for (const missing of [false, true]) {
+      const q = asked(f, missing);
+      const filled = q.prompt.includes("= ?")
+        ? q.prompt.replace("?", q.answer)
+        : q.prompt.replace("?", q.answer);
+      const m = /^(\d+) ([+−×÷]) (\d+) = (\d+)$/.exec(filled);
+      assert.ok(m, `unreadable fact ${q.prompt}`);
+      const [, x, sign, y, z] = m;
+      assert.equal(
+        APPLY[sign](exact(x), exact(y))[0],
+        BigInt(z) * APPLY[sign](exact(x), exact(y))[1],
+      );
+      assert.ok(!missing || q.prompt.split("?").length === 2);
+      facts += 1;
+    }
+    const help = tip(f);
+    assert.ok(help.en && help.es && !/NaN|undefined/.test(help.en + help.es), `tip ${f.key}`);
+    // A make-ten tip must break the addend into two parts that are both real.
+    if (op === "addition")
+      assert.ok(!/ -\d| 0 = |other 0\b/.test(help.en), `odd tip for ${f.prompt}`);
+  }
+assert.equal(factTop("addition", 0), 5);
+assert.equal(factTop("multiplication", 3), 10);
+assert.equal(factTop("multiplication", null), 12);
+assert.ok(allFacts("division", 12).every((f) => f.a > 0));
+assert.ok(allFacts("multiplication", 12, 7).every((f) => f.a === 7 || f.b === 7));
+
+let state = noteFact(undefined, false);
+assert.equal(status(state), "shaky");
+for (const want of ["growing", "growing", "solid"]) {
+  state = noteFact(state, true);
+  assert.equal(status(state), want);
+}
+assert.equal(status(noteFact(state, false)), "shaky");
+
+for (const op of ops)
+  for (let seed = 1; seed <= 50; seed += 1) {
+    const round = nextRound(op, { "7,8": [1, 0, 0] }, { top: 12, random: rng(seed) });
+    assert.equal(round.length, 12);
+    assert.equal(new Set(round.map((f) => f.key)).size, 12);
+    assert.ok(
+      round.some((f) => f.key === "7,8"),
+      "a missed fact is in the next round",
+    );
+  }
+const small = nextRound("addition", {}, { top: 5, family: 0, random: rng(2) });
+assert.equal(small.length, new Set(small.map((f) => f.key)).size);
+assert.ok(small.length > 0 && small.length <= 12);
+const queue = nextRound("multiplication", {}, { top: 12, random: rng(9) });
+const again = bringBack(queue, 0);
+assert.equal(again[4].key, queue[0].key);
+assert.equal(bringBack(again, 0).length, again.length, "a fact returns only once");
+
+assert.equal(suggest({ missed: 3 }), "review");
+assert.equal(suggest({ tries: 2, right: 2 }), "guided");
+assert.equal(suggest({ tries: 10, right: 9 }), "independent");
+assert.equal(suggest({ tries: 20, right: 19, hasNext: true }), "next");
+
+const kept = emptyOps();
+kept.facts.division = { "3,4": [2, 1, 0] };
+assert.deepEqual(cleanOps(JSON.parse(JSON.stringify(kept))), kept);
+assert.deepEqual(
+  cleanOps({ version: 1, facts: { division: { "<b>": [1, 1, 1], "3,4": "x" } } }),
+  emptyOps(),
+);
+
 console.log(
-  `fluency-four-operations: ${checked} generated problems verified, ${ops.length * LEVELS.length * 2} packets checked.`,
+  `fluency-four-operations: ${checked} generated problems verified, ${ops.length * LEVELS.length * 2} packets checked, ${facts} fact questions.`,
 );
