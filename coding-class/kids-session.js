@@ -225,12 +225,17 @@
     const [warmTitle, warmLines] = WARMUPS[weekNum - 1];
     const stops = [
       {
+        name: "Learn",
+        icon: "🌱",
+        minutes: 8,
+        list: week.levels.map((level, i) => (i < 2 ? { ...level, guide: true } : level)),
+      },
+      {
         name: "Move",
         icon: "🕺",
         minutes: 5,
         list: [card(warmTitle, "Warm up! Stand up and play.", warmLines)],
       },
-      { name: "Learn", icon: "🌱", minutes: 8, list: week.levels },
       {
         name: "Practice",
         icon: "💪",

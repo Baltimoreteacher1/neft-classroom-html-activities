@@ -592,3 +592,9 @@ button.cell.wall { background: #6b8796; }
   #nsr-launcher .nsr-launcher-label { display: none; }
 }
 @media print { #nsr-root { display: none !important; } }
+
+/* Pointing hand on the next thing to tap */
+.coach { position: relative; outline: 5px solid var(--yellow); outline-offset: 3px; animation: coach 0.9s ease-in-out infinite; }
+.coach::after { content: "👆"; position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); font-size: 2rem; pointer-events: none; z-index: 2; }
+@keyframes coach { 50% { outline-offset: 8px; } }
+@media (prefers-reduced-motion: reduce) { .coach { animation: none; } }

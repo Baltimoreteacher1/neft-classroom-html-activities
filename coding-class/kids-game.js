@@ -644,6 +644,23 @@
 
   document.getElementById("read").addEventListener("click", () => speak(sayLine.textContent));
   window.KidsFx.muteButton(document.getElementById("mute"));
+  /* First two puzzles of a week: a pointing hand shows the next thing to tap. */
+  function coach() {
+    document.querySelectorAll(".coach").forEach((node) => node.classList.remove("coach"));
+    if (!level.guide) return;
+    let next;
+    if (level.type === "pattern") next = '[data-answer="yes"]';
+    else if (level.type === "rule") next = `[data-choice="${level.rounds[round]?.answer}"]`;
+    else if (level.sol) {
+      const h = Logic.hint(level, program);
+      next = h.wrong ? `[data-slot="${h.slot}"]` : h.block ? `[data-block="${h.block}"]` : "#go";
+    }
+    if (next) controls.querySelector(next)?.classList.add("coach");
+  }
+  const watcher = new MutationObserver(coach);
+  watcher.observe(controls, { childList: true, subtree: true });
+  watcher.observe(stage, { childList: true, subtree: true });
+
   const firstOpen = activities.findIndex((_, i) => !window.KidsFx.done(weekNum).includes(i));
   load(firstOpen < 0 ? 0 : firstOpen);
 })();
