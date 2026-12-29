@@ -125,3 +125,27 @@ test("all BCPSS subpages wire top Print & Download controls", () => {
   const wlApp = fs.readFileSync(path.join(ROOT, "bcpss-teachers/writing-lab/wl-app.js"), "utf8");
   assert.ok(wlApp.includes("topSaveCard("), "wl-app.js mounts topSaveCard");
 });
+
+test("every Language Studio activity card exposes HTML, PDF and DOCX in teacher and family views", () => {
+  const home = fs.readFileSync(
+    path.join(ROOT, "bcpss-teachers/language-studio/studio-home.js"),
+    "utf8",
+  );
+  const start = home.indexOf("function activityCard(");
+  const end = home.indexOf("// Language Snapshot", start);
+  const card = home.slice(start, end);
+  assert.ok(start >= 0 && end > start, "activityCard source is present");
+  assert.ok(
+    !/app\.family\s*\?\s*null\s*:/.test(card),
+    "family mode does not hide activity downloads",
+  );
+  assert.ok(
+    card.includes('exportUrl(app.unitId, "html", `activity-${index}`'),
+    "card links to HTML / Print",
+  );
+  assert.ok(card.includes('exportUrl(app.unitId, "pdf", `activity-${index}`'), "card links to PDF");
+  assert.ok(
+    card.includes('exportUrl(app.unitId, "docx", `activity-${index}`'),
+    "card links to DOCX",
+  );
+});

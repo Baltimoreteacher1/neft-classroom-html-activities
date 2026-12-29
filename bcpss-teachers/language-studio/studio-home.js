@@ -376,6 +376,15 @@ function activityCard(app, act, i, isNext, shownNo) {
   const earned = app.progress.stars[index] || 0;
   const kindLabel = KIND_LABELS[act.kind] || "";
   const meta = (name, text) => h("span", { class: "sh-meta" }, icon(name, 16), text);
+  const teacherTip =
+    !app.family && act.tip
+      ? h(
+          "details",
+          { class: "st-tip" },
+          h("summary", null, "Teacher tip"),
+          h("p", null, act.tip),
+        )
+      : null;
   return h(
     "article",
     {
@@ -420,56 +429,47 @@ function activityCard(app, act, i, isNext, shownNo) {
         icon(earned ? "flip" : "play", 16, { filled: !earned }),
       ),
     ),
-    app.family
-      ? null
-      : h(
-          "div",
-          { class: "sh-act__extras" },
-          act.tip
-            ? h(
-                "details",
-                { class: "st-tip" },
-                h("summary", null, "Teacher tip"),
-                h("p", null, act.tip),
-              )
-            : null,
-          h(
-            "div",
-            { class: "sh-act__prints" },
-            h(
-              "a",
-              {
-                class: "sh-act__print",
-                href: exportUrl(app.unitId, "html", `activity-${index}`, widaOf(app.level)),
-                target: "_blank",
-                rel: "noopener",
-                "aria-label": `Print: ${act.title}`,
-              },
-              icon("print", 15),
-              "Print",
-            ),
-            h(
-              "a",
-              {
-                class: "sh-act__print",
-                href: exportUrl(app.unitId, "pdf", `activity-${index}`, widaOf(app.level)),
-                target: "_blank",
-                rel: "noopener",
-                "aria-label": `PDF: ${act.title}`,
-              },
-              "PDF",
-            ),
-            h(
-              "a",
-              {
-                class: "sh-act__print",
-                href: exportUrl(app.unitId, "docx", `activity-${index}`, widaOf(app.level)),
-                download: "",
-                "aria-label": `Download Word (.docx): ${act.title}`,
-              },
-              "Word",
-            ),
-          ),
+    h(
+      "div",
+      { class: "sh-act__extras" },
+      teacherTip,
+      h(
+        "div",
+        { class: "sh-act__prints" },
+        h(
+          "a",
+          {
+            class: "sh-act__print",
+            href: exportUrl(app.unitId, "html", `activity-${index}`, widaOf(app.level)),
+            target: "_blank",
+            rel: "noopener",
+            "aria-label": `HTML / Print: ${act.title}`,
+          },
+          icon("print", 15),
+          "HTML / Print",
+        ),
+        h(
+          "a",
+          {
+            class: "sh-act__print",
+            href: exportUrl(app.unitId, "pdf", `activity-${index}`, widaOf(app.level)),
+            target: "_blank",
+            rel: "noopener",
+            "aria-label": `PDF: ${act.title}`,
+          },
+          "PDF",
+        ),
+        h(
+          "a",
+          {
+            class: "sh-act__print",
+            href: exportUrl(app.unitId, "docx", `activity-${index}`, widaOf(app.level)),
+            download: "",
+            "aria-label": `Download Word (.docx): ${act.title}`,
+          },
+          "Word (.docx)",
+        ),
+      ),
         ),
   );
 }
