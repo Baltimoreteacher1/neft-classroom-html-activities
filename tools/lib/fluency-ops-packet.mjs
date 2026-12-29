@@ -161,6 +161,8 @@ export function buildPacket(op, levelId, lang) {
     return set;
   };
   const sections = [];
+  // A single small-number skill holds only 16 facts: keep some back for the story and mistake parts.
+  const per = skills.length === 1 ? 4 : 6;
   const picture = take(skills[0], 4, 1);
   sections.push({
     title: levelId === 1 ? w.picture : w.warm,
@@ -178,13 +180,13 @@ export function buildPacket(op, levelId, lang) {
       .slice(0, half)
       .map((s) => t(s.title))
       .join(" · "),
-    items: spread(rest.slice(0, half), 6, 100),
+    items: spread(rest.slice(0, half), per, 100),
   });
   const later = rest.slice(half).length ? rest.slice(half) : rest.slice(-1);
   sections.push({
     title: w.grow,
     sub: later.map((s) => t(s.title)).join(" · "),
-    items: spread(later, 6, 200),
+    items: spread(later, per, 200),
   });
   // Stories use whole, positive numbers only.
   const storySkill =
@@ -205,11 +207,13 @@ export function buildPacket(op, levelId, lang) {
   const r = rng(seed + 400);
   const mistakes = shuffle([...skills, ...skills], r)
     .flatMap((skill, i) => {
+      const found = [];
       for (const it of take(skill, 3, 500 + i * 13)) {
         const task = errorTask(it, r);
-        if (task) return [{ ...it, wrong: task.wrong, code: task.code }];
+        if (task) found.push({ ...it, wrong: task.wrong, code: task.code });
       }
-      return [];
+      // One per skill, or both when the packet has a single skill.
+      return found.slice(0, skills.length === 1 ? 2 : 1);
     })
     .slice(0, 2);
   const content = CONTENT[op];
