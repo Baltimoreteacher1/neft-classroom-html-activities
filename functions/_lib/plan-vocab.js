@@ -3227,6 +3227,36 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/math/fluency-lab/four-operations/",
+    title: "4 Operations · Math Fluency Lab",
+    category: "Math Tool",
+    unit: null,
+  },
+  {
+    path: "/math/fluency-lab/four-operations/addition/",
+    title: "Addition · 4 Operations · Math Fluency Lab",
+    category: "Math Tool",
+    unit: null,
+  },
+  {
+    path: "/math/fluency-lab/four-operations/division/",
+    title: "Division · 4 Operations · Math Fluency Lab",
+    category: "Math Tool",
+    unit: null,
+  },
+  {
+    path: "/math/fluency-lab/four-operations/multiplication/",
+    title: "Multiplication · 4 Operations · Math Fluency Lab",
+    category: "Math Tool",
+    unit: null,
+  },
+  {
+    path: "/math/fluency-lab/four-operations/subtraction/",
+    title: "Subtraction · 4 Operations · Math Fluency Lab",
+    category: "Math Tool",
+    unit: null,
+  },
+  {
     path: "/math/fluency-lab/manipulatives/",
     title: "Hands-on Math Models | EduWonderLab Math Fluency Lab",
     category: "Math Tool",

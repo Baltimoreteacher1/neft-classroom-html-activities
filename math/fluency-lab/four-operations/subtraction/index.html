@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#14284b" />
+    <meta name="description" content="Learn subtraction strategies with interactive models, then practice from within 10 through integers." />
+    <link rel="canonical" href="https://eduwonderlab.com/math/fluency-lab/four-operations/subtraction/" />
+    <title>Subtraction · 4 Operations · Math Fluency Lab</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/fonts/small-group.css" />
+    <link rel="stylesheet" href="/assets/fonts/fraunces-87aa83.css" />
+    <link rel="stylesheet" href="/assets/fonts/atkinson-hyperlegible-nunito-76729d.css" />
+    <link rel="stylesheet" href="/math/fluency-lab/shell/shell.css" />
+    <link rel="stylesheet" href="/math/fluency-lab/four-operations/ops.css" />
+    <script type="module" src="/math/fluency-lab/four-operations/app.js"></script>
+    <script>
+      // The page saves itself on this device without a name; the shared Save & Resume panel must not ask for one.
+      window.NeftSaveResumeConfig = { autoStart: false };
+    </script>
+  </head>
+  <body data-op="subtraction">
+    <a class="skip-link" href="#app">Skip to content</a>
+    <header class="topbar">
+      <a href="/math/fluency-lab/" class="brand"><span class="brand-mark" aria-hidden="true">8×</span><span id="brand-name">Math Fluency Lab</span></a>
+      <nav class="nav" id="nav" aria-label="Main"></nav>
+      <div class="topbar-end">
+        <button type="button" class="btn btn-quiet btn-sm" id="lang-btn" lang="es">Español</button>
+        <button type="button" class="btn btn-quiet btn-sm" id="more-btn" aria-haspopup="dialog">Comfort</button>
+        <a id="adults-link" class="btn btn-quiet btn-sm" href="/math/fluency-lab/adults.html">For Adults</a>
+      </div>
+    </header>
+    <main id="app" tabindex="-1"><noscript>The Math Fluency Lab needs JavaScript.</noscript></main>
+    <p id="live" class="sr-only" role="status" aria-live="polite"></p>
+    <dialog id="more" aria-labelledby="more-title" class="drawer">
+      <form method="dialog" class="drawer-close"><button class="btn btn-quiet btn-sm" aria-label="Close">✕</button></form>
+      <div data-more-body></div>
+    </dialog>
+    <script>
+      if ("serviceWorker" in navigator)
+        addEventListener("load", () => navigator.serviceWorker.register("/math/fluency-lab/sw.js", { scope: "/math/fluency-lab/" }).catch(() => {}));
+    </script>
+  </body>
+</html>

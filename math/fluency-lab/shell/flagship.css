@@ -129,3 +129,15 @@ main:has(.flagship-hero) { max-width: 1320px; padding-top: clamp(16px, 3vw, 36px
 }
 .review-spotlight h2 { font-size: 1.35rem; }
 .review-spotlight p:not(.studio-kicker) { margin: 0 0 10px; }
+
+/* Entry to the Four Operations area. */
+.ops-entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(14px, 3vw, 32px); align-items: center; margin-top: 24px; padding: clamp(18px, 3vw, 30px); border: 2px solid #1fa6a2; border-radius: 24px; background: #fff; box-shadow: var(--shadow); }
+.ops-entry h2 { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.1rem); margin-bottom: 4px; }
+.ops-entry p { margin: 0; }
+.ops-entry .ops-entry-list { margin-top: 6px; font-weight: 600; color: #0b6561; }
+.ops-entry-signs { display: grid; grid-template-columns: repeat(2, 52px); gap: 8px; }
+.ops-entry-signs span { display: grid; place-items: center; height: 52px; border-radius: 14px; font-size: 1.9rem; font-weight: 700; color: #fff; background: #0f766e; }
+.ops-entry-signs span:nth-child(2) { background: #a3401f; }
+.ops-entry-signs span:nth-child(3) { background: #1d4ed8; }
+.ops-entry-signs span:nth-child(4) { background: #7a5200; }
+@media (max-width: 760px) { .ops-entry { grid-template-columns: 1fr; } .ops-entry-signs { grid-template-columns: repeat(4, 52px); } .ops-entry .btn { justify-content: center; } }
