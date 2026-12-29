@@ -223,11 +223,25 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
     } else if (model.kind === 'line') {
       list.push({ label: spanish() ? 'Opuestos' : 'Opposites', next: () => [values[0], clampSnap(1, -values[0]), ...values.slice(2)] });
       list.push({ label: spanish() ? 'Desde 0' : 'From 0', next: () => [0, values[1], ...values.slice(2)] });
+    } else if (model.kind === 'coordinates') {
+      list.push({ label: spanish() ? 'Reflejar eje x' : 'Reflect x-axis', next: () => [values[0], values[1], values[0], clampSnap(3, -values[1]), ...values.slice(4)] });
+      list.push({ label: spanish() ? 'Reflejar eje y' : 'Reflect y-axis', next: () => [values[0], values[1], clampSnap(2, -values[0]), values[1], ...values.slice(4)] });
+      list.push({ label: spanish() ? 'Intercambiar' : 'Swap (x, y)', next: () => [clampSnap(0, values[1]), clampSnap(1, values[0]), ...values.slice(2)] });
+    } else if (model.kind === 'balance' || model.kind === 'expression') {
+      const idx = Math.min(2, fields.length - 1);
+      [1, 5, 10].forEach((xVal) => list.push({ label: `x = ${xVal}`, next: () => values.map((v, k) => (k === idx ? clampSnap(idx, xVal) : v)) }));
+    } else if (model.kind === 'fraction') {
+      list.push({ label: '1/2', next: () => [values[0], clampSnap(1, 1), clampSnap(2, 2), ...values.slice(3)] });
+      list.push({ label: '1/4', next: () => [values[0], clampSnap(1, 1), clampSnap(2, 4), ...values.slice(3)] });
+      list.push({ label: spanish() ? 'Doble' : 'Double', next: () => [clampSnap(0, values[0] * 2), ...values.slice(1)] });
     } else if (fields.length >= 1) {
       list.push({ label: spanish() ? 'Doble 1.º' : 'Double 1st', next: () => [clampSnap(0, values[0] * 2), ...values.slice(1)] });
       list.push({ label: spanish() ? 'Mitad 1.º' : 'Half 1st', next: () => [clampSnap(0, values[0] / 2), ...values.slice(1)] });
       if (model.kind === 'ratio') {
         list.push({ label: spanish() ? '×2 ambos' : '×2 both', next: () => [clampSnap(0, values[0] * 2), clampSnap(1, values[1] * 2), ...values.slice(2)] });
+      }
+      if (model.kind === 'factors' && fields.length >= 2) {
+        list.push({ label: spanish() ? 'Iguales' : 'Same', next: () => [values[0], clampSnap(1, values[0]), ...values.slice(2)] });
       }
     }
     return list;
@@ -292,7 +306,16 @@ export function mountModel(host, model, { initial = model.values, resetTo = init
       const nPct = Math.round((Math.abs(r.value) / maxVal) * 100);
       barHtml = `<div class="model-compare-bars" aria-hidden="true"><span class="model-compare-bar is-pinned" style="width:${pPct}%"></span><span class="model-compare-bar is-now" style="width:${nPct}%"></span></div>`;
     }
-    box.innerHTML = `<span class="model-compare-item"><strong>${spanish() ? 'Fijado:' : 'Pinned:'}</strong> ${esc(pinned.equation)}</span><span class="model-compare-arrow" aria-hidden="true">→</span><span class="model-compare-item"><strong>${spanish() ? 'Ahora:' : 'Now:'}</strong> ${esc(r.equation)}</span>${deltaHtml}${barHtml}`;
+    box.innerHTML = `<span class="model-compare-item"><strong>${spanish() ? 'Fijado:' : 'Pinned:'}</strong> ${esc(pinned.equation)}</span><span class="model-compare-arrow" aria-hidden="true">→</span><span class="model-compare-item"><strong>${spanish() ? 'Ahora:' : 'Now:'}</strong> ${esc(r.equation)}</span>${deltaHtml}<button type="button" class="quiet small model-restore" data-restore-pin>${spanish() ? 'Restaurar fijado' : 'Restore pinned'}</button>${barHtml}`;
+    box.querySelector('[data-restore-pin]')?.addEventListener('click', () => {
+      if (!pinned) return;
+      values = [...pinned.values];
+      valid = true;
+      syncInputs();
+      host.querySelector('.model-error').textContent = '';
+      play('tick', (values[0] - fields[0].min) / Math.max(1, fields[0].max - fields[0].min) * 12);
+      update();
+    });
   };
   host.querySelectorAll('[data-preset]').forEach((btn) => btn.addEventListener('click', () => {
     const p = presets[Number(btn.dataset.preset)];

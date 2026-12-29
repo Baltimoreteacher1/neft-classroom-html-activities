@@ -169,6 +169,25 @@
         padding: 3px 8px;
         border-radius: 6px;
       }
+      .prac-lesson-status {
+        margin-left: auto;
+        font-size: 0.76rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--prac-teal-light);
+        color: var(--prac-teal);
+      }
+      .prac-lesson-status[data-state="done"] {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .prac-unit-summary {
+        margin: 0 0 14px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--prac-navy);
+      }
       .prac-lesson-title {
         margin: 0;
         font-size: 1rem;
@@ -446,21 +465,40 @@
             : manifest.lessons.filter(function(l) { return l.unit === activeUnit; });
 
           if (statusEl) {
+            var unitObj = !q && manifest.units ? manifest.units.find(function(u) { return u.number === activeUnit; }) : null;
+            var unitLabel = unitObj && unitObj.title ? "Unit " + activeUnit + ": " + (lang === "es" && unitObj.title.es ? unitObj.title.es : unitObj.title.en || unitObj.title) : "Unit " + activeUnit;
             statusEl.textContent = q
               ? (lessons.length ? lessons.length + " matching lesson" + (lessons.length === 1 ? "" : "s") + " across all units" : "No lessons match \"" + searchQuery.trim() + "\". Try another word or lesson number.")
-              : "Showing Unit " + activeUnit + " (" + lessons.length + " lessons)";
+              : unitLabel + " · " + lessons.length + " lessons";
           }
+
+          var studioStates = {};
+          try {
+            for (var si = 0; si < localStorage.length; si++) {
+              var sk = localStorage.key(si);
+              if (sk && sk.indexOf("ewl:math-studio:") === 0 && sk !== "ewl:math-studio:lang") {
+                var parsed = JSON.parse(localStorage.getItem(sk) || "null");
+                if (parsed && parsed.updatedAt) studioStates[sk.replace("ewl:math-studio:", "")] = parsed;
+              }
+            }
+          } catch (e) { /* storage unavailable */ }
 
           var html = lessons.map(function(l) {
             var title = lang === "es" && l.title.es ? l.title.es : l.title.en || l.title;
             var pw = l.pathways || {};
             var hasStudio = l.unit >= 2 && l.unit <= 9;
+            var st = studioStates[l.id];
+            var reflected = st && st.reflect && st.reflect.items && Object.values(st.reflect.items).some(function(r) { return r && r.result; });
+            var statusPill = reflected
+              ? '<span class="prac-lesson-status" data-state="done">Completed ✓</span>'
+              : st ? '<span class="prac-lesson-status" data-state="started">In progress</span>' : '';
             return (
               '<article class="prac-lesson-card">' +
               '  <div>' +
               '    <div class="prac-lesson-card-head">' +
               '      <span class="prac-lesson-badge">' + l.id + '</span>' +
               '      <h3 class="prac-lesson-title">' + title + '</h3>' +
+              statusPill +
               '    </div>' +
               '  </div>' +
               '  <div class="prac-lesson-links">' +

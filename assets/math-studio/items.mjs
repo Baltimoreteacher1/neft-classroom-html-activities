@@ -147,6 +147,27 @@ export function renderItem(host, item, opts = {}) {
   if (written) $('.ms-item > .ms-input').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.isComposing && !$('[data-act="check"]').disabled) $('[data-act="check"]').click();
   });
+  if (!written) {
+    $('.ms-item').addEventListener('keydown', (event) => {
+      if (rec.result || event.metaKey || event.ctrlKey || event.altKey) return;
+      const radios = [...host.querySelectorAll('.ms-choices input[type="radio"]:not(:disabled)')];
+      if (!radios.length) return;
+      const key = event.key.toLowerCase();
+      let idx = -1;
+      if (/^[1-9]$/.test(key)) idx = Number(key) - 1;
+      else if (/^[a-d]$/.test(key)) idx = key.charCodeAt(0) - 97;
+      if (idx >= 0 && idx < radios.length) {
+        event.preventDefault();
+        radios[idx].checked = true;
+        radios[idx].focus({ preventScroll: true });
+        radios[idx].dispatchEvent(new Event('change', { bubbles: true }));
+        if (opts.saveDraft) { rec = { ...rec, draft: response() }; opts.onChange?.(rec); }
+      } else if (key === 'enter' && event.target.matches('input[type="radio"]') && !$('[data-act="check"]').disabled) {
+        event.preventDefault();
+        $('[data-act="check"]').click();
+      }
+    });
+  }
   if (opts.saveDraft) {
     host.addEventListener('input', (event) => {
       if (rec.result || !event.target.matches('.ms-choices input, .ms-item > .ms-input')) return;
