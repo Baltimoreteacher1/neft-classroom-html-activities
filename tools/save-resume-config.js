@@ -142,6 +142,8 @@ export const SKIP_FILE_RE =
 //   - math/fluency-lab/manipulatives/ → Hands-on Math Models saves every model's problem
 //     (seed and level), manipulative state, prediction, answer and sentences per learner
 //     slot on every change (fluencyManipulatives:v1) with ONE live region, like MathSense.
+//   - math/fluency-lab/four-operations/ → keeps its own per-learner record and resumes the exact problem set
+//     (ewl-fluency-ops-v1, store.js); its downloads/ worksheets are stand-alone printable files with nothing to save.
 //   - Fluency Lab art/graphics galleries → read-only development previews with no
 //     student work to persist
 //   - Fluency Lab adults.html and privacy.html → informational pages with no
@@ -182,4 +184,4 @@ export const SKIP_FILE_RE =
 // math/fluency-lab/arcade/: saves its own progress per profile. The generic widget restores a saved page
 // hash and skill choice over the current profile's, so a shared device would hand a student someone else's game.
 export const SKIP_PATH_RE =
-  /(^|\/)(?:teacher(\/|$)|access-practice-lab\/living-evidence\/|access-practice-lab\/prototypes\/|(?:access-practice-lab\/)?videos\/index\.html$|living-school\/neft-city-|focus-school\/|shai-school\/|games-live\/|games\/3d\/|math\/games\/engines\/|math\/games\/universe\/|access-practice-lab\/family-tour\/|access-practice-lab\/audio-practice\/|access-practice-lab\/future-language\/worldquest\/|math\/(?:intervention|student-board)\/index\.html$|math\/fluency-lab\/(?:(?:adults|privacy)\.html|family\/investigate\.html|family-adventure\/index\.html|reality\/(?:lab\/)?index\.html|ratio-studio\/index\.html|mathsense\/index\.html|manipulatives\/index\.html|arcade\/index\.html|art\/contact-sheet\.html|graphics\/(?:gallery(?:-b)?\.html|animations\/gallery\.html))$|math\/studio\/|bcpss-teachers\/studio\/|today\/index\.html$)/i;
+  /(^|\/)(?:teacher(\/|$)|access-practice-lab\/living-evidence\/|access-practice-lab\/prototypes\/|(?:access-practice-lab\/)?videos\/index\.html$|living-school\/neft-city-|focus-school\/|shai-school\/|games-live\/|games\/3d\/|math\/games\/engines\/|math\/games\/universe\/|access-practice-lab\/family-tour\/|access-practice-lab\/audio-practice\/|access-practice-lab\/future-language\/worldquest\/|math\/fluency-lab\/four-operations\/|math\/(?:intervention|student-board)\/index\.html$|math\/fluency-lab\/(?:(?:adults|privacy)\.html|family\/investigate\.html|family-adventure\/index\.html|reality\/(?:lab\/)?index\.html|ratio-studio\/index\.html|mathsense\/index\.html|manipulatives\/index\.html|arcade\/index\.html|art\/contact-sheet\.html|graphics\/(?:gallery(?:-b)?\.html|animations\/gallery\.html))$|math\/studio\/|bcpss-teachers\/studio\/|today\/index\.html$)/i;

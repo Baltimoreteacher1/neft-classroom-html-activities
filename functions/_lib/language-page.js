@@ -603,6 +603,8 @@ function brandHtml(html, pathname) {
       .replace(/<link rel="canonical" href="https:\/\/eduwonderlab\.com[^"]*"\s*\/?>\s*/g, "")
       // The class dashboard is a password-protected teacher page on eduwonderlab.com; from here the button only bounced there.
       .replace(/\s*<a\b[^>]*\shref="class\/teacher\.html"[^>]*>[\s\S]*?<\/a>/g, "")
+      // Same for the 4 Operations answer keys on adults.html: password-protected files on eduwonderlab.com only.
+      .replace(/\s*<section\b[^>]*\sid="keys"[^>]*>[\s\S]*?<\/section>/, "")
       .split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/i)
       .map((part, i) =>
         i % 2

@@ -149,6 +149,21 @@ function gradePicker(compact = false) {
   ).join("")}</div>`;
 }
 
+// The way into the Four Operations area, shown on Today with or without a chosen grade.
+function operationsCard() {
+  const es = lang() === "es";
+  const names = es ? ["Suma", "Resta", "Multiplicación", "División"] : ["Addition", "Subtraction", "Multiplication", "Division"];
+  return `<section class="ops-entry" aria-labelledby="ops-entry-title">
+    <div class="ops-entry-signs" aria-hidden="true">${["+", "−", "×", "÷"].map((sign) => `<span>${sign}</span>`).join("")}</div>
+    <div>
+      <h2 id="ops-entry-title">${es ? "4 operaciones" : "4 Operations"}</h2>
+      <p>${es ? "Gana precisión, rapidez y pensamiento flexible en las cuatro operaciones: aprende, practica y repasa." : "Build accuracy, speed, and flexible thinking across all four operations: learn, practice, and review."}</p>
+      <p class="ops-entry-list">${names.join(" · ")}</p>
+    </div>
+    <a class="btn btn-primary btn-lg" href="${ROOT}four-operations/${grade === null ? "" : `?grade=${grade === 0 ? "k" : grade}`}">${es ? "Abrir 4 operaciones" : "Open 4 Operations"} <span aria-hidden="true">→</span></a>
+  </section>`;
+}
+
 function home() {
   const last = lastVisit();
   const selected = grade !== null;
@@ -185,7 +200,7 @@ function home() {
     }));
   };
   if (!selected) {
-    app.innerHTML = `${hero}
+    app.innerHTML = `${hero}${operationsCard()}
       <section class="grade-landing" id="choose-grade" tabindex="-1">
         <p class="studio-kicker">${esc(lang() === "es" ? "Tu ruta" : "Your learning path")}</p>
         <h2>${esc(tr("Choose your grade"))}</h2>
@@ -211,7 +226,7 @@ function home() {
     exclude: [`${grade}:${start.id}`],
     limit: 2,
   });
-  app.innerHTML = `${hero}${dialogHtml}
+  app.innerHTML = `${hero}${dialogHtml}${operationsCard()}
     <section class="home-next">
       ${due.length ? `<article class="review-spotlight">
         <p class="studio-kicker">${esc(lang() === "es" ? "Repaso pendiente" : "Review due")}</p>
@@ -393,6 +408,7 @@ function progress() {
         .join("")}
       ${next ? `<li><a href="?grade=${grade}&skill=${esc(next.id)}">${esc(titleOf(next))}</a></li>` : ""}
       ${s.openMistakes ? `<li><a href="lab.html?grade=${grade}&view=notebook">${esc(tr("Mistakes to fix"))}: ${s.openMistakes}</a></li>` : ""}
+      <li><a href="${ROOT}four-operations/?grade=${grade === 0 ? "k" : grade}">${lang() === "es" ? "4 operaciones: aprender, practicar y repasar" : "4 Operations: learn, practice and review"}</a></li>
     </ul></div></section>`;
 }
 
