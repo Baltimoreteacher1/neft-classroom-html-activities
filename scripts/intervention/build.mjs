@@ -373,7 +373,7 @@ const head = (title, desc, _depth, canonical) => {
     </header>`;
 };
 
-const foot = `
+const foot = (scripts = "") => `
     <footer class="site-foot">
       <div class="wrap">
         <p>
@@ -383,7 +383,7 @@ const foot = `
           <a href="/curriculum/">Back to the curriculum hub →</a>
         </p>
       </div>
-    </footer>
+    </footer>${scripts}
   </body>
 </html>`;
 
@@ -662,8 +662,8 @@ function hub() {
           <div class="cert-foot"><span>Mr. Neft · Mathematics</span><span id="cert-date"></span></div>
         </div>
       </div>
-    </main>${foot}
-    <script src="/math/intervention/assets/hub.js"></script>`;
+    </main>${foot(`
+    <script src="/math/intervention/assets/hub.js"></script>`)}`;
 
   writeFileSync(resolve(OUT, "index.html"), html);
 }
@@ -1188,11 +1188,11 @@ function topicPage(t) {
           </div>
         </div>
       </section>
-    </main>${foot}
+    </main>${foot(`
     <script>window.TOPIC = ${topicJson};</script>
     <script src="/math/intervention/assets/intervention-engine.js"></script>
     <script src="/math/intervention/assets/forms-links.js"></script>
-    <script src="/math/intervention/assets/quiz-render.js"></script>`;
+    <script src="/math/intervention/assets/quiz-render.js"></script>`)}`;
 
   mkdirSync(resolve(OUT, t.slug), { recursive: true });
   writeFileSync(resolve(OUT, t.slug, "index.html"), html);
@@ -1401,8 +1401,8 @@ function teacherGuide() {
           </div>
         </div>
       </section>
-    </main>${foot}
-    <script src="/math/intervention/assets/intervention-engine.js"></script>`;
+    </main>${foot(`
+    <script src="/math/intervention/assets/intervention-engine.js"></script>`)}`;
   mkdirSync(resolve(OUT, "teacher"), { recursive: true });
   writeFileSync(resolve(OUT, "teacher", "index.html"), html);
 }
