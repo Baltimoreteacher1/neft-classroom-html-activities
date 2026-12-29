@@ -273,6 +273,7 @@ async function answers(page) {
     await result.tap();
     const sectionCards = page.locator("[data-family-views]");
     const selectedCard = sectionCards.locator('[aria-current="location"]');
+    await selectedCard.waitFor();
     assert((await sectionCards.getByRole("link").count()) === 3, "expected three lesson cards");
     assert((await selectedCard.getAttribute("href")) === "#learn-h", "Learn should start selected");
     assert(!(await page.locator("#try").isVisible()), "Practice should start hidden");
@@ -287,6 +288,7 @@ async function answers(page) {
       "Learn remained visible in Talk and help",
     );
     await page.goBack();
+    await sectionCards.locator('[aria-current="location"][href="#learn-h"]').waitFor();
     assert(await page.locator("#learn-h").isVisible(), "Back did not restore Learn");
 
     await sectionCards.locator('a[href="#try"]').tap();
