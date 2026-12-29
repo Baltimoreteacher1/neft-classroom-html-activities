@@ -132,9 +132,13 @@
   /* A walk with one wrong arrow already in the code. */
   function bug(rand, shape) {
     const level = walk(rand, shape);
-    const at = rand.int(level.sol.length);
-    const start = [...level.sol];
-    start[at] = rand.from(DIRS.filter((d) => d !== level.sol[at]));
+    let start;
+    /* Some wrong arrows still reach the goal; keep picking until the bug really breaks it. */
+    do {
+      const at = rand.int(level.sol.length);
+      start = [...level.sol];
+      start[at] = rand.from(DIRS.filter((d) => d !== level.sol[at]));
+    } while (root.KidsLogic.runWalk(level, start).result === "win");
     return { ...level, say: "One arrow is wrong. Find the bug and fix it.", start };
   }
 

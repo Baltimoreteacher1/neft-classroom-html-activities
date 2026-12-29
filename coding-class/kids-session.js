@@ -166,14 +166,29 @@
       (r, i) => P.loops(r, { legs: i < 4 ? 2 : 3, long: 4 }),
     ],
     [
-      (r) => P.pattern(r, { units: ["AB", "AAB", "ABB"] }),
-      (r) => P.pattern(r, { units: ["ABC", "AABB", "ABAC"] }),
+      (r, i, t) =>
+        i % 2
+          ? P.walk(r, { cols: 4, rows: 3, steps: grow(3, 6, t), walls: 3 })
+          : P.pattern(r, { units: ["AB", "AAB", "ABB"] }),
+      (r, i) =>
+        i % 2
+          ? P.loops(r, { legs: i % 4 === 1 ? 2 : 3, long: 4 })
+          : P.pattern(r, { units: ["ABC", "AABB", "ABAC"] }),
     ],
     [
       (r, i, t) => P.bug(r, { cols: 4, rows: 3, steps: grow(2, 5, t) }),
       (r, i, t) => P.bug(r, { cols: 5, rows: 4, steps: grow(4, 7, t), walls: 4 }),
     ],
-    [(r, i) => P.rule(r, { set: i, rounds: 3 }), (r, i) => P.rule(r, { set: i + 3, rounds: 5 })],
+    [
+      (r, i, t) =>
+        i % 2
+          ? P.walk(r, { cols: 4, rows: 3, steps: grow(3, 6, t), walls: 3 })
+          : P.rule(r, { set: i / 2, rounds: 4 }),
+      (r, i, t) =>
+        i % 2
+          ? P.bug(r, { cols: 5, rows: 4, steps: grow(4, 7, t), walls: 4 })
+          : P.rule(r, { set: i / 2 + 3, rounds: 5 }),
+    ],
     [
       (r, i, t) =>
         [
