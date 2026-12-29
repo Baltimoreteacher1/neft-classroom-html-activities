@@ -89,6 +89,8 @@ for (const op of ops)
     for (const lang of ["en", "es"]) {
       const packet = buildPacket(op, level.id, lang);
       const html = packetHtml(packet);
+      for (const part of [...packet.sections.map((x) => x.items), packet.stories, packet.mistakes])
+        assert.ok(part.length >= 2, `${op} ${level.id} ${lang}: empty packet section`);
       for (const page of [html, printHtml(packet)])
         assert.ok(
           !/answer[- ]key|data-answer|data-a=/i.test(page),
