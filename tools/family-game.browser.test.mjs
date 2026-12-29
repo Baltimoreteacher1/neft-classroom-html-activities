@@ -189,14 +189,19 @@ try {
   // Slips a family makes: a double tap, two taps while it loads, and a damaged saved record.
   const slips = async () => {
     const { context, page, errors } = await open("/lessons/4-2/homework.html");
+    // Held until both taps are in: a timed delay let a busy machine open the game between them,
+    // and the second tap then waited for a button the game was covering.
+    let load;
+    const held = new Promise((done) => (load = done));
     await page.route("**/data/family-homework-notes/4-2.json", async (route) => {
-      await new Promise((done) => setTimeout(done, 500));
+      await held;
       await route.continue();
     });
     const start = page.locator("[data-fg-open]");
     await start.waitFor();
     await start.click();
     await start.click();
+    load();
     await ready(page);
     assert.equal(await page.locator("dialog.fg-game").count(), 1, "two games opened");
     await context.close();
