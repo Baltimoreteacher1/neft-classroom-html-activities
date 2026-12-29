@@ -393,6 +393,41 @@ export const UI = {
   familyViewLearn: { en: "Learn", es: "Aprender" },
   familyViewPractice: { en: "Practice", es: "Practicar" },
   familyViewHelp: { en: "Talk & help", es: "Conversar y pedir ayuda" },
+  familyGameTitle: { en: "Put the steps in order", es: "Ordenen los pasos" },
+  familyGameDirections: {
+    en: "Take turns choosing the {n} steps in the order they belong. Use the worked example if you need a clue.",
+    es: "Túrnense para elegir los {n} pasos en el orden correcto. Usen el ejemplo resuelto si necesitan una pista.",
+  },
+  familyGameChoices: {
+    en: "Worked-example steps to choose",
+    es: "Pasos del ejemplo resuelto para elegir",
+  },
+  familyGameSequence: { en: "Your step order", es: "El orden de sus pasos" },
+  familyGameCheck: { en: "Check the order", es: "Comprobar el orden" },
+  familyGameUndo: { en: "Undo last step", es: "Quitar el último paso" },
+  familyGameReset: { en: "Start over", es: "Empezar de nuevo" },
+  familyGamePosition: { en: "Position {n}", es: "Lugar {n}" },
+  familyGameCorrect: {
+    en: "That order works. What clue helped you decide what came first?",
+    es: "Ese orden funciona. ¿Qué pista les ayudó a decidir qué iba primero?",
+  },
+  familyGameTryAgain: {
+    en: "Not quite yet. Check which step needs to come first, then change your order and try again.",
+    es: "Todavía no. Revisen qué paso debe ir primero, cambien el orden e inténtenlo otra vez.",
+  },
+  familyGameResetNotice: { en: "Challenge reset.", es: "Reto reiniciado." },
+  familyGameNoScript: {
+    en: "Take turns predicting the next step before opening the list. Then discuss why the steps go in that order.",
+    es: "Túrnense para predecir el siguiente paso antes de abrir la lista. Después, conversen sobre por qué van en ese orden.",
+  },
+  familyGameReveal: {
+    en: "Reveal the worked-example steps",
+    es: "Mostrar los pasos del ejemplo resuelto",
+  },
+  familyGameExplain: {
+    en: "Which step gave you a clue about what should come next?",
+    es: "¿Qué paso les dio una pista de lo que debía seguir?",
+  },
   jumpLabel: { en: "Jump to a section", es: "Ir a una sección" },
   jumpPlan: { en: "Tonight's plan", es: "Plan de hoy" },
   jumpIdea: { en: "Big idea", es: "Idea clave" },

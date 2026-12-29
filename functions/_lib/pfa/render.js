@@ -258,6 +258,28 @@ function lessonHints(lessonId) {
   );
 }
 
+function familyStepGame(ref, lessonId) {
+  const steps = ref?.steps || [];
+  if (steps.length < 2) return "";
+  const orderedSteps = steps.map((step) => `<li>${biMath(step)}</li>`).join("");
+  const choices = seededShuffle(steps, `${lessonId}-family-step-game`)
+    .map(
+      ([step, index]) =>
+        `<button class="family-step-choice" type="button" data-step-pick data-step-index="${index}" aria-pressed="false"><span class="family-step-position sr" data-step-position></span><span>${biMath(step)}</span></button>`,
+    )
+    .join("");
+  return `<section class="family-step-game" aria-labelledby="family-game-h">
+<h3 id="family-game-h">${bi("familyGameTitle")}</h3><p>${bi("familyGameDirections", "span", { n: steps.length })}</p>
+<div class="family-game-interactive no-print" data-family-game-active hidden>
+<div class="family-step-choices" role="group" aria-label="${UI.familyGameChoices.en} / ${UI.familyGameChoices.es}">${choices}</div>
+<ol class="family-step-sequence" data-step-sequence aria-label="${UI.familyGameSequence.en} / ${UI.familyGameSequence.es}"></ol>
+<div class="row family-game-controls"><button class="btn primary" type="button" data-step-game-check disabled>${bi("familyGameCheck")}</button><button class="btn quiet" type="button" data-step-game-undo disabled>${bi("familyGameUndo")}</button><button class="btn quiet" type="button" data-step-game-reset>${bi("familyGameReset")}</button></div>
+<p class="family-game-feedback" data-step-game-feedback aria-live="polite" aria-atomic="true"></p>
+</div>
+<noscript><p>${bi("familyGameNoScript")}</p><details><summary>${bi("familyGameReveal")}</summary><ol>${orderedSteps}</ol><p>${bi("familyGameExplain")}</p></details></noscript>
+</section>`;
+}
+
 function hero(d, kindKey, extraMeta = "") {
   const lessonLabel = {
     en: `Unit ${d.unit} · Lesson ${d.lessonId}`,
@@ -491,6 +513,7 @@ ${model ? renderModelStudio(model, true) : ""}
 ${closeView}
 ${openView("practice")}
 <section class="section try-section" id="try" aria-labelledby="try-h"${guided ? ' data-guided tabindex="-1"' : ""}><h2 id="try-h">${icon("family")}${bi("famTry")}</h2>${guided ? `<p class="no-print">${bi("tryTogetherNote")}</p>` : ""}${guided ? '<div class="try-toolbar no-print">' : ""}<p class="tried-meter no-print" aria-live="polite" hidden></p>${guided ? `<button class="btn quiet" type="button" data-try-mode hidden>${bi("showAllProblems")}</button></div>` : ""}${tryIt}${tryControls}<p class="print-only fam-answers"><strong>${bi({ en: "Answers for the grown-up:", es: "Respuestas para el adulto:" })}</strong> ${f.tryIt.map((q, i) => `${i + 1}) ${biMath(q.answer)}`).join(" · ")}</p></section>
+${guided ? familyStepGame(d.refresher, id) : ""}
 ${closeView}
 ${openView("help")}
 <section class="section" aria-labelledby="talk-h"><h2 id="talk-h"${guided ? ' tabindex="-1"' : ""}>${icon("explain")}${bi("famTalk")}</h2><p class="tier-note">${bi("famTalkNote")}</p><ul class="talk" data-deck>${f.conversation.map((c) => `<li>${icon("explain")}<span>${biMath(c)}</span></li>`).join("")}</ul></section>

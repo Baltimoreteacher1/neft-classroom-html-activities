@@ -326,6 +326,102 @@ if (familyViews) {
   setFamilyView(location.hash);
 }
 
+// Family game: put the worked-example steps in order, using touch or a keyboard.
+for (const game of pdoc.querySelectorAll(".family-step-game")) {
+  const active = game.querySelector("[data-family-game-active]");
+  const options = game.querySelector(".family-step-choices");
+  const sequence = game.querySelector("[data-step-sequence]");
+  const feedback = game.querySelector("[data-step-game-feedback]");
+  const check = game.querySelector("[data-step-game-check]");
+  const undo = game.querySelector("[data-step-game-undo]");
+  const originalOrder = [...options.querySelectorAll("[data-step-pick]")];
+  const total = originalOrder.length;
+
+  function tell(key) {
+    feedback.textContent = t(key, RT.lang());
+  }
+
+  function returnToChoices(button) {
+    button.setAttribute("aria-pressed", "false");
+    button.querySelector("[data-step-position]").textContent = "";
+    const index = Number(button.dataset.stepIndex);
+    const before = originalOrder.find(
+      (candidate) =>
+        Number(candidate.dataset.stepIndex) > index && candidate.parentElement === options,
+    );
+    options.insertBefore(button, before || null);
+  }
+
+  function syncControls() {
+    check.disabled = sequence.children.length !== total;
+    undo.disabled = sequence.children.length === 0;
+  }
+
+  function choose(button) {
+    game.removeAttribute("data-complete");
+    feedback.textContent = "";
+    const row = button.closest("li");
+    if (row) {
+      row.remove();
+      returnToChoices(button);
+    } else {
+      const row = pdoc.createElement("li");
+      button.setAttribute("aria-pressed", "true");
+      button.querySelector("[data-step-position]").textContent = t(
+        "familyGamePosition",
+        RT.lang(),
+        { n: sequence.children.length + 1 },
+      );
+      row.append(button);
+      sequence.append(row);
+    }
+    syncControls();
+  }
+
+  game.addEventListener("click", (event) => {
+    const pick = event.target.closest("[data-step-pick]");
+    if (pick && game.contains(pick)) {
+      choose(pick);
+      return;
+    }
+    if (event.target.closest("[data-step-game-check]")) {
+      const correct = [...sequence.children].every(
+        (row, index) => Number(row.querySelector("[data-step-pick]").dataset.stepIndex) === index,
+      );
+      if (correct) {
+        game.dataset.complete = "true";
+        tell("familyGameCorrect");
+      } else {
+        tell("familyGameTryAgain");
+      }
+      return;
+    }
+    if (event.target.closest("[data-step-game-undo]")) {
+      const last = sequence.lastElementChild?.querySelector("[data-step-pick]");
+      if (last) {
+        last.parentElement.remove();
+        returnToChoices(last);
+        game.removeAttribute("data-complete");
+        feedback.textContent = "";
+        syncControls();
+      }
+      return;
+    }
+    if (event.target.closest("[data-step-game-reset]")) {
+      sequence.replaceChildren();
+      for (const button of originalOrder) {
+        button.setAttribute("aria-pressed", "false");
+        button.querySelector("[data-step-position]").textContent = "";
+        options.append(button);
+      }
+      game.removeAttribute("data-complete");
+      tell("familyGameResetNotice");
+      syncControls();
+    }
+  });
+  active.hidden = false;
+}
+
 const guidedTry = pdoc.querySelector(".try-section[data-guided]");
 if (guidedTry) {
   const cards = [...guidedTry.querySelectorAll(".aitem")];

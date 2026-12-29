@@ -301,6 +301,38 @@ async function answers(page) {
     await page.keyboard.press("Enter");
     assert(await visible.locator(".reveal-body").isVisible(), "Enter did not reveal the answer");
     assert(await visible.locator(".try-frame").isVisible(), "reasoning prompt is missing");
+    const game = page.locator(".family-step-game");
+    const gameChoices = game.locator("[data-step-pick]");
+    const gameCheck = game.locator("[data-step-game-check]");
+    assert((await gameChoices.count()) === 4, "worked-example game steps are missing");
+    assert(await gameCheck.isDisabled(), "game check should wait until every step is chosen");
+    for (const index of [3, 2, 1, 0]) await game.locator(`[data-step-index="${index}"]`).tap();
+    assert(await gameCheck.isEnabled(), "game check did not enable after all steps were chosen");
+    await gameCheck.tap();
+    assert(
+      (await game.locator("[data-step-game-feedback]").innerText()).includes("Not quite yet"),
+      "incorrect game order did not give feedback",
+    );
+    await game.locator("[data-step-game-reset]").tap();
+    assert(
+      (await game.locator("[data-step-sequence] li").count()) === 0,
+      "game reset left steps selected",
+    );
+    for (const index of [0, 1, 2, 3]) {
+      const step = game.locator(`.family-step-choices [data-step-index="${index}"]`);
+      await step.focus();
+      await page.keyboard.press("Enter");
+    }
+    await gameCheck.focus();
+    await page.keyboard.press("Enter");
+    assert(
+      (await game.getAttribute("data-complete")) === "true",
+      "keyboard game did not accept the correct order",
+    );
+    assert(
+      (await game.locator("[data-step-game-feedback]").innerText()).includes("That order works"),
+      "correct game order did not give feedback",
+    );
     await page.locator("[data-try-next]").tap();
     assert(await cards.nth(1).isVisible(), "next did not advance");
     assert(
@@ -328,6 +360,7 @@ async function answers(page) {
     );
     await page.emulateMedia({ media: "print" });
     assert((await visible.count()) === (await cards.count()), "print hid inactive problems");
+    assert(!(await game.isVisible()), "print showed a screen-only family game");
     assert(await page.locator("#learn-h").isVisible(), "print hid the Learn section");
     assert(await page.locator("#talk-h").isVisible(), "print hid the Talk and help section");
     assert(!errors.length, errors.join(" | "));
@@ -354,6 +387,8 @@ async function answers(page) {
       !(await page.locator("#talk-h").isVisible())
     )
       fail("family", "no-script guide hid lesson sections");
+    if (!(await page.locator(".family-step-game noscript summary").isVisible()))
+      fail("family", "no-script game fallback is missing");
     const cards = page.locator("#try .aitem");
     if (
       (await cards.count()) < 2 ||
