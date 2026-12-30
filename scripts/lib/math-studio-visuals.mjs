@@ -5,7 +5,7 @@
 //   apply       { word|scenario|reasoning|create: { tool } }
 //   none        { "<slot>": "why this part needs no picture" }
 // Figures use the kinds of engine/core/small-group-build-figures.js; tools use assets/math-studio/vis-tools.mjs.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { figureMarkup } from "@eduwonderlab/engine/core/small-group-build-figures.js";
 import { REPO_ROOT } from "../../tools/lib/curriculum-source.mjs";
@@ -29,27 +29,80 @@ export function figureHtml(figure) {
   const cap = caption
     ? `<span class="t-en">${esc(caption)}</span>${captionEs ? `<span class="t-es" lang="es">${esc(captionEs)}</span>` : ""}`
     : "";
-  const en = figureMarkup(figure, { caption: cap });
+  const en = spokenPoints(figureMarkup(figure, { caption: cap }));
   const es = spanishLabels(en);
+  if (figure.kind === "shape")
+    return `<div class="ms-fig-en">${spokenShape(en, figure)}</div><div class="ms-fig-es" lang="es">${spokenShape(es, figure, true)}</div>`;
   return es === en
     ? en
     : `<div class="ms-fig-en">${en}</div><div class="ms-fig-es" lang="es">${es}</div>`;
 }
 
+/**
+ * A grid's description says where each point sits, as a sighted student sees it, and leaves the ordered pair to the
+ * student: "name this point" questions would otherwise be read out with their answer.
+ */
+function spokenPoints(html) {
+  const steps = (n, more, less) => (Number(n) < 0 ? `${n.slice(1)} ${less}` : `${n} ${more}`);
+  return html.replace(/(aria-label="Coordinate grid with points )([^"]*)"/g, (_, head, pts) => {
+    const said = pts.replace(
+      /\(([^,()]+), ([^,()]+)\)/g,
+      (_m, x, y) => `${steps(x, "right", "left")} and ${steps(y, "up", "down")} from the origin`,
+    );
+    return `${head}${said}"`;
+  });
+}
+
+/** A shape's description names every measurement drawn on it, heights and part labels included, not only the sides. */
+function spokenShape(html, { sides, heights, polygons }, spanish = false) {
+  const say = (en, es, list) => {
+    const said = (list || []).filter(Boolean).map((t) => (spanish ? labelEs(String(t)) : t));
+    return said.length ? ` ${spanish ? es : en}: ${said.join(", ")}.` : "";
+  };
+  const parts = (cut) => (polygons || []).filter((p) => !!p.cut === cut).map((p) => p.label);
+  const said =
+    (spanish ? "Figura." : "Shape.") +
+    say(
+      "Sides",
+      "Lados",
+      sides?.map((x) => x.text),
+    ) +
+    say(
+      "Heights",
+      "Alturas",
+      heights?.map((x) => x.text),
+    ) +
+    say("Parts", "Partes", parts(false)) +
+    say("Cut out", "Recortado", parts(true));
+  return html.replace(/aria-label="Figure with sides [^"]*"/, () => `aria-label="${esc(said)}"`);
+}
+
+/** The shared label list, plus the labels a lesson's levels file adds for its own figures. The shared list wins. */
+function loadLabels() {
+  const read = (rel) => JSON.parse(readFileSync(join(REPO_ROOT, rel), "utf8"));
+  const dir = "data/math-studio/plus";
+  const own = readdirSync(join(REPO_ROOT, dir))
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => read(`${dir}/${f}`).labelsEs);
+  return Object.assign({}, ...own, read("data/math-studio/figure-labels-es.json"));
+}
+
 let labelsEs;
 /** A drawn word or unit in Spanish, or unchanged when the text is only numbers and symbols. */
 export function labelEs(text) {
-  labelsEs ||= JSON.parse(
-    readFileSync(join(REPO_ROOT, "data/math-studio/figure-labels-es.json"), "utf8"),
-  );
+  labelsEs ||= loadLabels();
   if (Object.hasOwn(labelsEs, text)) return labelsEs[text];
-  return text.replace(/^([\d.,]+) ft(²?)$/, "$1 pies$2").replace(/^([\d.,]+) in$/, "$1 pulg");
+  // A unit after a stacked fraction is drawn with a no-break space; the list spells it with a plain one.
+  const plain = text.replace(/\u00a0/g, " ");
+  if (plain !== text && Object.hasOwn(labelsEs, plain))
+    return labelsEs[plain].replace(/ /g, "\u00a0");
+  return text.replace(/^([\d.,]+) ft(²?)$/, "$1 pies$2").replace(/^([\d.,]+) in(²?)$/, "$1 pulg$2");
 }
 
 // Only drawn text nodes change, never attributes such as view or face names that the drawing code reads.
 function spanishLabels(html) {
   return html.replace(
-    /(<(?:text|tspan|title)\b[^>]*>)([^<]+)(?=<)/g,
+    /(<(?:text|tspan|title|th|td)\b[^>]*>)([^<]+)(?=<)/g,
     (_, tag, text) => tag + labelEs(text),
   );
 }

@@ -4882,8 +4882,8 @@
         ["the name of the game", "el nombre del juego"],
       ),
       mk2(
-        ["yesterday's temperature in degrees", "temperatura de ayer en grados"],
-        ["today's temperature in degrees", "temperatura de hoy en grados"],
+        ["temperature yesterday in degrees", "temperatura de ayer en grados"],
+        ["temperature today in degrees", "temperatura de hoy en grados"],
         "p",
         "r",
         ["Yesterday (°F)", "Today (°F)"],

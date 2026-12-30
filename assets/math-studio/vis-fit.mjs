@@ -39,7 +39,10 @@ function fit(svg) {
   }
   const got = Math.min(...texts.map((t) => parseFloat(getComputedStyle(t).fontSize)));
   svg.style.minWidth = `${Math.ceil((vb.width * FLOOR) / got)}px`;
-  svg.parentElement.classList.add('vis-scroll');
+  const box = svg.parentElement;
+  box.classList.add('vis-scroll');
+  // The part off screen has to be reachable from the keyboard too.
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
 }
 
 export function fitPictures(root = document) {

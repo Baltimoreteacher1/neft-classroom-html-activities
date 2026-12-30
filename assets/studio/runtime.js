@@ -25,7 +25,7 @@
   const lvl = (/** @type {number} */ n) => (PATH.scaffold ? Math.max(1, n - 1) : n);
   const SECTIONS = /** @type {any[]} */ (data.sections);
   const TABS = [1, 2, 3, 4, 5];
-  const { esc, es } = RT.util;
+  const { esc, es, bi } = RT.util;
   const AT = () => /** @type {any} */ (W.StudioAttempts);
   const state = W.StudioStore.load(KEY);
   /** wrong tries per item id, SAVED with the lesson: reloading the page must not give a guesser a clean slate */
@@ -125,7 +125,7 @@
   const world = data.world || { voice: {} };
   const voice = (/** @type {"ok"|"retry"} */ kind, /** @type {string} */ id) => {
     const en = world.voice?.[kind] || [kind === "ok" ? "Correct." : "Not yet."];
-    const sp = world.voice?.[`${kind}Es`] || [];
+    const sp = world.voice?.[`${kind}Es`] || [kind === "ok" ? "Correcto." : "Todavía no."];
     const k = hash(id + state.stats.tries) % en.length;
     return `${esc(en[k])}${es(sp[k])}`;
   };
@@ -136,7 +136,7 @@
     const shown = Math.min(hs.length, opened + (PATH.scaffold && !rehearsal ? 1 : 0));
     const tutor =
       shown >= hs.length && !rehearsal && W.StudioTutor
-        ? `<button type="button" class="btn btn-sm" data-tutor="${esc(it.id)}">Ask for help</button>`
+        ? `<button type="button" class="btn btn-sm" data-tutor="${esc(it.id)}">Ask for help${es("Pide ayuda")}</button>`
         : "";
     return RT.util.ladder(it, shown, tutor);
   }
@@ -172,11 +172,11 @@
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn btn-go btn-sm next-btn";
-    b.textContent = !last
-      ? "Next problem →"
+    b.innerHTML = !last
+      ? bi("Next question →", "Siguiente pregunta →")
       : tab < 5
-        ? `Continue to Section ${tab + 1} →`
-        : "See how I did →";
+        ? bi(`Go to step ${tab + 1} →`, `Ve al paso ${tab + 1} →`)
+        : bi("See how I did →", "Ver cómo me fue →");
     b.addEventListener("click", (e) => {
       if (!last) {
         state.idx[tab] += 1;
@@ -432,7 +432,7 @@
 
   RT.kinds.broken = {
     mount(/** @type {any} */ ctx) {
-      ctx.host.innerHTML = `<p class="item-q">This problem could not load.</p><p class="item-sub">It counts as done so you are never stuck. Go on to the next one.</p><div class="item-fb feedback-box" role="status"></div>`;
+      ctx.host.innerHTML = `<p class="item-q">This question did not load.${es("Esta pregunta no se cargó.")}</p><p class="item-sub">It counts as done. Go to the next question.${es("Cuenta como hecha. Ve a la siguiente pregunta.")}</p><div class="item-fb feedback-box" role="status"></div>`;
       if (!ctx.redeem) {
         solvedMap(ctx.tab)[ctx.it.id] = true;
         nextButton(ctx.tab, ctx.host);
@@ -474,7 +474,7 @@
       b.textContent = done ? `${i + 1} ✓` : owed ? `${i + 1} ↻` : String(i + 1);
       b.setAttribute(
         "aria-label",
-        `Problem ${i + 1}${done ? " completed" : owed ? " needs a fresh problem to prove it" : ""}`,
+        `Question ${i + 1}${done ? ", done" : owed ? ", try a new one" : ""}`,
       );
       if (i === state.idx[tab]) b.setAttribute("aria-current", "step");
       b.addEventListener("click", () => {
@@ -492,7 +492,7 @@
   function headHtml(/** @type {number} */ tab, /** @type {any} */ it) {
     const n = SECTIONS[tab - 1].items.length;
     const lang = state.showEs;
-    return `<div class="item-head"><span class="item-count">Problem ${state.idx[tab] + 1} of ${n}</span>
+    return `<div class="item-head"><span class="item-count">Question ${state.idx[tab] + 1} of ${n}</span>
       ${it.id === "lab-explore" ? `<span class="chip chip-explore">Explore first${es("Explora primero")}</span>` : ""}
       ${it.skill ? `<span class="chip chip-skill">${esc(lang && it.skillEs ? it.skillEs : it.skill)}</span>` : ""}
       ${it.ch ? `<span class="chip chip-challenge">Challenge · optional${es("Reto · opcional")}</span>` : ""}

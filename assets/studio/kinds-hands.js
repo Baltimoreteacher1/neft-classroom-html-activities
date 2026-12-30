@@ -45,7 +45,7 @@
               /** @type {any} */ b,
               /** @type {number} */ bi,
             ) => `<div class="sort-bin" role="group" aria-label="${esc(b.l)}">
-              <button type="button" class="sort-bin-btn" data-bin="${bi}"${ctx.solved ? " disabled" : ""}><strong>${esc(b.l)}</strong>${es(b.lEs)}<small>${sel === null ? "Tap a card first" : "Put it here"}</small></button>
+              <button type="button" class="sort-bin-btn" data-bin="${bi}"${ctx.solved ? " disabled" : ""}><strong>${esc(b.l)}</strong>${es(b.lEs)}<small>${sel === null ? `Tap a card first${es("Primero toca una tarjeta")}` : `Put it here${es("Ponla aquí")}`}</small></button>
               <div class="sort-drop">${it.cards
                 .map((/** @type {any} */ _c, /** @type {number} */ i) => i)
                 .filter((/** @type {number} */ i) => placed[i] === bi)
@@ -56,10 +56,10 @@
           )
           .join("");
         ctx.host.innerHTML = `${U().viz(it)}<p class="item-q">${U().stem(it.q, it.qEs)}</p>
-          <p class="item-sub">Tap a card, then tap the group where it belongs. Tap a card in a group to take it back.${es("Toca una tarjeta y luego el grupo donde va. Toca una tarjeta de un grupo para sacarla.")}</p>
-          <div class="answer-zone"><div class="sort-pool" aria-label="Cards to sort">${pool.map((/** @type {number} */ i) => cardBtn(i, "")).join("") || '<p class="item-sub">All cards are placed.</p>'}</div>
+          <p class="item-sub">Tap a card. Then tap its group. To take a card back, tap it again.${es("Toca una tarjeta. Luego toca su grupo. Para sacar una tarjeta, tócala otra vez.")}</p>
+          <div class="answer-zone"><div class="sort-pool" aria-label="Cards to sort">${pool.map((/** @type {number} */ i) => cardBtn(i, "")).join("") || `<p class="item-sub">All cards are in a group.${es("Todas las tarjetas están en un grupo.")}</p>`}</div>
           <div class="sort-bins" style="--bins:${it.bins.length}">${bins}</div>
-          ${ctx.solved || Object.keys(placed).length < it.cards.length ? "" : '<div class="item-actions"><button type="button" class="btn btn-primary btn-sm" data-check-sort>Check my sorting</button></div>'}</div>
+          ${ctx.solved || Object.keys(placed).length < it.cards.length ? "" : `<div class="item-actions"><button type="button" class="btn btn-primary btn-sm" data-check-sort>Check my groups${es("Revisar mis grupos")}</button></div>`}</div>
           ${ctx.hintBlock()}<div class="item-fb feedback-box" role="status"></div>`;
         if (ctx.solved)
           return ctx.showSolved(`<strong>Sorted.</strong> ${U().tx(it.x)}${U().txEs(it.xEs)}`);
@@ -167,9 +167,9 @@
           })
           .join("");
         ctx.host.innerHTML = `${U().viz(it)}<p class="item-q">${U().stem(it.q, it.qEs)}</p>
-          <p class="item-sub">Tap one item on the left, then the item on the right that goes with it. Matching pairs get the same number.${es("Toca un elemento de la izquierda y luego el de la derecha que le corresponde. Las parejas llevan el mismo número.")}</p>
+          <p class="item-sub">Tap a card on the left. Then tap its match on the right. Each pair gets the same number.${es("Toca una tarjeta de la izquierda. Luego toca su pareja de la derecha. Cada pareja lleva el mismo número.")}</p>
           <div class="answer-zone"><div class="match-board"><div class="match-col" aria-label="Left side">${L}</div><div class="match-col" aria-label="Right side">${R}</div></div>
-          ${ctx.solved || Object.keys(made).length < n ? "" : '<div class="item-actions"><button type="button" class="btn btn-primary btn-sm" data-check-match>Check my matches</button></div>'}</div>
+          ${ctx.solved || Object.keys(made).length < n ? "" : `<div class="item-actions"><button type="button" class="btn btn-primary btn-sm" data-check-match>Check my matches${es("Revisar mis parejas")}</button></div>`}</div>
           ${ctx.hintBlock()}<div class="item-fb feedback-box" role="status"></div>`;
         if (ctx.solved)
           return ctx.showSolved(`<strong>All matched.</strong> ${U().tx(it.x)}${U().txEs(it.xEs)}`);
@@ -260,8 +260,8 @@
           <g class="nline-pt" ${have === undefined ? 'style="display:none"' : ""}><circle cx="${X(val)}" cy="30" r="12" fill="var(--sun,#F0BD4F)" stroke="var(--brand-dark,#1B2C3F)" stroke-width="3"/><line x1="${X(val)}" x2="${X(val)}" y1="42" y2="62" stroke="var(--brand-dark,#1B2C3F)" stroke-width="3"/></g></svg>
           <label class="sr-only" for="nl-${esc(it.id)}">Point position</label>
           <input class="nline-range" id="nl-${esc(it.id)}" type="range" min="${it.min}" max="${it.max}" step="${it.step}" value="${val}"${ctx.solved ? " disabled" : ""} aria-valuetext="${nowrap(val)}">
-          <p class="item-sub nline-read">${have === undefined ? "Slide the point, then check." : `Your point: <strong>${nowrap(val).replace("-", "−")}</strong>`}</p>
-          ${ctx.solved ? "" : '<div class="item-actions"><button type="button" class="btn btn-primary btn-sm" data-check-line>Check my point</button></div>'}</div></div>
+          <p class="item-sub nline-read">${have === undefined ? `Move the point. Then check it.${es("Mueve el punto. Luego revísalo.")}` : `Your point${es("Tu punto")}: <strong>${nowrap(val).replace("-", "−")}</strong>`}</p>
+          ${ctx.solved ? "" : `<div class="item-actions"><button type="button" class="btn btn-primary btn-sm" data-check-line>Check my point${es("Revisar mi punto")}</button></div>`}</div></div>
         ${ctx.hintBlock()}<div class="item-fb feedback-box" role="status"></div>`;
       if (ctx.solved)
         return ctx.showSolved(
@@ -281,7 +281,7 @@
           l.setAttribute("x2", String(x));
         }
         range.setAttribute("aria-valuetext", nowrap(v));
-        read.innerHTML = `Your point: <strong>${nowrap(v).replace("-", "−")}</strong>`;
+        read.innerHTML = `Your point${es("Tu punto")}: <strong>${nowrap(v).replace("-", "−")}</strong>`;
         ctx.save();
       };
       range.addEventListener("input", move);
@@ -299,8 +299,8 @@
               : "";
           ctx.miss({
             tag: "number-line-position",
-            say: `Not quite. Check your point against the labelled numbers on either side of it.${side}`,
-            sayEs: "Todavía no. Compara tu punto con los números marcados a cada lado.",
+            say: `Not yet. Look at the numbers on each side of your point.${side}`,
+            sayEs: "Todavía no. Mira los números a cada lado de tu punto.",
           });
         }
       });

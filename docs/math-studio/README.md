@@ -2,8 +2,8 @@
 
 Student-facing name since 2026-11-16 (Joel): **Learning Lab**, written "Learning Lab (Practice HTML)" where it is offered from a lesson row. The code, URLs (`/math/studio/`) and storage keys keep the original "Math Studio" name so no link or save changed.
 
-One connected experience per lesson at `/math/studio/<lesson>/` (Units 2–9, 72 lessons), in five stages:
-**Explore → Understand → Practice → Apply → Reflect**. Finder: `/math/studio/`. Coverage: [COVERAGE.md](COVERAGE.md).
+One connected experience per lesson at `/math/studio/<lesson>/` (Units 2–9, 72 lessons), at two levels (**Regular** and **Advanced**, one switch for the whole page; the saved key is still `challenge`):
+**Understand → Practice → Apply → Reflect → MSTAR → Games**. Lesson 6-6 opens with Properties. Every stage shows one card at a time. The level content (idea pictures, Advanced example, tips, sentence starters, MSTAR questions, skill game rounds) lives in `data/math-studio/plus/<lesson>.json`; its contract is [LEVELS.md](LEVELS.md). Finder: `/math/studio/`. Coverage: [COVERAGE.md](COVERAGE.md).
 
 ## What it is built from (nothing is re-authored)
 
@@ -13,6 +13,8 @@ One connected experience per lesson at `/math/studio/<lesson>/` (Units 2–9, 72
 | Understand | `launch.conceptIntro` (intro, key idea, I do / we do / you do), Notice & Wonder picture, vocabulary, `practice.commonMistake`, sentence frame                                                                               |
 | Practice   | Regular: config `approaching`/`onLevel` multiple choice + the lab's core numeric items. Challenge: `extending` items, lab stretch items, error analysis. The Practice Studio **is** this stage (see "One Practice"); the lab's own questions are the optional "Extra questions" |
 | Apply      | Reveal word problem, Connect scenario, the lab's Create mission, the `extending` open-response reasoning task; projects and stories as optional, non-evidence links                                                         |
+| MSTAR      | Four questions per level in the test's item types, `plus/<lesson>.json` `mstar`; every key is proved by its `verify` facts (`tools/validate-math-studio-plus.mjs`)                                                          |
+| Games      | Skill Quest (`assets/math-studio/skill-game/`, rounds from `plus/<lesson>.json` `game`), the lesson's Math Universe game, and the arcade games in `data/math-studio/games.json` that practice this lesson's own skill            |
 | Reflect    | Exit ticket and a fresh transfer item (`familyCheck`, else `connect.check`), error analysis, written explanation with the lesson's sentence frame                                                                           |
 
 ## Files
@@ -36,7 +38,7 @@ Deterministic, no AI service: attention cue → model (only with a verified hand
 
 ## Routes and rollback
 
-No existing URL changed what it answers. Practice studios, Unit 4 studios and Learning Labs keep their URLs, saves and behavior and gain the five-stage bar; the units hub row gains "Start Math Studio". To roll back without touching student progress: drop the `STUDIO_LINK` call in `scripts/generate-practice-studios.mjs`, the `stageBar` line in `practice-studio-pages.mjs`, `mathStudioBar` in `tools/generate-learning-labs.mjs`, regenerate, and (optionally) delete `math/studio/`. Saved Math Studio data lives under its own key and is untouched by the other surfaces.
+No existing URL changed what it answers. Practice studios, Unit 4 studios and Learning Labs keep their URLs, saves and behavior and gain the stage bar; the units hub row gains "Start Math Studio". To roll back without touching student progress: drop the `STUDIO_LINK` call in `scripts/generate-practice-studios.mjs`, the `stageBar` line in `practice-studio-pages.mjs`, `mathStudioBar` in `tools/generate-learning-labs.mjs`, regenerate, and (optionally) delete `math/studio/`. Saved Math Studio data lives under its own key and is untouched by the other surfaces.
 
 ## Design layer v3 (2026-12-14)
 

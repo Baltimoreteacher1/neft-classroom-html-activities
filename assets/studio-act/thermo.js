@@ -95,7 +95,7 @@
       const sh = C.say(hi);
       const sl = C.say(lo);
       base = {
-        q: `Place a reading that is ${C.less[0]} ${sh[0]} and ${C.more[0]} ${sl[0]}. ¦ Pon una lectura ${C.less[1]} ${sh[1]} y ${C.more[1]} ${sl[1]}.`,
+        q: `Place a reading. It must be ${C.less[0]} ${sh[0]} and ${C.more[0]} ${sl[0]}. ¦ Pon una lectura. Debe estar ${C.less[1]} ${sh[1]} y ${C.more[1]} ${sl[1]}.`,
         x: `The marker must be above ${n(lo)} and below ${n(hi)} on the thermometer. A reading such as ${n(mid)} fits. ¦ El marcador debe estar arriba de ${n(lo)} y debajo de ${n(hi)} en el termómetro. Una lectura como ${n(mid)} cumple.`,
         want: [mid],
         given: null,

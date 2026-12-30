@@ -117,7 +117,7 @@
       return `<strong>${b("Goal:", "Meta:")}</strong> ${inl(L.readout)} = ${esc(goal.target)} · <strong>${b("You can change:", "Puedes cambiar:")}</strong> ${inl(L.controls?.[goal.free])}`;
     if (goal.pass !== undefined)
       return `<strong>${b("Goal:", "Meta:")}</strong> ${b(goal.pass ? "a test value that meets the rule" : "a test value that does NOT meet the rule", goal.pass ? "un valor de prueba que cumpla la regla" : "un valor de prueba que NO cumpla la regla")}`;
-    return `<strong>${b("Goal:", "Meta:")}</strong> ${b("build what the task above describes", "construye lo que describe la tarea de arriba")}`;
+    return `<strong>${b("Goal:", "Meta:")}</strong> ${b("build what the task says", "construye lo que dice la tarea")}`;
   }
 
   /** A paper copy of a lab task: the same goal, a try-it table named with the model's own controls, a frame. Printed, and shown if the model cannot load. */
@@ -146,7 +146,7 @@
     console.warn("Studio lab item could not load", ctx.it.id, error);
     ctx.host.innerHTML = `<p class="item-q">${U().stem(ctx.it.q, ctx.it.qEs)}</p><div class="item-fb feedback-box" role="status"></div>${twinHtml(ctx.it).replace('class="lab-twin"', 'class="lab-twin lab-twin-shown"')}`;
     ctx.showSolved(
-      `${b("The interactive model could not load. Check your connection and reload, or do this task on paper below.", "El modelo interactivo no pudo cargar. Revisa tu conexión y recarga, o haz esta tarea en papel abajo.")}`,
+      `${b("The model did not load. Load the page again, or do this task on paper.", "El modelo no se cargó. Carga la página otra vez o haz esta tarea en papel.")}`,
     );
   };
 
@@ -220,7 +220,7 @@
             const nameEs = latest
               ? readoutEs(latest.result)
               : it.labels?.readout?.es || "el resultado";
-            predictEl.innerHTML = `<p class="item-sub"><strong>${b("Predict first.", "Predice primero.")}</strong> ${esc(`After your next change, will “${name}” go up, go down, or stay the same?`)}${es(`Después de tu próximo cambio, ¿“${nameEs}” subirá, bajará o se quedará igual?`)}</p>
+            predictEl.innerHTML = `<p class="item-sub"><strong>${b("Predict first.", "Predice primero.")}</strong> ${esc(`You will change the model. Will “${name}” go up, go down, or stay the same?`)}${es(`Vas a cambiar el modelo. ¿“${nameEs}” subirá, bajará o se quedará igual?`)}</p>
               <div class="item-actions">${opts
                 .map(
                   ([v, a, sp, glyph]) =>
@@ -308,7 +308,7 @@
             if (!model.valid) {
               ctx.fb(
                 "warn",
-                `${b("One control has a value the model cannot use. Fix the box marked invalid, then check again.", "Un control tiene un valor que el modelo no puede usar. Corrige el cuadro marcado como no válido y revisa de nuevo.")}`,
+                `${b("The model cannot use one of your numbers. Fix the marked box. Then check again.", "El modelo no puede usar uno de tus números. Corrige el cuadro marcado. Luego revisa otra vez.")}`,
               );
               return;
             }
@@ -362,7 +362,7 @@
       const twin = `<div class="lab-twin"><h4>${b("On paper", "En papel")}</h4><p>${esc(it.q)}${es(it.qEs)}</p>
         <table class="lab-twin-table"><thead><tr><th>${b("Stop", "Parada")}</th><th>${b("Goal", "Meta")}</th><th>${b("My plan", "Mi plan")}</th><th>${b("Test 1", "Prueba 1")}</th><th>${b("Test 2", "Prueba 2")}</th><th>${b("It worked because…", "Funcionó porque…")}</th></tr></thead><tbody>${[1, 2, 3].map((n) => `<tr><td>${n}</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>`).join("")}</tbody></table></div>`;
       ctx.host.innerHTML = `<p class="item-q">${U().stem(it.q, it.qEs)}</p>
-        <p class="item-sub">${b("Plan each build before you test it. Hints and retries are free, and nothing here is timed.", "Planea cada construcción antes de probarla. Las pistas y los reintentos son gratis, y nada tiene tiempo.")}</p>
+        <p class="item-sub">${b("Plan first. Then test. You can use hints and try again. There is no timer.", "Primero planea. Luego prueba. Puedes usar pistas e intentar otra vez. No hay límite de tiempo.")}</p>
         <div class="answer-zone"><div class="lab-mission"></div></div><div class="item-fb feedback-box" role="status"></div>${twin}`;
       const mount = /** @type {HTMLElement} */ (ctx.host.querySelector(".lab-mission"));
       const finish = () =>

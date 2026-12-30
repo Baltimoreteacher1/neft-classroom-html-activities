@@ -23,9 +23,6 @@ body.ms .ms-uprogress { padding-block: 2px; margin-block: 0 6px; font-size: 0.9r
 body.ms .ms-ustep { padding: 14px 18px; margin: 0 0 10px; }
 body.ms .ms-ustep > h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
 body.ms .ms-ustep__next { margin: 10px 0 0; }
-body.ms .ms-ustep.is-folded { padding-block: 4px; }
-body.ms .ms-ustep.is-folded > :not(h3) { display: none; }
-body.ms .ms-ustep.is-folded > h3 { margin: 0; font-size: 1rem; }
 body.ms .ms-fold { margin-inline-start: auto; min-height: 44px; min-width: 64px; border: 0; background: none; color: #0c6f6b; font: 700 0.85rem/1 inherit; text-decoration: underline; cursor: pointer; }
 body.ms .ms-words--flip { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 body.ms .ms-flip { padding: 8px 10px; min-height: 64px; }
@@ -124,6 +121,11 @@ body.ms .vt-rowlabel { margin: 0 0 2px; font-weight: 700; font-size: 0.92rem; }
 .vt-sort li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px 10px; border: 1px solid #d9d3c6; border-radius: 10px; }
 .vt-sort__text { flex: 1 1 200px; font-weight: 600; }
 .vt-sort__bins { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Beside other work the boxes share one line, so sorting four cards does not fill the screen. */
+@media (min-width: 900px) {
+  .vt-sort li:has(.vt-sort__bins > :nth-child(3)) .vt-sort__bins { flex: 1 1 100%; flex-wrap: nowrap; }
+  body.ms .vt-sort li:has(.vt-sort__bins > :nth-child(3)) .vt-chip { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 0.86rem; line-height: 1.2; text-align: center; }
+}
 .vt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 body.ms .vt-fb { margin: 6px 0 0; min-height: 1px; }
 .vt[data-solved="true"] { border-color: #3f6340; background: #f6faf4; }
@@ -152,7 +154,9 @@ body.ms .vt-chip { min-width: 44px; }
 body.ms .ms-ustep { scroll-margin-top: 124px; }
 
 @media print {
-  .vis-scroll > svg.sgf-svg { min-width: 0 !important; max-width: 100%; } .vt-actions, .vt-nudge, .ms-fold { display: none !important; } body.ms .ms-ustep.is-folded > :not(h3) { display: revert; } }
+  .vis-scroll > svg.sgf-svg { min-width: 0 !important; max-width: 100%; }
+  .vt-actions, .vt-nudge, .ms-fold { display: none !important; }
+}
 
 /* Figures with words come in two copies; Spanish support swaps the drawing, it does not stack two. */
 body.ms .ms-fig-es { display: none; }
@@ -203,3 +207,14 @@ body.ms .ms-item__visual { padding: 0; border: 0; background: none; }
   body.ms .ms-item:has(> .ms-item__visual) > :is(.ms-choices, .ms-label, .ms-input, .ms-item__actions, .ms-keys) { grid-column: 2; min-width: 0; }
   body.ms .ms-item:has(> .ms-item__visual) > .ms-choices:not(.ms-choices--short) { grid-template-columns: minmax(0, 1fr); }
 }
+@media (min-width: 900px) {
+  .vt-stage:has(> .vt-shaderow:nth-child(3)) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; align-items: end; }
+}
+@media (min-width: 900px) {
+  /* Point tools: the arrow buttons sit under the point list, not under the graph. */
+  .vt-body:has(> .vt-chips:first-child + .vt-stage) > .vt-stage { grid-row: 1 / span 2; }
+  .vt-body:has(> .vt-chips:first-child + .vt-stage) > .vt-chips:first-child { grid-row: 1; }
+  .vt-body:has(> .vt-chips:first-child + .vt-stage) > .vt-nudge:not(.vt-chips:first-child) { grid-column: 1; grid-row: 2; align-self: start; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+}
+/* A Spanish unit can be a few pixels wider than the English one the drawing was sized for. */
+body.ms svg.sgf-svg { overflow: visible; }

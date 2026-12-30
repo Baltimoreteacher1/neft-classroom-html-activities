@@ -22,6 +22,17 @@ import {
   wordProblemsInlineHead,
 } from "./word-problems-page.mjs";
 
+/**
+ * The first words of the feedback, the same in every lesson. The themed lines ("Off-key. Listen again") read as a
+ * comment on the sound or the game, so a student new to English could not tell if the answer was right.
+ */
+const PLAIN_VOICE = {
+  ok: ["Correct.", "Yes, that is right."],
+  okEs: ["Correcto.", "Sí, está bien."],
+  retry: ["Not yet. Look again.", "Not yet. Try one more time."],
+  retryEs: ["Todavía no. Mira otra vez.", "Todavía no. Inténtalo una vez más."],
+};
+
 export const esc = (/** @type {any} */ s) =>
   String(s ?? "").replace(
     /[&<>"']/g,
@@ -266,7 +277,7 @@ export function pageFor({
     bannerTextEs: challenge
       ? "¡Jefe derrotado! Terminaste el Reto de esta lección."
       : "¡Terminaste todas las secciones de esta lección!",
-    world: { id: world.id, voice: world.voice },
+    world: { id: world.id, voice: PLAIN_VOICE },
     glyphs: ["★", "✓", "+", "="],
     ...(sections.some((s) => s.items.some((it) => it.k === "lab" || it.k === "mission"))
       ? { labV: assets.labV }

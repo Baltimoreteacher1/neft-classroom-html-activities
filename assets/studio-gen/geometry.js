@@ -2032,8 +2032,8 @@
     const sec = c.g === "f" ? ["segunda", "una segunda"] : ["segundo", "un segundo"];
     return numI({
       q: [
-        `${Ae} is shaped like a trapezoid with bases of ${g.b1} ${u.l} and ${g.b2} ${u.l} and a height of ${g.h} ${u.l}. A second ${c.n} is shaped like a parallelogram with a base of ${p} ${u.l} and the same height. What is the difference between the two areas?`,
-        `${As} tiene forma de trapecio con bases de ${g.b1} ${u.l} y ${g.b2} ${u.l} y una altura de ${g.h} ${u.l}. ${capital(sec[1])} ${c.e} tiene forma de paralelogramo con una base de ${p} ${u.l} y la misma altura. ¿Cuál es la diferencia entre las dos áreas?`,
+        `${Ae} is shaped like a trapezoid. Its bases are ${g.b1} ${u.l} and ${g.b2} ${u.l}. Its height is ${g.h} ${u.l}. A second ${c.n} is shaped like a parallelogram. Its base is ${p} ${u.l}, and it has the same height. What is the difference between the two areas?`,
+        `${As} tiene forma de trapecio. Sus bases miden ${g.b1} ${u.l} y ${g.b2} ${u.l}. Su altura mide ${g.h} ${u.l}. ${capital(sec[1])} ${c.e} tiene forma de paralelogramo. Su base mide ${p} ${u.l} y tiene la misma altura. ¿Cuál es la diferencia entre las dos áreas?`,
       ],
       a: diff,
       unit: u.a,

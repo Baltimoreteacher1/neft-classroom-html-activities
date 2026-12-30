@@ -105,8 +105,8 @@
       }));
       const showMid = level <= 2;
       return {
-        q: `The histogram shows ${P.n} ${noun}: ${thing}. Find the interval that holds the median. Tap the bars from the left to build a tally, then press Median here on the bar where the tally reaches the middle value.`,
-        qEs: `El histograma muestra ${P.n} ${nounEs}: ${thingEs}. Halla el intervalo que tiene la mediana. Toca las barras desde la izquierda para armar un conteo y luego pulsa Mediana aquí en la barra donde el conteo llega al valor del medio.`,
+        q: `The histogram shows ${P.n} ${noun}: ${thing}. Find the interval that holds the median. Start at the left. Tap each bar to count. Stop at the bar that has the middle value. Then press Median here.`,
+        qEs: `El histograma muestra ${P.n} ${nounEs}: ${thingEs}. Halla el intervalo que tiene la mediana. Empieza por la izquierda. Toca cada barra para contar. Para en la barra que tiene el valor del medio. Luego pulsa Mediana aquí.`,
         x: `The histogram is already in order from left to right. Counting from the left, the tally reaches the middle value, number ${(P.n + 1) / 2} of ${P.n}, in one bar. That bar holds the median. The tallest bar shows the mode, which is a different idea.`,
         xEs: `El histograma ya está en orden de izquierda a derecha. Al contar desde la izquierda, el conteo llega al valor del medio, el número ${(P.n + 1) / 2} de ${P.n}, en una barra. Esa barra tiene la mediana. La barra más alta muestra la moda, que es otra idea.`,
         h: [

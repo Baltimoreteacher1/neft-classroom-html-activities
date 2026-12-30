@@ -135,7 +135,7 @@
   ) =>
     `${lead ? `<p class="fb-line fb-confirm"><strong>${lead}</strong></p>` : ""}${
       trap
-        ? `<p class="fb-line fb-trap"><span class="fb-label">${bi("Likely mix-up", "Posible confusión")}<span class="sr-only">: </span></span> ${trap}</p>`
+        ? `<p class="fb-line fb-trap"><span class="fb-label">${bi("Check this", "Revisa esto")}<span class="sr-only">: </span></span> ${trap}</p>`
         : ""
     }<div class="fb-line fb-guide">${guide}</div>`;
 
@@ -245,7 +245,7 @@
           <label class="sr-only" for="num-${esc(it.id)}">Your answer</label>
           <input class="num-input${ctx.solved ? " ok" : ""}" id="num-${esc(it.id)}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(typed)}"${ctx.solved ? " readonly" : ""} placeholder="?">
           ${it.unit ? `<span class="num-unit">${esc(it.unit)}</span>` : ""}
-          ${ctx.solved ? "" : '<button type="button" class="btn btn-primary btn-sm" data-check>Check</button>'}
+          ${ctx.solved ? "" : `<button type="button" class="btn btn-primary btn-sm" data-check>Check${es("Revisar")}</button>`}
         </div></div>
         ${ctx.hintBlock()}<div class="item-fb feedback-box" role="status"></div>`;
       if (ctx.solved) return ctx.showSolved(done(it));
@@ -259,7 +259,7 @@
         if (!Number.isFinite(n)) {
           ctx.fb(
             "warn",
-            `<strong>Type a number.</strong> Like 12, 3/4, 2.5 or 2 1/3.${es("Escribe un número, como 12, 3/4, 2.5 o 2 1/3.")}`,
+            `<strong>Type a number.</strong> Try one like 12, 3/4, 2.5 or 2 1/3.${es("Escribe un número, como 12, 3/4, 2.5 o 2 1/3.")}`,
           );
           return;
         }
@@ -276,8 +276,8 @@
             say: hit?.f,
             sayEs: hit?.fEs,
             wrongText: input.value,
-            generic: "That is not it yet. Reread the question, then open a hint if you want one.",
-            genericEs: "Todavía no. Vuelve a leer la pregunta y abre una pista si quieres.",
+            generic: "Not yet. Read the question again. Open a hint if you want one.",
+            genericEs: "Todavía no. Lee la pregunta otra vez. Abre una pista si quieres.",
           });
         }
       };
@@ -324,7 +324,7 @@
             const hs = it.h || [];
             ctx.miss({
               tag: `${i < it.e ? "checked-a-correct-step" : "missed-the-first-error"}`,
-              say: `That step is fine. ${hs[Math.min(ctx.misses() - 1, Math.max(0, hs.length - 1))] || "Check each step against the one before it."}`,
+              say: `That step is right. ${hs[Math.min(ctx.misses() - 1, Math.max(0, hs.length - 1))] || "Check each step against the one before it."}`,
               noLead: true,
             });
           }
@@ -354,7 +354,7 @@
         .join("");
       ctx.host.innerHTML = `${viz(it)}<p class="item-q">${stem(it.t, it.tEs)}</p>
         <div class="answer-zone"><div class="table-wrap"><table class="data-table"><thead><tr>${it.hd.map((/** @type {string} */ h, /** @type {number} */ i) => `<th scope="col">${esc(h)}${es((it.hdEs || [])[i])}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>
-        ${ctx.solved ? "" : '<div class="item-actions"><button type="button" class="btn btn-primary btn-sm" data-check-table>Check my table</button></div>'}</div>
+        ${ctx.solved ? "" : `<div class="item-actions"><button type="button" class="btn btn-primary btn-sm" data-check-table>Check my table${es("Revisar mi tabla")}</button></div>`}</div>
         ${ctx.hintBlock()}<div class="item-fb feedback-box" role="status"></div>`;
       if (ctx.solved)
         return ctx.showSolved(`<strong>Table complete.</strong> ${tx(it.x)}${txEs(it.xEs)}`);
@@ -451,8 +451,8 @@
       .join("");
     const share = wrRec(ctx).share;
     return `<div class="wr-review">
-      ${kw.length ? `<p class="item-sub">Words to look for in your answer: ${kw.join(" · ")}${es("Palabras que debes buscar en tu respuesta (en español o inglés).")}</p>` : ""}
-      <p class="item-sub"><strong>Check yourself.${es("Revísate.")}</strong> Tick what your answer really did, then pick one of your own words that shows it:${es("Marca lo que tu respuesta realmente hizo y elige una de tus palabras que lo muestra:")}</p><ul class="rubric-list">${rows}</ul>
+      ${kw.length ? `<p class="item-sub">Did you use these words? ${kw.join(" · ")}${es("¿Usaste estas palabras? Puedes usarlas en español o en inglés.")}</p>` : ""}
+      <p class="item-sub"><strong>Check yourself.${es("Revísate.")}</strong> Mark what your answer does. Then pick one of your words that shows it.${es("Marca lo que hace tu respuesta. Luego elige una de tus palabras que lo muestre.")}</p><ul class="rubric-list">${rows}</ul>
       ${
         lock
           ? ""
@@ -520,7 +520,7 @@
           if (!ticks.some((/** @type {boolean} */ t, /** @type {number} */ i) => t && rec.ev[i])) {
             ctx.fb(
               "warn",
-              `<strong>One more step.</strong> Tick one thing your answer really did, then pick one of your own words that shows it.${es("Un paso más: marca algo que tu respuesta realmente hizo y elige una de tus palabras que lo muestra.")}`,
+              `<strong>One more step.</strong> Mark one thing your answer does. Then pick one of your words that shows it.${es("Un paso más. Marca algo que hace tu respuesta. Luego elige una de tus palabras que lo muestre.")}`,
             );
             return;
           }

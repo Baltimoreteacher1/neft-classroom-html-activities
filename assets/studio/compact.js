@@ -7,7 +7,11 @@
  *
  *   Progress     a "Question 2 of 4 · 5 of 14 done" line with a bar on each required stage. Bonus stages (Practice
  *                More) say "Bonus" and do not count toward the total, matching the runtime's own finish rule.
- *   Answer grid  four short answers (no picture, each 24 characters or fewer) sit two by two.
+ *   Answer grid  four short answers (no picture, each 24 characters or fewer) sit two by two; three to five very short
+ *                ones share one row on a wide screen.
+ *   Feedback     sits right under the answers, above the hints, so a try and its answer are read together.
+ *   Lab models   the lesson model keeps its picture and controls; the worked steps and the thinking prompts under it
+ *                open from one button.
  *   Skill tiles  the stage's skill reminders fold behind a summary that names every skill.
  *   Real world   the real-world check folds behind a summary under the question, and opens by itself once the
  *                stage's questions are done, so it reads as the next step instead of a second problem on screen.
@@ -95,28 +99,84 @@
   }
 
   /* ---- answer grid --------------------------------------------------------------------------------------- */
+  /** The English words a student sees on a card: no Spanish line, no screen-reader-only text. */
+  function seenText(/** @type {Element} */ node) {
+    const en = /** @type {HTMLElement} */ (node.cloneNode(true));
+    for (const x of $$("[lang=es], .sr-only", en)) x.replaceWith("");
+    return (en.textContent || "").trim();
+  }
+  const allShort = (/** @type {Element[]} */ list, /** @type {number} */ max) =>
+    list.every((b) => !b.querySelector("svg, img, canvas, .viz-host") && seenText(b).length <= max);
+
   function gridChoices(/** @type {ParentNode} */ root) {
     for (const stack of $$(".choice-stack", root)) {
       const btns = $$(".choice-btn", stack);
-      const short =
-        btns.length === 4 &&
-        btns.every((b) => {
-          if (b.querySelector("svg, img, canvas, .viz-host")) return false;
-          const en = /** @type {HTMLElement} */ (b.cloneNode(true));
-          for (const es of $$("[lang=es]", en)) es.remove();
-          return (en.textContent || "").trim().length <= 24;
-        });
+      const tiny = allShort(btns, 10);
+      const short = btns.length === 4 && allShort(btns, 24);
       stack.classList.toggle("cx-grid", short);
-      stack.classList.toggle(
-        "cx-grid-tight",
-        short &&
-          btns.every(
-            (b) =>
-              (b.querySelector(":scope > span")?.firstChild?.textContent || "").trim().length <= 10,
-          ),
-      );
+      stack.classList.toggle("cx-grid-tight", short && tiny);
+      stack.classList.toggle("cx-row", tiny && btns.length > 2 && btns.length < 6);
+    }
+    for (const board of $$(".match-board", root))
+      board.classList.toggle("cx-pair", allShort($$(".match-item", board), 16));
+  }
+
+  /* ---- feedback next to the answers, one row of help under it ------------------------------------------------ */
+  function orderCard() {
+    for (const zone of $$(".stage-card .item-body > .answer-zone")) {
+      const body = /** @type {HTMLElement} */ (zone.parentElement);
+      const fb = body.querySelector(":scope > .item-fb");
+      if (fb && zone.nextElementSibling !== fb) zone.after(fb);
+      const help = body.querySelector(":scope > .hint-area");
+      const words = body.querySelector(":scope > .lang-words");
+      const before = help || fb;
+      if (before && words && before.nextElementSibling !== words) before.after(words);
     }
   }
+
+  /* ---- the lesson model inside a question ---------------------------------------------------------------------- */
+  // The model draws its picture, then a long worked solution and thinking prompts. The question needs the picture and
+  // the controls, with the result right under them; the rest opens when the student asks. The companion animation stays on the lesson's own page.
+  const CALM = `.model-rive { display: none !important; }
+    :host(:not([data-cx-more])) :is(.model-motion, .model-lens) { display: none !important; }
+    :has(> .model-workspace) { display: flex; flex-direction: column; }
+    :has(> .model-workspace) > * { order: 2; min-width: 0; }
+    :has(> .model-workspace) > .model-workspace { order: 0; }
+    :has(> .model-workspace) > .model-readout { order: 1; }
+    @media (min-width: 900px) {
+      .model-field.is-locked { display: grid; grid-template-columns: minmax(0, 1fr) 64px; align-items: center; gap: 8px; }
+    }
+    .direct-click-place button { min-height: 44px; }`;
+  document.addEventListener("studio:stage", (e) => {
+    const host = /** @type {HTMLElement} */ (e.target);
+    if (!host.matches?.(".stage-card .lab-model") || !host.shadowRoot) return;
+    const quiet = document.createElement("style");
+    quiet.textContent = CALM;
+    host.shadowRoot.prepend(quiet);
+    if (host.nextElementSibling?.matches(".cx-more")) return;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "btn btn-sm cx-more";
+    more.hidden = true;
+    const name = () => {
+      const open = host.hasAttribute("data-cx-more");
+      more.setAttribute("aria-expanded", String(open));
+      more.innerHTML = open
+        ? bi("Hide the steps", "Ocultar los pasos")
+        : bi("Show me the steps", "Muéstrame los pasos");
+    };
+    name();
+    more.addEventListener("click", () => {
+      host.toggleAttribute("data-cx-more");
+      name();
+    });
+    host.after(more);
+    // The model fills in after this event; the button appears only when there is something behind it.
+    const seen = new MutationObserver(() => {
+      more.hidden = !host.shadowRoot?.querySelector(".model-motion, .model-lens");
+    });
+    seen.observe(host.shadowRoot, { childList: true, subtree: true });
+  });
 
   /* ---- folds ---------------------------------------------------------------------------------------------- */
   function fold(
@@ -135,13 +195,7 @@
   function foldSkills() {
     for (const s of $$(".ka-skills")) {
       if (s.closest(".cx-fold")) continue;
-      const names = $$("li > h3", s)
-        .map((h) => {
-          const en = /** @type {HTMLElement} */ (h.cloneNode(true));
-          for (const es of $$("[lang=es]", en)) es.remove();
-          return (en.textContent || "").trim();
-        })
-        .filter(Boolean);
+      const names = $$("li > h3", s).map(seenText).filter(Boolean);
       fold(
         /** @type {HTMLElement} */ (s),
         "cx-skills",
@@ -187,6 +241,7 @@
     foldSkills();
     foldWordProblems();
     gridChoices(document);
+    orderCard();
     paintProgress();
     readyChecks();
   }

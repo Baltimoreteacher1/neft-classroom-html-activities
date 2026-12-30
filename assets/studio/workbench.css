@@ -59,14 +59,13 @@
   html:root body .stage-card:has(> .item-head [data-lang-all]) .item-q > .lang-es-tap {
     display: none;
   }
-  /* The tools stay on one line on a phone; the row scrolls sideways if a lesson has five of them. */
+  /* On a phone the tools wrap to a second line, so none of them hides past the edge. */
   @media (max-width: 640px) {
     html:root body.cx-compact .stage-card > .item-head .item-tools {
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
+      gap: 0 6px;
       max-width: 100%;
       margin: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
     }
     html:root body.cx-compact .stage-card > .item-head .item-tools .tool-btn {
       flex: 0 0 auto;
@@ -140,6 +139,15 @@
     grid-row: 1 / span 2;
     min-width: 0;
   }
+  /* pad closed: the page's tool moves up beside the question, and the Workspace button waits under the question */
+  html:root body .tab-panel .two-col-stage.wb-pair:not(:has(> .item-workspace details.fw[open])) > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  html:root body .tab-panel .two-col-stage.wb-pair:not(:has(> .item-workspace details.fw[open])) > .item-workspace {
+    grid-column: 1;
+    grid-row: 2;
+  }
   html:root body .tab-panel .wb-solo:has(> .item-workspace > details[open]) {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
@@ -174,7 +182,7 @@
     font-size: 13px;
   }
   html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace .fw-stage:not(.is-big) {
-    aspect-ratio: 9 / 5;
+    aspect-ratio: 9 / 4.4;
     max-width: 100%;
   }
   html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace .fw-backdrop {
@@ -186,7 +194,8 @@
     min-width: 0;
   }
   html:root body :is(.wb-side, .wb-pair, .wb-solo) > .item-workspace .hw-work-input {
-    min-height: 92px;
+    min-height: 64px;
+    height: 64px;
   }
 }
 
@@ -221,5 +230,19 @@
   html:root body .tab-panel .grid-card > div {
     flex-wrap: wrap;
     max-width: 100%;
+  }
+}
+
+/* The open pad says how to put it away. */
+@media screen {
+  html:root body .stage-card .item-workspace details.fw[open] > summary::after {
+    content: "✕";
+    margin-inline-start: auto;
+    padding-inline: 12px;
+    font-weight: 800;
+  }
+  html:root body .stage-card .item-workspace details.fw[open] > summary {
+    display: flex;
+    align-items: center;
   }
 }

@@ -183,8 +183,8 @@
         const [i, v] = rng.pick(opts);
         b[i] = v;
         const two = level >= 2;
-        const lead = `Place 12 dots on the number line (${what}) so the five numbers of the box plot are: minimum ${kit().f(target.min)}, Q1 ${kit().f(target.q1)}, median ${kit().f(target.med)}, Q3 ${kit().f(target.q3)}, maximum ${kit().f(target.max)}.`;
-        const leadEs = `Coloca 12 puntos en la recta numérica (${whatEs}) para que los cinco números del diagrama de caja sean: mínimo ${kit().f(target.min)}, Q1 ${kit().f(target.q1)}, mediana ${kit().f(target.med)}, Q3 ${kit().f(target.q3)}, máximo ${kit().f(target.max)}.`;
+        const lead = `Place 12 dots on the number line (${what}). Match these five numbers of the box plot: minimum ${kit().f(target.min)}, Q1 ${kit().f(target.q1)}, median ${kit().f(target.med)}, Q3 ${kit().f(target.q3)}, maximum ${kit().f(target.max)}.`;
+        const leadEs = `Coloca 12 puntos en la recta numérica (${whatEs}). Logra estos cinco números del diagrama de caja: mínimo ${kit().f(target.min)}, Q1 ${kit().f(target.q1)}, mediana ${kit().f(target.med)}, Q3 ${kit().f(target.q3)}, máximo ${kit().f(target.max)}.`;
         return {
           q: two
             ? `${lead} Then build a second set of 12 dots that is different but makes the same box.`

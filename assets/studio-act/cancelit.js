@@ -182,8 +182,8 @@
     levels: 4,
     make(rng, level) {
       const M = model(rng, level);
-      const q = `Change ${num(M.v)} ${nm(M.from, false)} to ${nm(M.to, false)}. Build a chain of fraction tiles so that every unit cancels except ${nm(M.to, false)}.`;
-      const qEs = `Cambia ${num(M.v)} ${nm(M.from, true)} a ${nm(M.to, true)}. Construye una cadena de mosaicos de fracciones para que se cancelen todas las unidades menos ${nm(M.to, true)}.`;
+      const q = `Change ${num(M.v)} ${nm(M.from, false)} to ${nm(M.to, false)}. Build a chain of fraction tiles. Every unit must cancel except ${nm(M.to, false)}.`;
+      const qEs = `Cambia ${num(M.v)} ${nm(M.from, true)} a ${nm(M.to, true)}. Construye una cadena de mosaicos de fracciones. Se deben cancelar todas las unidades menos ${nm(M.to, true)}.`;
       const [x, xEs] = EXPLAIN.split("|");
       const hs = HINTS.map((s) => s.split("|"));
       return { q, qEs, x, xEs, h: hs.map((s) => s[0]), hEs: hs.map((s) => s[1]), model: M };

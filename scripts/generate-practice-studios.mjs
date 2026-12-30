@@ -23,11 +23,19 @@ import {
  * data/practice-studio/<lesson>.json (the authored studio content, validated against docs/specs/practice-studio-v2.md),
  * data/practice-studio/worlds.json (look, voice and section names) and data/practice-studio/misconceptions.json (the named
  * misconceptions behind wrong choices, shown in "My thinking"), and data/practice-studio/generator-traps.json (which trap
- * each generator's own wrong-answer tag means). `--check` fails if any generated file is stale.
+ * each generator's own wrong-answer tag means). data/practice-studio/clear/<lesson>.json, when a lesson has one, holds
+ * clearer wording for what the student reads (scripts/lib/practice-clear.mjs). `--check` fails if any generated file is stale.
  */
 import { curiosityForLesson, validateCuriosityManifest } from "./lib/curiosity-content.mjs";
 import { typographizeItems } from "./lib/math-typography.mjs";
 import { motionSpecFor } from "./lib/motion-spec.mjs";
+import {
+  applyClear,
+  CLEAR_DIR,
+  clearFile,
+  clearProblems,
+  studioStrings,
+} from "./lib/practice-clear.mjs";
 import { benchProblems } from "./lib/practice-studio-bench.mjs";
 import { buildSections } from "./lib/practice-studio-config.mjs";
 import {
@@ -209,7 +217,11 @@ const SEE_IT_MOVE_LINK = (/** @type {string} */ id) =>
     : "";
 
 /** Every file this generator owns, as path → content. */
-/** @param {{only?: string[], curiosityManifest?: any}} [opts] `only` builds a subset of lessons (smoke tests); the real build never passes it. */
+/**
+ * @param {{only?: string[], curiosityManifest?: any, onText?: (lesson: any) => void}} [opts] `only` builds a subset of lessons
+ *   (smoke tests); the real build never passes it. `onText` receives each lesson's original wording, before
+ *   data/practice-studio/clear/ is applied (tools/report-practice-clarity.mjs).
+ */
 export function outputs(opts = {}) {
   const curiosityManifest = validateCuriosityManifest(opts.curiosityManifest);
   const worlds = JSON.parse(read("data/practice-studio/worlds.json"));
@@ -277,59 +289,71 @@ export function outputs(opts = {}) {
       },
       languageLayer,
     );
-    for (const mode of /** @type {const} */ (["practice", "challenge"])) {
-      const sections = built.sections[mode];
-      for (const s of sections)
+    // Last step before typography: ids, tags, figures and the word bank above were all matched on the original wording.
+    const original = {
+      practice: applyPedagogy(
+        withLessonFigures(id, built.sections.practice),
+        pedagogy.lessons[id],
+        "practice",
+      ),
+      challenge: applyPedagogy(
+        withLessonFigures(id, built.sections.challenge),
+        pedagogy.lessons[id],
+        "challenge",
+      ),
+      ...(built.sections.part2 ? { part2: built.sections.part2 } : {}),
+      story: ld.story,
+      storyEs: ld.storyEs,
+      challengeStory: ld.challengeStory,
+      challengeStoryEs: ld.challengeStoryEs,
+    };
+    const terms = (lang.wb || []).map((/** @type {any} */ g) => String(g.t));
+    const wording = clearFile(id);
+    if (wording) {
+      const refused = clearProblems(id, wording, studioStrings(original), terms);
+      if (refused.length)
+        throw new Error(
+          `${CLEAR_DIR}/${id}.json is refused:\n  ${refused.slice(0, 20).join("\n  ")}`,
+        );
+    }
+    opts.onText?.({ id, original, built, terms, wording });
+    const shown = applyClear(original, wording);
+    const page = {
+      id,
+      cfg,
+      ld: {
+        ...ld,
+        story: shown.story,
+        storyEs: shown.storyEs,
+        challengeStory: shown.challengeStory,
+        challengeStoryEs: shown.challengeStoryEs,
+      },
+      world,
+      assets,
+      resources: studentResources(id, labs, ld.bench?.studio !== false),
+      traps,
+      pedagogy: pedagogyData(pedagogy.lessons[id]),
+      lang,
+      concept,
+    };
+    for (const mode of /** @type {const} */ (["practice", "challenge", "part2"])) {
+      if (!shown[mode]) continue;
+      for (const s of shown[mode])
         if (s.items.length < MIN_ITEMS)
           throw new Error(
             `${id} ${mode}: section "${s.name}" has ${s.items.length} items (need ${MIN_ITEMS})`,
           );
-      files.set(
-        `math/practice-studio/${id}/${mode === "practice" ? "" : "challenge/"}index.html`,
-        pageFor({
-          id,
-          mode,
-          cfg,
-          ld,
-          world,
-          sections: typographizeItems(
-            applyPedagogy(withLessonFigures(id, sections), pedagogy.lessons[id], mode),
-          ),
-          assets,
-          resources: studentResources(id, labs, ld.bench?.studio !== false),
-          traps,
-          pedagogy: pedagogyData(pedagogy.lessons[id]),
-          lang,
-          concept,
-          curiosity,
-        }),
-      );
-    }
-    if (built.sections.part2) {
-      const part2Sections = built.sections.part2;
-      for (const s of part2Sections)
-        if (s.items.length < MIN_ITEMS)
-          throw new Error(
-            `${id} part2: section "${s.name}" has ${s.items.length} items (need ${MIN_ITEMS})`,
-          );
-      files.set(
-        `math/practice-studio/${id}/part-2/index.html`,
-        pageFor({
-          id,
-          mode: "practice",
-          part2: true,
-          cfg,
-          ld,
-          world,
-          sections: typographizeItems(part2Sections),
-          assets,
-          resources: studentResources(id, labs, ld.bench?.studio !== false),
-          traps,
-          pedagogy: pedagogyData(pedagogy.lessons[id]),
-          lang,
-          concept,
-        }),
-      );
+      const sections = typographizeItems(shown[mode]);
+      if (mode === "part2")
+        files.set(
+          `math/practice-studio/${id}/part-2/index.html`,
+          pageFor({ ...page, mode: "practice", part2: true, sections }),
+        );
+      else
+        files.set(
+          `math/practice-studio/${id}/${mode === "practice" ? "" : "challenge/"}index.html`,
+          pageFor({ ...page, mode, sections, curiosity }),
+        );
     }
     entries.push({ id, title: cfg.title || id, emoji: world.emoji, world: worldId });
     for (const sec of built.sections.practice)

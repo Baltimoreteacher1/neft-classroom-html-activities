@@ -103,8 +103,8 @@
         DIAG.map((d) => d.split("|")).map(([t, tEs, role]) => ({ t, tEs, role })),
       );
       return {
-        q: `Sam found the median of ${thing}. Sam wrote the cards in the order they were collected and said, "The median is ${claim}, the card in the middle." Decide what is wrong. Then fix it: tap the cards from least to greatest, and tap the median card.`,
-        qEs: `Sam halló la mediana de ${thingEs}. Sam escribió las tarjetas en el orden en que se reunieron y dijo: "La mediana es ${claim}, la tarjeta del medio". Decide qué está mal. Luego arréglalo: toca las tarjetas de menor a mayor y toca la tarjeta de la mediana.`,
+        q: `Sam found the median of ${thing}. Sam did not put the cards in order. Sam said, "The median is ${claim}, the card in the middle." What is wrong? Choose the mistake. Then fix it: tap the cards from least to greatest. Last, tap the median card.`,
+        qEs: `Sam halló la mediana de ${thingEs}. Sam no puso las tarjetas en orden. Sam dijo: "La mediana es ${claim}, la tarjeta del medio". ¿Qué está mal? Elige el error. Luego arréglalo: toca las tarjetas de menor a mayor. Al final, toca la tarjeta de la mediana.`,
         x: "The median is the middle value of the data in order. Sam took the middle card of the unordered list, which is only the middle by position in the list. After the cards are put in order, the median is the card with the same number of cards on each side.",
         xEs: "La mediana es el valor del medio de los datos en orden. Sam tomó la tarjeta del medio de la lista sin ordenar, que solo es la del medio por su lugar en la lista. Con las tarjetas en orden, la mediana es la tarjeta que tiene la misma cantidad de tarjetas a cada lado.",
         h: [

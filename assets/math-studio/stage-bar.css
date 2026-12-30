@@ -1,4 +1,4 @@
-/* The Math Studio five-stage bar. Self-contained (fallback colours) so the Practice studios and Learning Labs can load
+/* The Math Studio stage bar. Self-contained (fallback colours) so the Practice studios and Learning Labs can load
    it without the rest of the studio design layer. */
 /* Stage bar (also used on the Practice studios and Learning Labs) */
 .ms-stagebar {
@@ -92,24 +92,37 @@
   .ms-stagebar__home span {
     display: none;
   }
+  /* A stepper: the stage you are on shows its name, the others show their number (the name stays for screen readers).
+     Six or seven names do not fit across a phone. */
   .ms-stagebar ol {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  /* Larger text (the studios' Comfort panel) leaves each of five columns too narrow for "Understand": the bar wraps
-     to two rows rather than pushing the last stage off the screen. */
-  html:is([data-comfort-size="2"], [data-comfort-size="3"]) .ms-stagebar ol {
-    grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr));
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 2px;
   }
   .ms-stagebar li a {
-    flex-direction: column;
-    gap: 2px;
-    padding: 4px 2px;
-    border-radius: 10px;
-    font-size: 13px;
     justify-content: center;
-    text-align: center;
+    min-width: 44px;
+    padding: 4px;
+    font-size: 0.95rem;
+  }
+  .ms-stagebar li a .ms-step {
+    width: 30px;
+    height: 30px;
+    font-size: 0.95rem;
+  }
+  .ms-stagebar li a[aria-current] {
+    padding-inline: 12px;
+  }
+  .ms-stagebar li a[aria-current] .ms-step {
+    display: none;
+  }
+  .ms-stagebar li a:not([aria-current]) > :is(.t-en, .t-es) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 

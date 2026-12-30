@@ -8,50 +8,50 @@ Per viewport: page loads with no page error, 5 stages visible, no sideways scrol
 
 | Lesson | Ver | Items per stage | 1366 | 1024 | 768 | 390 | Tasks | Feedback | Resume | Spanish |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2-1 | P | 5 / 3 / 4 / 3 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again, diver. LIKELY MIX-UP : Fixed answer vs. varying answers Hal" | ok | ok |
-| 2-1 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Read the question again and try once more. LIKELY MIX-UP : Misjudged how spread " | ok | ok |
-| 2-2 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Glitch spotted. Try again. LIKELY MIX-UP : Value vs. how many That is a number f" | ok | ok |
-| 2-2 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Glitch spotted. Try again. LIKELY MIX-UP : Misread the bins or scale That counts" | ok | ok |
-| 2-3 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Recheck the evidence and retry. LIKELY MIX-UP : Added but did not divide Is 60 t" | ok | ok |
-| 2-3 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Recheck the evidence and retry. LIKELY MIX-UP : Mixed up mean and median That is" | ok | ok |
-| 2-4 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Needs more seasoning. Try again. LIKELY MIX-UP : Mixed up range and IQR This is " | ok | ok |
-| 2-4 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Taste it again: check your steps. LIKELY MIX-UP : Misread the box plot A box plo" | ok | ok |
-| 2-5 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Needs more sun. Try again. LIKELY MIX-UP : Reused a number from the problem 30 i" | ok | ok |
-| 2-5 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 2-6 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Recheck the readout and retry. LIKELY MIX-UP : Quotient too small or big 87 reve" | ok | ok |
-| 2-6 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Recheck the readout and retry. The remainder is only the leftover, so it is adde" | ok | ok |
-| 2-7 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Check the wiring and try again. LIKELY MIX-UP : Decimal point in the wrong place" | ok | ok |
-| 2-7 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Check the wiring and try again. LIKELY MIX-UP : Shifted decimal points unevenly " | ok | ok |
-| 2-8 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Doesn't fit yet. Re-measure. LIKELY MIX-UP : Added but did not divide 28 is the " | ok | ok |
-| 2-8 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 2-9 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Check the levels and try once more. LIKELY MIX-UP : Added instead of subtracted " | ok | ok |
-| 2-9 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Check the levels and try once more. LIKELY MIX-UP : Misread what MAD means That " | ok | ok |
-| 2-10 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Watch the replay: check your steps. LIKELY MIX-UP : Reason misses the math Both " | ok | ok |
-| 2-10 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 2-11 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Slipped a little. Find your footing. LIKELY MIX-UP : Carrying or borrowing slip " | ok | ok |
-| 2-11 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 2-12 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Off course. Check the chart. LIKELY MIX-UP : Decimal point in the wrong place Th" | ok | ok |
-| 2-12 | C | 6 / 6 / 6 / 5 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 3-1 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again, diver. LIKELY MIX-UP : Compared by subtracting 5 is the tot" | ok | ok |
-| 3-1 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Read the question again and try once more. LIKELY MIX-UP : Answered a different " | ok | ok |
-| 3-2 | P | 5 / 3 / 4 / 6 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Game over? Not yet. Retry! LIKELY MIX-UP : Total, not the unit rate That's the t" | ok | ok |
-| 3-2 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Glitch spotted. Try again. LIKELY MIX-UP : Total, not the unit rate $2.40 is the" | ok | ok |
-| 3-3 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Recheck the evidence and retry. LIKELY MIX-UP : Scaled by the wrong factor It lo" | ok | ok |
-| 3-3 | C | 6 / 7 / 6 / 7 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 3-4 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Taste it again: check your steps. LIKELY MIX-UP : Moved table columns out of ste" | ok | ok |
-| 3-4 | C | 6 / 6 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Taste it again: check your steps. Check y ÷ x for each point. Two of them match." | ok | ok |
-| 3-5 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Needs more sun. Try again. LIKELY MIX-UP : Thought it could not be done You have" | ok | ok |
-| 3-5 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Check the roots and replant. LIKELY MIX-UP : Compared without a common base Batc" | ok | ok |
-| 3-6 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Recheck the readout and retry. LIKELY MIX-UP : Mixed up unit sizes A meter is 10" | ok | ok |
-| 3-6 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Course correction needed. That adds the number from the fact. Converting multipl" | ok | ok |
-| 3-7 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Check the wiring and try again. LIKELY MIX-UP : Decimal point in the wrong place" | ok | ok |
-| 3-7 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 3-8 | P | 5 / 3 / 4 / 6 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Doesn't fit yet. Re-measure. LIKELY MIX-UP : Total, not the unit rate That's the" | ok | ok |
-| 3-8 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 3-9 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Check the levels and try once more. LIKELY MIX-UP : Flipped the ratio Those are " | ok | ok |
-| 3-9 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Check the levels and try once more. LIKELY MIX-UP : Added to scale a ratio That " | ok | ok |
-| 3-10 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Missed it. Reset and try again. LIKELY MIX-UP : Scaled by the wrong factor You m" | ok | ok |
-| 3-10 | C | 6 / 6 / 6 / 6 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
+| 2-1 | P | 3 / 5 / 6 / 7 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Misread the bins or scale You counted every do" | ok | ok |
+| 2-1 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Fixed answer vs. varying answers A name" | ok | ok |
+| 2-2 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Judged by topic, not variety How often it is a" | ok | ok |
+| 2-2 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Misread the bins or scale That counts t" | ok | ok |
+| 2-3 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Value vs. how many That is the larger e" | ok | ok |
+| 2-3 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed up mean and median That is the me" | ok | ok |
+| 2-4 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Found the wrong middle That's the fourt" | ok | ok |
+| 2-4 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Misread the box plot A box plot splits " | ok | ok |
+| 2-5 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Misread the box plot That's Q3, the edg" | ok | ok |
+| 2-5 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed up range and IQR That is the rang" | ok | ok |
+| 2-6 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Decimal point in the wrong place That has an e" | ok | ok |
+| 2-6 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. The remainder is only the leftover, so it is added a" | ok | ok |
+| 2-7 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Multiplied instead of divided That come" | ok | ok |
+| 2-7 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Shifted decimal points unevenly It look" | ok | ok |
+| 2-8 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Added but did not divide 28 is the total of th" | ok | ok |
+| 2-8 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Scaled when you should add 80 comes from multi" | ok | ok |
+| 2-9 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Added but did not divide That's the total befo" | ok | ok |
+| 2-9 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Misread what MAD means That is the valu" | ok | ok |
+| 2-10 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Added instead of subtracted That adds t" | ok | ok |
+| 2-10 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Center vs. spread mix-up Pair the mean " | ok | ok |
+| 2-11 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed up decimal places The digit 5 is " | ok | ok |
+| 2-11 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 2-12 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Decimal point in the wrong place The decimal p" | ok | ok |
+| 2-12 | C | 6 / 6 / 6 / 5 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 3-1 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Answered a different question 3 is the " | ok | ok |
+| 3-1 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Answered a different question That is t" | ok | ok |
+| 3-2 | P | 3 / 5 / 5 / 12 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Compared by subtracting That's the tota" | ok | ok |
+| 3-2 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Total, not the unit rate $2.40 is the n" | ok | ok |
+| 3-3 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Multiplied instead of divided That multiplies " | ok | ok |
+| 3-3 | C | 6 / 7 / 6 / 7 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Changed only one term Only the first nu" | ok | ok |
+| 3-4 | P | 3 / 4 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Moved table columns out of step The second num" | ok | ok |
+| 3-4 | C | 6 / 6 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. Check y ÷ x for each point. Two of them match.Españo" | ok | ok |
+| 3-5 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Decimal point in the wrong place Any tw" | ok | ok |
+| 3-5 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Compared without a common base Batch 2 " | ok | ok |
+| 3-6 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed up unit sizes A meter is 100 cent" | ok | ok |
+| 3-6 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. That adds the number from the fact. Converting multiplies o" | ok | ok |
+| 3-7 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Used a nearby fact Check your multiplic" | ok | ok |
+| 3-7 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 3-8 | P | 3 / 5 / 5 / 12 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Multiplied instead of divided You multi" | ok | ok |
+| 3-8 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Flipped the comparison That uses the de" | ok | ok |
+| 3-9 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Multiplied instead of divided That multiplies " | ok | ok |
+| 3-9 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Added to scale a ratio That adds the sa" | ok | ok |
+| 3-10 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Flipped the ratio That reverses the ord" | ok | ok |
+| 3-10 | C | 6 / 6 / 6 / 6 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
 | 4-1 | P | 8 / 12 / 8 / 8 / 10 | pass | pass | pass | pass | ok | wrong answer explained: "The % sign does not tell you to add anything. It tells how many parts out of a f" | ok | n/a (hand-built page has its own toggle) |
 | 4-1 | C | 11 / 13 / 13 / 10 / 10 | pass | pass | pass | pass | ok | wrong answer explained: "Adding 14 + 35 does not scale a ratio. Multiply or divide both numbers instead." | ok | n/a (hand-built page has its own toggle) |
 | 4-2 | P | 8 / 12 / 8 / 8 / 10 | pass | pass | pass | pass | ok | wrong answer explained: "The decimal and the percent in this choice do not name the same amount. Percent " | ok | n/a (hand-built page has its own toggle) |
@@ -62,93 +62,93 @@ Per viewport: page loads with no page error, 5 stages visible, no sideways scrol
 | 4-4 | C | 8 / 8 / 8 / 6 / 10 | pass | pass | pass | pass | ok | wrong answer explained: "Check each step with its own price. What is the price after the first discount, " | ok | n/a (hand-built page has its own toggle) |
 | 4-5 | P | 8 / 8 / 8 / 8 / 10 | pass | pass | pass | pass | ok | wrong answer explained: "Multiplying by 5 would fit a part that is 20% of the whole. Here the part is 25%" | ok | n/a (hand-built page has its own toggle) |
 | 4-5 | C | 8 / 8 / 8 / 6 / 10 | pass | pass | pass | pass | ok | wrong answer explained: "20 here is a percent, not 20 dollars. You can't add it to $48 like money. Write " | ok | n/a (hand-built page has its own toggle) |
-| 5-1 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Look at the map again and retry. LIKELY MIX-UP : Wrong kind of unit That label m" | ok | ok |
-| 5-1 | C | 6 / 6 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 5-2 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Recount the cargo and retry. LIKELY MIX-UP : Forgot the half 60 is base × height" | ok | ok |
-| 5-2 | C | 6 / 6 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 5-3 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again, diver. LIKELY MIX-UP : Forgot the half 64 is (6 + 10) × 4 w" | ok | ok |
-| 5-3 | C | 6 / 6 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 5-4 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Game over? Not yet. Retry! LIKELY MIX-UP : Wrong kind of unit Right number, wron" | ok | ok |
-| 5-4 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 5-5 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "That clue doesn't fit. Look again. LIKELY MIX-UP : Wrong kind of unit Square inc" | ok | ok |
-| 5-5 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Recheck the evidence and retry. LIKELY MIX-UP : Stopped one step early That is o" | ok | ok |
-| 5-6 | P | 5 / 3 / 4 / 3 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Taste it again: check your steps. LIKELY MIX-UP : Wrong kind of unit Check the u" | ok | ok |
-| 5-6 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Taste it again: check your steps. LIKELY MIX-UP : Missed or double-counted a fac" | ok | ok |
-| 5-7 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Needs more sun. Try again. LIKELY MIX-UP : Wrong kind of unit Check the units — " | ok | ok |
-| 5-7 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 5-8 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Course correction needed. LIKELY MIX-UP : Forgot the half Recheck each triangula" | ok | ok |
-| 5-8 | C | 6 / 7 / 6 / 7 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 5-9 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Check the wiring and try again. LIKELY MIX-UP : Wrong kind of unit Check the uni" | ok | ok |
-| 5-9 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 5-10 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Doesn't fit yet. Re-measure. LIKELY MIX-UP : Wrong kind of unit Check the units." | ok | ok |
-| 5-10 | C | 6 / 7 / 6 / 6 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "Check the plan and try again. LIKELY MIX-UP : Stopped one step early That is onl" | ok | ok |
-| 6-1 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Off-key. Listen again and retry. LIKELY MIX-UP : Added or subtracted instead of " | ok | ok |
-| 6-1 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 6-2 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Missed it. Reset and try again. LIKELY MIX-UP : Flipped the wrong part The botto" | ok | ok |
-| 6-2 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 6-3 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Look at the map again and retry. LIKELY MIX-UP : Multiplied base by exponent Tha" | ok | ok |
-| 6-3 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Look at the map again and retry. Count the factors. This uses one more copy of t" | ok | ok |
-| 6-4 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Off course. Check the chart. LIKELY MIX-UP : Scaled when you should add 24 is 3 " | ok | ok |
-| 6-4 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Recount the cargo and retry. LIKELY MIX-UP : Multiplied base by exponent It look" | ok | ok |
-| 6-5 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again, diver. LIKELY MIX-UP : Divided instead of multiplied 'Produ" | ok | ok |
-| 6-5 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 6-6 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Glitch spotted. Try again. LIKELY MIX-UP : Stuck the digits together Both have t" | ok | ok |
-| 6-6 | C | 6 / 7 / 6 / 7 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Glitch spotted. Try again. LIKELY MIX-UP : Combined unlike terms A plain number " | ok | ok |
-| 6-7 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "That clue doesn't fit. Look again. LIKELY MIX-UP : Mixed up factors and multiple" | ok | ok |
-| 6-7 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That clue doesn't fit. Look again. LIKELY MIX-UP : Mixed up factors and multiple" | ok | ok |
-| 6-8 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Taste it again: check your steps. LIKELY MIX-UP : Named the wrong property Distr" | ok | ok |
-| 6-8 | C | 6 / 7 / 6 / 7 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Taste it again: check your steps. LIKELY MIX-UP : Lost a term A letter with no n" | ok | ok |
-| 6-9 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Check the roots and replant. LIKELY MIX-UP : Flipped the wrong part A reciprocal" | ok | ok |
-| 6-9 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 6-10 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Course correction needed. LIKELY MIX-UP : Divided in the wrong order 1 2 one hal" | ok | ok |
-| 6-10 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 6-11 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Test failed. Debug and rerun. LIKELY MIX-UP : Added or subtracted instead of div" | ok | ok |
-| 6-11 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 6-12 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Doesn't fit yet. Re-measure. LIKELY MIX-UP : Mixed up GCF and LCM 30 is in both " | ok | ok |
-| 6-12 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Check the plan and try again. LIKELY MIX-UP : Missed or invented a divisor 144 i" | ok | ok |
-| 6-13 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Off-key. Listen again and retry. LIKELY MIX-UP : Missed or invented a divisor 21" | ok | ok |
-| 6-13 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Check the levels and try once more. LIKELY MIX-UP : Miscounted copies of a prime" | ok | ok |
-| 6-14 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Missed it. Reset and try again. LIKELY MIX-UP : Distributed to one term only The" | ok | ok |
-| 6-14 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Watch the replay: check your steps. LIKELY MIX-UP : Ignored a minus sign The min" | ok | ok |
-| 6-15 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Slipped a little. Find your footing. LIKELY MIX-UP : Stuck the digits together S" | ok | ok |
-| 6-15 | C | 6 / 7 / 6 / 6 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 7-1 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Recount the cargo and retry. LIKELY MIX-UP : Lost the negative sign This is 86 m" | ok | ok |
-| 7-1 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Recount the cargo and retry. LIKELY MIX-UP : Mixed up 0 and the value Opposites " | ok | ok |
-| 7-2 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Read the question again and try once more. LIKELY MIX-UP : Lost the negative sig" | ok | ok |
-| 7-2 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 7-3 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Game over? Not yet. Retry! LIKELY MIX-UP : Misread distance from a point That do" | ok | ok |
-| 7-3 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 7-4 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "That clue doesn't fit. Look again. LIKELY MIX-UP : Ordered negatives by size Che" | ok | ok |
-| 7-4 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Recheck the evidence and retry. LIKELY MIX-UP : Ordered negatives by size Bigger" | ok | ok |
-| 7-5 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Needs more seasoning. Try again. LIKELY MIX-UP : Swapped x and y You swapped the" | ok | ok |
-| 7-5 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Taste it again: check your steps. LIKELY MIX-UP : Mixed up quadrants or signs Ch" | ok | ok |
-| 7-6 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Check the roots and replant. LIKELY MIX-UP : Misread the number line This is the" | ok | ok |
-| 7-6 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 7-7 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Course correction needed. LIKELY MIX-UP : Scaled when you should add 15 multipli" | ok | ok |
-| 7-7 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Recheck the readout and retry. LIKELY MIX-UP : Skipped or mixed up vertices That" | ok | ok |
-| 7-8 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Check the wiring and try again. LIKELY MIX-UP : Mixed up quadrants or signs Quad" | ok | ok |
-| 7-8 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 7-9 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Check the plan and try again. LIKELY MIX-UP : Mixed up quadrants or signs That f" | ok | ok |
-| 7-9 | C | 6 / 6 / 6 / 6 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 8-1 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Check the levels and try once more. LIKELY MIX-UP : Scaled when you should add T" | ok | ok |
-| 8-1 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Check the levels and try once more. Check the arithmetic: work out 124 − 45 agai" | ok | ok |
-| 8-2 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Missed it. Reset and try again. LIKELY MIX-UP : Did not undo the operation Not q" | ok | ok |
-| 8-2 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 8-3 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Look at the map again and retry. LIKELY MIX-UP : Did not undo the operation That" | ok | ok |
-| 8-3 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 8-4 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Recount the cargo and retry. LIKELY MIX-UP : One value vs. many An equals sign p" | ok | ok |
-| 8-4 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Recount the cargo and retry. LIKELY MIX-UP : Inequality symbol reversed Check tw" | ok | ok |
-| 8-5 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Read the question again and try once more. LIKELY MIX-UP : Shaded the wrong side" | ok | ok |
-| 8-5 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Read the question again and try once more. Substitute 19: 19 > 20 is false. The " | ok | ok |
-| 8-6 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Glitch spotted. Try again. LIKELY MIX-UP : Did not undo the operation Not quite." | ok | ok |
-| 8-6 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
-| 8-7 | P | 5 / 3 / 4 / 5 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "That clue doesn't fit. Look again. LIKELY MIX-UP : Scaled when you should add Di" | ok | ok |
-| 8-7 | C | 6 / 6 / 6 / 6 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "Recheck the evidence and retry. LIKELY MIX-UP : Inequality symbol reversed The s" | ok | ok |
-| 9-1 | P | 5 / 3 / 4 / 6 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Taste it again: check your steps. LIKELY MIX-UP : Picked an outside quantity The" | ok | ok |
-| 9-1 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Taste it again: check your steps. LIKELY MIX-UP : Swapped input and output You h" | ok | ok |
-| 9-2 | P | 5 / 3 / 4 / 6 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Needs more sun. Try again. Look at the points: they are all at the same height.E" | ok | ok |
-| 9-2 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Check the roots and replant. LIKELY MIX-UP : Decimal point in the wrong place Th" | ok | ok |
-| 9-3 | P | 5 / 3 / 4 / 6 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Course correction needed. LIKELY MIX-UP : Used the wrong count or rate $74.85 is" | ok | ok |
-| 9-3 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Course correction needed. LIKELY MIX-UP : Rounded to the wrong number Close, but" | ok | ok |
-| 9-4 | P | 5 / 3 / 4 / 6 / 3 | pass | pass | pass | pass | ok | wrong answer explained: "Test failed. Debug and rerun. LIKELY MIX-UP : Used the wrong count or rate That " | ok | ok |
-| 9-4 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is fine. Check each step against the one before it." | ok | ok |
+| 5-1 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Wrong kind of unit The number is right but are" | ok | ok |
+| 5-1 | C | 6 / 6 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 5-2 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Wrong kind of unit This uses cubic unit" | ok | ok |
+| 5-2 | C | 6 / 6 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. That adds lengths. Area is the number of squares ins" | ok | ok |
+| 5-3 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Forgot the half You multiplied base times heig" | ok | ok |
+| 5-3 | C | 6 / 6 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 5-4 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Scaled when you should add This multiplies bot" | ok | ok |
+| 5-4 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Missed or added a piece That leaves out a piec" | ok | ok |
+| 5-5 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Wrong kind of unit The number is right," | ok | ok |
+| 5-5 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Stopped one step early That is only the" | ok | ok |
+| 5-6 | P | 3 / 5 / 4 / 7 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Wrong kind of unit Check the unit. A flat lid " | ok | ok |
+| 5-6 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Missed or double-counted a face That di" | ok | ok |
+| 5-7 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Wrong kind of unit Every area measureme" | ok | ok |
+| 5-7 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 5-8 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Named the wrong solid 6 is the number of faces" | ok | ok |
+| 5-8 | C | 6 / 7 / 6 / 7 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Answered a different question That is a differ" | ok | ok |
+| 5-9 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Wrong kind of unit Check the unit. Area" | ok | ok |
+| 5-9 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 5-10 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Divided instead of multiplied You divided 8 by" | ok | ok |
+| 5-10 | C | 6 / 7 / 6 / 6 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Stopped one step early That is only the" | ok | ok |
+| 6-1 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Mixed up part and whole That flips the fractio" | ok | ok |
+| 6-1 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 6-2 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Flipped the wrong part The bottom numbe" | ok | ok |
+| 6-2 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Flipped the wrong part This flips 8 3 e" | ok | ok |
+| 6-3 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Volume, not surface area Check the unit" | ok | ok |
+| 6-3 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. Count the factors. This uses one more copy of the ba" | ok | ok |
+| 6-4 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Stuck the digits together This just writes 6 a" | ok | ok |
+| 6-4 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Multiplied base by exponent It looks li" | ok | ok |
+| 6-5 | P | 5 / 5 / 5 / 8 / 5 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Mixed up expression parts + is an operation si" | ok | ok |
+| 6-5 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 6-6 | P | 3 / 17 / 8 / 7 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Lost a term 6x + 2x makes 8x, but do not drop " | ok | ok |
+| 6-6 | C | 6 / 11 / 6 / 7 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Combined unlike terms A plain number an" | ok | ok |
+| 6-7 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Used a nearby fact 3 × 11 = 33, which i" | ok | ok |
+| 6-7 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Missed or invented a divisor This number is cl" | ok | ok |
+| 6-8 | P | 3 / 5 / 6 / 16 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Combined unlike terms 7 has no letter, " | ok | ok |
+| 6-8 | C | 6 / 7 / 3 / 7 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Ignored a minus sign Multiply 9 by BOTH" | ok | ok |
+| 6-9 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Mixed up part and whole 5 10 five tenths is on" | ok | ok |
+| 6-9 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Misjudged the divisor's size Use benchm" | ok | ok |
+| 6-10 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Dropped a denominator This multiplies the nume" | ok | ok |
+| 6-10 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Flipped the wrong part This flips the divisor " | ok | ok |
+| 6-11 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed number taken apart This just glue" | ok | ok |
+| 6-11 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 6-12 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Used a nearby fact That doubles each time and " | ok | ok |
+| 6-12 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Missed or invented a divisor The larger" | ok | ok |
+| 6-13 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed up factors and multiples 104 is 5" | ok | ok |
+| 6-13 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Miscounted copies of a prime Count how " | ok | ok |
+| 6-14 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Added instead of multiplied This adds all thre" | ok | ok |
+| 6-14 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Ignored a minus sign The minus sign ins" | ok | ok |
+| 6-15 | P | 3 / 5 / 4 / 10 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Lost a term 4n counts the plus signs. Count th" | ok | ok |
+| 6-15 | C | 6 / 7 / 6 / 6 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Made a power by adding When you combine" | ok | ok |
+| 7-1 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Misread the number line Point D is two " | ok | ok |
+| 7-1 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed up 0 and the value Opposites add " | ok | ok |
+| 7-2 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Mixed up opposites This moves twice as far as " | ok | ok |
+| 7-2 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. That is point S itself. The opposite of a number is on the " | ok | ok |
+| 7-3 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Misread the number line This is greater than 3" | ok | ok |
+| 7-3 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Misread distance from a point The negat" | ok | ok |
+| 7-4 | P | 3 / 4 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Put zero in the wrong place Zero does h" | ok | ok |
+| 7-4 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Ordered negatives by size Bigger digits" | ok | ok |
+| 7-5 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Put zero in the wrong place This puts 3 before" | ok | ok |
+| 7-5 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed up quadrants or signs Check the x" | ok | ok |
+| 7-6 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed up quadrants or signs Quadrant IV" | ok | ok |
+| 7-6 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 7-7 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Scaled when you should add 15 multiplies 5 × 3" | ok | ok |
+| 7-7 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Skipped or mixed up vertices That point" | ok | ok |
+| 7-8 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Read the − sign backwards A minus sign means d" | ok | ok |
+| 7-8 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Points on an axis A point on an axis is" | ok | ok |
+| 7-9 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Mixed up quadrants or signs Quadrant IV is for" | ok | ok |
+| 7-9 | C | 6 / 6 / 6 / 6 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed up quadrants or signs That change" | ok | ok |
+| 8-1 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Scaled when you should add Dividing spl" | ok | ok |
+| 8-1 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. Check the arithmetic: work out 124 − 45 again, caref" | ok | ok |
+| 8-2 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Divided instead of multiplied 'Divided by' mea" | ok | ok |
+| 8-2 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. The story takes away, so the equation subtracts. A plus sig" | ok | ok |
+| 8-3 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Did not undo the operation That multipl" | ok | ok |
+| 8-3 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 8-4 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Mixed up decimal places The extra zero " | ok | ok |
+| 8-4 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Inequality symbol reversed Check two th" | ok | ok |
+| 8-5 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Inequality symbol reversed This means 4" | ok | ok |
+| 8-5 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. Substitute 19: 19 > 20 is false. The solutions lie o" | ok | ok |
+| 8-6 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Shaded the wrong side This has both the circle" | ok | ok |
+| 8-6 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "That step is right. Check each step against the one before it." | ok | ok |
+| 8-7 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Did not undo the operation That adds 6 to 14 i" | ok | ok |
+| 8-7 | C | 6 / 6 / 6 / 6 / 7 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Inequality symbol reversed The symbol p" | ok | ok |
+| 9-1 | P | 3 / 5 / 6 / 12 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Divided instead of multiplied That divi" | ok | ok |
+| 9-1 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Swapped input and output You have the t" | ok | ok |
+| 9-2 | P | 3 / 5 / 6 / 12 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Not a changing quantity This isn't a qu" | ok | ok |
+| 9-2 | C | 6 / 7 / 6 / 5 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Decimal point in the wrong place That is 35% o" | ok | ok |
+| 9-3 | P | 3 / 5 / 6 / 12 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Swapped x and y That reverses the order — x co" | ok | ok |
+| 9-3 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Rounded to the wrong number Close, but " | ok | ok |
+| 9-4 | P | 3 / 5 / 6 / 12 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Divided instead of multiplied That does" | ok | ok |
+| 9-4 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Units did not match Compare hours to HO" | ok | ok |

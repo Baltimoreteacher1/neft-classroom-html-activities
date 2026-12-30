@@ -1,0 +1,309 @@
+/* Learning Lab, compact layout and the parts added with the two levels: the level switch, Help me, the illustrated idea,
+   MSTAR Practice and Games. Loaded last. Rule: the question, the work and the Check button fit one 1366 x 650 screen. */
+
+/* ---- Hero: one short line. The work starts higher on the page. ---- */
+body.ms .ms-hero { padding: 8px 0; }
+body.ms .ms-hero .ms-wrap { max-width: 1280px; }
+body.ms .ms-hero__row { flex-direction: row; align-items: center; gap: 16px; }
+body.ms .ms-hero h1 { font-size: clamp(1.15rem, 1.9vw, 1.5rem); margin: 0; }
+body.ms .ms-hero .ms-objective { margin: 2px 0 0; font-size: 0.95rem; line-height: 1.35; }
+body.ms .ms-hero__side { display: flex; align-items: center; gap: 14px; order: 0; }
+body.ms .ms-hero__side .ms-picture-fill { width: 88px; margin: 0; }
+body.ms .ms-picture-fill figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body.ms .ms-saved { font-size: 0.85rem; max-width: 15ch; margin: 0; }
+
+/* ---- Stage bar with the level switch and Help me ---- */
+body.ms .ms-stagebar { padding: 5px 16px; gap: 4px 10px; justify-content: space-between; font-size: 0.92rem; }
+body.ms .ms-stagebar li a { padding: 6px 10px; gap: 6px; }
+.ms-stagebar__tools { display: flex; align-items: center; gap: 10px; }
+body.ms .ms-levels { display: flex; gap: 0; margin: 0; padding: 3px; border: 1.5px solid var(--ms-navy); border-radius: 12px; background: #fff; width: auto; }
+body.ms .ms-levels button { min-height: 44px; min-width: 0; margin: 0; padding: 2px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--ms-navy); box-shadow: none; text-align: center; cursor: pointer; display: grid; align-content: center; }
+body.ms .ms-levels button strong { font-size: 0.92rem; line-height: 1.15; }
+body.ms .ms-levels button[aria-pressed="true"] { background: var(--ms-navy); color: #fff; }
+body.ms .ms-levels button[aria-pressed="true"] :is(strong, span) { color: #fff; }
+body.ms .ms-levels__progress { display: none; }
+body.ms[data-stage="practice"] .ms-levels__progress:not(:empty) { display: block; font-size: 0.75rem; line-height: 1.1; }
+body.ms:not([data-stage="practice"]) .ms-levels [data-level="part2"] { display: none; }
+body.ms .ms-help-open { min-height: 44px; padding: 4px 14px; border: 0; border-radius: 12px; background: var(--ms-mustard, #f2c15b); color: var(--ms-navy); font: 800 0.95rem/1.2 "Nunito", system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+body.ms .ms-help-open > span[aria-hidden] { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ms-navy); color: #fff; margin-inline-end: 4px; }
+body.ms :is(.ms-help-open, .ms-levels button, .mt-dots button, .mt-out, .mt-flag, .hp-close, .hp-starter):focus-visible { outline: 3px solid var(--ms-teal); outline-offset: 2px; }
+
+/* ---- Help me: a side panel that leaves the question in view ---- */
+.ms-help { position: fixed; z-index: 30; inset-block: 64px 12px; inset-inline-end: 12px; width: min(350px, calc(100vw - 24px)); overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; border: 2px solid var(--ms-navy); border-radius: 16px; background: #fff; box-shadow: 0 16px 50px rgb(23 50 77 / 28%); color: var(--ms-ink); }
+.ms-help[hidden] { display: none; }
+.ms-help header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 8px 0; background: #fff; z-index: 1; }
+body.ms .ms-help h2 { margin: 0; font-size: 1.25rem; color: var(--ms-navy); }
+.ms-help h2:focus { outline: none; }
+body.ms .ms-help h3 { margin: 14px 0 6px; font-size: 1rem; color: var(--ms-teal-ink); }
+.ms-help section:first-of-type h3 { margin-top: 0; }
+body.ms .hp-close { width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--ms-cream); color: var(--ms-navy); font-size: 1.1rem; cursor: pointer; }
+.hp-tips { margin: 0; padding: 10px 12px 10px 30px; border-radius: 12px; background: var(--ms-mustard-soft); display: grid; gap: 6px; }
+body.ms:not([data-level="challenge"]) .ms-help [data-for-level="challenge"], body.ms[data-level="challenge"] .ms-help [data-for-level="regular"] { display: none; }
+body.ms .ms-help .ms-hero__words { display: block; margin: 0; }
+body.ms .ms-help .ms-hero__words ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+body.ms .ms-help .ms-hero-word { min-height: 44px; border: 1.5px solid var(--ms-teal); background: #fff; color: var(--ms-teal-ink); }
+body.ms .ms-help .ms-hero-word :is(span, .ms-hero-word__es) { color: inherit; }
+.hp-note { margin: 0 0 6px; font-size: 0.92rem; color: var(--ms-muted); }
+body.ms .hp-starter { display: block; width: 100%; min-height: 44px; margin: 0 0 6px; padding: 8px 12px; text-align: start; border: 1.5px dashed var(--ms-teal); border-radius: 10px; background: var(--ms-teal-soft); color: var(--ms-navy); font: 700 0.98rem/1.35 "Nunito", system-ui, sans-serif; cursor: pointer; }
+.hp-choice { display: flex; gap: 10px; align-items: center; min-height: 44px; margin-bottom: 6px; cursor: pointer; }
+.hp-choice input { width: 22px; height: 22px; accent-color: var(--ms-teal-ink); flex: none; }
+.hp-choice small { display: block; color: var(--ms-muted); }
+@media (min-width: 1100px) {
+  body.ms:has(.ms-help:not([hidden])) #ms-main { margin-inline-end: 374px; margin-inline-start: 16px; max-width: none; width: auto; }
+}
+/* Bigger text grows the words students read and leaves the controls where they are. */
+body.ms.ms-big #ms-main { font-size: 1.22rem; }
+body.ms.ms-big #ms-main :is(.ms-prompt, .mt-prompt, .ms-lead, .ms-idea p, .ms-worked li, .mt-choice, .ms-choice) { font-size: 1.3rem; line-height: 1.45; }
+
+/* ---- Compact stages ---- */
+body.ms #ms-main { padding-bottom: 32px; max-width: 1240px; }
+body.ms .ms-stage { padding: 8px 0 12px; }
+body.ms .ms-stagehead { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin: 0 0 6px; }
+body.ms .ms-stagehead h2 { font-size: 1.3rem; }
+body.ms .ms-stagehead__badge { width: 34px; height: 34px; border-radius: 10px; }
+body.ms .ms-stagehead__badge svg { width: 22px; height: 22px; }
+body.ms .ms-stagehead > p { flex: 1 1 300px; }
+body.ms #ms-resume:not([hidden]) { margin-block: 8px; padding: 6px 14px; scroll-margin-top: 70px; }
+.ms-onward { margin: 10px 0; justify-content: flex-end; }
+
+/* Paragraphs carried the browser's 1em margins above and below; one gap below is enough. */
+body.ms .ms-stage p:not([class]), body.ms .ms-stage .ms-muted { margin: 0 0 8px; }
+body.ms .ms-stagehead { padding-bottom: 4px; }
+body.ms .ms-stage .ms-stagehead > p { margin: 0; max-width: none; }
+/* The lettered tile (experience.css) is the letter; the one in the markup made it "A A". */
+body.ms .ms-choice__key { display: none; }
+body.ms .ms-bg-card { padding: 2px 12px; }
+body.ms .ms-bg-card__icon { font-size: 22px; }
+body.ms .ms-bg-card__text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; line-height: 1.2; }
+body.ms .ms-bg-card__text .ms-term-link { min-height: 0; }
+/* Learning supports: an icon in the bar (help.mjs moves it there). Floating, it sat on top of Next, Continue and Check. */
+body.ms .ms-stagebar .ls-launcher { position: static; width: 44px; height: 44px; min-height: 44px; min-width: 0; padding: 0; border-radius: 12px; justify-content: center; box-shadow: none; }
+body.ms .ms-stagebar .ls-launcher > span:first-child { font-size: 24px; line-height: 1; }
+body.ms .ms-stagebar .ls-launcher > span:not(:first-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.ms .ls-panel { inset: 68px 12px auto auto; }
+
+/* ---- Understand: one card at a time ---- */
+body.ms .ms-understand { gap: 0; }
+body.ms .ms-uprogress { position: static; display: flex; align-items: center; gap: 12px; padding: 0 0 8px; background: none; }
+.ms-uprogress__dots { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; list-style: none; }
+body.ms .ms-uprogress__dots button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.ms-uprogress__dots button span { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--ms-line); border-radius: 50%; background: #fff; color: var(--ms-muted); font: 800 0.9rem/1 "Nunito", system-ui, sans-serif; }
+.ms-uprogress__dots button[data-done="true"] span { background: var(--ms-teal-soft); border-color: var(--ms-teal); color: var(--ms-teal-ink); }
+.ms-uprogress__dots button[aria-current] span { background: var(--ms-teal-ink); border-color: var(--ms-teal-ink); color: #fff; }
+.ms-uprogress__dots button:disabled { cursor: default; }
+.ms-uprogress__text { margin-inline-start: auto; font-weight: 800; color: var(--ms-muted); white-space: nowrap; }
+body.ms .ms-ustep > h3 { font-size: 1.2rem; margin: 0 0 6px; }
+body.ms .ms-ustep__n { display: none; }
+body.ms .ms-ustep__next { margin: 8px 0 0; text-align: end; max-width: none; }
+.ms-ustep__why { margin-inline-end: 12px; color: var(--ms-muted); font-weight: 700; }
+@media (min-width: 900px) {
+  /* Two quick questions sit side by side. */
+  body.ms [data-ucheck]:has(> :nth-child(2):last-child) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; }
+  body.ms [data-ucheck]:has(> :nth-child(2):last-child) .ms-choices { grid-template-columns: minmax(0, 1fr); }
+}
+.ms-idea { display: grid; gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ms-idea > li { display: grid; align-content: start; gap: 6px; padding: 10px 12px; border-radius: 14px; background: var(--ms-cream); border: 1px solid var(--ms-line); min-width: 0; }
+.ms-idea > li > p { display: flex; gap: 10px; margin: 0; font-weight: 700; line-height: 1.4; }
+.ms-idea__n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ms-navy); color: #fff; font-size: 0.95rem; }
+.ms-idea__fig figure { margin: 0; }
+.ms-idea__fig svg { max-height: 200px; width: 100%; }
+.ms-idea[data-count="4"] .ms-idea__fig svg { max-height: 118px; }
+.ms-idea[data-count="4"] .ms-idea__fig :is(figure, .sgf) { padding: 4px; }
+@media (min-width: 800px) {
+  .ms-idea[data-count="2"], .ms-idea[data-count="4"] { grid-template-columns: 1fr 1fr; }
+  .ms-idea[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
+  .ms-ustep[data-ukey="idea"] .ms-ustep__body:has(.ms-picture) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; align-items: center; }
+  .ms-ustep[data-ukey="idea"] .ms-ustep__body > .ms-picture { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px; }
+  .ms-ustep[data-ukey="idea"] .ms-picture img { flex: 0 1 200px; min-width: 0; max-height: 110px; object-fit: contain; }
+  .ms-ustep[data-ukey="idea"] .ms-picture figcaption { flex: 1; margin: 0; text-align: start; font-size: 0.82rem; line-height: 1.3; }
+  .ms-ustep[data-ukey="idea"] .ms-ustep__body > .ms-idea { grid-column: 1 / -1; }
+}
+
+@media (min-width: 900px) {
+  /* The picture stays on the left while the steps are added on the right, so a finished example still fits. */
+  body.ms .ms-worked:has(> .ms-vframes) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 4px 24px; align-items: start; }
+  body.ms .ms-worked:has(> .ms-vframes) > * { grid-column: 2; }
+  body.ms .ms-worked:has(> .ms-vframes) > :is(h4, .ms-worked__ask) { grid-column: 1 / -1; }
+  body.ms .ms-worked > .ms-vframes { grid-column: 1; margin: 0; }
+  /* "Show the next step" stays under the picture, so it does not move away as steps are added. */
+  body.ms .ms-worked:has(> .ms-vframes) { grid-template-rows: auto auto 1fr; }
+  body.ms .ms-worked > .ms-vframes { grid-row: 2; }
+  body.ms .ms-worked:has(> .ms-vframes) > .ms-walk { grid-column: 1; grid-row: 3; align-self: start; }
+  body.ms .ms-worked:has(> .ms-vframes) > ol { grid-row: 2 / span 2; }
+  body.ms .ms-worked:has(> .ms-worked__ask) { grid-template-rows: auto auto auto 1fr; }
+  body.ms .ms-worked:has(> .ms-worked__ask) > .ms-vframes { grid-row: 3; }
+  body.ms .ms-worked:has(> .ms-worked__ask) > .ms-walk { grid-row: 4; }
+  body.ms .ms-worked:has(> .ms-worked__ask) > ol { grid-row: 3 / span 2; }
+  /* Your turn: the tool and the writing sit side by side. */
+  body.ms .ms-ustep[data-ukey="youdo"] .ms-ustep__body:has(> .ms-vtool):has(> .ms-worked) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+  body.ms .ms-ustep[data-ukey="youdo"] .ms-ustep__body > :not(.ms-vtool, .ms-worked) { grid-column: 1 / -1; }
+}
+body.ms .ms-worked { padding: 8px 14px; margin: 0; }
+body.ms .ms-worked ol { margin: 0; }
+body.ms .ms-worked li { padding-block: 2px; margin-block: 0 8px; line-height: 1.4; }
+body.ms .ms-worked__ask { margin: 0 0 6px; font-weight: 700; }
+body.ms .ms-worked textarea { min-height: 64px; height: 64px; }
+
+/* ---- Apply: read on one side, work on the other ---- */
+body.ms .ms-task > h3 { font-size: 1.15rem; margin: 0 0 6px; }
+@media (min-width: 900px) {
+  body.ms #apply .ms-task:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+  body.ms #apply .ms-task > h3 { grid-column: 1 / -1; }
+}
+body.ms .ms-apply-step { padding: 8px 14px; margin: 0 0 8px; }
+body.ms .ms-task textarea { min-height: 64px; height: 64px; }
+body.ms .ms-task .ms-row { margin-top: 6px; }
+body.ms .ms-apply-hud { margin-top: 12px; }
+body.ms .ms-optional > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+body.ms .ms-optional > summary h3 { margin: 0; font-size: 1rem; }
+body.ms .ms-task__img { max-height: 170px; object-fit: cover; }
+
+/* ---- MSTAR Practice: plain, like a test ---- */
+.mt-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.mt-dots { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+body.ms .mt-dots button { position: relative; width: 44px; height: 44px; border: 2px solid var(--ms-line); border-radius: 8px; background: #fff; color: var(--ms-navy); font: 800 1rem/1 "Nunito", system-ui, sans-serif; cursor: pointer; }
+body.ms .mt-dots [aria-current] { border-color: var(--ms-navy); background: var(--ms-navy); color: #fff; }
+.mt-dots [data-done="true"]:not([aria-current]) { border-color: var(--ms-teal); background: var(--ms-teal-soft); }
+.mt-dots [data-flag="true"]::after { content: "⚑"; position: absolute; top: -8px; inset-inline-end: -4px; color: #a83f1c; font-size: 1rem; }
+body.ms .mt-flag { min-height: 44px; padding: 4px 14px; border: 1.5px solid var(--ms-line); border-radius: 8px; background: #fff; color: var(--ms-navy); font: 700 0.95rem/1.2 "Nunito", system-ui, sans-serif; cursor: pointer; }
+body.ms .mt-flag[aria-pressed="true"] { border-color: #a83f1c; background: #fdeee6; }
+.mt-card { display: grid; gap: 14px 28px; padding: 14px 20px; border: 1px solid #8b97a3; border-radius: 6px; background: #fff; }
+@media (min-width: 900px) { .mt-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mt-work { border-inline-start: 1px solid var(--ms-line); padding-inline-start: 28px; } }
+.mt-read, .mt-work { min-width: 0; }
+.mt-kind { display: flex; justify-content: space-between; margin: 0 0 6px; font-weight: 800; color: var(--ms-muted); }
+.mt-prompt { margin: 0 0 10px; font-size: 1.1rem; line-height: 1.5; color: var(--ms-ink); white-space: pre-line; }
+.mt-prompt:focus { outline: none; }
+.mt-fig figure { margin: 0; }
+.mt-fig svg { max-height: 280px; max-width: 100%; }
+.mt-how { margin: 0 0 8px; font-weight: 800; color: var(--ms-navy); }
+.mt-choices { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.mt-choice { display: flex; align-items: stretch; border: 1.5px solid var(--ms-line); border-radius: 6px; background: #fff; }
+.mt-choice:has(input:checked) { border-color: var(--ms-navy); box-shadow: inset 0 0 0 1px var(--ms-navy); background: #eef4f8; }
+.mt-choice.is-key { border-color: #2d7d46; box-shadow: inset 0 0 0 1px #2d7d46; background: #edf7ef; }
+.mt-choice label { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 10px; cursor: pointer; min-width: 0; }
+.mt-choice input { width: 20px; height: 20px; flex: none; accent-color: var(--ms-navy); }
+.mt-letter { font-weight: 800; color: var(--ms-navy); }
+body.ms .mt-out { width: 44px; flex: none; border: 0; border-inline-start: 1px solid var(--ms-line); background: none; color: var(--ms-muted); cursor: pointer; font-size: 1rem; }
+.mt-choice[data-out="true"] label { text-decoration: line-through; opacity: 0.62; }
+.mt-part { margin-bottom: 10px; }
+.mt-part__q { display: block; margin: 0 0 6px; font-weight: 600; }
+.mt-part .mt-choices { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.mt-part textarea { width: 100%; min-height: 66px; height: 66px; resize: vertical; padding: 8px 10px; border: 1.5px solid #8b97a3; border-radius: 6px; font: inherit; }
+.mt-num { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; font-weight: 700; }
+.mt-num input { width: 150px; }
+.mt-actions { margin-top: 10px; }
+.mt-fb > p { margin: 8px 0 0; padding: 8px 12px; border-radius: 6px; }
+.mt-ok { background: #edf7ef; border-inline-start: 4px solid #2d7d46; }
+.mt-no { background: var(--ms-mustard-soft); border-inline-start: 4px solid var(--ms-mustard); }
+.mt-rubric { margin: 10px 0; padding: 10px 14px; border: 1.5px solid var(--ms-line); border-radius: 6px; }
+.mt-rubric legend { font-weight: 800; color: var(--ms-navy); padding: 0 6px; }
+.mt-rubric label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.mt-rubric label > span { flex: 1; }
+.mt-rubric label b { white-space: nowrap; font-size: 0.9rem; }
+.mt-rubric input { width: 20px; height: 20px; accent-color: var(--ms-navy); flex: none; }
+.mt-score { margin: 4px 0 0; font-weight: 800; }
+.mt-draw summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--ms-teal-ink); }
+.mt-canvas { display: block; width: 100%; height: auto; border: 1.5px solid #8b97a3; border-radius: 6px; touch-action: none; background: #fff; cursor: crosshair; }
+.mt-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 14px; border-radius: 8px; background: var(--ms-teal-soft); }
+.mt-summary p { margin: 0; }
+
+/* ---- Games ---- */
+.gm-top { display: grid; gap: 14px; }
+@media (min-width: 760px) { .gm-top { grid-template-columns: 1fr 1fr; } }
+.gm-card { display: flex; flex-direction: column; overflow: hidden; border: 2px solid var(--ms-navy); border-radius: 18px; background: #fff; box-shadow: 0 5px 0 rgb(23 50 77 / 16%); }
+.gm-art { aspect-ratio: 16 / 6; background: linear-gradient(120deg, #17324d, #1f6f73); overflow: hidden; }
+.gm-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gm-body { display: grid; gap: 4px; padding: 10px 16px 14px; justify-items: start; }
+.gm-tag { margin: 0; font-size: 0.85rem; font-weight: 800; color: var(--ms-teal-ink); }
+body.ms .gm-body h3 { margin: 0; font-size: 1.2rem; color: var(--ms-navy); }
+.gm-body p { margin: 0; line-height: 1.4; }
+body.ms .gm-body .ms-btn { margin-top: 6px; min-width: 120px; justify-content: center; text-align: center; }
+body.ms .gm-more { margin: 16px 0 8px; font-size: 1.05rem; color: var(--ms-navy); }
+.gm-row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.gm-card--small { flex-direction: row; border-width: 1.5px; border-radius: 14px; }
+.gm-card--small .gm-art { aspect-ratio: auto; width: 40%; flex: none; }
+.gm-player__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.gm-player__bar a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--ms-teal-ink); }
+.gm-player__bar a[hidden] { display: none; }
+.gm-frame { display: block; width: 100%; height: calc(100dvh - 130px); min-height: 480px; border: 2px solid var(--ms-navy); border-radius: 14px; background: #fff; }
+body.ms[data-stage="games"]:has(.gm-player:not([hidden])) #games .ms-stagehead { display: none; }
+
+@media (max-width: 1240px) { body.ms .ms-stagebar__home span { display: none; } }
+@media (max-width: 860px) {
+  body.ms .ms-hero__side .ms-picture-fill, body.ms .ms-saved { display: none; }
+  body.ms .ms-hero .ms-eyebrow { font-size: 0.75rem; }
+}
+@media (max-width: 600px) {
+  body.ms .ms-stagebar { padding: 4px 8px; gap: 4px; }
+  body.ms .ms-stagebar__home { display: none; }
+  body.ms .ms-stagebar li a { padding: 4px; }
+  body.ms .ms-stagebar li a[aria-current] { padding-inline: 10px; }
+  .ms-stagebar__tools { width: 100%; justify-content: space-between; }
+  .ms-help { inset-block: auto 0; inset-inline: 0; width: 100%; max-height: 72dvh; border-radius: 18px 18px 0 0; }
+  /* "Back" and "Step 2 of 9" say it all on a phone; nine dots took two more rows. */
+  .ms-uprogress__dots { display: none; }
+  body.ms .ls-panel { inset-block-start: 112px; }
+  .ms-stagebar__tools { gap: 6px; }
+  body.ms .ms-levels button { padding-inline: 9px; }
+  body.ms .ms-help-open { padding-inline: 10px; }
+  .mt-card { padding: 12px; }
+  .gm-card--small .gm-art { width: 34%; }
+}
+/* ---- Español: both languages, with the Spanish on its own line under the English ---- */
+body.ms.ms-es :is(.ms-help-open, .ms-vbench__tag, .vt-badge, .ka-kicker, #ms-ka-title) .t-es { color: inherit; }
+body.ms.ms-es .ms-stagebar :is(.ms-levels, .ms-help-open) .t-es { display: block; margin: 0; font-size: 0.78rem; line-height: 1.1; }
+body.ms.ms-es .ms-help-open { display: inline-grid; grid-template-columns: auto auto; column-gap: 6px; align-items: center; text-align: start; }
+body.ms.ms-es .ms-help-open > span[aria-hidden] { grid-row: 1 / span 2; margin: 0; }
+body.ms.ms-es :is(.mt-prompt, .ms-flip) > .t-es, body.ms.ms-es .ms-flip :is(strong, .ms-flip__front) .t-es { display: block; margin: 0; }
+body.ms.ms-es .mt-prompt > .t-es { margin-top: 10px; }
+@media (min-width: 1100px) {
+  body.ms.ms-es .ms-stagebar { column-gap: 6px; }
+  body.ms.ms-es .ms-stagebar ol { gap: 0; }
+  body.ms.ms-es .ms-stagebar li a { display: grid; grid-template-columns: auto auto; gap: 0 5px; padding-inline: 7px; line-height: 1.1; }
+  body.ms.ms-es .ms-stagebar li a .ms-step { grid-row: 1 / span 2; }
+  body.ms.ms-es .ms-stagebar li a > .t-en:nth-last-child(1) { grid-row: 1 / span 2; }
+  body.ms.ms-es .ms-stagebar li a .t-es { display: block; margin: 0; font-size: 0.78rem; line-height: 1.1; }
+}
+
+@media (max-width: 600px) {
+  body.ms.ms-es .ms-stagebar li a[aria-current] { display: grid; gap: 0; line-height: 1.1; font-size: 0.85rem; padding-inline: 8px; }
+  body.ms.ms-es .ms-stagebar li a[aria-current] .t-es { display: block; margin: 0; font-size: 0.75rem; }
+}
+
+.ms-item__visual > :is(.ms-fig-en, .ms-fig-es) { min-width: 0; max-width: 100%; }
+/* A third practice button (Part II) still has to fit one row. */
+@media (min-width: 1100px) {
+  body.ms[data-stage="practice"] .ms-stagebar:has([data-level="part2"]) { column-gap: 6px; padding-inline: 12px; }
+  body.ms[data-stage="practice"] .ms-stagebar:has([data-level="part2"]) ol { gap: 0; }
+  body.ms[data-stage="practice"] .ms-stagebar:has([data-level="part2"]) li a { padding-inline: 6px; gap: 4px; }
+  body.ms[data-stage="practice"] .ms-stagebar:has([data-level="part2"]) .ms-levels button { padding-inline: 9px; }
+  body.ms[data-stage="practice"] .ms-stagebar:has([data-level="part2"]) :is(.ms-help-open) { padding-inline: 10px; }
+}
+
+/* Seven stages (lesson 6-6) across a phone. */
+@media (max-width: 600px) {
+  body.ms .ms-stagebar:has(li:nth-child(7)) { padding-inline: 4px; }
+  body.ms .ms-stagebar:has(li:nth-child(7)) li a { min-width: 41px; }
+  body.ms .ms-stagebar:has(li:nth-child(7)) ol { gap: 0; }
+  body.ms .ms-stagebar:has(li:nth-child(7)) li a[aria-current] { padding-inline: 6px; }
+}
+@media print { .ms-stagebar__tools, .ms-help, .mt-bar, .mt-actions, .gm-player { display: none !important; } }
+/* A heading that is focused so screen readers start there is not a control; it needs no box. */
+body.ms .ms-stage :is(h2, h3)[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+
+/* ---- Questions: a little tighter, so the choices, Check and Continue share one screen ---- */
+@media (min-width: 900px) {
+  body.ms :is(.ms-ustep, #reflect) .ms-item { padding-block: 4px; }
+  body.ms :is(.ms-ustep, #reflect) .ms-choice { padding-block: 6px; min-height: 48px; }
+  body.ms :is(.ms-ustep, #reflect) .ms-item__actions { margin-top: 6px; }
+}
+
+/* A word link sits inside a sentence: it keeps the line's height, and a taller invisible tap area. */
+body.ms .ms-term-link { min-height: 0; position: relative; }
+body.ms .ms-term-link::after { content: ""; position: absolute; inset: -9px -3px; }
+/* Unit 6 lessons with a Properties stage have seven stages; keep them on one row on a laptop. */
+@media (min-width: 1241px) {
+  body.ms .ms-stagebar:has(li:nth-child(7)) .ms-stagebar__home span { display: none; }
+  body.ms .ms-stagebar:has(li:nth-child(7)) { gap: 4px 6px; padding-inline: 12px; }
+  body.ms .ms-stagebar:has(li:nth-child(7)) li a { padding-inline: 6px; }
+}

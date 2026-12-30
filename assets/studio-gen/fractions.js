@@ -1699,7 +1699,7 @@
         `${S(A)} is still a mixed number. Rewrite it as an improper fraction first. | ${S(A)} sigue siendo un número mixto. Primero escríbelo como fracción impropia.`,
       ]);
     return mcq(rng, {
-      q: `Which choice rewrites ${ask(A, B)} as a multiplication of improper fractions, using the reciprocal? | ¿Qué opción reescribe ${ask(A, B)} como multiplicación de fracciones impropias, con el recíproco?`,
+      q: `Use the reciprocal to rewrite ${ask(A, B)} as multiplication of improper fractions. Which choice is correct? | Usa el recíproco para reescribir ${ask(A, B)} como multiplicación de fracciones impropias. ¿Qué opción es correcta?`,
       right: x(FR(A), "×", r),
       wrong,
       x: cat(work(A, B, div(A, B))),

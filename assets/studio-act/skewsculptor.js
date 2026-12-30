@@ -218,8 +218,8 @@
       };
       const n1 = need(parts[0], true);
       const n2 = need(parts[1], false);
-      const lead = `${N} students were asked about the ${thing}. Each bar is a group of ${unit}. Use the same ${N} students for each build. First build a histogram with most of the data on the left and a tail stretching to the right (right-skewed)${n1[0]}. Then build a symmetric one, where the two sides match${n2[0]}.`;
-      const leadEs = `Se preguntó a ${N} estudiantes sobre los ${thingEs}. Cada barra es un grupo de ${unitEs}. Usa los mismos ${N} estudiantes en cada construcción. Primero construye un histograma con la mayoría de los datos a la izquierda y una cola que se extiende a la derecha (sesgado a la derecha)${n1[1]}. Luego construye uno simétrico, donde los dos lados se parezcan${n2[1]}.`;
+      const lead = `${N} students were asked about the ${thing}. Each bar is a group of ${unit}. Use the same ${N} students for each build. First, build a right-skewed histogram${n1[0]}. Most of the data is on the left, and the tail goes to the right. Then build a symmetric histogram${n2[0]}. The two sides match.`;
+      const leadEs = `Se preguntó a ${N} estudiantes sobre los ${thingEs}. Cada barra es un grupo de ${unitEs}. Usa los mismos ${N} estudiantes en cada construcción. Primero, construye un histograma sesgado a la derecha${n1[1]}. La mayoría de los datos está a la izquierda y la cola va hacia la derecha. Luego construye un histograma simétrico${n2[1]}. Los dos lados se parecen.`;
       return {
         q: width
           ? `${lead} Last, here is a real list of ${N} ${unit}. Use the slider to set the bar width so the shape is easy to see.`

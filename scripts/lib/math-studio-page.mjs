@@ -1,13 +1,25 @@
-// Markup for Math Studio: the lesson page (/math/studio/<id>/), the finder (/math/studio/), and the five-stage bar that
+// Markup for Math Studio: the lesson page (/math/studio/<id>/), the finder (/math/studio/), and the stage bar that
 // the Practice and Challenge studios and the Learning Labs carry so they read as stages of one product.
 import { buildVocabMatcher, isConceptEntry } from "@eduwonderlab/engine/core/vocab-match.js";
 import { withCurriculumShell } from "../../tools/lib/curriculum-shell.mjs";
 import { backgroundData } from "./homework-background.mjs";
 import { mathStudioLabCard } from "./learning-lab-card.mjs";
-import { stageIcon, unitArt } from "./math-studio-art.mjs";
+import { unitArt } from "./math-studio-art.mjs";
 import { renderDiagram } from "./math-studio-figures.mjs";
 import { kcfFigure } from "./math-studio-kcf.mjs";
 import { numberedParts } from "./math-studio-key-idea.mjs";
+import { bi, esc, stageHead } from "./math-studio-markup.mjs";
+import { propertiesStage } from "./math-studio-properties.mjs";
+import {
+  advancedExample,
+  gamesShelf,
+  helpButton,
+  helpPanel,
+  ideaCards,
+  levelSwitch,
+  loadPlus,
+  plusData,
+} from "./math-studio-stages.mjs";
 import {
   framesHtml,
   loadVisuals,
@@ -16,21 +28,17 @@ import {
   withItemFigures,
 } from "./math-studio-visuals.mjs";
 
-export const esc = (s) =>
-  String(s ?? "").replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
-  );
-/** English always; Spanish beside it, shown by the language switch. */
-const bi = (en, es) =>
-  `<span class="t-en">${esc(en)}</span>${es && es !== en ? `<span class="t-es" lang="es">${esc(es)}</span>` : ""}`;
+export { esc };
+
 const json = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 
 export const STAGE_INFO = [
   ["understand", "Understand", "Comprende", "Terms, key idea, and worked examples"],
-  ["practice", "Practice", "Practica", "Regular and Challenge practice"],
+  ["practice", "Practice", "Practica", "Regular and Advanced practice"],
   ["apply", "Apply", "Aplica", "Use the idea in a new situation"],
   ["reflect", "Reflect", "Reflexiona", "Show what you know on your own"],
+  ["mstar", "MSTAR", "MSTAR", "Questions in the style of the state test"],
+  ["games", "Games", "Juegos", "Games that practice this skill"],
 ];
 
 export const PROPERTIES_STAGE = [
@@ -45,8 +53,12 @@ export function stagesFor(id) {
 }
 
 /** The compact stage bar. `current` is a stage key; on the studio page the runtime keeps aria-current in step. */
-export function stageBar(id, current, { inPage = false, label = "", from = "practice" } = {}) {
-  return `${stageNav(id, current, { inPage, label })}${!inPage && current === "practice" ? backgroundStrip(id, from) : ""}`;
+export function stageBar(
+  id,
+  current,
+  { inPage = false, label = "", from = "practice", tools = "" } = {},
+) {
+  return `${stageNav(id, current, { inPage, label, tools })}${!inPage && current === "practice" ? backgroundStrip(id, from) : ""}`;
 }
 
 /** A slim card under the bar on the Practice and Challenge studios: the lesson's background skills, one tap away. It
@@ -58,7 +70,7 @@ function backgroundStrip(id, from) {
 }
 const base = (id) => `/math/studio/${id}/`;
 
-function stageNav(id, current, { inPage, label }) {
+function stageNav(id, current, { inPage, label, tools = "" }) {
   const base = `/math/studio/${id}/`;
   const list = stagesFor(id);
   return `<nav class="ms-stagebar" aria-label="Learning Lab stages for lesson ${esc(id)}" data-ms-lesson="${esc(id)}"><a class="ms-stagebar__home" href="${base}">Learning Lab <span>${esc(label || `Lesson ${id}`)}</span></a><ol>${list
@@ -66,7 +78,7 @@ function stageNav(id, current, { inPage, label }) {
       ([key, en, es], i) =>
         `<li><a href="${inPage ? `#${key}` : `${base}#${key}`}" data-stage-link="${key}"${key === current ? ' aria-current="step"' : ""}><span class="ms-step" aria-hidden="true">${i + 1}</span>${bi(en, es)}</a></li>`,
     )
-    .join("")}</ol></nav>`;
+    .join("")}</ol>${tools}</nav>`;
 }
 
 /** The bar for a Learning Lab, which serves several lessons: one Math Studio link per lesson. */
@@ -78,10 +90,14 @@ export function labBar(lab) {
     )}. Open a lesson to understand, practice, apply and reflect in one place.</p></nav>`;
 }
 
+// The card heading already says these; only a title that adds something ("Your turn: test a solution") is printed.
+const PLAIN_TITLES =
+  /^(watch me|let['’]s (try|do one) together|now it['’]s your turn|your turn|now you try)$/i;
+
 /** A worked example the runtime reveals one step at a time; "Your turn" ends with the student's own answer. */
 const steps = (s, turn = false, fig = null, pictures = "") =>
   s
-    ? `<article class="ms-worked" data-walk><h4>${esc(s.title)}</h4>${pictures || (fig?.svg ? `<figure class="ms-worked-fig" aria-label="${esc(fig.alt || s.title || "Worked example visual")}">${fig.svg}</figure>` : "")}<ol>${s.lines.map((l, i) => `<li>${bi(l, s.linesEs?.[i])}</li>`).join("")}</ol><div class="ms-row ms-walk"><button type="button" class="ms-btn" data-walk-next>${bi("Show the next step", "Mostrar el siguiente paso")}</button><button type="button" class="ms-btn ms-btn--link" data-walk-all>${bi("Show all steps", "Mostrar todos los pasos")}</button></div>${turn ? `<label class="ms-label" for="ms-yourturn">${bi("My answer and what it means", "Mi respuesta y lo que significa")}</label><textarea id="ms-yourturn" rows="3"></textarea>` : ""}</article>`
+    ? `<article class="ms-worked" data-walk>${PLAIN_TITLES.test(s.title) ? "" : `<h4>${esc(s.title)}</h4>`}${pictures || (fig?.svg ? `<figure class="ms-worked-fig" aria-label="${esc(fig.alt || s.title || "Worked example visual")}">${fig.svg}</figure>` : "")}<ol>${s.lines.map((l, i) => `<li>${bi(l, s.linesEs?.[i])}</li>`).join("")}</ol><div class="ms-row ms-walk"><button type="button" class="ms-btn" data-walk-next>${bi("Show the next step", "Mostrar el siguiente paso")}</button><button type="button" class="ms-btn ms-btn--link" data-walk-all>${bi("Show all steps", "Mostrar todos los pasos")}</button></div>${turn ? `<label class="ms-label" for="ms-yourturn">${bi("My answer and what it means", "Mi respuesta y lo que significa")}</label><textarea id="ms-yourturn" rows="3"></textarea>` : ""}</article>`
     : "";
 
 /** Collapsible interactive visual workbench mounted lazily by studio.mjs (Understand, Practice, Apply). */
@@ -254,12 +270,12 @@ function partsFigure(x) {
  * Watch me → Let's do one together → Your turn → an easier then a harder check question → the key idea.
  * Each step opens when the one before it is done (studio.mjs); the runtime fills the word check and the questions.
  */
-function understand(L, vis) {
+function understand(L, vis, plus) {
   const u = L.understand;
   const { topic, list } = lessonWords(L);
   const cont = (en = "Continue", es = "Continuar") =>
     `<p class="ms-ustep__next"><button type="button" class="ms-btn" data-ucontinue>${bi(en, es)}</button></p>`;
-  const step = (key, en, es, body, next = cont()) => ({ key, en, es, body, next });
+  const step = (key, en, es, body, next = cont(), only = "") => ({ key, en, es, body, next, only });
   const steps_ = [
     L.explore?.kind === "expression-parts" &&
       step(
@@ -287,7 +303,7 @@ function understand(L, vis) {
       "idea",
       u.heading || "The big idea",
       u.headingEs || "La idea principal",
-      `${u.intro ? `<p class="ms-lead">${bi(u.intro, u.introEs)}</p>` : ""}${u.picture ? `<figure class="ms-picture"><img src="${esc(u.picture.src)}" alt="${esc(u.picture.alt || "")}" loading="lazy"><figcaption>${bi(u.picture.context || "", u.picture.contextEs)}</figcaption></figure>` : ""}`,
+      `${u.intro ? `<p class="ms-lead">${bi(u.intro, u.introEs)}</p>` : ""}${u.picture ? `<figure class="ms-picture"><img src="${esc(u.picture.src)}" alt="${esc(u.picture.alt || "")}" loading="lazy"><figcaption>${bi(u.picture.context || "", u.picture.contextEs)}</figcaption></figure>` : ""}${ideaCards(plus.idea)}`,
     ),
     u.iDo &&
       step(
@@ -326,6 +342,15 @@ function understand(L, vis) {
         "Compruébalo: una pregunta más difícil",
         `<div data-ucheck="1"></div>`,
       ),
+    plus.advanced?.lines?.length &&
+      step(
+        "advanced",
+        "Advanced example",
+        "Ejemplo avanzado",
+        advancedExample(plus.advanced),
+        cont(),
+        "challenge",
+      ),
     step(
       "summary",
       "Put it together",
@@ -335,11 +360,11 @@ function understand(L, vis) {
     ),
   ].filter(Boolean);
   return `<div class="ms-understand">
-    <div class="ms-uprogress"><span class="ms-uprogress__text" aria-live="polite"></span><span class="ms-uprogress__bar" aria-hidden="true"><span></span></span></div>
+    <div class="ms-uprogress"><button type="button" class="ms-btn ms-btn--quiet ms-btn--sm" data-uback>${bi("Back", "Atrás")}</button><ol class="ms-uprogress__dots"></ol><span class="ms-uprogress__text" aria-live="polite"></span></div>
     ${steps_
       .map(
         (st, i) =>
-          `<section class="ms-ustep" data-ustep="${i}" data-ukey="${st.key}"${i ? " hidden" : ""} aria-labelledby="ms-u-${st.key}"><h3 id="ms-u-${st.key}" tabindex="-1"><span class="ms-ustep__n" aria-hidden="true">${i + 1}</span><span class="sr-only">${bi(`Step ${i + 1} of ${steps_.length}:`, `Paso ${i + 1} de ${steps_.length}:`)} </span>${bi(st.en, st.es)}</h3>${st.body}${st.next}</section>`,
+          `<section class="ms-ustep" data-ustep="${i}" data-ukey="${st.key}"${st.only ? ` data-for-level="${st.only}"` : ""}${i ? " hidden" : ""} aria-labelledby="ms-u-${st.key}"><h3 id="ms-u-${st.key}" tabindex="-1"><span class="ms-ustep__n" aria-hidden="true">${i + 1}</span><span class="sr-only">${bi(`Step ${i + 1} of ${steps_.length}:`, `Paso ${i + 1} de ${steps_.length}:`)} </span>${bi(st.en, st.es)}</h3><div class="ms-ustep__body">${st.body}</div>${st.next}</section>`,
       )
       .join("")}
   </div>`;
@@ -379,7 +404,7 @@ function apply(L, vis) {
     labelEn = "My work and reasoning",
     labelEs = "Mi trabajo y razonamiento",
   ) =>
-    `<article class="ms-task" data-apply="${key}"><h3>${bi(title, titleEs)}</h3>${body}${toolSlot(vis, `apply.${key}`)}${extra}<label class="ms-label" for="ms-apply-${key}">${bi(labelEn, labelEs)}</label><textarea id="ms-apply-${key}" rows="4" data-apply-input="${key}"></textarea><div class="ms-row"><button type="button" class="ms-btn ms-btn--quiet" data-compare="${key}">${bi("Check & compare", "Revisar y comparar")}</button></div><div class="ms-compare" data-compare-out="${key}" hidden></div></article>`;
+    `<article class="ms-task" data-apply="${key}"><h3>${bi(title, titleEs)}</h3><div class="ms-task__read">${body}${toolSlot(vis, `apply.${key}`)}</div><div class="ms-task__work">${extra}<label class="ms-label" for="ms-apply-${key}">${bi(labelEn, labelEs)}</label><textarea id="ms-apply-${key}" rows="4" data-apply-input="${key}"></textarea><div class="ms-row"><button type="button" class="ms-btn ms-btn--quiet" data-compare="${key}">${bi("Check & compare", "Revisar y comparar")}</button></div><div class="ms-compare" data-compare-out="${key}" hidden></div></div></article>`;
 
   const parts = [];
   if (a.wordProblem) {
@@ -448,7 +473,7 @@ function apply(L, vis) {
         )
         .join("")}</fieldset>`
     : "";
-  const scratchpad = `<div class="ms-scratchpad"><p class="ms-eyebrow">${bi("Quick test bench (try numbers or expressions)", "Banco de prueba rápido (prueba números o expresiones)")}</p><div class="ms-row ms-row--tight"><input class="ms-input ms-input--expr" type="text" data-calc-expr placeholder="e.g. 5t + 12 or 25 + 8*6" aria-label="Expression to test" autocomplete="off"><input class="ms-input ms-input--vars" type="text" data-calc-vars placeholder="t=4" aria-label="Variable values (optional)" autocomplete="off"><button type="button" class="ms-btn ms-btn--quiet ms-btn--sm" data-calc-run>${bi("Evaluate", "Evaluar")}</button><span class="ms-calc-out" data-calc-out aria-live="polite"></span></div></div>`;
+  const scratchpad = `<details class="ms-support ms-scratchpad"><summary>${bi("Test a number or expression", "Prueba un número o una expresión")}</summary><div class="ms-row ms-row--tight"><input class="ms-input ms-input--expr" type="text" data-calc-expr placeholder="e.g. 5t + 12 or 25 + 8*6" aria-label="Expression to test" autocomplete="off"><input class="ms-input ms-input--vars" type="text" data-calc-vars placeholder="t=4" aria-label="Variable values (optional)" autocomplete="off"><button type="button" class="ms-btn ms-btn--quiet ms-btn--sm" data-calc-run>${bi("Evaluate", "Evaluar")}</button><span class="ms-calc-out" data-calc-out aria-live="polite"></span></div></details>`;
   parts.push(
     task(
       "create",
@@ -463,13 +488,10 @@ function apply(L, vis) {
 
   const hud = `<div class="ms-apply-hud" id="ms-apply-hud"><span class="ms-apply-hud__stat" data-apply-hud="progress"></span><span class="ms-apply-hud__stat" data-apply-hud="checks"></span><button type="button" class="ms-btn ms-btn--quiet ms-btn--sm" data-apply-print>${bi("Print / Save Apply Work", "Imprimir / Guardar trabajo")}</button></div>`;
   const optional = a.optional?.length
-    ? `<aside class="ms-optional"><h3>${bi("Optional: projects and stories", "Opcional: proyectos e historias")}</h3><p class="ms-muted">${bi("For extra exploration. These do not count as evidence of mastery.", "Para explorar más. No cuentan como evidencia de dominio.")}</p><ul>${a.optional.map((o) => `<li><a href="${esc(o.href)}">${esc(o.label)}</a></li>`).join("")}</ul></aside>`
+    ? `<details class="ms-optional"><summary><h3>${bi("More to explore: projects and stories", "Más para explorar: proyectos e historias")}</h3></summary><p class="ms-muted">${bi("For extra exploration. These do not count as evidence of mastery.", "Para explorar más. No cuentan como evidencia de dominio.")}</p><ul>${a.optional.map((o) => `<li><a href="${esc(o.href)}">${esc(o.label)}</a></li>`).join("")}</ul></details>`
     : "";
-  return `${hud}${visualBench("apply", "Open interactive visual model", "Abrir modelo visual interactivo", { fig: L.understand.workedFigure })}<div class="ms-apply">${parts.join("")}</div>${optional}`;
+  return `${visualBench("apply", "Open interactive visual model", "Abrir modelo visual interactivo", { fig: L.understand.workedFigure })}<div class="ms-apply">${parts.join("")}</div>${hud}${optional}`;
 }
-
-const stageHead = (i, total, key, en, es, lead, leadEs) =>
-  `<header class="ms-stagehead ms-stagehead--${key}"><span class="ms-stagehead__badge">${stageIcon(key)}</span><div><p class="ms-eyebrow">${bi(`Stage ${i} of ${total}`, `Etapa ${i} de ${total}`)}</p><h2 id="h-${key}" tabindex="-1">${bi(en, es)}</h2><p>${bi(lead, leadEs)}</p></div></header>`;
 
 /** Key words in the hero: the lesson's own words (the same list the underlined words use), each opening its card. */
 function heroWords(L) {
@@ -486,7 +508,7 @@ function heroWords(L) {
     if (!seen.has(k)) seen.add(k), words.push({ ...v, i });
   });
   if (!words.length) return "";
-  return `<div class="ms-hero__words"><p class="ms-hero__words-label">${bi("Key words", "Palabras clave")}</p><ul>${words
+  return `<div class="ms-hero__words"><ul>${words
     .slice(0, 6)
     .map(
       (v) =>
@@ -495,78 +517,10 @@ function heroWords(L) {
     .join("")}</ul></div>`;
 }
 
-/** Simple, visual, clear reference stage for Algebraic Expression Properties (Lesson 6-6 Stage 1). */
-function propertiesStage(total) {
-  const distSvg = `<svg class="ms-prop-svg" viewBox="0 0 320 96" width="320" height="96" role="img" aria-label="3 multiplies x and 3 multiplies 5 to make 3x + 15" style="background:#f8fafc">
-    <defs><marker id="ms-dist-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b45309"/></marker></defs>
-    <path d="M 38 36 Q 58 8 82 34" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#ms-dist-arr)"/>
-    <path d="M 42 36 Q 92 2 140 34" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#ms-dist-arr)"/>
-    <rect x="20" y="40" width="32" height="32" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-    <text x="36" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#92400e">3</text>
-    <text x="62" y="62" text-anchor="middle" font-size="22" font-weight="700" fill="#334155">(</text>
-    <rect x="70" y="40" width="32" height="32" rx="8" fill="#dbeafe" stroke="#60a5fa" stroke-width="2"/>
-    <text x="86" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#1e3a8a">x</text>
-    <text x="114" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#334155">+</text>
-    <rect x="126" y="40" width="32" height="32" rx="8" fill="#ccfbf1" stroke="#2dd4bf" stroke-width="2"/>
-    <text x="142" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#115e59">5</text>
-    <text x="168" y="62" text-anchor="middle" font-size="22" font-weight="700" fill="#334155">)</text>
-    <text x="188" y="62" text-anchor="middle" font-size="20" font-weight="800" fill="#0f2744">=</text>
-    <text x="255" y="62" text-anchor="middle" font-size="19" font-weight="800" fill="#0f2744">3x + 15</text>
-    <text x="255" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">3·x + 3·5</text>
-  </svg>`;
-
-  return `<section class="ms-stage" id="properties" data-stage="properties" aria-labelledby="h-properties">
-    ${stageHead(1, total, "properties", "Properties of Algebraic Expressions", "Propiedades de las expresiones algebraicas", "Three core properties let you rewrite an algebraic expression without changing its value.", "Tres propiedades clave te permiten reescribir una expresión algebraica sin cambiar su valor.")}
-    <div class="ms-prop-grid">
-      <article class="ms-prop-card">
-        <div class="ms-prop-head">
-          <h3>${bi("Commutative Property", "Propiedad conmutativa")}</h3>
-          <span class="ms-prop-badge">${bi("Flip the order", "Cambia el orden")}</span>
-        </div>
-        <p class="ms-prop-def">${bi("You can flip the order when you add or multiply — the value stays the same.", "Puedes cambiar el orden al sumar o multiplicar — el valor queda igual.")}</p>
-        <div class="ms-prop-visual">
-          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Add", "Suma")}</span><span class="ms-prop-chip ms-prop-chip--a">x</span><span>+</span><span class="ms-prop-chip ms-prop-chip--b">4</span><span class="ms-prop-arrow" aria-hidden="true">=</span><span class="ms-prop-chip ms-prop-chip--b">4</span><span>+</span><span class="ms-prop-chip ms-prop-chip--a">x</span></div>
-          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Multiply", "Multiplica")}</span><span class="ms-prop-chip ms-prop-chip--a">2</span><span>·</span><span class="ms-prop-chip ms-prop-chip--b">x</span><span class="ms-prop-arrow" aria-hidden="true">=</span><span class="ms-prop-chip ms-prop-chip--b">x</span><span>·</span><span class="ms-prop-chip ms-prop-chip--a">2</span></div>
-        </div>
-        <p class="ms-prop-watch"><strong>${bi("Remember:", "Recuerda:")}</strong> ${bi("Works for + and × only (not − or ÷).", "Funciona solo para + y × (no − ni ÷).")}</p>
-      </article>
-
-      <article class="ms-prop-card ms-prop-card--assoc">
-        <div class="ms-prop-head">
-          <h3>${bi("Associative Property", "Propiedad asociativa")}</h3>
-          <span class="ms-prop-badge">${bi("Shift the grouping", "Cambia la agrupación")}</span>
-        </div>
-        <p class="ms-prop-def">${bi("Changing which terms are grouped in parentheses (while keeping the same order) does not change the value.", "Cambiar qué términos se agrupan entre paréntesis (manteniendo el mismo orden) no cambia el valor.")}</p>
-        <div class="ms-prop-visual">
-          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Addition", "Suma")}</span><span class="ms-prop-group">(2 + 4n)</span><span>+ 7</span><span>=</span><span>2 +</span><span class="ms-prop-group">(4n + 7)</span></div>
-          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Multiplication", "Multiplicación")}</span><span class="ms-prop-group">(3 · 2)</span><span>· x</span><span>=</span><span>3 ·</span><span class="ms-prop-group">(2 · x)</span></div>
-        </div>
-        <p class="ms-prop-watch"><strong>${bi("Key clue:", "Pista clave:")}</strong> ${bi("The terms stay in the exact same left-to-right order — only the parentheses move.", "Los términos quedan en el mismo orden de izquierda a derecha; solo se mueven los paréntesis.")}</p>
-      </article>
-
-      <article class="ms-prop-card ms-prop-card--dist">
-        <div class="ms-prop-head">
-          <h3>${bi("Distributive Property", "Propiedad distributiva")}</h3>
-          <span class="ms-prop-badge">${bi("Multiply every term inside", "Multiplica cada término adentro")}</span>
-        </div>
-        <p class="ms-prop-def">${bi("Multiply the outside number by every term inside the parentheses.", "Multiplica el número de afuera por cada término adentro del paréntesis.")}</p>
-        <div class="ms-prop-visual">
-          ${distSvg}
-          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Another example", "Otro ejemplo")}</span><span class="ms-prop-chip ms-prop-chip--c">4</span><span>(2n + 1)</span><span>=</span><span>4·2n + 4·1</span><span>=</span><strong>8n + 4</strong></div>
-        </div>
-        <p class="ms-prop-watch"><strong>${bi("Watch out:", "Cuidado:")}</strong> ${bi("Multiply BOTH terms inside — 3(x + 5) is 3x + 15, NOT 3x + 5.", "Multiplica AMBOS términos adentro: 3(x + 5) es 3x + 15, NO 3x + 5.")}</p>
-      </article>
-    </div>
-    <div class="ms-prop-actions">
-      <button type="button" class="ms-btn" data-goto="understand">${bi("Continue to Terms & Understand →", "Seguir a Términos y Comprende →")}</button>
-      <button type="button" class="ms-btn ms-btn--quiet" data-goto="practice">${bi("Jump to Practice →", "Ir directo a Práctica →")}</button>
-    </div>
-  </section>`;
-}
-
 export function lessonPage(lesson, stamp) {
   const vis = loadVisuals(lesson.id);
   const L = withItemFigures(lesson, vis);
+  const plus = loadPlus(lesson.id);
   const css = `/assets/math-studio/studio.css?v=${stamp}`;
   const list = stagesFor(L.id);
   const firstStage = list[0][0];
@@ -576,25 +530,17 @@ export function lessonPage(lesson, stamp) {
   // 6-8 leads with its own hand-picked questions; every other lesson leads with the Practice Studio.
   const questionsLead = L.id === "6-8";
   const levels = [
-    ["regular", "Regular", "Regular", "Core lesson practice", "Práctica central de la lección"],
-    [
-      "challenge",
-      "Challenge",
-      "Reto",
-      "Harder thinking, new situations",
-      "Más difícil, situaciones nuevas",
-    ],
-    ...(L.practice.urls.part2
-      ? [["part2", "Part II", "Parte II", "Algebraic expressions", "Expresiones algebraicas"]]
-      : []),
+    ["regular", "Regular", "Regular"],
+    ["challenge", "Advanced", "Avanzado"],
+    ...(L.practice.urls.part2 ? [["part2", "Part II", "Parte II"]] : []),
   ];
-  const studioPanel = `<section class="ms-studio" id="ms-studio"${questionsLead ? "" : ' role="tabpanel" aria-labelledby="tab-regular"'} data-state="idle">
+  const studioPanel = `<section class="ms-studio" id="ms-studio" data-state="idle">
       <div class="ms-studio__wait" data-studio-wait><span class="ms-studio__dots" aria-hidden="true"><i></i><i></i><i></i></span><p>${bi("Getting your practice ready…", "Preparando tu práctica…")}</p><p class="ms-studio__slow">${bi("This is taking a while. You can also open the practice on its own page:", "Está tardando un poco. También puedes abrir la práctica en su propia página:")} ${levels.map(([k, en, es]) => `<a href="${esc(L.practice.urls[k])}">${bi(en, es)}</a>`).join(" · ")}</p></div>
       <noscript><p>${levels.map(([k, en, es]) => `<a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls[k])}">${bi(`Open ${en} practice`, `Abrir práctica: ${es}`)}</a>`).join(" ")}</p></noscript>
     </section>
     <p class="ms-studio__tools"><a data-studio-own href="${esc(L.practice.urls.regular)}">${bi("Open this practice on its own page (save with a code)", "Abrir esta práctica en su propia página (guardar con un código)")}</a> <a href="/curriculum/math-workbench/" target="_blank" rel="noopener">${bi("Math Workbench", "Mesa de matemáticas")}</a></p>`;
   const runnerPanel = `<div class="ms-practice-layout" id="ms-practice-layout">
-      <div id="ms-runner" class="ms-runner"${questionsLead ? ' role="tabpanel" aria-labelledby="tab-regular"' : ""}><p class="ms-muted">${bi("Loading questions…", "Cargando preguntas…")}</p></div>
+      <div id="ms-runner" class="ms-runner"><p class="ms-muted">${bi("Loading questions…", "Cargando preguntas…")}</p></div>
       ${visualBench("practice", "Model for this question", "Modelo de esta pregunta")}
     </div>`;
   const practiceBody = questionsLead
@@ -635,7 +581,7 @@ export function lessonPage(lesson, stamp) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning Lab (Practice HTML) · ${esc(L.id)} ${esc(L.title)} | EduWonderLab</title>
-<meta name="description" content="${esc(`Learning Lab (Practice HTML) for Grade 6 lesson ${L.id}: understand, practice, apply and reflect. ${L.objective || ""}`)}">
+<meta name="description" content="${esc(`Learning Lab (Practice HTML) for Grade 6 lesson ${L.id}: understand, practice, apply, reflect, MSTAR practice and games. ${L.objective || ""}`)}">
 <link rel="icon" href="/assets/favicon.svg">
 <link rel="canonical" href="https://eduwonderlab.com/math/studio/${esc(L.id)}/">
 <link rel="stylesheet" href="/curriculum/learning-labs/shared/lab.css?v=${stamp}">
@@ -643,9 +589,11 @@ export function lessonPage(lesson, stamp) {
 <link rel="stylesheet" href="${css}">
 <link rel="stylesheet" href="/assets/math-studio/experience.css?v=${stamp}">
 <link rel="stylesheet" href="/math/studio/figures.css?v=${stamp}">
-<link rel="stylesheet" href="/assets/math-studio/vis.css?v=${stamp}">${hasKitchenArcade ? `\n<link rel="stylesheet" href="/assets/studio/kitchen-arcade.css?v=${stamp}">` : ""}
+<link rel="stylesheet" href="/assets/math-studio/vis.css?v=${stamp}">
+<link rel="stylesheet" href="/assets/math-studio/levels.css?v=${stamp}">
+<link rel="stylesheet" href="/assets/math-studio/skill-game/skill-game.css?v=${stamp}">${hasKitchenArcade ? `\n<link rel="stylesheet" href="/assets/studio/kitchen-arcade.css?v=${stamp}">` : ""}
 </head>
-<body class="ms" data-lesson="${esc(L.id)}">
+<body class="ms" data-lesson="${esc(L.id)}" data-level="regular">
 <header class="ms-hero ms-hero--u${esc(L.unit)}">
   <div class="ms-wrap">
     <div class="ms-hero__row">
@@ -653,7 +601,6 @@ export function lessonPage(lesson, stamp) {
         <p class="ms-eyebrow">Learning Lab (Practice HTML) · Lesson ${esc(L.id)}${L.standard ? ` · ${esc(L.standard)}` : ""}</p>
         <h1>${esc(L.title)}</h1>
         ${L.objective ? `<p class="ms-objective"><span class="ms-objective__tag">${bi("Today's goal", "Meta de hoy")}</span> ${esc(L.objective)}</p>` : ""}
-        ${heroWords(L)}
       </div>
       <div class="ms-hero__side">
         <div class="ms-hero__tools">
@@ -668,45 +615,51 @@ export function lessonPage(lesson, stamp) {
     </div>
   </div>
 </header>
-${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}` })}
+${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}`, tools: `<div class="ms-stagebar__tools">${levelSwitch(levels.map(([k]) => k))}${helpButton()}</div>` })}
+${helpPanel(plus, heroWords(L))}
 <main id="ms-main" class="ms-wrap">
   <div class="ms-resume" id="ms-resume" hidden></div>
   ${L.id === "6-6" ? propertiesStage(total) : ""}
   <section class="ms-stage" id="understand" data-stage="understand" aria-labelledby="h-understand">
-    ${stageHead(stageNum("understand"), total, "understand", "Understand", "Comprende", "Read the terms and key idea, follow the worked examples, and connect the picture to the numbers.", "Lee los términos y la idea clave, sigue los ejemplos resueltos y conecta el dibujo con los números.")}
+    ${stageHead(stageNum("understand"), total, "understand", "Understand", "Comprende", "Learn it one card at a time. Use the pictures to help you.", "Aprende una tarjeta a la vez. Usa los dibujos como ayuda.")}
     ${backgroundCard(L)}
-    ${understand(L, vis)}
+    ${understand(L, vis, plus)}
   </section>
   <section class="ms-stage" id="practice" data-stage="practice" aria-labelledby="h-practice">
-    ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Pick a level and solve one question at a time. Open a hint if you get stuck.", "Elige un nivel y resuelve una pregunta a la vez. Si te atascas, abre una pista.")}
-    <div class="ms-levels" role="tablist" aria-label="Practice level">
-${levels
-  .map(
-    ([key, en, es, sub, subEs], i) =>
-      `      <button type="button" role="tab" id="tab-${key}" aria-controls="${questionsLead ? "ms-runner" : "ms-studio"}" aria-selected="${i === 0}" data-level="${key}"><strong>${bi(en, es)}</strong><span>${bi(sub, subEs)}</span><span class="ms-levels__progress" data-level-progress></span></button>`,
-  )
-  .join("\n")}
-    </div>
+    ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Solve one question at a time. Open a hint if you get stuck.", "Resuelve una pregunta a la vez. Si te atascas, abre una pista.")}
     ${practiceBody}
+    <details class="ms-more ms-more--lab"><summary><strong>${bi("Hands-on lab", "Laboratorio interactivo")}</strong><span class="ms-more__tag">${bi("Optional", "Opcional")}</span></summary>
     ${mathStudioLabCard(L.lab)}${L.lab?.href ? `\n    ${embedWrap(L.lab.href, `Interactive Learning Lab: ${L.lab.title}`)}` : ""}
-${kitchenArcadeCard ? `\n${kitchenArcadeCard}` : ""}
+    </details>
   </section>
   <section class="ms-stage" id="apply" data-stage="apply" aria-labelledby="h-apply">
-    ${stageHead(stageNum("apply"), total, "apply", "Apply", "Aplica", "Use the idea in a real situation. Write your reasoning, then compare it with a sample.", "Usa la idea en una situación real. Escribe tu razonamiento y compáralo con un ejemplo.")}
+    ${stageHead(stageNum("apply"), total, "apply", "Apply", "Aplica", "Use the idea in a real situation. Then explain your thinking.", "Usa la idea en una situación real. Luego explica cómo pensaste.")}
     ${apply(L, vis)}
   </section>
   <section class="ms-stage" id="reflect" data-stage="reflect" aria-labelledby="h-reflect">
-    ${stageHead(stageNum("reflect"), total, "reflect", "Reflect", "Reflexiona", "Answer on your own. Your first try counts as independent evidence; you can still revise.", "Responde por tu cuenta. Tu primer intento cuenta como evidencia independiente; todavía puedes revisar.")}
+    ${stageHead(stageNum("reflect"), total, "reflect", "Reflect", "Reflexiona", "Answer on your own first. You can change your answer after.", "Primero responde por tu cuenta. Después puedes cambiar tu respuesta.")}
     <div id="ms-reflect"><p class="ms-muted">Loading…</p></div>
+    <p class="ms-row ms-onward"><button type="button" class="ms-btn" data-goto="mstar">${bi("Go to MSTAR Practice", "Ir a Práctica MSTAR")}</button></p>
+    <details class="ms-more ms-more--progress"><summary><strong>${bi("My progress", "Mi progreso")}</strong></summary>
     <section class="ms-trail" id="ms-trail" aria-labelledby="h-trail"><h3 id="h-trail">${bi("Your lesson trail", "Tu camino en la lección")}</h3><p>${bi("A stop lights up when you visit that stage.", "Cada parada se enciende cuando visitas esa etapa.")}</p><div class="ms-jr" data-journey></div></section>
     <div id="ms-evidence" class="ms-evidence"></div>
+    </details>
+  </section>
+  <section class="ms-stage" id="mstar" data-stage="mstar" aria-labelledby="h-mstar">
+    ${stageHead(stageNum("mstar"), total, "mstar", "MSTAR Practice", "Práctica MSTAR", "Four questions like the ones on the state test. Try each one on your own first.", "Cuatro preguntas como las del examen estatal. Primero intenta cada una por tu cuenta.")}
+    <div id="ms-mstar"></div>
+  </section>
+  <section class="ms-stage" id="games" data-stage="games" aria-labelledby="h-games">
+    ${stageHead(stageNum("games"), total, "games", "Games", "Juegos", "Pick a game. Each one practices this lesson’s skill.", "Elige un juego. Cada uno practica la destreza de esta lección.")}
+    ${gamesShelf(L, plus, kitchenArcadeCard)}
   </section>
 </main>
 <script type="application/json" id="ms-data">${json({ ...L, understand: { ...L.understand, wordQuiz: wordQuiz(L) }, vocabLinks: vocabLinks(L), background: backgroundOf(L) })}</script>
 <script src="/assets/lib/stacked-fractions.js?v=${stamp}" defer></script>
+<script type="application/json" id="ms-plus">${json(plusData(plus))}</script>
 <script type="application/json" id="ms-vis">${json(visData(vis))}</script>
 <script type="module" src="/assets/math-studio/studio.mjs?v=${stamp}"></script>
-<script type="module" src="/assets/math-studio/vis-tools.mjs?v=${stamp}"></script>${hasKitchenArcade ? `\n<script type="module" src="/assets/studio/kitchen-arcade.mjs?v=${stamp}"></script>` : ""}
+<script type="module" src="/assets/math-studio/vis-boot.mjs?v=${stamp}"></script>${hasKitchenArcade ? `\n<script type="module" src="/assets/studio/kitchen-arcade.mjs?v=${stamp}"></script>` : ""}
 </body>
 </html>
 `;

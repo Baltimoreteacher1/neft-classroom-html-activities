@@ -137,6 +137,8 @@ const ICON = {
   practice: `<circle r="13" fill="none" stroke="${C.navy}" stroke-width="2.6"/><circle r="7" fill="none" stroke="${C.teal}" stroke-width="2.6"/><circle r="2.6" fill="${C.navy}"/>`,
   apply: `<path d="M-4 -12 L11 -7 L-4 -2 Z" fill="#C8673F"/><path d="M-4 -13 V12 M-12 12 H12" fill="none" stroke="${C.navy}" stroke-width="2.6" stroke-linecap="round"/>`,
   reflect: `<path d="M0 -12 L3.9 -4.1 L12.6 -2.8 L6.3 3.3 L7.8 12 L0 7.9 L-7.8 12 L-6.3 3.3 L-12.6 -2.8 L-3.9 -4.1 Z" fill="${C.amber}" stroke="${C.navy}" stroke-width="2.2" stroke-linejoin="round"/>`,
+  mstar: `<rect x="-10" y="-13" width="20" height="26" rx="3" fill="#fff" stroke="${C.navy}" stroke-width="2.4"/><path d="M-5.5 -6 l2 2 l3.5 -4 M-5.5 3 l2 2 l3.5 -4" fill="none" stroke="${C.teal}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 -5 H6 M3 4 H6" stroke="${C.navy}" stroke-width="2.2" stroke-linecap="round"/>`,
+  games: `<path d="M-9 -7 H9 a6 6 0 0 1 5 8 l-1.5 5 a4 4 0 0 1 -7 1 L3 4 H-3 L-5.5 7 a4 4 0 0 1 -7 -1 L-14 1 a6 6 0 0 1 5 -8 Z" fill="${C.amber}" stroke="${C.navy}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-7 -3.5 V2.5 M-10 -0.5 H-4" stroke="${C.navy}" stroke-width="2.2" stroke-linecap="round"/><circle cx="7" cy="-0.5" r="2" fill="${C.navy}"/>`,
   properties: `<rect x="-11" y="-11" width="9" height="9" rx="2" fill="${C.teal}"/><rect x="2" y="-11" width="9" height="9" rx="2" fill="${C.amber}"/><rect x="-11" y="2" width="9" height="9" rx="2" fill="${C.amber}"/><rect x="2" y="2" width="9" height="9" rx="2" fill="${C.teal}"/>`,
 };
 

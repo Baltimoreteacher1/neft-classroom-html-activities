@@ -159,6 +159,82 @@
     padding-block: 8px;
   }
 
+  /* The hint button and the word chips share one row under the answers; an opened hint or word takes the full width. */
+  html:root body.cx-compact .stage-card .item-body:has(> .answer-zone):not(:has(.lab-model, > .viz-host, > .move-work)) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 16px;
+  }
+  html:root body.cx-compact .stage-card .item-body:has(> .answer-zone):not(:has(.lab-model, > .viz-host, > .move-work)) > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  html:root body.cx-compact .stage-card .item-body:not(:has(.lab-model)) > .hint-area:not(:has(.hint-list > li)) {
+    flex: 0 1 auto;
+  }
+  html:root body.cx-compact .stage-card .item-body:not(:has(.lab-model, > .viz-host, > .move-work)) > .hint-area + .lang-words {
+    flex: 1 1 260px;
+    margin: 10px 0 0;
+  }
+  html:root body.cx-compact.cx-compact .tab-panel .stage-card .item-body > .lang-words {
+    order: 0;
+  }
+  html:root body.cx-compact.cx-compact .tab-panel .stage-card .item-body.lab-item > .lang-words {
+    order: 8;
+  }
+  html:root body.cx-compact .stage-card > .example-offer {
+    margin: 4px 0;
+    padding: 0;
+    background: none;
+  }
+  html:root body.cx-compact .stage-card > .example-offer .btn {
+    border-color: #1fa6a2;
+    background: #e3f0ee;
+  }
+  html:root body.cx-compact .stage-card .item-body > .item-fb.show {
+    margin-block: 10px 0;
+  }
+  html:root body.cx-compact .stage-card .cx-more {
+    min-height: 44px;
+    margin-top: 8px;
+  }
+
+  /* ---- touch sizes ------------------------------------------------------------------------------------------ */
+  html:root body.cx-compact .stage-card .item-tools .tool-btn,
+  html:root body.cx-compact .stage-card .item-workspace details.fw summary,
+  html:root body.cx-compact .tab-panel details > summary {
+    min-height: 44px;
+  }
+  html:root body.cx-compact .tab-panel .step-dot {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  html:root body.cx-compact .stage-card :is(.lab-predict button, .item-head button) {
+    min-height: 44px;
+  }
+  html:root body.cx-compact .tab-panel input[type="range"] {
+    min-height: 44px;
+    margin-block: 0;
+  }
+  /* Unit 4: question numbers and Back / Next share a line when they fit */
+  html:root body.cx-compact .tab-panel .stepper-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-block: 0 8px;
+  }
+  html:root body.cx-compact .tab-panel .stepper-bar .dots-row {
+    gap: 2px;
+  }
+  html:root body.cx-compact .tab-panel .stepper-bar .btn {
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+
   /* ---- folded extras (compact.js) ---------------------------------------------------------------------------- */
   html:root body.cx-compact details.cx-fold {
     margin: 12px 0 0;
@@ -256,6 +332,108 @@
   }
 }
 
+/* wide screens, workspace closed: the question gets the whole card, and every way to get help sits on its top row */
+@media screen and (min-width: 900px) {
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 10px;
+    align-items: center;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) > .item-head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) > .example-offer {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) > .item-workspace {
+    grid-column: 3;
+    grid-row: 1;
+    margin: 0;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) .choice-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) .choice-stack.cx-row {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  html:root body.cx-compact .stage-card.wb-side:has(.viz-host):not(:has(> .item-workspace > details[open])) .choice-stack.cx-row.cx-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  html:root body.cx-compact .stage-card .item-q {
+    max-width: 78ch;
+  }
+  html:root body.cx-compact .stage-card .item-workspace details.fw:not([open]) {
+    margin: 0;
+    padding: 0;
+    border-radius: 10px;
+  }
+  html:root body.cx-compact .stage-card.wb-side .item-workspace details.fw:not([open]) > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 14px;
+    white-space: nowrap;
+  }
+
+  /* a question about a figure: the figure on the left, its answers beside it */
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) .item-body:has(> .viz-host, > .move-work) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) .item-body:has(> .viz-host, > .move-work) > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) .item-body:has(> .viz-host, > .move-work) > .item-ctx {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) .item-body:has(> .viz-host, > .move-work) > .item-q {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) .item-body:has(> .viz-host, > .move-work):not(:has(> .item-ctx)) > .item-q {
+    grid-row: 1 / span 2;
+  }
+  html:root body.cx-compact .stage-card.wb-side:not(:has(> .item-workspace > details[open])) .item-body > :is(.viz-host, .move-work) {
+    grid-column: 1;
+    grid-row: 3 / span 8;
+    margin: 0;
+  }
+
+  /* tables and matching lists: 44px rows, no taller */
+  html:root body.cx-compact .stage-card .data-table :is(td, th) {
+    padding-block: 4px;
+  }
+  html:root body.cx-compact .stage-card .data-table input {
+    min-height: 44px;
+    height: 44px;
+    margin-block: 0;
+  }
+  html:root body.cx-compact .stage-card .match-col {
+    gap: 6px;
+  }
+  html:root body.cx-compact .stage-card .match-item {
+    min-height: 44px;
+    margin-block: 0;
+    padding-block: 3px;
+  }
+}
+
 /* wide screens: long stage names (the Unit 4 pages) wrap to a second row instead of being clipped */
 @media screen and (min-width: 901px) {
   html:root body.cx-compact .tab-bar .tab-list {
@@ -280,6 +458,35 @@
   }
   html:root body.cx-compact .choice-stack.cx-grid:not(.cx-grid-tight) {
     grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  html:root body.cx-compact .match-board.cx-pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  html:root body.cx-compact .choice-stack.cx-row:not(.cx-grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 8px;
+  }
+  html:root body.cx-compact .stage-card .match-item {
+    min-height: 48px;
+    padding-block: 4px;
+  }
+  html:root body.cx-compact .stage-card .item-workspace details.fw {
+    padding-block: 0;
+  }
+}
+
+/* a lab task: the task and its goal, then the model, then Check */
+@media screen and (max-width: 900px) {
+  html:root body.cx-compact .tab-panel .stage-card .item-body.lab-item > .item-q {
+    order: -3;
+  }
+  html:root body.cx-compact .tab-panel .stage-card .item-body.lab-item > .lab-goal {
+    order: -2;
   }
 }
 

@@ -2249,8 +2249,8 @@
           q: cat(
             lead,
             pair(
-              `More ${h.who[0][1]} are added to the data. How many would have to be added to the ${lab[j]} interval so that its bar is the only tallest bar, with no tie?`,
-              `Se agregan más ${h.who[1][1]} a los datos. ¿Cuántos habría que agregar al intervalo ${lab[j]} para que su barra sea la única más alta, sin empate?`,
+              `More ${h.who[0][1]} are added to the data. The ${lab[j]} bar must be the only tallest bar, with no tie. What is the least number to add to the ${lab[j]} interval?`,
+              `Se agregan más ${h.who[1][1]} a los datos. La barra ${lab[j]} debe ser la única más alta, sin empate. ¿Cuál es la menor cantidad que hay que agregar al intervalo ${lab[j]}?`,
             ),
           ),
           a: ans,

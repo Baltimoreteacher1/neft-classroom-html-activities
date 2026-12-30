@@ -1,0 +1,1128 @@
+{
+ "lesson": "2-4",
+ "idea": [
+  {
+   "en": "Put the data in order. Find the median. It splits the data into two halves.",
+   "es": "Pon los datos en orden. Halla la mediana. Divide los datos en dos mitades.",
+   "figure": {
+    "kind": "dotPlot",
+    "values": [
+     3,
+     5,
+     6,
+     9,
+     10,
+     12,
+     13
+    ],
+    "min": 2,
+    "max": 14,
+    "label": "Data values",
+    "mark": {
+     "value": 9,
+     "text": "median"
+    }
+   }
+  },
+  {
+   "en": "Find the middle of each half. The lower one is Q1. The upper one is Q3.",
+   "es": "Halla el medio de cada mitad. El de abajo es Q1. El de arriba es Q3.",
+   "figure": {
+    "kind": "numberLine",
+    "min": 2,
+    "max": 14,
+    "step": 1,
+    "points": [
+     {
+      "value": 5,
+      "text": "Q1"
+     },
+     {
+      "value": 9,
+      "text": "median"
+     },
+     {
+      "value": 12,
+      "text": "Q3"
+     }
+    ],
+    "caption": "3, 5, 6 has middle 5. 10, 12, 13 has middle 12.",
+    "captionEs": "En 3, 5, 6 el medio es 5. En 10, 12, 13 es 12."
+   }
+  },
+  {
+   "en": "Draw a box from Q1 to Q3 with a line at the median. Draw whiskers to the ends.",
+   "es": "Dibuja una caja de Q1 a Q3 con una línea en la mediana. Dibuja bigotes hasta los extremos.",
+   "figure": {
+    "kind": "boxPlot",
+    "min": 3,
+    "q1": 5,
+    "median": 9,
+    "q3": 12,
+    "max": 13,
+    "axisMin": 2,
+    "axisMax": 14,
+    "step": 1
+   }
+  },
+  {
+   "en": "The box holds the middle half of the data. Its length is the interquartile range: 12 − 5 = 7.",
+   "es": "La caja contiene la mitad central de los datos. Su largo es el rango intercuartílico: 12 − 5 = 7.",
+   "figure": {
+    "kind": "numberLine",
+    "min": 2,
+    "max": 14,
+    "step": 1,
+    "points": [
+     {
+      "value": 5,
+      "text": "Q1"
+     },
+     {
+      "value": 12,
+      "text": "Q3"
+     }
+    ],
+    "jumps": [
+     {
+      "from": 5,
+      "to": 12,
+      "text": "IQR 7"
+     }
+    ]
+   }
+  }
+ ],
+ "advanced": {
+  "title": "Find quartiles that are between values",
+  "titleEs": "Halla cuartiles que están entre valores",
+  "ask": "Eight plants are 7, 9, 10, 14, 15, 18, 21 and 30 inches tall. Make a box plot. What is the interquartile range (IQR)?",
+  "askEs": "Ocho plantas miden 7, 9, 10, 14, 15, 18, 21 y 30 pulgadas. Haz un diagrama de caja. ¿Cuál es el rango intercuartílico (RIC)?",
+  "lines": [
+   {
+    "en": "Eight is an even count. The middle values are 14 and 15, so the median is 14.5.",
+    "es": "Ocho es una cantidad par. Los valores centrales son 14 y 15, así que la mediana es 14.5."
+   },
+   {
+    "en": "The lower half is 7, 9, 10, 14. Q1 is halfway between 9 and 10: 9.5.",
+    "es": "La mitad inferior es 7, 9, 10, 14. Q1 está a la mitad entre 9 y 10: 9.5."
+   },
+   {
+    "en": "The upper half is 15, 18, 21, 30. Q3 is halfway between 18 and 21: 19.5.",
+    "es": "La mitad superior es 15, 18, 21, 30. Q3 está a la mitad entre 18 y 21: 19.5."
+   },
+   {
+    "en": "Draw the box from 9.5 to 19.5. The IQR is 19.5 − 9.5 = 10 inches.",
+    "es": "Dibuja la caja de 9.5 a 19.5. El RIC es 19.5 − 9.5 = 10 pulgadas."
+   }
+  ],
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "dotPlot",
+     "values": [
+      7,
+      9,
+      10,
+      14,
+      15,
+      18,
+      21,
+      30
+     ],
+     "min": 6,
+     "max": 30,
+     "label": "Inches",
+     "step": 2,
+     "mark": {
+      "value": 14.5,
+      "text": "median"
+     }
+    }
+   },
+   {
+    "at": 2,
+    "figure": {
+     "kind": "numberLine",
+     "min": 6,
+     "max": 30,
+     "step": 1,
+     "points": [
+      {
+       "value": 9.5,
+       "text": "Q1"
+      },
+      {
+       "value": 14.5,
+       "text": "median"
+      }
+     ],
+     "labelEvery": 2
+    }
+   },
+   {
+    "at": 3,
+    "figure": {
+     "kind": "numberLine",
+     "min": 6,
+     "max": 30,
+     "step": 1,
+     "points": [
+      {
+       "value": 9.5,
+       "text": "Q1"
+      },
+      {
+       "value": 14.5,
+       "text": "median"
+      },
+      {
+       "value": 19.5,
+       "text": "Q3"
+      }
+     ],
+     "labelEvery": 2
+    }
+   },
+   {
+    "at": 4,
+    "figure": {
+     "kind": "boxPlot",
+     "min": 7,
+     "q1": 9.5,
+     "median": 14.5,
+     "q3": 19.5,
+     "max": 30,
+     "axisMin": 6,
+     "axisMax": 30,
+     "step": 2,
+     "caption": "The box goes from 9.5 to 19.5.",
+     "captionEs": "La caja va de 9.5 a 19.5."
+    }
+   }
+  ]
+ },
+ "tips": {
+  "regular": [
+   {
+    "en": "Find the median first. Then work with each half.",
+    "es": "Halla primero la mediana. Luego trabaja con cada mitad."
+   },
+   {
+    "en": "Touch the five marks in order: least, Q1, median, Q3, greatest.",
+    "es": "Toca las cinco marcas en orden: mínimo, Q1, mediana, Q3, máximo."
+   }
+  ],
+  "advanced": [
+   {
+    "en": "With an odd count, leave the median out of both halves.",
+    "es": "Con una cantidad impar, deja la mediana fuera de las dos mitades."
+   },
+   {
+    "en": "A longer part means the values are more spread out. It does not mean more values.",
+    "es": "Una parte más larga significa que los valores están más separados. No significa más valores."
+   }
+  ]
+ },
+ "starters": [
+  {
+   "en": "The box goes from ___ to ___.",
+   "es": "La caja va de ___ a ___."
+  },
+  {
+   "en": "The IQR is ___ because ___.",
+   "es": "El RIC es ___ porque ___."
+  },
+  {
+   "en": "About half of the data is between ___ and ___.",
+   "es": "Más o menos la mitad de los datos está entre ___ y ___."
+  }
+ ],
+ "mstar": {
+  "regular": [
+   {
+    "id": "r1",
+    "kind": "mc",
+    "claim": "content",
+    "points": 1,
+    "prompt": "The box plot shows how many minutes students read on Saturday.\n\nAbout what fraction of the students read for 45 minutes or more?",
+    "promptEs": "El diagrama de caja muestra cuántos minutos leyeron los estudiantes el sábado.\n\n¿Más o menos qué fracción de los estudiantes leyó 45 minutos o más?",
+    "figure": {
+     "kind": "boxPlot",
+     "min": 5,
+     "q1": 20,
+     "median": 30,
+     "q3": 45,
+     "max": 60,
+     "axisMin": 0,
+     "axisMax": 60,
+     "step": 5
+    },
+    "explain": "45 is Q3. The part from Q3 to the greatest value holds about 1/4 of the data.",
+    "explainEs": "45 es Q3. La parte de Q3 al valor máximo contiene más o menos 1/4 de los datos.",
+    "verify": [
+     "1 - 3/4 = 1/4"
+    ],
+    "choices": [
+     "1/2",
+     "1/4",
+     "1/3",
+     "3/4"
+    ],
+    "why": [
+     "1/2 of the data is above the median, 30. Look above 45.",
+     "",
+     "A box plot has four parts, not three. The median splits the box.",
+     "3/4 of the data is below 45."
+    ],
+    "whyEs": [
+     "1/2 de los datos está por encima de la mediana, 30. Mira por encima de 45.",
+     "",
+     "Un diagrama de caja tiene cuatro partes, no tres. La mediana divide la caja.",
+     "3/4 de los datos está por debajo de 45."
+    ],
+    "correct": 1
+   },
+   {
+    "id": "r2",
+    "kind": "ms",
+    "claim": "content",
+    "points": 1,
+    "prompt": "These 11 values are in order.\n\n3, 4, 6, 7, 9, 11, 12, 14, 15, 18, 20\n\nSelect the three true statements about a box plot of these values.",
+    "promptEs": "Estos 11 valores están en orden.\n\n3, 4, 6, 7, 9, 11, 12, 14, 15, 18, 20\n\nSelecciona las tres afirmaciones verdaderas sobre un diagrama de caja de estos valores.",
+    "explain": "The 6th value is 11. Q1 is 6 and Q3 is 15, so the IQR is 15 − 6 = 9.",
+    "explainEs": "El 6.º valor es 11. Q1 es 6 y Q3 es 15, así que el RIC es 15 − 6 = 9.",
+    "verify": [
+     "median(3,4,6,7,9,11,12,14,15,18,20) = 11",
+     "median(3,4,6,7,9) = 6",
+     "median(12,14,15,18,20) = 15",
+     "15 - 6 = 9"
+    ],
+    "choices": [
+     "The box goes from 3 to 20.",
+     "The median line is at 11.",
+     "Q3 is 14.",
+     "Q1 is 6.",
+     "The IQR is 9."
+    ],
+    "choicesEs": [
+     "La caja va de 3 a 20.",
+     "La línea de la mediana está en 11.",
+     "Q3 es 14.",
+     "Q1 es 6.",
+     "El RIC es 9."
+    ],
+    "why": [
+     "3 and 20 are the ends of the whiskers. The box goes from Q1 to Q3.",
+     "",
+     "The upper half is 12, 14, 15, 18, 20. Its middle is 15.",
+     "",
+     ""
+    ],
+    "whyEs": [
+     "3 y 20 son los extremos de los bigotes. La caja va de Q1 a Q3.",
+     "",
+     "La mitad superior es 12, 14, 15, 18, 20. Su medio es 15.",
+     "",
+     ""
+    ],
+    "correct": [
+     1,
+     3,
+     4
+    ]
+   },
+   {
+    "id": "r3",
+    "kind": "tool",
+    "claim": "content",
+    "points": 1,
+    "prompt": "Seven students did push-ups. The numbers are in order.\n\n10, 16, 18, 24, 28, 34, 36\n\nPlace the five numbers that you need for a box plot.",
+    "promptEs": "Siete estudiantes hicieron flexiones. Los números están en orden.\n\n10, 16, 18, 24, 28, 34, 36\n\nColoca los cinco números que necesitas para un diagrama de caja.",
+    "explain": "The median is 24. The halves are 10, 16, 18 and 28, 34, 36, so Q1 = 16 and Q3 = 34.",
+    "explainEs": "La mediana es 24. Las mitades son 10, 16, 18 y 28, 34, 36, así que Q1 = 16 y Q3 = 34.",
+    "verify": [
+     "median(10,16,18,24,28,34,36) = 24",
+     "median(10,16,18) = 16",
+     "median(28,34,36) = 34"
+    ],
+    "tool": {
+     "kind": "line",
+     "ask": "Tap the line to place each number.",
+     "askEs": "Toca la recta para colocar cada número.",
+     "min": 8,
+     "max": 40,
+     "step": 2,
+     "labelEvery": 4,
+     "targets": [
+      {
+       "v": 10,
+       "name": "least",
+       "nameEs": "mínimo"
+      },
+      {
+       "v": 16,
+       "name": "Q1",
+       "nameEs": "Q1"
+      },
+      {
+       "v": 24,
+       "name": "median",
+       "nameEs": "mediana"
+      },
+      {
+       "v": 34,
+       "name": "Q3",
+       "nameEs": "Q3"
+      },
+      {
+       "v": 36,
+       "name": "greatest",
+       "nameEs": "máximo"
+      }
+     ],
+     "tip": "The lower half is the three values before the median.",
+     "tipEs": "La mitad inferior son los tres valores antes de la mediana."
+    }
+   },
+   {
+    "id": "r4",
+    "kind": "cr",
+    "claim": "reasoning",
+    "points": 3,
+    "prompt": "The box plot shows the points that a team scored in many games.\n\nOmar says, “The part from 25 to 40 is longer than the part from 20 to 25. So more games are in it.”",
+    "promptEs": "El diagrama de caja muestra los puntos de un equipo en muchos partidos.\n\nOmar dice: «La parte de 25 a 40 es más larga que la parte de 20 a 25. Entonces tiene más partidos».",
+    "figure": {
+     "kind": "boxPlot",
+     "min": 10,
+     "q1": 20,
+     "median": 25,
+     "q3": 40,
+     "max": 50,
+     "axisMin": 5,
+     "axisMax": 55,
+     "step": 5
+    },
+    "explain": "Each part holds about the same number of values. Length shows spread.",
+    "explainEs": "Cada parte tiene más o menos la misma cantidad de valores. El largo muestra la dispersión.",
+    "verify": [
+     "40 - 25 > 25 - 20",
+     "1/4 + 1/4 = 1/2"
+    ],
+    "parts": [
+     {
+      "en": "Is Omar correct? About what fraction of the games is in each part of the box?",
+      "es": "¿Tiene razón Omar? ¿Más o menos qué fracción de los partidos hay en cada parte de la caja?"
+     },
+     {
+      "en": "Explain what the longer part tells you.",
+      "es": "Explica qué te dice la parte más larga."
+     }
+    ],
+    "rubric": [
+     {
+      "pts": 1,
+      "en": "I said that Omar is not correct.",
+      "es": "Dije que Omar no tiene razón."
+     },
+     {
+      "pts": 1,
+      "en": "I said that each part has about 1/4 of the games.",
+      "es": "Dije que cada parte tiene más o menos 1/4 de los partidos."
+     },
+     {
+      "pts": 1,
+      "en": "I explained that the longer part has scores that are more spread out.",
+      "es": "Expliqué que la parte más larga tiene puntajes más separados."
+     }
+    ],
+    "sample": "Omar is not correct. The quartiles split the data into four equal groups. Each part of the box has about 1/4 of the games. The part from 25 to 40 is longer because those scores are more spread out.",
+    "sampleEs": "Omar no tiene razón. Los cuartiles dividen los datos en cuatro grupos iguales. Cada parte de la caja tiene más o menos 1/4 de los partidos. La parte de 25 a 40 es más larga porque esos puntajes están más separados."
+   }
+  ],
+  "advanced": [
+   {
+    "id": "a1",
+    "kind": "mc",
+    "claim": "content",
+    "points": 1,
+    "prompt": "Data: 14, 6, 9, 20, 11, 8, 17, 10\n\nWhich list shows the least value, Q1, the median, Q3 and the greatest value?",
+    "promptEs": "Datos: 14, 6, 9, 20, 11, 8, 17, 10\n\n¿Qué lista muestra el mínimo, Q1, la mediana, Q3 y el máximo?",
+    "explain": "In order: 6, 8, 9, 10, 11, 14, 17, 20. The median is 10.5, Q1 is 8.5 and Q3 is 15.5.",
+    "explainEs": "En orden: 6, 8, 9, 10, 11, 14, 17, 20. La mediana es 10.5, Q1 es 8.5 y Q3 es 15.5.",
+    "verify": [
+     "median(14,6,9,20,11,8,17,10) = 10.5",
+     "median(6,8,9,10) = 8.5",
+     "median(11,14,17,20) = 15.5"
+    ],
+    "choices": [
+     "6, 9, 10.5, 14, 20",
+     "6, 8.5, 11, 15.5, 20",
+     "6, 8.5, 10.5, 15.5, 20",
+     "6, 8, 10.5, 17, 20"
+    ],
+    "why": [
+     "Q1 is halfway between 8 and 9. Q3 is halfway between 14 and 17.",
+     "11 is the 5th value. The median is halfway between 10 and 11.",
+     "",
+     "8 and 17 are next to the ends. Find the middle of each half."
+    ],
+    "whyEs": [
+     "Q1 está a la mitad entre 8 y 9. Q3 está a la mitad entre 14 y 17.",
+     "11 es el 5.º valor. La mediana está a la mitad entre 10 y 11.",
+     "",
+     "8 y 17 están junto a los extremos. Halla el medio de cada mitad."
+    ],
+    "correct": 2
+   },
+   {
+    "id": "a2",
+    "kind": "ms",
+    "claim": "reasoning",
+    "points": 1,
+    "prompt": "These lists show the least value, Q1, the median, Q3 and the greatest value for bus trips in minutes.\n\nRoute A: 12, 18, 22, 26, 40\nRoute B: 16, 20, 22, 30, 34\n\nSelect the two true statements.",
+    "promptEs": "Estas listas muestran el mínimo, Q1, la mediana, Q3 y el máximo de viajes en autobús, en minutos.\n\nRuta A: 12, 18, 22, 26, 40\nRuta B: 16, 20, 22, 30, 34\n\nSelecciona las dos afirmaciones verdaderas.",
+    "explain": "The box for Route B goes from 20 to 30, and a box holds about half of the data. Both medians are 22.",
+    "explainEs": "La caja de la Ruta B va de 20 a 30, y una caja contiene más o menos la mitad de los datos. Las dos medianas son 22.",
+    "verify": [
+     "26 - 18 < 30 - 20",
+     "12 < 16"
+    ],
+    "choices": [
+     "About half of the Route B trips took 20 to 30 minutes.",
+     "Route A has the greater interquartile range.",
+     "The two routes have the same median time.",
+     "About 3/4 of the Route A trips took 26 minutes or more.",
+     "Route B had the shortest trip."
+    ],
+    "choicesEs": [
+     "Más o menos la mitad de los viajes de la Ruta B duró de 20 a 30 minutos.",
+     "La Ruta A tiene el mayor rango intercuartílico.",
+     "Las dos rutas tienen la misma mediana.",
+     "Más o menos 3/4 de los viajes de la Ruta A duró 26 minutos o más.",
+     "La Ruta B tuvo el viaje más corto."
+    ],
+    "why": [
+     "",
+     "The IQR of Route A is 26 − 18 = 8. The IQR of Route B is 30 − 20 = 10.",
+     "",
+     "26 is Q3. Only about 1/4 of the trips took 26 minutes or more.",
+     "The least value is 12 for Route A and 16 for Route B."
+    ],
+    "whyEs": [
+     "",
+     "El RIC de la Ruta A es 26 − 18 = 8. El RIC de la Ruta B es 30 − 20 = 10.",
+     "",
+     "26 es Q3. Solo más o menos 1/4 de los viajes duró 26 minutos o más.",
+     "El mínimo es 12 en la Ruta A y 16 en la Ruta B."
+    ],
+    "correct": [
+     0,
+     2
+    ]
+   },
+   {
+    "id": "a3",
+    "kind": "tool",
+    "claim": "content",
+    "points": 1,
+    "prompt": "Eight friends biked these distances in miles.\n\n5.5, 2, 9, 4, 6, 3, 8, 4.5\n\nPlace the five numbers that you need for a box plot.",
+    "promptEs": "Ocho amigos recorrieron en bicicleta estas distancias en millas.\n\n5.5, 2, 9, 4, 6, 3, 8, 4.5\n\nColoca los cinco números que necesitas para un diagrama de caja.",
+    "explain": "In order: 2, 3, 4, 4.5, 5.5, 6, 8, 9. The median is 5, Q1 is 3.5 and Q3 is 7.",
+    "explainEs": "En orden: 2, 3, 4, 4.5, 5.5, 6, 8, 9. La mediana es 5, Q1 es 3.5 y Q3 es 7.",
+    "verify": [
+     "median(5.5,2,9,4,6,3,8,4.5) = 5",
+     "median(2,3,4,4.5) = 3.5",
+     "median(5.5,6,8,9) = 7"
+    ],
+    "tool": {
+     "kind": "line",
+     "ask": "Tap the line to place each number.",
+     "askEs": "Toca la recta para colocar cada número.",
+     "min": 1,
+     "max": 10,
+     "step": 0.5,
+     "labelEvery": 1,
+     "targets": [
+      {
+       "v": 2,
+       "name": "least",
+       "nameEs": "mínimo"
+      },
+      {
+       "v": 3.5,
+       "name": "Q1",
+       "nameEs": "Q1"
+      },
+      {
+       "v": 5,
+       "name": "median",
+       "nameEs": "mediana"
+      },
+      {
+       "v": 7,
+       "name": "Q3",
+       "nameEs": "Q3"
+      },
+      {
+       "v": 9,
+       "name": "greatest",
+       "nameEs": "máximo"
+      }
+     ],
+     "tip": "Put the distances in order first. Each half has 4 values.",
+     "tipEs": "Primero pon las distancias en orden. Cada mitad tiene 4 valores."
+    }
+   },
+   {
+    "id": "a4",
+    "kind": "cr",
+    "claim": "modeling",
+    "points": 4,
+    "prompt": "A water park records wait times in minutes. Each list shows the least value, Q1, the median, Q3 and the greatest value.\n\nSlide X: 5, 10, 15, 25, 45\nSlide Y: 10, 15, 20, 25, 30",
+    "promptEs": "Un parque acuático anota los tiempos de espera en minutos. Cada lista muestra el mínimo, Q1, la mediana, Q3 y el máximo.\n\nTobogán X: 5, 10, 15, 25, 45\nTobogán Y: 10, 15, 20, 25, 30",
+    "explain": "The IQR is the length of the box. Q3 has about 3/4 of the data at or below it.",
+    "explainEs": "El RIC es el largo de la caja. Más o menos 3/4 de los datos están en Q3 o por debajo.",
+    "verify": [
+     "25 - 10 = 15",
+     "25 - 15 = 10",
+     "10 < 15"
+    ],
+    "parts": [
+     {
+      "en": "Find the interquartile range (IQR) for each slide.",
+      "es": "Halla el rango intercuartílico (RIC) de cada tobogán."
+     },
+     {
+      "en": "For which slide is the middle half of the wait times closer together? Explain.",
+      "es": "¿En qué tobogán está más junta la mitad central de los tiempos? Explica."
+     },
+     {
+      "en": "Tia says, “At both slides, about 3/4 of the waits are 25 minutes or less.” Is Tia correct?",
+      "es": "Tia dice: «En los dos toboganes, más o menos 3/4 de las esperas son de 25 minutos o menos». ¿Tiene razón Tia?"
+     }
+    ],
+    "rubric": [
+     {
+      "pts": 1,
+      "en": "I found that the IQR of Slide X is 15 minutes.",
+      "es": "Hallé que el RIC del Tobogán X es 15 minutos."
+     },
+     {
+      "pts": 1,
+      "en": "I found that the IQR of Slide Y is 10 minutes.",
+      "es": "Hallé que el RIC del Tobogán Y es 10 minutos."
+     },
+     {
+      "pts": 1,
+      "en": "I chose Slide Y because its IQR is smaller.",
+      "es": "Elegí el Tobogán Y porque su RIC es menor."
+     },
+     {
+      "pts": 1,
+      "en": "I said that Tia is correct because Q3 is 25 for both slides.",
+      "es": "Dije que Tia tiene razón porque Q3 es 25 en los dos toboganes."
+     }
+    ],
+    "sample": "Slide X: 25 − 10 = 15 minutes. Slide Y: 25 − 15 = 10 minutes. The middle half is closer together at Slide Y because its IQR is smaller. Tia is correct. Q3 is 25 for both slides, and about 3/4 of the data is at or below Q3.",
+    "sampleEs": "Tobogán X: 25 − 10 = 15 minutos. Tobogán Y: 25 − 15 = 10 minutos. La mitad central está más junta en el Tobogán Y porque su RIC es menor. Tia tiene razón. Q3 es 25 en los dos toboganes, y más o menos 3/4 de los datos están en Q3 o por debajo."
+   }
+  ]
+ },
+ "game": {
+  "regular": [
+   {
+    "id": "g1",
+    "q": "On a box plot, where does the box start?",
+    "qEs": "En un diagrama de caja, ¿dónde empieza la caja?",
+    "a": "at Q1",
+    "aEs": "en Q1",
+    "wrong": [
+     {
+      "t": "at Q3",
+      "tEs": "en Q3",
+      "why": "The box ends at Q3.",
+      "whyEs": "La caja termina en Q3."
+     },
+     {
+      "t": "at 0",
+      "tEs": "en 0",
+      "why": "The box starts at a value from the data, Q1.",
+      "whyEs": "La caja empieza en un valor de los datos, Q1."
+     },
+     {
+      "t": "at the least value",
+      "tEs": "en el mínimo",
+      "why": "The left whisker starts there.",
+      "whyEs": "Ahí empieza el bigote izquierdo."
+     }
+    ],
+    "why": "The box goes from Q1 to Q3.",
+    "whyEs": "La caja va de Q1 a Q3.",
+    "verify": [],
+    "verbal": true
+   },
+   {
+    "id": "g2",
+    "q": "What is the median in this box plot?",
+    "qEs": "¿Cuál es la mediana en este diagrama de caja?",
+    "a": "7",
+    "wrong": [
+     {
+      "t": "4",
+      "why": "4 is Q1, the left side of the box.",
+      "whyEs": "4 es Q1, el lado izquierdo de la caja."
+     },
+     {
+      "t": "9",
+      "why": "9 is Q3, the right side of the box.",
+      "whyEs": "9 es Q3, el lado derecho de la caja."
+     },
+     {
+      "t": "12",
+      "why": "12 is the end of the right whisker.",
+      "whyEs": "12 es el final del bigote derecho."
+     }
+    ],
+    "why": "The line inside the box is at 7.",
+    "whyEs": "La línea dentro de la caja está en 7.",
+    "verify": [
+     "4 < 7",
+     "7 < 9"
+    ],
+    "figure": {
+     "kind": "boxPlot",
+     "min": 2,
+     "q1": 4,
+     "median": 7,
+     "q3": 9,
+     "max": 12,
+     "axisMin": 1,
+     "axisMax": 13,
+     "step": 1
+    }
+   },
+   {
+    "id": "g3",
+    "q": "Where do the two whiskers end?",
+    "qEs": "¿Dónde terminan los dos bigotes?",
+    "a": "least and greatest",
+    "aEs": "mínimo y máximo",
+    "wrong": [
+     {
+      "t": "Q1 and Q3",
+      "tEs": "Q1 y Q3",
+      "why": "The whiskers start there, at the box.",
+      "whyEs": "Los bigotes empiezan ahí, en la caja."
+     },
+     {
+      "t": "0 and the median",
+      "tEs": "0 y la mediana",
+      "why": "The median is inside the box.",
+      "whyEs": "La mediana está dentro de la caja."
+     },
+     {
+      "t": "Q1 and the median",
+      "tEs": "Q1 y la mediana",
+      "why": "These are both part of the box.",
+      "whyEs": "Los dos son parte de la caja."
+     }
+    ],
+    "why": "The whiskers reach the ends of the data.",
+    "whyEs": "Los bigotes llegan a los extremos de los datos.",
+    "verify": [],
+    "verbal": true
+   },
+   {
+    "id": "g4",
+    "q": "About how much of the data is inside the box?",
+    "qEs": "¿Más o menos qué parte de los datos está dentro de la caja?",
+    "a": "1/2",
+    "wrong": [
+     {
+      "t": "1/4",
+      "why": "1/4 is only one part of the box.",
+      "whyEs": "1/4 es solo una parte de la caja."
+     },
+     {
+      "t": "1/3",
+      "why": "The data are in four parts, not three.",
+      "whyEs": "Los datos están en cuatro partes, no en tres."
+     },
+     {
+      "t": "3/4",
+      "why": "3/4 would include one whisker too.",
+      "whyEs": "3/4 incluiría también un bigote."
+     }
+    ],
+    "why": "The box holds two of the four parts.",
+    "whyEs": "La caja contiene dos de las cuatro partes.",
+    "verify": [
+     "2/4 = 1/2"
+    ]
+   },
+   {
+    "id": "g5",
+    "q": "Q1 is 6 and Q3 is 14. How long is the box?",
+    "qEs": "Q1 es 6 y Q3 es 14. ¿Qué largo tiene la caja?",
+    "a": "8",
+    "wrong": [
+     {
+      "t": "20",
+      "why": "20 is the sum. Subtract to find a length.",
+      "whyEs": "20 es la suma. Resta para hallar un largo."
+     },
+     {
+      "t": "10",
+      "why": "10 is halfway between 6 and 14.",
+      "whyEs": "10 está a la mitad entre 6 y 14."
+     },
+     {
+      "t": "14",
+      "why": "14 is where the box ends.",
+      "whyEs": "14 es donde termina la caja."
+     }
+    ],
+    "why": "14 − 6 = 8. This is the IQR.",
+    "whyEs": "14 − 6 = 8. Este es el RIC.",
+    "verify": [
+     "14 - 6 = 8"
+    ]
+   },
+   {
+    "id": "g6",
+    "q": "Data: 1, 4, 5, 8, 9. The median is 5. What is the lower half?",
+    "qEs": "Datos: 1, 4, 5, 8, 9. La mediana es 5. ¿Cuál es la mitad inferior?",
+    "a": "1, 4",
+    "wrong": [
+     {
+      "t": "4, 5",
+      "why": "5 is the median, and 1 is missing.",
+      "whyEs": "5 es la mediana, y falta el 1."
+     },
+     {
+      "t": "5, 8",
+      "why": "These are not before the median.",
+      "whyEs": "Estos no están antes de la mediana."
+     },
+     {
+      "t": "8, 9",
+      "why": "This is the upper half.",
+      "whyEs": "Esta es la mitad superior."
+     }
+    ],
+    "why": "The lower half has the values before the median.",
+    "whyEs": "La mitad inferior tiene los valores antes de la mediana.",
+    "verify": [
+     "4 < 5"
+    ]
+   },
+   {
+    "id": "g7",
+    "q": "The lower half is 2, 6, 7. What is Q1?",
+    "qEs": "La mitad inferior es 2, 6, 7. ¿Cuánto es Q1?",
+    "a": "6",
+    "wrong": [
+     {
+      "t": "2",
+      "why": "2 is the least value.",
+      "whyEs": "2 es el mínimo."
+     },
+     {
+      "t": "5",
+      "why": "5 is the mean of the lower half.",
+      "whyEs": "5 es la media de la mitad inferior."
+     },
+     {
+      "t": "7",
+      "why": "7 is the last value of the lower half.",
+      "whyEs": "7 es el último valor de la mitad inferior."
+     }
+    ],
+    "why": "Q1 is the middle of the lower half.",
+    "whyEs": "Q1 es el medio de la mitad inferior.",
+    "verify": [
+     "median(2,6,7) = 6"
+    ]
+   },
+   {
+    "id": "g8",
+    "q": "The upper half is 10, 14. What is Q3?",
+    "qEs": "La mitad superior es 10, 14. ¿Cuánto es Q3?",
+    "a": "12",
+    "wrong": [
+     {
+      "t": "10",
+      "why": "10 is only one of the two values.",
+      "whyEs": "10 es solo uno de los dos valores."
+     },
+     {
+      "t": "14",
+      "why": "14 is the greatest value.",
+      "whyEs": "14 es el máximo."
+     },
+     {
+      "t": "24",
+      "why": "24 is the sum. Divide it by 2.",
+      "whyEs": "24 es la suma. Divídela entre 2."
+     }
+    ],
+    "why": "12 is halfway between 10 and 14.",
+    "whyEs": "12 está a la mitad entre 10 y 14.",
+    "verify": [
+     "median(10,14) = 12"
+    ]
+   }
+  ],
+  "advanced": [
+   {
+    "id": "h1",
+    "q": "What is the interquartile range (IQR)?",
+    "qEs": "¿Cuál es el rango intercuartílico (RIC)?",
+    "a": "15",
+    "wrong": [
+     {
+      "t": "45",
+      "why": "45 is 50 − 5, the length of the whole plot.",
+      "whyEs": "45 es 50 − 5, el largo de todo el diagrama."
+     },
+     {
+      "t": "10",
+      "why": "10 goes only from the median to Q3.",
+      "whyEs": "10 va solo de la mediana a Q3."
+     },
+     {
+      "t": "30",
+      "why": "30 is Q3. Subtract Q1 from it.",
+      "whyEs": "30 es Q3. Réstale Q1."
+     }
+    ],
+    "why": "Q3 − Q1 = 30 − 15 = 15.",
+    "whyEs": "Q3 − Q1 = 30 − 15 = 15.",
+    "verify": [
+     "30 - 15 = 15"
+    ],
+    "figure": {
+     "kind": "boxPlot",
+     "min": 5,
+     "q1": 15,
+     "median": 20,
+     "q3": 30,
+     "max": 50,
+     "axisMin": 0,
+     "axisMax": 55,
+     "step": 5
+    }
+   },
+   {
+    "id": "h2",
+    "q": "In order: 2, 5, 6, 9, 11, 12. What is Q3?",
+    "qEs": "En orden: 2, 5, 6, 9, 11, 12. ¿Cuánto es Q3?",
+    "a": "11",
+    "wrong": [
+     {
+      "t": "9",
+      "why": "9 is the first value of the upper half.",
+      "whyEs": "9 es el primer valor de la mitad superior."
+     },
+     {
+      "t": "10",
+      "why": "With 3 values in the half, use the middle one.",
+      "whyEs": "Con 3 valores en la mitad, usa el del medio."
+     },
+     {
+      "t": "12",
+      "why": "12 is the greatest value.",
+      "whyEs": "12 es el máximo."
+     }
+    ],
+    "why": "The upper half is 9, 11, 12. Its middle is 11.",
+    "whyEs": "La mitad superior es 9, 11, 12. Su medio es 11.",
+    "verify": [
+     "median(9,11,12) = 11"
+    ]
+   },
+   {
+    "id": "h3",
+    "q": "About how much of the data is greater than Q1?",
+    "qEs": "¿Más o menos qué parte de los datos es mayor que Q1?",
+    "a": "3/4",
+    "wrong": [
+     {
+      "t": "1/4",
+      "why": "1/4 is the part below Q1.",
+      "whyEs": "1/4 es la parte por debajo de Q1."
+     },
+     {
+      "t": "1/2",
+      "why": "1/2 is the part above the median.",
+      "whyEs": "1/2 es la parte por encima de la mediana."
+     },
+     {
+      "t": "2/3",
+      "why": "The data are in four parts, not three.",
+      "whyEs": "Los datos están en cuatro partes, no en tres."
+     }
+    ],
+    "why": "Three of the four parts are above Q1.",
+    "whyEs": "Tres de las cuatro partes están por encima de Q1.",
+    "verify": [
+     "1 - 1/4 = 3/4"
+    ]
+   },
+   {
+    "id": "h4",
+    "q": "One part of a box is longer than the other. What does it mean?",
+    "qEs": "Una parte de la caja es más larga que la otra. ¿Qué significa?",
+    "a": "more spread there",
+    "aEs": "más dispersión ahí",
+    "wrong": [
+     {
+      "t": "more values there",
+      "tEs": "más valores ahí",
+      "why": "Each part has about 1/4 of the data.",
+      "whyEs": "Cada parte tiene más o menos 1/4 de los datos."
+     },
+     {
+      "t": "fewer values there",
+      "tEs": "menos valores ahí",
+      "why": "Each part has about 1/4 of the data.",
+      "whyEs": "Cada parte tiene más o menos 1/4 de los datos."
+     },
+     {
+      "t": "a wrong median",
+      "tEs": "una mediana incorrecta",
+      "why": "The median does not need to be in the center of the box.",
+      "whyEs": "La mediana no tiene que estar en el centro de la caja."
+     }
+    ],
+    "why": "Length shows spread. Each part has about the same count.",
+    "whyEs": "El largo muestra la dispersión. Cada parte tiene un conteo parecido.",
+    "verify": [],
+    "verbal": true
+   },
+   {
+    "id": "h5",
+    "q": "In order: 3, 5, 9, 10. What is Q1?",
+    "qEs": "En orden: 3, 5, 9, 10. ¿Cuánto es Q1?",
+    "a": "4",
+    "wrong": [
+     {
+      "t": "3",
+      "why": "3 is the least value.",
+      "whyEs": "3 es el mínimo."
+     },
+     {
+      "t": "5",
+      "why": "5 is only one value of the lower half.",
+      "whyEs": "5 es solo un valor de la mitad inferior."
+     },
+     {
+      "t": "7",
+      "why": "7 is the median of all four values.",
+      "whyEs": "7 es la mediana de los cuatro valores."
+     }
+    ],
+    "why": "The lower half is 3, 5. Its middle is 4.",
+    "whyEs": "La mitad inferior es 3, 5. Su medio es 4.",
+    "verify": [
+     "median(3,5) = 4"
+    ]
+   },
+   {
+    "id": "h6",
+    "q": "Q3 is 25 and the IQR is 9. What is Q1?",
+    "qEs": "Q3 es 25 y el RIC es 9. ¿Cuánto es Q1?",
+    "a": "16",
+    "wrong": [
+     {
+      "t": "34",
+      "why": "34 adds the IQR. Q1 is less than Q3.",
+      "whyEs": "34 suma el RIC. Q1 es menor que Q3."
+     },
+     {
+      "t": "17",
+      "why": "17 to 25 is only 8.",
+      "whyEs": "De 17 a 25 hay solo 8."
+     },
+     {
+      "t": "9",
+      "why": "9 is the length of the box, not its start.",
+      "whyEs": "9 es el largo de la caja, no su inicio."
+     }
+    ],
+    "why": "25 − 9 = 16.",
+    "whyEs": "25 − 9 = 16.",
+    "verify": [
+     "25 - 9 = 16"
+    ]
+   },
+   {
+    "id": "h7",
+    "q": "Which list can be least, Q1, median, Q3, greatest?",
+    "qEs": "¿Qué lista puede ser mínimo, Q1, mediana, Q3, máximo?",
+    "a": "2, 5, 5, 8, 9",
+    "wrong": [
+     {
+      "t": "2, 5, 4, 8, 9",
+      "why": "The median, 4, cannot be less than Q1.",
+      "whyEs": "La mediana, 4, no puede ser menor que Q1."
+     },
+     {
+      "t": "2, 5, 7, 6, 9",
+      "why": "Q3, 6, cannot be less than the median.",
+      "whyEs": "Q3, 6, no puede ser menor que la mediana."
+     },
+     {
+      "t": "6, 5, 7, 8, 9",
+      "why": "The least value, 6, cannot be greater than Q1.",
+      "whyEs": "El mínimo, 6, no puede ser mayor que Q1."
+     }
+    ],
+    "why": "The numbers never go down. Two of them can be equal.",
+    "whyEs": "Los números nunca bajan. Dos de ellos pueden ser iguales.",
+    "verify": [
+     "2 < 5",
+     "5 < 8",
+     "8 < 9"
+    ]
+   },
+   {
+    "id": "h8",
+    "q": "Box A goes from 4 to 10. Box B goes from 6 to 9. What is true?",
+    "qEs": "La caja A va de 4 a 10. La caja B va de 6 a 9. ¿Qué es verdadero?",
+    "a": "A has a greater IQR",
+    "aEs": "A tiene mayor RIC",
+    "wrong": [
+     {
+      "t": "B has a greater IQR",
+      "tEs": "B tiene mayor RIC",
+      "why": "B starts at a greater number, but its box is shorter.",
+      "whyEs": "B empieza en un número mayor, pero su caja es más corta."
+     },
+     {
+      "t": "The IQRs are equal",
+      "tEs": "Los RIC son iguales",
+      "why": "Subtract: 10 − 4 = 6 and 9 − 6 = 3.",
+      "whyEs": "Resta: 10 − 4 = 6 y 9 − 6 = 3."
+     },
+     {
+      "t": "B has more values",
+      "tEs": "B tiene más valores",
+      "why": "A box plot does not show how many values there are.",
+      "whyEs": "Un diagrama de caja no muestra cuántos valores hay."
+     }
+    ],
+    "why": "A is 6 long and B is 3 long.",
+    "whyEs": "A mide 6 de largo y B mide 3.",
+    "verify": [
+     "10 - 4 > 9 - 6"
+    ]
+   }
+  ]
+ },
+ "labelsEs": {
+  "IQR 7": "RIC 7"
+ }
+}

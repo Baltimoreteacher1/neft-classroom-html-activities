@@ -4,7 +4,7 @@ import { controls, evaluate, numericAnswer, puzzle } from '../../curriculum/lear
 
 export { verifyHandoff, verifySolve } from '../../curriculum/learning-labs/shared/practice-model.mjs';
 
-export const STAGES = ['properties', 'explore', 'understand', 'practice', 'apply', 'reflect'];
+export const STAGES = ['properties', 'explore', 'understand', 'practice', 'apply', 'reflect', 'mstar', 'games'];
 export const STAGE_NAMES = {
   properties: ['Properties', 'Propiedades'],
   explore: ['Explore', 'Explora'],
@@ -12,6 +12,8 @@ export const STAGE_NAMES = {
   practice: ['Practice', 'Practica'],
   apply: ['Apply', 'Aplica'],
   reflect: ['Reflect', 'Reflexiona'],
+  mstar: ['MSTAR Practice', 'Práctica MSTAR'],
+  games: ['Games', 'Juegos'],
 };
 export const STORE_PREFIX = 'ewl:math-studio:v1:';
 const LESSON_ID = /^\d+-\d+$/;
@@ -209,9 +211,23 @@ export function freshState(lessonId) {
     practice: { level: 'regular', current: { regular: null, challenge: null }, items: {} },
     apply: { responses: {}, compared: {}, checks: {}, hints: {}, blanks: [], rubric: [] },
     reflect: { items: {}, writing: '', revised: {} },
+    mstar: { at: {}, items: {} },
+    games: {},
     background: {},
     handoff: null,
   };
+}
+const isRecord = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+/** One stage's saved work over its fresh shape. A damaged field falls back to fresh; everything else is kept. */
+function mergeStage(fresh, saved) {
+  if (!isRecord(saved)) return fresh;
+  const out = { ...fresh, ...saved };
+  for (const [key, value] of Object.entries(fresh)) {
+    if (isRecord(value) && !isRecord(out[key])) out[key] = value;
+    if (Array.isArray(value) && !Array.isArray(out[key])) out[key] = value;
+  }
+  if (isRecord(out.items)) out.items = Object.fromEntries(Object.entries(out.items).filter(([, item]) => isRecord(item)));
+  return out;
 }
 /** Additive load: unknown or older fields never erase valid work, and a different version starts fresh. */
 export function loadState(storage, lessonId) {
@@ -220,7 +236,8 @@ export function loadState(storage, lessonId) {
   try { saved = JSON.parse(storage.getItem(STORE_PREFIX + lessonId) || 'null'); } catch { saved = null; }
   if (!saved || saved.version !== 1 || saved.lessonId !== lessonId) return base;
   const merged = { ...base, ...saved };
-  for (const key of ['explore', 'understand', 'practice', 'apply', 'reflect']) merged[key] = { ...base[key], ...(saved[key] || {}) };
+  for (const key of ['explore', 'understand', 'practice', 'apply', 'reflect', 'mstar', 'games']) merged[key] = mergeStage(base[key], saved[key]);
+  if (!Array.isArray(merged.visited)) merged.visited = [];
   merged.practice.current = { ...base.practice.current, ...(saved.practice?.current || {}) };
   if (!STAGES.includes(merged.stage)) merged.stage = 'explore';
   return merged;

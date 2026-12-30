@@ -1,0 +1,1283 @@
+{
+ "lesson": "2-2",
+ "idea": [
+  {
+   "en": "Start with number data. These are 9 students’ reading times in minutes.",
+   "es": "Empieza con datos numéricos. Estos son los minutos de lectura de 9 estudiantes.",
+   "figure": {
+    "kind": "dotPlot",
+    "values": [
+     5,
+     12,
+     14,
+     18,
+     21,
+     23,
+     26,
+     28,
+     35
+    ],
+    "min": 0,
+    "max": 40,
+    "label": "Minutes",
+    "step": 5
+   }
+  },
+  {
+   "en": "Make equal intervals. Count the values in each interval. That count is the frequency.",
+   "es": "Forma intervalos iguales. Cuenta los valores de cada intervalo. Ese conteo es la frecuencia.",
+   "figure": {
+    "kind": "table",
+    "headers": [
+     "Interval",
+     "Frequency"
+    ],
+    "rows": [
+     [
+      "0–9",
+      "1"
+     ],
+     [
+      "10–19",
+      "3"
+     ],
+     [
+      "20–29",
+      "4"
+     ],
+     [
+      "30–39",
+      "1"
+     ]
+    ],
+    "caption": "The frequencies add to 9 values.",
+    "captionEs": "Las frecuencias suman 9 valores."
+   }
+  },
+  {
+   "en": "Draw one bar for each interval. The height is the frequency, and the bars touch.",
+   "es": "Dibuja una barra por intervalo. La altura es la frecuencia, y las barras se tocan.",
+   "figure": {
+    "kind": "histogram",
+    "bins": [
+     {
+      "from": 0,
+      "to": 10,
+      "count": 1
+     },
+     {
+      "from": 10,
+      "to": 20,
+      "count": 3
+     },
+     {
+      "from": 20,
+      "to": 30,
+      "count": 4
+     },
+     {
+      "from": 30,
+      "to": 40,
+      "count": 1
+     }
+    ],
+    "xLabel": "Minutes",
+    "yLabel": "Frequency"
+   }
+  },
+  {
+   "en": "Read the shape. The tallest bar shows the interval with the most values: 20–29.",
+   "es": "Lee la forma. La barra más alta muestra el intervalo con más valores: 20–29."
+  }
+ ],
+ "advanced": {
+  "title": "Make a histogram with an empty interval",
+  "titleEs": "Haz un histograma con un intervalo vacío",
+  "ask": "Ten students read for 8, 10, 15, 19, 20, 20, 24, 29, 41 and 45 minutes. Make a histogram with intervals of 10. What does the shape show?",
+  "askEs": "Diez estudiantes leyeron 8, 10, 15, 19, 20, 20, 24, 29, 41 y 45 minutos. Haz un histograma con intervalos de 10. ¿Qué muestra la forma?",
+  "lines": [
+   {
+    "en": "Use equal intervals from the least value to the greatest: 0–9, 10–19, 20–29, 30–39, 40–49.",
+    "es": "Usa intervalos iguales del valor menor al mayor: 0–9, 10–19, 20–29, 30–39, 40–49."
+   },
+   {
+    "en": "Place the edge values with care. 10 goes in 10–19. Both 20s go in 20–29.",
+    "es": "Coloca con cuidado los valores del borde. El 10 va en 10–19. Los dos 20 van en 20–29."
+   },
+   {
+    "en": "Count each interval: 1, 3, 4, 0, 2. Check: 1 + 3 + 4 + 0 + 2 = 10 values.",
+    "es": "Cuenta cada intervalo: 1, 3, 4, 0, 2. Comprueba: 1 + 3 + 4 + 0 + 2 = 10 valores."
+   },
+   {
+    "en": "Keep the space for 30–39. It shows a gap between most of the data and the two longest times.",
+    "es": "Deja el espacio de 30–39. Muestra un hueco entre la mayoría de los datos y los dos tiempos más largos."
+   }
+  ],
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "table",
+     "headers": [
+      "Interval",
+      "Frequency"
+     ],
+     "rows": [
+      [
+       "0–9",
+       "?"
+      ],
+      [
+       "10–19",
+       "?"
+      ],
+      [
+       "20–29",
+       "?"
+      ],
+      [
+       "30–39",
+       "?"
+      ],
+      [
+       "40–49",
+       "?"
+      ]
+     ],
+     "caption": "Every interval has the same width.",
+     "captionEs": "Todos los intervalos tienen el mismo ancho."
+    }
+   },
+   {
+    "at": 3,
+    "figure": {
+     "kind": "table",
+     "headers": [
+      "Interval",
+      "Frequency"
+     ],
+     "rows": [
+      [
+       "0–9",
+       "1"
+      ],
+      [
+       "10–19",
+       "3"
+      ],
+      [
+       "20–29",
+       "4"
+      ],
+      [
+       "30–39",
+       "0"
+      ],
+      [
+       "40–49",
+       "2"
+      ]
+     ],
+     "caption": "10 values in all.",
+     "captionEs": "10 valores en total."
+    }
+   },
+   {
+    "at": 4,
+    "figure": {
+     "kind": "histogram",
+     "bins": [
+      {
+       "from": 0,
+       "to": 10,
+       "count": 1
+      },
+      {
+       "from": 10,
+       "to": 20,
+       "count": 3
+      },
+      {
+       "from": 20,
+       "to": 30,
+       "count": 4
+      },
+      {
+       "from": 30,
+       "to": 40,
+       "count": 0
+      },
+      {
+       "from": 40,
+       "to": 50,
+       "count": 2
+      }
+     ],
+     "xLabel": "Minutes",
+     "yLabel": "Frequency",
+     "caption": "The empty interval keeps its place.",
+     "captionEs": "El intervalo vacío conserva su lugar."
+    }
+   }
+  ]
+ },
+ "tips": {
+  "regular": [
+   {
+    "en": "Cross off each value as you count it.",
+    "es": "Tacha cada valor al contarlo."
+   },
+   {
+    "en": "Read the bottom for the interval. Read the side for the frequency.",
+    "es": "Lee abajo el intervalo. Lee al lado la frecuencia."
+   }
+  ],
+  "advanced": [
+   {
+    "en": "Add the frequencies. The sum must equal the number of values.",
+    "es": "Suma las frecuencias. La suma debe ser igual a la cantidad de valores."
+   },
+   {
+    "en": "Check the edge values. Each value goes in only one interval.",
+    "es": "Revisa los valores del borde. Cada valor va en un solo intervalo."
+   }
+  ]
+ },
+ "starters": [
+  {
+   "en": "The interval ___ has a frequency of ___.",
+   "es": "El intervalo ___ tiene una frecuencia de ___."
+  },
+  {
+   "en": "Most of the values are ___, so the shape is ___.",
+   "es": "La mayoría de los valores están ___, así que la forma es ___."
+  },
+  {
+   "en": "The histogram shows ___, but it does not show ___.",
+   "es": "El histograma muestra ___, pero no muestra ___."
+  }
+ ],
+ "mstar": {
+  "regular": [
+   {
+    "id": "r1",
+    "kind": "mc",
+    "claim": "content",
+    "points": 1,
+    "prompt": "The histogram shows the ages of people at a skating rink. The first bar is ages 0–9, the next is 10–19, and so on.\n\nHow many people are younger than 20?",
+    "promptEs": "El histograma muestra las edades de las personas en una pista de patinaje. La primera barra es de 0–9 años, la siguiente de 10–19, y así.\n\n¿Cuántas personas tienen menos de 20 años?",
+    "figure": {
+     "kind": "histogram",
+     "bins": [
+      {
+       "from": 0,
+       "to": 10,
+       "count": 6
+      },
+      {
+       "from": 10,
+       "to": 20,
+       "count": 9
+      },
+      {
+       "from": 20,
+       "to": 30,
+       "count": 4
+      },
+      {
+       "from": 30,
+       "to": 40,
+       "count": 3
+      }
+     ],
+     "xLabel": "Age (years)",
+     "yLabel": "Number of people"
+    },
+    "explain": "Add the first two bars: 6 + 9 = 15.",
+    "explainEs": "Suma las dos primeras barras: 6 + 9 = 15.",
+    "verify": [
+     "6 + 9 = 15",
+     "6 + 9 + 4 + 3 = 22"
+    ],
+    "choices": [
+     "6 people",
+     "9 people",
+     "15 people",
+     "22 people"
+    ],
+    "choicesEs": [
+     "6 personas",
+     "9 personas",
+     "15 personas",
+     "22 personas"
+    ],
+    "why": [
+     "6 is only the 0–9 bar. People aged 10–19 are younger than 20 too.",
+     "9 is only the 10–19 bar. Add the 0–9 bar too.",
+     "",
+     "22 is everyone at the rink. Use only the bars before 20."
+    ],
+    "whyEs": [
+     "6 es solo la barra de 0–9. Las personas de 10–19 también tienen menos de 20.",
+     "9 es solo la barra de 10–19. Suma también la barra de 0–9.",
+     "",
+     "22 son todas las personas de la pista. Usa solo las barras antes de 20."
+    ],
+    "correct": 2
+   },
+   {
+    "id": "r2",
+    "kind": "ms",
+    "claim": "content",
+    "points": 1,
+    "prompt": "Data: 4, 9, 10, 13, 16, 19, 20, 27\n\nA student makes a histogram with the intervals 0–9, 10–19 and 20–29.\n\nSelect the two true statements.",
+    "promptEs": "Datos: 4, 9, 10, 13, 16, 19, 20, 27\n\nUn estudiante hace un histograma con los intervalos 0–9, 10–19 y 20–29.\n\nSelecciona las dos afirmaciones verdaderas.",
+    "explain": "The frequencies are 2, 4 and 2. The first and last bars match.",
+    "explainEs": "Las frecuencias son 2, 4 y 2. La primera barra y la última son iguales.",
+    "verify": [
+     "2 + 4 + 2 = 8",
+     "9 < 10",
+     "19 < 20"
+    ],
+    "choices": [
+     "The bar for 0–9 has a height of 9.",
+     "The bar for 10–19 has a height of 4.",
+     "The bar for 20–29 has a height of 3.",
+     "The bars for 0–9 and 20–29 have the same height.",
+     "There are spaces between the three bars."
+    ],
+    "choicesEs": [
+     "La barra de 0–9 tiene una altura de 9.",
+     "La barra de 10–19 tiene una altura de 4.",
+     "La barra de 20–29 tiene una altura de 3.",
+     "Las barras de 0–9 y 20–29 tienen la misma altura.",
+     "Hay espacios entre las tres barras."
+    ],
+    "why": [
+     "9 is a value, not the count. Only 4 and 9 are in 0–9, so the height is 2.",
+     "",
+     "19 goes in 10–19. Only 20 and 27 are in 20–29.",
+     "",
+     "The intervals are next to each other, so the bars touch."
+    ],
+    "whyEs": [
+     "9 es un valor, no el conteo. Solo 4 y 9 están en 0–9, así que la altura es 2.",
+     "",
+     "19 va en 10–19. Solo 20 y 27 están en 20–29.",
+     "",
+     "Los intervalos están uno junto al otro, así que las barras se tocan."
+    ],
+    "correct": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "r3",
+    "kind": "tool",
+    "claim": "modeling",
+    "points": 1,
+    "prompt": "Thirteen students counted the books they read last summer.\n\n1, 3, 4, 5, 6, 8, 8, 9, 10, 12, 13, 14, 17\n\nBuild the histogram.",
+    "promptEs": "Trece estudiantes contaron los libros que leyeron el verano pasado.\n\n1, 3, 4, 5, 6, 8, 8, 9, 10, 12, 13, 14, 17\n\nConstruye el histograma.",
+    "explain": "The frequencies are 3, 5, 4 and 1. They add to 13 students.",
+    "explainEs": "Las frecuencias son 3, 5, 4 y 1. Suman 13 estudiantes.",
+    "verify": [
+     "3 + 5 + 4 + 1 = 13"
+    ],
+    "tool": {
+     "kind": "bars",
+     "ask": "Set each bar to its frequency.",
+     "askEs": "Pon cada barra en su frecuencia.",
+     "labels": [
+      "0–4",
+      "5–9",
+      "10–14",
+      "15–19"
+     ],
+     "answer": [
+      3,
+      5,
+      4,
+      1
+     ],
+     "max": 8,
+     "xLabel": "Books read",
+     "yLabel": "Students",
+     "tip": "The two 8s are two students. Count both.",
+     "tipEs": "Los dos 8 son dos estudiantes. Cuenta los dos."
+    }
+   },
+   {
+    "id": "r4",
+    "kind": "cr",
+    "claim": "reasoning",
+    "points": 3,
+    "prompt": "The histogram shows how long students take to get to school.\n\nJaylen says, “The tallest bar is at 8, so the longest trip is 8 minutes.”",
+    "promptEs": "El histograma muestra cuánto tardan los estudiantes en llegar a la escuela.\n\nJaylen dice: «La barra más alta llega a 8, así que el viaje más largo es de 8 minutos».",
+    "figure": {
+     "kind": "histogram",
+     "bins": [
+      {
+       "from": 0,
+       "to": 10,
+       "count": 4
+      },
+      {
+       "from": 10,
+       "to": 20,
+       "count": 8
+      },
+      {
+       "from": 20,
+       "to": 30,
+       "count": 5
+      },
+      {
+       "from": 30,
+       "to": 40,
+       "count": 1
+      }
+     ],
+     "xLabel": "Minutes to school",
+     "yLabel": "Students"
+    },
+    "explain": "The height tells how many students, not how many minutes.",
+    "explainEs": "La altura dice cuántos estudiantes, no cuántos minutos.",
+    "verify": [
+     "4 + 8 + 5 + 1 = 18"
+    ],
+    "parts": [
+     {
+      "en": "How many students are in this data set? Show your work.",
+      "es": "¿Cuántos estudiantes hay en este conjunto de datos? Muestra tu trabajo."
+     },
+     {
+      "en": "Is Jaylen correct? Explain what the 8 means.",
+      "es": "¿Tiene razón Jaylen? Explica qué significa el 8."
+     }
+    ],
+    "rubric": [
+     {
+      "pts": 1,
+      "en": "I added 4 + 8 + 5 + 1 and got 18 students.",
+      "es": "Sumé 4 + 8 + 5 + 1 y obtuve 18 estudiantes."
+     },
+     {
+      "pts": 1,
+      "en": "I said that Jaylen is not correct.",
+      "es": "Dije que Jaylen no tiene razón."
+     },
+     {
+      "pts": 1,
+      "en": "I explained that 8 students are in the interval 10–19 minutes.",
+      "es": "Expliqué que 8 estudiantes están en el intervalo de 10–19 minutos."
+     }
+    ],
+    "sample": "4 + 8 + 5 + 1 = 18, so there are 18 students. Jaylen is not correct. The height of a bar is a frequency. The 8 means that 8 students take 10–19 minutes. The longest trip is in the last interval, 30–39 minutes.",
+    "sampleEs": "4 + 8 + 5 + 1 = 18, así que hay 18 estudiantes. Jaylen no tiene razón. La altura de una barra es una frecuencia. El 8 significa que 8 estudiantes tardan 10–19 minutos. El viaje más largo está en el último intervalo, 30–39 minutos."
+   }
+  ],
+  "advanced": [
+   {
+    "id": "a1",
+    "kind": "mc",
+    "claim": "content",
+    "points": 1,
+    "prompt": "The histogram shows the heights of the plants in a class garden. A plant that is exactly 10 cm tall is in the bar that starts at 10.\n\nWhat fraction of the plants are 10 centimeters or taller?",
+    "promptEs": "El histograma muestra las alturas de las plantas del jardín de una clase. Una planta que mide exactamente 10 cm está en la barra que empieza en 10.\n\n¿Qué fracción de las plantas mide 10 centímetros o más?",
+    "figure": {
+     "kind": "histogram",
+     "bins": [
+      {
+       "from": 0,
+       "to": 5,
+       "count": 2
+      },
+      {
+       "from": 5,
+       "to": 10,
+       "count": 6
+      },
+      {
+       "from": 10,
+       "to": 15,
+       "count": 9
+      },
+      {
+       "from": 15,
+       "to": 20,
+       "count": 4
+      },
+      {
+       "from": 20,
+       "to": 25,
+       "count": 3
+      }
+     ],
+     "xLabel": "Height (cm)",
+     "yLabel": "Plants"
+    },
+    "explain": "There are 2 + 6 + 9 + 4 + 3 = 24 plants. 9 + 4 + 3 = 16 are 10 centimeters or taller. 16/24 = 2/3.",
+    "explainEs": "Hay 2 + 6 + 9 + 4 + 3 = 24 plantas. 9 + 4 + 3 = 16 miden 10 centímetros o más. 16/24 = 2/3.",
+    "verify": [
+     "2 + 6 + 9 + 4 + 3 = 24",
+     "(9 + 4 + 3)/24 = 2/3",
+     "8/24 = 1/3"
+    ],
+    "choices": [
+     "1/3",
+     "7/24",
+     "9/24",
+     "2/3"
+    ],
+    "why": [
+     "8 of 24 plants are shorter than 10 centimeters. The question asks for the others.",
+     "This leaves out the bar that starts at 10.",
+     "This uses only the tallest bar. Add the bars after it too.",
+     ""
+    ],
+    "whyEs": [
+     "8 de 24 plantas miden menos de 10 centímetros. La pregunta pide las otras.",
+     "Esto deja fuera la barra que empieza en 10.",
+     "Esto usa solo la barra más alta. Suma también las barras que siguen.",
+     ""
+    ],
+    "correct": 3
+   },
+   {
+    "id": "a2",
+    "kind": "ms",
+    "claim": "reasoning",
+    "points": 1,
+    "prompt": "The histogram shows quiz scores. All scores are whole numbers.\n\nSelect the two statements that the histogram proves.",
+    "promptEs": "El histograma muestra puntajes de una prueba. Todos los puntajes son números enteros.\n\nSelecciona las dos afirmaciones que el histograma demuestra.",
+    "figure": {
+     "kind": "histogram",
+     "bins": [
+      {
+       "from": 50,
+       "to": 60,
+       "count": 1
+      },
+      {
+       "from": 60,
+       "to": 70,
+       "count": 3
+      },
+      {
+       "from": 70,
+       "to": 80,
+       "count": 6
+      },
+      {
+       "from": 80,
+       "to": 90,
+       "count": 10
+      },
+      {
+       "from": 90,
+       "to": 100,
+       "count": 5
+      }
+     ],
+     "xLabel": "Quiz score",
+     "yLabel": "Students"
+    },
+    "explain": "The bars add to 25 students. 10 + 5 = 15 scored 80 or higher, and 1 + 3 + 6 = 10 scored below 80.",
+    "explainEs": "Las barras suman 25 estudiantes. 10 + 5 = 15 sacaron 80 o más, y 1 + 3 + 6 = 10 sacaron menos de 80.",
+    "verify": [
+     "1 + 3 + 6 + 10 + 5 = 25",
+     "10 + 5 > 1 + 3 + 6",
+     "10 < 25/2"
+    ],
+    "choices": [
+     "The highest score was 99.",
+     "Half of the students scored 80–89.",
+     "In all, 25 students took the quiz.",
+     "Ten students scored exactly 85.",
+     "More students scored 80 or higher than below 80."
+    ],
+    "choicesEs": [
+     "El puntaje más alto fue 99.",
+     "La mitad de los estudiantes sacó 80–89.",
+     "En total, 25 estudiantes hicieron la prueba.",
+     "Diez estudiantes sacaron exactamente 85.",
+     "Más estudiantes sacaron 80 o más que menos de 80."
+    ],
+    "why": [
+     "The highest score is in 90–99, but the histogram does not show the exact value.",
+     "10 of the 25 students is less than half.",
+     "",
+     "Ten students are somewhere in 80–89. Their exact scores are hidden.",
+     ""
+    ],
+    "whyEs": [
+     "El puntaje más alto está en 90–99, pero el histograma no muestra el valor exacto.",
+     "10 de los 25 estudiantes es menos de la mitad.",
+     "",
+     "Diez estudiantes están en algún lugar de 80–89. Sus puntajes exactos no se ven.",
+     ""
+    ],
+    "correct": [
+     2,
+     4
+    ]
+   },
+   {
+    "id": "a3",
+    "kind": "tool",
+    "claim": "modeling",
+    "points": 1,
+    "prompt": "Twelve students weighed their backpacks in pounds.\n\n14.5, 6, 10, 22, 9.9, 15, 5, 12.5, 19, 10, 8.5, 14\n\nBuild the histogram.",
+    "promptEs": "Doce estudiantes pesaron sus mochilas en libras.\n\n14.5, 6, 10, 22, 9.9, 15, 5, 12.5, 19, 10, 8.5, 14\n\nConstruye el histograma.",
+    "explain": "5, 6, 8.5 and 9.9 are in the first interval. The frequencies are 4, 5, 2 and 1, and they add to 12.",
+    "explainEs": "5, 6, 8.5 y 9.9 están en el primer intervalo. Las frecuencias son 4, 5, 2 y 1, y suman 12.",
+    "verify": [
+     "4 + 5 + 2 + 1 = 12",
+     "9.9 < 10",
+     "14.5 < 15"
+    ],
+    "tool": {
+     "kind": "bars",
+     "ask": "Set each bar to its frequency.",
+     "askEs": "Pon cada barra en su frecuencia.",
+     "labels": [
+      "5–9.9",
+      "10–14.9",
+      "15–19.9",
+      "20–24.9"
+     ],
+     "answer": [
+      4,
+      5,
+      2,
+      1
+     ],
+     "max": 8,
+     "xLabel": "Pounds",
+     "yLabel": "Backpacks",
+     "tip": "Compare 9.9 and 10 with the edges of the intervals.",
+     "tipEs": "Compara 9.9 y 10 con los bordes de los intervalos."
+    }
+   },
+   {
+    "id": "a4",
+    "kind": "cr",
+    "claim": "modeling",
+    "points": 4,
+    "prompt": "Twelve students counted their sit-ups in one minute.\n\n21, 24, 28, 30, 31, 33, 35, 36, 38, 44, 47, 52",
+    "promptEs": "Doce estudiantes contaron sus abdominales en un minuto.\n\n21, 24, 28, 30, 31, 33, 35, 36, 38, 44, 47, 52",
+    "explain": "Smaller intervals show the shape. One wide interval shows only the total.",
+    "explainEs": "Los intervalos más pequeños muestran la forma. Un solo intervalo ancho muestra solo el total.",
+    "verify": [
+     "3 + 6 + 2 + 1 = 12"
+    ],
+    "parts": [
+     {
+      "en": "Use the intervals 20–29, 30–39, 40–49 and 50–59. Find each frequency.",
+      "es": "Usa los intervalos 20–29, 30–39, 40–49 y 50–59. Halla cada frecuencia."
+     },
+     {
+      "en": "Describe the shape. Where is the tallest bar? What happens after it?",
+      "es": "Describe la forma. ¿Dónde está la barra más alta? ¿Qué pasa después?"
+     },
+     {
+      "en": "Kofi uses only one interval, 20–59. What does his histogram hide?",
+      "es": "Kofi usa un solo intervalo, 20–59. ¿Qué oculta su histograma?"
+     }
+    ],
+    "rubric": [
+     {
+      "pts": 1,
+      "en": "I found the frequencies 3, 6, 2 and 1.",
+      "es": "Hallé las frecuencias 3, 6, 2 y 1."
+     },
+     {
+      "pts": 1,
+      "en": "I said that the tallest bar is 30–39.",
+      "es": "Dije que la barra más alta es la de 30–39."
+     },
+     {
+      "pts": 1,
+      "en": "I said that the bars get shorter after 30–39.",
+      "es": "Dije que las barras bajan después de 30–39."
+     },
+     {
+      "pts": 1,
+      "en": "I explained that one bar of 12 hides the shape of the data.",
+      "es": "Expliqué que una sola barra de 12 oculta la forma de los datos."
+     }
+    ],
+    "sample": "The frequencies are 3, 6, 2 and 1. The tallest bar is 30–39 with 6 students. After it, the bars get shorter: 2, then 1. Kofi’s histogram has one bar with a height of 12. It hides where most students are and how the data spread out.",
+    "sampleEs": "Las frecuencias son 3, 6, 2 y 1. La barra más alta es la de 30–39 con 6 estudiantes. Después, las barras bajan: 2 y luego 1. El histograma de Kofi tiene una sola barra de altura 12. Oculta dónde está la mayoría de los estudiantes y cómo se reparten los datos."
+   }
+  ]
+ },
+ "game": {
+  "regular": [
+   {
+    "id": "g1",
+    "q": "What does the height of a bar show in a histogram?",
+    "qEs": "¿Qué muestra la altura de una barra en un histograma?",
+    "a": "the frequency",
+    "aEs": "la frecuencia",
+    "wrong": [
+     {
+      "t": "the average value",
+      "tEs": "el valor promedio",
+      "why": "The bar counts values. It does not average them.",
+      "whyEs": "La barra cuenta valores. No los promedia."
+     },
+     {
+      "t": "the interval width",
+      "tEs": "el ancho del intervalo",
+      "why": "The width is along the bottom.",
+      "whyEs": "El ancho se ve abajo."
+     },
+     {
+      "t": "the greatest value",
+      "tEs": "el valor mayor",
+      "why": "The height is a count, not a data value.",
+      "whyEs": "La altura es un conteo, no un dato."
+     }
+    ],
+    "why": "The height counts the values in that interval.",
+    "whyEs": "La altura cuenta los valores de ese intervalo.",
+    "verify": [],
+    "verbal": true
+   },
+   {
+    "id": "g2",
+    "q": "Which interval holds the value 14?",
+    "qEs": "¿Qué intervalo contiene el valor 14?",
+    "a": "10–19",
+    "wrong": [
+     {
+      "t": "0–9",
+      "why": "14 is greater than 9.",
+      "whyEs": "14 es mayor que 9."
+     },
+     {
+      "t": "15–24",
+      "why": "14 is less than 15.",
+      "whyEs": "14 es menor que 15."
+     },
+     {
+      "t": "20–29",
+      "why": "14 is less than 20.",
+      "whyEs": "14 es menor que 20."
+     }
+    ],
+    "why": "14 is between 10 and 19.",
+    "whyEs": "14 está entre 10 y 19.",
+    "verify": [
+     "14 > 10",
+     "14 < 19"
+    ]
+   },
+   {
+    "id": "g3",
+    "q": "How do the bars of a histogram look?",
+    "qEs": "¿Cómo se ven las barras de un histograma?",
+    "a": "They touch.",
+    "aEs": "Se tocan.",
+    "wrong": [
+     {
+      "t": "They overlap.",
+      "tEs": "Se enciman.",
+      "why": "Each value belongs to one interval, so bars never overlap.",
+      "whyEs": "Cada valor va en un solo intervalo, así que las barras no se enciman."
+     },
+     {
+      "t": "They are apart.",
+      "tEs": "Están separadas.",
+      "why": "Bars with spaces belong to a bar graph.",
+      "whyEs": "Las barras con espacios son de una gráfica de barras."
+     },
+     {
+      "t": "They are round.",
+      "tEs": "Son redondas.",
+      "why": "Histogram bars are rectangles.",
+      "whyEs": "Las barras de un histograma son rectángulos."
+     }
+    ],
+    "why": "The intervals have no gaps, so the bars touch.",
+    "whyEs": "Los intervalos no dejan huecos, así que las barras se tocan.",
+    "verify": [],
+    "verbal": true
+   },
+   {
+    "id": "g4",
+    "q": "Data: 2, 5, 7, 11, 13. What is the frequency of 0–9?",
+    "qEs": "Datos: 2, 5, 7, 11, 13. ¿Cuál es la frecuencia de 0–9?",
+    "a": "3",
+    "wrong": [
+     {
+      "t": "2",
+      "why": "2 is the frequency of 10–19.",
+      "whyEs": "2 es la frecuencia de 10–19."
+     },
+     {
+      "t": "5",
+      "why": "5 counts all of the values.",
+      "whyEs": "5 cuenta todos los valores."
+     },
+     {
+      "t": "7",
+      "why": "7 is a value, not a count.",
+      "whyEs": "7 es un valor, no un conteo."
+     }
+    ],
+    "why": "2, 5 and 7 are in 0–9.",
+    "whyEs": "2, 5 y 7 están en 0–9.",
+    "verify": [
+     "7 < 9",
+     "11 > 9"
+    ]
+   },
+   {
+    "id": "g5",
+    "q": "Which interval has the most values?",
+    "qEs": "¿Qué intervalo tiene más valores?",
+    "a": "10–19",
+    "wrong": [
+     {
+      "t": "0–9",
+      "why": "This bar is only 2 high.",
+      "whyEs": "Esta barra solo llega a 2."
+     },
+     {
+      "t": "20–29",
+      "why": "This bar is 5 high. One bar is taller.",
+      "whyEs": "Esta barra llega a 5. Hay una más alta."
+     },
+     {
+      "t": "30–39",
+      "why": "This is the shortest bar.",
+      "whyEs": "Esta es la barra más baja."
+     }
+    ],
+    "why": "The bar from 10 to 20 is the tallest.",
+    "whyEs": "La barra de 10 a 20 es la más alta.",
+    "verify": [
+     "max(2, 7, 5, 1) = 7"
+    ],
+    "figure": {
+     "kind": "histogram",
+     "bins": [
+      {
+       "from": 0,
+       "to": 10,
+       "count": 2
+      },
+      {
+       "from": 10,
+       "to": 20,
+       "count": 7
+      },
+      {
+       "from": 20,
+       "to": 30,
+       "count": 5
+      },
+      {
+       "from": 30,
+       "to": 40,
+       "count": 1
+      }
+     ],
+     "xLabel": "Points",
+     "yLabel": "Frequency"
+    }
+   },
+   {
+    "id": "g6",
+    "q": "The intervals are 0–4, 5–9 and 10–14. What comes next?",
+    "qEs": "Los intervalos son 0–4, 5–9 y 10–14. ¿Cuál sigue?",
+    "a": "15–19",
+    "wrong": [
+     {
+      "t": "14–18",
+      "why": "14 is already in 10–14.",
+      "whyEs": "14 ya está en 10–14."
+     },
+     {
+      "t": "15–20",
+      "why": "This holds 6 whole numbers, not 5.",
+      "whyEs": "Este tiene 6 números enteros, no 5."
+     },
+     {
+      "t": "15–24",
+      "why": "This interval is twice as wide.",
+      "whyEs": "Este intervalo es el doble de ancho."
+     }
+    ],
+    "why": "Each interval holds 5 whole numbers.",
+    "whyEs": "Cada intervalo tiene 5 números enteros.",
+    "verify": [
+     "14 + 1 = 15",
+     "14 + 5 = 19"
+    ]
+   },
+   {
+    "id": "g7",
+    "q": "Which interval holds the value 20?",
+    "qEs": "¿Qué intervalo contiene el valor 20?",
+    "a": "20–29",
+    "wrong": [
+     {
+      "t": "10–19",
+      "why": "This interval stops at 19.",
+      "whyEs": "Este intervalo termina en 19."
+     },
+     {
+      "t": "21–30",
+      "why": "This interval starts after 20.",
+      "whyEs": "Este intervalo empieza después de 20."
+     },
+     {
+      "t": "15–19",
+      "why": "This interval stops at 19.",
+      "whyEs": "Este intervalo termina en 19."
+     }
+    ],
+    "why": "20 is the first value in 20–29.",
+    "whyEs": "20 es el primer valor de 20–29.",
+    "verify": [
+     "20 > 19",
+     "20 < 21"
+    ]
+   },
+   {
+    "id": "g8",
+    "q": "The bar heights are 4, 6 and 3. How many values are in the data set?",
+    "qEs": "Las alturas de las barras son 4, 6 y 3. ¿Cuántos valores hay en los datos?",
+    "a": "13",
+    "wrong": [
+     {
+      "t": "3",
+      "why": "3 is the number of bars.",
+      "whyEs": "3 es el número de barras."
+     },
+     {
+      "t": "6",
+      "why": "6 is only the tallest bar.",
+      "whyEs": "6 es solo la barra más alta."
+     },
+     {
+      "t": "10",
+      "why": "10 adds only the first two bars.",
+      "whyEs": "10 suma solo las dos primeras barras."
+     }
+    ],
+    "why": "4 + 6 + 3 = 13.",
+    "whyEs": "4 + 6 + 3 = 13.",
+    "verify": [
+     "4 + 6 + 3 = 13"
+    ]
+   }
+  ],
+  "advanced": [
+   {
+    "id": "h1",
+    "q": "Data: 8, 10, 10, 15, 19, 20. What is the frequency of 10–19?",
+    "qEs": "Datos: 8, 10, 10, 15, 19, 20. ¿Cuál es la frecuencia de 10–19?",
+    "a": "4",
+    "wrong": [
+     {
+      "t": "3",
+      "why": "Count both 10s.",
+      "whyEs": "Cuenta los dos 10."
+     },
+     {
+      "t": "5",
+      "why": "20 belongs in 20–29.",
+      "whyEs": "El 20 va en 20–29."
+     },
+     {
+      "t": "2",
+      "why": "2 counts only the two 10s.",
+      "whyEs": "2 cuenta solo los dos 10."
+     }
+    ],
+    "why": "10, 10, 15 and 19 are in 10–19.",
+    "whyEs": "10, 10, 15 y 19 están en 10–19.",
+    "verify": [
+     "19 < 20",
+     "8 < 10"
+    ]
+   },
+   {
+    "id": "h2",
+    "q": "There are 20 values. The frequencies are 3, 8, ? and 4. What is the missing one?",
+    "qEs": "Hay 20 valores. Las frecuencias son 3, 8, ? y 4. ¿Cuál falta?",
+    "a": "5",
+    "wrong": [
+     {
+      "t": "15",
+      "why": "15 is the sum of the known bars.",
+      "whyEs": "15 es la suma de las barras conocidas."
+     },
+     {
+      "t": "9",
+      "why": "This leaves out the last bar, 4.",
+      "whyEs": "Esto deja fuera la última barra, 4."
+     },
+     {
+      "t": "13",
+      "why": "This leaves out the bar with 8. Subtract it too.",
+      "whyEs": "Esto deja fuera la barra de 8. Réstala también."
+     }
+    ],
+    "why": "3 + 8 + 4 = 15, and 20 − 15 = 5.",
+    "whyEs": "3 + 8 + 4 = 15, y 20 − 15 = 5.",
+    "verify": [
+     "20 - (3 + 8 + 4) = 5"
+    ]
+   },
+   {
+    "id": "h3",
+    "q": "The bars show 0–9, 10–19, 20–29 and 30–39. How many values are 20 or greater?",
+    "qEs": "Las barras son 0–9, 10–19, 20–29 y 30–39. ¿Cuántos valores son 20 o más?",
+    "a": "7",
+    "wrong": [
+     {
+      "t": "5",
+      "why": "5 is only the bar for 20–29.",
+      "whyEs": "5 es solo la barra de 20–29."
+     },
+     {
+      "t": "11",
+      "why": "11 adds the bars for 10–19 and 20–29.",
+      "whyEs": "11 suma las barras de 10–19 y 20–29."
+     },
+     {
+      "t": "2",
+      "why": "2 is only the last bar.",
+      "whyEs": "2 es solo la última barra."
+     }
+    ],
+    "why": "The last two bars add to 5 + 2 = 7.",
+    "whyEs": "Las dos últimas barras suman 5 + 2 = 7.",
+    "verify": [
+     "5 + 2 = 7"
+    ],
+    "figure": {
+     "kind": "histogram",
+     "bins": [
+      {
+       "from": 0,
+       "to": 10,
+       "count": 4
+      },
+      {
+       "from": 10,
+       "to": 20,
+       "count": 6
+      },
+      {
+       "from": 20,
+       "to": 30,
+       "count": 5
+      },
+      {
+       "from": 30,
+       "to": 40,
+       "count": 2
+      }
+     ],
+     "xLabel": "Points",
+     "yLabel": "Frequency"
+    }
+   },
+   {
+    "id": "h4",
+    "q": "What does the shape of this histogram show?",
+    "qEs": "¿Qué muestra la forma de este histograma?",
+    "a": "Most values are low.",
+    "aEs": "La mayoría son bajos.",
+    "wrong": [
+     {
+      "t": "Most values are high.",
+      "tEs": "La mayoría son altos.",
+      "why": "The bars on the right are short.",
+      "whyEs": "Las barras de la derecha son bajas."
+     },
+     {
+      "t": "All values are equal.",
+      "tEs": "Todos son iguales.",
+      "why": "The values are in four intervals.",
+      "whyEs": "Los valores están en cuatro intervalos."
+     },
+     {
+      "t": "No values are high.",
+      "tEs": "Ninguno es alto.",
+      "why": "The last interval still has 1 value.",
+      "whyEs": "El último intervalo todavía tiene 1 valor."
+     }
+    ],
+    "why": "The tall bars are on the left, near 0.",
+    "whyEs": "Las barras altas están a la izquierda, cerca de 0.",
+    "verify": [
+     "9 + 6 > 3 + 1"
+    ],
+    "figure": {
+     "kind": "histogram",
+     "bins": [
+      {
+       "from": 0,
+       "to": 10,
+       "count": 9
+      },
+      {
+       "from": 10,
+       "to": 20,
+       "count": 6
+      },
+      {
+       "from": 20,
+       "to": 30,
+       "count": 3
+      },
+      {
+       "from": 30,
+       "to": 40,
+       "count": 1
+      }
+     ],
+     "xLabel": "Points",
+     "yLabel": "Frequency"
+    }
+   },
+   {
+    "id": "h5",
+    "q": "No values fall in 30–39. What goes there in the histogram?",
+    "qEs": "Ningún valor cae en 30–39. ¿Qué va ahí en el histograma?",
+    "a": "an empty space",
+    "aEs": "un espacio vacío",
+    "wrong": [
+     {
+      "t": "a bar 1 unit high",
+      "tEs": "una barra de altura 1",
+      "why": "A height of 1 means one value.",
+      "whyEs": "Una altura de 1 significa un valor."
+     },
+     {
+      "t": "the 40–49 bar",
+      "tEs": "la barra de 40–49",
+      "why": "Do not skip an interval. The gap shows data too.",
+      "whyEs": "No saltes un intervalo. El hueco también da información."
+     },
+     {
+      "t": "a bar 30 units high",
+      "tEs": "una barra de altura 30",
+      "why": "30 is an edge, not a frequency.",
+      "whyEs": "30 es un borde, no una frecuencia."
+     }
+    ],
+    "why": "The interval stays, with a frequency of 0.",
+    "whyEs": "El intervalo se queda, con una frecuencia de 0.",
+    "verify": [],
+    "verbal": true
+   },
+   {
+    "id": "h6",
+    "q": "You change intervals of 10 to intervals of 5. What can change?",
+    "qEs": "Cambias intervalos de 10 a intervalos de 5. ¿Qué puede cambiar?",
+    "a": "the number of bars",
+    "aEs": "el número de barras",
+    "wrong": [
+     {
+      "t": "the greatest value",
+      "tEs": "el valor mayor",
+      "why": "The data stay the same.",
+      "whyEs": "Los datos no cambian."
+     },
+     {
+      "t": "the data values",
+      "tEs": "los datos",
+      "why": "Only the groups change, not the data.",
+      "whyEs": "Solo cambian los grupos, no los datos."
+     },
+     {
+      "t": "the count of values",
+      "tEs": "el total de valores",
+      "why": "Every value is still counted one time.",
+      "whyEs": "Cada valor se sigue contando una vez."
+     }
+    ],
+    "why": "Narrower intervals can make more bars.",
+    "whyEs": "Los intervalos más angostos pueden formar más barras.",
+    "verify": [],
+    "verbal": true
+   },
+   {
+    "id": "h7",
+    "q": "The bar for 40–49 has a height of 6. What must be true?",
+    "qEs": "La barra de 40–49 tiene una altura de 6. ¿Qué debe ser verdadero?",
+    "a": "6 values are 40–49",
+    "aEs": "6 valores están en 40–49",
+    "wrong": [
+     {
+      "t": "6 values equal 40",
+      "tEs": "6 valores son 40",
+      "why": "The values can be anywhere in 40–49.",
+      "whyEs": "Los valores pueden estar en cualquier lugar de 40–49."
+     },
+     {
+      "t": "40 values equal 6",
+      "tEs": "40 valores son 6",
+      "why": "This switches the interval and the count.",
+      "whyEs": "Esto cambia el intervalo por el conteo."
+     },
+     {
+      "t": "The mean is 46",
+      "tEs": "La media es 46",
+      "why": "The height does not show the mean.",
+      "whyEs": "La altura no muestra la media."
+     }
+    ],
+    "why": "The height counts the values in the interval.",
+    "whyEs": "La altura cuenta los valores del intervalo.",
+    "verify": [],
+    "verbal": true
+   },
+   {
+    "id": "h8",
+    "q": "The bar heights are 6, 9 and 5. What fraction of the values is in the last bar?",
+    "qEs": "Las alturas son 6, 9 y 5. ¿Qué fracción de los valores está en la última barra?",
+    "a": "1/4",
+    "wrong": [
+     {
+      "t": "1/3",
+      "why": "The last bar is 1 of 3 bars, but the bars are not equal.",
+      "whyEs": "La última barra es 1 de 3, pero las barras no son iguales."
+     },
+     {
+      "t": "1/5",
+      "why": "5 is the number of values in the bar. Compare it with 20.",
+      "whyEs": "5 es el número de valores de la barra. Compáralo con 20."
+     },
+     {
+      "t": "3/4",
+      "why": "3/4 is the part in the first two bars.",
+      "whyEs": "3/4 es la parte de las dos primeras barras."
+     }
+    ],
+    "why": "There are 20 values, and 5/20 = 1/4.",
+    "whyEs": "Hay 20 valores, y 5/20 = 1/4.",
+    "verify": [
+     "5/(6 + 9 + 5) = 1/4"
+    ]
+   }
+  ]
+ },
+ "labelsEs": {
+  "Age (years)": "Edad (años)",
+  "Number of people": "Número de personas",
+  "Books read": "Libros leídos",
+  "Height (cm)": "Altura (cm)",
+  "Plants": "Plantas",
+  "Interval": "Intervalo"
+ }
+}

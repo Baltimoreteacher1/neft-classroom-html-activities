@@ -1,12 +1,10 @@
 // Hands-on tools in the Learning Labs: students place points, fill tables, shade parts, build graphs and sort, then
-// check. Also steps the worked-example pictures along with "Show the next step". Specs come from #ms-vis; work is saved
+// check. vis-boot.mjs mounts the ones on the page; work is saved
 // on this device under its own key, so the lesson's saved state keeps its shape.
 import { barsSvg, esc, fmt, inequalitySvg, LETTERS, lineGeo, lineValue, numberLineSvg, planeGeo, planeSvg, shadeSvg, snap } from './vis-draw.mjs';
-import { fitPictures } from './vis-fit.mjs';
 import { answerState, blankState, cleanState, started, wrongParts } from './vis-check.mjs';
 
 export const VIS_PREFIX = 'ewl:math-studio:vis:';
-const data = JSON.parse(document.getElementById('ms-vis')?.textContent || 'null');
 const lessonId = document.body.dataset.lesson;
 const spanish = () => document.body.classList.contains('ms-es');
 const bi = (en, es) => `<span class="t-en">${esc(en)}</span>${es && es !== en ? `<span class="t-es" lang="es">${esc(es)}</span>` : ''}`;
@@ -167,6 +165,7 @@ export function mountTool(host, spec, key) {
     <p class="vt-fb" role="status" aria-live="polite"></p>`;
   const body = host.querySelector('.vt-body'), fb = host.querySelector('.vt-fb'), show = host.querySelector('[data-vt="show"]');
   const verdict = () => {
+    host.dataset.shown = String(solved === 'shown');
     host.dataset.solved = String(Boolean(solved));
     if (show) show.hidden = tries < 2 || Boolean(solved);
     if (solved) fb.innerHTML = `<strong>${solved === 'shown' ? bi('Here is one way.', 'Esta es una forma.') : bi('✓ Correct.', '✓ Correcto.')}</strong> ${spec.done ? bi(spec.done, spec.doneEs) : ''}`;
@@ -214,61 +213,3 @@ export function mountTool(host, spec, key) {
   // Hidden tabs and tasks have no width until they open; redraw when the column's width changes.
   new ResizeObserver(([entry]) => { const w = Math.round(entry.contentRect.width); if (w && Math.abs(w - (ui.width || 0)) > 8) paint(); }).observe(body);
 }
-
-/** Worked examples: show the picture for the latest step that is on screen. */
-function followSteps() {
-  document.querySelectorAll('[data-frames]').forEach((figure) => {
-    const card = figure.closest('[data-walk]');
-    if (!card) return;
-    const frames = [...figure.querySelectorAll('[data-frame-at]')];
-    const sync = () => {
-      const shown = [...card.querySelectorAll('ol > li')].filter((li) => !li.hidden).length;
-      const current = frames.filter((f) => Number(f.dataset.frameAt) <= shown).pop() || frames[0];
-      frames.forEach((f) => { f.hidden = f !== current; });
-    };
-    new MutationObserver(sync).observe(card.querySelector('ol'), { attributes: true, subtree: true, attributeFilter: ['hidden'] });
-    sync();
-  });
-}
-
-/** Finished Understand steps fold to their heading so the page stays short; the heading button opens them again. */
-function foldSteps() {
-  document.querySelectorAll('#understand [data-ustep]').forEach((section) => {
-    const next = section.querySelector('.ms-ustep__next');
-    const head = section.querySelector('h3');
-    if (!next || !head) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'ms-fold';
-    const fold = (on) => {
-      section.classList.toggle('is-folded', on);
-      button.hidden = !next.hidden;
-      button.setAttribute('aria-expanded', String(!on));
-      button.innerHTML = on ? bi('Show', 'Mostrar') : bi('Hide', 'Ocultar');
-    };
-    head.append(button);
-    button.addEventListener('click', () => fold(!section.classList.contains('is-folded')));
-    new MutationObserver(() => fold(next.hidden)).observe(next, { attributes: true, attributeFilter: ['hidden'] });
-    fold(next.hidden);
-  });
-}
-
-document.querySelectorAll('[data-open-bench]').forEach((b) => b.addEventListener('click', () => {
-  const bench = document.getElementById(b.dataset.openBench);
-  if (!bench) return;
-  bench.closest('.ms-ustep')?.classList.remove('is-folded');
-  bench.open = true;
-  bench.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  bench.querySelector('summary')?.focus({ preventScroll: true });
-}));
-if (data) {
-  document.querySelectorAll('[data-vtool]').forEach((host) => {
-    const spec = data.tools?.[host.dataset.vtool];
-    if (!spec) return;
-    // One broken tool must not stop the others, the worked-example pictures or the folding.
-    try { mountTool(host, spec, host.dataset.vtool); } catch (error) { console.error('Learning Lab tool', host.dataset.vtool, error); }
-  });
-}
-followSteps();
-foldSteps();
-fitPictures();

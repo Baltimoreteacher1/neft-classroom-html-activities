@@ -1,0 +1,1199 @@
+{
+ "lesson": "2-3",
+ "idea": [
+  {
+   "en": "First, put the values in order from least to greatest.",
+   "es": "Primero, pon los valores en orden de menor a mayor.",
+   "figure": {
+    "kind": "table",
+    "headers": [
+     "As listed",
+     "In order"
+    ],
+    "rows": [
+     [
+      "8, 3, 5, 12, 6",
+      "3, 5, 6, 8, 12"
+     ]
+    ]
+   }
+  },
+  {
+   "en": "The median is the middle value. Two values are below 6, and two are above it.",
+   "es": "La mediana es el valor del medio. Hay dos valores menores que 6 y dos mayores.",
+   "figure": {
+    "kind": "dotPlot",
+    "values": [
+     3,
+     5,
+     6,
+     8,
+     12
+    ],
+    "min": 0,
+    "max": 14,
+    "label": "Data values",
+    "mark": {
+     "value": 6,
+     "text": "median"
+    }
+   }
+  },
+  {
+   "en": "With an even number of values, there are two middle values. The median is halfway between them.",
+   "es": "Con una cantidad par de valores, hay dos valores centrales. La mediana está a la mitad entre ellos.",
+   "figure": {
+    "kind": "numberLine",
+    "min": 2,
+    "max": 13,
+    "step": 1,
+    "points": [
+     {
+      "value": 3
+     },
+     {
+      "value": 5,
+      "text": "middle"
+     },
+     {
+      "value": 6.5,
+      "text": "median",
+      "open": true
+     },
+     {
+      "value": 8,
+      "text": "middle"
+     },
+     {
+      "value": 12
+     }
+    ],
+    "caption": "3, 5, 8, 12: (5 + 8) ÷ 2 = 6.5",
+    "captionEs": "3, 5, 8, 12: (5 + 8) ÷ 2 = 6.5"
+   }
+  },
+  {
+   "en": "The median describes a typical value. One very large value does not pull it.",
+   "es": "La mediana describe un valor típico. Un valor muy grande no la mueve.",
+   "figure": {
+    "kind": "dotPlot",
+    "values": [
+     3,
+     5,
+     6,
+     8,
+     30
+    ],
+    "min": 0,
+    "max": 32,
+    "label": "Data values",
+    "caption": "12 became 30. The median is still 6.",
+    "captionEs": "12 cambió a 30. La mediana sigue siendo 6.",
+    "step": 4,
+    "mark": {
+     "value": 6,
+     "text": "median"
+    }
+   }
+  }
+ ],
+ "advanced": {
+  "title": "Use the median to find a missing value",
+  "titleEs": "Usa la mediana para hallar un valor que falta",
+  "ask": "Six quiz scores are in order: 4, 7, 9, n, 14, 15. The median is 10. Find n.",
+  "askEs": "Seis puntajes están en orden: 4, 7, 9, n, 14, 15. La mediana es 10. Halla n.",
+  "lines": [
+   {
+    "en": "Six is an even count. The two middle values are the 3rd and the 4th: 9 and n.",
+    "es": "Seis es una cantidad par. Los dos valores centrales son el 3.º y el 4.º: 9 y n."
+   },
+   {
+    "en": "The median, 10, is halfway between 9 and n. The distance from 9 to 10 is 1.",
+    "es": "La mediana, 10, está a la mitad entre 9 y n. La distancia de 9 a 10 es 1."
+   },
+   {
+    "en": "So n is also 1 away from 10, on the other side. n = 11.",
+    "es": "Entonces n también está a 1 de 10, del otro lado. n = 11."
+   },
+   {
+    "en": "Check: (9 + 11) ÷ 2 = 10. Also, 11 fits in order between 9 and 14.",
+    "es": "Comprueba: (9 + 11) ÷ 2 = 10. Además, 11 va en orden entre 9 y 14."
+   }
+  ],
+  "frames": [
+   {
+    "at": 1,
+    "figure": {
+     "kind": "table",
+     "headers": [
+      "1st",
+      "2nd",
+      "3rd",
+      "4th",
+      "5th",
+      "6th"
+     ],
+     "rows": [
+      [
+       "4",
+       "7",
+       "9",
+       "n",
+       "14",
+       "15"
+      ]
+     ],
+     "caption": "The middle values are the 3rd and 4th.",
+     "captionEs": "Los valores centrales son el 3.º y el 4.º."
+    }
+   },
+   {
+    "at": 2,
+    "figure": {
+     "kind": "numberLine",
+     "min": 7,
+     "max": 13,
+     "step": 1,
+     "points": [
+      {
+       "value": 9,
+       "text": "9"
+      },
+      {
+       "value": 10,
+       "text": "median"
+      }
+     ],
+     "jumps": [
+      {
+       "from": 10,
+       "to": 9,
+       "text": "1"
+      }
+     ]
+    }
+   },
+   {
+    "at": 3,
+    "figure": {
+     "kind": "numberLine",
+     "min": 7,
+     "max": 13,
+     "step": 1,
+     "points": [
+      {
+       "value": 9,
+       "text": "9"
+      },
+      {
+       "value": 10,
+       "text": "median"
+      },
+      {
+       "value": 11,
+       "text": "n"
+      }
+     ],
+     "jumps": [
+      {
+       "from": 10,
+       "to": 9,
+       "text": "1"
+      },
+      {
+       "from": 10,
+       "to": 11,
+       "text": "1"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "tips": {
+  "regular": [
+   {
+    "en": "Cross off one value from each end until you reach the middle.",
+    "es": "Tacha un valor de cada extremo hasta llegar al medio."
+   },
+   {
+    "en": "Count the values. Decide if the count is odd or even.",
+    "es": "Cuenta los valores. Decide si la cantidad es impar o par."
+   }
+  ],
+  "advanced": [
+   {
+    "en": "Check your median. The same number of values must be on each side.",
+    "es": "Comprueba tu mediana. Debe haber la misma cantidad de valores a cada lado."
+   },
+   {
+    "en": "Change one value and look again. Ask if the middle moved.",
+    "es": "Cambia un valor y mira otra vez. Pregúntate si el medio se movió."
+   }
+  ]
+ },
+ "starters": [
+  {
+   "en": "In order, the values are ___.",
+   "es": "En orden, los valores son ___."
+  },
+  {
+   "en": "The median is ___ because ___.",
+   "es": "La mediana es ___ porque ___."
+  },
+  {
+   "en": "A typical value is about ___.",
+   "es": "Un valor típico es más o menos ___."
+  }
+ ],
+ "mstar": {
+  "regular": [
+   {
+    "id": "r1",
+    "kind": "mc",
+    "claim": "content",
+    "points": 1,
+    "prompt": "A soccer team scored these goals in 7 games.\n\n2, 6, 1, 8, 3, 3, 5\n\nWhat is the median number of goals?",
+    "promptEs": "Un equipo de fútbol anotó estos goles en 7 partidos.\n\n2, 6, 1, 8, 3, 3, 5\n\n¿Cuál es la mediana de goles?",
+    "explain": "In order: 1, 2, 3, 3, 5, 6, 8. The 4th value is 3.",
+    "explainEs": "En orden: 1, 2, 3, 3, 5, 6, 8. El 4.º valor es 3.",
+    "verify": [
+     "median(2,6,1,8,3,3,5) = 3",
+     "mean(2,6,1,8,3,3,5) = 4"
+    ],
+    "choices": [
+     "3 goals",
+     "4 goals",
+     "7 goals",
+     "8 goals"
+    ],
+    "choicesEs": [
+     "3 goles",
+     "4 goles",
+     "7 goles",
+     "8 goles"
+    ],
+    "why": [
+     "",
+     "4 is the mean: 28 ÷ 7. The median is the middle value.",
+     "7 is the number of games, not a middle score.",
+     "8 is in the middle of the list, but the list is not in order."
+    ],
+    "whyEs": [
+     "",
+     "4 es la media: 28 ÷ 7. La mediana es el valor del medio.",
+     "7 es el número de partidos, no el valor del medio.",
+     "8 está en el medio de la lista, pero la lista no está en orden."
+    ],
+    "correct": 0
+   },
+   {
+    "id": "r2",
+    "kind": "ms",
+    "claim": "content",
+    "points": 1,
+    "prompt": "The weights of 8 dogs, in pounds, are in order.\n\n12, 15, 18, 22, 26, 30, 31, 60\n\nSelect the two true statements.",
+    "promptEs": "Los pesos de 8 perros, en libras, están en orden.\n\n12, 15, 18, 22, 26, 30, 31, 60\n\nSelecciona las dos afirmaciones verdaderas.",
+    "explain": "The middle values are 22 and 26, so the median is 24. The greatest value does not change the middle.",
+    "explainEs": "Los valores centrales son 22 y 26, así que la mediana es 24. El valor mayor no cambia el medio.",
+    "verify": [
+     "median(12,15,18,22,26,30,31,60) = 24",
+     "median(12,15,18,22,26,30,31,90) = 24",
+     "3 < 8/2"
+    ],
+    "choices": [
+     "The median is 24 pounds.",
+     "The median is 22 pounds.",
+     "The median must be a dog’s weight.",
+     "Half of the dogs weigh more than 26 pounds.",
+     "If 60 changes to 90, the median does not change."
+    ],
+    "choicesEs": [
+     "La mediana es 24 libras.",
+     "La mediana es 22 libras.",
+     "La mediana debe ser el peso de un perro.",
+     "La mitad de los perros pesa más de 26 libras.",
+     "Si 60 cambia a 90, la mediana no cambia."
+    ],
+    "why": [
+     "",
+     "22 is only one of the two middle values. Go halfway to 26.",
+     "With an even count, the median can be between two values. No dog weighs 24 pounds.",
+     "Only 3 of the 8 dogs weigh more than 26 pounds.",
+     ""
+    ],
+    "whyEs": [
+     "",
+     "22 es solo uno de los dos valores centrales. Ve a la mitad hacia 26.",
+     "Con una cantidad par, la mediana puede estar entre dos valores. Ningún perro pesa 24 libras.",
+     "Solo 3 de los 8 perros pesan más de 26 libras.",
+     ""
+    ],
+    "correct": [
+     0,
+     4
+    ]
+   },
+   {
+    "id": "r3",
+    "kind": "tool",
+    "claim": "content",
+    "points": 1,
+    "prompt": "Dre timed the bus ride for 6 days. The times are in minutes.\n\n25, 18, 30, 22, 18, 27\n\nPut the times in order. Then find the median.",
+    "promptEs": "Dre midió el viaje en autobús durante 6 días. Los tiempos están en minutos.\n\n25, 18, 30, 22, 18, 27\n\nPon los tiempos en orden. Luego halla la mediana.",
+    "explain": "The 3rd and 4th times are 22 and 25. (22 + 25) ÷ 2 = 23.5 minutes.",
+    "explainEs": "El 3.º y el 4.º tiempo son 22 y 25. (22 + 25) ÷ 2 = 23.5 minutos.",
+    "verify": [
+     "median(25,18,30,22,18,27) = 23.5",
+     "(22 + 25)/2 = 23.5"
+    ],
+    "tool": {
+     "kind": "table",
+     "ask": "Fill in the order and the median.",
+     "askEs": "Completa el orden y la mediana.",
+     "headers": [
+      "Place",
+      "Minutes"
+     ],
+     "headersEs": [
+      "Lugar",
+      "Minutos"
+     ],
+     "rows": [
+      [
+       "1st",
+       {
+        "a": 18
+       }
+      ],
+      [
+       "2nd",
+       {
+        "a": 18
+       }
+      ],
+      [
+       "3rd",
+       {
+        "a": 22
+       }
+      ],
+      [
+       "4th",
+       {
+        "a": 25
+       }
+      ],
+      [
+       "5th",
+       {
+        "a": 27
+       }
+      ],
+      [
+       "6th",
+       {
+        "a": 30
+       }
+      ],
+      [
+       "Median",
+       {
+        "a": 23.5
+       }
+      ]
+     ],
+     "rowsEs": [
+      [
+       "1.º"
+      ],
+      [
+       "2.º"
+      ],
+      [
+       "3.º"
+      ],
+      [
+       "4.º"
+      ],
+      [
+       "5.º"
+      ],
+      [
+       "6.º"
+      ],
+      [
+       "Mediana"
+      ]
+     ],
+     "tip": "Six is an even count, so use two middle values.",
+     "tipEs": "Seis es una cantidad par, así que usa dos valores centrales."
+    }
+   },
+   {
+    "id": "r4",
+    "kind": "cr",
+    "claim": "reasoning",
+    "points": 3,
+    "prompt": "Jada read these numbers of pages in 5 days.\n\n9, 4, 11, 12, 5\n\nJada says, “The median is 11 because 11 is in the middle of my list.”",
+    "promptEs": "Jada leyó estas cantidades de páginas en 5 días.\n\n9, 4, 11, 12, 5\n\nJada dice: «La mediana es 11 porque 11 está en el medio de mi lista».",
+    "explain": "Order first. Then the 3rd of 5 values is 9.",
+    "explainEs": "Primero ordena. Luego el 3.º de 5 valores es 9.",
+    "verify": [
+     "median(9,4,11,12,5) = 9"
+    ],
+    "parts": [
+     {
+      "en": "Find the correct median. Show your work.",
+      "es": "Halla la mediana correcta. Muestra tu trabajo."
+     },
+     {
+      "en": "Explain Jada’s mistake.",
+      "es": "Explica el error de Jada."
+     }
+    ],
+    "rubric": [
+     {
+      "pts": 1,
+      "en": "I wrote the values in order: 4, 5, 9, 11, 12.",
+      "es": "Escribí los valores en orden: 4, 5, 9, 11, 12."
+     },
+     {
+      "pts": 1,
+      "en": "I found that the median is 9 pages.",
+      "es": "Hallé que la mediana es 9 páginas."
+     },
+     {
+      "pts": 1,
+      "en": "I explained that Jada did not order the values first.",
+      "es": "Expliqué que Jada no ordenó primero los valores."
+     }
+    ],
+    "sample": "In order, the values are 4, 5, 9, 11, 12. The middle value is 9, so the median is 9 pages. Jada used the middle of a list that was not in order. You must order the values first.",
+    "sampleEs": "En orden, los valores son 4, 5, 9, 11, 12. El valor del medio es 9, así que la mediana es 9 páginas. Jada usó el medio de una lista que no estaba en orden. Primero hay que ordenar los valores."
+   }
+  ],
+  "advanced": [
+   {
+    "id": "a1",
+    "kind": "mc",
+    "claim": "content",
+    "points": 1,
+    "prompt": "The dot plot shows how many books 12 students borrowed.\n\nWhat is the median number of books?",
+    "promptEs": "El diagrama de puntos muestra cuántos libros pidieron prestados 12 estudiantes.\n\n¿Cuál es la mediana de libros?",
+    "figure": {
+     "kind": "dotPlot",
+     "values": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      3,
+      3,
+      4,
+      5,
+      5,
+      6
+     ],
+     "min": 0,
+     "max": 6,
+     "label": "Books borrowed"
+    },
+    "explain": "The 6th value is 2, and the 7th value is 3. (2 + 3) ÷ 2 = 2.5.",
+    "explainEs": "El 6.º valor es 2 y el 7.º valor es 3. (2 + 3) ÷ 2 = 2.5.",
+    "verify": [
+     "median(0,0,1,1,1,2,3,3,4,5,5,6) = 2.5"
+    ],
+    "choices": [
+     "1 book",
+     "2 books",
+     "2.5 books",
+     "3 books"
+    ],
+    "choicesEs": [
+     "1 libro",
+     "2 libros",
+     "2.5 libros",
+     "3 libros"
+    ],
+    "why": [
+     "1 has the most dots, so it is the mode.",
+     "2 is the 6th value. With 12 values, use the 6th and the 7th.",
+     "",
+     "3 is halfway along the number line. Count the dots, not the marks."
+    ],
+    "whyEs": [
+     "1 tiene más puntos, así que es la moda.",
+     "2 es el 6.º valor. Con 12 valores, usa el 6.º y el 7.º.",
+     "",
+     "3 está a la mitad de la recta. Cuenta los puntos, no las marcas."
+    ],
+    "correct": 2
+   },
+   {
+    "id": "a2",
+    "kind": "ms",
+    "claim": "reasoning",
+    "points": 1,
+    "prompt": "A data set has 5 values: 10, 12, 15, 20, 28.\n\nOne more value joins the set. Select the two values that make the new median 17.5.",
+    "promptEs": "Un conjunto de datos tiene 5 valores: 10, 12, 15, 20, 28.\n\nSe agrega un valor más. Selecciona los dos valores que hacen que la nueva mediana sea 17.5.",
+    "explain": "The median is 17.5 when the middle values are 15 and 20. The new value must be 20 or greater.",
+    "explainEs": "La mediana es 17.5 cuando los valores centrales son 15 y 20. El nuevo valor debe ser 20 o más.",
+    "verify": [
+     "median(10,12,15,20,28,35) = 17.5",
+     "median(10,12,15,20,28,20) = 17.5",
+     "median(10,12,15,20,28,18) = 16.5",
+     "median(10,12,15,20,28,8) = 13.5",
+     "median(10,12,15,20,28,17.5) = 16.25"
+    ],
+    "choices": [
+     "18",
+     "35",
+     "8",
+     "20",
+     "17.5"
+    ],
+    "why": [
+     "The middle values become 15 and 18. Their median is 16.5.",
+     "",
+     "The middle values become 12 and 15. Their median is 13.5.",
+     "",
+     "The middle values become 15 and 17.5. Their median is 16.25."
+    ],
+    "whyEs": [
+     "Los valores centrales serían 15 y 18. Su mediana es 16.5.",
+     "",
+     "Los valores centrales serían 12 y 15. Su mediana es 13.5.",
+     "",
+     "Los valores centrales serían 15 y 17.5. Su mediana es 16.25."
+    ],
+    "correct": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "a3",
+    "kind": "tool",
+    "claim": "content",
+    "points": 1,
+    "prompt": "Two basketball teams list their points for each game.\n\nTeam A: 48, 52, 39, 60, 45, 51, 44, 49\nTeam B: 50, 41, 58, 47, 62, 55, 43\n\nFind each median. Then leave out each team’s greatest score and find the median again.",
+    "promptEs": "Dos equipos de baloncesto anotan sus puntos de cada partido.\n\nEquipo A: 48, 52, 39, 60, 45, 51, 44, 49\nEquipo B: 50, 41, 58, 47, 62, 55, 43\n\nHalla cada mediana. Luego quita el puntaje mayor de cada equipo y halla otra vez la mediana.",
+    "explain": "Team A: (48 + 49) ÷ 2 = 48.5, then 48. Team B: 50, then (47 + 50) ÷ 2 = 48.5.",
+    "explainEs": "Equipo A: (48 + 49) ÷ 2 = 48.5, luego 48. Equipo B: 50, luego (47 + 50) ÷ 2 = 48.5.",
+    "verify": [
+     "median(48,52,39,60,45,51,44,49) = 48.5",
+     "median(50,41,58,47,62,55,43) = 50",
+     "median(48,52,39,45,51,44,49) = 48",
+     "median(50,41,58,47,55,43) = 48.5"
+    ],
+    "tool": {
+     "kind": "table",
+     "ask": "Complete the table.",
+     "askEs": "Completa la tabla.",
+     "headers": [
+      "",
+      "Team A",
+      "Team B"
+     ],
+     "headersEs": [
+      "",
+      "Equipo A",
+      "Equipo B"
+     ],
+     "rows": [
+      [
+       "Number of games",
+       {
+        "a": 8
+       },
+       {
+        "a": 7
+       }
+      ],
+      [
+       "Median",
+       {
+        "a": 48.5
+       },
+       {
+        "a": 50
+       }
+      ],
+      [
+       "Median without the greatest",
+       {
+        "a": 48
+       },
+       {
+        "a": 48.5
+       }
+      ]
+     ],
+     "rowsEs": [
+      [
+       "Número de partidos"
+      ],
+      [
+       "Mediana"
+      ],
+      [
+       "Mediana sin el mayor"
+      ]
+     ],
+     "tip": "Order each list first. Check if each count is odd or even.",
+     "tipEs": "Primero ordena cada lista. Revisa si cada cantidad es impar o par."
+    }
+   },
+   {
+    "id": "a4",
+    "kind": "cr",
+    "claim": "modeling",
+    "points": 4,
+    "prompt": "A café has 7 workers. Their pay for one hour is:\n\n$15, $16, $16, $17, $18, $18, $45\n\nAn ad for the café says, “A typical worker here earns $45 an hour.”",
+    "promptEs": "Un café tiene 7 trabajadores. Su pago por una hora es:\n\n$15, $16, $16, $17, $18, $18, $45\n\nUn anuncio del café dice: «Un trabajador típico gana aquí $45 por hora».",
+    "explain": "$45 is an outlier. The median stays near the other values.",
+    "explainEs": "$45 es un valor atípico. La mediana queda cerca de los demás valores.",
+    "verify": [
+     "median(15,16,16,17,18,18,45) = 17",
+     "median(15,16,16,17,18,18,45,20) = 17.5"
+    ],
+    "parts": [
+     {
+      "en": "Find the median pay.",
+      "es": "Halla la mediana del pago."
+     },
+     {
+      "en": "A new worker starts at $20 an hour. Find the new median.",
+      "es": "Empieza un trabajador nuevo con $20 por hora. Halla la nueva mediana."
+     },
+     {
+      "en": "Is the ad fair? Use a median to explain.",
+      "es": "¿Es justo el anuncio? Usa una mediana para explicar."
+     }
+    ],
+    "rubric": [
+     {
+      "pts": 1,
+      "en": "I found that the median is $17.",
+      "es": "Hallé que la mediana es $17."
+     },
+     {
+      "pts": 1,
+      "en": "I put $20 in order and used the middle values $17 and $18.",
+      "es": "Puse $20 en orden y usé los valores centrales $17 y $18."
+     },
+     {
+      "pts": 1,
+      "en": "I found that the new median is $17.50.",
+      "es": "Hallé que la nueva mediana es $17.50."
+     },
+     {
+      "pts": 1,
+      "en": "I explained that $45 is far from the other values, so it is not typical.",
+      "es": "Expliqué que $45 está lejos de los demás valores, así que no es típico."
+     }
+    ],
+    "sample": "The median of 7 values is the 4th value, $17. With $20, there are 8 values. The middle values are $17 and $18, so the new median is $17.50. The ad is not fair. Only one worker earns $45. That is far from the other pay, and a typical worker earns about $17.",
+    "sampleEs": "La mediana de 7 valores es el 4.º valor, $17. Con $20, hay 8 valores. Los valores centrales son $17 y $18, así que la nueva mediana es $17.50. El anuncio no es justo. Solo un trabajador gana $45. Eso está lejos de los demás pagos, y un trabajador típico gana más o menos $17."
+   }
+  ]
+ },
+ "game": {
+  "regular": [
+   {
+    "id": "g1",
+    "q": "What is the median of 2, 5, 9?",
+    "qEs": "¿Cuál es la mediana de 2, 5, 9?",
+    "a": "5",
+    "wrong": [
+     {
+      "t": "2",
+      "why": "2 is the least value.",
+      "whyEs": "2 es el valor menor."
+     },
+     {
+      "t": "9",
+      "why": "9 is the greatest value.",
+      "whyEs": "9 es el valor mayor."
+     },
+     {
+      "t": "16",
+      "why": "16 is the sum of the values.",
+      "whyEs": "16 es la suma de los valores."
+     }
+    ],
+    "why": "5 is the middle value.",
+    "whyEs": "5 es el valor del medio.",
+    "verify": [
+     "median(2,5,9) = 5"
+    ]
+   },
+   {
+    "id": "g2",
+    "q": "What do you do first to find a median?",
+    "qEs": "¿Qué haces primero para hallar una mediana?",
+    "a": "order the values",
+    "aEs": "ordenar los valores",
+    "wrong": [
+     {
+      "t": "add the values",
+      "tEs": "sumar los valores",
+      "why": "You add first to find the mean.",
+      "whyEs": "Primero sumas para hallar la media."
+     },
+     {
+      "t": "count the repeats",
+      "tEs": "contar los repetidos",
+      "why": "You count repeats to find the mode.",
+      "whyEs": "Cuentas los repetidos para hallar la moda."
+     },
+     {
+      "t": "subtract the ends",
+      "tEs": "restar los extremos",
+      "why": "You subtract the ends to find the range.",
+      "whyEs": "Restas los extremos para hallar el rango."
+     }
+    ],
+    "why": "The middle only makes sense when the values are in order.",
+    "whyEs": "El medio solo tiene sentido cuando los valores están en orden.",
+    "verify": [],
+    "verbal": true
+   },
+   {
+    "id": "g3",
+    "q": "Find the median: 8, 1, 4.",
+    "qEs": "Halla la mediana: 8, 1, 4.",
+    "a": "4",
+    "wrong": [
+     {
+      "t": "1",
+      "why": "1 is in the middle of the list, but order the list first.",
+      "whyEs": "1 está en el medio de la lista, pero primero ordena la lista."
+     },
+     {
+      "t": "8",
+      "why": "8 is the greatest value.",
+      "whyEs": "8 es el valor mayor."
+     },
+     {
+      "t": "13",
+      "why": "13 is the sum.",
+      "whyEs": "13 es la suma."
+     }
+    ],
+    "why": "In order: 1, 4, 8. The middle is 4.",
+    "whyEs": "En orden: 1, 4, 8. El medio es 4.",
+    "verify": [
+     "median(8,1,4) = 4"
+    ]
+   },
+   {
+    "id": "g4",
+    "q": "What is the median of 3, 3, 6, 10, 12?",
+    "qEs": "¿Cuál es la mediana de 3, 3, 6, 10, 12?",
+    "a": "6",
+    "wrong": [
+     {
+      "t": "3",
+      "why": "3 appears most often. It is the mode.",
+      "whyEs": "3 aparece más veces. Es la moda."
+     },
+     {
+      "t": "10",
+      "why": "10 is the 4th value, one past the middle.",
+      "whyEs": "10 es el 4.º valor, uno después del medio."
+     },
+     {
+      "t": "9",
+      "why": "9 is 12 − 3, the distance between the ends.",
+      "whyEs": "9 es 12 − 3, la distancia entre los extremos."
+     }
+    ],
+    "why": "The 3rd of 5 values is 6.",
+    "whyEs": "El 3.º de 5 valores es 6.",
+    "verify": [
+     "median(3,3,6,10,12) = 6"
+    ]
+   },
+   {
+    "id": "g5",
+    "q": "The two middle values are 10 and 14. What is the median?",
+    "qEs": "Los dos valores centrales son 10 y 14. ¿Cuál es la mediana?",
+    "a": "12",
+    "wrong": [
+     {
+      "t": "10",
+      "why": "10 is only the lower middle value.",
+      "whyEs": "10 es solo el menor de los dos."
+     },
+     {
+      "t": "14",
+      "why": "14 is only the upper middle value.",
+      "whyEs": "14 es solo el mayor de los dos."
+     },
+     {
+      "t": "24",
+      "why": "24 is the sum. Divide it by 2.",
+      "whyEs": "24 es la suma. Divídela entre 2."
+     }
+    ],
+    "why": "12 is halfway between 10 and 14.",
+    "whyEs": "12 está a la mitad entre 10 y 14.",
+    "verify": [
+     "(10 + 14)/2 = 12"
+    ]
+   },
+   {
+    "id": "g6",
+    "q": "There are 9 values in order. Which one is the median?",
+    "qEs": "Hay 9 valores en orden. ¿Cuál es la mediana?",
+    "a": "the 5th value",
+    "aEs": "el 5.º valor",
+    "wrong": [
+     {
+      "t": "the 4th value",
+      "tEs": "el 4.º valor",
+      "why": "3 values are before it, but 5 are after it.",
+      "whyEs": "Hay 3 valores antes, pero 5 después."
+     },
+     {
+      "t": "the 6th value",
+      "tEs": "el 6.º valor",
+      "why": "5 values are before it, but 3 are after it.",
+      "whyEs": "Hay 5 valores antes, pero 3 después."
+     },
+     {
+      "t": "the 9th value",
+      "tEs": "el 9.º valor",
+      "why": "This is the greatest value.",
+      "whyEs": "Este es el valor mayor."
+     }
+    ],
+    "why": "Four values are before it and four are after it.",
+    "whyEs": "Hay cuatro valores antes y cuatro después.",
+    "verify": [
+     "(9 + 1)/2 = 5"
+    ]
+   },
+   {
+    "id": "g7",
+    "q": "What is the median of this dot plot?",
+    "qEs": "¿Cuál es la mediana de este diagrama de puntos?",
+    "a": "3",
+    "wrong": [
+     {
+      "t": "2",
+      "why": "2 is only the 3rd dot.",
+      "whyEs": "2 es solo el 3.er punto."
+     },
+     {
+      "t": "4",
+      "why": "4 is the middle of the line, not of the dots.",
+      "whyEs": "4 es el medio de la recta, no de los puntos."
+     },
+     {
+      "t": "5",
+      "why": "5 is the 5th dot, one past the middle.",
+      "whyEs": "5 es el 5.º punto, uno después del medio."
+     }
+    ],
+    "why": "There are 7 dots. The 4th dot is at 3.",
+    "whyEs": "Hay 7 puntos. El 4.º punto está en 3.",
+    "verify": [
+     "median(1,2,2,3,5,5,6) = 3"
+    ],
+    "figure": {
+     "kind": "dotPlot",
+     "values": [
+      1,
+      2,
+      2,
+      3,
+      5,
+      5,
+      6
+     ],
+     "min": 0,
+     "max": 8,
+     "label": "Points"
+    }
+   },
+   {
+    "id": "g8",
+    "q": "Find the median: 4, 9, 6, 8.",
+    "qEs": "Halla la mediana: 4, 9, 6, 8.",
+    "a": "7",
+    "wrong": [
+     {
+      "t": "7.5",
+      "why": "This uses 9 and 6. Order the list first.",
+      "whyEs": "Esto usa 9 y 6. Primero ordena la lista."
+     },
+     {
+      "t": "6",
+      "why": "6 is only one of the middle values.",
+      "whyEs": "6 es solo uno de los valores centrales."
+     },
+     {
+      "t": "8",
+      "why": "8 is only one of the middle values.",
+      "whyEs": "8 es solo uno de los valores centrales."
+     }
+    ],
+    "why": "In order: 4, 6, 8, 9. Halfway between 6 and 8 is 7.",
+    "whyEs": "En orden: 4, 6, 8, 9. La mitad entre 6 y 8 es 7.",
+    "verify": [
+     "median(4,9,6,8) = 7"
+    ]
+   }
+  ],
+  "advanced": [
+   {
+    "id": "h1",
+    "q": "Find the median: 12, 5, 20, 9, 14, 7.",
+    "qEs": "Halla la mediana: 12, 5, 20, 9, 14, 7.",
+    "a": "10.5",
+    "wrong": [
+     {
+      "t": "14.5",
+      "why": "This uses 20 and 9. Order the list first.",
+      "whyEs": "Esto usa 20 y 9. Primero ordena la lista."
+     },
+     {
+      "t": "12.5",
+      "why": "This is halfway between the least and greatest values.",
+      "whyEs": "Esto está a la mitad entre el valor menor y el mayor."
+     },
+     {
+      "t": "9.5",
+      "why": "Halfway between 9 and 12 is 1.5 past 9.",
+      "whyEs": "La mitad entre 9 y 12 está 1.5 después de 9."
+     }
+    ],
+    "why": "In order, the middle values are 9 and 12.",
+    "whyEs": "En orden, los valores centrales son 9 y 12.",
+    "verify": [
+     "median(12,5,20,9,14,7) = 10.5"
+    ]
+   },
+   {
+    "id": "h2",
+    "q": "In 5 values, the greatest changes from 20 to 200. What does the median do?",
+    "qEs": "En 5 valores, el mayor cambia de 20 a 200. ¿Qué hace la mediana?",
+    "a": "It stays the same.",
+    "aEs": "No cambia.",
+    "wrong": [
+     {
+      "t": "It goes up by 180.",
+      "tEs": "Aumenta 180.",
+      "why": "Only the greatest value goes up by 180.",
+      "whyEs": "Solo el valor mayor aumenta 180."
+     },
+     {
+      "t": "It goes up by 36.",
+      "tEs": "Aumenta 36.",
+      "why": "That is what happens to the mean.",
+      "whyEs": "Eso es lo que pasa con la media."
+     },
+     {
+      "t": "It becomes 200.",
+      "tEs": "Se vuelve 200.",
+      "why": "200 is at the end, not in the middle.",
+      "whyEs": "200 está en el extremo, no en el medio."
+     }
+    ],
+    "why": "The middle value does not move.",
+    "whyEs": "El valor del medio no se mueve.",
+    "verify": [
+     "median(4,8,9,15,20) = 9",
+     "median(4,8,9,15,200) = 9"
+    ]
+   },
+   {
+    "id": "h3",
+    "q": "The two middle values are 3.5 and 4. What is the median?",
+    "qEs": "Los dos valores centrales son 3.5 y 4. ¿Cuál es la mediana?",
+    "a": "3.75",
+    "wrong": [
+     {
+      "t": "3.25",
+      "why": "3.25 is less than both middle values.",
+      "whyEs": "3.25 es menor que los dos valores centrales."
+     },
+     {
+      "t": "4.25",
+      "why": "4.25 is greater than both middle values.",
+      "whyEs": "4.25 es mayor que los dos valores centrales."
+     },
+     {
+      "t": "7.5",
+      "why": "7.5 is the sum. Divide it by 2.",
+      "whyEs": "7.5 es la suma. Divídela entre 2."
+     }
+    ],
+    "why": "(3.5 + 4) ÷ 2 = 3.75.",
+    "whyEs": "(3.5 + 4) ÷ 2 = 3.75.",
+    "verify": [
+     "(3.5 + 4)/2 = 3.75"
+    ]
+   },
+   {
+    "id": "h4",
+    "q": "In order: 6, 8, n, 15. The median is 10. What is n?",
+    "qEs": "En orden: 6, 8, n, 15. La mediana es 10. ¿Cuánto es n?",
+    "a": "12",
+    "wrong": [
+     {
+      "t": "10",
+      "why": "Then the median would be 9.",
+      "whyEs": "Entonces la mediana sería 9."
+     },
+     {
+      "t": "11",
+      "why": "Then the median would be 9.5.",
+      "whyEs": "Entonces la mediana sería 9.5."
+     },
+     {
+      "t": "14",
+      "why": "Then the median would be 11.",
+      "whyEs": "Entonces la mediana sería 11."
+     }
+    ],
+    "why": "10 is halfway between 8 and 12.",
+    "whyEs": "10 está a la mitad entre 8 y 12.",
+    "verify": [
+     "(8 + 12)/2 = 10"
+    ]
+   },
+   {
+    "id": "h5",
+    "q": "20 values are in order. Which two are in the middle?",
+    "qEs": "Hay 20 valores en orden. ¿Cuáles dos están en el medio?",
+    "a": "10th and 11th",
+    "aEs": "10.º y 11.º",
+    "wrong": [
+     {
+      "t": "9th and 10th",
+      "tEs": "9.º y 10.º",
+      "why": "8 values are before them, but 10 are after them.",
+      "whyEs": "Hay 8 valores antes, pero 10 después."
+     },
+     {
+      "t": "9th and 11th",
+      "tEs": "9.º y 11.º",
+      "why": "The two middle values must be next to each other.",
+      "whyEs": "Los dos valores centrales deben estar juntos."
+     },
+     {
+      "t": "11th and 12th",
+      "tEs": "11.º y 12.º",
+      "why": "10 values are before them, but 8 are after them.",
+      "whyEs": "Hay 10 valores antes, pero 8 después."
+     }
+    ],
+    "why": "Nine values are before them and nine are after them.",
+    "whyEs": "Hay nueve valores antes y nueve después.",
+    "verify": [
+     "20 - 11 = 10 - 1"
+    ]
+   },
+   {
+    "id": "h6",
+    "q": "The median is 12. Then every value goes up by 5. What is the new median?",
+    "qEs": "La mediana es 12. Luego cada valor aumenta 5. ¿Cuál es la nueva mediana?",
+    "a": "17",
+    "wrong": [
+     {
+      "t": "12",
+      "why": "The middle value changes, so the median changes.",
+      "whyEs": "El valor del medio cambia, así que la mediana cambia."
+     },
+     {
+      "t": "60",
+      "why": "Add 5. Do not multiply by 5.",
+      "whyEs": "Suma 5. No multipliques por 5."
+     },
+     {
+      "t": "7",
+      "why": "The values go up, not down.",
+      "whyEs": "Los valores suben, no bajan."
+     }
+    ],
+    "why": "The middle value goes up by 5 too.",
+    "whyEs": "El valor del medio también aumenta 5.",
+    "verify": [
+     "12 + 5 = 17"
+    ]
+   },
+   {
+    "id": "h7",
+    "q": "Which data set has a median of 8?",
+    "qEs": "¿Qué conjunto de datos tiene una mediana de 8?",
+    "a": "10, 3, 8",
+    "wrong": [
+     {
+      "t": "1, 8, 2",
+      "why": "In order: 1, 2, 8. The median is 2.",
+      "whyEs": "En orden: 1, 2, 8. La mediana es 2."
+     },
+     {
+      "t": "9, 8, 10",
+      "why": "In order: 8, 9, 10. The median is 9.",
+      "whyEs": "En orden: 8, 9, 10. La mediana es 9."
+     },
+     {
+      "t": "8, 5, 6",
+      "why": "In order: 5, 6, 8. The median is 6.",
+      "whyEs": "En orden: 5, 6, 8. La mediana es 6."
+     }
+    ],
+    "why": "In order: 3, 8, 10. The middle is 8.",
+    "whyEs": "En orden: 3, 8, 10. El medio es 8.",
+    "verify": [
+     "median(10,3,8) = 8"
+    ]
+   },
+   {
+    "id": "h8",
+    "q": "Data: 2, 3, 3, 4, 50. Which number best shows a typical value?",
+    "qEs": "Datos: 2, 3, 3, 4, 50. ¿Qué número muestra mejor un valor típico?",
+    "a": "the median, 3",
+    "aEs": "la mediana, 3",
+    "wrong": [
+     {
+      "t": "the mean, 12.4",
+      "tEs": "la media, 12.4",
+      "why": "50 pulls the mean far above the other values.",
+      "whyEs": "50 lleva la media muy por encima de los demás valores."
+     },
+     {
+      "t": "the range, 48",
+      "tEs": "el rango, 48",
+      "why": "The range shows spread, not a typical value.",
+      "whyEs": "El rango muestra la dispersión, no un valor típico."
+     },
+     {
+      "t": "the greatest, 50",
+      "tEs": "el mayor, 50",
+      "why": "50 is far from all the other values.",
+      "whyEs": "50 está lejos de todos los demás valores."
+     }
+    ],
+    "why": "Most values are close to 3.",
+    "whyEs": "La mayoría de los valores están cerca de 3.",
+    "verify": [
+     "median(2,3,3,4,50) = 3",
+     "mean(2,3,3,4,50) = 12.4"
+    ]
+   }
+  ]
+ },
+ "labelsEs": {
+  "As listed": "Como aparecen",
+  "In order": "En orden",
+  "Books borrowed": "Libros prestados"
+ }
+}

@@ -1,5 +1,6 @@
 // Math Studio in a real browser, driven the way a student drives it, on EVERY in-scope lesson:
-//   all five stages render lesson content; the lab model mounts; a wrong answer gets feedback and a hint ladder; a
+//   every stage renders lesson content, MSTAR and Games included; the level switch changes the whole page;
+//   the lab model mounts; a wrong answer gets feedback and a hint ladder; a
 //   practice item with a verified hand-off opens the model on its own numbers and returns to the same question; the
 //   model makes a question from its settings and then a transfer question; a reload restores stage and answers;
 //   Spanish shows; nothing overflows at 390px; no console errors. The merged practice studio loads inside Practice, an
@@ -14,6 +15,7 @@ import { chromium } from "playwright";
 import { predictItem } from "../assets/math-studio/core.mjs";
 import { studioSaveKeys } from "../assets/math-studio/practice-frame.mjs";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
+import { plusPath } from "./lib/math-studio-plus-path.mjs";
 
 const registry = JSON.parse(
   readFileSync(join(REPO_ROOT, "data/math-studio/registry.json"), "utf8"),
@@ -122,10 +124,9 @@ async function studioPath(page, id) {
         .waitForFunction(
           () =>
             /^1 of \d+ done/.test(
-              document
-                .querySelector("#tab-regular .t-en")
-                ?.closest("button")
-                ?.querySelector("[data-level-progress] .t-en")?.textContent || "",
+              document.querySelector(
+                '.ms-levels [data-level="regular"] [data-level-progress] .t-en',
+              )?.textContent || "",
             ),
           null,
           { timeout: 6000 },
@@ -156,6 +157,7 @@ async function resetPath(page, id) {
     );
   }, id);
   await page.click('.ms-stagebar [data-stage-link="reflect"]');
+  await unfold(page, "#ms-reset");
   await page.click("#ms-reset");
   await page.locator("#ms-reflect textarea").first().dispatchEvent("input");
   await page.waitForTimeout(600);
@@ -398,9 +400,15 @@ async function lesson(ctx, id) {
   await page.click('.ms-stagebar [data-stage-link="understand"]');
   const visible = () =>
     page.$$eval("#understand [data-ustep]", (els) => els.filter((e) => !e.hidden).length);
-  ok((await visible()) === 1, id, "Understand did not start on one step");
+  ok((await visible()) === 1, id, "Understand did not start on one card");
   await page.click('#understand [data-ustep="0"] [data-ucontinue]');
-  ok((await visible()) === 2, id, "Continue did not open the next Understand step");
+  ok(
+    (await visible()) === 1 &&
+      (await page.$eval('#understand [data-ustep="1"]', (el) => !el.hidden)),
+    id,
+    "Continue did not turn to the next Understand card",
+  );
+  await plusPath(page, id, { ok, fail });
   // Apply and Reflect: one card at a time, Next moves on.
   for (const [stage, sel] of [
     ["apply", "#apply .ms-task"],
@@ -638,10 +646,17 @@ async function partsPath(page, L, id) {
 }
 
 const desktop = await browser.newContext({ viewport: { width: 1366, height: 800 } });
-for (const id of ids)
-  await lesson(desktop, id).catch((e) =>
-    fail(id, `crashed: ${e.message.split("\n").slice(0, 12).join(" ")}`),
-  );
+// Each worker takes the next lesson in its own browser profile, so no saved work is shared between them.
+const queue = [...ids];
+const worker = async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 } });
+  for (let id = queue.shift(); id; id = queue.shift())
+    await lesson(ctx, id).catch((e) =>
+      fail(id, `crashed: ${e.message.split("\n").slice(0, 12).join(" ")}`),
+    );
+  await ctx.close();
+};
+await Promise.all(Array.from({ length: Number(process.env.MS_WORKERS) || 2 }, worker));
 
 // Phone width: no horizontal scroll on any stage (sample of one lesson per unit).
 const phone = await browser.newContext({

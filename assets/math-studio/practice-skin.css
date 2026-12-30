@@ -105,19 +105,22 @@ html:root body.lab-skin.lab-skin :is(.btn-primary, .btn-go):not(:disabled):activ
   html:root body.lab-skin.lab-skin .stage-card { padding-inline: 12px; }
 }
 
+/* The lab page has its own language switch, so the second one in each question's tool row goes. */
+html:root body.lab-skin.lab-skin .item-tools [data-lang-all] { display: none; }
+
 /* One row above the question: the step's questions, then how far along the student is. The pill already names the step,
-   so its heading is for screen readers. (The generated studios; Unit 4 pages keep the rule that sits in their heading.) */
-html:root body.lab-skin.lab-skin .main-container:has(.topic-strip .dots-row) { position: relative; }
-html:root body.lab-skin.lab-skin .tab-panel.active:has(> .topic-strip .dots-row) {
+   so its heading is for screen readers. The Unit 4 pages keep the rule that sits in their heading. */
+html:root body.lab-skin.lab-skin .main-container:has(.topic-strip) { position: relative; }
+html:root body.lab-skin.lab-skin .tab-panel.active:has(> .topic-strip) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   column-gap: 14px;
 }
-html:root body.lab-skin.lab-skin .tab-panel.active:has(> .topic-strip .dots-row) > * { flex: 1 1 100%; min-width: 0; }
-html:root body.lab-skin.lab-skin .tab-panel.active > .topic-strip:has(.dots-row) { flex: 0 1 auto; margin: 0 0 8px; padding: 0 2px; }
-html:root body.lab-skin.lab-skin .tab-panel.active:has(> .topic-strip .dots-row) > .cx-progress { flex: 1 1 240px; margin: 0 0 8px; }
-html:root body.lab-skin.lab-skin .topic-strip:has(.dots-row) h2 {
+html:root body.lab-skin.lab-skin .tab-panel.active:has(> .topic-strip) > * { flex: 1 1 100%; min-width: 0; }
+html:root body.lab-skin.lab-skin .tab-panel.active > .topic-strip { flex: 0 1 auto; margin: 0 0 8px; padding: 0 2px; }
+html:root body.lab-skin.lab-skin .tab-panel.active:has(> .topic-strip) > .cx-progress { flex: 1 1 240px; margin: 0 0 8px; }
+html:root body.lab-skin.lab-skin .topic-strip h2 {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -127,12 +130,12 @@ html:root body.lab-skin.lab-skin .topic-strip:has(.dots-row) h2 {
 }
 html:root body.lab-skin.lab-skin .stage-card { scroll-margin-top: 124px; } /* clear of the lab's own stage bar */
 @media (max-width: 699px) {
-  html:root body.lab-skin.lab-skin .main-container:has(.topic-strip .dots-row) { display: flex; flex-direction: column; align-items: stretch; }
-  html:root body.lab-skin.lab-skin .main-container:has(.topic-strip .dots-row) > .focus-more-btn { order: 1; align-self: flex-start; float: none; }
+  html:root body.lab-skin.lab-skin .main-container:has(.topic-strip) { display: flex; flex-direction: column; align-items: stretch; }
+  html:root body.lab-skin.lab-skin .main-container:has(.topic-strip) > .focus-more-btn { order: 1; align-self: flex-start; float: none; }
 }
 @media (min-width: 700px) {
-  html:root body.lab-skin.lab-skin .main-container:has(.topic-strip .dots-row) > .focus-more-btn { position: absolute; inset: 0 2px auto auto; float: none; }
-  html:root body.lab-skin.lab-skin .main-container:has(> .focus-more-btn) .tab-panel.active > .topic-strip:has(.dots-row) + .cx-progress { margin-inline-end: 176px; }
+  html:root body.lab-skin.lab-skin .main-container:has(.topic-strip) > .focus-more-btn { position: absolute; inset: 0 2px auto auto; float: none; }
+  html:root body.lab-skin.lab-skin .main-container:has(> .focus-more-btn) .tab-panel.active > .topic-strip + .cx-progress { margin-inline-end: 176px; }
 }
 
 /* Anything that opens over the page opens where the student is looking (the frame is taller than the screen) */
@@ -148,4 +151,9 @@ html:root body.lab-skin.lab-skin .u4-toast { position: absolute; top: calc(var(-
 html:root body.lab-skin.lab-skin #u4-fx { position: absolute; inset: var(--lab-view-top, 0px) 0 auto; height: var(--lab-view-h, 100%); }
 @media (prefers-reduced-motion: reduce) {
   html:root body.lab-skin.lab-skin .btn { transition: none; }
+}
+
+/* Unit 4's own "Read" button is 40px high; a finger needs 44. */
+html:root body.lab-skin.lab-skin .speak-btn {
+  min-height: 44px;
 }

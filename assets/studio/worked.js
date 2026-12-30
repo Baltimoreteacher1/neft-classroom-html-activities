@@ -51,7 +51,7 @@
     return `<section class="example-card" aria-labelledby="example-title-${serial}">
       <h3 class="example-title" id="example-title-${serial}" tabindex="-1">${bi("Worked example", "Ejemplo resuelto")}</h3>
       <div class="example-q">${viz(ex)}<p class="item-q">${stem(ex.q, ex.qEs)}</p></div>
-      <p class="example-nudge">${bi("After each step, think about what you would do next.", "Después de cada paso, piensa qué harías a continuación.")}</p>
+      <p class="example-nudge">${bi("Read a step. Then think: what would you do next?", "Lee un paso. Luego piensa: ¿qué harías después?")}</p>
       <ol class="example-steps">${steps}</ol>
       <p class="example-next"><button type="button" class="btn btn-sm" data-example-next>${
         (ex.h || []).length > 1
@@ -61,10 +61,10 @@
       <div class="example-solution" hidden>
         <p class="example-answer" tabindex="-1"><strong>${bi("Answer", "Respuesta")}</strong> ${tx(ans.en)}${txEs(ans.es)}</p>
         <p class="example-why">${tx(ex.x)}${txEs(ex.xEs)}</p>
-        <button type="button" class="btn btn-go btn-sm" data-example-try>${bi("Try a similar problem", "Probar un problema parecido")}</button>
+        <button type="button" class="btn btn-go btn-sm" data-example-try>${bi("Try one like this", "Prueba uno parecido")}</button>
       </div>
       <div class="example-try"></div>
-      <button type="button" class="btn btn-sm" data-example-close>${bi("Back to my problem", "Volver a mi problema")}</button>
+      <button type="button" class="btn btn-sm" data-example-close>${bi("Back to my question", "Volver a mi pregunta")}</button>
     </section>`;
   }
 
@@ -129,13 +129,13 @@
     const practice = freshOf(it, ex.q);
     if (!practice) {
       host.innerHTML = `<p role="status">${bi(
-        "You can go back and try your original problem.",
-        "Puedes volver e intentar tu problema original.",
+        "Now go back to your question.",
+        "Ahora vuelve a tu pregunta.",
       )}</p>`;
       /** @type {HTMLElement|null} */ ($("[data-example-close]", el))?.focus();
       return;
     }
-    host.innerHTML = `<h4 class="example-try-title" tabindex="-1">${bi("Your turn", "Tu turno")}</h4><p>${bi("Use the first hint to get started. This try is for practice.", "Usa la primera pista para empezar. Este intento es de práctica.")}</p>`;
+    host.innerHTML = `<h4 class="example-try-title" tabindex="-1">${bi("Your turn", "Tu turno")}</h4><p>${bi("Use the first hint to start. This one is just for practice.", "Usa la primera pista para empezar. Este intento es de práctica.")}</p>`;
     const box = document.createElement("div");
     box.className = "stage-card example-try-stage";
     host.append(box);
@@ -163,7 +163,7 @@
     if (!stage || $(".example-offer", stage)) return;
     const offer = document.createElement("p");
     offer.className = "example-offer";
-    offer.innerHTML = `<button type="button" class="btn btn-sm" data-example>${bi("Start with a worked example", "Empezar con un ejemplo resuelto")}</button>`;
+    offer.innerHTML = `<button type="button" class="btn btn-sm" data-example>${bi("See an example first", "Mira primero un ejemplo")}</button>`;
     host.before(offer);
   }
 

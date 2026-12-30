@@ -1,9 +1,10 @@
 /**
  * Practice Studio workbench (window.StudioWorkbench). Pairs with assets/studio/workbench.css.
  *
- *   Side by side  on a wide screen the workspace (assets/workspace/problem-workspace.js) sits to the right of the
- *                 problem and starts open, so a student reads the question and works on it without scrolling. On a
- *                 phone it stays a closed bar under the question. Closing or opening it is remembered on this device.
+ *   Side by side  the workspace (assets/workspace/problem-workspace.js) starts as one "Workspace" button, so a student
+ *                 meets the question and its answers first. On a wide screen it opens to the right of the problem; on a
+ *                 phone it opens under the question. Opening or closing it is remembered on this device, and a pad that
+ *                 already holds a student's drawing or typing opens by itself.
  *   Lesson model  after a try that did not work, or once the question is solved, the lesson's own live model can be
  *                 opened across the card, under the question and the pad. It starts at the model's own numbers, never the question's, and it does not
  *                 open during the last section until the question is solved: that section shows what a student can do.
@@ -18,15 +19,21 @@
   const bi = (/** @type {string} */ en, /** @type {string} */ es) =>
     `<span class="t-en">${en}</span><span class="t-es" lang="es">${es}</span>`;
 
-  function closedByChoice() {
+  function openByChoice() {
     try {
-      return localStorage.getItem(KEY) === "closed";
+      return localStorage.getItem(KEY) === "open";
     } catch {
       return false;
     }
   }
-  /** Should a freshly drawn workspace start open? */
-  const startsOpen = () => wide.matches && !closedByChoice();
+  /** Should a freshly drawn workspace start open? Only for a student who opened it before (saved work opens it too). */
+  const startsOpen = () => wide.matches && openByChoice();
+
+  /** In a studio the pad's bar is a button in the question's tool row, so it carries a short name. */
+  function shortName(/** @type {ParentNode} */ host) {
+    const name = host.querySelector("details.fw > summary > .fw-title");
+    if (name) name.innerHTML = bi("✏️ Workspace", "✏️ Espacio de trabajo");
+  }
 
   /* Blank backgrounds for the pad in the units the shared workspace has none for (drawn in workbench.css). They carry
      no numbers: the student labels them. */
@@ -129,6 +136,7 @@
     stage.classList.toggle("wb-wideitem", it.k === "tbl");
     current.delete(tab);
     if (!panel) return;
+    shortName(panel);
     current.set(tab, { id: it.id, panel });
     if (modelAllowed(tab, it.id)) offerModel(panel);
   }
@@ -159,6 +167,7 @@
   /** Put a panel's workspace beside its question. Three page shapes, one result: question left, work area right. */
   function place(/** @type {Element} */ panel, /** @type {HTMLElement} */ host) {
     const card = /** @type {HTMLElement} */ (panel.querySelector(".stage-card"));
+    shortName(host);
     const pair = /** @type {HTMLElement|null} */ (panel.querySelector(".two-col-stage"));
     if (pair) {
       // These pages were written tool first, question second. The question leads, for the eye, the keyboard and a phone.
