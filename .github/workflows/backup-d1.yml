@@ -36,9 +36,9 @@ on:
   # schedule:
   #   # 07:10 UTC (~3:10am ET) — after the night-shift jobs, before the school day.
   #   - cron: "10 7 * * *"
-  # Manual dispatch is kept as a deliberate, attended act — but it publishes the
-  # same public artifact while this repo is public. Do not run it until one of
-  # the three fixes above is in place.
+  # Manual dispatch is kept, but the first step refuses to run while this repo is
+  # public. If you choose encryption or private storage instead, replace that
+  # step as part of the same change.
   workflow_dispatch: {}
 
 permissions:
@@ -52,6 +52,13 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
+      # The dump holds student data and artifacts are readable by anyone who can
+      # read the repository, so a manual run must stop here while it is public.
+      - name: Refuse to run in a public repository
+        if: ${{ !github.event.repository.private }}
+        run: |
+          echo "::error::This repository is public. The backup artifact would publish student data."
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

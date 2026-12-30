@@ -20,14 +20,10 @@
   "routes": [
     {
       "path": "/",
-      "label": "Neft · Home portal (apex root)",
-      "expect": "public",
-      "requireMarkers": [
-        "id=\"tab-teach\"",
-        "id=\"tab-learn\"",
-        "id=\"tab-family\""
-      ],
-      "note": "The apex root is served by the eduwonderlab-home worker, with Teach, Learn, and Family tabs. This repo's top-level index.html is served at /classroom instead. Markers match the worker portal, not the classroom hub."
+      "label": "Neft · Home portal (apex root, password-gated)",
+      "expect": "gated",
+      "expectStatus": 401,
+      "note": "The apex root is served by the eduwonderlab-home worker, with Teach, Learn, and Family tabs. This repo's top-level index.html is served at /classroom instead. Password-gated on purpose since 2026-11-30 (eduwonderlab-home 162cf540): anything but 401 fails, so losing the gate is caught."
     },
     {
       "path": "/classroom",

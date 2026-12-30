@@ -25,6 +25,12 @@ jobs:
       # ubuntu-24.04 runner image no longer ships. See predeploy-verify.yml.
       - name: Install ripgrep
         run: sudo apt-get update && sudo apt-get install -y ripgrep
+      # The introduction-guide tests read their PDFs with poppler and convert the
+      # Word files with soffice. Same packages as predeploy-verify.yml.
+      - name: Install poppler and LibreOffice Writer
+        run: |
+          sudo apt-get install -y poppler-utils
+          sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation
       # validate:notebook-render launches Playwright. This job never installed a
       # browser (its playwright install lives in a different job), so that check
       # could only ever fail here. See predeploy-verify.yml.

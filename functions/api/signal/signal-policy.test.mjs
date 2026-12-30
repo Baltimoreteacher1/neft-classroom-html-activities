@@ -69,3 +69,21 @@ for (const bad of [
   assert.equal(normalizePracticeOpen(bad), null, `accepted a bad practice beacon: ${JSON.stringify(bad)}`);
 }
 console.log("signal policy: family practice counter vocabulary passed");
+
+// A blocked analytics beacon is not a site error. Anything the site serves, and
+// any uncaught exception, still counts.
+import { isBlockedAnalytics } from "./[[path]].js";
+
+const beacon = "https://static.cloudflareinsights.com/beacon.min.js/vce701823";
+assert.equal(isBlockedAnalytics("resource-failed: script", beacon), true);
+for (const [message, source] of [
+  ["resource-failed: script", "https://eduwonderlab.com/assets/nt-web-vitals.js"],
+  ["resource-failed: script", "https://static.cloudflareinsights.com.evil.example/x.js"],
+  ["resource-failed: script", "https://eduwonderlab.com/?u=https://static.cloudflareinsights.com/"],
+  ["resource-failed: script", ""],
+  ["resource-failed: img", "https://eduwonderlab.com/assets/x.svg"],
+  ["Uncaught TypeError: x is undefined", beacon],
+]) {
+  assert.equal(isBlockedAnalytics(message, source), false, `dropped a real error: ${message} ${source}`);
+}
+console.log("signal policy: blocked analytics is not a site error passed");

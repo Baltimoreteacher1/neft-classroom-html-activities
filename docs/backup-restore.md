@@ -38,9 +38,13 @@ Backups land in `~/neft-backups/d1/` — deliberately **outside the repo**. They
 contain student data, and this repo is edited by automation that auto-commits
 and pushes to `main`.
 
-Nightly in CI: `.github/workflows/backup-d1.yml` runs at 07:10 UTC and uploads
-the capture as a workflow artifact with 90-day retention. Artifacts, not
-commits, for the same reason.
+Nightly on Joel's Mac: launchd job `com.neft.d1-backup` runs at 04:10 local time
+and writes to `~/neft-backups/d1/`.
+
+The CI version, `.github/workflows/backup-d1.yml`, has had no schedule since
+2026-07-30, and it refuses to run while this repository is public. Anyone can
+download a public repository's workflow artifacts, and the capture contains
+student data.
 
 ## Restoring
 

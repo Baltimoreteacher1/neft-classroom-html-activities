@@ -267,6 +267,10 @@
         // They are real breakage, so report them with a synthetic message.
         if (e.target && e.target !== root && e.target.tagName) {
           var src = e.target.currentSrc || e.target.src || e.target.href || "";
+          // Many browsers block Cloudflare's injected analytics script. Skip it
+          // here, before the dedupe: it shares one message with every failed
+          // site script, so reporting it would hide a real failure.
+          if (src.indexOf("https://static.cloudflareinsights.com/") === 0) return;
           if (src) sendError("resource-failed: " + e.target.tagName.toLowerCase(), src, 0);
           return;
         }

@@ -10,7 +10,7 @@
 - curriculum synthetic performance budgets;
 - accessibility across the production route set.
 
-`.github/workflows/nightly-browser-qa.yml` separately runs every Playwright journey against a fresh production build with one worker.
+`.github/workflows/nightly-browser-qa.yml` separately runs every Playwright journey against a fresh production build, split across six runners with one worker each.
 
 ## Local commands
 

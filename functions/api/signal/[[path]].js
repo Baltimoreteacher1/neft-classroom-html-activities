@@ -241,10 +241,24 @@ async function recordView(db, body) {
   return true;
 }
 
+/**
+ * Cloudflare injects its analytics script at the edge, and ad blockers and
+ * school filters block it. That is not a broken page. It is dropped at write
+ * time because client_error is keyed by (path, message, day): stored, it would
+ * also hide the source of a real script failure on the same page.
+ */
+export function isBlockedAnalytics(message, source) {
+  return (
+    message === "resource-failed: script" &&
+    /^https:\/\/static\.cloudflareinsights\.com\//i.test(source)
+  );
+}
+
 async function recordError(db, body) {
   const path = normalizePath(body && body.path);
   const message = clamp(body && body.message, MAX_MESSAGE).trim();
   if (!path || !message) return false;
+  if (isBlockedAnalytics(message, clamp(body && body.source, MAX_SOURCE))) return false;
 
   const day = utcDay();
   const now = new Date().toISOString();

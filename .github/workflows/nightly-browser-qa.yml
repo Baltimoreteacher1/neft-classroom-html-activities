@@ -1,8 +1,10 @@
 name: Nightly Browser QA
 
 # The pull-request gate intentionally exercises only the highest-risk journeys.
-# This scheduled run covers every Playwright test with one worker, matching the
-# resource-safe configuration used for release qualification.
+# This scheduled run covers every Playwright test. One runner with one worker
+# never finished: every run was cancelled at the 30-minute cap. The suite is now
+# split across runners; each still uses one worker, matching the resource-safe
+# configuration used for release qualification.
 on:
   schedule:
     - cron: "17 9 * * *"
@@ -17,9 +19,14 @@ concurrency:
 
 jobs:
   full-browser-suite:
-    name: Full Playwright suite
+    name: Full Playwright suite (${{ matrix.shard }} of ${{ strategy.job-total }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
+    strategy:
+      # One broken journey must not hide the results of the other shards.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,13 +37,13 @@ jobs:
         run: npm ci
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Run every browser journey
-        run: npm run e2e -- --workers=1
+      - name: Run this shard's browser journeys
+        run: npm run e2e -- --workers=1 --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - name: Upload browser report
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: nightly-playwright-report
+          name: nightly-playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             playwright-results.json

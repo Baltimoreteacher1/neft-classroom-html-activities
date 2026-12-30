@@ -300,7 +300,19 @@ function declaredKinds(config) {
   return out;
 }
 
+/**
+ * Pages under lessons/ that are self-contained apps, not engine lessons. They have
+ * no lesson.js and no interactive-visual hosts, so there is nothing for the host
+ * checks to read, but they still have to start. The selector must match only
+ * content the page's own script draws, never markup already in its index.html.
+ * An unlisted page with no lesson.js stays "unknown" and fails.
+ */
+const STANDALONE_READY_SELECTOR = {
+  "3-2-simulator": "#productComparison .product-ticket",
+};
+
 function rendererFor(id) {
+  if (STANDALONE_READY_SELECTOR[id]) return "standalone";
   const entry = join(root, "lessons", id, "lesson.js");
   if (!existsSync(entry)) return "unknown";
   const src = readFileSync(entry, "utf8");
@@ -396,7 +408,9 @@ async function probeLesson(browser, id) {
     await page.goto(`${BASE}/lessons/${id}/`, { waitUntil: "networkidle", timeout: 45000 });
     await page.waitForTimeout(600);
 
-    if (renderer === "small-group") {
+    if (renderer === "standalone") {
+      booted = await page.locator(STANDALONE_READY_SELECTOR[id]).first().isVisible();
+    } else if (renderer === "small-group") {
       // Whole lesson renders on one page — nothing to navigate.
       booted = true;
       await page.waitForTimeout(1200);
@@ -650,6 +664,7 @@ for (const r of results.sort((a, b) => a.id.localeCompare(b.id))) {
       flagship:
         "flagship never opened its mission (content did not grow after .flagship-mission-start)",
       "small-group": "small-group lesson never rendered",
+      standalone: "standalone page never drew its own content",
       "part-two": "Apply Day app never booted (no __ntLessonClearApi after the identity gate)",
     };
     failures.push(`${r.id} [${r.renderer}]: ${why[r.renderer] || "did not boot"}`);
