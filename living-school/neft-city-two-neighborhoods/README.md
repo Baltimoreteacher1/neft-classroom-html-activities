@@ -1,7 +1,7 @@
 # Neft City: Tale of Two Neighborhoods 📦
 
 **Living School · Chapter 5** — a polished, student-facing math *simulation game* for 6th grade
-covering **6.SP measures of variability**: range, quartiles, and the **interquartile range (IQR)**,
+covering **6.DS measures of variability**: range, quartiles, and the **interquartile range (IQR)**,
 with a **box-and-whisker** visual and a brief **Mean Absolute Deviation (MAD)** concept.
 
 Students don't fill out a worksheet — they **enter a living city**, take on a role, and help Neft City

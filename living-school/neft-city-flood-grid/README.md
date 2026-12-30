@@ -13,7 +13,7 @@ coordinate plane, **reflect** a point across an axis, **measure distance** with 
 All "AI-style" coaching is generated **locally** from the student's own choices and answer patterns.
 There is **no backend, no login, no database, and no external/AI API**.
 
-**Standards:** 6.NS (integers & ordering) · 6.NS (coordinate plane, reflections across an axis, and
+**Standards:** 6.NOS (integers & ordering) · 6.NOS (coordinate plane, reflections across an axis, and
 distance using absolute value).
 
 ---

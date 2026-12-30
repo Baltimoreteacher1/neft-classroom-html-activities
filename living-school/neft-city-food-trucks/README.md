@@ -1,7 +1,7 @@
 # Neft City: Food Truck Face-Off 🌮
 
 **Living School · Chapter 3** — a polished, student-facing math *simulation game* for 6th grade
-(**6.RP** — ratios, rates, and unit rate).
+(**6.AT** — ratios, rates, and unit rate).
 
 Students don't fill out a worksheet — they **enter a living city**, take on a role, and help Neft City
 solve a real problem at the fair: two taco trucks want to sell, and the mayor needs the team to find the
