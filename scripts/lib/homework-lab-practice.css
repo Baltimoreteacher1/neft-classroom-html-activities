@@ -436,7 +436,30 @@ html[data-hw-practice] .fmr-header:has(+ .fmr-diag) .fmr-title {
   font: 600 var(--fm-fs-md) / 1.5 var(--lab-body);
 }
 @media print {
-  .hw-trade {
+  .hw-trade,
+  .hw-quick-scratch {
     display: none !important;
   }
+}
+.hw-quick-scratch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet);
+  color: var(--lab-ink);
+  font: 600 var(--fm-fs-sm) / 1.2 var(--lab-body);
+  cursor: pointer;
+}
+.hw-quick-scratch:hover {
+  border-color: var(--lab-teal);
+  background: var(--lab-tint);
+}
+.hw-quick-scratch:focus-visible {
+  outline: 3px solid var(--fm-focus, currentColor);
+  outline-offset: 2px;
 }

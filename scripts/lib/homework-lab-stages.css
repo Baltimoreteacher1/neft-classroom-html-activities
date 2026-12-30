@@ -586,3 +586,93 @@ html[data-hw-lab] [data-lab-celebrate] > summary {
     animation: none;
   }
 }
+
+/* ---- Desktop 2-column Practice Workbench, compact header, and 2-column Celebrate ---- */
+@media (min-width: 58rem) {
+  /* Compact Practice top bar: goal + time selector side-by-side */
+  html[data-hw-lab] #hw_panel_check > .hw-goal-card {
+    padding: 10px 14px;
+    border: 1px solid var(--lab-rule);
+    border-radius: var(--lab-radius-sm);
+    background: var(--lab-sheet);
+  }
+  html[data-hw-lab] #hw_panel_check > .hw-mission-start .hw-tonight-time {
+    padding: 6px 0;
+  }
+
+  /* Practice Workbench: Problem + Choices left (60%), Hints + Scratchpad + Answer Key + Coach right (40%) */
+  html[data-hw-lab] .fp-paginated-view .problem-section.card.is-active-problem:not([hidden]),
+  html[data-hw-lab] .problem-section.card:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.45fr) minmax(18.5rem, 1fr);
+    gap: 12px 28px;
+    align-items: start;
+  }
+  html[data-hw-lab] .problem-section.card > .problem-header-row {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: 2px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--lab-rule);
+  }
+  html[data-hw-lab] .problem-section.card > .problem-body {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  html[data-hw-lab] .problem-section.card > .problem-check-row {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 4px;
+  }
+  html[data-hw-lab] .problem-section.card > .hw-next-cta,
+  html[data-hw-lab] .problem-section.card > .hw-next-left {
+    grid-column: 1;
+  }
+  html[data-hw-lab] .problem-section.card > .problem-hint-row,
+  html[data-hw-lab] .problem-section.card > .hw-workspace-toggle,
+  html[data-hw-lab] .problem-section.card > .hw-answer-key,
+  html[data-hw-lab] .problem-section.card > [data-math-rescue],
+  html[data-hw-lab] .problem-section.card > .hw-intelligence-card,
+  html[data-hw-lab] .problem-section.card > .hw-copilot-card,
+  html[data-hw-lab] .problem-section.card > .hw-turn,
+  html[data-hw-lab] .problem-section.card > .hw-quick-tools {
+    grid-column: 2;
+    margin-top: 0;
+  }
+  html[data-hw-lab] .problem-section.card > .problem-hint-row {
+    grid-row: 2;
+    align-self: start;
+    padding: 12px 14px;
+    border: 1px solid var(--lab-rule);
+    border-radius: var(--lab-radius-sm);
+    background: var(--fm-surface);
+  }
+  html[data-hw-lab] .problem-section.card > .hw-workspace-toggle,
+  html[data-hw-lab] .problem-section.card > .hw-answer-key {
+    padding: 10px 14px;
+    border: 1px solid var(--lab-rule);
+    border-radius: var(--lab-radius-sm);
+    background: var(--fm-surface);
+  }
+
+  /* Clearer Explanation Box */
+  html[data-hw-lab] .problem-section .explanation-box {
+    padding: 12px 16px;
+    border: 1px solid var(--lab-rule);
+    border-inline-start: 4px solid var(--lab-teal);
+    border-radius: var(--lab-radius-sm);
+    background: var(--lab-tint);
+  }
+
+  /* Celebrate & Improve: 2-column summary on desktop */
+  html[data-hw-lab] #hw_panel_done > [data-lab-step]:has(.fm-celebrate) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    align-items: start;
+  }
+  html[data-hw-lab] #hw_panel_done > [data-lab-step]:has(.fm-celebrate) > .fp-head,
+  html[data-hw-lab] #hw_panel_done > [data-lab-step]:has(.fm-celebrate) > .fm-celebrate {
+    grid-column: 1 / -1;
+  }
+}

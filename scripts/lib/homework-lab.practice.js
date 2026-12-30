@@ -418,6 +418,16 @@ function tidyProblem(s) {
     "Choose another kind of help",
     "Elijan otro tipo de ayuda",
   );
+  var hintRow = s.querySelector(":scope > .problem-hint-row");
+  if (hintRow && !hintRow.querySelector(".hw-quick-scratch")) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "hw-quick-scratch";
+    btn.setAttribute("data-act", "toggleScratchpad");
+    btn.innerHTML =
+      '<span aria-hidden="true">✏️</span> ' + practiceBi("Open scratchpad", "Abrir pizarra");
+    hintRow.appendChild(btn);
+  }
 }
 
 function practiceDraw() {

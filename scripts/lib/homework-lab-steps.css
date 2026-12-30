@@ -17,7 +17,7 @@ html[data-hw-lab] .homework-tab-chrome {
   gap: 8px;
   width: auto;
   max-height: none;
-  margin: 0 0 clamp(20px, 3vw, 32px);
+  margin: 0 0 clamp(14px, 2vw, 22px);
   padding: 0;
   background: var(--lab-bg);
   border: 0;
@@ -180,7 +180,7 @@ html[data-hw-lab] .homework-tab-panels {
 html[data-hw-lab] .tab-panel-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 14px;
   scroll-margin-top: 72px;
 }
 html[data-hw-lab] .tab-panel-inner[tabindex="-1"]:focus {
@@ -517,5 +517,137 @@ html[data-hw-lab] body .fm-hook__text .obj-term {
   }
   html[data-hw-lab] body .homework-tab-panels .hw-ho-tape .hw-ho-btn {
     min-inline-size: 0;
+  }
+}
+
+/* ---- Desktop 2-column & compact studio layout (Discover, Build, Worked Examples, Extras) ---- */
+@media (min-width: 58rem) {
+  /* Worked examples: crisp numbered step badges + clear Why It Works callout */
+  html[data-hw-lab] .fp-steps {
+    display: grid;
+    gap: 10px;
+    counter-reset: fpstep;
+  }
+  html[data-hw-lab] .fp-steps > li {
+    counter-increment: fpstep;
+    position: relative;
+    padding: 10px 14px 10px 44px;
+    border: 1px solid var(--lab-rule);
+    border-radius: var(--lab-radius-sm);
+    background: var(--fm-surface);
+  }
+  html[data-hw-lab] .fp-steps > li::before {
+    content: counter(fpstep);
+    position: absolute;
+    inset-inline-start: 12px;
+    inset-block-start: 10px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--lab-tint);
+    border: 1px solid var(--lab-teal);
+    color: var(--lab-teal);
+    font: 700 var(--fm-fs-xs) / 1 var(--lab-body);
+  }
+  html[data-hw-lab] .fp-steps--try {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  html[data-hw-lab] .fp-why {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-inline-start: 4px solid var(--lab-mustard);
+    border-radius: 0 var(--lab-radius-sm) var(--lab-radius-sm) 0;
+    background: var(--fm-highlight-tint);
+  }
+
+  /* Discover: optional items sit in a compact 3-column strip instead of stacking */
+  html[data-hw-lab] .fp-optional-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  html[data-hw-lab] .fp-optional-group > .fp-optional {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--lab-rule);
+    border-radius: var(--lab-radius-sm);
+    background: var(--fm-surface);
+  }
+
+  /* Discover: concept visual + text side-by-side */
+  html[data-hw-lab] #hw_panel_connect .fp-concept-start {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 1.15fr);
+    gap: 12px 24px;
+    align-items: center;
+  }
+  html[data-hw-lab] #hw_panel_connect .fp-concept-start > .fp-label,
+  html[data-hw-lab] #hw_panel_connect .fp-concept-start > h3 {
+    grid-column: 1 / -1;
+  }
+
+  /* Build: 2-column Interactive Visual Lab studio (live visual left, controls & coach right) */
+  html[data-hw-lab] .family-visual-lab {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 1fr);
+    gap: 16px 24px;
+    align-items: start;
+  }
+  html[data-hw-lab] .family-visual-lab > .visual-lab-heading {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 20px;
+  }
+  html[data-hw-lab] .family-visual-lab > .visual-lab-stage,
+  html[data-hw-lab] .family-visual-lab > .visual-lab-layout {
+    grid-column: 1 / -1;
+  }
+  html[data-hw-lab] .family-visual-lab > .visual-lab-stage {
+    grid-column: 1;
+    padding: 16px;
+    border: 1px solid var(--lab-rule);
+    border-radius: var(--lab-radius);
+    background: radial-gradient(color-mix(in srgb, var(--fm-text) 10%, transparent) 1px, transparent 1px) 0 0 / 16px 16px, var(--fm-surface);
+  }
+  html[data-hw-lab] .family-visual-lab > .visual-lab-stage + .visual-representation-grid {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  html[data-hw-lab] .family-visual-lab > .visual-lab-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 1fr);
+    gap: 16px 24px;
+    align-items: start;
+  }
+  html[data-hw-lab] .family-visual-lab > .visual-lab-layout .visual-lab-stage {
+    padding: 16px;
+    border: 1px solid var(--lab-rule);
+    border-radius: var(--lab-radius);
+    background: radial-gradient(color-mix(in srgb, var(--fm-text) 10%, transparent) 1px, transparent 1px) 0 0 / 16px 16px, var(--fm-surface);
+  }
+  html[data-hw-lab] .family-visual-lab > .visual-lab-layout + .visual-representation-grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* More for families: compact 2-column grid */
+  html[data-hw-lab] .hw-lab-extras__body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+    align-items: start;
+  }
+  html[data-hw-lab] .hw-lab-extras .hw-v4-card {
+    grid-column: 1 / -1;
+    padding-bottom: 16px;
   }
 }

@@ -20,6 +20,12 @@ html[data-hw-lab] {
   --lab-radius-sm: var(--fm-radius-sm);
   --lab-pad: clamp(1rem, 3vw, 2rem);
 }
+@media (min-width: 60rem) {
+  html[data-hw-lab] {
+    --lab-column: 74rem;
+    --lab-pad: clamp(1.125rem, 2vw, 1.625rem);
+  }
+}
 /* Every family stylesheet draws its raised edge from these tokens, so the pages go flat in one place. */
 html[data-hw-lab]:not([data-theme="contrast"]) {
   --fm-shadow-raised: none;
@@ -215,7 +221,7 @@ html[data-hw-lab] .hw-hero .fm-hero {
   display: block;
   min-height: 0;
   margin: 0;
-  padding: clamp(12px, 2.4vw, 24px) 0 clamp(14px, 2vw, 20px);
+  padding: clamp(10px, 1.8vw, 16px) 0 clamp(10px, 1.5vw, 14px);
   background: transparent;
   background-image: none;
   border: 0;
@@ -262,7 +268,7 @@ html[data-hw-lab] .hw-hero .fm-hero__title {
   text-wrap: balance;
 }
 .hw-lab-start {
-  margin-top: 16px;
+  margin-top: 10px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
