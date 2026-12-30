@@ -6,11 +6,17 @@
   const WEEKS = window.KidsLevels;
   const weekNum = Number(document.body.dataset.week) || 1;
   const week = WEEKS[weekNum - 1];
-  const session = window.KidsSession.build(week, weekNum);
-  const { stops, activities } = session;
+  const { openPicker, keyFor } = window.KidsPicker;
+  const sessions = { start: window.KidsSession.build(week, weekNum) };
+  const sessionFor = (id) => (sessions[id] ||= window.KidsPaths.build(weekNum, id));
+  let path = "start";
+  let { stops, activities } = sessions.start;
+  const key = () => keyFor(weekNum, path);
   const walks = () => level.type === "walk" || level.type === "make";
+  const pickPath = () => openPicker({ week: weekNum, current: path, sessionFor, choose });
 
   const ARROWS = { U: ["⬆️", "up"], D: ["⬇️", "down"], L: ["⬅️", "left"], R: ["➡️", "right"] };
+  const ROBOT = { "^": ["⏫", "forward"], "<": ["↩️", "turn left"], ">": ["↪️", "turn right"] };
   const MOVES = {
     jump: ["🦘", "jump", 523],
     spin: ["🌀", "spin", 659],
@@ -58,11 +64,14 @@
 
   const describe = (block) => {
     if (MOVES[block]) return { icon: MOVES[block][0], text: MOVES[block][1] };
-    const [icon, word] = ARROWS[block[0]];
-    const times = Number(block.slice(1)) || 1;
+    if (ROBOT[block]) return { icon: ROBOT[block][0], text: ROBOT[block][1] };
+    const [, moves, count] = /^(\D+)(\d*)$/.exec(block);
+    const icon = [...moves].map((d) => ARROWS[d][0]).join("");
+    const word = [...moves].map((d) => ARROWS[d][1]).join(", ");
+    const times = Number(count) || 1;
     return {
       icon: times > 1 ? `${icon}×${times}` : icon,
-      text: times > 1 ? `${word} ${times} times` : word,
+      text: times > 1 ? `${word}, ${times} times` : word,
     };
   };
 
@@ -90,8 +99,17 @@
   const stopOf = (i) => stops.find((st) => i >= st.from && i < st.from + st.count);
 
   function paintStars() {
-    const done = window.KidsFx.done(weekNum);
+    const done = window.KidsFx.done(key());
     const here = stopOf(index);
+    if (path !== "start") {
+      const info = window.KidsPaths.PATHS.find((p) => p.id === path);
+      starRow.replaceChildren(
+        el("button", { type: "button", class: "pick", onclick: pickPath }, "🗺️ Pick a challenge"),
+      );
+      document.getElementById("where").textContent =
+        `${info.icon} ${info.name} · ${here.icon} ${here.name} · ${index - here.from + 1} of ${here.count}`;
+      return;
+    }
     starRow.replaceChildren(
       ...stops.map((st) => {
         const open = st.list.map((_, k) => st.from + k).find((i) => !done.includes(i));
@@ -118,6 +136,7 @@
 
   function load(i) {
     token += 1;
+    if (location.hash) history.replaceState(null, "", `#${path}-${i + 1}`);
     index = i;
     level = activities[i];
     if (level.type === "make") level = { ...level, map: [...level.map] };
@@ -135,7 +154,7 @@
   /* ---------- stage (what you watch) ---------- */
   function boardNode() {
     const board = Logic.parseMap(level.map);
-    const edit = level.type === "make";
+    const edit = level.type === "make" || level.type === "guess";
     const grid = el("div", { class: "board", role: edit ? "group" : "img", "aria-label": boardLabel(board) });
     grid.style.setProperty("--cols", board.cols);
     grid.style.setProperty("--rows", board.rows);
@@ -145,23 +164,26 @@
         const what = board.walls.includes(at)
           ? week.wall || "🪨"
           : board.items.includes(at)
-            ? week.item || "🗝️"
-            : board.goal[0] === x && board.goal[1] === y
-              ? week.goal
+            ? level.item || week.item || "🗝️"
+            : board.goal && board.goal[0] === x && board.goal[1] === y
+              ? week.goal || "🏁"
               : "";
         const wallHere = board.walls.includes(at);
-        const goalHere = board.goal[0] === x && board.goal[1] === y;
+        const goalHere = board.goal && board.goal[0] === x && board.goal[1] === y;
         const heroHere = board.hero[0] === x && board.hero[1] === y;
         const attrs = { class: "cell" + (wallHere ? " wall" : ""), "data-at": at };
-        if (edit && !heroHere) {
+        const tap = edit && (!heroHere || level.type === "guess");
+        if (tap) {
           attrs.type = "button";
           attrs["aria-label"] = `Column ${x + 1}, row ${y + 1}: ${wallHere ? "rock" : goalHere ? "goal" : "empty"}`;
-          attrs.onclick = () => paintSquare(x, y);
+          if (level.type === "make") attrs.onclick = () => paintSquare(x, y);
         }
-        grid.append(el(edit && !heroHere ? "button" : "div", attrs, what));
+        grid.append(el(tap ? "button" : "div", attrs, what));
       }
     const hero = el("div", { class: "hero", "aria-hidden": "true" }, el("span", {}, week.hero));
+    if (level.turns) hero.append(el("i", { class: "pointer" }));
     grid.append(hero);
+    if (level.turns) face(hero, level.face);
     place(hero, ...board.hero);
     return grid;
   }
@@ -169,9 +191,11 @@
     const spot = ([x, y]) => `column ${x + 1}, row ${y + 1}`;
     const list = (cells) => cells.map((c) => spot(c.split(",").map(Number))).join("; ");
     return (
-      `Game board, ${board.cols} columns and ${board.rows} rows. You start at ${spot(board.hero)}. Goal at ${spot(board.goal)}.` +
+      `Game board, ${board.cols} columns and ${board.rows} rows. You start at ${spot(board.hero)}.` +
+      (board.goal ? ` Goal at ${spot(board.goal)}.` : "") +
+      (level.turns ? ` You face ${["up", "right", "down", "left"][level.face]}.` : "") +
       (board.walls.length ? ` Blocked: ${list(board.walls)}.` : "") +
-      (board.items.length ? ` Keys: ${list(board.items)}.` : "")
+      (board.items.length ? ` To collect: ${list(board.items)}.` : "")
     );
   }
   function paintSquare(x, y) {
@@ -210,6 +234,29 @@
       el("button", { type: "button", class: "go", id: "done", onclick: win }, "✅ We did it!"),
       el("button", { type: "button", class: "hint", onclick: () => speak([level.title, ...level.lines].join(". ")) }, "🗣️ Read to us"),
     );
+  }
+
+  function face(hero, heading) {
+    hero.querySelector(".pointer").style.transform = `rotate(${heading * 90}deg)`;
+  }
+
+  /* Walks the first n steps of a "guess" code, lighting each block as it goes. */
+  async function walkHero(n, whole) {
+    const mine = token;
+    const run = Logic.runWalk(level, level.code);
+    const hero = stage.querySelector(".hero");
+    place(hero, ...Logic.parseMap(level.map).hero);
+    if (level.turns) face(hero, level.face);
+    await wait(300);
+    for (const frame of run.frames.slice(0, whole ? run.frames.length : n)) {
+      if (mine !== token) return false;
+      light(frame.index);
+      place(hero, frame.x, frame.y);
+      if (level.turns) face(hero, frame.h);
+      tone([440 + frame.index * 30]);
+      await wait(430);
+    }
+    return mine === token;
   }
 
   function place(hero, x, y) {
@@ -278,6 +325,10 @@
 
   /* ---------- controls (what you tap) ---------- */
   function render() {
+    if (level.type === "guess") {
+      window.KidsPicker.guess({ level, stage, controls, board: boardNode, describe, walkHero, win, tone, announce });
+      return;
+    }
     const view = {
       walk: boardNode,
       copy: actorNode,
@@ -559,6 +610,7 @@
         return false;
       }
       place(hero, frame.x, frame.y);
+      if (level.turns) face(hero, frame.h);
       tone([440 + frame.index * 40]);
       if (frame.got) stage.querySelector(`[data-at="${frame.got}"]`).textContent = "✨";
       await wait(430);
@@ -605,20 +657,22 @@
   /* ---------- winning ---------- */
   const winBox = document.getElementById("win");
   function win() {
-    window.KidsFx.finish(weekNum, index);
+    window.KidsFx.finish(key(), index);
     paintStars();
     confetti();
     tone([523, 659, 784, 1047]);
     const last = index === activities.length - 1;
-    const all = window.KidsFx.done(weekNum).length >= activities.length;
-    const title = last && all ? "You won the whole game! 🏆" : "You did it! ⭐";
+    const all = window.KidsFx.done(key()).length >= activities.length;
+    const title = last && all && path === "start" ? "You won the whole game! 🏆" : "You did it! ⭐";
     const next = !last
       ? el(
           "button",
           { type: "button", class: "go", id: "next", onclick: () => load(index + 1) },
           stopOf(index + 1) === stopOf(index) ? "Next ➡️" : `Next: ${stopOf(index + 1).icon} ${stopOf(index + 1).name}`,
         )
-      : weekNum < WEEKS.length
+      : path !== "start"
+        ? el("button", { type: "button", class: "go", id: "next", onclick: pickPath }, "Pick more 🗺️")
+        : weekNum < WEEKS.length
         ? el(
             "a",
             { class: "go", id: "next", href: `week-${String(weekNum + 1).padStart(2, "0")}.html` },
@@ -630,6 +684,9 @@
       el("p", { class: "win-title" }, title),
       next,
       el("button", { type: "button", class: "again", onclick: () => load(index) }, "🔁 Play again"),
+      path === "start"
+        ? el("button", { type: "button", class: "hint", id: "harder", onclick: pickPath }, "🗺️ Want it harder?")
+        : "",
       last ? el("button", { type: "button", class: "hint", onclick: () => window.print() }, "🖨️ Print my star page") : "",
     );
     winBox.hidden = false;
@@ -661,6 +718,24 @@
   watcher.observe(controls, { childList: true, subtree: true });
   watcher.observe(stage, { childList: true, subtree: true });
 
-  const firstOpen = activities.findIndex((_, i) => !window.KidsFx.done(weekNum).includes(i));
-  load(firstOpen < 0 ? 0 : firstOpen);
+  /* The address keeps the path and puzzle (#master-12), so reload and Back work. */
+  function choose(id, i) {
+    const next = `#${id}-${i + 1}`;
+    if (location.hash === next) open(id, i);
+    else location.hash = next;
+  }
+  function open(id, i) {
+    path = id;
+    ({ stops, activities } = sessionFor(id));
+    load(Math.min(i, activities.length - 1));
+  }
+  function fromAddress() {
+    const [, id, n] = /^#(start|explorer|master)-(\d+)$/.exec(location.hash) || [];
+    if (id) return open(id, Number(n) - 1);
+    const firstOpen = sessions.start.activities.findIndex((_, i) => !window.KidsFx.done(weekNum).includes(i));
+    open("start", firstOpen < 0 ? 0 : firstOpen);
+  }
+  window.addEventListener("hashchange", fromAddress);
+  document.getElementById("paths").addEventListener("click", pickPath);
+  fromAddress();
 })();

@@ -6,10 +6,10 @@ import test from "node:test";
 import vm from "node:vm";
 
 const box = { window: {} };
-for (const file of ["kids-levels.js", "kids-logic.js", "kids-puzzles.js", "kids-session.js"]) {
+for (const file of ["kids-levels.js", "kids-logic.js", "kids-puzzles.js", "kids-session.js", "kids-paths.js"]) {
   vm.runInNewContext(readFileSync(new URL(file, import.meta.url), "utf8"), box);
 }
-const { KidsLevels, KidsLogic: logic, KidsSession } = box.window;
+const { KidsLevels, KidsLogic: logic, KidsSession, KidsPaths } = box.window;
 const sessions = KidsLevels.map((week, i) => KidsSession.build(week, i + 1));
 const weeks = KidsLevels.map((week, i) => ({ title: week.title, levels: sessions[i].activities }));
 
@@ -55,6 +55,53 @@ for (const [w, week] of weeks.entries()) {
         assert.ok(level.lines.length >= 3);
       } else {
         assert.ok(level.min <= logic.maxBlocks(level));
+      }
+    });
+  }
+}
+
+const wins = (level, code) => logic.runWalk(level, code).result === "win";
+
+for (const [w] of KidsLevels.entries()) {
+  for (const { id } of KidsPaths.PATHS) {
+    test(`week ${w + 1} ${id} path: every challenge can be won and none repeats`, () => {
+      const { stops, activities } = KidsPaths.build(w + 1, id);
+      assert.ok(stops.length >= 8, "at least eight kinds of challenge");
+      assert.ok(activities.length >= 55, `only ${activities.length}`);
+      for (const stop of stops.filter((s) => s.id !== "builder")) {
+        const keys = stop.list.map((l) => JSON.stringify([l.map, l.sol, l.row, l.rounds]));
+        assert.equal(new Set(keys).size, keys.length, `${stop.name} repeats`);
+      }
+      for (const [i, level] of activities.entries()) {
+        const at = `#${i + 1} ${level.say}`;
+        if (level.type === "walk") {
+          assert.ok(wins(level, level.sol), at);
+          assert.ok(level.sol.length <= logic.maxBlocks(level), at);
+          for (const block of level.sol) assert.ok(level.blocks.includes(block), at);
+          if (level.start) assert.ok(!wins(level, level.start), `${at}: bug must be real`);
+          if (level.smart) assert.equal(logic.solve(level).length, level.sol.length, at);
+          /* Help on its own must lead to a win, even from a wrong first block. */
+          const program = level.start ? [...level.start] : [level.blocks[0]];
+          for (let n = 0; n < 120 && !wins(level, program); n++) {
+            const h = logic.hint(level, program);
+            if (h.wrong) level.start && h.block ? (program[h.slot] = h.block) : program.splice(h.slot, 1);
+            else program.push(h.block);
+          }
+          assert.ok(wins(level, program), `${at}: help gets stuck`);
+        } else if (level.type === "guess") {
+          const end = logic.runWalk(level, level.code).end;
+          assert.equal(`${end.x},${end.y}`, level.answer, at);
+          assert.equal(logic.runWalk(level, level.code).result, "short", at);
+        } else if (level.type === "copy") {
+          assert.ok(logic.sameMoves(level, level.sol), at);
+        } else if (level.type === "pattern") {
+          assert.ok(level.options.includes(level.answer), at);
+        } else if (level.type === "rule") {
+          const then = new Map(level.rules);
+          for (const round of level.rounds) assert.equal(then.get(round.item), round.answer, at);
+        } else {
+          assert.ok(wins(level, logic.solve(level)), at);
+        }
       }
     });
   }

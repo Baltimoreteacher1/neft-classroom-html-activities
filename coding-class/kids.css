@@ -598,3 +598,27 @@ button.cell.wall { background: #6b8796; }
 .coach::after { content: "👆"; position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); font-size: 2rem; pointer-events: none; z-index: 2; }
 @keyframes coach { 50% { outline-offset: 8px; } }
 @media (prefers-reduced-motion: reduce) { .coach { animation: none; } }
+
+/* Paths chooser, robot pointer, guess game */
+header #paths { width: auto; padding: 0 12px; font-size: 1.05rem; background: var(--yellow); white-space: nowrap; }
+.stops .pick { background: var(--yellow); padding: 8px 18px; }
+.picker { width: min(640px, 94vw); max-height: 88vh; padding: 0 14px 16px; border: 6px solid var(--yellow); border-radius: 22px; background: var(--bg2); color: #fff; }
+.picker::backdrop { background: #000b; }
+.picker-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; background: var(--bg2); padding: 8px 0; z-index: 1; }
+.picker-head h2 { margin: 0; font-size: 1.6rem; }
+.picker .close { width: 48px; }
+.path-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.path-tabs button { flex: 1 1 120px; font-size: 1.2rem; }
+.path-tabs button[aria-pressed="true"] { background: var(--mint); outline: 4px solid var(--yellow); }
+.picker-say { color: var(--yellow); margin: 12px 0 4px; }
+.picker h3 { margin: 12px 0 6px; font-size: 1.15rem; }
+.numbers { display: flex; flex-wrap: wrap; gap: 8px; }
+.numbers button { width: 56px; font-size: 1.25rem; }
+.numbers button.won { background: var(--mint); }
+.pointer { position: absolute; inset: 0; z-index: 1; transition: transform 0.25s ease; }
+.pointer::before { content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 3.6cqw solid transparent; border-bottom: 5cqw solid #c2410c; border-top: 0; filter: drop-shadow(0 0 2px #fff); }
+button.cell.yes { background: var(--mint); }
+button.cell.nope { background: #ffb4a6; animation: shake 0.4s ease; }
+.slot.read { background: #eaf5f7; color: var(--ink); }
+.slot.read.running { background: var(--yellow); }
+@media print { .picker, header #paths { display: none !important; } }
