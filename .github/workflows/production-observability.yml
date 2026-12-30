@@ -27,18 +27,27 @@ jobs:
           node-version: "22"
           cache: npm
       - name: Install dependencies
+        id: deps
         run: npm ci
+      # Each check below reports on its own: one red alert must not skip the rest.
       - name: Live content and asset smoke test
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: npm run smoke:live
       - name: Live route identity and deploy freshness
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: node scripts/route-monitor.mjs
       - name: Field JavaScript errors and Core Web Vitals
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: npm run monitor:field
       - name: Install Chromium
+        id: browser
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: npx playwright install --with-deps chromium
       - name: Curriculum performance budgets
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: npm run perf:curriculum -- --base https://eduwonderlab.com
       - name: Production accessibility sweep
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: npm run audit:a11y -- --base https://eduwonderlab.com
       - name: Upload health reports
         if: ${{ !cancelled() }}
