@@ -3143,6 +3143,19 @@ function tightenDiagrams() {
 }
 document.addEventListener("DOMContentLoaded", tightenDiagrams);
 
+// A screen reader hears the question with its choices. Set here so it adds nothing to first paint. Units 1 and 10 are held.
+function nameAnswerGroups() {
+  if (typeof hwUnitHeld === "function" && hwUnitHeld()) return;
+  document.querySelectorAll(".mc-options").forEach((group, i) => {
+    const stem = group.closest(".problem-body")?.querySelector(".problem-stem");
+    if (!stem) return;
+    stem.id ||= "stem_" + i;
+    group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-labelledby", stem.id);
+  });
+}
+document.addEventListener("DOMContentLoaded", nameAnswerGroups);
+
 // Speech Rate & Big Idea Narration
 let vocabSpeechRate = 0.9;
 function toggleVocabSpeed() {
@@ -4408,6 +4421,9 @@ function fpShowProblem(targetIdx) {
   if (totalEl) totalEl.textContent = problems.length;
 
   const activeProb = problems[clampedIdx];
+  // A problem in the closed "More practice" box is off screen until the box opens. Units 1 and 10 are held.
+  const box = activeProb?.closest("details.more-practice");
+  if (box && !(typeof hwUnitHeld === "function" && hwUnitHeld())) box.open = true;
   const setId = activeProb ? (activeProb.dataset.setId || "confidence") : "confidence";
   document.querySelectorAll(".fp-set-chip").forEach((chip) => {
     if (chip.dataset.set === setId) chip.classList.add("is-active");

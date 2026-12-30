@@ -200,6 +200,7 @@ var SAY = {
   done: [["We did it! A new trophy cube!", "¡Lo logramos! ¡Un cubo trofeo nuevo!"]],
   back: [["Welcome back! Ready for more?", "¡Bienvenido de nuevo! ¿Listo para más?"]],
 };
+var HELD = /^(1|10)$/.test(document.documentElement.getAttribute("data-unit") || "");
 var sayN = 0;
 function say(group, quiet) {
   var list = SAY[group];
@@ -482,6 +483,8 @@ function onSection(sec) {
   if (now === prev) return;
   seen[sec.id] = now;
   if (!armed) return;
+  // On a phone the toast lands on Check, and the answer box already says it. Units 1 and 10 are held.
+  var onPhone = !HELD && matchMedia("(max-width: 599px)").matches;
   var snap = snapshot();
   if ((now === "c" || now === "r") && prev !== "c" && prev !== "r") {
     var day = todayKey();
@@ -496,11 +499,11 @@ function onSection(sec) {
     burst(D.querySelector(".hw-v4-chip") || D.querySelector(".hw-v4-stage"), 18);
     var st = D.querySelector(".hw-v4-stage");
     if (st && st.offsetParent) burst(st, 14);
-    say("good");
+    say("good", onPhone);
     if (snap.done >= snap.goal) complete();
   } else if (now === "x") {
     setMood("think", 2200);
-    say("think");
+    say("think", onPhone);
   }
 }
 function watchProblems() {
@@ -756,6 +759,8 @@ function buildChip() {
     buddyHTML("is-chip") +
     '<span class="hw-v4-bubble" hidden aria-hidden="true"></span>';
   more.parentNode.insertBefore(chip, more);
+  // The toast is fixed to the screen. Older browsers would pin it to the header's size container instead.
+  if (!HELD) D.body.appendChild(chip.querySelector(".hw-v4-bubble"));
 }
 function buildCard() {
   var anchor = D.querySelector(".hw-weekly-sheet") || D.querySelector(".fm-hero");

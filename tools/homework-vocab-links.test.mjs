@@ -39,5 +39,8 @@ test("a popup never shows the answer to the problem it was opened from", () => {
 test("the shipped median lesson holds its example back", () => {
   const html = readFileSync(lessonPath("2-3", "homework.html"), "utf8");
   const holds = JSON.parse(html.match(/__HW_VOCAB_HOLD__ = (\{.*?\});\n/)[1]);
-  assert.ok(Object.keys(holds).length > 0);
+  const terms = JSON.parse(html.match(/__HW_VOCAB__ = (\[.*?\]);\n/s)[1]);
+  const median = terms.findIndex((entry) => entry.term === "Median");
+  // Problem 4 asks for the median of 3, 5, 9, which is the Median card's own example.
+  assert.equal(holds.problem_3?.[median], 1);
 });

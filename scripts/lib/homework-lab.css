@@ -410,3 +410,37 @@ html[data-hw-lab]:not([data-unit="1"], [data-unit="10"]) .hw-hero .fm-seg {
     white-space: nowrap;
   }
 }
+
+/* Large text (200% and up): the header and the story card wrap instead of running off a phone. Measured in em, so
+   normal text keeps its one-row header. Units 1 and 10 are held. */
+html[data-hw-lab]:not([data-unit="1"]):not([data-unit="10"]) .hw-hero {
+  container: hw-hero / inline-size;
+}
+@container hw-hero (max-width: 15em) {
+  html[data-hw-lab]:not([data-unit="1"]):not([data-unit="10"]) .hw-hero :is(.fm-topbar, .fm-topbar__tools, .fm-seg) {
+    flex-wrap: wrap;
+  }
+  html[data-hw-lab]:not([data-unit="1"]):not([data-unit="10"]) .hw-hero .fm-topbar__tools {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  html[data-hw-lab]:not([data-unit="1"]):not([data-unit="10"]) .hw-hero .hw-hero-controls {
+    min-width: 0;
+    max-width: 100%;
+  }
+  html[data-hw-lab]:not([data-unit="1"]):not([data-unit="10"]) .hw-hero .lang-toggle-btn {
+    white-space: nowrap;
+  }
+}
+html[data-hw-lab]:not([data-unit="1"]):not([data-unit="10"]) :is(.fm-hook.hw-hook, .hw-spark-guess, .hw-spark-form) {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-hw-lab]:not([data-unit="1"]):not([data-unit="10"]) :is(.hw-spark-guess, .hw-spark-form, .hw-spark-row, .hw-spark-label, .hw-spark-hint) {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-hw-lab]:not([data-unit="1"]):not([data-unit="10"]) .hw-time-options {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
