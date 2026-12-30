@@ -80,11 +80,14 @@ const runnerItems = (L, level) =>
   (L.practice[level] || []).filter((i) => !L.practice.inStudio?.includes(i.id));
 const fromSourceOnly = (text) => /web-vitals|\/assets\/fonts\//.test(text);
 
+// Found and opened in one step: a save redraws parts of the page, so an element looked up earlier may be gone.
 const unfold = (page, selector) =>
-  page.$eval(selector, (el) => {
-    const fold = el.closest("details");
+  page.waitForFunction((sel) => {
+    const el = document.querySelector(sel);
+    const fold = el?.closest("details");
     if (fold) fold.open = true;
-  });
+    return Boolean(el);
+  }, selector);
 
 /** The practice studio, once it is loaded and dressed inside the Practice stage. */
 async function studioFrame(page) {

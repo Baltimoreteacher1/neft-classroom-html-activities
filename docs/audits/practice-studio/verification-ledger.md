@@ -21,7 +21,7 @@ Per viewport: page loads with no page error, 5 stages visible, no sideways scrol
 | 2-6 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Decimal point in the wrong place That has an e" | ok | ok |
 | 2-6 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. The remainder is only the leftover, so it is added a" | ok | ok |
 | 2-7 | P | 3 / 5 / 4 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Multiplied instead of divided That come" | ok | ok |
-| 2-7 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Shifted decimal points unevenly It look" | ok | ok |
+| 2-7 | C | 6 / 6 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Try one more time. CHECK THIS : Shifted decimal points unevenly The two" | ok | ok |
 | 2-8 | P | 3 / 5 / 6 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Added but did not divide 28 is the total of th" | ok | ok |
 | 2-8 | C | 6 / 7 / 6 / 6 / 6 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Scaled when you should add 80 comes from multi" | ok | ok |
 | 2-9 | P | 3 / 5 / 5 / 11 / 4 | pass | pass | pass | pass | ok | wrong answer explained: "Not yet. Look again. CHECK THIS : Added but did not divide That's the total befo" | ok | ok |

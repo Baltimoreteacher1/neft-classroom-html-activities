@@ -705,6 +705,15 @@ async function main() {
       };
     });
   const checkLayout = async (page, name, max = 0) => {
+    // Answers pop in from 40% size over about a second. Measure them once they have landed, not mid-pop.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((x) => Number.isFinite(x.effect?.getComputedTiming().endTime))
+          .map((x) => x.finished.catch(() => null)),
+      ),
+    );
     const l = await layout(page);
     ok(
       `layout ${name}`,
