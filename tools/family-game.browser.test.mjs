@@ -292,7 +292,7 @@ try {
     await button.click();
     await ready(page);
     await page.waitForTimeout(450); // taps in a new screen's first moment are ignored
-    await page.locator(".fg-actions button").first().click();
+    await page.locator(".fg-actions .fg-row[role=group] button").first().click();
     const title = (await page.evaluate(look)).title;
     await page.keyboard.press("Escape");
     assert.equal(

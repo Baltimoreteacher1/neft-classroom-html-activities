@@ -15,6 +15,6 @@ const withParam = (href, param) => `${href}${href.includes("?") ? "&" : "?"}${pa
 export const withProblemStart = (href) => withParam(href, "start=problem");
 /* Tonight's Game (assets/family-studio/game.mjs) is the way in on these pages; ?play=1 opens it. */
 export const playsGame = (pageId) => /^\d+-/.test(pageId) && !PILOT_LESSONS.includes(pageId);
-/* A saved game (fs_game_<id>) that stopped partway: parts 2 to 5 of 6. Anything else starts from the beginning. */
-export const gameUnderWay = (kept) => Number.isInteger(kept?.at) && kept.at > 0 && kept.at < 5;
+/* A saved game that stopped before its celebration screen. */
+export const gameUnderWay = (kept) => Number.isInteger(kept?.at) && kept.at > 0 && kept.at < (kept.quick === true ? 4 : 5);
 export const withGameStart = (href) => withParam(href, "play=1");

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { gameFlow } from "../assets/family-studio/game-flow.mjs";
 
+import { gameUnderWay } from "../curriculum/family-connections/shared/try-first.js";
+
 const rounds = [{ id: "one" }, { id: "two" }];
 const screen = (name) => (round) => `${name}${round ? `:${round.id}` : ""}`;
 const screens = {
@@ -37,4 +39,10 @@ test("constructing the route does not render the round screens", () => {
   assert.deepEqual(rendered, []);
   flow[1]();
   assert.deepEqual(rendered, ["one"]);
+});
+
+test("a completed quick game does not offer to resume", () => {
+  assert.equal(gameUnderWay({ at: 3, quick: true }), true);
+  assert.equal(gameUnderWay({ at: 4, quick: true }), false);
+  assert.equal(gameUnderWay({ at: 4 }), true);
 });
