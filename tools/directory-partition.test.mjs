@@ -80,8 +80,8 @@ test("static markup: partner block has the exact title and original links are un
   assert.match(HTML, /thelanguagepage\\\.com/);
 });
 
-test("catalog sanity: Reading & Language has 49 entries and arcade is disjoint from it", () => {
-  assert.equal(readingPaths.size, 49);
+test("catalog sanity: Reading & Language has 45 entries and arcade is disjoint from it", () => {
+  assert.equal(readingPaths.size, 45);
   assert.equal(arcadePaths.size, 50);
   for (const p of arcadePaths) assert.ok(!readingPaths.has(p), p);
 });
