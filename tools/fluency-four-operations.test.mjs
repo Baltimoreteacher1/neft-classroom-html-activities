@@ -3,6 +3,9 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import {
+  decimalDivisionItem,
+  diagnose,
+  skillById,
   errorTask,
   LEVELS,
   make,
@@ -112,6 +115,31 @@ for (const op of ops)
         assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `missing download ${file}`);
       }
     }
+
+// Targeted Grade 6 decimal bridges and the bilingual, deterministic packet.
+const worked = decimalDivisionItem(1.2, 3, 0.4);
+assert.ok(sameAnswer("0.4", worked.answer));
+assert.ok(sameAnswer("2/5", worked.answer));
+assert.ok(!sameAnswer("4", worked.answer));
+assert.ok(!sameAnswer("0.4xyz", worked.answer));
+assert.equal(diagnose(worked, "4").code, "placeShift");
+assert.ok(worked.steps.some((s) => s.en.includes("12 tenths") && s.es.includes("12 décimos")));
+assert.ok(worked.steps.some((s) => s.en.includes("4/10 = 2/5")));
+for (const [a, b, answer] of [[0.84, 4, 0.21], [0.04, 2, 0.02], [0.15, 3, 0.05], [2.4, 0.6, 4]]) {
+  const it = decimalDivisionItem(a, b, answer);
+  assert.ok(sameAnswer(String(answer), it.answer));
+  assert.ok(!sameAnswer(String(answer * 10), it.answer));
+}
+for (const id of ["div-decimal-quotient", "div-decimal-divisor"]) {
+  assert.equal(skillById(id).grade, 6);
+  assert.equal(skillById(id).bank, "6:decimal-ops");
+}
+const decimalPacket = (lang) => buildPacket("division", 3, lang);
+const signature = (packet) => packet.sections.flatMap((s) => s.items).map(({ prompt, answer }) => [prompt, answer]);
+assert.deepEqual(signature(decimalPacket("en")), signature(decimalPacket("es")));
+assert.deepEqual(signature(decimalPacket("en")), signature(decimalPacket("en")));
+for (const id of ["div-decimal-quotient", "div-decimal-divisor"])
+  assert.ok(decimalPacket("es").sections.flatMap((s) => s.items).some((it) => it.skillId === id));
 
 const record = emptyOps();
 noteAnswer(record, "add-20", { correct: false, helped: true, itemSeed: 7 });

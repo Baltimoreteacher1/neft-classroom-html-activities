@@ -1,6 +1,6 @@
 // Learn-and-review content for each operation: big idea, strategies with worked examples (revealed one step at a
 // time), concept checks that ask for a prediction, explanation or comparison, and an optional mini-lesson.
-import { T } from "./core.js";
+import { T, decimalDivisionItem } from "./core.js";
 
 const strategy = (name, idea, problem, steps) => ({ name, idea, problem, steps });
 const check = (type, q, choices, answer, why) => ({ type, q, choices, answer, why });
@@ -65,7 +65,7 @@ export const CONTENT = {
     ],
   },
   division: {
-    card: T("Share fairly, group, use multiplication backwards, and handle remainders, long division and fractions.", "Reparte por igual, agrupa, usa la multiplicación al revés y trabaja con residuos, división larga y fracciones."),
+    card: T("Share fairly, group, use multiplication backwards, and handle remainders, long division, decimals and fractions.", "Reparte por igual, agrupa, usa la multiplicación al revés y trabaja con residuos, división larga, decimales y fracciones."),
     idea: T("Division asks how many are in each group, or how many groups there are. It undoes multiplication.", "La división pregunta cuántos hay en cada grupo, o cuántos grupos hay. Deshace la multiplicación."),
     key: T("Check with: divisor × quotient + remainder = dividend.", "Comprueba con: divisor × cociente + residuo = dividendo."),
     models: ["share", "array"],
@@ -75,12 +75,16 @@ export const CONTENT = {
       strategy(T("Use the inverse", "Usar la operación inversa"), T("Turn division into a missing factor.", "Convierte la división en un factor que falta."), same("56 ÷ 7"), [same("7 × ? = 56."), same("7 × 8 = 56."), same("56 ÷ 7 = 8.")]),
       strategy(T("Partial quotients", "Cocientes parciales"), T("Take out friendly chunks of groups and add them.", "Saca grupos en partes fáciles y súmalos."), same("157 ÷ 6"), [same("6 × 20 = 120, 157 − 120 = 37."), same("6 × 6 = 36, 37 − 36 = 1."), T("20 + 6 = 26 groups, 1 left over: 26 R 1.", "20 + 6 = 26 grupos, sobra 1: 26 R 1.")]),
       strategy(T("How many fit? (fractions)", "¿Cuántos caben? (fracciones)"), T("Count how many of the divisor fit in the dividend.", "Cuenta cuántas veces cabe el divisor en el dividendo."), same("3/4 ÷ 1/8"), [same("3/4 = 6/8."), T("Six pieces of 1/8 fit in 6/8.", "En 6/8 caben seis partes de 1/8."), same("3/4 ÷ 1/8 = 6.")]),
+      strategy(T("Share tenths and hundredths", "Repartir décimos y centésimos"), T("Rename a decimal by place value before sharing.", "Expresa un decimal según su valor posicional antes de repartir."), same("1.2 ÷ 3"), decimalDivisionItem(1.2, 3, 0.4).steps),
+      strategy(T("Scale both operands", "Multiplicar ambos números"), T("Multiply both by the same power of ten to make a decimal divisor whole.", "Multiplica ambos por la misma potencia de diez para convertir el divisor en entero."), same("2.4 ÷ 0.6"), decimalDivisionItem(2.4, 0.6, 4).steps),
     ],
     checks: [
       check("predict", T("Will 196 ÷ 4 be closer to 5, 50 or 500?", "¿196 ÷ 4 estará más cerca de 5, 50 o 500?"), [same("5"), same("50"), same("500")], 1, T("4 × 50 = 200, and 196 is just under 200.", "4 × 50 = 200, y 196 es un poco menos que 200.")),
       check("explain", T("Why can a remainder never be as large as the divisor?", "¿Por qué el residuo nunca puede ser tan grande como el divisor?"), [T("There would be enough for one more full group.", "Alcanzaría para un grupo completo más."), T("Remainders are always 1.", "Los residuos siempre son 1."), T("The divisor changes at the end.", "El divisor cambia al final.")], 0, T("If what is left can fill a group, the quotient is not finished.", "Si lo que sobra alcanza para un grupo, el cociente no está terminado.")),
       check("compare", T("29 students ride in vans that hold 8. How many vans are needed?", "29 estudiantes viajan en camionetas de 8. ¿Cuántas camionetas se necesitan?"), [same("3"), same("4"), T("3 R 5 vans", "3 R 5 camionetas")], 1, T("29 ÷ 8 = 3 R 5. The 5 students left over still need a van, so the answer in this story is 4.", "29 ÷ 8 = 3 R 5. Los 5 que sobran también necesitan camioneta, así que la respuesta en este cuento es 4.")),
       check("predict", T("Is 6 ÷ 1/2 more or less than 6?", "¿6 ÷ 1/2 es más o menos que 6?"), [T("More than 6", "Más que 6"), T("Less than 6", "Menos que 6")], 0, T("Twelve halves fit in 6. Dividing does not always make things smaller.", "En 6 caben doce mitades. Dividir no siempre hace el número más pequeño.")),
+      check("explain", T("Why is 1.2 ÷ 3 equal to 0.4, not 4?", "¿Por qué 1.2 ÷ 3 es 0.4 y no 4?"), [T("Twelve tenths shared among three groups give four tenths each.", "Doce décimos repartidos entre tres grupos dan cuatro décimos a cada uno."), T("The decimal point disappears.", "El punto decimal desaparece.")], 0, T("Four tenths = 0.4 = 4/10 = 2/5.", "Cuatro décimos = 0.4 = 4/10 = 2/5.")),
+      check("predict", T("Share 0.84 equally among 4 groups.", "Reparte 0.84 por igual entre 4 grupos."), [same("21"), same("0.21"), same("2.1")], 1, T("84 hundredths ÷ 4 = 21 hundredths = 0.21.", "84 centésimos ÷ 4 = 21 centésimos = 0.21.")),
     ],
   },
 };

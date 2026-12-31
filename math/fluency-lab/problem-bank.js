@@ -1,3 +1,4 @@
+import { decimalDivisionNumbers } from "./decimal-division-numbers.js";
 import { detailSteps } from "./detail-steps.js";
 import { HINT as DIVIDE_FRACTIONS_HINT, LEARN_STEPS as DIVIDE_FRACTIONS_STEPS, MISTAKE as DIVIDE_FRACTIONS_MISTAKE, RULE as DIVIDE_FRACTIONS_RULE, SIGNED_STEP as DIVIDE_SIGNED_STEP } from "./fraction-division-copy.js";
 import { applyKidLearn } from "./kid-learn.js";
@@ -752,14 +753,7 @@ const generators = {
       b = randInt(1, config.maxB ?? 99, rng) / 10;
       answer = a * b;
     } else {
-      // mixedDivision alternates the two decimal shapes: a decimal divisor (7.2 ÷ 0.6) or a decimal quotient (4.5 ÷ 3).
-      do {
-        const decimalDivisor = config.mixedDivision ? rng() < 0.5 : config.decimalDivisor;
-        const decimalQuotient = config.mixedDivision ? !decimalDivisor : config.decimalQuotient;
-        b = randInt(2, config.maxDivisor ?? 12, rng) / (decimalDivisor ? 10 : 1);
-        answer = randInt(1, config.maxQuotient ?? 20, rng) / (decimalQuotient ? 10 : 1);
-        a = Math.round(b * answer * 100) / 100;
-      } while (config.mixedDivision && Number.isInteger(a) && Number.isInteger(b));
+      ({ a, b, answer } = decimalDivisionNumbers(config, rng));
     }
     const symbol = FACT_SYMBOL[op];
     const shownA = decimalText(a, 4);

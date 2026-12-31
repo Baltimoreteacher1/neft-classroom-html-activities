@@ -1,3 +1,5 @@
+import { decimalDivisionNumbers } from "../decimal-division-numbers.js";
+
 // Four Operations: the math. Pure and dependency-free so the pages, the downloadable materials and the tests
 // all use one verified source. Every learner-facing string is a pair built with T(english, spanish).
 
@@ -291,6 +293,49 @@ function longDiv(divisor, quotient, remainder = 0) {
   return item({ prompt: `${total} ÷ ${divisor}`, a: total, b: divisor, kind: withR ? "remainder" : "number", answer, hint1: T(`How many groups of ${divisor} can you take out at once? Start with tens or hundreds of groups.`, `¿Cuántos grupos de ${divisor} puedes sacar a la vez? Empieza con decenas o centenas de grupos.`), hint2: T(`Subtract friendly multiples of ${divisor} until less than ${divisor} is left${withR ? ", then write what is left after R" : ""}.`, `Resta múltiplos fáciles de ${divisor} hasta que quede menos de ${divisor}${withR ? ", y escribe lo que sobra después de R" : ""}.`), steps: [...steps, T(`Add the chunks: ${chunks.join(" + ")} = ${quotient}${withR ? `, with ${remainder} left over` : ""}.`, `Suma las partes: ${chunks.join(" + ")} = ${quotient}${withR ? `, y sobran ${remainder}` : ""}.`), T(`Check: ${divisor} × ${quotient}${withR ? ` + ${remainder}` : ""} = ${total}.`, `Comprueba: ${divisor} × ${quotient}${withR ? ` + ${remainder}` : ""} = ${total}.`)], model: null, traps });
 }
 
+// Use the bank's operands; the bilingual scaffold is shared by the interactive
+// practice, worked examples and all packet formats.
+export function decimalDivisionItem(a, b, quotient) {
+  const answer = trim(quotient);
+  const prompt = `${a} ÷ ${b}`;
+  const shift = (String(b).split(".")[1] || "").length;
+  let steps, hint1, hint2;
+  if (shift) {
+    const scale = 10 ** shift;
+    const aa = trim(a * scale);
+    const bb = trim(b * scale);
+    hint1 = T("Multiply both operands by the same power of ten so the divisor is whole.", "Multiplica ambos números por la misma potencia de diez para que el divisor sea entero.");
+    hint2 = T(`Multiply both by ${scale}: ${aa} ÷ ${bb}. The quotient does not change.`, `Multiplica ambos por ${scale}: ${aa} ÷ ${bb}. El cociente no cambia.`);
+    steps = [hint2, T(`Divide ${aa} by ${bb} to get ${answer}.`, `Divide ${aa} entre ${bb} para obtener ${answer}.`)];
+  } else {
+    const places = Math.max((String(a).split(".")[1] || "").length, (answer.split(".")[1] || "").length);
+    const scale = 10 ** places;
+    const units = Math.round(a * scale), share = Math.round(quotient * scale);
+    const name = places === 2 ? T("hundredths", "centésimos") : places === 1 ? T("tenths", "décimos") : T("ones", "unidades");
+    hint1 = T("Estimate: is the share less than one whole? Keep the place value of the pieces.", "Estima: ¿cada parte es menor que una unidad? Conserva el valor posicional de las partes.");
+    hint2 = T(`Rename ${a} as ${units} ${name.en}, then share equally among ${b} groups.`, `Expresa ${a} como ${units} ${name.es} y reparte por igual en ${b} grupos.`);
+    steps = [hint2, T(`${units} ÷ ${b} = ${share} ${name.en} per group.`, `${units} ÷ ${b} = ${share} ${name.es} por grupo.`),
+      T(`Write ${share} ${name.en} as ${answer}, keeping any required zeros.`, `Escribe ${share} ${name.es} como ${answer}, conservando los ceros necesarios.`)];
+    if (places) {
+      const reduced = frac(share, scale);
+      steps.push(T(`Same amount as a fraction: ${answer} = ${share}/${scale}${reduced === `${share}/${scale}` ? "" : ` = ${reduced}`}.`, `La misma cantidad como fracción: ${answer} = ${share}/${scale}${reduced === `${share}/${scale}` ? "" : ` = ${reduced}`}.`));
+    }
+  }
+  steps.push(T(`Check: ${b} × ${answer} = ${a}.`, `Comprueba: ${b} × ${answer} = ${a}.`));
+  return item({ prompt, a, b, answer, hint1, hint2, steps, model: null,
+    traps: [["placeShift", trim(quotient * 10)], ["placeShift", trim(quotient / 10)], ["wrongOp", trim(a * b)]] });
+}
+
+function decimalDiv(r, decimalDivisor) {
+  let numbers;
+  do { numbers = decimalDivisionNumbers({
+    decimalDivisor, decimalQuotient: !decimalDivisor,
+    quotientPlaces: decimalDivisor || r() < 0.5 ? 1 : 2,
+    maxDivisor: decimalDivisor ? 9 : 12, maxQuotient: 60,
+  }, r); } while (Number.isInteger(numbers.a) && Number.isInteger(numbers.b));
+  return decimalDivisionItem(numbers.a, numbers.b, numbers.answer);
+}
+
 const signed = (r, lo, hi) => (r() < 0.5 ? -1 : 1) * int(r, lo, hi);
 const proper = (r, dens) => {
   const d = choose(r, dens);
@@ -333,6 +378,8 @@ export const SKILLS = [
   S("division", "div-remainder", 4, T("Remainders", "Residuos"), (r) => { const d = int(r, 3, 9); return longDiv(d, int(r, 3, 12), int(r, 1, d - 1)); }),
   S("division", "div-long", 4, T("Divide by one digit", "Divide entre un dígito"), (r) => longDiv(int(r, 2, 9), int(r, 12, 99)), "4:division"),
   S("division", "div-2digit", 6, T("Divide by two digits", "Divide entre dos dígitos"), (r) => longDiv(int(r, 11, 48), int(r, 101, 399)), "6:multi-digit-division"),
+  S("division", "div-decimal-quotient", 6, T("Divide decimals by whole numbers", "Divide decimales entre enteros"), (r) => decimalDiv(r, false), "6:decimal-ops"),
+  S("division", "div-decimal-divisor", 6, T("Divide by a decimal", "Divide entre un decimal"), (r) => decimalDiv(r, true), "6:decimal-ops"),
   S("division", "div-fractions", 6, T("Divide fractions", "Divide fracciones"), (r) => fractionItem("division", proper(r, [2, 3, 4, 5, 6]), proper(r, [2, 3, 4, 8])), "6:divide-fractions"),
   S("division", "div-integers", 7, T("Divide integers", "Divide números enteros"), (r) => { const b = signed(r, 2, 12); let q = signed(r, 2, 12); if (b > 0 && q > 0) q = -q; return integerItem("division", b * q, b); }, "7:integer-mul"),
 ];
@@ -423,6 +470,14 @@ function relevant(it, code) {
 /* ---------- strategy choice: several routes, at least one of which does not work ---------- */
 export function strategyTask(it, r) {
   const { a, b, op } = it;
+  if (it.skillId === "div-decimal-quotient" || it.skillId === "div-decimal-divisor") {
+    const scale = 10 ** Math.max((String(a).split(".")[1] || "").length, (String(b).split(".")[1] || "").length, 1);
+    return shuffle([
+      { works: true, name: T("Related multiplication", "Multiplicación relacionada"), expr: `${b} × ? = ${a}` },
+      { works: true, name: T("Scale both by the same amount", "Multiplica ambos por la misma cantidad"), expr: `${trim(a * scale)} ÷ ${trim(b * scale)}` },
+      { works: false, name: T("Scale only the dividend", "Multiplica solo el dividendo"), expr: `${trim(a * scale)} ÷ ${b}` },
+    ], r);
+  }
   if (!Number.isInteger(a) || !Number.isInteger(b) || a <= 0 || b <= 0) return null;
   let list = null;
   if (op === "addition") {
