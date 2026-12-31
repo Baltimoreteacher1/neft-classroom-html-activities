@@ -289,7 +289,7 @@
             skill: "graph",
             tier: 2,
             name: L("Long Pipeline", "Tubería larga"),
-            brief: L("Four stations, a new recipe.", "Cuatro estaciones, una receta nueva."),
+            brief: L("A longer pipe, a new recipe.", "Una tubería más larga, una receta nueva."),
           },
           {
             id: "o4",
