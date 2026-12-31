@@ -33,14 +33,14 @@ export const PLAN = {
   division: [
     ["div-share"],
     ["div-facts", "div-remainder", "div-long"],
-    ["div-2digit", "div-fractions", "div-integers"],
+    ["div-2digit", "div-decimal-quotient", "div-decimal-divisor", "div-fractions", "div-integers"],
   ],
 };
 const STRATEGY = {
   addition: [0, 1, 3],
   subtraction: [0, 2, 3],
   multiplication: [0, 1, 2],
-  division: [0, 2, 3],
+  division: [0, 2, 4],
 };
 
 const STORY = {
@@ -218,7 +218,9 @@ export function buildPacket(op, levelId, lang) {
     .slice(0, 2);
   const content = CONTENT[op];
   const strategy = content.strategies[STRATEGY[op][levelId - 1]];
-  const checks = [content.checks[(levelId - 1) % 4], content.checks[levelId % 4]];
+  const checks = op === "division" && levelId === 3
+    ? [content.checks[4], content.checks[5]]
+    : [content.checks[(levelId - 1) % 4], content.checks[levelId % 4]];
   return {
     op,
     level,

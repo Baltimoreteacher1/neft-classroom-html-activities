@@ -497,7 +497,7 @@ function practiceClick(e) {
   var dot = t.closest("[data-trail]");
   if (dot) {
     var at = practiceList().map(problemKey).indexOf(dot.getAttribute("data-trail"));
-    if (at > -1 && typeof window.fpShowProblem === "function") window.fpShowProblem(at);
+    if (at > -1 && typeof window.fpShowProblem === "function") window.fpShowProblem(at, true);
     return;
   }
   var sure = t.closest("[data-sure]");

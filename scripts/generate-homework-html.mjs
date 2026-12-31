@@ -3038,7 +3038,7 @@ function hwShowProblem(next) {
   const at = fpGetAllActiveProblems().indexOf(next);
   if (at > -1) fpShowProblem(at);
   next.scrollIntoView({ behavior: "smooth", block: "start" });
-  next.querySelector("input, select, button")?.focus({ preventScroll: true });
+  fpFocusProblem(next);
 }
 
 function playCheckSound(isCorrect) {
@@ -4392,7 +4392,7 @@ function fpRenderPips(currentIdx) {
       pip.classList.add("is-incorrect");
     }
     pip.setAttribute("aria-label", "Go to problem " + (idx + 1));
-    pip.addEventListener("click", function () { fpShowProblem(idx); });
+    pip.addEventListener("click", function () { fpShowProblem(idx, true); });
     track.appendChild(pip);
   });
 }
@@ -4403,7 +4403,15 @@ function fpUpdatePipsState() {
   fpRenderPips(activeIdx >= 0 ? activeIdx : 0);
 }
 
-function fpShowProblem(targetIdx) {
+// Explicit learner navigation moves keyboard focus with the visible card.
+function fpFocusProblem(problem) {
+  const stem = problem?.querySelector(".problem-stem") || problem;
+  if (!stem) return;
+  stem.setAttribute("tabindex", "-1");
+  stem.focus({ preventScroll: true });
+}
+
+function fpShowProblem(targetIdx, moveFocus = false) {
   const problems = fpGetAllActiveProblems();
   if (!problems.length) return;
   const clampedIdx = Math.max(0, Math.min(targetIdx, problems.length - 1));
@@ -4433,6 +4441,7 @@ function fpShowProblem(targetIdx) {
   fpRenderPips(clampedIdx);
   if (activeProb && typeof activeProb.scrollIntoView === "function") {
     activeProb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (moveFocus) fpFocusProblem(activeProb);
   }
 }
 
@@ -4440,7 +4449,7 @@ function fpNextProblem(currIdx) {
   const problems = fpGetAllActiveProblems();
   const nextIdx = (typeof currIdx === "number" ? currIdx : 0) + 1;
   if (nextIdx < problems.length) {
-    fpShowProblem(nextIdx);
+    fpShowProblem(nextIdx, true);
   } else {
     if (typeof switchHomeworkTab === "function") {
       switchHomeworkTab("done");
@@ -4451,7 +4460,7 @@ function fpNextProblem(currIdx) {
 function fpPrevProblem(currIdx) {
   const prevIdx = (typeof currIdx === "number" ? currIdx : 1) - 1;
   if (prevIdx >= 0) {
-    fpShowProblem(prevIdx);
+    fpShowProblem(prevIdx, true);
   }
 }
 
@@ -4471,7 +4480,7 @@ function fpSwitchSet(setName) {
   const problems = fpGetAllActiveProblems();
   const firstInSet = problems.findIndex((p) => p.dataset.setId === setName);
   if (firstInSet !== -1) {
-    fpShowProblem(firstInSet);
+    fpShowProblem(firstInSet, true);
   }
 }
 
