@@ -268,6 +268,80 @@
       @media (prefers-reduced-motion: reduce) {
         .prac-portal-card, .prac-unit-tab, .prac-link-pill { transition: none !important; transform: none !important; }
       }
+      /* A calmer, more guided entry into the practice library. */
+      .prac-container { max-width: 1280px; padding-top: clamp(22px, 4vw, 44px); }
+      .ewl-skip { position: absolute; top: -100px; left: 16px; z-index: 1000001; padding: 12px 16px; border-radius: 8px; background: #fff; color: #124e68; }
+      .ewl-skip:focus { top: 8px; }
+      .prac-hero {
+        position: relative; overflow: hidden; isolation: isolate;
+        background: linear-gradient(112deg, #fff 0%, #f2f8f7 55%, #e7f3f3 100%);
+        border-color: #d4e4e3; padding: clamp(24px, 5vw, 54px); margin-bottom: 22px;
+      }
+      .prac-hero::after {
+        content: ""; position: absolute; z-index: -1; width: 250px; aspect-ratio: 1;
+        right: -44px; bottom: -100px; border: 24px solid rgba(15,118,110,.09); border-radius: 50%;
+        box-shadow: 0 0 0 25px rgba(15,118,110,.04), 0 0 0 55px rgba(15,118,110,.025);
+      }
+      .prac-eyebrow { margin: 0 0 7px !important; color: var(--prac-teal) !important; font-size: .79rem !important; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
+      .prac-hero h1 { max-width: 18ch; font-size: clamp(2rem, 4.5vw, 3.15rem); line-height: 1.08; letter-spacing: -.035em; }
+      .prac-hero p:not(.prac-eyebrow) { max-width: 60ch; font-size: clamp(1rem, 1.5vw, 1.16rem); }
+      .prac-start a { min-height: 48px; display: inline-flex; align-items: center; gap: 8px; border-radius: 11px; }
+      .prac-family-note {
+        margin: 0 0 26px; padding: 0 16px;
+        border: 1px solid #d9e2ef; border-radius: 14px; background: #f1f5fb; color: #233754;
+      }
+      .prac-family-note__icon { flex: 0 0 38px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #dfe9f7; font-size: 1.1rem; }
+      .prac-family-note summary { display: flex; align-items: center; gap: 12px; min-height: 62px; cursor: pointer; list-style: none; }
+      .prac-family-note summary::-webkit-details-marker { display: none; }
+      .prac-family-note summary::after { content: "+"; margin-left: auto; color: #124e68; font-size: 1.35rem; font-weight: 800; }
+      .prac-family-note[open] summary::after { content: "−"; }
+      .prac-family-note p { margin: 0; padding: 0 0 16px 50px; }
+      .prac-family-note strong { color: var(--prac-navy); }
+      .prac-family-note a { color: #124e68; font-weight: 800; text-underline-offset: 3px; }
+      .prac-portals-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin-bottom: 42px; }
+      .prac-portal-card { position: relative; min-height: 176px; border-radius: 16px; padding: 20px; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+      .prac-portal-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(10,31,51,.1); }
+      .prac-portal-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--prac-teal-light); font-size: 1.45rem; }
+      .prac-portal-title { margin-top: 3px; }
+      .prac-section-title { margin-bottom: 8px; font-size: clamp(1.35rem, 2.2vw, 1.8rem); letter-spacing: -.02em; }
+      .prac-section-intro { margin: 0 0 18px; color: var(--prac-muted); }
+      .prac-search-bar { position: relative; }
+      .prac-search-bar::before { content: "⌕"; position: absolute; z-index: 1; left: 14px; top: 50%; transform: translateY(-53%); color: #5a6b78; font-size: 1.55rem; pointer-events: none; }
+      .prac-search-bar input[type="search"] { min-height: 54px; padding-left: 46px; border-radius: 13px; box-shadow: 0 2px 8px rgba(10,31,51,.04); }
+      .prac-topic-chip { min-height: 44px; }
+      .prac-search-status { min-height: 1.4em; }
+      .prac-unit-selector { gap: 8px; border-bottom: 1px solid var(--prac-border); padding: 0 0 14px; margin-bottom: 18px; }
+      .prac-unit-tab { border-radius: 10px; min-width: 66px; }
+      .prac-lesson-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+      .prac-lesson-card { border-radius: 14px; padding: 18px; box-shadow: 0 2px 7px rgba(10,31,51,.035); }
+      .prac-lesson-card:focus-within { border-color: var(--prac-teal); box-shadow: 0 0 0 2px rgba(15,118,110,.12); }
+      .prac-lesson-title { line-height: 1.3; }
+      .prac-lesson-links { gap: 7px; }
+      .prac-link-pill { min-height: 43px; border-radius: 9px; padding: 9px 12px; }
+      .prac-link-pill:first-child { background: #e9f5f3; border-color: #b9ded9; color: #075d58; }
+      .prac-link-pill:first-child:hover { background: #d5eeea; }
+      .prac-empty {
+        grid-column: 1 / -1; padding: 24px; border: 1px dashed #aebbbd; border-radius: 14px;
+        background: #fff; color: var(--prac-muted); text-align: center;
+      }
+      .prac-empty strong { display: block; color: var(--prac-navy); font-size: 1.08rem; margin-bottom: 4px; }
+      .prac-resume { min-height: 58px; border-radius: 14px; }
+      .prac-resume-cta { white-space: nowrap; }
+      @media (max-width: 600px) {
+        .prac-container { padding-inline: 14px; }
+        .prac-hero { padding: 25px 20px; }
+        .prac-start a { flex: 1 1 100%; justify-content: center; }
+        .prac-portal-card { min-height: 0; }
+        .prac-unit-selector { flex-wrap: wrap; }
+        .prac-unit-tab { flex: 0 0 auto; }
+        .prac-lesson-grid { grid-template-columns: 1fr; }
+        .prac-family-note { padding-inline: 12px; }
+        .prac-family-note p { padding-left: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .prac-portal-card { transition: none; }
+        .prac-portal-card:hover { transform: none; }
+      }
     </style>
   </head>
   <body class="has-curriculum-shell">
@@ -277,75 +351,32 @@
 
     <main id="main-content" class="prac-container">
       <section class="prac-hero">
+        <p class="prac-eyebrow">Grade 6 mathematics · Practice your way</p>
         <h1>Practice &amp; Fluency Hub</h1>
         <p>
-          Find your lesson by number or topic. Try a question, or walk through an example first.
+          Find a lesson by number or topic. Start with an interactive model, get help with an example, or practice on paper.
         </p>
         <div class="prac-start">
           <a href="/math/studio/">Find my lesson <span aria-hidden="true">→</span></a>
           <a href="#by-unit">Browse by unit</a>
-          <a href="/curriculum/projects/">Unit Projects</a>
         </div>
       </section>
 
-      <!-- Key Practice Centers -->
-      <section class="prac-portals-grid" aria-label="Practice tools">
-        <a href="/curriculum/learning-labs/" class="prac-portal-card">
-          <div class="prac-portal-icon" aria-hidden="true">🔬</div>
-          <div>
-            <h2 class="prac-portal-title">Interactive Learning Labs</h2>
-            <p class="prac-portal-desc">Explore a model, practice with hints, and create your own mathematical ideas.</p>
-            <span id="prac-labs-badge" class="prac-portal-badge" hidden></span>
-          </div>
-          <span class="prac-portal-cta">Explore the labs →</span>
-        </a>
+      <details class="prac-family-note">
+        <summary><span class="prac-family-note__icon" aria-hidden="true">🤝</span><strong>A simple way to help at home</strong></summary>
+        <p>Ask, “What is the question asking?” Then invite your learner to choose a model or explain one step. No account is needed; lesson progress is saved on this device. <a href="/curriculum/family-connections/">Family math help →</a></p>
+      </details>
 
-        <a href="/curriculum/extra-help/" class="prac-portal-card">
-          <div class="prac-portal-icon" aria-hidden="true">💡</div>
-          <div>
-            <h2 class="prac-portal-title">Extra Help Worked Examples</h2>
-            <p class="prac-portal-desc">Guided walkthroughs, bilingual cognates, and step-by-step problem-solving models for all 84 lessons.</p>
-          </div>
-          <span class="prac-portal-cta">Open Extra Help →</span>
-        </a>
-
-        <a href="/curriculum/fluency/" class="prac-portal-card">
-          <div class="prac-portal-icon" aria-hidden="true">⚡</div>
-          <div>
-            <h2 class="prac-portal-title">K-8 Math Fluency</h2>
-            <p class="prac-portal-desc">Visual models, procedural fluency workouts, and automaticity coaching across rational numbers and algebra.</p>
-          </div>
-          <span class="prac-portal-cta">Launch Fluency →</span>
-        </a>
-
-        <a href="/curriculum/practice-workbooks/" class="prac-portal-card">
-          <div class="prac-portal-icon" aria-hidden="true">📘</div>
-          <div>
-            <h2 class="prac-portal-title">Practice Workbooks</h2>
-            <p class="prac-portal-desc">Complete tagged PDF workbooks and printable problem sets for independent student practice.</p>
-          </div>
-          <span class="prac-portal-cta">View Workbooks →</span>
-        </a>
-
-        <a href="/curriculum/arcade/" class="prac-portal-card">
-          <div class="prac-portal-icon" aria-hidden="true">🎮</div>
-          <div>
-            <h2 class="prac-portal-title">Arcade Practice Games</h2>
-            <p class="prac-portal-desc">Engaging math mini-games and cumulative unit review challenges that reinforce core concepts.</p>
-          </div>
-          <span class="prac-portal-cta">Play Games →</span>
-        </a>
-      </section>
-
-      <h2 id="by-unit" tabindex="-1" class="prac-section-title">Browse Practice by Unit</h2>
+      <h2 id="by-unit" tabindex="-1" class="prac-section-title">Find a lesson</h2>
+      <p class="prac-section-intro">Search a lesson number or a math idea, or choose a unit. Each lesson card puts the interactive option first when it is available.</p>
       <a id="prac-resume" class="prac-resume" hidden href="/math/studio/">
         <span id="prac-resume-title">Continue your lesson</span>
         <span class="prac-resume-cta">Continue in Learning Lab →</span>
       </a>
       <div class="prac-search-bar" role="search" aria-label="Search lessons">
         <label class="sr-only" for="prac-search">Search by lesson number or topic</label>
-        <input id="prac-search" type="search" placeholder="Search by lesson number or topic (e.g. 3.4, percent, ratio)..." autocomplete="off" />
-        <button type="button" id="prac-search-clear" class="prac-search-clear" hidden>Show unit</button>
+        <input id="prac-search" type="search" placeholder="Try 3.4, equivalent ratios, or unit rate" autocomplete="off" />
+        <button type="button" id="prac-search-clear" class="prac-search-clear" hidden>Clear search</button>
       </div>
       <div class="prac-topic-chips" role="group" aria-label="Quick topic filters">
         <button type="button" class="prac-topic-chip" data-topic="ratio" aria-pressed="false">Ratios</button>
@@ -365,14 +396,111 @@
       <div class="prac-lesson-grid" id="prac-lesson-grid">
         <!-- Lessons for active unit rendered dynamically -->
       </div>
+      <!-- Key Practice Centers -->
+      <section class="prac-more-tools" aria-labelledby="prac-more-tools-title">
+        <h2 id="prac-more-tools-title" class="prac-section-title">More ways to practice</h2>
+        <p class="prac-section-intro">Try another format when it fits your learning goal.</p>
+        <div class="prac-portals-grid">
+        <a href="/curriculum/learning-labs/" class="prac-portal-card">
+          <div class="prac-portal-icon" aria-hidden="true">🔬</div>
+          <div>
+            <h3 class="prac-portal-title">Interactive Learning Labs</h3>
+            <p class="prac-portal-desc">Explore a model, practice with hints, and create your own mathematical ideas.</p>
+            <span id="prac-labs-badge" class="prac-portal-badge" hidden></span>
+          </div>
+          <span class="prac-portal-cta">Explore the labs →</span>
+        </a>
+
+        <a href="/curriculum/extra-help/" class="prac-portal-card">
+          <div class="prac-portal-icon" aria-hidden="true">💡</div>
+          <div>
+            <h3 class="prac-portal-title">Extra Help Worked Examples</h3>
+            <p class="prac-portal-desc">Guided walkthroughs, bilingual cognates, and step-by-step problem-solving models for all 84 lessons.</p>
+          </div>
+          <span class="prac-portal-cta">Open Extra Help →</span>
+        </a>
+
+        <a href="/curriculum/fluency/" class="prac-portal-card">
+          <div class="prac-portal-icon" aria-hidden="true">⚡</div>
+          <div>
+            <h3 class="prac-portal-title">K-8 Math Fluency</h3>
+            <p class="prac-portal-desc">Visual models, procedural fluency workouts, and automaticity coaching across rational numbers and algebra.</p>
+          </div>
+          <span class="prac-portal-cta">Launch Fluency →</span>
+        </a>
+
+        <a href="/curriculum/practice-workbooks/" class="prac-portal-card">
+          <div class="prac-portal-icon" aria-hidden="true">📘</div>
+          <div>
+            <h3 class="prac-portal-title">Practice Workbooks</h3>
+            <p class="prac-portal-desc">Complete tagged PDF workbooks and printable problem sets for independent student practice.</p>
+          </div>
+          <span class="prac-portal-cta">View Workbooks →</span>
+        </a>
+
+        <a href="/curriculum/arcade/" class="prac-portal-card">
+          <div class="prac-portal-icon" aria-hidden="true">🎮</div>
+          <div>
+            <h3 class="prac-portal-title">Arcade Practice Games</h3>
+            <p class="prac-portal-desc">Engaging math mini-games and cumulative unit review challenges that reinforce core concepts.</p>
+          </div>
+          <span class="prac-portal-cta">Play Games →</span>
+        </a>
+        </div>
+      </section>
+
     </main>
 
     <script src="/assets/curriculum-shell-state.js"></script>
     <script>
       (function() {
-        var activeUnit = 1;
-        var searchQuery = "";
+        var initialParams = new URLSearchParams(window.location.search);
+        var requestedUnit = Number(initialParams.get("unit"));
+        var activeUnit = requestedUnit >= 1 && requestedUnit <= 10 ? requestedUnit : 1;
+        var searchQuery = initialParams.get("q") || "";
         var manifest = null;
+        var topicWords = {
+          ratio: ["ratio", "ratios", "rate", "rates", "proportion", "proportional"],
+          percent: ["percent", "percentage", "percents"],
+          area: ["area", "surface area"],
+          volume: ["volume"],
+          expression: ["expression", "expressions", "exponent", "exponents", "factor", "factors"],
+          equation: ["equation", "equations", "inequality", "inequalities", "solve"],
+          integer: ["integer", "integers", "rational number", "coordinate plane", "opposite"],
+          data: ["data", "statistics", "statistical", "median", "mean", "histogram", "box plot"]
+        };
+
+        function setUrlState() {
+          var params = new URLSearchParams(window.location.search);
+          if (searchQuery.trim()) params.set("q", searchQuery.trim()); else params.delete("q");
+          if (activeUnit !== 1 || !searchQuery.trim()) params.set("unit", String(activeUnit)); else params.delete("unit");
+          var next = params.toString();
+          window.history.replaceState(null, "", window.location.pathname + (next ? "?" + next : "") + window.location.hash);
+        }
+
+        function lessonSearchText(lesson) {
+          var title = lesson.title || {};
+          var parts = [lesson.id, "unit " + lesson.unit, lesson.topic, lesson.standard, lesson.objective];
+          if (typeof title === "string") parts.push(title);
+          else parts.push(title.en, title.es);
+          parts.push(lesson.titleEs, lesson.representations, lesson.standards);
+          if (lesson.supports) parts.push(lesson.supports.vocabulary, lesson.supports.sentenceFrames);
+          return parts.flat(Infinity).filter(Boolean).join(" ").toLowerCase().replace(/[–—]/g, "-");
+        }
+
+        function lessonTopicText(lesson) {
+          var title = lesson.title || {};
+          var parts = [lesson.topic, lesson.representations, lesson.standards, lesson.supports && lesson.supports.vocabulary];
+          if (typeof title === "string") parts.push(title);
+          else parts.push(title.en, title.es);
+          parts.push(lesson.titleEs);
+          return parts.flat(Infinity).filter(Boolean).join(" ").toLowerCase();
+        }
+
+        function hasTopicWord(text, word) {
+          var escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return new RegExp("(?:^|[^a-z0-9])" + escaped + "(?:$|[^a-z0-9])", "i").test(text);
+        }
 
         function updateResumeBanner() {
           var banner = document.getElementById("prac-resume");
@@ -411,6 +539,10 @@
             var res = await fetch("/data/curriculum-manifest.json");
             if (!res.ok) throw new Error("Lesson list unavailable");
             manifest = await res.json();
+            var matchedUnit = manifest.units && manifest.units.some(function(unit) { return unit.number === activeUnit; });
+            if (!matchedUnit) activeUnit = 1;
+            var searchInput = document.getElementById("prac-search");
+            if (searchInput) searchInput.value = searchQuery;
             renderUnitTabs();
             renderLessons();
           } catch(e) {
@@ -437,6 +569,7 @@
                 searchQuery = "";
                 var inp = document.getElementById("prac-search");
                 if (inp) inp.value = "";
+                syncTopicChips();
               }
               container.querySelectorAll("[data-unit]").forEach(function(tab) {
                 tab.setAttribute("aria-pressed", String(tab === btn));
@@ -455,12 +588,20 @@
           var lang = window.CurriculumShell ? window.CurriculumShell.getLanguage() : "en";
           var q = searchQuery.trim().toLowerCase().replace(/(\d)\.(\d)/g, "$1-$2");
           if (clearBtn) clearBtn.hidden = !q;
+          document.querySelectorAll(".prac-unit-tab").forEach(function(tab) {
+            tab.setAttribute("aria-pressed", String(!q && Number(tab.dataset.unit) === activeUnit));
+          });
 
           var lessons = q
             ? manifest.lessons.filter(function(l) {
                 var tEn = (l.title && l.title.en ? l.title.en : String(l.title || "")).toLowerCase();
                 var tEs = (l.title && l.title.es ? l.title.es : "").toLowerCase();
-                return l.id.indexOf(q) !== -1 || tEn.indexOf(q) !== -1 || tEs.indexOf(q) !== -1 || ("unit " + l.unit).indexOf(q) !== -1;
+                var searchable = lessonSearchText(l);
+                if (topicWords[q]) {
+                  var topicText = lessonTopicText(l);
+                  return topicWords[q].some(function(word) { return hasTopicWord(topicText, word); });
+                }
+                return searchable.indexOf(q) !== -1 || tEn.indexOf(q) !== -1 || tEs.indexOf(q) !== -1;
               })
             : manifest.lessons.filter(function(l) { return l.unit === activeUnit; });
 
@@ -502,17 +643,18 @@
               '    </div>' +
               '  </div>' +
               '  <div class="prac-lesson-links">' +
-              (hasStudio ? '<a href="/math/studio/' + l.id + '/" class="prac-link-pill"><span>Learning Lab (Practice HTML)</span> <span aria-hidden="true">→</span></a>' : '') +
-              '    <a ' + 'href="/lessons/' + l.id + '/" class="prac-link-pill"><span>Core Practice</span> <span aria-hidden="true">→</span></a>' +
-              (pw.group1 ? '<a href="' + pw.group1 + '" class="prac-link-pill"><span>Group 1 Guided Support</span> <span aria-hidden="true">→</span></a>' : '') +
-              (pw.group2 ? '<a href="' + pw.group2 + '" class="prac-link-pill"><span>Group 2 Challenge</span> <span aria-hidden="true">→</span></a>' : '') +
-              (pw.catchup ? '<a href="' + pw.catchup + '" class="prac-link-pill"><span>Catch-Up Examples</span> <span aria-hidden="true">→</span></a>' : '') +
+              (hasStudio ? '<a href="/math/studio/' + l.id + '/" class="prac-link-pill"><span>Interactive Learning Lab · try a model and practice</span> <span aria-hidden="true">→</span></a>' : '') +
+              '    <a ' + 'href="/lessons/' + l.id + '/" class="prac-link-pill"><span>Core Practice · questions and lesson resources</span> <span aria-hidden="true">→</span></a>' +
+              (pw.group1 ? '<a href="' + pw.group1 + '" class="prac-link-pill"><span>Guided Support · step-by-step practice</span> <span aria-hidden="true">→</span></a>' : '') +
+              (pw.group2 ? '<a href="' + pw.group2 + '" class="prac-link-pill"><span>Challenge · stretch your thinking</span> <span aria-hidden="true">→</span></a>' : '') +
+              (pw.catchup ? '<a href="' + pw.catchup + '" class="prac-link-pill"><span>Catch-Up Examples · review a key idea</span> <span aria-hidden="true">→</span></a>' : '') +
               '  </div>' +
               '</article>'
             );
           }).join("");
 
-          grid.innerHTML = html || '<p>No lessons found. Try clearing your search.</p>';
+          grid.innerHTML = html || '<div class="prac-empty"><strong>No lessons found yet</strong>Try a shorter topic, a lesson number like 3.4, or clear your search.</div>';
+          setUrlState();
         }
 
         var searchInput = document.getElementById("prac-search");
@@ -535,6 +677,10 @@
             var topic = chip.getAttribute("data-topic");
             searchQuery = searchQuery.trim().toLowerCase() === topic ? "" : topic;
             if (searchInput) searchInput.value = searchQuery;
+            if (!searchQuery) {
+              var clear = document.getElementById("prac-search-clear");
+              if (clear) clear.hidden = true;
+            }
             syncTopicChips();
             renderLessons();
           });
@@ -543,8 +689,10 @@
         if (clearBtn) {
           clearBtn.addEventListener("click", function() {
             searchQuery = "";
+            activeUnit = requestedUnit >= 1 && requestedUnit <= 10 ? requestedUnit : 1;
             if (searchInput) { searchInput.value = ""; searchInput.focus(); }
             syncTopicChips();
+            document.querySelectorAll(".prac-unit-tab").forEach(function(tab) { tab.setAttribute("aria-pressed", String(Number(tab.dataset.unit) === activeUnit)); });
             renderLessons();
           });
         }
