@@ -42,7 +42,6 @@ ALLOW_DEPLOY=1 npm run ship:rebuild   # empty commit: unfreeze a stuck CF build
   A manual `wrangler pages deploy --branch=main` direct-upload PINS production
   and stops Git builds from promoting — it froze the site for 16 days
   (2026-06-18 → 07-04) and silently dropped ~625 commits. Never re-enable it.
-  (`deploy:noam` is a different project and intentionally direct-uploads.)
 - **Never hand-push the working branch to `main`.** The repo auto-commits
   during sessions; `main` is assembled only from cherry-picked SHAs, which
   `ship` does for you.

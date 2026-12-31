@@ -47,8 +47,8 @@ export function withAnswerMatch(source) {
 
 // [file, ...destination dirs]
 const JOBS = [
-  ["study-pack.js", ["curriculum/study-pack", "focus-school/shared/study-pack"]],
-  ["study-pack.css", ["curriculum/study-pack", "focus-school/shared/study-pack"]],
+  ["study-pack.js", ["curriculum/study-pack"]],
+  ["study-pack.css", ["curriculum/study-pack"]],
 ];
 
 function sync() {

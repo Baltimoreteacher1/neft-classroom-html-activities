@@ -290,7 +290,7 @@ check(
 for (const path of [
   "engine/components/step-solver.test.mjs",
   "scripts/backup-d1.test.mjs",
-  "test/focus-school-shell.test.mjs",
+  "tools/copy-filter.test.mjs",
 ]) {
   const picked = scopeFor([path]);
   check(

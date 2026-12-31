@@ -2035,11 +2035,7 @@
       },
       "consent": "Typed sync code by the owner.",
       "sources": [
-        "functions/api/state.js",
-        "focus-school/functions/api/state.js",
-        "shai-school/functions/api/state.js",
-        "focus-school/sync-worker/src/sync-room.js",
-        "shai-school/app.js"
+        "functions/api/state.js"
       ],
       "routes": [
         "/api/state",
@@ -2084,8 +2080,7 @@
         "functions/_lib/google.js",
         "functions/api/google/daily-sync.js",
         "functions/api/google/calendar.js",
-        "functions/api/google/classroom.js",
-        "workers/noam-school-cron.js"
+        "functions/api/google/classroom.js"
       ],
       "hosts": [
         "accounts.google.com",
@@ -2618,41 +2613,6 @@
       "caveat": "No caller found; it answers 503 without a key."
     },
     {
-      "id": "ai-planner-apps",
-      "title": "Planner apps' AI helper",
-      "channel": "ai",
-      "summary": "Notes and questions typed into a personal planner app.",
-      "audience": [
-        "teacher"
-      ],
-      "dataClasses": [
-        "free text"
-      ],
-      "leavesDevice": true,
-      "processor": "Anthropic and Google Gemini",
-      "destination": "POST /api/ai in the Focus School and Shai School apps",
-      "retention": {
-        "summary": "Not stored by this site."
-      },
-      "deletion": {
-        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
-      },
-      "consent": "The owner presses a button.",
-      "sources": [
-        "focus-school/functions/api/ai.js",
-        "shai-school/functions/api/ai.js"
-      ],
-      "hosts": [
-        "api.anthropic.com",
-        "generativelanguage.googleapis.com"
-      ],
-      "covers": [
-        "ai-call"
-      ],
-      "routes": [],
-      "caveat": "A Pages Functions folder inside each app; whether it is deployed separately was not checked."
-    },
-    {
       "id": "ai-browser-speech",
       "title": "Browser speech recognition",
       "channel": "third-party",
@@ -2772,9 +2732,7 @@
         "assets/curriculum-teacher-workflow.js",
         "curriculum/arcade/index.html",
         "curriculum/student-digital-mailbox/teacher/launch-kit/index.html",
-        "teacher-tools/classroom-arcade-projector/index.html",
-        "focus-school/app.js",
-        "shai-school/app.js"
+        "teacher-tools/classroom-arcade-projector/index.html"
       ],
       "hosts": [
         "api.qrserver.com"
@@ -2840,40 +2798,6 @@
       ],
       "hosts": [
         "huggingface.co"
-      ]
-    },
-    {
-      "id": "tp-google-sign-in",
-      "title": "Connect Google (personal planner apps)",
-      "channel": "third-party",
-      "summary": "Pressing Connect Google loads Google's sign-in script and calls Google Calendar and Gmail from the browser.",
-      "audience": [
-        "anonymous",
-        "student"
-      ],
-      "dataClasses": [
-        "Google account",
-        "calendar",
-        "email"
-      ],
-      "leavesDevice": true,
-      "processor": "Google",
-      "destination": "accounts.google.com, www.googleapis.com, gmail.googleapis.com",
-      "retention": {
-        "summary": "Kept by that website under its own rules; this site cannot see them."
-      },
-      "deletion": {
-        "summary": "Nothing to delete on this site."
-      },
-      "consent": "Only when the owner presses Connect Google.",
-      "sources": [
-        "focus-school/app.js",
-        "shai-school/app.js"
-      ],
-      "hosts": [
-        "accounts.google.com",
-        "www.googleapis.com",
-        "gmail.googleapis.com"
       ]
     },
     {
@@ -2969,35 +2893,6 @@
         "archive-api.open-meteo.com",
         "stooq.com",
         "statsapi.mlb.com"
-      ]
-    },
-    {
-      "id": "tp-haftorah-audio",
-      "title": "Haftarah audio (personal page)",
-      "channel": "third-party",
-      "summary": "A personal page plays audio from another site.",
-      "audience": [
-        "anonymous",
-        "student"
-      ],
-      "dataClasses": [
-        "IP address"
-      ],
-      "leavesDevice": true,
-      "processor": "haftorahaudio.com",
-      "destination": "haftorahaudio.com",
-      "retention": {
-        "summary": "Kept by that website under its own rules; this site cannot see them."
-      },
-      "deletion": {
-        "summary": "Nothing to delete on this site."
-      },
-      "consent": "Automatic on that page.",
-      "sources": [
-        "noam-bar-mitzvah/haftarah.html"
-      ],
-      "hosts": [
-        "haftorahaudio.com"
       ]
     },
     {

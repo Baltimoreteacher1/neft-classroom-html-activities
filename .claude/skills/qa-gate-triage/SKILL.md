@@ -10,7 +10,7 @@ the code under test. Rule them out first — in this order, cheapest first.
 
 ## 1. Is it red because of the clock?
 
-`test/focus-school-phase2.test.mjs` failed every night after ~21:00 and passed
+A planner test (since moved out of this repo) failed every night after ~21:00 and passed
 by day. `overloadReport()` asks how tonight's work compares to tonight's
 REMAINING free time; after bedtime there is none, so it correctly reported "not
 overloaded" and the assertion went red. It blocked every deploy after bedtime,

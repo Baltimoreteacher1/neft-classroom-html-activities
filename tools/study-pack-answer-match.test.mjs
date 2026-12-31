@@ -1,9 +1,8 @@
-// The Study Pack engine ships as a classic script to two deploy roots
-// (curriculum/study-pack/ and focus-school/shared/study-pack/), so it cannot
+// The Study Pack engine ships as a classic script (curriculum/study-pack/), so it cannot
 // import the shared answer matcher — tools/sync-study-pack.mjs generates the
 // matcher into it instead. Two things can rot silently there: the generated
 // block can drift from engine/core/answer-match.js after someone edits the
-// matcher without running the sync, and the two shipped copies can fall behind
+// matcher without running the sync, and the shipped copy can fall behind
 // the canonical file. Both would leave students graded by stale rules on a page
 // that still loads and still looks fine, so assert them.
 
@@ -15,10 +14,7 @@ import { withAnswerMatch } from "./sync-study-pack.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CANONICAL = resolve(ROOT, "shared/study-pack/study-pack.js");
-const COPIES = [
-  resolve(ROOT, "curriculum/study-pack/study-pack.js"),
-  resolve(ROOT, "focus-school/shared/study-pack/study-pack.js"),
-];
+const COPIES = [resolve(ROOT, "curriculum/study-pack/study-pack.js")];
 
 const source = readFileSync(CANONICAL, "utf8");
 

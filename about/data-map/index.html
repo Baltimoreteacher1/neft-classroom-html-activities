@@ -139,8 +139,8 @@
         <ul class="toc">
           <li><a href="#group-device">Stays on your device</a> (13)</li>
           <li><a href="#group-server">Saved on our server</a> (54)</li>
-          <li><a href="#group-ai">Sent to an AI service</a> (12)</li>
-          <li><a href="#group-third-party">Loads from another website</a> (11)</li>
+          <li><a href="#group-ai">Sent to an AI service</a> (11)</li>
+          <li><a href="#group-third-party">Loads from another website</a> (9)</li>
         </ul>
       </nav>
 
@@ -485,13 +485,13 @@
           <h3>Personal planner sync (Focus School and Shai School)</h3>
           <p>Planner state for a personal app, synced across the owner's devices by a sync code.</p>
           <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>planner content</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/state; wss /api/live (Cloudflare KV and Durable Objects (NOAM_SCHOOL_KV, planner sync Workers))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Sync blobs expire after 365 days and pair codes after 5 minutes. Whether the planner Workers are deployed was not checked.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route. Expiry only.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Typed sync code by the owner.</dd></div></dl>
-          <details><summary>Where in the code</summary><ul><li>Key-value or object storage: NOAM_SCHOOL_KV: sync:&lt;code&gt;, pair:&lt;digits&gt;, Durable Object storage</li><li>Websites contacted: <code>shai-school-sync.neftjd.workers.dev</code></li><li>Routes: <code>/api/state</code>, <code>/api/live</code>, <code>/api/config</code>, <code>/api/pushup-notification</code></li><li>Code: <code>functions/api/state.js</code>, <code>focus-school/functions/api/state.js</code>, <code>shai-school/functions/api/state.js</code>, <code>focus-school/sync-worker/src/sync-room.js</code>, <code>shai-school/app.js</code></li></ul></details>
+          <details><summary>Where in the code</summary><ul><li>Key-value or object storage: NOAM_SCHOOL_KV: sync:&lt;code&gt;, pair:&lt;digits&gt;, Durable Object storage</li><li>Websites contacted: <code>shai-school-sync.neftjd.workers.dev</code></li><li>Routes: <code>/api/state</code>, <code>/api/live</code>, <code>/api/config</code>, <code>/api/pushup-notification</code></li><li>Code: <code>functions/api/state.js</code></li></ul></details>
         </article>
         <article class="dm-flow" id="flow-google-planner">
           <h3>Google Classroom and Calendar sync (planner)</h3>
           <p>A teacher signs in with Google; the site stores a session (with OAuth tokens) and a snapshot of courses and assignments.</p>
           <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>Google sign-in, course and assignment data</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>/api/google/* (Cloudflare KV, Google APIs)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Sessions and snapshots expire after 30 days.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Logout deletes the session; snapshots expire.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>The teacher presses Connect Google.</dd></div></dl>
-          <details><summary>Where in the code</summary><ul><li>Key-value or object storage: NOAM_SCHOOL_KV: session:&lt;id&gt;, snapshot:&lt;id&gt;</li><li>Websites contacted: <code>accounts.google.com</code>, <code>oauth2.googleapis.com</code>, <code>www.googleapis.com</code>, <code>classroom.googleapis.com</code></li><li>Code: <code>functions/_lib/google.js</code>, <code>functions/api/google/daily-sync.js</code>, <code>functions/api/google/calendar.js</code>, <code>functions/api/google/classroom.js</code>, <code>workers/noam-school-cron.js</code></li></ul></details>
+          <details><summary>Where in the code</summary><ul><li>Key-value or object storage: NOAM_SCHOOL_KV: session:&lt;id&gt;, snapshot:&lt;id&gt;</li><li>Websites contacted: <code>accounts.google.com</code>, <code>oauth2.googleapis.com</code>, <code>www.googleapis.com</code>, <code>classroom.googleapis.com</code></li><li>Code: <code>functions/_lib/google.js</code>, <code>functions/api/google/daily-sync.js</code>, <code>functions/api/google/calendar.js</code>, <code>functions/api/google/classroom.js</code></li></ul></details>
         </article>
         <article class="dm-flow" id="flow-language-guide-log">
           <h3>Mr. Neft guide question log</h3>
@@ -617,12 +617,6 @@
           <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/ai/daily-update (OpenAI)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. No caller found; it answers 503 without a key.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>No page in the repository calls it.</dd></div></dl>
           <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.openai.com</code></li><li>Code: <code>functions/api/ai/daily-update.js</code></li></ul></details>
         </article>
-        <article class="dm-flow" id="flow-ai-planner-apps">
-          <h3>Planner apps' AI helper</h3>
-          <p>Notes and questions typed into a personal planner app.</p>
-          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/ai in the Focus School and Shai School apps (Anthropic and Google Gemini)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. A Pages Functions folder inside each app; whether it is deployed separately was not checked.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>The owner presses a button.</dd></div></dl>
-          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code>, <code>generativelanguage.googleapis.com</code></li><li>Code: <code>focus-school/functions/api/ai.js</code>, <code>shai-school/functions/api/ai.js</code></li></ul></details>
-        </article>
         <article class="dm-flow" id="flow-worldquest-guide">
           <h3>WorldQuest expedition guide</h3>
           <p>The mission title and place (authored), the grade band, the WIDA practice level, the home language, and the student's one sentence or question (up to 900 characters) with names, emails and phone numbers replaced before the call.</p>
@@ -655,7 +649,7 @@
           <h3>QR code images</h3>
           <p>A QR image is requested from api.qrserver.com with the address to encode. Two apps encode a pairing link that carries a sync code.</p>
           <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>page address, sync code (planner apps)</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>api.qrserver.com (api.qrserver.com)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>When a teacher or the owner shows a QR code.</dd></div></dl>
-          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.qrserver.com</code></li><li>Code: <code>assets/curriculum-teacher-workflow.js</code>, <code>curriculum/arcade/index.html</code>, <code>curriculum/student-digital-mailbox/teacher/launch-kit/index.html</code>, <code>teacher-tools/classroom-arcade-projector/index.html</code>, <code>focus-school/app.js</code>, <code>shai-school/app.js</code></li></ul></details>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.qrserver.com</code></li><li>Code: <code>assets/curriculum-teacher-workflow.js</code>, <code>curriculum/arcade/index.html</code>, <code>curriculum/student-digital-mailbox/teacher/launch-kit/index.html</code>, <code>teacher-tools/classroom-arcade-projector/index.html</code></li></ul></details>
         </article>
         <article class="dm-flow" id="flow-tp-youtube">
           <h3>YouTube videos and thumbnails</h3>
@@ -668,12 +662,6 @@
           <p>The first time a learner turns on a local transcript, the browser downloads a speech model (about 60 MB). The transcript is made on the device.</p>
           <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>IP address, browser type</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>huggingface.co (Hugging Face)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Only when the learner turns on local transcripts.</dd></div></dl>
           <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>huggingface.co</code></li><li>Code: <code>access-practice-lab/src/whisper/whisper-worker.js</code></li></ul></details>
-        </article>
-        <article class="dm-flow" id="flow-tp-google-sign-in">
-          <h3>Connect Google (personal planner apps)</h3>
-          <p>Pressing Connect Google loads Google's sign-in script and calls Google Calendar and Gmail from the browser.</p>
-          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>Google account, calendar, email</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>accounts.google.com, www.googleapis.com, gmail.googleapis.com (Google)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Only when the owner presses Connect Google.</dd></div></dl>
-          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>accounts.google.com</code>, <code>www.googleapis.com</code>, <code>gmail.googleapis.com</code></li><li>Code: <code>focus-school/app.js</code>, <code>shai-school/app.js</code></li></ul></details>
         </article>
         <article class="dm-flow" id="flow-tp-google-classroom-share">
           <h3>Google Classroom share links</h3>
@@ -692,12 +680,6 @@
           <p>A student-started fetch asks public data services (CoinGecko, World Bank, Open-Meteo, Stooq, MLB) for sample data.</p>
           <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>IP address, search terms</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>api.coingecko.com, api.worldbank.org, geocoding-api.open-meteo.com, archive-api.open-meteo.com, stooq.com, statsapi.mlb.com (Those data services)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Only when the student presses fetch.</dd></div></dl>
           <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.coingecko.com</code>, <code>api.worldbank.org</code>, <code>geocoding-api.open-meteo.com</code>, <code>archive-api.open-meteo.com</code>, <code>stooq.com</code>, <code>statsapi.mlb.com</code></li><li>Code: <code>correlation-playground/index.html</code></li></ul></details>
-        </article>
-        <article class="dm-flow" id="flow-tp-haftorah-audio">
-          <h3>Haftarah audio (personal page)</h3>
-          <p>A personal page plays audio from another site.</p>
-          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>IP address</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>haftorahaudio.com (haftorahaudio.com)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic on that page.</dd></div></dl>
-          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>haftorahaudio.com</code></li><li>Code: <code>noam-bar-mitzvah/haftarah.html</code></li></ul></details>
         </article>
       </section>
     </main>

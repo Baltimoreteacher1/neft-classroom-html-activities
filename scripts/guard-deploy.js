@@ -12,8 +12,7 @@
 // silently dropped the Math Workbench calculator + ~625 commits of work.
 //
 // There is no legitimate manual deploy for this project. To publish: commit and
-// push to `main`. (The Noam PWA is a SEPARATE project and deploys via
-// `npm run deploy:noam`, which is unaffected by this guard.)
+// push to `main`.
 
 console.error("✗ Manual production deploy is DISABLED for this project.");
 console.error("");
@@ -25,6 +24,4 @@ console.error("");
 console.error("  A manual `wrangler pages deploy --branch=main` direct-upload fights");
 console.error("  the Git integration and freezes production on a stale build (the");
 console.error("  2026-06-18 → 07-04 incident). Do not re-enable it.");
-console.error("");
-console.error("  (Noam PWA deploys separately via `npm run deploy:noam` — not this guard.)");
 process.exit(1);
