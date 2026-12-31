@@ -538,10 +538,7 @@ async function sweepGameModes(browser) {
       await dialog.locator(".fg-mode-picker").getAttribute("aria-label"),
       "Elige la duración del juego",
     );
-    assert.match(
-      await dialog.locator('.fg-mode[data-quick="true"]').getAttribute("aria-label"),
-      /^Juego corto\./,
-    );
+    assert.equal(await dialog.getByRole("button", { name: /^Juego corto/ }).count(), 1);
     assert.equal(await progress.getAttribute("aria-label"), "Progreso del juego");
     await dialog.locator('.fg-lang__b[data-mode="en"]').click();
     await quick.click();

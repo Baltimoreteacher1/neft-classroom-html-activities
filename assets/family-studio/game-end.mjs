@@ -22,8 +22,7 @@ export function story(ctx) {
       ctx.chooseMode(quick);
       markMode();
     }, "fg-mode");
-    choice.innerHTML = `<span class="fg-mode__icon" aria-hidden="true">${icon}</span><span class="fg-mode__copy"><strong>${bi(...title)}</strong><small>${bi(...detail)}</small></span>`;
-    choice.setAttribute("aria-label", ariaText([`${title[0]}. ${detail[0]}`, `${title[1]}. ${detail[1]}`]));
+    choice.innerHTML = `<span class="fg-mode__icon" aria-hidden="true">${icon}</span><span class="fg-mode__copy"><strong>${bi(...title)}</strong> <small>${bi(...detail)}</small></span>`;
     choice.dataset.quick = String(quick);
     lengths.append(choice);
     return choice;
@@ -31,9 +30,7 @@ export function story(ctx) {
   const markMode = () => {
     lengths.setAttribute("aria-label", ariaText(["Choose game length", "Elige la duración del juego"]));
     for (const choice of modeButtons) {
-      const [, , title, detail] = modes.find(([quick]) => String(quick) === choice.dataset.quick);
       choice.setAttribute("aria-pressed", String(choice.dataset.quick === String(ctx.quick)));
-      choice.setAttribute("aria-label", ariaText([`${title[0]}. ${detail[0]}`, `${title[1]}. ${detail[1]}`]));
     }
   };
   const players = row(
