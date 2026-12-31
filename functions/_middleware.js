@@ -26,6 +26,7 @@ import {
   robotsTxt,
   sitemapXml,
 } from "./_lib/language-page.js";
+import { movedPage } from "./_lib/moved-pages.js";
 import { EXACT, PREFIX } from "./_lib/redirect-map.js";
 import { isStudiosRequest, proxyStudios } from "./_lib/studios-proxy.js";
 import { hasValidSession, mintSessionCookie } from "./_lib/teacher-session.js";
@@ -179,6 +180,18 @@ async function handle(context) {
     return new Response(null, {
       status: 308,
       headers: { Location: canonical, "Cache-Control": "no-store" },
+    });
+  }
+
+  // Moved pages go to their sign-in site before any static file is looked up (_lib/moved-pages.js).
+  const moved = movedPage(url);
+  if (moved?.gone) {
+    return new Response("Not found.", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  if (moved) {
+    return new Response(null, {
+      status: 302,
+      headers: { Location: moved.location, "Cache-Control": "no-store" },
     });
   }
 
