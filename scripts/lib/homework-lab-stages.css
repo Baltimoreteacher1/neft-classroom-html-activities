@@ -588,7 +588,7 @@ html[data-hw-lab] [data-lab-celebrate] > summary {
 }
 
 /* ---- Desktop 2-column Practice Workbench, compact header, and 2-column Celebrate ---- */
-@media (min-width: 58rem) {
+@media screen and (min-width: 58rem) {
   /* Compact Practice top bar: goal + time selector side-by-side */
   html[data-hw-lab] #hw_panel_check > .hw-goal-card {
     padding: 10px 14px;
@@ -602,7 +602,7 @@ html[data-hw-lab] [data-lab-celebrate] > summary {
 
   /* Practice Workbench: Problem + Choices left (60%), Hints + Scratchpad + Answer Key + Coach right (40%) */
   html[data-hw-lab] .fp-paginated-view .problem-section.card.is-active-problem:not([hidden]),
-  html[data-hw-lab] .problem-section.card:not([hidden]) {
+  html[data-hw-lab] .problem-section.card:not([hidden]):not(.fp-paginated-view *) {
     display: grid !important;
     grid-template-columns: minmax(0, 1.45fr) minmax(18.5rem, 1fr);
     gap: 12px 28px;
