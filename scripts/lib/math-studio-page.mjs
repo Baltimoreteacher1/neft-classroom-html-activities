@@ -517,6 +517,35 @@ function heroWords(L) {
     .join("")}</ul></div>`;
 }
 
+/** Model-backed questions get a second, more open-ended loop: predict, change one control, test, then explain. */
+function predictionPlayground(L) {
+  const items = [
+    ...(L.practice.regular || [])
+      .filter((item) => item.model)
+      .map((item, index) => ({ item, level: "regular", index })),
+    ...(L.practice.challenge || [])
+      .filter((item) => item.model)
+      .map((item, index) => ({ item, level: "challenge", index })),
+  ];
+  if (!items.length) return "";
+  return `<details class="ms-more ms-prediction-launch" id="ms-prediction-playground" data-prediction-playground>
+    <summary><span class="ms-prediction-launch__icon" aria-hidden="true">↗</span><strong>${bi("Prediction Playground", "Laboratorio de predicciones")}</strong><span class="ms-more__tag">${bi("Build an experiment", "Crea un experimento")}</span></summary>
+    <div class="ms-prediction-launch__body">
+      <p class="ms-prediction-launch__intro">${bi("Start with numbers from one of this lesson’s questions. Predict first, change one value, then watch the model test your idea.", "Empieza con los números de una pregunta de esta lección. Primero predice, cambia un valor y observa cómo el modelo pone a prueba tu idea.")}</p>
+      <label class="ms-label" for="ms-prediction-question">${bi("Choose a question to explore", "Elige una pregunta para explorar")}</label>
+      <select class="ms-input ms-prediction-launch__select" id="ms-prediction-question" data-prediction-question>${items
+        .map(({ level, index }) => {
+          const en = `${level === "challenge" ? "Advanced" : "Regular"} · Question ${index + 1}`;
+          const es = `${level === "challenge" ? "Avanzada" : "Regular"} · Pregunta ${index + 1}`;
+          return `<option value="${level}|${index}">${esc(en)} / ${esc(es)}</option>`;
+        })
+        .join("")}</select>
+      <p class="ms-prediction-launch__question" data-prediction-source></p>
+      <div class="ms-prediction-launch__grid"><div class="ms-prediction-launch__model" data-prediction-model><p class="ms-muted">${bi("The model opens when you choose a question.", "El modelo se abre cuando eliges una pregunta.")}</p></div><div data-prediction-flow></div></div>
+    </div>
+  </details>`;
+}
+
 export function lessonPage(lesson, stamp) {
   const vis = loadVisuals(lesson.id);
   const L = withItemFigures(lesson, vis);
@@ -552,6 +581,7 @@ export function lessonPage(lesson, stamp) {
     <details class="ms-more" id="ms-more"><summary><strong>${bi("Extra questions", "Preguntas extra")} (<span data-more-count></span>)</strong><span class="ms-more__tag">${bi("Optional", "Opcional")}</span></summary>
     ${runnerPanel}
     </details>`;
+  const prediction = predictionPlayground(L);
   const embedWrap = (href, title) => `<div class="ms-embed-wrap" id="ms-embed-wrap" hidden>
         <div class="ms-embed-bar">
           <a class="ms-btn ms-btn--link" id="ms-embed-external" href="${esc(href)}">${bi("Open full page", "Abrir página completa")}</a>
@@ -628,7 +658,7 @@ ${helpPanel(plus, heroWords(L))}
   </section>
   <section class="ms-stage" id="practice" data-stage="practice" aria-labelledby="h-practice">
     ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Solve one question at a time. Open a hint if you get stuck.", "Resuelve una pregunta a la vez. Si te atascas, abre una pista.")}
-    ${practiceBody}
+    ${practiceBody}${prediction ? `\n    ${prediction}` : ""}
     <details class="ms-more ms-more--lab"><summary><strong>${bi("Hands-on lab", "Laboratorio interactivo")}</strong><span class="ms-more__tag">${bi("Optional", "Opcional")}</span></summary>
     ${mathStudioLabCard(L.lab)}${L.lab?.href ? `\n    ${embedWrap(L.lab.href, `Interactive Learning Lab: ${L.lab.title}`)}` : ""}
     </details>

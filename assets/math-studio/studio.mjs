@@ -15,6 +15,7 @@ import { setupHelp } from './help.mjs';
 import { setupMstar } from './mstar.mjs';
 import { pager } from './pager.mjs';
 import { setupUnderstand } from './understand.mjs';
+import { mountPredictionPlayground } from './prediction-playground.mjs';
 
 const L = JSON.parse(document.getElementById('ms-data').textContent);
 const PLUS = JSON.parse(document.getElementById('ms-plus').textContent);
@@ -28,6 +29,7 @@ const storage = (() => {
   }
 })();
 const state = loadState(storage, L.id);
+let predictionPlayground = null;
 setRepairScope(
   () => [state.understand.checks, state.practice.items, state.explore.checks, state.reflect.items],
   [L.understand.wordQuiz, L.practice.regular, L.practice.challenge, L.reflect.checks].flatMap((list) => list || []),
@@ -62,6 +64,7 @@ $('#ms-lang').addEventListener('click', () => {
   applyLang();
   updateDots();
   studio?.syncLang();
+  predictionPlayground?.setLang();
 });
 applyLang();
 
@@ -658,6 +661,17 @@ understand = setupUnderstand({ ...parts, levels: () => LEVELS, renderRunner });
 const help = setupHelp({ onChange: (choice) => { if (choice === 'short') { mstar?.refresh(); games?.refresh(); } } });
 mstar = setupMstar({ ...parts, host: $('#ms-mstar'), plus: PLUS, short: help.short });
 games = setupGames({ ...parts, root: $('#games'), plus: PLUS, short: help.short });
+const predictionRoot = $('#ms-prediction-playground');
+predictionRoot?.addEventListener('toggle', () => {
+  if (!predictionRoot.open || predictionPlayground) return;
+  mountPredictionPlayground({ root: predictionRoot, lesson: L, modelSpec: L.lab.model, state, lang: () => lang, save })
+    .then((api) => { predictionPlayground = api; })
+    .catch((error) => {
+      const host = predictionRoot.querySelector('[data-prediction-flow]');
+      if (host) host.innerHTML = `<p class="ms-warn">${bi('The prediction lab could not load. Your lesson practice is still available.', 'El laboratorio de predicciones no se pudo cargar. Tu práctica de la lección sigue disponible.')}</p>`;
+      console.warn('Prediction Playground', error);
+    });
+});
 setupLabEmbed();
 setLevel(state.practice.level);
 renderReflect();

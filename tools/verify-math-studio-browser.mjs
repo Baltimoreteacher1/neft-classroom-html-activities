@@ -13,6 +13,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { predictItem } from "../assets/math-studio/core.mjs";
 import { studioSaveKeys } from "../assets/math-studio/practice-frame.mjs";
+import { buildWhatIf } from "../assets/math-studio/prediction-lab.mjs";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 import { plusPath } from "./lib/math-studio-plus-path.mjs";
 import { serveRepo } from "./lib/serve-repo.mjs";
@@ -121,6 +122,71 @@ async function studioPath(page, id) {
   ok((await studioFrame(page)).url().includes("challeng"), id, "Challenge studio did not load");
   await page.click('.ms-levels [data-level="regular"]');
   await studioFrame(page);
+}
+
+/** Check the model-backed Prediction Playground on one representative lesson at the student viewport. */
+async function predictionPath(page, L, id) {
+  if (id !== "2-10") return;
+  const item = [...L.practice.regular, ...L.practice.challenge].find((question) => question.model);
+  if (!item) return fail(id, "no model-backed question for the Prediction Playground");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const launch = page.locator("#ms-prediction-playground");
+  await launch.locator("summary").click();
+  await page.locator("[data-prediction-flow] [data-predict-prompt]").waitFor();
+  const task = buildWhatIf({ ...L.lab.model, values: item.model.values }, item.model.values, 0);
+  ok(Boolean(task), id, "question did not produce a valid what-if experiment");
+  if (!task) return;
+  const control = page.locator(`[data-prediction-model] [data-control="${task.index}"]`);
+  await control.waitFor();
+  ok(
+    Number(await control.inputValue()) === task.beforeValues[task.index],
+    id,
+    "model did not start on the question values",
+  );
+  const choice = task.type === "inequality" ? (task.effect ? "yes" : "no") : task.effect;
+  await page.check(`[data-prediction-flow] input[name="ms-predict-choice"][value="${choice}"]`);
+  await page.click("[data-predict-test]");
+  ok(
+    (await control.inputValue()) === String(task.nextValues[task.index]),
+    id,
+    "prediction experiment did not change exactly the selected control",
+  );
+  ok(
+    (await page.locator("[data-predict-feedback]").innerText()).length > 20,
+    id,
+    "prediction experiment gave no feedback",
+  );
+  await page.locator("[data-predict-reason]").fill("I changed one value and watched the result.");
+  await page.click("#ms-lang");
+  ok(
+    (await page.locator("[data-predict-prompt]").innerText()).startsWith("Si "),
+    id,
+    "prediction prompt did not switch to Spanish",
+  );
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.click('.ms-stagebar [data-stage-link="practice"]');
+  await page.locator("#ms-prediction-playground summary").click();
+  await page.locator("[data-predict-feedback]").waitFor();
+  ok(
+    (await page.locator("[data-predict-reason]").inputValue()) ===
+      "I changed one value and watched the result.",
+    id,
+    "prediction explanation was not saved",
+  );
+  ok(
+    (await page.locator(`[data-prediction-model] [data-control="${task.index}"]`).inputValue()) ===
+      String(task.nextValues[task.index]),
+    id,
+    "experiment state did not resume",
+  );
+  ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+    id,
+    "Prediction Playground overflows at 390px",
+  );
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.setViewportSize({ width: 1366, height: 800 });
 }
 
 /** "Start this lesson over" erases the studio's saved work with the lab's. */
@@ -324,6 +390,8 @@ async function lesson(ctx, id) {
     "worked example missing",
   );
   // Practice: a wrong answer gets feedback; a hint opens.
+  await page.click('.ms-stagebar [data-stage-link="practice"]');
+  await predictionPath(page, L, id);
   await page.click('.ms-stagebar [data-stage-link="practice"]');
   await studioPath(page, id);
   const first = runnerItems(L, "regular")[0];

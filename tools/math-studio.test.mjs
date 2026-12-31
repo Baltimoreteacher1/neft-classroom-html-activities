@@ -35,6 +35,7 @@ import { mean, missingFor } from "../assets/math-studio/fair-share.mjs";
 import { journeyValues } from "../assets/math-studio/journey.mjs";
 import { evalTerms, exprText, simplify } from "../assets/math-studio/like-terms.mjs";
 import { describe, partsQuestions, partsTransfer } from "../assets/math-studio/parts.mjs";
+import { buildWhatIf } from "../assets/math-studio/prediction-lab.mjs";
 import { expForm, factorize } from "../assets/math-studio/prime-tree.mjs";
 import { MOVES, text as propText, value as propValue } from "../assets/math-studio/properties.mjs";
 import { controls, evaluate } from "../curriculum/learning-labs/shared/math.mjs";
@@ -726,6 +727,47 @@ t("every question the lab leaves to the studio is in a studio section's own item
         `${L.id} ${id} is hidden in the lab but no studio shows it`,
       );
   }
+});
+
+// ---- Generated files are current ----
+t("prediction experiments change one control and verify the real model output", () => {
+  const parallelogram = { kind: "area", mode: "parallelogram", values: [5, 4, 1] };
+  const baseChange = buildWhatIf(parallelogram, parallelogram.values, 0);
+  assert.equal(baseChange.field, "Base");
+  assert.deepEqual(baseChange.beforeValues, [5, 4, 1]);
+  assert.deepEqual(baseChange.nextValues, [6, 4, 1]);
+  assert.equal(baseChange.effect, "increase");
+  assert.equal(baseChange.before.value, 20);
+  assert.equal(baseChange.after.value, 24);
+
+  const irrelevantShift = buildWhatIf(parallelogram, parallelogram.values, 2);
+  assert.equal(irrelevantShift.field, "Horizontal shift");
+  assert.equal(irrelevantShift.effect, "same", "a shape can move while its area stays fixed");
+
+  const inequality = buildWhatIf(
+    { kind: "inequality", mode: "entry", values: [12, 10] },
+    [12, 10],
+    0,
+  );
+  assert.equal(inequality.type, "inequality");
+  assert.equal(typeof inequality.effect, "boolean");
+  assert.equal(buildWhatIf(parallelogram, [5], 0), null);
+});
+
+t("every model-backed lesson question can launch its own prediction experiment", () => {
+  let count = 0;
+  for (const L of lessons) {
+    for (const item of [...L.practice.regular, ...L.practice.challenge].filter(
+      (question) => question.model,
+    )) {
+      count++;
+      assert.ok(
+        buildWhatIf({ ...L.lab.model, values: item.model.values }, item.model.values, 0),
+        `${L.id}/${item.id} should produce a one-variable experiment`,
+      );
+    }
+  }
+  assert.equal(count, 79);
 });
 
 // ---- Generated files are current ----
