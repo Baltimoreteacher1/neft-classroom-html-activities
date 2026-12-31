@@ -6271,7 +6271,7 @@ export const ACTIVITIES = [
   },
   {
     path: "/personal/",
-    title: "Personal Projects — Joel Neft",
+    title: "This page has moved",
     category: "Hub",
     unit: null,
   },
@@ -6510,12 +6510,6 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
-    path: "/ecology-noam/",
-    title: "Ecology Part II Interactive Review",
-    category: "Tool",
-    unit: null,
-  },
-  {
     path: "/esol/",
     title: "ESOL Section",
     category: "Tool",
@@ -6590,18 +6584,6 @@ export const ACTIVITIES = [
   {
     path: "/fluency-adventures/today/",
     title: "Fluency Lab · Today",
-    category: "Tool",
-    unit: null,
-  },
-  {
-    path: "/focus-school/",
-    title: "Focus School",
-    category: "Tool",
-    unit: null,
-  },
-  {
-    path: "/focus-school/hebrew/",
-    title: "Nightly Hebrew ⚾",
     category: "Tool",
     unit: null,
   },
@@ -6918,12 +6900,6 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
-    path: "/noam-bar-mitzvah/",
-    title: "Noam Bar Mitzvah — Ki Teitzei Study Tools",
-    category: "Tool",
-    unit: null,
-  },
-  {
     path: "/osamr-case-clinic/",
     title: "OSAMR Reference | AI for Accessible Instruction",
     category: "Tool",
@@ -6950,12 +6926,6 @@ export const ACTIVITIES = [
   {
     path: "/reveal-evidence-studio/",
     title: "Reveal Math Evidence Studio",
-    category: "Tool",
-    unit: null,
-  },
-  {
-    path: "/shai-school/",
-    title: "Shai School — Workout & Reading",
     category: "Tool",
     unit: null,
   },
@@ -7525,30 +7495,6 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
-    path: "/esol-reading-writing/noamhebrewreview/",
-    title: "Noam Hebrew Review",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/esol-reading-writing/noamhebrewreview/quiz-54/",
-    title: "Hebrew Quiz Quest — 5.4 Vocabulary Review",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/esol-reading-writing/noamhebrewreview/study-guide-53/",
-    title: "Hebrew 5.3 Interactive Study Guide",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/esol-reading-writing/noamhebrewreview/units-53-54/",
-    title: "🇮🇱 Hebrew Vocabulary — Units 5.3 & 5.4",
-    category: "Practice",
-    unit: null,
-  },
-  {
     path: "/esol-reading-writing/refugeebookreview/",
     title: "Refugee: The Review Mission",
     category: "Practice",
@@ -8101,54 +8047,6 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
-    path: "/personal/aviad/",
-    title: "Aviad 10th Grade Summer Readiness Hub",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/aviad/civics/",
-    title: "Aviad Civics",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/aviad/english/",
-    title: "English 10 · Summer Module · Aviad",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/aviad/genz/",
-    title: "Aviad Gen Z",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/aviad/hebrew/",
-    title: "Aviad Hebrew",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/aviad/math/",
-    title: "Aviad Math",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/aviad/panther/",
-    title: "Aviad Panther Life",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/aviad/science/",
-    title: "Aviad Science",
-    category: "Practice",
-    unit: null,
-  },
-  {
     path: "/personal/CW/",
     title: "Event Planning for American and Filipino Celebrations",
     category: "Practice",
@@ -8163,36 +8061,6 @@ export const ACTIVITIES = [
   {
     path: "/personal/CW/filipino/",
     title: "Filipino Event Planning | Pagpaplano ng Handaan",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/first-grade-hebrew/",
-    title: "First Grade Hebrew",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/first-grade-math/",
-    title: "First Grade Math",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/first-grade-reading/",
-    title: "First Grade Reading",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/first-grade-writing/",
-    title: "First Grade Writing",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/personal/first-grade/",
-    title: "First Grade Readiness",
     category: "Practice",
     unit: null,
   },
@@ -8223,12 +8091,6 @@ export const ACTIVITIES = [
   {
     path: "/practice-engine/",
     title: "Grade 6 MCAP Math Practice",
-    category: "Practice",
-    unit: null,
-  },
-  {
-    path: "/practice/hebrew-prayers/",
-    title: "Hebrew Prayer Practice",
     category: "Practice",
     unit: null,
   },
