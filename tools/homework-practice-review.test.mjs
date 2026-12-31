@@ -51,12 +51,24 @@ test("applyPracticeReview throws when the pool no longer matches what was review
   );
 });
 
+test("applyPracticeReview weights a reviewed item without touching its input", () => {
+  const item = mc("a question that keeps its place");
+  const practice = { approaching: [item] };
+  const out = applyPracticeReview("9-9", practice, {
+    weight: [{ ref: "approaching#0", stem: stemFingerprint(item), by: 2, reason: "x".repeat(20) }],
+  });
+  assert.deepEqual(out.approaching, [{ ...item, homeworkWeight: 2 }]);
+  assert.equal(item.homeworkWeight, undefined, "input must not be mutated");
+});
+
 test("review data is well-formed and points at real lessons", () => {
   const ids = Object.keys(review);
   assert.ok(ids.length > 0, "review file is empty");
   for (const id of ids) {
     assert.ok(existsSync(join(LESSONS_DIR, id, "config.json")), `${id} is not a lesson`);
-    for (const ex of review[id].exclude || []) {
+    for (const w of review[id].weight || [])
+      assert.ok(Number.isInteger(w.by), `${id} ${w.ref}: no by`);
+    for (const ex of [...(review[id].exclude || []), ...(review[id].weight || [])]) {
       assert.match(ex.ref, /^(approaching|onLevel|optional|extending)#\d+$/, `${id}: bad ref`);
       assert.ok(ex.stem && ex.stem.length >= 8, `${id} ${ex.ref}: missing stem fingerprint`);
       assert.ok(ex.reason && ex.reason.length >= 15, `${id} ${ex.ref}: needs a written reason`);

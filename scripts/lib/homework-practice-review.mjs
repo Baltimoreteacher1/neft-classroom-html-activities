@@ -18,7 +18,11 @@ import { extractProblemText } from "../homework-alignment.mjs";
  * every other consumer of the pool (the Together ladder, "more practice") does
  * too.
  *
- * Exclusions are keyed by tier#index AND a stem fingerprint. If a config is
+ * `weight` nudges one item's rank by a fixed amount. Saved answers are stored by
+ * question position, so when a rewording changes an item's keyword score this keeps
+ * the questions where students left them.
+ *
+ * Exclusions and weights are keyed by tier#index AND a stem fingerprint. If a config is
  * regenerated and the item at that index is no longer the one that was
  * reviewed, this throws instead of silently excluding a different problem.
  */
@@ -56,8 +60,7 @@ export function applyPracticeReview(lessonId, practice = {}, entry = null) {
   const out = {};
   for (const tier of TIERS) out[tier] = Array.isArray(practice[tier]) ? [...practice[tier]] : [];
 
-  const drop = new Set();
-  for (const ex of entry.exclude || []) {
+  const reviewed = (ex) => {
     const { tier, index } = parseRef(ex.ref);
     const item = (practice[tier] || [])[index];
     if (!item || stemFingerprint(item) !== ex.stem) {
@@ -66,9 +69,15 @@ export function applyPracticeReview(lessonId, practice = {}, entry = null) {
           `("${ex.stem}"). The pool changed since it was reviewed; re-review it.`,
       );
     }
-    drop.add(item);
+    return item;
+  };
+  const drop = new Set((entry.exclude || []).map(reviewed));
+  const weight = new Map((entry.weight || []).map((w) => [reviewed(w), w.by]));
+  for (const tier of TIERS) {
+    out[tier] = out[tier]
+      .filter((p) => !drop.has(p))
+      .map((p) => (weight.has(p) ? { ...p, homeworkWeight: weight.get(p) } : p));
   }
-  for (const tier of TIERS) out[tier] = out[tier].filter((p) => !drop.has(p));
 
   for (const [tier, items] of Object.entries(entry.add || {})) {
     if (!TIERS.includes(tier)) throw new Error(`${lessonId}: unknown tier "${tier}" in add`);

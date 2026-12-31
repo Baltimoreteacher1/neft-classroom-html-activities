@@ -448,7 +448,7 @@ export function scoreTextAlignment(text, { keywords, antiKeywords }) {
 
 export function scoreProblemAlignment(problem, lessonMeta) {
   const text = extractProblemText(problem);
-  return scoreTextAlignment(text, lessonMeta);
+  return scoreTextAlignment(text, lessonMeta) + (Number(problem?.homeworkWeight) || 0);
 }
 
 export function isPrintableProblem(it) {
