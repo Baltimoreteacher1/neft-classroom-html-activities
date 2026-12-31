@@ -27,6 +27,7 @@ import {
   sitemapXml,
 } from "./_lib/language-page.js";
 import { EXACT, PREFIX } from "./_lib/redirect-map.js";
+import { isRemovedPage } from "./_lib/removed-pages.js";
 import { isStudiosRequest, proxyStudios } from "./_lib/studios-proxy.js";
 import { hasValidSession, mintSessionCookie } from "./_lib/teacher-session.js";
 import { isAnswerKeyPage, isTeacherSurface as isTeacherPath } from "./_lib/teacher-surface.js";
@@ -180,6 +181,10 @@ async function handle(context) {
       status: 308,
       headers: { Location: canonical, "Cache-Control": "no-store" },
     });
+  }
+
+  if (isRemovedPage(url.pathname)) {
+    return new Response("Not found.", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
 
   // The Family Tour is thelanguagepage.com only (_lib/language-page.js): other hosts go to their own Family Corner.
