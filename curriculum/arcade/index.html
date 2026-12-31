@@ -1440,20 +1440,23 @@
 
           // Drawn on this device: the passport is the student's play record and is never sent anywhere.
           display.textContent = "";
-          try {
-            var qr = window.qrcode(0, "L");
-            qr.addData("https://eduwonderlab.com/curriculum/arcade/#import=" + token);
-            qr.make();
-            var img = new Image(200, 200);
-            img.src = qr.createDataURL(4, 0);
-            img.alt = "QR Code to beam passport";
-            img.style.cssText = "border-radius:8px; display:block; image-rendering:pixelated;";
-            display.appendChild(img);
-          } catch (e) {
-            display.textContent = "Too many stars for one code. Copy the passport token below.";
-            display.style.color = "#0b1220";
-          }
           modal.classList.add("show");
+          // The vendored generator is an ES module, so it loads on first use.
+          return import("/lp/assets/vendor/qrcode.js")
+            .then(function (lib) {
+              var qr = lib.default(0, "L");
+              qr.addData("https://eduwonderlab.com/curriculum/arcade/#import=" + token);
+              qr.make();
+              var img = new Image(200, 200);
+              img.src = qr.createDataURL(4, 0);
+              img.alt = "QR Code to beam passport";
+              img.style.cssText = "border-radius:8px; display:block; image-rendering:pixelated;";
+              display.replaceChildren(img);
+            })
+            .catch(function () {
+              display.textContent = "The code could not be drawn. Copy the passport token below.";
+              display.style.color = "#0b1220";
+            });
         };
 
         window.closePassportBeamer = function() {
@@ -1489,7 +1492,6 @@
         };
       })();
     </script>
-  <script src="/lp/assets/vendor/qrcode.js" defer></script>
   <script src="/assets/nt-usage.js" data-nt-usage="1" defer></script>
     <script src="/assets/math-workbench-launcher.js" defer></script>
   <script src="/assets/formula-popup.js" defer></script>

@@ -3,16 +3,41 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const page = readFileSync(new URL("../curriculum/arcade/index.html", import.meta.url), "utf8");
-const beamer = page.slice(
+const source = page.slice(
   page.indexOf("window.openPassportBeamer"),
   page.indexOf("window.closePassportBeamer"),
 );
-assert.ok(beamer.length > 200, "found the passport beamer");
+assert.ok(source.length > 200, "found the passport beamer");
 assert.doesNotMatch(
-  beamer,
+  source,
   /https?:\/\/(?!eduwonderlab\.com)/,
   "no other host receives the passport",
 );
-assert.match(beamer, /window\.qrcode\(/);
-assert.match(page, /<script src="\/lp\/assets\/vendor\/qrcode\.js" defer><\/script>/);
+
+// Run the page's own function against the real vendored library.
+const shown = [];
+const display = {
+  style: {},
+  textContent: "",
+  replaceChildren: (...nodes) => shown.push(...nodes),
+  appendChild: (node) => shown.push(node),
+};
+const nodes = {
+  "beamer-modal": { classList: { add() {} } },
+  "beamer-qr-display": display,
+  "beamer-token-input": {},
+};
+const window = {};
+const load = (path) => import(new URL(`..${path}`, import.meta.url).href);
+new Function("window", "document", "records", "Image", "load", source.replace("import(", "load("))(
+  window,
+  { getElementById: (id) => nodes[id] },
+  {},
+  class {
+    style = {};
+  },
+  load,
+);
+await window.openPassportBeamer();
+assert.match(shown[0]?.src ?? "", /^data:image\/gif;base64,/, "a QR image is drawn");
 console.log("arcade passport QR: drawn on device OK");
