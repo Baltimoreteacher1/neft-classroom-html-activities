@@ -218,9 +218,10 @@ export function buildPacket(op, levelId, lang) {
     .slice(0, 2);
   const content = CONTENT[op];
   const strategy = content.strategies[STRATEGY[op][levelId - 1]];
-  const checks = op === "division" && levelId === 3
-    ? [content.checks[4], content.checks[5]]
-    : [content.checks[(levelId - 1) % 4], content.checks[levelId % 4]];
+  const checks =
+    op === "division" && levelId === 3
+      ? [content.checks[4], content.checks[5]]
+      : [content.checks[(levelId - 1) % 4], content.checks[levelId % 4]];
   return {
     op,
     level,

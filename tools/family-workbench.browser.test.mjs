@@ -1,10 +1,11 @@
 // Regression: desktop layout must not undo the existing one-question pagination.
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
+import { createServer } from "node:http";
 import { extname, resolve } from "node:path";
 import { chromium } from "playwright";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
+
 const root = resolve(REPO_ROOT);
 const mime = {
   ".html": "text/html",
