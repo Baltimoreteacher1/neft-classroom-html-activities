@@ -288,7 +288,15 @@ for (const blueprint of blueprints) {
     }
     const values = [...blueprint.model.values],
       fields = controls(blueprint.model);
-    values[0] = Math.min(fields[0].max, Math.max(fields[0].min, values[0] + tier * fields[0].step));
+    if (blueprint.model.kind === "division" && tier > 0) {
+      // A count of shipments has to come out whole: 15.6 ÷ 1.2 = 13 and 16.8 ÷ 1.2 = 14.
+      values.splice(0, 2, Number((1.2 * (12 + tier)).toFixed(1)), 1.2);
+    } else {
+      values[0] = Math.min(
+        fields[0].max,
+        Math.max(fields[0].min, values[0] + tier * fields[0].step),
+      );
+    }
     bank.push({
       id: `${level}-model`,
       type: "number",

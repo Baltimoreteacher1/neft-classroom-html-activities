@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Drives the Learning Lab skill game (assets/math-studio/skill-game) in Chromium with real page styles.
-//   node tools/verify-skill-game-browser.mjs [--base http://localhost:4877] [--shots DIR] [--only name]
-// Serves a virtual harness page on the base origin, so nothing extra is added to the site. Use --only to run one part.
+//   node tools/verify-skill-game-browser.mjs [--base URL] [--shots DIR] [--only name]
+// Starts its own server unless --base names one. Serves a virtual harness page on the base origin, so nothing extra is added to the site. Use --only to run one part.
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { serveRepo } from "./lib/serve-repo.mjs";
 
 const r = (id, q, qEs, a, aEs, wrong, why, whyEs, verify, figure) => ({
   id,
@@ -613,7 +614,9 @@ async function main() {
     const i = process.argv.indexOf(name);
     return i > 0 ? process.argv[i + 1] : fallback;
   };
-  const base = arg("--base", "http://localhost:4877");
+  const given = arg("--base", "");
+  const own = given ? null : await serveRepo();
+  const base = given || own.base;
   const shots = arg("--shots", "");
   const only = arg("--only", "");
   if (shots) mkdirSync(shots, { recursive: true });
@@ -1183,6 +1186,7 @@ async function main() {
   await Promise.all(names.filter((n) => n !== "speed").map(guard));
   if (names.includes("speed")) await guard("speed");
   await browser.close();
+  own?.server.close();
   console.log(
     `${failed ? `${failed} failed` : "all passed"} in ${Math.round((Date.now() - t0) / 1000)}s`,
   );

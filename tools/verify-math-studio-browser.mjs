@@ -7,15 +7,15 @@
 //   answer in it counts on the level tab, another level loads, and "start over" erases its saved work. Plus: the Practice and Challenge studios and the
 //   Learning Labs carry the stage bar; axe (WCAG 2.2 AA) on a sample. A missing browser is a SKIP (exit 3; 1 in CI).
 //   node tools/verify-math-studio-browser.mjs [--lesson=3-1,6-4]
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { predictItem } from "../assets/math-studio/core.mjs";
 import { studioSaveKeys } from "../assets/math-studio/practice-frame.mjs";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 import { plusPath } from "./lib/math-studio-plus-path.mjs";
+import { serveRepo } from "./lib/serve-repo.mjs";
 
 const registry = JSON.parse(
   readFileSync(join(REPO_ROOT, "data/math-studio/registry.json"), "utf8"),
@@ -25,32 +25,7 @@ const only = process.argv
   ?.slice(9)
   .split(",");
 const ids = registry.lessons.map((l) => l.id).filter((id) => !only || only.includes(id));
-const types = {
-  ".html": "text/html",
-  ".json": "application/json",
-  ".mjs": "text/javascript",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".svg": "image/svg+xml",
-  ".woff2": "font/woff2",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".webp": "image/webp",
-  ".wasm": "application/wasm",
-};
-const server = createServer((req, res) => {
-  let path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-  if (path.endsWith("/")) path += "index.html";
-  let file = resolve(REPO_ROOT, `.${path}`);
-  if (!file.startsWith(`${resolve(REPO_ROOT)}/`)) return res.writeHead(403).end();
-  if (!existsSync(file)) file = join(REPO_ROOT, "public", path);
-  if (!existsSync(file) || !statSync(file).isFile()) return res.writeHead(404).end();
-  res
-    .writeHead(200, { "content-type": types[extname(file)] || "application/octet-stream" })
-    .end(readFileSync(file));
-});
-await new Promise((r) => server.listen(0, r));
-const base = `http://127.0.0.1:${server.address().port}`;
+const { server, base } = await serveRepo();
 
 let browser;
 try {
