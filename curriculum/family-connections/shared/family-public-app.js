@@ -74,7 +74,7 @@ try {
   // With no class list there is nothing to choose, so the empty picker goes too.
   if (!snapshot) $("section-select").closest("label").hidden = true;
   const failed = () => {
-    $("family-status").textContent = language === "es" ? "Las notas de la clase no cargaron. La práctica de arriba funciona sin ellas." : "Class notes did not load. The practice above works without them.";
+    $("family-status").textContent = language === "es" ? "La práctica está lista. Las notas de clase no cargaron esta vez." : "Practice is ready. Class notes did not load this time.";
   };
   failed();
   for (const button of document.querySelectorAll("#language-switch [data-lang]")) button.addEventListener("click", failed);

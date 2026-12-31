@@ -11,12 +11,12 @@
 import { dealGame } from "./game-deck.mjs";
 import { screenFx, setSound, sfx, soundOn } from "./game-fx.mjs";
 import { addTile, party, reveal, story, team } from "./game-end.mjs";
-import { button, el, line, screenShown, t } from "./game-kit.mjs";
+import { gameFlow } from "./game-flow.mjs";
+import { ariaText, button, el, line, screenShown, t } from "./game-kit.mjs";
 import { pageQuestions } from "./game-page.mjs";
 import { ROUNDS } from "./game-rounds.mjs";
 import { bi, langMode, lessonId, store } from "./kit.mjs";
 
-const STEPS = 6;
 const LANGS = [["en", "EN", "English"], ["es", "ES", "Español"], ["bilingual", "EN + ES", "English + Español"]];
 let game = null;
 let loading = null;
@@ -68,7 +68,7 @@ function countTonight() {
   } else document.dispatchEvent(new CustomEvent("family-math-complete"));
 }
 
-function languages() {
+function languages(onChange) {
   const box = el("div", "fg-lang");
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", "Language / Idioma");
@@ -80,6 +80,7 @@ function languages() {
       window.hwVoice?.stop();
       window.setLanguageMode?.(mode);
       mark();
+      onChange();
     }, "fg-lang__b");
     b.dataset.mode = mode;
     b.setAttribute("aria-label", `${label}, ${name}`);
@@ -106,10 +107,12 @@ function speaker() {
 
 /** What was kept on this device, or a fresh start for any part of it that makes no sense. */
 function savedState(kept) {
-  const { at, solo, plays, done } = kept || {};
+  const { at, solo, quick, plays, done } = kept || {};
+  const steps = quick === true ? 5 : 6;
   return {
-    at: Number.isInteger(at) && at >= 0 && at < STEPS ? at : 0,
+    at: Number.isInteger(at) && at >= 0 && at < steps ? at : 0,
     solo: solo === true,
+    quick: quick === true,
     plays: Number.isInteger(plays) && plays >= 0 ? plays : 0,
     done: done === true,
   };
@@ -131,18 +134,40 @@ function build(notes, words, pictureFor) {
   name.id = "fg_name";
   const x = button(`<span aria-hidden="true">✕</span><span class="fg-sr">${bi("Close the game. Your place is saved.", "Cerrar el juego. El avance queda guardado.")}</span>`, () => ctx.close(), "fg-x");
   const bar = el("div", "fg-bar");
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-label", ariaText(["Game progress", "Progreso del juego"]));
+  bar.setAttribute("aria-valuemin", "1");
   const stage = el("div", "fg-stage");
-  top.append(name, x, bar, speaker(), languages());
+  let refreshScreenLanguage = () => {};
+  top.append(
+    name,
+    x,
+    bar,
+    speaker(),
+    languages(() => {
+      paintBar();
+      refreshScreenLanguage();
+    }),
+  );
   dialog.append(top, stage);
 
   const paintBar = () => {
-    const at = Math.min(state.at, STEPS - 1);
-    bar.innerHTML = `<span class="fg-sr">${bi(`Part ${at + 1} of ${STEPS}`, `Parte ${at + 1} de ${STEPS}`)}</span>${Array.from({ length: STEPS }, (_, i) => `<i aria-hidden="true" class="${i < at ? "is-done" : i === at ? "is-now" : ""}"></i>`).join("")}`;
+    const steps = state.quick ? 5 : 6;
+    const at = Math.min(state.at, steps - 1);
+    bar.setAttribute("aria-label", ariaText(["Game progress", "Progreso del juego"]));
+    bar.setAttribute("aria-valuenow", String(at + 1));
+    bar.setAttribute("aria-valuemax", String(steps));
+    const text = ariaText([`Part ${at + 1} of ${steps}`, `Parte ${at + 1} de ${steps}`]);
+    bar.setAttribute("aria-valuetext", text);
+    bar.innerHTML = `<span class="fg-sr">${text}</span>${Array.from({ length: steps }, (_, i) => `<i aria-hidden="true" class="${i < at ? "is-done" : i === at ? "is-now" : ""}"></i>`).join("")}`;
   };
 
   const ctx = {
     id,
     unit,
+    get quick() {
+      return state.quick;
+    },
     pictureFor,
     solo: state.solo,
     luck: 0,
@@ -177,9 +202,18 @@ function build(notes, words, pictureFor) {
       ctx.solo = solo;
       ctx.next();
     },
+    chooseMode(quick) {
+      if (state.at !== 0) return;
+      state.quick = quick;
+      save();
+      paintBar();
+    },
+    setLanguageRefresh(refresh) {
+      refreshScreenLanguage = refresh;
+    },
     next() {
       state.at += 1;
-      if (state.at === STEPS - 1) finish();
+      if (state.at === flow().length - 1) finish();
       save();
       show();
     },
@@ -220,15 +254,26 @@ function build(notes, words, pictureFor) {
 
   function show() {
     paintBar();
-    const [one, two] = ctx.deal.rounds;
-    [() => story(ctx), () => intro(one), () => intro(two), () => team(ctx), () => reveal(ctx), () => party(ctx)][state.at]();
+    flow()[state.at]();
+  }
+
+  function flow() {
+    return gameFlow({
+      quick: state.quick,
+      rounds: ctx.deal.rounds,
+      story: () => story(ctx),
+      intro,
+      team: () => team(ctx),
+      reveal: () => reveal(ctx),
+      party: () => party(ctx),
+    });
   }
 
   function start() {
     // The last screen is already counted, so opening again after it is a new game.
-    if (state.at >= STEPS - 1) state.at = 0;
     ctx.luck = [...id].reduce((sum, c) => sum + c.charCodeAt(0), state.plays * 3);
     ctx.deal = dealGame(notes, words, id, state.plays, pageQuestions(document, id));
+    if (state.at >= flow().length - 1) state.at = 0;
     show();
   }
 

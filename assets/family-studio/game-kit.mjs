@@ -1,10 +1,11 @@
 /** Tonight's Game: the pieces every screen shares (cards, buttons, Cubo, pictures). */
-import { bi, bilingualPicture, el, has, listenButton, pair, pictureBox } from "./kit.mjs";
+import { bi, bilingualPicture, el, has, langMode, listenButton, pair, pictureBox } from "./kit.mjs";
 
 export { bi, el, has, pair };
 
 /** Copy is written as [English, Spanish]. Student lines use tú, lines for adults use ustedes. */
 export const t = ([en, es]) => bi(en, es);
+export const ariaText = ([en, es]) => (langMode() === "es" ? es : langMode() === "bilingual" ? `${en} / ${es}` : en);
 
 /** A tapped answer that turns itself off would drop the keyboard's place. Move it to the next thing to press. */
 export function keepPlace(b) {

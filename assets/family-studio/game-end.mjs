@@ -1,6 +1,6 @@
 /** Tonight's Game: the story at the start, the team answer, the story's ending, and the goodbye. */
 import { confetti, sfx } from "./game-fx.mjs";
-import { answers, because, bi, button, cubo, el, has, line, listen, pair, picture, question, row, screenShown, t } from "./game-kit.mjs";
+import { answers, ariaText, because, bi, button, cubo, el, has, line, listen, pair, picture, question, row, screenShown, t } from "./game-kit.mjs";
 
 const TILES_KEY = "fs_game_tiles_v1";
 export const TILES = 8;
@@ -10,6 +10,43 @@ export function story(ctx) {
   const card = el("div", "fg-card fg-card--story", `<p class="fg-q__text">${pair(hook)}</p>`);
   card.append(listen(hook, hook.guess));
   const start = (solo) => () => ctx.begin(solo);
+  const lengths = el("div", "fg-mode-picker");
+  lengths.setAttribute("role", "group");
+  lengths.setAttribute("aria-label", ariaText(["Choose game length", "Elige la duración del juego"]));
+  const modes = [
+    [true, "⚡", ["Quick game", "Juego corto"], ["1 round · about 3 minutes", "1 ronda · unos 3 minutos"]],
+    [false, "✨", ["Full game", "Juego completo"], ["2 rounds · about 7 minutes", "2 rondas · unos 7 minutos"]],
+  ];
+  const modeButtons = modes.map(([quick, icon, title, detail]) => {
+    const choice = button("", () => {
+      ctx.chooseMode(quick);
+      markMode();
+    }, "fg-mode");
+    choice.innerHTML = `<span class="fg-mode__icon" aria-hidden="true">${icon}</span><span class="fg-mode__copy"><strong>${bi(...title)}</strong><small>${bi(...detail)}</small></span>`;
+    choice.setAttribute("aria-label", ariaText([`${title[0]}. ${detail[0]}`, `${title[1]}. ${detail[1]}`]));
+    choice.dataset.quick = String(quick);
+    lengths.append(choice);
+    return choice;
+  });
+  const markMode = () => {
+    lengths.setAttribute("aria-label", ariaText(["Choose game length", "Elige la duración del juego"]));
+    for (const choice of modeButtons) {
+      const [, , title, detail] = modes.find(([quick]) => String(quick) === choice.dataset.quick);
+      choice.setAttribute("aria-pressed", String(choice.dataset.quick === String(ctx.quick)));
+      choice.setAttribute("aria-label", ariaText([`${title[0]}. ${detail[0]}`, `${title[1]}. ${detail[1]}`]));
+    }
+  };
+  const players = row(
+    button(["Two of us", "Los dos"], start(false), "is-main"),
+    button(["Just me tonight", "Hoy juego solo yo"], start(true)),
+  );
+  players.setAttribute("role", "group");
+  const refreshStoryLanguage = () => {
+    markMode();
+    players.setAttribute("aria-label", ariaText(["Who is playing tonight?", "¿Quiénes juegan hoy?"]));
+  };
+  ctx.setLanguageRefresh(refreshStoryLanguage);
+  refreshStoryLanguage();
   ctx.screen({
     scene: true,
     title: ["Tonight’s mystery", "El misterio de hoy"],
@@ -17,9 +54,13 @@ export function story(ctx) {
       card,
       el("p", "fg-line fg-big", pair(hook.guess)),
       line(["Say your guess out loud. You’ll find out at the end!", "Digan su respuesta en voz alta. ¡Al final se sabrá!"]),
-      el("p", "fg-ask", bi("Who is playing tonight?", "¿Quiénes juegan hoy?")),
     ],
-    actions: [button(["Two of us", "Los dos"], start(false), "is-main"), button(["Just me tonight", "Hoy juego solo yo"], start(true))],
+    actions: [
+      el("p", "fg-ask fg-mode-label", bi("Choose your game", "Elijan el juego")),
+      lengths,
+      el("p", "fg-ask fg-mode-label", bi("Who is playing tonight?", "¿Quiénes juegan hoy?")),
+      players,
+    ],
   });
 }
 

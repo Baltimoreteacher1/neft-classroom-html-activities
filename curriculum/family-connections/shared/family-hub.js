@@ -1,6 +1,7 @@
 import { readWeek, setNight, weekStartFor } from "./family-state.js";
 import { readLanguageMode, resolveHubLanguage } from "./hub-language.js";
 import { mountFinder, UNIT_NAMES } from "./lesson-finder.js";
+import { mountRecipeLab } from "./recipe-lab.js";
 import { fetchNotes, mountRefresher } from "./refresher.js";
 import {
   baseLesson,
@@ -36,6 +37,16 @@ let es =
   }).language === "es";
 document.documentElement.lang = es ? "es" : "en";
 const t = (en, spanish) => (es ? spanish : en);
+const recipeLab = document.getElementById("recipe-lab");
+if (recipeLab) {
+  const setRecipeLanguage = mountRecipeLab(recipeLab, es ? "es" : "en");
+  recipeLab.hidden = false;
+  document.getElementById("language-switch")?.addEventListener("click", (event) => {
+    const code = event.target.closest?.("[data-lang]")?.dataset.lang;
+    if (code === "en" || code === "es") setRecipeLanguage(code);
+  });
+}
+
 const iso = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const addDays = (start, count) => {
@@ -366,7 +377,10 @@ if (!week) {
           !picked && choice.kind !== "lesson"
             ? words(WHY[choice.kind === "ahead" ? "ahead" : choice.reason] || WHY["no-class"])
             : playFirst
-              ? t("About 7 minutes, for one or two players. No grade.", "Unos 7 minutos, para una o dos personas. Sin calificación.")
+              ? t(
+                  "Choose a quick round (about 3 minutes) or the full game (about 7 minutes). For one or two players. No grade.",
+                  "Elijan una ronda rápida (unos 3 minutos) o el juego completo (unos 7 minutos). Para una o dos personas. Sin calificación.",
+                )
               : tryFirst
               ? t("Optional. No grade. Mistakes are OK.", "Opcional. Sin calificación. Está bien equivocarse.")
               : t("Optional and ungraded. A few minutes together is enough.", "Opcional y sin calificación. Unos minutos juntos son suficientes."),

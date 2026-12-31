@@ -778,3 +778,76 @@ ul.refresher-lines {
     display: none !important;
   }
 }
+
+/* The recipe experiment uses two live batches and native keyboard controls. */
+.recipe-lab {
+  margin-block: 0 1.5rem;
+  border: 1px solid var(--fp-rule);
+  border-radius: var(--fp-radius);
+  background: var(--fp-sheet);
+  color: var(--fm-text);
+}
+.recipe-lab > summary {
+  align-content: center;
+  min-block-size: 52px;
+  padding: 0.5rem var(--fp-pad);
+  color: var(--fm-accent-ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+.recipe-lab__body {
+  display: grid;
+  gap: 1rem;
+  padding: 0 var(--fp-pad) var(--fp-pad);
+}
+.recipe-lab__body p { margin: 0; }
+.recipe-lab__model {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.recipe-lab__batch {
+  padding: 0.75rem;
+  border: 1px solid var(--fp-rule);
+  border-radius: var(--fm-radius-md);
+  background: var(--fm-accent-tint);
+}
+.recipe-lab__cups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(1rem, 1fr));
+  gap: 0.25rem;
+  margin-block-start: 0.75rem;
+}
+.recipe-lab__cups span {
+  block-size: 1.75rem;
+  border: 2px solid currentColor;
+  border-radius: 3px 3px 7px 7px;
+}
+.recipe-lab__cups .is-concentrate { background: #ad4918; color: #ad4918; }
+.recipe-lab__cups .is-water { background: #c8edff; color: #255777; border-style: dashed; }
+.recipe-lab__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.recipe-lab__controls input {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  accent-color: var(--fm-accent-ink);
+}
+.recipe-lab__controls button {
+  min-block-size: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--fm-accent-ink);
+  border-radius: var(--fm-radius-sm);
+  background: var(--fm-accent-ink);
+  color: var(--fm-on-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.recipe-lab :focus-visible { outline: 3px solid var(--fm-accent-ink); outline-offset: 3px; }
+.recipe-lab__feedback:empty { display: none; }
+.recipe-lab__feedback { font-weight: 750; }

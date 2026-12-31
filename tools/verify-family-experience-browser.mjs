@@ -20,6 +20,7 @@ import { skipExit } from "./lib/skip-exit.mjs";
 
 const SAMPLE = ["1-1", "2-1", "3-3", "4-3", "4-3-part2", "5-2", "6-5", "6-review", "8-2", "9-1"];
 const all = process.argv.includes("--all");
+const gameOnly = process.argv.includes("--game-only");
 const only = process.argv.find((a) => a.startsWith("--lesson="))?.slice(9);
 const liveBase = process.argv
   .find((a) => a.startsWith("--base="))
@@ -120,7 +121,9 @@ async function arrive(context, lesson, query = "") {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto(`${origin}/lessons/${lesson}/homework.html${query}`, { waitUntil: "load" });
   await page.waitForFunction(
-    "typeof hwRenderGoal === 'function' && document.body.dataset.homeworkRoute",
+    liveBase
+      ? "typeof hwRenderGoal === 'function'"
+      : "typeof hwRenderGoal === 'function' && document.body.dataset.homeworkRoute",
   );
   return { page, errors };
 }
@@ -455,6 +458,121 @@ async function sweepLanguages(browser, lesson) {
   const goal = await quick.page.evaluate(() => window.hwGoalSnapshot().goal);
   if (goal !== N) fail(`${lesson} quick`, `Today's mission goal is ${goal}, not ${N}`);
   await context.close();
+}
+
+/** The shared family game offers two complete routes and resumes the selected route. */
+async function sweepGameModes(browser) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const { page, errors } = await arrive(context, "6-1", "?play=1");
+    const dialog = page.locator("#fg_game[open]");
+    await page.waitForTimeout(1500);
+    if (!(await dialog.isVisible())) {
+      const state = await page.evaluate(() => ({
+        url: location.href,
+        hero: !!document.querySelector(".hw-hero .hw-lab-start"),
+        launcher: !!document.querySelector("[data-fg-open]"),
+        studio: !!document.querySelector("#fg_game"),
+        modules: performance
+          .getEntriesByType("resource")
+          .map((entry) => entry.name)
+          .filter((name) => name.includes("family-studio")),
+      }));
+      throw new Error(`family game did not open: ${JSON.stringify({ state, errors })}`);
+    }
+    await dialog.waitFor();
+    const quick = dialog.getByRole("button", { name: /Quick game/ });
+    const full = dialog.getByRole("button", { name: /Full game/ });
+    const progress = dialog.getByRole("progressbar");
+    await quick.waitFor();
+    const modeAndActions = await page.evaluate(() => {
+      const modeEl = document.querySelector('.fg-mode[data-quick="false"]');
+      const mode = modeEl?.getBoundingClientRect();
+      const actions = document.querySelector("#fg_game .fg-actions")?.getBoundingClientRect();
+      return {
+        modeBottom: mode?.bottom,
+        actionsTop: actions?.top,
+        actionsBottom: actions?.bottom,
+        inDecisionPanel: !!modeEl?.closest(".fg-actions"),
+        viewport: innerHeight,
+      };
+    });
+    assert.ok(
+      modeAndActions.inDecisionPanel &&
+        modeAndActions.modeBottom <= modeAndActions.actionsBottom &&
+        modeAndActions.actionsBottom <= modeAndActions.viewport,
+      `game length choice is outside the fixed decision panel: ${JSON.stringify(modeAndActions)}`,
+    );
+    await page.setViewportSize({ width: 1280, height: 768 });
+    const desktopMode = await page.evaluate(() => {
+      const modeEl = document.querySelector('.fg-mode[data-quick="false"]');
+      const mode = modeEl?.getBoundingClientRect();
+      const actions = document.querySelector("#fg_game .fg-actions")?.getBoundingClientRect();
+      return {
+        modeBottom: mode?.bottom,
+        actionsBottom: actions?.bottom,
+        inDecisionPanel: !!modeEl?.closest(".fg-actions"),
+        viewport: innerHeight,
+      };
+    });
+    assert.ok(
+      desktopMode.inDecisionPanel &&
+        desktopMode.modeBottom <= desktopMode.actionsBottom &&
+        desktopMode.actionsBottom <= desktopMode.viewport,
+      `desktop game length choice is outside the fixed decision panel: ${JSON.stringify(desktopMode)}`,
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await progress.getAttribute("aria-valuemax"), "6");
+    await quick.click();
+    assert.equal(await quick.getAttribute("aria-pressed"), "true");
+    assert.equal(await progress.getAttribute("aria-valuemax"), "5");
+    await full.click();
+    assert.equal(await full.getAttribute("aria-pressed"), "true");
+    assert.equal(await progress.getAttribute("aria-valuemax"), "6");
+    await dialog.locator('.fg-lang__b[data-mode="es"]').click();
+    assert.equal(
+      await dialog.locator(".fg-mode-picker").getAttribute("aria-label"),
+      "Elige la duración del juego",
+    );
+    assert.match(
+      await dialog.locator('.fg-mode[data-quick="true"]').getAttribute("aria-label"),
+      /^Juego corto\./,
+    );
+    assert.equal(await progress.getAttribute("aria-label"), "Progreso del juego");
+    await dialog.locator('.fg-lang__b[data-mode="en"]').click();
+    await quick.click();
+    await dialog.getByRole("button", { name: "Just me tonight" }).click();
+    assert.equal(await progress.getAttribute("aria-valuenow"), "2");
+    const width = await page.evaluate(() => ({
+      client: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+    }));
+    assert.equal(width.scroll, width.client, `mobile game overflowed: ${JSON.stringify(width)}`);
+    await dialog.getByRole("button", { name: /Close the game/ }).click();
+    await page.goto(`${origin}/lessons/6-1/homework.html?play=1`, { waitUntil: "load" });
+    await page.waitForFunction(
+      liveBase
+        ? "typeof hwRenderGoal === 'function'"
+        : "typeof hwRenderGoal === 'function' && document.body.dataset.homeworkRoute",
+    );
+    await dialog.waitFor();
+    assert.equal(await progress.getAttribute("aria-valuemax"), "5");
+    assert.equal(await progress.getAttribute("aria-valuenow"), "2");
+    assert.equal(
+      await page.evaluate(() =>
+        document.querySelector("#fg_game .fg-bar").getAttribute("aria-label").includes("<span"),
+      ),
+      false,
+    );
+    for (const error of errors.filter((message) => !IGNORED_CONSOLE.some((re) => re.test(message))))
+      fail("6-1 game flow", `console error: ${error.slice(0, 120)}`);
+  } finally {
+    await context.close();
+  }
 }
 
 // The mission is one path: every stage has one next action, and Continue moves exactly one stage.
@@ -906,19 +1024,21 @@ async function sweepFamilyInvestigationFallback(browser) {
 }
 
 try {
-  for (const lesson of lessons) {
+  for (const lesson of gameOnly ? [] : lessons) {
     await sweepPhone(browser, lesson);
     await sweepLanguages(browser, lesson);
     await sweepStops(browser, lesson);
     await sweepDesktop(browser, lesson);
     process.stdout.write(`  ${lesson} ✓\n`);
   }
-  for (const fixture of investigationFixtures) {
+  await sweepGameModes(browser);
+  process.stdout.write("  family game modes + resume ✓\n");
+  for (const fixture of gameOnly ? [] : investigationFixtures) {
     if (only && !lessons.includes(fixture.lesson)) continue;
     await sweepFamilyInvestigation(browser, fixture);
     process.stdout.write(`  ${fixture.lesson} family investigation ✓\n`);
   }
-  await sweepFamilyInvestigationFallback(browser);
+  if (!gameOnly) await sweepFamilyInvestigationFallback(browser);
 } finally {
   await browser.close();
   server.close();
@@ -930,5 +1050,7 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `\nPASS verify-family-experience-browser: ${lessons.length} lesson(s), phone + Spanish + mission + desktop`,
+  gameOnly
+    ? "\nPASS verify-family-experience-browser: family game modes + saved resume"
+    : `\nPASS verify-family-experience-browser: ${lessons.length} lesson(s), phone + Spanish + mission + desktop`,
 );
