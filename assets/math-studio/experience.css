@@ -24,6 +24,29 @@ body.ms .ms-hero h1 { font-size: clamp(1.6rem, 3.1vw, 2.3rem); margin: 2px 0 6px
 .ms-hero__words-label { margin: 0; color: #cfe6e2; font: 800 0.9rem/1.4 "Nunito", sans-serif; }
 .ms-hero__words ul { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
 body.ms .ms-hero-word { border-radius: 999px; font-size: 0.95rem; align-content: center; }
+.ms-family-link {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; padding: 0 13px;
+  border: 1px solid #d9e2ef; border-radius: 11px; background: #fff; color: #17324d;
+  font: 800 0.97rem/1.2 "Nunito", "Atkinson Hyperlegible", sans-serif; text-decoration: none;
+}
+.ms-family-link:hover { background: #f2f8f7; border-color: #78c3bd; }
+.ms-family-link:focus-visible { outline: 3px solid #f2c15b; outline-offset: 3px; }
+.ms-family-link .t-es { color: inherit; }
+.sg-resume {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: min(100%, 760px); min-height: 68px; margin: 0 auto 16px; padding: 10px 16px;
+  border: 2px solid var(--teal); border-radius: 16px; background: linear-gradient(110deg, #fff, #e5f5f1);
+  box-shadow: 0 5px 0 var(--sh); text-align: left; transition: transform .16s ease, box-shadow .16s ease;
+}
+.sg-resume:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--sh); }
+.sg-resume__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--navy); color: #fff; font: 800 1.6rem/1 var(--head); }
+.sg-resume__copy { display: grid; gap: 2px; min-width: 0; }
+.sg-resume__copy strong { font: 800 1.08rem/1.2 var(--head); color: var(--navy); }
+.sg-resume__copy small { font-size: .94rem; color: #35536a; }
+.sg-resume__go { font-size: 1.5rem; color: var(--teal); }
+@container (max-width: 480px) { .sg-resume { grid-template-columns: 40px minmax(0, 1fr); gap: 9px; padding: 10px 12px; } .sg-resume__go { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sg-resume { transition: none; } .sg-resume:hover { transform: none; } }
+@media (forced-colors: active) { .sg-resume { border: 2px solid; } }
 .ms-hero__side { gap: 8px; }
 .ms-hero__tools { grid-auto-flow: column; align-items: center; gap: 12px; }
 .ms-picture-fill { position: relative; margin: 0; width: min(230px, 24vw); }

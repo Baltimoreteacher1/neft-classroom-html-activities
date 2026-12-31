@@ -478,7 +478,7 @@ export const harnessHtml =
 ${SHEETS.map((s) => `<link rel="stylesheet" href="${s}">`).join("")}<script src="/assets/lib/stacked-fractions.js" defer></script></head>
 <body class="ms curriculum-product"><main style="max-width:1130px;margin:0 auto;padding:0 8px;box-sizing:content-box"><h1 style="font-size:20px;margin:6px 0">Lesson</h1><h2 class="sr-only">Games</h2><div id="host"></div></main></body></html>`;
 
-/** Mounts the game in the page. opts: { lesson | rounds, unit, lang, saved, hidden, seed } */
+/** Mounts the game in the page. opts: { lesson | rounds, unit, lang, saved, activeRun, hidden, seed } */
 export async function mountIn(page, opts = {}) {
   const sample = SAMPLES[opts.lesson || "7-4"];
   await page.evaluate(
@@ -491,6 +491,7 @@ export async function mountIn(page, opts = {}) {
       host.style.display = opts.hidden ? "none" : "";
       window.lang = opts.lang || "en";
       window.saves = [];
+      window.activeRuns = [];
       window.exits = 0;
       window.rounds = rounds;
       window.game = mountSkillGame(host, {
@@ -502,7 +503,9 @@ export async function mountIn(page, opts = {}) {
         seed: opts.seed || 11,
         lang: () => window.lang,
         saved: opts.saved ?? null,
+        activeRun: opts.activeRun ?? null,
         onSave: (d) => window.saves.push(d),
+        onRunSave: (d) => window.activeRuns.push(d),
         onExit: () => {
           window.exits += 1;
         },
@@ -750,6 +753,58 @@ async function main() {
     ok(`console ${name}`, page.problems.length === 0, page.problems.join(" | "));
 
   const checks = {
+    async resume() {
+      const page = await open();
+      const { rounds } = SAMPLES["7-4"];
+      await mountIn(page);
+      await page.click('[data-k="build"]');
+      await ready(page, "ask");
+      await page.keyboard.press(String((await placeOf(page, false, rounds)) + 1));
+      await ready(page, "card");
+      const saved = await page.evaluate(() => window.activeRuns.at(-1));
+      ok(
+        "missed answer checkpoint saved locally",
+        saved?.phase === "card" && saved.run.tried.length === 1,
+      );
+      await page.reload();
+      await mountIn(page, { activeRun: saved });
+      ok(
+        "saved question is offered on the game picker",
+        (await page.locator("[data-k=resume]").count()) === 1,
+      );
+      await page.click("[data-k=resume]");
+      await ready(page, "card");
+      ok(
+        "resume restores the same question and feedback",
+        (await page.locator(".sg-q h3").textContent()) === rounds[0].q &&
+          (await page.locator(".sg-card").innerText()).includes("Not"),
+      );
+      await page.click(".sg-card [data-main]");
+      await ready(page, "ask");
+      ok(
+        "resume keeps the missed answer disabled",
+        (await page.locator(".sg-a.is-shut").count()) === 1,
+      );
+      await page.reload();
+      await mountIn(page, { activeRun: saved });
+      await page.click("[data-k=resume]");
+      await page.click(".sg-card [data-main]");
+      await page.keyboard.press(String((await placeOf(page, true, rounds)) + 1));
+      await ready(page, "card");
+      await page.click(".sg-card [data-main]");
+      while (!(await page.evaluate(() => document.querySelector(".sg").dataset.screen === "end"))) {
+        await ready(page, "ask");
+        await page.keyboard.press(String((await placeOf(page, true, rounds)) + 1));
+        await ready(page, "card");
+        await page.click(".sg-card [data-main]");
+      }
+      ok(
+        "completed game clears the active checkpoint",
+        await page.evaluate(() => window.activeRuns.at(-1) === null),
+      );
+      quiet(page, "resume");
+      await page.context().close();
+    },
     async mouse() {
       const page = await open();
       const { rounds } = SAMPLES["7-4"];

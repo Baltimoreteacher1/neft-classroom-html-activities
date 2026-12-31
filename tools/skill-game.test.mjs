@@ -6,6 +6,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  restoreDuel,
+  restoreGameSession,
+  restoreRun,
+  saveGameSession,
+  snapshotDuel,
+  snapshotRun,
+} from "../assets/math-studio/game-session.mjs";
+import {
   cleanSave,
   createDuel,
   createRun,
@@ -133,6 +141,52 @@ const missAt = (run) => run.current.opts.findIndex((opt, i) => opt > 0 && !run.t
   assert.deepEqual(shuffle([1, 2, 3], rng(1)).sort(), [1, 2, 3]);
 }
 
+// ---- a paused game resumes with its exact question order, choices and missed answers
+{
+  const original = createRun(seven, { seed: 18 });
+  original.answer(missAt(original));
+  const saved = snapshotRun(original);
+  const resumed = restoreRun(seven, saved, 999);
+  assert.deepEqual(
+    snapshotRun(resumed),
+    saved,
+    "a checkpoint restores the same question and tried answers",
+  );
+  assert.equal(resumed.answer(keyAt(resumed)).correct, true);
+  assert.equal(resumed.results[0].misses, 1);
+  assert.ok(resumed.next());
+
+  const session = saveGameSession({
+    level: "regular",
+    mode: "flight",
+    seed: 18,
+    phase: "card",
+    move: "steady",
+    removed: -1,
+    clock: 12,
+    lights: 0,
+    grand: false,
+    speedRun: false,
+    run: original,
+    duel: null,
+    card: { place: original.tried[0], hit: 0, back: 0, shielded: false },
+  });
+  assert.equal(restoreGameSession(session, "regular", seven)?.phase, "card");
+  assert.equal(
+    restoreGameSession(session, "challenge", seven),
+    null,
+    "a checkpoint cannot cross levels",
+  );
+
+  const solved = createRun(seven, { seed: 7 });
+  solved.answer(keyAt(solved));
+  const solvedAgain = restoreRun(seven, snapshotRun(solved), 1);
+  assert.equal(solvedAgain.solved, true, "a checkpoint after answering restores the feedback step");
+  assert.ok(solvedAgain.next());
+
+  assert.equal(restoreRun(seven, { pos: 200 }, 23), null, "invalid checkpoints are refused");
+}
+
 // ---- short sets (the Learning Lab uses five when time is short) and fewer choices
 for (const n of [1, 2, 3, 5]) {
   const run = createRun(seven.slice(0, n), { seed: 4, previous: [...Array(n).keys()] });
@@ -181,6 +235,23 @@ for (const total of [5, 8]) {
       if (duel.choose) assert.ok(duel.pick(SPECIALS[Math.floor(rand() * 3)]));
     }
   }
+}
+
+// ---- a duel checkpoint keeps the power meter and earned special
+{
+  const duel = createDuel(8);
+  duel.resolve({ correct: true, first: true, last: false }, "steady");
+  duel.resolve({ correct: true, first: true, last: false }, "steady");
+  assert.equal(duel.choose, true);
+  duel.pick("shield");
+  const resumed = restoreDuel(8, snapshotDuel(duel));
+  assert.deepEqual(snapshotDuel(resumed), snapshotDuel(duel));
+  assert.equal(resumed.use(), "shield");
+  assert.equal(
+    restoreDuel(8, { ...snapshotDuel(duel), power: 99 }),
+    null,
+    "invalid duel state is refused",
+  );
 }
 {
   const duel = createDuel(8);
@@ -377,6 +448,7 @@ for (const file of readdirSync(DIR)) {
     assert.ok(hue < 225 || hue > 345, `${file}: #${hex} is not purple`);
   }
 }
-assert.ok(bytes < 120_000, `the game is ${bytes} bytes; the budget is 120,000`);
+// The local checkpoint and resume card add a small game-state adapter; keep the complete game below 122 KB.
+assert.ok(bytes < 122_000, `the game is ${bytes} bytes; the budget is 122,000`);
 
 console.log(`skill-game: rules, words, samples and ${lessons} lesson sets pass; ${bytes} bytes`);

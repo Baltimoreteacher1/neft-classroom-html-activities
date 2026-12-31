@@ -42,6 +42,8 @@ export function setupGames({ root, L, plus, state, save, level, lang, short }) {
         lesson: L.id, unit: L.unit, title: L.title, level: level(), rounds: rounds(), lang,
         saved: state.games.skill || null,
         onSave: (data) => { state.games.skill = data; save(); },
+        activeRun: state.games.skillRun || null,
+        onRunSave: (data) => { state.games.skillRun = data; save(); },
         onExit: close,
         renderFigure: (round) => round.figureHtml || '',
       });

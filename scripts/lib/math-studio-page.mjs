@@ -601,6 +601,7 @@ export function lessonPage(lesson, stamp) {
         <p class="ms-eyebrow">Learning Lab (Practice HTML) · Lesson ${esc(L.id)}${L.standard ? ` · ${esc(L.standard)}` : ""}</p>
         <h1>${esc(L.title)}</h1>
         ${L.objective ? `<p class="ms-objective"><span class="ms-objective__tag">${bi("Today's goal", "Meta de hoy")}</span> ${esc(L.objective)}</p>` : ""}
+        <a class="ms-family-link" href="/families/lessons/${esc(L.id)}/"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m3 11 9-8 9 8M5.5 9.5V21h13V9.5M9 21v-7h6v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${bi("Practice together at home", "Practiquen en familia")}</span><span aria-hidden="true">→</span></a>
       </div>
       <div class="ms-hero__side">
         <div class="ms-hero__tools">

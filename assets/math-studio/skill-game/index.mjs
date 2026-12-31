@@ -1,6 +1,7 @@
 /* Learning Lab skill game: one mount, three modes, fed by a lesson's own eight rounds.
    The DOM owns the question, answers and results. The canvas behind it is decoration. */
 import{MODES,createDuel,createRun,cleanSave,recordRun}from"./run.mjs";
+import{gameSession,resumeMarkup}from"../game-session.mjs";
 import{createStage}from"./stage.mjs";
 import{createScene}from"./scenes.mjs";
 import{createSound}from"./sound.mjs";
@@ -29,14 +30,15 @@ export function mountSkillGame(host,options){
 	stage=createStage($("canvas"),root),
 	sound=createSound(),
 	lang=()=>(options.lang?.()==="es"?"es":"en"),
-	T=(key,vars)=>tr(lang(),key,vars);
+		T=(key,vars)=>tr(lang(),key,vars);
+	const session=gameSession(options.activeRun,options.onRunSave);
 	const rect=(el)=>{
 		const a=root.getBoundingClientRect(),b=el?.getBoundingClientRect()||a;
 		return{x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height};
 	};
 	const model=()=>({
 		T,W,lang:lang(),level,title:options.title,save,calm,speedRun,soundOn,mode,run,duel,card,phase,move,removed,
-		clock,stars,grand,lights,rounds,figure:(run?.round&&options.renderFigure?.(run.round))||"",
+		clock,stars,grand,lights,rounds,activeRun:session.active(level,rounds),figure:(run?.round&&options.renderFigure?.(run.round))||"",
 	});
 	let soundOn=false,pictures=null;
 
@@ -55,6 +57,10 @@ export function mountSkillGame(host,options){
 		});
 		stage.show(scene.draw);
 	}
+	function persist(){
+		if(screen!=="play"||!run||phase==="end")return;
+		session.save({level,mode,seed,phase,move,removed,clock,lights,grand,speedRun,run,duel,card});
+	}
 
 	/* render() rebuilds a screen and restores focus; paint() refreshes a question. */
 	function render(){
@@ -68,6 +74,8 @@ export function mountSkillGame(host,options){
 		root.setAttribute("aria-label",`${T("games")}: ${options.title}`);
 		view.innerHTML={pick:pickHtml,play:playHtml,end:endHtml}[screen](m);
 		if(screen==="pick"){
+			const resume=resumeMarkup(m.activeRun,m.lang);
+			if(resume)view.querySelector(".sg-head")?.insertAdjacentHTML("afterend",resume);
 			pictures||=postcards(W);
 			$$(".sg-pic").forEach((el,i)=>el.append(pictures[i]));
 		}
@@ -136,9 +144,17 @@ export function mountSkillGame(host,options){
 		makeScene(mode);
 		ask();
 	}
+	function resume(){
+		const data=session.active(level,rounds);
+		if(!data)return;
+		mode=data.mode;run=data.run;duel=data.duel;card=data.card;phase=data.phase;move=data.move;removed=data.removed;clock=data.clock;lights=data.lights;grand=data.grand;speedRun=data.speedRun;seed=data.seed;
+		screen="play";render();makeScene(mode);
+		if(phase==="ask"){scene.ask();focus(".sg-q")}else focus(".sg-card [data-main]");
+	}
 	function ask(){
 		phase="ask";card=null;removed=-1;
 		paint();
+		persist();
 		scene.ask();
 		focus(".sg-q");
 	}
@@ -149,7 +165,7 @@ export function mountSkillGame(host,options){
 		pickedEs=optionText(run.round,current.opts[place],"es"),
 		result=run.answer(place);
 		if(!result)return;
-		card={...result,last:last&&result.correct&&run.last,picked,pickedEs};
+		card={...result,last:last&&result.correct&&run.last,picked,pickedEs,place};
 		if(duel){
 			const out=duel.resolve({...result,last:card.last},move);
 			Object.assign(card,{hit:out.from-out.to,back:out.to-out.from,shielded:out.shielded,choose:duel.choose});
@@ -158,11 +174,13 @@ export function mountSkillGame(host,options){
 		if(result.correct&&current.again)lights+=1;
 		card.piece=result.correct&&!current.again?run.cleared-1:-1;
 		phase="act";
+		persist();
 		big(false);
 		paint();
 		const wait=scene.act({...card,place,from:built(card.piece),to:built(card.piece+1)});
 		stage.after(wait,()=>{
 			phase="card";
+			persist();
 			paint();
 			const lines=$$(".sg-card [data-say]").map((el)=>el.textContent);
 			say2(lines.join(" "));
@@ -171,7 +189,7 @@ export function mountSkillGame(host,options){
 	}
 	function next(){
 		if(phase!=="card"||card.choose)return;
-		if(!card.correct){phase="ask";card=null;paint();scene.ask();focus(".sg-q");return}
+		if(!card.correct){phase="ask";card=null;paint();persist();scene.ask();focus(".sg-q");return}
 		if(run.next()){move="steady";ask()}else finish();
 	}
 	function finish(){
@@ -182,8 +200,10 @@ export function mountSkillGame(host,options){
 		scene.finale();
 		focus(".sg-end h3");
 		options.onSave?.(structuredClone(save));
+		session.clear();
 	}
 	function menu(key){
+		persist();
 		screen="pick";phase="pick";run=null;duel=null;card=null;
 		render();
 		makeScene("flight");
@@ -215,6 +235,7 @@ export function mountSkillGame(host,options){
 	const DO={
 		back,next,keep:shutStop,
 		mode:(el)=>start(el.dataset.v),
+		resume,
 		answer:(el)=>choose(Number(el.dataset.v)),
 		big:()=>big(!$(".sg-fig").classList.contains("is-big")),
 		quit:()=>menu(mode),
@@ -223,12 +244,13 @@ export function mountSkillGame(host,options){
 		speed:()=>{speedRun=!speedRun;render()},
 		calm:()=>setCalm(!calm),
 		sound:()=>{soundOn=!soundOn;sound.set(soundOn).then(()=>sound.play("tap"));bar()},
-		move:(el)=>{move=el.dataset.v;sound.play("tap");paint();focus(`[data-k=move-${move}]`);stage.poke(300)},
-		pick:(el)=>{duel.pick(el.dataset.v);card.choose=false;sound.play("special");paint();focus(".sg-card [data-main]")},
+		move:(el)=>{move=el.dataset.v;sound.play("tap");paint();persist();focus(`[data-k=move-${move}]`);stage.poke(300)},
+		pick:(el)=>{duel.pick(el.dataset.v);card.choose=false;sound.play("special");paint();persist();focus(".sg-card [data-main]")},
 		use:()=>{
 			if(duel.special==="reveal"&&run.hint()<0)return say2(T("noHint"));
 			const used=duel.use();
 			if(used==="reveal"){removed=run.hint();duel.active=null}
+			persist();
 			sound.play("special");paint();stage.poke(300);
 			say2(used==="reveal"?T("revealHow"):T("ready",{s:T(used)}));
 			focus(".sg-q");
@@ -272,6 +294,7 @@ export function mountSkillGame(host,options){
 		if(screen!=="play"||!speedRun||mode!=="flight"||phase!=="ask"||document.hidden||$(".sg-stop"))return;
 		clock+=.5;
 		$(".sg-clock").textContent=`${T("clock")} ${clockText(clock)}`;
+		if(Number.isInteger(clock)&&clock%5===0)persist();
 	},500);
 
 	stage.calm=calm;
@@ -282,11 +305,14 @@ export function mountSkillGame(host,options){
 	return{
 		setLang:render,
 		setLevel(nextLevel,nextRounds){
+			persist();
 			level=nextLevel;
 			rounds=nextRounds;
-			menu();
+			screen="pick";phase="pick";run=null;duel=null;card=null;
+			render();makeScene("flight");focus(".sg-pick h3");
 		},
 		destroy(){
+		persist();
 			clearInterval(tick);
 			quiet.removeEventListener("change",media);
 			stage.destroy();
