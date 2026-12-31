@@ -55,7 +55,10 @@ export function movedPage(url) {
   } catch {
     return null;
   }
-  const clean = path.replace(/\/{2,}/g, "/").replace(/index\.html$/, "").replace(/\.html$/, "");
+  const clean = path
+    .replace(/\/{2,}/g, "/")
+    .replace(/index\.html$/, "")
+    .replace(/\.html$/, "");
   const slashed = clean.endsWith("/") ? clean : `${clean}/`;
   if (!FOLDERS.some((folder) => slashed.startsWith(folder))) return null;
   const page = PAGES.has(clean) ? clean : PAGES.has(slashed) ? slashed : null;
