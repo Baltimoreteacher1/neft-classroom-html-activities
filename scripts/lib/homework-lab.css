@@ -233,7 +233,51 @@ html[data-hw-lab] .hw-hero .fm-hero {
 html[data-hw-lab] .hw-hero .fm-hero::before,
 html[data-hw-lab] .hw-hero .fm-hero__art,
 html[data-hw-lab] .hw-hero .hw-hero-bigidea {
-  display: none;
+  display: block;
+}
+/* Keep the lesson's own scene in the first view. It is a quiet, shallow strip
+   above the title on phones, and a broader window on larger screens. */
+html[data-hw-lab] .hw-hero .fm-hero__art {
+  position: relative !important;
+  inline-size: 100%;
+  min-block-size: 4.5rem;
+  max-block-size: 6.5rem !important;
+  margin-block-end: var(--fm-space-3);
+  overflow: hidden;
+  border: 1px solid var(--lab-rule);
+  border-radius: var(--lab-radius);
+  background: var(--unit-accent-tint, var(--lab-tint));
+}
+html[data-hw-lab] .hw-hero .fm-hero__art > svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+html[data-hw-lab] .hw-hero .fm-hero__art > .fm-hero__home {
+  inset: auto;
+  inset-inline-end: 4%;
+  inset-block-end: 0;
+  inline-size: clamp(5rem, 25%, 10rem);
+  block-size: auto;
+}
+html[data-hw-lab] .hw-hero .hw-hero-bigidea {
+  display: grid;
+  gap: 0.2rem;
+  margin: var(--fm-space-3) 0;
+  padding: var(--fm-space-2) var(--fm-space-3);
+  border-inline-start: 4px solid var(--lab-mustard);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-tint);
+  color: var(--lab-ink);
+  font-size: var(--fm-fs-sm);
+  line-height: 1.4;
+}
+html[data-hw-lab] .hw-hero .hw-hero-bigidea-label {
+  color: var(--lab-teal);
+  font-size: var(--fm-fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 html[data-hw-lab] .hw-hero .fm-hero__copy {
   display: block;
@@ -241,6 +285,12 @@ html[data-hw-lab] .hw-hero .fm-hero__copy {
   padding: 0;
   color: var(--lab-ink);
   text-align: left;
+}
+@media (min-width: 48rem) {
+  html[data-hw-lab] .hw-hero .fm-hero__art {
+    min-block-size: 6rem;
+    max-block-size: 8rem !important;
+  }
 }
 html[data-hw-lab] .hw-hero .fm-eyebrow,
 html[data-hw-lab] .hw-hero .fm-eyebrow__text,

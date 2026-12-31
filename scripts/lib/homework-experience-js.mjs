@@ -10,15 +10,23 @@ export const EXPERIENCE_JS = `
 var HW_ROUTE_TIMES = ${JSON.stringify(ROUTE_TIMES)};
 var HW_ROUTE_DEFAULT = ${JSON.stringify(DEFAULT_ROUTE)};
 
-/* The Learning-supports icon lives in the stop tracker's utility row on every page, so
-   it never floats over the lesson text or the goal bar. */
+/* Family utilities live together in the stop tracker's utility row. Save/Resume is
+   appended after its deferred script boots, so keep observing until all launchers arrive. */
 (function () {
   var place = function () {
     var util = document.getElementById('hw_utility_controls');
-    var launcher = document.querySelector('.ls-launcher');
-    if (!util || !launcher) return false;
-    if (launcher.parentElement !== util) util.appendChild(launcher);
-    return true;
+    if (!util) return false;
+    var controls = [
+      document.querySelector('.hw-stuck-fab'),
+      document.getElementById('nsr-root'),
+      document.querySelector('.ls-launcher')
+    ];
+    var ready = true;
+    controls.forEach(function (control) {
+      if (!control) { ready = false; return; }
+      if (control.parentElement !== util) util.appendChild(control);
+    });
+    return ready;
   };
   if (place()) return;
   var observer = new MutationObserver(function () { if (place()) observer.disconnect(); });

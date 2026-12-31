@@ -129,6 +129,7 @@ html[data-hw-lab] .homework-tab-track {
   display: none;
 }
 html[data-hw-lab] .hw-tab-meta-row {
+  display: flex;
   order: 2;
   flex: 0 0 auto;
   width: auto;
@@ -139,7 +140,7 @@ html[data-hw-lab] .hw-tab-meta-row {
 html[data-hw-lab] .hw-utility-controls {
   display: flex;
   flex-direction: row !important;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
 }
@@ -151,6 +152,8 @@ html[data-hw-lab] .hw-utility-controls button {
 html[data-hw-lab] .hw-utility-controls .hw-stuck-fab,
 html[data-hw-lab] .hw-utility-controls #nsr-launcher,
 html[data-hw-lab] .hw-utility-controls .ls-launcher {
+  position: static !important;
+  inset: auto !important;
   min-height: 44px;
   padding: 4px 8px;
   border: 0;
@@ -169,7 +172,77 @@ html[data-hw-lab] .hw-stuck-fab .hw-stuck-fab-label * {
   white-space: nowrap;
 }
 html[data-hw-lab] .hw-utility-controls :is(.hw-stuck-fab-icon, .nsr-launcher-ico) {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.25rem;
+  font-size: 1rem;
+}
+html[data-hw-lab] .hw-utility-controls #nsr-root {
+  position: static !important;
+  inset: auto !important;
+  z-index: auto;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+html[data-hw-lab] .hw-utility-controls #nsr-panel {
+  position: fixed;
+  inset: 1rem 1rem auto auto;
+  max-block-size: calc(100dvh - 2rem);
+}
+@media (max-width: 47.99rem) {
+  html[data-hw-lab] .homework-tab-chrome {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  html[data-hw-lab] .homework-tab-bar {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+  html[data-hw-lab] .hw-tab-meta-row {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 2px 0;
+    border-top: 1px solid var(--lab-rule);
+  }
+  html[data-hw-lab] .hw-utility-controls {
+    gap: 2px;
+  }
+  html[data-hw-lab] .hw-utility-controls .hw-stuck-fab,
+  html[data-hw-lab] .hw-utility-controls #nsr-launcher,
+  html[data-hw-lab] .hw-utility-controls .ls-launcher {
+    inline-size: 44px !important;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  html[data-hw-lab] .hw-utility-controls .hw-stuck-fab-label,
+  html[data-hw-lab] .hw-utility-controls .nsr-launcher-label,
+  html[data-hw-lab] .hw-utility-controls .ls-launcher > span:not(:first-child) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  html[data-hw-lab] .hw-utility-controls .hw-stuck-fab-label > .lang-en,
+  html[data-hw-lab] .hw-utility-controls .hw-stuck-fab-label > .lang-es {
+    display: block;
+    inline-size: 1px;
+    max-inline-size: 1px;
+    overflow: hidden;
+    white-space: normal;
+  }
 }
 
 /* ---- stage ------------------------------------------------------------------------------------------------- */

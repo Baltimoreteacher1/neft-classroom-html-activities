@@ -121,18 +121,40 @@ export function pictureBox(pic, cls = "") {
   );
   const steps = Math.max(0, ...groups.map((g) => g.length));
   if (steps < 2) return box;
+  const controls = el("div", "fs-build-controls");
+  const progress = el("progress", "fs-build-progress");
+  progress.max = steps;
+  progress.value = steps;
+  progress.setAttribute("aria-label", "Picture build progress / Progreso de construcción del dibujo");
+  const count = el("span", "fs-build-count");
+  count.setAttribute("role", "status");
+  count.setAttribute("aria-live", "polite");
+  const back = el("button", "fs-btn fs-btn-soft fs-build-back", `<span aria-hidden="true">←</span> ${bi("Previous step", "Paso anterior")}`);
+  back.type = "button";
   const btn = el("button", "fs-btn fs-btn-soft fs-build", `<span aria-hidden="true">▶</span> ${bi("Build it step by step", "Ármenlo paso a paso")}`);
   btn.type = "button";
   let shown = steps;
-  btn.addEventListener("click", () => {
-    shown = shown >= steps ? 1 : shown + 1;
+  const draw = () => {
     for (const list of groups) list.forEach((g, i) => g.classList.toggle("fs-build-hidden", i >= shown));
+    progress.value = shown;
+    back.disabled = shown <= 1;
+    count.innerHTML = bi(`Step ${shown} of ${steps}`, `Paso ${shown} de ${steps}`);
     btn.innerHTML =
       shown >= steps
-        ? `🔁 ${bi("Build it again", "Armarlo otra vez")}`
-        : `➕ ${bi(`Next step (${shown} of ${steps})`, `Siguiente paso (${shown} de ${steps})`)}`;
+        ? `<span aria-hidden="true">🔁</span> ${bi("Build it again", "Armarlo otra vez")}`
+        : `<span aria-hidden="true">➕</span> ${bi(`Next step (${shown + 1} of ${steps})`, `Siguiente paso (${shown + 1} de ${steps})`)}`;
+  };
+  btn.addEventListener("click", () => {
+    shown = shown >= steps ? 1 : shown + 1;
+    draw();
   });
-  box.appendChild(btn);
+  back.addEventListener("click", () => {
+    shown = Math.max(1, shown - 1);
+    draw();
+  });
+  controls.append(back, count, progress, btn);
+  box.appendChild(controls);
+  draw();
   return box;
 }
 
