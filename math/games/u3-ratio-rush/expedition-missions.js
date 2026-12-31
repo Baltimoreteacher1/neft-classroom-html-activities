@@ -29,6 +29,12 @@
     return { a, b };
   }
 
+  // Stations are the points (a·k, b·k) that fit on the pipeline grid, so a recipe
+  // with a large term has fewer of them than the tier would otherwise ask for.
+  function stationCount(a, b, tier, max) {
+    return Math.min(tier >= 2 ? 4 : 3, Math.floor(max / Math.max(a, b)));
+  }
+
   /* ── mixer: equivalent ratios with a double tape of scoops and buckets ── */
   function mixer(scene, api) {
     const { kit, rng } = api;
@@ -572,6 +578,7 @@
     mixer,
     gates,
     recipe,
+    stationCount,
     L,
     NUTRIENT,
     WATER,

@@ -446,8 +446,8 @@
     const { kit, rng } = api;
     const tier = api.tier;
     const { a, b } = tier >= 2 ? M.recipe(rng, 4, 4) : M.recipe(rng, 3, 4);
-    const need = tier >= 2 ? 4 : 3;
     const MAX = 12;
+    const need = M.stationCount(a, b, tier, MAX);
     const OX = 92;
     const OY = 440;
     const CELL = 24;
