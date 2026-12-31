@@ -37,7 +37,7 @@ main:has(.flagship-hero) { max-width: 1320px; padding-top: clamp(16px, 3vw, 36px
 }
 .flagship-hero :focus-visible { outline-color: #ffbb52; }
 .flagship-routine { margin-top: 32px; gap: 12px 18px; color: #e4eef9; }
-.flagship-routine span { display: inline-flex; align-items: center; gap: 7px; }
+.flagship-routine span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .flagship-routine b {
   display: grid; place-items: center; width: 27px; height: 27px;
   border: 1px solid #8fa7c7; border-radius: 50%; font-size: .83rem;
@@ -100,7 +100,7 @@ main:has(.flagship-hero) { max-width: 1320px; padding-top: clamp(16px, 3vw, 36px
   .model-studio { padding: 12px; border-radius: 15px; }
   .studio-work { grid-template-columns: minmax(0, 1fr); }
   .studio-picture svg { max-height: 165px; }
-  .studio-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .studio-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
   .studio-tabs button { padding-inline: 9px; }
 }
 @media (forced-colors: active) {

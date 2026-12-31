@@ -16,7 +16,7 @@ import { loadTutor, recordMasteryReflection, recordPractice, saveLastVisit, skil
 import { meterHtml } from "./meter.js";
 import { afterAnswer, loadAwards } from "./practice-cheer.js";
 import { esc, gradeName, lang, named, pickL, tr } from "./words.js";
-import { skillPath } from "./routes.js";
+import { skillPath, viewPath } from "./routes.js";
 import { u as invText } from "../investigations/copy.js";
 import { investigationFor } from "../investigations/registry.js";
 import { classRunStore } from "../investigations/run-store.js";
@@ -44,7 +44,10 @@ export function mountSkill(root, skill, { stage = "see", go, live }) {
   root.innerHTML = `
     <section class="skill" aria-labelledby="skill-title">
       <header class="skill-head">
-        <p class="eyebrow">${esc(gradeName(skill.grade))}</p>
+        <div class="skill-crumb">
+          <a class="back-link" href="${viewPath("library", skill.grade)}" data-go="library">← ${esc(tr("All skills"))}</a>
+          <span class="eyebrow">${esc(gradeName(skill.grade))}</span>
+        </div>
         <h1 id="skill-title" tabindex="-1">${esc(pickL(content.title))}</h1>
         <div class="skill-meter" data-meter-host>${meterHtml(skillMeter(skill))}</div>
         <ol class="stepper" aria-label="${esc(tr("Steps"))}">${STAGES.map((s) => `<li data-s="${s.id}"><button type="button" class="stepper-btn" data-goto="${s.id}">${esc(tr(s.label))}</button></li>`).join("")}</ol>
@@ -346,8 +349,6 @@ export function mountSkill(root, skill, { stage = "see", go, live }) {
       } else if (tries < 2) {
         streakIndependent = 0;
         fb.className = "feedback is-wrong";
-        helpBtn?.setAttribute("hidden", "");
-        anotherBtn?.setAttribute("hidden", "");
         fb.innerHTML = `<p><strong>${esc(tr("Not yet."))}</strong> ${esc(missNote(item, raw))}</p>`;
         const visual = ladder.findIndex((r) => r.kind === "visual");
         if (visual > -1 && helpUsed <= visual) {

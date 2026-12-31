@@ -122,10 +122,15 @@ async function route(view, opts = {}) {
   window.scrollTo(0, 0);
   if (view === "skill") {
     if (opts.push) history.pushState(null, "", skillPath(opts.skill.grade, opts.skill.id, opts.stage));
-    nav("home");
-    const { mountSkill } = await loadSkill();
-    mountSkill(app, opts.skill, { stage: opts.stage, go: route, live });
-    document.title = `${titleOf(opts.skill)} · ${tr("Math Fluency Lab")}`;
+    nav("library");
+    try {
+      const { mountSkill } = await loadSkill();
+      mountSkill(app, opts.skill, { stage: opts.stage, go: route, live });
+      document.title = `${titleOf(opts.skill)} · ${tr("Math Fluency Lab")}`;
+    } catch {
+      app.innerHTML = `<section class="panel"><h1>${esc(titleOf(opts.skill))}</h1><p>${esc(tr("Could not load this skill right now."))}</p><div class="actions"><button type="button" class="btn btn-primary" data-retry-skill>${esc(tr("Try again"))}</button><button type="button" class="btn btn-secondary" data-go="library">${esc(tr("All skills"))}</button></div></section>`;
+      app.querySelector("[data-retry-skill]")?.addEventListener("click", () => route("skill", { ...opts, push: false }));
+    }
     return;
   }
   history[opts.push ? "pushState" : "replaceState"](
@@ -235,24 +240,32 @@ function home() {
         <a class="btn btn-secondary" href="${skillPath(grade, due[0].id, "practice")}" data-skill-link="${grade}:${esc(due[0].id)}" data-review-link>
           ${esc(lang() === "es" ? "Empezar repaso" : "Start review")} →</a>
       </article>` : ""}
-      <article class="feature">
-        <p class="feature-kicker">${esc(resume ? tr("Continue learning") : tr("Start here"))}</p>
-        <h2 class="feature-title">${esc(titleOf({ ...start, grade }))}</h2>
-        <p class="feature-text">${esc(blurbOf({ ...start, grade }))}</p>
-        ${meters[`${grade}:${start.id}`] && meters[`${grade}:${start.id}`].stage !== "new" ? meterMini(meters[`${grade}:${start.id}`]) : ""}
-        <div class="actions"><button type="button" class="btn btn-primary btn-lg" data-start>${esc(resume ? tr("Continue learning") : tr("Start this skill"))}</button>
-        <button type="button" class="btn btn-secondary" data-go="library">${esc(resume ? tr("Choose another skill") : tr("Choose a different skill"))}</button></div>
-      </article>
+      <div class="home-grid">
+        <article class="feature">
+          <p class="feature-kicker">${esc(resume ? tr("Continue learning") : tr("Start here"))}</p>
+          <h2 class="feature-title">${esc(titleOf({ ...start, grade }))}</h2>
+          <p class="feature-text">${esc(blurbOf({ ...start, grade }))}</p>
+          ${meters[`${grade}:${start.id}`] && meters[`${grade}:${start.id}`].stage !== "new" ? meterMini(meters[`${grade}:${start.id}`]) : ""}
+          <div class="actions"><button type="button" class="btn btn-primary btn-lg" data-start>${esc(resume ? tr("Continue learning") : tr("Start this skill"))}</button>
+          <button type="button" class="btn btn-secondary" data-go="library">${esc(resume ? tr("Choose another skill") : tr("Choose a different skill"))}</button></div>
+        </article>
+        <article class="feature arcade-feature">
+          <p class="feature-kicker">${esc(lang() === "es" ? "Nuevo: mundos 3D" : "New: 3D worlds")}</p>
+          <h2 class="feature-title">${esc(lang() === "es" ? "Sala de juegos" : "Fluency Arcade")}</h2>
+          <p class="feature-text">${esc(lang() === "es" ? "Vuela, construye, salta y explora con las matemáticas. Sin límite de tiempo." : "Fly, build, hop and explore with math. No timers.")}</p>
+          <div class="actions"><a class="btn btn-secondary" href="arcade/?grade=${grade}">${esc(lang() === "es" ? "Jugar" : "Play")}</a></div>
+        </article>
+      </div>
       ${recStripHtml(recs, { meters })}
-      <article class="feature arcade-feature">
-        <p class="feature-kicker">${esc(lang() === "es" ? "Nuevo: mundos 3D" : "New: 3D worlds")}</p>
-        <h2 class="feature-title">${esc(lang() === "es" ? "Sala de juegos" : "Fluency Arcade")}</h2>
-        <p class="feature-text">${esc(lang() === "es" ? "Vuela, construye, salta y explora con las matemáticas. Sin límite de tiempo." : "Fly, build, hop and explore with math. No timers.")}</p>
-        <div class="actions"><a class="btn btn-secondary" href="arcade/?grade=${grade}">${esc(lang() === "es" ? "Jugar" : "Play")}</a></div>
-      </article>
-      <p class="quiet-progress"><a href="manipulatives/">${esc(tr("Hands-on Math Models"))}</a> · ${esc(tr("Build it, check it, explain it"))}</p>
+      <a class="models-banner" href="manipulatives/">
+        <div>
+          <strong>${esc(tr("Hands-on Math Models"))}</strong>
+          <span>${esc(tr("Build it, check it, explain it"))}</span>
+        </div>
+        <span class="models-banner-arrow" aria-hidden="true">→</span>
+      </a>
       ${elsewhere ? `<p class="quiet-progress">${esc(tr("Continue where you left off"))}: <a href="?grade=${elsewhere.grade}&skill=${esc(elsewhere.skillId)}${elsewhere.stage && elsewhere.stage !== "learn" ? `&stage=${esc(elsewhere.stage)}` : ""}">${esc(titleOf({ ...elsewhere.skill, grade: elsewhere.grade }))} · ${esc(gradeName(elsewhere.grade))}</a></p>` : ""}
-      ${summary.practiced.length ? `<p class="quiet-progress"><a href="${viewPath("progress", grade)}" data-go="progress">${esc(tr("My Progress"))}</a> · ${summary.remembered.length} ${esc(tr("Remembered on my own").toLowerCase())} · ${summary.improving.length} ${esc(tr("What I am getting stronger at").toLowerCase())}</p>` : ""}
+      ${summary.practiced.length ? `<p class="quiet-progress"><a href="${viewPath("progress", grade)}" data-go="progress">${esc(tr("My Progress"))}</a> · ${summary.remembered.length} ${esc(tr("Remembered on my own").toLowerCase())} · ${summary.improving.length} ${esc(tr("getting stronger"))}</p>` : ""}
     </section>`;
   bindHero();
   app.querySelector("[data-start]").addEventListener("click", () =>
@@ -346,9 +359,36 @@ async function library() {
             .join("")}</div></section>`,
       )
       .join("");
-    results.innerHTML =
-      html ||
-      `<p class="empty">${esc(tr(filter === "all" ? "No skills match that search in this grade." : "No skills match that search and filter."))}</p>`;
+    if (html) {
+      results.innerHTML = html;
+    } else {
+      const otherHits = words.length
+        ? GRADES.filter((g) => g.grade !== grade).flatMap((g) => {
+            const gTopics = topicsFor(g.grade);
+            const gEntries = gTopics.flatMap((topic) => topic.skills.map((s) => ({ text: textOf(topic, s), topicId: topic.id })));
+            const gMatcher = skillMatcher(words, gEntries);
+            return gTopics.flatMap((topic) =>
+              topic.skills
+                .filter((s) => gMatcher.matches(textOf(topic, s), topic.id))
+                .map((s) => ({ grade: g.grade, skill: s })),
+            );
+          }).slice(0, 6)
+        : [];
+      results.innerHTML = `<div class="empty-state">
+        <p class="empty">${esc(tr(filter === "all" ? "No skills match that search in this grade." : "No skills match that search and filter."))}</p>
+        ${query.trim() ? `<button type="button" class="btn btn-secondary btn-sm" data-clear-search>${esc(tr("Clear search"))}</button>` : ""}
+        ${otherHits.length ? `<section class="strand"><h2>${esc(tr("Found in other grades"))}</h2><div class="cards">${otherHits.map(({ grade: og, skill: s }) => `<article class="card"><span class="eyebrow">${esc(gradeName(og))}</span><h3>${esc(titleOf({ ...s, grade: og }))}</h3><p>${esc(blurbOf({ ...s, grade: og }))}</p><a class="btn btn-secondary" href="${skillPath(og, s.id)}" data-skill-link="${og}:${esc(s.id)}">${esc(tr("Start"))}</a></article>`).join("")}</div></section>` : ""}
+      </div>`;
+      results.querySelector("[data-clear-search]")?.addEventListener("click", () => {
+        const searchInput = app.querySelector("[data-search]");
+        query = "";
+        if (searchInput) {
+          searchInput.value = "";
+          searchInput.focus();
+        }
+        draw();
+      });
+    }
     results
       .querySelectorAll("[data-skill]")
       .forEach((b) =>
@@ -386,13 +426,16 @@ function progress() {
     .flatMap((t) => t.skills)
     .find((sk) => !s.practiced.some((r) => r.skill.id === sk.id));
   app.innerHTML = `<section class="progress"><p class="eyebrow">${esc(gradeName(grade))}</p><h1 tabindex="-1">${esc(tr("My Progress"))}</h1>
-    ${s.practiced.length ? "" : `<p class="lead">${esc(tr("Nothing practiced yet in this grade. Pick a skill to begin."))}</p>`}
+    ${s.practiced.length ? `<div class="progress-stats">
+      <div class="stat-pill"><strong>${s.remembered.length}</strong><span>${esc(tr("Skills remembered"))}</span></div>
+      <div class="stat-pill"><strong>${s.improving.length}</strong><span>${esc(tr("In progress"))}</span></div>
+    </div>` : `<p class="lead">${esc(tr("Nothing practiced yet in this grade. Pick a skill to begin."))}</p>`}
     ${s.remembered.length ? `<div class="panel"><h2>${esc(tr("Remembered on my own"))}</h2>${list(s.remembered)}</div>` : ""}
     ${s.improving.length ? `<div class="panel"><h2>${esc(tr("What I am getting stronger at"))}</h2>${list(s.improving)}</div>` : ""}
     <details class="panel"><summary>${esc(tr("Three-part fluency evidence"))}</summary>
       <p class="note">${esc(tr("This evidence uses independent first tries in Practice it and the full Fluency Lab. Older activity and other modes are not included. Strategy choices are the learner’s reflection."))}</p>
-      ${masteryRows.length ? `<ul class="plist">${masteryRows.map(({ skill, summary }) => `<li><strong>${esc(titleFor(skill))}</strong><ul>
-        <li>${esc(tr("Accuracy"))}: ${esc(tr(summary.dimensions.accuracy ? "Evidence threshold reached" : "Building evidence"))} (${summary.evidence.independentSessions} ${esc(tr("independent sessions"))})</li>
+      ${masteryRows.length ? `<ul class="plist">${masteryRows.map(({ skill, summary }) => `<li><strong>${esc(titleFor(skill))}</strong><ul class="evidence-list">
+        <li>${esc(tr("Accuracy"))}: ${esc(tr(summary.dimensions.accuracy ? "Evidence threshold reached" : "Building evidence"))} (${summary.evidence.independentSessions} ${esc(tr(summary.evidence.independentSessions === 1 ? "independent session" : "independent sessions"))})</li>
         <li>${esc(tr("Strategy flexibility"))}: ${esc(tr(summary.dimensions.flexibility ? "Evidence threshold reached" : "Building evidence"))} (${summary.evidence.explainedStrategies} ${esc(tr("strategies named"))})</li>
         <li>${esc(tr("Helpful strategies"))}: ${esc(tr(summary.dimensions.efficiency ? "Evidence threshold reached" : "Building evidence"))} (${summary.evidence.helpfulStrategySessions} ${esc(tr("sessions where a strategy helped"))}; ${esc(tr(summary.privateMetrics.hintsTrend === "increasing" ? "hint use is rising" : "hint use is not rising"))})</li>
       </ul></li>`).join("")}</ul>` : `<p>${esc(tr("Answer a practice problem to begin collecting this evidence."))}</p>`}

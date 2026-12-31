@@ -277,7 +277,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--s3);
 }
 .rec-card {
@@ -290,9 +290,11 @@
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 .rec-card:hover {
   border-color: var(--blue);
+  box-shadow: var(--shadow);
 }
 .rec-card:focus-visible {
   outline: 3px solid var(--blue);

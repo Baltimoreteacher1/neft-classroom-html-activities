@@ -216,6 +216,13 @@ const ES = {
   "Build independent confidence": "Gana confianza por tu cuenta",
   "Your buddy": "Tu compañero",
   "Picture: scroll sideways to see all of it": "Dibujo: desplázalo hacia el lado para verlo completo",
+  "Clear search": "Borrar búsqueda",
+  "Found in other grades": "Encontrado en otros grados",
+  "independent session": "sesión independiente",
+  "Skills remembered": "Destrezas recordadas",
+  "In progress": "En progreso",
+  "Could not load this skill right now.": "No se pudo cargar esta destreza ahora.",
+  "getting stronger": "en progreso",
 };
 
 export const lang = () => getLang();

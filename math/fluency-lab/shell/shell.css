@@ -218,6 +218,10 @@ main {
   justify-content: center;
   gap: var(--s2);
   text-decoration: none;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out, scale 150ms ease-out;
+}
+.btn:active:not(:disabled) {
+  scale: 0.97;
 }
 .btn:disabled {
   opacity: 0.45;
@@ -359,13 +363,63 @@ main {
 .grade-grid.is-compact .grade-label {
   display: none;
 }
-.feature {
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5);
   margin-top: var(--s5);
+}
+@media (max-width: 760px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+  }
+}
+.feature {
+  margin-top: 0;
   background: var(--surface);
   border-radius: var(--r-lg);
   padding: var(--s6);
   box-shadow: var(--shadow);
   border-left: 6px solid var(--teal);
+  display: flex;
+  flex-direction: column;
+}
+.feature .actions {
+  margin-top: auto;
+  padding-top: var(--s4);
+}
+.models-banner {
+  margin-top: var(--s5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s4) var(--s5);
+  background: var(--surface);
+  border: 1.5px solid var(--line-2);
+  border-radius: var(--r);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.models-banner:hover {
+  border-color: var(--blue);
+  box-shadow: var(--shadow);
+}
+.models-banner strong {
+  display: block;
+  color: var(--navy);
+  font-size: 1.05rem;
+}
+.models-banner span:not(.models-banner-arrow) {
+  color: var(--ink-2);
+  font-size: 0.94rem;
+}
+.models-banner-arrow {
+  font-size: 1.3rem;
+  color: var(--blue-ink);
+  font-weight: 700;
 }
 .feature-kicker {
   color: var(--teal);
@@ -414,7 +468,7 @@ main {
 }
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--s4);
 }
 .card {
@@ -425,6 +479,14 @@ main {
   display: flex;
   flex-direction: column;
   gap: var(--s2);
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.card:hover {
+  border-color: var(--blue);
+  box-shadow: var(--shadow);
+}
+.empty-state {
+  margin-top: var(--s4);
 }
 .card h3 {
   font-size: 1.05rem;
@@ -446,6 +508,28 @@ main {
 /* Skill screen */
 .skill-head {
   margin-bottom: var(--s4);
+}
+.skill-crumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin-bottom: var(--s2);
+}
+.skill-crumb .eyebrow {
+  margin: 0;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .stepper {
   list-style: none;
@@ -820,11 +904,45 @@ main {
 }
 
 /* Progress */
+.progress-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin: var(--s4) 0;
+}
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: var(--s3) var(--s4);
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+}
+.stat-pill strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--navy);
+}
+.stat-pill span {
+  color: var(--ink-2);
+  font-size: 0.94rem;
+}
 .plist {
   padding-left: 1.2em;
 }
 .plist li {
   margin: var(--s2) 0;
+}
+.evidence-list {
+  list-style: none;
+  padding: var(--s2) 0 0 var(--s3);
+  margin: var(--s1) 0 var(--s3);
+  border-left: 3px solid var(--line);
+  display: grid;
+  gap: var(--s1);
+  color: var(--ink-2);
+  font-size: 0.94rem;
 }
 /* A link in a list is a touch target: 44px tall, the same as every other control. */
 .plist a {
@@ -836,9 +954,23 @@ main {
   min-height: 44px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
   cursor: pointer;
   font-weight: 700;
   color: var(--blue-ink);
+  list-style: none;
+}
+.progress details.panel > summary::-webkit-details-marker {
+  display: none;
+}
+.progress details.panel > summary::after {
+  content: "▸";
+  font-size: 1.1rem;
+  transition: transform 150ms ease-out;
+}
+.progress details.panel[open] > summary::after {
+  transform: rotate(90deg);
 }
 .strategy-reflection {
   margin: var(--s4) 0;
@@ -928,12 +1060,20 @@ main {
     padding: 3px;
   }
   .nav-link {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     justify-content: center;
     text-align: center;
     padding: var(--s1) var(--s2);
-    font-size: 0.85rem;
+    font-size: clamp(0.76rem, 3.2vw, 0.85rem);
     line-height: 1.15;
+    white-space: nowrap;
+  }
+  .topbar-end {
+    gap: 6px;
+  }
+  .topbar .btn-sm {
+    padding: 6px 10px;
+    font-size: 0.84rem;
   }
   .feature {
     padding: var(--s4);
