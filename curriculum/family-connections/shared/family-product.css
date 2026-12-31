@@ -813,12 +813,13 @@ ul.refresher-lines {
   background: var(--fm-accent-tint);
 }
 .recipe-lab__cups {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(1rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   margin-block-start: 0.75rem;
 }
 .recipe-lab__cups span {
+  inline-size: 1.125rem;
   block-size: 1.75rem;
   border: 2px solid currentColor;
   border-radius: 3px 3px 7px 7px;

@@ -87,11 +87,8 @@ const step = ([solo, n]) => {
       b.getAttribute("aria-pressed") !== "true",
   );
   let pick = null;
-  if (
-    g.querySelector(".fg-bar .is-now")?.previousElementSibling?.matches(".fg-sr") &&
-    foot.length === 2
-  )
-    pick = foot[solo ? 1 : 0];
+  const players = g.querySelectorAll(".fg-actions .fg-row[role=group] button");
+  if (players.length === 2) pick = players[solo ? 1 : 0];
   else if (g.querySelector(".fg-moment-card:not(:disabled)")) pick = answers[0];
   else
     pick =
@@ -156,7 +153,7 @@ try {
     ["4-3", "es", false],
     ["2-6", "bilingual", false],
     ["6-3-part2", "es", true],
-    ["7-3", "en", true],
+    ["7-3", "en", true, true],
     ["8-4", "bilingual", true],
     ["9-2", "es", false],
     ["5-4", "en", true],
@@ -167,7 +164,7 @@ try {
     ["10-4", "en", true],
     ["10-6", "es", true],
   ];
-  const play1 = async ([lesson, lang, solo]) => {
+  const play1 = async ([lesson, lang, solo, quick = false]) => {
     const where = `${lesson} ${lang} ${solo ? "solo" : "two"}`;
     const { context, page, errors } = await open(
       `/lessons/${lesson}/homework.html?play=1&lang=${lang === "bilingual" ? "en" : lang}`,
@@ -182,6 +179,7 @@ try {
       await page.locator("#fg_game [data-mode=bilingual]").click();
       await page.locator("#fg_game .fg-title").focus();
     }
+    if (quick) await page.locator('.fg-mode[data-quick="true"]').press("Enter");
     await play(page, { solo, where });
     assert.deepEqual(errors, [], where);
     await context.close();
