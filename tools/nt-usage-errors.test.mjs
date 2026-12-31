@@ -30,7 +30,11 @@ async function report(urls) {
     },
   };
   vm.runInNewContext(code, { window: root, Blob, URLSearchParams });
-  for (const src of urls) listeners.error({ target: { tagName: "SCRIPT", src } });
+  for (const src of urls)
+    listeners.error({
+      target:
+        typeof src === "string" ? { tagName: "SCRIPT", src } : { tagName: "image", href: src },
+    });
   const bodies = await Promise.all(
     sent.filter(([url]) => url === "/api/signal/error").map(([, blob]) => blob.text()),
   );
@@ -49,4 +53,9 @@ test("a site script that fails after the blocked one is still reported", async (
 test("a look-alike host is still reported", async () => {
   const fake = "https://static.cloudflareinsights.com.example.org/beacon.min.js";
   assert.deepEqual(await report([fake]), [fake]);
+});
+
+test("a failed SVG image, whose href is an object, is reported by its address", async () => {
+  const lost = "https://eduwonderlab.com/assets/lost.svg";
+  assert.deepEqual(await report([{ baseVal: lost, animVal: lost }]), [lost]);
 });

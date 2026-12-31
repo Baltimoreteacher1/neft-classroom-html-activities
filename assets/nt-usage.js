@@ -267,6 +267,8 @@
         // They are real breakage, so report them with a synthetic message.
         if (e.target && e.target !== root && e.target.tagName) {
           var src = e.target.currentSrc || e.target.src || e.target.href || "";
+          // An SVG element's href is an SVGAnimatedString object, not a string.
+          if (typeof src !== "string") src = String(src.baseVal || "");
           // Many browsers block Cloudflare's injected analytics script. Skip it
           // here, before the dedupe: it shares one message with every failed
           // site script, so reporting it would hide a real failure.
