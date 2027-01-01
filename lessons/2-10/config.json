@@ -1132,7 +1132,9 @@
         "hintsEs": [
           "La media es sensible a los valores extremos: los atípicos la jalan hacia arriba o hacia abajo.",
           "La mediana se queda en el medio sin importar qué tan extremos sean el valor mayor o el menor."
-        ]
+        ],
+        "familyReason": "An extreme value pulls the mean but barely moves the median. Use the mean for symmetric data without outliers; use the median for skewed data or outliers.",
+        "familyReasonEs": "Un valor extremo jala la media, pero casi no mueve la mediana. Usa la media con datos simétricos sin valores atípicos; usa la mediana con sesgo o atípicos."
       },
       {
         "type": "error-analysis",
@@ -1322,7 +1324,9 @@
           "La fila 2 cambia el último valor por 72; todo lo demás es igual que la fila 1. La tabla está hecha para mostrar qué hace un solo atípico.",
           "Para cada fila: media = suma ÷ 5, mediana = el medio de la lista ordenada. Luego pregunta si algún valor queda lejos del grupo antes de elegir la mejor medida.",
           "Fila 1: suma 15 + 18 + 16 + 17 + 15 y divide entre 5; ordena la lista para hallar el medio. Luego recalcula ambas medidas en la fila 2 con el 72."
-        ]
+        ],
+        "familyReason": "Row 1: mean 16.2, median 16. No outlier, so the mean works well. Row 2: mean 27.6, median 17. The outlier 72 pulls the mean up, so use the median.",
+        "familyReasonEs": "Fila 1: media 16.2, mediana 16. Sin valor atípico, la media funciona bien. Fila 2: media 27.6, mediana 17. El atípico 72 sube la media, así que usa la mediana."
       },
       {
         "type": "matching",
@@ -1509,7 +1513,9 @@
           "Cinco casas cuestan entre $180K y $210K; una cuesta $1,725K. Revisa el 'promedio' de $450,000 del reportero contra esas cinco casas reales.",
           "Plan: (1) media = suma de los seis precios ÷ 6, (2) mediana = promedio del 3.º y 4.º precio ordenados, (3) compara cada uno con lo que cuesta la mayoría.",
           "Paso 1: suma 180 + 200 + 190 + 210 + 195 + 1725 (en miles) y divide entre 6. Luego ordena los seis precios y promedia los dos del medio."
-        ]
+        ],
+        "familyReason": "Yes, it is misleading. The mean is $450K, but the median is $197.5K. The $1,725K outlier pulls the mean up, so the median shows a typical price better.",
+        "familyReasonEs": "Sí, es engañosa. La media es $450K, pero la mediana es $197.5K. El valor atípico de $1,725K sube la media, así que la mediana muestra mejor un precio típico."
       },
       {
         "type": "drag-sort",
