@@ -369,8 +369,8 @@ export function householdMission(config) {
     steps: [
       mission,
       pair(
-        "Show a labeled drawing, table, or equation. Your partner asks one question; working alone, write your explanation.",
-        "Muestra un dibujo con etiquetas, una tabla o una ecuación. Tu acompañante hace una pregunta; a solas, escribe tu explicación.",
+        "Show a drawing, table or equation with labels. Then explain it.",
+        "Muestra un dibujo, tabla o ecuación con rótulos. Luego explícalo.",
       ),
     ],
     talkEn: question.en,

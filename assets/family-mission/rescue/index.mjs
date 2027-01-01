@@ -854,8 +854,12 @@ export function mountAdaptiveControls(panel, { lessonId = "", getEvidence, onPra
   bar.innerHTML = `
     <div class="fma-agency-row">
       <p class="fma-agency-lead">${bi(
-        "Adaptive Practice adjusts to your work. Choose a tool anytime:",
-        "La práctica adaptativa se ajusta a tu trabajo. Elige una herramienta cuando quieras:"
+        ...(/\/lessons\/(1|10)-/.test(globalThis.location?.pathname ?? "")
+          ? [
+              "Adaptive Practice adjusts to your work. Choose a tool anytime:",
+              "La práctica adaptativa se ajusta a tu trabajo. Elige una herramienta cuando quieras:",
+            ]
+          : ["Want more? Pick one:", "¿Quieren más? Elijan:"])
       )}</p>
       <div class="fma-agency-btns" role="group" ${actionsName}>
         <button type="button" class="fm-btn" data-fma-act="another-way">

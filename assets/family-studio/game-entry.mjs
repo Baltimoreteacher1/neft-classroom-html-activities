@@ -48,7 +48,11 @@ function mount(actions) {
   // One main button. "Start the lesson" keeps working beside it, in the quieter style.
   lesson?.classList.replace("hw-lab-btn--start", "hw-lab-btn--go");
   actions.prepend(play);
-  if (about) about.innerHTML = bi("About 7 minutes, for one or two. No grade. Grown-up, you don’t need to know the math.", "Unos 7 minutos, para una o dos personas. Sin calificación. Adultos: no necesitan saber la matemática.");
+  // Units 1 and 10 are on hold, so they keep the earlier wording.
+  const held = /\/lessons\/(1|10)-/.test(globalThis.location?.pathname ?? "");
+  if (about) about.innerHTML = held
+    ? bi("About 7 minutes, for one or two. No grade. Grown-up, you don’t need to know the math.", "Unos 7 minutos, para una o dos personas. Sin calificación. Adultos: no necesitan saber la matemática.")
+    : bi("7 minutes. 1 or 2 players. No grade. Grown-ups don’t need to know the math.", "7 minutos. 1 o 2 personas. Sin nota. Los adultos no necesitan saber las matemáticas.");
   actions.append(note);
   document.addEventListener("fg:closed", () => label(play));
 

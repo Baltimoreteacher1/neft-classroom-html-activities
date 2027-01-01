@@ -60,7 +60,7 @@ export function renderAlmostRight(config) {
         `A classmate answered “${wrong.en}” to this question: ${item.stem}`,
         `Alguien respondió “${wrong.es}” a esta pregunta: ${item.stemEs}`,
       )}</p>
-      <p class="hw-talk-solo">${bi("What went wrong? Say it out loud, then tap to check your thinking.", "¿Qué salió mal? Díganlo en voz alta y luego toquen para comprobar.")}</p>
+      <p class="hw-talk-solo">${bi("What went wrong? Say it, then tap to check.", "¿Qué salió mal? Díganlo y toquen para revisar.")}</p>
       <button type="button" class="btn btn-sm btn-outline-secondary hw-reveal-audio" ${act("hwSpeakById", "hw_almost_prompt")}><span aria-hidden="true">🔊</span> ${bi("Listen", "Escuchar")}</button>
       <details class="hw-reveal" id="hw_almost_reveal">
         <summary>${bi("Tap to check your thinking", "Toquen para comprobar")}</summary>

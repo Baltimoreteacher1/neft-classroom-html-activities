@@ -795,7 +795,7 @@ function renderAnswerSheet(items, title) {
   return `
 <section class="hw-answer-sheet" aria-hidden="true">
   <h2>${bi("Answer sheet", "Hoja de respuestas")} · ${esc(title)}</h2>
-  <p>${bi("Check the work after trying each problem. Talk about why each answer makes sense.", "Revisen el trabajo después de intentar cada problema. Hablen de por qué cada respuesta tiene sentido.")}</p>
+  <p>${bi("Try first. Then check and say why.", "Intenten primero. Luego revisen y digan por qué.")}</p>
   <ol>${rows}</ol>
 </section>`;
 }
@@ -823,7 +823,7 @@ function renderAnswerKey(it, pIdx, solvedVisualSvg = "") {
         </summary>
         <div class="hw-answer-key-body">
           <p class="hw-answer-key-label">${bi("Answer key for families — compare, then talk about why.", "Clave de respuestas para la familia — comparen y hablen del porqué.")}</p>
-          <p class="hw-answer-key-try">${bi("Not tried yet? Close this and give it one try first. A wrong first try still helps.", "¿Todavía no lo intentaron? Ciérrenla y hagan un intento primero. Un primer intento equivocado también ayuda.")}</p>
+          <p class="hw-answer-key-try">${bi("Try it first! A wrong try still helps.", "¡Inténtenlo primero! Equivocarse también ayuda.")}</p>
           ${lineHtml ? `<ul class="hw-answer-key-lines">${lineHtml}</ul>` : ""}
           ${visualHtml}
           ${noteHtml}
@@ -988,7 +988,7 @@ function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
               .join("")}
           </div>
           <div class="drag-source-section">
-            <div class="drag-source-header">${bi("Drag a card, tap a card then a column, or choose a group from its menu.", "Arrastra una tarjeta, toca una tarjeta y una columna, o elige un grupo en su menú.")}</div>
+            <div class="drag-source-header">${bi("Drag or tap each card into a group, or use its menu.", "Arrastra o toca cada tarjeta para ponerla en un grupo, o usa su menú.")}</div>
             <div class="drag-source-pile" id="pile_${pIdx}" ${actOn("dragover", "allowDrop", [EV])} ${actOn("drop", "handleDrop", [EV, pIdx, ""])}>
               ${items
                 .map(

@@ -71,7 +71,7 @@ export function renderLookAndLearn(
   const steps = Array.isArray(notes.conceptSteps) ? notes.conceptSteps : [];
   const why = notes.bridge?.why;
   return `
-      ${stepHead(1, "Discover", "Descubrir", "See the story, predict, and follow the example step by step.", "Observa la historia, predice y sigue el ejemplo paso a paso.")}
+      ${stepHead(1, "Discover", "Descubrir", "Read the story. Guess. Then see an example.", "Lee la historia. Adivina. Luego mira un ejemplo.")}
       ${
         goal
           ? `<section class="family-plain-start" role="group" aria-labelledby="hw_goal_label">
@@ -117,7 +117,7 @@ export function renderTryTogether(
   const steps = Array.isArray(t.steps) ? t.steps : [];
   const q = tryQuestion(notes);
   return `
-      ${stepHead(2, "Build", "Construir", "Move the model, test numbers, and watch every view update together.", "Mueve el modelo, prueba números y mira cómo cambian todas las vistas.")}
+      ${stepHead(2, "Build", "Construir", "Change the model. See what happens.", "Cambia el modelo. Mira qué pasa.")}
       ${modelHtml}
       ${renderFamilyQuest(config, q)}
       <section class="fp-card fp-try" aria-labelledby="hw_try_label" data-reveal>
@@ -134,7 +134,7 @@ export function renderTryTogether(
 /** Step 3's header and its A/B/C key. The problems themselves come from the problem renderer. */
 export function renderYourTurnHead() {
   return `
-      ${stepHead(3, "Practice", "Practicar", "One problem at a time. Hints and the scratchpad are right here.", "Un problema a la vez. Las pistas y la pizarra están aquí.")}`;
+      ${stepHead(3, "Practice", "Practicar", "One problem at a time. Hints can help.", "Un problema a la vez. Las pistas ayudan.")}`;
 }
 
 /** Step 4: filled by the runtime from what the family did. Empty until there is something to review. */
@@ -148,7 +148,7 @@ export function renderImprove(lessonId = "") {
     : `${bi("Nothing here yet. Try a problem first.", "Todavía no hay nada aquí. Primero prueben un problema.")} <button type="button" class="hw-lab-btn hw-lab-btn--go" ${act("switchHomeworkTab", "check")}>${bi("Go to Practice", "Ir a Practicar")}</button>`;
   return `
     <div class="tab-panel-inner" data-tab-panel="improve" id="hw_panel_improve" role="tabpanel" hidden>
-      ${stepHead(4, "Improve", "Mejorar", "See what each answer shows, fix mistakes, and try a fresh problem.", "Mira qué muestra cada respuesta, corrige errores y prueba uno nuevo.")}
+      ${stepHead(4, "Improve", "Mejorar", "Fix mistakes. Try one more.", "Corrige errores. Prueba uno más.")}
       <p class="fp-empty" data-improve-empty>${empty}</p>
       <div class="fp-improve" id="hw_improve" data-improve-body aria-live="polite"></div>
     </div>`;

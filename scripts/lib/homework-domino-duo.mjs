@@ -27,7 +27,7 @@ export function renderDominoDuo() {
             <button type="button" class="btn btn-sm btn-secondary" ${act("printDominoSheet")}>🖨️ ${bi("Print paper dominoes", "Imprimir dominós de papel")}</button>
           </div>
           <div class="dom-duo-panel" id="fam_dom_duo_panel" hidden>
-            <p class="dom-duo-rule">${bi("A student and a grown-up share one chain. Take turns placing, and switch coach and player each time. There is no winner and no timer.", "Un estudiante y un adulto comparten una cadena. Colocan fichas por turnos y cambian de entrenador y jugador cada vez. No hay ganador ni cronómetro.")}</p>
+            <p class="dom-duo-rule">${bi("Take turns. One places, one coaches. No winner, no timer.", "Por turnos. Uno coloca y el otro ayuda. Sin ganador ni reloj.")}</p>
             <p class="dom-duo-turn" id="fam_dom_duo_turn" role="status" aria-live="polite"></p>
             <p class="dom-duo-coach" id="fam_dom_duo_coach"></p>
             <details class="dom-duo-praise" data-no-vocab data-no-listen>

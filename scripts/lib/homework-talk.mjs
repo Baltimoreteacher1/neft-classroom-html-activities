@@ -78,8 +78,8 @@ export function renderCaregiverCopilot(config, ask) {
         "Supporting thinking without giving away answers",
         "Cómo apoyar el razonamiento sin dar la respuesta",
         `<p>${bi(
-          "Ask your student to point to the picture or model and explain their first step out loud before you offer a hint.",
-          "Pidan a su estudiante que señale el dibujo o el modelo y explique su primer paso en voz alta antes de darle una pista.",
+          "Before a hint, ask: “Show me in the picture. What did you do first?”",
+          "Antes de dar una pista, pregunten: «Muéstrame en el dibujo. ¿Qué hiciste primero?»",
         )}</p>`,
       )}
       ${drawer(
@@ -87,8 +87,8 @@ export function renderCaregiverCopilot(config, ask) {
         "When to stop",
         "Cuándo parar",
         `<p>${bi(
-          "A short, optional session is enough. Stop when your student is tired. Come back another night.",
-          "Una sesión corta y opcional es suficiente. Paren cuando su estudiante se canse. Vuelvan otra noche.",
+          "A short practice is enough. Stop when your student is tired.",
+          "Una práctica corta es suficiente. Paren cuando su estudiante se canse.",
         )}</p>`,
       )}
     </aside>`;
@@ -122,7 +122,7 @@ export function renderTalkTogether(config, ask) {
   return `
     <section class="mission-block hw-talk" id="hw_talk" aria-labelledby="hw_talk_title" data-no-vocab>
       <h2 class="hw-talk-title" id="hw_talk_title">${bi("Talk about it", "Conversen sobre esto")}</h2>
-      <p class="hw-talk-solo">${bi("Tap a question to show it. A grown-up can read it out loud, or tap Listen.", "Toquen una pregunta para verla. Un adulto puede leerla en voz alta, o tocar Escuchar.")}</p>
+      <p class="hw-talk-solo">${bi("Tap a question. Read it aloud or tap Listen.", "Toquen una pregunta. Léanla en voz alta o toquen Escuchar.")}</p>
       ${prompts
         .map(
           (prompt, i) => `
@@ -146,8 +146,8 @@ export function renderTalkTogether(config, ask) {
           : ""
       }
       <p class="hw-talk-solo">${bi(
-        "No grown-up nearby? Say your answer out loud to yourself, then write one sentence that proves it. Either language is fine.",
-        "¿No hay un adulto cerca? Di tu respuesta en voz alta y escribe una oración que la pruebe. Sirve cualquiera de los dos idiomas.",
+        "Working alone? Say your answer out loud. Then write one sentence why. English or Spanish is fine.",
+        "¿Trabajas solo? Di tu respuesta en voz alta. Luego escribe por qué en una oración. En español o inglés.",
       )}</p>
     </section>`;
 }

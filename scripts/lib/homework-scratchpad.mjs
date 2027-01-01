@@ -65,7 +65,7 @@ export function renderScratchpadHtml(unit) {
       <div class="scratchpad-canvas-wrap">
         <canvas class="scratchpad-canvas" id="hw_scratchpad_canvas" width="760" height="220"></canvas>
       </div>
-      <p class="scratchpad-hint"><span class="lang-en">💡 Draw fraction bars, tape diagrams, equations, or line up decimals together!</span><span class="lang-es" lang="es">💡 ¡Dibujen barras de fracciones, modelos o alineen decimales juntos!</span></p>
+      <p class="scratchpad-hint"><span class="lang-en">💡 Draw a model or write an equation.</span><span class="lang-es" lang="es">💡 Dibujen un modelo o escriban una ecuación.</span></p>
     </div>`;
 }
 

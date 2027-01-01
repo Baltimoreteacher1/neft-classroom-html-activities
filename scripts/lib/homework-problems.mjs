@@ -181,8 +181,8 @@ export function questionGuide(item, topic = "") {
     es: hintsEs[0] || TOPIC_NUDGES[topic]?.[1] || "Nombra los datos y lo que necesitas encontrar.",
     draw: item.drawPrompt || defaultDraw,
     drawEs: item.drawPromptEs || defaultDrawEs,
-    coach: hints[1] || "What makes your answer reasonable? Use the question to check it.",
-    coachEs: hintsEs[1] || "¿Por qué es razonable tu respuesta? Usa la pregunta para comprobarla.",
+    coach: hints[1] || "Does your answer make sense? Read the question again.",
+    coachEs: hintsEs[1] || "¿Tiene sentido tu respuesta? Lee la pregunta otra vez.",
   };
 }
 

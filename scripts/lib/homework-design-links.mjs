@@ -1,6 +1,6 @@
 /**
  * The family design system as the page loads it: tokens, components and the page body sheet are
- * three shared files under assets/design/family/, versioned by content hash so a family on a phone
+ * shared files under assets/design/family/, versioned by content hash so a family on a phone
  * caches them across all 166 lessons. The only per-lesson styling is `data-unit` on <html>, which
  * family.css maps to --unit-accent / --unit-accent-tint / --unit-accent-ink.
  *
@@ -16,12 +16,16 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
 const stamp = (text) => createHash("sha256").update(text).digest("hex").slice(0, 10);
 
-export const DESIGN_SHEETS = ["tokens", "family", "body", "mission", "flow", "dimension"];
+export const DESIGN_SHEETS = ["tokens", "family", "body", "mission", "flow", "dimension", "polish"];
 
 export const DESIGN_CSS_LINKS = DESIGN_SHEETS.map((name) => {
   const file = `assets/design/family/${name}.css`;
   return `<link rel="stylesheet" href="/${file}?v=${stamp(read(file))}">`;
-}).join("\n");
+})
+  .concat(
+    `<script type="module" src="/assets/design/family/polish.mjs?v=${stamp(read("assets/design/family/polish.mjs"))}"></script>`,
+  )
+  .join("\n");
 
 export const LEGACY_SHELL_CSS = read("scripts/lib/homework-legacy-shell.css")
   .replace(/\/\*[\s\S]*?\*\//g, "")

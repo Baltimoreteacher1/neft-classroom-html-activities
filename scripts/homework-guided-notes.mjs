@@ -3411,21 +3411,21 @@ export function renderCelebration(config = null, lessonId = "") {
       ${renderFamilyNights(lessonId)}
       <div class="done-summary" id="hw_done_summary" role="status" aria-live="polite"></div>
       <ol class="done-problem-list" id="hw_done_problems" aria-label="Problems / Problemas"></ol>
-      <p class="celebrate-text lang-en">Name one strategy that helped, or one question to ask next time. You can stop here; no adult signature is needed.</p>
-      <p class="celebrate-text lang-es" lang="es">Di una estrategia que te ayudó o una pregunta para la próxima vez. Puedes terminar aquí; no necesitas la firma de un adulto.</p>
+      <p class="celebrate-text lang-en">What helped you? What will you ask next time? You can stop here. No signature needed.</p>
+      <p class="celebrate-text lang-es" lang="es">¿Qué te ayudó? ¿Qué preguntarás la próxima vez? Puedes parar aquí. No se necesita firma.</p>
       <p class="celebrate-sub bilingual-block">
-        <span class="lang-en">Answers save automatically on this device. Tap <strong>Check This Problem</strong> anytime.</span>
-        <span class="lang-es" lang="es">Las respuestas se guardan solas en este dispositivo. Toquen <strong>Revisar esta pregunta</strong> cuando quieran.</span>
+        <span class="lang-en">Answers save on this device. Tap <strong>Check This Problem</strong> anytime.</span>
+        <span class="lang-es" lang="es">Las respuestas se guardan en este dispositivo. Toquen <strong>Revisar esta pregunta</strong> cuando quieran.</span>
       </p>
 
       ${renderShareWin()}
       <div class="homework-message-action">
         <a class="btn btn-primary" href="https://home.classdojo.com/" target="_blank" rel="noopener"><span class="lang-en">Open ClassDojo to message Mr. Neft</span><span class="lang-es" lang="es">Abrir ClassDojo para escribir al Sr. Neft</span></a>
-        <p><span class="lang-en">Sign in to your family account, open Messages, and choose Mr. Neft. Include this lesson number and your question.</span><span class="lang-es" lang="es">Inicien sesión con su cuenta familiar, abran Mensajes y elijan al Sr. Neft. Incluyan el número de esta lección y su pregunta.</span></p>
+        <p><span class="lang-en">Sign in. Open Messages. Choose Mr. Neft. Write the lesson number and your question.</span><span class="lang-es" lang="es">Inicien sesión. Abran Mensajes. Elijan al Sr. Neft. Escriban el número de la lección y su pregunta.</span></p>
       </div>
       <section class="homework-optional-extras" aria-labelledby="homework_extras_title">
       <h3 id="homework_extras_title"><span class="lang-en">Want to do more?</span><span class="lang-es" lang="es">¿Quieren hacer más?</span></h3>
-      <p><span class="lang-en">These extras are not required. Photos, recordings and reflections stay on this device. To send anything to Mr. Neft, use ClassDojo.</span><span class="lang-es" lang="es">Estos extras no son obligatorios. Las fotos, grabaciones y reflexiones quedan en este dispositivo. Para enviar algo al Sr. Neft, usa ClassDojo.</span></p>
+      <p><span class="lang-en">Extras are optional. Photos, recordings and notes stay on this device. To send one to Mr. Neft, use ClassDojo.</span><span class="lang-es" lang="es">Los extras son opcionales. Fotos, grabaciones y notas quedan en este dispositivo. Para enviar algo al Sr. Neft, usa ClassDojo.</span></p>
       <div class="homework-extra-actions">
         <button type="button" class="btn btn-secondary" ${act("hwOpenMorePractice", "check")}><span class="lang-en">➕ ${hasMorePractice ? "Try more practice problems" : "Review practice problems"}</span><span class="lang-es" lang="es">➕ ${hasMorePractice ? "Hacer más ejercicios" : "Repasar los ejercicios"}</span></button>
         <button type="button" class="btn btn-secondary" ${act("switchHomeworkTab", "photobooth")}><span class="lang-en">📸 Open the math work photobooth</span><span class="lang-es" lang="es">📸 Abrir la cabina de fotos</span></button>
@@ -3644,7 +3644,7 @@ export function renderCelebration(config = null, lessonId = "") {
           <h3>Family Math Practice Record</h3>
         </div>
         <div class="print-cert-body">
-          <p>A personal record of practice for <strong><span id="print_lesson_title"></span></strong>. Saved on this device; not submitted to the teacher.</p>
+          <p>My practice: <strong><span id="print_lesson_title"></span></strong>. Saved on this device; not submitted to the teacher.</p>
           <div class="print-cert-signatures">
             <div class="print-sig-block">
               <p class="sig-line" id="print_parent_name"></p>
@@ -5355,8 +5355,8 @@ export function renderFamilyActivityCorner(topic) {
         <div>
           <span class="fam-act-badge">🏡 <span class="lang-en">FAMILY ACTIVITY CORNER</span><span class="lang-es" lang="es">RINCÓN DE ACTIVIDADES</span></span>
           <p class="fam-act-lead">
-            <span class="lang-en">Try the recommended mission. Student: explain; partner: ask one question, then switch. Paper drawings work for every object.</span>
-            <span class="lang-es" lang="es">Prueba la misión recomendada. Estudiante: explica; acompañante: haz una pregunta, luego cambien. Puedes dibujar los objetos en papel.</span>
+            <span class="lang-en">Try the suggested activity. Explain it. Then your partner asks one question.</span>
+            <span class="lang-es" lang="es">Prueba la actividad sugerida. Explícala. Luego tu compañero hace una pregunta.</span>
           </p>
         </div>
         ${
@@ -5368,7 +5368,7 @@ export function renderFamilyActivityCorner(topic) {
         }
       </div>
       <p class="family-mission-status" id="family_mission_status" aria-live="polite">
-        <span class="lang-en">One mission is enough. You can also work solo and explain in writing.</span><span class="lang-es" lang="es">Una misión es suficiente. También puedes trabajar a solas y explicar por escrito.</span>
+        <span class="lang-en">One is enough. Working alone? Write your explanation.</span><span class="lang-es" lang="es">Una es suficiente. ¿Trabajas solo? Escribe tu explicación.</span>
       </p>
       ${renderFamilyActivityCard(acts[0], 0)}
       ${
@@ -7517,8 +7517,8 @@ export function renderFamilyGameBreak(key, extras = {}, topic = key) {
       <div class="fam-game-head">
         <span class="fam-game-badge">🎮 FAMILY ARCADE / SALA DE JUEGOS EN FAMILIA</span>
         <p class="fam-game-lead">
-          <span class="lang-en">Choose ONE game. Quick Quiz practices this lesson; the other games review related skills. Play together or solo, without a timer.</span>
-          <span class="lang-es" lang="es">Elige UN juego. Reto rápido practica esta lección; los demás repasan temas relacionados. Juega acompañado o a solas, sin cronómetro.</span>
+          <span class="lang-en">Choose one game. Quick Quiz is about this lesson.</span>
+          <span class="lang-es" lang="es">Elijan un juego. Reto rápido es de esta lección.</span>
         </p>
         <div class="fam-arcade-picker" role="group" aria-label="Choose a game">${picker}</div>
       </div>
@@ -7529,8 +7529,8 @@ export function renderFamilyGameBreak(key, extras = {}, topic = key) {
           <button type="button" class="btn btn-sm btn-secondary" ${act("resetDominoGame")}>🔄 <span class="lang-en">New Chain</span><span class="lang-es" lang="es">Nueva cadena</span></button>
         </div>
         <p class="fam-game-sub">
-          <span class="lang-en">Build a chain. The left side of each domino is the match for the problem on the end of the chain. Tap the domino that fits next.</span>
-          <span class="lang-es" lang="es">Armen una cadena. El lado izquierdo de cada ficha es la pareja del problema al final de la cadena. Toquen la ficha que encaja.</span>
+          <span class="lang-en">Tap the domino that answers the problem at the end of the chain.</span>
+          <span class="lang-es" lang="es">Toquen la ficha que responde el problema al final de la cadena.</span>
         </p>
 ${renderDominoDuo()}
         <div class="fam-dom-chain" id="fam_dom_chain" role="list" aria-label="Domino chain"></div>
@@ -7546,8 +7546,8 @@ ${renderDominoDuo()}
           <button type="button" class="btn btn-sm btn-secondary" ${act("resetTfGame")}>🔄 <span class="lang-en">Play Again</span><span class="lang-es" lang="es">Jugar otra vez</span></button>
         </div>
         <p class="fam-game-sub">
-          <span class="lang-en">Take turns — student answers one, then a family member answers the next. Watch for the trick statements!</span>
-          <span class="lang-es" lang="es">Por turnos: el estudiante responde una y luego un familiar responde la siguiente. ¡Cuidado con las trampas!</span>
+          <span class="lang-en">Take turns: student, then grown-up. Watch for tricks!</span>
+          <span class="lang-es" lang="es">Por turnos: estudiante y luego adulto. ¡Cuidado con las trampas!</span>
         </p>
         <div class="fam-tf-turn" id="fam_tf_turn" aria-live="polite"></div>
         <p class="fam-tf-statement" id="fam_tf_statement"></p>
@@ -7570,8 +7570,8 @@ ${renderDominoDuo()}
           <button type="button" class="btn btn-sm btn-secondary" ${act("resetSortGame")}>🔄 <span class="lang-en">Play Again</span><span class="lang-es" lang="es">Jugar otra vez</span></button>
         </div>
         <p class="fam-game-sub">
-          <span class="lang-en">Tap a card, then tap the bin it belongs in. Talk it through before you tap!</span>
-          <span class="lang-es" lang="es">Toquen una tarjeta y luego el cesto al que pertenece. ¡Conversen antes de tocar!</span>
+          <span class="lang-en">Tap a card. Then tap its group. Say why.</span>
+          <span class="lang-es" lang="es">Toca una tarjeta. Luego toca su grupo. Di por qué.</span>
         </p>
         <div class="fam-sort-cards" id="fam_sort_cards" role="group" aria-label="Cards to sort"></div>
         <div class="fam-sort-bins">
@@ -7594,8 +7594,8 @@ ${renderDominoDuo()}
           <button type="button" class="btn btn-sm btn-secondary" ${act("resetWyrGame")}>🔄 <span class="lang-en">Start Over</span><span class="lang-es" lang="es">Empezar de nuevo</span></button>
         </div>
         <p class="fam-game-sub">
-          <span class="lang-en">Everyone votes and says WHY. Then tap to see what the math says — sometimes it is a tie!</span>
-          <span class="lang-es" lang="es">Todos votan y dicen POR QUÉ. Luego toquen para ver qué dicen las matemáticas: ¡a veces es empate!</span>
+          <span class="lang-en">Everyone votes and says why. Then tap to check.</span>
+          <span class="lang-es" lang="es">Todos votan y dicen por qué. Luego toquen para revisar.</span>
         </p>
         <div class="fam-wyr-options">
           <button type="button" class="fam-wyr-option" id="fam_wyr_a" ${act("voteWyr", 0)}></button>
@@ -7618,8 +7618,8 @@ ${
           <button type="button" class="btn btn-sm btn-secondary" ${act("initHomeworkGame")}>🔄 <span class="lang-en">Play Again</span><span class="lang-es" lang="es">Jugar otra vez</span></button>
         </div>
         <p class="fam-game-sub">
-          <span class="lang-en">Reinforce tonight's topic with a quick family game. You ask; your student decides!</span>
-          <span class="lang-es" lang="es">Refuercen el tema de hoy con un juego rápido en familia. ¡Ustedes preguntan; su estudiante decide!</span>
+          <span class="lang-en">A quick family game. You ask. Your student decides!</span>
+          <span class="lang-es" lang="es">Un juego rápido en familia. Tú preguntas. ¡Tu estudiante decide!</span>
         </p>
         ${extras.quizHtml}
       </div>`
@@ -7635,8 +7635,8 @@ ${
           </a>
         </div>
         <p class="fam-game-sub">
-          <span class="lang-en">The bigger review game for tonight's lesson — sort, match and choose. A wrong answer gives a hint and lets your student try again. No timer.</span>
-          <span class="lang-es" lang="es">El juego de repaso más grande para la lección de hoy — clasificar, emparejar y elegir. Si se equivocan, reciben una pista y lo intentan otra vez. Sin cronómetro.</span>
+          <span class="lang-en">Sort, match and choose. Wrong answers give a hint. No timer.</span>
+          <span class="lang-es" lang="es">Clasifica, une y elige. Si te equivocas, recibes una pista. Sin límite de tiempo.</span>
         </p>
         <div class="workbench-frame-wrap">
           <iframe class="arcade-frame" data-src="${esc(extras.arcadeUrl)}" title="Practice Arcade" loading="lazy"></iframe>
@@ -8615,8 +8615,8 @@ export function renderCheckTab(
               <span class="lang-es" lang="es">🚀 Sube de nivel — un poco más difícil</span>
             </h3>
             <p class="practice-tier-sub bilingual-block">
-              <span class="lang-en">Try these once the warm-up feels easy. It's okay to use the steps and pictures.</span>
-              <span class="lang-es" lang="es">Intenten estos cuando el calentamiento sea fácil. Está bien usar los pasos y los dibujos.</span>
+              <span class="lang-en">Ready for more? Pictures and steps are OK.</span>
+              <span class="lang-es" lang="es">¿Quieres más? Puedes usar dibujos y pasos.</span>
             </p>
           </div>
         </div>
@@ -8632,8 +8632,8 @@ export function renderCheckTab(
           <span class="lang-es" lang="es">➕ Más práctica — abre para más problemas</span>
         </summary>
         <p class="more-practice-note bilingual-block">
-          <span class="lang-en">Optional. Only if your student wants more — these are challenge problems.</span>
-          <span class="lang-es" lang="es">Opcional. Solo si tu estudiante quiere más — son problemas adicionales.</span>
+          <span class="lang-en">Optional challenge problems.</span>
+          <span class="lang-es" lang="es">Problemas de reto opcionales.</span>
         </p>
         <section class="problems-container more-practice-container" aria-label="More practice">${moreHtml}</section>
       </details>`
@@ -8909,8 +8909,8 @@ export function renderMoreContent(config, lessonId) {
         <a href="${esc(docxHref)}" download class="ai-lab-cta offline-cta">
           <span class="ai-lab-emoji" aria-hidden="true">🖨️</span>
           <span class="ai-lab-text">
-            <span class="lang-en"><strong>No internet at home? Download the paper version</strong> — the same problems in a document you can print or open offline.</span>
-            <span class="lang-es" lang="es"><strong>¿No hay internet en casa? Descarga la versión en papel</strong> — los mismos problemas en un documento que puedes imprimir o abrir sin conexión.</span>
+            <span class="lang-en"><strong>No internet? Download the paper version.</strong> Same problems. Print it or open it offline.</span>
+            <span class="lang-es" lang="es"><strong>¿Sin internet? Descarga la versión en papel.</strong> Los mismos problemas. Imprímela o ábrela sin conexión.</span>
           </span>
           <span class="ai-lab-arrow" aria-hidden="true">↓</span>
         </a>`
@@ -8921,8 +8921,8 @@ export function renderMoreContent(config, lessonId) {
         <a href="/curriculum/ai-hub/#students" target="_blank" rel="noopener" class="ai-lab-cta">
           <span class="ai-lab-emoji" aria-hidden="true">🤖</span>
           <span class="ai-lab-text">
-            <span class="lang-en"><strong>Practice with the AI Learning Lab</strong> — your student can ask questions and get safe, step-by-step help on tonight's topic.</span>
-            <span class="lang-es" lang="es"><strong>Practica con el Laboratorio de IA</strong> — tu estudiante puede hacer preguntas y recibir ayuda segura, paso a paso, sobre el tema de hoy.</span>
+            <span class="lang-en"><strong>Practice with the AI Learning Lab.</strong> Ask questions and get step-by-step help.</span>
+            <span class="lang-es" lang="es"><strong>Practica con el Laboratorio de IA.</strong> Haz preguntas y recibe ayuda paso a paso.</span>
           </span>
           <span class="ai-lab-arrow" aria-hidden="true">→</span>
         </a>
@@ -8956,8 +8956,8 @@ export function renderPlayTabPanel(config, lessonId = "") {
     <div ${tabPanelAttrs("play", true)}>
       <h2 class="section-title">🎮 <span class="lang-en">Play</span><span class="lang-es" lang="es">Jugar</span></h2>
       <p class="bilingual-block play-intro">
-        <span class="lang-en">Pick a game and play as a team. Nothing here is timed, and every game can be replayed as many times as you like.</span>
-        <span class="lang-es" lang="es">Escojan un juego y jueguen en equipo. Nada aquí tiene cronómetro, y pueden repetir cada juego cuantas veces quieran.</span>
+        <span class="lang-en">Pick a game. Play together. No timer.</span>
+        <span class="lang-es" lang="es">Elijan un juego. Jueguen juntos. Sin límite de tiempo.</span>
       </p>
       ${renderFamilyActivityCorner(config)}
       ${renderFamilyGameBreak(familyGameKey(config), { quizHtml, arcadeUrl }, detectVisualTopic(config))}
@@ -9102,8 +9102,8 @@ export function renderPhotoboothTab(config = null, lessonId = "") {
           <span class="lang-es" lang="es">¡Celebra y toma foto de tu trabajo matemático!</span>
         </h2>
         <p class="photobooth-sub bilingual-block">
-          <span class="lang-en">Use this as a photobooth for the work itself: point the camera at tonight's notebook page, the scratchpad or the whiteboard and take the picture — or pose holding it up. Choose a frame, add stickers, then download it, print it, or add it to your optional reflection. The photo is never uploaded; it stays on this device.</span>
-          <span class="lang-es" lang="es">Úsenla como cabina de fotos del trabajo: apunten la cámara a la página del cuaderno, al borrador o a la pizarra y tomen la foto, o posen sosteniéndola. Elijan un marco, agreguen calcomanías y luego descárguenla, imprímanla o agréguenla a la reflexión opcional. La foto nunca se sube a internet; se queda en este dispositivo.</span>
+          <span class="lang-en">Take a picture of tonight's work. Add a frame or stickers if you like. The photo stays on this device.</span>
+          <span class="lang-es" lang="es">Tomen una foto del trabajo de hoy. Agreguen un marco o pegatinas si quieren. La foto se queda en este dispositivo.</span>
         </p>
       </div>
 
@@ -9142,7 +9142,7 @@ export function renderPhotoboothTab(config = null, lessonId = "") {
             <div class="pb-idle-placeholder" id="pb_idle_placeholder">
               <span class="pb-idle-icon" aria-hidden="true">📸</span>
               <p><strong><span class="lang-en">Camera Ready!</span><span class="lang-es" lang="es">¡Cámara lista!</span></strong></p>
-              <p class="pb-idle-sub"><span class="lang-en">Tap &ldquo;Start Camera&rdquo; to photograph tonight&rsquo;s work, or use &ldquo;Upload Work&rdquo; below. The photo stays on this device.</span><span class="lang-es" lang="es">Toca &ldquo;Iniciar Cámara&rdquo; para fotografiar el trabajo de hoy, o usa &ldquo;Subir Foto&rdquo;. La foto se queda en este dispositivo.</span></p>
+              <p class="pb-idle-sub"><span class="lang-en">Tap &ldquo;Start Camera&rdquo; or &ldquo;Upload Work.&rdquo; The photo stays on this device.</span><span class="lang-es" lang="es">Toca &ldquo;Iniciar Cámara&rdquo; o &ldquo;Subir Foto&rdquo;. La foto se queda en este dispositivo.</span></p>
               <button type="button" class="btn btn-primary btn-lg" id="pb_start_btn" ${act("startPhotoboothCamera")}>
                 📷 <span class="lang-en">Start Camera</span><span class="lang-es" lang="es">Iniciar Cámara</span>
               </button>
@@ -9235,8 +9235,8 @@ export function renderPhotoboothTab(config = null, lessonId = "") {
           <div class="pb-tip-box">
             <span class="pb-tip-icon" aria-hidden="true">💡</span>
             <p class="pb-tip-text">
-              <span class="lang-en">Holding your open notebook or paper up next to your smile makes the best shot! You can also snap a photo of just your written work.</span>
-              <span class="lang-es" lang="es">¡Sostener el cuaderno abierto junto a su sonrisa crea la mejor foto! También pueden tomar la foto solo de su trabajo escrito.</span>
+              <span class="lang-en">Hold up your notebook and smile. Or just photograph your work.</span>
+              <span class="lang-es" lang="es">Muestra tu cuaderno y sonríe. O toma una foto solo de tu trabajo.</span>
             </p>
           </div>
         </div>

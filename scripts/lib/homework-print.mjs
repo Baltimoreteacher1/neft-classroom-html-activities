@@ -40,8 +40,8 @@ export function renderPrintHead({ unitLabel, lessonTitle, pageLabel }) {
         <span class="hw-print-field hw-print-field-short">${bi("Date", "Fecha")}<i></i></span>
       </p>
       <p class="hw-print-note">${bi(
-        "Optional practice. Try each problem first, then talk it over with a grown-up.",
-        "Práctica opcional. Intenta cada problema primero y luego conversa con un adulto.",
+        "Optional. Try first, then talk it over.",
+        "Opcional. Intenten primero y luego conversen.",
       )}</p>
     </section>`;
 }

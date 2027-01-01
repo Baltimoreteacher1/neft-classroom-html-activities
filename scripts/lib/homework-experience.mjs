@@ -145,8 +145,8 @@ export function renderTeachBack(config) {
           )}</li>
           <li>${bi("Say it again with the English math words:", "Dilo otra vez con las palabras de matemáticas en inglés:")}${chips}</li>
           <li>${bi(
-            "Your partner asks: “How do you know?” Answer with: “I got ___ because ___. I checked by ___.”",
-            "Tu acompañante pregunta: “¿Cómo lo sabes?” Responde: “Obtuve ___ porque ___. Comprobé usando ___.”",
+            "Partner asks: “How do you know?” Say: “I got ___ because ___. I checked by ___.”",
+            "Tu compañero pregunta: “¿Cómo lo sabes?” Di: “Obtuve ___ porque ___. Comprobé usando ___.”",
           )}</li>
         </ol>
       </section>`;
@@ -181,8 +181,8 @@ export function renderShareWin() {
           🎉 ${bi("Share our win", "Compartir nuestro logro")}
         </button>
         <p class="hw-share-note">${bi(
-          "Shares only the lesson name and a link. No answers, no names.",
-          "Comparte solo el nombre de la lección y un enlace. Sin respuestas ni nombres.",
+          "Shares only the lesson and link. No answers or names.",
+          "Comparte solo la lección y un enlace. Sin respuestas ni nombres.",
         )}</p>
       </div>`;
 }

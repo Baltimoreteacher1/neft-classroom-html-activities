@@ -59,16 +59,16 @@ export const OPTIONAL_STOPS = [
     icon: "💬",
     en: "Family talk guide",
     es: "Guía para conversar",
-    blurbEn: "Short prompts for a grown-up: what to ask, what to look for",
-    blurbEs: "Preguntas cortas para el adulto: qué preguntar y qué observar",
+    blurbEn: "What to ask and look for",
+    blurbEs: "Qué preguntar y observar",
   },
   {
     id: "apply",
     icon: "🌎",
     en: "A new challenge",
     es: "Un nuevo reto",
-    blurbEn: "A fresh situation and a mystery to crack, if you want more",
-    blurbEs: "Una situación nueva y un misterio por resolver, si quieren más",
+    blurbEn: "A new problem and a mystery",
+    blurbEs: "Un problema nuevo y un misterio",
   },
   {
     id: "words",
@@ -142,7 +142,7 @@ export function renderMissionStart() {
       <section class="hw-mission-start fm-hero__action" aria-labelledby="hw_mission_title">
         <h2 id="hw_mission_title" class="fm-hero__q">${bi("Today's Family Practice", "La práctica familiar de hoy")}</h2>
         <div class="hw-tonight-time" data-family-time-picker role="group" aria-label="How much time tonight?" data-aria-en="How much time tonight?" data-aria-es="¿Cuánto tiempo hoy?"><p class="hw-time-question"><span class="lang-en">How much time tonight?</span><span class="lang-es" lang="es">¿Cuánto tiempo hoy?</span></p><div class="hw-time-options"><button type="button" class="hw-time-choice" data-family-time="3" aria-pressed="false" data-act="selectFamilyPracticeTime" data-args='[3]'>3 <span class="lang-en">min</span><span class="lang-es" lang="es">min</span></button><button type="button" class="hw-time-choice is-selected" data-family-time="5" aria-pressed="true" data-act="selectFamilyPracticeTime" data-args='[5]'>5 <span class="lang-en">min</span><span class="lang-es" lang="es">min</span></button><button type="button" class="hw-time-choice" data-family-time="10" aria-pressed="false" data-act="selectFamilyPracticeTime" data-args='[10]'>10 <span class="lang-en">min</span><span class="lang-es" lang="es">min</span></button></div><p id="hw_time_summary" class="hw-time-summary" role="status" aria-live="polite"><span class="lang-en">5 minutes · up to 5 practice problems</span><span class="lang-es" lang="es">5 minutos · hasta 5 problemas de práctica</span></p></div>
-        <noscript><style>[data-family-time-picker]{display:none}</style><p class="hw-time-nojs"><span class="lang-en">The time choices need JavaScript. The printable practice below is ready to use without it.</span><span class="lang-es" lang="es">Las opciones de tiempo requieren JavaScript. La práctica imprimible de abajo está lista para usar sin él.</span></p></noscript>
+        <noscript><style>[data-family-time-picker]{display:none}</style><p class="hw-time-nojs"><span class="lang-en">Time choices are off. Use the practice below.</span><span class="lang-es" lang="es">Las opciones de tiempo no están disponibles. Usen la práctica de abajo.</span></p></noscript>
         <details class="hw-path-more"><summary><span class="lang-en">More ways to practice</span><span class="lang-es" lang="es">Más opciones de práctica</span></summary><div class="hw-path-picker" data-family-path-picker data-quick-claim="One example and ${MISSION_PRACTICE_COUNT} problems" role="group" aria-label="Choose a learning path" data-aria-en="Choose a learning path" data-aria-es="Elige una ruta de aprendizaje"></div></details>
         <button type="button" id="hw_start_button" class="fm-btn fm-btn--primary fm-btn--lg fm-btn--block" ${act("startFamilyPath")}><span class="lang-en">Start Quick Practice</span><span class="lang-es" lang="es">Empezar práctica rápida</span></button>
         <div class="hw-session-routes" id="hw_session_routes"></div>
@@ -190,7 +190,7 @@ export function renderNoticeWonder() {
   return `
     <section class="mission-block hw-nw" id="hw_notice_wonder" aria-labelledby="hw_nw_title">
       <h2 class="hw-nw-title" id="hw_nw_title">${bi("What do you notice?", "¿Qué notas?")}</h2>
-      <p>${bi("Look at the picture and the story. Say it out loud, or type a few words. There is no wrong answer here.", "Mira el dibujo y la historia. Dilo en voz alta o escribe unas palabras. Aquí no hay respuestas incorrectas.")}</p>
+      <p>${bi("Look at the picture. Say or type what you see. No wrong answers.", "Mira el dibujo. Di o escribe lo que ves. No hay respuestas incorrectas.")}</p>
       ${field("hw_notice", "I notice…", "Noto que…", "I notice…", "Noto que…")}
       ${field("hw_wonder", "I wonder…", "Me pregunto…", "I wonder…", "Me pregunto…")}
     </section>`;
@@ -213,13 +213,13 @@ export function renderMissionModelHost(config) {
       </div>
       <p class="hw-mm-lead">${bi(spec.leadEn, spec.leadEs)}</p>
       <p class="hw-mm-howto">
-        ${bi("Change one value. Watch what changes in the picture and answer.", "Cambia un valor. Mira qué cambia en el dibujo y la respuesta.")}
+        ${bi("Change a number. What changes?", "Cambia un número. ¿Qué cambia?")}
         <span class="hw-mm-frame">${bi("Say: “When ___ changes, ___ changes.”", "Di: “Cuando ___ cambia, ___ cambia.”")}</span>
       </p>
       <div class="hw-mm-stage" data-mission-stage></div>
       <p class="hw-mm-status" role="status" aria-live="polite" data-mission-status></p>
       <div class="hw-mm-transition">
-        <p class="hw-mm-predict">${bi("Before you go on: say one thing the model showed you.", "Antes de seguir: digan una cosa que les mostró el modelo.")}</p>
+        <p class="hw-mm-predict">${bi("Tell one thing you noticed.", "Digan una cosa que notaron.")}</p>
         <button type="button" class="fm-btn fm-btn--primary" ${act("switchHomeworkTab", "check")}>${/^(1|10)-/.test(config.lessonId || "") ? bi("Ready for Your Turn →", "Listo para Tu turno →") : bi("Go to Practice →", "Ir a Practicar →")}</button>
       </div>
     </section>`;
@@ -258,7 +258,7 @@ export function renderReflect({ lessonId, next, prereq, question, studio = "" })
   const rows = (list) => list.filter(Boolean).join("\n        ");
   return `
     <section class="mission-block hw-reflect fp-finish" id="hw_reflect" aria-labelledby="hw_reflect_title">
-      ${stepHead(5, "Finish", "Terminar", "Celebrate what you did, see what it showed, then take one next step or stop here.", "Celebren lo que hicieron, vean lo que mostró y den un siguiente paso o paren aquí.")}
+      ${stepHead(5, "Finish", "Terminar", "You did it! Look at your work.", "¡Lo lograste! Mira tu trabajo.")}
       <div class="fm-celebrate" id="hw_celebrate" data-celebrate aria-live="polite"></div>
       <div class="hw-evidence fp-card" data-mission-evidence hidden>
         <h3 class="fp-label" id="hw_reflect_title">${bi("What happened today", "Lo que pasó hoy")}</h3>
