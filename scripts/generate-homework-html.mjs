@@ -879,8 +879,9 @@ function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
         "",
     );
     const correctIdx = it.correctIndex !== undefined ? it.correctIndex : 0;
-    const explanation = it.explanation || "";
-    const explanationEs = it.explanationEs || "";
+    // Same rule as the answer key: the short family wording wins when there is one.
+    const explanation = it.familyReason || it.explanation || "";
+    const explanationEs = (it.familyReason ? it.familyReasonEs : it.explanationEs) || "";
 
     content = `
       <div class="problem-body">
@@ -1103,7 +1104,8 @@ function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
     const workedExample = it.workedExample || [];
     const errorStep = it.errorStep !== undefined ? it.errorStep : 0;
     const correctWork = it.correctWork || "";
-    const explanation = it.explanation || "";
+    const explanation = it.familyReason || it.explanation || "";
+    const explanationEs = it.familyReason ? it.familyReasonEs : it.explanationEs;
 
     content = `
       <div class="problem-body">
@@ -1148,7 +1150,7 @@ function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
 
           <div class="reveal-box" id="error_correct_work_${pIdx}" style="display:none;">
             <strong>${bi("Correct work:", "Trabajo correcto:")}</strong> ${bi(correctWork, it.correctWorkEs)}
-            ${explanation ? `<br /><strong>${bi("Why:", "Por qué:")}</strong> ${bi(explanation, it.explanationEs)}` : ""}
+            ${explanation ? `<br /><strong>${bi("Why:", "Por qué:")}</strong> ${bi(explanation, explanationEs)}` : ""}
           </div>
         </div>
       </div>
