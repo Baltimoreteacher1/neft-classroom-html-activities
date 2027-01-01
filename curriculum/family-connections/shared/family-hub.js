@@ -378,8 +378,8 @@ if (!week) {
             ? words(WHY[choice.kind === "ahead" ? "ahead" : choice.reason] || WHY["no-class"])
             : playFirst
               ? t(
-                  "Choose a quick round (about 3 minutes) or the full game (about 7 minutes). For one or two players. No grade.",
-                  "Elijan una ronda rápida (unos 3 minutos) o el juego completo (unos 7 minutos). Para una o dos personas. Sin calificación.",
+                  "Pick a way to practice. Both are optional and ungraded.",
+                  "Elijan cómo practicar. Las dos opciones son voluntarias y sin calificación.",
                 )
               : tryFirst
               ? t("Optional. No grade. Mistakes are OK.", "Opcional. Sin calificación. Está bien equivocarse.")
@@ -390,51 +390,65 @@ if (!week) {
 
       const actions = document.createElement("div");
       actions.className = "tonight-actions";
-      const start = document.createElement("a");
       const pageHref = lessonPage(choice.lessonId, { session, lang });
-      start.href = playFirst ? withGameStart(pageHref) : tryFirst ? withProblemStart(pageHref) : pageHref;
-      start.textContent = done
-        ? t("Open it again", "Abrirla otra vez")
-        : playFirst
-          ? playing
-            ? t("Keep playing", "Seguir jugando")
-            : t("Play tonight’s game", "Jugar el juego de hoy")
+      const practiceHref = tryFirst ? withProblemStart(pageHref) : pageHref;
+      const practiceLabel = done
+        ? t("Open practice again", "Volver a la práctica")
         : solved
-          ? t(`Continue · ${solved} solved`, `Continuar · ${solved} ${solved === 1 ? "resuelto" : "resueltos"}`)
-          : tryFirst
-            ? t("Try problem 1", "Prueba el problema 1")
-            : t("Start here", "Empezar aquí");
-      actions.append(start);
-      if (playFirst) actions.append(textLink(tryFirst ? withProblemStart(pageHref) : pageHref, t("Go to the problems", "Ir a los problemas")));
-      card.append(actions);
-      if (playFirst || tryFirst)
-        card.append(
-          safeText(
-            "p",
-            playFirst
-              ? t(
-                  "Grown-up, you don’t need to know the math. The game tells you what to say, in English or Spanish.",
-                  "Adultos: no necesitan saber la matemática. El juego les dice qué decir, en español o en inglés.",
-                )
-              : t(
-                  "Grown-up, you have one job: ask “How do you know?” You don’t need to know the math.",
-                  "Adulto, solo tiene una tarea: preguntar «¿Cómo lo sabes?». No necesita saber la matemática.",
-                ),
-            "tonight-job",
-          ),
+          ? t("Continue practice", "Continuar la práctica")
+          : t("Try the problems", "Probar los problemas");
+      const practiceDetail = solved
+        ? t(`${solved} solved on this device`, `${solved} ${solved === 1 ? "resuelto" : "resueltos"} en este dispositivo`)
+        : t("Work one problem at a time. Use a hint if you get stuck.", "Resuelvan un problema a la vez. Usen una pista si la necesitan.");
+      const gameLabel = playing
+        ? t("Keep playing", "Seguir jugando")
+        : t("Play tonight’s game", "Jugar el juego de hoy");
+      const gameHref = withGameStart(pageHref);
+      const pathCard = (href, label, detail, kind, primary) => {
+        const link = document.createElement("a");
+        link.className = `tonight-path tonight-path--${kind}${primary ? "" : " secondary"}`;
+        link.href = href;
+        const icon = safeText("span", kind === "game" ? "✦" : "▤", "tonight-path__icon");
+        icon.setAttribute("aria-hidden", "true");
+        const copy = document.createElement("span");
+        copy.append(safeText("strong", label), safeText("span", detail));
+        link.append(icon, copy);
+        return link;
+      };
+      const practice = pathCard(practiceHref, practiceLabel, practiceDetail, "practice", !playFirst);
+      if (playsGame(page) && !done) {
+        const gamePath = pathCard(
+          gameHref,
+          gameLabel,
+          playing
+            ? t("Return to your saved round.", "Vuelvan a la ronda guardada.")
+            : t("Solve a mystery together or solo. About 3 or 7 minutes.", "Resuelvan un misterio en equipo o a solas. Unos 3 o 7 minutos."),
+          "game",
+          playFirst,
         );
+        actions.append(...(playFirst ? [gamePath, practice] : [practice, gamePath]));
+      } else actions.append(practice);
+      card.append(actions);
 
       const help = document.createElement("div");
-      help.className = "tonight-help";
+      help.className = "tonight-help tonight-caregiver";
+      help.append(
+        safeText("p", t("For grown-ups", "Para personas adultas"), "tonight-caregiver__label"),
+        safeText(
+          "p",
+          t("Ask “How do you know?” and give them time to explain. You don’t need to know the math.", "Pregunten «¿Cómo lo sabes?» y denle tiempo para explicar. No necesitan saber la matemática."),
+          "tonight-caregiver__prompt",
+        ),
+      );
       mountRefresher(help, {
         lessonId: choice.lessonId,
         lang,
-        startHref: start.href,
-        startLabel: tryFirst ? start.textContent : t("Start the lesson", "Empezar la lección"),
+        startHref: practiceHref,
+        startLabel: practiceLabel,
       });
       card.append(help);
 
-      // One button and one way to get help; every other route waits behind one line.
+      // Secondary resources stay together below the practice choices.
       const more = document.createElement("details");
       more.className = "tonight-more";
       const links = document.createElement("div");
@@ -480,6 +494,33 @@ if (!week) {
         card.append(row);
       }
     }
+
+    const shortcuts = document.createElement("nav");
+    shortcuts.className = "tonight-shortcuts";
+    shortcuts.setAttribute("aria-label", t("More practice choices", "Más opciones de práctica"));
+    if (catalog.size && finder) {
+      const find = textLink("#find-lesson", t("Find another lesson", "Buscar otra lección"));
+      find.addEventListener("click", (event) => {
+        const input = finder.querySelector("input[type=search]");
+        if (!input || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        finder.scrollIntoView({ block: "start" });
+        input.focus({ preventScroll: true });
+      });
+      shortcuts.append(find);
+    }
+    if (recipeLab) {
+      const lab = textLink("#recipe-lab", t("Open Recipe Lab", "Abrir el laboratorio de recetas"));
+      lab.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        recipeLab.open = true;
+        recipeLab.scrollIntoView({ block: "start" });
+        recipeLab.querySelector("summary")?.focus({ preventScroll: true });
+      });
+      shortcuts.append(lab);
+    }
+    if (shortcuts.childElementCount) card.append(shortcuts);
 
     if (!picked) {
       const rhythmHead = document.createElement("div");

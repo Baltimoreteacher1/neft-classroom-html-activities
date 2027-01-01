@@ -29,7 +29,9 @@ export function mountFinder(host, { units, unitNames = {}, lang, storage, onPick
     return;
   }
   host.hidden = false;
-  let unit = 0; // nothing open yet: the page stays short until a family asks
+  // The hub remounts this view on language change. Preserve the family’s search.
+  const previousQuery = host.querySelector("input[type=search]")?.value || "";
+  let unit = Number(host.querySelector('.finder-units [aria-pressed="true"]')?.dataset.unit) || 0;
   const heading = el("h2", t("Find any lesson", "Busquen cualquier lección"));
   heading.id = "find-lesson-title";
   host.setAttribute("aria-labelledby", heading.id);
@@ -38,6 +40,7 @@ export function mountFinder(host, { units, unitNames = {}, lang, storage, onPick
   input.type = "search";
   input.id = "find-lesson-input";
   input.autocomplete = "off";
+  input.value = previousQuery;
   label.htmlFor = input.id;
   const unitRow = el("div", undefined, "finder-units");
   unitRow.setAttribute("role", "group");
@@ -81,8 +84,11 @@ export function mountFinder(host, { units, unitNames = {}, lang, storage, onPick
         button.type = "button";
         button.dataset.lesson = lesson.id;
         button.append(el("strong", lesson.id), el("span", t(lesson.title.en, lesson.title.es || lesson.title.en)));
-        const { solved, done } = lessonProgress(lesson.id, storage);
-        if (done || solved) button.append(el("em", done ? t("✓ Done", "✓ Lista") : t("Started", "Empezada")));
+        const { solved, playing, done } = lessonProgress(lesson.id, storage);
+        if (done || playing || solved) {
+          const state = done ? t("✓ Done", "✓ Lista") : playing ? t("Game started", "Juego empezado") : t("Started", "Empezada");
+          button.append(el("em", state));
+        }
         button.addEventListener("click", () => onPick(lesson));
         item.append(button);
         return item;

@@ -318,7 +318,10 @@ try {
     await links.first().waitFor();
     assert.match(await links.first().getAttribute("href"), /\/lessons\/1-[^/]+\/homework.*play=1/);
     assert.doesNotMatch(await links.nth(1).getAttribute("href"), /start=problem|play=1/);
-    assert.match(await page.locator("body").innerText(), /you don’t need to know the math/);
+    assert.match(
+      await page.locator(".tonight-caregiver").innerText(),
+      /you don’t need to know the math/i,
+    );
     assert.deepEqual(errors, []);
     await context.close();
   }

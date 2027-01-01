@@ -709,6 +709,8 @@ async function sweepDesktop(browser, lesson) {
   const cf = await page.evaluate(() => {
     const card = document.getElementById("hw_case");
     if (!card) return null;
+    const disclosure = card.closest("details");
+    if (disclosure) disclosure.open = true;
     const box = (el) => el.getBoundingClientRect();
     const left = card.querySelector(".cf-left");
     const right = card.querySelector(".cf-right");
