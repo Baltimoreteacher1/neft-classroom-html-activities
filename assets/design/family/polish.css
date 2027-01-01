@@ -3,37 +3,37 @@
 @media screen {
   html:root:root body {
     background:
-      radial-gradient(52rem 30rem at 0% 0%, light-dark(#ffe9c2, #2b2410) 0%, transparent 65%),
-      radial-gradient(48rem 32rem at 100% 12%, light-dark(#d5ecff, #10253a) 0%, transparent 65%),
-      radial-gradient(52rem 38rem at 50% 100%, light-dark(#e6defc, #1d1833) 0%, transparent 65%),
+      radial-gradient(52rem 30rem at 0% 0%, var(--fm-highlight-tint) 0%, transparent 65%),
+      radial-gradient(48rem 32rem at 100% 12%, var(--fm-info-tint) 0%, transparent 65%),
+      radial-gradient(52rem 38rem at 50% 100%, var(--fm-accent-tint) 0%, transparent 65%),
       var(--fm-surface);
     background-attachment: fixed;
   }
 
   /* One colour per stop: tab, header banner, cards and next button agree. */
   html:root:root #hw_tab_connect,
-  html:root:root #hw_panel_connect { --stop: light-dark(#1d5fae, #8cc2ff); --stop-soft: light-dark(#e3f0ff, #13293f); --stop-icon: "🔍"; }
+  html:root:root #hw_panel_connect { --stop: var(--fm-info-ink); --stop-soft: var(--fm-info-tint); --stop-icon: "🔍"; }
   html:root:root #hw_tab_explore,
-  html:root:root #hw_panel_explore { --stop: light-dark(#6b3fb5, #c5a8ff); --stop-soft: light-dark(#f0e8ff, #251c3d); --stop-icon: "🧩"; }
+  html:root:root #hw_panel_explore { --stop: var(--fm-success-ink); --stop-soft: var(--fm-success-tint); --stop-icon: "🧩"; }
   html:root:root #hw_tab_check,
-  html:root:root #hw_panel_check { --stop: light-dark(#0f6b62, #6fd8cb); --stop-soft: light-dark(#dcf4ef, #102f2c); --stop-icon: "✏️"; }
+  html:root:root #hw_panel_check { --stop: var(--fm-accent-ink); --stop-soft: var(--fm-accent-tint); --stop-icon: "✏️"; }
   html:root:root #hw_tab_improve,
-  html:root:root #hw_panel_improve { --stop: light-dark(#8a5200, #ffc66b); --stop-soft: light-dark(#fff0d1, #33270f); --stop-icon: "💡"; }
+  html:root:root #hw_panel_improve { --stop: var(--fm-highlight-ink); --stop-soft: var(--fm-highlight-tint); --stop-icon: "💡"; }
   html:root:root #hw_tab_done,
-  html:root:root #hw_panel_done { --stop: light-dark(#a8325a, #ff9fbd); --stop-soft: light-dark(#ffe5ee, #3a1a27); --stop-icon: "🎉"; }
+  html:root:root #hw_panel_done { --stop: var(--fm-error-ink); --stop-soft: var(--fm-error-tint); --stop-icon: "🎉"; }
 
   html:root:root .homework-tab-btn .tab-step { background: var(--stop-soft); color: var(--stop); border-color: var(--stop); }
   html:root:root .homework-tab-btn.is-active { color: var(--stop); border-bottom-color: var(--stop); }
-  html:root:root .homework-tab-btn.is-active .tab-step { background: var(--stop); color: light-dark(#fff, #0f1b27); }
+  html:root:root .homework-tab-btn.is-active .tab-step { background: var(--stop); color: var(--fm-raised); }
 
   html:root:root .tab-panel-inner .fp-head {
     position: relative;
     margin-block-end: 1rem;
     padding: 1.1rem 5.25rem 1.1rem 1.25rem;
-    border-radius: 1.25rem;
+    border-radius: var(--fm-radius-md);
     border-inline-start: 0.5rem solid var(--stop);
-    background: linear-gradient(120deg, var(--stop-soft), light-dark(#fff, #172636));
-    box-shadow: 0 0.5rem 1.25rem -0.75rem light-dark(rgb(23 50 77 / 0.35), rgb(0 0 0 / 0.7));
+    background: linear-gradient(120deg, var(--stop-soft), var(--fm-raised));
+    box-shadow: var(--fm-shadow-float);
   }
   html:root:root .tab-panel-inner .fp-head::after {
     content: var(--stop-icon) / "";
@@ -45,67 +45,67 @@
     inline-size: 3.25rem;
     block-size: 3.25rem;
     border-radius: 50%;
-    background: light-dark(#fff, #0f1b27);
-    font-size: 1.7rem;
-    box-shadow: 0 0 0 0.2rem var(--stop-soft);
+    background: var(--fm-raised);
+    font-size: var(--fm-fs-xl);
+    border: 0.2rem solid var(--stop-soft);
   }
   html:root:root .tab-panel-inner .fp-title { color: var(--stop); }
   html:root:root .tab-panel-inner .fp-title::after { display: none; }
   html:root:root .tab-panel-inner .fp-kicker { color: var(--stop); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
-  html:root:root .tab-panel-inner .fp-lead { margin-block-end: 0; font-size: 1.1rem; }
+  html:root:root .tab-panel-inner .fp-lead { margin-block-end: 0; }
 
   html:root:root .tab-panel-inner :is(.fp-card, .problem-section, .hw-subcard, .fm-hook) {
     border: 1px solid color-mix(in srgb, var(--stop) 22%, transparent);
     border-block-start: 0.35rem solid var(--stop);
-    border-radius: 1.25rem;
-    box-shadow: 0 0.9rem 2rem -1.4rem light-dark(rgb(23 50 77 / 0.5), rgb(0 0 0 / 0.8));
+    border-radius: var(--fm-radius-md);
+    box-shadow: var(--fm-shadow-float);
   }
   html:root:root .problem-section .problem-stem {
     padding: 0.9rem 1rem;
-    border-radius: 0.9rem;
+    border-radius: var(--fm-radius-md);
     background: var(--stop-soft);
   }
-  html:root:root .problem-section .problem-type-badge { background: var(--stop); color: light-dark(#fff, #0f1b27); }
-  html:root:root .problem-section .mc-options > :nth-child(4n + 1) { --choice: light-dark(#1d5fae, #8cc2ff); }
-  html:root:root .problem-section .mc-options > :nth-child(4n + 2) { --choice: light-dark(#6b3fb5, #c5a8ff); }
-  html:root:root .problem-section .mc-options > :nth-child(4n + 3) { --choice: light-dark(#8a5200, #ffc66b); }
-  html:root:root .problem-section .mc-options > :nth-child(4n + 4) { --choice: light-dark(#a8325a, #ff9fbd); }
-  html:root:root .problem-section .mc-options > * { border-inline-start: 0.4rem solid var(--choice) !important; border-radius: 0.9rem; }
+  html:root:root .problem-section .problem-type-badge { background: var(--stop); color: var(--fm-raised); }
+  html:root:root .problem-section .mc-options > :nth-child(4n + 1) { --choice: var(--fm-info-ink); }
+  html:root:root .problem-section .mc-options > :nth-child(4n + 2) { --choice: var(--fm-accent-ink); }
+  html:root:root .problem-section .mc-options > :nth-child(4n + 3) { --choice: var(--fm-highlight-ink); }
+  html:root:root .problem-section .mc-options > :nth-child(4n + 4) { --choice: var(--fm-error-ink); }
+  html:root:root .problem-section .mc-options > * { border-inline-start: 0.4rem solid var(--choice) !important; border-radius: var(--fm-radius-md); }
 
   /* The idea of the night reads like a sticky note. */
   html:root:root .family-plain-start {
     border: 0;
-    border-radius: 1.1rem;
-    background: light-dark(#fff3bf, #3a3114);
-    box-shadow: 0 0.6rem 1.4rem -1rem light-dark(rgb(122 84 0 / 0.6), rgb(0 0 0 / 0.8));
+    border-radius: var(--fm-radius-md);
+    background: var(--fm-highlight-tint);
+    box-shadow: var(--fm-shadow-float);
   }
 
-  html:root:root details.problem-coach-ladder > summary { border-radius: 0.9rem; background: light-dark(#fff3d6, #33270f); padding-inline: 0.75rem; }
-  html:root:root details.hw-answer-key > summary { border-radius: 0.9rem; background: light-dark(#e4f5e6, #14301c); padding-inline: 0.75rem; }
+  html:root:root details.problem-coach-ladder > summary { border-radius: var(--fm-radius-md); background: var(--fm-highlight-tint); padding-inline: 0.75rem; }
+  html:root:root details.hw-answer-key > summary { border-radius: var(--fm-radius-md); background: var(--fm-success-tint); padding-inline: 0.75rem; }
 
   html:root:root[data-hw-lab] .hw-hero .fm-hero.fm-hero {
     border: 0;
-    border-radius: 1.75rem;
-    background: linear-gradient(135deg, light-dark(#e3f0ff, #13293f), light-dark(#f3ecff, #251c3d) 55%, light-dark(#fff0d1, #33270f));
-    box-shadow: 0 1.2rem 2.5rem -1.6rem light-dark(rgb(23 50 77 / 0.55), rgb(0 0 0 / 0.8));
+    border-radius: var(--fm-radius-lg);
+    background: linear-gradient(135deg, var(--fm-info-tint), var(--fm-accent-tint) 55%, var(--fm-highlight-tint));
+    box-shadow: var(--fm-shadow-float);
   }
   html:root:root .hw-hero .hw-hero-bigidea {
     border: 0;
-    border-radius: 1.1rem;
+    border-radius: var(--fm-radius-md);
     padding: 0.9rem 1.1rem;
-    background: light-dark(#fff3bf, #3a3114);
-    box-shadow: 0 0.6rem 1.4rem -1rem light-dark(rgb(122 84 0 / 0.6), rgb(0 0 0 / 0.8));
+    background: var(--fm-highlight-tint);
+    box-shadow: var(--fm-shadow-float);
     transform: rotate(-0.4deg);
   }
   html:root:root #hw_mission_model {
     border-block-start: 0.35rem solid var(--stop);
-    border-radius: 1.25rem;
+    border-radius: var(--fm-radius-md);
     padding: 0.9rem;
   }
 
   /* Wide screens: show the same whole-scene picture phones get, not a cropped corner. */
   @media (min-width: 48rem) {
-    html:root:root[data-hw-lab] .hw-hero .fm-hero__art.fm-hero__art { position: static; width: min(100%, 44rem); height: auto; min-block-size: 0; max-block-size: none; aspect-ratio: 15 / 4; }
+    html:root:root[data-hw-lab] .hw-hero .fm-hero__art.fm-hero__art { position: static; width: min(100%, 44rem); height: auto; min-block-size: 0; max-block-size: none !important; aspect-ratio: 15 / 4; }
     html:root:root[data-hw-lab] .hw-hero .fm-hero__art.fm-hero__art > svg:first-of-type { display: block; position: static; width: 100%; height: 100%; }
     html:root:root[data-hw-lab] .hw-hero .fm-hero__art.fm-hero__art > svg:first-of-type ~ svg { display: none; }
   }
@@ -119,7 +119,7 @@
     margin-block-start: 0.25rem;
     padding: 0.35rem 1rem;
     border: 2px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--fm-radius-pill);
     background: transparent;
     color: inherit;
     font: inherit;
