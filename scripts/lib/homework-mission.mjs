@@ -213,7 +213,7 @@ export function renderMissionModelHost(config) {
       </div>
       <p class="hw-mm-lead">${bi(spec.leadEn, spec.leadEs)}</p>
       <p class="hw-mm-howto">
-        ${bi("Change a number. What changes?", "Cambia un número. ¿Qué cambia?")}
+        ${bi("Change one value. Watch what changes in the picture and answer.", "Cambia un valor. Mira qué cambia en el dibujo y la respuesta.")}
         <span class="hw-mm-frame">${bi("Say: “When ___ changes, ___ changes.”", "Di: “Cuando ___ cambia, ___ cambia.”")}</span>
       </p>
       <div class="hw-mm-stage" data-mission-stage></div>

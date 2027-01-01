@@ -3411,7 +3411,7 @@ export function renderCelebration(config = null, lessonId = "") {
       ${renderFamilyNights(lessonId)}
       <div class="done-summary" id="hw_done_summary" role="status" aria-live="polite"></div>
       <ol class="done-problem-list" id="hw_done_problems" aria-label="Problems / Problemas"></ol>
-      <p class="celebrate-text lang-en">What helped you? What will you ask next time? You can stop here. No signature needed.</p>
+      <p class="celebrate-text lang-en">What helped you? What will you ask next time? You can stop here; no adult signature is needed.</p>
       <p class="celebrate-text lang-es" lang="es">¿Qué te ayudó? ¿Qué preguntarás la próxima vez? Puedes parar aquí. No se necesita firma.</p>
       <p class="celebrate-sub bilingual-block">
         <span class="lang-en">Answers save on this device. Tap <strong>Check This Problem</strong> anytime.</span>

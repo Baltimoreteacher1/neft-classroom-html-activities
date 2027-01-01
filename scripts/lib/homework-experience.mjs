@@ -181,7 +181,7 @@ export function renderShareWin() {
           🎉 ${bi("Share our win", "Compartir nuestro logro")}
         </button>
         <p class="hw-share-note">${bi(
-          "Shares only the lesson and link. No answers or names.",
+          "Shares only the lesson name and a link. No answers, no names.",
           "Comparte solo la lección y un enlace. Sin respuestas ni nombres.",
         )}</p>
       </div>`;
