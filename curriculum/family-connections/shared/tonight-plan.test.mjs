@@ -4,6 +4,7 @@ import test from "node:test";
 import { UNIT_NAMES } from "./lesson-finder.js";
 import { refresherCards } from "./refresher.js";
 import {
+  familyLessonLink,
   hasSessionTwo,
   LAST_LESSON_KEY,
   lessonCatalog,
@@ -11,6 +12,7 @@ import {
   planTonight,
   rememberLesson,
   searchLessons,
+  sharedLesson,
   unfinishedLesson,
 } from "./tonight-plan.js";
 
@@ -106,4 +108,16 @@ test("every lesson's notes make a complete refresher in English and Spanish", ()
     for (const line of cards.flatMap((card) => card.lines)) assert.ok(line.en.trim() && line.es.trim() && !/[<>]\w|\$\$|\*\*/.test(line.en + line.es), file);
   }
   assert.deepEqual(refresherCards({ learningTonight: { en: "x" } }), [], "English-only notes are not shown half translated");
+});
+
+test("a shared lesson link carries the public session and language only", () => {
+  const href = familyLessonLink("4-3", { session: 2, lang: "es" });
+  const params = new URL(href, "https://eduwonderlab.com").searchParams;
+  assert.deepEqual(Object.fromEntries(params), { lesson: "4-3", lang: "es", session: "2" });
+  const choice = sharedLesson(units, params);
+  assert.deepEqual([choice.lessonId, choice.session], ["4-3", 2]);
+  assert.equal(lessonPage(choice.lessonId, { session: choice.session, lang: params.get("lang") }), "/lessons/4-3-part2/homework.html?lang=es");
+  assert.equal(sharedLesson(units, new URLSearchParams("lesson=10-2&session=2")).session, 1);
+  assert.equal(sharedLesson(units, new URLSearchParams("lesson=99-99")), null);
+  assert.equal(sharedLesson(units, new URLSearchParams("lesson=4-3-part2")), null);
 });

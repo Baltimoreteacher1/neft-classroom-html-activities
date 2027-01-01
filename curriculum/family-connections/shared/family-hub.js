@@ -5,11 +5,13 @@ import { mountRecipeLab } from "./recipe-lab.js";
 import { fetchNotes, mountRefresher } from "./refresher.js";
 import {
   baseLesson,
+  familyLessonLink,
   hasSessionTwo,
   lessonCatalog,
   lessonPage,
   lessonProgress,
   planTonight,
+  sharedLesson,
   unfinishedLesson,
 } from "./tonight-plan.js";
 import { opensOnProblem, playsGame, withGameStart, withProblemStart } from "./try-first.js";
@@ -254,6 +256,58 @@ function buildSparkCard(lessonId) {
   return wrap;
 }
 
+function lessonShare(id, session, lang) {
+  const link = new URL(familyLessonLink(id, { session, lang }), location.origin).href;
+  const box = document.createElement("details");
+  box.className = "tonight-more tonight-share";
+  box.append(safeText("summary", t("Share this lesson", "Compartir esta lección")));
+
+  const label = safeText("label", t("Lesson link", "Enlace de la lección"));
+  const input = document.createElement("input");
+  input.type = "url";
+  input.readOnly = true;
+  input.value = link;
+  label.append(input);
+  input.addEventListener("focus", () => input.select());
+
+  const copy = safeText("button", t("Copy link", "Copiar enlace"), "tonight-share__copy");
+  copy.type = "button";
+  const status = safeText("p", "", "tonight-share__status");
+  status.setAttribute("role", "status");
+  const copied = t("Link copied.", "Enlace copiado.");
+  const manual = t("Link selected. Use your device’s Copy command.", "Enlace seleccionado. Usa la opción Copiar de tu dispositivo.");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      status.textContent = copied;
+    } catch {
+      input.focus();
+      input.select();
+      status.textContent = manual;
+    }
+  });
+  const body = document.createElement("div");
+  body.className = "tonight-share__body";
+  body.append(label, copy, status);
+  box.append(body);
+  return box;
+}
+
+/** Use the authored activity for this session, if it has one in both languages. */
+function addHandsOn(parent, page) {
+  fetchNotes(page).then((notes) => {
+    const activity = notes?.v3?.kitchenTable;
+    if (!parent.isConnected || !activity?.en?.trim() || !activity?.es?.trim()) return;
+    const box = document.createElement("details");
+    box.className = "tonight-more tonight-hands-on";
+    box.append(
+      safeText("summary", t("Try it away from the screen", "Pruébenlo sin pantalla")),
+      safeText("p", t(activity.en, activity.es)),
+    );
+    parent.before(box);
+  }, () => {});
+}
+
 let weeks = [];
 try {
   const response = await fetch("./weekly-sheet/weeks.json");
@@ -328,7 +382,7 @@ if (!week) {
   const plan = planTonight(weeks, today);
   const catalog = lessonCatalog(weeks);
   const finder = document.getElementById("find-lesson");
-  let picked = null;
+  let picked = sharedLesson(catalog, new URLSearchParams(location.search));
 
   const WHY = {
     weekend: ["It is the weekend. If you have a few minutes, look back at a recent lesson.", "Es fin de semana. Si tienen unos minutos, repasen una lección reciente."],
@@ -356,13 +410,13 @@ if (!week) {
       card.append(safeText("h2", t("Family Math Practice", "Práctica familiar de matemáticas")), safeText("p", t("Find any lesson below.", "Busquen cualquier lección abajo."), "tonight-sub"));
     } else {
       const lang = es ? "es" : "en";
-      const number = `${t("Lesson", "Lección")} ${choice.lessonId}`;
+      const session = choice.session || 1;
+      const number = `${t("Lesson", "Lección")} ${choice.lessonId}${hasSessionTwo(choice.lessonId) ? ` · ${t("Session", "Sesión")} ${session}` : ""}`;
       const kicker = picked
-        ? t(`You picked · ${number}`, `Ustedes eligieron · ${number}`)
+        ? number
         : `${choice.kind === "lesson" ? t("Tonight’s Practice", "Práctica de hoy") : choice.kind === "ahead" ? t("Coming up", "Próximamente") : t("Look back", "Para repasar")} · ${displayDay(choice.date)}`;
       const heading = safeText("h2", titleOf(choice));
       heading.tabIndex = -1;
-      const session = choice.session || 1;
       const page = session === 2 ? `${baseLesson(choice.lessonId)}-part2` : choice.lessonId;
       const { solved, playing, done } = lessonProgress(page, storage);
       // Most lesson pages can open straight on the first unsolved problem (try-first.js).
@@ -446,7 +500,9 @@ if (!week) {
         startHref: practiceHref,
         startLabel: practiceLabel,
       });
-      card.append(help);
+      const share = lessonShare(choice.lessonId, session, lang);
+      card.append(help, share);
+      addHandsOn(share, page);
 
       // Secondary resources stay together below the practice choices.
       const more = document.createElement("details");
@@ -456,7 +512,7 @@ if (!week) {
       if (hasSessionTwo(choice.lessonId))
         links.append(
           textLink(
-            lessonPage(choice.lessonId, { session: session === 2 ? 1 : 2, lang }),
+            familyLessonLink(choice.lessonId, { session: session === 2 ? 1 : 2, lang }),
             session === 2 ? t("Session 1 of this lesson", "Sesión 1 de esta lección") : t("Session 2 of this lesson", "Sesión 2 de esta lección"),
           ),
         );

@@ -35,6 +35,25 @@ export function lessonPage(id, { session = 1, lang = "en" } = {}) {
   return `/lessons/${encodeURIComponent(page)}/homework.html${lang === "es" ? "?lang=es" : ""}`;
 }
 
+/** A family link contains only the public lesson, session and display language. */
+export function familyLessonLink(id, { session = 1, lang = "en" } = {}) {
+  const params = new URLSearchParams({ lesson: baseLesson(id), lang: lang === "es" ? "es" : "en" });
+  if (session === 2 && hasSessionTwo(id)) params.set("session", "2");
+  return `/curriculum/family-connections/?${params}`;
+}
+
+export function sharedLesson(units, params) {
+  const id = params.get("lesson");
+  if (!id || !/^\d{1,2}-\d{1,2}$/.test(id)) return null;
+  const lesson = units.get(Number(id.split("-")[0]))?.find((entry) => entry.id === id);
+  if (!lesson) return null;
+  return {
+    lessonId: id,
+    title: lesson.title,
+    session: params.get("session") === "2" && hasSessionTwo(id) ? 2 : 1,
+  };
+}
+
 const allDays = (weeks) =>
   (weeks || [])
     .flatMap((week) => week.days || [])

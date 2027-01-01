@@ -885,3 +885,57 @@ ul.refresher-lines {
 .recipe-lab :focus-visible { outline: 3px solid var(--fm-accent-ink); outline-offset: 3px; }
 .recipe-lab__feedback:empty { display: none; }
 .recipe-lab__feedback { font-weight: 750; }
+
+.tonight-hands-on > p,
+.tonight-share__body {
+  margin: 0 0 0.5rem 1.25rem;
+  padding: 0.875rem;
+  border: 1px solid var(--fp-rule);
+  border-radius: var(--fm-radius-md);
+  background: var(--fm-accent-tint);
+  color: var(--fm-text);
+}
+.tonight-hands-on > p {
+  max-inline-size: 65ch;
+  line-height: 1.5;
+}
+.tonight-share__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.5rem;
+  max-inline-size: 42rem;
+}
+.tonight-share__body label {
+  display: grid;
+  gap: 0.375rem;
+  font-weight: 700;
+}
+.tonight-share__body input,
+.tonight-share__copy {
+  min-block-size: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--fm-accent-ink);
+  border-radius: var(--fm-radius-sm);
+  font: inherit;
+}
+.tonight-share__body input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  background: var(--fp-sheet);
+  color: var(--fm-text);
+}
+.tonight-share__copy {
+  background: var(--fm-accent-ink);
+  color: var(--fm-on-primary);
+  cursor: pointer;
+}
+.tonight-share__status { grid-column: 1 / -1; margin: 0; }
+.tonight-share__status:empty { display: none; }
+@media (max-width: 30rem) {
+  .tonight-share__body { grid-template-columns: minmax(0, 1fr); }
+  .tonight-share__copy { justify-self: start; }
+}
+@media print {
+  .tonight-share { display: none !important; }
+}
