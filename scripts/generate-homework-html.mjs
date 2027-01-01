@@ -800,6 +800,16 @@ function renderAnswerSheet(items, title) {
 </section>`;
 }
 
+// One sentence per line, for easier reading. "A." choice letters and titles do not end a sentence.
+const SENTENCE_BREAK =
+  /(?<!\b(?:[A-Z]|Mr|Mrs|Dr|Sr|Sra|vs)\.)(?<=[.?!]["”»]?)\s+(?=["“«¿¡]?[A-ZÁÉÍÓÚÑ])/;
+
+function sentenceLines(html) {
+  const parts = html.split(SENTENCE_BREAK);
+  if (parts.length < 2) return html;
+  return parts.map((part) => `<span class="hw-line">${part} </span>`).join("");
+}
+
 function renderAnswerKey(it, pIdx, solvedVisualSvg = "") {
   const { lines, note } = answerKeyLines(it, { translate: tableEs });
   if (!lines.length && !note) return "";
@@ -809,8 +819,12 @@ function renderAnswerKey(it, pIdx, solvedVisualSvg = "") {
   const noteLabel = lines.length
     ? bi("Why:", "Por qué:")
     : bi("Sample answer:", "Respuesta de ejemplo:");
+  const noteBody = note ? bi(note.en, note.es) : "";
+  const noteLines = noteBody.includes("<span")
+    ? noteBody.replace(/>([^<>]+)<\/span>/g, (_, text) => `>${sentenceLines(text)}</span>`)
+    : sentenceLines(noteBody);
   const noteHtml = note
-    ? `<p class="hw-answer-key-note"><strong>${noteLabel}</strong> ${bi(note.en, note.es)}</p>`
+    ? `<p class="hw-answer-key-note"><strong>${noteLabel}</strong> ${noteLines}</p>`
     : "";
   const visualHtml = solvedVisualSvg
     ? `<div class="hw-answer-key-visual" style="margin:12px 0; text-align:center;">${solvedVisualSvg}</div>`

@@ -110,22 +110,11 @@
     html:root:root[data-hw-lab] .hw-hero .fm-hero__art.fm-hero__art > svg:first-of-type ~ svg { display: none; }
   }
 
-  /* Long explanations: one sentence per line (polish.mjs adds the lines). */
+  /* The small facts line sits on a solid card, so the page tint never lowers its contrast. */
+  html:root:root .hw-hero .hw-tonight { background: var(--fm-raised); border-radius: var(--fm-radius-md); padding-inline: 0.75rem; }
+
+  /* Long explanations: one sentence per line. */
   html:root:root .hw-line { display: block; margin-block-end: 0.35rem; }
-  html:root:root .hw-line[hidden] { display: none; }
-  html:root:root .hw-more-btn::after { content: attr(data-label); }
-  html:root:root .hw-more-btn {
-    min-block-size: 2.75rem;
-    margin-block-start: 0.25rem;
-    padding: 0.35rem 1rem;
-    border: 2px solid currentColor;
-    border-radius: var(--fm-radius-pill);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-  }
 }
 /* Small, playful motion. Off for anyone who asks for reduced motion. */
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -138,4 +127,3 @@
 @keyframes fp-pop { 40% { scale: 1.05; } 70% { scale: 0.99; } }
 @keyframes fp-bounce-in { from { scale: 0.4; opacity: 0; } 60% { scale: 1.15; opacity: 1; } }
 
-@media print { .hw-line[hidden] { display: inline !important; } .hw-more-btn { display: none; } }
