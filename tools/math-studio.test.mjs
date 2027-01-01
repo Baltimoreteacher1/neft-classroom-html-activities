@@ -35,7 +35,11 @@ import { mean, missingFor } from "../assets/math-studio/fair-share.mjs";
 import { journeyValues } from "../assets/math-studio/journey.mjs";
 import { evalTerms, exprText, simplify } from "../assets/math-studio/like-terms.mjs";
 import { describe, partsQuestions, partsTransfer } from "../assets/math-studio/parts.mjs";
-import { buildWhatIf } from "../assets/math-studio/prediction-lab.mjs";
+import {
+  buildWhatIf,
+  changeSentence,
+  predictedSentence,
+} from "../assets/math-studio/prediction-lab.mjs";
 import { expForm, factorize } from "../assets/math-studio/prime-tree.mjs";
 import { MOVES, text as propText, value as propValue } from "../assets/math-studio/properties.mjs";
 import { controls, evaluate } from "../curriculum/learning-labs/shared/math.mjs";
@@ -752,6 +756,27 @@ t("prediction experiments change one control and verify the real model output", 
   assert.equal(inequality.type, "inequality");
   assert.equal(typeof inequality.effect, "boolean");
   assert.equal(buildWhatIf(parallelogram, [5], 0), null);
+});
+
+t("prediction feedback reads as a sentence for yes/no and unchanged results", () => {
+  assert.equal(
+    predictedSentence("inequality", "yes", false),
+    "You predicted it would satisfy the inequality.",
+  );
+  assert.equal(
+    predictedSentence("inequality", "no", false),
+    "You predicted it would not satisfy the inequality.",
+  );
+  assert.equal(
+    predictedSentence("numeric", "same", false),
+    "You predicted it would stay the same.",
+  );
+  assert.equal(changeSentence("20", "20", "same", false), "The model's result stayed at 20.");
+  assert.equal(changeSentence("20", "20", "same", true), "El resultado se mantuvo en 20.");
+  assert.equal(
+    changeSentence("20", "24", "increase", false),
+    "The model's result changed from 20 to 24.",
+  );
 });
 
 t("every model-backed lesson question can launch its own prediction experiment", () => {

@@ -65,6 +65,22 @@ export function buildWhatIf(model, values, round = 0) {
   return null;
 }
 
+/** What the student predicted, as a whole sentence: inequality answers are yes/no, not a verb. */
+export function predictedSentence(type, selected, isEs) {
+  if (type === 'inequality') {
+    if (selected === 'yes') return isEs ? 'Predijiste que sí satisface la desigualdad.' : 'You predicted it would satisfy the inequality.';
+    return isEs ? 'Predijiste que no satisface la desigualdad.' : 'You predicted it would not satisfy the inequality.';
+  }
+  const verb = ({ increase: ['aumentaría', 'increase'], decrease: ['disminuiría', 'decrease'], same: ['se mantendría igual', 'stay the same'] })[selected];
+  if (!verb) return '';
+  return isEs ? `Predijiste que ${verb[0]}.` : `You predicted it would ${verb[1]}.`;
+}
+
+export function changeSentence(before, after, effect, isEs) {
+  if (effect === 'same') return isEs ? `El resultado se mantuvo en ${after}.` : `The model's result stayed at ${after}.`;
+  return isEs ? `El resultado pasó de ${before} a ${after}.` : `The model's result changed from ${before} to ${after}.`;
+}
+
 const format = (n, lang) => new Intl.NumberFormat(lang === 'es' ? 'es-US' : 'en-US', { maximumFractionDigits: 4 }).format(n);
 
 function copy(task, lang) {
@@ -137,16 +153,13 @@ export function mountPredictionLab(root, { model, values, setValues, lang, saved
     const correct = task.type === 'inequality' ? progress.selected === (task.effect ? 'yes' : 'no') : progress.selected === task.effect;
     const before = task.type === 'inequality' ? (task.before.pass ? (isEs ? 'sí satisface' : 'satisfied') : (isEs ? 'no satisface' : 'did not satisfy')) : format(task.before.value, language());
     const after = task.type === 'inequality' ? (task.after.pass ? (isEs ? 'sí satisface' : 'satisfied') : (isEs ? 'no satisface' : 'did not satisfy')) : format(task.after.value, language());
-    const predicted = task.type === 'inequality'
-      ? progress.selected === 'yes' ? (isEs ? 'sí' : 'yes') : (isEs ? 'no' : 'no')
-      : ({ increase: isEs ? 'aumentaría' : 'increase', decrease: isEs ? 'disminuiría' : 'decrease', same: isEs ? 'se mantendría igual' : 'stay the same' })[progress.selected];
     const result = correct
       ? (isEs ? '¡Tu predicción fue correcta!' : 'Your prediction was right!')
       : (isEs ? 'Buen experimento. La predicción no coincidió esta vez; usa el modelo para revisar tu idea.' : 'Good experiment. The prediction did not match this time; use the model to revise your idea.');
     const change = task.type === 'inequality'
       ? (isEs ? `El valor de prueba ${before} antes y ${after} después.` : `The test value ${before} before and ${after} after the change.`)
-      : (isEs ? `El resultado pasó de ${before} a ${after}.` : `The model's result changed from ${before} to ${after}.`);
-    return `<div class="ms-predict__feedback ${correct ? 'is-correct' : 'is-rethink'}" data-predict-feedback><strong>${esc(result)}</strong><span>${esc(change)}</span><span>${isEs ? `Predijiste que ${predicted}.` : `You predicted it would ${predicted}.`}</span>${task.type === 'numeric' ? `<code>${esc(task.after.equation)}</code>` : ''}</div>`;
+      : changeSentence(before, after, task.effect, isEs);
+    return `<div class="ms-predict__feedback ${correct ? 'is-correct' : 'is-rethink'}" data-predict-feedback><strong>${esc(result)}</strong><span>${esc(change)}</span><span>${esc(predictedSentence(task.type, progress.selected, isEs))}</span>${task.type === 'numeric' ? `<code>${esc(task.after.equation)}</code>` : ''}</div>`;
   };
   function render() {
     if (!task) { root.innerHTML = `<p class="ms-muted">${bi('This model needs one more setup before it can make a new experiment.', 'Este modelo necesita otro ajuste antes de crear un experimento.')}</p>`; return; }
