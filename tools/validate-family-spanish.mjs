@@ -142,6 +142,11 @@ function selfTests() {
     <script>var t = "no es";</script><span class="vocab-es">Razón</span><span class="chip">English</span>`;
   const got = pageSpanish(page).map((n) => n.text);
   assert.deepEqual(got, ["Suma las partes", "Hola", "mundo", "Razón"]);
+  const lined = `<span lang="es"><span class="hw-line">Suma las partes. </span><span class="hw-line">Luego revisa. </span></span>`;
+  assert.deepEqual(
+    pageSpanish(lined).map((n) => n.text),
+    ["Suma las partes. Luego revisa."],
+  );
 }
 
 /* ------------------------------------------------------------------- sweeps */

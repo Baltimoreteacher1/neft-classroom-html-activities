@@ -362,6 +362,8 @@ const attrOf = (attrs, name) =>
  * Returns [{ text, tag }] with the enclosing tag, to name a card.
  */
 export function pageSpanish(html) {
+  // Answer notes are laid out one sentence per <span class="hw-line">; judge each note as one text.
+  html = html.replace(/<span class="hw-line">([^<]*)<\/span>/g, "$1");
   const out = [];
   const stack = [];
   let es = false;
