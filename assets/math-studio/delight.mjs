@@ -2,7 +2,7 @@
 // picture that takes its colour as the student works. None of it grades, times or scores anything.
 import { bi } from './items.mjs';
 
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.comfortCalm === 'on';
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.comfortCalm === 'on';
 
 /** How far through the lesson the student's own work is, 0 to 1. Opening a stage counts for nothing; work does. */
 export function lessonProgress(state, { steps, tasks, checks }) {

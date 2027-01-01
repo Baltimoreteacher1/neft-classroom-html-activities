@@ -1,0 +1,33 @@
+{
+  "lesson": "8-1",
+  "scene": "balance",
+  "question": ["How many stones are hiding in the bag?", "¿Cuántas piedras se esconden en la bolsa?"],
+  "play": {
+    "task": { "bags": 1, "plus": 4, "right": 11 },
+    "ask": ["Owl wrote x + 4 = 11. Pick a number for x, then unlock the scale to test it.", "Búho escribió x + 4 = 11. Elige un número para x y quita el seguro para probarlo."],
+    "hint": ["Swap your number in for x. Does the left side add up to 11?", "Pon tu número en lugar de x. ¿El lado izquierdo suma 11?"]
+  },
+  "predict": {
+    "task": { "bags": 3, "plus": 0, "right": 12 },
+    "ask": ["Now there are 3 equal bags: 3x = 12. Which number will balance the scale?", "Ahora hay 3 bolsas iguales: 3x = 12. ¿Qué número equilibra la balanza?"],
+    "choices": [
+      { "v": 9, "label": ["x = 9", "x = 9"], "why": ["3x means 3 times x. With 9 stones in each of the 3 bags, you’d have 27 stones, way more than 12!", "3x significa 3 por x. Con 9 piedras en cada una de las 3 bolsas tendrías 27 piedras, ¡muchas más que 12!"] },
+      { "v": 4, "label": ["x = 4", "x = 4"], "why": ["Yes! 3 × 4 = 12, so both sides match. That makes 4 a solution.", "¡Sí! 3 × 4 = 12, así que los dos lados quedan iguales. Por eso 4 es una solución."] },
+      { "v": 12, "label": ["x = 12", "x = 12"], "why": ["12 is what all 3 bags make together, not what’s in one bag. 3 × 12 would be 36!", "12 es lo que juntan las 3 bolsas, no lo que hay en una sola. ¡3 × 12 serían 36!"] }
+    ]
+  },
+  "transfer": {
+    "rule": "solution",
+    "numbers": [6],
+    "ask": ["Which equation has 6 as a solution? Put 6 in place of n to check.", "¿Cuál ecuación tiene 6 como solución? Pon 6 en lugar de n para comprobar."],
+    "choices": [
+      { "a": 2, "b": 0, "right": 8, "label": "2n = 8" },
+      { "a": 1, "b": -6, "right": 6, "label": "n − 6 = 6" },
+      { "a": 1, "b": 9, "right": 15, "label": "n + 9 = 15" },
+      { "a": 1, "b": 6, "right": 6, "label": "n + 6 = 6" }
+    ],
+    "explain": ["6 + 9 = 15 is true. In the others, 2 × 6 = 12, 6 − 6 = 0, and 6 + 6 = 12, so they do not work.", "6 + 9 = 15 es verdadero. En las otras, 2 × 6 = 12, 6 − 6 = 0 y 6 + 6 = 12, así que no funcionan."]
+  },
+  "found": ["A solution is a number that makes both sides match. To test one, swap it in for the variable.", "Una solución es un número que hace que los dos lados sean iguales. Para probar uno, ponlo en lugar de la variable."],
+  "tonight": ["I am thinking of a number. When I add 8, I get 15. What is my number, and how can you check?", "Estoy pensando en un número. Si le sumo 8, obtengo 15. ¿Cuál es mi número y cómo lo compruebas?"]
+}

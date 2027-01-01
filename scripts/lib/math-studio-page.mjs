@@ -5,6 +5,7 @@ import { withCurriculumShell } from "../../tools/lib/curriculum-shell.mjs";
 import { backgroundData } from "./homework-background.mjs";
 import { mathStudioLabCard } from "./learning-lab-card.mjs";
 import { unitArt } from "./math-studio-art.mjs";
+import { discoverCallback, discoverPanel, loadDiscover } from "./math-studio-discover.mjs";
 import { renderDiagram } from "./math-studio-figures.mjs";
 import { kcfFigure } from "./math-studio-kcf.mjs";
 import { numberedParts } from "./math-studio-key-idea.mjs";
@@ -550,6 +551,7 @@ export function lessonPage(lesson, stamp) {
   const vis = loadVisuals(lesson.id);
   const L = withItemFigures(lesson, vis);
   const plus = loadPlus(lesson.id);
+  const discover = loadDiscover(lesson.id);
   const css = `/assets/math-studio/studio.css?v=${stamp}`;
   const list = stagesFor(L.id);
   const firstStage = list[0][0];
@@ -621,7 +623,7 @@ export function lessonPage(lesson, stamp) {
 <link rel="stylesheet" href="/math/studio/figures.css?v=${stamp}">
 <link rel="stylesheet" href="/assets/math-studio/vis.css?v=${stamp}">
 <link rel="stylesheet" href="/assets/math-studio/levels.css?v=${stamp}">
-<link rel="stylesheet" href="/assets/math-studio/skill-game/skill-game.css?v=${stamp}">${hasKitchenArcade ? `\n<link rel="stylesheet" href="/assets/studio/kitchen-arcade.css?v=${stamp}">` : ""}
+<link rel="stylesheet" href="/assets/math-studio/skill-game/skill-game.css?v=${stamp}">${discover ? `\n<link rel="stylesheet" href="/assets/math-studio/discover.css?v=${stamp}">` : ""}${hasKitchenArcade ? `\n<link rel="stylesheet" href="/assets/studio/kitchen-arcade.css?v=${stamp}">` : ""}
 </head>
 <body class="ms" data-lesson="${esc(L.id)}" data-level="regular">
 <header class="ms-hero ms-hero--u${esc(L.unit)}">
@@ -652,7 +654,7 @@ ${helpPanel(plus, heroWords(L))}
   <div class="ms-resume" id="ms-resume" hidden></div>
   ${L.id === "6-6" ? propertiesStage(total) : ""}
   <section class="ms-stage" id="understand" data-stage="understand" aria-labelledby="h-understand">
-    ${stageHead(stageNum("understand"), total, "understand", "Understand", "Comprende", "Learn it one card at a time. Use the pictures to help you.", "Aprende una tarjeta a la vez. Usa los dibujos como ayuda.")}
+    ${stageHead(stageNum("understand"), total, "understand", "Understand", "Comprende", "Learn it one card at a time. Use the pictures to help you.", "Aprende una tarjeta a la vez. Usa los dibujos como ayuda.")}${discover ? `\n    ${discoverPanel(discover)}` : ""}
     ${backgroundCard(L)}
     ${understand(L, vis, plus)}
   </section>
@@ -669,7 +671,7 @@ ${helpPanel(plus, heroWords(L))}
   </section>
   <section class="ms-stage" id="reflect" data-stage="reflect" aria-labelledby="h-reflect">
     ${stageHead(stageNum("reflect"), total, "reflect", "Reflect", "Reflexiona", "Answer on your own first. You can change your answer after.", "Primero responde por tu cuenta. Después puedes cambiar tu respuesta.")}
-    <div id="ms-reflect"><p class="ms-muted">Loading…</p></div>
+    ${discover ? `${discoverCallback(discover)}\n    ` : ""}<div id="ms-reflect"><p class="ms-muted">Loading…</p></div>
     <p class="ms-row ms-onward"><button type="button" class="ms-btn" data-goto="mstar">${bi("Go to MSTAR Practice", "Ir a Práctica MSTAR")}</button></p>
     <details class="ms-more ms-more--progress"><summary><strong>${bi("My progress", "Mi progreso")}</strong></summary>
     <section class="ms-trail" id="ms-trail" aria-labelledby="h-trail"><h3 id="h-trail">${bi("Your lesson trail", "Tu camino en la lección")}</h3><p>${bi("A stop lights up when you visit that stage.", "Cada parada se enciende cuando visitas esa etapa.")}</p><div class="ms-jr" data-journey></div></section>

@@ -1,0 +1,31 @@
+{
+  "lesson": "2-8",
+  "scene": "level",
+  "question": ["How tall is each tower if we share the crates fairly?", "¿Qué altura tiene cada torre si repartimos las cajas por igual?"],
+  "play": {
+    "task": { "towers": [2, 5, 9, 4] },
+    "ask": ["Cat needs a flat road. Move crates until the towers are level, then test it.", "Gato necesita un camino plano. Mueve cajas hasta nivelar las torres y pruébalo."],
+    "hint": ["There are 20 crates and 4 towers. How many crates can each tower get?", "Hay 20 cajas y 4 torres. ¿Cuántas cajas puede tener cada torre?"]
+  },
+  "predict": {
+    "task": { "towers": [3, 7, 8, 2, 5] },
+    "ask": ["These 5 towers are 3, 7, 8, 2, and 5 crates high. How high will each one be when they are level?", "Estas 5 torres tienen 3, 7, 8, 2 y 5 cajas. ¿Qué altura tendrá cada una cuando estén niveladas?"],
+    "choices": [
+      { "v": 8, "label": ["8 crates", "8 cajas"], "why": ["Uh oh, you ran out! Making every tower as tall as the tallest one takes more crates than you have.", "¡Uy, se acabaron! Para que todas las torres sean tan altas como la más alta, necesitas más cajas de las que tienes."] },
+      { "v": 25, "label": ["25 crates", "25 cajas"], "why": ["That stacks all 25 crates in one tower! Adding is a great first step. Next, split the total among the towers.", "¡Así las 25 cajas quedan en una sola torre! Sumar es un buen primer paso. Ahora reparte el total entre las torres."], "tag": "stat-summed-instead-of-averaged" },
+      { "v": 5, "label": ["5 crates", "5 cajas"], "why": ["Yes! You have 25 crates and 5 towers, so every tower gets 5.", "¡Sí! Tienes 25 cajas y 5 torres, así que a cada torre le tocan 5."] }
+    ]
+  },
+  "transfer": {
+    "rule": "mean",
+    "numbers": [8, 0, 9, 7],
+    "ask": ["Maya scored 8, 0, 9, and 7 points in four games. What is the mean number of points?", "Maya anotó 8, 0, 9 y 7 puntos en cuatro juegos. ¿Cuál es la media de puntos?"],
+    "mistakes": [
+      { "answer": 24, "text": ["24 is all the points put together. Now split them evenly among the 4 games.", "24 son todos los puntos juntos. Ahora repártelos por igual entre los 4 juegos."] },
+      { "answer": 8, "text": ["Looks like you split by 3 games. The 0-point game still counts. Maya played it!", "Parece que repartiste entre 3 juegos. El juego de 0 puntos también cuenta. ¡Maya lo jugó!"] }
+    ],
+    "explain": ["8 + 0 + 9 + 7 = 24, and 24 ÷ 4 = 6. The game with 0 points counts as a game.", "8 + 0 + 9 + 7 = 24, y 24 ÷ 4 = 6. El juego con 0 puntos cuenta como un juego."]
+  },
+  "found": ["The mean is everyone’s fair share. Add it all up, then split it evenly.", "La media es la parte justa de cada uno. Suma todo y después repártelo por igual."],
+  "tonight": ["If we split all the snacks at home evenly, how many would each person get?", "Si repartimos por igual todos los bocadillos de la casa, ¿cuántos le tocan a cada persona?"]
+}

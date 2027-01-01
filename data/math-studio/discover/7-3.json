@@ -1,0 +1,28 @@
+{
+  "lesson": "7-3",
+  "scene": "depth",
+  "question": ["Can a negative number be farther from zero than a positive one?", "¿Puede un número negativo estar más lejos de cero que uno positivo?"],
+  "play": {
+    "task": { "diver": -7, "bird": 4 },
+    "ask": ["Each rope starts at sea level, 0. Set the two lengths so the ropes just reach.", "Cada cuerda empieza en el nivel del mar, 0. Elige los dos largos para que lleguen justo."],
+    "hint": ["Start at 0 and count the steps down to the diver. Then start at 0 again and count up to the bird.", "Empieza en 0 y cuenta los pasos hacia abajo hasta el buzo. Vuelve al 0 y cuenta hacia arriba hasta el pájaro."]
+  },
+  "predict": {
+    "task": { "spots": [{ "art": "bird", "name": ["Bird", "Pájaro"], "at": 6 }, { "art": "fish", "name": ["Fish", "Pez"], "at": -2 }, { "art": "crab", "name": ["Crab", "Cangrejo"], "at": -8.5 }] },
+    "ask": ["Which animal needs the longest rope from 0?", "¿Qué animal necesita la cuerda más larga desde 0?"],
+    "choices": [
+      { "v": 6, "label": ["The bird, at 6", "El pájaro, en 6"], "why": ["6 is the biggest number, but that doesn’t make it the farthest from 0. Compare all the ropes!", "6 es el número más grande, pero eso no lo hace el más lejano de 0. ¡Compara todas las cuerdas!"] },
+      { "v": -8.5, "label": ["The crab, at −8.5", "El cangrejo, en −8.5"], "why": ["Yes! The crab is 8.5 meters from 0, farther than anyone else. So −8.5 has the greatest absolute value.", "¡Sí! El cangrejo está a 8.5 metros de 0, más lejos que todos. Así que −8.5 tiene el mayor valor absoluto."] },
+      { "v": -2, "label": ["The fish, at −2", "El pez, en −2"], "why": ["The fish is just 2 meters from 0, so it gets the shortest rope.", "El pez está a apenas 2 metros de 0, así que le toca la cuerda más corta."] }
+    ]
+  },
+  "transfer": {
+    "rule": "absolute",
+    "numbers": [-4.5],
+    "ask": ["What is |−4.5|, the absolute value of −4.5?", "¿Cuánto es |−4.5|, el valor absoluto de −4.5?"],
+    "mistakes": [{ "answer": -4.5, "text": ["−4.5 tells you where the number is. Absolute value asks how far it is from 0, and you can’t walk a negative distance.", "−4.5 te dice dónde está el número. El valor absoluto pregunta qué tan lejos está de 0, y no se puede caminar una distancia negativa."] }],
+    "explain": ["−4.5 is 4.5 units from 0, so |−4.5| = 4.5.", "−4.5 está a 4.5 unidades de 0, así que |−4.5| = 4.5."]
+  },
+  "found": ["Absolute value is how far a number is from 0. A distance is never negative!", "El valor absoluto es qué tan lejos está un número de 0. ¡Una distancia nunca es negativa!"],
+  "tonight": ["Which is farther from zero degrees: 5 degrees or −9 degrees? How do you know?", "¿Qué está más lejos de cero grados: 5 grados o −9 grados? ¿Cómo lo sabes?"]
+}

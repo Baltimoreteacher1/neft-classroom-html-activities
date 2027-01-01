@@ -1,0 +1,29 @@
+{
+  "lesson": "3-1",
+  "scene": "mix",
+  "question": ["Can two drinks use the same numbers and taste different?", "¿Pueden dos bebidas usar los mismos números y saber diferente?"],
+  "play": {
+    "task": { "juice": 3, "water": 2 },
+    "ask": ["Bear wants juice to water, 3 to 2. Fill the pitcher, then test it.", "Oso quiere una razón de jugo a agua de 3 a 2. Llena la jarra y pruébala."],
+    "hint": ["“Juice to water” names juice first. Which number goes with juice?", "En “jugo a agua” se nombra primero el jugo. ¿Qué número va con el jugo?"]
+  },
+  "predict": {
+    "task": { "juice": 1, "water": 4 },
+    "ask": ["New order! Water to juice is 4 to 1. Which pitcher will match?", "¡Pedido nuevo! La razón de agua a jugo es 4 a 1. ¿Qué jarra coincide con el pedido?"],
+    "choices": [
+      { "v": { "juice": 4, "water": 1 }, "label": ["4 cups of juice, 1 cup of water", "4 tazas de jugo, 1 taza de agua"], "why": ["Whoa, way too strong! Read the order again. Which drink comes first, and which number goes with it?", "¡Uy, demasiado fuerte! Lee el pedido otra vez. ¿Qué bebida va primero y qué número le toca?"], "tag": "ratio-inverted" },
+      { "v": { "juice": 1, "water": 4 }, "label": ["4 cups of water, 1 cup of juice", "4 tazas de agua, 1 taza de jugo"], "why": ["Yes! The order says water first, so the 4 goes with water.", "¡Sí! El pedido dice agua primero, así que el 4 va con el agua."] },
+      { "v": { "juice": 2, "water": 5 }, "label": ["5 cups of water, 2 cups of juice", "5 tazas de agua, 2 tazas de jugo"], "why": ["Still too strong! You kept 3 more cups of water than juice, but the ratio changed, so the taste did too.", "¡Todavía muy fuerte! Sigue habiendo 3 tazas más de agua que de jugo, pero la razón cambió, y el sabor también."], "tag": "ratio-as-difference" }
+    ]
+  },
+  "transfer": {
+    "rule": "ratio",
+    "numbers": [3, 5],
+    "parts": [["Blue", "Azules"], ["Red", "Rojas"]],
+    "ask": ["A bracelet has 5 red beads and 3 blue beads. What is the ratio of blue beads to red beads?", "Una pulsera tiene 5 cuentas rojas y 3 cuentas azules. ¿Cuál es la razón de cuentas azules a cuentas rojas?"],
+    "mistakes": [{ "answer": [5, 3], "text": ["Check the order. Which color is named first in the question?", "Revisa el orden. ¿Qué color se nombra primero en la pregunta?"] }],
+    "explain": ["The question says blue first, so blue to red is 3 to 5.", "La pregunta dice azules primero, así que la razón de azules a rojas es 3 a 5."]
+  },
+  "found": ["A ratio compares two amounts, and the order matters. Flip it and you get a totally different drink!", "Una razón compara dos cantidades y el orden importa. Si lo cambias, ¡te sale una bebida muy distinta!"],
+  "tonight": ["How could we make a cup of something taste stronger? What ratio would we change?", "¿Cómo podríamos hacer que una bebida sepa más fuerte? ¿Qué razón cambiaríamos?"]
+}

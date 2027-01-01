@@ -1,0 +1,31 @@
+{
+  "lesson": "5-1",
+  "scene": "cover",
+  "question": ["Can a rectangle of grass cover a garden that leans?", "¿Puede un rectángulo de césped cubrir un jardín inclinado?"],
+  "play": {
+    "task": { "base": 7, "height": 4, "shift": 3 },
+    "ask": ["Choose the size of the grass. Rabbit will cut it and slide the piece to cover the garden.", "Elige el tamaño del césped. Conejo lo cortará y moverá la pieza para cubrir el jardín."],
+    "hint": ["Check the dashed line. It shows how tall the garden is, measured straight up.", "Mira la línea punteada. Muestra la altura del jardín, medida derecho hacia arriba."]
+  },
+  "predict": {
+    "task": { "base": 8, "height": 3, "shift": 4 },
+    "ask": ["Here is a new garden. How many square feet of grass will cover it exactly?", "Este es otro jardín. ¿Cuántos pies cuadrados de césped lo cubren exactamente?"],
+    "choices": [
+      { "v": 24, "label": ["24 square feet", "24 pies cuadrados"], "why": ["Yes! Base 8 times height 3 is 24. The piece you cut off slides over and fills the gap perfectly.", "¡Sí! Base 8 por altura 3 es 24. La pieza que cortaste se desliza y llena el hueco justo."] },
+      { "v": 40, "label": ["40 square feet", "40 pies cuadrados"], "why": ["Too much grass! 8 × 5 uses the slanted side, but the garden is only 3 feet tall.", "¡Sobra césped! 8 × 5 usa el lado inclinado, pero el jardín solo mide 3 pies de altura."] },
+      { "v": 26, "label": ["26 square feet", "26 pies cuadrados"], "why": ["You’ve got extra grass. 8 + 5 + 8 + 5 is a walk around the edge of the garden, not the space inside it.", "Te sobra césped. 8 + 5 + 8 + 5 es dar la vuelta por la orilla del jardín, no el espacio de adentro."], "tag": "measure-area-perimeter-swap" }
+    ]
+  },
+  "transfer": {
+    "rule": "product",
+    "numbers": [10, 6],
+    "ask": ["A sign is a parallelogram. Its base is 10 inches, its slanted side is 7 inches, and its height is 6 inches. What is its area in square inches?", "Un letrero es un paralelogramo. Su base mide 10 pulgadas, su lado inclinado mide 7 pulgadas y su altura mide 6 pulgadas. ¿Cuál es su área en pulgadas cuadradas?"],
+    "mistakes": [
+      { "answer": 70, "text": ["10 × 7 uses the slanted side. Try the height instead, the one that goes straight up.", "10 × 7 usa el lado inclinado. Mejor usa la altura, la que va derecho hacia arriba."] },
+      { "answer": 34, "text": ["34 is how far it is around the edge of the sign. Area is the space inside.", "34 es lo que mide la orilla del letrero. El área es el espacio de adentro."] }
+    ],
+    "explain": ["Area = base × height, so 10 × 6 = 60 square inches.", "Área = base × altura, así que 10 × 6 = 60 pulgadas cuadradas."]
+  },
+  "found": ["Snip one end off a parallelogram, slide it over, and you get a rectangle! Same base, same height, same area.", "Corta una punta de un paralelogramo, deslízala y ¡sale un rectángulo! Misma base, misma altura y misma área."],
+  "tonight": ["Push a stack of papers so it leans. Does the side you see cover more space, less space, or the same?", "Empuja una pila de papeles para que se incline. ¿El lado que ves cubre más espacio, menos o el mismo?"]
+}

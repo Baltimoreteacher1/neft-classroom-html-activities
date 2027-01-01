@@ -29,7 +29,7 @@ const storage = (() => {
   }
 })();
 const state = loadState(storage, L.id);
-let predictionPlayground = null;
+let predictionPlayground = null, discover = null;
 setRepairScope(
   () => [state.understand.checks, state.practice.items, state.explore.checks, state.reflect.items],
   [L.understand.wordQuiz, L.practice.regular, L.practice.challenge, L.reflect.checks].flatMap((list) => list || []),
@@ -65,6 +65,7 @@ $('#ms-lang').addEventListener('click', () => {
   updateDots();
   studio?.syncLang();
   predictionPlayground?.setLang();
+  discover?.setLang();
 });
 applyLang();
 
@@ -661,6 +662,10 @@ understand = setupUnderstand({ ...parts, levels: () => LEVELS, renderRunner });
 const help = setupHelp({ onChange: (choice) => { if (choice === 'short') { mstar?.refresh(); games?.refresh(); } } });
 mstar = setupMstar({ ...parts, host: $('#ms-mstar'), plus: PLUS, short: help.short });
 games = setupGames({ ...parts, root: $('#games'), plus: PLUS, short: help.short });
+const discoverRoot = $('#ms-discover');
+if (discoverRoot) import('./discover.mjs')
+  .then((m) => { discover = m.setupDiscover({ root: discoverRoot, callback: $('#ms-discover-callback'), state, save, lang: () => lang }); })
+  .catch((error) => { discoverRoot.hidden = true; console.warn('Opening investigation', error); });
 const predictionRoot = $('#ms-prediction-playground');
 predictionRoot?.addEventListener('toggle', () => {
   if (!predictionRoot.open || predictionPlayground) return;
