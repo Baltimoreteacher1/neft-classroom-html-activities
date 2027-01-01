@@ -169,6 +169,13 @@ function operationsCard() {
   </section>`;
 }
 
+// The grade buttons sit well below the first screen, so both grade controls must bring them into view.
+function showGradePicker() {
+  const picker = app.querySelector("#choose-grade");
+  picker.scrollIntoView();
+  picker.focus({ preventScroll: true });
+}
+
 function home() {
   const last = lastVisit();
   const selected = grade !== null;
@@ -180,7 +187,7 @@ function home() {
       <div class="flagship-actions">
         ${selected
           ? `<a class="btn btn-primary btn-lg" href="lab.html?grade=${grade}&start=daily">${esc(tr("Start today's workout"))}</a>`
-          : `<a class="btn btn-primary btn-lg" href="${location.pathname}#choose-grade">${esc(lang() === "es" ? "Elegir grado" : "Choose a grade")}</a>`}
+          : `<a class="btn btn-primary btn-lg" href="${location.pathname}#choose-grade" data-choose>${esc(lang() === "es" ? "Elegir grado" : "Choose a grade")}</a>`}
         <button type="button" class="flagship-quiet" data-checkup>${esc(tr("Find my starting point"))} <span aria-hidden="true">→</span></button>
       </div>
       <div class="flagship-routine" aria-label="${esc(lang() === "es" ? "Rutina de aprendizaje" : "Learning routine")}">
@@ -213,6 +220,11 @@ function home() {
         ${gradePicker()}
       </section>${dialogHtml}`;
     bindHero();
+    app.querySelector("[data-choose]").addEventListener("click", (event) => {
+      // A bare #fragment jump is undone by the router in Safari, which scrolls back to the top.
+      event.preventDefault();
+      showGradePicker();
+    });
     app.querySelector(".grade-landing").querySelectorAll("[data-grade]").forEach(b => b.addEventListener("click", () => {
       setGrade(Number(b.dataset.grade));
       route("home", { push: true });
@@ -273,7 +285,7 @@ function home() {
   );
   app.querySelector("[data-change]").addEventListener("click", () => {
     grade = null;
-    route("home");
+    route("home").then(showGradePicker);
   });
   // What an optional investigation showed, as an honest next step. Loaded after the first screen so it never delays it.
   const shownGrade = grade;
