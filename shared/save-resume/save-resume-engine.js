@@ -1,41 +1,10 @@
 // @ts-nocheck — not yet type-clean. This file is INSIDE the checkJs program
 // (see tsconfig.json); the marker is the debt, and removing it is the unit of
 // work. tools/typecheck-ratchet.test.mjs pins the count so it can only shrink.
-/* =============================================================================
- * Neft Teacher — Durable Multi-Day Save / Resume Engine
- * -----------------------------------------------------------------------------
- * One shared, reusable module that lets a student start any HTML activity, work
- * on it across multiple days, get a friendly resume code, and come back later to
- * continue exactly where they left off — including the FULL activity state, not
- * just final answers.
- *
- * Design goals:
- *   - Zero-config: drop the <script> + <link> into a page and it self-initialises.
- *   - Non-destructive: never throws into the host page; every hook is wrapped in
- *     try/catch and fails soft with a console diagnostic.
- *   - localStorage ALWAYS works immediately (offline-first source of truth).
- *   - Pluggable backends (localStorage | cloudflare | googleAppsScript) that act
- *     as an optional cross-device sync mirror — if the backend is missing, local
- *     work stays safe.
- *   - Unobtrusive UI: a small floating launcher + dismissible intro card, NOT a
- *     blocking full-screen modal, so it can't cover content, trap focus, or break
- *     interactive activities and 3D games.
- *
- * Public API (window.NeftSaveResume):
- *   .init(config)                  — initialise (auto-called on DOMContentLoaded)
- *   .save(reason)                  — force a save now
- *   .getState()                    — current captured state object
- *   .getTeacherSummary()           — clean summary object for teachers/export
- *   .exportRecord()                — download a current, complete JSON backup
- *   .importRecord(file|string)     — validate and restore a JSON backup
- *   .registerStateProvider(fn)     — contribute custom state (returns plain obj)
- *   .registerStateRestorer(fn)     — restore custom state (receives that obj)
- *   .open() / .close()             — open/close the panel
- *   .reset()                       — clear THIS browser's session for the activity
- *   .version                       — engine version string
- *
- * Author: Neft Teacher build pipeline.  No external dependencies.
- * ========================================================================== */
+/* Durable multi-day save/resume: one classic script plus its stylesheet.
+ * localStorage is the source of truth; cloud backends only mirror it. Never
+ * throws into the host page. Design and window.NeftSaveResume API:
+ * SAVE_RESUME_SYSTEM.md. */
 (function () {
   "use strict";
 

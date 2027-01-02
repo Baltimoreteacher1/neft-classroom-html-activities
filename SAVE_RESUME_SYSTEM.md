@@ -269,3 +269,15 @@ Notes / limits:
 - [x] Existing lesson app still renders; **zero console errors**.
 - [x] `vite build` succeeds; `dist/shared/...` present.
 - [x] Injection idempotent; integration audit **PASS**; no duplicates.
+
+## `window.NeftSaveResume` API
+
+- `init(config)`: initialize (called automatically on DOMContentLoaded)
+- `save(reason)`: force a save now
+- `getState()`: current captured state
+- `getTeacherSummary()`: clean summary for teachers or export
+- `exportRecord()` / `importRecord(file|string)`: download or restore a JSON backup
+- `registerStateProvider(fn)` / `registerStateRestorer(fn)`: add and restore custom state
+- `open()` / `close()`: open or close the panel
+- `reset()`: clear this browser's session for the activity
+- `version`: engine version string
